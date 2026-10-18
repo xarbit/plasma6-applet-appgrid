@@ -159,6 +159,35 @@ TestCase {
         return obj
     }
 
+    // The category bar hides while searching; the daemon window follows the
+    // panel's implicitHeight, so the body takes over the bar's space and the
+    // window keeps its size as the user types. The layout only settles in a
+    // window, so the panel is shown in one.
+    function test_searchingKeepsTheContentHeight_data() {
+        return [
+            { tag: "category bar", catBar: true },
+            { tag: "no category bar", catBar: false },
+        ]
+    }
+
+    function test_searchingKeepsTheContentHeight(data) {
+        configStub.showCategoryBar = data.catBar
+        var win = Qt.createQmlObject("import QtQuick; Window { width: 800; height: 1200; visible: true }", testCase)
+        var p = make()
+        p.parent = win.contentItem
+        p.sizeToContent = true
+        waitForRendering(p)
+        var before = p.implicitHeight
+        findChild(p, "searchBar").text = "kate"
+        verify(p.isSearching, "panel is searching")
+        waitForRendering(p)
+        tryCompare(p, "implicitHeight", before)
+        findChild(p, "searchBar").text = ""
+        p.destroy()
+        win.destroy()
+        configStub.showCategoryBar = false
+    }
+
     // The decoupling milestone: GridPanel constructs with no Plasmoid.
     function test_instantiatesFromStubs() {
         var p = make()

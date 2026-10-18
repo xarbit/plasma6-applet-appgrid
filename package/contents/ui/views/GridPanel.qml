@@ -289,6 +289,13 @@ Item {
     // panel sizes to header(natural) + rows*cell — visible-rows honoured whatever
     // header chrome shows (#205).
     readonly property real bodyHeight: estCellHeight * config.gridRows
+    // The category bar block: the bar and its two dividers (half a pixel each,
+    // which the layout rounds up to a whole one), each followed by the layout
+    // spacing. While the bar is on in the settings but hidden (searching, a
+    // prefix mode), the body takes over its space, so the daemon window, which
+    // follows implicitHeight, keeps its size as the user types.
+    readonly property real catBarBlockHeight: Math.ceil(catBarTopDivider.implicitHeight) + categoryBar.implicitHeight
+        + Math.ceil(catBarBottomDivider.implicitHeight) + Kirigami.Units.largeSpacing * 3
 
     // Full (grid-shown) height — used only to position the daemon window so a
     // start-compact reveal grows downward without drift. Real header items, no
@@ -601,6 +608,7 @@ Item {
         }
 
         HorizontalDivider {
+            id: catBarTopDivider
             Layout.fillWidth: true
             visible: visibility.catBarVisible
             opacity: look.showDividers ? 1 : 0
@@ -642,6 +650,7 @@ Item {
         }
 
         HorizontalDivider {
+            id: catBarBottomDivider
             Layout.fillWidth: true
             visible: visibility.catBarVisible
             opacity: look.showDividers ? 1 : 0
@@ -660,6 +669,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredHeight: panel.bodyHeight
+                + (config.showCategoryBar && !visibility.catBarVisible ? panel.catBarBlockHeight : 0)
             visible: visibility.bodyVisible
 
             // -- Prefix mode view --
