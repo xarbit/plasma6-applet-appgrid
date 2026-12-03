@@ -28,3 +28,10 @@ var HIDDEN_RESULT_OPACITY = 0.55
 // "dim screen behind launcher" option is on (#170). The window is a
 // fullscreen layer-shell surface, so the scrim covers everything under it.
 var DIM_OVERLAY_OPACITY = 0.35
+
+// How long the centered window keeps keyboard focus after launching an app,
+// invisible, waiting for the launched app to take focus over (see
+// GridWindow.closeGridAfterLaunch). Long enough for a running app to raise
+// itself or a light app to map its first window; after that the window
+// unmaps anyway.
+var LAUNCH_FOCUS_HOLD_MS = 1000
