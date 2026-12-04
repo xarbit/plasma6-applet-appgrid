@@ -28,6 +28,10 @@ Kirigami.ShadowedRectangle {
     id: panel
 
     signal closeRequested()
+    // Close after launching an app. Separate from closeRequested() so the
+    // centered window can keep focus until the launched app takes it over;
+    // see GridWindow.closeGridAfterLaunch().
+    signal launchCloseRequested()
     // Plasmoid root. Deliberately `var`, not typed as PlasmoidItem,
     // for two reasons: typing it would force every consumer to import
     // `org.kde.plasma.plasmoid`, and keeping the contract structural lets
@@ -527,14 +531,14 @@ Kirigami.ShadowedRectangle {
         const sid = appsModel.get(index).storageId
         if (sid) panel.plasmoidBridge.notifyAppLaunched(sid)
         appsModel.launch(index)
-        closeRequested()
+        launchCloseRequested()
     }
 
     function launchAppByStorageId(sid) {
         if (!appsModel || !sid)
             return
         _launchOneBySid(sid)
-        closeRequested()
+        launchCloseRequested()
     }
 
     // Eat clicks so they don't pass through the panel
@@ -1116,11 +1120,11 @@ Kirigami.ShadowedRectangle {
 
     function _runBulkLaunch(sids) {
         if (!appsModel) return
-        // launchAppByStorageId fires closeRequested per call; the bulk path
-        // calls the inner step directly so the close runs once at the end.
+        // launchAppByStorageId closes per call; the bulk path calls the
+        // inner step directly so the close runs once at the end.
         for (var i = 0; i < sids.length; ++i)
             _launchOneBySid(sids[i])
-        closeRequested()
+        launchCloseRequested()
     }
 
     function _runBulkHide(sids) {
