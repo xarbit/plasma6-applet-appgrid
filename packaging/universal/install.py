@@ -42,22 +42,40 @@ VERSION_RE = re.compile(r"^v?\d+(\.\d+){0,3}(-[0-9A-Za-z.\-]+)?(\+[0-9A-Za-z.\-]
 
 # Qt's plugin search path is baked at build time to /usr/lib/qt6/plugins
 # and doesn't look under ~/.local/. plasma-workspace sources every *.sh
-# in this dir at session start, so we drop a tiny script there.
-PLASMA_ENV_DIR = Path.home() / ".config" / "plasma-workspace" / "env"
+# in <GenericConfigLocation>/plasma-workspace/env at session start, so we
+# drop a tiny script there. GenericConfigLocation is $XDG_CONFIG_HOME when it
+# is set (an absolute path, per the XDG spec), else ~/.config.
+def _config_home() -> Path:
+    xdg = os.environ.get("XDG_CONFIG_HOME", "")
+    return Path(xdg) if os.path.isabs(xdg) else Path.home() / ".config"
+
+
+PLASMA_ENV_DIR = _config_home() / "plasma-workspace" / "env"
 PLASMA_ENV_FILE = PLASMA_ENV_DIR / "appgrid-user-local.sh"
+# Where releases before 1.9.8 always wrote it; an upgrade's old MANIFEST
+# may still name it, and it must be removable.
+LEGACY_PLASMA_ENV_FILE = (Path.home() / ".config" / "plasma-workspace" / "env"
+                          / "appgrid-user-local.sh")
 
 # Allowlist of absolute paths uninstall is permitted to touch. Tampered
 # MANIFEST entries pointing anywhere else are rejected.
-ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE})
+ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE, LEGACY_PLASMA_ENV_FILE})
 
 # System-wide locations that an existing distro-packaged AppGrid lands
 # in. Plasma scans both system and user applet plugin dirs; if it finds the
 # applet ID twice it picks whichever its discovery hits first, which is
 # usually the system one — leaving the user on the old version and
 # defeating the universal install. We refuse to install over this footgun.
-SYSTEM_APPGRID_PATHS = (
-    Path("/usr/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so"),
-    Path("/usr/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so"),
+# Qt's plugin dir per distro family: /usr/lib (Arch), /usr/lib64 (Fedora,
+# openSUSE), /usr/lib/<triplet> (Debian, Ubuntu).
+SYSTEM_PLUGIN_DIRS = (
+    [Path("/usr/lib/qt6/plugins"), Path("/usr/lib64/qt6/plugins")]
+    + [d / "qt6" / "plugins" for d in sorted(Path("/usr/lib").glob("*-linux-gnu"))]
+)
+SYSTEM_APPGRID_PATHS = tuple(
+    d / "plasma" / "applets" / name
+    for d in SYSTEM_PLUGIN_DIRS
+    for name in ("dev.xarbit.appgrid.so", "dev.xarbit.appgrid.panel.so")
 )
 
 # Per-distro-family hint for the uninstall command. Keyed by the table
@@ -67,7 +85,8 @@ UNINSTALL_HINTS = {
     "fedora":       "sudo dnf remove plasma-applet-appgrid",
     "openmandriva": "sudo dnf remove plasma-applet-appgrid",
     "debian":       "sudo apt remove plasma-applet-appgrid",
-    "opensuse":     "sudo zypper remove plasma6-applet-appgrid",
+    "ubuntu":       "sudo apt remove plasma-applet-appgrid",
+    "suse":         "sudo zypper remove plasma6-applet-appgrid",
     "gentoo":       "sudo emerge -C kde-misc/plasma6-applet-appgrid",
 }
 PLASMA_ENV_CONTENT = """\
@@ -100,7 +119,11 @@ def info(msg: str = "") -> None:
 def confirm(prompt: str, *, assume_yes: bool) -> bool:
     if assume_yes:
         return True
-    reply = input(f"{prompt} [y/N] ").strip().lower()
+    try:
+        reply = input(f"{prompt} [y/N] ").strip().lower()
+    except EOFError:  # no terminal (stdin closed): treat as "no"
+        info()
+        return False
     return reply in ("y", "yes")
 
 
@@ -503,16 +526,16 @@ def main() -> int:
         if "notes" in table:
             info()
             info(table["notes"])
+        pkgs = table.get("packages", [])
         if "install" in table:
-            packages = " ".join(table.get("packages", []))
-            cmd = table["install"].format(packages=packages)
+            cmd = table["install"].format(packages=" ".join(pkgs))
             info()
             info("Install the runtime dependencies first:")
             info(f"  {cmd}")
-        elif table.get("packages"):
+        elif pkgs:
             info()
             info("Your distro isn't in our mapping; install these via your package manager:")
-            for pkg in table.get("packages", []):
+            for pkg in pkgs:
                 info(f"  - {pkg}")
         info()
         return 1
@@ -526,9 +549,9 @@ def main() -> int:
         for lib in missing_libs:
             info(f"  - {lib}")
         info()
+        pkgs = table.get("packages", [])
         if "install" in table:
-            packages = " ".join(table.get("packages", []))
-            cmd = table["install"].format(packages=packages)
+            cmd = table["install"].format(packages=" ".join(pkgs))
             info("Install the AppGrid runtime dependencies via your package manager:")
             info(f"  {cmd}")
         elif "notes" in table:
@@ -539,7 +562,7 @@ def main() -> int:
             info("your distro doesn't yet ship.")
         else:
             info("Install the equivalent packages for your distro:")
-            for pkg in table.get("packages", []):
+            for pkg in pkgs:
                 info(f"  - {pkg}")
         info()
         return 1
