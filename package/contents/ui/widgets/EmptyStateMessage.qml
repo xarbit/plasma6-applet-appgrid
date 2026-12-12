@@ -33,5 +33,7 @@ ColumnLayout {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
         opacity: 0.7
+        // Callers pass what the user typed or a runner pasted: never markup.
+        textFormat: Text.PlainText
     }
 }

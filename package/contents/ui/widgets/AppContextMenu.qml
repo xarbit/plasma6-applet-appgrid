@@ -16,6 +16,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import org.kde.plasma.components as PlasmaComponents
 import "../js/favoriteid.js" as FavoriteId
+import "../js/richtext.js" as RichText
 
 Item {
     id: contextMenu
@@ -215,7 +216,7 @@ Item {
             delegate: PlasmaComponents.MenuItem {
                 required property var modelData
                 icon.name: modelData.icon || ""
-                text: modelData.text
+                text: RichText.neutralize(modelData.text) // a .desktop action's Name
                 onClicked: {
                     contextMenu.launchAppAction(contextMenu.popupStorageId, modelData.name)
                     singleMenu.close()
@@ -433,7 +434,7 @@ Item {
                 required property var modelData
                 required property int index
                 icon.name: modelData.icon || ""
-                text: modelData.text || ""
+                text: RichText.neutralize(modelData.text) // a runner's action label
                 onClicked: {
                     contextMenu.runRunnerAction(contextMenu.popupRunnerSourceIndex, index)
                     runnerMenu.close()

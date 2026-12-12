@@ -7,6 +7,7 @@
 
 import QtQuick
 import QtTest
+import org.kde.plasma.components as PlasmaComponents
 import "richtext.js" as RichText
 
 TestCase {
@@ -58,5 +59,42 @@ TestCase {
 
     function test_isRightToLeft(data) {
         compare(RichText.isRightToLeft(data.text), data.rtl)
+    }
+
+    // Menu items read "&" as a mnemonic, so escaping cannot be used there;
+    // a word joiner after "<" leaves no tag for Qt to find.
+    function test_neutralize() {
+        compare(RichText.neutralize("Kate"), "Kate")
+        compare(RichText.neutralize("<b>x</b>"), "<\u2060b>x<\u2060/b>")
+        compare(RichText.neutralize(undefined), "")
+        verify(RichText.neutralize("<img src=\"http://x\">").indexOf("<img") < 0)
+    }
+
+    // A menu item given neutralized markup shows it literally: an <img> is
+    // never loaded, "<b>" is not bold.
+    Component {
+        id: menuComponent
+        PlasmaComponents.Menu {
+            property alias item: entry
+            PlasmaComponents.MenuItem { id: entry; text: RichText.neutralize("<b>Bold</b>") }
+        }
+    }
+
+    function test_menuItemShowsNeutralizedMarkupLiterally() {
+        const menu = createTemporaryObject(menuComponent, testCase)
+        menu.popup(testCase, 0, 0)
+        tryVerify(() => menu.opened)
+        const find = o => {
+            if (o && o.textFormat !== undefined && o.text !== undefined) return o
+            for (let i = 0; o && o.children && i < o.children.length; ++i) {
+                const r = find(o.children[i]); if (r) return r
+            }
+            return null
+        }
+        const label = find(menu.item.contentItem)
+        verify(label, "the item's label")
+        const plain = createTemporaryQmlObject("import QtQuick; Text { textFormat: Text.PlainText; text: \"<b>Bold</b>\" }", testCase)
+        verify(Math.abs(label.contentWidth - plain.contentWidth) < plain.contentWidth * 0.25,
+               "as wide as the literal text: " + label.contentWidth + " vs " + plain.contentWidth)
     }
 }
