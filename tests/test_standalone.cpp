@@ -23,6 +23,7 @@ class TestAppGridStandalone : public QObject
     Q_OBJECT
 private Q_SLOTS:
     void registerRetriesTakeTheNameOnceFreed();
+    void requestsHeldUntilReleased();
     void methodsEmitSignals_data();
     void methodsEmitSignals();
     void versionIsBuildVersion();
@@ -85,6 +86,28 @@ void TestAppGridStandalone::registerRetriesTakeTheNameOnceFreed()
     QVERIFY(standalone.registerService()); // freed: the next retry takes it
     QCOMPARE(bus.interface()->serviceOwner(AppGridStandalone::serviceName()).value(), bus.baseService());
     QDBusConnection::disconnectFromBus(QStringLiteral("old-daemon"));
+}
+
+// The activating call of D-Bus activation reaches the daemon before its QML
+// exists; held, it is sent once the QML is there, in order.
+void TestAppGridStandalone::requestsHeldUntilReleased()
+{
+    AppGridStandalone standalone;
+    QSignalSpy toggles(&standalone, &AppGridStandalone::toggleRequested);
+    QSignalSpy configures(&standalone, &AppGridStandalone::configureRequested);
+    standalone.holdRequests();
+    standalone.Toggle(QStringLiteral("7"));
+    standalone.Configure(QStringLiteral("8"));
+    QCOMPARE(toggles.count(), 0);
+    QCOMPARE(configures.count(), 0);
+
+    standalone.releaseRequests();
+    QCOMPARE(toggles.count(), 1);
+    QCOMPARE(toggles.at(0).at(0).toString(), QStringLiteral("7"));
+    QCOMPARE(configures.count(), 1);
+
+    standalone.Toggle(QString()); // released: straight through
+    QCOMPARE(toggles.count(), 2);
 }
 
 QTEST_GUILESS_MAIN(TestAppGridStandalone)

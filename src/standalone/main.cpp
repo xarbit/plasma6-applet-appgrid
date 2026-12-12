@@ -95,6 +95,9 @@ int main(int argc, char *argv[])
     // Single instance: a second launch toggles the running window and exits, so
     // the binary behaves like KRunner (one daemon, toggled on demand).
     AppGridStandalone standalone;
+    // D-Bus activation delivers the activating call as soon as the name is
+    // ours, while the QML that acts on it is built further down: keep it.
+    standalone.holdRequests();
     if (!standalone.registerService()) {
         if (options.replace) {
             // The old daemon was just asked to Quit; wait for it to release the
@@ -210,6 +213,7 @@ int main(int argc, char *argv[])
         qCWarning(APPGRID) << "failed to load standalone entry QML:" << component.errorString();
         return 1;
     }
+    standalone.releaseRequests();
 
     // Settings window, in its own engine (see SettingsWindow). Declared after the
     // QApplication so it is torn down before it — a clean QQC2 window teardown.

@@ -5,8 +5,11 @@
 
 #pragma once
 
+#include <QList>
 #include <QObject>
+
 #include <QString>
+#include <functional>
 
 /**
  * @brief Single-instance D-Bus surface for the standalone `appgrid` executable.
@@ -30,6 +33,13 @@ public:
 
     /** True if registration succeeded (we are the primary instance). */
     bool registerService();
+
+    /** Hold the window requests (Show, Hide, Toggle, ToggleCompact, Configure)
+     *  that arrive before the QML that acts on them exists: D-Bus activation
+     *  delivers the activating call as soon as the name is taken.
+     *  releaseRequests() sends them, in order; from then on they go at once. */
+    void holdRequests();
+    void releaseRequests();
 
     /** Ask an already-running primary instance to toggle its window. @p plasmoidId
      *  is the center plasmoid that opened the launcher (empty for a terminal
@@ -76,4 +86,8 @@ Q_SIGNALS:
 private:
     // The D-Bus object is exported (registerService() retries).
     bool m_exported = false;
+    bool m_holding = false;
+    QList<std::function<void()>> m_held;
+    // Emit now, or keep it for releaseRequests().
+    void request(std::function<void()> emitIt);
 };

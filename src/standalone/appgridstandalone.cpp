@@ -64,29 +64,62 @@ bool AppGridStandalone::callConfigureOnRunningInstance(const QString &plasmoidId
     return !daemon.Configure(plasmoidId).isError();
 }
 
+void AppGridStandalone::holdRequests()
+{
+    m_holding = true;
+}
+
+void AppGridStandalone::releaseRequests()
+{
+    m_holding = false;
+    const auto held = std::exchange(m_held, {});
+    for (const auto &emitIt : held) {
+        emitIt();
+    }
+}
+
+void AppGridStandalone::request(std::function<void()> emitIt)
+{
+    if (m_holding) {
+        m_held.append(std::move(emitIt));
+    } else {
+        emitIt();
+    }
+}
+
 void AppGridStandalone::Show()
 {
-    Q_EMIT showRequested();
+    request([this] {
+        Q_EMIT showRequested();
+    });
 }
 
 void AppGridStandalone::Hide()
 {
-    Q_EMIT hideRequested();
+    request([this] {
+        Q_EMIT hideRequested();
+    });
 }
 
 void AppGridStandalone::Toggle(const QString &plasmoidId)
 {
-    Q_EMIT toggleRequested(plasmoidId);
+    request([this, plasmoidId] {
+        Q_EMIT toggleRequested(plasmoidId);
+    });
 }
 
 void AppGridStandalone::ToggleCompact(const QString &plasmoidId)
 {
-    Q_EMIT toggleCompactRequested(plasmoidId);
+    request([this, plasmoidId] {
+        Q_EMIT toggleCompactRequested(plasmoidId);
+    });
 }
 
 void AppGridStandalone::Configure(const QString &plasmoidId)
 {
-    Q_EMIT configureRequested(plasmoidId);
+    request([this, plasmoidId] {
+        Q_EMIT configureRequested(plasmoidId);
+    });
 }
 
 void AppGridStandalone::openSettings()
