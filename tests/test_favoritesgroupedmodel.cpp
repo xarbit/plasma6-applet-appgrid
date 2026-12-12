@@ -40,6 +40,7 @@ private Q_SLOTS:
     void groupingOffMoveRowMovesTheDraggedApp();
     void groupingOffMoveRowIgnoresExpandedMembers();
     void moveRowInFolderSkipsHiddenMembers();
+    void folderOfMemberFromInsideTheFolder();
 };
 
 namespace
@@ -448,6 +449,26 @@ void TestFavoritesGroupedModel::moveRowInFolderSkipsHiddenMembers()
     m.goBack();
     QCOMPARE(m.favoriteFolders().first().toMap().value(QStringLiteral("members")).toStringList(),
              QStringList({QStringLiteral("c.desktop"), QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}));
+}
+
+// "Remove from Favorites" pulls the app out of its folder via
+// folderOfMember(). Inside the open folder, and with grouping off, the rows
+// are the members themselves - the folder must still be found.
+void TestFavoritesGroupedModel::folderOfMemberFromInsideTheFolder()
+{
+    FavoritesGroupedModel m;
+    m.setKnownApps({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop")});
+    m.setFlatFavorites({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop")});
+    const QString id = m.createFolder(QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("Work"));
+    QCOMPARE(m.folderOfMember(QStringLiteral("a.desktop")), id);
+
+    m.enterFolder(id);
+    QCOMPARE(m.folderOfMember(QStringLiteral("a.desktop")), id);
+    QCOMPARE(m.folderOfMember(QStringLiteral("c.desktop")), QString());
+    m.goBack();
+
+    m.setGroupingEnabled(false);
+    QCOMPARE(m.folderOfMember(QStringLiteral("b.desktop")), id);
 }
 
 QTEST_GUILESS_MAIN(TestFavoritesGroupedModel)

@@ -70,7 +70,9 @@ public:
     /** Display name of @p folderId, empty if it is not a folder here. */
     [[nodiscard]] Q_INVOKABLE QString folderName(const QString &folderId) const;
     /** The folder id that currently contains @p sid, empty if none. */
-    [[nodiscard]] Q_INVOKABLE QString folderOfMember(const QString &sid) const;
+    // Virtual: the rows shown are only the open level, while a model with a
+    // stored layout knows every folder (FavoritesGroupedModel).
+    [[nodiscard]] Q_INVOKABLE virtual QString folderOfMember(const QString &sid) const;
 
     // Row accessors for QML keyboard activation, which has no delegate context to
     // read named roles from.

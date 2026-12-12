@@ -50,6 +50,9 @@ public:
     // --- Navigation (single level: top <-> one open folder) ---
     /** Show @p folderId's members; a no-op if it isn't a folder here. */
     Q_INVOKABLE void enterFolder(const QString &folderId);
+    // From the layout, not the visible rows: inside an open folder, or with
+    // grouping off, the rows are the members themselves.
+    [[nodiscard]] QString folderOfMember(const QString &sid) const override;
     /** Back to the top level; a no-op already there. */
     Q_INVOKABLE void goBack();
     Q_INVOKABLE void resetToRoot();

@@ -164,6 +164,16 @@ void FavoritesGroupedModel::_adoptFavorites(const QStringList &sids)
     }
 }
 
+QString FavoritesGroupedModel::folderOfMember(const QString &sid) const
+{
+    for (const auto &folder : m_state.folders) {
+        if (folder.members.contains(sid)) {
+            return folder.id;
+        }
+    }
+    return {};
+}
+
 void FavoritesGroupedModel::removeFromFolder(const QString &folderId, const QString &sid)
 {
     apply(reconcile(m_flatFavorites, FavoritesFolderLogic::removeFromFolder(m_state, folderId, sid)), true);
