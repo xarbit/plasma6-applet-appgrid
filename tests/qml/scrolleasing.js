@@ -26,3 +26,13 @@ function deltaPerTick(scrollingUp, dragY, edge, viewportHeight, minPx, maxPx) {
     const t = Math.max(0, Math.min(1, inside / edge))
     return minPx + (maxPx - minPx) * t * t
 }
+
+// The contentY range a Flickable may scroll in. A GridView or ListView with a
+// header has a negative originY: its top is originY, not 0, and its last
+// position originY + contentHeight - height. Assigning contentY from code is
+// not clamped by the view, so auto-scroll has to stay inside this itself.
+function contentYRange(originY, contentHeight, viewportHeight) {
+    const min = originY
+    return { min: min, max: Math.max(min, originY + contentHeight - viewportHeight) }
+}
+

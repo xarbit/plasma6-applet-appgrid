@@ -357,7 +357,10 @@ Flickable {
         for (var i = 0; i < sectionRepeater.count; i++) {
             var section = sectionRepeater.itemAt(i)
             if (section && groupedApps[i] && groupedApps[i].category === name) {
-                contentY = section.y
+                // Clamp: a Flickable does not bound contentY set from code, so
+                // the last category would leave a blank band below the content
+                // (and a grid that fits would scroll for nothing).
+                contentY = Math.max(0, Math.min(section.y, contentHeight - height))
                 currentIndex = sectionStartIndices[i]
                 recentIndex = -1
                 return
