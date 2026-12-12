@@ -18,6 +18,7 @@ TestCase {
 
     // notifyAppLaunched spy.
     property var launchedSids: []
+    property var ranCommands: []
 
     // Stub configuration — mirrors the ConfigCache `source` surface so
     // GridPanel's single ConfigCache resolves every setting it reads.
@@ -139,8 +140,8 @@ TestCase {
         verify(c.status === Component.Ready, "GridPanel load error: " + c.errorString())
         var bridgeStub = ({
             notifyAppLaunched: function(sid) { testCase.launchedSids.push(sid) },
-            runInTerminal: function(cmd, shell) {},
-            runCommand: function(cmd, shell) {},
+            runInTerminal: function(cmd, shell) { testCase.ranCommands.push("t:" + cmd) },
+            runCommand: function(cmd, shell) { testCase.ranCommands.push(":" + cmd) },
             runRunnerResult: function(idx) { return false },
             runRunnerAction: function(idx, actIdx) { return false },
             runnerSubstitutionText: function(idx) { return "" },
@@ -336,5 +337,43 @@ TestCase {
         p.destroy()
         configStub.recentApps = []
         appsModelStub.recentApps = []
+    }
+
+    // Enter on a bare "t:" or ":" runs nothing, so it must not close the
+    // launcher either; with a command it runs it and closes.
+    function test_enterOnEmptyCommandPrefixKeepsTheLauncherOpen_data() {
+        return [
+            { tag: "t: empty", text: "t:", ran: "", closes: 0 },
+            { tag: ": empty", text: ":", ran: "", closes: 0 },
+            { tag: "t: ls", text: "t:ls", ran: "t:ls", closes: 1 },
+            { tag: ": ls", text: ":ls", ran: ":ls", closes: 1 },
+        ]
+    }
+
+    function test_enterOnEmptyCommandPrefixKeepsTheLauncherOpen(data) {
+        testCase.ranCommands = []
+        var p = make()
+        var closes = 0
+        p.closeRequested.connect(function() { closes++ })
+        var bar = findChild(p, "searchBar")
+        verify(bar !== null, "searchBar")
+        bar.text = data.text
+        bar.accepted()
+        compare(testCase.ranCommands.join(","), data.ran)
+        compare(closes, data.closes)
+        p.destroy()
+    }
+
+    // The "Open in Compact Mode" shortcut forces compact mode while the
+    // setting is off; Up then collapses the revealed grid like the setting.
+    function test_compactShortcutUpCollapsesTheGrid() {
+        configStub.hideGridWhenEmpty = false
+        var p = make()
+        p.forceCompact = true
+        p._gridRevealed = true
+        var bar = findChild(p, "searchBar")
+        bar.moveUp()
+        compare(p._gridRevealed, false, "Up collapses the grid in a forced compact session")
+        p.destroy()
     }
 }

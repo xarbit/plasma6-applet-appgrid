@@ -345,7 +345,7 @@ Kirigami.ShadowedRectangle {
     // mirroring the Down/Up-arrow behavior. Once typing starts, wheel
     // events fall through so the search results list can scroll.
     WheelHandler {
-        enabled: panel.cfgHideGridWhenEmpty && !panel.isSearching
+        enabled: panel.effectiveHideGridWhenEmpty && !panel.isSearching
                  && searchBar.field.activeFocus
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: function(event) {
@@ -593,6 +593,7 @@ Kirigami.ShadowedRectangle {
 
             SearchBar {
                 id: searchBar
+                objectName: "searchBar"
                 // Hide the X while the header slot is mid-animation so it
                 // doesn't appear to slide in from the right with the
                 // growing field; snaps in once the layout settles.
@@ -641,10 +642,13 @@ Kirigami.ShadowedRectangle {
                         panel.launchSearchResult(number - 1)
                 }
                 onAccepted: {
+                    // A bare "t:" or ":" runs nothing: stay open.
                     if (panel.prefixMode === PrefixModes.TERMINAL) {
+                        if (panel.prefixArgument.trim().length === 0) return
                         panel.plasmoidBridge.runInTerminal(panel.prefixArgument, cfg.terminalShell)
                         panel.closeRequested()
                     } else if (panel.prefixMode === PrefixModes.COMMAND) {
+                        if (panel.prefixArgument.trim().length === 0) return
                         panel.plasmoidBridge.runCommand(panel.prefixArgument, cfg.terminalShell)
                         panel.closeRequested()
                     } else if (panel.prefixMode === PrefixModes.FILES) {
@@ -713,7 +717,7 @@ Kirigami.ShadowedRectangle {
                         navigateToResults(resultNavPrevious)
                         return
                     }
-                    if (panel.cfgHideGridWhenEmpty && panel._gridRevealed
+                    if (panel.effectiveHideGridWhenEmpty && panel._gridRevealed
                         && !panel.isSearching)
                         panel._gridRevealed = false
                 }
