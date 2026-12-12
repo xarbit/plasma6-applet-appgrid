@@ -12,6 +12,7 @@
 
 #include <QList>
 #include <QTemporaryDir>
+#include <QProcess>
 #include <QTest>
 #include <QUrl>
 #include <QVariantMap>
@@ -225,6 +226,33 @@ private Q_SLOTS:
     {
         const QVariantList list = shapeListing({{QStringLiteral("notes.txt"), false}}, QStringLiteral("/"), QString());
         QCOMPARE(list.at(0).toMap().value(QStringLiteral("icon")).toString(), QStringLiteral("text-plain"));
+    }
+
+    // The terminal wrapper runs the user's command, then the prompt, for
+    // commands that end in "&" or ";" or carry a comment too.
+    void terminalCommandLine_runsCommandThenPrompt_data()
+    {
+        QTest::addColumn<QString>("command");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("plain") << QStringLiteral("echo hi") << QStringLiteral("hi");
+        QTest::newRow("trailing &") << QStringLiteral("echo hi &") << QStringLiteral("hi");
+        QTest::newRow("trailing ;") << QStringLiteral("echo hi;") << QStringLiteral("hi");
+        QTest::newRow("comment") << QStringLiteral("echo hi # note") << QStringLiteral("hi");
+        QTest::newRow("quote") << QStringLiteral("echo 'it''s'") << QStringLiteral("its");
+    }
+
+    void terminalCommandLine_runsCommandThenPrompt()
+    {
+        QFETCH(QString, command);
+        QFETCH(QString, expected);
+        // The terminal gets the line as one string and hands it to a shell.
+        QProcess sh;
+        sh.start(QStringLiteral("/bin/sh"), {QStringLiteral("-c"), terminalCommandLine(QStringLiteral("/bin/sh"), command)});
+        sh.closeWriteChannel(); // `read _` returns at once
+        QVERIFY(sh.waitForFinished(5000));
+        const QString out = QString::fromUtf8(sh.readAllStandardOutput());
+        QVERIFY2(out.contains(expected), qPrintable(out));
+        QVERIFY2(out.contains(QStringLiteral("[Press Enter to close]")), qPrintable(out + QString::fromUtf8(sh.readAllStandardError())));
     }
 
     void parseMimeAppsDefaults_extractsDefaultSection()

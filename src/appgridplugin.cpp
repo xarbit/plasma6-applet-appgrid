@@ -50,7 +50,6 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QMimeDatabase>
-#include <QProcess>
 #include <QQuickWindow>
 #include <QTimer>
 #include <QUrl>
@@ -559,10 +558,10 @@ void AppGridPlugin::runInTerminal(const QString &command, const QString &shell)
     const QString sh = validatedShell(shell);
 
     // Wrap command so the terminal stays open after it finishes.
-    const QString wrapped = QStringLiteral("%1 -c '%2; echo; echo \"[Press Enter to close]\"; read _'")
-                                .arg(sh, QString(command).replace(QLatin1Char('\''), QStringLiteral("'\"'\"'")));
-
-    auto *job = new KTerminalLauncherJob(wrapped);
+    auto *job = new KTerminalLauncherJob(PluginHelpers::terminalCommandLine(sh, command));
+    // Report a failure (no terminal installed, broken TerminalService)
+    // instead of doing nothing, as app launches do since #226.
+    job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
     job->start();
 }
 
@@ -573,7 +572,13 @@ void AppGridPlugin::runCommand(const QString &command, const QString &shell)
     }
 
     const QString sh = validatedShell(shell);
-    QProcess::startDetached(sh, {QStringLiteral("-c"), command});
+    // CommandLauncherJob starts the program in its own systemd scope, as app
+    // launches are: started with QProcess it lived in plasmashell's cgroup
+    // and died whenever plasmashell was restarted. The delegate reports a
+    // failed start.
+    auto *job = new KIO::CommandLauncherJob(sh, {QStringLiteral("-c"), command});
+    job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+    job->start();
 }
 
 QStringList AppGridPlugin::availableShells()

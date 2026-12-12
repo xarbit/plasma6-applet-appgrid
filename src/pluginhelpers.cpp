@@ -54,6 +54,13 @@ QString parseOsPrettyName(const QString &contents)
     return {};
 }
 
+QString terminalCommandLine(const QString &shell, const QString &command)
+{
+    QString quoted = command;
+    quoted.replace(QLatin1Char('\''), QStringLiteral("'\"'\"'"));
+    return QStringLiteral("%1 -c '%2\necho; echo \"[Press Enter to close]\"; read _'").arg(shell, quoted);
+}
+
 QString expandTilde(const QString &path)
 {
     if (path.startsWith(QLatin1Char('~'))) {

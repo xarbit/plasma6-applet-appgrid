@@ -31,6 +31,12 @@ inline constexpr QLatin1String ApplicationsUrlPrefix{"applications:"};
 /** Unquoted PRETTY_NAME value from /etc/os-release contents, or empty. */
 [[nodiscard]] QString parseOsPrettyName(const QString &contents);
 
+/** The command line that runs @p command in @p shell inside a terminal and
+ *  keeps the terminal open afterwards: `<shell> -c '<command>\n echo …;
+ *  read _'`. The command is joined with a newline, not ";", so one that
+ *  ends in "&" or ";" or carries a "# comment" still reaches the prompt. */
+[[nodiscard]] QString terminalCommandLine(const QString &shell, const QString &command);
+
 /** Expand a leading ~ to the user's home directory. */
 [[nodiscard]] QString expandTilde(const QString &path);
 
