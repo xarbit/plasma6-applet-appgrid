@@ -1,0 +1,121 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    MenuScanner::scan against a real XDG menu: a private menu file and data
+    dir, so the walk sees only this test's apps. Pins what lives in the walk
+    itself - a folder for every level, the folder an app is reached through,
+    the top-level caption a nested app inherits as its system-mode category,
+    and that hidden apps never come out.
+*/
+
+#include "menuscanner.h"
+
+#include <KSycoca>
+#include <QDir>
+#include <QFile>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTest>
+
+class TestMenuWalk : public QObject
+{
+    Q_OBJECT
+
+private:
+    QTemporaryDir m_dataDirs;
+    QString m_applications;
+
+    void writeApp(const QString &id, const QByteArray &extra)
+    {
+        QFile file(m_applications + QLatin1Char('/') + id);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write("[Desktop Entry]\nType=Application\nName=" + id.toUtf8() + "\nExec=true\n" + extra);
+    }
+
+    static const AppEntry *find(const MenuScanner::RawScan &scan, const QString &id, const QString &relPath)
+    {
+        for (const auto &entry : scan.occurrences) {
+            if (entry.storageId == id && entry.folderRelPath == relPath) {
+                return &entry;
+            }
+        }
+        return nullptr;
+    }
+
+private Q_SLOTS:
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        qputenv("XDG_DATA_DIRS", m_dataDirs.path().toUtf8());
+        qputenv("XDG_MENU_PREFIX", "appgrid-menuwalk-test-");
+        const QString menus = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/menus");
+        QVERIFY(QDir().mkpath(menus));
+        QFile menu(menus + QStringLiteral("/appgrid-menuwalk-test-applications.menu"));
+        QVERIFY(menu.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        // Office > Writing nested, Utility at the root.
+        menu.write(
+            "<!DOCTYPE Menu PUBLIC \"-//freedesktop//DTD Menu 1.0//EN\" "
+            "\"http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd\">\n"
+            "<Menu><Name>Applications</Name><DefaultAppDirs/><DefaultDirectoryDirs/>"
+            "<Menu><Name>Office</Name><Include><Category>Office</Category></Include>"
+            "<Menu><Name>Writing</Name><Include><Category>WordProcessor</Category></Include></Menu>"
+            "</Menu>"
+            "<Include><Category>Utility</Category></Include>"
+            "</Menu>\n");
+        menu.close();
+        m_applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
+        QVERIFY(QDir().mkpath(m_applications));
+        writeApp(QStringLiteral("appgrid-menuwalk-writer.desktop"), "Categories=WordProcessor;\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-sheet.desktop"), "Categories=Office;\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-tool.desktop"), "Categories=Utility;\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-hidden.desktop"), "Categories=Office;\nNoDisplay=true\n");
+        KSycoca::self()->ensureCacheValid();
+    }
+
+    void cleanupTestCase()
+    {
+        QDir(m_applications).removeRecursively();
+    }
+
+    void foldersForEveryLevel()
+    {
+        const auto scan = MenuScanner::scan(true);
+        QStringList paths;
+        for (const auto &folder : scan.folders) {
+            paths << folder.relPath;
+        }
+        QVERIFY2(paths.contains(QStringLiteral("Office/")), qPrintable(paths.join(u',')));
+        QVERIFY2(paths.contains(QStringLiteral("Office/Writing/")), qPrintable(paths.join(u',')));
+    }
+
+    void appsSitInTheFolderTheyAreReachedThrough()
+    {
+        const auto scan = MenuScanner::scan(true);
+        QVERIFY(find(scan, QStringLiteral("appgrid-menuwalk-writer.desktop"), QStringLiteral("Office/Writing/")));
+        QVERIFY(find(scan, QStringLiteral("appgrid-menuwalk-sheet.desktop"), QStringLiteral("Office/")));
+        QVERIFY(find(scan, QStringLiteral("appgrid-menuwalk-tool.desktop"), QString()));
+    }
+
+    void nestedAppsInheritTheTopLevelCaption()
+    {
+        // System mode: the first-level group is the category, at any depth.
+        const auto scan = MenuScanner::scan(true);
+        const AppEntry *writer = find(scan, QStringLiteral("appgrid-menuwalk-writer.desktop"), QStringLiteral("Office/Writing/"));
+        QVERIFY(writer);
+        QCOMPARE(writer->categories, QStringList{QStringLiteral("Office")});
+    }
+
+    void hiddenAppsNeverComeOut()
+    {
+        for (const bool systemMode : {true, false}) {
+            const auto scan = MenuScanner::scan(systemMode);
+            for (const auto &entry : scan.occurrences) {
+                QVERIFY(entry.storageId != QLatin1String("appgrid-menuwalk-hidden.desktop"));
+            }
+        }
+    }
+};
+
+QTEST_GUILESS_MAIN(TestMenuWalk)
+#include "test_menuwalk.moc"
