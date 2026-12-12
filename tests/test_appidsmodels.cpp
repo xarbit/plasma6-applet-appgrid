@@ -105,6 +105,21 @@ private Q_SLOTS:
         QVERIFY(!model.isEmpty());
     }
 
+    // count is a property: its notify signal fires on a change of the value,
+    // not on every refresh (the hidden-apps filter refreshes per keystroke).
+    void countChangedOnlyWhenTheCountChanges()
+    {
+        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        store.setHiddenApps({QStringLiteral("a.desktop"), QStringLiteral("b.desktop")});
+        HiddenAppsModel model;
+        model.setLaunchState(&store);
+        QSignalSpy count(&model, &AppIdsModel::countChanged);
+        model.setFilter(QStringLiteral("desktop")); // both still match
+        QCOMPARE(count.count(), 0);
+        model.setFilter(QStringLiteral("a.desk"));
+        QCOMPARE(count.count(), 1);
+    }
+
     void recentsFollowTheStore()
     {
         const QString recent = QStringLiteral("appgrid-test-recent.desktop");

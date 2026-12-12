@@ -69,12 +69,16 @@ QString AppIdsModel::storageIdAt(int row) const
 
 void AppIdsModel::setIds(const QStringList &ids)
 {
-    if (ids != m_ids) {
-        beginResetModel();
-        m_ids = ids;
-        endResetModel();
+    if (ids == m_ids) {
+        return;
     }
-    Q_EMIT countChanged();
+    const bool countChanges = ids.size() != m_ids.size();
+    beginResetModel();
+    m_ids = ids;
+    endResetModel();
+    if (countChanges) {
+        Q_EMIT countChanged();
+    }
 }
 
 void AppIdsModel::appsChanged()
