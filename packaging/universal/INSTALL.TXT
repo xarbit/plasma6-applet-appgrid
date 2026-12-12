@@ -11,9 +11,10 @@ distro where you prefer a user-local install.
  Requirements
 ----------------------------------------------------------------
 
-  - Plasma 6.7 or newer
+  - Plasma 6.6.1 or newer
   - KDE Frameworks 6.x (SONAME 6 for KF6 libs)
-  - Qt 6.6 or newer (SONAME 6 for Qt6 libs)
+  - The Qt your Plasma requires (6.10 for Plasma 6.6.1 - 6.7,
+    6.11 for 6.8; SONAME 6 for Qt6 libs)
   - Python 3.11 or newer (uses stdlib `tomllib`)
   - The runtime libraries AppGrid links against:
         Qt 6:   libQt6Core libQt6Gui libQt6Quick libQt6Qml
@@ -22,7 +23,7 @@ distro where you prefer a user-local install.
                 libKF6I18n libKF6CoreAddons libKF6WindowSystem
                 libKF6Runner KirigamiPlatform
         Plasma: libPlasma libPlasmaActivities libPlasmaQuick
-                (SONAME 7 for Plasma 6.7, SONAME 8 for 6.8+;
+                (SONAME 7 for Plasma 6.6.1 - 6.7, SONAME 8 for 6.8+;
                 the package carries a build for each)
         Other:  libLayerShellQtInterface (SONAME 6)
 
@@ -37,24 +38,28 @@ exact install command for your distro before aborting.
 
 The Plasma library SONAME follows the Plasma version:
 
-  Plasma 6.0 - 6.6   libPlasma.so.6   not covered by this package
-  Plasma 6.7         libPlasma.so.7   files-plasma7/
-  Plasma 6.8+        libPlasma.so.8   files-plasma8/
+  Plasma 6.0 - 6.6.0   libPlasma.so.6   not covered by this package
+  Plasma 6.6.1 - 6.7   libPlasma.so.7   files-plasma7/
+  Plasma 6.8+          libPlasma.so.8   files-plasma8/
 
-So the universal package needs Plasma 6.7 or newer. It works on
+(The bump to SONAME 7 came in the Plasma 6.6.1 bugfix release.)
+Each payload is built against the oldest Qt its Plasma allows, so
+it loads on any system that runs that Plasma.
+
+So the universal package needs Plasma 6.6.1 or newer. It works on
 any distro shipping that, for example:
 
   Arch / Manjaro / EndeavourOS / CachyOS / Garuda      ✓
   KDE Linux                                            ✓
-  Fedora 42 and newer (Plasma 6.7+)                    ✓
+  Fedora 42 and newer (Plasma 6.6.1+)                  ✓
   Kinoite / Bazzite / Aurora (Fedora 42+ base)         ✓
   openSUSE Tumbleweed                                  ✓
   openSUSE Kalpa                                       ✓
-  SteamOS (Steam Deck Desktop Mode)                    ✓
-  Debian / Ubuntu releases shipping Plasma 6.7+        ✓
-  Releases with Plasma 6.4 - 6.6 (e.g. Ubuntu 25.10)   ✗
+  Debian / Ubuntu releases shipping Plasma 6.6.1+      ✓
+  Releases with Plasma 6.4 - 6.6.0 (e.g. Ubuntu 25.10) ✗
 
-On Plasma 6.4 - 6.6 install AppGrid via your distro's native
+Check yours with `plasmashell --version`. On Plasma 6.4 - 6.6.0
+install AppGrid via your distro's native
 package (Arch PKGBUILD, Fedora RPM, Debian DEB available on the
 GitHub release page), which is built against your Plasma.
 
@@ -71,7 +76,7 @@ The installer will:
   1. Detect your distro from /etc/os-release.
   2. Verify SHA256SUMS over the payload.
   3. Pick the payload built for your Plasma: files-plasma8/
-     (Plasma 6.8+) or files-plasma7/ (Plasma 6.7), using
+     (Plasma 6.8+) or files-plasma7/ (Plasma 6.6.1 - 6.7), using
      `ldd` over the bundled .so files. If no payload resolves,
      it prints the per-distro install command and exits
      without touching anything.
@@ -176,7 +181,7 @@ Quick reference:
       Your distro ships an older (X=6) or newer SONAME than
       the tarball carries (currently 7 and 8). Check yours with:
           ls /usr/lib*/libPlasma.so.*
-      If you only see libPlasma.so.6, your Plasma is 6.6 or
+      If you only see libPlasma.so.6, your Plasma is 6.6.0 or
       older and not covered by this universal package. Use
       your distro's native AppGrid package instead.
 

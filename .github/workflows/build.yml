@@ -232,13 +232,16 @@ jobs:
       - name: Build and package
         # Two payloads in one tarball, one per libPlasma SONAME, since a
         # binary links exactly one and Plasma 6.8 removed APIs (#217):
-        #   plasma7 = Fedora 42, a mainstream stable at SONAME 7
-        #             (Plasma 6.7; Plasma 6.0-6.6 is SONAME 6, not covered).
-        #   plasma8 = Fedora rawhide, the only Fedora on Plasma 6.8 yet;
-        #             move to the first stable Fedora that ships 6.8.
+        #   plasma7 = Fedora 42 (Plasma 6.6.4, Qt 6.10): SONAME 7 is
+        #             Plasma 6.6.1-6.7; 6.0-6.6.0 is SONAME 6, not covered.
+        #   plasma8 = Fedora 44 (Plasma 6.8, Qt 6.11).
+        # Each is built on the oldest Qt its Plasma allows (6.6.1/6.7 need
+        # Qt 6.10, 6.8 needs 6.11): a Qt module refuses to load on a Qt
+        # older than the one it was built against (qt_version_tag), so a
+        # rawhide build (Qt 6.12) did not load on Fedora 44's Qt 6.11.
         # install.py installs whichever one the system can load.
         run: |
-          for variant in "plasma7 fedora:42" "plasma8 fedora:rawhide"; do
+          for variant in "plasma7 fedora:42" "plasma8 fedora:44"; do
             set -- $variant
             docker run --rm --platform ${{ matrix.platform }} \
               -v ${{ github.workspace }}:/workspace \
