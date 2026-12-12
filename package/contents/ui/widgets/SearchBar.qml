@@ -11,6 +11,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../js/themecolors.js" as ThemeColors
+import "../js/richtext.js" as RichText
 
 RowLayout {
     id: searchBar
@@ -35,8 +36,13 @@ RowLayout {
 
     // Append the ghosted suffix to the field and drop the suggestion. Returns
     // false when there's nothing to accept so Tab can fall through.
+    // The ghost is placed for text that grows to the right; for right-to-left
+    // text it landed on the wrong side, reading as suffix-then-prefix. Offer
+    // no completion there.
+    readonly property bool _rightToLeft: RichText.isRightToLeft(textField.text)
+
     function acceptCompletion() {
-        if (completion.length === 0)
+        if (completion.length === 0 || _rightToLeft)
             return false
         textField.text = textField.text + completion
         textField.cursorPosition = textField.text.length
@@ -107,7 +113,7 @@ RowLayout {
             // text renderer snaps it differently each frame.
             x: Math.round(textField.leftPadding + typedMetrics.advanceWidth)
             width: Math.max(0, textField.width - textField.rightPadding - x)
-            visible: searchBar.completion.length > 0
+            visible: searchBar.completion.length > 0 && !searchBar._rightToLeft
                      && textField.cursorPosition === textField.text.length
             text: searchBar.completion
             font: textField.font
