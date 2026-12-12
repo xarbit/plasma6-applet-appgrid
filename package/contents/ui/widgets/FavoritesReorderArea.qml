@@ -176,8 +176,14 @@ DropArea {
             const s = url.toString()
             let id = ""
             if (s.endsWith(".desktop")) {
-                const slash = s.lastIndexOf("/")
-                id = FavoriteId.toPrefixed(slash >= 0 ? s.substring(slash + 1) : s)
+                // The storage id comes from the path (a subdirectory is part
+                // of it); a .desktop file outside the applications
+                // directories is not an installed app and is skipped rather
+                // than stored under a base name nothing resolves.
+                const sid = FavoriteId.storageIdFromDesktopUrl(s)
+                if (!sid)
+                    continue
+                id = FavoriteId.toPrefixed(sid)
             } else if (s.startsWith("file://")) {
                 id = s
             } else {

@@ -93,4 +93,19 @@ TestCase {
         const id = "applications:kate.desktop"
         compare(FavoriteId.toPrefixed(FavoriteId.stripPrefix(id)), id)
     }
+
+    function test_storageIdFromDesktopUrl_data() {
+        return [
+            { tag: "menu app", url: "file:///usr/share/applications/org.kde.kate.desktop", id: "org.kde.kate.desktop" },
+            { tag: "subdirectory", url: "file:///usr/share/applications/kde/foo.desktop", id: "kde-foo.desktop" },
+            { tag: "user dir", url: "file:///home/u/.local/share/applications/my%20app.desktop", id: "my app.desktop" },
+            { tag: "plain path", url: "/var/lib/flatpak/exports/share/applications/org.x.App.desktop", id: "org.x.App.desktop" },
+            { tag: "outside", url: "file:///home/u/Desktop/foo.desktop", id: "" },
+            { tag: "not desktop", url: "file:///usr/share/applications/readme.txt", id: "" },
+        ]
+    }
+
+    function test_storageIdFromDesktopUrl(data) {
+        compare(FavoriteId.storageIdFromDesktopUrl(data.url), data.id)
+    }
 }
