@@ -34,8 +34,14 @@ QtObject {
     // Also pushes the search text into the model (or clears it in
     // prefix mode). No-op for the runner debounce / KRunner side —
     // SearchBar still owns that.
-    function update(text) {
-        const searching = text.length > 0 && !isPrefixMode
+    //
+    // inPrefix: the prefix mode of `text`. Pass it from a text-changed
+    // handler, where the isPrefixMode binding still holds the previous
+    // text's mode; leaving a prefix ("t:" -> "t") would otherwise clear the
+    // model's search text and list every app.
+    function update(text, inPrefix) {
+        const prefix = inPrefix === undefined ? isPrefixMode : inPrefix
+        const searching = text.length > 0 && !prefix
 
         if (searching && searchAll && !_filtersCleared) {
             _savedCategory = appsModel ? appsModel.filterCategory : ""
@@ -56,6 +62,6 @@ QtObject {
         }
 
         if (appsModel)
-            appsModel.searchText = isPrefixMode ? "" : text
+            appsModel.searchText = prefix ? "" : text
     }
 }

@@ -107,6 +107,19 @@ TestCase {
         compare(f.model.searchText, "")
     }
 
+    // Leaving a prefix mode by deleting a character ("t:" -> "t"): the
+    // text-changed handler runs before the isPrefixMode binding has caught
+    // up, so the caller passes the mode of the new text. The model must get
+    // "t", not the empty prefix-mode text that would list every app.
+    function test_leavingPrefixUsesTheNewTextsMode() {
+        var f = build()
+        f.session.isPrefixMode = true   // still the stale value of "t:"
+
+        f.session.update("t", false)
+
+        compare(f.model.searchText, "t")
+    }
+
     function test_prefixModeDoesNotStashFilters() {
         var f = build()
         f.model.filterCategory = "Development"

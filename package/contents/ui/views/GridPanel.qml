@@ -618,8 +618,11 @@ Kirigami.ShadowedRectangle {
                 }
 
                 onTextChanged: {
-                    searchSession.update(text)
-                    var searching = text.length > 0 && !panel.isPrefixMode
+                    // Classify the new text here: panel.isPrefixMode is a
+                    // binding on the same text and may not have updated yet.
+                    const inPrefix = PrefixModes.modeFor(text) !== PrefixModes.NONE
+                    searchSession.update(text, inPrefix)
+                    var searching = text.length > 0 && !inPrefix
 
                     // KRunner query is debounced (expensive D-Bus calls), and
                     // only runs when the user opted into extra runners.
