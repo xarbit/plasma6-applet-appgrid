@@ -6,6 +6,15 @@
 
 All notable changes to AppGrid are documented here.
 
+## [1.9.7] - 2026-12-12
+
+### Fixed
+
+- *(center)* Keep an auto-hide panel hidden on Meta (#238) (#240)
+- *(launch)* Hold focus until the launched app raises itself (#237) (#239)
+- *(launch)* Don't hold focus when the launched app already has it
+
+
 ## [1.9.6] - 2026-10-18
 
 ### Fixed
