@@ -63,7 +63,10 @@ Window {
     height: Screen.height
     visible: false
     color: "transparent"
+    // Input-transparent while holding focus after a launch, so a click goes
+    // to the window under it instead of the invisible grid.
     flags: Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint | Qt.Tool
+           | (launchFocusHold.running ? Qt.WindowTransparentForInput : 0)
 
     // No transient parent. Created with the applet (a panel child) as QML
     // parent, this Window would otherwise inherit the panel's surface as its
@@ -169,7 +172,7 @@ Window {
                     panel.shakeAllIcons()
             })
             item.closeFinished.connect(function() {
-                root.visible = false
+                root._unmapAfterClose()
                 panel.opacity = 0.0
                 dimOverlay.opacity = 0.0
                 panel.scale = 1.0
@@ -205,6 +208,11 @@ Window {
     }
 
     function showGrid() {
+        // Reopened while still holding focus after a launch: the window is
+        // mapped already, just show it again.
+        _holdFocusOnClose = false
+        launchFocusHold.stop()
+
         if (root.plasmoidBridge.isWayland) {
             // Re-assert the layer-shell config on every show. Hiding the window
             // (closeGrid sets visible=false) can tear down the wl_surface; the
@@ -270,6 +278,10 @@ Window {
     }
 
     function closeGrid() {
+        if (launchFocusHold.running) {
+            _releaseLaunchFocus()
+            return
+        }
         closeOnDeactivate = false
         deactivateGuard.stop()
         panel.resetOnClose()
@@ -278,10 +290,46 @@ Window {
             dimFadeOut.start()
             animLoader.item.close()
         } else {
-            root.visible = false
             panel.opacity = 0.0
             dimOverlay.opacity = 0.0
+            _unmapAfterClose()
         }
+    }
+
+    // KWin keeps only the most recently issued activation token. Unmapping
+    // right after a launch hands focus back to the previously active window,
+    // and if that app requests a token of its own when it gets focus (Claude
+    // Desktop does), ours is no longer the latest: an already-running app we
+    // just launched can't raise itself and only demands attention. So after
+    // a launch the window closes visually but stays mapped and focused,
+    // invisible and input-transparent, until the launched app takes focus or
+    // LAUNCH_FOCUS_HOLD_MS passes.
+    property bool _holdFocusOnClose: false
+
+    Timer {
+        id: launchFocusHold
+        interval: Const.LAUNCH_FOCUS_HOLD_MS
+        onTriggered: root._releaseLaunchFocus()
+    }
+
+    function closeGridAfterLaunch() {
+        _holdFocusOnClose = root.plasmoidBridge.isWayland
+        if (root.appletInterface)
+            root.appletInterface.closeWindow()
+    }
+
+    function _unmapAfterClose() {
+        if (_holdFocusOnClose) {
+            _holdFocusOnClose = false
+            launchFocusHold.start()
+            return
+        }
+        root.visible = false
+    }
+
+    function _releaseLaunchFocus() {
+        launchFocusHold.stop()
+        root.visible = false
     }
 
     Shortcut {
@@ -300,6 +348,10 @@ Window {
     readonly property bool _dragInFlight: appletInterface
         ? appletInterface.isDragInFlight : false
     onActiveChanged: {
+        if (!active && launchFocusHold.running) {
+            _releaseLaunchFocus()
+            return
+        }
         if (!active && visible && closeOnDeactivate && !_dragInFlight) {
             if (appletInterface)
                 appletInterface.closeWindow()
@@ -400,10 +452,14 @@ Window {
         opacity: 0.0
         transformOrigin: Item.Center
         appletInterface: root.appletInterface
+        // Keys typed while holding focus after a launch must not reach the
+        // invisible grid.
+        enabled: !launchFocusHold.running
         onCloseRequested: {
             if (root.appletInterface)
                 root.appletInterface.closeWindow()
         }
+        onLaunchCloseRequested: root.closeGridAfterLaunch()
     }
 
     // -----------------------------------------------------------------------

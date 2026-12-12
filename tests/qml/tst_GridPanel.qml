@@ -295,4 +295,29 @@ TestCase {
                 "launchByStorageId fired per sid below threshold")
         p.destroy()
     }
+
+    // Launch paths close through launchCloseRequested (so the centered window
+    // can hold focus for the launched app), exactly once, and never through
+    // the plain closeRequested.
+    function test_launchClosesViaLaunchCloseRequested_data() {
+        return [
+            { tag: "launchApp", run: function(p) { p.launchApp(0) } },
+            { tag: "launchAppByStorageId", run: function(p) { p.launchAppByStorageId("alpha") } },
+            { tag: "bulkLaunch", run: function(p) { p._runBulkLaunch(["a", "b"]) } }
+        ]
+    }
+
+    function test_launchClosesViaLaunchCloseRequested(data) {
+        var p = make()
+        var launchCloses = 0
+        var plainCloses = 0
+        p.launchCloseRequested.connect(function() { launchCloses++ })
+        p.closeRequested.connect(function() { plainCloses++ })
+
+        data.run(p)
+
+        compare(launchCloses, 1, "one launchCloseRequested per launch action")
+        compare(plainCloses, 0, "no plain closeRequested on launch")
+        p.destroy()
+    }
 }

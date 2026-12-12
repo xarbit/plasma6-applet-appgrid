@@ -71,6 +71,7 @@ PlasmoidItem {
             sysInfo: Plasmoid.systemInfo()
             opacity: 1.0
             onCloseRequested: appgrid.expanded = false
+            onLaunchCloseRequested: appgrid.expanded = false
 
             // On Wayland resetState()'s focus request can land before the popup
             // window is mapped and active, and is lost when Plasma activates it.
