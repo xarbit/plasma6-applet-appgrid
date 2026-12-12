@@ -787,6 +787,11 @@ QStringList AppFilterModel::nonEmptyCategories() const
         if (m_book.isHidden(sid)) {
             continue;
         }
+        // A favourite the menu does not list (#224) is kept out of the grid
+        // (filterAcceptsRow), so its bucket would be a tab with nothing in it.
+        if (idx.data(AppModel::OutsideMenuRole).toBool()) {
+            continue;
+        }
         const auto appCats = idx.data(AppModel::CategoriesRole).toStringList();
         for (const auto &c : appCats) {
             cats.insert(c);

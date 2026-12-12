@@ -41,6 +41,7 @@ private Q_SLOTS:
     void launchByProxyIndexIgnoresInvalidIndex();
     void getReturnsEmptyForInvalidRow();
     void nonEmptyCategoriesSkipsHiddenApps();
+    void nonEmptyCategoriesSkipsAppsOutsideTheMenu();
     void appsByCategoryGroupsMultiCategoryApp();
     void countSignalEmitsOnSourceChange();
     void markAllKnownPopulatesFromSource();
@@ -289,6 +290,17 @@ void TestAppFilterModel::nonEmptyCategoriesSkipsHiddenApps()
     cats = m_filter.nonEmptyCategories();
     cats.sort();
     QCOMPARE(cats, QStringList{QStringLiteral("X")});
+}
+
+// A favourite the menu does not list (#224) stays out of the grid, so its
+// bucket must not offer a category tab whose grid is empty.
+void TestAppFilterModel::nonEmptyCategoriesSkipsAppsOutsideTheMenu()
+{
+    m_source.setApps({
+        {QStringLiteral("Kate"), {}, {}, {QStringLiteral("Dev")}, {}, QStringLiteral("kate"), {}, {}, {}},
+        {QStringLiteral("Web App"), {}, {}, {QStringLiteral("Other")}, {}, QStringLiteral("webapp"), {}, {}, {}, true},
+    });
+    QCOMPARE(m_filter.nonEmptyCategories(), QStringList({QStringLiteral("Dev")}));
 }
 
 void TestAppFilterModel::appsByCategoryGroupsMultiCategoryApp()
