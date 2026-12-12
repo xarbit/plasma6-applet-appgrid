@@ -18,7 +18,12 @@ namespace MenuScanner
 
 std::optional<AppEntry> entryFor(const KService::Ptr &service, bool systemMode, const QString &topCategory, const QString &relPath)
 {
-    if (!service || !service->isApplication() || service->noDisplay() || service->exec().isEmpty()) {
+    if (!service || !service->isApplication() || service->noDisplay()) {
+        return std::nullopt;
+    }
+    // Exec is optional for a D-Bus activatable entry (Desktop Entry Spec); the
+    // launcher (KIO::ApplicationLauncherJob) activates it over D-Bus.
+    if (service->exec().isEmpty() && !service->property<bool>(QStringLiteral("DBusActivatable"))) {
         return std::nullopt;
     }
     const QString storageId = service->storageId();

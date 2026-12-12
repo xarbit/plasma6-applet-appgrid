@@ -36,6 +36,7 @@ ecm_add_tests(
     test_launchbookkeeping.cpp
     test_launchstatestore.cpp
     test_menutree.cpp
+    test_menuscanner.cpp
     test_newappstracker.cpp
     test_installsource.cpp
     test_configcleanup.cpp
