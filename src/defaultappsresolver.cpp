@@ -94,17 +94,23 @@ DefaultAppsResolver::Result DefaultAppsResolver::resolve()
 
 namespace DefaultAppsResolver
 {
-QStringList mimeAppsDefaults(const KConfig &mimeApps)
+QStringList mimeAppsDefaults(const QStringList &paths)
 {
+    QSet<QString> types;
     QSet<QString> result;
-    const auto entries = mimeApps.group(QStringLiteral("Default Applications")).entryMap();
-    for (const QString &value : entries) {
-        // A value may list several .desktop entries separated by ';'.
-        const auto ids = value.split(QLatin1Char(';'), Qt::SkipEmptyParts);
-        for (const auto &id : ids) {
-            const QString trimmed = id.trimmed();
-            if (!trimmed.isEmpty()) {
-                result.insert(trimmed);
+    for (const QString &path : paths) {
+        const auto entries = KConfig(path, KConfig::SimpleConfig).group(QStringLiteral("Default Applications")).entryMap();
+        for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
+            if (types.contains(it.key())) {
+                continue; // a more important file already chose for this type
+            }
+            types.insert(it.key());
+            // A value may list several .desktop entries separated by ';'; the
+            // first is the default.
+            const auto ids = it.value().split(QLatin1Char(';'), Qt::SkipEmptyParts);
+            const QString first = ids.isEmpty() ? QString() : ids.constFirst().trimmed();
+            if (!first.isEmpty()) {
+                result.insert(first);
             }
         }
     }
@@ -140,12 +146,7 @@ QStringList loadMimeAppsDefaults()
     const QStringList paths = mimeAppsListPaths(QStandardPaths::standardLocations(QStandardPaths::GenericConfigLocation),
                                                 QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation),
                                                 qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(QLatin1Char(':'), Qt::SkipEmptyParts));
-    QSet<QString> all;
-    for (const QString &path : paths) {
-        const auto ids = mimeAppsDefaults(KConfig(path, KConfig::SimpleConfig));
-        all.unite(QSet<QString>(ids.cbegin(), ids.cend()));
-    }
-    return QStringList(all.cbegin(), all.cend());
+    return mimeAppsDefaults(paths);
 }
 
 QStringList kdeTerminalDefaults(const KConfigGroup &general)

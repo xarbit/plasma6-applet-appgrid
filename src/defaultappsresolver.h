@@ -34,9 +34,12 @@ struct Result {
 
 // The parts of resolve(), tested on their own.
 
-/** Desktop ids from the [Default Applications] group of a mimeapps.list
- *  file. Order is unspecified; empty on no matches. */
-[[nodiscard]] QStringList mimeAppsDefaults(const KConfig &mimeApps);
+/** The default app of each MIME type named in the [Default Applications]
+ *  groups of the mimeapps.list files @p paths, most important first. As in
+ *  the XDG mime-apps spec it is a first match per type: a type set in an
+ *  earlier file is not looked up in later ones, and a type's default is the
+ *  first entry of its list. Missing files read as empty; order unspecified. */
+[[nodiscard]] QStringList mimeAppsDefaults(const QStringList &paths);
 
 /** The mimeapps.list files of the XDG mime-apps spec, most important
  *  first: in each of @p configDirs, then in "applications" under each of
@@ -44,8 +47,8 @@ struct Result {
  *  (XDG_CURRENT_DESKTOP, lowercased) before the plain "mimeapps.list". */
 [[nodiscard]] QStringList mimeAppsListPaths(const QStringList &configDirs, const QStringList &dataDirs, const QStringList &desktops);
 
-/** Merged default-app desktop ids from every mimeapps.list of this
- *  session (see mimeAppsListPaths). */
+/** The default-app desktop ids of this session: mimeAppsDefaults() over
+ *  every mimeapps.list of mimeAppsListPaths(). */
 [[nodiscard]] QStringList loadMimeAppsDefaults();
 
 /** Terminal-default values (TerminalApplication / TerminalService) from

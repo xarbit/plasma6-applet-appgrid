@@ -48,18 +48,35 @@ private Q_SLOTS:
                                                       "application/pdf=okular.desktop\n"
                                                       "[Removed Associations]\n"
                                                       "text/html=alsoignored.desktop\n"));
-        QStringList ids = mimeAppsDefaults(KConfig(path, KConfig::SimpleConfig));
+        QStringList ids = mimeAppsDefaults({path});
         ids.sort();
-        QCOMPARE(ids, QStringList({QStringLiteral("chromium.desktop"), QStringLiteral("firefox.desktop"), QStringLiteral("okular.desktop")}));
+        // The default is the first entry of a type's list.
+        QCOMPARE(ids, QStringList({QStringLiteral("firefox.desktop"), QStringLiteral("okular.desktop")}));
+    }
+
+    // The spec's lookup is first match per MIME type: the user's choice in a
+    // more important file hides the system's default for that type.
+    void mimeAppsDefaults_firstFileWinsPerType()
+    {
+        QTemporaryDir userDir;
+        QTemporaryDir systemDir;
+        const QString user = writeFile(userDir, QStringLiteral("[Default Applications]\nx-scheme-handler/http=firefox.desktop\n"));
+        const QString system = writeFile(systemDir,
+                                         QStringLiteral("[Default Applications]\n"
+                                                        "x-scheme-handler/http=chromium.desktop\n"
+                                                        "text/plain=org.kde.kate.desktop\n"));
+        QStringList ids = mimeAppsDefaults({user, QStringLiteral("/nonexistent/mimeapps.list"), system});
+        ids.sort();
+        QCOMPARE(ids, QStringList({QStringLiteral("firefox.desktop"), QStringLiteral("org.kde.kate.desktop")}));
     }
 
     void mimeAppsDefaults_emptyWithoutDefaultGroup()
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        QVERIFY(mimeAppsDefaults(KConfig(dir.filePath(QStringLiteral("missing.list")), KConfig::SimpleConfig)).isEmpty());
-        const QString path = writeFile(dir, QStringLiteral("[Added Associations]\ntext/plain=foo.desktop\n"));
-        QVERIFY(mimeAppsDefaults(KConfig(path, KConfig::SimpleConfig)).isEmpty());
+        QVERIFY(mimeAppsDefaults({dir.filePath(QStringLiteral("missing.list"))}).isEmpty());
+        const QString path = writeFile(dir, QStringLiteral("[Added Associations]\ntext/plain=kate.desktop\n"));
+        QVERIFY(mimeAppsDefaults({path}).isEmpty());
     }
 
     void mimeAppsListPaths_followsTheSpec()
