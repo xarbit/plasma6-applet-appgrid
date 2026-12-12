@@ -5,6 +5,8 @@
 
 #include "pluginhelpers.h"
 
+#include <algorithm>
+
 #include <KConfigGroup>
 #include <KSharedConfig>
 
@@ -60,52 +62,72 @@ QString expandTilde(const QString &path)
     return path;
 }
 
+QVariantList shapeListing(const QList<ListingEntry> &entries, const QString &dir, const QString &filter)
+{
+    constexpr int kMaxEntries = 200;
+
+    QList<ListingEntry> kept;
+    for (const auto &entry : entries) {
+        if (entry.name.isEmpty() || entry.name.startsWith(QLatin1Char('.'))) {
+            continue; // ".", "..", dot-files; ".." is added below
+        }
+        if (!filter.isEmpty() && !entry.name.contains(filter, Qt::CaseInsensitive)) {
+            continue;
+        }
+        kept.append(entry);
+    }
+    std::sort(kept.begin(), kept.end(), [](const ListingEntry &a, const ListingEntry &b) {
+        if (a.isDir != b.isDir) {
+            return a.isDir;
+        }
+        return a.name.compare(b.name, Qt::CaseInsensitive) < 0;
+    });
+
+    const QString base = dir.endsWith(QLatin1Char('/')) ? dir : QString(dir + QLatin1Char('/'));
+    QVariantList result;
+    auto append = [&](const QString &name, bool isDir, const QString &icon) {
+        QVariantMap item;
+        item[QStringLiteral("name")] = name;
+        item[QStringLiteral("path")] = QString(base + name);
+        item[QStringLiteral("isDir")] = isDir;
+        item[QStringLiteral("icon")] = icon;
+        result.append(item);
+    };
+
+    if (QDir(dir).absolutePath() != QDir::rootPath() && filter.isEmpty()) {
+        append(QStringLiteral(".."), true, QStringLiteral("folder"));
+    }
+    const QMimeDatabase mimeDb;
+    for (qsizetype i = 0; i < kept.size() && i < kMaxEntries; ++i) {
+        const auto &entry = kept.at(i);
+        // MatchExtension: decide by name only, never open the file.
+        append(entry.name, entry.isDir, entry.isDir ? QStringLiteral("folder") : mimeDb.mimeTypeForFile(entry.name, QMimeDatabase::MatchExtension).iconName());
+    }
+    return result;
+}
+
+ListingTarget parentListingTarget(const QString &expandedPath)
+{
+    const QFileInfo fi(expandedPath);
+    return {fi.path(), fi.fileName()};
+}
+
 QVariantList listDirectoryAt(const QString &path)
 {
     const QString expanded = expandTilde(path);
-
-    // Split into directory + filter for partial paths.
-    QDir dir(expanded);
-    QString filter;
-    if (!dir.exists()) {
-        QFileInfo fi(expanded);
-        dir = QDir(fi.path());
-        filter = fi.fileName();
-        if (!dir.exists()) {
+    ListingTarget target{expanded, QString()};
+    if (!QDir(expanded).exists()) {
+        target = parentListingTarget(expanded);
+        if (!QDir(target.dir).exists()) {
             return {};
         }
     }
-
-    QVariantList result;
-    QMimeDatabase mimeDb;
-
-    dir.setFilter(QDir::AllEntries | QDir::NoDot);
-    dir.setSorting(QDir::DirsFirst | QDir::Name | QDir::IgnoreCase);
-
-    const auto entries = dir.entryInfoList();
-    for (const auto &entry : entries) {
-        if (!filter.isEmpty() && !entry.fileName().contains(filter, Qt::CaseInsensitive)) {
-            continue;
-        }
-
-        QVariantMap item;
-        item[QStringLiteral("name")] = entry.fileName();
-        item[QStringLiteral("path")] = entry.absoluteFilePath();
-        item[QStringLiteral("isDir")] = entry.isDir();
-
-        if (entry.isDir()) {
-            item[QStringLiteral("icon")] = QStringLiteral("folder");
-        } else {
-            const auto mime = mimeDb.mimeTypeForFile(entry);
-            item[QStringLiteral("icon")] = mime.iconName();
-        }
-
-        result.append(item);
-        if (result.size() >= 200) {
-            break;
-        }
+    QList<ListingEntry> entries;
+    const auto infos = QDir(target.dir).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot);
+    for (const auto &info : infos) {
+        entries.append({info.fileName(), info.isDir()});
     }
-    return result;
+    return shapeListing(entries, target.dir, target.filter);
 }
 
 namespace

@@ -148,7 +148,7 @@ TestCase {
             launchAppAction: function(sid, actionName) {},
             canManageInDiscover: function(sid) { return false },
             openInDiscover: function(sid) {},
-            listDirectory: function(path) { return [] },
+            requestDirectoryListing: function(path) {},
             themeBackgroundCornerRadius: function(imagePath) { return 0 }
         })
         var obj = c.createObject(null, {

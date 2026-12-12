@@ -22,7 +22,7 @@ Item {
 
     // Per-mode dependencies, forwarded to the individual prefix views.
     required property var appsModel
-    required property var listDirectory
+    required property var directoryLister
     required property var sysInfo
     required property var updateChecker
     required property bool favoritesPortedToKAstats
@@ -74,7 +74,7 @@ Item {
         visible: prefixView.mode === PrefixModes.FILES
         path: prefixView.argument
         searchField: prefixView.searchField
-        listDirectory: prefixView.listDirectory
+        directoryLister: prefixView.directoryLister
         onFileOpened: prefixView.fileOpened()
         onDirectoryNavigated: function(path) { prefixView.directoryNavigated(path) }
     }

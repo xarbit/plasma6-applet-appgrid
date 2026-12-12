@@ -34,10 +34,32 @@ inline constexpr QLatin1String ApplicationsUrlPrefix{"applications:"};
 /** Expand a leading ~ to the user's home directory. */
 [[nodiscard]] QString expandTilde(const QString &path);
 
-/** File-browser listing for @p path. Supports a partial trailing name
- *  filter (when @p path is a non-existent dir + prefix), sorts dirs-first
- *  by name, classifies dir/file icons, and caps at 200 entries. Each
- *  entry is a map: { name, path, isDir, icon }. */
+/** One raw directory entry, as a lister reports it. */
+struct ListingEntry {
+    QString name;
+    bool isDir = false;
+};
+
+/** Shape raw entries of directory @p dir into the file browser's list,
+ *  without touching the file system: drops "." and dot-files, adds ".."
+ *  unless @p dir is the root, keeps names containing @p filter
+ *  (case-insensitive), sorts dirs first then by name, caps at 200 entries,
+ *  and picks each file's icon from its extension. Each entry is a map:
+ *  { name, path, isDir, icon }. */
+[[nodiscard]] QVariantList shapeListing(const QList<ListingEntry> &entries, const QString &dir, const QString &filter);
+
+/** Split a typed path into the directory to list and a trailing name
+ *  filter: "~/Doc" -> {"/home/u", "Doc"} when ~/Doc is not a directory.
+ *  Used only as the fallback after listing @p path itself failed. */
+struct ListingTarget {
+    QString dir;
+    QString filter;
+};
+[[nodiscard]] ListingTarget parentListingTarget(const QString &expandedPath);
+
+/** Synchronous file-browser listing for @p path (tests and tools; the
+ *  launcher lists through KIO, off the GUI thread). Supports a partial
+ *  trailing name filter, see shapeListing(). */
 [[nodiscard]] QVariantList listDirectoryAt(const QString &path);
 
 /** Desktop ids from the [Default Applications] section of a mimeapps.list

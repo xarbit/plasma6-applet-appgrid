@@ -7,6 +7,7 @@
 
 #include <KConfigWatcher>
 #include <Plasma/Applet>
+#include <QPointer>
 #include <QRect>
 
 #include <memory>
@@ -21,6 +22,11 @@ class ResultsModel;
 namespace KSvg
 {
 class FrameSvg;
+}
+
+namespace KIO
+{
+class ListJob;
 }
 
 #include "appfiltermodel.h"
@@ -192,8 +198,13 @@ public:
      *  @p storageId via the appstream:// URL scheme. */
     Q_INVOKABLE void openInDiscover(const QString &storageId);
 
-    /** List directory contents at @p path. Returns a list of {name, path, isDir, icon}. */
-    Q_INVOKABLE QVariantList listDirectory(const QString &path);
+    /** Start listing the directory the file browser's @p path names; the
+     *  result arrives as directoryListed(path, entries) with entries of
+     *  {name, path, isDir, icon}. Listed through KIO, so a slow or hung
+     *  mount never blocks plasmashell; a new request cancels the previous
+     *  one. A path that is not a directory is listed as its parent with the
+     *  last component as a name filter ("~/Doc" -> ~ filtered by "Doc"). */
+    Q_INVOKABLE void requestDirectoryListing(const QString &path);
 
     // --- System info ---
 
@@ -209,6 +220,9 @@ Q_SIGNALS:
      * session, regardless of the persisted `hideGridWhenEmpty` config.
      */
     void compactActivated();
+
+    /** Answer to requestDirectoryListing(@p path). */
+    void directoryListed(const QString &path, const QVariantList &entries);
 
 protected:
     bool m_useNativeActivation = false;
@@ -252,6 +266,10 @@ private:
     // so its edges match the painted FrameSvgItem — see setBackgroundEffects.
     [[nodiscard]] QRegion themeBackgroundMask(const QRect &r, qreal devicePixelRatio) const;
 
+    // One KIO listing of @p dir for the request @p path; on failure retries
+    // once with the parent directory and the last component as filter.
+    void startDirectoryListing(const QString &path, const QString &dir, const QString &filter, bool fallBackToParent);
+
     AppModel m_appModel;
     AppFilterModel m_filterModel;
     KRunner::ResultsModel *m_runnerModel = nullptr;
@@ -264,6 +282,8 @@ private:
     KSharedConfig::Ptr m_krunnerConfig;
     KConfigWatcher::Ptr m_krunnerWatcher;
     QAction *m_compactAction = nullptr;
+    // The file browser's listing in flight; killed when a newer one starts.
+    QPointer<KIO::ListJob> m_listJob;
     mutable std::unique_ptr<KSvg::FrameSvg> m_themeBackgroundFrame;
 #ifdef APPGRID_UNIVERSAL_BUILD
     mutable UpdateChecker *m_updateChecker = nullptr;

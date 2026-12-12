@@ -13,8 +13,12 @@ PlasmaComponents.ScrollView {
 
     property string path: ""
     property Item searchField: null
-    // listDirectory(path) -> list of { name, path, icon, isDir }, injected.
-    required property var listDirectory
+    // Lists directories asynchronously: requestDirectoryListing(path), and
+    // the answer as signal directoryListed(path, entries) with entries of
+    // { name, path, icon, isDir }. The plasmoid bridge, injected.
+    required property var directoryLister
+    // Typing a path fires a request per keystroke; wait for a pause.
+    property int listingDelay: 150
 
     signal fileOpened()
     signal directoryNavigated(string path)
@@ -24,8 +28,22 @@ PlasmaComponents.ScrollView {
 
     PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff
 
+    Timer {
+        id: listingDebounce
+        interval: fileBrowser.listingDelay
+        onTriggered: {
+            if (fileBrowser.visible && fileBrowser.directoryLister)
+                fileBrowser.directoryLister.requestDirectoryListing(fileBrowser.path)
+        }
+    }
+
+    // A path typed while the browser is hidden (another prefix mode) is not
+    // listed; it is when the browser shows.
+    onVisibleChanged: if (visible) listingDebounce.restart()
+
     ListView {
         id: fileList
+        objectName: "fileList"
         clip: true
         currentIndex: 0
         boundsBehavior: Flickable.StopAtBounds
@@ -38,8 +56,7 @@ PlasmaComponents.ScrollView {
 
         model: ListModel { id: fileModel }
 
-        function refresh() {
-            var items = fileBrowser.listDirectory(fileBrowser.path)
+        function show(items) {
             fileModel.clear()
             for (var i = 0; i < items.length; i++)
                 fileModel.append(items[i])
@@ -114,7 +131,17 @@ PlasmaComponents.ScrollView {
 
         Connections {
             target: fileBrowser
-            function onPathChanged() { fileList.refresh() }
+            function onPathChanged() { listingDebounce.restart() }
+        }
+
+        Connections {
+            target: fileBrowser.directoryLister
+            ignoreUnknownSignals: true
+            // Answers for a path the user has typed past are dropped.
+            function onDirectoryListed(path, entries) {
+                if (path === fileBrowser.path)
+                    fileList.show(entries)
+            }
         }
     }
 }

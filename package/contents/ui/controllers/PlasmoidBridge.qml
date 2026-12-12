@@ -18,6 +18,7 @@ import QtQuick
 import org.kde.plasma.plasmoid
 
 QtObject {
+    id: bridge
     readonly property bool isWayland: Plasmoid.isWayland
 
     function notifyAppLaunched(sid)         { Plasmoid.notifyAppLaunched(sid) }
@@ -30,7 +31,13 @@ QtObject {
     function launchAppAction(sid, actionName) { Plasmoid.launchAppAction(sid, actionName) }
     function canManageInDiscover(sid)       { return Plasmoid.canManageInDiscover(sid) }
     function openInDiscover(sid)            { Plasmoid.openInDiscover(sid) }
-    function listDirectory(path)            { return Plasmoid.listDirectory(path) }
+    // File browser: asynchronous, see AppGridPlugin::requestDirectoryListing.
+    signal directoryListed(string path, var entries)
+    function requestDirectoryListing(path)  { Plasmoid.requestDirectoryListing(path) }
+    property Connections _listing: Connections {
+        target: Plasmoid
+        function onDirectoryListed(path, entries) { bridge.directoryListed(path, entries) }
+    }
     function setSearchUsesFrecency(on)      { Plasmoid.setSearchUsesFrecency(on) }
     function setSearchShowsHidden(on)       { Plasmoid.setSearchShowsHidden(on) }
 

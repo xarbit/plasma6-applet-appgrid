@@ -851,7 +851,7 @@ Kirigami.ShadowedRectangle {
             sharedFavoritesModel: panel.sharedFavoritesModel
             showScrollbars: cfg.showScrollbars
             appsModel: panel.appsModel
-            listDirectory: panel.plasmoidBridge.listDirectory
+            directoryLister: panel.plasmoidBridge
             sysInfo: panel.sysInfo
             updateChecker: panel.updateChecker
             favoritesPortedToKAstats: cfg.favoritesPortedToKAstats

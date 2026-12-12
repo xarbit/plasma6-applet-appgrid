@@ -183,6 +183,50 @@ private Q_SLOTS:
         }
     }
 
+    // shapeListing: the part of a listing that does no I/O, shared by the
+    // synchronous lister and the KIO listing the file browser uses.
+    void shapeListing_hidesDotfilesAddsParentAndSorts()
+    {
+        const QList<ListingEntry> raw{
+            {QStringLiteral("b.txt"), false},
+            {QStringLiteral(".hidden"), false},
+            {QStringLiteral("."), true},
+            {QStringLiteral(".."), true},
+            {QStringLiteral("Adir"), true},
+            {QStringLiteral("a.txt"), false},
+        };
+        const QVariantList list = shapeListing(raw, QStringLiteral("/data/x"), QString());
+        QCOMPARE(entryNames(list), QStringList({QStringLiteral(".."), QStringLiteral("Adir"), QStringLiteral("a.txt"), QStringLiteral("b.txt")}));
+        QCOMPARE(list.at(0).toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/data/x/.."));
+        QCOMPARE(list.at(1).toMap().value(QStringLiteral("icon")).toString(), QStringLiteral("folder"));
+        QCOMPARE(list.at(2).toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/data/x/a.txt"));
+    }
+
+    void shapeListing_noParentAtRootAndFilters()
+    {
+        const QList<ListingEntry> raw{{QStringLiteral("usr"), true}, {QStringLiteral("tmp"), true}};
+        QCOMPARE(entryNames(shapeListing(raw, QStringLiteral("/"), QString())), QStringList({QStringLiteral("tmp"), QStringLiteral("usr")}));
+        QCOMPARE(entryNames(shapeListing(raw, QStringLiteral("/"), QStringLiteral("US"))), QStringList({QStringLiteral("usr")}));
+        QCOMPARE(shapeListing(raw, QStringLiteral("/"), QString()).at(0).toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/tmp"));
+    }
+
+    void shapeListing_capsAt200()
+    {
+        QList<ListingEntry> raw;
+        for (int i = 0; i < 500; ++i) {
+            raw.append({QStringLiteral("f%1").arg(i, 3, 10, QLatin1Char('0')), false});
+        }
+        QCOMPARE(shapeListing(raw, QStringLiteral("/d"), QString()).size(), 200 + 1); // + ".."
+    }
+
+    // The icon comes from the file name alone: no file is opened, so a slow
+    // mount costs nothing here.
+    void shapeListing_iconFromExtension()
+    {
+        const QVariantList list = shapeListing({{QStringLiteral("notes.txt"), false}}, QStringLiteral("/"), QString());
+        QCOMPARE(list.at(0).toMap().value(QStringLiteral("icon")).toString(), QStringLiteral("text-plain"));
+    }
+
     void parseMimeAppsDefaults_extractsDefaultSection()
     {
         const QString contents = QStringLiteral(
