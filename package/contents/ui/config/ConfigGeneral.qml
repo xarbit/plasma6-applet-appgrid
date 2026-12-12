@@ -16,6 +16,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 
 import "../js/constants.js" as Const
+import "../js/fileurl.js" as FileUrl
 
 KCM.SimpleKCM {
     id: page
@@ -78,7 +79,7 @@ KCM.SimpleKCM {
                 onDragLeave: containsAcceptableDrag = false
                 onDrop: event => {
                     if (containsAcceptableDrag)
-                        iconDialog.setCustomButtonImage(event.mimeData.url.toString().substr("file://".length));
+                        iconDialog.setCustomButtonImage(FileUrl.localPath(event.mimeData.url)); // decoded: "My%20Icons" names nothing
                     containsAcceptableDrag = false;
                 }
             }

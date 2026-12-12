@@ -268,6 +268,11 @@ if(Qt6QuickTest_FOUND)
         COPYONLY
     )
     configure_file(
+        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/fileurl.js
+        ${CMAKE_CURRENT_SOURCE_DIR}/qml/fileurl.js
+        COPYONLY
+    )
+    configure_file(
         ${CMAKE_SOURCE_DIR}/package/contents/ui/js/categoryscroll.js
         ${CMAKE_CURRENT_SOURCE_DIR}/qml/categoryscroll.js
         COPYONLY
