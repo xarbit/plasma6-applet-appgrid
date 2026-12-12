@@ -78,7 +78,7 @@ private:
         QSignalSpy removed;
         QSignalSpy reset;
     };
-    // A search transition the way SearchSessionManager drives it today.
+    // A search transition the way SearchPipeline.qml drives it today.
     void startSearchSeparately()
     {
         m_filter.setFilterCategory(QString());

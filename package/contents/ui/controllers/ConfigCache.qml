@@ -8,10 +8,9 @@
     types are explicit, and tests can swap `source` for a plain
     QObject stub without touching the consumers.
 
-    Writes still go directly through Plasmoid.configuration — they
-    happen in a handful of spots (recents, launchCounts,
-    the migration flags) and centralising them belongs in a separate
-    pass.
+    Nothing here writes: launch state (recents, launch counts, hidden
+    apps) is kept by LaunchStateStore in C++, and the settings pages
+    write their own keys.
 */
 
 import QtQuick

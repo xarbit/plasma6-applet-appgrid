@@ -52,10 +52,9 @@ Item {
     // Null on distro packages, which have no update checker.
     readonly property var updateChecker: plasmoidBridge && plasmoidBridge.isUniversalBuild ? plasmoidBridge.updateChecker : null
 
-    // Read-write handle to Plasmoid.configuration. Reads route through
-    // ConfigCache (`config`) below; writes still target this handle directly
-    // for the launch-bookkeeping flush (recents / launchCounts /
-    // hiddenApps).
+    // The settings object (Plasmoid.configuration, or the daemon's). Read
+    // only, through ConfigCache (`config`) below; launch state - recents,
+    // launch counts, hidden apps - is written by LaunchStateStore in C++.
     required property var configuration
 
     // Supplied by the plasmoid root, forwarded to the prefix views (`i:`). A
