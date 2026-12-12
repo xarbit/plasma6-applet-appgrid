@@ -86,4 +86,27 @@ TestCase {
         nav.handleArrow(key(Qt.Key_Down, Qt.ShiftModifier))
         compare(extended.length, 1, "the first landing doesn't extend")
     }
+
+    // Typing from a focused grid: control characters (Backspace, Delete) and
+    // Ctrl/Alt are not text; Shift and keypad digits are.
+    TextInput { id: fieldStub }
+
+    function test_forwardTyping_data() {
+        return [
+            { tag: "letter", text: "f", mods: 0, out: "f" },
+            { tag: "shifted", text: "F", mods: Qt.ShiftModifier, out: "F" },
+            { tag: "keypad digit", text: "5", mods: Qt.KeypadModifier, out: "5" },
+            { tag: "backspace", text: "\b", mods: 0, out: "" },
+            { tag: "delete", text: "\x7f", mods: 0, out: "" },
+            { tag: "ctrl", text: "a", mods: Qt.ControlModifier, out: "" },
+        ]
+    }
+
+    function test_forwardTyping(data) {
+        fieldStub.text = ""
+        var nav = make({ searchField: fieldStub })
+        var ev = { key: 0, text: data.text, modifiers: data.mods, accepted: false }
+        compare(nav.forwardTyping(ev), data.out.length > 0)
+        compare(fieldStub.text, data.out)
+    }
 }

@@ -68,11 +68,14 @@ QtObject {
     }
 
     // Redirect a printable keystroke to the search field (type anywhere to
-    // search). Control chars (Enter / Esc / Tab / Backspace, < 0x20) and modified
-    // keys are left for the specific handlers. Returns true when it forwarded.
+    // search). Control chars (Enter / Esc / Tab / Backspace below 0x20, Delete
+    // 0x7f) and Ctrl / Alt / Meta keys are left for the specific handlers;
+    // Shift and keypad keys still type ("F", keypad digits). Returns true when
+    // it forwarded.
     function forwardTyping(event) {
-        if (!searchField || event.modifiers || event.text.length === 0
-                || event.text.charCodeAt(0) < 0x20)
+        const shiftOrKeypad = Qt.ShiftModifier | Qt.KeypadModifier
+        if (!searchField || (event.modifiers & ~shiftOrKeypad) || event.text.length === 0
+                || event.text.charCodeAt(0) < 0x20 || event.text.charCodeAt(0) === 0x7f)
             return false
         searchField.forceActiveFocus()
         searchField.text += event.text
