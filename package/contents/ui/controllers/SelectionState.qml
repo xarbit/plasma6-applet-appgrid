@@ -145,8 +145,8 @@ Item {
     // Drive an arrow-key navigation step that may double as a Shift-extend
     // of the selection. With Shift held: anchor is fixed (set lazily from
     // the pre-move cursor), the caller's `moveFn` advances the cursor, and
-    // the new cursor index extends the range. Without Shift: selection
-    // collapses and the cursor moves. Callers stay terse:
+    // the new cursor index extends the range. Without Shift: the cursor
+    // moves and the selection stays. Callers stay terse:
     //
     //     selection.extendOrMove(event,
     //         function() { moveCurrentIndexDown() },

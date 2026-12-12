@@ -70,8 +70,9 @@ struct Layout {
 // Mutations — each returns a new layout to be reconcile()d by the caller. A bad
 // argument (unknown folder, identical sids) returns @p in unchanged.
 [[nodiscard]] Layout createFolder(const Layout &in, const QString &sidA, const QString &sidB, const QString &name);
-// Group two or more members (deduplicated) into a new folder anchored at the
-// first member's slot. Fewer than two distinct members returns @p in unchanged.
+// Group @p members (deduplicated) into a new folder anchored at the first
+// member's slot. One member or none makes a one-member or empty folder, as
+// createEmptyFolder relies on.
 [[nodiscard]] Layout createFolderWith(const Layout &in, const QStringList &members, const QString &name);
 [[nodiscard]] Layout addToFolder(const Layout &in, const QString &folderId, const QString &sid);
 [[nodiscard]] Layout removeFromFolder(const Layout &in, const QString &folderId, const QString &sid);
