@@ -8,6 +8,7 @@
     SourceIndex).
 */
 
+#include <QSignalSpy>
 #include <QStringListModel>
 #include <QTest>
 
@@ -87,6 +88,7 @@ private Q_SLOTS:
     void runnerActionsEmptyForAppRow();
     void runnerActionsEmptyForOutOfRangeRow();
     void runnerActionsUnwrapsAndSkipsEmpty();
+    void inPlaceRunnerUpdateIsAnnounced();
 
 private:
     StubAppModel m_appSource;
@@ -325,6 +327,30 @@ void TestUnifiedSearch::runnerActionsUnwrapsAndSkipsEmpty()
     // The count role mirrors the unwrap, also skipping the empty action.
     QCOMPARE(m_unified.data(m_unified.index(0, 0),
                             UnifiedSearchModel::RunnerActionsCountRole).toInt(), 1);
+}
+
+// KRunner replaces a category's matches in place (dataChanged, no reset)
+// when a runner re-delivers the same number of results. The list must be
+// told, or it keeps showing the old text while the row already launches the
+// new match.
+void TestUnifiedSearch::inPlaceRunnerUpdateIsAnnounced()
+{
+    m_appSource.setApps({
+        {QStringLiteral("App1"), {}, {}, {}, {}, QStringLiteral("a1"), {}, {}, {}},
+        {QStringLiteral("App2"), {}, {}, {}, {}, QStringLiteral("a2"), {}, {}, {}},
+    });
+    m_runnerSource.setStringList({QStringLiteral("Old result")});
+    QCoreApplication::processEvents(); // the queued reset
+
+    QSignalSpy changed(&m_unified, &QAbstractItemModel::dataChanged);
+    QVERIFY(m_runnerSource.setData(m_runnerSource.index(0), QStringLiteral("New result")));
+
+    QVERIFY(changed.count() >= 1);
+    const auto args = changed.constLast();
+    const int first = args.at(0).value<QModelIndex>().row();
+    const int last = args.at(1).value<QModelIndex>().row();
+    QVERIFY2(first <= 2 && last >= 2, "covers the runner row after the two apps");
+    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::NameRole).toString(), QStringLiteral("New result"));
 }
 
 QTEST_MAIN(TestUnifiedSearch)
