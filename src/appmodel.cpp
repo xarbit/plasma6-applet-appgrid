@@ -388,6 +388,11 @@ QStringList AppModel::favoritesOutsideMenu() const
 {
     QStringList ids;
     for (const QString &storageId : m_favoriteApps) {
+        // A file favourite (a path or URL) is no app; KService would read the file itself as a
+        // desktop entry (a PDF, parsed line by line, on every favourites change).
+        if (storageId.startsWith(QLatin1Char('/')) || storageId.contains(QStringLiteral("://"))) {
+            continue;
+        }
         if (!m_placed.contains(storageId) && !ids.contains(storageId) && KService::serviceByStorageId(storageId)) {
             ids.append(storageId);
         }
