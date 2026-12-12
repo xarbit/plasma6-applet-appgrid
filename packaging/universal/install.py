@@ -299,9 +299,16 @@ def plasma_present() -> bool:
     return shutil.which("plasmashell") is not None
 
 
+# ldd's report of a library that is present but older than the binary needs,
+# e.g. a Qt 6.12 build on Qt 6.11: "/lib64/libQt6Core.so.6: version
+# `Qt_6.12' not found (required by ...)". It would not load.
+LDD_VERSION_RE = re.compile(r"(\S+): version [`']([^']+)' not found")
+
+
 def unresolved_dependencies() -> list[str]:
     """ldd each bundled .so and the `appgrid` launcher binary; return libs
-    the dynamic linker can't resolve."""
+    the dynamic linker can't resolve, or can only resolve in a version older
+    than the build needs (listed as "libQt6Core.so.6 (Qt_6.12)")."""
     if not shutil.which("ldd"):
         return []
 
@@ -309,16 +316,19 @@ def unresolved_dependencies() -> list[str]:
     binaries = [*PAYLOAD_DIR.rglob("*.so"), *(PAYLOAD_DIR / "bin").glob("*")]
     for so in binaries:
         try:
-            out = subprocess.run(["ldd", str(so)], capture_output=True,
-                                 text=True, check=False).stdout
+            result = subprocess.run(["ldd", str(so)], capture_output=True,
+                                    text=True, check=False)
         except OSError:
             continue
+        out = result.stdout + "\n" + result.stderr
         for line in out.splitlines():
             line = line.strip()
             if "=> not found" in line:
                 lib = line.split("=>")[0].strip()
                 if lib:
                     missing.add(lib)
+            elif (m := LDD_VERSION_RE.search(line)):
+                missing.add(f"{Path(m.group(1)).name} ({m.group(2)})")
     return sorted(missing)
 
 
@@ -592,6 +602,11 @@ def main() -> int:
         for lib in missing_libs:
             info(f"  - {lib}")
         info()
+        if any("(" in lib for lib in missing_libs):
+            info("An entry with a version in brackets is installed, but older than")
+            info("this package was built against: update your system, or use your")
+            info("distro's own AppGrid package.")
+            info()
         pkgs = table.get("packages", [])
         if "install" in table:
             cmd = table["install"].format(packages=" ".join(pkgs))

@@ -110,16 +110,18 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Build and package
-        # 2.0 requires Plasma 6.8 (libPlasma SONAME 8). Fedora rawhide is the
-        # only Fedora shipping it yet; move to the first stable Fedora that
-        # does. (1.9.x builds a second, SONAME 7 payload on fedora:42.)
+        # 2.0 requires Plasma 6.8 (libPlasma SONAME 8). Built on Fedora 44
+        # (Plasma 6.8, Qt 6.11), the oldest Qt Plasma 6.8 allows: a Qt module
+        # refuses to load on a Qt older than the one it was built against
+        # (qt_version_tag), so a rawhide build (Qt 6.12) did not load on
+        # Fedora 44. (1.9.x builds a second, SONAME 7 payload on fedora:42.)
         run: |
           docker run --rm --platform ${{ matrix.platform }} \
             -v ${{ github.workspace }}:/workspace \
             -e APP_VERSION="${APP_VERSION}" \
             -e BUILD_TYPE="${BUILD_TYPE}" \
             -e ARCH="${{ matrix.arch }}" \
-            fedora:rawhide bash -c '
+            fedora:44 bash -c '
               set -e
               dnf clean all
               dnf makecache --refresh
