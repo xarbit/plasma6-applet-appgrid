@@ -70,6 +70,26 @@ private Q_SLOTS:
         QDir(m_applications).removeRecursively();
     }
 
+    // Same harness, a listing rule: Exec is optional for a D-Bus activatable
+    // entry (Desktop Entry Spec), so such an app is listed.
+    void dbusActivatableAppWithoutExecIsListed()
+    {
+        QTest::qSleep(1100); // KSycoca compares directory times to the second
+        QFile file(m_applications + QStringLiteral("/appgrid-category-dbus.desktop"));
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write("[Desktop Entry]\nType=Application\nName=DBus Only\nDBusActivatable=true\nCategories=Utility;\n");
+        file.close();
+        QTRY_VERIFY(installed(QStringLiteral("appgrid-category-dbus.desktop")));
+        AppModel apps;
+        QVERIFY(QMetaObject::invokeMethod(&apps, "reload"));
+        bool found = false;
+        for (int row = 0; row < apps.rowCount(); ++row) {
+            found = found || apps.index(row).data(AppModel::StorageIdRole).toString() == QStringLiteral("appgrid-category-dbus.desktop");
+        }
+        QVERIFY(found);
+        QFile::remove(file.fileName());
+    }
+
     void aNewCategoryIsAnnounced()
     {
         AppModel apps;

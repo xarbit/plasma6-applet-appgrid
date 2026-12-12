@@ -210,7 +210,12 @@ void AppModel::loadApplications()
         if (!service->isApplication()) {
             return std::nullopt;
         }
-        if (service->noDisplay() || service->exec().isEmpty()) {
+        if (service->noDisplay()) {
+            return std::nullopt;
+        }
+        // Exec is optional for a D-Bus activatable entry (Desktop Entry Spec);
+        // KIO::ApplicationLauncherJob activates it over D-Bus.
+        if (service->exec().isEmpty() && !service->property<bool>(QStringLiteral("DBusActivatable"))) {
             return std::nullopt;
         }
 
