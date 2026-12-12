@@ -125,8 +125,9 @@ other patch:
   CI round-trip:
   ```sh
   cmake --preset ci && cmake --build --preset ci
-  # clang-tidy: strip the gcc-only flag clang doesn't grok, then run
-  sed -i 's/-mno-direct-extern-access//g' build-ci/compile_commands.json
+  # clang-tidy: strip the gcc-only flags clang doesn't grok (a gcc
+  # build adds both; CI builds with clang), then run
+  sed -i -e 's/-mno-direct-extern-access//g' -e 's/-Wlogical-op//g' build-ci/compile_commands.json
   run-clang-tidy -p build-ci -quiet -warnings-as-errors='*' 'src/.*\.cpp'
   ctest --preset ci
   ```
