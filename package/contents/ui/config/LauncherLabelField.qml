@@ -33,9 +33,11 @@ Kirigami.ActionTextField {
     rightActions: Kirigami.Action {
         icon.name: "edit-clear"
         visible: field.text.length > 0
-        // Clear the field itself: once the user has typed, its text no longer
-        // follows the stored value, so clearing only the setting left the old
-        // text shown (and written back on the next keystroke).
-        onTriggered: field.text = ""
+        // Clear the field itself, with clear(): the stored value need not notify
+        // (the host re-reads via revision), so setting only it left the old text
+        // shown. clear() edits the text like typing does, so onTextChanged saves
+        // "" and the binding stays - assigning text would break it, and a later
+        // revert or load-defaults would no longer reach the field.
+        onTriggered: field.clear()
     }
 }
