@@ -108,8 +108,10 @@ the prior manifest, detects the transition (upgrade / reinstall
 / downgrade), removes any files the previous version shipped
 that this version no longer ships, then writes the new payload.
 
-Your AppGrid settings live in ~/.config/plasmashell-appletsrc
-and are not touched by install or uninstall.
+Your AppGrid settings live in ~/.config/appgridrc (the launcher,
+and with it the Center widget) and ~/.config/plasma-org.kde.
+plasma.desktop-appletsrc (the Panel widget), and are not touched
+by install or uninstall.
 
 ----------------------------------------------------------------
  Uninstall
@@ -120,10 +122,10 @@ and are not touched by install or uninstall.
 Reads ~/.local/share/appgrid/MANIFEST and removes only the files
 listed there. Prunes empty AppGrid-specific directories. The
 plasma-workspace env script and the autostart entry are
-removed too. Your plasmoid
-configuration in plasmashell-appletsrc is left alone — remove
-the AppGrid widget from your panel/desktop first if you want a
-fully clean state.
+removed too. Your settings (~/.config/appgridrc, and the widget
+in plasma-org.kde.plasma.desktop-appletsrc) are left alone —
+remove the AppGrid widget from your panel/desktop first, and
+delete appgridrc, if you want a fully clean state.
 
 ----------------------------------------------------------------
  Flags
