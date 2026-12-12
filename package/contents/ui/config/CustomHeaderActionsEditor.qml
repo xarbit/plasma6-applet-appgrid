@@ -124,6 +124,7 @@ ColumnLayout {
                             Layout.fillWidth: true
                             text: actionRow.label
                             placeholderText: i18nd("dev.xarbit.appgrid", "Label")
+                            Accessible.name: placeholderText // a placeholder is no label
                             onTextEdited: root._set(actionRow.index, "label", text)
                         }
                         QQC2.ToolButton {
@@ -145,6 +146,7 @@ ColumnLayout {
                             Layout.fillWidth: true
                             text: actionRow.command
                             placeholderText: i18nd("dev.xarbit.appgrid", "Command, e.g. systemctl --user restart plasma-plasmashell")
+                            Accessible.name: i18nd("dev.xarbit.appgrid", "Command") // a placeholder is no label
                             onTextEdited: root._set(actionRow.index, "command", text)
                         }
                         QQC2.CheckBox {

@@ -34,6 +34,10 @@ RowLayout {
             text: root._label[modelData]
             flat: root.current !== modelData
             highlighted: root.current === modelData
+            // One of three, shown only by look: say so to assistive tech.
+            Accessible.role: Accessible.RadioButton
+            Accessible.checkable: true
+            Accessible.checked: root.current === modelData
             onClicked: root.placementChosen(modelData)
         }
     }
