@@ -62,8 +62,8 @@ inviolate tier endpoints).
 KActivities is treated the same way. We do not maintain our own usage
 database alongside the system one — instead AppGrid broadcasts every launch
 via `KActivities::ResourceInstance::notifyAccessed` (so Kickoff / KRunner /
-others see AppGrid as a contributing launcher), and the opt-in search
-frecency tiebreak reads back the system-wide ranking through
+others see AppGrid as a contributing launcher), and the search frecency
+tiebreak (on by default) reads back the system-wide ranking through
 `KActivities::Stats::ResultModel`. One source of truth, shared with every
 other Plasma launcher.
 
@@ -137,7 +137,7 @@ Order, top to bottom:
 2. **Launch count** (or frecency — see below) — higher count first.
 3. **Alphabetical** — `QString::localeAwareCompare`.
 
-## Frecency option (opt-in)
+## Frecency option (on by default)
 
 The Search config offers *"Prefer frequently-used apps in search results
 (KActivities)"*. When on, `FrecencyProvider` runs a
