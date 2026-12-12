@@ -38,8 +38,13 @@ function hasPrefix(id) {
 // another app with the same file name.
 function storageIdFromDesktopUrl(url) {
     let path = String(url === undefined || url === null ? "" : url)
-    if (path.startsWith("file://"))
-        path = decodeURIComponent(path.substring(7))
+    if (path.startsWith("file://")) {
+        try {
+            path = decodeURIComponent(path.substring(7))
+        } catch (e) {
+            return "" // a malformed escape: no installed app's path
+        }
+    }
     if (!path.endsWith(".desktop"))
         return ""
     const marker = "/applications/"

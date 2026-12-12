@@ -102,6 +102,10 @@ TestCase {
             { tag: "plain path", url: "/var/lib/flatpak/exports/share/applications/org.x.App.desktop", id: "org.x.App.desktop" },
             { tag: "outside", url: "file:///home/u/Desktop/foo.desktop", id: "" },
             { tag: "not desktop", url: "file:///usr/share/applications/readme.txt", id: "" },
+            // A malformed escape from another program's drag must not throw
+            // and abort the whole drop; it is no installed app.
+            { tag: "bad escape", url: "file:///usr/share/applications/bad%zz.desktop", id: "" },
+            { tag: "trailing percent", url: "file:///usr/share/applications/tail%.desktop", id: "" },
         ]
     }
 
