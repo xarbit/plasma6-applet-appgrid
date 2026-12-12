@@ -261,6 +261,9 @@ RowLayout {
 
     Component.onCompleted: refreshCategories()
     onAppsModelChanged: refreshCategories()
+    // The setting is applied live; nothing else rebuilds the tabs on a
+    // settings change (categoriesChanged fires only when the source changes).
+    onHideEmptyCategoriesChanged: refreshCategories()
     Connections {
         target: categoryBar.appsModel
         function onCategoriesChanged() { categoryBar.refreshCategories() }

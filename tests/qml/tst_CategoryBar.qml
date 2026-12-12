@@ -101,4 +101,28 @@ TestCase {
         bar.resetScroll()
         compare(bar.hoveredTab(), "", "nothing under the pointer")
     }
+
+    // "Hide empty categories" applies as soon as it changes: nothing else
+    // rebuilds the tabs on a settings change (the model's categoriesChanged
+    // only fires when the category source changes, #200).
+    QtObject {
+        id: emptyAwareStub
+        property bool useSystemCategories: false
+        signal categoriesChanged()
+        signal hiddenAppsChanged()
+        function categories() { return ["Games", "Office"] }
+        function nonEmptyCategories() { return ["Games"] }
+        function categoryIcon(name) { return "" }
+        function categoryMenuPath(name) { return "" }
+    }
+
+    function test_hideEmptyCategoriesAppliesAtOnce() {
+        var bar = make()
+        bar.appsModel = emptyAwareStub
+        compare(bar.categoryList, ["Games", "Office"], "empty categories shown")
+        bar.hideEmptyCategories = true
+        compare(bar.categoryList, ["Games"], "and hidden right after the setting changes")
+        bar.hideEmptyCategories = false
+        compare(bar.categoryList, ["Games", "Office"])
+    }
 }
