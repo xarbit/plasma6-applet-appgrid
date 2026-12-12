@@ -175,4 +175,19 @@ TestCase {
         for (var k = 0; k < keysA.length; ++k)
             compare(a.map[keysA[k]], b.map[keysA[k]])
     }
+
+    // A "<" in a menu caption must not open a tag in the underlined text.
+    function test_richTextEscapesTheName() {
+        var r = resolver(["Dev <3 Tools"])
+        compare(r.richTextFor("Dev <3 Tools"), "<u>D</u>ev &lt;3 Tools")
+        compare(r.richTextFor("not assigned <b>"), "not assigned &lt;b&gt;")
+    }
+
+    // "ß" upper-cases to "SS": the underline must still land on the
+    // assigned letter of the original name.
+    function test_indexForIgnoresLengthChangingCase() {
+        var r = resolver(["ßeta"])
+        compare(r.indexFor("ßeta"), 1)
+        compare(r.richTextFor("ßeta"), "ß<u>e</u>ta")
+    }
 }
