@@ -211,14 +211,13 @@ DropArea {
         const pos = mapToItem(gridView.contentItem, drag.x, drag.y)
         let insertAt = gridView.indexAt(pos.x, pos.y)
         for (const url of drag.urls) {
-            let id = url.toString()
-            // Only accept .desktop drops. KAStats can ingest other URLs but
-            // launching a .desktop is the expected favorites use case.
-            if (!id.endsWith(".desktop")) continue
-            // Strip file:// or path prefix; KAStats's normaliser accepts
-            // bare storage IDs (basename) or the prefixed form.
-            const slash = id.lastIndexOf("/")
-            if (slash >= 0) id = id.substring(slash + 1)
+            // Only .desktop files of installed apps: KAStats can ingest
+            // other URLs, but launching an app is what favourites are for.
+            // The storage id comes from the path (a subdirectory is part of
+            // it); a file outside the applications directories is skipped
+            // rather than stored under a base name nothing resolves.
+            const id = FavoriteId.storageIdFromDesktopUrl(url.toString())
+            if (!id) continue
             const prefixed = FavoriteId.toPrefixed(id)
             if (insertAt >= 0) {
                 gridView.sharedFavoritesModel.addFavorite(prefixed, insertAt)

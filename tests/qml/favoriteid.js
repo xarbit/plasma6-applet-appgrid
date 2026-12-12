@@ -29,3 +29,23 @@ function stripPrefix(id) {
 function hasPrefix(id) {
     return typeof id === "string" && id.startsWith(SCHEME)
 }
+
+// The storage id of a dropped .desktop file (a file:// URL or a path), the
+// way KService names it: the path below an applications directory with "/"
+// turned into "-" (applications/kde/foo.desktop -> kde-foo.desktop). Empty
+// for a file outside every applications directory: no installed app has
+// that id, so a favourite made from its base name would be a ghost, or
+// another app with the same file name.
+function storageIdFromDesktopUrl(url) {
+    let path = String(url === undefined || url === null ? "" : url)
+    if (path.startsWith("file://"))
+        path = decodeURIComponent(path.substring(7))
+    if (!path.endsWith(".desktop"))
+        return ""
+    const marker = "/applications/"
+    const at = path.lastIndexOf(marker)
+    if (at < 0)
+        return ""
+    return path.substring(at + marker.length).split("/").join("-")
+}
+
