@@ -121,6 +121,7 @@ TestCase {
         function hideByStorageId(sid) {}
         function unhideApp(sid) {}
         function markAllKnown() {}
+        function reloadDefaultApps() {}
         function launch(i) {}
         function launchByStorageId(sid) { appsModelStub.launchedSids.push(sid) }
     }
@@ -389,5 +390,66 @@ TestCase {
         compare(grid.selectionCount, 0)
         compare(p.consumeEscape(), false, "second Escape is left to close")
         p.destroy()
+    }
+
+    // --- GridWindow (the centered variant's window) ---
+
+    QtObject {
+        id: appletStub
+        property var dragSource: null
+        property bool isDragInFlight: false
+        property bool gridOpen: false
+        property var win: null
+        function closeWindow() { gridOpen = false; if (win) win.closeGrid() }
+        function openWindow() { gridOpen = true; win.showGrid() }
+        function toggle() { if (gridOpen) closeWindow(); else openWindow() }
+    }
+
+    function windowBridge() {
+        return ({
+            isWayland: false,
+            notifyAppLaunched: function(sid) {}, runInTerminal: function(cmd, shell) {},
+            runCommand: function(cmd, shell) {}, runRunnerResult: function(idx) { return false },
+            runRunnerAction: function(idx, actIdx) { return false },
+            runnerSubstitutionText: function(idx) { return "" }, appActions: function(sid) { return [] },
+            launchAppAction: function(sid, actionName) {}, canManageInDiscover: function(sid) { return false },
+            openInDiscover: function(sid) {}, requestDirectoryListing: function(path) {},
+            themeBackgroundCornerRadius: function(imagePath) { return 0 },
+            configureWindow: function(w) {}, updateWindowScreen: function(w, a) {},
+            targetScreenGeometry: function(a) { return ({ x: 0, y: 0, width: 1280, height: 768 }) },
+            setBackgroundEffects: function() {}, setInputRect: function() {},
+            windowDevicePixelRatio: function(w) { return 1 }
+        })
+    }
+
+    // A second toggle while the close animation still plays reopens the
+    // window; the close animation finishing afterwards must not hide it.
+    function test_reopenDuringCloseAnimationStaysOpen() {
+        configStub.openAnimation = 2
+        var c = Qt.createComponent("../../package/contents/ui/views/GridWindow.qml")
+        verify(c.status === Component.Ready, "GridWindow load error: " + c.errorString())
+        var w = c.createObject(testCase, {
+            appletInterface: appletStub, appsModel: appsModelStub, searchModel: searchModelStub,
+            runnerSourceModel: runnerStub, configuration: configStub, plasmoidBridge: windowBridge(),
+            updateChecker: null, favoritesClientInstance: "dev.xarbit.appgrid.favorites.instance-test",
+            sysInfo: ({})
+        })
+        verify(w)
+        appletStub.win = w
+        appletStub.toggle()          // open
+        wait(800)
+        verify(w.visible, "open")
+        appletStub.toggle()          // close: the animation starts
+        wait(20)
+        appletStub.toggle()          // reopen while it plays
+        wait(1200)
+        verify(appletStub.gridOpen, "the applet thinks it is open")
+        verify(w.visible, "and the window is shown")
+        appletStub.toggle()
+        wait(800)
+        verify(!w.visible, "the next toggle closes it")
+        appletStub.win = null
+        w.destroy()
+        configStub.openAnimation = 0
     }
 }

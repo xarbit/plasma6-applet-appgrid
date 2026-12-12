@@ -172,6 +172,11 @@ Window {
                     panel.shakeAllIcons()
             })
             item.closeFinished.connect(function() {
+                // A close animation overtaken by a reopen (showGrid() ran
+                // while it played) must not unmap the window it reopened.
+                if (!root._closing)
+                    return
+                root._closing = false
                 root._unmapAfterClose()
                 panel.opacity = 0.0
                 dimOverlay.opacity = 0.0
@@ -207,7 +212,12 @@ Window {
         onTriggered: closeOnDeactivate = true
     }
 
+    // True while the close animation runs; showGrid() clears it.
+    property bool _closing: false
+
     function showGrid() {
+        _closing = false
+        dimFadeOut.stop()
         // Reopened while still holding focus after a launch: the window is
         // mapped already, just show it again.
         _holdFocusOnClose = false
@@ -287,6 +297,9 @@ Window {
         panel.resetOnClose()
         root.plasmoidBridge.setBackgroundEffects(root, false, false, 0, 0, 0, 0, 0, false)
         if (animationsEnabled && animStyle !== 0 && animLoader.item) {
+            if (_closing)
+                return // a second close during the animation: let it finish
+            _closing = true
             dimFadeOut.start()
             animLoader.item.close()
         } else {
