@@ -150,6 +150,11 @@ TestCase {
         compare(GridNav.moveCursor({ recent: -1, grid: 0 }, Qt.Key_Down, g), { recent: -1, grid: 2, exit: false })
         compare(GridNav.moveCursor({ recent: -1, grid: 3 }, Qt.Key_Up, g), { recent: -1, grid: 1, exit: false })
         compare(GridNav.moveCursor({ recent: -1, grid: 1 }, Qt.Key_Up, g).exit, true)
+        // A -1 on Down (no row below) keeps the cursor where it is.
+        const none = function(grid, down) { return -1 }
+        compare(GridNav.moveCursor({ recent: -1, grid: 8 }, Qt.Key_Down,
+                                   { recentCount: 0, gridCount: 12, columns: 6, mirrored: false, verticalTarget: none }),
+                { recent: -1, grid: 8, exit: false })
     }
 
     // What types into the search field: Shift and keypad do (it was dropped

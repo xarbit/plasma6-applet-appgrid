@@ -25,8 +25,6 @@ function plainAsRich(text) {
     return escaped.length > 0 ? "<span>" + escaped.replace(/\n/g, "<br>") + "</span>" : ""
 }
 
-// Whether typed text runs right to left: its first strong character is
-// Hebrew, Arabic, Syriac, Thaana, N'Ko or another RTL script.
 // For menu items: PlasmaComponents.MenuItem has no textFormat (AutoText) and
 // reads "&" as a mnemonic marker, which breaks escape(). A word joiner
 // (U+2060, zero width) after every "<" keeps Qt from seeing a tag, so the
@@ -35,11 +33,15 @@ function neutralize(text) {
     return String(text === undefined || text === null ? "" : text).replace(/</g, "<\u2060")
 }
 
+// Whether typed text runs right to left: its first strong character is
+// Hebrew, Arabic, Syriac, Thaana, N'Ko or another RTL script - also one past
+// U+FFFF (Adlam, Hanifi Rohingya, ...), read by code point, not UTF-16 unit.
 function isRightToLeft(text) {
     const s = String(text === undefined || text === null ? "" : text)
-    for (let i = 0; i < s.length; ++i) {
-        const c = s.charCodeAt(i)
-        if ((c >= 0x0590 && c <= 0x08FF) || (c >= 0xFB1D && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF))
+    for (const ch of s) {
+        const c = ch.codePointAt(0)
+        if ((c >= 0x0590 && c <= 0x08FF) || (c >= 0xFB1D && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF)
+                || (c >= 0x10800 && c <= 0x10FFF) || (c >= 0x1E800 && c <= 0x1EFFF))
             return true
         if ((c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A) || c >= 0xC0)
             return false // a strong left-to-right letter came first

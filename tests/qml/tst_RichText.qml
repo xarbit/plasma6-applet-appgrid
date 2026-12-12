@@ -54,6 +54,8 @@ TestCase {
             { tag: "digits then hebrew", text: "12 \u05D4", rtl: true },
             { tag: "latin then hebrew", text: "a \u05D4", rtl: false },
             { tag: "empty", text: "", rtl: false },
+            { tag: "adlam (past U+FFFF)", text: "\uD83A\uDD00\uD83A\uDD01", rtl: true },
+            { tag: "latin past U+FFFF first", text: "\uD835\uDC00 \u05D4", rtl: false },
         ]
     }
 

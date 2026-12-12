@@ -107,8 +107,12 @@ function moveCursor(cursor, key, geometry) {
                 return result(-1, gridLandingFromRecents(recent, columns, gridCount))
             return result(recent, -1)
         }
-        if (vertical)
-            return result(-1, vertical(grid, true))
+        if (vertical) {
+            // -1 means "leaves the grid", which Down cannot: stay put, as
+            // the flat path does at the last row.
+            const below = vertical(grid, true)
+            return result(-1, below >= 0 ? below : grid)
+        }
         return result(-1, grid + columns < gridCount ? grid + columns : grid)
     }
 
