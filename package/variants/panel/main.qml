@@ -51,7 +51,24 @@ PlasmoidItem {
             formFactor: Plasmoid.formFactor
             title: Plasmoid.title
             configuration: Plasmoid.configuration
-            onActivated: Plasmoid.activated()
+            // Plasma's own launchers (DefaultCompactRepresentation, Kickoff,
+            // Kicker) toggle from the state at press time: the press can
+            // close the popup (it loses focus) before the click arrives, and
+            // toggling then would open it straight again.
+            property bool _expandedAtPress: false
+            property bool _pressPending: false
+            onPressed: {
+                _expandedAtPress = appgrid.expanded
+                _pressPending = true
+            }
+            onActivated: {
+                if (_pressPending) {
+                    _pressPending = false
+                    appgrid.expanded = !_expandedAtPress
+                } else {
+                    Plasmoid.activated() // keyboard
+                }
+            }
         }
     }
 

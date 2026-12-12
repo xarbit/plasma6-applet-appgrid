@@ -34,6 +34,8 @@ Item {
     property bool preloadOnHover: false
 
     signal activated()
+    // A mouse press on the button, before the click that activates it.
+    signal pressed()
     signal preloadRequested()
 
     readonly property bool vertical: (root.formFactor === PlasmaCore.Types.Vertical)
@@ -151,6 +153,7 @@ Item {
             }
         }
 
+        onPressed: root.pressed()
         onClicked: root.activated()
     }
 }
