@@ -176,7 +176,11 @@ Item {
         const sids = sidList()
         for (let i = 0; i < sids.length; ++i) {
             const a = appsModel.getByStorageId(sids[i])
-            if (a && a.desktopFile) urls.push("file://" + a.desktopFile)
+            // Percent-encode each segment: "#", "?" and "%" in a file name
+            // (Wine and Steam entries carry program titles) would otherwise
+            // start a fragment or query and name another file.
+            if (a && a.desktopFile)
+                urls.push("file://" + a.desktopFile.split("/").map(encodeURIComponent).join("/"))
         }
         return urls
     }

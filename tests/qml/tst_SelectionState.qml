@@ -289,4 +289,16 @@ TestCase {
         compare(s.desktopFileUrls(null), [])
         compare(s.iconNames(null), [])
     }
+
+    // A "#", "?" or "%" in a .desktop file name must survive as part of the
+    // path, not start a fragment or query.
+    function test_desktopFileUrlsEncodeSpecialCharacters() {
+        var s = makeSelection(1)
+        var model = { getByStorageId: function(sid) {
+            return { desktopFile: "/apps/wine/C# Tool?v=100%.desktop" } } }
+        s.toggleAt(0)
+        var urls = s.desktopFileUrls(model)
+        compare(urls.length, 1)
+        compare(urls[0], "file:///apps/wine/C%23%20Tool%3Fv%3D100%25.desktop")
+    }
 }

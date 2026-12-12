@@ -331,7 +331,7 @@ Item {
     // of text/uri-list requires QUrl values (not strings), so we bind once
     // here so QML does the string → url conversion at the property boundary.
     readonly property url desktopFileUrl: root.desktopFile.length > 0
-        ? "file://" + root.desktopFile : ""
+        ? "file://" + root.desktopFile.split("/").map(encodeURIComponent).join("/") : ""
 
     // -- Drag handler for favorites reordering and external drag-out --
     // A DragHandler on this delegate activates the shared DragSource (see
