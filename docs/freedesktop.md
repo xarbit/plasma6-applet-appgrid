@@ -19,7 +19,7 @@ freedesktop / XDG specs. Reflects the code in `src/appmodel.cpp`,
 | `.desktop` **Actions** (jumplist) | Surfaced in the right-click context menu. Each action is launched via `KIO::ApplicationLauncherJob`. |
 | [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) | Config lives in Plasma's standard `$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc`. Icon cache, recent-apps, launch-counts: all under Plasma's per-user state. No bespoke paths. |
 | [AppStream](https://specifications.freedesktop.org/appstream-spec/latest/) | "Manage in Discover" opens `appstream://<component-id>`. The component id is resolved from the `.desktop` file via `AppStreamResolver` (`src/appstreamresolver.cpp`), which wraps a shared `AppStream::Pool`. The matching Discover backend is picked by `DiscoverBackends` (`src/discoverbackends.cpp`) from the app's install source. |
-| `mimeapps.list` defaults | The grid's *Default app* tier-promotion (browser, mail, etc.) reads `~/.config/mimeapps.list` + system `mimeapps.list` (parsed by `PluginHelpers::loadMimeAppsDefaults`) to identify each mime's chosen default, then nudges those apps up within the same relevance tier. |
+| `mimeapps.list` defaults | The grid's *Default app* tier-promotion (browser, mail, etc.) reads every `mimeapps.list` the XDG mime-apps spec names — config and data dirs, user and system, each with the desktop-specific `kde-mimeapps.list` that plasma-desktop ships its defaults in (parsed by `PluginHelpers::loadMimeAppsDefaults`) to identify each mime's chosen default, then nudges those apps up within the same relevance tier. |
 
 ## Intentionally not surfaced
 

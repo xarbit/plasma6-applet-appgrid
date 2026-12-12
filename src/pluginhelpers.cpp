@@ -165,13 +165,26 @@ void forEachIniEntry(const QString &contents, const QLatin1String &sectionHeader
     }
 }
 
-// The mimeapps.list files in XDG precedence (user first, then system).
+// Every mimeapps.list the XDG mime-apps spec names, in its precedence order:
+// $XDG_CONFIG_HOME, $XDG_CONFIG_DIRS, then $XDG_DATA_HOME/applications and
+// $XDG_DATA_DIRS/applications, each with the desktop-specific
+// kde-mimeapps.list first. plasma-desktop ships its defaults as
+// /usr/share/applications/kde-mimeapps.list. The callers merge them as a set.
 QStringList mimeAppsListPaths()
 {
-    return {
-        QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + QStringLiteral("/mimeapps.list"),
-        QStringLiteral("/usr/share/applications/mimeapps.list"),
-    };
+    static const QStringList names = {QStringLiteral("kde-mimeapps.list"), QStringLiteral("mimeapps.list")};
+    QStringList paths;
+    for (const auto &dir : QStandardPaths::standardLocations(QStandardPaths::GenericConfigLocation)) {
+        for (const auto &name : names) {
+            paths << dir + QLatin1Char('/') + name;
+        }
+    }
+    for (const auto &dir : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation)) {
+        for (const auto &name : names) {
+            paths << dir + QStringLiteral("/applications/") + name;
+        }
+    }
+    return paths;
 }
 
 // Run @p parser over every mimeapps.list and merge the de-duplicated result.

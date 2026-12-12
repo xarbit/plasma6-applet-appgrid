@@ -12,7 +12,10 @@
 
 #include <QList>
 #include <QTemporaryDir>
+#include <QDir>
+#include <QFile>
 #include <QProcess>
+#include <QStandardPaths>
 #include <QTest>
 #include <QUrl>
 #include <QVariantMap>
@@ -353,6 +356,35 @@ private Q_SLOTS:
         auto cfg = KSharedConfig::openConfig(dir.filePath(QStringLiteral("empty")), KConfig::SimpleConfig);
         QVERIFY(readRunnerFavorites(cfg).isEmpty()); // group/key absent
         QVERIFY(readRunnerFavorites(KSharedConfig::Ptr()).isEmpty()); // null config
+    }
+
+    // Defaults come from every mimeapps.list the XDG spec names, including
+    // the desktop-specific kde-mimeapps.list: plasma-desktop ships its
+    // defaults as /usr/share/applications/kde-mimeapps.list, and a user's
+    // own may sit in ~/.local/share/applications or $XDG_CONFIG_DIRS.
+    void loadMimeAppsDefaults_readsEveryXdgList()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
+        const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        QVERIFY(QDir().mkpath(data));
+        QVERIFY(QDir().mkpath(config));
+        const auto write = [](const QString &path, const QByteArray &id) {
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write("[Default Applications]\nx-appgrid/test-" + id + "=appgrid-" + id + ".desktop\n");
+        };
+        write(data + QStringLiteral("/kde-mimeapps.list"), "datakde");
+        write(data + QStringLiteral("/mimeapps.list"), "data");
+        write(config + QStringLiteral("/kde-mimeapps.list"), "configkde");
+        const QStringList ids = PluginHelpers::loadMimeAppsDefaults();
+        QFile::remove(data + QStringLiteral("/kde-mimeapps.list"));
+        QFile::remove(data + QStringLiteral("/mimeapps.list"));
+        QFile::remove(config + QStringLiteral("/kde-mimeapps.list"));
+        QStandardPaths::setTestModeEnabled(false);
+        QVERIFY2(ids.contains(QStringLiteral("appgrid-datakde.desktop")), qPrintable(ids.join(u',')));
+        QVERIFY(ids.contains(QStringLiteral("appgrid-data.desktop")));
+        QVERIFY(ids.contains(QStringLiteral("appgrid-configkde.desktop")));
     }
 };
 
