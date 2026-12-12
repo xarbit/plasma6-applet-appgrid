@@ -15,6 +15,10 @@ KCM.SimpleKCM {
     id: page
 
     property var cfg_headerActions: Plasmoid.configuration.headerActions
+    // A layout saved here is the user's choice: mark the one-shot legacy
+    // migration done, or a widget whose popup was never built yet (where the
+    // migration runs) would replace it on first open.
+    property bool cfg_headerActionsMigrated: Plasmoid.configuration.headerActionsMigrated
     property alias cfg_showActionLabels: showActionLabels.checked
     property alias cfg_hideMenuButtonLabel: hideMenuButtonLabel.checked
 
@@ -29,7 +33,10 @@ KCM.SimpleKCM {
             Layout.minimumWidth: Kirigami.Units.gridUnit * 18
             actions: page.cfg_headerActions
             universalBuild: Plasmoid.isUniversalBuild
-            onEdited: newList => page.cfg_headerActions = newList
+            onEdited: newList => {
+                page.cfg_headerActions = newList
+                page.cfg_headerActionsMigrated = true
+            }
         }
 
         QQC2.Label {
