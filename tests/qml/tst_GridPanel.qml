@@ -23,6 +23,17 @@ TestCase {
     // GridPanel's single ConfigCache resolves every setting it reads.
     QtObject {
         id: configStub
+        // Every key ConfigCache reads, at the schema's defaults (main.xml): a
+        // missing one reads undefined and lands on false/0, which hid that
+        // favourite folders ship on.
+        property bool reduceGridSpacing: false
+        property bool openCategoryOnHover: false
+        property int categoryBarDisplay: 0
+        property bool favoriteFoldersEnabled: true
+        property bool categoryFoldersEnabled: false
+        property bool enableActivities: false
+        property var customHeaderActions: []
+        property string menuButtonIcon: ""
         property string icon: ""
         property bool useCustomButtonImage: false
         property url customButtonImage: ""
