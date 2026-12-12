@@ -344,28 +344,26 @@ void AppGridFavoritesModel::addFavorite(const QString &id, int index)
     if (alreadyStored) {
         return;
     }
-    if (index >= 0) {
-        // linkToActivity is asynchronous; place the row once it surfaces. Watch
-        // the model the link targets (not the member, which initForClient may
-        // swap) and act only on the batch that actually carries this resource,
-        // then disconnect — so racing adds don't each fire on the first insert.
-        auto *model = m_results;
-        // @p index is a row of this (filtered) model; setResultPosition orders
-        // the underlying store, so place by the source position of that row -
-        // hidden favourites would otherwise skew it.
-        const int position = index < rowCount() ? mapToSource(this->index(index, 0)).row() : (model ? model->rowCount() : index);
-        const auto connection = std::make_shared<QMetaObject::Connection>();
-        *connection =
-            connect(model, &QAbstractItemModel::rowsInserted, this, [model, resource, position, connection](const QModelIndex &, int first, int last) {
-                for (int row = first; row <= last; ++row) {
-                    if (model->index(row, 0).data(KAStats::ResultModel::ResourceRole).toString() == resource) {
-                        model->setResultPosition(resource, position);
-                        QObject::disconnect(*connection);
-                        return;
-                    }
-                }
-            });
-    }
+    // linkToActivity is asynchronous; place the row once it surfaces - always:
+    // the store puts an unplaced new link first, so -1 must place it last.
+    // Watch the model the link targets (not the member, which initForClient may
+    // swap) and act only on the batch that actually carries this resource, then
+    // disconnect - so racing adds don't each fire on the first insert.
+    auto *model = m_results;
+    // @p index is a row of this (filtered) model; setResultPosition orders the
+    // underlying store, so place by the source position of that row - hidden
+    // favourites would otherwise skew it.
+    const int position = index >= 0 && index < rowCount() ? mapToSource(this->index(index, 0)).row() : model->rowCount();
+    const auto connection = std::make_shared<QMetaObject::Connection>();
+    *connection = connect(model, &QAbstractItemModel::rowsInserted, this, [model, resource, position, connection](const QModelIndex &, int first, int last) {
+        for (int row = first; row <= last; ++row) {
+            if (model->index(row, 0).data(KAStats::ResultModel::ResourceRole).toString() == resource) {
+                model->setResultPosition(resource, position);
+                QObject::disconnect(*connection);
+                return;
+            }
+        }
+    });
     m_results->linkToActivity(urlForId(resource), KASTerms::Activity(kActivityGlobal), KASTerms::Agent(agentForResource(resource)));
 }
 
