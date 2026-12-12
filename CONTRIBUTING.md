@@ -21,8 +21,11 @@ cmake --preset release      # see CMakePresets.json for other presets
 cmake --build build
 ```
 
-Install via `makepkg -si` from the bundled `PKGBUILD`, or to a user prefix
-(no system paths touched) with `cmake --install build --prefix ~/.local`. The
+Install via `makepkg -si` from the bundled `PKGBUILD`, or to a user prefix:
+configure with it, `cmake --preset release -DCMAKE_INSTALL_PREFIX=$HOME/.local`,
+then `cmake --install build`. (A `--prefix` given only at install time moves
+the relative paths but not the absolute ones a /usr configure fixes, such as
+the autostart entry's `/etc/xdg/autostart`.) The
 QML is compiled into the applet `.so` (no loose plasmoid package on disk), so a
 rebuild is needed to pick up QML changes. Then in Plasma: *Add Widgets → AppGrid*.
 
