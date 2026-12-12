@@ -127,6 +127,26 @@ void WindowConfigurator::configurePanelWindow(QWindow *window)
     }
 }
 
+void WindowConfigurator::configureFocusHolder(QWindow *window)
+{
+    if (!window) {
+        return;
+    }
+    enableAlphaChannel(window);
+    // Clicks go through: an empty input region on Wayland.
+    window->setFlag(Qt::WindowTransparentForInput);
+    window->resize(1, 1);
+    if (KWindowSystem::isPlatformWayland()) {
+        auto *layer = LayerShellQt::Window::get(window);
+        layer->setLayer(LayerShellQt::Window::LayerTop);
+        layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+        layer->setActivateOnShow(true);
+        layer->setScope(m_layerScope);
+        layer->setExclusiveZone(0);
+        layer->setAnchors(LayerShellQt::Window::AnchorTop);
+    }
+}
+
 void WindowConfigurator::positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, bool useActiveScreen)
 {
     if (!window || !KWindowSystem::isPlatformWayland()) {

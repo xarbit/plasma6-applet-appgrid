@@ -84,8 +84,6 @@ PlasmaCore.Window {
         sysInfoProvider: () => appGridController.systemActions.systemInfo("Standalone")
         onCloseRequested: win.closeWindow()
         onLaunchCloseRequested: win.closeWindowAfterLaunch()
-        // Keys typed while holding focus after a launch must not reach the grid.
-        enabled: !launchFocusHold.running
 
         Component.onCompleted: {
             const ds = dragSourceComponent.createObject(panel)
@@ -112,6 +110,7 @@ PlasmaCore.Window {
     // secondary shortcut); set before resetState / the margin calc so the panel
     // reports its compact height from frame one. Cleared on a normal open.
     function showWindow(compact) {
+        endFocusHold()
         panel.forceCompact = (compact === true)
         appGridWindow.configurePanelWindow(win)
         panel.resetState()
@@ -125,9 +124,15 @@ PlasmaCore.Window {
     }
 
     function closeWindow() {
-        launchFocusHold.stop()
+        endFocusHold()
+        hidePanel()
+    }
+
+    function hidePanel() {
         closeOnDeactivate = false
         deactivateGuard.stop()
+        closeDelay.stop()
+        handOver.stop()
         panel.resetOnClose()
         win.visible = false
     }
@@ -136,10 +141,11 @@ PlasmaCore.Window {
     // after a launch hands focus back to the previously active window; if that
     // app requests a token of its own on focus (Claude Desktop does), ours is no
     // longer the newest and an already-running app we just launched can't raise
-    // itself, it only demands attention (#237). So after a launch keep the
-    // window up, disabled, until it loses focus (normally: the launched app
-    // activated itself) or a second passes. Escape or a toggle still close it
-    // at once.
+    // itself, it only demands attention (#237). Keeping the launcher up until
+    // the app activates looked like a freeze, so focus moves to an invisible
+    // 1x1 holder instead and the launcher vanishes at once; the holder goes
+    // when it loses focus (normally: the launched app activated itself) or a
+    // second passes.
     function closeWindowAfterLaunch() {
         if (!win.active) {
             closeWindow()
@@ -149,13 +155,43 @@ PlasmaCore.Window {
         deactivateGuard.stop()
         closeDelay.stop()
         launchFocusHold.start()
+        focusHolder.visible = true
+        focusHolder.requestActivate()
+        // Hide once the holder has the focus, so it never passes through the
+        // previous window; handOver covers a compositor that never says so.
+        handOver.start()
+    }
+    function endFocusHold() {
+        launchFocusHold.stop()
+        handOver.stop()
+        focusHolder.visible = false
     }
     Timer {
         id: launchFocusHold
         // Long enough for a running app to raise itself or a light app to map
         // its first window; a slower cold start falls back to the old behaviour.
         interval: 1000
-        onTriggered: win.closeWindow()
+        onTriggered: win.endFocusHold()
+    }
+    Timer {
+        id: handOver
+        interval: 150
+        onTriggered: win.hidePanel()
+    }
+    Window {
+        id: focusHolder
+        width: 1
+        height: 1
+        visible: false
+        color: "transparent"
+        flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput
+        Component.onCompleted: appGridWindow.configureFocusHolder(focusHolder)
+        onActiveChanged: {
+            if (active && win.visible)
+                win.hidePanel()
+            else if (!active && launchFocusHold.running && !win.visible)
+                win.endFocusHold()
+        }
     }
 
     // Place on the right screen + center vertically, atomically in C++ (KRunner's
@@ -185,9 +221,7 @@ PlasmaCore.Window {
         onTriggered: if (win.visible && win.closeOnDeactivate && !win._dragInFlight && !win.active) win.closeWindow()
     }
     onActiveChanged: {
-        if (!win.active && launchFocusHold.running)
-            win.closeWindow()
-        else if (win.active)
+        if (win.active)
             closeDelay.stop()
         else if (win.closeOnDeactivate && !win._dragInFlight)
             closeDelay.restart()

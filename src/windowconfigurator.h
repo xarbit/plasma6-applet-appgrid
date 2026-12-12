@@ -33,6 +33,12 @@ public:
      *  carries the theme background and blur. */
     Q_INVOKABLE void configurePanelWindow(QWindow *window);
 
+    /** Configure @p window as the focus holder after a launch: a 1x1,
+     *  fully transparent surface that takes no pointer input but takes the
+     *  keyboard focus when shown, so the launcher can vanish at once while
+     *  focus stays with AppGrid until the launched app activates (#237). */
+    Q_INVOKABLE void configureFocusHolder(QWindow *window);
+
     /** Place the panel surface on the right screen and center it vertically in one
      *  atomic step (KRunner's model): pick the target screen — KWin's active
      *  output when @p useActiveScreen, else the panel icon's screen — set the layer
