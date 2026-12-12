@@ -5,6 +5,8 @@
     AppUrl: adding the applications: scheme to an app id, and only to one.
 */
 
+#include <QFile>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include "appurl.h"
@@ -29,6 +31,30 @@ private Q_SLOTS:
         // A file favourite is stored as a bare path — it must NOT be prefixed,
         // or isFavorite/remove never match the stored row.
         QCOMPARE(toFavoriteId(QStringLiteral("/home/u/pic.png")), QStringLiteral("/home/u/pic.png"));
+    }
+
+    // What the plasmoid's D-Bus pin method accepts: an existing .desktop file
+    // by absolute path, nothing else a caller might send.
+    void isDesktopFile_onlyExistingAbsoluteDesktopFiles()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString app = dir.filePath(QStringLiteral("app.desktop"));
+        QFile file(app);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        const QString other = dir.filePath(QStringLiteral("app.sh"));
+        QFile script(other);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.close();
+
+        QVERIFY(isDesktopFile(app));
+        QVERIFY(!isDesktopFile(other));
+        QVERIFY(!isDesktopFile(dir.filePath(QStringLiteral("gone.desktop"))));
+        QVERIFY(!isDesktopFile(QStringLiteral("app.desktop")));
+        QVERIFY(!isDesktopFile(QStringLiteral("applications:app.desktop")));
+        QVERIFY(!isDesktopFile(dir.path() + QStringLiteral("/sub.desktop/..")));
+        QVERIFY(!isDesktopFile(QString()));
     }
 };
 

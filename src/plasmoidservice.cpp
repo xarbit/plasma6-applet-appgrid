@@ -6,6 +6,7 @@
 #include "plasmoidservice.h"
 
 #include "appgridplugin.h"
+#include "appurl.h"
 
 AppGridPlasmoidService::AppGridPlasmoidService(AppGridPlugin *plugin, QObject *parent)
     : QObject(parent)
@@ -15,6 +16,12 @@ AppGridPlasmoidService::AppGridPlasmoidService(AppGridPlugin *plugin, QObject *p
 
 void AppGridPlasmoidService::requestAddToTaskManager(const QString &desktopFile)
 {
+    // Any process of the user can call this, and the string goes on to the
+    // task manager's launcher list: take only what the daemon sends, an
+    // existing .desktop file by absolute path.
+    if (!AppUrl::isDesktopFile(desktopFile)) {
+        return;
+    }
     Q_EMIT addToTaskManagerRequested(desktopFile);
 }
 

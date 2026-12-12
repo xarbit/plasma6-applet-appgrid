@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <QFileInfo>
 #include <QLatin1String>
 #include <QString>
 
@@ -32,5 +33,13 @@ inline constexpr QLatin1String Scheme{"applications:"};
 [[nodiscard]] inline QString stripScheme(const QString &resource)
 {
     return resource.startsWith(Scheme) ? resource.mid(Scheme.size()) : resource;
+}
+/** Whether @p path names an existing .desktop file by absolute path - all
+ *  a launcher hands on as an app's file (KService::entryPath). Guards what
+ *  arrives over D-Bus before it reaches a launcher list. */
+[[nodiscard]] inline bool isDesktopFile(const QString &path)
+{
+    const QFileInfo info(path);
+    return info.isAbsolute() && info.suffix() == QLatin1String("desktop") && info.isFile();
 }
 }
