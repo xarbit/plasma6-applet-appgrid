@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <memory>
+#include <vector>
+
 #include "filterproxymodel.h"
 
 #include <QSet>
@@ -15,6 +18,7 @@ class QTimer;
 namespace KActivities
 {
 class Consumer;
+class Info;
 namespace Stats
 {
 class ResultModel;
@@ -148,5 +152,7 @@ private:
     // per-resource linked-activities lookup is cleared whenever links change.
     mutable QVariantList m_activitiesCache;
     mutable bool m_activitiesCacheValid = false;
+    // One Info per listed activity, kept so a rename drops the cache.
+    mutable std::vector<std::unique_ptr<KActivities::Info>> m_activityInfos;
     mutable QHash<QString, QStringList> m_linkedActivitiesCache;
 };

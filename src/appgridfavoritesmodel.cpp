@@ -375,11 +375,18 @@ QVariantList AppGridFavoritesModel::activities() const
         return m_activitiesCache;
     }
     m_activitiesCache.clear();
+    m_activityInfos.clear();
     const QStringList ids = m_consumer->activities();
     m_activitiesCache.reserve(ids.size());
     for (const QString &id : ids) {
-        KActivities::Info info(id);
-        m_activitiesCache.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("name"), info.name()}});
+        // Kept alive: a renamed activity drops the cache, so the "Show in
+        // Favorites" submenu shows the new name (the set's signal misses it).
+        auto info = std::make_unique<KActivities::Info>(id);
+        connect(info.get(), &KActivities::Info::nameChanged, this, [this] {
+            m_activitiesCacheValid = false;
+        });
+        m_activitiesCache.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("name"), info->name()}});
+        m_activityInfos.push_back(std::move(info));
     }
     m_activitiesCacheValid = true;
     return m_activitiesCache;
