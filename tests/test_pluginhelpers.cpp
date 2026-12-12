@@ -258,7 +258,7 @@ private Q_SLOTS:
         QVERIFY2(out.contains(QStringLiteral("[Press Enter to close]")), qPrintable(out + QString::fromUtf8(sh.readAllStandardError())));
     }
 
-    void parseMimeAppsDefaults_extractsDefaultSection()
+    void mimeAppsDefaults_extractsDefaultSection()
     {
         const QString contents = QStringLiteral(
             "[Added Associations]\n"
@@ -269,19 +269,28 @@ private Q_SLOTS:
             "application/pdf=okular.desktop\n"
             "[Removed Associations]\n"
             "text/html=alsoignored.desktop\n");
-        QStringList ids = parseMimeAppsDefaults(contents);
+        QStringList ids = mimeAppsDefaults({contents});
         ids.sort();
-        QCOMPARE(ids, QStringList({QStringLiteral("chromium.desktop"),
-                                   QStringLiteral("firefox.desktop"),
-                                   QStringLiteral("okular.desktop")}));
+        // The default is the first entry of a type's list.
+        QCOMPARE(ids, QStringList({QStringLiteral("firefox.desktop"), QStringLiteral("okular.desktop")}));
     }
 
-    void parseMimeAppsDefaults_emptyOnNoDefaultSection()
+    // First match per MIME type: the user's choice in a more important file
+    // hides the system's default for that type.
+    void mimeAppsDefaults_firstFileWinsPerType()
     {
-        QVERIFY(parseMimeAppsDefaults(QString()).isEmpty());
-        QVERIFY(parseMimeAppsDefaults(QStringLiteral(
-                    "[Added Associations]\ntext/plain=foo.desktop\n"))
-                    .isEmpty());
+        QStringList ids = mimeAppsDefaults({QStringLiteral("[Default Applications]\nx-scheme-handler/http=firefox.desktop\n"),
+                                            QStringLiteral("[Default Applications]\n"
+                                                           "x-scheme-handler/http=chromium.desktop\n"
+                                                           "text/plain=org.kde.kate.desktop\n")});
+        ids.sort();
+        QCOMPARE(ids, QStringList({QStringLiteral("firefox.desktop"), QStringLiteral("org.kde.kate.desktop")}));
+    }
+
+    void mimeAppsDefaults_emptyOnNoDefaultSection()
+    {
+        QVERIFY(mimeAppsDefaults({QString()}).isEmpty());
+        QVERIFY(mimeAppsDefaults({QStringLiteral("[Added Associations]\ntext/plain=foo.desktop\n")}).isEmpty());
     }
 
     void desktopPathFromRunnerUrls_findsFirstDesktop()

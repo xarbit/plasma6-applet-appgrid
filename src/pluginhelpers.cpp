@@ -187,45 +187,41 @@ QStringList mimeAppsListPaths()
     return paths;
 }
 
-// Run @p parser over every mimeapps.list and merge the de-duplicated result.
-// The path list and read loop live here rather than in each caller.
-template<typename Parser>
-QStringList mergeMimeAppsLists(Parser &&parser)
-{
-    QSet<QString> all;
-    for (const auto &path : mimeAppsListPaths()) {
-        QFile f(path);
-        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            continue;
-        }
-        const auto items = parser(QString::fromUtf8(f.readAll()));
-        for (const auto &item : items) {
-            all.insert(item);
-        }
-    }
-    return QStringList(all.cbegin(), all.cend());
-}
 }
 
-QStringList parseMimeAppsDefaults(const QString &contents)
+QStringList mimeAppsDefaults(const QStringList &contentsInPrecedence)
 {
+    // First match per MIME type, as the XDG mime-apps spec looks a default up:
+    // the most important file naming a type decides; the first entry of its
+    // ';'-separated list is the default.
+    QSet<QString> types;
     QSet<QString> result;
-    forEachIniEntry(contents, QLatin1String("[Default Applications]"), [&result](const QString &, const QString &value) {
-        // A value may list several .desktop entries separated by ';'.
-        const auto ids = value.split(QLatin1Char(';'), Qt::SkipEmptyParts);
-        for (const auto &id : ids) {
-            const QString trimmed = id.trimmed();
-            if (!trimmed.isEmpty()) {
-                result.insert(trimmed);
+    for (const QString &contents : contentsInPrecedence) {
+        forEachIniEntry(contents, QLatin1String("[Default Applications]"), [&types, &result](const QString &type, const QString &value) {
+            if (types.contains(type)) {
+                return;
             }
-        }
-    });
+            types.insert(type);
+            const auto ids = value.split(QLatin1Char(';'), Qt::SkipEmptyParts);
+            const QString first = ids.isEmpty() ? QString() : ids.constFirst().trimmed();
+            if (!first.isEmpty()) {
+                result.insert(first);
+            }
+        });
+    }
     return QStringList(result.cbegin(), result.cend());
 }
 
 QStringList loadMimeAppsDefaults()
 {
-    return mergeMimeAppsLists(parseMimeAppsDefaults);
+    QStringList contents;
+    for (const auto &path : mimeAppsListPaths()) {
+        QFile f(path);
+        if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            contents.append(QString::fromUtf8(f.readAll()));
+        }
+    }
+    return mimeAppsDefaults(contents);
 }
 
 QString desktopPathFromRunnerUrls(const QVariant &urlsData)

@@ -68,12 +68,15 @@ struct ListingTarget {
  *  trailing name filter, see shapeListing(). */
 [[nodiscard]] QVariantList listDirectoryAt(const QString &path);
 
-/** Desktop ids from the [Default Applications] section of a mimeapps.list
- *  file's @p contents. Order is unspecified; empty on no matches. */
-[[nodiscard]] QStringList parseMimeAppsDefaults(const QString &contents);
+/** The default app of each MIME type named in the [Default Applications]
+ *  sections of mimeapps.list files, given as their contents, most important
+ *  first. As in the XDG mime-apps spec it is a first match per type: a type
+ *  set in an earlier file is not looked up in later ones, and a type's
+ *  default is the first entry of its list. Order unspecified. */
+[[nodiscard]] QStringList mimeAppsDefaults(const QStringList &contentsInPrecedence);
 
-/** Merged default-app desktop ids from the user and system mimeapps.list
- *  files. Does the filesystem reads; parsing is parseMimeAppsDefaults(). */
+/** The default-app desktop ids of this session: mimeAppsDefaults() over
+ *  every mimeapps.list the spec names. Does the filesystem reads. */
 [[nodiscard]] QStringList loadMimeAppsDefaults();
 
 /** First .desktop local-file path from a KRunner row's "urls" role value
