@@ -237,45 +237,15 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Build and package
-        # 2.0 requires Plasma 6.8 (libPlasma SONAME 8). Built on Fedora 44
-        # (Plasma 6.8, Qt 6.11), the oldest Qt Plasma 6.8 allows: a Qt module
-        # refuses to load on a Qt older than the one it was built against
-        # (qt_version_tag), so a rawhide build (Qt 6.12) did not load on
-        # Fedora 44. (1.9.x builds a second, SONAME 7 payload on fedora:42.)
+        # One recipe for CI and release: packaging/universal/ci-build.sh
+        # (Fedora 44 - the oldest Qt Plasma 6.8 allows; see the script).
         run: |
           docker run --rm --platform ${{ matrix.platform }} \
             -v ${{ github.workspace }}:/workspace \
             -e APP_VERSION="${APP_VERSION}" \
             -e BUILD_TYPE="${BUILD_TYPE}" \
             -e ARCH="${{ matrix.arch }}" \
-            fedora:44 bash -c '
-              set -e
-              dnf install -y \
-                cmake extra-cmake-modules gcc-c++ make \
-                qt6-qtbase-devel qt6-qtdeclarative-devel \
-                libplasma-devel kf6-kpackage-devel kf6-kio-devel \
-                kf6-kconfig-devel kf6-kservice-devel kf6-ki18n-devel kf6-kcoreaddons-devel \
-                kf6-kiconthemes-devel kf6-ksvg-devel \
-                kf6-kwindowsystem-devel kf6-kglobalaccel-devel kf6-krunner-devel layer-shell-qt-devel \
-                plasma-activities-devel plasma-activities-stats-devel \
-                plasma-workspace-devel \
-                appstream-qt-devel \
-                gettext
-              cd /workspace
-              # Pin plugin install path to lib/qt6/plugins (Fedora ECM
-              # defaults to lib64/qt6/plugins, but the universal payload
-              # script wires QT_PLUGIN_PATH to ~/.local/lib/qt6/plugins
-              # only). NO APOSTROPHES in any comment inside this bash -c
-              # block — single quote here closes the outer string.
-              cmake -B build -DCMAKE_BUILD_TYPE=$BUILD_TYPE \
-                  -DAPPGRID_UNIVERSAL_BUILD=ON \
-                  -DKDE_INSTALL_QTPLUGINDIR=lib/qt6/plugins \
-                  -DAPPGRID_VERSION_OVERRIDE="$APP_VERSION"
-              cmake --build build -j$(nproc)
-              mkdir -p out
-              bash packaging/universal/build-package.sh \
-                "$APP_VERSION" "$ARCH" build out
-            '
+            fedora:44 bash /workspace/packaging/universal/ci-build.sh
 
       - name: Upload artifact
         uses: actions/upload-artifact@v5
