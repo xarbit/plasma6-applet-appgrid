@@ -694,7 +694,7 @@ Item {
                     searchField: searchBar.field
                     showScrollbars: look.showScrollbars
                     launchState: panel.plasmoidBridge ? panel.plasmoidBridge.launchState : null
-                    listDirectory: path => panel.plasmoidBridge.systemActions.listDirectory(path)
+                    directoryLister: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
                     sysInfoProvider: panel.sysInfoProvider
                     updateChecker: panel.updateChecker
                     onFileOpened: panel.closeRequested()

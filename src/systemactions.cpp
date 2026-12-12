@@ -17,6 +17,7 @@
 #include <KConfigGroup>
 #include <KDesktopFile>
 #include <KIO/CommandLauncherJob>
+#include <KIO/ListJob>
 #include <KLocalizedString>
 #include <KOSRelease>
 #include <KService>
@@ -32,7 +33,9 @@
 #include <QScreen>
 #include <QStandardPaths>
 #include <QUrl>
+
 #include <kcoreaddons_version.h>
+#include <memory>
 #include <plasma_version.h>
 
 namespace
@@ -237,9 +240,43 @@ void SystemActions::openInDiscover(const QString &storageId)
     }
 }
 
-QVariantList SystemActions::listDirectory(const QString &path) const
+void SystemActions::requestDirectoryListing(const QString &path)
 {
-    return LocalSystem::listDirectoryAt(path);
+    if (m_listJob) {
+        m_listJob->kill(); // quietly: no result signal for the stale request
+    }
+    const QString expanded = LocalSystem::expandTilde(path);
+    if (!QDir::isAbsolutePath(expanded)) {
+        Q_EMIT directoryListed(path, {});
+        return;
+    }
+    startDirectoryListing(path, expanded, QString(), true);
+}
+
+void SystemActions::startDirectoryListing(const QString &path, const QString &dir, const QString &filter, bool fallBackToParent)
+{
+    // KIO lists in a kioworker process: a stat() or readdir() that hangs on a
+    // dead network mount blocks the worker, not the GUI thread.
+    auto *job = KIO::listDir(QUrl::fromLocalFile(dir), KIO::HideProgressInfo);
+    m_listJob = job;
+    auto entries = std::make_shared<QList<LocalSystem::ListingEntry>>();
+    connect(job, &KIO::ListJob::entries, this, [entries](KIO::Job *, const KIO::UDSEntryList &list) {
+        for (const auto &entry : list) {
+            entries->append({entry.stringValue(KIO::UDSEntry::UDS_NAME), entry.isDir()});
+        }
+    });
+    connect(job, &KJob::result, this, [this, path, dir, filter, fallBackToParent, entries](KJob *finished) {
+        if (finished->error() != KJob::NoError) {
+            if (fallBackToParent) {
+                const auto target = LocalSystem::parentListingTarget(dir);
+                startDirectoryListing(path, target.dir, target.filter, false);
+            } else {
+                Q_EMIT directoryListed(path, {});
+            }
+            return;
+        }
+        Q_EMIT directoryListed(path, LocalSystem::shapeListing(*entries, dir, filter));
+    });
 }
 
 QVariantMap SystemActions::systemInfo(const QString &variant) const

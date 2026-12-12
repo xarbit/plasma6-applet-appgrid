@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <QStringList>
 #include <QVariantList>
 #include <QVariantMap>
@@ -18,6 +19,11 @@
  * for the file prefix, and the system info for bug reports. Stateless; the
  * controller exposes one instance to QML.
  */
+namespace KIO
+{
+class ListJob;
+}
+
 class SystemActions : public QObject
 {
     Q_OBJECT
@@ -46,10 +52,25 @@ public:
     /** Open Discover on the app @p storageId. */
     Q_INVOKABLE void openInDiscover(const QString &storageId);
 
-    /** The entries of the directory @p path: {name, path, isDir, icon}. */
-    [[nodiscard]] Q_INVOKABLE QVariantList listDirectory(const QString &path) const;
+    /** Start listing the directory the file browser's @p path names; the
+     *  result arrives as directoryListed(path, entries) with entries of
+     *  {name, path, isDir, icon}. Listed through KIO, so a slow or hung
+     *  mount never blocks the GUI thread; a new request cancels the
+     *  previous one. A path that is not a directory is listed as its parent
+     *  with the last component as a name filter. */
+    Q_INVOKABLE void requestDirectoryListing(const QString &path);
 
     /** System and environment info for bug reports. @p variant labels the
      *  form factor (Center, Panel or Standalone). */
     [[nodiscard]] Q_INVOKABLE QVariantMap systemInfo(const QString &variant) const;
+
+Q_SIGNALS:
+    /** Answer to requestDirectoryListing(@p path). */
+    void directoryListed(const QString &path, const QVariantList &entries);
+
+private:
+    void startDirectoryListing(const QString &path, const QString &dir, const QString &filter, bool fallBackToParent);
+
+    // The file browser's listing in flight; killed when a newer one starts.
+    QPointer<KIO::ListJob> m_listJob;
 };

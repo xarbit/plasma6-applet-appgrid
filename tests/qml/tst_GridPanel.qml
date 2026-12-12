@@ -141,7 +141,7 @@ TestCase {
                 runCommand: function(cmd, shell) {},
                 canManageInDiscover: function(sid) { return false },
                 openInDiscover: function(sid) {},
-                listDirectory: function(path) { return [] }
+                requestDirectoryListing: function(path) {}
             }),
             appsModel: appsModelStub,
             searchModel: searchModel || searchModelStub,

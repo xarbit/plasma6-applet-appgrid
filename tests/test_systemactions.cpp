@@ -10,6 +10,7 @@
 #include "systemactions.h"
 
 #include <QFile>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -47,13 +48,41 @@ private Q_SLOTS:
         QVERIFY(file.open(QIODevice::WriteOnly));
         file.close();
 
+        // Listed through KIO, off the GUI thread: the answer is a signal.
         SystemActions actions;
+        QSignalSpy listed(&actions, &SystemActions::directoryListed);
+        actions.requestDirectoryListing(dir.path());
+        QVERIFY(listed.wait(10000));
+        QCOMPARE(listed.first().at(0).toString(), dir.path());
         QStringList names;
-        const QVariantList entries = actions.listDirectory(dir.path());
-        for (const QVariant &entry : entries) {
+        for (const QVariant &entry : listed.first().at(1).toList()) {
             names.append(entry.toMap().value(QStringLiteral("name")).toString());
         }
         QVERIFY(names.contains(QStringLiteral("note.txt")));
+    }
+
+    // A path that is not a directory lists its parent, filtered by the last
+    // component; a newer request replaces one still running.
+    void listsPartialPathAndKeepsTheNewestRequest()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *name : {"first.txt", "second.log"}) {
+            QFile file(dir.filePath(QLatin1String(name)));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+
+        SystemActions actions;
+        QSignalSpy listed(&actions, &SystemActions::directoryListed);
+        actions.requestDirectoryListing(dir.path());
+        actions.requestDirectoryListing(dir.filePath(QStringLiteral("fir")));
+        QVERIFY(listed.wait(10000));
+        QTest::qWait(200); // a killed request must not answer late
+        QCOMPARE(listed.count(), 1);
+        QCOMPARE(listed.first().at(0).toString(), dir.filePath(QStringLiteral("fir")));
+        const QVariantList entries = listed.first().at(1).toList();
+        QCOMPARE(entries.size(), 1);
+        QCOMPARE(entries.first().toMap().value(QStringLiteral("name")).toString(), QStringLiteral("first.txt"));
     }
 
     void systemInfoForReports()
