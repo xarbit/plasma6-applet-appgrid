@@ -4,7 +4,8 @@
 
     Coverage for IconShuffle.qml: a shuffle swaps two visible icons, at once
     without an overlay or once the overlay's flight lands, and clear() undoes
-    every swap.
+    every swap. Swaps are keyed by grid index, so they drop when the grid's
+    rows change.
 */
 
 import QtQuick
@@ -43,6 +44,17 @@ TestCase {
         }
     }
 
+    ListModel {
+        id: rows
+        ListElement { name: "A" }
+        ListElement { name: "B" }
+        ListElement { name: "C" }
+    }
+    QtObject {
+        id: rowsGridStub
+        property var model: rows
+    }
+
     Component {
         id: shuffleComponent
         IconShuffle { grid: gridStub }
@@ -78,5 +90,18 @@ TestCase {
         s.shuffle(0)
         compare(s.iconAt(0), "")
         gridStub.count = 2
+    }
+
+    // Another category, tab or sort re-orders the rows: swaps kept by index
+    // would show on other apps.
+    function test_swapsDropWhenRowsChange() {
+        var s = createTemporaryObject(shuffleComponent, testCase, { grid: rowsGridStub })
+        s.swaps = { 0: "icon-b", 1: "icon-a" }
+        rows.remove(2)
+        compare(Object.keys(s.swaps).length, 0, "a removed row drops the swaps")
+
+        s.swaps = { 0: "icon-b", 1: "icon-a" }
+        rows.move(0, 1, 1)
+        compare(Object.keys(s.swaps).length, 0, "a reorder drops the swaps")
     }
 }

@@ -78,6 +78,19 @@ QtObject {
         swaps = {}
     }
 
+    // Swaps are keyed by grid index: once the rows change (another category
+    // or tab, a sort, a launch reordering the proxy) they would show the
+    // swapped icons on other apps.
+    property Connections _rows: Connections {
+        target: shuffle.grid ? shuffle.grid.model : null
+        ignoreUnknownSignals: true
+        function onModelReset() { shuffle.clear() }
+        function onLayoutChanged() { shuffle.clear() }
+        function onRowsInserted() { shuffle.clear() }
+        function onRowsRemoved() { shuffle.clear() }
+        function onRowsMoved() { shuffle.clear() }
+    }
+
     // The overlay's flight landed: swap the icons for real.
     property Connections _overlayConnection: Connections {
         target: shuffle.overlay

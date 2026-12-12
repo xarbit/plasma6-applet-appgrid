@@ -301,7 +301,10 @@ GridView {
     // model changes. Keeps state scoped to the active view and prevents
     // ghost selections from re-appearing after a tab toggle.
     onFavoritesActiveChanged: selection.clear()
-    onModelChanged: selection.clear()
+    onModelChanged: {
+        selection.clear()
+        shuffle.clear()
+    }
 
     function launchRecentByIndex(idx) {
         if (idx >= 0 && idx < recentCount)
