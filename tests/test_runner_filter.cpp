@@ -7,7 +7,6 @@
     changes and case-insensitive matching.
 */
 
-#include <QStringListModel>
 #include <QTest>
 #include <QUrl>
 
@@ -75,19 +74,31 @@ private Q_SLOTS:
     void rebuildsCacheOnAppRowsInserted();
     void hidesHiddenRunnerRowByDesktopId();
     void keepsHiddenRunnerRowWhenSearchShowsHidden();
+    void keepsNonAppRowNamedLikeAnApp();
 
 private:
     StubAppModel m_appSource;
     AppFilterModel m_appFilter;
-    QStringListModel m_runnerSource;
+    RunnerStubModel m_runnerSource;
     RunnerFilterModel m_runnerFilter;
+
+    // Rows as the services runner returns apps: the name, and the .desktop
+    // file in urls.
+    void setRunnerApps(const QStringList &names)
+    {
+        QVector<RunnerStubModel::Row> rows;
+        for (const auto &name : names) {
+            rows.append({name, {QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/") + name.toLower() + QStringLiteral(".desktop"))}});
+        }
+        m_runnerSource.setRows(rows);
+    }
 };
 
 void TestRunnerFilter::init()
 {
     m_appSource.setApps({});
     m_appFilter.setSourceModel(&m_appSource);
-    m_runnerSource.setStringList({});
+    m_runnerSource.setRows({});
     m_runnerFilter.setSourceModel(&m_runnerSource);
     m_runnerFilter.setAppModel(&m_appFilter);
 }
@@ -97,7 +108,7 @@ void TestRunnerFilter::hidesRunnerRowMatchingAppName()
     m_appSource.setApps({
         {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
     });
-    m_runnerSource.setStringList({QStringLiteral("Firefox"), QStringLiteral("Calculator")});
+    setRunnerApps({QStringLiteral("Firefox"), QStringLiteral("Calculator")});
 
     QCOMPARE(m_runnerFilter.rowCount(), 1);
     QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(),
@@ -109,7 +120,7 @@ void TestRunnerFilter::matchIsCaseInsensitive()
     m_appSource.setApps({
         {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
     });
-    m_runnerSource.setStringList({QStringLiteral("FIREFOX"), QStringLiteral("firefox")});
+    setRunnerApps({QStringLiteral("FIREFOX"), QStringLiteral("firefox")});
 
     QCOMPARE(m_runnerFilter.rowCount(), 0);
 }
@@ -119,14 +130,14 @@ void TestRunnerFilter::keepsRunnerRowWhenNoAppMatches()
     m_appSource.setApps({
         {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate"), {}, {}, {}},
     });
-    m_runnerSource.setStringList({QStringLiteral("Calculator"), QStringLiteral("Disks")});
+    setRunnerApps({QStringLiteral("Calculator"), QStringLiteral("Disks")});
 
     QCOMPARE(m_runnerFilter.rowCount(), 2);
 }
 
 void TestRunnerFilter::rebuildsCacheOnAppSourceReset()
 {
-    m_runnerSource.setStringList({QStringLiteral("Kate")});
+    setRunnerApps({QStringLiteral("Kate")});
     QCOMPARE(m_runnerFilter.rowCount(), 1);
 
     m_appSource.setApps({
@@ -140,7 +151,7 @@ void TestRunnerFilter::rebuildsCacheOnAppSourceReset()
 
 void TestRunnerFilter::rebuildsCacheOnAppRowsInserted()
 {
-    m_runnerSource.setStringList({QStringLiteral("Kate"), QStringLiteral("Firefox")});
+    setRunnerApps({QStringLiteral("Kate"), QStringLiteral("Firefox")});
     QCOMPARE(m_runnerFilter.rowCount(), 2);
 
     m_appSource.setApps({
@@ -182,6 +193,23 @@ void TestRunnerFilter::keepsHiddenRunnerRowWhenSearchShowsHidden()
 
     // Knob on → the hidden gate is skipped, the row survives.
     QCOMPARE(m_runnerFilter.rowCount(), 1);
+}
+
+// Only the services runner's copy of an app is a duplicate. A row that is
+// not an app - an open window titled "Steam" (windows runner), a file
+// named "Steam" - is a different result and stays.
+void TestRunnerFilter::keepsNonAppRowNamedLikeAnApp()
+{
+    m_appSource.setApps({
+        {QStringLiteral("Steam"), {}, {}, {}, {}, QStringLiteral("steam"), {}, {}, {}},
+    });
+    m_runnerSource.setRows({
+        {QStringLiteral("Steam"), {QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/steam.desktop"))}},
+        {QStringLiteral("Steam"), {}},
+        {QStringLiteral("Steam"), {QUrl::fromLocalFile(QStringLiteral("/home/u/Games/Steam"))}},
+    });
+
+    QCOMPARE(m_runnerFilter.rowCount(), 2);
 }
 
 QTEST_MAIN(TestRunnerFilter)
