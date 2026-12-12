@@ -2,9 +2,9 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Tests for RunnerFilterModel: dedup of KRunner results whose display
-    name matches a visible app result. Verifies cache rebuild on source
-    changes and case-insensitive matching.
+    Tests for RunnerFilterModel: dedup of KRunner results whose .desktop
+    file is a visible app result. Verifies cache rebuild on source changes
+    and that the file, not the name, decides.
 */
 
 #include <QTest>
@@ -67,8 +67,8 @@ class TestRunnerFilter : public QObject {
 
 private Q_SLOTS:
     void init();
-    void hidesRunnerRowMatchingAppName();
-    void matchIsCaseInsensitive();
+    void hidesRunnerRowOfVisibleApp();
+    void desktopFileDecidesNotName();
     void keepsRunnerRowWhenNoAppMatches();
     void rebuildsCacheOnAppSourceReset();
     void rebuildsCacheOnAppRowsInserted();
@@ -103,10 +103,10 @@ void TestRunnerFilter::init()
     m_runnerFilter.setAppModel(&m_appFilter);
 }
 
-void TestRunnerFilter::hidesRunnerRowMatchingAppName()
+void TestRunnerFilter::hidesRunnerRowOfVisibleApp()
 {
     m_appSource.setApps({
-        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
     });
     setRunnerApps({QStringLiteral("Firefox"), QStringLiteral("Calculator")});
 
@@ -115,20 +115,26 @@ void TestRunnerFilter::hidesRunnerRowMatchingAppName()
              QStringLiteral("Calculator"));
 }
 
-void TestRunnerFilter::matchIsCaseInsensitive()
+void TestRunnerFilter::desktopFileDecidesNotName()
 {
     m_appSource.setApps({
-        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
     });
-    setRunnerApps({QStringLiteral("FIREFOX"), QStringLiteral("firefox")});
+    m_runnerSource.setRows({
+        // The visible app, under another title: a duplicate.
+        {QStringLiteral("Firefox Web Browser"), {QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/firefox.desktop"))}},
+        // Another app with the same name (the Flatpak): not a duplicate.
+        {QStringLiteral("Firefox"), {QUrl::fromLocalFile(QStringLiteral("/var/lib/flatpak/exports/share/applications/org.mozilla.firefox.desktop"))}},
+    });
 
-    QCOMPARE(m_runnerFilter.rowCount(), 0);
+    QCOMPARE(m_runnerFilter.rowCount(), 1);
+    QCOMPARE(m_runnerFilter.index(0, 0).data(RunnerStubModel::UrlsRole).value<QList<QUrl>>().first().fileName(), QStringLiteral("org.mozilla.firefox.desktop"));
 }
 
 void TestRunnerFilter::keepsRunnerRowWhenNoAppMatches()
 {
     m_appSource.setApps({
-        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate"), {}, {}, {}},
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate.desktop"), {}, {}, {}},
     });
     setRunnerApps({QStringLiteral("Calculator"), QStringLiteral("Disks")});
 
@@ -141,7 +147,7 @@ void TestRunnerFilter::rebuildsCacheOnAppSourceReset()
     QCOMPARE(m_runnerFilter.rowCount(), 1);
 
     m_appSource.setApps({
-        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate"), {}, {}, {}},
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate.desktop"), {}, {}, {}},
     });
     QCOMPARE(m_runnerFilter.rowCount(), 0);
 
@@ -155,7 +161,7 @@ void TestRunnerFilter::rebuildsCacheOnAppRowsInserted()
     QCOMPARE(m_runnerFilter.rowCount(), 2);
 
     m_appSource.setApps({
-        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
     });
     QCOMPARE(m_runnerFilter.rowCount(), 1);
     QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(),
@@ -201,7 +207,7 @@ void TestRunnerFilter::keepsHiddenRunnerRowWhenSearchShowsHidden()
 void TestRunnerFilter::keepsNonAppRowNamedLikeAnApp()
 {
     m_appSource.setApps({
-        {QStringLiteral("Steam"), {}, {}, {}, {}, QStringLiteral("steam"), {}, {}, {}},
+        {QStringLiteral("Steam"), {}, {}, {}, {}, QStringLiteral("steam.desktop"), {}, {}, {}},
     });
     m_runnerSource.setRows({
         {QStringLiteral("Steam"), {QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/steam.desktop"))}},
