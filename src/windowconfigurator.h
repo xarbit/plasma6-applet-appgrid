@@ -43,9 +43,17 @@ public:
     // cppcheck-suppress functionStatic
     Q_INVOKABLE void positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, bool useActiveScreen);
 
+    /** The plasmoid that opened this launcher session (empty: none, e.g. a
+     *  shortcut): "open on the panel's screen" asks it for its screen. */
+    void setOriginPlasmoid(const QString &plasmoidId)
+    {
+        m_originPlasmoidId = plasmoidId;
+    }
+
 private:
     // The only stateful step: the layer scope decides KWin's WindowType.
     void configurePanelWayland(QWindow *window);
 
     const QString m_layerScope;
+    QString m_originPlasmoidId;
 };

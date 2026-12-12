@@ -158,8 +158,12 @@ int main(int argc, char *argv[])
     // Empty (terminal/autostart) → no owner, no button rows. Seed it from this
     // launch and update it whenever a (different) plasmoid toggles/configures us.
     controller.plasmoidClient()->setButtonTargetId(plasmoidId);
-    const auto setOwner = [&controller](const QString &id) {
+    windowConfigurator.setOriginPlasmoid(plasmoidId);
+    // The same owner places the window: "open on the panel's screen" means the
+    // screen of the panel whose icon was clicked.
+    const auto setOwner = [&controller, &windowConfigurator](const QString &id) {
         controller.plasmoidClient()->setButtonTargetId(id);
+        windowConfigurator.setOriginPlasmoid(id);
     };
     QObject::connect(&standalone, &AppGridStandalone::toggleRequested, &controller, setOwner);
     QObject::connect(&standalone, &AppGridStandalone::toggleCompactRequested, &controller, setOwner);

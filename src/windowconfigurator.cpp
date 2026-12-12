@@ -71,15 +71,27 @@ QScreen *activeScreen()
     return screen ? screen : screenForCursor();
 }
 
-QScreen *panelScreen()
+QScreen *askPanelScreen(const QString &path)
 {
-    // The daemon has no containment, so ask the plasmoid's helper which screen
-    // the panel icon is on (the "open on the panel's screen" option).
-    PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, AppGrid::PlasmoidDbus::Path, QDBusConnection::sessionBus());
+    PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, path, QDBusConnection::sessionBus());
     plasmoid.setTimeout(AppGrid::Dbus::OpenPathTimeoutMs);
     QDBusPendingReply<QString> reply = plasmoid.panelScreenName();
     reply.waitForFinished();
     return reply.isValid() ? screenByName(reply.value()) : nullptr;
+}
+
+QScreen *panelScreen(const QString &originPlasmoidId)
+{
+    // The daemon has no containment, so ask a plasmoid's helper which screen
+    // its panel icon is on (the "open on the panel's screen" option): the one
+    // that opened the launcher, at its own path; else, or if it does not
+    // answer, whichever holds the shared path.
+    if (!originPlasmoidId.isEmpty()) {
+        if (QScreen *screen = askPanelScreen(AppGrid::PlasmoidDbus::pathFor(originPlasmoidId))) {
+            return screen;
+        }
+    }
+    return askPanelScreen(AppGrid::PlasmoidDbus::Path);
 }
 }
 
@@ -123,7 +135,7 @@ void WindowConfigurator::positionPanelWindow(QWindow *window, int panelFullHeigh
 
     // useActiveScreen: the output under attention (KWin's active output). Else
     // the panel icon's screen (from the plasmoid helper); primary if no plasmoid.
-    QScreen *target = useActiveScreen ? activeScreen() : panelScreen();
+    QScreen *target = useActiveScreen ? activeScreen() : panelScreen(m_originPlasmoidId);
     if (!target) {
         target = QGuiApplication::primaryScreen();
     }
