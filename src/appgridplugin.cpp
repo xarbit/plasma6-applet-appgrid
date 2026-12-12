@@ -257,9 +257,16 @@ QScreen *AppGridPlugin::screenForCursor() const
 
 QScreen *AppGridPlugin::screenForPanel() const
 {
-    int idx = containment() ? containment()->screen() : -1;
-    const auto screens = QGuiApplication::screens();
-    return (idx >= 0 && idx < screens.size()) ? screens.at(idx) : nullptr;
+    // containment()->screen() is the shell's screen number (ordered by output
+    // priority), not an index into QGuiApplication::screens(); on multi-monitor
+    // the two orders differ and indexing Qt's list picks the wrong output. Read
+    // the output from the applet's own window, as main does. Callers handle
+    // nullptr (compositor's choice on Wayland, primary screen on X11).
+    auto *item = PlasmaQuick::AppletQuickItem::itemForApplet(const_cast<AppGridPlugin *>(this));
+    if (item && item->window() && item->window()->screen()) {
+        return item->window()->screen();
+    }
+    return nullptr;
 }
 
 // -- Wayland (LayerShellQt) --
