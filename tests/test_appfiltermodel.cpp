@@ -40,6 +40,7 @@ private Q_SLOTS:
     void nonEmptyCategoriesSkipsHiddenApps();
     void appsByCategoryGroupsMultiCategoryApp();
     void countSignalEmitsOnSourceChange();
+    void countSignalEmitsWhenSearchChangesRowCount();
     void hideAppByProxyIndexAddsToList();
     void hideAppDoesNothingForInvalidIndex();
     void searchStateIsOnePass();
@@ -302,6 +303,20 @@ void TestAppFilterModel::appsByCategoryGroupsMultiCategoryApp()
     }
     QCOMPARE(appsPerCategory.value(QStringLiteral("Dev")), 2);
     QCOMPARE(appsPerCategory.value(QStringLiteral("Util")), 1);
+}
+
+// invalidate() (search, sort, recents) emits layoutChanged, not modelReset.
+void TestAppFilterModel::countSignalEmitsWhenSearchChangesRowCount()
+{
+    m_source.setApps({
+        {QStringLiteral("Alpha"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Beta"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+        {QStringLiteral("Gamma"), {}, {}, {}, {}, QStringLiteral("g"), {}, {}, {}},
+    });
+    QSignalSpy spy(&m_filter, &AppFilterModel::countChanged);
+    m_filter.setSearchText(QStringLiteral("alp"));
+    QCOMPARE(m_filter.count(), 1);
+    QVERIFY(spy.count() >= 1);
 }
 
 void TestAppFilterModel::countSignalEmitsOnSourceChange()
