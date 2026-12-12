@@ -27,6 +27,20 @@ private Q_SLOTS:
         QVERIFY(AppSearch::Query::of(QString()).isEmpty());
     }
 
+    // Typed queries carry spaces: a trailing one ("kate "), or words that are
+    // not next to each other in any field ("kate editor"). Every word must
+    // match somewhere; spacing does not.
+    void queryMatchesEveryWordAnywhere()
+    {
+        const QString hay = QStringLiteral("kate\nadvanced text editor\neditor\nutility\n\nsystem");
+        QVERIFY(AppSearch::Query::of(QStringLiteral("kate ")).matches(hay));
+        QVERIFY(AppSearch::Query::of(QStringLiteral("  kate")).matches(hay));
+        QVERIFY(AppSearch::Query::of(QStringLiteral("kate editor")).matches(hay));
+        QVERIFY(AppSearch::Query::of(QStringLiteral("editors  kate")).matches(hay)); // singular per word
+        QVERIFY(!AppSearch::Query::of(QStringLiteral("kate browser")).matches(hay));
+        QVERIFY(AppSearch::Query::of(QStringLiteral("   ")).matches(hay));
+    }
+
     void haystackFoldsEverySearchedRole()
     {
         StubAppModel model;

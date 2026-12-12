@@ -5,6 +5,8 @@
 
 #include "appsearch.h"
 
+#include <QRegularExpression>
+
 #include "appmodel.h"
 #include "searchranking.h"
 
@@ -16,15 +18,28 @@ Query Query::of(const QString &text)
 {
     Query query;
     query.text = text;
-    query.folded = text.toCaseFolded();
+    query.trimmed = text.trimmed();
+    query.folded = query.trimmed.toCaseFolded();
     query.foldedSingular = SearchRanking::singularize(query.folded);
+    query.words = query.folded.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    for (const QString &word : std::as_const(query.words)) {
+        query.wordsSingular.append(SearchRanking::singularize(word));
+    }
     return query;
 }
 
 bool Query::matches(const QString &rowText) const
 {
     // The row text is folded already, so a case-sensitive contains() does.
-    return folded.isEmpty() || rowText.contains(folded) || (!foldedSingular.isEmpty() && rowText.contains(foldedSingular));
+    // Every word, anywhere: a trailing space or "kate editor" (name and
+    // generic name) must not empty the list.
+    for (qsizetype i = 0; i < words.size(); ++i) {
+        const QString &singular = wordsSingular.at(i);
+        if (!rowText.contains(words.at(i)) && (singular.isEmpty() || !rowText.contains(singular))) {
+            return false;
+        }
+    }
+    return true;
 }
 
 QString haystack(const QModelIndex &index)

@@ -19,11 +19,18 @@ namespace AppSearch
 {
 /** A query, folded once for the per-row matching. */
 struct Query {
+    // As typed (what searchText() reports back).
     QString text;
+    // Trimmed: what ranks the rows ("kate " ranks like "kate").
+    QString trimmed;
     QString folded;
     // Naive singular of the folded query ("games" → "game"), or empty; a
     // plural query still reaches the singular category.
     QString foldedSingular;
+    // The folded words, and each one's naive singular (or empty): a row
+    // matches when every word is found, in any field, in any order.
+    QStringList words;
+    QStringList wordsSingular;
 
     [[nodiscard]] static Query of(const QString &text);
     [[nodiscard]] bool isEmpty() const
