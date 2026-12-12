@@ -319,8 +319,11 @@ Window {
     }
 
     function _unmapAfterClose() {
-        if (_holdFocusOnClose) {
-            _holdFocusOnClose = false
+        const hold = _holdFocusOnClose
+        _holdFocusOnClose = false
+        // The launched app can take focus during the close animation; then
+        // there is nothing left to hold, so unmap right away.
+        if (hold && root.active) {
             launchFocusHold.start()
             return
         }
