@@ -20,11 +20,11 @@ RunnerFilterModel::RunnerFilterModel(QObject *parent)
 void RunnerFilterModel::setAppModel(AppFilterModel *model)
 {
     m_appModel = model;
-    // App-model changes only mark the name cache dirty + re-filter; the
+    // App-model changes only mark the sid cache dirty + re-filter; the
     // O(app-count) rebuild is deferred to the next filter pass that needs it
-    // (ensureAppNameCache), coalescing the burst of signals one keystroke emits.
+    // (ensureAppSidCache), coalescing the burst of signals one keystroke emits.
     const auto markDirty = [this]() {
-        m_appNameCacheDirty = true;
+        m_appSidCacheDirty = true;
         invalidate();
     };
     connect(m_appModel, &QAbstractItemModel::modelReset, this, markDirty);
@@ -36,7 +36,7 @@ void RunnerFilterModel::setAppModel(AppFilterModel *model)
     // own rows.
     connect(m_appModel, &AppFilterModel::hiddenAppsChanged, this, &RunnerFilterModel::invalidate);
     connect(m_appModel, &AppFilterModel::searchShowsHiddenChanged, this, &RunnerFilterModel::invalidate);
-    m_appNameCacheDirty = true;
+    m_appSidCacheDirty = true;
 }
 
 void RunnerFilterModel::setSourceModel(QAbstractItemModel *model)
@@ -60,23 +60,23 @@ void RunnerFilterModel::captureSourceRoles()
     }
 }
 
-void RunnerFilterModel::ensureAppNameCache() const
+void RunnerFilterModel::ensureAppSidCache() const
 {
-    if (!m_appNameCacheDirty) {
+    if (!m_appSidCacheDirty) {
         return;
     }
-    m_appNameCache.clear();
+    m_appSidCache.clear();
     if (m_appModel) {
         const int n = m_appModel->rowCount();
-        m_appNameCache.reserve(n);
+        m_appSidCache.reserve(n);
         for (int i = 0; i < n; ++i) {
-            const auto name = m_appModel->index(i, 0).data(AppModel::NameRole).toString();
-            if (!name.isEmpty()) {
-                m_appNameCache.insert(name.toCaseFolded());
+            const auto sid = m_appModel->index(i, 0).data(AppModel::StorageIdRole).toString();
+            if (!sid.isEmpty()) {
+                m_appSidCache.insert(sid);
             }
         }
     }
-    m_appNameCacheDirty = false;
+    m_appSidCacheDirty = false;
 }
 
 QString RunnerFilterModel::storageIdFromRow(const QModelIndex &idx) const
@@ -96,17 +96,17 @@ bool RunnerFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourc
 
     const auto idx = sourceModel()->index(sourceRow, 0, sourceParent);
 
-    // Dedup against visible app names so the unified view doesn't show
-    // the same app twice (once via AppFilterModel, once via KRunner's
-    // services runner). Only rows that point at a .desktop file are an
-    // app's copy: an open window titled like an app (windows runner) or a
-    // file named like one is a different result. The name cache is rebuilt
-    // here lazily on first use after an app-model change.
+    // Dedup against the visible apps so the unified view doesn't show the
+    // same app twice (once via AppFilterModel, once via KRunner's services
+    // runner). Only rows that point at a .desktop file are an app's copy, and
+    // the .desktop file decides: an open window or a file titled like an app
+    // stays, and so does another app that shares the name (a Flatpak beside
+    // the distro build). The cache is rebuilt lazily on first use after an
+    // app-model change.
     const auto sid = storageIdFromRow(idx);
     if (!sid.isEmpty()) {
-        ensureAppNameCache();
-        const auto runnerName = idx.data(Qt::DisplayRole).toString();
-        if (m_appNameCache.contains(runnerName.toCaseFolded())) {
+        ensureAppSidCache();
+        if (m_appSidCache.contains(sid)) {
             return false;
         }
     }
