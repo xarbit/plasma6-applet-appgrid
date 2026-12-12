@@ -75,4 +75,17 @@ TestCase {
         tryCompare(lister, "requests", ["ls -la"])
         b.destroy()
     }
+
+    // A listed directory is drawn: the list has a size. With a sibling
+    // beside the ListView the ScrollView wrapped it and it stayed 0x0.
+    function test_listedEntriesAreDrawn() {
+        var b = make()
+        var list = findChild(b, "fileList")
+        b.path = "/d"
+        tryCompare(lister, "requests", ["/d"])
+        lister.directoryListed("/d", [entry("one"), entry("two")])
+        tryCompare(list, "count", 2)
+        verify(list.width > 0 && list.height > 0, "file list has no size: " + list.width + "x" + list.height)
+        b.destroy()
+    }
 }
