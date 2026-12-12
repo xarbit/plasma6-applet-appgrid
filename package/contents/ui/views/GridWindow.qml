@@ -339,6 +339,8 @@ Window {
         sequence: "Escape"
         enabled: root.visible
         onActivated: {
+            if (panel.consumeEscape())
+                return
             if (root.appletInterface)
                 root.appletInterface.closeWindow()
         }

@@ -123,7 +123,10 @@ PlasmoidItem {
 
             Shortcut {
                 sequence: "Escape"
-                onActivated: appgrid.expanded = false
+                onActivated: {
+                    if (!panel.consumeEscape())
+                        appgrid.expanded = false
+                }
             }
         }
     }

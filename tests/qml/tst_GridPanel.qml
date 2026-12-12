@@ -376,4 +376,18 @@ TestCase {
         compare(p._gridRevealed, false, "Up collapses the grid in a forced compact session")
         p.destroy()
     }
+
+    // The window's Escape shortcut asks the panel first: a selection is
+    // cleared and Escape stops there; with none, Escape closes.
+    function test_escapeClearsSelectionBeforeClosing() {
+        var p = make()
+        var grid = p.activeMultiSelectView
+        verify(grid !== null, "a grid hosts the selection")
+        grid.toggleSelectionAt(0)
+        verify(grid.selectionCount > 0, "one app selected")
+        compare(p.consumeEscape(), true, "first Escape clears the selection")
+        compare(grid.selectionCount, 0)
+        compare(p.consumeEscape(), false, "second Escape is left to close")
+        p.destroy()
+    }
 }

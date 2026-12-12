@@ -173,6 +173,19 @@ Kirigami.ShadowedRectangle {
                                               : showCategoryGrid ? categoryGridView
                                               : null
 
+    // Escape clears a multi-selection before it closes the launcher. The
+    // window-level Escape Shortcut wins over the grids' Keys handlers (Qt
+    // offers the key to the shortcut map first), so both shortcuts ask here.
+    // Returns true when a selection was cleared.
+    function consumeEscape() {
+        const v = activeMultiSelectView
+        if (v && (v.selectionCount > 0 || v.selectionAnchor >= 0)) {
+            v.clearSelection()
+            return true
+        }
+        return false
+    }
+
     // -- Icon size mapping (0=Small/medium, 1=Medium/large, 2=Large/huge) --
     readonly property real gridIconSize: {
         var preset = cfg.iconSize
