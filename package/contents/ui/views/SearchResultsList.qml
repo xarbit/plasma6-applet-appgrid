@@ -22,6 +22,9 @@ import "../js/favoriteid.js" as FavoriteId
 
 ListView {
     id: listView
+    // Touch flick tuning shared with the app grids (#234).
+    maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+    flickDeceleration: Const.FLICK_DECELERATION
 
     property PlasmaComponents.TextField searchField: null
     // How the rows draw (CellStyle). Its label scale applies to the result

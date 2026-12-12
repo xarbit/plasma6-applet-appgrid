@@ -14,6 +14,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 import "../js/categoryscroll.js" as CategoryScroll
+import "../js/constants.js" as Const
 
 Item {
     id: strip
@@ -130,6 +131,9 @@ Item {
 
         Flickable {
             id: catFlick
+            // Touch flick tuning shared with the app grids (#234).
+            maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+            flickDeceleration: Const.FLICK_DECELERATION
             anchors.fill: parent
 
             contentWidth: catRow.width

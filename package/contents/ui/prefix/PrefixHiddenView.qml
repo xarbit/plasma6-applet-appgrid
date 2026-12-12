@@ -88,6 +88,9 @@ ColumnLayout {
 
         ListView {
             id: hiddenList
+            // Touch flick tuning shared with the app grids (#234).
+            maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+            flickDeceleration: Const.FLICK_DECELERATION
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: hiddenApps

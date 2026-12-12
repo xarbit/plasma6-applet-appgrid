@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
+import "../js/constants.js" as Const
 
 PlasmaComponents.ScrollView {
     id: fileBrowser
@@ -43,6 +44,9 @@ PlasmaComponents.ScrollView {
 
     ListView {
         id: fileList
+        // Touch flick tuning shared with the app grids (#234).
+        maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+        flickDeceleration: Const.FLICK_DECELERATION
         objectName: "fileList"
         clip: true
         currentIndex: 0
