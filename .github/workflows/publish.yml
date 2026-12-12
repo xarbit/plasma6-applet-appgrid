@@ -92,9 +92,11 @@ jobs:
 
   launchpad:
     name: Launchpad ${{ matrix.series.codename }} (${{ inputs.channel }})
-    # 2.0 requires Plasma 6.8, which no Ubuntu series below ships yet, so dev
-    # uploads are paused; re-enable once a series has Plasma 6.8.
-    if: inputs.channel != 'dev'
+    # 2.0 requires Plasma 6.8, and no Ubuntu series ships it yet (checked
+    # 2026-12-12: 25.10 has 6.4.5, 26.04 6.6.7, 26.10 6.7.5), so every
+    # upload - stable, rc or dev - would fail to build on Launchpad. Paused;
+    # re-enable with the first series that has Plasma 6.8 (1.9.x keeps its PPA).
+    if: false
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
