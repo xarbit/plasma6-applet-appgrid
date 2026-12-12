@@ -22,6 +22,7 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QRegularExpression>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
 
@@ -49,6 +50,7 @@ private Q_SLOTS:
     void favouriteTheMenuLeavesOutIsServed();
     /// ...and the filter model shows it among the favourites only.
     void favouriteOutsideTheMenuShowsOnlyInFavourites();
+    void unchangedSystemCategoriesDoNotRebuildTheBar();
 
 private:
     [[nodiscard]] static int rowOf(const AppModel &model, const QString &storageId);
@@ -143,6 +145,23 @@ void AppModelTest::favouriteOutsideTheMenuShowsOnlyInFavourites()
     QVERIFY(shown());
     filter.setSortFavoritesAlphabetically(true);
     QVERIFY(shown());
+}
+
+// The launcher writes useSystemCategories on every open (syncModelFromConfig);
+// only a real change may announce new categories, or the category bar
+// rebuilds its tabs on each open (main's #200 guard).
+void AppModelTest::unchangedSystemCategoriesDoNotRebuildTheBar()
+{
+    AppModel model;
+    AppFilterModel filter;
+    filter.setSourceModel(&model);
+    QSignalSpy categories(&filter, &AppFilterModel::categoriesChanged);
+    const bool current = model.useSystemCategories();
+    filter.setUseSystemCategories(current);
+    filter.setUseSystemCategories(current);
+    QCOMPARE(categories.count(), 0);
+    filter.setUseSystemCategories(!current);
+    QCOMPARE(categories.count(), 1);
 }
 
 void AppModelTest::sourceDoesNotCallSetThemeName()

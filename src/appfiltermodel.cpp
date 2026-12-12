@@ -459,12 +459,16 @@ bool AppFilterModel::useSystemCategories() const
 
 void AppFilterModel::setUseSystemCategories(bool enabled)
 {
+    // Change-detect so the re-sync on every popup open (syncModelFromConfig)
+    // doesn't re-emit categoriesChanged() and rebuild the QML category bar
+    // when nothing changed (main's #200 guard).
     auto *src = qobject_cast<AppModel *>(sourceModel());
-    if (src) {
-        src->setUseSystemCategories(enabled);
-        Q_EMIT useSystemCategoriesChanged();
-        Q_EMIT categoriesChanged();
+    if (!src || src->useSystemCategories() == enabled) {
+        return;
     }
+    src->setUseSystemCategories(enabled);
+    Q_EMIT useSystemCategoriesChanged();
+    Q_EMIT categoriesChanged();
 }
 
 int AppFilterModel::getLaunchCount(const QString &storageId) const
