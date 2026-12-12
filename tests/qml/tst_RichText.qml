@@ -44,4 +44,19 @@ TestCase {
         compare(autoText.lineCount, 2)
         compare(autoText.contentWidth, plainText.contentWidth)
     }
+
+    function test_isRightToLeft_data() {
+        return [
+            { tag: "latin", text: "kate", rtl: false },
+            { tag: "hebrew", text: "\u05D4\u05D2\u05D3", rtl: true },
+            { tag: "arabic", text: "\u0625\u0639\u062F", rtl: true },
+            { tag: "digits then hebrew", text: "12 \u05D4", rtl: true },
+            { tag: "latin then hebrew", text: "a \u05D4", rtl: false },
+            { tag: "empty", text: "", rtl: false },
+        ]
+    }
+
+    function test_isRightToLeft(data) {
+        compare(RichText.isRightToLeft(data.text), data.rtl)
+    }
 }

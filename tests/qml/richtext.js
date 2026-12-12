@@ -24,3 +24,18 @@ function plainAsRich(text) {
     const escaped = escape(text)
     return escaped.length > 0 ? "<span>" + escaped.replace(/\n/g, "<br>") + "</span>" : ""
 }
+
+// Whether typed text runs right to left: its first strong character is
+// Hebrew, Arabic, Syriac, Thaana, N'Ko or another RTL script.
+function isRightToLeft(text) {
+    const s = String(text === undefined || text === null ? "" : text)
+    for (let i = 0; i < s.length; ++i) {
+        const c = s.charCodeAt(i)
+        if ((c >= 0x0590 && c <= 0x08FF) || (c >= 0xFB1D && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF))
+            return true
+        if ((c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A) || c >= 0xC0)
+            return false // a strong left-to-right letter came first
+    }
+    return false
+}
+
