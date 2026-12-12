@@ -14,6 +14,7 @@ import org.kde.plasma.components as PlasmaComponents
 import "../controllers"
 import "../js/categoryscroll.js" as CategoryScroll
 import "../js/categorybardisplay.js" as Display
+import "../js/constants.js" as Const
 
 RowLayout {
     id: categoryBar
@@ -602,6 +603,9 @@ RowLayout {
 
             Flickable {
                 id: catFlick
+                // Touch flick tuning shared with the app grids (#234).
+                maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+                flickDeceleration: Const.FLICK_DECELERATION
                 anchors.fill: parent
 
                 contentWidth: catRow.width

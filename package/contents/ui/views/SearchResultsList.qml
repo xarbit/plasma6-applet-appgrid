@@ -21,6 +21,9 @@ import "../js/constants.js" as Const
 
 ListView {
     id: listView
+    // Touch flick tuning shared with the app grids (#234).
+    maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+    flickDeceleration: Const.FLICK_DECELERATION
 
     property PlasmaComponents.TextField searchField: null
     property real iconSize: Kirigami.Units.iconSizes.huge
