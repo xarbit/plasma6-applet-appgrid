@@ -91,20 +91,16 @@ AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const
     // "Manage in Discover" check never blocks on a synchronous metadata parse.
     AppStreamResolver::warm();
 
-    // PlasmoidItem::init() connects activated → setExpanded(true).
-    // For custom Window mode, we add a second connection (fires after PlasmoidItem's)
-    // that immediately reverses the expansion, preventing the native popup from showing.
+    // PlasmoidItem::init() connects activated → setExpanded(true). The custom
+    // Window mode opens its own window, so drop that connection: expanding
+    // even briefly shows the shell's popup for the empty fullRepresentation
+    // and raises the applet status, which slides an auto-hiding panel in and
+    // out on every Meta press. The QML side still handles activated.
     // The popup variant (AppGridPopupPlugin) sets m_useNativeActivation = true to skip this.
     QTimer::singleShot(0, this, [this]() {
         if (!m_useNativeActivation) {
-            auto *quickItem = PlasmaQuick::AppletQuickItem::itemForApplet(this);
-            if (quickItem) {
-                // Context object is quickItem (not this): the lambda captures it
-                // raw, so the connection must die with it — the applet outlives
-                // the QML representation when Plasma recreates it.
-                connect(this, &Plasma::Applet::activated, quickItem, [quickItem]() {
-                    quickItem->setProperty("expanded", false);
-                });
+            if (auto *quickItem = PlasmaQuick::AppletQuickItem::itemForApplet(this)) {
+                disconnect(this, &Plasma::Applet::activated, quickItem, nullptr);
             }
             // Compact mode is a center-variant feature (the popup variant
             // is already small + anchored). Registering the shortcut only
