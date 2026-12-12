@@ -40,13 +40,13 @@ AppFilterModel::AppFilterModel(QObject *parent)
 
     reloadDefaultApps();
 
-    // countChanged: modelReset covers invalidate() / setSourceModel; the row
-    // signals cover incremental row insertion/removal. Earlier code also
-    // connected layoutChanged, which fired alongside modelReset for sort
-    // changes and double-emitted countChanged on every filter refresh.
+    // countChanged: invalidate() (search, sort, recents, launches) emits
+    // layoutChanged, not modelReset; modelReset covers setSourceModel and a
+    // source reset; the row signals cover incremental insertion/removal.
     connect(this, &QAbstractItemModel::rowsInserted, this, &AppFilterModel::countChanged);
     connect(this, &QAbstractItemModel::rowsRemoved, this, &AppFilterModel::countChanged);
     connect(this, &QAbstractItemModel::modelReset, this, &AppFilterModel::countChanged);
+    connect(this, &QAbstractItemModel::layoutChanged, this, &AppFilterModel::countChanged);
 
     // Icon refresh on KIconLoader::iconChanged, which fires for both an icon
     // file replaced on disk (#86) and a system icon-theme switch (#103). The app
@@ -71,6 +71,12 @@ AppFilterModel::AppFilterModel(QObject *parent)
     connect(this, &AppFilterModel::showFavoritesOnlyChanged, this, markGroupedDirty);
     connect(this, &AppFilterModel::filterCategoryChanged, this, markGroupedDirty);
     connect(this, &QAbstractItemModel::modelReset, this, markGroupedDirty);
+    // invalidate() reorders or refilters through layoutChanged; the cached
+    // tiles carry proxyIndex, so a stale cache launches whatever app now sits
+    // at that row.
+    connect(this, &QAbstractItemModel::layoutChanged, this, markGroupedDirty);
+    connect(this, &QAbstractItemModel::rowsInserted, this, markGroupedDirty);
+    connect(this, &QAbstractItemModel::rowsRemoved, this, markGroupedDirty);
 
     // storageId → source-row cache and per-row haystack cache: rebuilt
     // lazily on first read, invalidated together whenever the source

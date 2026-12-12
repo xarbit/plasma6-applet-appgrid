@@ -50,6 +50,9 @@ private Q_SLOTS:
     void isRecentReflectsList();
     void setRecentAppsSkipsWorkWhenUnchanged();
     void hiddenAppsChangedTriggersGroupedSignal();
+    void groupedTilesMapToTheirOwnRowAfterReorder_data();
+    void groupedTilesMapToTheirOwnRowAfterReorder();
+    void countSignalEmitsWhenSearchChangesRowCount();
     void recordRecentLaunchPrependsAndBumpsCount();
     void recordRecentLaunchCapsAtMaxRecentApps();
     void recordRecentLaunchDeduplicatesPriorEntry();
@@ -403,6 +406,60 @@ void TestAppFilterModel::hiddenAppsChangedTriggersGroupedSignal()
     m_filter.setHiddenApps({QStringLiteral("a")});
     // Exactly once: the markGroupedDirty lambda coalesces to a single emit.
     QCOMPARE(spy.count(), 1);
+}
+
+// The By Category grid launches a tile through its cached proxyIndex. A
+// sort-mode or recents change reorders the proxy through invalidate(), which
+// emits layoutChanged, not modelReset: the cache must be rebuilt then too, or
+// a tile launches whatever app now sits at its old row.
+void TestAppFilterModel::groupedTilesMapToTheirOwnRowAfterReorder_data()
+{
+    QTest::addColumn<int>("change");
+    QTest::newRow("sort mode") << 0;
+    QTest::newRow("recent apps") << 1;
+}
+
+void TestAppFilterModel::groupedTilesMapToTheirOwnRowAfterReorder()
+{
+    QFETCH(int, change);
+    m_source.setApps({
+        {QStringLiteral("Zed"), {}, {}, {QStringLiteral("Dev")}, {}, QStringLiteral("zed"), {}, {}, {}},
+        {QStringLiteral("Beta"), {}, {}, {QStringLiteral("Office")}, {}, QStringLiteral("beta"), {}, {}, {}},
+        {QStringLiteral("Alpha"), {}, {}, {QStringLiteral("Dev")}, {}, QStringLiteral("alpha"), {}, {}, {}},
+    });
+    (void)m_filter.appsByCategory(); // build the cache in Alphabetical order
+
+    if (change == 0) {
+        m_filter.setSortMode(AppFilterModel::ByCategory);
+    } else {
+        // A recent app drops out of the Alphabetical grid.
+        m_filter.setRecentApps({QStringLiteral("alpha")});
+    }
+
+    const auto groups = m_filter.appsByCategory();
+    int tiles = 0;
+    for (const auto &g : groups) {
+        for (const auto &a : g.toMap().value(QStringLiteral("apps")).toList()) {
+            const auto app = a.toMap();
+            const int row = app.value(QStringLiteral("proxyIndex")).toInt();
+            QCOMPARE(m_filter.index(row, 0).data(AppModel::StorageIdRole).toString(), app.value(QStringLiteral("storageId")).toString());
+            ++tiles;
+        }
+    }
+    QCOMPARE(tiles, m_filter.rowCount());
+}
+
+void TestAppFilterModel::countSignalEmitsWhenSearchChangesRowCount()
+{
+    m_source.setApps({
+        {QStringLiteral("Alpha"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Beta"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+        {QStringLiteral("Gamma"), {}, {}, {}, {}, QStringLiteral("g"), {}, {}, {}},
+    });
+    QSignalSpy spy(&m_filter, &AppFilterModel::countChanged);
+    m_filter.setSearchText(QStringLiteral("alp"));
+    QCOMPARE(m_filter.count(), 1);
+    QVERIFY(spy.count() >= 1);
 }
 
 void TestAppFilterModel::recordRecentLaunchPrependsAndBumpsCount()
