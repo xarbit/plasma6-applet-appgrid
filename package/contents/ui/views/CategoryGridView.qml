@@ -56,6 +56,8 @@ Flickable {
     contentWidth: width
     contentHeight: contentColumn.implicitHeight
     boundsBehavior: Flickable.StopAtBounds
+    maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+    flickDeceleration: Const.FLICK_DECELERATION
     focus: true
 
     // -- Keyboard navigation --
