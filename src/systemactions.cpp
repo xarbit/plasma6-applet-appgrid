@@ -134,7 +134,7 @@ void SystemActions::runInTerminal(const QString &command, const QString &shell)
     // Wrap the command so the terminal stays open after it finishes. The
     // prompt goes in as an argument ($1), so a translation can hold any
     // character without breaking the script.
-    const QString script = command + QStringLiteral("; echo; printf '%s\\n' \"$1\"; read _");
+    const QString script = LocalSystem::terminalScript(command);
     const QString prompt = i18nc("@info shown in a terminal after a command finished", "[Press Enter to close]");
     const QString wrapped = KShell::joinArgs({sh, QStringLiteral("-c"), script, QStringLiteral("appgrid"), prompt});
 

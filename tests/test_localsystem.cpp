@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
+#include <QProcess>
 #include <QTest>
 #include <QVariantMap>
 
@@ -153,6 +154,28 @@ private Q_SLOTS:
     {
         const QVariantList list = shapeListing({{QStringLiteral("notes.txt"), false}}, QStringLiteral("/"), QString());
         QCOMPARE(list.at(0).toMap().value(QStringLiteral("icon")).toString(), QStringLiteral("text-plain"));
+    }
+
+    // The terminal script runs the user's command, then the prompt, for
+    // commands that end in "&" or ";" or carry a comment too.
+    void terminalScript_runsCommandThenPrompt_data()
+    {
+        QTest::addColumn<QString>("command");
+        QTest::newRow("plain") << QStringLiteral("echo hi");
+        QTest::newRow("trailing &") << QStringLiteral("echo hi &");
+        QTest::newRow("trailing ;") << QStringLiteral("echo hi;");
+        QTest::newRow("comment") << QStringLiteral("echo hi # note");
+    }
+
+    void terminalScript_runsCommandThenPrompt()
+    {
+        QFETCH(QString, command);
+        QProcess sh;
+        sh.start(QStringLiteral("/bin/sh"), {QStringLiteral("-c"), terminalScript(command), QStringLiteral("appgrid"), QStringLiteral("PROMPT")});
+        sh.closeWriteChannel();
+        QVERIFY(sh.waitForFinished(5000));
+        const QString out = QString::fromUtf8(sh.readAllStandardOutput());
+        QVERIFY2(out.contains(QStringLiteral("hi")) && out.contains(QStringLiteral("PROMPT")), qPrintable(out + QString::fromUtf8(sh.readAllStandardError())));
     }
 
     void listDirectoryAt_classifiesIcons()

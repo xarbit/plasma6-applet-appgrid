@@ -34,6 +34,11 @@ QStringList parseShells(const QString &contents)
     return shells;
 }
 
+QString terminalScript(const QString &command)
+{
+    return command + QStringLiteral("\necho; printf '%s\\n' \"$1\"; read _");
+}
+
 QString expandTilde(const QString &path)
 {
     if (path.startsWith(QLatin1Char('~'))) {
