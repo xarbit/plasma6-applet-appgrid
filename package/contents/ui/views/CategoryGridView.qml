@@ -227,13 +227,25 @@ Flickable {
             ensureVisible()
         }
     }
+    // Up/Down move by section, row and column: each section starts a new
+    // row, so stepping by itemsPerRow through the flat list skipped short
+    // sections and left the grid early (CategoryFlatten.verticalTarget).
+    function _verticalTarget(down) {
+        return CategoryFlatten.verticalTarget(currentIndex, sectionStartIndices,
+                                              flatApps.length, itemsPerRow, down)
+    }
     function _moveUp() {
         if (recentIndex >= 0) {
             recentIndex -= itemsPerRow
-        } else if (currentIndex >= itemsPerRow) {
-            currentIndex -= itemsPerRow
+            return
+        }
+        if (currentIndex < 0)
+            return
+        const target = _verticalTarget(false)
+        if (target >= 0) {
+            currentIndex = target
             ensureVisible()
-        } else if (currentIndex >= 0 && showRecents && recentCount > 0) {
+        } else if (showRecents && recentCount > 0) {
             recentIndex = GridNav.recentsLandingFromGrid(currentIndex, recentCount, itemsPerRow)
             currentIndex = -1
             contentY = 0
@@ -249,9 +261,12 @@ Flickable {
                 recentIndex = -1
                 ensureVisible()
             }
-        } else if (currentIndex + itemsPerRow < flatApps.length) {
-            currentIndex += itemsPerRow
-            ensureVisible()
+        } else if (currentIndex >= 0) {
+            const target = _verticalTarget(true)
+            if (target !== currentIndex) {
+                currentIndex = target
+                ensureVisible()
+            }
         }
     }
     function _exitToSearchField() {
@@ -277,7 +292,7 @@ Flickable {
         const exitingRecentsTop = recentIndex >= 0 && recentIndex < itemsPerRow
         const exitingGridTopWithoutRecents =
             recentIndex < 0 && currentIndex >= 0
-            && currentIndex < itemsPerRow
+            && _verticalTarget(false) < 0
             && (!showRecents || recentCount === 0)
         if (exitingRecentsTop || exitingGridTopWithoutRecents) {
             _exitToSearchField()

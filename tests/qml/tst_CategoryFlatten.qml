@@ -92,4 +92,36 @@ TestCase {
     function test_sectionLookupEmptyStartsIsMinusOne() {
         compare(CategoryFlatten.sectionForFlatIndex(0, []), -1)
     }
+
+    // Up/Down in the By Category grid move by section, row and column: each
+    // section starts a new row. Sections A=2, B=2, C=8 apps, 6 columns:
+    //   A: 0 1        B: 2 3        C: 4 5 6 7 8 9
+    //                                  10 11
+    readonly property var starts: [0, 2, 4]
+    readonly property int total: 12
+
+    function test_verticalTarget_data() {
+        return [
+            { tag: "down A0 -> B0", from: 0, down: true, to: 2 },
+            { tag: "down B0 -> C0", from: 2, down: true, to: 4 },
+            { tag: "down C0 -> C6", from: 4, down: true, to: 10 },
+            { tag: "down C3 -> last of short row", from: 7, down: true, to: 11 },
+            { tag: "down last row stays", from: 11, down: true, to: 11 },
+            { tag: "up B1 -> A1", from: 3, down: false, to: 1 },
+            { tag: "up C1 -> B1", from: 5, down: false, to: 3 },
+            { tag: "up C7 -> C1", from: 11, down: false, to: 5 },
+            { tag: "up A1 leaves the grid", from: 1, down: false, to: -1 },
+            { tag: "up C5 -> last of B", from: 9, down: false, to: 3 },
+        ]
+    }
+
+    function test_verticalTarget(data) {
+        compare(CategoryFlatten.verticalTarget(data.from, starts, total, 6, data.down), data.to)
+    }
+
+    function test_verticalTargetSkipsEmptySections() {
+        // A=2, B empty, C=3, 6 columns: down from A0 goes to C0.
+        compare(CategoryFlatten.verticalTarget(0, [0, 2, 2], 5, 6, true), 2)
+        compare(CategoryFlatten.verticalTarget(2, [0, 2, 2], 5, 6, false), 0)
+    }
 }
