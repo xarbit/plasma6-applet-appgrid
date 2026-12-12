@@ -143,6 +143,17 @@ Item {
         runnerMenu.popup()
     }
 
+    // Position of @p item in @p menu, or -1. Conditional entries are
+    // inserted next to a fixed entry: an Instantiator's own index says
+    // nothing about where it sits in the menu (0 for one without a model).
+    function _indexIn(menu, item) {
+        for (let i = 0; i < menu.count; ++i) {
+            if (menu.itemAt(i) === item)
+                return i
+        }
+        return -1
+    }
+
     function close() {
         singleMenu.close()
         bulkMenu.close()
@@ -215,6 +226,7 @@ Item {
         }
 
         PlasmaComponents.MenuItem {
+            id: favoriteItem
             icon.name: contextMenu.popupIsFavorite ? "bookmark-remove" : "bookmark-new"
             text: contextMenu.popupIsFavorite
                   ? i18nd("dev.xarbit.appgrid", "Remove from Favorites")
@@ -244,18 +256,24 @@ Item {
                       : i18nd("dev.xarbit.appgrid", "Add to Selection")
                 onClicked: contextMenu.toggleSelectionRequested(contextMenu.popupStorageId)
             }
-            onObjectAdded: (idx, obj) => singleMenu.insertItem(idx, obj)
+            // Right after Add to Favorites.
+            onObjectAdded: (idx, obj) => singleMenu.insertItem(
+                contextMenu._indexIn(singleMenu, favoriteItem) + 1, obj)
             onObjectRemoved: (idx, obj) => singleMenu.removeItem(obj)
         }
 
         Instantiator {
             active: contextMenu.popupCanSelect
             delegate: PlasmaComponents.MenuSeparator {}
-            onObjectAdded: (idx, obj) => singleMenu.insertItem(idx, obj)
+            // Right before Pin to Task Manager, so it closes the group
+            // whichever of the two Instantiators adds its item first.
+            onObjectAdded: (idx, obj) => singleMenu.insertItem(
+                contextMenu._indexIn(singleMenu, pinItem), obj)
             onObjectRemoved: (idx, obj) => singleMenu.removeItem(obj)
         }
 
         PlasmaComponents.MenuItem {
+            id: pinItem
             icon.name: "pin"
             text: i18nd("dev.xarbit.appgrid", "Pin to Task Manager")
             onClicked: contextMenu.pinToTaskManager(contextMenu.popupDesktopFile)
@@ -282,11 +300,13 @@ Item {
                 text: i18nd("dev.xarbit.appgrid", "Manage in Discover…")
                 onClicked: contextMenu.openInDiscover(contextMenu.popupStorageId)
             }
-            onObjectAdded: (idx, obj) => singleMenu.addItem(obj)
+            // Last of the app's group, above the separator before Hide.
+            onObjectAdded: (idx, obj) => singleMenu.insertItem(
+                contextMenu._indexIn(singleMenu, hideSeparator), obj)
             onObjectRemoved: (idx, obj) => singleMenu.removeItem(obj)
         }
 
-        PlasmaComponents.MenuSeparator {}
+        PlasmaComponents.MenuSeparator { id: hideSeparator }
 
         PlasmaComponents.MenuItem {
             icon.name: contextMenu.popupIsHidden ? "view-visible" : "view-hidden"
