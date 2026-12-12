@@ -20,9 +20,18 @@ from pathlib import Path
 USER_PREFIX = Path.home() / ".local"
 USER_MANIFEST = USER_PREFIX / "share" / "appgrid" / "MANIFEST"
 
-PLASMA_ENV_FILE = (Path.home() / ".config" / "plasma-workspace" / "env"
-                   / "appgrid-user-local.sh")
-ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE})
+# Where install.py writes the plasma-workspace env script: under
+# $XDG_CONFIG_HOME when it is set (absolute), else ~/.config — the place
+# before 1.9.8 too, so it stays allowed.
+def _config_home() -> Path:
+    xdg = os.environ.get("XDG_CONFIG_HOME", "")
+    return Path(xdg) if os.path.isabs(xdg) else Path.home() / ".config"
+
+
+PLASMA_ENV_FILE = _config_home() / "plasma-workspace" / "env" / "appgrid-user-local.sh"
+LEGACY_PLASMA_ENV_FILE = (Path.home() / ".config" / "plasma-workspace" / "env"
+                          / "appgrid-user-local.sh")
+ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE, LEGACY_PLASMA_ENV_FILE})
 
 # Dirs pruned (only if empty) after removing files. Hardcoded so we never
 # recurse the whole ~/.local tree. The applet plugins live in the shared
@@ -44,7 +53,11 @@ def info(msg: str = "") -> None:
 def confirm(prompt: str, *, assume_yes: bool) -> bool:
     if assume_yes:
         return True
-    reply = input(f"{prompt} [y/N] ").strip().lower()
+    try:
+        reply = input(f"{prompt} [y/N] ").strip().lower()
+    except EOFError:  # no terminal (stdin closed): treat as "no"
+        info()
+        return False
     return reply in ("y", "yes")
 
 
