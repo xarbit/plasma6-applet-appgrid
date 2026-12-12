@@ -53,6 +53,8 @@ appgrid_add_test(test_category_mapping
 # Regression test for issues #86 (icon file change on disk) and #103
 # (system theme switch). Both flow through KIconLoader::iconChanged.
 appgrid_add_test(test_appmodel)
+# The category bar learns of a category a newly installed app brings.
+appgrid_add_test(test_categoryrefresh)
 
 # Pure helpers extracted from AppGridPlugin — no Plasma deps, so a light
 # standalone target instead of the model-heavy appgrid_add_test().

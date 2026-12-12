@@ -107,6 +107,9 @@ AppFilterModel::AppFilterModel(QObject *parent)
             invalidateRowScoreCache();
         };
         connect(src, &QAbstractItemModel::modelReset, this, invalidateBoth);
+        // An install or removal can bring or drop a category; the category
+        // bar rebuilds its tabs only on categoriesChanged.
+        connect(src, &QAbstractItemModel::modelReset, this, &AppFilterModel::announceCategoriesIfChanged);
         connect(src, &QAbstractItemModel::rowsInserted, this, invalidateBoth);
         connect(src, &QAbstractItemModel::rowsRemoved, this, invalidateBoth);
         // Per-row data updates (e.g. icon refresh) keep the storage id
@@ -466,8 +469,26 @@ void AppFilterModel::setUseSystemCategories(bool enabled)
     if (!src || src->useSystemCategories() == enabled) {
         return;
     }
+    // The mode switch reloads the source; announce once, here, even when the
+    // names match (the tabs' icons and menu paths differ between the modes).
+    m_switchingCategoryMode = true;
     src->setUseSystemCategories(enabled);
+    m_switchingCategoryMode = false;
+    m_announcedCategories = categories();
     Q_EMIT useSystemCategoriesChanged();
+    Q_EMIT categoriesChanged();
+}
+
+void AppFilterModel::announceCategoriesIfChanged()
+{
+    if (m_switchingCategoryMode) {
+        return;
+    }
+    const QStringList current = categories();
+    if (current == m_announcedCategories) {
+        return;
+    }
+    m_announcedCategories = current;
     Q_EMIT categoriesChanged();
 }
 

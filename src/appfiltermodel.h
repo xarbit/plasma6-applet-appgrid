@@ -244,6 +244,11 @@ private:
     // first call; invalidated when the source model resets or rows shift
     // (KSycoca changes). Mutable because getByStorageId is const.
     mutable QHash<QString, int> m_storageIdToSourceRow;
+    // The category list the bar was last told about (categoriesChanged), and
+    // whether setUseSystemCategories() is announcing a change itself.
+    QStringList m_announcedCategories;
+    bool m_switchingCategoryMode = false;
+    void announceCategoriesIfChanged();
     mutable bool m_storageIdCacheDirty = true;
 
     // source-row → lower-cased haystack ("name\ngeneric\nkw1\n…\nsource")
