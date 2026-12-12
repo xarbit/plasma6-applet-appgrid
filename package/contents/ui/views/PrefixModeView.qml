@@ -48,12 +48,17 @@ Item {
     }
 
     // -- System info --
-    Prefix.PrefixInfoView {
+    // Built only for i:, as PrefixInfoView expects: it reads /proc and
+    // os-release once when built, which must stay off the other prefixes and
+    // the launcher's open path (#200).
+    Loader {
         anchors.fill: parent
-        visible: prefixView.mode === PrefixModes.INFO
-        showScrollbars: prefixView.showScrollbars
-        sysInfoProvider: prefixView.sysInfoProvider
-        updateChecker: prefixView.updateChecker
+        active: prefixView.mode === PrefixModes.INFO
+        sourceComponent: Prefix.PrefixInfoView {
+            showScrollbars: prefixView.showScrollbars
+            sysInfoProvider: prefixView.sysInfoProvider
+            updateChecker: prefixView.updateChecker
+        }
     }
 
     // -- Hidden apps --
