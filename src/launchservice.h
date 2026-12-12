@@ -37,6 +37,10 @@ public:
     /** The key an app launch is recorded under: the bare storage id, with
      *  "?action=<name>" for a jump-list action. Empty for a document. */
     [[nodiscard]] static QString launchKey(const QString &id);
+    /** The key a launch of @p id counts under: its launchKey(), or the app's
+     *  own when the action it names is gone (@p actionFound false) - the app
+     *  is what started then, and a dead action's key would never be shown. */
+    [[nodiscard]] static QString countedKey(const QString &id, bool actionFound);
 
 Q_SIGNALS:
     /** An app or one of its actions was started; @p key is its launchKey(). */

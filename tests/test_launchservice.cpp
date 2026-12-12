@@ -28,6 +28,16 @@ private Q_SLOTS:
                  QStringLiteral("org.kde.kate.desktop?action=newWindow"));
     }
 
+    // A jump-list action that no longer exists starts the app itself; the
+    // launch counts for the app, not under the dead action's key.
+    void deadActionCountsForTheApp()
+    {
+        const QString id = QStringLiteral("applications:org.kde.kate.desktop?action=gone");
+        QCOMPARE(LaunchService::countedKey(id, false), QStringLiteral("org.kde.kate.desktop"));
+        QCOMPARE(LaunchService::countedKey(id, true), QStringLiteral("org.kde.kate.desktop?action=gone"));
+        QCOMPARE(LaunchService::countedKey(QStringLiteral("org.kde.kate.desktop"), false), QStringLiteral("org.kde.kate.desktop"));
+    }
+
     void launchKeyIsEmptyForDocumentsAndNothing()
     {
         QVERIFY(LaunchService::launchKey(QString()).isEmpty());

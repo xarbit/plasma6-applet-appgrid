@@ -30,6 +30,11 @@ QString LaunchService::launchKey(const QString &id)
     return AppActionId::compose(parsed.storageId, parsed.actionName);
 }
 
+QString LaunchService::countedKey(const QString &id, bool actionFound)
+{
+    return actionFound ? launchKey(id) : launchKey(AppActionId::parse(id).storageId);
+}
+
 bool LaunchService::launch(const QString &id)
 {
     const AppResolver::Target target = AppResolver::resolve(id);
@@ -45,7 +50,7 @@ bool LaunchService::launch(const QString &id)
     } else {
         AppLauncher::launch(target.service);
     }
-    const QString key = launchKey(id);
+    const QString key = countedKey(id, target.action.has_value());
     // The convention Kicker, Kickoff and friends use: the resource is
     // "applications:<id>", tagged with our agent so tools can attribute the
     // launch to AppGrid.
