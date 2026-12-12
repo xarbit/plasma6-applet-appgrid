@@ -201,6 +201,53 @@ TestCase {
     }
 
     // The decoupling milestone: GridPanel constructs with no Plasmoid.
+    // With the real lister: "/" shows the root's entries in the browser.
+    function test_slashListsTheRootWithTheRealLister() {
+        var p = make()
+        p.plasmoidBridge = Object.assign({}, p.plasmoidBridge, { systemActions: realSystemActions })
+        findChild(p, "searchBar").text = "/"
+        tryVerify(function() {
+            var list = findChild(p, "fileList")
+            return list !== null && list.count > 3 && list.visible && list.height > 0
+        }, 5000, "file list not shown with entries")
+        p.destroy()
+    }
+
+    function test_typedSlashListsTheRoot_data() {
+        return [
+            { tag: "defaults", favorites: false, system: false, recents: false },
+            { tag: "favourites, system categories, recents", favorites: true, system: true, recents: true },
+        ]
+    }
+
+    // A typed "/" (a key event through the field, not an assignment).
+    function test_typedSlashListsTheRoot(data) {
+        configStub.startWithFavorites = data.favorites
+        configStub.useSystemCategories = data.system
+        configStub.showRecentApps = data.recents
+        var p = make()
+        p.parent = testCase.parent
+        p.plasmoidBridge = Object.assign({}, p.plasmoidBridge, { systemActions: realSystemActions })
+        var bar = findChild(p, "searchBar")
+        bar.field.forceActiveFocus()
+        keyClick("/")
+        tryCompare(bar, "text", "/")
+        tryVerify(function() {
+            var list = findChild(p, "fileList")
+            return list !== null && list.count > 3 && list.visible
+        }, 5000, "file list not shown with entries; text=" + bar.text)
+        var list = findChild(p, "fileList")
+        // Shown means a size too: a ListView beside a sibling in the
+        // ScrollView ended up 0x0.
+        verify(list.width > 0 && list.height > 0, "file list has no size: " + list.width + "x" + list.height)
+        keyClick("u")
+        tryCompare(bar, "text", "/u")
+        p.destroy()
+        configStub.startWithFavorites = false
+        configStub.useSystemCategories = false
+        configStub.showRecentApps = false
+    }
+
     // Typing "/" opens the file browser, and it asks for the listing.
     function test_slashOpensTheFileBrowser() {
         testCase.listedPaths = []

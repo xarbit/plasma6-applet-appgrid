@@ -4,6 +4,10 @@
 */
 
 #include "qmltypes.h"
+#include "systemactions.h"
+
+#include <QQmlContext>
+#include <QQmlEngine>
 
 #include <QObject>
 #include <QtQuickTest>
@@ -18,6 +22,13 @@ public Q_SLOTS:
     void applicationAvailable()
     {
         AppGridQml::registerTypes();
+    }
+
+    // The real directory lister, for the tests that must not stub it (the
+    // file browser end to end).
+    void qmlEngineAvailable(QQmlEngine *engine)
+    {
+        engine->rootContext()->setContextProperty(QStringLiteral("realSystemActions"), new SystemActions(engine));
     }
 };
 

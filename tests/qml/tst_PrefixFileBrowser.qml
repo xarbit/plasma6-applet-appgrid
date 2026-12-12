@@ -75,4 +75,15 @@ TestCase {
         tryCompare(lister, "requests", ["ls -la"])
         b.destroy()
     }
+
+    // With the real C++ lister (not a stub): "/" lists the root.
+    function test_realListerListsTheRoot() {
+        var c = Qt.createComponent("../../package/contents/ui/prefix/PrefixFileBrowser.qml")
+        verify(c.status === Component.Ready, c.errorString())
+        var b = c.createObject(testCase.parent, { width: 400, height: 400, directoryLister: realSystemActions, listingDelay: 20 })
+        b.path = "/"
+        var list = findChild(b, "fileList")
+        tryVerify(function() { return list.count > 3 }, 5000, "root listed " + list.count + " entries")
+        b.destroy()
+    }
 }

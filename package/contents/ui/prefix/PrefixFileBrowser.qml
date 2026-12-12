@@ -30,15 +30,6 @@ PlasmaComponents.ScrollView {
 
     PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff
 
-    Timer {
-        id: listingDebounce
-        interval: fileBrowser.listingDelay
-        onTriggered: {
-            if (fileBrowser.visible && fileBrowser.directoryLister)
-                fileBrowser.directoryLister.requestDirectoryListing(fileBrowser.path)
-        }
-    }
-
     // A path typed while the browser is hidden (another prefix mode) is not
     // listed; it is when the browser shows.
     onVisibleChanged: if (visible) listingDebounce.restart()
@@ -50,6 +41,19 @@ PlasmaComponents.ScrollView {
         flickDeceleration: Const.FLICK_DECELERATION
         objectName: "fileList"
         clip: true
+
+        // Inside the ListView, not beside it: the ListView must be the
+        // ScrollView's only child to become its content; with a sibling the
+        // ScrollView wraps it in a Flickable of its own and the list gets
+        // no size - the browser shows nothing.
+        Timer {
+            id: listingDebounce
+            interval: fileBrowser.listingDelay
+            onTriggered: {
+                if (fileBrowser.visible && fileBrowser.directoryLister)
+                    fileBrowser.directoryLister.requestDirectoryListing(fileBrowser.path)
+            }
+        }
         currentIndex: 0
         boundsBehavior: Flickable.StopAtBounds
         highlightMoveDuration: 0
