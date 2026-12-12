@@ -17,6 +17,7 @@ private Q_SLOTS:
     void initTestCase();
     void init();
     void hiddenAppsExcluded();
+    void searchMatchesEveryWordAnywhere();
     void hiddenAppsStayHiddenInSearchByDefault();
     void hiddenAppsSurfaceInSearchWhenToggleOn();
     void categoryFilterIncludesOnlyMatching();
@@ -70,6 +71,25 @@ void TestFilter::hiddenAppsExcluded()
     });
     m_filter.setHiddenApps({QStringLiteral("b.desktop")});
     QCOMPARE(visibleStorageIds(), (QStringList{QStringLiteral("a.desktop"), QStringLiteral("c.desktop")}));
+}
+
+// Typed queries carry spaces: a trailing one ("kate "), or words that are not
+// next to each other in any field ("kate editor"). Every word must match
+// somewhere; spacing does not.
+void TestFilter::searchMatchesEveryWordAnywhere()
+{
+    m_source.setApps({
+        {QStringLiteral("Kate"), {}, {}, {}, QStringLiteral("Advanced Text Editor"), QStringLiteral("kate.desktop"), {}, {}, {}},
+        {QStringLiteral("Firefox"), {}, {}, {}, QStringLiteral("Web Browser"), QStringLiteral("firefox.desktop"), {}, {}, {}},
+    });
+    m_filter.setSearchText(QStringLiteral("kate "));
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kate.desktop")});
+    m_filter.setSearchText(QStringLiteral("kate editor"));
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kate.desktop")});
+    m_filter.setSearchText(QStringLiteral("editors  kate")); // singular per word
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kate.desktop")});
+    m_filter.setSearchText(QStringLiteral("kate browser"));
+    QVERIFY(visibleStorageIds().isEmpty());
 }
 
 void TestFilter::hiddenAppsStayHiddenInSearchByDefault()

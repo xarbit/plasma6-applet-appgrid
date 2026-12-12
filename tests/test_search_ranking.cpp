@@ -19,6 +19,7 @@ private Q_SLOTS:
     void initTestCase();
     void init();
     void prefixBeatsSubstring();
+    void trailingSpaceKeepsTheRanking();
     void rankingDoesNotDependOnSourceOrder();
     void substringBeatsGeneric();
     void genericBeatsKeyword();
@@ -85,6 +86,21 @@ void TestSearchRanking::prefixBeatsSubstring()
     m_filter.setSearchText(QStringLiteral("able"));
     QCOMPARE(m_filter.count(), 2);
     QCOMPARE(nameAt(0), QStringLiteral("Able-Editor")); // prefix wins
+    QCOMPARE(nameAt(1), QStringLiteral("Tableau"));
+}
+
+// "able " ranks like "able": the trailing space the user typed is not part
+// of a name.
+void TestSearchRanking::trailingSpaceKeepsTheRanking()
+{
+    m_source.setApps({
+        {QStringLiteral("Blender"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Tableau"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+        {QStringLiteral("Able-Editor"), {}, {}, {}, {}, QStringLiteral("c"), {}, {}, {}},
+    });
+    m_filter.setSearchText(QStringLiteral("able "));
+    QCOMPARE(m_filter.count(), 2);
+    QCOMPARE(nameAt(0), QStringLiteral("Able-Editor"));
     QCOMPARE(nameAt(1), QStringLiteral("Tableau"));
 }
 

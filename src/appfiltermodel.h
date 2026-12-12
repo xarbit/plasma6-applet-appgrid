@@ -220,6 +220,12 @@ private:
     // query doesn't end in s / is too short. Filter + ranking both consult
     // it so a plural query against a singular category still matches.
     QString m_searchTextLowerSingular;
+    // The query trimmed (it ranks the rows: "kate " ranks like "kate"), and
+    // its folded words with each one's naive singular: a row matches when
+    // every word is found, in any field, in any order.
+    QString m_searchTextTrimmed;
+    QStringList m_searchWords;
+    QStringList m_searchWordsSingular;
     int m_maxRecentApps = 6;
     int m_sortMode = Alphabetical;
     int m_iconGeneration = 0;

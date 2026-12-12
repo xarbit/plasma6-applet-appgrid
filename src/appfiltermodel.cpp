@@ -5,6 +5,8 @@
 
 #include "appfiltermodel.h"
 
+#include <QRegularExpression>
+
 #include "defaultappsresolver.h"
 #include "searchranking.h"
 
@@ -208,8 +210,14 @@ void AppFilterModel::setSearchText(const QString &text)
         return;
     }
     m_searchText = text;
-    m_searchTextLower = text.toCaseFolded();
+    m_searchTextTrimmed = text.trimmed();
+    m_searchTextLower = m_searchTextTrimmed.toCaseFolded();
     m_searchTextLowerSingular = SearchRanking::singularize(m_searchTextLower);
+    m_searchWords = m_searchTextLower.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    m_searchWordsSingular.clear();
+    for (const QString &word : std::as_const(m_searchWords)) {
+        m_searchWordsSingular.append(SearchRanking::singularize(word));
+    }
     invalidateRowScoreCache(); // cached relevance depends on the query
     invalidate(); // Re-run filter + sort for relevance ranking
     Q_EMIT searchTextChanged();
@@ -629,9 +637,14 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
         // replaces multiple case-insensitive ones. Plural queries also try
         // the singular form so "games" still reaches a row whose category
         // is "Game"/"ArcadeGame"/etc.
+        // Every word, anywhere: a trailing space or "kate editor" (name and
+        // generic name) must not empty the list.
         const auto &haystack = ensureHaystack(sourceRow);
-        if (!haystack.contains(m_searchTextLower) && (m_searchTextLowerSingular.isEmpty() || !haystack.contains(m_searchTextLowerSingular))) {
-            return false;
+        for (qsizetype i = 0; i < m_searchWords.size(); ++i) {
+            const QString &singular = m_searchWordsSingular.at(i);
+            if (!haystack.contains(m_searchWords.at(i)) && (singular.isEmpty() || !haystack.contains(singular))) {
+                return false;
+            }
         }
     }
 
@@ -681,7 +694,7 @@ const AppFilterModel::RowScore &AppFilterModel::rowScore(const QModelIndex &sour
     // Relevance only matters while searching; skip its role reads + case-folds
     // in the alphabetical / most-used / by-category sort modes.
     if (!m_searchText.isEmpty()) {
-        s.relevance = searchRelevance(sourceIndex, m_searchText);
+        s.relevance = searchRelevance(sourceIndex, m_searchTextTrimmed);
     }
     return *m_rowScoreCache.insert(sourceRow, s);
 }
