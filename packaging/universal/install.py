@@ -354,7 +354,7 @@ LDD_VERSION_RE = re.compile(r"(\S+): version [`']([^']+)' not found")
 def unresolved_dependencies(payload: Path) -> list[str]:
     """ldd each bundled .so; return libs the dynamic linker can't resolve,
     or can only resolve in a version older than the build needs (listed as
-    "libQt6Core.so.6 (Qt_6.12)")."""
+    "libQt6Core.so.6 (needs Qt_6.12)"), or that ldd could not read."""
     if not shutil.which("ldd"):
         return []
 
@@ -363,9 +363,16 @@ def unresolved_dependencies(payload: Path) -> list[str]:
         try:
             result = subprocess.run(["ldd", str(so)], capture_output=True,
                                     text=True, check=False)
-        except OSError:
+        except OSError as err:
+            missing.add(f"{so.name} (ldd failed: {err.strerror or err})")
             continue
         out = result.stdout + "\n" + result.stderr
+        if result.returncode != 0 and "=>" not in result.stdout:
+            # ldd could not read it (no permission, not a dynamic binary): no
+            # proof it loads. Report it rather than install it blind.
+            first = (result.stderr.strip().splitlines() or ["ldd failed"])[0]
+            missing.add(f"{so.name} (ldd failed: {first})")
+            continue
         for line in out.splitlines():
             line = line.strip()
             if "=> not found" in line:
@@ -373,7 +380,7 @@ def unresolved_dependencies(payload: Path) -> list[str]:
                 if lib:
                     missing.add(lib)
             elif (m := LDD_VERSION_RE.search(line)):
-                missing.add(f"{Path(m.group(1)).name} ({m.group(2)})")
+                missing.add(f"{Path(m.group(1)).name} (needs {m.group(2)})")
     return sorted(missing)
 
 
@@ -635,9 +642,9 @@ def main() -> int:
         for lib in missing_libs:
             info(f"  - {lib}")
         info()
-        if any("(" in lib for lib in missing_libs):
-            info("An entry with a version in brackets is installed, but older than")
-            info("this package was built against: update your system, or use your")
+        if any("(needs " in lib for lib in missing_libs):
+            info("An entry marked \"needs\" is installed, but older than this")
+            info("package was built against: update your system, or use your")
             info("distro's own AppGrid package.")
             info()
         pkgs = distro_packages(table, payload_soname(PAYLOAD_DIR))
