@@ -52,9 +52,13 @@ jobs:
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Configure copr-cli
+        # The secret reaches the script as an environment variable, not
+        # spliced into its text (a quote in it would end the string).
+        env:
+          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
         run: |
           mkdir -p ~/.config
-          printf '%s' "${{ secrets.COPR_CONFIG }}" > ~/.config/copr
+          printf '%s' "$COPR_CONFIG" > ~/.config/copr
 
       - name: Build SRPM
         env:
@@ -107,8 +111,10 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Import signing key
+        env:
+          LAUNCHPAD_GPG_KEY: ${{ secrets.LAUNCHPAD_GPG_KEY }}
         run: |
-          printf '%s' "${{ secrets.LAUNCHPAD_GPG_KEY }}" | gpg --batch --import
+          printf '%s' "$LAUNCHPAD_GPG_KEY" | gpg --batch --import
           if ! gpg --list-secret-keys --with-colons | grep -q '^sec:'; then
             echo "::error::LAUNCHPAD_GPG_KEY holds no secret key — re-export it with 'gpg --armor --export-secret-keys <KEYID>' and update the secret"
             exit 1
