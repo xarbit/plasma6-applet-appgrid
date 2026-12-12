@@ -55,8 +55,8 @@ DropArea {
     readonly property DragSource _source: grid.dragSource
 
     // The grid is bound to the grouped (folders) model. Its order is the folder
-    // layout, not KAStats order, so reorder goes through moveTopLevel on drop
-    // rather than the live KAStats moveRow path below (issue #18).
+    // layout, not KAStats order, so reorder goes through the grouped model
+    // (issue #18).
     readonly property bool _grouped: grid.favoritesGroupedModel
                                      && grid.model === grid.favoritesGroupedModel
 

@@ -189,9 +189,9 @@ void TestAppFilterModel::launchCountsMapRoundtrip()
     in[QStringLiteral("a")] = 5;
     in[QStringLiteral("b")] = 12;
     m_filter.setLaunchCountsMap(in);
-    QCOMPARE(m_filter.getLaunchCount(QStringLiteral("a")), 5);
-    QCOMPARE(m_filter.getLaunchCount(QStringLiteral("b")), 12);
-    QCOMPARE(m_filter.getLaunchCount(QStringLiteral("missing")), 0);
+    QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("a")).toInt(), 5);
+    QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("b")).toInt(), 12);
+    QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("missing")).toInt(), 0);
 }
 
 void TestAppFilterModel::maxRecentAppsSetterEmitsSignal()
@@ -374,10 +374,10 @@ void TestAppFilterModel::unhideAppRemovesFromList()
 
 void TestAppFilterModel::isRecentReflectsList()
 {
-    QVERIFY(!m_filter.isRecent(QStringLiteral("x")));
+    QVERIFY(!m_filter.recentApps().contains(QStringLiteral("x")));
     m_filter.setRecentApps({QStringLiteral("x"), QStringLiteral("y")});
-    QVERIFY(m_filter.isRecent(QStringLiteral("x")));
-    QVERIFY(!m_filter.isRecent(QStringLiteral("z")));
+    QVERIFY(m_filter.recentApps().contains(QStringLiteral("x")));
+    QVERIFY(!m_filter.recentApps().contains(QStringLiteral("z")));
 }
 
 void TestAppFilterModel::setRecentAppsSkipsWorkWhenUnchanged()
@@ -403,12 +403,12 @@ void TestAppFilterModel::recordRecentLaunchPrependsAndBumpsCount()
 
     m_filter.recordRecentLaunch(QStringLiteral("a"));
     QCOMPARE(m_filter.recentApps().first(), QStringLiteral("a"));
-    QCOMPARE(m_filter.getLaunchCount(QStringLiteral("a")), 1);
+    QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("a")).toInt(), 1);
     QCOMPARE(recentSpy.count(), 1);
     QCOMPARE(countSpy.count(), 1);
 
     m_filter.recordRecentLaunch(QStringLiteral("a"));
-    QCOMPARE(m_filter.getLaunchCount(QStringLiteral("a")), 2);
+    QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("a")).toInt(), 2);
 }
 
 void TestAppFilterModel::recordRecentLaunchCapsAtMaxRecentApps()

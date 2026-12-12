@@ -44,24 +44,24 @@ bool AppGridStandalone::registerService()
 }
 
 // These run in a second appgrid process that exits straight after, so they
-// send without waiting for a reply. The origin plasmoid id (empty for a
+// send without waiting for a reply (so there is no result to report). The origin plasmoid id (empty for a
 // terminal launch) tells the running daemon whose button its settings edit.
-bool AppGridStandalone::callToggleOnRunningInstance(const QString &plasmoidId)
+void AppGridStandalone::callToggleOnRunningInstance(const QString &plasmoidId)
 {
     StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
-    return !daemon.Toggle(plasmoidId).isError();
+    daemon.Toggle(plasmoidId);
 }
 
-bool AppGridStandalone::callToggleCompactOnRunningInstance(const QString &plasmoidId)
+void AppGridStandalone::callToggleCompactOnRunningInstance(const QString &plasmoidId)
 {
     StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
-    return !daemon.ToggleCompact(plasmoidId).isError();
+    daemon.ToggleCompact(plasmoidId);
 }
 
-bool AppGridStandalone::callConfigureOnRunningInstance(const QString &plasmoidId)
+void AppGridStandalone::callConfigureOnRunningInstance(const QString &plasmoidId)
 {
     StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
-    return !daemon.Configure(plasmoidId).isError();
+    daemon.Configure(plasmoidId);
 }
 
 void AppGridStandalone::holdRequests()

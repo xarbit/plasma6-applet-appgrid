@@ -152,14 +152,12 @@ public:
     Q_INVOKABLE void hideByStorageId(const QString &storageId);
     Q_INVOKABLE void unhideApp(const QString &storageId);
     [[nodiscard]] Q_INVOKABLE bool isFavorite(const QString &storageId) const;
-    [[nodiscard]] Q_INVOKABLE bool isRecent(const QString &storageId) const;
 
     [[nodiscard]] bool sortFavoritesAlphabetically() const;
     void setSortFavoritesAlphabetically(bool enabled);
     [[nodiscard]] Q_INVOKABLE QVariantMap getByStorageId(const QString &storageId) const;
     [[nodiscard]] Q_INVOKABLE bool isNewApp(const QString &storageId) const;
     [[nodiscard]] Q_INVOKABLE QStringList nonEmptyCategories() const;
-    [[nodiscard]] Q_INVOKABLE int getLaunchCount(const QString &storageId) const;
 
     // Inline-completion word for the search field: scans the ranked, filtered
     // rows for the best word (name → generic name → keyword) that starts with

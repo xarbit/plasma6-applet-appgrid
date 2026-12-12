@@ -30,8 +30,6 @@ AppFilterModel::AppFilterModel(QObject *parent)
     , m_ownState(std::make_unique<LaunchStateStore>(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig)))
 {
     setLaunchState(m_ownState.get());
-    setSortCaseSensitivity(Qt::CaseInsensitive);
-    setFilterCaseSensitivity(Qt::CaseInsensitive);
     sort(0);
 
     // countChanged: invalidate() (search, sort, recents, launches) emits
@@ -67,9 +65,7 @@ AppFilterModel::AppFilterModel(QObject *parent)
             return;
         }
         // Row-set changes shift source rows + their name/sid/category, so the
-        // row-score cache goes with the row index. The dataChanged below is
-        // icon-only (AppModel) and touches no RowScore field, so it
-        // deliberately leaves the row-score cache alone.
+        // row-score cache goes with the row index.
         auto invalidateBoth = [this]() {
             m_index.invalidate();
             m_ranking.invalidate();
@@ -83,11 +79,6 @@ AppFilterModel::AppFilterModel(QObject *parent)
         connect(src, &QAbstractItemModel::modelReset, this, &AppFilterModel::announceCategoriesIfChanged);
         connect(src, &QAbstractItemModel::rowsInserted, this, invalidateBoth);
         connect(src, &QAbstractItemModel::rowsRemoved, this, invalidateBoth);
-        // Per-row data updates (e.g. icon refresh) keep the storage id
-        // map valid but invalidate the haystacks.
-        connect(src, &QAbstractItemModel::dataChanged, this, [this]() {
-            m_index.invalidateHaystacks();
-        });
     });
 }
 
@@ -300,11 +291,6 @@ void AppFilterModel::setMaxRecentApps(int max)
     Q_EMIT maxRecentAppsChanged();
 }
 
-bool AppFilterModel::isRecent(const QString &storageId) const
-{
-    return book().isRecent(storageId);
-}
-
 int AppFilterModel::sortMode() const
 {
     return m_sortMode;
@@ -438,11 +424,6 @@ void AppFilterModel::announceCategoriesIfChanged()
     }
     m_announcedCategories = current;
     Q_EMIT categoriesChanged();
-}
-
-int AppFilterModel::getLaunchCount(const QString &storageId) const
-{
-    return book().launchCount(storageId);
 }
 
 QString AppFilterModel::completionFor(const QString &query) const

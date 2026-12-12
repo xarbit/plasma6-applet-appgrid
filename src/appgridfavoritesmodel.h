@@ -105,7 +105,6 @@ public:
     [[nodiscard]] Q_INVOKABLE QStringList linkedActivitiesFor(const QString &id) const;
     /** Pin @p id to exactly @p activityIds; an empty list means all activities. */
     Q_INVOKABLE void setLinkedActivities(const QString &id, const QStringList &activityIds);
-    Q_INVOKABLE void moveRow(int from, int to);
 
     [[nodiscard]] QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;

@@ -168,9 +168,9 @@ void AppGridFavoritesModel::initForClient(const QString &clientId)
     // the unlink resource WITHOUT the "applications:" scheme the model keys on, so
     // a string match would never hit. Coalesced via m_reloadTimer.
     connect(m_watcher, &KAStats::ResultWatcher::resultUnlinked, m_reloadTimer, qOverload<>(&QTimer::start));
-    // Deliberately NOT wiring resultsInvalidated → rebuild. Our own moveRow()
-    // reorder calls setResultPosition() once per cell-crossing during a drag, and
-    // each write trips that broad "reload everything" broadcast. Rebuilding on it
+    // Deliberately NOT wiring resultsInvalidated → rebuild. A setResultPosition()
+    // write (addFavorite; a live reorder used to write one per cell-crossing during
+    // a drag) trips that broad "reload everything" broadcast. Rebuilding on it
     // meant a full initForClient() (new ResultModel + setSourceModel reset + a
     // fresh kactivitymanagerd query) fired mid-drag, per move — recycling the
     // dragged delegate and flooding the daemon until the whole panel froze hard
@@ -351,8 +351,8 @@ void AppGridFavoritesModel::addFavorite(const QString &id, int index)
         // then disconnect — so racing adds don't each fire on the first insert.
         auto *model = m_results;
         // @p index is a row of this (filtered) model; setResultPosition orders
-        // the underlying store, so place by the source position of that row, as
-        // moveRow() does - hidden favourites would otherwise skew it.
+        // the underlying store, so place by the source position of that row -
+        // hidden favourites would otherwise skew it.
         const int position = index < rowCount() ? mapToSource(this->index(index, 0)).row() : (model ? model->rowCount() : index);
         const auto connection = std::make_shared<QMetaObject::Connection>();
         *connection =
@@ -526,19 +526,4 @@ void AppGridFavoritesModel::removeFavorite(const QString &id)
         // Hide it now; the ResultModel doesn't drop the row synchronously.
         setResourceHidden(variant, true);
     }
-}
-
-void AppGridFavoritesModel::moveRow(int from, int to)
-{
-    if (!m_results || from < 0 || to < 0 || from >= rowCount() || to >= rowCount() || from == to) {
-        return;
-    }
-    const QString resource = data(index(from, 0), FavoriteIdRole).toString();
-    if (resource.isEmpty()) {
-        return;
-    }
-    // setResultPosition orders the underlying store; map the target proxy row to
-    // its source position so hidden (filtered) rows don't skew the placement.
-    const int sourcePosition = mapToSource(index(to, 0)).row();
-    m_results->setResultPosition(resource, sourcePosition);
 }

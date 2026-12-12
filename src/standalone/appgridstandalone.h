@@ -44,14 +44,14 @@ public:
     /** Ask an already-running primary instance to toggle its window. @p plasmoidId
      *  is the center plasmoid that opened the launcher (empty for a terminal
      *  launch), which becomes the owner the settings button rows edit. */
-    static bool callToggleOnRunningInstance(const QString &plasmoidId = QString());
+    static void callToggleOnRunningInstance(const QString &plasmoidId = QString());
 
     /** Ask an already-running primary instance to toggle in compact mode (the
      *  global "Open in Compact Mode" shortcut re-launching `appgrid --compact`). */
-    static bool callToggleCompactOnRunningInstance(const QString &plasmoidId = QString());
+    static void callToggleCompactOnRunningInstance(const QString &plasmoidId = QString());
 
     /** Ask an already-running primary instance to open its config window. */
-    static bool callConfigureOnRunningInstance(const QString &plasmoidId = QString());
+    static void callConfigureOnRunningInstance(const QString &plasmoidId = QString());
 
     /** Open the daemon's own settings window in-process (the launcher's Settings
      *  action), keeping the current owner plasmoid — not a D-Bus entry point. */
