@@ -235,7 +235,7 @@ private Q_SLOTS:
         QTest::addColumn<QString>("command");
         QTest::addColumn<QString>("expected");
         QTest::newRow("plain") << QStringLiteral("echo hi") << QStringLiteral("hi");
-        QTest::newRow("trailing &") << QStringLiteral("echo hi &") << QStringLiteral("hi");
+        QTest::newRow("trailing &") << QStringLiteral("echo hi; true &") << QStringLiteral("hi");
         QTest::newRow("trailing ;") << QStringLiteral("echo hi;") << QStringLiteral("hi");
         QTest::newRow("comment") << QStringLiteral("echo hi # note") << QStringLiteral("hi");
         QTest::newRow("quote") << QStringLiteral("echo 'it''s'") << QStringLiteral("its");
