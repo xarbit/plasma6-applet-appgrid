@@ -87,6 +87,32 @@ TestCase {
         list.destroy()
     }
 
+    // The hover gate's position cache must not outlive a query: from a
+    // stale position, the first pointChanged of rows filling in under a
+    // resting cursor would claim the highlight (Enter would launch the row
+    // under the mouse, not the best match).
+    function test_newQueryResetsTheHoverGate() {
+        var list = make()
+        var gate = null
+        for (var i = 0; i < list.data.length; ++i) {
+            if (list.data[i].allows !== undefined)
+                gate = list.data[i]
+        }
+        verify(gate, "the hover gate")
+        field.text = "fire"
+        results.append(row("Firefox"))
+        settle(list)
+        gate.lastHoverPos = Qt.point(40, 40)
+
+        field.text = "kate"
+        results.clear()
+        settle(list)
+        results.append(row("Kate"))
+        settle(list)
+        compare(gate.lastHoverPos.x, -1, "a new query starts the hover gate afresh")
+        list.destroy()
+    }
+
     function test_shrinkingListClampsTheSelection() {
         var list = make()
         field.text = "fire"

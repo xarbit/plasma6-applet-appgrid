@@ -95,6 +95,7 @@ ListView {
         const query = searchField ? searchField.text : ""
         if (query.length === 0) {
             _snappedQuery = ""
+            hoverGate.reset()
             return
         }
         if (count <= 0)
@@ -102,6 +103,9 @@ ListView {
         if (query !== _snappedQuery) {
             _snappedQuery = query
             currentIndex = 0
+            // New results under a resting cursor: its first pointChanged
+            // anchors the gate instead of claiming the highlight.
+            hoverGate.reset()
         } else if (currentIndex >= count) {
             currentIndex = count - 1
         }
