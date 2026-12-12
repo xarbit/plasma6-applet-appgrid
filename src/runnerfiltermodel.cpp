@@ -103,12 +103,17 @@ bool RunnerFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourc
 
     // Dedup against visible app names so the unified view doesn't show
     // the same app twice (once via AppFilterModel, once via KRunner's
-    // services runner). The name cache is rebuilt here lazily on first use
-    // after an app-model change.
-    ensureAppNameCache();
-    const auto runnerName = idx.data(Qt::DisplayRole).toString();
-    if (m_appNameCache.contains(runnerName.toCaseFolded())) {
-        return false;
+    // services runner). Only rows that point at a .desktop file are an
+    // app's copy: an open window titled like an app (windows runner) or a
+    // file named like one is a different result. The name cache is rebuilt
+    // here lazily on first use after an app-model change.
+    const auto sid = storageIdFromRow(idx);
+    if (!sid.isEmpty()) {
+        ensureAppNameCache();
+        const auto runnerName = idx.data(Qt::DisplayRole).toString();
+        if (m_appNameCache.contains(runnerName.toCaseFolded())) {
+            return false;
+        }
     }
 
     // Hidden-app filter — mirrors AppFilterModel: hidden rows drop out
@@ -116,7 +121,6 @@ bool RunnerFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourc
     // toggling the knob off would still leak hidden apps via the
     // services runner's row for the same .desktop file.
     if (!m_appModel->searchShowsHidden()) {
-        const auto sid = storageIdFromRow(idx);
         if (!sid.isEmpty() && m_appModel->isHidden(sid)) {
             return false;
         }
