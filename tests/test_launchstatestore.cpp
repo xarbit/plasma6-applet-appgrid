@@ -9,6 +9,9 @@
 
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QCoreApplication>
+#include <QFile>
+#include <QDir>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -21,6 +24,7 @@ class TestLaunchStateStore : public QObject
     Q_OBJECT
 private Q_SLOTS:
     void initTestCase();
+    void cleanupTestCase();
     void init();
     void setters_emitAndDedup();
     void hideUnhideAndRecordLaunch();
@@ -45,6 +49,16 @@ void TestLaunchStateStore::initTestCase()
     QStandardPaths::setTestModeEnabled(true);
 }
 
+void TestLaunchStateStore::cleanupTestCase()
+{
+    // This run's files only (their names carry our process id).
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    const QString prefix = QStringLiteral("appgrid-test-%1-").arg(QCoreApplication::applicationPid());
+    for (const QString &name : QDir(dir).entryList({prefix + QStringLiteral("*")}, QDir::Files)) {
+        QFile::remove(dir + QLatin1Char('/') + name);
+    }
+}
+
 void TestLaunchStateStore::init()
 {
     ++m_seq;
@@ -54,7 +68,10 @@ KSharedConfig::Ptr TestLaunchStateStore::freshConfig()
 {
     // Wipe every group (not just [General]) so per-activity [Folders] state from
     // an earlier run or test never leaks in.
-    auto cfg = KSharedConfig::openConfig(QStringLiteral("appgrid-test-%1rc").arg(m_seq));
+    // The process id keeps two runs of this test (a parallel ctest, a
+    // --repeat, a CI matrix on one runner) off each other's files: test mode
+    // shares one config directory per user.
+    auto cfg = KSharedConfig::openConfig(QStringLiteral("appgrid-test-%1-%2rc").arg(QCoreApplication::applicationPid()).arg(m_seq));
     const QStringList groups = cfg->groupList();
     for (const QString &group : groups) {
         cfg->deleteGroup(group);

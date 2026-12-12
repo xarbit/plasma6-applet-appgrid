@@ -101,9 +101,12 @@ find_program(CLANG_FORMAT_EXECUTABLE NAMES clang-format)
 if(CLANG_FORMAT_EXECUTABLE)
     add_test(
         NAME format_check
+        # Outside a git checkout (a release tarball) git lists nothing, which
+        # passed without checking a file: fall back to the tree itself.
         COMMAND bash -c
-            "cd '${CMAKE_SOURCE_DIR}' && git ls-files 'src/*.cpp' 'src/*.h' \
-             | xargs '${CLANG_FORMAT_EXECUTABLE}' --dry-run -Werror"
+            "cd '${CMAKE_SOURCE_DIR}' && { git ls-files 'src/*.cpp' 'src/*.h' 2>/dev/null | grep . \
+             || find src \\( -name '*.cpp' -o -name '*.h' \\) -not -path '*/build*'; } \
+             | xargs -r '${CLANG_FORMAT_EXECUTABLE}' --dry-run -Werror"
     )
 endif()
 
