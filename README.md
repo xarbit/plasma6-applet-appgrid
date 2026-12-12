@@ -6,7 +6,7 @@
 
 A grid-style application launcher for KDE Plasma 6. Ships as two plasmoids — a standalone centered popup (**AppGrid**) and a native Plasma panel popup (**AppGrid Panel**) — both sharing the same grid, search, categories, and config.
 
-![KDE Plasma](https://img.shields.io/badge/KDE_Plasma-6.0+-blue) ![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green)
+![KDE Plasma](https://img.shields.io/badge/KDE_Plasma-6.8+-blue) ![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green)
 
 ![AppGrid](images/launcher-main.png)
 

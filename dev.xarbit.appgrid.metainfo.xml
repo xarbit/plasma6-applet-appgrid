@@ -102,7 +102,7 @@
     </categories>
 
     <requires>
-        <id version="6.0" compare="ge">org.kde.plasmashell</id>
+        <id version="6.8" compare="ge">org.kde.plasmashell</id>
     </requires>
 
     <content_rating type="oars-1.1"/>
