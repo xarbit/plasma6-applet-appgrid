@@ -27,7 +27,6 @@ Item {
     required property var updateChecker
     required property bool favoritesPortedToKAstats
     required property list<string> favoriteApps
-    required property var markUnported
 
     signal fileOpened()
     signal directoryNavigated(string path)
@@ -59,7 +58,6 @@ Item {
         updateChecker: prefixView.updateChecker
         favoritesPortedToKAstats: prefixView.favoritesPortedToKAstats
         favoriteApps: prefixView.favoriteApps
-        markUnported: prefixView.markUnported
     }
 
     // -- Hidden apps --

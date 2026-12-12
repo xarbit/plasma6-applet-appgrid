@@ -849,7 +849,6 @@ Kirigami.ShadowedRectangle {
             updateChecker: panel.updateChecker
             favoritesPortedToKAstats: cfg.favoritesPortedToKAstats
             favoriteApps: cfg.favoriteApps
-            markUnported: function() { panel.configuration.favoritesPortedToKAstats = false }
             onFileOpened: panel.closeRequested()
             onDirectoryNavigated: function(path) {
                 searchBar.text = path

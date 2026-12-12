@@ -21,8 +21,6 @@ ScrollableColumn {
     required property var updateChecker
     required property bool favoritesPortedToKAstats
     required property list<string> favoriteApps
-    // markUnported() clears the KAStats migration flag at the boundary.
-    required property var markUnported
 
     readonly property bool _migrated: infoView.favoritesPortedToKAstats
     readonly property int _kastatsCount: sharedFavoritesModel ? sharedFavoritesModel.count : 0
@@ -138,35 +136,8 @@ ScrollableColumn {
                         infoView._localCount)
             elide: Text.ElideRight
         }
-
-        PlasmaComponents.ToolButton {
-            visible: infoView._migrated
-            icon.name: "edit-undo"
-            text: i18nd("dev.xarbit.appgrid", "Re-run migration")
-            PlasmaComponents.ToolTip.text: i18nd("dev.xarbit.appgrid", "Clears the migration flag. On next open, AppGrid recomputes the favorites list as the union of the legacy backup and current KAStats entries. Nothing is lost; missing legacy items are re-added.")
-            PlasmaComponents.ToolTip.visible: hovered
-            PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
-            onClicked: {
-                infoView.markUnported()
-                migrateHintTimer.start()
-            }
-        }
     }
 
-    PlasmaComponents.Label {
-        Layout.fillWidth: true
-        visible: migrateHintTimer.running
-        text: i18nd("dev.xarbit.appgrid",
-            "Migration flag cleared. Reopen AppGrid to re-run the port.")
-        font: Kirigami.Theme.smallFont
-        opacity: 0.6
-        horizontalAlignment: Text.AlignRight
-    }
-
-    Timer {
-        id: migrateHintTimer
-        interval: 5000
-    }
 
     PlasmaComponents.Button {
         Layout.alignment: Qt.AlignHCenter
