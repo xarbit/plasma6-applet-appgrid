@@ -394,7 +394,11 @@ Kirigami.ShadowedRectangle {
     Connections {
         target: panel.appsModel
         function onRecentAppsChanged() {
-            panel.configuration.recentApps = panel.appsModel.recentApps
+            // While the row is hidden the model is fed [] (syncModelFromConfig)
+            // so recents stay in the grid; writing that back would erase the
+            // stored history. Launches made meanwhile are not recorded.
+            if (panel.cfgShowRecentApps)
+                panel.configuration.recentApps = panel.appsModel.recentApps
         }
         function onLaunchCountsChanged() {
             panel.configuration.launchCounts = LaunchCounts.toList(panel.appsModel.launchCounts)

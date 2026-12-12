@@ -320,4 +320,21 @@ TestCase {
         compare(plainCloses, 0, "no plain closeRequested on launch")
         p.destroy()
     }
+
+    // Turning "Show recently used apps" off hides the row: the model is fed an
+    // empty list so recents don't drop out of the grid. That must not be
+    // written back into the stored list, or the user's history is gone when
+    // the row is turned on again.
+    function test_hiddenRecentsRowKeepsStoredRecents() {
+        configStub.showRecentApps = false
+        configStub.recentApps = ["a.desktop", "b.desktop"]
+        appsModelStub.recentApps = ["a.desktop", "b.desktop"]
+        var p = make()  // Component.onCompleted runs syncModelFromConfig()
+        compare(appsModelStub.recentApps.length, 0, "the hidden row feeds the model nothing")
+        compare(configStub.recentApps.join(","), "a.desktop,b.desktop",
+                "the stored recents survive while the row is hidden")
+        p.destroy()
+        configStub.recentApps = []
+        appsModelStub.recentApps = []
+    }
 }
