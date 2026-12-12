@@ -68,6 +68,15 @@ TestCase {
         compare(s.runnerSourceModel.queryString, "")
     }
 
+    // Leaving a prefix ("t:" -> "t"): the text-changed handler runs before
+    // the isPrefixMode binding on the same text has caught up, so the caller
+    // passes the new text's mode and the runners are queried for "t".
+    function test_leavingPrefixQueriesTheRunners() {
+        var s = build({ useExtraRunners: true, isPrefixMode: true })
+        s.setText("t", false)
+        compare(s.runnerSourceModel.queryString, "t")
+    }
+
     function test_clearingStopsThePendingQuery() {
         var s = build({ useExtraRunners: true, runnerDebounceMs: 30 })
         s.setText("f")

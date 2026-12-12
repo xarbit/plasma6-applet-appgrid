@@ -16,6 +16,7 @@ import dev.xarbit.appgrid.models
 import "../controllers"
 import "../widgets"
 import "../js/constants.js" as Const
+import "../js/prefixmodes.js" as PrefixModes
 import "../js/gridmetrics.js" as GridMetrics
 import "../js/scale.js" as Scale
 
@@ -573,7 +574,9 @@ Item {
                 fontScale: panel.densityScale
                 completion: panel.searchCompletion
 
-                onTextChanged: searchPipeline.setText(text)
+                // Classify the new text here: panel.isPrefixMode is a
+                // binding on the same text and may not have updated yet.
+                onTextChanged: searchPipeline.setText(text, PrefixModes.modeFor(text) !== PrefixModes.NONE)
                 onAltLetterPressed: function(key) {
                     if (categoryBar.visible)
                         categoryBar.selectByMnemonic(key)

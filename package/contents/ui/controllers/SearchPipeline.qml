@@ -34,8 +34,12 @@ QtObject {
     // The latest field text.
     property string text: ""
 
-    function setText(newText) {
+    // inPrefix: the prefix mode of newText. Pass it from a text-changed
+    // handler, where the isPrefixMode binding still holds the previous text's
+    // mode; leaving a prefix ("t:" -> "t") would otherwise skip the runners.
+    function setText(newText, inPrefix) {
         text = newText
+        _textInPrefix = inPrefix === undefined ? isPrefixMode : inPrefix
         Qt.callLater(_applyToGrid)
 
         if (_runnerSearching()) {
@@ -62,8 +66,11 @@ QtObject {
             _applyToGrid()
     }
 
+    // The prefix mode of `text`, fixed when setText() stores it.
+    property bool _textInPrefix: false
+
     function _runnerSearching() {
-        return text.length > 0 && !isPrefixMode && useExtraRunners
+        return text.length > 0 && !_textInPrefix && useExtraRunners
     }
 
     function _applyToGrid() {
