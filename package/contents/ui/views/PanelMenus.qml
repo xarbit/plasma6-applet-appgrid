@@ -90,9 +90,9 @@ Item {
         onFolderLaunchRequested: sids => menus.bulkLaunchRequested(sids, true)
 
         launcherActions: menus.launcherActions
-        launchService: menus.plasmoidBridge.launchService
-        systemActions: menus.plasmoidBridge.systemActions
-        runner: menus.plasmoidBridge.runner
+        launchService: menus.plasmoidBridge ? menus.plasmoidBridge.launchService : null
+        systemActions: menus.plasmoidBridge ? menus.plasmoidBridge.systemActions : null
+        runner: menus.plasmoidBridge ? menus.plasmoidBridge.runner : null
         onCloseRequested: menus.closeRequested()
 
         onBulkLaunchRequested: sids => menus.bulkLaunchRequested(sids, false)
