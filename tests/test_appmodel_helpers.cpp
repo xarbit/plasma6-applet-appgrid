@@ -15,6 +15,7 @@ class TestAppModelHelpers : public QObject {
     Q_OBJECT
 private Q_SLOTS:
     void detectsFlatpakFromExec();
+    void mapCategoriesIsSorted();
     void detectsFlatpakFromPath();
     void detectsSnapFromExec();
     void detectsSnapFromPath();
@@ -161,6 +162,20 @@ void TestAppModelHelpers::unknownCategoriesFallToOther()
 void TestAppModelHelpers::emptyInputReturnsOther()
 {
     QCOMPARE(AppModel::mapCategories({}), QStringList{QStringLiteral("Other")});
+}
+
+// The first bucket is the app's category role (the chip in search results,
+// the By Category sort key): it must not depend on QSet's per-process hash
+// order, or it changes between plasmashell runs.
+void TestAppModelHelpers::mapCategoriesIsSorted()
+{
+    const QStringList result = AppModel::mapCategories(
+        {QStringLiteral("Qt"), QStringLiteral("KDE"), QStringLiteral("Development"), QStringLiteral("TextEditor"),
+         QStringLiteral("Graphics"), QStringLiteral("Game"), QStringLiteral("Network")});
+    QVERIFY(result.size() >= 3);
+    QStringList sorted = result;
+    sorted.sort();
+    QCOMPARE(result, sorted);
 }
 
 QTEST_MAIN(TestAppModelHelpers)

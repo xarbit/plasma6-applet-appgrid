@@ -141,7 +141,12 @@ QStringList AppModel::mapCategories(const QStringList &categories)
     if (result.isEmpty()) {
         result.insert(translateCategory(QStringLiteral("Other")));
     }
-    return result.values();
+    // Sorted: the first bucket is the app's CategoryRole (the chip in search
+    // results, the By Category sort key), and QSet's order follows the
+    // per-process hash seed, so it changed between plasmashell runs.
+    QStringList buckets = result.values();
+    buckets.sort();
+    return buckets;
 }
 
 QString AppModel::detectInstallSource(const QString &exec, const QString &entryPath)
