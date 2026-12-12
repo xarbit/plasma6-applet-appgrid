@@ -111,7 +111,7 @@ PY
 fi
 
 # --- 4. Regenerate CHANGELOG.md ---
-./scripts/changelog.sh >/dev/null
+./scripts/changelog.sh "$TAG" >/dev/null # its section named $TAG, not [Unreleased]
 echo "  CHANGELOG.md      -> regenerated"
 
 # --- 5. Review gate ---

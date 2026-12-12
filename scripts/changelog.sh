@@ -21,11 +21,17 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# Optional: the tag about to be made (release.sh passes it). The current
+# branch's unreleased commits then render under that version instead of
+# [Unreleased] - the changelog is written before the tag exists.
+NEXT_TAG="${1:-}"
+
 ROOT=$(git rev-list --max-parents=0 HEAD | tail -1)
 
 # Range 1: everything reachable from the current branch (its own line + every
 # tag merged into it). Ranges 2..N: each maintenance line's released history.
-ranges=("${ROOT}..HEAD")
+HEAD_RANGE="${ROOT}..HEAD"
+ranges=("$HEAD_RANGE")
 
 # Unique maintenance line names, newest first. A line may exist locally,
 # remotely, or both; collapse to one name and prefer the local checkout.
@@ -57,7 +63,11 @@ NL=$'\036'
 
 sections=$(
     for range in "${ranges[@]}"; do
-        git cliff --offline --strip all "$range"
+        if [ "$range" = "$HEAD_RANGE" ]; then
+            git cliff --offline --strip all ${NEXT_TAG:+--tag "$NEXT_TAG"} "$range"
+        else
+            git cliff --offline --strip all "$range"
+        fi
     done | awk -v sep="$SEP" -v nl="$NL" '
         function flush() {
             if (body == "") return
