@@ -985,7 +985,7 @@ Kirigami.ShadowedRectangle {
                                 ? panel.appletInterface.dragSource : null
             showRecents: panel.cfgShowRecentApps
                          && panel.appsModel
-                         && panel.appsModel.recentApps.length > 0
+                         && panel.appsModel.shownRecentApps.length > 0
                          && !panel.isFavoritesActive
                          && !panel.cfgStartWithFavorites
             onLaunched: function(proxyIndex) { panel.launchApp(proxyIndex) }

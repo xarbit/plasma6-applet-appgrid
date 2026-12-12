@@ -71,6 +71,11 @@ AppFilterModel::AppFilterModel(QObject *parent)
     connect(this, &AppFilterModel::showFavoritesOnlyChanged, this, markGroupedDirty);
     connect(this, &AppFilterModel::filterCategoryChanged, this, markGroupedDirty);
     connect(this, &QAbstractItemModel::modelReset, this, markGroupedDirty);
+    // shownRecentApps depends on the stored list, the hidden set and which
+    // apps exist (the source model's reset after a KSycoca change).
+    connect(this, &AppFilterModel::recentAppsChanged, this, &AppFilterModel::shownRecentAppsChanged);
+    connect(this, &AppFilterModel::hiddenAppsChanged, this, &AppFilterModel::shownRecentAppsChanged);
+    connect(this, &QAbstractItemModel::modelReset, this, &AppFilterModel::shownRecentAppsChanged);
     // invalidate() reorders or refilters through layoutChanged; the cached
     // tiles carry proxyIndex, so a stale cache launches whatever app now sits
     // at that row.
@@ -276,6 +281,18 @@ bool AppFilterModel::isFavorite(const QString &storageId) const
 QStringList AppFilterModel::recentApps() const
 {
     return m_book.recent();
+}
+
+QStringList AppFilterModel::shownRecentApps() const
+{
+    ensureStorageIdCache();
+    QStringList shown;
+    for (const auto &sid : m_book.recent()) {
+        if (m_storageIdToSourceRow.contains(sid) && !m_book.isHidden(sid)) {
+            shown.append(sid);
+        }
+    }
+    return shown;
 }
 
 void AppFilterModel::setRecentApps(const QStringList &list)

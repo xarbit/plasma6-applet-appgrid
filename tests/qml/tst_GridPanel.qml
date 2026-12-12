@@ -90,6 +90,7 @@ TestCase {
         id: appsModelStub
         property string searchText: ""
         property var recentApps: []
+        readonly property var shownRecentApps: recentApps
         property var groupedByCategory: []
         property var favoriteApps: []
         property var hiddenApps: []

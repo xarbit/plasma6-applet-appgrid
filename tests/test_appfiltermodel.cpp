@@ -49,6 +49,7 @@ private Q_SLOTS:
     void hideAppDoesNothingForInvalidIndex();
     void unhideAppRemovesFromList();
     void isRecentReflectsList();
+    void shownRecentsSkipUninstalledAndHiddenApps();
     void setRecentAppsSkipsWorkWhenUnchanged();
     void hiddenAppsChangedTriggersGroupedSignal();
     void groupedTilesMapToTheirOwnRowAfterReorder_data();
@@ -472,6 +473,34 @@ void TestAppFilterModel::countSignalEmitsWhenSearchChangesRowCount()
     m_filter.setSearchText(QStringLiteral("alp"));
     QCOMPARE(m_filter.count(), 1);
     QVERIFY(spy.count() >= 1);
+}
+
+// The Recently Used row and its keyboard index space use shownRecentApps:
+// the stored list without apps that no longer resolve (uninstalled) or are
+// hidden. The stored list itself is kept.
+void TestAppFilterModel::shownRecentsSkipUninstalledAndHiddenApps()
+{
+    m_source.setApps({
+        {QStringLiteral("Alpha"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Beta"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+    });
+    m_filter.setRecentApps({QStringLiteral("a"), QStringLiteral("gone"), QStringLiteral("b")});
+    QCOMPARE(m_filter.shownRecentApps(), QStringList({QStringLiteral("a"), QStringLiteral("b")}));
+
+    QSignalSpy spy(&m_filter, &AppFilterModel::shownRecentAppsChanged);
+    m_filter.setHiddenApps({QStringLiteral("b")});
+    QVERIFY(spy.count() >= 1);
+    QCOMPARE(m_filter.shownRecentApps(), QStringList({QStringLiteral("a")}));
+    QCOMPARE(m_filter.recentApps().size(), 3); // the stored list is untouched
+
+    // An app that comes back (reinstalled) shows again.
+    m_filter.setHiddenApps({});
+    m_source.setApps({
+        {QStringLiteral("Alpha"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Gone"), {}, {}, {}, {}, QStringLiteral("gone"), {}, {}, {}},
+        {QStringLiteral("Beta"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+    });
+    QCOMPARE(m_filter.shownRecentApps().size(), 3);
 }
 
 void TestAppFilterModel::recordRecentLaunchPrependsAndBumpsCount()

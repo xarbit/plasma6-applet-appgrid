@@ -223,7 +223,7 @@ GridView {
     // Never show during search or when a category filter is active.
     readonly property bool showRecents: {
         if (!showRecentApps || !appsModel || appsModel.searchText
-            || appsModel.filterCategory || appsModel.recentApps.length === 0)
+            || appsModel.filterCategory || appsModel.shownRecentApps.length === 0)
             return false
 
         if (startWithFavorites)
@@ -238,7 +238,8 @@ GridView {
 
     // Keyboard navigation index for recent items in header (-1 = not in recents)
     property int recentIndex: -1
-    readonly property int recentCount: showRecents ? appsModel.recentApps.length : 0
+    // The Recently Used row as drawn: no uninstalled or hidden apps.
+    readonly property int recentCount: showRecents ? appsModel.shownRecentApps.length : 0
 
     // -- Multi-select --
     // Enabled in Favorites view (drives reorder/remove flows against
@@ -263,7 +264,7 @@ GridView {
     function _unifiedSidAt(virtualIdx) {
         if (virtualIdx < 0) return ""
         if (virtualIdx < recentCount)
-            return appsModel ? (appsModel.recentApps[virtualIdx] || "") : ""
+            return appsModel ? (appsModel.shownRecentApps[virtualIdx] || "") : ""
         return _sidAt(virtualIdx - recentCount)
     }
     readonly property bool _favoritesSelect: favoritesActive
@@ -337,7 +338,7 @@ GridView {
 
     function launchRecentByIndex(idx) {
         if (idx >= 0 && idx < recentCount)
-            recentLaunched(appsModel.recentApps[idx])
+            recentLaunched(appsModel.shownRecentApps[idx])
     }
 
     function _launchCurrent() {

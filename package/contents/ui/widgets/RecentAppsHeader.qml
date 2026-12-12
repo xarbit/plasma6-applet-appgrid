@@ -80,7 +80,9 @@ Column {
         width: parent.width
 
         Repeater {
-            model: recentHeader.appsModel ? recentHeader.appsModel.recentApps : []
+            // Without uninstalled or hidden apps, so the tiles and the views'
+            // keyboard index space (they read the same list) agree.
+            model: recentHeader.appsModel ? recentHeader.appsModel.shownRecentApps : []
             delegate: Item {
                 id: recentDelegate
                 required property string modelData
@@ -89,7 +91,6 @@ Column {
                     ? recentHeader.appsModel.getByStorageId(modelData) : ({})
                 width: recentHeader.cellWidth
                 height: recentHeader.cellHeight
-                visible: appData.name !== undefined
 
                 Rectangle {
                     anchors.centerIn: parent

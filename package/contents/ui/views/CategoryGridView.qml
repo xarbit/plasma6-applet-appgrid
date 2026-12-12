@@ -79,7 +79,8 @@ Flickable {
     property int currentIndex: -1
     property int recentIndex: -1
     readonly property int itemsPerRow: GridMetrics.columnsForWidth(width, cellWidth, 1)
-    readonly property int recentCount: showRecents && appsModel ? appsModel.recentApps.length : 0
+    // The Recently Used row as drawn: no uninstalled or hidden apps.
+    readonly property int recentCount: showRecents && appsModel ? appsModel.shownRecentApps.length : 0
 
     // -- Multi-select --
     // Always active in this view (no favorites/non-favorites split): the
@@ -103,7 +104,7 @@ Flickable {
     function _unifiedSidAt(virtualIdx) {
         if (virtualIdx < 0) return ""
         if (virtualIdx < recentCount)
-            return appsModel ? (appsModel.recentApps[virtualIdx] || "") : ""
+            return appsModel ? (appsModel.shownRecentApps[virtualIdx] || "") : ""
         const gridIdx = virtualIdx - recentCount
         if (gridIdx >= flatApps.length) return ""
         return flatApps[gridIdx].storageId || ""
@@ -310,7 +311,7 @@ Flickable {
     }
     function _launchCurrent() {
         if (recentIndex >= 0 && recentIndex < recentCount && appsModel)
-            recentLaunched(appsModel.recentApps[recentIndex])
+            recentLaunched(appsModel.shownRecentApps[recentIndex])
         else if (currentIndex >= 0 && currentIndex < flatApps.length)
             launched(flatApps[currentIndex].proxyIndex)
         clearSelection()

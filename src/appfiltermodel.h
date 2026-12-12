@@ -31,6 +31,11 @@ class AppFilterModel : public QSortFilterProxyModel
     Q_PROPERTY(QStringList hiddenApps READ hiddenApps WRITE setHiddenApps NOTIFY hiddenAppsChanged)
     Q_PROPERTY(QStringList favoriteApps READ favoriteApps WRITE setFavoriteApps NOTIFY favoriteAppsChanged)
     Q_PROPERTY(QStringList recentApps READ recentApps WRITE setRecentApps NOTIFY recentAppsChanged)
+    // recentApps as the Recently Used row shows them: without apps that no
+    // longer resolve (uninstalled) or are hidden. The stored list keeps them,
+    // so an app that comes back reappears and a momentarily empty model
+    // never wipes the history.
+    Q_PROPERTY(QStringList shownRecentApps READ shownRecentApps NOTIFY shownRecentAppsChanged)
     Q_PROPERTY(int maxRecentApps READ maxRecentApps WRITE setMaxRecentApps NOTIFY maxRecentAppsChanged)
     Q_PROPERTY(int sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
     Q_PROPERTY(QVariantMap launchCounts READ launchCountsMap WRITE setLaunchCountsMap NOTIFY launchCountsChanged)
@@ -80,6 +85,7 @@ public:
     void setFavoriteApps(const QStringList &list);
 
     [[nodiscard]] QStringList recentApps() const;
+    [[nodiscard]] QStringList shownRecentApps() const;
     void setRecentApps(const QStringList &list);
 
     [[nodiscard]] int maxRecentApps() const;
@@ -163,6 +169,7 @@ Q_SIGNALS:
     void hiddenAppsChanged();
     void favoriteAppsChanged();
     void recentAppsChanged();
+    void shownRecentAppsChanged();
     void maxRecentAppsChanged();
     void sortModeChanged();
     void launchCountsChanged();
