@@ -33,6 +33,9 @@ Kirigami.ActionTextField {
     rightActions: Kirigami.Action {
         icon.name: "edit-clear"
         visible: field.text.length > 0
-        onTriggered: field.configuration.menuLabel = ""
+        // Clear the field itself: once the user has typed, its text no longer
+        // follows the stored value, so clearing only the setting left the old
+        // text shown (and written back on the next keystroke).
+        onTriggered: field.text = ""
     }
 }

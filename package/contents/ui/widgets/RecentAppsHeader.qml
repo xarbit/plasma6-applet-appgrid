@@ -93,7 +93,9 @@ Column {
                     appGenericName: recentDelegate.genericName
                     appComment: recentDelegate.comment
                     installSource: recentDelegate.installSource
-                    isCurrentItem: recentHeader.currentRecentIndex === recentDelegate.index
+                    // Only while the grid has focus, as in every other grid: the
+                    // hover highlight otherwise lingered after focus moved on.
+                    isCurrentItem: recentHeader.currentRecentIndex === recentDelegate.index && recentHeader.gridHasFocus
                     cellStyle: recentHeader.cellStyle
                     storageId: recentDelegate.storageId
                     desktopFile: recentDelegate.desktopFile
