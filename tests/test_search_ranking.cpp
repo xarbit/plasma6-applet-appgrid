@@ -25,6 +25,7 @@ private Q_SLOTS:
     void substringBeatsGeneric();
     void genericBeatsKeyword();
     void launchCountTiebreaksWithinTier();
+    void launchDuringSearchReorders();
     void emptySearchUsesAlphabetical();
     void defaultAppBeatsNonDefaultInSameTier();
     void launchCountStillBeatsDefaultAcrossTiers();
@@ -151,6 +152,23 @@ void TestSearchRanking::genericBeatsKeyword()
     m_filter.setSearchText(QStringLiteral("photo"));
     QCOMPARE(m_filter.count(), 2);
     QCOMPARE(nameAt(0), QStringLiteral("Foo")); // generic beats keyword
+}
+
+// Launch counts break ties while searching; a launch made with the results
+// open (the launcher stays up, e.g. a multi-launch) must reorder them, not
+// wait for the next keystroke.
+void TestSearchRanking::launchDuringSearchReorders()
+{
+    m_source.setApps({
+        {QStringLiteral("Editor A"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Editor B"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+    });
+    m_filter.setSearchText(QStringLiteral("editor"));
+    QCOMPARE(nameAt(0), QStringLiteral("Editor A"));
+    QVariantMap counts;
+    counts[QStringLiteral("b")] = 5;
+    m_filter.setLaunchCountsMap(counts);
+    QCOMPARE(nameAt(0), QStringLiteral("Editor B"));
 }
 
 void TestSearchRanking::launchCountTiebreaksWithinTier()

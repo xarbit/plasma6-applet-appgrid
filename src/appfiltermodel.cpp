@@ -113,7 +113,9 @@ void AppFilterModel::setLaunchState(LaunchStateStore *state)
     });
     connect(state, &LaunchStateStore::launchCountsChanged, this, [this]() {
         m_ranking.invalidate(); // cached launchCount changed
-        if (m_sortMode == MostUsed) {
+        // Launch counts order the Most Used grid and break ties in search
+        // results; re-sort now rather than on the next keystroke.
+        if (m_sortMode == MostUsed || !m_query.isEmpty()) {
             invalidate();
         }
         Q_EMIT launchCountsChanged();
