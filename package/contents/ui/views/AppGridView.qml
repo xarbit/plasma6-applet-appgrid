@@ -629,8 +629,10 @@ GridView {
             // item used by Shift+click / Shift+Arrow range select.
             selected: gridView.multiSelectActive
                       && !!gridView.selectedSids[delegateRoot._sid]
+            // The anchor is a unified index (recents row first, then the
+            // grid); compare it in that space.
             selectionAnchor: gridView.multiSelectActive
-                             && gridView.selectionAnchor === model.index
+                             && gridView.selectionAnchor === gridView.recentCount + model.index
                              && gridView.selectionCount > 0
             // Carry the full multi-selection bundle so dragging this item
             // initiates a multi-URI drag-out. Only populated when this

@@ -479,8 +479,9 @@ Flickable {
 
                                 selected: categoryGrid.multiSelectActive
                                           && !!categoryGrid.selectedSids[modelData.storageId || ""]
+                                // Unified index: recents row first, then the grid.
                                 selectionAnchor: categoryGrid.multiSelectActive
-                                                 && categoryGrid.selectionAnchor === parent.flatIndex
+                                                 && categoryGrid.selectionAnchor === categoryGrid.recentCount + parent.flatIndex
                                                  && categoryGrid.selectionCount > 0
                                 multiSelectionSids: selected ? categoryGrid.selectedSidList() : []
                                 multiSelectionUrls: selected ? categoryGrid.selectedDesktopFileUrls() : []
