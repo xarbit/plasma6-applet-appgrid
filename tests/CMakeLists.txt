@@ -80,10 +80,19 @@ target_include_directories(test_standalone PRIVATE ${CMAKE_SOURCE_DIR}/src/stand
 # user's session bus (where it would compete with a running launcher).
 find_program(DBUS_RUN_SESSION dbus-run-session)
 if(DBUS_RUN_SESSION)
-    add_test(NAME test_standalone_privatebus COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:test_standalone>)
-    set_tests_properties(test_standalone_privatebus PROPERTIES ENVIRONMENT "APPGRID_TEST_PRIVATE_BUS=1")
-    add_test(NAME test_plasmoidbus_privatebus COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:test_plasmoidbus>)
-    set_tests_properties(test_plasmoidbus_privatebus PROPERTIES ENVIRONMENT "APPGRID_TEST_PRIVATE_BUS=1")
+    # Through run-with-activities.sh: a throwaway XDG home too, and every
+    # service the bus activated (kactivitymanagerd on the user's real
+    # favourites database, otherwise) is stopped afterwards.
+    add_test(NAME test_standalone_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standalone>)
+    add_test(NAME test_plasmoidbus_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_plasmoidbus>)
+endif()
+
+# The favourites model against a real kactivitymanagerd: the wrapper gives it
+# a private bus and a throwaway XDG home (the plain run skips).
+ecm_add_test(test_favoritesmodel.cpp LINK_LIBRARIES appgrid_core Plasma::Activities Plasma::ActivitiesStats Qt6::Test)
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_favoritesmodel_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_favoritesmodel>)
+    set_tests_properties(test_favoritesmodel_privatebus PROPERTIES TIMEOUT 120)
 endif()
 
 # The daemon's command line and settings autosave, also daemon-only.
