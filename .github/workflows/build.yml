@@ -126,7 +126,8 @@ jobs:
             src/ package/contents/ package/variants/ tests/ README.md
 
       - name: REUSE compliance
-        run: reuse lint || echo "::warning::REUSE lint failed — non-blocking"
+        # Blocking: every tracked file carries copyright and licence info.
+        run: reuse lint
         continue-on-error: true
 
       - name: Build (with tests)
