@@ -699,8 +699,21 @@ bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right)
             // vs generic, keyword vs mid-word) still fire.
             const bool keywordVsGenericBoundary = (leftRel == SearchRanking::TierGeneric && rightRel == SearchRanking::TierKeyword)
                 || (leftRel == SearchRanking::TierKeyword && rightRel == SearchRanking::TierGeneric);
-            if (!endpointInvolved && !keywordVsGenericBoundary && std::abs(leftRel - rightRel) <= 1 && leftCount != rightCount) {
-                return leftCount > rightCount;
+            // The promotion decides by the same key as the in-tier order below
+            // (role default, then mime default, then count). Deciding by count
+            // alone could disagree with that order and make a cycle (default
+            // before busier in a tier, busier before a generic match, that
+            // before the default), so the ranking depended on source order.
+            if (!endpointInvolved && !keywordVsGenericBoundary && std::abs(leftRel - rightRel) <= 1) {
+                if (l.isPreferred != r.isPreferred) {
+                    return l.isPreferred;
+                }
+                if (l.isDefault != r.isDefault) {
+                    return l.isDefault;
+                }
+                if (leftCount != rightCount) {
+                    return leftCount > rightCount;
+                }
             }
             return leftRel < rightRel;
         }

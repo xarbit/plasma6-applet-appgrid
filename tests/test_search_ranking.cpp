@@ -7,6 +7,8 @@
 
 #include <QTest>
 
+#include <algorithm>
+
 #include "appfiltermodel.h"
 #include "searchranking.h"
 #include "stubappmodel.h"
@@ -17,6 +19,7 @@ private Q_SLOTS:
     void initTestCase();
     void init();
     void prefixBeatsSubstring();
+    void rankingDoesNotDependOnSourceOrder();
     void substringBeatsGeneric();
     void genericBeatsKeyword();
     void launchCountTiebreaksWithinTier();
@@ -159,6 +162,38 @@ void TestSearchRanking::defaultAppBeatsNonDefaultInSameTier()
     m_filter.setSearchText(QStringLiteral("fire"));
     QCOMPARE(nameAt(0), QStringLiteral("Firefox"));
     QCOMPARE(nameAt(1), QStringLiteral("FireFly"));
+}
+
+// A default app in the name tier, a more-launched app in the same tier and a
+// generic-name match one tier down: the cross-tier promotion used launch
+// count alone while the in-tier order puts the default first, so the three
+// formed a cycle and the result depended on the order the apps came in.
+void TestSearchRanking::rankingDoesNotDependOnSourceOrder()
+{
+    const StubApp alpha{QStringLiteral("Alpha Net"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}};
+    const StubApp castor{QStringLiteral("Castor Net"), {}, {}, {}, {}, QStringLiteral("c"), {}, {}, {}};
+    const StubApp browser{QStringLiteral("Browser"), {}, {}, {}, QStringLiteral("Net tool"), QStringLiteral("b"), {}, {}, {}};
+    QVector<StubApp> apps{alpha, browser, castor};
+    std::sort(apps.begin(), apps.end(), [](const StubApp &l, const StubApp &r) {
+        return l.storageId < r.storageId;
+    });
+    QStringList first;
+    do {
+        m_filter.setSearchText(QString());
+        m_source.setApps(apps);
+        m_filter.setDefaultApps({QStringLiteral("a")});
+        m_filter.setLaunchCountsMap({{QStringLiteral("c"), 3}, {QStringLiteral("b"), 2}});
+        m_filter.setSearchText(QStringLiteral("net"));
+        const QStringList order{nameAt(0), nameAt(1), nameAt(2)};
+        if (first.isEmpty()) {
+            first = order;
+        }
+        QCOMPARE(order, first);
+    } while (std::next_permutation(apps.begin(), apps.end(), [](const StubApp &l, const StubApp &r) {
+        return l.storageId < r.storageId;
+    }));
+    // The default first in its tier, then the more-launched name match.
+    QCOMPARE(first, QStringList({QStringLiteral("Alpha Net"), QStringLiteral("Castor Net"), QStringLiteral("Browser")}));
 }
 
 void TestSearchRanking::launchCountStillBeatsDefaultAcrossTiers()
