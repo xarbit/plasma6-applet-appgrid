@@ -21,6 +21,7 @@ private Q_SLOTS:
     void init();
     void prefixBeatsSubstring();
     void trailingSpaceKeepsTheRanking();
+    void pluralQueryRanksTheAppByItsSingular();
     void substringBeatsGeneric();
     void genericBeatsKeyword();
     void launchCountTiebreaksWithinTier();
@@ -109,6 +110,20 @@ void TestSearchRanking::trailingSpaceKeepsTheRanking()
     QCOMPARE(m_filter.count(), 2);
     QCOMPARE(nameAt(0), QStringLiteral("Able-Editor"));
     QCOMPARE(nameAt(1), QStringLiteral("Tableau"));
+}
+
+// The filter accepts "games" for "Game Center" by its singular; ranking must
+// use it too, or the app the user means sinks below a mid-word hit.
+void TestSearchRanking::pluralQueryRanksTheAppByItsSingular()
+{
+    m_source.setApps({
+        {QStringLiteral("Postergames"), {}, {}, {}, {}, QStringLiteral("p"), {}, {}, {}},
+        {QStringLiteral("Game Center"), {}, {}, {}, {}, QStringLiteral("g"), {}, {}, {}},
+    });
+    m_filter.setSearchText(QStringLiteral("games"));
+    QCOMPARE(m_filter.count(), 2);
+    QCOMPARE(nameAt(0), QStringLiteral("Game Center")); // name prefix by the singular
+    QCOMPARE(nameAt(1), QStringLiteral("Postergames")); // mid-word
 }
 
 void TestSearchRanking::substringBeatsGeneric()

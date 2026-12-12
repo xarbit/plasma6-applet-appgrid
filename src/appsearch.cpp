@@ -7,6 +7,8 @@
 
 #include <QRegularExpression>
 
+#include <algorithm>
+
 #include "appmodel.h"
 #include "searchranking.h"
 
@@ -57,12 +59,33 @@ QString haystack(const QModelIndex &index)
 
 int relevance(const QModelIndex &index, const QString &query)
 {
-    return SearchRanking::relevance(index.data(AppModel::NameRole).toString(),
-                                    index.data(AppModel::GenericNameRole).toString(),
-                                    index.data(AppModel::CommentRole).toString(),
-                                    index.data(AppModel::KeywordsRole).toStringList(),
-                                    index.data(AppModel::CategoriesRole).toStringList(),
-                                    query);
+    const QString name = index.data(AppModel::NameRole).toString();
+    const QString genericName = index.data(AppModel::GenericNameRole).toString();
+    const QString comment = index.data(AppModel::CommentRole).toString();
+    const QStringList keywords = index.data(AppModel::KeywordsRole).toStringList();
+    const QStringList categories = index.data(AppModel::CategoriesRole).toStringList();
+    // The tier of @p q, or of its singular when that ranks better: the filter
+    // accepts a plural query by its singular ("games" for "Game Center").
+    const auto rank = [&](const QString &q) {
+        const int tier = SearchRanking::relevance(name, genericName, comment, keywords, categories, q);
+        const QString singular = SearchRanking::singularize(q.toCaseFolded());
+        return singular.isEmpty() ? tier : std::min(tier, SearchRanking::relevance(name, genericName, comment, keywords, categories, singular));
+    };
+    const int whole = rank(query);
+    if (whole != SearchRanking::TierNoMatch) {
+        return whole;
+    }
+    // Several words the filter found apart ("kate editor"): every word must
+    // match, so the row ranks by its weakest word.
+    const QStringList words = query.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    if (words.size() < 2) {
+        return whole;
+    }
+    int weakest = SearchRanking::TierNamePrefix;
+    for (const QString &word : words) {
+        weakest = std::max(weakest, rank(word));
+    }
+    return weakest;
 }
 
 QString completion(const QAbstractItemModel &ranked, const QString &query, int scanLimit)
