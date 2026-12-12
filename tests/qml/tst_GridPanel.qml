@@ -18,6 +18,7 @@ TestCase {
 
     // launchService.launch spy.
     property var launchedSids: []
+    property var listedPaths: []
 
     // Stub configuration — mirrors the ConfigCache `source` surface so
     // GridPanel's single ConfigCache resolves every setting it reads.
@@ -152,7 +153,7 @@ TestCase {
                 runCommand: function(cmd, shell) {},
                 canManageInDiscover: function(sid) { return false },
                 openInDiscover: function(sid) {},
-                requestDirectoryListing: function(path) {}
+                requestDirectoryListing: function(path) { testCase.listedPaths.push(path) }
             }),
             appsModel: appsModelStub,
             searchModel: searchModel || searchModelStub,
@@ -200,6 +201,16 @@ TestCase {
     }
 
     // The decoupling milestone: GridPanel constructs with no Plasmoid.
+    // Typing "/" opens the file browser, and it asks for the listing.
+    function test_slashOpensTheFileBrowser() {
+        testCase.listedPaths = []
+        var p = make()
+        findChild(p, "searchBar").text = "/"
+        tryVerify(function() { return testCase.listedPaths.indexOf("/") >= 0 }, 2000,
+                  "no listing requested for /: " + JSON.stringify(testCase.listedPaths))
+        p.destroy()
+    }
+
     function test_instantiatesFromStubs() {
         var p = make()
         verify(p, "panel instantiated")

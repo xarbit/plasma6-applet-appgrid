@@ -114,6 +114,21 @@ private Q_SLOTS:
         QVERIFY(names.contains(QStringLiteral("note.txt")));
     }
 
+    // "/" alone: what the browser asks for the moment the user types it.
+    void listsTheRoot()
+    {
+        SystemActions actions;
+        QSignalSpy listed(&actions, &SystemActions::directoryListed);
+        actions.requestDirectoryListing(QStringLiteral("/"));
+        QVERIFY(listed.wait(10000));
+        QCOMPARE(listed.first().at(0).toString(), QStringLiteral("/"));
+        QStringList names;
+        for (const QVariant &entry : listed.first().at(1).toList()) {
+            names.append(entry.toMap().value(QStringLiteral("name")).toString());
+        }
+        QVERIFY2(names.contains(QStringLiteral("usr")), qPrintable(names.join(u',')));
+    }
+
     // A path that is not a directory lists its parent, filtered by the last
     // component; a newer request replaces one still running.
     void listsPartialPathAndKeepsTheNewestRequest()
