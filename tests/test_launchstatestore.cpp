@@ -9,6 +9,7 @@
 
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include <KSharedConfig>
@@ -31,6 +32,7 @@ private Q_SLOTS:
     void perActivityFolders_globalAndLocal();
     void pruneDropsUnknownActivityGroups();
     void favoriteLayout_roundtripThroughFile();
+    void saveKeepsTheOtherProcesssChange();
 
 private:
     KSharedConfig::Ptr freshConfig();
@@ -282,6 +284,34 @@ void TestLaunchStateStore::favoriteLayout_roundtripThroughFile()
     }
     LaunchStateStore reopened(cfg);
     QCOMPARE(reopened.favoriteLayout(), layout);
+}
+
+// Two launchers (the panel in plasmashell, the daemon) share one file. A
+// save writes what this process changed, not its whole picture: one
+// process's hide must survive the other's later launch.
+void TestLaunchStateStore::saveKeepsTheOtherProcesssChange()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("appgridrc"));
+    // Two separate config objects on one file, as two processes have.
+    auto panelConfig = KSharedConfig::openConfig(path, KConfig::SimpleConfig);
+    auto daemonConfig = KSharedConfig::openConfig(path, KConfig::NoGlobals);
+    QVERIFY(panelConfig.data() != daemonConfig.data());
+    {
+        LaunchStateStore panel(panelConfig);
+        LaunchStateStore daemon(daemonConfig);
+        panel.setHiddenApps({QStringLiteral("hidden.desktop")});
+        daemon.recordLaunch(QStringLiteral("launched.desktop"), 6);
+        // Both save when they go: the panel first, then the daemon.
+    }
+    panelConfig.reset();
+    daemonConfig.reset();
+    // Read the file itself, as a third process would.
+    KConfig file(path, KConfig::SimpleConfig);
+    const KConfigGroup general = file.group(QStringLiteral("General"));
+    QCOMPARE(general.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("hidden.desktop")});
+    QCOMPARE(general.readEntry("recentApps", QStringList()), QStringList{QStringLiteral("launched.desktop")});
 }
 
 QTEST_MAIN(TestLaunchStateStore)

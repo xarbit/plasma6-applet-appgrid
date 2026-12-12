@@ -133,4 +133,14 @@ private:
     // Current activity id; folders/layout are scoped to it. Empty = the shared
     // legacy layout (the only state single-activity users ever see).
     QString m_activity;
+
+    // What this process last read from or wrote to the file, per key. save()
+    // writes only the keys that differ from it: the other launcher shares the
+    // file, and rewriting an unchanged key would put back its old value over
+    // the other process's change.
+    QStringList m_savedHidden;
+    QStringList m_savedRecent;
+    QStringList m_savedCounts;
+    QVariantList m_savedFolders;
+    QStringList m_savedLayout;
 };

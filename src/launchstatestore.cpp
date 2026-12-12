@@ -237,6 +237,9 @@ void LaunchStateStore::load()
     m_book.setHidden(group.readEntry(kHiddenKey, QStringList()));
     m_book.setRecent(group.readEntry(kRecentKey, QStringList()));
     m_book.setLaunchCountsFromMap(countsFromList(group.readEntry(kLaunchCountsKey, QStringList())));
+    m_savedHidden = m_book.hidden();
+    m_savedRecent = m_book.recent();
+    m_savedCounts = countsToList(m_book.launchCountsMap());
     loadFolders();
 }
 
@@ -269,14 +272,16 @@ void LaunchStateStore::loadFolders()
         // Scoping off: everything is global, in [General].
         m_favoriteFolders = FavoritesFolderLogic::foldersToVariant(readFolders(globalGroup, false));
         m_favoriteLayout = globalGroup.readEntry(kLayoutKey, QStringList());
-        return;
+    } else {
+        // Per-activity: global folders ([General]) plus this activity's local
+        // folders; the activity owns the top-level order (empty until first
+        // edit — reconcile then appends the global folders).
+        const KConfigGroup localGroup = m_config->group(kFoldersGroup).group(m_activity);
+        m_favoriteFolders = FavoritesFolderLogic::foldersToVariant(readFolders(globalGroup, true) + readFolders(localGroup, false));
+        m_favoriteLayout = localGroup.readEntry(kLayoutKey, QStringList());
     }
-    // Per-activity: global folders ([General]) plus this activity's local folders;
-    // the activity owns the top-level order (empty until first edit — reconcile
-    // then appends the global folders).
-    const KConfigGroup localGroup = m_config->group(kFoldersGroup).group(m_activity);
-    m_favoriteFolders = FavoritesFolderLogic::foldersToVariant(readFolders(globalGroup, true) + readFolders(localGroup, false));
-    m_favoriteLayout = localGroup.readEntry(kLayoutKey, QStringList());
+    m_savedFolders = m_favoriteFolders;
+    m_savedLayout = m_favoriteLayout;
 }
 
 void LaunchStateStore::saveFolders()
@@ -335,12 +340,30 @@ void LaunchStateStore::save()
     // Notify: emit the D-Bus change signal on sync so another launcher process's
     // KConfigWatcher fires and re-reads — without it the other variant only sees
     // the change on its next restart.
+    // Only what changed here: sync() then merges the keys we left alone from
+    // disk, so the other launcher's concurrent change to them survives.
     const auto flags = KConfigBase::Persistent | KConfigBase::Notify;
     KConfigGroup group = m_config->group(kGroup);
-    group.writeEntry(kHiddenKey, m_book.hidden(), flags);
-    group.writeEntry(kRecentKey, m_book.recent(), flags);
-    group.writeEntry(kLaunchCountsKey, countsToList(m_book.launchCountsMap()), flags);
-    saveFolders();
+    const QStringList hidden = m_book.hidden();
+    if (hidden != m_savedHidden) {
+        group.writeEntry(kHiddenKey, hidden, flags);
+        m_savedHidden = hidden;
+    }
+    const QStringList recent = m_book.recent();
+    if (recent != m_savedRecent) {
+        group.writeEntry(kRecentKey, recent, flags);
+        m_savedRecent = recent;
+    }
+    const QStringList counts = countsToList(m_book.launchCountsMap());
+    if (counts != m_savedCounts) {
+        group.writeEntry(kLaunchCountsKey, counts, flags);
+        m_savedCounts = counts;
+    }
+    if (m_favoriteFolders != m_savedFolders || m_favoriteLayout != m_savedLayout) {
+        saveFolders();
+        m_savedFolders = m_favoriteFolders;
+        m_savedLayout = m_favoriteLayout;
+    }
     group.sync();
 }
 
