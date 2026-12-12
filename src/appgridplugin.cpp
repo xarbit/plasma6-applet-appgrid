@@ -30,20 +30,16 @@ AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const
     // finishes restoring its containments) persists a partial file and resets
     // panel settings. Legacy keys are harmless; leave them.
 
-    // PlasmoidItem::init() connects activated → setExpanded(true). For custom
-    // Window mode, we add a second connection (fires after PlasmoidItem's) that
-    // immediately reverses the expansion, preventing the native popup from
-    // showing. The popup variant sets m_useNativeActivation = true to skip this.
+    // PlasmoidItem::init() connects activated → setExpanded(true). The custom
+    // Window mode opens its own window, so drop that connection: expanding
+    // even briefly shows the shell's popup for the empty fullRepresentation
+    // and raises the applet status, which slides an auto-hiding panel in and
+    // out on every Meta press. The QML side still handles activated.
+    // The popup variant sets m_useNativeActivation = true to skip this.
     QTimer::singleShot(0, this, [this]() {
         if (!m_useNativeActivation) {
-            auto *quickItem = PlasmaQuick::AppletQuickItem::itemForApplet(this);
-            if (quickItem) {
-                // Context object is quickItem (not this): the lambda captures it
-                // raw, so the connection must die with it — the applet outlives
-                // the QML representation when Plasma recreates it.
-                connect(this, &Plasma::Applet::activated, quickItem, [quickItem]() {
-                    quickItem->setProperty("expanded", false);
-                });
+            if (auto *quickItem = PlasmaQuick::AppletQuickItem::itemForApplet(this)) {
+                disconnect(this, &Plasma::Applet::activated, quickItem, nullptr);
             }
             // Let the standalone daemon delegate its in-process Task Manager pin.
             registerPlasmoidService();
