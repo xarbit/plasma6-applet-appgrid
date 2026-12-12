@@ -174,6 +174,15 @@ Item {
     readonly property var activeMultiSelectView: showAppGrid ? appGridPane.grid
                                               : visibility.categorySectionsVisible ? categoryGridView
                                               : null
+
+    // Escape clears a multi-selection before it closes the launcher. The
+    // window-level Escape Shortcut wins over the grids' Keys handlers (Qt
+    // offers the key to the shortcut map first), so the shortcuts ask here.
+    // Returns true when a selection was cleared.
+    function consumeEscape() {
+        const v = activeMultiSelectView
+        return v && v.selection ? v.selection.consumeEscape() : false
+    }
     // The view the keyboard reaches from the search field (Down, Tab, Enter),
     // or null while searching. Each has enterFromSearch() and activateCurrent().
     readonly property var activeKeyView: showAppGrid ? appGridPane.grid
@@ -246,11 +255,14 @@ Item {
         prefixMode: panel.prefixMode
         resultsShown: panel.showSearchResults
         searching: panel.isSearching
-        collapsible: config.hideGridWhenEmpty
+        collapsible: panel.effectiveHideGridWhenEmpty
         collapsed: visibility.emptyHidden
         revealed: visibility.gridRevealed
         onLaunchResultRequested: index => launcher.launchSearchResult(index)
         onRunRequested: function(inTerminal) {
+            // A bare "t:" or ":" runs nothing: stay open.
+            if (panel.prefixArgument.trim().length === 0)
+                return
             const system = panel.plasmoidBridge.systemActions
             if (inTerminal)
                 system.runInTerminal(panel.prefixArgument, config.terminalShell)
@@ -332,7 +344,7 @@ Item {
     // mirroring the Down/Up-arrow behavior. Once typing starts, wheel
     // events fall through so the search results list can scroll.
     WheelHandler {
-        enabled: config.hideGridWhenEmpty && !panel.isSearching
+        enabled: panel.effectiveHideGridWhenEmpty && !panel.isSearching
                  && searchBar.field.activeFocus
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: function(event) {

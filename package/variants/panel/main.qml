@@ -132,7 +132,10 @@ PlasmoidItem {
                 // handler): Esc climbs out of a favourites folder or a menu
                 // sub-folder first, the popup closes once nothing is left to leave.
                 enabled: !panel.drillCanGoBack
-                onActivated: appgrid.expanded = false
+                onActivated: {
+                    if (!panel.consumeEscape())
+                        appgrid.expanded = false
+                }
             }
         }
     }

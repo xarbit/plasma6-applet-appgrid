@@ -200,7 +200,10 @@ PlasmaCore.Window {
         // folder view is inside a sub-folder. Esc then climbs out one level; the
         // window closes only once there's nothing left to leave.
         enabled: win.visible && !panel.drillCanGoBack
-        onActivated: win.closeWindow()
+        onActivated: {
+            if (!panel.consumeEscape())
+                win.closeWindow()
+        }
     }
 
     // -- Single-instance D-Bus bridge -------------------------------------
