@@ -151,6 +151,7 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: lineCount === 1 ? implicitHeight * 2 : implicitHeight
             visible: !root.hideLabel
+            textFormat: Text.PlainText
             text: root.folderName
             font.pointSize: Kirigami.Theme.defaultFont.pointSize * root.cellStyle.fontScale
             horizontalAlignment: Text.AlignHCenter

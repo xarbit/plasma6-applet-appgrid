@@ -69,6 +69,7 @@ ScrollableColumn {
                 // Selectable so a single value can be copied on its own; the
                 // Copy button below still grabs the whole block.
                 Kirigami.SelectableLabel {
+                    textFormat: Text.PlainText
                     text: modelData.value
                     font.family: Kirigami.Theme.fixedWidthFont.family
                     Layout.fillWidth: true

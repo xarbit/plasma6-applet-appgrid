@@ -119,6 +119,7 @@ ColumnLayout {
 
                         PlasmaComponents.Label {
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                             text: hiddenDelegate.name
                             elide: Text.ElideRight
                         }
@@ -126,6 +127,7 @@ ColumnLayout {
                         PlasmaComponents.Label {
                             Layout.fillWidth: true
                             visible: text.length > 0
+                            textFormat: Text.PlainText
                             text: hiddenDelegate.genericName
                             font: Kirigami.Theme.smallFont
                             opacity: 0.5

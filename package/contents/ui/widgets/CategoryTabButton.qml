@@ -13,6 +13,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
+import "../js/richtext.js" as RichText
+
 PlasmaComponents.ToolButton {
     id: root
 
@@ -50,7 +52,7 @@ PlasmaComponents.ToolButton {
 
     // Icon-only hides the label, so surface the category name
     // on hover; redundant when the label is already shown.
-    PlasmaComponents.ToolTip.text: modelData
+    PlasmaComponents.ToolTip.text: RichText.plainAsRich(modelData)
     PlasmaComponents.ToolTip.visible: hovered && root.bar.tabsIconOnly
     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 

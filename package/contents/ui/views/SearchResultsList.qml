@@ -221,6 +221,7 @@ ListView {
 
         PlasmaComponents.Label {
             id: chipLabel
+            textFormat: Text.PlainText // a runner's category / install source
             anchors.centerIn: parent
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.7
@@ -364,6 +365,8 @@ ListView {
                     // it doesn't change on selection, so selecting a row never
                     // shifts the others (no jitter, no skipped rows) (#189).
                     WrappingLabel {
+                        // Runner results: a web page or bookmark chooses them, never markup.
+                        textFormat: Text.PlainText
                         text: model.name || ""
                         lines: model.multiLine ? 8 : 1
                         color: resultDelegate.labelColor
@@ -396,6 +399,7 @@ ListView {
                 // Secondary line — some runners carry the detail here instead of
                 // the name; wraps with the name when the result is multiLine.
                 WrappingLabel {
+                    textFormat: Text.PlainText
                     text: model.subtext || ""
                     lines: model.multiLine ? 8 : 1
                     font: Kirigami.Theme.smallFont

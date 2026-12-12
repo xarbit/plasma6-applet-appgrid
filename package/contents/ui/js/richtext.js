@@ -1,0 +1,26 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    Text from outside - a desktop entry's Name or Comment, a runner result, a
+    menu caption - shown where Qt may read it as markup. Labels use
+    textFormat: Text.PlainText; these helpers are for the places that cannot:
+    the attached tooltips (one shared instance, AutoText) and rich text that
+    AppGrid builds itself (the mnemonic underline).
+*/
+
+.pragma library
+
+// Escape &, < and > so the text cannot open a tag or an entity.
+function escape(text) {
+    return String(text === undefined || text === null ? "" : text)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+}
+
+// Show plain text through a label that sniffs for markup (AutoText): escape
+// it and make it unambiguously rich, so it renders literally - no tags, no
+// <img> fetched - with its line breaks kept.
+function plainAsRich(text) {
+    const escaped = escape(text)
+    return escaped.length > 0 ? "<span>" + escaped.replace(/\n/g, "<br>") + "</span>" : ""
+}

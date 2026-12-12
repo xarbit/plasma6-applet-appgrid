@@ -112,6 +112,7 @@ ColumnLayout {
                         spacing: 0
                         QQC2.Label {
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                             text: hiddenDelegate.name
                             elide: Text.ElideRight
                         }
