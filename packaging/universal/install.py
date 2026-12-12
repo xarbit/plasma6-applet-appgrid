@@ -59,6 +59,7 @@ def _config_home() -> Path:
 
 
 PLASMA_ENV_DIR = _config_home() / "plasma-workspace" / "env"
+PLASMA_ENV_NAME = "appgrid-user-local.sh"
 PLASMA_ENV_FILE = PLASMA_ENV_DIR / "appgrid-user-local.sh"
 # Where releases before 1.9.8 always wrote it; an upgrade's old MANIFEST
 # may still name it, and it must be removable.
@@ -163,9 +164,15 @@ def safe_rel(rel: str) -> Path:
 
 
 def safe_extra(abs_path: str) -> Path:
-    """Reject absolute paths not in ALLOWED_ABS_EXTRAS."""
+    """Reject absolute paths that are not one of ours: the plasma-workspace
+    env script, wherever $XDG_CONFIG_HOME put it when it was installed
+    (an uninstall may run without that variable set). A tampered MANIFEST
+    can name nothing else."""
     candidate = Path(abs_path).resolve()
-    if candidate not in {p.resolve() for p in ALLOWED_ABS_EXTRAS}:
+    allowed = {p.resolve() for p in ALLOWED_ABS_EXTRAS}
+    is_env_script = (candidate.name == PLASMA_ENV_NAME
+                     and candidate.parent.parts[-2:] == ("plasma-workspace", "env"))
+    if candidate not in allowed and not is_env_script:
         die(f"refusing to handle absolute path outside the allowlist: "
             f"{abs_path}")
     return candidate
@@ -287,8 +294,11 @@ def payload_soname(payload: Path) -> str:
 
 def distro_packages(table: dict, soname: str) -> list[str]:
     """The table's package list, with {soname} filled for distros that name
-    the libPlasma package by its SONAME (libPlasma7 / libPlasma8)."""
-    return [p.replace("{soname}", soname) for p in table.get("packages", [])]
+    the libPlasma package by its SONAME (libPlasma7 / libPlasma8). With no
+    SONAME known, such packages are left out: plasma-workspace, also in the
+    list, pulls in the right one, and naming a wrong one fails the command."""
+    return [p.replace("{soname}", soname) for p in table.get("packages", [])
+            if soname or "{soname}" not in p]
 
 
 def plasma_present() -> bool:
@@ -588,9 +598,8 @@ def main() -> int:
         if "notes" in table:
             info()
             info(table["notes"])
-        # No Plasma yet: name the packages for the newest payload, which a
-        # Plasma installed today will match.
-        pkgs = distro_packages(table, payload_soname(payloads[0]))
+        # No Plasma yet, so no libPlasma to match a payload against.
+        pkgs = distro_packages(table, "")
         if "install" in table:
             cmd = table["install"].format(packages=" ".join(pkgs))
             info()

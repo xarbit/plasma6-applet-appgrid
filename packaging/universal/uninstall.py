@@ -28,6 +28,7 @@ def _config_home() -> Path:
     return Path(xdg) if os.path.isabs(xdg) else Path.home() / ".config"
 
 
+PLASMA_ENV_NAME = "appgrid-user-local.sh"
 PLASMA_ENV_FILE = _config_home() / "plasma-workspace" / "env" / "appgrid-user-local.sh"
 LEGACY_PLASMA_ENV_FILE = (Path.home() / ".config" / "plasma-workspace" / "env"
                           / "appgrid-user-local.sh")
@@ -88,9 +89,15 @@ def safe_rel(rel: str) -> Path:
 
 
 def safe_extra(abs_path: str) -> Path:
-    """Reject absolute paths not in ALLOWED_ABS_EXTRAS."""
+    """Reject absolute paths that are not one of ours: the plasma-workspace
+    env script, wherever $XDG_CONFIG_HOME put it when it was installed
+    (an uninstall may run without that variable set). A tampered MANIFEST
+    can name nothing else."""
     candidate = Path(abs_path).resolve()
-    if candidate not in {p.resolve() for p in ALLOWED_ABS_EXTRAS}:
+    allowed = {p.resolve() for p in ALLOWED_ABS_EXTRAS}
+    is_env_script = (candidate.name == PLASMA_ENV_NAME
+                     and candidate.parent.parts[-2:] == ("plasma-workspace", "env"))
+    if candidate not in allowed and not is_env_script:
         die(f"refusing to remove path outside the allowlist: {abs_path}")
     return candidate
 
