@@ -7,11 +7,14 @@
     bug report carries.
 */
 
+#include "appgridconstants.h"
 #include "systemactions.h"
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -65,6 +68,29 @@ private Q_SLOTS:
         qputenv("HOME", oldHome);
         QVERIFY(mine.open(QIODevice::ReadOnly));
         QCOMPARE(mine.readAll(), QByteArray("mine"));
+    }
+
+    // Whether a Folder View desktop exists is read from Plasma's layout each
+    // time the menu opens: a desktop switched to Folder View (or away) while
+    // the daemon runs must show, not the layout of when it started.
+    void canAddToDesktopFollowsTheLayout()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        const QString path =
+            QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/") + QString(AppGrid::ShellLayout::AppletsConfig);
+        QDir().mkpath(QFileInfo(path).path());
+        const auto writeLayout = [&path](const QByteArray &plugin) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            file.write("[Containments][1]\nplugin=" + plugin + "\n");
+        };
+        writeLayout("org.kde.plasma.folder");
+        SystemActions actions;
+        QVERIFY(actions.canAddToDesktop());
+        writeLayout("org.kde.desktopcontainment");
+        QVERIFY(!actions.canAddToDesktop());
+        QFile::remove(path);
+        QStandardPaths::setTestModeEnabled(false);
     }
 
     void listsDirectory()
