@@ -50,6 +50,8 @@ ListView {
     model: rowsModel
     reuseItems: true
     boundsBehavior: Flickable.StopAtBounds
+    maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+    flickDeceleration: Const.FLICK_DECELERATION
     focus: true
 
     // The model groups only while the view is shown, and lays the rows out

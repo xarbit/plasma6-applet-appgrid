@@ -30,3 +30,9 @@ var HoverAnimation = {
     Spin: 4,
     Shuffle: 5,
 }
+
+// Touch flick tuning for the app grids (#234). Qt's default cap of 2500 px/s
+// makes a quick swipe stop early; these are the values Kirigami's
+// ScrollablePage sets for the same reason (QTBUG-121500).
+var FLICK_MAX_VELOCITY = 5000
+var FLICK_DECELERATION = 1500

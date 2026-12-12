@@ -120,6 +120,8 @@ GridView {
                ? cellWidth
                : GridMetrics.labelledCellHeight(cellStyle.iconSize, Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing, cellStyle.fontScale)
     boundsBehavior: Flickable.StopAtBounds
+    maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+    flickDeceleration: Const.FLICK_DECELERATION
     keyNavigationEnabled: true
     currentIndex: -1
     highlightFollowsCurrentItem: true
