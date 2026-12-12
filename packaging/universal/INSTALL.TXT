@@ -151,7 +151,8 @@ Quick reference:
       Did you log out and back in? The env script only takes
       effect on a fresh session. Check that
       ~/.config/plasma-workspace/env/appgrid-user-local.sh
-      exists and is executable, then start a new session.
+      exists (Plasma sources it; it need not be executable),
+      then start a new session.
 
   AppGrid was working, now broken after distro upgrade
       A library it linked against may have changed SONAME.
@@ -183,6 +184,7 @@ Quick reference:
   ~/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
   ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.svg
   ~/.local/share/locale/*/LC_MESSAGES/dev.xarbit.appgrid.mo
+  ~/.local/share/metainfo/dev.xarbit.appgrid.metainfo.xml
   ~/.local/share/appgrid/MANIFEST        (installer bookkeeping)
   ~/.config/plasma-workspace/env/appgrid-user-local.sh
 
