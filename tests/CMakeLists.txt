@@ -19,6 +19,7 @@ ecm_add_tests(
     test_appranking.cpp
     test_appurl.cpp
     test_appsearch.cpp
+    test_appstreamresolver.cpp
     test_appmodel_assembly.cpp
     test_appmodel_helpers.cpp
     test_category_mapping.cpp

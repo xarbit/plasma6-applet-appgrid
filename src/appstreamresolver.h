@@ -5,7 +5,10 @@
 
 #pragma once
 
+#include <QObject>
 #include <QString>
+
+#include <functional>
 
 /**
  * Resolves a .desktop id to its canonical AppStream component id via the
@@ -21,9 +24,11 @@
  */
 namespace AppStreamResolver
 {
-/** Canonical AppStream component id for @p desktopId (e.g.
- *  "org.kde.kate.desktop"), or empty when no component matches. Loads the pool
- *  synchronously (~100 ms, hidden behind Discover's launch) and frees it on
- *  return, so the click resolves the exact component with no race. */
-[[nodiscard]] QString resolve(const QString &desktopId);
+/** The AppStream component id for a .desktop id (e.g. "org.kde.kate.desktop"),
+ *  resolved without blocking the GUI thread: the pool loads on AppStream's own
+ *  thread (loadAsync), and @p done then runs on @p context's thread with the
+ *  id, or empty when no component matches or the load fails. Not called if
+ *  @p context is gone by then. A pool per call, freed after: the catalogs
+ *  (~30 MB, more with Flatpak remotes) stay out of a long-lived daemon. */
+void resolveAsync(const QString &desktopId, QObject *context, std::function<void(const QString &)> done);
 }

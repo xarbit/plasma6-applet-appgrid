@@ -49,11 +49,30 @@ QString discoverBackendFor(const KService::Ptr &service)
     return DiscoverBackends::forInstallSource(InstallSource::of(service));
 }
 
-// The AppStream component id the pool resolves for @p service (keyed by its
-// .desktop id), or empty when AppStream doesn't know the component.
-QString appStreamIdFor(const KService::Ptr &service)
+// Open Discover on @p appId, the AppStream component of @p service; with no
+// id, search Discover for the app's name so the action is never dead.
+void launchDiscoverFor(const KService::Ptr &service, const QString &appId)
 {
-    return AppStreamResolver::resolve(service->desktopEntryName() + QLatin1String(".desktop"));
+    if (appId.isEmpty()) {
+        AppLauncher::start(new KIO::CommandLauncherJob(QStringLiteral("plasma-discover"), {QStringLiteral("--search"), service->name()}));
+        return;
+    }
+    const QString backend = discoverBackendFor(service);
+    // Target the backend that owns the installed copy so a multi-source app
+    // (e.g. Flatpak + distro) opens the right version instead of Discover's
+    // first match. CommandLauncherJob is KDE's launcher wrapper — carries the
+    // desktop activation token + startup notification. Fall back to the bare
+    // URL when the backend is unknown.
+    if (!backend.isEmpty()) {
+        // Discover's --backends identifies a backend by its plugin name, which
+        // carries the -backend suffix (see `plasma-discover --listbackends`).
+        const QString discoverBackend = backend + QStringLiteral("-backend");
+        AppLauncher::start(new KIO::CommandLauncherJob(
+            QStringLiteral("plasma-discover"),
+            {QStringLiteral("--backends"), discoverBackend, QStringLiteral("--application"), QStringLiteral("appstream://") + appId}));
+    } else {
+        AppLauncher::open(QUrl(QStringLiteral("appstream://") + appId));
+    }
 }
 
 // Validate that the given shell path is listed in /etc/shells.
@@ -204,40 +223,19 @@ void SystemActions::openInDiscover(const QString &storageId)
         return;
     }
 
-    // X-AppStream-Component wins if the .desktop declares one; otherwise ask the
-    // AppStream pool for the canonical id. resolve() loads the pool synchronously
-    // on this first call (kept off every session that never opens Discover), so the
-    // click resolves the exact component first try — no async race.
+    // X-AppStream-Component wins if the .desktop declares one. Otherwise ask
+    // the AppStream pool, off the GUI thread: cold, or while AppStream rebuilds
+    // its cache, the load takes seconds, and in the Panel variant this runs in
+    // plasmashell. Discover opens when the id is known.
     KDesktopFile desktopFile(service->entryPath());
-    QString appId = desktopFile.desktopGroup().readEntry("X-AppStream-Component", QString());
-    if (appId.isEmpty()) {
-        appId = appStreamIdFor(service);
-    }
-
-    // AppStream genuinely doesn't know this app — open Discover searching its name
-    // so the action is never dead.
-    if (appId.isEmpty()) {
-        AppLauncher::start(new KIO::CommandLauncherJob(QStringLiteral("plasma-discover"), {QStringLiteral("--search"), service->name()}));
+    const QString declared = desktopFile.desktopGroup().readEntry("X-AppStream-Component", QString());
+    if (!declared.isEmpty()) {
+        launchDiscoverFor(service, declared);
         return;
     }
-
-    const QString backend = discoverBackendFor(service);
-
-    // Target the backend that owns the installed copy so a multi-source app
-    // (e.g. Flatpak + distro) opens the right version instead of Discover's
-    // first match. CommandLauncherJob is KDE's launcher wrapper — carries the
-    // desktop activation token + startup notification. Fall back to the bare
-    // URL when the backend is unknown.
-    if (!backend.isEmpty()) {
-        // Discover's --backends identifies a backend by its plugin name, which
-        // carries the -backend suffix (see `plasma-discover --listbackends`).
-        const QString discoverBackend = backend + QStringLiteral("-backend");
-        AppLauncher::start(new KIO::CommandLauncherJob(
-            QStringLiteral("plasma-discover"),
-            {QStringLiteral("--backends"), discoverBackend, QStringLiteral("--application"), QStringLiteral("appstream://") + appId}));
-    } else {
-        AppLauncher::open(QUrl(QStringLiteral("appstream://") + appId));
-    }
+    AppStreamResolver::resolveAsync(service->desktopEntryName() + QLatin1String(".desktop"), this, [service](const QString &appId) {
+        launchDiscoverFor(service, appId);
+    });
 }
 
 void SystemActions::requestDirectoryListing(const QString &path)
