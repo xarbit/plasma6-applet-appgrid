@@ -6,7 +6,7 @@
 #   appgrid-universal-<version>-<arch>.tar.gz
 #
 # The tarball carries one payload per libPlasma SONAME (files-plasma7/ for
-# Plasma 6.4-6.7, files-plasma8/ for 6.8+); install.py installs the one the
+# Plasma 6.7, files-plasma8/ for 6.8+; Plasma 6.0-6.6 is SONAME 6, not covered); install.py installs the one the
 # system can load (#217). Each payload is built in its own container, so
 # packaging is two steps, run from the project root:
 #

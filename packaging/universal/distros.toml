@@ -7,7 +7,7 @@
 #
 # Schema: aliases[], prefixes[], display, packages[], install, notes.
 # A package name may contain {soname}: install.py fills in the libPlasma
-# SONAME of the payload it picked (7 for Plasma 6.4-6.7, 8 for 6.8+), for
+# SONAME of the payload it picked (7 for Plasma 6.7, 8 for 6.8+), for
 # distros that name that package after it.
 
 [arch]

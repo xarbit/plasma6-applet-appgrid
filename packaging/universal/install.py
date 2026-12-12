@@ -28,7 +28,7 @@ import tomllib
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-# One payload per libPlasma SONAME: Plasma 6.4-6.7 ship libPlasma.so.7,
+# One payload per libPlasma SONAME: Plasma 6.7 ships libPlasma.so.7,
 # 6.8+ ship .so.8, and a binary links exactly one (#217). A plain files/
 # (single local build) is still accepted. main() sets PAYLOAD_DIR to the
 # payload selected for this system.
