@@ -42,6 +42,7 @@ ecm_add_tests(
     test_launchservice.cpp
     test_localsystem.cpp
     test_plasmoidclient.cpp
+    test_plasmoidbus.cpp
     test_runner_filter.cpp
     test_runnerresults.cpp
     test_search_ranking.cpp
@@ -78,6 +79,8 @@ find_program(DBUS_RUN_SESSION dbus-run-session)
 if(DBUS_RUN_SESSION)
     add_test(NAME test_standalone_privatebus COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:test_standalone>)
     set_tests_properties(test_standalone_privatebus PROPERTIES ENVIRONMENT "APPGRID_TEST_PRIVATE_BUS=1")
+    add_test(NAME test_plasmoidbus_privatebus COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:test_plasmoidbus>)
+    set_tests_properties(test_plasmoidbus_privatebus PROPERTIES ENVIRONMENT "APPGRID_TEST_PRIVATE_BUS=1")
 endif()
 
 # The daemon's command line and settings autosave, also daemon-only.

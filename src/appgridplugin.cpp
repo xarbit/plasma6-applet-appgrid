@@ -4,6 +4,7 @@
 */
 
 #include "appgridplugin.h"
+#include "plasmoidbus.h"
 
 #include "appgridconstants.h"
 #include "appletmigration.h"
@@ -13,7 +14,6 @@
 
 #include <KConfig>
 #include <KConfigGroup>
-#include <QDBusConnection>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QTimer>
@@ -47,7 +47,12 @@ AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const
     });
 }
 
-AppGridPlugin::~AppGridPlugin() = default;
+AppGridPlugin::~AppGridPlugin()
+{
+    if (m_plasmoidService) {
+        PlasmoidBus::detach(m_plasmoidService, QString::number(id()));
+    }
+}
 
 void AppGridPlugin::updateButtonAppearanceCache(const QVariantMap &values)
 {
@@ -74,17 +79,10 @@ void AppGridPlugin::registerPlasmoidService()
     connect(m_plasmoidService, &AppGridPlasmoidService::setButtonAppearanceRequested, this, &AppGridPlugin::setButtonAppearanceRequested);
 
     new PlasmoidAdaptor(m_plasmoidService);
-    auto bus = QDBusConnection::sessionBus();
-    // Per-instance object path so the daemon can address THIS plasmoid's button
-    // (icon/label) specifically when the user configures from it (#191). Each
-    // instance owns a different path, so registration never collides.
-    bus.registerObject(AppGrid::PlasmoidDbus::pathFor(QString::number(id())), m_plasmoidService, QDBusConnection::ExportAdaptors);
-    // Also at the shared /Plasmoid path: the first instance wins it and services
-    // the corona-only ops (pin, panel screen) and the no-origin settings case.
-    bus.registerObject(AppGrid::PlasmoidDbus::Path, m_plasmoidService, QDBusConnection::ExportAdaptors);
-    // registerService may fail if another center plasmoid already owns the name —
-    // harmless: that instance services the daemon's requests.
-    bus.registerService(AppGrid::PlasmoidDbus::Service);
+    // Its own path addresses THIS plasmoid's button (#191); the shared path and
+    // the name serve the corona-only ops (pin, panel screen). PlasmoidBus hands
+    // them on when an instance goes, and lets the name go with the last one.
+    PlasmoidBus::attach(m_plasmoidService, QString::number(id()));
 }
 
 AppGridController *AppGridPlugin::controller()

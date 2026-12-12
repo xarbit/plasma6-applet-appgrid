@@ -282,6 +282,8 @@ set(APPGRID_COMMON_SOURCES
     src/runnerservice.h
     src/plasmoidclient.cpp
     src/plasmoidclient.h
+    src/plasmoidbus.cpp
+    src/plasmoidbus.h
     src/systemactions.cpp
     src/systemactions.h
     src/frecencyscoring.cpp
