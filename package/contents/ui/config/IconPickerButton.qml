@@ -20,6 +20,7 @@ import org.kde.iconthemes as KIconThemes
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.plasma.core as PlasmaCore
+import "../js/fileurl.js" as FileUrl
 
 QQC2.Button {
     id: iconButton
@@ -63,7 +64,7 @@ QQC2.Button {
         onDragLeave: containsAcceptableDrag = false
         onDrop: event => {
             if (containsAcceptableDrag)
-                iconDialog.setCustomButtonImage(event.mimeData.url.toString().substr("file://".length));
+                iconDialog.setCustomButtonImage(FileUrl.localPath(event.mimeData.url)); // decoded: "My%20Icons" names nothing
             containsAcceptableDrag = false;
         }
     }
