@@ -94,4 +94,25 @@ TestCase {
         // The move is handed to selection.extendOrMove, not called directly.
         verify(!moved)
     }
+
+    // Typing from a focused grid: control characters and shortcuts are not
+    // text; Shift and keypad digits are.
+    function test_typedText_data() {
+        return [
+            { tag: "letter", text: "f", mods: 0, out: "f" },
+            { tag: "shifted", text: "F", mods: Qt.ShiftModifier, out: "F" },
+            { tag: "keypad digit", text: "5", mods: Qt.KeypadModifier, out: "5" },
+            { tag: "backspace", text: "\b", mods: 0, out: "" },
+            { tag: "delete", text: "\x7f", mods: 0, out: "" },
+            { tag: "enter", text: "\r", mods: 0, out: "" },
+            { tag: "escape", text: "\x1b", mods: 0, out: "" },
+            { tag: "ctrl", text: "a", mods: Qt.ControlModifier, out: "" },
+            { tag: "alt", text: "a", mods: Qt.AltModifier, out: "" },
+            { tag: "no text", text: "", mods: 0, out: "" },
+        ]
+    }
+
+    function test_typedText(data) {
+        compare(GridNav.typedText(data.text, data.mods), data.out)
+    }
 }

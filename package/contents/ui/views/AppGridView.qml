@@ -498,9 +498,10 @@ GridView {
             event.accepted = true
             return
         }
-        if (event.text.length > 0 && !event.modifiers && searchField) {
+        const typed = GridNav.typedText(event.text, event.modifiers)
+        if (typed.length > 0 && searchField) {
             searchField.forceActiveFocus()
-            searchField.text += event.text
+            searchField.text += typed
             currentIndex = -1
             recentIndex = -1
         }

@@ -36,3 +36,20 @@ function recentsLandingFromGrid(currentIndex, recentCount, columns) {
 function gridLandingFromRecents(recentIndex, columns, gridCount) {
     return Math.min(recentIndex % columns, gridCount - 1)
 }
+
+// The text a key press should type into the search field when focus is in a
+// grid or list, or "" when it is not text: control keys carry text too
+// (Backspace "\b", Delete "\x7f", Enter, Escape, Tab - below 0x20), and
+// Ctrl / Alt / Meta make it a shortcut. Shift and the keypad modifier still
+// type ("F", keypad digits). Pass the key event's text and modifiers.
+function typedText(text, modifiers) {
+    if (!text || text.length === 0)
+        return ""
+    const code = text.charCodeAt(0)
+    if (code < 0x20 || code === 0x7f)
+        return ""
+    const shiftOrKeypad = 0x02000000 | 0x20000000 // Qt.ShiftModifier | Qt.KeypadModifier
+    if ((modifiers & ~shiftOrKeypad) !== 0)
+        return ""
+    return text
+}

@@ -8,6 +8,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
+import "../js/gridnav.js" as GridNav
+
 PlasmaComponents.ScrollView {
     id: fileBrowser
 
@@ -70,7 +72,7 @@ PlasmaComponents.ScrollView {
                 fileBrowser.searchField.forceActiveFocus()
                 fileBrowser.searchField.text = fileBrowser.searchField.text.slice(0, -1)
                 event.accepted = true
-            } else if (event.text.length > 0 && !event.modifiers && fileBrowser.searchField) {
+            } else if (GridNav.typedText(event.text, event.modifiers).length > 0 && fileBrowser.searchField) {
                 fileBrowser.searchField.forceActiveFocus()
                 fileBrowser.searchField.text += event.text
                 event.accepted = true
