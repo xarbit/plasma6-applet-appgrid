@@ -23,6 +23,8 @@ struct StubApp {
     QStringList keywords;
     QString comment;
     QString installSource;
+    // A favourite the XDG menu does not list (#224).
+    bool outsideMenu = false;
 };
 
 class StubAppModel : public QAbstractListModel {
@@ -58,6 +60,7 @@ public:
         case AppModel::KeywordsRole: return app.keywords;
         case AppModel::CommentRole: return app.comment;
         case AppModel::InstallSourceRole: return app.installSource;
+        case AppModel::OutsideMenuRole: return app.outsideMenu;
         }
         return {};
     }

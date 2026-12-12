@@ -19,6 +19,7 @@ private Q_SLOTS:
     void groupByCategorySectionsSortedWithProxyIndex();
     void groupByCategoryNullModelIsEmpty();
     void nonEmptyCategoriesSkipHiddenApps();
+    void nonEmptyCategoriesSkipAppsOutsideTheMenu();
 };
 
 void TestCategoryQueries::appDataMapExposesSharedFields()
@@ -86,6 +87,21 @@ void TestCategoryQueries::nonEmptyCategoriesSkipHiddenApps()
     QVERIFY(CategoryQueries::nonEmptyCategories(nullptr, [](const QString &) {
                 return false;
             }).isEmpty());
+}
+
+// A favourite the menu does not list (#224) stays out of the grid, so its
+// bucket must not offer a category tab whose grid is empty.
+void TestCategoryQueries::nonEmptyCategoriesSkipAppsOutsideTheMenu()
+{
+    StubAppModel model;
+    model.setApps({
+        {QStringLiteral("Kate"), {}, {}, {QStringLiteral("Dev")}, {}, QStringLiteral("kate"), {}, {}, {}},
+        {QStringLiteral("Web App"), {}, {}, {QStringLiteral("Other")}, {}, QStringLiteral("webapp"), {}, {}, {}, true},
+    });
+    const QStringList categories = CategoryQueries::nonEmptyCategories(&model, [](const QString &) {
+        return false;
+    });
+    QCOMPARE(categories, QStringList({QStringLiteral("Dev")}));
 }
 
 void TestCategoryQueries::groupByCategoryNullModelIsEmpty()

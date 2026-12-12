@@ -36,6 +36,11 @@ QStringList nonEmptyCategories(const QAbstractItemModel *model, const std::funct
         if (isHidden(index.data(AppModel::StorageIdRole).toString())) {
             continue;
         }
+        // A favourite the menu does not list (#224) is kept out of the grid,
+        // so its bucket would be a tab with nothing in it.
+        if (index.data(AppModel::OutsideMenuRole).toBool()) {
+            continue;
+        }
         const auto appCategories = index.data(AppModel::CategoriesRole).toStringList();
         for (const auto &category : appCategories) {
             categories.insert(category);
