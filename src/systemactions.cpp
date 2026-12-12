@@ -117,7 +117,11 @@ void SystemActions::addToDesktop(const QString &desktopFile)
     }
     QDir().mkpath(desktopDir);
     const QString dest = desktopDir + QLatin1Char('/') + QFileInfo(desktopFile).fileName();
-    QFile::remove(dest);
+    // Already there: the app is on the desktop, maybe as the user's own edited
+    // copy - never delete it to put ours back.
+    if (QFileInfo::exists(dest)) {
+        return;
+    }
     if (!QFile::copy(desktopFile, dest)) {
         return;
     }

@@ -9,6 +9,7 @@
 
 #include "systemactions.h"
 
+#include <QDir>
 #include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -38,6 +39,32 @@ private Q_SLOTS:
         actions.addToDesktop(QString());
         actions.openInDiscover(QString());
         QVERIFY(!actions.canManageInDiscover(QString()));
+    }
+
+    // A launcher of that name already on the desktop may be the user's own
+    // edited copy: adding the app again must not delete it.
+    void addToDesktopKeepsAnExistingFile()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        const QByteArray oldHome = qgetenv("HOME");
+        qputenv("HOME", home.path().toUtf8());
+        const QString desktop = home.filePath(QStringLiteral("Desktop"));
+        QVERIFY(QDir().mkpath(desktop));
+        QFile mine(desktop + QStringLiteral("/appgrid-test.desktop"));
+        QVERIFY(mine.open(QIODevice::WriteOnly));
+        mine.write("mine");
+        mine.close();
+        QFile source(home.filePath(QStringLiteral("appgrid-test.desktop")));
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        source.write("[Desktop Entry]\nType=Application\nName=Test\nExec=true\n");
+        source.close();
+
+        SystemActions actions;
+        actions.addToDesktop(source.fileName());
+        qputenv("HOME", oldHome);
+        QVERIFY(mine.open(QIODevice::ReadOnly));
+        QCOMPARE(mine.readAll(), QByteArray("mine"));
     }
 
     void listsDirectory()
