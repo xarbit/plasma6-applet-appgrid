@@ -1,9 +1,10 @@
 # Search pipeline
 
 How AppGrid turns a string in the search bar into the ranked list the user
-sees. Reflects the code in `src/appfiltermodel.cpp`, `src/searchranking.cpp`,
-`src/launchbookkeeping.cpp`, `src/runnerfiltermodel.cpp`,
-`src/unifiedsearchmodel.cpp`, and `src/frecencyprovider.cpp`.
+sees. Reflects the code in `src/appfiltermodel.cpp`, `src/appsearch.cpp`,
+`src/appranking.cpp`, `src/searchranking.cpp`, `src/launchbookkeeping.cpp`,
+`src/runnerfiltermodel.cpp`, `src/unifiedsearchmodel.cpp`, and
+`src/frecencyprovider.cpp`.
 
 ## Layers at a glance
 
@@ -27,8 +28,10 @@ sees. Reflects the code in `src/appfiltermodel.cpp`, `src/searchranking.cpp`,
 
 `AppFilterModel` runs against the local `.desktop` index (`AppModel`).
 `RunnerFilterModel` wraps `KRunner::ResultsModel` for non-app hits
-(calculator, unit conversion, file search, web shortcuts, …) and drops any
-runner result whose `URL` already appears in the app list.
+(calculator, unit conversion, file search, web shortcuts, …). A runner row
+that points at a `.desktop` file and whose display name (case-folded) equals a
+visible app's name is dropped as that app's copy; other rows - a window or a
+file named like an app - stay.
 `UnifiedSearchModel` is a thin concatenator — it does not re-rank.
 
 ## Design goal
@@ -69,23 +72,29 @@ other Plasma launcher.
 
 ## AppFilterModel — filter step
 
-`filterAcceptsRow` uses a pre-folded haystack per row:
+`filterAcceptsRow` uses a pre-folded haystack per row (`AppSearch::haystack`):
 
 ```
-"name\ngeneric\nkw1\nkw2\n…\nsource"
+"name\ngeneric\nkw1\nkw2\n…\ncat1\n…\ncomment\nsource"
 ```
 
-The whole haystack is `toCaseFolded()` once, then a single `contains()`
-against the lower-cased query decides membership. This replaces four
-case-insensitive `contains()` calls and is the reason rows that match
-*anywhere* (name, generic name, any keyword, install source) appear in the
-result set even when they will end up at the bottom of the ranking.
+The whole haystack is `toCaseFolded()` once. The query
+(`AppSearch::Query::of`) is trimmed, case-folded and split into words; a row
+matches when **every word** appears somewhere in the haystack, as typed or as
+its singular (`SearchRanking::singularize`: "games" finds `Game`). So a
+trailing space changes nothing, and "kate editor" finds Kate by name and
+generic name together. A row that matches *anywhere* (name, generic name,
+keyword, category, comment, install source) is in the result set even when it
+ends up at the bottom of the ranking.
 
 ## AppFilterModel — relevance ranking
 
-`AppFilterModel::searchRelevance(idx, query)` reads the row's text roles and
-delegates to the pure `SearchRanking::relevance(...)` (`src/searchranking.cpp`),
-which assigns each row to one tier (lower number = better). The tiers, in order:
+`AppRanking::rowScore` asks `AppSearch::relevance(index, query)`, which reads
+the row's text roles and hands them to the pure `SearchRanking::relevance(...)`
+(`src/searchranking.cpp`). That assigns each row one tier (lower number =
+better). A row takes the better tier of the query and its singular; when the
+whole query matches no field but its words do (several words found apart), the
+row ranks by its weakest word. The tiers, in order:
 
 | Tier | Where                                          | Example: query `ter`            |
 |------|------------------------------------------------|----------------------------------|
@@ -104,60 +113,67 @@ emulators.
 ### Cross-tier comparison
 
 When two rows land in different tiers, the lower tier number wins — with one
-exception: **tier-promotion via launch count**. A more-used app may jump up
-by exactly one tier (so a frequently-used keyword match outranks a
-never-launched generic match):
+exception: **promotion**. A row may climb exactly one tier when it beats the
+other on the in-tier key (below) - so a frequently used generic-name match
+outranks a never-launched name match (`SearchRanking::compare`):
 
 ```cpp
-if (!endpointInvolved && std::abs(leftRel - rightRel) <= 1
-    && leftCount != rightCount) {
-    return leftCount > rightCount;
+if (!endpointInvolved && !keywordVsGenericBoundary && std::abs(a.relevance - b.relevance) <= 1) {
+    if (const int inTier = compareInTier(a, b); inTier != 0) {
+        return inTier;
+    }
 }
+return a.relevance < b.relevance ? -1 : 1;
 ```
 
-The endpoint tiers are inviolate, **and** the 2↔3 boundary is closed too:
+Only the **tier 1 ↔ tier 2** boundary (name word-boundary ↔ generic name)
+promotes. Every other one is closed:
 
 - **Tier 0** (prefix) — must always win. A heavily-used `Spotter` never
   beats a never-used `Terminal` for query `ter`.
 - **Tier 4** (mid-word fallback) — must always lose. A heavily-used
   `ghostwriter` never beats a generic/keyword hit for query `ter`.
-- **Tier 2 ↔ Tier 3** (generic/Comment ↔ keyword/category) — also
-  blocked. Keywords are a marketing tag bag (Discover lists "games"
-  alongside "snap" and "addons"); generic name and Comment are
-  semantic signals. A heavy keyword match shouldn't leap past them
-  via launch count. Promotion still spans 1↔2 (heavy name substring
-  vs unused generic) and 3↔4 (heavy keyword vs noisy mid-word).
+- **Tier 2 ↔ Tier 3** (generic/Comment ↔ keyword/category) — blocked.
+  Keywords are a marketing tag bag (Discover lists "games" alongside "snap"
+  and "addons"); generic name and Comment are semantic signals. A heavy
+  keyword match shouldn't leap past them via launch count.
 
 ### Within-tier tiebreaks
 
-Order, top to bottom:
+`compareInTier`, top to bottom:
 
-1. **Mime default** — if one of the two is the user's mime default (e.g.
-   default browser for an app that handles `text/html`), it wins.
-2. **Launch count** (or frecency — see below) — higher count first.
-3. **Alphabetical** — `QString::localeAwareCompare`.
+1. **Favourite** — starred in AppGrid's favourites.
+2. **Role default** — the default browser, mail client, file manager or
+   terminal.
+3. **Usage** — launch count, or the frecency score (see below); higher first.
+4. **Mime default** — the `mimeapps.list` default for some type.
+5. **Name** — `QString::localeAwareCompare` (`AppRanking`).
 
 ## Frecency option (on by default)
 
 The Search config offers *"Prefer frequently-used apps in search results
 (KActivities)"*. When on, `FrecencyProvider` runs a
 `KActivities::Stats::ResultModel` query (`UsedResources | HighScoredFirst
+| Agent::any() | Type::any() | Activity::any()
 | Url::startsWith("applications:") | Limit(200)`) and emits a
-`storage-id → rank` map.
+`storage-id → rank` map. `Activity::any()` makes it usage across all
+activities, not the current one's.
 
-In `AppFilterModel::lessThan`, when the toggle is on **and** the map is
-populated, the frecency rank substitutes for `launchCount` in *both* the
-cross-tier promotion and the within-tier tiebreak — same code paths, time-
-weighted input.
+In the search sort (`AppRanking`), when the toggle is on **and** the map is
+populated, the frecency score replaces the launch count as the usage in
+*both* the promotion and the in-tier order — same code path, time-weighted
+input:
 
 ```cpp
-const auto &counts = (m_searchUsesFrecency && !m_frecencyScores.isEmpty())
-                         ? m_frecencyScores
-                         : m_book.launchCounts();
+const bool frecency = m_useFrecency && !m_frecency.isEmpty();
+// ...
+SearchRanking::ResultRank{s.relevance, frecency ? m_frecency.value(s.sid, 0) : s.launchCount,
+                          s.isFavorite, s.isPreferred, s.isDefault};
 ```
 
-(`m_book` is the model's `LaunchBookkeeping` member — `src/launchbookkeeping.cpp`
-— which owns the hidden/favorite/recent/known lists and the launch counts.)
+(The launch counts come from `LaunchBookkeeping` — `src/launchbookkeeping.cpp`
+— owned by `LaunchStateStore`, which holds the hidden/favorite/recent/known
+lists and the counts.)
 
 If the toggle is off, or the KAStats query has not yet populated, the
 ranking is bit-for-bit identical to the no-frecency path.
@@ -170,10 +186,10 @@ spirit; the grid is not.
 ## Layering / decoupling
 
 ```
-ConfigSearch.qml ──cfg.searchUsesFrecency──► main.qml
+config searchUsesFrecency ──► PlasmoidConfigSync.qml
                                               │
                                               ▼
-                                   Plasmoid.setSearchUsesFrecency(bool)
+                                   bridge.setSearchUsesFrecency(bool)
                                               │
                           ┌───────────────────┴───────────────────┐
                           ▼                                       ▼
@@ -187,7 +203,7 @@ ConfigSearch.qml ──cfg.searchUsesFrecency──► main.qml
   `QHash<QString,int>`.
 - `FrecencyProvider` knows nothing about `AppFilterModel` — it produces a
   `QHash<QString,int>`.
-- `AppGridPlugin` is the composition root: owns both, wires them, exposes
+- `AppGridController` is the composition root: owns both, wires them, exposes
   one `Q_INVOKABLE` for QML.
 
 This is why `test_search_ranking` can exercise the frecency tiebreak with
@@ -198,20 +214,27 @@ nothing more than `setFrecencyScores({...})` and `setSearchUsesFrecency(true)`
 
 `tests/test_search_ranking.cpp` covers every rule above:
 
+- Matching (`trailingSpaceKeepsTheRanking`,
+  `pluralQueryRanksTheAppByItsSingular`, `pluralQueryReachesSingularCategory`,
+  `categoryMatchLandsInTier3`).
 - Tier ordering (`prefixBeatsSubstring`, `substringBeatsGeneric`,
-  `genericBeatsKeyword`).
-- Tier-promotion (`mostUsedJumpsOneTierUp`, `mostUsedCannotJumpTwoTiers`).
-- Endpoint inviolability (`mostUsedCannotDethronePrefix`,
+  `genericBeatsKeyword`, `wordBoundarySubstringBeatsMidword`,
+  `midwordSubstringCannotBeatGeneric`).
+- Promotion (`mostUsedJumpsOneTierUp`, `mostUsedCannotJumpTwoTiers`,
+  `zeroCountDoesNotCrossTier`, `launchCountStillBeatsDefaultAcrossTiers`).
+- Closed boundaries (`mostUsedCannotDethronePrefix`,
   `midwordSubstringStaysBelowKeywordEvenWhenUsed`,
-  `wordBoundarySubstringBeatsMidword`).
-- Tiebreaks (`launchCountTiebreaksWithinTier`,
-  `defaultAppBeatsNonDefaultInSameTier`,
-  `launchCountStillBeatsDefaultAcrossTiers`,
-  `zeroCountDoesNotCrossTier`).
+  `keywordCannotLeapPastGenericMatch`).
+- In-tier order (`favoriteRanksFirstInTier`, `roleDefaultBeatsUsageInSameTier`,
+  `usageBeatsMimeDefaultInSameTier`, `launchCountTiebreaksWithinTier`,
+  `defaultAppBeatsNonDefaultInSameTier`, `launchDuringSearchReorders`,
+  `emptySearchUsesAlphabetical`).
 - Frecency substitution (`frecencyTiebreakReplacesLaunchCount`,
   `frecencyFallsBackToLaunchCountWhenMapEmpty`).
+- The comparator itself (`compare_rules`, `compare_isStrictWeakOrdering`,
+  `compare_terminalSearch`).
 
 The extracted units are also tested directly: the pure tier logic
 (`relevance_classifiesEachTier`, `singularize_rules`,
-`containsAtWordBoundary_rules` in the same file) and the launch state in
+`containsAtWordBoundary_rules`, `completionWord_rules` in the same file) and the launch state in
 `tests/test_launchbookkeeping.cpp` (hidden/favorite/recent/known + counts).

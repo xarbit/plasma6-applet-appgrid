@@ -236,24 +236,26 @@ void TestSearchRanking::launchCountStillBeatsDefaultAcrossTiers()
 
 void TestSearchRanking::mostUsedJumpsOneTierUp()
 {
-    // Heavy-use promotion still spans the 3↔4 boundary: a frequently used
-    // keyword match outranks a never-launched mid-word fallback. The 2↔3
-    // boundary used to also promote — see keywordCannotLeapPastGenericMatch
-    // for why it doesn't any more.
+    // The one boundary promotion still crosses: name word-boundary (tier 1)
+    // <-> generic name (tier 2). A frequently used generic match outranks an
+    // unused name match; without the usage the tier decides. (3<->4 and 2<->3
+    // never promote - midwordSubstringStaysBelowKeywordEvenWhenUsed,
+    // keywordCannotLeapPastGenericMatch.)
     m_source.setApps({
-        // Mid-word "term" hit (tier 4): "Postermaker" has "term" mid-word.
-        {QStringLiteral("Postermaker"), {}, {}, {}, {}, QStringLiteral("postermaker.desktop"), {}, {}, {}},
-        // Keyword "terminal" → tier 3 for query "term".
-        {QStringLiteral("Ghostty"), {}, {}, {}, {}, QStringLiteral("ghostty.desktop"), {QStringLiteral("terminal")}, {}, {}},
+        // "media" at a word boundary in the name -> tier 1.
+        {QStringLiteral("VLC Media Player"), {}, {}, {}, {}, QStringLiteral("vlc.desktop"), {}, {}, {}},
+        // "media" only in the generic name -> tier 2.
+        {QStringLiteral("Rhythmbox"), {}, {}, {}, QStringLiteral("Media Library"), QStringLiteral("rhythmbox.desktop"), {}, {}, {}},
     });
-    QVariantMap counts;
-    counts[QStringLiteral("ghostty.desktop")] = 50;
-    counts[QStringLiteral("postermaker.desktop")] = 1;
-    m_filter.setLaunchCountsMap(counts);
-    m_filter.setSearchText(QStringLiteral("term"));
+    m_filter.setSearchText(QStringLiteral("media"));
     QCOMPARE(m_filter.count(), 2);
-    QCOMPARE(nameAt(0), QStringLiteral("Ghostty"));
-    QCOMPARE(nameAt(1), QStringLiteral("Postermaker"));
+    QCOMPARE(nameAt(0), QStringLiteral("VLC Media Player"));
+
+    QVariantMap counts;
+    counts[QStringLiteral("rhythmbox.desktop")] = 50;
+    m_filter.setLaunchCountsMap(counts);
+    QCOMPARE(nameAt(0), QStringLiteral("Rhythmbox"));
+    QCOMPARE(nameAt(1), QStringLiteral("VLC Media Player"));
 }
 
 void TestSearchRanking::keywordCannotLeapPastGenericMatch()
