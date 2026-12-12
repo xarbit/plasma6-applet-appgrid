@@ -60,25 +60,33 @@ The installer will:
 
   1. Detect your distro from /etc/os-release.
   2. Verify SHA256SUMS over the payload.
-  3. Run `ldd` over the bundled .so files. If any library is
-     unresolved, it prints the per-distro install command and
-     exits without touching anything.
+  3. Run `ldd` over the bundled .so files and the launcher.
+     If any library is unresolved, it prints the per-distro
+     install command and exits without touching anything.
   4. Show a summary (file count, target prefix) and ask to
      confirm. Pass `-y` to skip the prompt.
   5. Copy files/ into ~/.local/.
   6. Drop a small plasma-workspace env script at
      ~/.config/plasma-workspace/env/appgrid-user-local.sh
-     so Qt's plugin loader finds the .so under ~/.local/.
-  7. Refresh KDE's service cache (kbuildsycoca6).
-  8. Write a manifest at ~/.local/share/appgrid/MANIFEST.
+     so Qt's plugin loader finds the .so under ~/.local/ and
+     the session finds the `appgrid` launcher in ~/.local/bin
+     (not every distro puts that directory on PATH).
+  7. Put the launcher's autostart entry (it starts `appgrid
+     --daemon` at login, so the first open is instant) in
+     ~/.config/autostart/. If you turned it off in System
+     Settings > Autostart, an upgrade leaves it off.
+  8. Refresh KDE's service cache (kbuildsycoca6).
+  9. Write a manifest at ~/.local/share/appgrid/MANIFEST.
 
 After the FIRST install, log out and log back in. A plain
 plasmashell restart does NOT reload the session environment,
-so the env script's QT_PLUGIN_PATH update only takes effect on
-the next fresh session.
+so the env script's QT_PLUGIN_PATH and PATH updates only take
+effect on the next fresh session. The installer says so
+whenever the env script is new or changed (an upgrade from
+1.9.x, which did not set PATH, is one of those).
 
-After a subsequent upgrade or reinstall, no logout is needed —
-the session already has QT_PLUGIN_PATH set from the previous
+After any other upgrade or reinstall, no logout is needed —
+the session already has the environment from the previous
 install. Plasmashell still has to restart so it drops the old
 .so from memory and loads the new one. The installer offers
 to do this for you (default: no on interactive runs, since it
@@ -110,7 +118,8 @@ and are not touched by install or uninstall.
 
 Reads ~/.local/share/appgrid/MANIFEST and removes only the files
 listed there. Prunes empty AppGrid-specific directories. The
-plasma-workspace env script is removed too. Your plasmoid
+plasma-workspace env script and the autostart entry are
+removed too. Your plasmoid
 configuration in plasmashell-appletsrc is left alone — remove
 the AppGrid widget from your panel/desktop first if you want a
 fully clean state.
@@ -180,12 +189,20 @@ Quick reference:
  What lands where
 ----------------------------------------------------------------
 
+  ~/.local/bin/appgrid                   (the launcher daemon)
   ~/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
   ~/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
+  ~/.local/share/applications/dev.xarbit.appgrid.desktop
+  ~/.local/share/kglobalaccel/dev.xarbit.appgrid.launcher.desktop
+                                         (global shortcut)
   ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.svg
   ~/.local/share/locale/*/LC_MESSAGES/dev.xarbit.appgrid.mo
   ~/.local/share/metainfo/dev.xarbit.appgrid.metainfo.xml
+  ~/.local/share/qlogging-categories6/appgrid.categories
   ~/.local/share/appgrid/MANIFEST        (installer bookkeeping)
+  ~/.local/share/appgrid/dev.xarbit.appgrid.autostart.desktop
+                                         (source of the entry below)
+  ~/.config/autostart/dev.xarbit.appgrid.autostart.desktop
   ~/.config/plasma-workspace/env/appgrid-user-local.sh
 
 Everything else under ~/.local/ is left untouched.

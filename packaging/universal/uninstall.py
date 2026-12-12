@@ -32,7 +32,10 @@ PLASMA_ENV_NAME = "appgrid-user-local.sh"
 PLASMA_ENV_FILE = _config_home() / "plasma-workspace" / "env" / "appgrid-user-local.sh"
 LEGACY_PLASMA_ENV_FILE = (Path.home() / ".config" / "plasma-workspace" / "env"
                           / "appgrid-user-local.sh")
-ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE, LEGACY_PLASMA_ENV_FILE})
+# The daemon's autostart entry (install.py: write_autostart).
+AUTOSTART_NAME = "dev.xarbit.appgrid.autostart.desktop"
+AUTOSTART_FILE = _config_home() / "autostart" / AUTOSTART_NAME
+ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE, LEGACY_PLASMA_ENV_FILE, AUTOSTART_FILE})
 
 # Dirs pruned (only if empty) after removing files. Hardcoded so we never
 # recurse the whole ~/.local tree. The applet plugins live in the shared
@@ -97,7 +100,9 @@ def safe_extra(abs_path: str) -> Path:
     allowed = {p.resolve() for p in ALLOWED_ABS_EXTRAS}
     is_env_script = (candidate.name == PLASMA_ENV_NAME
                      and candidate.parent.parts[-2:] == ("plasma-workspace", "env"))
-    if candidate not in allowed and not is_env_script:
+    is_autostart = (candidate.name == AUTOSTART_NAME
+                    and candidate.parent.name == "autostart")
+    if candidate not in allowed and not is_env_script and not is_autostart:
         die(f"refusing to remove path outside the allowlist: {abs_path}")
     return candidate
 

@@ -58,9 +58,16 @@ PLASMA_ENV_FILE = PLASMA_ENV_DIR / "appgrid-user-local.sh"
 LEGACY_PLASMA_ENV_FILE = (Path.home() / ".config" / "plasma-workspace" / "env"
                           / "appgrid-user-local.sh")
 
+# The XDG autostart entry that pre-warms the daemon at login. The payload
+# carries it in share/appgrid/ (build-package.sh); a user-level autostart
+# entry lives in <GenericConfigLocation>/autostart.
+AUTOSTART_NAME = "dev.xarbit.appgrid.autostart.desktop"
+AUTOSTART_PAYLOAD = PAYLOAD_DIR / "share" / "appgrid" / AUTOSTART_NAME
+AUTOSTART_FILE = _config_home() / "autostart" / AUTOSTART_NAME
+
 # Allowlist of absolute paths uninstall is permitted to touch. Tampered
 # MANIFEST entries pointing anywhere else are rejected.
-ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE, LEGACY_PLASMA_ENV_FILE})
+ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE, LEGACY_PLASMA_ENV_FILE, AUTOSTART_FILE})
 
 # System-wide locations that an existing distro-packaged AppGrid lands
 # in. Plasma scans both system and user applet plugin dirs; if it finds the
@@ -96,13 +103,20 @@ PLASMA_ENV_CONTENT = """\
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Added by AppGrid's universal installer. Plasma-workspace sources this
-# at session start so plasmashell can discover the .so under ~/.local/.
+# at session start so plasmashell can discover the .so under ~/.local/,
+# and the session (panel, global shortcut, autostart) can start the
+# `appgrid` launcher in ~/.local/bin, which not every distro puts on PATH.
 # Safe to remove if you uninstall AppGrid.
 
 _appgrid_path="$HOME/.local/lib/qt6/plugins"
 case ":${QT_PLUGIN_PATH:-}:" in
     *":$_appgrid_path:"*) ;;
     *) export QT_PLUGIN_PATH="$_appgrid_path${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}" ;;
+esac
+_appgrid_path="$HOME/.local/bin"
+case ":${PATH:-}:" in
+    *":$_appgrid_path:"*) ;;
+    *) export PATH="$_appgrid_path${PATH:+:$PATH}" ;;
 esac
 unset _appgrid_path
 """
@@ -164,7 +178,9 @@ def safe_extra(abs_path: str) -> Path:
     allowed = {p.resolve() for p in ALLOWED_ABS_EXTRAS}
     is_env_script = (candidate.name == PLASMA_ENV_NAME
                      and candidate.parent.parts[-2:] == ("plasma-workspace", "env"))
-    if candidate not in allowed and not is_env_script:
+    is_autostart = (candidate.name == AUTOSTART_NAME
+                    and candidate.parent.name == "autostart")
+    if candidate not in allowed and not is_env_script and not is_autostart:
         die(f"refusing to handle absolute path outside the allowlist: "
             f"{abs_path}")
     return candidate
@@ -284,12 +300,14 @@ def plasma_present() -> bool:
 
 
 def unresolved_dependencies() -> list[str]:
-    """ldd each bundled .so; return libs the dynamic linker can't resolve."""
+    """ldd each bundled .so and the `appgrid` launcher binary; return libs
+    the dynamic linker can't resolve."""
     if not shutil.which("ldd"):
         return []
 
     missing: set[str] = set()
-    for so in PAYLOAD_DIR.rglob("*.so"):
+    binaries = [*PAYLOAD_DIR.rglob("*.so"), *(PAYLOAD_DIR / "bin").glob("*")]
+    for so in binaries:
         try:
             out = subprocess.run(["ldd", str(so)], capture_output=True,
                                  text=True, check=False).stdout
@@ -441,14 +459,32 @@ def install_payload(*, dry_run: bool) -> list[Path]:
 
 
 def write_plasma_env() -> tuple[Path, bool]:
-    """Write the plasma-workspace env script. Returns (path, was_new) so the
-    caller can tell first-install from upgrade (first install requires a
-    full log-out to source QT_PLUGIN_PATH; upgrade just needs plasmashell)."""
-    was_new = not PLASMA_ENV_FILE.exists()
+    """Write the plasma-workspace env script. Returns (path, changed): a new
+    or changed script (a first install, or an upgrade that adds PATH) needs
+    a full log-out for the session to source it; otherwise restarting
+    plasmashell is enough."""
+    was_new = (not PLASMA_ENV_FILE.is_file()
+               or PLASMA_ENV_FILE.read_text(errors="replace") != PLASMA_ENV_CONTENT)
     PLASMA_ENV_DIR.mkdir(parents=True, exist_ok=True)
     PLASMA_ENV_FILE.write_text(PLASMA_ENV_CONTENT)
     PLASMA_ENV_FILE.chmod(0o600)
     return PLASMA_ENV_FILE, was_new
+
+
+def write_autostart() -> Path | None:
+    """Put the daemon's autostart entry in the user's autostart directory.
+    An entry the user turned off (System Settings > Autostart writes
+    Hidden=true into this file) is left as it is, so an upgrade does not
+    turn it back on. None when the payload carries no entry."""
+    if not AUTOSTART_PAYLOAD.is_file():
+        return None
+    if AUTOSTART_FILE.is_file() and any(
+            line.strip() == "Hidden=true"
+            for line in AUTOSTART_FILE.read_text(errors="replace").splitlines()):
+        return AUTOSTART_FILE
+    AUTOSTART_FILE.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(AUTOSTART_PAYLOAD, AUTOSTART_FILE)
+    return AUTOSTART_FILE
 
 
 def write_manifest(installed: list[Path], extras: list[Path], version: str) -> None:
@@ -579,6 +615,8 @@ def main() -> int:
     new_rel_paths = {str(p.relative_to(PAYLOAD_DIR))
                      for p in PAYLOAD_DIR.rglob("*") if p.is_file()}
     new_abs_paths = {str(PLASMA_ENV_FILE)}
+    if AUTOSTART_PAYLOAD.is_file():
+        new_abs_paths.add(str(AUTOSTART_FILE))
 
     file_count = len(new_rel_paths)
     info()
@@ -618,7 +656,9 @@ def main() -> int:
 
     installed = install_payload(dry_run=False)
     env_script, env_was_new = write_plasma_env()
-    write_manifest(installed, extras=[env_script], version=new_version)
+    autostart = write_autostart()
+    extras = [env_script] + ([autostart] if autostart else [])
+    write_manifest(installed, extras=extras, version=new_version)
     refresh_service_cache()
 
     info()
@@ -626,9 +666,9 @@ def main() -> int:
     info(f"  Plugin path enabler: {env_script}")
     info()
     if env_was_new:
-        info("First install — Plasma needs to re-read its session environment to")
-        info("pick up the new Qt plugin path. Log out and log back in, then")
-        info("plasmashell can load the .so.")
+        info("New session environment (Qt plugin path, ~/.local/bin on PATH) —")
+        info("Plasma needs to re-read it. Log out and log back in, then")
+        info("plasmashell can load the .so and start the launcher.")
         info("(A plain `kquitapp6 plasmashell && kstart plasmashell` doesn't reload")
         info("the session env, so the full log-out cycle is what matters the first time.)")
     else:

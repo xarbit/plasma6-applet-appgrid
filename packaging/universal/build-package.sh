@@ -41,6 +41,21 @@ mkdir -p "$PKG_ROOT" "$PAYLOAD_ROOT"
 DESTDIR="$PAYLOAD_ROOT/__prefix__" \
     cmake --install "$BUILD_DIR" --prefix "/.local"
 mv "$PAYLOAD_ROOT/__prefix__/.local/"* "$PAYLOAD_ROOT/"
+# The XDG autostart entry (pre-warm the daemon at login) installs under
+# SYSCONFDIR, outside the ~/.local tree. Carry it in share/appgrid/;
+# install.py puts it in the user's autostart directory.
+AUTOSTART="$PAYLOAD_ROOT/__prefix__/etc/xdg/autostart/dev.xarbit.appgrid.autostart.desktop"
+if [ -f "$AUTOSTART" ]; then
+    mkdir -p "$PAYLOAD_ROOT/share/appgrid"
+    mv "$AUTOSTART" "$PAYLOAD_ROOT/share/appgrid/"
+fi
+# Anything else installed outside ~/.local would be lost here without a word.
+LEFTOVER=$(find "$PAYLOAD_ROOT/__prefix__" -type f)
+if [ -n "$LEFTOVER" ]; then
+    echo "error: installed outside the ~/.local tree, not carried by the package:" >&2
+    echo "$LEFTOVER" >&2
+    exit 1
+fi
 rm -rf "$PAYLOAD_ROOT/__prefix__"
 
 cp "$PROJECT_ROOT/packaging/universal/install.sh"   "$PKG_ROOT/"
