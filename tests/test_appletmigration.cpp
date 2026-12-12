@@ -41,6 +41,31 @@ private Q_SLOTS:
         QCOMPARE(appgridrc.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
     }
 
+    // The applet's [General] still carries 1.9's launch state; the copy must
+    // not overwrite what the shared store already holds (a hide made since),
+    // and seeds only what it lacks.
+    void settingsCopyKeepsTheStoresLaunchState()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig applet(dir.filePath(QStringLiteral("appletrc")), KConfig::SimpleConfig);
+        KConfigGroup general = applet.group(QStringLiteral("General"));
+        general.writeEntry("gridColumns", 7);
+        general.writeEntry("hiddenApps", QStringList{QStringLiteral("old-hidden.desktop")});
+        general.writeEntry("recentApps", QStringList{QStringLiteral("old-recent.desktop")});
+        general.writeEntry("launchCounts", QStringList{QStringLiteral("old.desktop=9")});
+
+        KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
+        KConfigGroup store = appgridrc.group(QStringLiteral("General"));
+        store.writeEntry("hiddenApps", QStringList{QStringLiteral("current.desktop")});
+
+        AppletMigration::copySettingsToStandalone(general, appgridrc);
+        QCOMPARE(store.readEntry("gridColumns", 0), 7);
+        QCOMPARE(store.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("current.desktop")});
+        QCOMPARE(store.readEntry("recentApps", QStringList()), QStringList{QStringLiteral("old-recent.desktop")});
+        QCOMPARE(store.readEntry("launchCounts", QStringList()), QStringList{QStringLiteral("old.desktop=9")});
+    }
+
     void launchStateSeedsOnlyWhatIsMissing()
     {
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
