@@ -11,6 +11,7 @@
 import QtQuick
 
 import org.kde.plasma.components as PlasmaComponents
+import "../js/richtext.js" as RichText
 
 AppGridMenu {
     id: root
@@ -40,7 +41,7 @@ AppGridMenu {
                 const f = root._folderAt(index)
                 if (f) {
                     folderId = f.id || ""
-                    text = f.name || i18nd("dev.xarbit.appgrid", "Folder")
+                    text = f.name ? RichText.neutralize(f.name) : i18nd("dev.xarbit.appgrid", "Folder")
                 }
             }
             onClicked: root.folderChosen(folderId)

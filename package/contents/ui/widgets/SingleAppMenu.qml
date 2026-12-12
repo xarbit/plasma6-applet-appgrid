@@ -14,6 +14,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import org.kde.plasma.components as PlasmaComponents
 import "../js/favoriteid.js" as FavoriteId
+import "../js/richtext.js" as RichText
 
 AppGridMenu {
     id: appMenu
@@ -87,7 +88,7 @@ AppGridMenu {
         delegate: AppGridMenuItem {
             required property var modelData
             icon.name: modelData.icon || ""
-            text: modelData.text
+            text: RichText.neutralize(modelData.text) // a .desktop action's Name
             onClicked: {
                 appMenu.owner.launchService.launchAction(appMenu.owner.popupStorageId, modelData.name)
                 appMenu.close()

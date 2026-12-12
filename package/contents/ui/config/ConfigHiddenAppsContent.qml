@@ -121,6 +121,7 @@ ColumnLayout {
                             // The id, when the name isn't just the id again.
                             visible: hiddenDelegate.name !== hiddenDelegate.storageId
                             text: hiddenDelegate.storageId
+                            textFormat: Text.PlainText
                             font: Kirigami.Theme.smallFont
                             opacity: 0.4
                             elide: Text.ElideRight

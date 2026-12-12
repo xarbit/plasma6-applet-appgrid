@@ -27,6 +27,14 @@ function plainAsRich(text) {
 
 // Whether typed text runs right to left: its first strong character is
 // Hebrew, Arabic, Syriac, Thaana, N'Ko or another RTL script.
+// For menu items: PlasmaComponents.MenuItem has no textFormat (AutoText) and
+// reads "&" as a mnemonic marker, which breaks escape(). A word joiner
+// (U+2060, zero width) after every "<" keeps Qt from seeing a tag, so the
+// text shows as typed - "<b>" stays "<b>", an <img> is never fetched.
+function neutralize(text) {
+    return String(text === undefined || text === null ? "" : text).replace(/</g, "<\u2060")
+}
+
 function isRightToLeft(text) {
     const s = String(text === undefined || text === null ? "" : text)
     for (let i = 0; i < s.length; ++i) {

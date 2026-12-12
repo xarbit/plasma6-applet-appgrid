@@ -10,6 +10,7 @@ import org.kde.plasma.components as PlasmaComponents
 
 import "../widgets"
 import "../js/sysinfoformat.js" as SysInfoFormat
+import "../js/richtext.js" as RichText
 
 ScrollableColumn {
     id: infoView
@@ -81,13 +82,13 @@ ScrollableColumn {
                     icon.name: checkUpdatesBusy.running ? "view-refresh" : "system-software-update"
                     text: infoView.updateChecker && infoView.updateChecker.hasUpdate === true
                           ? i18nd("dev.xarbit.appgrid", "Update %1 available",
-                                  infoView.updateChecker.latestVersion)
+                                  RichText.neutralize(infoView.updateChecker.latestVersion))
                           : i18nd("dev.xarbit.appgrid", "Check for updates")
                     display: PlasmaComponents.AbstractButton.TextBesideIcon
                     PlasmaComponents.ToolTip.text: infoView.updateChecker && infoView.updateChecker.hasUpdate === true
                         ? i18nd("dev.xarbit.appgrid",
                                 "Click to open release notes for %1",
-                                infoView.updateChecker.latestVersion)
+                                RichText.neutralize(infoView.updateChecker.latestVersion))
                         : i18nd("dev.xarbit.appgrid",
                                 "Force an immediate check against the AppGrid website (bypasses the 24h schedule).")
                     PlasmaComponents.ToolTip.visible: hovered

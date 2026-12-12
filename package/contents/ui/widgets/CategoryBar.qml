@@ -14,6 +14,7 @@ import org.kde.plasma.components as PlasmaComponents
 import "../controllers"
 import "../js/categoryscroll.js" as CategoryScroll
 import "../js/categorybardisplay.js" as Display
+import "../js/richtext.js" as RichText
 
 RowLayout {
     id: categoryBar
@@ -349,7 +350,7 @@ RowLayout {
 
         AppGridMenuItem {
             icon.name: "kmenuedit"
-            text: i18nd("dev.xarbit.appgrid", "Edit \"%1\" in Menu Editor…", catContextMenu.categoryName)
+            text: i18nd("dev.xarbit.appgrid", "Edit \"%1\" in Menu Editor…", RichText.neutralize(catContextMenu.categoryName))
             onClicked: categoryBar.editCategoryInMenu(
                 categoryBar.appsModel.categoryMenuPath(catContextMenu.categoryName))
         }

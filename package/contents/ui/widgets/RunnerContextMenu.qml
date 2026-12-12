@@ -8,6 +8,7 @@
 */
 
 import QtQuick
+import "../js/richtext.js" as RichText
 
 AppGridMenu {
     id: runnerMenu
@@ -56,7 +57,7 @@ AppGridMenu {
             required property var modelData
             required property int index
             icon.name: modelData.icon || ""
-            text: modelData.text || ""
+            text: RichText.neutralize(modelData.text) // a runner's action label
             onClicked: {
                 runnerMenu.actionTriggered(runnerMenu.sourceIndex, index)
                 runnerMenu.close()

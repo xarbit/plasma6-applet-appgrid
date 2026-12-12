@@ -16,6 +16,7 @@
 import QtQuick
 
 import org.kde.plasma.components as PlasmaComponents
+import "../js/richtext.js" as RichText
 
 AppGridMenu {
     id: root
@@ -59,7 +60,7 @@ AppGridMenu {
                 const a = root._activityAt(index)
                 if (a) {
                     activityId = a.id || ""
-                    text = a.name || i18nd("dev.xarbit.appgrid", "Activity")
+                    text = a.name ? RichText.neutralize(a.name) : i18nd("dev.xarbit.appgrid", "Activity")
                 }
             }
             onClicked: root._toggle(activityId)

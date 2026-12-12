@@ -61,6 +61,7 @@ Item {
         PlasmaComponents.Label {
             Layout.fillWidth: true
             text: bar.model ? bar.model.currentFolderName : ""
+            textFormat: Text.PlainText // a menu folder's caption
             font.bold: true
             elide: Text.ElideRight
         }
