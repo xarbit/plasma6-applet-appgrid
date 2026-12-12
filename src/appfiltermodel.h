@@ -195,6 +195,14 @@ private:
     // row from showing dead entries. Runs on every KSycoca reload.
     void pruneRecentsToExisting();
 
+    // Emit categoriesChanged when a source reload changed the category list:
+    // the category bar rebuilds its tabs only on that signal.
+    void announceCategoriesIfChanged();
+    // The list the bar was last told about, and whether
+    // setUseSystemCategories() is announcing a change itself.
+    QStringList m_announcedCategories;
+    bool m_switchingCategoryMode = false;
+
     // Store @p text and its folded forms, and drop the cached relevance.
     void applySearchText(const QString &text);
 
