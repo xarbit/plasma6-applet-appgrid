@@ -79,11 +79,21 @@ function moveCursor(cursor, key, geometry) {
         return result(-1, Math.max(0, Math.min(gridCount - 1, grid + step)))
     }
 
+    // A view whose rows are not one flat grid (By Category: each section
+    // starts a new row) supplies verticalTarget(grid, down) -> index, -1 when
+    // Up leaves the grid's first row.
+    const vertical = geometry.verticalTarget
+
     if (key === Qt.Key_Up) {
         if (recent >= 0)
             return recent < columns ? exit : result(recent - columns, -1)
-        if (grid >= columns)
+        if (vertical) {
+            const target = vertical(grid, false)
+            if (target >= 0)
+                return result(-1, target)
+        } else if (grid >= columns) {
             return result(-1, grid - columns)
+        }
         if (recentCount > 0)
             return result(recentsLandingFromGrid(grid, recentCount, columns), -1)
         return exit
@@ -97,6 +107,8 @@ function moveCursor(cursor, key, geometry) {
                 return result(-1, gridLandingFromRecents(recent, columns, gridCount))
             return result(recent, -1)
         }
+        if (vertical)
+            return result(-1, vertical(grid, true))
         return result(-1, grid + columns < gridCount ? grid + columns : grid)
     }
 

@@ -40,6 +40,12 @@ struct Row {
 
 /** Rows for sections of @p sectionSizes apps, @p columns apps per row (at least 1). */
 [[nodiscard]] QList<Row> build(const QList<int> &sectionSizes, int columns);
+
+/** The flat index Up (@p down false) or Down reaches from @p flatIndex in
+ *  @p rows: the same column in the previous/next app row - across a section
+ *  header too - clamped to a shorter row. Down from the last row returns
+ *  @p flatIndex; Up from the first row returns -1 (the move leaves the grid). */
+[[nodiscard]] int verticalTarget(const QList<Row> &rows, int flatIndex, bool down);
 }
 
 /**
@@ -93,6 +99,8 @@ public:
     Q_INVOKABLE int rowForCategory(const QString &category) const;
     /** The flat index of the first app in @p category, or -1. */
     Q_INVOKABLE int flatIndexOfCategory(const QString &category) const;
+    /** Up/Down from @p flatIndex by rows, see CategoryRows::verticalTarget. */
+    Q_INVOKABLE int verticalTarget(int flatIndex, bool down) const;
 
 Q_SIGNALS:
     void activeChanged();

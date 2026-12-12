@@ -181,6 +181,8 @@ ListView {
         gridCount: categoryGrid.appCount
         columns: categoryGrid.itemsPerRow
         mirrored: categoryGrid.effectiveLayoutDirection === Qt.RightToLeft
+        // Each category starts a new row: move by the real rows.
+        verticalTarget: (index, down) => categoryGrid.rowsModel ? categoryGrid.rowsModel.verticalTarget(index, down) : -1
         selection: categoryGrid.selection
         selectionActive: categoryGrid.multiSelectActive
         onCategoryNavRequested: direction => categoryGrid.host.categoryNavRequested(direction)

@@ -28,6 +28,30 @@ QList<Row> build(const QList<int> &sectionSizes, int columns)
     }
     return rows;
 }
+
+int verticalTarget(const QList<Row> &rows, int flatIndex, bool down)
+{
+    int current = -1;
+    for (int i = 0; i < rows.size(); ++i) {
+        const Row &row = rows.at(i);
+        if (row.kind == Kind::Apps && flatIndex >= row.flatIndex && flatIndex < row.flatIndex + row.count) {
+            current = i;
+            break;
+        }
+    }
+    if (current < 0) {
+        return down ? flatIndex : -1;
+    }
+    const int column = flatIndex - rows.at(current).flatIndex;
+    const int step = down ? 1 : -1;
+    for (int i = current + step; i >= 0 && i < rows.size(); i += step) {
+        const Row &row = rows.at(i);
+        if (row.kind == Kind::Apps && row.count > 0) {
+            return row.flatIndex + std::min(column, row.count - 1);
+        }
+    }
+    return down ? flatIndex : -1;
+}
 }
 
 CategoryRowsModel::CategoryRowsModel(QObject *parent)
@@ -143,6 +167,11 @@ QString CategoryRowsModel::storageIdAt(int flatIndex) const
 int CategoryRowsModel::proxyIndexAt(int flatIndex) const
 {
     return appAt(flatIndex).value(QStringLiteral("proxyIndex"), -1).toInt();
+}
+
+int CategoryRowsModel::verticalTarget(int flatIndex, bool down) const
+{
+    return CategoryRows::verticalTarget(m_rows, flatIndex, down);
 }
 
 int CategoryRowsModel::rowForFlatIndex(int flatIndex) const

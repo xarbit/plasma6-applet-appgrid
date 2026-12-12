@@ -141,4 +141,14 @@ TestCase {
         compare(move(-1, 1, Qt.Key_Left, rtl), "-1/2", "Left moves forward right-to-left")
         compare(move(-1, 1, Qt.Key_Right, rtl), "-1/0")
     }
+
+    // A view with its own rows (By Category) moves Up/Down through
+    // verticalTarget; -1 on Up leaves the grid (to recents or out).
+    function test_moveCursorUsesVerticalTarget() {
+        const rows = function(grid, down) { return down ? grid + 2 : (grid >= 2 ? grid - 2 : -1) }
+        const g = { recentCount: 0, gridCount: 12, columns: 6, mirrored: false, verticalTarget: rows }
+        compare(GridNav.moveCursor({ recent: -1, grid: 0 }, Qt.Key_Down, g), { recent: -1, grid: 2, exit: false })
+        compare(GridNav.moveCursor({ recent: -1, grid: 3 }, Qt.Key_Up, g), { recent: -1, grid: 1, exit: false })
+        compare(GridNav.moveCursor({ recent: -1, grid: 1 }, Qt.Key_Up, g).exit, true)
+    }
 }

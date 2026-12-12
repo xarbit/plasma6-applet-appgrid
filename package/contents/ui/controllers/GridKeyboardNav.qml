@@ -25,6 +25,9 @@ QtObject {
     property int gridCount: 0
     property int columns: 1
     property bool mirrored: false
+    // Optional verticalTarget(grid, down) -> index (-1: Up leaves the grid), for
+    // a view whose rows are not one flat grid (GridNav.moveCursor).
+    property var verticalTarget: null
     // The grid's GridSelection, and whether multi-selection is on.
     property var selection: null
     property bool selectionActive: false
@@ -43,7 +46,8 @@ QtObject {
             return
         event.accepted = true
         const next = GridNav.moveCursor({ recent: recentIndex, grid: gridIndex }, event.key,
-            { recentCount: recentCount, gridCount: gridCount, columns: columns, mirrored: mirrored })
+            { recentCount: recentCount, gridCount: gridCount, columns: columns, mirrored: mirrored,
+              verticalTarget: verticalTarget })
         if (next.exit) {
             exitRequested()
             return

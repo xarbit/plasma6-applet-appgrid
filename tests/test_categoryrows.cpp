@@ -51,6 +51,32 @@ class TestCategoryRows : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    // Up/Down by rows: each section starts a new row. Sections of 2, 2 and
+    // 8 apps in 6 columns:  A: 0 1 | B: 2 3 | C: 4 5 6 7 8 9 / 10 11
+    void verticalTargetFollowsTheRows_data()
+    {
+        QTest::addColumn<int>("from");
+        QTest::addColumn<bool>("down");
+        QTest::addColumn<int>("to");
+        QTest::newRow("down A0 -> B0") << 0 << true << 2;
+        QTest::newRow("down B0 -> C0") << 2 << true << 4;
+        QTest::newRow("down C0 -> C6") << 4 << true << 10;
+        QTest::newRow("down C3 -> last of short row") << 7 << true << 11;
+        QTest::newRow("down last row stays") << 11 << true << 11;
+        QTest::newRow("up B1 -> A1") << 3 << false << 1;
+        QTest::newRow("up C1 -> B1") << 5 << false << 3;
+        QTest::newRow("up C7 -> C1") << 11 << false << 5;
+        QTest::newRow("up A1 leaves the grid") << 1 << false << -1;
+        QTest::newRow("up C5 -> last of B") << 9 << false << 3;
+    }
+    void verticalTargetFollowsTheRows()
+    {
+        QFETCH(int, from);
+        QFETCH(bool, down);
+        QFETCH(int, to);
+        QCOMPARE(CategoryRows::verticalTarget(CategoryRows::build({2, 2, 8}, 6), from, down), to);
+    }
+
     void buildSplitsSectionsIntoRows()
     {
         const QList<Row> rows = CategoryRows::build({5, 0, 2}, 2);
