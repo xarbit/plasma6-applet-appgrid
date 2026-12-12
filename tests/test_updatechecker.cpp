@@ -105,16 +105,23 @@ private Q_SLOTS:
         QCOMPARE(UpdateChecker::isNewer(candidate, current), expected);
     }
 
-    // --- isAllowedReleaseScheme -----------------------------------------
+    // --- isAllowedReleaseUrl -----------------------------------------
 
     void scheme_data()
     {
         QTest::addColumn<QString>("url");
         QTest::addColumn<bool>("allowed");
 
-        QTest::newRow("https")            << "https://example.com/r"        << true;
-        QTest::newRow("http")             << "http://example.com/r"         << true;
-        QTest::newRow("HTTPS uppercase")  << "HTTPS://example.com/r"        << true;
+        QTest::newRow("release page")     << "https://github.com/xarbit/plasma6-applet-appgrid/releases/tag/v1.9.7" << true;
+        QTest::newRow("site")             << "https://appgrid.xarbit.dev/changelog" << true;
+        QTest::newRow("HTTPS uppercase")  << "HTTPS://GitHub.com/xarbit/plasma6-applet-appgrid/releases" << true;
+        QTest::newRow("other host")       << "https://example.com/r"        << false;
+        QTest::newRow("other repo")       << "https://github.com/evil/plasma6-applet-appgrid/releases" << false;
+        QTest::newRow("repo name prefix") << "https://github.com/xarbit/plasma6-applet-appgrid-evil/r" << false;
+        QTest::newRow("lookalike host")   << "https://appgrid.xarbit.dev.evil.com/r" << false;
+        QTest::newRow("userinfo")         << "https://appgrid.xarbit.dev@evil.com/r" << false;
+        QTest::newRow("other port")       << "https://appgrid.xarbit.dev:8443/r" << false;
+        QTest::newRow("http")             << "http://appgrid.xarbit.dev/r"  << false;
         QTest::newRow("file scheme")      << "file:///etc/passwd"           << false;
         QTest::newRow("javascript")       << "javascript:alert(1)"          << false;
         QTest::newRow("mailto")           << "mailto:x@example.com"         << false;
@@ -130,7 +137,7 @@ private Q_SLOTS:
     {
         QFETCH(QString, url);
         QFETCH(bool, allowed);
-        QCOMPARE(UpdateChecker::isAllowedReleaseScheme(QUrl(url)), allowed);
+        QCOMPARE(UpdateChecker::isAllowedReleaseUrl(QUrl(url)), allowed);
     }
 
     // --- isValidVersionString -------------------------------------------
@@ -186,7 +193,7 @@ private Q_SLOTS:
             // it round-trips through validation.
             writeCacheFile(QJsonObject{
                 {QStringLiteral("latestVersion"), QStringLiteral("1.8.0")},
-                {QStringLiteral("releaseUrl"), QStringLiteral("https://example.com/r")},
+                {QStringLiteral("releaseUrl"), QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
                 {QStringLiteral("etag"), QStringLiteral("abc")},
                 {QStringLiteral("lastCheck"), QStringLiteral("2026-01-01T00:00:00Z")},
                 {QStringLiteral("etagAge"), 2},
@@ -195,7 +202,7 @@ private Q_SLOTS:
         // Re-construct so loadState runs against the file we just wrote.
         UpdateChecker uc(QStringLiteral("1.0.0"));
         QCOMPARE(uc.latestVersion(), QStringLiteral("1.8.0"));
-        QCOMPARE(uc.releaseUrl(),    QStringLiteral("https://example.com/r"));
+        QCOMPARE(uc.releaseUrl(),    QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r"));
         // 1.8.0 > 1.0.0, hasUpdate should be true coming straight from cache.
         QVERIFY(uc.hasUpdate());
     }
@@ -204,7 +211,7 @@ private Q_SLOTS:
     {
         writeCacheFile(QJsonObject{
             {QStringLiteral("latestVersion"), QStringLiteral("1.8.0")},
-            {QStringLiteral("releaseUrl"),    QStringLiteral("https://example.com/r")},
+            {QStringLiteral("releaseUrl"),    QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
             {QStringLiteral("etag"),          QStringLiteral("abc")},
             // Far future — should be ignored; no way to verify this directly
             // through the API, but the resulting checker should still behave
@@ -236,7 +243,7 @@ private Q_SLOTS:
     {
         writeCacheFile(QJsonObject{
             {QStringLiteral("latestVersion"), QStringLiteral("1.8.0; rm -rf /")},
-            {QStringLiteral("releaseUrl"),    QStringLiteral("https://example.com/r")},
+            {QStringLiteral("releaseUrl"),    QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
             {QStringLiteral("etag"),          QString()},
             {QStringLiteral("lastCheck"),     QStringLiteral("2026-01-01T00:00:00Z")},
         });
@@ -253,7 +260,7 @@ private Q_SLOTS:
         // to interpret the truncated tail and bail out cleanly.
         QJsonObject obj{
             {QStringLiteral("latestVersion"), QStringLiteral("1.8.0")},
-            {QStringLiteral("releaseUrl"),    QStringLiteral("https://example.com/r")},
+            {QStringLiteral("releaseUrl"),    QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
             {QStringLiteral("padding"),       QString(20 * 1024, QLatin1Char('x'))},
             {QStringLiteral("lastCheck"),     QStringLiteral("2026-01-01T00:00:00Z")},
         };
@@ -278,17 +285,17 @@ private Q_SLOTS:
         QTest::addColumn<QString>("prereleaseVersion");
 
         QTest::newRow("stable only")
-            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://example.com/r\"}")
-            << true << "1.8.0" << "https://example.com/r" << "";
+            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\"}")
+            << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "";
 
         QTest::newRow("with prerelease")
-            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://example.com/r\","
+            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\","
                           "\"prerelease\":{\"version\":\"1.9.0-rc.1\","
-                          "\"release_notes_url\":\"https://example.com/p\"}}")
-            << true << "1.8.0" << "https://example.com/r" << "1.9.0-rc.1";
+                          "\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/p\"}}")
+            << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "1.9.0-rc.1";
 
         QTest::newRow("missing version")
-            << QByteArray("{\"release_notes_url\":\"https://example.com/r\"}")
+            << QByteArray("{\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\"}")
             << false << "" << "" << "";
 
         QTest::newRow("malformed version")
@@ -300,16 +307,16 @@ private Q_SLOTS:
             << false << "" << "" << "";
 
         QTest::newRow("prerelease bad version drops only that side")
-            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://example.com/r\","
+            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\","
                           "\"prerelease\":{\"version\":\"not.a.version\","
-                          "\"release_notes_url\":\"https://example.com/p\"}}")
-            << true << "1.8.0" << "https://example.com/r" << "";
+                          "\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/p\"}}")
+            << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "";
 
         QTest::newRow("prerelease bad url drops only that side")
-            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://example.com/r\","
+            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\","
                           "\"prerelease\":{\"version\":\"1.9.0-rc.1\","
                           "\"release_notes_url\":\"javascript:alert(1)\"}}")
-            << true << "1.8.0" << "https://example.com/r" << "";
+            << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "";
 
         QTest::newRow("garbage json")
             << QByteArray("not json at all")
@@ -366,13 +373,13 @@ private Q_SLOTS:
         m.stableVersion = stableV;
         m.stableUrl = QStringLiteral("https://example.com/stable");
         m.prereleaseVersion = preV;
-        m.prereleaseUrl = preV.isEmpty() ? QString() : QStringLiteral("https://example.com/pre");
+        m.prereleaseUrl = preV.isEmpty() ? QString() : QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/pre");
 
         const auto chosen = UpdateChecker::chooseRelease(current, m);
         QCOMPARE(chosen.version, expectedV);
         // The URL travels with the chosen version.
         QCOMPARE(chosen.url,
-                 expectedV == preV ? QStringLiteral("https://example.com/pre")
+                 expectedV == preV ? QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/pre")
                                    : QStringLiteral("https://example.com/stable"));
     }
 

@@ -117,16 +117,21 @@ int comparePrerelease(const QString &a, const QString &b)
 }
 } // namespace
 
-// http / https only — treat the release URL as untrusted on every code
-// path so a compromised endpoint can never dispatch QDesktopServices into
-// file://, mailto:, javascript:, etc.
-bool UpdateChecker::isAllowedReleaseScheme(const QUrl &url)
+// The release URL comes from the network: treat it as untrusted on every
+// code path. https only, so QDesktopServices is never sent to file://,
+// mailto:, javascript:, ..., and only the project's own pages - its GitHub
+// repository or its site - so a compromised endpoint cannot open a lookalike
+// page in the user's browser.
+bool UpdateChecker::isAllowedReleaseUrl(const QUrl &url)
 {
-    if (!url.isValid() || url.host().isEmpty()) {
+    if (!url.isValid() || url.scheme().toLower() != QLatin1String("https") || !url.userInfo().isEmpty() || url.port(443) != 443) {
         return false;
     }
-    const QString scheme = url.scheme().toLower();
-    return scheme == QLatin1String("http") || scheme == QLatin1String("https");
+    const QString host = url.host().toLower();
+    if (host == QLatin1String("appgrid.xarbit.dev")) {
+        return true;
+    }
+    return host == QLatin1String("github.com") && url.path().startsWith(QLatin1String("/xarbit/plasma6-applet-appgrid/"));
 }
 
 // Semver-ish: optional v prefix, 1-4 numeric segments, optional
@@ -196,8 +201,8 @@ void UpdateChecker::openReleasePage()
         return;
     }
     const QUrl url(m_releaseUrl);
-    if (!isAllowedReleaseScheme(url)) {
-        qWarning("AppGrid update check: refusing release URL with scheme %s", qPrintable(url.scheme()));
+    if (!isAllowedReleaseUrl(url)) {
+        qWarning("AppGrid update check: refusing release URL %s", qPrintable(url.toDisplayString()));
         return;
     }
     QDesktopServices::openUrl(url);
@@ -329,7 +334,7 @@ UpdateChecker::ManifestResult UpdateChecker::parseManifest(const QByteArray &byt
         qWarning("AppGrid update check: rejecting malformed version string");
         return result;
     }
-    if (!stableUrl.isEmpty() && !isAllowedReleaseScheme(QUrl(stableUrl))) {
+    if (!stableUrl.isEmpty() && !isAllowedReleaseUrl(QUrl(stableUrl))) {
         qWarning("AppGrid update check: rejecting release URL with disallowed scheme");
         return result;
     }
@@ -351,7 +356,7 @@ UpdateChecker::ManifestResult UpdateChecker::parseManifest(const QByteArray &byt
             preVersion.clear();
             preUrl.clear();
         }
-        if (!preUrl.isEmpty() && !isAllowedReleaseScheme(QUrl(preUrl))) {
+        if (!preUrl.isEmpty() && !isAllowedReleaseUrl(QUrl(preUrl))) {
             qWarning("AppGrid update check: rejecting prerelease URL with disallowed scheme");
             preVersion.clear();
             preUrl.clear();
@@ -438,7 +443,7 @@ void UpdateChecker::loadState()
     }
 
     const QString rel = obj.value(QStringLiteral("releaseUrl")).toString();
-    if (!rel.isEmpty() && isAllowedReleaseScheme(QUrl(rel))) {
+    if (!rel.isEmpty() && isAllowedReleaseUrl(QUrl(rel))) {
         m_releaseUrl = rel;
     }
 

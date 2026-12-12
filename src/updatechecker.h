@@ -53,7 +53,7 @@ public:
 
     // Pure helpers — public for unit testing.
     [[nodiscard]] static bool isNewer(const QString &candidate, const QString &current);
-    [[nodiscard]] static bool isAllowedReleaseScheme(const class QUrl &url);
+    [[nodiscard]] static bool isAllowedReleaseUrl(const class QUrl &url);
     [[nodiscard]] static bool isValidVersionString(const QString &v);
 
     // Decoded latest.json. `valid` is true when the JSON parsed and the
