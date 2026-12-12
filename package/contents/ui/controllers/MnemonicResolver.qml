@@ -29,7 +29,9 @@ QtObject {
             const label = _label(name)
             for (let j = 0; j < label.length; j++) {
                 const ch = label.charAt(j).toUpperCase()
-                if (ch >= 'A' && ch <= 'Z' && !used[ch]) {
+                // One character only: "ß" upper-cases to "SS", which compares
+                // between "A" and "Z" as a string but is no key's letter.
+                if (ch.length === 1 && ch >= 'A' && ch <= 'Z' && !used[ch]) {
                     used[ch] = true
                     m[ch] = name
                     break
@@ -41,23 +43,37 @@ QtObject {
 
     // Returns the index of the assigned mnemonic letter in the label of
     // `name`, or -1.
+    // Compares character by character, as the assignment does: upper-casing
+    // the whole label can change its length ("ß" -> "SS") and shift the index.
     function indexFor(name) {
         for (let letter in map) {
-            if (map[letter] === name)
-                return _label(name).toUpperCase().indexOf(letter)
+            if (map[letter] !== name)
+                continue
+            const label = _label(name)
+            for (let j = 0; j < label.length; j++) {
+                if (label.charAt(j).toUpperCase() === letter)
+                    return j
+            }
         }
         return -1
     }
 
+    // The label is outside text (a menu caption, a .directory Name): escape
+    // it before it goes into rich text, or a "<" swallows the rest.
+    function _escape(text) {
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    }
+
     // Returns the label of `name` with the mnemonic letter wrapped in
-    // <u>...</u>, or the plain label when no mnemonic was assigned.
+    // <u>...</u>, or the plain label when no mnemonic was assigned; escaped
+    // either way.
     function richTextFor(name) {
         var label = _label(name)
         var idx = indexFor(name)
-        if (idx < 0) return label
-        return label.substring(0, idx)
-            + "<u>" + label.charAt(idx) + "</u>"
-            + label.substring(idx + 1)
+        if (idx < 0) return _escape(label)
+        return _escape(label.substring(0, idx))
+            + "<u>" + _escape(label.charAt(idx)) + "</u>"
+            + _escape(label.substring(idx + 1))
     }
 
     // Resolves a key code (Qt.Key_A..Qt.Key_Z) to the assigned name, or "".
