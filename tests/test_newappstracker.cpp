@@ -27,6 +27,7 @@ private Q_SLOTS:
     void uninstallPrunesFirstSeen();
     void expiredFirstSeenIsNotNew();
     void freshFirstSeenIsNew();
+    void futureFirstSeenIsNotNew();
     void emptyRefreshKeepsBaseline();
     void unchangedRefreshDoesNotReemit();
 
@@ -92,6 +93,21 @@ void TestNewAppsTracker::expiredFirstSeenIsNotNew()
     KConfigGroup g = cfg->group(QStringLiteral("NewApps"));
     g.writeEntry("installedApps", QStringList{QStringLiteral("a")});
     g.writeEntry("firstSeen", QStringList{QStringLiteral("a=") + QDate::currentDate().addDays(-5).toString(Qt::ISODate)});
+    cfg->sync();
+
+    NewAppsTracker tracker(nullptr, cfg);
+    QVERIFY(tracker.newApps().isEmpty());
+}
+
+// A first-seen date in the future (the clock was ahead when it was written:
+// a resync, a VM snapshot, a manual change) must not keep the badge until
+// that date comes.
+void TestNewAppsTracker::futureFirstSeenIsNotNew()
+{
+    auto cfg = freshConfig();
+    KConfigGroup g = cfg->group(QStringLiteral("NewApps"));
+    g.writeEntry("installedApps", QStringList{QStringLiteral("a")});
+    g.writeEntry("firstSeen", QStringList{QStringLiteral("a=") + QDate::currentDate().addDays(30).toString(Qt::ISODate)});
     cfg->sync();
 
     NewAppsTracker tracker(nullptr, cfg);

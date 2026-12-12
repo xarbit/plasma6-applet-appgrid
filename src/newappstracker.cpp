@@ -27,7 +27,10 @@ constexpr QLatin1String kFirstSeenKey{"firstSeen"};
 // window; the same predicate gates both the stored set and the badge set.
 bool withinWindow(const QDate &firstSeen, const QDate &today)
 {
-    return firstSeen.isValid() && firstSeen.daysTo(today) < kNewAppDays;
+    // A date in the future (written while the clock was ahead) is outside the
+    // window, or it would stay "new" until that date passes.
+    const qint64 age = firstSeen.isValid() ? firstSeen.daysTo(today) : -1;
+    return age >= 0 && age < kNewAppDays;
 }
 
 // firstSeen persists as a "storageId=yyyy-MM-dd" StringList, mirroring the
@@ -99,8 +102,8 @@ void NewAppsTracker::refresh(const QStringList &installedIds)
         }
     }
 
-    // ponytail: a reinstall inside the window re-flags as new (no LastSeen grace
-    // like Kickoff's). Rare and harmless; add the grace only if it bites.
+    // A reinstall inside the window re-flags as new: there is no LastSeen grace
+    // like Kickoff's. Rare and harmless; add the grace only if it bites.
     if (storedList != installedIds) {
         group.writeEntry(kInstalledKey, installedIds);
     }
