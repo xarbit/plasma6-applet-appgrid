@@ -56,7 +56,7 @@ Window {
     // panelHeight (not panel.height) so the compact-mode height animation
     // doesn't drag the panel up or down as it expands.
     readonly property real panelVerticalOffset:
-        PanelGeometry.verticalOffset(cfg.verticalOffset, root.height, panel.panelHeight)
+        PanelGeometry.verticalOffset(cfg.verticalOffset, root.height, panel.fullHeight)
 
     // Wayland: LayerShell overrides these. X11: showGrid() overrides via targetScreenGeometry().
     width: Screen.width

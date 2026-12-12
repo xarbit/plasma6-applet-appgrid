@@ -11,6 +11,7 @@
 
 import QtQuick
 import QtTest
+import "panelgeometry.js" as PanelGeometry
 
 TestCase {
     id: testCase
@@ -451,5 +452,24 @@ TestCase {
         appletStub.win = null
         w.destroy()
         configStub.openAnimation = 0
+    }
+
+    // Compact mode with a panel taller than 90 % of the screen (many rows,
+    // large icons, a small screen): the search bar must stay on screen,
+    // where the capped full panel puts it.
+    function test_tallCompactPanelStaysOnScreen() {
+        configStub.hideGridWhenEmpty = true
+        configStub.gridRows = 10
+        var p = make()
+        p.availableWidth = 1366
+        p.availableHeight = 768
+        // As GridWindow places it.
+        var offset = PanelGeometry.verticalOffset(0, 768, p.fullHeight)
+        var rect = PanelGeometry.panelRect(1366, 768, p.width, p.height, offset, p.compactShift, 1)
+        verify(rect.y >= 0, "compact panel top " + rect.y + " is on screen")
+        verify(rect.y + rect.h <= 768, "and its bottom too")
+        p.destroy()
+        configStub.hideGridWhenEmpty = false
+        configStub.gridRows = 4
     }
 }

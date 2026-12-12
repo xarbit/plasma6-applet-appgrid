@@ -252,8 +252,14 @@ Kirigami.ShadowedRectangle {
     // GridWindow for the panel translate and the blur clip; zero when
     // compact mode is off.
     readonly property real compactShift: effectiveHideGridWhenEmpty
-        ? (height - panelHeight) / 2
+        ? (height - fullHeight) / 2
         : 0
+    // The height the full (non-compact) panel really gets in the centered
+    // window: capped at 90 % of the screen like the height Binding below.
+    // compactShift and GridWindow's vertical offset use it, not the
+    // uncapped panelHeight, or a tall panel (many rows, large icons, small
+    // screen) is placed off-centre or above the top edge in compact mode.
+    readonly property real fullHeight: DevicePixels.snap(Math.min(panelHeight, availableHeight * 0.9), devicePixelRatio)
 
     // Center variant: GridWindow centers a fixed-size panel, so the size
     // is hard-bound to the icon-grid estimate (compact-mode aware).
