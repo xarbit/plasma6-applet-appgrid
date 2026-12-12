@@ -41,9 +41,10 @@ or newer — e.g. Arch and Arch-based distros, KDE Linux and
 Fedora rawhide today; Fedora, openSUSE, the Fedora-based
 immutables and others as soon as they update to Plasma 6.8.
 
-On Plasma 6.7 (SONAME 7), use the AppGrid 1.9.x universal
-package instead: it carries builds for SONAME 7 and 8. Plasma
-6.0-6.6 is SONAME 6, which no universal package covers; use your
+On Plasma 6.6.1 - 6.7 (SONAME 7; the bump came in the 6.6.1
+bugfix release), use the AppGrid 1.9.x universal package
+instead: it carries builds for SONAME 7 and 8. Plasma
+6.0 - 6.6.0 is SONAME 6, which no universal package covers; use your
 distro's native AppGrid package there. Check which one your
 system has with:
     ls /usr/lib*/libPlasma.so.*
@@ -166,16 +167,16 @@ Quick reference:
   AppGrid was working, now broken after distro upgrade
       A library it linked against may have changed SONAME.
       Re-run ./install.sh with the tarball matching your
-      Plasma (2.x for 6.8+, 1.9.x for 6.7), or rebuild
+      Plasma (2.x for 6.8+, 1.9.x for 6.6.1 - 6.7), or rebuild
       from source.
 
   "cannot open shared object file: libPlasma.so.X"
       Your distro ships an older SONAME than the tarball
       expects (8, Plasma 6.8+). Check yours with:
           ls /usr/lib*/libPlasma.so.*
-      With libPlasma.so.7 (Plasma 6.7), use the AppGrid
+      With libPlasma.so.7 (Plasma 6.6.1 - 6.7), use the AppGrid
       1.9.x universal package. With libPlasma.so.6, your
-      Plasma is 6.6 or older and not covered by any universal
+      Plasma is 6.6.0 or older and not covered by any universal
       package; use your distro's native AppGrid package.
 
   Update indicator never updates / always shows
