@@ -51,7 +51,13 @@ AppGridPanelPlugin::~AppGridPanelPlugin()
     // the expanded=false path that QML hooks into. Persist here so the
     // user's current size always reaches globalConfig before instance
     // death, no matter how the destruction was triggered.
-    persistPopupSize();
+    // Not during session teardown: there the applet dies as a child of a
+    // containment already being destroyed, containment() is null and
+    // appletGlobalConfig() would fall back to plasmashellrc. Every popup
+    // close has persisted the size already.
+    if (containment()) {
+        persistPopupSize();
+    }
 }
 
 void AppGridPanelPlugin::restorePopupSizeIfStranger()
