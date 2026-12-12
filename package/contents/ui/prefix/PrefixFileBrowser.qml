@@ -114,6 +114,7 @@ PlasmaComponents.ScrollView {
 
                 PlasmaComponents.Label {
                     Layout.fillWidth: true
+                    textFormat: Text.PlainText
                     text: model.name || ""
                     elide: Text.ElideRight
                     color: fileDelegate.highlighted

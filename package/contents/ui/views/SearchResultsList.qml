@@ -201,6 +201,7 @@ ListView {
 
         PlasmaComponents.Label {
             id: chipLabel
+            textFormat: Text.PlainText // a runner's category / install source
             anchors.centerIn: parent
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.7

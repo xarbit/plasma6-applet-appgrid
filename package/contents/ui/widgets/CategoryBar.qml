@@ -15,6 +15,7 @@ import "../controllers"
 import "../js/categoryscroll.js" as CategoryScroll
 import "../js/categorybardisplay.js" as Display
 import "../js/constants.js" as Const
+import "../js/richtext.js" as RichText
 
 RowLayout {
     id: categoryBar
@@ -719,7 +720,7 @@ RowLayout {
 
                             // Icon-only hides the label, so surface the category name
                             // on hover; redundant when the label is already shown.
-                            PlasmaComponents.ToolTip.text: modelData
+                            PlasmaComponents.ToolTip.text: RichText.plainAsRich(modelData)
                             PlasmaComponents.ToolTip.visible: hovered && categoryBar.tabsIconOnly
                             PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 

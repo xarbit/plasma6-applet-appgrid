@@ -45,6 +45,8 @@ ColumnLayout {
     PlasmaComponents.Label {
         Layout.alignment: Qt.AlignHCenter
         visible: commandView.argument.trim().length > 0
+        // The command about to run, exactly as typed ("sort <a >b").
+        textFormat: Text.PlainText
         text: commandView.argument.trim()
         font.family: Kirigami.Theme.fixedWidthFont.family
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.2

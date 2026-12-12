@@ -18,6 +18,9 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
 
 PlasmaComponents.Label {
+    // Runner results' names and subtexts: a web page or bookmark chooses
+    // them, so never markup (an <img> would make plasmashell fetch it).
+    textFormat: Text.PlainText
     // Show the text up to expandedLines instead of collapsedLines.
     property bool expanded: false
     property int collapsedLines: 1

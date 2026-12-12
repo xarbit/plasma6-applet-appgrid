@@ -7,9 +7,12 @@
     Kirigami.ListSectionHeader instead — this is for the plain grid sections.
 */
 
+import QtQuick
 import org.kde.plasma.components as PlasmaComponents
 
 PlasmaComponents.Label {
+    // Category names come from menu files: never markup.
+    textFormat: Text.PlainText
     font.bold: true
     opacity: 0.7
 }

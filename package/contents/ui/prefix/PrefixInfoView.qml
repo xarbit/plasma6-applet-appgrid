@@ -67,6 +67,7 @@ ScrollableColumn {
                 }
 
                 PlasmaComponents.Label {
+                    textFormat: Text.PlainText
                     text: modelData.value
                     font.family: Kirigami.Theme.fixedWidthFont.family
                     Layout.fillWidth: true

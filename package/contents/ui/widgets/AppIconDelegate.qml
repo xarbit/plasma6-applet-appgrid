@@ -13,6 +13,7 @@ import org.kde.plasma.components as PlasmaComponents
 import "../controllers"
 import "../js/themecolors.js" as ThemeColors
 import "../js/constants.js" as Const
+import "../js/richtext.js" as RichText
 
 Item {
     id: root
@@ -206,6 +207,8 @@ Item {
             Layout.preferredHeight: lineCount === 1 ? implicitHeight * 2 : implicitHeight
             visible: !root.hideLabel
             verticalAlignment: Text.AlignTop
+            // The name comes from a desktop entry any app can install: never markup.
+            textFormat: Text.PlainText
             text: root.appName
             font.pointSize: Kirigami.Theme.defaultFont.pointSize * root.fontScale
             elide: Text.ElideRight
@@ -227,7 +230,9 @@ Item {
             parts.push(root.appGenericName)
         if (root.installSource.length > 0)
             parts.push(i18nd("dev.xarbit.appgrid", "Source: %1", root.installSource))
-        return parts.join("\n")
+        // The attached tooltip is one shared AutoText label: escape the parts
+        // (they come from the desktop entry) so they render as written.
+        return RichText.plainAsRich(parts.join("\n"))
     }
 
     PlasmaComponents.ToolTip.text: (root.showTooltip && delegateMouse.containsMouse) ? root._tooltipText() : ""

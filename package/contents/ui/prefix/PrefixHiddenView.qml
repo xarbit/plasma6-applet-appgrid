@@ -113,6 +113,7 @@ ColumnLayout {
 
                         PlasmaComponents.Label {
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                             text: hiddenDelegate.appInfo.name || modelData
                             elide: Text.ElideRight
                         }
@@ -120,6 +121,7 @@ ColumnLayout {
                         PlasmaComponents.Label {
                             Layout.fillWidth: true
                             visible: text.length > 0
+                            textFormat: Text.PlainText
                             text: hiddenDelegate.appInfo.genericName || ""
                             font: Kirigami.Theme.smallFont
                             opacity: 0.5

@@ -128,12 +128,14 @@ KCM.ScrollViewKCM {
                     spacing: 0
                     QQC2.Label {
                         Layout.fillWidth: true
+                        textFormat: Text.PlainText
                         text: appInfo.name || modelData
                         elide: Text.ElideRight
                     }
                     QQC2.Label {
                         Layout.fillWidth: true
                         visible: !!appInfo.name
+                        textFormat: Text.PlainText
                         text: modelData
                         font: Kirigami.Theme.smallFont
                         opacity: 0.4
