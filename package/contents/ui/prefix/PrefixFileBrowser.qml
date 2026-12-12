@@ -86,7 +86,9 @@ PlasmaComponents.ScrollView {
             if (item.isDir) {
                 fileBrowser.directoryNavigated(item.path + "/")
             } else {
-                Qt.openUrlExternally("file://" + item.path)
+                // Percent-encode each segment: a "#", "?" or "%" in a name
+                // would otherwise truncate or change the path.
+                Qt.openUrlExternally("file://" + item.path.split("/").map(encodeURIComponent).join("/"))
                 fileBrowser.fileOpened()
             }
         }
