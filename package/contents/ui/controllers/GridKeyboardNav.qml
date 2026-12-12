@@ -77,12 +77,11 @@ QtObject {
     // Shift and keypad keys still type ("F", keypad digits). Returns true when
     // it forwarded.
     function forwardTyping(event) {
-        const shiftOrKeypad = Qt.ShiftModifier | Qt.KeypadModifier
-        if (!searchField || (event.modifiers & ~shiftOrKeypad) || event.text.length === 0
-                || event.text.charCodeAt(0) < 0x20 || event.text.charCodeAt(0) === 0x7f)
+        const typed = GridNav.typedText(event.text, event.modifiers)
+        if (!searchField || typed.length === 0)
             return false
         searchField.forceActiveFocus()
-        searchField.text += event.text
+        searchField.text += typed
         event.accepted = true
         return true
     }

@@ -114,3 +114,16 @@ function moveCursor(cursor, key, geometry) {
 
     return result(recent, grid)
 }
+
+// The text a keystroke types, for "type anywhere to search", or "" when it
+// types nothing: control characters (Enter, Esc, Tab, Backspace below 0x20,
+// Delete 0x7f) and Ctrl / Alt / Meta combinations are left to their own
+// handlers; Shift and keypad keys do type ("F", keypad digits).
+function typedText(text, modifiers) {
+    const typing = Qt.ShiftModifier | Qt.KeypadModifier
+    if ((modifiers & ~typing) || !text || text.length === 0)
+        return ""
+    const c = text.charCodeAt(0)
+    return c < 0x20 || c === 0x7f ? "" : text
+}
+

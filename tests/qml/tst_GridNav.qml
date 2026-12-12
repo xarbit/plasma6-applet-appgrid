@@ -151,4 +151,22 @@ TestCase {
         compare(GridNav.moveCursor({ recent: -1, grid: 3 }, Qt.Key_Up, g), { recent: -1, grid: 1, exit: false })
         compare(GridNav.moveCursor({ recent: -1, grid: 1 }, Qt.Key_Up, g).exit, true)
     }
+
+    // What types into the search field: Shift and keypad do (it was dropped
+    // in the f: file list), Ctrl/Alt and control characters do not.
+    function test_typedText_data() {
+        return [
+            { tag: "letter", text: "f", mods: Qt.NoModifier, typed: "f" },
+            { tag: "shift", text: "F", mods: Qt.ShiftModifier, typed: "F" },
+            { tag: "keypad", text: "7", mods: Qt.KeypadModifier, typed: "7" },
+            { tag: "ctrl", text: "f", mods: Qt.ControlModifier, typed: "" },
+            { tag: "backspace", text: "\b", mods: Qt.NoModifier, typed: "" },
+            { tag: "delete", text: "\u007f", mods: Qt.NoModifier, typed: "" },
+            { tag: "none", text: "", mods: Qt.NoModifier, typed: "" },
+        ]
+    }
+
+    function test_typedText(data) {
+        compare(GridNav.typedText(data.text, data.mods), data.typed)
+    }
 }
