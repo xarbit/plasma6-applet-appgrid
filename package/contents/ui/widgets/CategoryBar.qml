@@ -396,7 +396,13 @@ RowLayout {
     // Scroll the flickable so the currently selected category button is visible
     function scrollToSelected() {
         Qt.callLater(function() {
-            var active = categoryBar.appsModel ? categoryBar.appsModel.filterCategory : ""
+            // Resolve the selection as currentTab does: in By Category
+            // (scroll-only) mode the model's filterCategory stays "" and the
+            // pick lives in scrollOnlySelected; reading filterCategory alone
+            // took every pick for "All" and snapped the strip to its start.
+            var active = categoryBar.favoritesActive ? ""
+                       : categoryBar.scrollOnlyMode ? categoryBar.scrollOnlySelected
+                       : (categoryBar.appsModel ? categoryBar.appsModel.filterCategory : "")
 
             // "All" is selected — scroll to start
             if (active === "") {
