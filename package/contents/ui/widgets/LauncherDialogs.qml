@@ -87,6 +87,10 @@ Item {
         PlasmaComponents.TextField {
             id: nameField
             objectName: "nameField"
+            // The dialog's only control: it needs a name a screen reader can
+            // announce, and a hint for everyone.
+            placeholderText: i18nd("dev.xarbit.appgrid", "Folder name")
+            Accessible.name: i18nd("dev.xarbit.appgrid", "Folder name")
             onAccepted: renameFolderDialog.accept()
         }
     }

@@ -168,6 +168,9 @@ Item {
     TapHandler {
         acceptedButtons: Qt.LeftButton
         onTapped: root.clicked()
+        // A long press opens the menu, as on an app tile: on a touchscreen it
+        // is the only way to rename, ungroup or launch all.
+        onLongPressed: root.contextRequested()
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
