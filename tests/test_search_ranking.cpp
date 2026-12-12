@@ -13,13 +13,16 @@
 #include "searchranking.h"
 #include "stubappmodel.h"
 
-class TestSearchRanking : public QObject {
+class TestSearchRanking : public QObject
+{
     Q_OBJECT
 private Q_SLOTS:
     void initTestCase();
     void init();
     void prefixBeatsSubstring();
     void trailingSpaceKeepsTheRanking();
+    void pluralQueryRanksTheAppByItsSingular();
+    void launchDuringSearchReorders();
     void rankingDoesNotDependOnSourceOrder();
     void substringBeatsGeneric();
     void genericBeatsKeyword();
@@ -102,6 +105,35 @@ void TestSearchRanking::trailingSpaceKeepsTheRanking()
     QCOMPARE(m_filter.count(), 2);
     QCOMPARE(nameAt(0), QStringLiteral("Able-Editor"));
     QCOMPARE(nameAt(1), QStringLiteral("Tableau"));
+}
+
+// The filter accepts "games" for "Game Center" by its singular; ranking must
+// use it too, or the app the user means sinks below a mid-word hit.
+void TestSearchRanking::pluralQueryRanksTheAppByItsSingular()
+{
+    m_source.setApps({
+        {QStringLiteral("Postergames"), {}, {}, {}, {}, QStringLiteral("p"), {}, {}, {}},
+        {QStringLiteral("Game Center"), {}, {}, {}, {}, QStringLiteral("g"), {}, {}, {}},
+    });
+    m_filter.setSearchText(QStringLiteral("games"));
+    QCOMPARE(m_filter.count(), 2);
+    QCOMPARE(nameAt(0), QStringLiteral("Game Center"));
+    QCOMPARE(nameAt(1), QStringLiteral("Postergames"));
+}
+
+// A change of launch counts with results open reorders them at once.
+void TestSearchRanking::launchDuringSearchReorders()
+{
+    m_source.setApps({
+        {QStringLiteral("Editor A"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Editor B"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+    });
+    m_filter.setSearchText(QStringLiteral("editor"));
+    QCOMPARE(nameAt(0), QStringLiteral("Editor A"));
+    QVariantMap counts;
+    counts[QStringLiteral("b")] = 5;
+    m_filter.setLaunchCountsMap(counts);
+    QCOMPARE(nameAt(0), QStringLiteral("Editor B"));
 }
 
 void TestSearchRanking::substringBeatsGeneric()
@@ -218,10 +250,8 @@ void TestSearchRanking::launchCountStillBeatsDefaultAcrossTiers()
     // generic name. Even though Firefox is the default, the better tier
     // (prefix) wins.
     m_source.setApps({
-        {QStringLiteral("FireFly"), {}, {}, {}, QStringLiteral("Insect Sim"),
-         QStringLiteral("firefly.desktop"), {}, {}, {}},
-        {QStringLiteral("Mozilla"), {}, {}, {}, QStringLiteral("Web Browser, fire-tested"),
-         QStringLiteral("firefox.desktop"), {}, {}, {}},
+        {QStringLiteral("FireFly"), {}, {}, {}, QStringLiteral("Insect Sim"), QStringLiteral("firefly.desktop"), {}, {}, {}},
+        {QStringLiteral("Mozilla"), {}, {}, {}, QStringLiteral("Web Browser, fire-tested"), QStringLiteral("firefox.desktop"), {}, {}, {}},
     });
     m_filter.setDefaultApps({QStringLiteral("firefox.desktop")});
     m_filter.setSearchText(QStringLiteral("fire"));
@@ -236,12 +266,9 @@ void TestSearchRanking::mostUsedJumpsOneTierUp()
     // for why it doesn't any more.
     m_source.setApps({
         // Mid-word "term" hit (tier 4): "Postermaker" has "term" mid-word.
-        {QStringLiteral("Postermaker"), {}, {}, {}, {},
-         QStringLiteral("postermaker.desktop"), {}, {}, {}},
+        {QStringLiteral("Postermaker"), {}, {}, {}, {}, QStringLiteral("postermaker.desktop"), {}, {}, {}},
         // Keyword "terminal" → tier 3 for query "term".
-        {QStringLiteral("Ghostty"), {}, {}, {}, {},
-         QStringLiteral("ghostty.desktop"),
-         {QStringLiteral("terminal")}, {}, {}},
+        {QStringLiteral("Ghostty"), {}, {}, {}, {}, QStringLiteral("ghostty.desktop"), {QStringLiteral("terminal")}, {}, {}},
     });
     QVariantMap counts;
     counts[QStringLiteral("ghostty.desktop")] = 50;
@@ -262,14 +289,25 @@ void TestSearchRanking::keywordCannotLeapPastGenericMatch()
     // Keep tier-3 keyword matches from leaping past tier-2 generic/Comment.
     m_source.setApps({
         // Steam: no GenericName → Comment fallback word-boundary "games" → tier 2.
-        {QStringLiteral("Steam"), {}, {}, {QStringLiteral("Game")}, {},
-         QStringLiteral("steam.desktop"), {},
-         QStringLiteral("Application for managing and playing games on Steam"), {}},
+        {QStringLiteral("Steam"),
+         {},
+         {},
+         {QStringLiteral("Game")},
+         {},
+         QStringLiteral("steam.desktop"),
+         {},
+         QStringLiteral("Application for managing and playing games on Steam"),
+         {}},
         // Discover: Keywords mention games → tier 3, heavily used.
-        {QStringLiteral("Discover"), {}, {}, {QStringLiteral("System")},
-         QStringLiteral("Software Center"), QStringLiteral("discover.desktop"),
+        {QStringLiteral("Discover"),
+         {},
+         {},
+         {QStringLiteral("System")},
+         QStringLiteral("Software Center"),
+         QStringLiteral("discover.desktop"),
          {QStringLiteral("apps"), QStringLiteral("games"), QStringLiteral("flatpak")},
-         QStringLiteral("Install and remove apps"), {}},
+         QStringLiteral("Install and remove apps"),
+         {}},
     });
     QVariantMap counts;
     counts[QStringLiteral("discover.desktop")] = 500;
@@ -285,10 +323,8 @@ void TestSearchRanking::mostUsedCannotJumpTwoTiers()
     // Calc has prefix match (tier 0). Calculator has only keyword match (tier 3).
     // Even with huge launch count, Calculator cannot skip two tiers — Calc wins.
     m_source.setApps({
-        {QStringLiteral("Calc-Pro"), {}, {}, {}, {},
-         QStringLiteral("calc-pro.desktop"), {}, {}, {}},
-        {QStringLiteral("MathBox"), {}, {}, {}, {},
-         QStringLiteral("mathbox.desktop"), {QStringLiteral("calc")}, {}, {}},
+        {QStringLiteral("Calc-Pro"), {}, {}, {}, {}, QStringLiteral("calc-pro.desktop"), {}, {}, {}},
+        {QStringLiteral("MathBox"), {}, {}, {}, {}, QStringLiteral("mathbox.desktop"), {QStringLiteral("calc")}, {}, {}},
     });
     QVariantMap counts;
     counts[QStringLiteral("mathbox.desktop")] = 500;
@@ -305,10 +341,8 @@ void TestSearchRanking::mostUsedCannotDethronePrefix()
     // only as a substring (tier 1). Even with overwhelming launch count on
     // Spotter, the prefix tier is inviolate — Terminal stays on top.
     m_source.setApps({
-        {QStringLiteral("Spotter"), {}, {}, {}, {},
-         QStringLiteral("spotter.desktop"), {}, {}, {}},
-        {QStringLiteral("Terminal"), {}, {}, {}, {},
-         QStringLiteral("terminal.desktop"), {}, {}, {}},
+        {QStringLiteral("Spotter"), {}, {}, {}, {}, QStringLiteral("spotter.desktop"), {}, {}, {}},
+        {QStringLiteral("Terminal"), {}, {}, {}, {}, QStringLiteral("terminal.desktop"), {}, {}, {}},
     });
     QVariantMap counts;
     counts[QStringLiteral("spotter.desktop")] = 500;
@@ -338,11 +372,8 @@ void TestSearchRanking::midwordSubstringCannotBeatGeneric()
     // "ghostwriter" contains "ter" mid-word → tier 4 fallback. The other app
     // has "Terminal Emulator" as its generic name → tier 2. Generic wins.
     m_source.setApps({
-        {QStringLiteral("ghostwriter"), {}, {}, {}, {},
-         QStringLiteral("ghostwriter.desktop"), {}, {}, {}},
-        {QStringLiteral("Alacritty"), {}, {}, {},
-         QStringLiteral("Terminal Emulator"), QStringLiteral("alacritty.desktop"),
-         {}, {}, {}},
+        {QStringLiteral("ghostwriter"), {}, {}, {}, {}, QStringLiteral("ghostwriter.desktop"), {}, {}, {}},
+        {QStringLiteral("Alacritty"), {}, {}, {}, QStringLiteral("Terminal Emulator"), QStringLiteral("alacritty.desktop"), {}, {}, {}},
     });
     m_filter.setSearchText(QStringLiteral("ter"));
     QCOMPARE(nameAt(0), QStringLiteral("Alacritty"));
@@ -355,12 +386,16 @@ void TestSearchRanking::midwordSubstringStaysBelowKeywordEvenWhenUsed()
     // (tier 4 fallback). Ghostty matches via the "terminal" keyword (tier 3).
     // The fallback tier is inviolate from below — Ghostty still wins.
     m_source.setApps({
-        {QStringLiteral("ghostwriter"), {}, {}, {}, {},
-         QStringLiteral("ghostwriter.desktop"), {}, {}, {}},
-        {QStringLiteral("Ghostty"), {}, {}, {},
+        {QStringLiteral("ghostwriter"), {}, {}, {}, {}, QStringLiteral("ghostwriter.desktop"), {}, {}, {}},
+        {QStringLiteral("Ghostty"),
+         {},
+         {},
+         {},
          QStringLiteral("GPU-Accelerated Console"),
          QStringLiteral("ghostty.desktop"),
-         {QStringLiteral("terminal")}, {}, {}},
+         {QStringLiteral("terminal")},
+         {},
+         {}},
     });
     QVariantMap counts;
     counts[QStringLiteral("ghostwriter.desktop")] = 500;
@@ -375,12 +410,16 @@ void TestSearchRanking::zeroCountDoesNotCrossTier()
 {
     // Both unused: tier order wins as normal.
     m_source.setApps({
-        {QStringLiteral("Alacritty"), {}, {}, {},
-         QStringLiteral("Terminal Emulator"), QStringLiteral("alacritty.desktop"),
-         {}, {}, {}},
-        {QStringLiteral("Ghostty"), {}, {}, {},
-         QStringLiteral("GPU-Accelerated Console"), QStringLiteral("ghostty.desktop"),
-         {QStringLiteral("terminal")}, {}, {}},
+        {QStringLiteral("Alacritty"), {}, {}, {}, QStringLiteral("Terminal Emulator"), QStringLiteral("alacritty.desktop"), {}, {}, {}},
+        {QStringLiteral("Ghostty"),
+         {},
+         {},
+         {},
+         QStringLiteral("GPU-Accelerated Console"),
+         QStringLiteral("ghostty.desktop"),
+         {QStringLiteral("terminal")},
+         {},
+         {}},
     });
     m_filter.setSearchText(QStringLiteral("terminal"));
     QCOMPARE(nameAt(0), QStringLiteral("Alacritty")); // generic tier 2 beats keyword tier 3
@@ -440,10 +479,8 @@ void TestSearchRanking::categoryMatchLandsInTier3()
     // hit for "game", only Categories=Game. A mid-word "game" in another app's
     // name lands at tier 4 — tier 3 ranks above.
     m_source.setApps({
-        {QStringLiteral("Mygamestuff"), {}, {}, {}, {},
-         QStringLiteral("a"), {}, {}, {}},                                        // tier 4 (mid-word)
-        {QStringLiteral("Empire"), {}, {}, {QStringLiteral("Game")}, {},
-         QStringLiteral("b"), {}, {}, {}},                                        // tier 3 (category)
+        {QStringLiteral("Mygamestuff"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}}, // tier 4 (mid-word)
+        {QStringLiteral("Empire"), {}, {}, {QStringLiteral("Game")}, {}, QStringLiteral("b"), {}, {}, {}}, // tier 3 (category)
     });
     m_filter.setSearchText(QStringLiteral("game"));
     QCOMPARE(m_filter.count(), 2);
@@ -457,10 +494,8 @@ void TestSearchRanking::pluralQueryReachesSingularCategory()
     // — the naive singularize() helper strips the trailing s for the filter +
     // category check. Konsole has nothing matching "games" or "game" → drops.
     m_source.setApps({
-        {QStringLiteral("Empire"), {}, {}, {QStringLiteral("Game")}, {},
-         QStringLiteral("a"), {}, {}, {}},
-        {QStringLiteral("Konsole"), {}, {}, {QStringLiteral("System")},
-         QStringLiteral("Terminal"), QStringLiteral("b"), {}, {}, {}},
+        {QStringLiteral("Empire"), {}, {}, {QStringLiteral("Game")}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Konsole"), {}, {}, {QStringLiteral("System")}, QStringLiteral("Terminal"), QStringLiteral("b"), {}, {}, {}},
     });
     m_filter.setSearchText(QStringLiteral("games"));
     QCOMPARE(m_filter.count(), 1);

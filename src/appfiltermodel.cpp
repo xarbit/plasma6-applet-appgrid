@@ -7,6 +7,8 @@
 
 #include <QRegularExpression>
 
+#include <algorithm>
+
 #include "defaultappsresolver.h"
 #include "searchranking.h"
 
@@ -360,7 +362,9 @@ void AppFilterModel::setLaunchCountsMap(const QVariantMap &map)
         return; // no change — skip the emit/writeback/re-sort (e.g. re-sync on every open)
     }
     invalidateRowScoreCache(); // cached launchCount changed
-    if (m_sortMode == MostUsed) {
+    // Launch counts order the Most Used grid and break ties in search
+    // results; re-sort now rather than on the next keystroke.
+    if (m_sortMode == MostUsed || !m_searchText.isEmpty()) {
         invalidate();
     }
     Q_EMIT launchCountsChanged();
@@ -588,6 +592,9 @@ void AppFilterModel::recordLaunch(const QString &storageId)
     }
     m_book.bumpLaunch(storageId);
     invalidateRowScoreCache(); // cached launchCount changed
+    if (m_sortMode == MostUsed || !m_searchText.isEmpty()) {
+        invalidate();
+    }
     Q_EMIT launchCountsChanged();
 
     if (m_book.addKnown(storageId)) {
@@ -665,12 +672,33 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
 // SearchRanking::relevance(). Lower score = better match.
 static int searchRelevance(const QModelIndex &idx, const QString &query)
 {
-    return SearchRanking::relevance(idx.data(AppModel::NameRole).toString(),
-                                    idx.data(AppModel::GenericNameRole).toString(),
-                                    idx.data(AppModel::CommentRole).toString(),
-                                    idx.data(AppModel::KeywordsRole).toStringList(),
-                                    idx.data(AppModel::CategoriesRole).toStringList(),
-                                    query);
+    const QString name = idx.data(AppModel::NameRole).toString();
+    const QString genericName = idx.data(AppModel::GenericNameRole).toString();
+    const QString comment = idx.data(AppModel::CommentRole).toString();
+    const QStringList keywords = idx.data(AppModel::KeywordsRole).toStringList();
+    const QStringList categories = idx.data(AppModel::CategoriesRole).toStringList();
+    // The tier of @p q, or of its singular when that ranks better: the filter
+    // accepts a plural query by its singular ("games" for "Game Center").
+    const auto rank = [&](const QString &q) {
+        const int tier = SearchRanking::relevance(name, genericName, comment, keywords, categories, q);
+        const QString singular = SearchRanking::singularize(q.toCaseFolded());
+        return singular.isEmpty() ? tier : std::min(tier, SearchRanking::relevance(name, genericName, comment, keywords, categories, singular));
+    };
+    const int whole = rank(query);
+    if (whole != SearchRanking::TierNoMatch) {
+        return whole;
+    }
+    // Several words the filter found apart ("kate editor"): every word must
+    // match, so the row ranks by its weakest word.
+    const QStringList words = query.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    if (words.size() < 2) {
+        return whole;
+    }
+    int weakest = SearchRanking::TierNamePrefix;
+    for (const QString &word : words) {
+        weakest = std::max(weakest, rank(word));
+    }
+    return weakest;
 }
 
 const AppFilterModel::RowScore &AppFilterModel::rowScore(const QModelIndex &sourceIndex) const
