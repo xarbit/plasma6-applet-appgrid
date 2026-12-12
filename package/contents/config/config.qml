@@ -8,27 +8,27 @@ import org.kde.plasma.configuration
 
 ConfigModel {
     ConfigCategory {
-        name: i18nc("@title:group", "General")
+        name: i18ndc("dev.xarbit.appgrid", "@title:group", "General")
         icon: "preferences-desktop-plasma"
         source: "config/ConfigGeneral.qml"
     }
     ConfigCategory {
-        name: i18nc("@title:group", "Appearance")
+        name: i18ndc("dev.xarbit.appgrid", "@title:group", "Appearance")
         icon: "preferences-desktop-theme-applications"
         source: "config/ConfigAppearance.qml"
     }
     ConfigCategory {
-        name: i18nc("@title:group", "Search")
+        name: i18ndc("dev.xarbit.appgrid", "@title:group", "Search")
         icon: "system-search"
         source: "config/ConfigSearch.qml"
     }
     ConfigCategory {
-        name: i18nc("@title:group", "Header Actions")
+        name: i18ndc("dev.xarbit.appgrid", "@title:group", "Header Actions")
         icon: "configure-toolbars"
         source: "config/ConfigHeaderActions.qml"
     }
     ConfigCategory {
-        name: i18nc("@title:group", "Hidden Apps")
+        name: i18ndc("dev.xarbit.appgrid", "@title:group", "Hidden Apps")
         icon: "view-hidden"
         source: "config/ConfigHiddenApps.qml"
     }
