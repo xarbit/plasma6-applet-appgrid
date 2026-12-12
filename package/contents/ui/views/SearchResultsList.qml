@@ -71,9 +71,26 @@ ListView {
         onWheel: hoverGate.markWheel()
     }
 
+    // Snap only when the query changed: runner results for the same query
+    // arrive later and reset the model, and snapping then would move the
+    // highlight away from the row the user just picked (Enter would launch
+    // another result). App rows come first and do not move when runner rows
+    // arrive, so the index stays right; clamp it if the list shrank.
+    property string _snappedQuery: ""
     onCountChanged: {
-        if (count > 0 && searchField && searchField.text.length > 0)
+        const query = searchField ? searchField.text : ""
+        if (query.length === 0) {
+            _snappedQuery = ""
+            return
+        }
+        if (count <= 0)
+            return
+        if (query !== _snappedQuery) {
+            _snappedQuery = query
             currentIndex = 0
+        } else if (currentIndex >= count) {
+            currentIndex = count - 1
+        }
     }
 
     function _tryHoverSelect(row, pointerY, idx, scenePos) {
