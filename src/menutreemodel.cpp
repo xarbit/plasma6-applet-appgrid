@@ -17,8 +17,15 @@ MenuTreeModel::MenuTreeModel(QObject *parent)
 void MenuTreeModel::setTree(MenuTree::Node root)
 {
     m_root = std::move(root);
-    m_path.clear();
-    m_rootPath.clear();
+    // Every KSycoca change rebuilds the tree (an install, a menu edit): keep
+    // the open folder and the category floor while they still exist, rather
+    // than throwing the user back to the top.
+    if (!m_rootPath.isEmpty() && !MenuTree::findNode(m_root, m_rootPath)) {
+        m_rootPath.clear();
+    }
+    if (!m_path.isEmpty() && (!MenuTree::findNode(m_root, m_path) || !m_path.startsWith(m_rootPath))) {
+        m_path = m_rootPath;
+    }
     rebuildRows();
     Q_EMIT pathChanged();
 }

@@ -61,6 +61,7 @@ private Q_SLOTS:
     void model_folderAppIds_lists_direct_apps();
     void model_hideEmpty_drops_empty_folders();
     void model_is_not_editable();
+    void model_rebuild_keeps_the_open_folder();
 };
 
 void TestMenuTree::parentPath_strips_one_level()
@@ -259,6 +260,26 @@ void TestMenuTree::model_is_not_editable()
 {
     MenuTreeModel model;
     QVERIFY(!model.isEditable());
+}
+
+// Any KSycoca change (an install, a menu edit) rebuilds the tree. The folder
+// the user is in, and the category floor, stay when they still exist.
+void TestMenuTree::model_rebuild_keeps_the_open_folder()
+{
+    MenuTreeModel model;
+    model.setTree(sampleTree());
+    model.setRootPath(QStringLiteral("Education/"));
+    model.enterFolder(QStringLiteral("Education/Science/"));
+
+    model.setTree(sampleTree()); // the same menu, rebuilt
+    QCOMPARE(model.currentPath(), QStringLiteral("Education/Science/"));
+    model.goBack();
+    QCOMPARE(model.currentPath(), QStringLiteral("Education/")); // the floor held
+
+    // A folder that is gone: back to the root.
+    model.enterFolder(QStringLiteral("Education/Science/"));
+    model.setTree(Node{});
+    QCOMPARE(model.currentPath(), QString());
 }
 
 QTEST_MAIN(TestMenuTree)
