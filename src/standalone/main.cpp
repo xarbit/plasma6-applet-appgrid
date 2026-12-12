@@ -115,12 +115,18 @@ int main(int argc, char *argv[])
             // shortcut re-launches `appgrid --compact`), else a plain toggle. The
             // origin plasmoid id (empty for a terminal / shortcut launch) rides
             // along so the binding clears or retargets to match.
-            if (options.configure) {
+            switch (options.forwardToRunningInstance()) {
+            case StandaloneOptions::Forward::Nothing:
+                break;
+            case StandaloneOptions::Forward::Configure:
                 AppGridStandalone::callConfigureOnRunningInstance(plasmoidId);
-            } else if (options.compact) {
+                break;
+            case StandaloneOptions::Forward::ToggleCompact:
                 AppGridStandalone::callToggleCompactOnRunningInstance(plasmoidId);
-            } else {
+                break;
+            case StandaloneOptions::Forward::Toggle:
                 AppGridStandalone::callToggleOnRunningInstance(plasmoidId);
+                break;
             }
             return 0;
         }

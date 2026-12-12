@@ -23,3 +23,17 @@ StandaloneOptions StandaloneOptions::parse(const QStringList &arguments)
     }
     return options;
 }
+
+StandaloneOptions::Forward StandaloneOptions::forwardToRunningInstance() const
+{
+    // --daemon means "be resident, stay hidden" (autostart, the D-Bus/systemd
+    // unit); a daemon that already runs is all it asked for. Toggling here
+    // opened the launcher at login whenever activation had started it first.
+    if (daemon) {
+        return Forward::Nothing;
+    }
+    if (configure) {
+        return Forward::Configure;
+    }
+    return compact ? Forward::ToggleCompact : Forward::Toggle;
+}

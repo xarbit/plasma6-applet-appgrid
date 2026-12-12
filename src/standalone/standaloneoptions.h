@@ -30,4 +30,13 @@ struct StandaloneOptions {
     QString plasmoidId;
 
     [[nodiscard]] static StandaloneOptions parse(const QStringList &arguments);
+
+    // What a second launch asks the already running daemon to do.
+    enum class Forward {
+        Nothing, // --daemon: autostart or activation, not a user trigger
+        Configure,
+        ToggleCompact,
+        Toggle,
+    };
+    [[nodiscard]] Forward forwardToRunningInstance() const;
 };

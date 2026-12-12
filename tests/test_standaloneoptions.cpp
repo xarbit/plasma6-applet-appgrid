@@ -72,6 +72,26 @@ private Q_SLOTS:
         QCOMPARE(options.plasmoidId, QStringLiteral("42"));
     }
 
+    // What a second launch asks the running daemon to do. --daemon comes
+    // from autostart or the D-Bus/systemd unit, never from the user: with a
+    // daemon already running it must not open the launcher.
+    void secondLaunchForwardsItsIntent_data()
+    {
+        QTest::addColumn<QStringList>("arguments");
+        QTest::addColumn<int>("forward");
+        QTest::newRow("plain") << QStringList{QStringLiteral("appgrid")} << int(StandaloneOptions::Forward::Toggle);
+        QTest::newRow("compact") << QStringList{QStringLiteral("appgrid"), QStringLiteral("--compact")} << int(StandaloneOptions::Forward::ToggleCompact);
+        QTest::newRow("configure") << QStringList{QStringLiteral("appgrid"), QStringLiteral("--configure")} << int(StandaloneOptions::Forward::Configure);
+        QTest::newRow("daemon") << QStringList{QStringLiteral("appgrid"), QStringLiteral("--daemon")} << int(StandaloneOptions::Forward::Nothing);
+    }
+
+    void secondLaunchForwardsItsIntent()
+    {
+        QFETCH(QStringList, arguments);
+        QFETCH(int, forward);
+        QCOMPARE(int(StandaloneOptions::parse(arguments).forwardToRunningInstance()), forward);
+    }
+
     void plainLaunchAsksForNothing()
     {
         const StandaloneOptions options = StandaloneOptions::parse({QStringLiteral("appgrid")});
