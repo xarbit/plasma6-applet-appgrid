@@ -29,6 +29,22 @@ void UnifiedSearchModel::connectSourceSignals(QAbstractItemModel *model)
     connect(model, &QAbstractItemModel::layoutChanged, this, &UnifiedSearchModel::onSourceChanged);
     connect(model, &QAbstractItemModel::rowsInserted, this, &UnifiedSearchModel::onSourceChanged);
     connect(model, &QAbstractItemModel::rowsRemoved, this, &UnifiedSearchModel::onSourceChanged);
+    // In-place updates: KRunner replaces a category's matches without a reset
+    // when a runner re-delivers the same number of results. Map them onto
+    // the combined rows, or the list keeps showing the old text while the
+    // row already launches the new match. A pending reset refreshes all.
+    connect(model, &QAbstractItemModel::dataChanged, this, [this, model](const QModelIndex &topLeft, const QModelIndex &bottomRight) {
+        if (m_resetPending) {
+            return;
+        }
+        const int offset = model == static_cast<QAbstractItemModel *>(m_runnerModel) ? appResultCount() : 0;
+        const int first = offset + topLeft.row();
+        const int last = offset + bottomRight.row();
+        if (first < 0 || last >= rowCount() || first > last) {
+            return;
+        }
+        Q_EMIT dataChanged(index(first), index(last));
+    });
 }
 
 void UnifiedSearchModel::setAppModel(AppFilterModel *model)
