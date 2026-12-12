@@ -71,6 +71,17 @@ AppGridMenu {
         popup()
     }
 
+    // Position of @p item in this menu, or -1. Conditional rows are inserted
+    // next to a fixed row: an Instantiator's own index says nothing about
+    // where it sits in the menu (0 for one without a model).
+    function _indexOf(item) {
+        for (let i = 0; i < count; ++i) {
+            if (itemAt(i) === item)
+                return i
+        }
+        return -1
+    }
+
     Instantiator {
         model: appMenu.owner.popupActions
         delegate: AppGridMenuItem {
@@ -87,6 +98,7 @@ AppGridMenu {
     }
 
     AppGridMenuItem {
+        id: favoriteItem
         icon.name: appMenu.owner.popupIsFavorite ? "bookmark-remove" : "bookmark-new"
         text: appMenu.owner.popupIsFavorite
               ? i18nd("dev.xarbit.appgrid", "Remove from Favorites")
@@ -107,7 +119,8 @@ AppGridMenu {
             text: i18nd("dev.xarbit.appgrid", "Remove from Folder")
             onClicked: appMenu.owner.favoritesManager.removeFromAnyFolder(appMenu.owner.popupStorageId)
         }
-        onObjectAdded: (idx, obj) => appMenu.insertItem(idx, obj)
+        // Right after Add to Favorites.
+        onObjectAdded: (idx, obj) => appMenu.insertItem(appMenu._indexOf(favoriteItem) + 1, obj)
         onObjectRemoved: (idx, obj) => appMenu.removeItem(obj)
     }
 
@@ -121,18 +134,25 @@ AppGridMenu {
                   : i18nd("dev.xarbit.appgrid", "Add to Selection")
             onClicked: appMenu.owner.toggleSelectionRequested(appMenu.owner.popupStorageId)
         }
-        onObjectAdded: (idx, obj) => appMenu.insertItem(idx, obj)
+        // Last of the first group: before its separator, or before Pin while
+        // the separator is not in yet.
+        onObjectAdded: (idx, obj) => {
+            const sep = selectionSeparator.object ? appMenu._indexOf(selectionSeparator.object) : -1
+            appMenu.insertItem(sep >= 0 ? sep : appMenu._indexOf(pinItem), obj)
+        }
         onObjectRemoved: (idx, obj) => appMenu.removeItem(obj)
     }
 
     Instantiator {
+        id: selectionSeparator
         active: appMenu.owner.popupCanSelect
         delegate: PlasmaComponents.MenuSeparator {}
-        onObjectAdded: (idx, obj) => appMenu.insertItem(idx, obj)
+        onObjectAdded: (idx, obj) => appMenu.insertItem(appMenu._indexOf(pinItem), obj)
         onObjectRemoved: (idx, obj) => appMenu.removeItem(obj)
     }
 
     AppGridMenuItem {
+        id: pinItem
         icon.name: "pin"
         text: i18nd("dev.xarbit.appgrid", "Pin to Task Manager")
         visible: appMenu.owner.popupCanPin
@@ -159,11 +179,12 @@ AppGridMenu {
             text: i18nd("dev.xarbit.appgrid", "Manage in Discover…")
             onClicked: appMenu.owner.systemActions.openInDiscover(appMenu.owner.popupStorageId)
         }
-        onObjectAdded: (idx, obj) => appMenu.addItem(obj)
+        // Last of the app's group, above the separator before Hide.
+        onObjectAdded: (idx, obj) => appMenu.insertItem(appMenu._indexOf(hideSeparator), obj)
         onObjectRemoved: (idx, obj) => appMenu.removeItem(obj)
     }
 
-    PlasmaComponents.MenuSeparator {}
+    PlasmaComponents.MenuSeparator { id: hideSeparator }
 
     AppGridMenuItem {
         icon.name: appMenu.owner.popupIsHidden ? "view-visible" : "view-hidden"

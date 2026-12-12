@@ -89,4 +89,61 @@ TestCase {
         verify(!menu.popupInFolder)
         menu.close()
     }
+
+    // The single-app menu lists its entries in the declared order, with the
+    // conditional ones (jump list, Remove from Folder, Add to Selection and
+    // its separator, Manage in Discover) in their places.
+    Component {
+        id: fullMenuComponent
+        AppContextMenu {
+            favoritesManager: managerStub
+            foldersEnabled: true
+            launcherActions: ({
+                pinToTaskManager: df => {}, addToDesktop: df => {}, editMenuItem: sid => {},
+                canPinToTaskManager: () => true, canAddToDesktop: () => true
+            })
+            launchService: ({
+                appActions: sid => sid === "j" ? [{ name: "new", text: "New Window", icon: "" }] : [],
+                launchAction: (sid, name) => {}
+            })
+            systemActions: ({ canManageInDiscover: sid => true, openInDiscover: sid => {} })
+            runner: ({ runAction: (row, action) => false })
+        }
+    }
+
+    function menuLabels(menu) {
+        for (let i = 0; i < menu.data.length; ++i) {
+            const m = menu.data[i]
+            if (m.itemAt === undefined)
+                continue
+            const out = []
+            for (let k = 0; k < m.count; ++k) {
+                const it = m.itemAt(k)
+                out.push(it.text !== undefined && it.text !== "" ? it.text : "---")
+            }
+            if (out.indexOf("Hide Application") >= 0)
+                return out.join(" | ")
+        }
+        return ""
+    }
+
+    function test_singleMenuOrder() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        const tail = "Pin to Task Manager | Add to Desktop | Edit Application"
+            + " | Manage in Discover… | --- | Hide Application"
+        const cases = [
+            ["a", {}, "Add to Favorites | Add to Selection | --- | " + tail],
+            ["j", { j: "f1" }, "New Window | Add to Favorites | Remove from Folder | Add to Selection | --- | " + tail],
+            ["a", {}, "Add to Favorites | Add to Selection | --- | " + tail],
+        ]
+        for (const [sid, folders, expected] of cases) {
+            testCase.folderOf = folders
+            menu.showForApp(sid, "/x/" + sid + ".desktop", [])
+            // Submenus (Add to Folder, Show in Favorites) follow; not checked here.
+            tryVerify(() => menuLabels(menu).startsWith(expected), 1000, sid + ": " + menuLabels(menu))
+            menu.close()
+            wait(300) // past the reopen guard
+        }
+        testCase.folderOf = {}
+    }
 }
