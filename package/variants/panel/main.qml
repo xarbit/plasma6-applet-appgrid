@@ -145,10 +145,9 @@ PlasmoidItem {
 
             Shortcut {
                 sequence: "Escape"
-                // Yield to an open folder (a Shortcut outranks a grid's Keys
-                // handler): Esc climbs out of a favourites folder or a menu
-                // sub-folder first, the popup closes once nothing is left to leave.
-                enabled: !panel.drillCanGoBack
+                // Esc clears a selection, climbs out of a favourites folder or
+                // a menu sub-folder (consumeEscape), and closes the popup once
+                // nothing is left to leave - wherever the focus is.
                 onActivated: {
                     if (!panel.consumeEscape())
                         appgrid.expanded = false

@@ -55,6 +55,9 @@ Item {
         nav.reset()
     }
 
+    // Climb out one folder level (the window's Escape, from anywhere).
+    function goBack() { nav.goBack() }
+
     DrillNavigator {
         id: nav
         model: root.menuModel

@@ -195,11 +195,10 @@ PlasmaCore.Window {
 
     Shortcut {
         sequence: "Escape"
-        // Yield to an open folder: a window-level Shortcut outranks a grid's Keys
-        // handler, so disable it while a favourites folder is open or the menu
-        // folder view is inside a sub-folder. Esc then climbs out one level; the
-        // window closes only once there's nothing left to leave.
-        enabled: win.visible && !panel.drillCanGoBack
+        // Esc clears a selection, climbs out of an open folder (consumeEscape),
+        // and closes the window once nothing is left to leave - wherever the
+        // focus is, the search field included.
+        enabled: win.visible
         onActivated: {
             if (!panel.consumeEscape())
                 win.closeWindow()

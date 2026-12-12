@@ -119,14 +119,10 @@ Item {
 
     readonly property alias showAppGrid: visibility.appGridVisible
 
-    // True while the menu folder view is inside a sub-folder — the variants' Esc
-    // Shortcut yields to it so Esc climbs out a level instead of closing (#201),
-    // just like favFolderOpen does for a favourites folder.
+    // True while the menu folder view is inside a sub-folder: Esc climbs out a
+    // level instead of closing (#201; see consumeEscape), like favFolderOpen
+    // for a favourites folder.
     readonly property bool menuFolderCanGoBack: visibility.menuFolderVisible && menuFolderView.canGoBack
-    // A drill folder (favourites or menu) is open, so Esc should climb out a level
-    // rather than close — the variants' Escape Shortcut yields to this. One property
-    // so a new drill context only touches GridPanel, not the window code.
-    readonly property bool drillCanGoBack: favFolderOpen || menuFolderCanGoBack
     readonly property alias showSearchResults: visibility.searchResultsVisible
 
     readonly property string currentResultIcon: {
@@ -175,13 +171,24 @@ Item {
                                               : visibility.categorySectionsVisible ? categoryGridView
                                               : null
 
-    // Escape clears a multi-selection before it closes the launcher. The
-    // window-level Escape Shortcut wins over the grids' Keys handlers (Qt
-    // offers the key to the shortcut map first), so the shortcuts ask here.
-    // Returns true when a selection was cleared.
+    // Escape clears a multi-selection, then climbs out of an open folder,
+    // before it closes the launcher. The window-level Escape Shortcut wins
+    // over the grids' Keys handlers (Qt offers the key to the shortcut map
+    // first) and also fires while the search field has focus, so the
+    // shortcuts ask here. Returns true when Escape was used up.
     function consumeEscape() {
         const v = activeMultiSelectView
-        return v && v.selection ? v.selection.consumeEscape() : false
+        if (v && v.selection && v.selection.consumeEscape())
+            return true
+        if (favFolderOpen) {
+            appGridPane.goBack()
+            return true
+        }
+        if (menuFolderCanGoBack) {
+            menuFolderView.goBack()
+            return true
+        }
+        return false
     }
     // The view the keyboard reaches from the search field (Down, Tab, Enter),
     // or null while searching. Each has enterFromSearch() and activateCurrent().
