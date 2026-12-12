@@ -23,6 +23,7 @@
 #include <QGuiApplication>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QTest>
 
 class AppModelTest : public QObject
@@ -49,6 +50,9 @@ private Q_SLOTS:
     void favouriteTheMenuLeavesOutIsServed();
     /// ...and the filter model shows it among the favourites only.
     void favouriteOutsideTheMenuShowsOnlyInFavourites();
+    /// A file favourite is not an app: it is never read as a desktop entry
+    /// (KService parsed a favourite PDF as one on every favourites change).
+    void fileFavouriteIsNotReadAsADesktopEntry();
 
 private:
     [[nodiscard]] static int rowOf(const AppModel &model, const QString &storageId);
@@ -120,6 +124,23 @@ void AppModelTest::favouriteTheMenuLeavesOutIsServed()
 
     model.setFavoriteApps({});
     QCOMPARE(rowOf(model, kUncategorisedId), -1);
+}
+
+void AppModelTest::fileFavouriteIsNotReadAsADesktopEntry()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString document = dir.filePath(QStringLiteral("invoice.pdf"));
+    QFile file(document);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("%PDF-1.4\nnot an ini file\n");
+    file.close();
+
+    AppModel model;
+    QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
+    QTest::failOnWarning(QRegularExpression(QStringLiteral("desktop entry file|KConfigIni")));
+    model.setFavoriteApps({document});
+    QCOMPARE(rowOf(model, document), -1);
 }
 
 void AppModelTest::favouriteOutsideTheMenuShowsOnlyInFavourites()

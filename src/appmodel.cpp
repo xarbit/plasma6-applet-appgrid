@@ -5,6 +5,8 @@
 
 #include "appmodel.h"
 
+#include "favoriteid.h"
+
 #include "appmodelassembly.h"
 #include "categorymapping.h"
 #include "menuscanner.h"
@@ -266,6 +268,11 @@ QStringList AppModel::favoritesOutsideMenu() const
 {
     QStringList ids;
     for (const QString &storageId : m_favoriteApps) {
+        // A file favourite is no app; KService would read the file itself as a
+        // desktop entry (a PDF, parsed line by line, on every favourites change).
+        if (FavoriteId::isDocument(storageId)) {
+            continue;
+        }
         if (!m_placed.contains(storageId) && !ids.contains(storageId) && KService::serviceByStorageId(storageId)) {
             ids.append(storageId);
         }
