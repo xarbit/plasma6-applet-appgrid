@@ -133,6 +133,19 @@ GridView {
         shufflesUpdated()
     }
 
+    // Swaps are keyed by grid index: once the rows change (another
+    // category or tab, a sort, a launch reordering the proxy) they would
+    // show the swapped icons on other apps. (onModelChanged below.)
+    Connections {
+        target: gridView.model
+        ignoreUnknownSignals: true
+        function onModelReset() { gridView.clearShuffles() }
+        function onLayoutChanged() { gridView.clearShuffles() }
+        function onRowsInserted() { gridView.clearShuffles() }
+        function onRowsRemoved() { gridView.clearShuffles() }
+        function onRowsMoved() { gridView.clearShuffles() }
+    }
+
     readonly property string defaultIcon: Const.DEFAULT_ICON
 
     function getDisplayIcon(index) {
@@ -334,7 +347,10 @@ GridView {
     // model changes. Keeps state scoped to the active view and prevents
     // ghost selections from re-appearing after a tab toggle.
     onFavoritesActiveChanged: clearSelection()
-    onModelChanged: clearSelection()
+    onModelChanged: {
+        clearSelection()
+        clearShuffles()
+    }
 
     function launchRecentByIndex(idx) {
         if (idx >= 0 && idx < recentCount)
