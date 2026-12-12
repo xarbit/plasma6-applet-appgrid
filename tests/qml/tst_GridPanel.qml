@@ -240,6 +240,7 @@ TestCase {
         // Shown means a size too: a ListView beside a sibling in the
         // ScrollView ended up 0x0.
         verify(list.width > 0 && list.height > 0, "file list has no size: " + list.width + "x" + list.height)
+        bar.field.forceActiveFocus()
         keyClick("u")
         tryCompare(bar, "text", "/u")
         p.destroy()
