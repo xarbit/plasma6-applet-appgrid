@@ -10,8 +10,10 @@
 */
 
 import QtQuick
+import dev.xarbit.appgrid.models
 
 QtObject {
+    id: host
     // --- What the grids read ---
 
     // AppFilterModel: the apps, their categories, recents and badges.
@@ -20,6 +22,12 @@ QtObject {
     property var favoritesManager: null
     // The controller's LaunchStateStore: recents, hidden apps, launch counts.
     property var launchState: null
+    // The Recently Used row as shown: the recents without uninstalled or
+    // hidden apps. One instance, so the header's tiles and every grid's
+    // keyboard index count the same list.
+    readonly property RecentAppsModel recentApps: RecentAppsModel {
+        launchState: host.launchState
+    }
     // The DragSource of the launcher's own drags; null disables dragging.
     property var dragSource: null
     // The search field, where focus returns when the user starts typing.

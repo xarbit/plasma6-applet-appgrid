@@ -16,13 +16,15 @@ TestCase {
     QtObject {
         id: appsStub
         property var recentApps: ["r0", "r1"]
+        // GridHost.recentApps' lookup.
+        function storageIdAt(i) { return recentApps[i] || "" }
         function getByStorageId(sid) { return ({ desktopFile: "/apps/" + sid + ".desktop", iconName: sid + "-icon" }) }
     }
 
     function make(props) {
         var c = Qt.createComponent("../../package/contents/ui/controllers/GridSelection.qml")
         verify(c.status === Component.Ready, "load error: " + c.errorString())
-        var p = { active: true, appsModel: appsStub, recentCount: 2, itemCount: 3,
+        var p = { active: true, appsModel: appsStub, recentApps: appsStub, recentCount: 2, itemCount: 3,
                   gridSidAt: function(i) { return ["g0", "g1", "g2"][i] || "" } }
         for (var k in props || {}) p[k] = props[k]
         return createTemporaryObject(c, null, p)

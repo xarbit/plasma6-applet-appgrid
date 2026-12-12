@@ -17,7 +17,8 @@ Column {
 
     property var appsModel: null
     // The controller's LaunchStateStore: the recents come from it.
-    property var launchState: null
+    // GridHost.recentApps: the shown recents, shared with the grid's index.
+    property var recentApps: null
     property real cellWidth: 100
     property real cellHeight: 100
     // How the cells draw (CellStyle).
@@ -63,9 +64,7 @@ Column {
         width: parent.width
 
         Repeater {
-            model: RecentAppsModel {
-                launchState: recentHeader.launchState
-            }
+            model: recentHeader.recentApps
             delegate: Item {
                 id: recentDelegate
                 required property int index
@@ -78,8 +77,6 @@ Column {
                 required property string desktopFile
                 width: recentHeader.cellWidth
                 height: recentHeader.cellHeight
-                // An app that is no longer installed keeps its place, unseen.
-                visible: name !== ""
 
                 GridHighlight {
                     cellWidth: recentHeader.cellWidth

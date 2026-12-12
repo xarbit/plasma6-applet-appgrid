@@ -78,7 +78,7 @@ ListView {
     property int appIndex: -1
     property int recentIndex: -1
     readonly property int itemsPerRow: GridMetrics.columnsForWidth(width, cellWidth, 1)
-    readonly property int recentCount: showRecents && appsModel ? appsModel.recentApps.length : 0
+    readonly property int recentCount: showRecents ? host.recentApps.count : 0
 
     // -- Multi-select --
     // Always active in this view (no favorites/non-favorites split): the
@@ -90,6 +90,7 @@ ListView {
         id: gridSelection
         active: categoryGrid.multiSelectActive
         appsModel: categoryGrid.appsModel
+        recentApps: categoryGrid.host.recentApps
         recentCount: categoryGrid.recentCount
         itemCount: categoryGrid.appCount
         recentIndex: categoryGrid.recentIndex
@@ -202,7 +203,7 @@ ListView {
     Keys.onRightPressed: event => keyNav.handleArrow(event)
     function _launchCurrent() {
         if (recentIndex >= 0 && recentIndex < recentCount && appsModel)
-            host.launchRequested(appsModel.recentApps[recentIndex])
+            host.launchRequested(host.recentApps.storageIdAt(recentIndex))
         else if (appIndex >= 0 && appIndex < appCount)
             host.launchAppRequested(rowsModel.proxyIndexAt(appIndex))
     }
@@ -253,7 +254,7 @@ ListView {
         height: categoryGrid.showRecents ? implicitHeight : 0
         visible: categoryGrid.showRecents
         appsModel: categoryGrid.appsModel
-        launchState: categoryGrid.host.launchState
+        recentApps: categoryGrid.host.recentApps
         cellWidth: categoryGrid.cellWidth
         cellHeight: categoryGrid.cellHeight
         cellStyle: categoryGrid.cellStyle

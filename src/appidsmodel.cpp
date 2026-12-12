@@ -62,6 +62,11 @@ QHash<int, QByteArray> AppIdsModel::roleNames() const
     };
 }
 
+QString AppIdsModel::storageIdAt(int row) const
+{
+    return m_ids.value(row);
+}
+
 void AppIdsModel::setIds(const QStringList &ids)
 {
     if (ids != m_ids) {

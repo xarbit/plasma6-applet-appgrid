@@ -5,8 +5,9 @@
     The app-id list models. HiddenAppsModel: one row per hidden app from the
     store, following it live; the filter narrows by name or id without
     touching the store; unhide and unhide-all change the store.
-    RecentAppsModel: the recents, most recent first, following the store; an
-    app uninstalled while in the recents loses its name, so its tile hides.
+    RecentAppsModel: the recents, most recent first, following the store,
+    without apps that do not resolve (uninstalled) or are hidden; the store
+    keeps them, so an app that comes back shows again.
 */
 
 #include "hiddenappsmodel.h"
@@ -29,6 +30,7 @@ class TestAppIdsModels : public QObject
 
 private:
     QString m_recentDesktopFile;
+    QString m_otherDesktopFile;
 
     static QStringList ids(const AppIdsModel &model)
     {
@@ -52,12 +54,18 @@ private Q_SLOTS:
         QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
         file.write("[Desktop Entry]\nType=Application\nName=AppGrid Test Recent\nExec=true\n");
         file.close();
+        m_otherDesktopFile = dir + QStringLiteral("/appgrid-test-other.desktop");
+        QFile other(m_otherDesktopFile);
+        QVERIFY(other.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        other.write("[Desktop Entry]\nType=Application\nName=AppGrid Test Other\nExec=true\n");
+        other.close();
         KSycoca::self()->ensureCacheValid();
     }
 
     void cleanupTestCase()
     {
         QFile::remove(m_recentDesktopFile);
+        QFile::remove(m_otherDesktopFile);
     }
 
     void followsTheStore()
@@ -99,23 +107,48 @@ private Q_SLOTS:
 
     void recentsFollowTheStore()
     {
+        const QString recent = QStringLiteral("appgrid-test-recent.desktop");
+        const QString other = QStringLiteral("appgrid-test-other.desktop");
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         RecentAppsModel model;
         model.setLaunchState(&store);
         QCOMPARE(model.rowCount(), 0);
-        store.recordLaunch(QStringLiteral("appgrid-test-a.desktop"), 6);
-        store.recordLaunch(QStringLiteral("appgrid-test-b.desktop"), 6);
-        QCOMPARE(ids(model), QStringList({QStringLiteral("appgrid-test-b.desktop"), QStringLiteral("appgrid-test-a.desktop")}));
-        // Nothing resolves these ids: no name, so the row stays unseen.
-        QVERIFY(model.data(model.index(0), AppIdsModel::NameRole).toString().isEmpty());
+        store.recordLaunch(recent, 6);
+        store.recordLaunch(QStringLiteral("appgrid-test-missing.desktop"), 6);
+        store.recordLaunch(other, 6);
+        // Most recent first; the id nothing resolves is not shown, but stored.
+        QCOMPARE(ids(model), QStringList({other, recent}));
+        QCOMPARE(model.storageIdAt(1), recent);
+        QCOMPARE(model.storageIdAt(2), QString());
+        QCOMPARE(store.recentApps().size(), 3);
         model.setLaunchState(nullptr);
         QCOMPARE(model.rowCount(), 0);
     }
 
+    // A hidden app leaves the row (it would offer "Unhide Application" there)
+    // and comes back when unhidden.
+    void hiddenRecentLeavesTheRow()
+    {
+        const QString recent = QStringLiteral("appgrid-test-recent.desktop");
+        const QString other = QStringLiteral("appgrid-test-other.desktop");
+        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        RecentAppsModel model;
+        model.setLaunchState(&store);
+        store.recordLaunch(recent, 6);
+        store.recordLaunch(other, 6);
+        QSignalSpy count(&model, &AppIdsModel::countChanged);
+        store.setHiddenApps({other});
+        QCOMPARE(ids(model), QStringList({recent}));
+        QVERIFY(count.count() > 0);
+        store.setHiddenApps({});
+        QCOMPARE(ids(model), QStringList({other, recent}));
+    }
+
     // The .desktop file of a recent app is removed (a browser deleting its web
-    // app): once KSycoca has rebuilt and announced it, the row has no name any
-    // more, and the recents row hides a tile without one.
-    void uninstalledRecentLosesItsName()
+    // app): once KSycoca has rebuilt and announced it, the app leaves the row,
+    // so the tiles and the views' keyboard index (which count this model)
+    // agree. The store keeps it.
+    void uninstalledRecentLeavesTheRow()
     {
         const QString id = QStringLiteral("appgrid-test-recent.desktop");
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
@@ -128,15 +161,13 @@ private Q_SLOTS:
         // later second than the install so the rebuild sees it.
         QTest::qSleep(1100);
         QVERIFY(QFile::remove(m_recentDesktopFile));
-        QSignalSpy changed(&model, &QAbstractItemModel::dataChanged);
         const auto rebuilt = [&id] {
             KSycoca::self()->ensureCacheValid();
             return !KService::serviceByStorageId(id);
         };
         QTRY_VERIFY(rebuilt());
-        QTRY_VERIFY(changed.count() > 0);
-        QVERIFY(model.data(model.index(0), AppIdsModel::NameRole).toString().isEmpty());
-        QCOMPARE(ids(model), QStringList({id}));
+        QTRY_COMPARE(model.rowCount(), 0);
+        QCOMPARE(store.recentApps(), QStringList({id}));
     }
 };
 

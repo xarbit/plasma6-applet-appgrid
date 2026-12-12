@@ -32,6 +32,12 @@ public:
 Q_SIGNALS:
     void launchStateChanged();
 
+protected:
+    void appsChanged() override;
+
 private:
+    /** The store's recents without apps that do not resolve or are hidden. */
+    void refresh();
+
     QPointer<LaunchStateStore> m_state;
 };

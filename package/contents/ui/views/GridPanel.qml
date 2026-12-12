@@ -744,8 +744,7 @@ Item {
                 host: gridHost
                 rowsModel: panel.plasmoidBridge ? panel.plasmoidBridge.categoryRowsModel : null
                 showRecents: config.showRecentApps
-                             && panel.appsModel
-                             && panel.appsModel.recentApps.length > 0
+                             && gridHost.recentApps.count > 0
                              && !panel.isFavoritesActive
                              && !config.startWithFavorites
             }

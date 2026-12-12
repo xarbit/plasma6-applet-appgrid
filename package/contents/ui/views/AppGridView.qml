@@ -192,7 +192,7 @@ GridView {
     // Never show during search or when a category filter is active.
     readonly property bool showRecents: {
         if (!showRecentApps || !appsModel || appsModel.searchText
-            || appsModel.filterCategory || appsModel.recentApps.length === 0)
+            || appsModel.filterCategory || host.recentApps.count === 0)
             return false
 
         if (startWithFavorites)
@@ -207,7 +207,7 @@ GridView {
 
     // Keyboard navigation index for recent items in header (-1 = not in recents)
     property int recentIndex: -1
-    readonly property int recentCount: showRecents ? appsModel.recentApps.length : 0
+    readonly property int recentCount: showRecents ? host.recentApps.count : 0
 
     // -- Multi-select --
     // Multi-selection, enabled in the Favorites view (reorder/remove against
@@ -217,6 +217,7 @@ GridView {
         id: gridSelection
         active: gridView.multiSelectActive
         appsModel: gridView.appsModel
+        recentApps: gridView.host.recentApps
         recentCount: gridView.recentCount
         itemCount: gridView.count
         recentIndex: gridView.recentIndex
@@ -304,7 +305,7 @@ GridView {
 
     function launchRecentByIndex(idx) {
         if (idx >= 0 && idx < recentCount)
-            host.launchRequested(appsModel.recentApps[idx])
+            host.launchRequested(host.recentApps.storageIdAt(idx))
     }
 
     // Launch the favourite @p sid (its bare id: an app, a jump-list action, a
@@ -437,7 +438,7 @@ GridView {
         height: gridView.showRecents ? implicitHeight : 0
         visible: gridView.showRecents
         appsModel: gridView.appsModel
-        launchState: gridView.host.launchState
+        recentApps: gridView.host.recentApps
         cellWidth: gridView.cellWidth
         cellHeight: gridView.cellHeight
         cellStyle: gridView.cellStyle

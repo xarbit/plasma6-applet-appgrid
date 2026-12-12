@@ -20,6 +20,8 @@ SelectionState {
     // Whether this grid supports multi-selection right now.
     property bool active: false
     property var appsModel: null
+    // GridHost.recentApps: the shown recents, the first recentCount indices.
+    property var recentApps: null
     property int recentCount: 0
     // Apps in the grid itself (without the recents).
     property int itemCount: 0
@@ -39,7 +41,7 @@ SelectionState {
         if (index < 0)
             return ""
         if (index < recentCount)
-            return appsModel ? (appsModel.recentApps[index] || "") : ""
+            return recentApps ? recentApps.storageIdAt(index) : ""
         return gridSidAt(index - recentCount)
     }
 

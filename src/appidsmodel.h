@@ -37,6 +37,9 @@ public:
     [[nodiscard]] QVariant data(const QModelIndex &index, int role) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
 
+    /** The storage id at @p row, or an empty string out of range. */
+    Q_INVOKABLE [[nodiscard]] QString storageIdAt(int row) const;
+
 Q_SIGNALS:
     void countChanged();
 
