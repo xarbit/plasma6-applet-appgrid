@@ -83,6 +83,9 @@ PlasmaCore.Window {
         plasmoidBridge: appGridController
         sysInfoProvider: () => appGridController.systemActions.systemInfo("Standalone")
         onCloseRequested: win.closeWindow()
+        onLaunchCloseRequested: win.closeWindowAfterLaunch()
+        // Keys typed while holding focus after a launch must not reach the grid.
+        enabled: !launchFocusHold.running
 
         Component.onCompleted: {
             const ds = dragSourceComponent.createObject(panel)
@@ -122,10 +125,37 @@ PlasmaCore.Window {
     }
 
     function closeWindow() {
+        launchFocusHold.stop()
         closeOnDeactivate = false
         deactivateGuard.stop()
         panel.resetOnClose()
         win.visible = false
+    }
+
+    // KWin honours only the most recently issued activation token. Hiding right
+    // after a launch hands focus back to the previously active window; if that
+    // app requests a token of its own on focus (Claude Desktop does), ours is no
+    // longer the newest and an already-running app we just launched can't raise
+    // itself, it only demands attention (#237). So after a launch keep the
+    // window up, disabled, until it loses focus (normally: the launched app
+    // activated itself) or a second passes. Escape or a toggle still close it
+    // at once.
+    function closeWindowAfterLaunch() {
+        if (!win.active) {
+            closeWindow()
+            return
+        }
+        closeOnDeactivate = false
+        deactivateGuard.stop()
+        closeDelay.stop()
+        launchFocusHold.start()
+    }
+    Timer {
+        id: launchFocusHold
+        // Long enough for a running app to raise itself or a light app to map
+        // its first window; a slower cold start falls back to the old behaviour.
+        interval: 1000
+        onTriggered: win.closeWindow()
     }
 
     // Place on the right screen + center vertically, atomically in C++ (KRunner's
@@ -155,7 +185,9 @@ PlasmaCore.Window {
         onTriggered: if (win.visible && win.closeOnDeactivate && !win._dragInFlight && !win.active) win.closeWindow()
     }
     onActiveChanged: {
-        if (win.active)
+        if (!win.active && launchFocusHold.running)
+            win.closeWindow()
+        else if (win.active)
             closeDelay.stop()
         else if (win.closeOnDeactivate && !win._dragInFlight)
             closeDelay.restart()

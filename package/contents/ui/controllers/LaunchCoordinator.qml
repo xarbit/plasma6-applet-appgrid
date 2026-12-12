@@ -7,7 +7,10 @@
     every UI side effect is a signal the panel handles, so this stays free of the
     search field and the confirm dialogs:
 
-      * closeRequested        — close the launcher after a launch
+      * launchCloseRequested  — close the launcher after an app launch; the
+                                daemon window holds focus until the app has
+                                raised itself (#237)
+      * closeRequested        — close the launcher after a runner ran
       * substitutionRequested — paste a runner substitution (calculator result)
                                 back into the search field
       * bulkLaunchConfirmRequested — above the threshold, ask before launching
@@ -25,6 +28,7 @@ QtObject {
     property var searchModel: null
     property var plasmoidBridge: null
 
+    signal launchCloseRequested()
     signal closeRequested()
     signal substitutionRequested(string text)
     signal bulkLaunchConfirmRequested(var sids, bool fromFolder)
@@ -38,14 +42,14 @@ QtObject {
         if (!appsModel || index < 0)
             return
         _launchOneBySid(appsModel.get(index).storageId)
-        closeRequested()
+        launchCloseRequested()
     }
 
     function launchAppByStorageId(sid) {
         if (!appsModel || !sid)
             return
         _launchOneBySid(sid)
-        closeRequested()
+        launchCloseRequested()
     }
 
     function launchSearchResult(index) {
@@ -90,7 +94,7 @@ QtObject {
         // _launchOneBySid does not close; run it per sid then close once.
         for (let i = 0; i < sids.length; ++i)
             _launchOneBySid(sids[i])
-        closeRequested()
+        launchCloseRequested()
     }
 
     function runBulkHide(sids) {

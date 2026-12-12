@@ -23,6 +23,9 @@ Item {
     id: panel
 
     signal closeRequested()
+    // Close after launching an app. Separate from closeRequested() so the
+    // standalone window can keep focus until the launched app takes it over.
+    signal launchCloseRequested()
     // Plasmoid root. Deliberately `var`, not typed as PlasmoidItem,
     // for two reasons: typing it would force every consumer to import
     // `org.kde.plasma.plasmoid`, and keeping the contract structural lets
@@ -498,6 +501,7 @@ Item {
         appsModel: panel.appsModel
         searchModel: panel.searchModel
         plasmoidBridge: panel.plasmoidBridge
+        onLaunchCloseRequested: panel.launchCloseRequested()
         onCloseRequested: panel.closeRequested()
         onSubstitutionRequested: function(text) {
             searchBar.field.text = text
