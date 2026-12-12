@@ -72,4 +72,8 @@ Q_SIGNALS:
     /** The launcher's own Settings action — open the window, keep the owner. */
     void openSettingsRequested();
     void quitRequested();
+
+private:
+    // The D-Bus object is exported (registerService() retries).
+    bool m_exported = false;
 };

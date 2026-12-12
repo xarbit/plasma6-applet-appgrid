@@ -30,10 +30,15 @@ bool AppGridStandalone::registerService()
 {
     auto bus = QDBusConnection::sessionBus();
     // Export the interface before claiming the name, so a client that races in
-    // right after the name lands finds the object live.
-    new StandaloneAdaptor(this);
-    if (!bus.registerObject(objectPath(), this, QDBusConnection::ExportAdaptors)) {
-        return false;
+    // right after the name lands finds the object live. Once: --replace calls
+    // this again while the old daemon lets the name go, and a second
+    // registerObject() on the same path fails before the name is ever tried.
+    if (!m_exported) {
+        new StandaloneAdaptor(this);
+        if (!bus.registerObject(objectPath(), this, QDBusConnection::ExportAdaptors)) {
+            return false;
+        }
+        m_exported = true;
     }
     return bus.registerService(serviceName());
 }

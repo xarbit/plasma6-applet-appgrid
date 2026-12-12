@@ -72,6 +72,13 @@ ecm_add_test(${TEST_STANDALONE_SOURCES}
     TEST_NAME test_standalone
     LINK_LIBRARIES appgrid_core Qt6::Test)
 target_include_directories(test_standalone PRIVATE ${CMAKE_SOURCE_DIR}/src/standalone ${CMAKE_CURRENT_BINARY_DIR})
+# Its bus test claims the daemon's service name: on a private bus, never the
+# user's session bus (where it would compete with a running launcher).
+find_program(DBUS_RUN_SESSION dbus-run-session)
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_standalone_privatebus COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:test_standalone>)
+    set_tests_properties(test_standalone_privatebus PROPERTIES ENVIRONMENT "APPGRID_TEST_PRIVATE_BUS=1")
+endif()
 
 # The daemon's command line and settings autosave, also daemon-only.
 ecm_add_test(test_standaloneoptions.cpp
