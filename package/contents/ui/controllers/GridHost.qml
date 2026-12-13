@@ -29,8 +29,9 @@ QtObject {
     // keyboard index count the same list.
     readonly property RecentAppsModel recentApps: RecentAppsModel {
         launchState: host.launchState
-        // The row shows one line of the grid's width.
-        limit: host.columns
+        // A chosen number; 0 (as many as fit) keeps them all, and the row
+        // shows what fits (RecentAppsHeader).
+        limit: host.recentAppsCount
     }
     // The DragSource of the launcher's own drags; null disables dragging.
     property var dragSource: null
@@ -40,6 +41,8 @@ QtObject {
     property var cellStyle: null
     // Columns of a grid that doesn't fit its own.
     property int columns: 5
+    // How many recents the row shows; 0: as many as fit (#216).
+    property int recentAppsCount: 0
 
     // --- What the grids ask for ---
 

@@ -170,6 +170,20 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.showRecentApps }
         onToggled: root.configuration.showRecentApps = checked
     }
+    // 0 = as many as fit the row; more than fit and the row scrolls (#216).
+    QQC2.SpinBox {
+        id: recentAppsCount
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Recently used shown:")
+        enabled: showRecentApps.checked && showRecentApps.enabled
+        from: 0; to: 30
+        textFromValue: (value, locale) => value === 0
+                       ? i18ndc("dev.xarbit.appgrid", "@item:inrange as many recent apps as fit the row", "Automatic")
+                       : Number(value).toLocaleString(locale, "f", 0)
+        valueFromText: (text, locale) => text === i18ndc("dev.xarbit.appgrid", "@item:inrange as many recent apps as fit the row", "Automatic")
+                       ? 0 : Number.fromLocaleString(locale, text)
+        value: { void root.revision; return root.configuration.recentAppsCount }
+        onValueModified: root.configuration.recentAppsCount = value
+    }
     QQC2.CheckBox {
         id: useSystemCategories
         text: i18nd("dev.xarbit.appgrid", "Use system categories (supports KDE Menu Editor)")

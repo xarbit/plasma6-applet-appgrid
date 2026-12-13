@@ -229,6 +229,7 @@ Item {
         searchField: searchBar.field
         cellStyle: look
         columns: config.gridColumns
+        recentAppsCount: config.recentAppsCount
         onLaunchAppRequested: index => launcher.launchApp(index)
         onLaunchRequested: storageId => launcher.launchAppByStorageId(storageId)
         onBulkLaunchRequested: sids => launcher.requestBulkLaunch(sids)

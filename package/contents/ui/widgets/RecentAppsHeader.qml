@@ -2,7 +2,11 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Recently used apps header for the app grid view.
+    Recently used apps header for the app grid view: one row of the recents,
+    most recent first (#216). With no number chosen it shows as many as fit
+    its width; with one it shows that many, and when they do not fit the row
+    scrolls sideways - arrows at its edges, a sideways wheel or swipe, and it
+    follows the keyboard cursor. A vertical wheel over it scrolls the grid.
 */
 
 pragma ComponentBehavior: Bound
@@ -10,6 +14,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import dev.xarbit.appgrid.models
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
 import "../js/constants.js" as Const
@@ -26,6 +31,20 @@ Column {
     // How the cells draw (CellStyle).
     required property CellStyle cellStyle
     property int currentRecentIndex: -1
+    // The number of recents chosen in the settings; 0: as many as fit.
+    property int chosenCount: 0
+
+    // How many cells fit the row, and the recents the cursor and the
+    // selection can reach: what fits, or the chosen number (scrolling).
+    readonly property int fitCount: Math.max(1, Math.floor(width / cellWidth))
+    readonly property int reachableCount: chosenCount > 0 ? recentRow.count : Math.min(recentRow.count, fitCount)
+    readonly property bool scrollable: chosenCount > 0 && recentRow.count > fitCount
+    // The recent at the row's leading edge: what is shown above grid column 0.
+    readonly property int firstVisibleIndex: {
+        void recentRow.contentX
+        const edge = recentRow.effectiveLayoutDirection === Qt.RightToLeft ? recentRow.width - 1 : 1
+        return Math.max(0, recentRow.indexAt(recentRow.contentX + edge, recentRow.height / 2))
+    }
     property bool gridHasFocus: false
     property bool favoritesActive: false
     property bool hideBottomLabel: false
@@ -64,11 +83,54 @@ Column {
         text: i18nd("dev.xarbit.appgrid", "Recently Used")
     }
 
-    Flow {
-        width: parent.width
+    // Page forward (1) or back (-1) by what fits, less one so the edge cell
+    // stays in view.
+    function _page(direction) {
+        const step = Math.max(1, recentHeader.fitCount - 1)
+        const target = Math.max(0, Math.min(recentRow.count - 1, recentHeader.firstVisibleIndex + direction * step))
+        recentRow.positionViewAtIndex(target, ListView.Beginning)
+    }
 
-        Repeater {
-            model: recentHeader.recentApps
+    function _scrollBy(pixels) {
+        const minX = recentRow.originX
+        const maxX = recentRow.originX + Math.max(0, recentRow.contentWidth - recentRow.width)
+        recentRow.contentX = Math.max(minX, Math.min(maxX, recentRow.contentX + pixels))
+    }
+
+    onCurrentRecentIndexChanged: if (currentRecentIndex >= 0) recentRow.positionViewAtIndex(currentRecentIndex, ListView.Contain)
+
+    Item {
+        width: parent.width
+        height: recentHeader.cellHeight
+
+    ListView {
+        id: recentRow
+        objectName: "recentRow"
+        anchors.fill: parent
+        orientation: ListView.Horizontal
+        clip: true
+        model: recentHeader.recentApps
+        // Swipe and drag-scroll only when there is more than fits; as many as
+        // fit (automatic) never scrolls.
+        interactive: recentHeader.scrollable
+        boundsBehavior: Flickable.StopAtBounds
+
+        Behavior on contentX {
+            enabled: Kirigami.Units.longDuration > 0 && !recentRow.moving
+            NumberAnimation {
+                duration: Kirigami.Units.longDuration
+                easing.type: Easing.OutCubic
+            }
+        }
+
+        // Only a sideways wheel (a touchpad, or Shift with a wheel) scrolls the
+        // row; a vertical one is left to the grid.
+        WheelHandler {
+            enabled: recentHeader.scrollable
+            orientation: Qt.Horizontal
+            onWheel: wheel => recentHeader._scrollBy(-(wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x / 2))
+        }
+
             delegate: Item {
                 id: recentDelegate
                 required property int index
@@ -125,6 +187,28 @@ Column {
                     function onShakeAll() { recentIcon.shake() }
                 }
             }
+    }
+
+        // Beside the row, not in it: a ListView's children scroll with it.
+        PlasmaComponents.ToolButton {
+            objectName: "recentScrollLeft"
+            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+            visible: recentHeader.scrollable && (recentRow.effectiveLayoutDirection === Qt.RightToLeft ? !recentRow.atXEnd : !recentRow.atXBeginning)
+            icon.name: "arrow-left"
+            focusPolicy: Qt.NoFocus
+            z: 1
+            onClicked: recentHeader._page(recentRow.effectiveLayoutDirection === Qt.RightToLeft ? 1 : -1)
+            Accessible.name: i18nd("dev.xarbit.appgrid", "Scroll recently used left")
+        }
+        PlasmaComponents.ToolButton {
+            objectName: "recentScrollRight"
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            visible: recentHeader.scrollable && (recentRow.effectiveLayoutDirection === Qt.RightToLeft ? !recentRow.atXBeginning : !recentRow.atXEnd)
+            icon.name: "arrow-right"
+            focusPolicy: Qt.NoFocus
+            z: 1
+            onClicked: recentHeader._page(recentRow.effectiveLayoutDirection === Qt.RightToLeft ? -1 : 1)
+            Accessible.name: i18nd("dev.xarbit.appgrid", "Scroll recently used right")
         }
     }
 

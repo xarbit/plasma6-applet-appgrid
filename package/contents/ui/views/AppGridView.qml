@@ -209,7 +209,8 @@ GridView {
 
     // Keyboard navigation index for recent items in header (-1 = not in recents)
     property int recentIndex: -1
-    readonly property int recentCount: showRecents ? host.recentApps.count : 0
+    // The recents the cursor and selection reach: what the row shows (#216).
+    readonly property int recentCount: showRecents && headerItem ? (headerItem as RecentAppsHeader).reachableCount : 0
 
     // -- Multi-select --
     // Multi-selection, enabled in the Favorites view (reorder/remove against
@@ -369,6 +370,7 @@ GridView {
         recentIndex: gridView.recentIndex
         gridIndex: gridView.currentIndex
         recentCount: gridView.recentCount
+        recentFirst: gridView.headerItem ? (gridView.headerItem as RecentAppsHeader).firstVisibleIndex : 0
         gridCount: gridView.count
         columns: gridView.effectiveColumns
         mirrored: gridView.effectiveLayoutDirection === Qt.RightToLeft
@@ -447,6 +449,7 @@ GridView {
         cellWidth: gridView.cellWidth
         cellHeight: gridView.cellHeight
         cellStyle: gridView.cellStyle
+        chosenCount: gridView.host.recentAppsCount
         currentRecentIndex: gridView.recentIndex
         gridHasFocus: gridView.activeFocus
         favoritesActive: gridView.favoritesActive

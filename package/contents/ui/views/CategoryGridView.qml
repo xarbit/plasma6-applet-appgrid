@@ -80,7 +80,8 @@ ListView {
     property int appIndex: -1
     property int recentIndex: -1
     readonly property int itemsPerRow: GridMetrics.columnsForWidth(width, cellWidth, 1)
-    readonly property int recentCount: showRecents ? categoryGrid.host.recentApps.count : 0
+    // The recents the cursor and selection reach: what the row shows (#216).
+    readonly property int recentCount: showRecents && headerItem ? (headerItem as RecentAppsHeader).reachableCount : 0
 
     // -- Multi-select --
     // Always active in this view (no favorites/non-favorites split): the
@@ -181,6 +182,7 @@ ListView {
         recentIndex: categoryGrid.recentIndex
         gridIndex: categoryGrid.appIndex
         recentCount: categoryGrid.recentCount
+        recentFirst: categoryGrid.headerItem ? (categoryGrid.headerItem as RecentAppsHeader).firstVisibleIndex : 0
         gridCount: categoryGrid.appCount
         columns: categoryGrid.itemsPerRow
         mirrored: categoryGrid.effectiveLayoutDirection === Qt.RightToLeft
@@ -260,6 +262,7 @@ ListView {
         cellWidth: categoryGrid.cellWidth
         cellHeight: categoryGrid.cellHeight
         cellStyle: categoryGrid.cellStyle
+        chosenCount: categoryGrid.host.recentAppsCount
         currentRecentIndex: categoryGrid.recentIndex
         gridHasFocus: categoryGrid.activeFocus
         favoritesActive: false

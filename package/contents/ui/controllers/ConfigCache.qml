@@ -54,6 +54,7 @@ QtObject {
     readonly property bool useSystemCategories: source.useSystemCategories
     readonly property int sortMode: source.sortMode
     readonly property bool showRecentApps: source.showRecentApps
+    readonly property int recentAppsCount: source.recentAppsCount || 0
     readonly property bool hideGridWhenEmpty: source.hideGridWhenEmpty
     readonly property bool startWithFavorites: source.startWithFavorites
 

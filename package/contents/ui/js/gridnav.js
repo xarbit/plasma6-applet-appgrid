@@ -20,41 +20,41 @@ function arrowMoveWithSelection(selection, multiSelectActive, event, moveFn, cur
         moveFn()
 }
 
-// Recents-row landing index when moving UP out of the grid's top row.
-// Keeps the column and drops onto the last (possibly ragged) recents row,
-// clamped so a short last row lands on its final cell rather than a gap.
-// Shared verbatim by both grids — the lastRow arithmetic is the off-by-one
-// surface, so it lives here under test.
-function recentsLandingFromGrid(currentIndex, recentCount, columns) {
-    const lastRow = Math.floor((recentCount - 1) / columns)
-    return Math.min(currentIndex + lastRow * columns, recentCount - 1)
+// The recents are one row, which may be scrolled: @p recentFirst is the
+// index of the recent at its left edge, so what sits above a grid column is
+// the recent recentFirst + column.
+
+// Recents landing index when moving UP out of the grid's top row: the recent
+// shown above the cell's column, clamped to the last recent.
+function recentsLandingFromGrid(column, recentCount, recentFirst) {
+    return Math.min(recentFirst + column, recentCount - 1)
 }
 
-// Grid landing index when moving DOWN out of the recents row into the grid.
-// Mirrors the recents column onto the grid's first row, clamped to the grid
-// so a wider recents row than grid still lands on a real cell.
-function gridLandingFromRecents(recentIndex, columns, gridCount) {
-    return Math.min(recentIndex % columns, gridCount - 1)
+// Grid landing index when moving DOWN out of the recents row: the column the
+// recent is shown above, clamped to the grid's columns and cells.
+function gridLandingFromRecents(recentIndex, recentFirst, columns, gridCount) {
+    return Math.min(Math.max(0, recentIndex - recentFirst), columns - 1, gridCount - 1)
 }
 
 // The cursor of a grid with an optional recents row above it, moved by one
 // arrow key. One rule for both grids:
 //   - with no cursor yet, any arrow but Up lands on the first cell (the
 //     recents row's when it shows); Up returns to the search field;
-//   - Up from the top row (of the recents, or of the grid without recents)
+//   - Up from the recents row, or from the grid's top row without recents,
 //     returns to the search field;
 //   - Up and Down cross between the recents row and the grid, keeping the
-//     column (recentsLandingFromGrid / gridLandingFromRecents);
+//     column as shown (recentsLandingFromGrid / gridLandingFromRecents);
 //   - Left and Right stay within their row set, swapped in a right-to-left
 //     layout; a move past an edge stays put.
 // @p cursor is { recent, grid } (-1 = not there), @p key one of Qt.Key_Up /
 // Down / Left / Right, @p geometry { recentCount, gridCount, columns,
-// mirrored }. Returns the new { recent, grid, exit }, exit true when the
+// mirrored, recentFirst (0 when not given) }. Returns the new { recent, grid, exit }, exit true when the
 // key leaves the grid for the search field.
 function moveCursor(cursor, key, geometry) {
     const recentCount = geometry.recentCount
     const gridCount = geometry.gridCount
     const columns = Math.max(1, geometry.columns)
+    const recentFirst = Math.max(0, geometry.recentFirst || 0)
     let recent = cursor.recent
     let grid = cursor.grid
     const result = (r, g) => ({ recent: r, grid: g, exit: false })
@@ -86,7 +86,7 @@ function moveCursor(cursor, key, geometry) {
 
     if (key === Qt.Key_Up) {
         if (recent >= 0)
-            return recent < columns ? exit : result(recent - columns, -1)
+            return exit
         if (vertical) {
             const target = vertical(grid, false)
             if (target >= 0)
@@ -95,16 +95,14 @@ function moveCursor(cursor, key, geometry) {
             return result(-1, grid - columns)
         }
         if (recentCount > 0)
-            return result(recentsLandingFromGrid(grid, recentCount, columns), -1)
+            return result(recentsLandingFromGrid(grid % columns, recentCount, recentFirst), -1)
         return exit
     }
 
     if (key === Qt.Key_Down) {
         if (recent >= 0) {
-            if (recent + columns < recentCount)
-                return result(recent + columns, -1)
             if (gridCount > 0)
-                return result(-1, gridLandingFromRecents(recent, columns, gridCount))
+                return result(-1, gridLandingFromRecents(recent, recentFirst, columns, gridCount))
             return result(recent, -1)
         }
         if (vertical) {

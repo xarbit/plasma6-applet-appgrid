@@ -22,6 +22,8 @@ QtObject {
     property int recentIndex: -1
     property int gridIndex: -1
     property int recentCount: 0
+    // The recent at the recents row's leading edge (it may be scrolled).
+    property int recentFirst: 0
     property int gridCount: 0
     property int columns: 1
     property bool mirrored: false
@@ -46,8 +48,8 @@ QtObject {
             return
         event.accepted = true
         const next = GridNav.moveCursor({ recent: recentIndex, grid: gridIndex }, event.key,
-            { recentCount: recentCount, gridCount: gridCount, columns: columns, mirrored: mirrored,
-              verticalTarget: verticalTarget })
+            { recentCount: recentCount, recentFirst: recentFirst, gridCount: gridCount, columns: columns,
+              mirrored: mirrored, verticalTarget: verticalTarget })
         if (next.exit) {
             exitRequested()
             return

@@ -150,6 +150,12 @@
       <label>Whether to show recently used applications at the top of the grid.</label>
       <default>true</default>
     </entry>
+    <entry name="recentAppsCount" type="Int">
+      <label>How many recently used applications the row shows (#216): 0 shows as many as fit its width; a number shows that many, the row scrolling sideways when they do not fit.</label>
+      <default>0</default>
+      <min>0</min>
+      <max>30</max>
+    </entry>
     <entry name="iconSize" type="Int">
       <label>Icon size preset (0=Small, 1=Medium, 2=Large).</label>
       <default>2</default>
