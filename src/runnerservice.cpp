@@ -81,7 +81,10 @@ QString RunnerService::substitutionText(int row) const
     // expression" beats "run and close". Extend the list as other in-place
     // runners earn their place.
     const auto match = m_results->getQueryMatch(index);
-    if (!match.runner() || match.runner()->id() != QLatin1String("calculator")) {
+    // The runners whose result goes back into the field (B7-MI: named, so
+    // the next one is a list entry).
+    static const QStringList inPlaceRunners{QStringLiteral("calculator")};
+    if (!match.runner() || !inPlaceRunners.contains(match.runner()->id())) {
         return {};
     }
     return match.text();

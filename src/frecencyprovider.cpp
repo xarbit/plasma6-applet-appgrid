@@ -13,6 +13,7 @@
 #include <PlasmaActivities/Stats/Query>
 #include <PlasmaActivities/Stats/ResultModel>
 #include <PlasmaActivities/Stats/Terms>
+#include <QTimer>
 
 #include <algorithm>
 
@@ -28,7 +29,11 @@ constexpr int kFrecencyLimit = 200;
 
 FrecencyProvider::FrecencyProvider(QObject *parent)
     : QObject(parent)
+    , m_rebuildTimer(new QTimer(this))
 {
+    m_rebuildTimer->setSingleShot(true);
+    m_rebuildTimer->setInterval(0);
+    connect(m_rebuildTimer, &QTimer::timeout, this, &FrecencyProvider::rebuildScores);
 }
 
 FrecencyProvider::~FrecencyProvider() = default;
@@ -50,10 +55,13 @@ void FrecencyProvider::setEnabled(bool enabled)
         | KASTerms::Activity::any() | KASTerms::Url::startsWith(AppUrl::Scheme) | KASTerms::Limit(kFrecencyLimit);
 
     m_model = new KAStats::ResultModel(query, this);
-    connect(m_model, &QAbstractItemModel::modelReset, this, &FrecencyProvider::rebuildScores);
-    connect(m_model, &QAbstractItemModel::rowsInserted, this, &FrecencyProvider::rebuildScores);
-    connect(m_model, &QAbstractItemModel::rowsRemoved, this, &FrecencyProvider::rebuildScores);
-    connect(m_model, &QAbstractItemModel::dataChanged, this, &FrecencyProvider::rebuildScores);
+    const auto schedule = [this]() {
+        m_rebuildTimer->start();
+    };
+    connect(m_model, &QAbstractItemModel::modelReset, this, schedule);
+    connect(m_model, &QAbstractItemModel::rowsInserted, this, schedule);
+    connect(m_model, &QAbstractItemModel::rowsRemoved, this, schedule);
+    connect(m_model, &QAbstractItemModel::dataChanged, this, schedule);
     rebuildScores();
 }
 

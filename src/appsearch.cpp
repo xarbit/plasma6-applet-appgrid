@@ -16,13 +16,23 @@
 
 namespace AppSearch
 {
+namespace
+{
+// Compiled once, not per row on every keystroke (review 2026-12-13, B3-MI).
+const QRegularExpression &whitespace()
+{
+    static const QRegularExpression re(QStringLiteral("\\s+"));
+    return re;
+}
+}
+
 Query Query::of(const QString &text)
 {
     Query query;
     query.text = text;
     query.trimmed = text.trimmed();
     query.folded = query.trimmed.toCaseFolded();
-    query.words = query.folded.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    query.words = query.folded.split(whitespace(), Qt::SkipEmptyParts);
     for (const QString &word : std::as_const(query.words)) {
         query.wordsSingular.append(SearchRanking::singularize(word));
     }
@@ -79,7 +89,7 @@ int relevance(const QModelIndex &index, const QString &query)
     }
     // Several words the filter found apart ("kate editor"): every word must
     // match, so the row ranks by its weakest word.
-    const QStringList words = query.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    const QStringList words = query.split(whitespace(), Qt::SkipEmptyParts);
     if (words.size() < 2) {
         return whole;
     }

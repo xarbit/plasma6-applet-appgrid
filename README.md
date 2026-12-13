@@ -81,14 +81,6 @@ Full docs live on the website: **[appgrid.xarbit.dev/docs](https://appgrid.xarbi
 
 ---
 
-## Credits
-
-- **Jason Scurtu** — author
-
-This project is developed with [Claude Code](https://claude.com/product/claude-code) as an AI pair programmer. Context-engineered and reviewed, not vibe-coded — but if AI-assisted code gives you the ick, this might not be the launcher for you.
-
----
-
 ## Acknowledgments
 
 AppGrid stands on the work of the KDE community.
