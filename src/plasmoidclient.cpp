@@ -92,6 +92,11 @@ void PlasmoidClient::requestButtonAppearance()
         if (reply.isValid()) {
             m_buttonAppearance = reply.value();
             Q_EMIT buttonAppearanceChanged();
+        } else if (reply.error().type() == QDBusError::UnknownObject) {
+            // The target widget is gone (removed from its panel) while another
+            // one keeps the service name: no button to edit (review
+            // 2026-12-13, D4-MI).
+            setButtonTargetId(QString());
         }
         call->deleteLater();
     });

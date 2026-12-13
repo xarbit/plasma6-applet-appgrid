@@ -7,9 +7,11 @@
     D-Bus side needs a center plasmoid on the bus and is not exercised.
 */
 
+#include "appgridconstants.h"
 #include "appgridfiles.h"
 #include "plasmoidclient.h"
 
+#include <QDBusConnection>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -72,6 +74,26 @@ private Q_SLOTS:
             {QStringLiteral("gridColumns"), QStringLiteral("9")},
         });
         QCOMPARE(accepted.keys(), (QStringList{QStringLiteral("menuLabel"), QStringLiteral("useCustomButtonImage")}));
+    }
+
+    // The target widget removed while another keeps the service name: the
+    // first fetch finds no object there and drops the target (D4-MI).
+    void aVanishedTargetIsDropped()
+    {
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
+        }
+        auto other = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("other-widget"));
+        QVERIFY(other.registerService(AppGrid::PlasmoidDbus::Service));
+        PlasmoidClient client;
+        client.setButtonTargetId(QStringLiteral("99"));
+        QVERIFY(client.canConfigureButton());
+        QSignalSpy changed(&client, &PlasmoidClient::buttonTargetChanged);
+        client.requestButtonAppearance();
+        QTRY_COMPARE(changed.count(), 1);
+        QVERIFY(!client.canConfigureButton());
+        other.unregisterService(AppGrid::PlasmoidDbus::Service);
+        QDBusConnection::disconnectFromBus(QStringLiteral("other-widget"));
     }
 
     void noTargetFetchesNothing()
