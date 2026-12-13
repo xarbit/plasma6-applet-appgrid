@@ -32,6 +32,17 @@ struct Result {
 /** Read all sources and resolve the current default-app sets. */
 [[nodiscard]] Result resolve();
 
+/** The MIME type whose preferred app is the default of @p role - "browser",
+ *  "mail", "filemanager", as a preferred://<role> favourite names it (Kickoff
+ *  writes those) - or empty for another role ("terminal" has none: see
+ *  roleDefault()). */
+[[nodiscard]] QString mimeTypeForRole(const QString &role);
+
+/** The storage id of the user's default app for @p role (see
+ *  mimeTypeForRole(); "terminal" too), or empty when none is set or the role
+ *  is unknown. */
+[[nodiscard]] QString roleDefault(const QString &role);
+
 // The parts of resolve(), tested on their own.
 
 /** The default app of each MIME type named in the [Default Applications]

@@ -5,6 +5,8 @@
 
 #include "appresolver.h"
 
+#include "defaultappsresolver.h"
+
 #include "appactionid.h"
 #include "favoriteid.h"
 
@@ -40,6 +42,14 @@ Target resolve(const QString &id)
     }
     if (FavoriteId::isDocument(id)) {
         return resolveDocument(id);
+    }
+    // preferred://<role> - Kickoff's spelling of "the user's browser" (and
+    // mail, file manager, terminal) - stands for that role's default app,
+    // whichever it is now (review 2026-12-13, A2-DS).
+    static const QLatin1String kPreferred("preferred://");
+    if (id.startsWith(kPreferred)) {
+        const QString storageId = DefaultAppsResolver::roleDefault(id.mid(kPreferred.size()));
+        return storageId.isEmpty() ? Target{} : resolve(storageId);
     }
 
     const AppActionId::Parsed parsed = AppActionId::parse(id);

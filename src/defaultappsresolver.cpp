@@ -83,6 +83,33 @@ QSet<QString> resolvePreferredRoles()
 }
 }
 
+QString DefaultAppsResolver::mimeTypeForRole(const QString &role)
+{
+    if (role == QLatin1String("browser")) {
+        return QStringLiteral("x-scheme-handler/https");
+    }
+    if (role == QLatin1String("mail")) {
+        return QStringLiteral("x-scheme-handler/mailto");
+    }
+    if (role == QLatin1String("filemanager")) {
+        return QStringLiteral("inode/directory");
+    }
+    return {};
+}
+
+QString DefaultAppsResolver::roleDefault(const QString &role)
+{
+    if (role == QLatin1String("terminal")) {
+        return resolvePreferredTerminal();
+    }
+    const QString mime = mimeTypeForRole(role);
+    if (mime.isEmpty()) {
+        return {};
+    }
+    const auto service = KApplicationTrader::preferredService(mime);
+    return service ? service->storageId() : QString();
+}
+
 DefaultAppsResolver::Result DefaultAppsResolver::resolve()
 {
     Result out;

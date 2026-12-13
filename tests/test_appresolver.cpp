@@ -11,6 +11,7 @@
 */
 
 #include "appresolver.h"
+#include "defaultappsresolver.h"
 
 #include <QFile>
 #include <QTemporaryDir>
@@ -36,6 +37,25 @@ private Q_SLOTS:
         QVERIFY(target.isValid());
         QCOMPARE(target.name, QStringLiteral("notes.txt"));
         QCOMPARE(target.icon, QStringLiteral("text-plain"));
+    }
+
+    // preferred://<role> (Kickoff's default favourites) names the role's
+    // default app; an unknown role, or one with no default set, is nothing
+    // (review 2026-12-13, A2-DS).
+    void aPreferredRoleNamesItsDefault()
+    {
+        QCOMPARE(DefaultAppsResolver::mimeTypeForRole(QStringLiteral("browser")), QStringLiteral("x-scheme-handler/https"));
+        QCOMPARE(DefaultAppsResolver::mimeTypeForRole(QStringLiteral("mail")), QStringLiteral("x-scheme-handler/mailto"));
+        QCOMPARE(DefaultAppsResolver::mimeTypeForRole(QStringLiteral("filemanager")), QStringLiteral("inode/directory"));
+        QVERIFY(DefaultAppsResolver::mimeTypeForRole(QStringLiteral("nonsense")).isEmpty());
+        QVERIFY(!AppResolver::resolve(QStringLiteral("preferred://nonsense")).isValid());
+        // Whatever this machine's browser is, the favourite resolves to it.
+        const QString browser = DefaultAppsResolver::roleDefault(QStringLiteral("browser"));
+        const AppResolver::Target target = AppResolver::resolve(QStringLiteral("preferred://browser"));
+        QCOMPARE(target.isValid(), !browser.isEmpty());
+        if (target.service) {
+            QCOMPARE(target.service->storageId(), browser);
+        }
     }
 
     void aFifoDoesNotBlock()
