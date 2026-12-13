@@ -164,6 +164,7 @@ private Q_SLOTS:
         QTest::newRow("trailing junk")      << "1.8.0; rm -rf /"     << false;
         QTest::newRow("format string bait") << "1.8.0%s%n"           << false;
         QTest::newRow("newline injection")  << "1.8.0\nMallory"      << false;
+        QTest::newRow("trailing newline")   << "1.8.0\n"             << false;
         QTest::newRow("oversize")           << QString(200, QLatin1Char('1')) << false;
         QTest::newRow("five segments")      << "1.2.3.4.5"           << false;
         QTest::newRow("negative")           << "-1.0.0"              << false;

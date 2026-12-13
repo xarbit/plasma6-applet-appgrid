@@ -141,7 +141,9 @@ bool UpdateChecker::isValidVersionString(const QString &v)
     if (v.isEmpty() || v.size() > 64) {
         return false;
     }
-    static const QRegularExpression re(QStringLiteral("^v?\\d+(\\.\\d+){0,3}(-[0-9A-Za-z.\\-]+)?(\\+[0-9A-Za-z.\\-]+)?$"));
+    // Anchored over the whole string: a plain "$" also matches before a
+    // final newline (port of main f6d3fa2).
+    static const QRegularExpression re(QRegularExpression::anchoredPattern(QStringLiteral("v?\\d+(\\.\\d+){0,3}(-[0-9A-Za-z.\\-]+)?(\\+[0-9A-Za-z.\\-]+)?")));
     return re.match(v).hasMatch();
 }
 
