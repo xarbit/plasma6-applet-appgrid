@@ -238,9 +238,13 @@ Item {
                 const sid = contextMenu.popupStorageId
                 if (!sid) return
                 const prefixed = FavoriteId.toPrefixed(sid)
-                if (contextMenu.sharedFavoritesModel.isFavorite(prefixed))
+                // Do what the row said when shown, not a toggle of what is
+                // true now: favourited meanwhile in another launcher, "Add"
+                // removed it (port of main c1f39df).
+                const now = contextMenu.sharedFavoritesModel.isFavorite(prefixed)
+                if (contextMenu.popupIsFavorite && now)
                     contextMenu.sharedFavoritesModel.removeFavorite(prefixed)
-                else
+                else if (!contextMenu.popupIsFavorite && !now)
                     contextMenu.sharedFavoritesModel.addFavorite(prefixed)
             }
         }

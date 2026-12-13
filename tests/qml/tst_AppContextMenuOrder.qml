@@ -76,4 +76,33 @@ TestCase {
                 shown.push(menu.itemAt(i).text)
         verify(shown.indexOf("Pin to Task Manager") < 0 && shown.indexOf("Add to Desktop") < 0, shown.join(" | "))
     }
+
+    // The favourite row does what it said when shown: favourited meanwhile
+    // elsewhere, "Add to Favorites" never removes it (port of main c1f39df).
+    QtObject {
+        id: favStub
+        property var stored: []
+        property var calls: []
+        function isFavorite(id) { return stored.indexOf(id) >= 0 }
+        function addFavorite(id) { calls = calls.concat(["add " + id]); stored = stored.concat([id]) }
+        function removeFavorite(id) { calls = calls.concat(["remove " + id]); stored = stored.filter(s => s !== id) }
+    }
+    function test_theFavoriteRowDoesWhatItSaid() {
+        const m = createTemporaryObject(menuComp, testCase.parent, { sharedFavoritesModel: favStub })
+        favStub.stored = []
+        favStub.calls = []
+        m.showForApp("a", "/x/a.desktop", [], true)
+        tryCompare(m, "popupStorageId", "a")
+        verify(!m.popupIsFavorite)
+        favStub.stored = ["applications:a"] // another launcher favourited it
+        const menu = singleMenu(m)
+        let row = null
+        for (let i = 0; i < menu.count; ++i)
+            if (menu.itemAt(i).text === "Add to Favorites")
+                row = menu.itemAt(i)
+        verify(row, "the Add row")
+        row.clicked()
+        compare(favStub.calls.length, 0, "nothing removed")
+        verify(favStub.isFavorite("applications:a"))
+    }
 }
