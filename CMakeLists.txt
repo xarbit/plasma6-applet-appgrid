@@ -519,6 +519,12 @@ add_executable(appgrid ${APPGRID_STANDALONE_SOURCES})
 # KF6::ConfigGui supplies KConfigSkeleton (the generated AppGridConfig base);
 # Widgets gives the KDE platform style and palette (QApplication).
 target_link_libraries(appgrid PRIVATE appgrid_core KF6::ConfigGui Qt6::Widgets KF6::I18nQml)
+# KIOWidgets is linked for one side effect: loading it registers the job UI
+# delegate factory, so a failed launch shows KIO's error dialog. No symbol of
+# it is called, so a distribution's -Wl,--as-needed (Arch's makepkg default)
+# dropped it, and launches failed in silence (review 2026-12-13, G1-GLM). Keep
+# every library this executable is linked against.
+target_link_options(appgrid PRIVATE "LINKER:--no-as-needed")
 appgrid_strict_warnings(appgrid)
 
 # Bundle the shared QML the same way the applet does, but under a private prefix
