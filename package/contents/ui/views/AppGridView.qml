@@ -5,6 +5,8 @@
     Icon grid view for applications with hover shake animation.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
@@ -291,7 +293,7 @@ GridView {
         const want = {}
         for (const s of sids) if (s) want[s] = true
         for (let i = 0; i < count; ++i) {
-            const it = itemAtIndex(i)
+            const it = itemAtIndex(i) as AppGridCell
             if (it && want[it._sid])
                 it.bounceFeedback()
         }
@@ -468,7 +470,7 @@ GridView {
 
         Connections {
             target: gridView
-            function onShakeAllIcons() { gridView.headerItem.shakeAll() }
+            function onShakeAllIcons() { (gridView.headerItem as RecentAppsHeader).shakeAll() }
         }
     }
 

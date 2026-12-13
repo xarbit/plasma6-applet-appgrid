@@ -32,7 +32,9 @@ DropArea {
     // The owning GridView. We read its dragSource, sharedFavoritesModel,
     // favoritesActive flag, findFavoriteRow() helper, plus the standard
     // GridView geometry/animation properties.
-    required property GridView grid
+    // The AppGridView it serves. var, not the type: views imports widgets,
+    // so naming AppGridView here would make the imports circular.
+    required property var grid
 
     // EdgeAutoScroller instance scrolling the same grid; we defer reorder
     // ticks while it's running so the displaced delegates aren't disturbed.
@@ -84,7 +86,7 @@ DropArea {
     //   1 fold   — over the icon (or anywhere on a folder cell) → merge
     //   2 reorder — moved past the icon along the travel direction → swap live
     function _dragZone(pos, targetIdx, sourceIdx) {
-        const t = grid.itemAtIndex(targetIdx)
+        const t = grid.itemAtIndex(targetIdx) as AppGridCell
         if (!t)
             return 0
         const fr = t.foldRect

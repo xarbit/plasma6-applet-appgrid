@@ -20,6 +20,8 @@
                         (vs. an external drag like a .desktop from Dolphin).
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import org.kde.kirigami as Kirigami
 
@@ -33,7 +35,9 @@ Item {
     // `sourceItem.gridRow` to drive the reorder. The reference can become
     // null mid-drag (delegate recycling when the model swaps tabs), so the
     // identity bits are cached separately below.
-    property Item sourceItem: null
+    // var, not Item: an AppIconDelegate or a FolderCell, which share gridRow
+    // but no type; gridRow is read live (a reorder moves it).
+    property var sourceItem: null
 
     // Cached at beginDrag() so the drop handler can still identify what was
     // being dragged after the source delegate is gone.
@@ -107,12 +111,13 @@ Item {
         Repeater {
             model: Math.min(stackComposite.icons.length, 3)
             delegate: Kirigami.Icon {
+                id: stackIcon
                 required property int index
                 x: index * 8
                 y: index * 8
                 width: 48
                 height: 48
-                source: stackComposite.icons[index] || Const.DEFAULT_ICON
+                source: stackComposite.icons[stackIcon.index] || Const.DEFAULT_ICON
             }
         }
 

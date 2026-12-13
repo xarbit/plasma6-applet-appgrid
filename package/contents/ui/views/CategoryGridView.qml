@@ -9,6 +9,8 @@
     all categories via a flat index.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
@@ -28,22 +30,22 @@ ListView {
     // The panel this grid lives in (GridHost): the models and objects it reads,
     // and where its launches and menus go.
     required property GridHost host
-    readonly property var appsModel: host.appsModel
+    readonly property var appsModel: categoryGrid.host.appsModel
     // CategoryRowsModel from the controller: the apps grouped by category, as
     // rows. null leaves the view empty (e.g. tests without the C++ plugin).
     property var rowsModel: null
     // Columns of app cells per row; the cells take the view's width.
-    property int columns: host.columns
+    property int columns: categoryGrid.host.columns
     readonly property real cellWidth: Math.floor(width / columns)
     readonly property real cellHeight: GridMetrics.labelledCellHeight(cellStyle.iconSize,
         Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing, cellStyle.fontScale)
     // How the cells draw (CellStyle).
-    readonly property CellStyle cellStyle: host.cellStyle
+    readonly property CellStyle cellStyle: categoryGrid.host.cellStyle
     PlasmaComponents.ScrollBar.vertical: OverlayScrollBar { showScrollbars: categoryGrid.cellStyle.showScrollbars }
     property bool showRecents: false
-    readonly property Item searchField: host.searchField
+    readonly property Item searchField: categoryGrid.host.searchField
     // Shared with AppGridView so drag-out targets work from this view too.
-    readonly property DragSource dragSource: host.dragSource
+    readonly property DragSource dragSource: categoryGrid.host.dragSource
 
     signal shakeAllIcons()
 
@@ -78,7 +80,7 @@ ListView {
     property int appIndex: -1
     property int recentIndex: -1
     readonly property int itemsPerRow: GridMetrics.columnsForWidth(width, cellWidth, 1)
-    readonly property int recentCount: showRecents ? host.recentApps.count : 0
+    readonly property int recentCount: showRecents ? categoryGrid.host.recentApps.count : 0
 
     // -- Multi-select --
     // Always active in this view (no favorites/non-favorites split): the
@@ -203,12 +205,12 @@ ListView {
     Keys.onRightPressed: event => keyNav.handleArrow(event)
     function _launchCurrent() {
         if (recentIndex >= 0 && recentIndex < recentCount && appsModel)
-            host.launchRequested(host.recentApps.storageIdAt(recentIndex))
+            categoryGrid.host.launchRequested(categoryGrid.host.recentApps.storageIdAt(recentIndex))
         else if (appIndex >= 0 && appIndex < appCount)
-            host.launchAppRequested(rowsModel.proxyIndexAt(appIndex))
+            categoryGrid.host.launchAppRequested(rowsModel.proxyIndexAt(appIndex))
     }
     function activateCurrent() {
-        selection.activate(sids => host.bulkLaunchRequested(sids), _launchCurrent)
+        selection.activate(sids => categoryGrid.host.bulkLaunchRequested(sids), _launchCurrent)
     }
     Keys.onReturnPressed: activateCurrent()
     Keys.onEnterPressed: activateCurrent()
@@ -334,9 +336,9 @@ ListView {
 
                     required property int index
                     // The app in this cell; a short last row leaves the rest empty.
-                    readonly property var app: rowItem.apps[index]
+                    readonly property var app: rowItem.apps[cell.index]
                     readonly property var appData: app || ({})
-                    readonly property int flatIndex: rowItem.firstIndex + index
+                    readonly property int flatIndex: rowItem.firstIndex + cell.index
 
                     width: categoryGrid.cellWidth
                     height: categoryGrid.cellHeight
