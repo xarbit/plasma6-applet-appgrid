@@ -81,12 +81,22 @@ ScrollableColumn {
                     wrapMode: Text.NoWrap
                 }
                 PlasmaComponents.ToolButton {
+                    id: checkUpdatesButton
+                    // What the last press got back: "", "checking", "current"
+                    // or "failed" - a press always answers (review 2026-12-13,
+                    // D12-DS).
+                    property string answer: ""
                     visible: infoEntry.modelData.checkUpdates === true
                              && !!infoView.updateChecker
-                    icon.name: checkUpdatesBusy.running ? "view-refresh" : "system-software-update"
+                    icon.name: answer === "checking" ? "view-refresh"
+                             : answer === "failed" ? "dialog-warning"
+                             : "system-software-update"
                     text: infoView.updateChecker && infoView.updateChecker.hasUpdate === true
                           ? i18nd("dev.xarbit.appgrid", "Update %1 available",
                                   RichText.neutralize(infoView.updateChecker.latestVersion))
+                          : answer === "checking" ? i18nd("dev.xarbit.appgrid", "Checking…")
+                          : answer === "current" ? i18nd("dev.xarbit.appgrid", "AppGrid is up to date")
+                          : answer === "failed" ? i18nd("dev.xarbit.appgrid", "Could not check for updates")
                           : i18nd("dev.xarbit.appgrid", "Check for updates")
                     display: PlasmaComponents.AbstractButton.TextBesideIcon
                     PlasmaComponents.ToolTip.text: infoView.updateChecker && infoView.updateChecker.hasUpdate === true
@@ -101,14 +111,24 @@ ScrollableColumn {
                         if (!infoView.updateChecker) return
                         if (infoView.updateChecker.hasUpdate === true) {
                             infoView.updateChecker.openReleasePage()
-                        } else {
+                        } else if (checkUpdatesButton.answer !== "checking") {
+                            checkUpdatesButton.answer = "checking"
                             infoView.updateChecker.checkNow()
-                            checkUpdatesBusy.restart()
+                        }
+                    }
+                    Connections {
+                        target: infoView.updateChecker
+                        function onCheckFinished(ok) {
+                            if (checkUpdatesButton.answer !== "checking")
+                                return
+                            checkUpdatesButton.answer = ok ? "current" : "failed"
+                            answerShown.restart()
                         }
                     }
                     Timer {
-                        id: checkUpdatesBusy
-                        interval: 2000
+                        id: answerShown
+                        interval: 5000
+                        onTriggered: checkUpdatesButton.answer = ""
                     }
                 }
             }

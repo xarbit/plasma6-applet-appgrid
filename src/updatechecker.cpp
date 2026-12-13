@@ -252,6 +252,7 @@ void UpdateChecker::runCheck(bool force)
             if (m_hasUpdate != wasAvailable) {
                 Q_EMIT hasUpdateChanged();
             }
+            Q_EMIT checkFinished(true);
             return;
         }
     }
@@ -307,8 +308,9 @@ void UpdateChecker::runCheck(bool force)
         }
     });
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        handleReply(reply);
+        const bool ok = handleReply(reply);
         m_replyInFlight = false;
+        Q_EMIT checkFinished(ok);
     });
 }
 
@@ -382,7 +384,7 @@ UpdateChecker::ManifestResult UpdateChecker::parseManifest(const QByteArray &byt
     return result;
 }
 
-void UpdateChecker::handleReply(QNetworkReply *reply)
+bool UpdateChecker::handleReply(QNetworkReply *reply)
 {
     reply->deleteLater();
     m_lastCheck = QDateTime::currentDateTimeUtc();
@@ -397,19 +399,19 @@ void UpdateChecker::handleReply(QNetworkReply *reply)
 
     if (status == kHttpNotModified) {
         saveState();
-        return;
+        return true;
     }
 
     if (reply->error() != QNetworkReply::NoError || status != kHttpOk) {
         qCWarning(APPGRID, "update check: %s (HTTP %d)", qPrintable(reply->errorString()), status);
         saveState();
-        return;
+        return false;
     }
 
     const auto manifest = parseManifest(reply->readAll());
     if (!manifest.valid) {
         saveState();
-        return;
+        return false;
     }
 
     // Pick which advertised version to surface to the user (see chooseRelease).
@@ -434,6 +436,7 @@ void UpdateChecker::handleReply(QNetworkReply *reply)
     }
 
     saveState();
+    return true;
 }
 
 void UpdateChecker::loadState()

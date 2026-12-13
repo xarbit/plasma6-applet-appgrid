@@ -83,10 +83,16 @@ Q_SIGNALS:
     void latestVersionChanged();
     void releaseUrlChanged();
     void enabledChanged();
+    /** A check ended: @p ok when the answer is known (fresh, unchanged or
+     *  read from the cache another process just wrote), false when it
+     *  failed. What a "Check for updates" press waits for (review
+     *  2026-12-13, D12-DS). */
+    void checkFinished(bool ok);
 
 private:
     void runCheck(bool force);
-    void handleReply(class QNetworkReply *reply);
+    // False when the check failed (network, HTTP, a malformed manifest).
+    [[nodiscard]] bool handleReply(class QNetworkReply *reply);
     void loadState();
     void saveState();
 

@@ -208,6 +208,23 @@ private Q_SLOTS:
         QVERIFY(uc.hasUpdate());
     }
 
+    // A check answered from a cache another process just wrote still answers
+    // the press: checkFinished(true), the cached result loaded (D12-DS).
+    void checkNowAnswersFromAFreshCache()
+    {
+        UpdateChecker uc(QStringLiteral("1.0.0"));
+        writeCacheFile(QJsonObject{
+            {QStringLiteral("latestVersion"), QStringLiteral("1.8.0")},
+            {QStringLiteral("releaseUrl"), QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
+            {QStringLiteral("lastCheck"), QStringLiteral("2026-01-01T00:00:00Z")},
+        });
+        QSignalSpy finished(&uc, &UpdateChecker::checkFinished);
+        uc.checkNow();
+        QCOMPARE(finished.count(), 1);
+        QCOMPARE(finished.first().at(0).toBool(), true);
+        QVERIFY(uc.hasUpdate());
+    }
+
     // plasmashell and the appgrid daemon read the same cache: what one wrote,
     // the other loads, whatever the process is called.
     void cacheIsSharedAcrossProcesses()
