@@ -12,6 +12,7 @@
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -27,6 +28,8 @@ private Q_SLOTS:
     void methodsEmitSignals_data();
     void methodsEmitSignals();
     void versionIsBuildVersion();
+    void methodNamesAreUnique();
+    void forVariantsCarryThePlasmoidId();
 };
 
 void TestAppGridStandalone::methodsEmitSignals_data()
@@ -53,6 +56,42 @@ void TestAppGridStandalone::methodsEmitSignals()
     QVERIFY(spy.isValid());
     QVERIFY(QMetaObject::invokeMethod(adaptor, method.constData()));
     QCOMPARE(spy.count(), 1);
+}
+
+// The introspection format needs unique method names: gdbus, busctl and
+// Python key methods by name, so an overload hid one of the two.
+void TestAppGridStandalone::methodNamesAreUnique()
+{
+    AppGridStandalone standalone;
+    auto *adaptor = new StandaloneAdaptor(&standalone);
+    const QMetaObject *meta = adaptor->metaObject();
+    const int at = meta->indexOfClassInfo("D-Bus Introspection");
+    QVERIFY(at >= 0);
+    const QString xml = QString::fromUtf8(meta->classInfo(at).value());
+    QStringList names;
+    static const QRegularExpression method(QStringLiteral("<method name=\"([^\"]+)\""));
+    for (auto it = method.globalMatch(xml); it.hasNext();) {
+        names.append(it.next().captured(1));
+    }
+    QVERIFY(names.contains(QStringLiteral("ToggleFor")));
+    QStringList unique = names;
+    unique.removeDuplicates();
+    QCOMPARE(names, unique);
+}
+
+void TestAppGridStandalone::forVariantsCarryThePlasmoidId()
+{
+    AppGridStandalone standalone;
+    auto *adaptor = new StandaloneAdaptor(&standalone);
+    QSignalSpy toggles(&standalone, &AppGridStandalone::toggleRequested);
+    QSignalSpy compacts(&standalone, &AppGridStandalone::toggleCompactRequested);
+    QSignalSpy configures(&standalone, &AppGridStandalone::configureRequested);
+    QVERIFY(QMetaObject::invokeMethod(adaptor, "ToggleFor", Q_ARG(QString, QStringLiteral("5"))));
+    QVERIFY(QMetaObject::invokeMethod(adaptor, "ToggleCompactFor", Q_ARG(QString, QStringLiteral("6"))));
+    QVERIFY(QMetaObject::invokeMethod(adaptor, "ConfigureFor", Q_ARG(QString, QStringLiteral("7"))));
+    QCOMPARE(toggles.at(0).at(0).toString(), QStringLiteral("5"));
+    QCOMPARE(compacts.at(0).at(0).toString(), QStringLiteral("6"));
+    QCOMPARE(configures.at(0).at(0).toString(), QStringLiteral("7"));
 }
 
 void TestAppGridStandalone::versionIsBuildVersion()
@@ -96,8 +135,8 @@ void TestAppGridStandalone::requestsHeldUntilReleased()
     QSignalSpy toggles(&standalone, &AppGridStandalone::toggleRequested);
     QSignalSpy configures(&standalone, &AppGridStandalone::configureRequested);
     standalone.holdRequests();
-    standalone.Toggle(QStringLiteral("7"));
-    standalone.Configure(QStringLiteral("8"));
+    standalone.ToggleFor(QStringLiteral("7"));
+    standalone.ConfigureFor(QStringLiteral("8"));
     QCOMPARE(toggles.count(), 0);
     QCOMPARE(configures.count(), 0);
 
@@ -106,7 +145,7 @@ void TestAppGridStandalone::requestsHeldUntilReleased()
     QCOMPARE(toggles.at(0).at(0).toString(), QStringLiteral("7"));
     QCOMPARE(configures.count(), 1);
 
-    standalone.Toggle(QString()); // released: straight through
+    standalone.Toggle(); // released: straight through
     QCOMPARE(toggles.count(), 2);
 }
 

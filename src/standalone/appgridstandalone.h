@@ -62,11 +62,24 @@ public:
     void Hide();
     /** @p plasmoidId — the center plasmoid that owns this launcher session
      *  (empty for a terminal launch), so the settings button rows edit it. */
-    void Toggle(const QString &plasmoidId = QString());
-    void ToggleCompact(const QString &plasmoidId = QString());
+    void ToggleFor(const QString &plasmoidId);
+    void ToggleCompactFor(const QString &plasmoidId);
     /** Open the settings window from a specific center plasmoid's "Configure
      *  Launcher" (@p plasmoidId; empty clears the owner). */
-    void Configure(const QString &plasmoidId = QString());
+    void ConfigureFor(const QString &plasmoidId);
+    // The same without an owner plasmoid (scripts, a terminal).
+    void Toggle()
+    {
+        ToggleFor(QString());
+    }
+    void ToggleCompact()
+    {
+        ToggleCompactFor(QString());
+    }
+    void Configure()
+    {
+        ConfigureFor(QString());
+    }
     /** Build version of this daemon — the plasmoid compares it against the
      *  installed build to detect a stale daemon left over from an upgrade. */
     [[nodiscard]] QString Version() const;

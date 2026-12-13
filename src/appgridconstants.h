@@ -39,8 +39,9 @@ inline constexpr int CallTimeoutMs = 1000;
 inline constexpr int OpenPathTimeoutMs = 250;
 // Methods of dev.xarbit.appgrid.Standalone the plasmoid calls by name, so a
 // cold start and a running daemon share one code path.
-inline constexpr QLatin1String MethodToggle{"Toggle"};
-inline constexpr QLatin1String MethodConfigure{"Configure"};
+// Always with the plasmoid id: the *For variants.
+inline constexpr QLatin1String MethodToggle{"ToggleFor"};
+inline constexpr QLatin1String MethodConfigure{"ConfigureFor"};
 }
 
 /** The standalone daemon executable and the launch flags the plasmoid passes and
@@ -61,7 +62,7 @@ inline constexpr QLatin1String FlagCompact{"--compact"};
 inline constexpr QLatin1String FlagReplace{"--replace"};
 // Identifies the center plasmoid that opened the settings window, so the daemon
 // edits that exact instance's panel button (icon/label) over D-Bus (#191). Cold
-// launch only; a running daemon gets the id as the Configure() D-Bus argument.
+// launch only; a running daemon gets the id as the ConfigureFor() D-Bus argument.
 inline constexpr QLatin1String FlagPlasmoidId{"--plasmoid-id="};
 }
 

@@ -49,19 +49,19 @@ bool AppGridStandalone::registerService()
 void AppGridStandalone::callToggleOnRunningInstance(const QString &plasmoidId)
 {
     StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
-    daemon.Toggle(plasmoidId);
+    daemon.ToggleFor(plasmoidId);
 }
 
 void AppGridStandalone::callToggleCompactOnRunningInstance(const QString &plasmoidId)
 {
     StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
-    daemon.ToggleCompact(plasmoidId);
+    daemon.ToggleCompactFor(plasmoidId);
 }
 
 void AppGridStandalone::callConfigureOnRunningInstance(const QString &plasmoidId)
 {
     StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
-    daemon.Configure(plasmoidId);
+    daemon.ConfigureFor(plasmoidId);
 }
 
 void AppGridStandalone::holdRequests()
@@ -101,21 +101,21 @@ void AppGridStandalone::Hide()
     });
 }
 
-void AppGridStandalone::Toggle(const QString &plasmoidId)
+void AppGridStandalone::ToggleFor(const QString &plasmoidId)
 {
     request([this, plasmoidId] {
         Q_EMIT toggleRequested(plasmoidId);
     });
 }
 
-void AppGridStandalone::ToggleCompact(const QString &plasmoidId)
+void AppGridStandalone::ToggleCompactFor(const QString &plasmoidId)
 {
     request([this, plasmoidId] {
         Q_EMIT toggleCompactRequested(plasmoidId);
     });
 }
 
-void AppGridStandalone::Configure(const QString &plasmoidId)
+void AppGridStandalone::ConfigureFor(const QString &plasmoidId)
 {
     request([this, plasmoidId] {
         Q_EMIT configureRequested(plasmoidId);

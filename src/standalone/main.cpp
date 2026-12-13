@@ -239,7 +239,7 @@ int main(int argc, char *argv[])
     // the settings window now. The launcher itself stayed hidden (appGridAutoShow).
     // plasmoidId targets that center plasmoid's button (empty for a terminal launch).
     if (options.configure) {
-        standalone.Configure(plasmoidId);
+        standalone.ConfigureFor(plasmoidId);
     }
 
     return app.exec();
