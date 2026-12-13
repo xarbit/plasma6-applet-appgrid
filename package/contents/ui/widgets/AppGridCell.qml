@@ -56,7 +56,6 @@ Item {
             cellStyle: delegateRoot.grid.cellStyle
             hideLabel: delegateRoot.grid.hideLabelsOnFavorites && delegateRoot.grid.favoritesActive
             dragSource: delegateRoot.grid.dragSource
-            gridRow: delegateRoot.model.index
             // Record the tile as current so focus returns here when the folder
             // closes (e.g. Esc), not to the search field.
             onClicked: {
@@ -65,6 +64,16 @@ Item {
             }
             onContextRequested: delegateRoot.grid.folderContextMenuRequested(delegateRoot.model.folderId)
         }
+    }
+
+
+    // The menu a right-click opens, for the keyboard (review 2026-12-13,
+    // F26-DS): the folder's, or the app's with the selection.
+    function openContextMenu() {
+        if (delegateRoot._isFolder)
+            delegateRoot.grid.folderContextMenuRequested(delegateRoot.model.folderId)
+        else
+            delegateRoot.grid.host.appMenuRequested(delegateRoot._sid, delegateRoot.model.desktopFile || "", delegateRoot.grid.selection.sidList())
     }
 
     AppCell {
@@ -84,7 +93,6 @@ Item {
         newBadgeAllowed: !delegateRoot._fromGrouped
         storageId: delegateRoot._sid
         desktopFile: delegateRoot.model.desktopFile || ""
-        gridRow: delegateRoot.model.index
 
         onClicked: function(mouse) {
             if (mouse.button === Qt.RightButton) {

@@ -40,7 +40,6 @@ Item {
     // a text/uri-list MIME entry so external targets (taskbar, panel,
     // Dolphin, desktop) accept the dropped app.
     property string desktopFile: ""
-    property int gridRow: -1
     // Shared DragSource that carries the grab image and mime data while this
     // delegate is being dragged. Same pattern as Kickoff's `dragSource` (see
     // BUG 449426). When null, dragging is disabled entirely.

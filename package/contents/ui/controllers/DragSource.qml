@@ -30,13 +30,12 @@ import "../js/constants.js" as Const
 Item {
     id: source
 
-    // The delegate Item currently being dragged. AppGridView's reorder
-    // DropArea reads this via isOwnDrag(drag) and then inspects
-    // `sourceItem.gridRow` to drive the reorder. The reference can become
-    // null mid-drag (delegate recycling when the model swaps tabs), so the
-    // identity bits are cached separately below.
-    // var, not Item: an AppIconDelegate or a FolderCell, which share gridRow
-    // but no type; gridRow is read live (a reorder moves it).
+    // The delegate Item currently being dragged; AppGridView's reorder
+    // DropArea tells its own drag by it (isOwnDrag). The row being moved
+    // comes from the grouped model (dragRow()), not from here. The reference
+    // can become null mid-drag (delegate recycling when the model swaps
+    // tabs), so the identity bits are cached separately below.
+    // var, not Item: an AppIconDelegate or a FolderCell, which share no type.
     property var sourceItem: null
 
     // Cached at beginDrag() so the drop handler can still identify what was

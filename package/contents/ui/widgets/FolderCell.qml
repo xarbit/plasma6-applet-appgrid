@@ -32,7 +32,6 @@ Item {
     // Shared DragSource + this cell's grid row, so a folder can be drag-reordered
     // through the same path as app cells (issue #18).
     property var dragSource: null
-    property int gridRow: -1
 
     // 2x2 preview geometry, as fractions of the tile (iconSize).
     readonly property real _previewInset: 0.12

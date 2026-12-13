@@ -30,4 +30,13 @@ TestCase {
         bar.placeholder = ""
         compare(bar.field.placeholderText, "Search apps or type ? for commands", "cleared: the default again")
     }
+
+    // The text stops before the clear button while it shows (review
+    // 2026-12-13, F22-DS).
+    function test_theTextLeavesRoomForTheClearButton() {
+        const bar = createTemporaryObject(barComponent, testCase.parent, { width: 300, clearButtonEnabled: true })
+        const empty = bar.field.rightPadding
+        bar.field.text = "kate"
+        verify(bar.field.rightPadding > empty + 10, bar.field.rightPadding + " vs " + empty)
+    }
 }

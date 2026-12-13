@@ -404,6 +404,14 @@ GridView {
         // Redirect typing to search bar, but not Tab or special keys
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
             return
+        // The menu key or Shift+F10: the current cell's context menu, as a
+        // right-click opens it (review 2026-12-13, F26-DS).
+        if ((event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && event.modifiers === Qt.ShiftModifier))
+                && currentIndex >= 0 && recentIndex < 0 && currentItem && currentItem.openContextMenu) {
+            currentItem.openContextMenu()
+            event.accepted = true
+            return
+        }
         // Space toggles selection on the focused item (Favorites only).
         // Caught here rather than in Keys.onSpacePressed because there's no
         // dedicated handler for it; Space's printable " " would otherwise
