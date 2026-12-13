@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <QList>
+#include <QObject>
 #include <QString>
 #include <QStringList>
 #include <QVariantList>
@@ -29,7 +31,21 @@ public:
     [[nodiscard]] static QStringList ownerLaunchArgs(const QString &plasmoidId, const QStringList &extraFlags);
 
 private:
+    struct Request {
+        QString dbusMethod;
+        QStringList launchArgs;
+        QVariantList dbusArgs;
+    };
+    // Act on @p request now that the running daemon's version is known.
+    void dispatch(const Request &request);
+
     // Cached result of the running daemon's version probe.
     bool m_versionChecked = false;
     bool m_stale = false;
+    // The probe is asynchronous (this runs in plasmashell, which must never
+    // wait on the daemon): requests made while it runs wait here, in order.
+    bool m_versionPending = false;
+    QList<Request> m_waiting;
+    // Context of the probe's reply handler: it dies with this client.
+    QObject m_context;
 };

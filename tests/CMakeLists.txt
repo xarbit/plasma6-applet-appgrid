@@ -87,6 +87,13 @@ if(DBUS_RUN_SESSION)
     add_test(NAME test_plasmoidbus_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_plasmoidbus>)
 endif()
 
+# The plasmoid's way to the daemon must never wait on it (D2): a fake daemon
+# on a private bus.
+ecm_add_test(test_standaloneclient.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_standaloneclient_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standaloneclient>)
+endif()
+
 # The favourites model against a real kactivitymanagerd: the wrapper gives it
 # a private bus and a throwaway XDG home (the plain run skips).
 ecm_add_test(test_favoritesmodel.cpp LINK_LIBRARIES appgrid_core Plasma::Activities Plasma::ActivitiesStats Qt6::Test)

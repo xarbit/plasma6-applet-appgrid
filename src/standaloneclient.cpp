@@ -12,6 +12,10 @@
 #include <KIO/CommandLauncherJob>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+
+#include <utility>
 
 void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &launchArgs, const QVariantList &dbusArgs)
 {
@@ -20,31 +24,39 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus);
 
     if (running) {
-        // Detect a stale daemon left over from an upgrade — its build differs
-        // from ours, so it lacks our D-Bus methods. Checked once and cached;
-        // re-checked after a replace (so the fresh instance is re-validated).
-        if (!m_versionChecked) {
-            // Short timeout: this runs in plasmashell, so a hung daemon must not
-            // freeze the panel. On timeout the reply is invalid → treated as not
-            // stale → we just toggle it rather than aggressively replacing it.
-            daemon.setTimeout(AppGrid::Dbus::CallTimeoutMs);
-            QDBusPendingReply<QString> version = daemon.Version();
-            version.waitForFinished();
-            m_stale = version.isValid() && version.value() != QLatin1String(APPGRID_VERSION);
-            m_versionChecked = true;
-        }
-        if (!m_stale) {
-            // Current daemon — invoke the requested method on it (with any args).
-            daemon.asyncCallWithArgumentList(dbusMethod, dbusArgs);
+        const Request request{dbusMethod, launchArgs, dbusArgs};
+        if (m_versionChecked) {
+            dispatch(request);
             return;
         }
-        // Stale: ask it to quit, then relaunch our build with --replace (it polls
-        // for the freed bus name and takes over). Re-validate it next time.
-        daemon.Quit();
-        m_versionChecked = false;
-        QStringList args = launchArgs;
-        args << AppGrid::Standalone::FlagReplace;
-        AppLauncher::start(new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, args));
+        m_waiting.append(request);
+        if (m_versionPending) {
+            return;
+        }
+        // Detect a stale daemon left over from an upgrade - its build differs
+        // from ours, so it lacks our D-Bus methods. Checked once and cached;
+        // re-checked after a replace (so the fresh instance is re-validated).
+        // Asynchronous: a hung daemon must not freeze the panel. On timeout
+        // the reply is invalid -> treated as not stale -> we just call it.
+        m_versionPending = true;
+        daemon.setTimeout(AppGrid::Dbus::CallTimeoutMs);
+        auto *watcher = new QDBusPendingCallWatcher(daemon.Version(), &m_context);
+        QObject::connect(watcher, &QDBusPendingCallWatcher::finished, &m_context, [this](QDBusPendingCallWatcher *finished) {
+            finished->deleteLater();
+            const QDBusPendingReply<QString> version = *finished;
+            m_stale = version.isValid() && version.value() != QLatin1String(APPGRID_VERSION);
+            m_versionChecked = true;
+            m_versionPending = false;
+            const QList<Request> waiting = std::exchange(m_waiting, {});
+            for (const Request &request : waiting) {
+                dispatch(request);
+                if (!m_versionChecked) {
+                    // A stale daemon was just replaced; the rest would only
+                    // replace it again.
+                    break;
+                }
+            }
+        });
         return;
     }
 
@@ -60,6 +72,23 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     // with the matching flags; it registers the service and acts on them on start.
     AppLauncher::start(new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, launchArgs));
 #endif
+}
+
+void StandaloneClient::dispatch(const Request &request)
+{
+    StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
+    if (!m_stale) {
+        // Current daemon - invoke the requested method on it (with any args).
+        daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs);
+        return;
+    }
+    // Stale: ask it to quit, then relaunch our build with --replace (it polls
+    // for the freed bus name and takes over). Re-validate it next time.
+    daemon.Quit();
+    m_versionChecked = false;
+    QStringList args = request.launchArgs;
+    args << AppGrid::Standalone::FlagReplace;
+    AppLauncher::start(new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, args));
 }
 
 QStringList StandaloneClient::ownerLaunchArgs(const QString &plasmoidId, const QStringList &extraFlags)
