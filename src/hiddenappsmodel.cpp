@@ -82,4 +82,8 @@ void HiddenAppsModel::rebuild()
         }
     }
     setIds(ids);
+    if (isEmpty() != m_empty) {
+        m_empty = isEmpty();
+        Q_EMIT emptyChanged();
+    }
 }

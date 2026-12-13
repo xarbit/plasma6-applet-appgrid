@@ -27,7 +27,10 @@ class HiddenAppsModel : public AppIdsModel
     Q_PROPERTY(LaunchStateStore *launchState READ launchState WRITE setLaunchState NOTIFY launchStateChanged)
     Q_PROPERTY(QString filter READ filter WRITE setFilter NOTIFY filterChanged)
     // Hidden apps exist at all, filter aside.
-    Q_PROPERTY(bool empty READ isEmpty NOTIFY countChanged)
+    // Its own signal: empty follows the store, countChanged the filtered rows.
+    // With a filter showing none, unhiding the last app moved no row and left
+    // `empty` stale (review 2026-12-13, A1-GLM).
+    Q_PROPERTY(bool empty READ isEmpty NOTIFY emptyChanged)
 
 public:
     explicit HiddenAppsModel(QObject *parent = nullptr);
@@ -52,6 +55,7 @@ public:
 Q_SIGNALS:
     void launchStateChanged();
     void filterChanged();
+    void emptyChanged();
 
 protected:
     void appsChanged() override;
@@ -61,4 +65,5 @@ private:
 
     QPointer<LaunchStateStore> m_state;
     QString m_filter;
+    bool m_empty = true;
 };

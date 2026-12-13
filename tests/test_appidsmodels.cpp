@@ -103,6 +103,13 @@ private Q_SLOTS:
         model.setFilter(QStringLiteral("nothing"));
         QCOMPARE(model.rowCount(), 0);
         QVERIFY(!model.isEmpty());
+        // The filter shows nothing; the last apps are unhidden elsewhere: no
+        // row moves, but empty changes and says so (review 2026-12-13,
+        // A1-GLM).
+        QSignalSpy empty(&model, &HiddenAppsModel::emptyChanged);
+        store.setHiddenApps({});
+        QVERIFY(model.isEmpty());
+        QCOMPARE(empty.count(), 1);
     }
 
     // count is a property: its notify signal fires on a change of the value,
