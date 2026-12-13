@@ -74,6 +74,10 @@ Item {
         return true
     }
 
+    // While a just-closed menu ignores a reopen on the same key (the tests
+    // wait on this, not on the clock).
+    readonly property bool reopenGuarded: reopenGuard.running
+
     Timer {
         id: reopenGuard
         interval: 250

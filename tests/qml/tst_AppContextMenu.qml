@@ -71,7 +71,7 @@ TestCase {
         menu.showForApp("a", "", [])
         verify(ids(menu.entries).indexOf("removeFromFolder") >= 0, "in a folder")
         menu.close()
-        wait(300) // past the reopen guard
+        tryVerify(() => !menu.reopenGuarded, 2000) // past the reopen guard
         testCase.folderOf = {}
         menu.showForApp("a", "", [])
         verify(ids(menu.entries).indexOf("removeFromFolder") < 0, "no longer in a folder")
@@ -107,7 +107,7 @@ TestCase {
         menu.run("addToFolder", "f2")
         compare(calls.join("; "), "favorite a; addToFolder f2 a")
         menu.close()
-        wait(300)
+        tryVerify(() => !menu.reopenGuarded, 2000)
         calls = []
         menu.showForApp("a", "", ["a", "b"])
         menu.run("newFolder", null)

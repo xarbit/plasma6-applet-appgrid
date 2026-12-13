@@ -76,7 +76,7 @@ TestCase {
         tryVerify(() => menu.opened, 1000, "another key opens")
         menu.close()
         tryVerify(() => !menu.opened)
-        wait(300)
+        tryVerify(() => !menu.reopenGuarded, 2000)
         menu.popup(entries, "other")
         tryVerify(() => menu.opened, 1000, "later, the same key opens")
         menu.close()

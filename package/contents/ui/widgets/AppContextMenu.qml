@@ -266,6 +266,8 @@ Item {
     // sidesteps the QtQuick.Dialogs / Clipboard plugin imports.
     TextEdit { id: clipboard; visible: false }
 
+    readonly property bool reopenGuarded: menu.reopenGuarded
+
     ActionMenu {
         id: menu
         onTriggered: (id, arg) => contextMenu.run(id, arg)
