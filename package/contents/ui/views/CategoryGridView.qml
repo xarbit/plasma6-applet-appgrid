@@ -475,7 +475,6 @@ Flickable {
                                 hoverAnimation: categoryGrid.hoverAnimation
                                 shadowEnabled: categoryGrid.shadowEnabled
                                 hoverHighlight: categoryGrid.hoverHighlight
-                                isCurrentItem: categoryGrid.currentIndex === parent.flatIndex && categoryGrid.activeFocus
                                 isNew: {
                                     categoryGrid._knownAppsRevision // re-eval when knownApps changes
                                     return categoryGrid.showNewAppBadge && categoryGrid.appsModel

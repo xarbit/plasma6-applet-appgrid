@@ -620,7 +620,6 @@ GridView {
                 : (model.installSource || "")
             showTooltip: gridView.showTooltips
             hideLabel: gridView.hideLabelsOnFavorites && gridView.favoritesActive
-            isCurrentItem: gridView.currentIndex === model.index && gridView.activeFocus
             iconSize: gridView.iconSize
             fontScale: gridView.fontScale
             hoverAnimation: gridView.hoverAnimation
