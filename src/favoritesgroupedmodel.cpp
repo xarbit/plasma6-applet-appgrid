@@ -113,7 +113,11 @@ void FavoritesGroupedModel::removeLooseFavorite(const QString &sid)
     if (!m_flatFavorites.removeOne(sid)) {
         return;
     }
-    apply(reconcile(m_flatFavorites, m_state), false);
+    // A rollback: take the token out too (reconcile keeps tokens of apps that
+    // are not favourites, for favourites still loading).
+    auto next = reconcile(m_flatFavorites, m_state);
+    next.tokens.removeAll(FavoritesFolderLogic::appToken(sid));
+    apply(next, false);
 }
 
 QString FavoritesGroupedModel::createFolder(const QString &sidA, const QString &sidB, const QString &name)
@@ -383,7 +387,14 @@ QList<AbstractGroupedModel::Row> FavoritesGroupedModel::buildRows(QList<RowSourc
                 }
             }
         } else if (isAppToken(token)) {
-            rows.append(appRow(tokenPayload(token)));
+            // A kept token of an app that is not (or not yet) a favourite stays
+            // in the layout but is not shown; with no favourites known yet
+            // (startup), everything shows.
+            const QString sid = tokenPayload(token);
+            if (!m_flatFavorites.isEmpty() && !m_flatFavorites.contains(sid)) {
+                continue;
+            }
+            rows.append(appRow(sid));
             sources.append({t, -1});
         }
     }

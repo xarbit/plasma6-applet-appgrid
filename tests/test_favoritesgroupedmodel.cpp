@@ -36,6 +36,8 @@ private Q_SLOTS:
     void ungroupFolderFreesMembers();
     void moveRowReordersLayout();
     void heldDragSavesOnceOnRelease();
+    void storedOrderSurvivesAStartBeforeTheFavourites();
+    void storedOrderSurvivesFavouritesArrivingInBatches();
     void addToFolderAdoptsNonFavourite();
     void folderMemberSurvivesStaleFavouritesPush();
     void layoutSurvivesReloadById();
@@ -498,6 +500,41 @@ void TestFavoritesGroupedModel::folderOfMemberFromInsideTheFolder()
 
     m.setGroupingEnabled(false);
     QCOMPARE(m.folderOfMember(QStringLiteral("b.desktop")), id);
+}
+
+// At start the stored layout arrives before KActivities has listed the
+// favourites: the order the user arranged - an app between two folders -
+// must still be there once they arrive.
+void TestFavoritesGroupedModel::storedOrderSurvivesAStartBeforeTheFavourites()
+{
+    const QStringList stored{QStringLiteral("folder:f1"), QStringLiteral("app:b.desktop"), QStringLiteral("folder:f2"), QStringLiteral("app:a.desktop")};
+    FavoritesGroupedModel m;
+    m.setFavoriteFolders(QVariantList{
+        QVariantMap{{QStringLiteral("id"), QStringLiteral("f1")}, {QStringLiteral("name"), QStringLiteral("One")}, {QStringLiteral("members"), QStringList{QStringLiteral("c.desktop")}}},
+        QVariantMap{{QStringLiteral("id"), QStringLiteral("f2")}, {QStringLiteral("name"), QStringLiteral("Two")}, {QStringLiteral("members"), QStringList{QStringLiteral("d.desktop")}}},
+    });
+    m.setFavoriteLayout(stored);
+    QSignalSpy saves(&m, &FavoritesGroupedModel::layoutPersistRequested);
+    m.setFlatFavorites({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
+    QCOMPARE(m.favoriteLayout(), stored);
+    QCOMPARE(saves.count(), 0);
+}
+
+// KActivities lists the favourites in batches after a start: an app placed
+// between two folders must keep its place when an earlier batch lacks it.
+void TestFavoritesGroupedModel::storedOrderSurvivesFavouritesArrivingInBatches()
+{
+    const QStringList stored{QStringLiteral("folder:f1"), QStringLiteral("app:b.desktop"), QStringLiteral("folder:f2"), QStringLiteral("app:a.desktop")};
+    FavoritesGroupedModel m;
+    m.setFavoriteFolders(QVariantList{
+        QVariantMap{{QStringLiteral("id"), QStringLiteral("f1")}, {QStringLiteral("name"), QStringLiteral("One")}, {QStringLiteral("members"), QStringList{QStringLiteral("c.desktop")}}},
+        QVariantMap{{QStringLiteral("id"), QStringLiteral("f2")}, {QStringLiteral("name"), QStringLiteral("Two")}, {QStringLiteral("members"), QStringList{QStringLiteral("d.desktop")}}},
+    });
+    m.setFavoriteLayout(stored);
+    m.setFlatFavorites({QStringLiteral("a.desktop"), QStringLiteral("c.desktop")});
+    m.setFlatFavorites({QStringLiteral("a.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
+    m.setFlatFavorites({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
+    QCOMPARE(m.favoriteLayout(), stored);
 }
 
 QTEST_GUILESS_MAIN(TestFavoritesGroupedModel)

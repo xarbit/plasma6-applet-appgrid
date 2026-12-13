@@ -89,8 +89,6 @@ Layout reconcile(const QStringList &flatFavorites, const Layout &in)
         return in;
     }
 
-    const QSet<QString> favSet(flatFavorites.cbegin(), flatFavorites.cend());
-
     // Folders are persistent, user-managed containers: keep every folder at any
     // size (empty or single included) so create-empty + add-to-folder work and
     // building a folder up doesn't dissolve it. Members are kept regardless of
@@ -113,7 +111,11 @@ Layout reconcile(const QStringList &flatFavorites, const Layout &in)
     QSet<QString> placedApps;
     QSet<QString> placedFolders;
 
-    // Keep existing tokens in order, dropping anything stale or now-foldered.
+    // Keep existing tokens in order, dropping only what is now in a folder or a
+    // repeat. An app missing from flatFavorites keeps its token too: after a
+    // start KAStats lists the favourites in batches, and dropping an app the
+    // first batch lacked lost the place the user gave it (it came back at the
+    // end). The grouped model shows only the tokens that are favourites.
     for (const QString &tok : in.tokens) {
         if (isFolderToken(tok)) {
             const QString id = tokenPayload(tok);
@@ -123,7 +125,7 @@ Layout reconcile(const QStringList &flatFavorites, const Layout &in)
             }
         } else if (isAppToken(tok)) {
             const QString sid = tokenPayload(tok);
-            if (favSet.contains(sid) && !inFolder.contains(sid) && !placedApps.contains(sid)) {
+            if (!inFolder.contains(sid) && !placedApps.contains(sid)) {
                 out.tokens.append(tok);
                 placedApps.insert(sid);
             }
