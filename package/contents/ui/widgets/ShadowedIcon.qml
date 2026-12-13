@@ -5,9 +5,12 @@
     Kirigami.Icon with an optional soft drop shadow, toggled by the
     iconShadow setting.
 
-    Shadow on:  the icon is a texture source for a MultiEffect, which is
-                the visible item — callers animate or grab this whole
-                ShadowedIcon, not the inner icon.
+    Shadow on:  a MultiEffect draws the icon with its shadow, and the icon
+                itself draws on top of it. The effect's output is not aligned
+                to the device pixels the way an icon is, so at a fractional
+                scale (1.5, 1.75) its copy of the icon comes out soft; on top,
+                the crisp icon covers it and only the shadow shows. Callers
+                animate or grab this whole ShadowedIcon, not the inner icon.
     Shadow off: the MultiEffect is never created and the icon draws
                 itself directly — no per-icon offscreen render pass.
 */
@@ -48,15 +51,17 @@ Item {
 
     Kirigami.Icon {
         id: icon
+        objectName: "crispIcon"
         anchors.fill: parent
         source: root.source
-        // Show the plain icon until the (async) shadow pass is ready, so a row
-        // scrolling in is never blank while the MultiEffect builds off-frame.
-        visible: !root.shadowEnabled || shadowLoader.status !== Loader.Ready
+        // Always drawn, above the shadow pass: the crisp icon, at once and
+        // while the (async) MultiEffect builds off-frame.
+        z: 1
     }
 
     Loader {
         id: shadowLoader
+        objectName: "shadowPass"
         anchors.fill: icon
         active: root.shadowEnabled
         // Build the offscreen shadow pass off the scroll frame — it is the heavy
