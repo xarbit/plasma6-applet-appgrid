@@ -27,7 +27,11 @@ QtObject {
     // () -> the tab id under the pointer, or "".
     property var tabUnderPointer: function() { return "" }
 
-    // Dwell before a hovered tab selects.
+    // Delay before a hovered tab selects: 5 ms, one event-loop turn - "at
+    // once", deliberately (a crossing of the bar selects nothing: the bar
+    // entry and wheel guards stop that, not this). A sweep along the tabs
+    // selects each tab it passes; a longer dwell is a choice of feel, not a
+    // fix (review 2026-12-13, E10-DS, E3-GLM).
     readonly property int dwell: 5
     // Dwell before a hovered scroll arrow pages, so sweeping the cursor across
     // it doesn't page; floored at 150ms so it still works with animations off.
