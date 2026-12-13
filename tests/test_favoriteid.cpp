@@ -93,6 +93,10 @@ private Q_SLOTS:
         QTest::newRow("local path") << QStringLiteral("/home/u/pic.png") << true;
         QTest::newRow("remote url") << QStringLiteral("smb://host/share/x.txt") << true;
         QTest::newRow("empty") << QString() << false;
+        QTest::newRow("colon in the name") << QStringLiteral("My:App.desktop") << false;
+        QTest::newRow("colon, action") << QStringLiteral("My:App.desktop?action=new") << false;
+        QTest::newRow("desktop file as a document") << QStringLiteral("file:///home/u/x.desktop") << true;
+        QTest::newRow("mailto") << QStringLiteral("mailto:someone@example.org") << true;
     }
 
     void classifiesDocuments()
