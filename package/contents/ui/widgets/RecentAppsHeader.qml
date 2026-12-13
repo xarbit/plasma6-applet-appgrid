@@ -195,6 +195,10 @@ Column {
             z: 1
             onClicked: recentHeader._page(recentRow.effectiveLayoutDirection === Qt.RightToLeft ? 1 : -1)
             Accessible.name: i18nd("dev.xarbit.appgrid", "Scroll recently used left")
+            // Icon-only: the name on hover too (review 2026-12-13, F24-MI).
+            PlasmaComponents.ToolTip.text: Accessible.name
+            PlasmaComponents.ToolTip.visible: hovered
+            PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
         PlasmaComponents.ToolButton {
             objectName: "recentScrollRight"
@@ -205,6 +209,10 @@ Column {
             z: 1
             onClicked: recentHeader._page(recentRow.effectiveLayoutDirection === Qt.RightToLeft ? -1 : 1)
             Accessible.name: i18nd("dev.xarbit.appgrid", "Scroll recently used right")
+            // Icon-only: the name on hover too (review 2026-12-13, F24-MI).
+            PlasmaComponents.ToolTip.text: Accessible.name
+            PlasmaComponents.ToolTip.visible: hovered
+            PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
     }
 

@@ -21,6 +21,7 @@
 */
 
 import QtQuick
+import "../js/fileurl.js" as FileUrl
 
 Item {
     id: selection
@@ -199,7 +200,7 @@ Item {
             // (Wine and Steam entries carry program titles) would otherwise
             // start a fragment or query and name another file.
             if (a && a.desktopFile)
-                urls.push("file://" + a.desktopFile.split("/").map(encodeURIComponent).join("/"))
+                urls.push(FileUrl.toFileUrl(a.desktopFile))
         }
         return urls
     }

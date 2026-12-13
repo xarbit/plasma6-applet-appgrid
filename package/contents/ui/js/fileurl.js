@@ -22,3 +22,10 @@ function localPath(url) {
         return ""
     }
 }
+
+// A file:// URL for a local @p path, each segment percent-encoded: a "#", "?"
+// or "%" in a name (Wine, Steam entries) would otherwise start a fragment or
+// a query. The inverse of localPath() (review 2026-12-13, F27-GLM).
+function toFileUrl(path) {
+    return path ? "file://" + String(path).split("/").map(encodeURIComponent).join("/") : ""
+}

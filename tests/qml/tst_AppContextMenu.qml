@@ -32,7 +32,7 @@ TestCase {
         property var favoriteFolders: []
         function folderOfMember(sid) { return testCase.folderOf[sid] || "" }
         function addToFolder(folderId, sid) { testCase.calls.push("addToFolder " + folderId + " " + sid) }
-        function createFolderFromMembers(sids, name) { testCase.calls.push("newFolder " + sids.join(",")) }
+        function createFolderFromMembers(sids, name) { testCase.calls.push("newFolder " + sids.join(",") + (name ? " " + name : "")) }
         function folderMembers(folderId) { return [] }
     }
     QtObject {
@@ -112,7 +112,7 @@ TestCase {
         calls = []
         menu.showForApp("a", "", ["a", "b"])
         menu.run("newFolder", null)
-        compare(calls.join("; "), "favorite a; favorite b; newFolder a,b")
+        compare(calls.join("; "), "favorite a; favorite b; newFolder a,b New Folder")
         menu.close()
     }
 

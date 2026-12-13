@@ -73,6 +73,14 @@ TestCase {
         compare(cursorSpy.count, 0)
     }
 
+    // Right to left, Alt+Left is the next category, as Left is the next cell
+    // (review 2026-12-13, F24-GLM).
+    function test_altPagesInReadingOrder() {
+        var nav = make({ gridIndex: 2, mirrored: true })
+        nav.handleArrow(key(Qt.Key_Left, Qt.AltModifier))
+        compare(pageSpy.signalArguments[0][0], 1)
+    }
+
     function test_selectionExtendsOnlyWhenActive() {
         var nav = make({ gridIndex: 2 })
         nav.handleArrow(key(Qt.Key_Right, Qt.ShiftModifier))

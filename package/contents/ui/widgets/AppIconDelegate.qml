@@ -8,6 +8,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../js/fileurl.js" as FileUrl
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
@@ -290,7 +291,7 @@ Item {
     // of text/uri-list requires QUrl values (not strings), so we bind once
     // here so QML does the string → url conversion at the property boundary.
     readonly property url desktopFileUrl: root.desktopFile.length > 0
-        ? "file://" + root.desktopFile.split("/").map(encodeURIComponent).join("/") : ""
+        ? FileUrl.toFileUrl(root.desktopFile) : ""
 
     // -- Drag handler for favorites reordering and external drag-out --
     // A DragHandler on this delegate activates the shared DragSource (see

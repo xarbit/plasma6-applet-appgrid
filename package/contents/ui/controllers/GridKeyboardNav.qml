@@ -68,7 +68,9 @@ QtObject {
     function handleAltArrow(event, direction) {
         if (!(event.modifiers & Qt.AltModifier))
             return false
-        keyNav.categoryNavRequested(direction)
+        // The previous / next category in reading order: mirrored in a
+        // right-to-left layout, as the plain arrows are (F24-GLM).
+        keyNav.categoryNavRequested(mirrored ? -direction : direction)
         event.accepted = true
         return true
     }

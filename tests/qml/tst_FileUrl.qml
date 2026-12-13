@@ -28,4 +28,12 @@ TestCase {
     function test_localPath(data) {
         compare(FileUrl.localPath(data.url), data.path)
     }
+
+    // The way back: each segment encoded, so "#" or "?" in a name stays in
+    // the path (review 2026-12-13, F27-GLM).
+    function test_toFileUrl() {
+        compare(FileUrl.toFileUrl("/apps/a #1?.desktop"), "file:///apps/a%20%231%3F.desktop")
+        compare(FileUrl.localPath(FileUrl.toFileUrl("/apps/a #1?.desktop")), "/apps/a #1?.desktop")
+        compare(FileUrl.toFileUrl(""), "")
+    }
 }

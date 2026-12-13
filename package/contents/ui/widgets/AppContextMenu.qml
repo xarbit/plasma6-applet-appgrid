@@ -200,10 +200,10 @@ Item {
             members.forEach(member => favoritesManager.ensureFavorite(member))
             if (id === "addToFolder")
                 members.forEach(member => folders.addToFolder(arg, member))
-            else if (c.kind === "selection")
-                folders.createFolderFromMembers(members, i18nd("dev.xarbit.appgrid", "New Folder"))
             else
-                folders.createFolderFromMembers(members)
+                // Named like every new folder: a cancelled rename left a
+                // folder with no name (review 2026-12-13, F23-GLM).
+                folders.createFolderFromMembers(members, i18nd("dev.xarbit.appgrid", "New Folder"))
             if (c.kind === "selection")
                 clearSelectionRequested()
             break
@@ -219,7 +219,7 @@ Item {
         case "renameFolder": renameFolderRequested(c.folderId); break
         case "folderGlobal": folders.setFolderGlobal(c.folderId, !c.isGlobal); break
         case "ungroupFolder": folders.ungroupFolder(c.folderId); break
-        case "createFolder": folders.createEmptyFolder(); break
+        case "createFolder": folders.createEmptyFolder(i18nd("dev.xarbit.appgrid", "New Folder")); break
         // A KRunner result.
         case "runnerAction":
             if (runner.runAction(c.sourceIndex, arg))

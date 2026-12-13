@@ -144,7 +144,6 @@ RowLayout {
         labelOf: categoryBar.tabLabel
     }
 
-    function mnemonicIndex(name) { return mnemonicResolver.indexFor(name) }
     function mnemonicRichText(name) { return mnemonicResolver.richTextFor(name) }
 
     // Selectable tab ids in visual (left-to-right) order — the single source

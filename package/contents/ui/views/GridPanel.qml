@@ -584,7 +584,9 @@ Item {
             if (categoryBar.selectByMnemonic(event.key))
                 event.accepted = true
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
-            navigateCategory(event.key === Qt.Key_Right ? 1 : -1)
+            // Reading order: mirrored right to left (F24-GLM).
+            const forward = (event.key === Qt.Key_Right) !== (Qt.application.layoutDirection === Qt.RightToLeft)
+            navigateCategory(forward ? 1 : -1)
             event.accepted = true
         }
     }

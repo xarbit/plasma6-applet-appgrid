@@ -18,6 +18,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../js/themecolors.js" as ThemeColors
+import "../js/richtext.js" as RichText
 
 Item {
     id: root
@@ -184,6 +185,12 @@ Item {
         // The hover animation, as on an app tile (not while touching).
         onHoveredChanged: if (hovered && !Kirigami.Settings.hasTransientTouchInput) motion.hoverEntered()
     }
+
+    // With the labels hidden, the name on hover - as an app tile's tooltip
+    // does (review 2026-12-13, F30-GLM). The user's own text: shown as typed.
+    PlasmaComponents.ToolTip.text: RichText.plainAsRich(root.folderName)
+    PlasmaComponents.ToolTip.visible: root.hideLabel && hoverHandler.hovered && root.folderName.length > 0
+    PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
     // How the tile moves - the app tiles' animations (IconMotion): the hover
     // animation, shake-on-open, a bounce when a finger picks it up.
