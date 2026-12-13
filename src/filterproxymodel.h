@@ -18,19 +18,13 @@ public:
     using QSortFilterProxyModel::QSortFilterProxyModel;
 
 protected:
-    /** Re-run only the filter, not the sort. Qt 6.13 replaced
-     *  invalidateFilter() with begin/endFilterChange(); call this instead of
-     *  invalidate() when only the filter changed. */
+    /** Re-run only the filter, not the sort: call this instead of
+     *  invalidate() when only the filter changed. begin/endFilterChange()
+     *  exist at the Qt floor (6.11); invalidateFilter(), deprecated in 6.13,
+     *  is not needed (review 2026-12-13, B7-DS). */
     void refilter()
     {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 13, 0)
         beginFilterChange();
         endFilterChange();
-#else
-        QT_WARNING_PUSH
-        QT_WARNING_DISABLE_DEPRECATED
-        invalidateFilter();
-        QT_WARNING_POP
-#endif
     }
 };
