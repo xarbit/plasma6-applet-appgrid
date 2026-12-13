@@ -249,6 +249,22 @@ TestCase {
         configStub.showCategoryBar = false
     }
 
+    // The extra-runner setting turned on with text in the field: the runners
+    // are queried without another keystroke (port of main d5ac055).
+    function test_runnersFollowTheSetting() {
+        var p = make()
+        var bar = findSearchBar(p)
+        bar.field.text = "fire"
+        wait(150)
+        compare(runnerStub.queryString, "")
+        configStub.useExtraRunners = true
+        tryCompare(runnerStub, "queryString", "fire", 1000)
+        configStub.useExtraRunners = false
+        tryCompare(runnerStub, "queryString", "", 1000)
+        bar.field.text = ""
+        p.destroy()
+    }
+
     // The decoupling milestone: GridPanel constructs with no Plasmoid.
     function test_instantiatesFromStubs() {
         var p = make()

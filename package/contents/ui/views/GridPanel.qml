@@ -84,6 +84,10 @@ Kirigami.ShadowedRectangle {
     readonly property alias cfgShowNewAppBadge: cfg.showNewAppBadge
     readonly property alias cfgHideLabelsOnFavorites: cfg.hideLabelsOnFavorites
     readonly property alias cfgUseExtraRunners: cfg.useExtraRunners
+    // Toggled in the settings with text in the field: the runner rows follow
+    // now, not on the next keystroke - the debounced pass reads both (port
+    // of main d5ac055).
+    onCfgUseExtraRunnersChanged: runnerDebounce.restart()
     readonly property alias cfgHideGridWhenEmpty: cfg.hideGridWhenEmpty
 
     // One-shot override set by the secondary "Open in Compact Mode" global
