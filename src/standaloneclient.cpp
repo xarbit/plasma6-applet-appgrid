@@ -48,8 +48,8 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
             m_versionChecked = true;
             m_versionPending = false;
             const QList<Request> waiting = std::exchange(m_waiting, {});
-            for (const Request &request : waiting) {
-                dispatch(request);
+            for (const Request &queued : waiting) {
+                dispatch(queued);
                 if (!m_versionChecked) {
                     // A stale daemon was just replaced; the rest would only
                     // replace it again.
