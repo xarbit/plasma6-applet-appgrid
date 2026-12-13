@@ -38,11 +38,19 @@ depends=(
     'libplasma'
     'plasma-activities-stats'
     'appstream-qt'
+    'ki18n'
+    'plasma-activities'
+    'kcompletion'
+    'kjobwidgets'
+    'kwidgetsaddons'
+    'libx11'
+    'libglvnd'
 )
 makedepends=(
     'cmake'
     'extra-cmake-modules'
     'git'
+    'gettext'
 )
 source=("plasma6-applet-appgrid::git+https://github.com/xarbit/plasma6-applet-appgrid.git#branch=main")
 sha256sums=('SKIP')

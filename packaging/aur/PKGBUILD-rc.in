@@ -37,10 +37,18 @@ depends=(
     'libplasma'
     'plasma-activities-stats'
     'appstream-qt'
+    'ki18n'
+    'plasma-activities'
+    'kcompletion'
+    'kjobwidgets'
+    'kwidgetsaddons'
+    'libx11'
+    'libglvnd'
 )
 makedepends=(
     'cmake'
     'extra-cmake-modules'
+    'gettext'
 )
 _tag=${TAG}
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/xarbit/plasma6-applet-appgrid/archive/refs/tags/${_tag}.tar.gz")
