@@ -173,7 +173,7 @@ if(Qt6QuickTest_FOUND)
     # The tests load the components and JS libraries straight from package/
     # by relative path, so they always run against the shipped files.
     add_executable(tst_qml qml/main.cpp)
-    target_link_libraries(tst_qml PRIVATE appgrid_core Qt6::QuickTest Qt6::Quick Qt6::Qml Qt6::Widgets Qt6::Core KF6::I18nQml)
+    target_link_libraries(tst_qml PRIVATE appgrid_core Qt6::QuickTest Qt6::Quick Qt6::Qml Qt6::Widgets Qt6::Core KF6::I18n KF6::I18nQml)
     target_compile_definitions(tst_qml PRIVATE
         QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
     add_test(NAME tst_qml COMMAND tst_qml)
@@ -199,3 +199,10 @@ set_tests_properties(
 if(TEST test_updatechecker)
     set_tests_properties(test_updatechecker PROPERTIES RESOURCE_LOCK qttest-home)
 endif()
+
+# Every test in English whatever the machine's language: tests that compare a
+# text compare the source string, not an installed translation (review
+# 2026-12-13, E1). Modified, not set, so a test's own environment stays
+# (CMake 3.22+; an older CMake ignores the property).
+get_property(_appgrid_tests DIRECTORY PROPERTY TESTS)
+set_property(TEST ${_appgrid_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION "LANGUAGE=set:en_US")

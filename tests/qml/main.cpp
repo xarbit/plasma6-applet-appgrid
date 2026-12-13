@@ -8,6 +8,7 @@
 #include "systemactions.h"
 
 #include <KLocalizedQmlContext>
+#include <KLocalizedString>
 #include <KSharedConfig>
 
 #include <QQmlContext>
@@ -33,7 +34,11 @@ public Q_SLOTS:
     // file browser end to end).
     void qmlEngineAvailable(QQmlEngine *engine)
     {
-        // i18n() and friends, as plasmashell and the daemon give them.
+        // i18n() and friends, as plasmashell and the daemon give them - in
+        // English whatever the system's language, so the tests that compare
+        // a text compare the source string (on a German desktop they read
+        // the installed translation and failed; review 2026-12-13 E1).
+        KLocalizedString::setLanguages({QStringLiteral("en_US")});
         KLocalization::setupLocalizedContext(engine);
         engine->rootContext()->setContextProperty(QStringLiteral("realSystemActions"), new SystemActions(engine));
         // A real launch state store, in memory (an empty name with SimpleConfig
