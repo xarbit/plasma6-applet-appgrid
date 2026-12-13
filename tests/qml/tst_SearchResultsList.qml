@@ -129,4 +129,21 @@ TestCase {
                "the selection stays inside the list")
         list.destroy()
     }
+
+    // No results, no current row; results again, the first is current.
+    function test_emptyResultsHaveNoCurrentRow() {
+        var list = make()
+        field.text = "fire"
+        results.append(row("Firefox"))
+        settle(list)
+        compare(list.currentIndex, 0)
+        results.clear()
+        settle(list)
+        compare(list.currentIndex, -1, "an empty list has no current row")
+        field.text = "kate"
+        results.append(row("Kate"))
+        settle(list)
+        compare(list.currentIndex, 0)
+        list.destroy()
+    }
 }

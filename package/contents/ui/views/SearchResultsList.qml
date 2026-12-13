@@ -57,7 +57,9 @@ ListView {
     clip: true
     reuseItems: true
 
-    currentIndex: count > 0 ? 0 : -1
+    // Set imperatively (onCountChanged below owns the rule; a binding here
+    // died at the first assignment and only misled).
+    currentIndex: -1
 
     // Keyboard nav animates the highlight; hover-driven selects snap so the
     // highlight tracks the cursor crisply across rows.
@@ -98,8 +100,10 @@ ListView {
             hoverGate.reset()
             return
         }
-        if (count <= 0)
+        if (count <= 0) {
+            currentIndex = -1
             return
+        }
         if (query !== _snappedQuery) {
             _snappedQuery = query
             currentIndex = 0
@@ -156,7 +160,7 @@ ListView {
     // Back to the just-opened state: the top, the first result current.
     function resetView() {
         contentY = originY
-        currentIndex = 0
+        currentIndex = count > 0 ? 0 : -1
     }
     function goEnd() {
         if (count === 0) return
