@@ -76,6 +76,7 @@ private Q_SLOTS:
     void init();
     void emptyHasZeroRowCount();
     void appOnlyMaps1to1();
+    void aResultReadRightAfterASearchIsTheNewOne();
     void appDescribedByGenericNameOptIn();
     void runnerOnlyMapsToDisplayRole();
     void appBeforeRunnerInRowOrder();
@@ -189,6 +190,31 @@ void TestUnifiedSearch::appDescribedByGenericNameOptIn()
     m_unified.setDescribeByGenericName(true);
     QCOMPARE(changed.count(), 1); // no change, no signal
     m_unified.setDescribeByGenericName(false);
+}
+
+// Enter right after typing reads the top result before the queued reset has
+// run: the rows must be the new search's, not the previous count over new
+// data (review 2026-12-13, B1-DS).
+void TestUnifiedSearch::aResultReadRightAfterASearchIsTheNewOne()
+{
+    m_appSource.setApps({
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate"), {}, {}, {}},
+    });
+    m_appFilter.setSearchText(QStringLiteral("firefox"));
+    settle();
+    QCOMPARE(m_unified.appResultCount(), 1);
+    // The next keystrokes: now nothing matches - read at once, as Enter does.
+    m_appFilter.setSearchText(QStringLiteral("firefoxz"));
+    m_unified.sync();
+    QCOMPARE(m_unified.rowCount(), 0);
+    QVERIFY(m_unified.get(0).isEmpty());
+    // And a search that matches another app reads that one.
+    m_appFilter.setSearchText(QStringLiteral("kate"));
+    m_unified.sync();
+    QCOMPARE(m_unified.get(0).value(QStringLiteral("storageId")).toString(), QStringLiteral("kate"));
+    m_appFilter.setSearchText(QString()); // the fixture is shared
+    settle();
 }
 
 void TestUnifiedSearch::runnerOnlyMapsToDisplayRole()

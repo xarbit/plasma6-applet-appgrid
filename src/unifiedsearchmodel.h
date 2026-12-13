@@ -65,6 +65,13 @@ public:
 
     [[nodiscard]] Q_INVOKABLE QVariantMap get(int row) const;
 
+    /** Take in a source change now, not on the next event-loop pass: rows and
+     *  counts are the sources' as they are. The search calls it before Enter
+     *  reads the top result - after the last keystroke the reset was still
+     *  queued, and the old count read over the new rows (review 2026-12-13,
+     *  B1-DS). */
+    Q_INVOKABLE void sync();
+
     // Single icon-name read for a row — avoids building the full get() map just
     // to show the selected result's icon in the search field (per keystroke).
     [[nodiscard]] Q_INVOKABLE QString iconNameAt(int row) const;

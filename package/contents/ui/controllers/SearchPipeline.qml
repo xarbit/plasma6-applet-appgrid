@@ -23,6 +23,8 @@ QtObject {
     property var viewState: null
     // The KRunner results model (its queryString drives the runners).
     property var runnerSourceModel: null
+    // The search results (UnifiedSearchModel): flush() brings them up to date.
+    property var searchModel: null
     // "Use extra runners" (cfg.useExtraRunners).
     property bool useExtraRunners: false
     property bool isPrefixMode: false
@@ -64,6 +66,11 @@ QtObject {
     // it calls this first so it acts on the results of what was typed.
     function flush() {
         _applyToGrid()
+        // The results take the change in now, so what is read next - the top
+        // result Enter launches - is this search's (UnifiedSearchModel resets
+        // on the next pass otherwise; review 2026-12-13, B1-DS).
+        if (searchModel && searchModel.sync)
+            searchModel.sync()
     }
 
     // Typed text the grid has not been filtered with yet. Its own flag, not a

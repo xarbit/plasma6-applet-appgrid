@@ -160,6 +160,7 @@ Item {
         id: searchPipeline
         viewState: current
         runnerSourceModel: panel.runnerSourceModel
+        searchModel: panel.searchModel
         useExtraRunners: config.useExtraRunners
         isPrefixMode: panel.isPrefixMode
     }
