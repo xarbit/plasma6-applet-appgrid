@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-13 21:54+0100\n"
+"POT-Creation-Date: 2026-12-13 22:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -677,13 +677,13 @@ msgid "Show in Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
-#: package/contents/ui/js/menuentries.js:192
+#: package/contents/ui/js/menuentries.js:195
 #: package/contents/ui/views/SearchResultsList.qml:470
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
-#: package/contents/ui/js/menuentries.js:192
+#: package/contents/ui/js/menuentries.js:195
 #: package/contents/ui/views/SearchResultsList.qml:471
 msgid "Add to Favorites"
 msgstr ""
@@ -768,12 +768,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: package/contents/ui/js/menuentries.js:160
-#: package/contents/ui/js/menuentries.js:174
+#: package/contents/ui/js/menuentries.js:177
 msgid "Open Folder"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:161
-#: package/contents/ui/js/menuentries.js:175
+#: package/contents/ui/js/menuentries.js:176
 msgid "Launch All"
 msgstr ""
 
@@ -790,18 +790,24 @@ msgid "Ungroup Folder"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:176
+msgid "Launch %1 App"
+msgid_plural "Launch %1 Apps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: package/contents/ui/js/menuentries.js:179
 msgid "Edit in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:182
+#: package/contents/ui/js/menuentries.js:185
 msgid "Create Folder…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:205
+#: package/contents/ui/js/menuentries.js:208
 msgid "Edit \"%1\" in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:206
+#: package/contents/ui/js/menuentries.js:209
 msgid "Open Menu Editor…"
 msgstr ""
 
