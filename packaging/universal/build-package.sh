@@ -44,11 +44,17 @@ mv "$PAYLOAD_ROOT/__prefix__/.local/"* "$PAYLOAD_ROOT/"
 # The XDG autostart entry (pre-warm the daemon at login) installs under
 # SYSCONFDIR, outside the ~/.local tree. Carry it in share/appgrid/;
 # install.py puts it in the user's autostart directory.
+# It is under /etc because the build's prefix is /usr (ci-build.sh sets it):
+# with another prefix ECM's SYSCONFDIR turns relative, the entry would land
+# inside ~/.local where nothing reads it - so a missing entry stops the
+# package rather than ship without it.
 AUTOSTART="$PAYLOAD_ROOT/__prefix__/etc/xdg/autostart/dev.xarbit.appgrid.autostart.desktop"
-if [ -f "$AUTOSTART" ]; then
-    mkdir -p "$PAYLOAD_ROOT/share/appgrid"
-    mv "$AUTOSTART" "$PAYLOAD_ROOT/share/appgrid/"
+if [ ! -f "$AUTOSTART" ]; then
+    echo "error: the autostart entry is not at $AUTOSTART (build prefix not /usr?)" >&2
+    exit 1
 fi
+mkdir -p "$PAYLOAD_ROOT/share/appgrid"
+mv "$AUTOSTART" "$PAYLOAD_ROOT/share/appgrid/"
 # Anything else installed outside ~/.local would be lost here without a word.
 LEFTOVER=$(find "$PAYLOAD_ROOT/__prefix__" -type f)
 if [ -n "$LEFTOVER" ]; then

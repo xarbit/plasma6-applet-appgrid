@@ -31,7 +31,10 @@ test -f /usr/lib64/cmake/Qt6/Qt6Config.cmake \
 cd /workspace
 # The plugins go to lib/qt6/plugins: Fedora's ECM defaults to lib64, but the
 # universal env script puts only ~/.local/lib/qt6/plugins on QT_PLUGIN_PATH.
+# The prefix /usr, said, not left to ECM's default: build-package.sh finds
+# the autostart entry under /etc, where ECM puts SYSCONFDIR only for /usr.
 cmake -B build -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
+    -DCMAKE_INSTALL_PREFIX=/usr \
     -DAPPGRID_UNIVERSAL_BUILD=ON \
     -DQt6_DIR=/usr/lib64/cmake/Qt6 \
     -DCMAKE_PREFIX_PATH=/usr/lib64/cmake \
