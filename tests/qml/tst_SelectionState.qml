@@ -103,6 +103,19 @@ TestCase {
         compare(s.anchor, 5)
     }
 
+    // Walking back toward the anchor shrinks the range again; what was
+    // selected before the anchor was set stays (port of main 3c5b46e).
+    function test_rangeToShrinksBackTowardTheAnchor() {
+        var s = makeSelection(10)
+        s.toggleAt(0)
+        s.toggleAt(2)
+        s.rangeTo(5)
+        compare(s.selectionCount, 5)
+        s.rangeTo(3)
+        compare(s.sidList().sort().join(","), "app0.desktop,app2.desktop,app3.desktop")
+        compare(s.selectionCount, 3)
+    }
+
     function test_rangeToFallsBackToToggleWhenNoAnchor() {
         var s = makeSelection(5)
         // No prior toggle → anchor < 0 → behaves as toggleAt.
