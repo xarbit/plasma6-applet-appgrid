@@ -104,4 +104,19 @@ TestCase {
         rows.move(0, 1, 1)
         compare(Object.keys(s.swaps).length, 0, "a reorder drops the swaps")
     }
+
+    // The real overlay: a flight ends with the swap, its length follows
+    // Plasma's animation speed (Kirigami.Units.longDuration).
+    SignalSpy { id: landedSpy; signalName: "swapFinished" }
+    function test_realOverlayLandsTheSwap() {
+        var c = Qt.createComponent("../../package/contents/ui/widgets/ShuffleOverlay.qml")
+        verify(c.status === Component.Ready, c.errorString())
+        var o = createTemporaryObject(c, testCase, { width: 400, height: 400 })
+        landedSpy.target = o
+        landedSpy.clear()
+        o.startAnim(0, 0, 200, 0, "kate", "dolphin", 1, 3)
+        landedSpy.wait(5000)
+        compare(landedSpy.signalArguments[0][0], 1)
+        compare(landedSpy.signalArguments[0][1], 3)
+    }
 }

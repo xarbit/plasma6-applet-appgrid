@@ -67,23 +67,26 @@ Item {
         property real toX: 0
         property real toY: 0
         readonly property real midY: Math.min(fromY, toY) - overlay.iconSize * 0.6
+        // From Plasma's animation speed (350 ms at the default): slower or
+        // faster with the user's setting, and instant with animations off.
+        readonly property int flight: Math.round(Kirigami.Units.longDuration * 1.75)
 
         // Icon A flies to B's position via arc
         SequentialAnimation {
-            NumberAnimation { target: flyA; property: "x"; from: flyAnim.fromX; to: flyAnim.toX; duration: 350; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: flyA; property: "x"; from: flyAnim.fromX; to: flyAnim.toX; duration: flyAnim.flight; easing.type: Easing.InOutQuad }
         }
         SequentialAnimation {
-            NumberAnimation { target: flyA; property: "y"; from: flyAnim.fromY; to: flyAnim.midY; duration: 175; easing.type: Easing.OutQuad }
-            NumberAnimation { target: flyA; property: "y"; from: flyAnim.midY; to: flyAnim.toY; duration: 175; easing.type: Easing.InQuad }
+            NumberAnimation { target: flyA; property: "y"; from: flyAnim.fromY; to: flyAnim.midY; duration: flyAnim.flight / 2; easing.type: Easing.OutQuad }
+            NumberAnimation { target: flyA; property: "y"; from: flyAnim.midY; to: flyAnim.toY; duration: flyAnim.flight / 2; easing.type: Easing.InQuad }
         }
 
         // Icon B flies to A's position via arc
         SequentialAnimation {
-            NumberAnimation { target: flyB; property: "x"; from: flyAnim.toX; to: flyAnim.fromX; duration: 350; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: flyB; property: "x"; from: flyAnim.toX; to: flyAnim.fromX; duration: flyAnim.flight; easing.type: Easing.InOutQuad }
         }
         SequentialAnimation {
-            NumberAnimation { target: flyB; property: "y"; from: flyAnim.toY; to: flyAnim.midY; duration: 175; easing.type: Easing.OutQuad }
-            NumberAnimation { target: flyB; property: "y"; from: flyAnim.midY; to: flyAnim.fromY; duration: 175; easing.type: Easing.InQuad }
+            NumberAnimation { target: flyB; property: "y"; from: flyAnim.toY; to: flyAnim.midY; duration: flyAnim.flight / 2; easing.type: Easing.OutQuad }
+            NumberAnimation { target: flyB; property: "y"; from: flyAnim.midY; to: flyAnim.fromY; duration: flyAnim.flight / 2; easing.type: Easing.InQuad }
         }
 
         onFinished: {
