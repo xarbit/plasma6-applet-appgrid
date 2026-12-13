@@ -74,7 +74,10 @@ QVariantList shapeListing(const QList<ListingEntry> &entries, const QString &dir
     auto append = [&](const QString &name, bool isDir, const QString &icon) {
         QVariantMap item;
         item[QStringLiteral("name")] = name;
-        item[QStringLiteral("path")] = QString(base + name);
+        // Clean: ".." from /home/u is /home, not /home/u/.. - the path
+        // goes into the search field, and kept growing (review 2026-12-13,
+        // F20-GLM).
+        item[QStringLiteral("path")] = QDir::cleanPath(base + name);
         item[QStringLiteral("isDir")] = isDir;
         item[QStringLiteral("icon")] = icon;
         result.append(item);
