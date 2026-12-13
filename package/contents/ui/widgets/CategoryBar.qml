@@ -16,14 +16,10 @@ import org.kde.plasma.components as PlasmaComponents
 import "../controllers"
 import "../js/categoryscroll.js" as CategoryScroll
 import "../js/categorybardisplay.js" as Display
-import "../js/richtext.js" as RichText
 
 RowLayout {
     id: categoryBar
 
-    // Injected from the boundary — opens KMenuEdit at the given menu
-    // group path (empty string opens at root).
-    required property var editCategoryInMenu
 
     property var appsModel: null
     // Predicate(sid)->bool injected from the boundary: is the app already a
@@ -97,6 +93,8 @@ RowLayout {
 
     signal favoritesToggled(bool active)
     signal categorySelected(string name)
+    // A category tab's menu (system categories mode only).
+    signal categoryMenuRequested(string name)
 
     // Set when sort mode is By Category
     property bool isSortByCategory: false
@@ -210,7 +208,6 @@ RowLayout {
 
     // -- Category action helpers --
 
-    function closeCategoryMenu() { catContextMenu.close() }
     function resetScroll() { tabStrip.setContentX(0) }
 
     function selectAll() {
@@ -333,10 +330,7 @@ RowLayout {
         objectName: "categoryTabStrip"
         bar: categoryBar
         Layout.fillWidth: true
-        onContextMenuRequested: name => {
-            catContextMenu.categoryName = name
-            catContextMenu.popup()
-        }
+        onContextMenuRequested: name => categoryBar.categoryMenuRequested(name)
     }
 
     // -- Favorites (right) --
@@ -344,23 +338,5 @@ RowLayout {
         id: favButtonRight
         visible: !categoryBar.favoritesFirst
         bar: categoryBar
-    }
-
-    // -- Category context menu (system categories mode only) --
-    AppGridMenu {
-        id: catContextMenu
-        property string categoryName: ""
-
-        AppGridMenuItem {
-            icon.name: "kmenuedit"
-            text: i18nd("dev.xarbit.appgrid", "Edit \"%1\" in Menu Editor…", RichText.neutralize(catContextMenu.categoryName))
-            onClicked: categoryBar.editCategoryInMenu(
-                categoryBar.appsModel.categoryMenuPath(catContextMenu.categoryName))
-        }
-        AppGridMenuItem {
-            icon.name: "kmenuedit"
-            text: i18nd("dev.xarbit.appgrid", "Open Menu Editor…")
-            onClicked: categoryBar.editCategoryInMenu("")
-        }
     }
 }

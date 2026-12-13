@@ -18,6 +18,7 @@ import org.kde.plasma.components as PlasmaComponents
 
 import "../js/headeractions.js" as HeaderActions
 import "../js/customheaderactions.js" as CustomHeaderActions
+import "../js/menuentries.js" as MenuEntries
 
 RowLayout {
     id: actions
@@ -25,7 +26,7 @@ RowLayout {
     signal actionTriggered()
     // Emitted by the "settings" action; the host opens its settings surface.
     signal configureRequested()
-    function closeMenus() { if (overflowMenu) overflowMenu.close() }
+    function closeMenus() { overflow.close() }
 
     // User-defined custom actions (#196). Raw config StringList (one JSON object
     // per entry); parsed/placed here so the host only forwards config + a runner.
@@ -118,9 +119,6 @@ RowLayout {
     readonly property var barItems: _layout.bar
     readonly property var menuItems: _layout.menu
 
-    // The live overflow menu, so closeMenus() can reach it.
-    property var overflowMenu: null
-
     Repeater {
         model: actions.barItems
         delegate: PlasmaComponents.ToolButton {
@@ -182,14 +180,7 @@ RowLayout {
         text: actions._menuLabelVisible ? i18nd("dev.xarbit.appgrid", "More") : ""
         display: actions._menuLabelVisible ? PlasmaComponents.AbstractButton.TextBesideIcon
                                            : PlasmaComponents.AbstractButton.IconOnly
-        checked: overflow.visible
-
-        property bool _menuJustClosed: false
-        Timer {
-            id: reopenGuard
-            interval: 300
-            onTriggered: menuButton._menuJustClosed = false
-        }
+        checked: overflow.opened
 
         PlasmaComponents.ToolTip.text: i18nd("dev.xarbit.appgrid", "More actions")
         PlasmaComponents.ToolTip.visible: !actions._menuLabelVisible && hovered
@@ -197,45 +188,19 @@ RowLayout {
         Accessible.name: i18nd("dev.xarbit.appgrid", "More actions")
         Accessible.role: Accessible.Button
 
-        onClicked: if (!menuButton._menuJustClosed) overflow.open()
+        onClicked: overflow.openBelow(MenuEntries.headerMenu({
+            builtIn: actions.menuItems.map(id => ({ id: id, text: actions._meta[id].label, icon: actions._meta[id].icon })),
+            custom: actions.customMenuItems.map(entry => ({ text: CustomHeaderActions.displayLabel(entry), icon: entry.icon }))
+        }), menuButton, "overflow")
+    }
 
-        AppGridMenu {
-            id: overflow
-            y: menuButton.height
-            x: menuButton.width - width
-
-            Component.onCompleted: actions.overflowMenu = overflow
-            Component.onDestruction: if (actions.overflowMenu === overflow) actions.overflowMenu = null
-
-            onAboutToHide: {
-                menuButton._menuJustClosed = true
-                reopenGuard.restart()
-            }
-
-            Instantiator {
-                model: actions.menuItems
-                delegate: AppGridMenuItem {
-                    required property string modelData
-                    icon.name: actions._meta[modelData].icon
-                    text: actions._meta[modelData].label
-                    onClicked: actions._run(modelData)
-                }
-                onObjectAdded: (idx, obj) => overflow.insertItem(idx, obj)
-                onObjectRemoved: (idx, obj) => overflow.removeItem(obj)
-            }
-
-            // Custom user actions placed in the overflow menu, after built-ins.
-            Instantiator {
-                model: actions.customMenuItems
-                delegate: AppGridMenuItem {
-                    required property var modelData
-                    icon.name: modelData.icon
-                    text: CustomHeaderActions.displayLabel(modelData)
-                    onClicked: actions._runCustom(modelData)
-                }
-                onObjectAdded: (idx, obj) => overflow.insertItem(actions.menuItems.length + idx, obj)
-                onObjectRemoved: (idx, obj) => overflow.removeItem(obj)
-            }
+    ActionMenu {
+        id: overflow
+        onTriggered: (id, arg) => {
+            if (id === "builtIn")
+                actions._run(arg)
+            else
+                actions._runCustom(actions.customMenuItems[arg])
         }
     }
 }

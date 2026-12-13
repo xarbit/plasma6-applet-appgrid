@@ -2,19 +2,19 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    The right-click menus of the launcher's apps and folders: one app
-    (SingleAppMenu), a multi-selection (SelectionMenu), a favourites folder
-    (FavoritesFolderMenu), the empty favourites area and a KRunner result
-    (RunnerContextMenu). Each is its own PlasmaComponents.Menu holding only
-    its own rows. This owner reads what the menu is opened for once, as it
-    opens, and holds what they all use: the models and services, and the
-    signals for what the menus leave to the panel.
+    The right-click menus of the launcher's apps and folders: one app, a
+    multi-selection, a favourites folder, the empty favourites area and a
+    KRunner result. Each show*() reads what the menu is opened for, once, has
+    js/menuentries.js list the rows, and shows them in a native menu
+    (ActionMenu, #209); the row chosen comes back to run(). What the menus
+    leave to the panel goes up as signals.
 */
 
 pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../js/favoriteid.js" as FavoriteId
+import "../js/menuentries.js" as MenuEntries
 
 Item {
     id: contextMenu
@@ -29,6 +29,15 @@ Item {
     signal renameFolderRequested(string folderId)
     // A folder's "Launch All": its apps, for the bulk launch path.
     signal folderLaunchRequested(var sids)
+    // A runner action ran: the launcher closes.
+    signal closeRequested()
+
+    // Where the menu opens: the pointer's last point in anchorItem.
+    property alias anchorItem: menu.anchorItem
+    property alias anchorPoint: menu.anchorPoint
+    // The rows of the menu open last, and what it was opened for.
+    readonly property alias entries: menu.entries
+    property var context: ({})
 
     property var appletInterface: null
     property var appsModel: null
@@ -36,14 +45,12 @@ Item {
     // the mutations, and the models read below.
     property var favoritesManager: null
     readonly property var sharedFavoritesModel: favoritesManager ? favoritesManager.sharedFavoritesModel : null
-    // Favourites folders (issue #18): the editable grouped model, gating the
-    // folder menu rows.
+    // Favourites folders (issue #18).
     readonly property var favoritesGroupedModel: favoritesManager ? favoritesManager.favoritesGroupedModel : null
     // Per-activity favourites/folders opt-in; off keeps everything global and
-    // hides the activity menus.
+    // hides the activity rows.
     property bool enableActivities: false
-    // "Group favorites into folders" setting; off hides every folder action
-    // (Add to Folder, New Folder, Remove from Folder).
+    // "Group favorites into folders"; off hides every folder row.
     property bool foldersEnabled: false
     property bool favoritesActive: false
 
@@ -60,125 +67,193 @@ Item {
 
     // Folders available at all (feature enabled + model present + editable).
     readonly property bool _canFolder: foldersEnabled && !!favoritesGroupedModel && favoritesGroupedModel.editable
-    // Folders are single level: creating / adding to a folder is only allowed at
-    // the top level, never while drilled inside one (no nesting). "Remove from
-    // Folder" stays available inside — it uses _canFolder. (#18)
+    // Folders are single level: one is made or added to only at the top
+    // level, never inside one. "Remove from Folder" works inside too. (#18)
     readonly property bool _canCreateFolder: _canFolder && !favoritesGroupedModel.canGoBack
-
-    // What the menu was opened for — read by showForApp() as it opens, so
-    // nothing goes stale while it shows.
-    property string popupStorageId: ""
-    property string popupDesktopFile: ""
-    property bool popupIsFavorite: false
-    property bool popupIsHidden: false
-    // Re-probed on each open: capabilities can change (plasmoid added/removed,
-    // desktop switched to/from Folder View).
-    property bool popupCanPin: true
-    property bool popupCanAddToDesktop: true
-    property bool popupCanManageInDiscover: false
-    property var popupActions: []
-    property list<string> popupSelectedSids: []
-    property bool popupIsSelected: false
-    // Whether the originating view has a multi-selection (the search results
-    // don't); gates "Add/Remove from Selection".
-    property bool popupCanSelect: true
-    readonly property bool isMultiSelect: popupIsSelected && popupSelectedSids.length >= 2
-    property int popupNonFavCount: 0
-    property int popupFavCount: 0
-    // Whether the app is in a favourites folder ("Remove from Folder").
-    property bool popupInFolder: false
 
     // Favourite rows lock out while a drag-reorder is in flight, so they
     // don't clobber the KActivities state mid-move.
     readonly property bool _favsLocked: !!appletInterface && appletInterface.isDragInFlight
 
-    // Same-row reclick guard. Menu's onAboutToHide fires synchronously on
-    // click-outside dismissal, then the same click continues to the source
-    // and re-emits contextMenuRequested. Storing the just-closed storageId
-    // turns that into a clean toggle inside the 250 ms window.
-    property string _lastClosedStorageId: ""
-    Timer {
-        id: reopenGuard
-        interval: 250
-        onTriggered: contextMenu._lastClosedStorageId = ""
-    }
-    function _trackClose() {
-        _lastClosedStorageId = popupStorageId
-        reopenGuard.restart()
-    }
+    readonly property var _t: ({ i18nd: i18nd, i18ndp: i18ndp })
 
-    // Kill the rubber-band overshoot when a menu overflows the popup and
-    // scrolls (long jumplists like Steam) — #154. Called on aboutToShow
-    // because PlasmaComponents.Menu builds contentItem lazily on first open.
-    function _stopMenuBounce(menu) {
-        if (menu.contentItem && "boundsBehavior" in menu.contentItem)
-            menu.contentItem.boundsBehavior = Flickable.StopAtBounds
+    function _folders() {
+        return _canCreateFolder ? favoritesGroupedModel.favoriteFolders.map(f => ({ id: f.id, name: f.name })) : []
     }
 
     function showForApp(storageId, desktopFile, selectedSids, canSelect = true) {
-        if (storageId && _lastClosedStorageId === storageId) {
-            _lastClosedStorageId = ""
-            reopenGuard.stop()
+        if (!storageId)
+            return
+        const sids = selectedSids || []
+        const isSelected = sids.indexOf(storageId) >= 0
+        if (isSelected && sids.length >= 2) {
+            _showForSelection(storageId, sids)
             return
         }
-        popupStorageId = storageId
-        popupDesktopFile = desktopFile
-        popupSelectedSids = selectedSids || []
-        popupIsSelected = popupSelectedSids.indexOf(storageId) >= 0
-        popupCanSelect = canSelect
-        popupIsHidden = appsModel ? appsModel.isHidden(storageId) : false
-        popupInFolder = !!storageId && _canFolder
-                        && favoritesGroupedModel.folderOfMember(storageId).length > 0
-        popupIsFavorite = !!favoritesManager && favoritesManager.isFavorite(storageId)
+        const isFavorite = !!favoritesManager && favoritesManager.isFavorite(storageId)
+        const favorites = sharedFavoritesModel
+        const activities = enableActivities && favorites ? favorites.activities() : []
+        const linked = isFavorite && activities.length > 1 ? favorites.linkedActivitiesFor(FavoriteId.toPrefixed(storageId)) : []
+        context = { kind: "app", storageId: storageId, desktopFile: desktopFile,
+                    isFavorite: isFavorite, isHidden: appsModel ? appsModel.isHidden(storageId) : false,
+                    linkedActivities: linked }
+        menu.popup(MenuEntries.appMenu({
+            jumpActions: launchService.appActions(storageId) || [],
+            isFavorite: isFavorite,
+            favoritesLocked: _favsLocked,
+            inFolder: _canFolder && favoritesGroupedModel.folderOfMember(storageId).length > 0,
+            canSelect: canSelect,
+            isSelected: isSelected,
+            canPin: launcherActions.canPinToTaskManager(),
+            canAddToDesktop: launcherActions.canAddToDesktop(),
+            canDiscover: systemActions.canManageInDiscover(storageId),
+            isHidden: context.isHidden,
+            canAddToFolder: _canCreateFolder,
+            folders: _folders(),
+            currentFolderId: _canFolder ? favoritesGroupedModel.folderOfMember(storageId) : "",
+            activities: activities,
+            linkedActivities: linked
+        }, _t), storageId)
+    }
 
-        let favs = 0
-        if (isMultiSelect && favoritesManager)
-            favs = popupSelectedSids.filter(sid => favoritesManager.isFavorite(sid)).length
-        popupFavCount = favs
-        popupNonFavCount = popupSelectedSids.length - favs
-        popupActions = isMultiSelect ? [] : (launchService.appActions(storageId) || [])
-        popupCanPin = launcherActions.canPinToTaskManager()
-        popupCanAddToDesktop = launcherActions.canAddToDesktop()
-        popupCanManageInDiscover = !isMultiSelect && systemActions.canManageInDiscover(storageId)
-
-        if (isMultiSelect)
-            selectionMenu.showForSelection()
-        else
-            appMenu.showForApp()
+    function _showForSelection(storageId, sids) {
+        const favoriteCount = favoritesManager ? sids.filter(sid => favoritesManager.isFavorite(sid)).length : 0
+        context = { kind: "selection", storageId: storageId, sids: sids }
+        menu.popup(MenuEntries.selectionMenu({
+            count: sids.length,
+            favoriteCount: favoriteCount,
+            favoritesLocked: _favsLocked,
+            canPin: launcherActions.canPinToTaskManager(),
+            canAddToDesktop: launcherActions.canAddToDesktop(),
+            canAddToFolder: _canCreateFolder,
+            folders: _folders()
+        }, _t), storageId)
     }
 
     function showForRunner(runnerSourceIndex, actions, favoriteId) {
         const favId = favoriteId || ""
-        if ((!actions || actions.length === 0) && favId.length === 0)
-            return
         const canFavorite = favId.length > 0 && !!sharedFavoritesModel
-        runnerMenu.showFor(runnerSourceIndex, actions, canFavorite ? favId : "",
-                           canFavorite && sharedFavoritesModel.isFavorite(favId))
+        context = { kind: "runner", sourceIndex: runnerSourceIndex, favoriteId: favId }
+        menu.popup(MenuEntries.runnerMenu({
+            canFavorite: canFavorite,
+            isFavorite: canFavorite && sharedFavoritesModel.isFavorite(favId),
+            actions: actions || []
+        }, _t), "runner:" + runnerSourceIndex)
     }
 
     function showForFolder(folderId) {
-        if (_canFolder && folderId)
-            folderMenu.showForFolder(folderId)
+        if (!_canFolder || !folderId)
+            return
+        const members = favoritesGroupedModel.folderMembers(folderId)
+        context = { kind: "folder", folderId: folderId, members: members,
+                    isGlobal: favoritesGroupedModel.isFolderGlobal(folderId) }
+        menu.popup(MenuEntries.favoritesFolderMenu({
+            memberCount: members.length,
+            enableActivities: enableActivities,
+            isGlobal: context.isGlobal
+        }, _t), "folder:" + folderId)
     }
 
     function showForEmptyArea() {
-        if (_canCreateFolder)
-            emptyAreaMenu.popup()
+        if (!_canCreateFolder)
+            return
+        context = { kind: "emptyArea" }
+        menu.popup(MenuEntries.emptyAreaMenu(_t), "")
     }
 
     function close() {
-        appMenu.close()
-        selectionMenu.close()
-        runnerMenu.close()
-        folderMenu.close()
-        emptyAreaMenu.close()
+        menu.close()
     }
 
-    // Toggle an already-prefixed KActivities favourite id. Shared by the app
-    // menu and the app-backed runner result.
+    // The row @p id (with @p arg) of the menu last opened was chosen.
+    function run(id, arg) {
+        const c = context
+        const sid = c.storageId
+        const folders = favoritesGroupedModel
+        switch (id) {
+        // One app.
+        case "jumpAction": launchService.launchAction(sid, arg); break
+        case "favorite":
+            if (c.kind === "runner")
+                _toggleFavorite(c.favoriteId)
+            else
+                _toggleFavorite(FavoriteId.toPrefixed(sid))
+            break
+        case "removeFromFolder": favoritesManager.removeFromAnyFolder(sid); break
+        case "selection": toggleSelectionRequested(sid); break
+        case "pin": _desktopFiles(c).forEach(file => launcherActions.pinToTaskManager(file)); break
+        case "addToDesktop": _desktopFiles(c).forEach(file => launcherActions.addToDesktop(file)); break
+        case "edit": launcherActions.editMenuItem(sid); break
+        case "discover": systemActions.openInDiscover(sid); break
+        case "hide":
+            if (c.kind === "selection")
+                bulkHideRequested(c.sids)
+            else if (appsModel && c.isHidden)
+                appsModel.unhideApp(sid)
+            else if (appsModel)
+                appsModel.hideByStorageId(sid)
+            break
+        case "allActivities": _setActivities([]); break
+        case "activity":
+            _setActivities(MenuEntries.toggledActivities(c.linkedActivities, c.isFavorite, arg))
+            break
+        case "addToFolder":
+        case "newFolder": {
+            const members = c.kind === "selection" ? c.sids : [sid]
+            members.forEach(member => favoritesManager.ensureFavorite(member))
+            if (id === "addToFolder")
+                members.forEach(member => folders.addToFolder(arg, member))
+            else if (c.kind === "selection")
+                folders.createFolderFromMembers(members, i18nd("dev.xarbit.appgrid", "New Folder"))
+            else
+                folders.createFolderFromMembers(members)
+            if (c.kind === "selection")
+                clearSelectionRequested()
+            break
+        }
+        // A multi-selection.
+        case "addFavorites": c.sids.forEach(s => favoritesManager.ensureFavorite(s)); break
+        case "removeFavorites": c.sids.forEach(s => favoritesManager.removeFavorite(s)); break
+        case "launch": bulkLaunchRequested(c.sids); break
+        case "copyPaths": _copyText(_desktopFiles(c).join("\n")); break
+        // A favourites folder; the empty area.
+        case "openFolder": openFolderRequested(c.folderId); break
+        case "launchAll": folderLaunchRequested(c.members); break
+        case "renameFolder": renameFolderRequested(c.folderId); break
+        case "folderGlobal": folders.setFolderGlobal(c.folderId, !c.isGlobal); break
+        case "ungroupFolder": folders.ungroupFolder(c.folderId); break
+        case "createFolder": folders.createEmptyFolder(); break
+        // A KRunner result.
+        case "runnerAction":
+            if (runner.runAction(c.sourceIndex, arg))
+                closeRequested()
+            break
+        }
+    }
+
+    // Toggle an already-prefixed KActivities favourite id.
     function _toggleFavorite(id) {
         if (favoritesManager && id)
             favoritesManager.toggleFavorite(FavoriteId.stripPrefix(id))
+    }
+
+    function _setActivities(activityIds) {
+        if (sharedFavoritesModel)
+            sharedFavoritesModel.setLinkedActivities(FavoriteId.toPrefixed(context.storageId), activityIds)
+    }
+
+    // The .desktop files the open menu acts on: the app's, or the selected
+    // apps' that have one.
+    function _desktopFiles(c) {
+        if (c.kind !== "selection")
+            return c.desktopFile ? [c.desktopFile] : []
+        const files = []
+        for (const sid of c.sids) {
+            const app = appsModel ? appsModel.getByStorageId(sid) : null
+            if (app && app.desktopFile)
+                files.push(app.desktopFile)
+        }
+        return files
     }
 
     function _copyText(text) {
@@ -191,49 +266,8 @@ Item {
     // sidesteps the QtQuick.Dialogs / Clipboard plugin imports.
     TextEdit { id: clipboard; visible: false }
 
-    SingleAppMenu {
-        id: appMenu
-        owner: contextMenu
-        onAboutToHide: contextMenu._trackClose()
-        onAboutToShow: contextMenu._stopMenuBounce(appMenu)
+    ActionMenu {
+        id: menu
+        onTriggered: (id, arg) => contextMenu.run(id, arg)
     }
-
-    SelectionMenu {
-        id: selectionMenu
-        owner: contextMenu
-        onAboutToHide: contextMenu._trackClose()
-        onAboutToShow: contextMenu._stopMenuBounce(selectionMenu)
-    }
-
-    FavoritesFolderMenu {
-        id: folderMenu
-        owner: contextMenu
-    }
-
-    // Right-click on empty favourites space: create a new (empty) folder (#18).
-    AppGridMenu {
-        id: emptyAreaMenu
-        AppGridMenuItem {
-            icon.name: "folder-new"
-            text: i18nd("dev.xarbit.appgrid", "Create Folder…")
-            enabled: !!contextMenu.favoritesGroupedModel
-            onClicked: contextMenu.favoritesGroupedModel.createEmptyFolder()
-        }
-    }
-
-    // KRunner search results. Same owner as the app menus so the bounds,
-    // padding and close tracking apply once.
-    RunnerContextMenu {
-        id: runnerMenu
-        onAboutToHide: contextMenu._trackClose()
-        onAboutToShow: contextMenu._stopMenuBounce(runnerMenu)
-        onFavoriteToggled: favoriteId => contextMenu._toggleFavorite(favoriteId)
-        onActionTriggered: function(sourceIndex, actionIndex) {
-            if (contextMenu.runner.runAction(sourceIndex, actionIndex))
-                contextMenu.closeRequested()
-        }
-    }
-
-    // A runner action ran: the launcher closes.
-    signal closeRequested()
 }

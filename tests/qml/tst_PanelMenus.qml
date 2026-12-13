@@ -2,9 +2,10 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Coverage for PanelMenus.qml: it loads from plain stubs, and a search
+    Coverage for PanelMenus.qml: it loads from plain stubs, a search
     result's menu asks the runner about the runner's own row, not the
-    unified search row.
+    unified search row, and the category and menu folder menus edit the
+    right path.
 */
 
 import QtQuick
@@ -21,6 +22,7 @@ TestCase {
 
     property var favoriteIdRows: []
     property var actionRows: []
+    property var editedPaths: []
 
     QtObject {
         id: cfgStub
@@ -42,7 +44,7 @@ TestCase {
             launcherActions: ({
                 pinToTaskManager: df => {}, addToDesktop: df => {},
                 canPinToTaskManager: () => false, canAddToDesktop: () => false,
-                editMenuItem: path => {}
+                editMenuItem: path => testCase.editedPaths.push(path)
             })
             plasmoidBridge: ({
                 menuTreeModel: null,
@@ -66,6 +68,24 @@ TestCase {
         compare(actionRows.join(","), "7", "actions by the unified row")
         menus.showForRunnerResult(3)
         compare(favoriteIdRows.length, 1, "no menu for a row that isn't there")
+        menus.close()
+    }
+
+    // A category tab's and a menu folder's menu: what they open for, and the
+    // path the menu editor opens at.
+    function test_categoryAndMenuFolderMenus() {
+        editedPaths = []
+        var menus = createTemporaryObject(menusComponent, testCase,
+                                          { appsModel: { categoryMenuPath: name => "/" + name + "/" } })
+        menus.showForCategory("Games")
+        compare(menus._menuContext.kind, "category")
+        menus._runMenu("editCategory")
+        menus._runMenu("editMenu")
+        menus.showForMenuFolder("Office/")
+        compare(menus._menuContext.kind, "menuFolder")
+        compare(menus._menuContext.appIds.length, 0)
+        menus._runMenu("editMenu")
+        compare(editedPaths.join(","), "/Games/,,Office/")
         menus.close()
     }
 }

@@ -7,11 +7,13 @@
 #include "qmltypes.h"
 #include "systemactions.h"
 
+#include <KLocalizedQmlContext>
 #include <KSharedConfig>
 
 #include <QQmlContext>
 #include <QQmlEngine>
 
+#include <QApplication>
 #include <QObject>
 #include <QtQuickTest>
 
@@ -31,6 +33,8 @@ public Q_SLOTS:
     // file browser end to end).
     void qmlEngineAvailable(QQmlEngine *engine)
     {
+        // i18n() and friends, as plasmashell and the daemon give them.
+        KLocalization::setupLocalizedContext(engine);
         engine->rootContext()->setContextProperty(QStringLiteral("realSystemActions"), new SystemActions(engine));
         // A real launch state store, in memory (an empty name with SimpleConfig
         // writes no file).
@@ -39,6 +43,13 @@ public Q_SLOTS:
     }
 };
 
-QUICK_TEST_MAIN_WITH_SETUP(appgrid_qml, Setup)
+// A QApplication, as plasmashell and the daemon: the native menus
+// (PlasmaExtras.Menu, #209) are QMenus.
+int main(int argc, char **argv)
+{
+    QApplication app(argc, argv);
+    Setup setup;
+    return quick_test_main_with_setup(argc, argv, "appgrid_qml", QUICK_TEST_SOURCE_DIR, &setup);
+}
 
 #include "main.moc"

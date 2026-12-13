@@ -453,7 +453,6 @@ Item {
     // into appsModel and runnerSourceModel) and the compact grid collapsed.
     function _resetSession() {
         menus.close()
-        categoryBar.closeCategoryMenu()
         headerActions.closeMenus()
         searchBar.text = ""
         visibility.gridRevealed = false
@@ -650,7 +649,7 @@ Item {
             Layout.leftMargin: Kirigami.Units.smallSpacing
             appsModel: panel.appsModel
             isFavorite: sid => favorites.isFavorite(sid)
-            editCategoryInMenu: actions.editMenuItem
+            onCategoryMenuRequested: name => menus.showForCategory(name)
             favoritesFirst: config.startWithFavorites
             isSortByCategory: panel.isSortByCategory
             fontScale: panel.densityScale
@@ -799,6 +798,7 @@ Item {
 
     PanelMenus {
         id: menus
+        anchors.fill: parent
         plasmoidBridge: panel.plasmoidBridge
         cfg: config
         launcherActions: actions

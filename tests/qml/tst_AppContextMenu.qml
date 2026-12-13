@@ -3,8 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Coverage for AppContextMenu.qml: what the menu reads about the app when it
-    opens. "Remove from Folder" follows the app's folder each time, not the
-    folder it was in when the menu last opened on it.
+    opens - each time, not from the last open - and what a chosen row does.
 */
 
 import QtQuick
@@ -21,6 +20,10 @@ TestCase {
 
     // sid -> folder id, read by the grouped-model stub.
     property var folderOf: ({})
+    // What the stubs were asked to do.
+    property var calls: []
+
+    Item { id: anchor; width: 400; height: 400 }
 
     QtObject {
         id: groupedStub
@@ -28,6 +31,8 @@ TestCase {
         property bool canGoBack: false
         property var favoriteFolders: []
         function folderOfMember(sid) { return testCase.folderOf[sid] || "" }
+        function addToFolder(folderId, sid) { testCase.calls.push("addToFolder " + folderId + " " + sid) }
+        function createFolderFromMembers(sids, name) { testCase.calls.push("newFolder " + sids.join(",")) }
         function folderMembers(folderId) { return [] }
     }
     QtObject {
@@ -36,11 +41,13 @@ TestCase {
         property var favoritesGroupedModel: groupedStub
         property var favouriteSids: []
         function isFavorite(sid) { return favouriteSids.indexOf(sid) >= 0 }
+        function ensureFavorite(sid) { testCase.calls.push("favorite " + sid) }
     }
 
     Component {
         id: menuComponent
         AppContextMenu {
+            anchorItem: anchor
             favoritesManager: managerStub
             foldersEnabled: true
             launcherActions: ({
@@ -53,31 +60,31 @@ TestCase {
         }
     }
 
+    function ids(rows) {
+        return rows.map(r => r.type === "separator" ? "---" : r.subActions ? "[" + r.text + "]" : r.id).join(" ")
+    }
+
     function test_removeFromFolderFollowsTheFolderOnOpen() {
         var menu = createTemporaryObject(menuComponent, testCase)
         verify(menu)
         testCase.folderOf = { a: "f1" }
         menu.showForApp("a", "", [])
-        verify(menu.popupInFolder, "in a folder")
+        verify(ids(menu.entries).indexOf("removeFromFolder") >= 0, "in a folder")
         menu.close()
-        // The same app again, after it left the folder: past the reopen guard.
-        wait(300)
+        wait(300) // past the reopen guard
         testCase.folderOf = {}
         menu.showForApp("a", "", [])
-        verify(!menu.popupInFolder, "no longer in a folder")
+        verify(ids(menu.entries).indexOf("removeFromFolder") < 0, "no longer in a folder")
         menu.close()
     }
 
-    // Right-clicking a selected app among several opens the selection menu,
-    // counting which of them are favourites.
-    function test_selectionCountsFavourites() {
+    // Right-clicking a selected app among several opens the selection menu.
+    function test_selectionMenu() {
         var menu = createTemporaryObject(menuComponent, testCase)
         managerStub.favouriteSids = ["b"]
         menu.showForApp("a", "", ["a", "b", "c"])
-        verify(menu.isMultiSelect)
-        compare(menu.popupFavCount, 1)
-        compare(menu.popupNonFavCount, 2)
-        compare(menu.popupActions.length, 0, "no jump-list actions for a selection")
+        compare(menu.context.kind, "selection")
+        compare(ids(menu.entries), "addFavorites removeFavorites launch [Add to Folder] --- copyPaths hide --- selection")
         menu.close()
         managerStub.favouriteSids = []
     }
@@ -86,64 +93,60 @@ TestCase {
         var menu = createTemporaryObject(menuComponent, testCase, { foldersEnabled: false })
         testCase.folderOf = { a: "f1" }
         menu.showForApp("a", "", [])
-        verify(!menu.popupInFolder)
+        compare(ids(menu.entries), "favorite selection --- edit --- hide")
+        menu.close()
+        testCase.folderOf = {}
+    }
+
+    // A folder chosen for one app favourites it and adds it; for a selection,
+    // every selected app.
+    function test_addToFolderRuns() {
+        var menu = createTemporaryObject(menuComponent, testCase)
+        calls = []
+        menu.showForApp("a", "", [])
+        menu.run("addToFolder", "f2")
+        compare(calls.join("; "), "favorite a; addToFolder f2 a")
+        menu.close()
+        wait(300)
+        calls = []
+        menu.showForApp("a", "", ["a", "b"])
+        menu.run("newFolder", null)
+        compare(calls.join("; "), "favorite a; favorite b; newFolder a,b")
         menu.close()
     }
 
-    // The single-app menu lists its entries in the declared order, with the
-    // conditional ones (jump list, Remove from Folder, Add to Selection and
-    // its separator, Manage in Discover) in their places.
+    // Every service a single-app row calls, with what it was opened for.
     Component {
         id: fullMenuComponent
         AppContextMenu {
+            anchorItem: anchor
             favoritesManager: managerStub
             foldersEnabled: true
             launcherActions: ({
-                pinToTaskManager: df => {}, addToDesktop: df => {}, editMenuItem: sid => {},
+                pinToTaskManager: df => testCase.calls.push("pin " + df),
+                addToDesktop: df => testCase.calls.push("desktop " + df),
+                editMenuItem: sid => testCase.calls.push("edit " + sid),
                 canPinToTaskManager: () => true, canAddToDesktop: () => true
             })
             launchService: ({
                 appActions: sid => sid === "j" ? [{ name: "new", text: "New Window", icon: "" }] : [],
-                launchAction: (sid, name) => {}
+                launchAction: (sid, name) => testCase.calls.push("jump " + sid + " " + name)
             })
-            systemActions: ({ canManageInDiscover: sid => true, openInDiscover: sid => {} })
+            systemActions: ({ canManageInDiscover: sid => true, openInDiscover: sid => testCase.calls.push("discover " + sid) })
             runner: ({ runAction: (row, action) => false })
         }
     }
 
-    function menuLabels(menu) {
-        for (let i = 0; i < menu.data.length; ++i) {
-            const m = menu.data[i]
-            if (m.itemAt === undefined)
-                continue
-            const out = []
-            for (let k = 0; k < m.count; ++k) {
-                const it = m.itemAt(k)
-                out.push(it.text !== undefined && it.text !== "" ? it.text : "---")
-            }
-            if (out.indexOf("Hide Application") >= 0)
-                return out.join(" | ")
-        }
-        return ""
-    }
-
-    function test_singleMenuOrder() {
+    function test_singleAppRowsRun() {
         var menu = createTemporaryObject(fullMenuComponent, testCase)
-        const tail = "Pin to Task Manager | Add to Desktop | Edit Application"
-            + " | Manage in Discover… | --- | Hide Application"
-        const cases = [
-            ["a", {}, "Add to Favorites | Add to Selection | --- | " + tail],
-            ["j", { j: "f1" }, "New Window | Add to Favorites | Remove from Folder | Add to Selection | --- | " + tail],
-            ["a", {}, "Add to Favorites | Add to Selection | --- | " + tail],
-        ]
-        for (const [sid, folders, expected] of cases) {
-            testCase.folderOf = folders
-            menu.showForApp(sid, "/x/" + sid + ".desktop", [])
-            // Submenus (Add to Folder, Show in Favorites) follow; not checked here.
-            tryVerify(() => menuLabels(menu).startsWith(expected), 1000, sid + ": " + menuLabels(menu))
-            menu.close()
-            wait(300) // past the reopen guard
+        calls = []
+        menu.showForApp("j", "/x/j.desktop", [])
+        compare(ids(menu.entries), "jumpAction favorite selection --- pin addToDesktop edit discover [Add to Folder] --- hide")
+        for (const r of menu.entries) {
+            if (r.id && ["jumpAction", "pin", "addToDesktop", "edit", "discover"].indexOf(r.id) >= 0)
+                menu.run(r.id, r.arg)
         }
-        testCase.folderOf = {}
+        compare(calls.join("; "), "jump j new; pin /x/j.desktop; desktop /x/j.desktop; edit j; discover j")
+        menu.close()
     }
 }

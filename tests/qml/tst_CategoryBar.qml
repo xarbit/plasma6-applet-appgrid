@@ -36,7 +36,6 @@ TestCase {
             width: 800
             appsModel: appsStub
             hideEmptyCategories: false
-            editCategoryInMenu: path => {}
         }
     }
 
