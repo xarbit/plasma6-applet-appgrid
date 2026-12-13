@@ -40,7 +40,7 @@ freedesktop / XDG specs. Reflects the code in `src/appmodel.cpp`,
 ## Practical implications
 
 - An app you hide in AppGrid still appears in Kickoff / KRunner. To hide it everywhere, set `NoDisplay=true` in its `.desktop` file (or use `kmenuedit`).
-- Apps with `NoDisplay=true` are filtered out by AppGrid itself (`MenuScanner::entryFor`): KServiceGroup's excludeNoDisplay does not drop them. `Hidden=true` entries are not in KSycoca at all.
+- Apps with `NoDisplay=true` do not show: the menu walk asks KServiceGroup to exclude them (`excludeNoDisplay`), and `MenuScanner::entryFor` skips them too, for the apps looked up by id rather than found in the menu (favourites outside it). `Hidden=true` entries are not in KSycoca at all.
 - An app you pin to the panel Task Manager / drag to the Desktop goes through Plasma's `Kicker::ContainmentInterface::addLauncher` — same SPI Kickoff uses; the dropped item is a `.desktop` reference, not a copy.
 - The category list comes from the union of every visible app's `Categories=` field. Distros that ship apps without `Categories=` will see them in *Other*.
 
