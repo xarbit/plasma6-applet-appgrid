@@ -94,22 +94,4 @@ ListingTarget parentListingTarget(const QString &expandedPath)
     const QFileInfo fi(expandedPath);
     return {fi.path(), fi.fileName()};
 }
-
-QVariantList listDirectoryAt(const QString &path)
-{
-    const QString expanded = expandTilde(path);
-    ListingTarget target{expanded, QString()};
-    if (!QDir(expanded).exists()) {
-        target = parentListingTarget(expanded);
-        if (!QDir(target.dir).exists()) {
-            return {};
-        }
-    }
-    QList<ListingEntry> entries;
-    const auto infos = QDir(target.dir).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot);
-    for (const auto &info : infos) {
-        entries.append({info.fileName(), info.isDir()});
-    }
-    return shapeListing(entries, target.dir, target.filter);
-}
 }

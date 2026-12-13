@@ -100,6 +100,7 @@ private Q_SLOTS:
         QFile file(dir.filePath(QStringLiteral("note.txt")));
         QVERIFY(file.open(QIODevice::WriteOnly));
         file.close();
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("zfolder")));
 
         // Listed through KIO, off the GUI thread: the answer is a signal.
         SystemActions actions;
@@ -108,10 +109,25 @@ private Q_SLOTS:
         QVERIFY(listed.wait(10000));
         QCOMPARE(listed.first().at(0).toString(), dir.path());
         QStringList names;
-        for (const QVariant &entry : listed.first().at(1).toList()) {
+        const QVariantList entries = listed.first().at(1).toList();
+        for (const QVariant &entry : entries) {
             names.append(entry.toMap().value(QStringLiteral("name")).toString());
         }
         QVERIFY(names.contains(QStringLiteral("note.txt")));
+        // Folders first, with the folder icon, though "zfolder" sorts last.
+        const int folder = names.indexOf(QStringLiteral("zfolder"));
+        QVERIFY(folder >= 0 && folder < names.indexOf(QStringLiteral("note.txt")));
+        QCOMPARE(entries.at(folder).toMap().value(QStringLiteral("icon")).toString(), QStringLiteral("folder"));
+    }
+
+    // Neither the path nor its parent exists: an empty answer, not none.
+    void listsNothingForAMissingPath()
+    {
+        SystemActions actions;
+        QSignalSpy listed(&actions, &SystemActions::directoryListed);
+        actions.requestDirectoryListing(QStringLiteral("/nonexistent-appgrid-xyz/sub"));
+        QVERIFY(listed.wait(10000));
+        QVERIFY(listed.first().at(1).toList().isEmpty());
     }
 
     // "/" alone: what the browser asks for the moment the user types it.

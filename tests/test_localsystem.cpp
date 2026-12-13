@@ -63,55 +63,6 @@ private Q_SLOTS:
         QCOMPARE(expandTilde(QStringLiteral("relative/path")), QStringLiteral("relative/path"));
     }
 
-    void listDirectoryAt_listsDirsFirst()
-    {
-        QTemporaryDir tmp;
-        QVERIFY(tmp.isValid());
-        QDir d(tmp.path());
-        QVERIFY(d.mkdir(QStringLiteral("subdir")));
-        QFile fa(d.filePath(QStringLiteral("first.txt")));
-        QVERIFY(fa.open(QIODevice::WriteOnly));
-        QFile fb(d.filePath(QStringLiteral("second.log")));
-        QVERIFY(fb.open(QIODevice::WriteOnly));
-
-        const QVariantList list = listDirectoryAt(tmp.path());
-        const QStringList names = entryNames(list);
-        QVERIFY(names.contains(QStringLiteral("subdir")));
-        QVERIFY(names.contains(QStringLiteral("first.txt")));
-        QVERIFY(names.contains(QStringLiteral("second.log")));
-
-        // Every directory entry must precede every file entry (DirsFirst).
-        int lastDir = -1;
-        int firstFile = list.size();
-        for (int i = 0; i < list.size(); ++i) {
-            if (list.at(i).toMap().value(QStringLiteral("isDir")).toBool()) {
-                lastDir = i;
-            } else if (firstFile == list.size()) {
-                firstFile = i;
-            }
-        }
-        QVERIFY(lastDir < firstFile);
-    }
-
-    void listDirectoryAt_partialPathFilters()
-    {
-        QTemporaryDir tmp;
-        QVERIFY(tmp.isValid());
-        QDir d(tmp.path());
-        QFile fa(d.filePath(QStringLiteral("first.txt")));
-        QVERIFY(fa.open(QIODevice::WriteOnly));
-        QFile fb(d.filePath(QStringLiteral("second.log")));
-        QVERIFY(fb.open(QIODevice::WriteOnly));
-
-        const QStringList names = entryNames(listDirectoryAt(tmp.path() + QStringLiteral("/fir")));
-        QCOMPARE(names, QStringList({QStringLiteral("first.txt")}));
-    }
-
-    void listDirectoryAt_missingReturnsEmpty()
-    {
-        QVERIFY(listDirectoryAt(QStringLiteral("/nonexistent-appgrid-xyz/sub")).isEmpty());
-    }
-
     // shapeListing: the part of a listing that does no I/O, shared by the
     // synchronous lister and the KIO listing the file browser uses.
     void shapeListing_hidesDotfilesAddsParentAndSorts()
@@ -178,20 +129,6 @@ private Q_SLOTS:
         QVERIFY2(out.contains(QStringLiteral("hi")) && out.contains(QStringLiteral("PROMPT")), qPrintable(out + QString::fromUtf8(sh.readAllStandardError())));
     }
 
-    void listDirectoryAt_classifiesIcons()
-    {
-        QTemporaryDir tmp;
-        QVERIFY(tmp.isValid());
-        QDir d(tmp.path());
-        QVERIFY(d.mkdir(QStringLiteral("folder1")));
-
-        for (const auto &v : listDirectoryAt(tmp.path())) {
-            const auto map = v.toMap();
-            if (map.value(QStringLiteral("isDir")).toBool()) {
-                QCOMPARE(map.value(QStringLiteral("icon")).toString(), QStringLiteral("folder"));
-            }
-        }
-    }
 };
 
 QTEST_GUILESS_MAIN(TestLocalSystem)

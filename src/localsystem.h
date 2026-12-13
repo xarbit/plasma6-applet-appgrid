@@ -51,8 +51,4 @@ struct ListingTarget {
 };
 [[nodiscard]] ListingTarget parentListingTarget(const QString &expandedPath);
 
-/** Synchronous file-browser listing for @p path (tests and tools; the
- *  launcher lists through KIO, off the GUI thread). Supports a partial
- *  trailing name filter, see shapeListing(). */
-[[nodiscard]] QVariantList listDirectoryAt(const QString &path);
 }

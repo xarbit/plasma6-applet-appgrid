@@ -46,7 +46,7 @@ public:
     [[nodiscard]] Q_INVOKABLE bool canAddToDesktop() const;
 
     /** True if KDE Discover is installed. */
-    [[nodiscard]] Q_INVOKABLE bool isDiscoverAvailable() const;
+    [[nodiscard]] bool isDiscoverAvailable() const;
     /** True if a Discover backend owns the installed copy of @p storageId. */
     [[nodiscard]] Q_INVOKABLE bool canManageInDiscover(const QString &storageId) const;
     /** Open Discover on the app @p storageId. */
