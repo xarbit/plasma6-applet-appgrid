@@ -34,6 +34,11 @@ import "../js/constants.js" as Const
 Item {
     id: root
 
+    // Plasma's animation speed: Kirigami's longDuration is 200 ms at the
+    // default speed and 0 with animations off. Every duration below is its
+    // length at the default speed, times this (review 2026-12-13, F22-GLM).
+    readonly property real speed: Kirigami.Units.longDuration / 200
+
     // What the moments that pass move (scale, rotation).
     required property Item target
     property int hoverAnimation: Const.HoverAnimation.None
@@ -49,7 +54,7 @@ Item {
         enabled: Kirigami.Units.longDuration > 0
         // In quick with a little overshoot, out a touch slower.
         NumberAnimation {
-            duration: root._grown ? 150 : 200
+            duration: (root._grown ? 150 : 200) * root.speed
             easing.type: root._grown ? Easing.OutBack : Easing.InOutQuad
         }
     }
@@ -96,30 +101,30 @@ Item {
     // The moments that pass. Each ends where it started (scale 1, rotation 0).
     component Motion: QtObject {
         readonly property SequentialAnimation shake: SequentialAnimation {
-            NumberAnimation { target: root.target; property: "rotation"; from: 0; to: 8; duration: 50; easing.type: Easing.InOutQuad }
-            NumberAnimation { target: root.target; property: "rotation"; to: -7; duration: 90; easing.type: Easing.InOutQuad }
-            NumberAnimation { target: root.target; property: "rotation"; to: 5; duration: 80; easing.type: Easing.InOutQuad }
-            NumberAnimation { target: root.target; property: "rotation"; to: -3; duration: 70; easing.type: Easing.InOutQuad }
-            NumberAnimation { target: root.target; property: "rotation"; to: 2; duration: 60; easing.type: Easing.InOutQuad }
-            NumberAnimation { target: root.target; property: "rotation"; to: 0; duration: 50; easing.type: Easing.OutQuad }
+            NumberAnimation { target: root.target; property: "rotation"; from: 0; to: 8; duration: 50 * root.speed; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: root.target; property: "rotation"; to: -7; duration: 90 * root.speed; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: root.target; property: "rotation"; to: 5; duration: 80 * root.speed; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: root.target; property: "rotation"; to: -3; duration: 70 * root.speed; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: root.target; property: "rotation"; to: 2; duration: 60 * root.speed; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: root.target; property: "rotation"; to: 0; duration: 50 * root.speed; easing.type: Easing.OutQuad }
         }
         readonly property SequentialAnimation pop: SequentialAnimation {
-            NumberAnimation { target: root.target; property: "scale"; from: 1.0; to: 1.2; duration: 150; easing.type: Easing.OutBack }
-            NumberAnimation { target: root.target; property: "scale"; to: 1.0; duration: 200; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: root.target; property: "scale"; from: 1.0; to: 1.2; duration: 150 * root.speed; easing.type: Easing.OutBack }
+            NumberAnimation { target: root.target; property: "scale"; to: 1.0; duration: 200 * root.speed; easing.type: Easing.InOutQuad }
         }
         readonly property SequentialAnimation bounce: SequentialAnimation {
-            NumberAnimation { target: root.target; property: "scale"; from: 1.0; to: 0.85; duration: 80; easing.type: Easing.InQuad }
-            NumberAnimation { target: root.target; property: "scale"; to: 1.15; duration: 120; easing.type: Easing.OutQuad }
-            NumberAnimation { target: root.target; property: "scale"; to: 0.95; duration: 100; easing.type: Easing.InOutQuad }
-            NumberAnimation { target: root.target; property: "scale"; to: 1.0; duration: 100; easing.type: Easing.OutQuad }
+            NumberAnimation { target: root.target; property: "scale"; from: 1.0; to: 0.85; duration: 80 * root.speed; easing.type: Easing.InQuad }
+            NumberAnimation { target: root.target; property: "scale"; to: 1.15; duration: 120 * root.speed; easing.type: Easing.OutQuad }
+            NumberAnimation { target: root.target; property: "scale"; to: 0.95; duration: 100 * root.speed; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: root.target; property: "scale"; to: 1.0; duration: 100 * root.speed; easing.type: Easing.OutQuad }
         }
         readonly property SequentialAnimation spin: SequentialAnimation {
-            NumberAnimation { target: root.target; property: "rotation"; from: 0; to: 360; duration: 400; easing.type: Easing.InOutCubic }
+            NumberAnimation { target: root.target; property: "rotation"; from: 0; to: 360; duration: 400 * root.speed; easing.type: Easing.InOutCubic }
             PropertyAction { target: root.target; property: "rotation"; value: 0 }
         }
         readonly property SequentialAnimation toggleBounce: SequentialAnimation {
-            NumberAnimation { target: root.target; property: "scale"; from: 1.0; to: 1.2; duration: 110; easing.type: Easing.OutQuad }
-            NumberAnimation { target: root.target; property: "scale"; to: 1.0; duration: 180; easing.type: Easing.OutBounce }
+            NumberAnimation { target: root.target; property: "scale"; from: 1.0; to: 1.2; duration: 110 * root.speed; easing.type: Easing.OutQuad }
+            NumberAnimation { target: root.target; property: "scale"; to: 1.0; duration: 180 * root.speed; easing.type: Easing.OutBounce }
         }
     }
 
