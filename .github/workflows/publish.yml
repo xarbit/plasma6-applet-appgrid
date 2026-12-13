@@ -58,7 +58,8 @@ jobs:
           COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
         run: |
           mkdir -p ~/.config
-          printf '%s' "$COPR_CONFIG" > ~/.config/copr
+          # Readable by the owner only: it holds the COPR token (G4-MI).
+          (umask 077 && printf '%s' "$COPR_CONFIG" > ~/.config/copr)
 
       - name: Build SRPM
         env:

@@ -4,8 +4,10 @@ on:
   push:
     tags: ["v*"]
 
+# Read by default; only the job that creates the release writes (review
+# 2026-12-13, G13-DS, G3-MI).
 permissions:
-  contents: write
+  contents: read
 
 env:
   BUILD_TYPE: Release
@@ -86,7 +88,12 @@ jobs:
       channel: ${{ contains(needs.version.outputs.version, '-') && 'rc' || 'stable' }}
       version: ${{ needs.version.outputs.version }}
       pkg_version: ${{ needs.version.outputs.pkg_version }}
-    secrets: inherit
+    # Only the secrets the publish jobs use, not every one of the repository
+    # (review 2026-12-13, G13-DS).
+    secrets:
+      COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+      LAUNCHPAD_GPG_KEY: ${{ secrets.LAUNCHPAD_GPG_KEY }}
+      AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
 
   universal:
     name: Universal package (${{ matrix.arch }})
@@ -131,6 +138,8 @@ jobs:
     name: Create Release
     needs: [version, universal]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v5

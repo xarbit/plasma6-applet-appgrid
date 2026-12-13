@@ -297,4 +297,9 @@ jobs:
       channel: dev
       version: ${{ needs.version.outputs.version }}
       pkg_version: ${{ needs.version.outputs.pkg_version }}
-    secrets: inherit
+    # Only the secrets the publish jobs use, not every one of the repository
+    # (review 2026-12-13, G13-DS).
+    secrets:
+      COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+      LAUNCHPAD_GPG_KEY: ${{ secrets.LAUNCHPAD_GPG_KEY }}
+      AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
