@@ -50,8 +50,10 @@ TestCase {
         ConfigGeneralContent {
             configuration: configStub
             showButtonAppearance: false
-            categoriesFor: systemMode => [{ name: "Games", icon: "applications-games" },
-                                          { name: "Office", icon: "applications-office" }]
+            // KDE's menu has one category more, ahead of the others.
+            categoriesFor: systemMode => (systemMode ? [{ name: "Development", icon: "applications-development" }] : [])
+                .concat([{ name: "Games", icon: "applications-games" },
+                         { name: "Office", icon: "applications-office" }])
         }
     }
 
@@ -98,5 +100,21 @@ TestCase {
         choose(box, "")
         compare(configStub.startTab, 0)
         compare(box.currentText, "All applications")
+    }
+
+    // The rows change under a stored category (the other category mode):
+    // the box still shows that category (review 2026-12-13, F12-GLM).
+    function test_theBoxFollowsItsRowsChanging() {
+        configStub.useSystemCategories = false
+        configStub.startTab = 2
+        configStub.startCategory = "Office"
+        const page = createTemporaryObject(pageComponent, testCase)
+        const box = startBox(page)
+        compare(box.currentValue, "Office")
+        configStub.useSystemCategories = true
+        compare(box.currentValue, "Office", "the same category, on its new row")
+        configStub.useSystemCategories = false
+        configStub.startTab = 0
+        configStub.startCategory = ""
     }
 }

@@ -192,6 +192,9 @@ Kirigami.FormLayout {
         // Bound once the model is there, as categoryBarDisplay below.
         Component.onCompleted: currentIndex = Qt.binding(function() {
             void root.revision
+            // The rows change with the bar and the category mode: follow
+            // them, not only the stored choice (review 2026-12-13, F12-GLM).
+            void model
             const tab = root.configuration.startTab
             return tab === 1 ? 1
                 : tab === 2 ? Math.max(0, indexOfValue(root.configuration.startCategory)) : 0

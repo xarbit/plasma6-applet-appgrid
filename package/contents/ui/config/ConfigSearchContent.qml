@@ -84,7 +84,7 @@ Kirigami.FormLayout {
 
     QQC2.CheckBox {
         id: searchDescribesByGenericName
-        text: i18nd("dev.xarbit.appgrid", "Show generic name before comment")
+        text: i18nd("dev.xarbit.appgrid", "Show generic name instead of comment")
         checked: { void root.revision; return root.configuration.searchDescribesByGenericName }
         onToggled: root.configuration.searchDescribesByGenericName = checked
         QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",

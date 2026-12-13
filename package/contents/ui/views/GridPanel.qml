@@ -17,6 +17,7 @@ import dev.xarbit.appgrid.models
 
 import "../controllers"
 import "../widgets"
+import "../js/recentsrow.js" as RecentsRow
 import "../js/constants.js" as Const
 import "../js/prefixmodes.js" as PrefixModes
 import "../js/gridmetrics.js" as GridMetrics
@@ -778,10 +779,19 @@ Item {
                 visible: visibility.categorySectionsVisible
                 host: gridHost
                 rowsModel: panel.plasmoidBridge ? panel.plasmoidBridge.categoryRowsModel : null
-                showRecents: config.showRecentApps
-                             && gridHost.recentApps.count > 0
-                             && !panel.isFavoritesActive
-                             && !config.startWithFavorites
+                // The one tested rule, as the app grid uses it (review
+                // 2026-12-13, F16-GLM, F17-MI); the sections never sort Most
+                // Used and have no folders.
+                showRecents: RecentsRow.shown({
+                    enabled: config.showRecentApps,
+                    searching: panel.isSearching,
+                    filtered: false,
+                    recentCount: gridHost.recentApps.count,
+                    insideFolder: false,
+                    startWithFavorites: config.startWithFavorites,
+                    favoritesActive: panel.isFavoritesActive,
+                    mostUsed: false
+                })
             }
 
             // -- Menu folder tree (By Category + group into folders, #201) --
