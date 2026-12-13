@@ -125,11 +125,11 @@ private Q_SLOTS:
         QCOMPARE(model.rowCount(), 6); // A: header + 3 rows, C: header + 1 row
 
         const QModelIndex header = model.index(0, 0);
-        QCOMPARE(header.data(CategoryRowsModel::KindRole).toString(), QStringLiteral("header"));
+        QVERIFY(header.data(CategoryRowsModel::IsHeaderRole).toBool());
         QCOMPARE(header.data(CategoryRowsModel::CategoryRole).toString(), QStringLiteral("A"));
 
         const QModelIndex lastOfA = model.index(3, 0);
-        QCOMPARE(lastOfA.data(CategoryRowsModel::KindRole).toString(), QStringLiteral("apps"));
+        QVERIFY(!lastOfA.data(CategoryRowsModel::IsHeaderRole).toBool());
         QCOMPARE(lastOfA.data(CategoryRowsModel::FirstIndexRole).toInt(), 4);
         QCOMPARE(idsOf(lastOfA.data(CategoryRowsModel::AppsRole).toList()), QStringList{QStringLiteral("a4")});
 

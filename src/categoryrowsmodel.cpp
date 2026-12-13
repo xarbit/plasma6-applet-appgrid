@@ -75,8 +75,8 @@ QVariant CategoryRowsModel::data(const QModelIndex &index, int role) const
     }
     const CategoryRows::Row &row = m_rows.at(index.row());
     switch (role) {
-    case KindRole:
-        return row.kind == CategoryRows::Kind::Header ? QStringLiteral("header") : QStringLiteral("apps");
+    case IsHeaderRole:
+        return row.kind == CategoryRows::Kind::Header;
     case CategoryRole:
         return m_categories.at(row.section);
     case SectionRole:
@@ -93,7 +93,7 @@ QVariant CategoryRowsModel::data(const QModelIndex &index, int role) const
 QHash<int, QByteArray> CategoryRowsModel::roleNames() const
 {
     return {
-        {KindRole, QByteArrayLiteral("kind")},
+        {IsHeaderRole, QByteArrayLiteral("isHeader")},
         {CategoryRole, QByteArrayLiteral("category")},
         {SectionRole, QByteArrayLiteral("section")},
         {FirstIndexRole, QByteArrayLiteral("firstIndex")},

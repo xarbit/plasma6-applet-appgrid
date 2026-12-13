@@ -290,13 +290,11 @@ ListView {
     delegate: Item {
         id: rowItem
 
-        required property string kind
+        required property bool isHeader
         required property string category
         required property int section
         required property int firstIndex
         required property var apps
-
-        readonly property bool isHeader: kind === "header"
 
         width: ListView.view.width
         height: isHeader ? headerColumn.implicitHeight : categoryGrid.cellHeight

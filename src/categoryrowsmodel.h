@@ -67,7 +67,9 @@ class CategoryRowsModel : public QAbstractListModel
 
 public:
     enum Roles {
-        KindRole = Qt::UserRole + 1,
+        // A header row (the category title) rather than a row of apps: a typed
+        // bool, so QML and C++ share no spelled-out kind names.
+        IsHeaderRole = Qt::UserRole + 1,
         CategoryRole,
         SectionRole,
         FirstIndexRole,
