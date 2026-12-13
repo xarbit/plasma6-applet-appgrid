@@ -68,18 +68,11 @@ public:
      *  if it is not running). Wired to the panel icon's "Configure AppGrid…". */
     Q_INVOKABLE void configureStandaloneWindow();
 
-    /** One-shot: copy this applet's settings into the standalone daemon's own
-     *  config (appgridrc) the first time only, so a user upgrading from the
-     *  in-process center variant keeps their settings. After this the daemon owns
-     *  appgridrc; the applet config is no longer read. Idempotent (flagged). */
+    /** One-shot, the first time any applet runs 2.0: move this applet's 1.9
+     *  config out - the settings and hidden apps into appgridrc, the recents
+     *  and launch counts into the state file (AppletMigration). After this the
+     *  shared files are what counts; the applet config is no longer read. */
     Q_INVOKABLE void migrateConfigToStandalone();
-
-    /** One-shot: seed the shared launch-state store (appgridrc) from this applet's
-     *  old per-applet hidden/recent/launch-count lists, so a panel applet
-     *  upgrading to the shared store keeps them. Only fills lists the store does
-     *  not already have, so it never clobbers the daemon's or another applet's.
-     *  Idempotent. */
-    Q_INVOKABLE void migrateLaunchState();
 
     /** Push the current panel-button appearance (icon/customButtonImage/
      *  useCustomButtonImage/menuLabel) into the D-Bus helper so the daemon's

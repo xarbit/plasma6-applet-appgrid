@@ -28,6 +28,8 @@ void pruneObsoleteKeys(KConfigGroup &group)
         QStringLiteral("enableBlur"),
         QStringLiteral("openAnimation"),
         QStringLiteral("useThemeBackground"),
+        QStringLiteral("dimBackground"),
+        QStringLiteral("overrideRadius"),
         // Old new-app seen-set: replaced by NewAppsTracker's baseline in its own
         // appgridstaterc (installed-apps list + per-app FirstSeen), so this is dead.
         QStringLiteral("knownApps"),

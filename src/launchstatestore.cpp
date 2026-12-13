@@ -213,46 +213,6 @@ void LaunchStateStore::setFavoriteArrangement(const FavoritesFolderLogic::Layout
     scheduleSave();
 }
 
-bool LaunchStateStore::migrateFrom(const QStringList &hidden, const QStringList &recent, const QStringList &counts)
-{
-    KConfigGroup group = m_config->group(kGroup);
-    KConfigGroup stateGroup = m_state->group(kGroup);
-    bool migrated = false;
-    // Seed a list only when the store currently has none (empty or absent), so
-    // the first launcher to migrate wins and a populated store is never clobbered.
-    const auto seed = [&](KConfigGroup &into, const QString &key, QStringList &current, const QStringList &incoming) {
-        if (incoming.isEmpty() || !current.isEmpty()) {
-            return;
-        }
-        into.writeEntry(key, incoming, kWriteFlags);
-        current = incoming;
-        migrated = true;
-    };
-    QStringList currentHidden = m_book.hidden();
-    QStringList currentRecent = m_book.recent();
-    seed(group, kHiddenKey, currentHidden, hidden);
-    seed(stateGroup, kRecentKey, currentRecent, recent);
-    m_book.setHidden(currentHidden);
-    m_book.setRecent(currentRecent);
-    if (!counts.isEmpty() && m_book.launchCounts().isEmpty()) {
-        stateGroup.writeEntry(kLaunchCountsKey, counts, kWriteFlags);
-        m_book.setLaunchCountsFromMap(countsFromList(counts));
-        migrated = true;
-    }
-
-    if (migrated) {
-        m_savedHidden = m_book.hidden();
-        m_savedRecent = m_book.recent();
-        m_savedCounts = countsToList(m_book.launchCountsMap());
-        m_config->sync();
-        m_state->sync();
-        Q_EMIT hiddenAppsChanged();
-        Q_EMIT recentAppsChanged();
-        Q_EMIT launchCountsChanged();
-    }
-    return migrated;
-}
-
 void LaunchStateStore::migrate()
 {
     bool changed = false;

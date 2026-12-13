@@ -7,23 +7,18 @@
 
 class KConfig;
 class KConfigGroup;
-class LaunchStateStore;
 
 /**
- * One-shot moves of what an older applet kept in its own config to where it
- * lives now. Both are idempotent.
+ * The one-shot move of what a 1.9 applet kept in its own config to where it
+ * lives in 2.0.
  */
 namespace AppletMigration
 {
-/** Copy the applet's settings (@p appletGeneral, its [Configuration][General])
- *  into the standalone daemon's config @p appgridrc the first time only, so a
- *  user upgrading from the in-process center variant keeps their settings.
- *  Flagged in @p appgridrc; after that the daemon owns it. */
-void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgridrc);
-
-/** Seed @p store from the applet's old per-applet hidden / recent /
- *  launch-count lists in @p appletGeneral. The store fills only the lists it
- *  doesn't already hold, so it never clobbers the daemon's or another
- *  applet's. */
-void moveLaunchState(const KConfigGroup &appletGeneral, LaunchStateStore &store);
+/** Move the applet's [Configuration][General] (@p appletGeneral) out, the
+ *  first time any applet runs 2.0: its settings into @p appgridrc, its hidden
+ *  apps there too, its recents and launch counts into @p state (the state
+ *  file). A launch list another launcher already holds is kept. Flagged in
+ *  @p appgridrc, so it runs once: a list the user empties later is never
+ *  seeded again. Written with Notify, so a running launcher picks it up. */
+void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgridrc, KConfig &state);
 }

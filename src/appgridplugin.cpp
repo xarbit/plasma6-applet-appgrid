@@ -18,6 +18,7 @@
 #include <KConfigGroup>
 #include <QQuickWindow>
 #include <QScreen>
+#include <QStandardPaths>
 #include <QTimer>
 
 #include <PlasmaQuick/AppletQuickItem>
@@ -128,7 +129,8 @@ void AppGridPlugin::migrateConfigToStandalone()
 {
     {
         KConfig appgridrc(QStringLiteral("appgridrc"));
-        AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc);
+        KConfig state(QStringLiteral("appgridstaterc"), KConfig::SimpleConfig, QStandardPaths::GenericStateLocation);
+        AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc, state);
     }
     // The shared settings may already be read: take in what was just copied.
     if (m_sharedSettings) {
@@ -142,11 +144,6 @@ QObject *AppGridPlugin::launcherConfig()
         m_sharedSettings = new SharedSettings(this);
     }
     return m_sharedSettings->config();
-}
-
-void AppGridPlugin::migrateLaunchState()
-{
-    AppletMigration::moveLaunchState(config().group(QStringLiteral("General")), *controller()->launchState());
 }
 
 void AppGridPlugin::toggleStandaloneWindow()

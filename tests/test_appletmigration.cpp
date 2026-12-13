@@ -2,18 +2,16 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    AppletMigration: an older applet's settings copy into appgridrc once and
-    only once; its launch lists seed only what the store lacks. Also the
-    flags a plasmoid starts the daemon with on its own behalf.
+    AppletMigration: a 1.9 applet's settings and launch lists move to the
+    shared files once and only once, each list only where it is missing.
+    Also the flags a plasmoid starts the daemon with on its own behalf.
 */
 
 #include "appletmigration.h"
-#include "launchstatestore.h"
 #include "standaloneclient.h"
 
 #include <KConfig>
 #include <KConfigGroup>
-#include <KSharedConfig>
 
 #include <QTemporaryDir>
 #include <QTest>
@@ -32,55 +30,58 @@ private Q_SLOTS:
         general.writeEntry("gridColumns", 7);
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
-        AppletMigration::copySettingsToStandalone(general, appgridrc);
+        KConfig state(dir.filePath(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
         QCOMPARE(appgridrc.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
 
         // A later change in the applet no longer reaches the daemon.
         general.writeEntry("gridColumns", 3);
-        AppletMigration::copySettingsToStandalone(general, appgridrc);
+        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
         QCOMPARE(appgridrc.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
     }
 
-    // The applet's [General] still carries 1.9's launch state: not settings.
-    // The copy leaves it to moveLaunchState(), so what the shared store holds
-    // (a hide made since) stays.
-    void settingsCopyLeavesTheLaunchStateAlone()
+    // 1.9 kept the launch lists in the applet: the hidden apps go to appgridrc,
+    // the recents and counts to the state file - each only where not there yet.
+    void launchStateGoesWhereItLivesNow()
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         KConfig applet(dir.filePath(QStringLiteral("appletrc")), KConfig::SimpleConfig);
         KConfigGroup general = applet.group(QStringLiteral("General"));
-        general.writeEntry("gridColumns", 7);
-        general.writeEntry("hiddenApps", QStringList{QStringLiteral("old-hidden.desktop")});
-        general.writeEntry("recentApps", QStringList{QStringLiteral("old-recent.desktop")});
+        general.writeEntry("hiddenApps", QStringList{QStringLiteral("h.desktop")});
+        general.writeEntry("recentApps", QStringList{QStringLiteral("old.desktop")});
         general.writeEntry("launchCounts", QStringList{QStringLiteral("old.desktop=9")});
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
-        KConfigGroup store = appgridrc.group(QStringLiteral("General"));
-        store.writeEntry("hiddenApps", QStringList{QStringLiteral("current.desktop")});
+        KConfig state(dir.filePath(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
+        // The daemon ran first and recorded a launch.
+        state.group(QStringLiteral("General")).writeEntry("recentApps", QStringList{QStringLiteral("new.desktop")});
 
-        AppletMigration::copySettingsToStandalone(general, appgridrc);
-        QCOMPARE(store.readEntry("gridColumns", 0), 7);
-        QCOMPARE(store.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("current.desktop")});
-        QVERIFY(!store.hasKey("recentApps"));
-        QVERIFY(!store.hasKey("launchCounts"));
+        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
+        const KConfigGroup config = appgridrc.group(QStringLiteral("General"));
+        const KConfigGroup stateGeneral = state.group(QStringLiteral("General"));
+        QCOMPARE(config.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("h.desktop")});
+        QVERIFY(!config.hasKey("recentApps"));
+        QVERIFY(!config.hasKey("launchCounts"));
+        QCOMPARE(stateGeneral.readEntry("recentApps", QStringList()), QStringList{QStringLiteral("new.desktop")});
+        QCOMPARE(stateGeneral.readEntry("launchCounts", QStringList()), QStringList{QStringLiteral("old.desktop=9")});
     }
 
-    void launchStateSeedsOnlyWhatIsMissing()
+    // The bug the one-shot flag prevents: the user unhides everything, and a
+    // later start must not hide the 1.9 list again.
+    void anEmptiedListStaysEmpty()
     {
-        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
-        store.setRecentApps({QStringLiteral("kept.desktop")});
-
-        KConfig applet(QString(), KConfig::SimpleConfig);
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig applet(dir.filePath(QStringLiteral("appletrc")), KConfig::SimpleConfig);
         KConfigGroup general = applet.group(QStringLiteral("General"));
         general.writeEntry("hiddenApps", QStringList{QStringLiteral("h.desktop")});
-        general.writeEntry("recentApps", QStringList{QStringLiteral("old.desktop")});
-        general.writeEntry("launchCounts", QStringList{QStringLiteral("h.desktop=4")});
-
-        AppletMigration::moveLaunchState(general, store);
-        QCOMPARE(store.hiddenApps(), QStringList{QStringLiteral("h.desktop")});
-        QCOMPARE(store.recentApps(), QStringList{QStringLiteral("kept.desktop")});
-        QCOMPARE(store.book().launchCount(QStringLiteral("h.desktop")), 4);
+        KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
+        KConfig state(dir.filePath(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
+        appgridrc.group(QStringLiteral("General")).writeEntry("hiddenApps", QStringList());
+        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
+        QVERIFY(appgridrc.group(QStringLiteral("General")).readEntry("hiddenApps", QStringList()).isEmpty());
     }
 
     void ownerLaunchArgsCarryTheId()

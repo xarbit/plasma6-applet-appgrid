@@ -32,7 +32,6 @@ private Q_SLOTS:
     void pendingChangesSaveOnDestruction();
     void launchCounts_roundtripThroughFile();
     void persists_acrossInstances();
-    void migrateFrom_seedsOnlyAbsentKeys();
     void favoriteFolders_roundtripThroughFile();
     void perActivityFolders_globalAndLocal();
     void pruneDropsUnknownActivityGroups();
@@ -175,25 +174,6 @@ void TestLaunchStateStore::persists_acrossInstances()
     LaunchStateStore reopened(cfg);
     QCOMPARE(reopened.hiddenApps(), QStringList{QStringLiteral("x.desktop")});
     QCOMPARE(reopened.recentApps(), QStringList{QStringLiteral("y.desktop")});
-}
-
-void TestLaunchStateStore::migrateFrom_seedsOnlyAbsentKeys()
-{
-    auto cfg = freshConfig();
-    LaunchStateStore store(cfg);
-    store.setHiddenApps({QStringLiteral("already.desktop")});
-    QTest::qWait(700); // the hidden list is now on disk
-
-    // Migrate a different set: hidden is present, so it must NOT be clobbered;
-    // recents/counts are absent, so they seed.
-    const bool migrated = store.migrateFrom({QStringLiteral("old.desktop")}, {QStringLiteral("r.desktop")}, {QStringLiteral("c.desktop=5")});
-    QVERIFY(migrated);
-    QCOMPARE(store.hiddenApps(), QStringList{QStringLiteral("already.desktop")});
-    QCOMPARE(store.recentApps(), QStringList{QStringLiteral("r.desktop")});
-    QCOMPARE(store.launchCounts().value(QStringLiteral("c.desktop")).toInt(), 5);
-
-    // A second migrate finds every key present → no-op.
-    QVERIFY(!store.migrateFrom({QStringLiteral("p.desktop")}, {}, {}));
 }
 
 void TestLaunchStateStore::favoriteFolders_roundtripThroughFile()

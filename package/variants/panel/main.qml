@@ -47,12 +47,10 @@ PlasmoidItem {
     TaskManagerPinner { applet: appgrid; source: Plasmoid }
 
     Component.onCompleted: {
-        // One-shot: hand this applet's launcher settings to the shared appgridrc
-        // (unless a center plasmoid already did), as the center variant does.
+        // One-shot: hand this applet's 1.9 settings and launch lists to the
+        // shared files (unless another applet already did), as the center
+        // variant does.
         Plasmoid.migrateConfigToStandalone()
-        // Move this applet's old per-applet hidden/recent/launch-count
-        // lists into the shared store, so the panel and center share one list.
-        Plasmoid.migrateLaunchState()
     }
 
     Plasmoid.icon: Plasmoid.configuration.useCustomButtonImage

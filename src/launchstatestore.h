@@ -96,12 +96,6 @@ public:
      *  no-op when @p activityIds is empty (KActivities not ready yet). */
     void pruneActivities(const QStringList &activityIds);
 
-    /** Seed any empty key from a variant's old per-applet config (panel upgrade).
-     *  @p counts is the on-disk "storageId=count" StringList. Writes only the
-     *  keys still absent from the file, so the first launcher to migrate wins and
-     *  later ones don't clobber the shared list. Returns true if anything moved. */
-    bool migrateFrom(const QStringList &hidden, const QStringList &recent, const QStringList &counts);
-
 Q_SIGNALS:
     void hiddenAppsChanged();
     void recentAppsChanged();
