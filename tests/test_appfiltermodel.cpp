@@ -29,7 +29,6 @@ private Q_SLOTS:
     void hiddenAppsRoundtrip();
     void readsAndChangesTheGivenStore();
     void launchCountsMapRoundtrip();
-    void maxRecentAppsSetterEmitsSignal();
     void getByStorageIdReturnsMatchingMap();
     void getByStorageIdReturnsEmptyWhenMissing();
     void getByStorageIdReturnsEmptyForEmptyId();
@@ -50,7 +49,7 @@ private Q_SLOTS:
     void isRecentReflectsList();
     void setRecentAppsSkipsWorkWhenUnchanged();
     void recordRecentLaunchPrependsAndBumpsCount();
-    void recordRecentLaunchCapsAtMaxRecentApps();
+    void recordRecentLaunchKeepsTheStoresHistory();
     void recordRecentLaunchDeduplicatesPriorEntry();
     void recordRecentLaunchIgnoresEmptyId();
     void iconChangedBumpsIconGeneration();
@@ -192,16 +191,6 @@ void TestAppFilterModel::launchCountsMapRoundtrip()
     QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("a")).toInt(), 5);
     QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("b")).toInt(), 12);
     QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("missing")).toInt(), 0);
-}
-
-void TestAppFilterModel::maxRecentAppsSetterEmitsSignal()
-{
-    QSignalSpy spy(&m_filter, &AppFilterModel::maxRecentAppsChanged);
-    m_filter.setMaxRecentApps(10);
-    QCOMPARE(spy.count(), 1);
-    QCOMPARE(m_filter.maxRecentApps(), 10);
-    m_filter.setMaxRecentApps(10);
-    QCOMPARE(spy.count(), 1); // no signal when unchanged
 }
 
 void TestAppFilterModel::getByStorageIdReturnsMatchingMap()
@@ -411,15 +400,15 @@ void TestAppFilterModel::recordRecentLaunchPrependsAndBumpsCount()
     QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("a")).toInt(), 2);
 }
 
-void TestAppFilterModel::recordRecentLaunchCapsAtMaxRecentApps()
+void TestAppFilterModel::recordRecentLaunchKeepsTheStoresHistory()
 {
-    m_filter.setMaxRecentApps(3);
-    m_filter.recordRecentLaunch(QStringLiteral("a"));
-    m_filter.recordRecentLaunch(QStringLiteral("b"));
-    m_filter.recordRecentLaunch(QStringLiteral("c"));
-    m_filter.recordRecentLaunch(QStringLiteral("d"));
-    QCOMPARE(m_filter.recentApps().size(), 3);
-    QCOMPARE(m_filter.recentApps(), (QStringList{QStringLiteral("d"), QStringLiteral("c"), QStringLiteral("b")}));
+    // The history is the store's (RecentHistoryLength), not the grid's
+    // column count (#216).
+    for (int i = 0; i < LaunchStateStore::RecentHistoryLength + 2; ++i) {
+        m_filter.recordRecentLaunch(QStringLiteral("app-%1").arg(i));
+    }
+    QCOMPARE(m_filter.recentApps().size(), LaunchStateStore::RecentHistoryLength);
+    QCOMPARE(m_filter.recentApps().first(), QStringLiteral("app-%1").arg(LaunchStateStore::RecentHistoryLength + 1));
 }
 
 void TestAppFilterModel::recordRecentLaunchDeduplicatesPriorEntry()

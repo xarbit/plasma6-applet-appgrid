@@ -29,6 +29,8 @@ QtObject {
     // keyboard index count the same list.
     readonly property RecentAppsModel recentApps: RecentAppsModel {
         launchState: host.launchState
+        // The row shows one line of the grid's width.
+        limit: host.columns
     }
     // The DragSource of the launcher's own drags; null disables dragging.
     property var dragSource: null

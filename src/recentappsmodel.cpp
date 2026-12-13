@@ -5,6 +5,8 @@
 
 #include "recentappsmodel.h"
 
+#include <algorithm>
+
 RecentAppsModel::RecentAppsModel(QObject *parent)
     : AppIdsModel(parent)
 {
@@ -27,6 +29,17 @@ void RecentAppsModel::setLaunchState(LaunchStateStore *state)
     Q_EMIT launchStateChanged();
 }
 
+void RecentAppsModel::setLimit(int rows)
+{
+    rows = std::max(0, rows);
+    if (m_limit == rows) {
+        return;
+    }
+    m_limit = rows;
+    refresh();
+    Q_EMIT limitChanged();
+}
+
 void RecentAppsModel::appsChanged()
 {
     AppIdsModel::appsChanged();
@@ -43,6 +56,9 @@ void RecentAppsModel::refresh()
     if (m_state) {
         const QStringList hidden = m_state->hiddenApps();
         for (const QString &id : m_state->recentApps()) {
+            if (m_limit > 0 && shown.size() >= m_limit) {
+                break;
+            }
             if (!hidden.contains(id) && !fields().fields(id).name.isEmpty()) {
                 shown.append(id);
             }

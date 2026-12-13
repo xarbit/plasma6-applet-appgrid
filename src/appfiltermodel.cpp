@@ -277,20 +277,6 @@ void AppFilterModel::setRecentApps(const QStringList &list)
     m_state->setRecentApps(list);
 }
 
-int AppFilterModel::maxRecentApps() const
-{
-    return m_maxRecentApps;
-}
-
-void AppFilterModel::setMaxRecentApps(int max)
-{
-    if (m_maxRecentApps == max) {
-        return;
-    }
-    m_maxRecentApps = max;
-    Q_EMIT maxRecentAppsChanged();
-}
-
 int AppFilterModel::sortMode() const
 {
     return m_sortMode;
@@ -607,5 +593,5 @@ void AppFilterModel::recordRecentLaunch(const QString &storageId)
     // The store re-sorts us through its change signals. The launch also
     // reached KActivities (notifyAccessed); UsedAppsProvider picks it up and
     // clears the new-app badge.
-    m_state->recordLaunch(storageId, m_maxRecentApps);
+    m_state->recordLaunch(storageId);
 }

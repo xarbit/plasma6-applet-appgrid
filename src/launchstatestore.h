@@ -78,8 +78,12 @@ public:
     void hide(const QString &storageId);
     void unhide(const QString &storageId);
     /** @p key (an app, or one of its actions) was launched: it goes to the
-     *  front of the recents, capped at @p maxRecent, and its count goes up. */
-    void recordLaunch(const QString &key, int maxRecent);
+     *  front of the recents and its count goes up. The recents keep the last
+     *  RecentHistoryLength launches, whatever a view shows of them. */
+    void recordLaunch(const QString &key);
+
+    /** How many recent launches are kept: the most any view can show. */
+    static constexpr int RecentHistoryLength = 30;
     /** The arrangement the user edited: stored and saved together, so no half
      *  of it is ever written alone. */
     void setFavoriteArrangement(const FavoritesFolderLogic::Layout &arrangement);

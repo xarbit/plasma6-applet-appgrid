@@ -40,7 +40,6 @@ class AppFilterModel : public FilterProxyModel
     Q_PROPERTY(QStringList hiddenApps READ hiddenApps WRITE setHiddenApps NOTIFY hiddenAppsChanged)
     Q_PROPERTY(QStringList favoriteApps READ favoriteApps WRITE setFavoriteApps NOTIFY favoriteAppsChanged)
     Q_PROPERTY(QStringList recentApps READ recentApps WRITE setRecentApps NOTIFY recentAppsChanged)
-    Q_PROPERTY(int maxRecentApps READ maxRecentApps WRITE setMaxRecentApps NOTIFY maxRecentAppsChanged)
     Q_PROPERTY(int sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
     Q_PROPERTY(QVariantMap launchCounts READ launchCountsMap WRITE setLaunchCountsMap NOTIFY launchCountsChanged)
     Q_PROPERTY(bool showFavoritesOnly READ showFavoritesOnly WRITE setShowFavoritesOnly NOTIFY showFavoritesOnlyChanged)
@@ -100,9 +99,6 @@ public:
 
     [[nodiscard]] QStringList recentApps() const;
     void setRecentApps(const QStringList &list);
-
-    [[nodiscard]] int maxRecentApps() const;
-    void setMaxRecentApps(int max);
 
     [[nodiscard]] int sortMode() const;
     void setSortMode(int mode);
@@ -177,7 +173,6 @@ Q_SIGNALS:
     void hiddenAppsChanged();
     void favoriteAppsChanged();
     void recentAppsChanged();
-    void maxRecentAppsChanged();
     void sortModeChanged();
     void launchCountsChanged();
     void newAppsChanged();
@@ -209,7 +204,6 @@ private:
 
     QString m_filterCategory;
     AppSearch::Query m_query;
-    int m_maxRecentApps = 6;
     int m_sortMode = Alphabetical;
     int m_iconGeneration = 0;
     QSet<QString> m_newApps; // storage ids with the new-app badge (from NewAppsTracker)

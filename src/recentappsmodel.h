@@ -21,6 +21,9 @@ class RecentAppsModel : public AppIdsModel
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(LaunchStateStore *launchState READ launchState WRITE setLaunchState NOTIFY launchStateChanged)
+    // At most this many rows, most recent first; 0 shows every recent launch
+    // the store keeps. What the row shows - the store's history is not cut.
+    Q_PROPERTY(int limit READ limit WRITE setLimit NOTIFY limitChanged)
 
 public:
     explicit RecentAppsModel(QObject *parent = nullptr);
@@ -31,8 +34,15 @@ public:
     }
     void setLaunchState(LaunchStateStore *state);
 
+    [[nodiscard]] int limit() const
+    {
+        return m_limit;
+    }
+    void setLimit(int rows);
+
 Q_SIGNALS:
     void launchStateChanged();
+    void limitChanged();
 
 protected:
     void appsChanged() override;
@@ -42,4 +52,5 @@ private:
     void refresh();
 
     QPointer<LaunchStateStore> m_state;
+    int m_limit = 0;
 };

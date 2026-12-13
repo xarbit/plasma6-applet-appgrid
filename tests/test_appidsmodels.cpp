@@ -128,9 +128,9 @@ private Q_SLOTS:
         RecentAppsModel model;
         model.setLaunchState(&store);
         QCOMPARE(model.rowCount(), 0);
-        store.recordLaunch(recent, 6);
-        store.recordLaunch(QStringLiteral("appgrid-test-missing.desktop"), 6);
-        store.recordLaunch(other, 6);
+        store.recordLaunch(recent);
+        store.recordLaunch(QStringLiteral("appgrid-test-missing.desktop"));
+        store.recordLaunch(other);
         // Most recent first; the id nothing resolves is not shown, but stored.
         QCOMPARE(ids(model), QStringList({other, recent}));
         QCOMPARE(model.storageIdAt(1), recent);
@@ -142,6 +142,25 @@ private Q_SLOTS:
 
     // A hidden app leaves the row (it would offer "Unhide Application" there)
     // and comes back when unhidden.
+    // The limit is what the row shows; the store's history stays whole.
+    void limitCutsTheRowNotTheHistory()
+    {
+        const QString recent = QStringLiteral("appgrid-test-recent.desktop");
+        const QString other = QStringLiteral("appgrid-test-other.desktop");
+        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        RecentAppsModel model;
+        model.setLaunchState(&store);
+        store.recordLaunch(recent);
+        store.recordLaunch(other);
+        QSignalSpy limit(&model, &RecentAppsModel::limitChanged);
+        model.setLimit(1);
+        QCOMPARE(ids(model), QStringList{other});
+        QCOMPARE(store.recentApps().size(), 2);
+        model.setLimit(0);
+        QCOMPARE(ids(model), (QStringList{other, recent}));
+        QCOMPARE(limit.count(), 2);
+    }
+
     void hiddenRecentLeavesTheRow()
     {
         const QString recent = QStringLiteral("appgrid-test-recent.desktop");
@@ -149,8 +168,8 @@ private Q_SLOTS:
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         RecentAppsModel model;
         model.setLaunchState(&store);
-        store.recordLaunch(recent, 6);
-        store.recordLaunch(other, 6);
+        store.recordLaunch(recent);
+        store.recordLaunch(other);
         QSignalSpy count(&model, &AppIdsModel::countChanged);
         store.setHiddenApps({other});
         QCOMPARE(ids(model), QStringList({recent}));
@@ -169,7 +188,7 @@ private Q_SLOTS:
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         RecentAppsModel model;
         model.setLaunchState(&store);
-        store.recordLaunch(id, 6);
+        store.recordLaunch(id);
         QCOMPARE(model.data(model.index(0), AppIdsModel::NameRole).toString(), QStringLiteral("AppGrid Test Recent"));
 
         // KSycoca compares directory times to the second; remove the file in a

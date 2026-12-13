@@ -28,14 +28,9 @@ QtObject {
     function sync() {
         if (!appsModel || !cfg)
             return
-        appsModel.maxRecentApps = cfg.gridColumns
         appsModel.sortMode = cfg.sortMode
         appsModel.useSystemCategories = cfg.useSystemCategories
         appsModel.sortFavoritesAlphabetically = cfg.sortFavoritesAlphabetically
         appsModel.searchShowsHidden = cfg.searchShowsHidden
     }
-
-    // Keep the recents cap in step with the column count as it changes.
-    readonly property int columns: cfg ? cfg.gridColumns : 0
-    onColumnsChanged: if (appsModel) appsModel.maxRecentApps = columns
 }

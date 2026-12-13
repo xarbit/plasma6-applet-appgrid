@@ -192,7 +192,7 @@ void LaunchStateStore::unhide(const QString &storageId)
     Q_EMIT hiddenAppsChanged();
 }
 
-void LaunchStateStore::recordLaunch(const QString &key, int maxRecent)
+void LaunchStateStore::recordLaunch(const QString &key)
 {
     if (key.isEmpty()) {
         return;
@@ -200,7 +200,7 @@ void LaunchStateStore::recordLaunch(const QString &key, int maxRecent)
     // The count first, so a "Most used" sort reacting to the recents change
     // already sees this launch.
     m_book.bumpLaunch(key);
-    m_book.recordRecent(key, maxRecent);
+    m_book.recordRecent(key, RecentHistoryLength);
     scheduleSave();
     Q_EMIT launchCountsChanged();
     Q_EMIT recentAppsChanged();

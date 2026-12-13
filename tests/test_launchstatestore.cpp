@@ -29,6 +29,7 @@ private Q_SLOTS:
     void init();
     void setters_emitAndDedup();
     void hideUnhideAndRecordLaunch();
+    void recentsKeepTheLastThirtyLaunches();
     void pendingChangesSaveOnDestruction();
     void launchCounts_roundtripThroughFile();
     void persists_acrossInstances();
@@ -116,15 +117,15 @@ void TestLaunchStateStore::hideUnhideAndRecordLaunch()
         QCOMPARE(hidden.count(), 2);
         store.hide(QStringLiteral("b.desktop"));
 
-        store.recordLaunch(QStringLiteral("x.desktop"), 2);
-        store.recordLaunch(QStringLiteral("y.desktop"), 2);
-        store.recordLaunch(QStringLiteral("x.desktop"), 2);
-        store.recordLaunch(QStringLiteral("z.desktop"), 2);
-        QCOMPARE(store.recentApps(), QStringList({QStringLiteral("z.desktop"), QStringLiteral("x.desktop")}));
+        store.recordLaunch(QStringLiteral("x.desktop"));
+        store.recordLaunch(QStringLiteral("y.desktop"));
+        store.recordLaunch(QStringLiteral("x.desktop"));
+        store.recordLaunch(QStringLiteral("z.desktop"));
+        QCOMPARE(store.recentApps(), (QStringList{QStringLiteral("z.desktop"), QStringLiteral("x.desktop"), QStringLiteral("y.desktop")}));
         QCOMPARE(store.book().launchCount(QStringLiteral("x.desktop")), 2);
         QCOMPARE(recent.count(), 4);
         QCOMPARE(counts.count(), 4);
-        store.recordLaunch(QString(), 2);
+        store.recordLaunch(QString());
         QCOMPARE(counts.count(), 4);
         QTest::qWait(700); // the debounced save
     }
@@ -133,12 +134,25 @@ void TestLaunchStateStore::hideUnhideAndRecordLaunch()
     QCOMPARE(reread.book().launchCount(QStringLiteral("x.desktop")), 2);
 }
 
+// The history does not depend on what a view shows: it keeps the last
+// RecentHistoryLength launches, newest first (#216).
+void TestLaunchStateStore::recentsKeepTheLastThirtyLaunches()
+{
+    LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+    for (int i = 1; i <= LaunchStateStore::RecentHistoryLength + 5; ++i) {
+        store.recordLaunch(QStringLiteral("app-%1.desktop").arg(i));
+    }
+    QCOMPARE(store.recentApps().size(), LaunchStateStore::RecentHistoryLength);
+    QCOMPARE(store.recentApps().first(), QStringLiteral("app-%1.desktop").arg(LaunchStateStore::RecentHistoryLength + 5));
+    QCOMPARE(store.recentApps().last(), QStringLiteral("app-6.desktop"));
+}
+
 void TestLaunchStateStore::pendingChangesSaveOnDestruction()
 {
     auto cfg = freshConfig();
     {
         LaunchStateStore store(cfg);
-        store.recordLaunch(QStringLiteral("x.desktop"), 6);
+        store.recordLaunch(QStringLiteral("x.desktop"));
         // Gone before the debounced save fires.
     }
     LaunchStateStore reread(cfg);
@@ -302,7 +316,7 @@ void TestLaunchStateStore::saveKeepsTheOtherProcesssChange()
         LaunchStateStore panel(panelConfig);
         LaunchStateStore daemon(daemonConfig);
         panel.setHiddenApps({QStringLiteral("hidden.desktop")});
-        daemon.recordLaunch(QStringLiteral("launched.desktop"), 6);
+        daemon.recordLaunch(QStringLiteral("launched.desktop"));
         // Both save when they go: the panel first, then the daemon.
     }
     panelConfig.reset();
@@ -323,7 +337,7 @@ void TestLaunchStateStore::stateGoesToTheStateFile()
     {
         LaunchStateStore store(KSharedConfig::openConfig(configPath, KConfig::SimpleConfig), KSharedConfig::openConfig(statePath, KConfig::SimpleConfig));
         store.hide(QStringLiteral("hidden.desktop"));
-        store.recordLaunch(QStringLiteral("launched.desktop"), 6);
+        store.recordLaunch(QStringLiteral("launched.desktop"));
     }
     const KConfig config(configPath, KConfig::SimpleConfig);
     const KConfig state(statePath, KConfig::SimpleConfig);
@@ -402,8 +416,8 @@ void TestLaunchStateStore::launchesInTwoProcessesBothCount()
     {
         LaunchStateStore panel(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig), panelState);
         LaunchStateStore daemon(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig), daemonState);
-        panel.recordLaunch(QStringLiteral("a.desktop"), 6);
-        daemon.recordLaunch(QStringLiteral("b.desktop"), 6);
+        panel.recordLaunch(QStringLiteral("a.desktop"));
+        daemon.recordLaunch(QStringLiteral("b.desktop"));
     }
     panelState.reset();
     daemonState.reset();
