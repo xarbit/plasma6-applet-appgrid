@@ -18,6 +18,7 @@ import org.kde.plasma.extras as PlasmaExtras
 
 import "../controllers"
 import "../widgets"
+import "../js/richtext.js" as RichText
 import "../js/themecolors.js" as ThemeColors
 import "../js/constants.js" as Const
 import "../js/favoriteid.js" as FavoriteId
@@ -202,7 +203,10 @@ ListView {
     function _sectionLabel(section) {
         if (section === _appSection)
             return i18nd("dev.xarbit.appgrid", "Applications")
-        const cat = section.substring(_plasmaPrefix.length)
+        // The runner's own category: shown as text. The section header is a
+        // Kirigami heading with no text format, which would read markup in it
+        // - and fetch an <img> (review 2026-12-13, B4-DS).
+        const cat = RichText.neutralize(section.substring(_plasmaPrefix.length))
         return cat.length > 0
             ? i18nd("dev.xarbit.appgrid", "Plasma Plugins (%1)", cat)
             : i18nd("dev.xarbit.appgrid", "Plasma Plugins")

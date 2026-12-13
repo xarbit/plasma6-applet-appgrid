@@ -51,6 +51,16 @@ TestCase {
         field.text = ""
     }
 
+    // A runner's category is a section title shown as written: markup in it
+    // is not read (review 2026-12-13, B4-DS).
+    function test_aRunnerCategoryIsText() {
+        var list = make()
+        const label = list._sectionLabel("plasma:<img src=\"http://x\"/>Calc")
+        verify(label.indexOf("<img") < 0, label)
+        verify(label.indexOf("Calc") >= 0, label)
+        compare(list._sectionLabel("applications"), "Applications")
+    }
+
     function test_lateResultsKeepTheSelection() {
         var list = make()
         field.text = "fire"
