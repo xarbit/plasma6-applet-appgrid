@@ -46,7 +46,7 @@ jobs:
         run: dnf install -y --setopt=install_weak_deps=False copr-cli rpm-build git-core tar gettext
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Mark workspace safe (container uid mismatch)
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -120,7 +120,7 @@ jobs:
             devscripts dput dpkg-dev debhelper libdistro-info-perl
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Import signing key
         env:
@@ -168,7 +168,7 @@ jobs:
         run: pacman -Syu --noconfirm --needed git openssh sudo gettext curl
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           # Full history — the dev (-git) channel derives its version
           # from `git rev-list --count`.
