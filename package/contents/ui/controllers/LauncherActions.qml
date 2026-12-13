@@ -38,6 +38,10 @@ QtObject {
     function canAddToDesktop() {
         return root.desktop ? root.desktop.canAddToDesktop() : true
     }
+    // An app already on the desktop: "Add to Desktop" would do nothing.
+    function isOnDesktop(desktopFile) {
+        return root.desktop && desktopFile ? root.desktop.isOnDesktop(desktopFile) : false
+    }
     // KMenuEdit takes either an app storage id or a menu group path — same
     // call, the editor figures out the type. Empty string opens at root.
     function editMenuItem(itemId) {

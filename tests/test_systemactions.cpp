@@ -64,8 +64,13 @@ private Q_SLOTS:
         source.close();
 
         SystemActions actions;
+        // Already there: the menu offers nothing (D13-DS).
+        const bool onDesktop = actions.isOnDesktop(source.fileName());
+        const bool otherOnDesktop = actions.isOnDesktop(home.filePath(QStringLiteral("other.desktop")));
         actions.addToDesktop(source.fileName());
         qputenv("HOME", oldHome);
+        QVERIFY(onDesktop);
+        QVERIFY(!otherOnDesktop);
         QVERIFY(mine.open(QIODevice::ReadOnly));
         QCOMPARE(mine.readAll(), QByteArray("mine"));
     }

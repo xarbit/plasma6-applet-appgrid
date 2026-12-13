@@ -52,7 +52,7 @@ TestCase {
             foldersEnabled: true
             launcherActions: ({
                 pinToTaskManager: df => {}, addToDesktop: df => {}, editMenuItem: sid => {},
-                canPinToTaskManager: () => false, canAddToDesktop: () => false
+                canPinToTaskManager: () => false, canAddToDesktop: () => false, isOnDesktop: df => false
             })
             launchService: ({ appActions: sid => [], launchAction: (sid, name) => {} })
             systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} })
@@ -126,7 +126,8 @@ TestCase {
                 pinToTaskManager: df => testCase.calls.push("pin " + df),
                 addToDesktop: df => testCase.calls.push("desktop " + df),
                 editMenuItem: sid => testCase.calls.push("edit " + sid),
-                canPinToTaskManager: () => true, canAddToDesktop: () => true
+                canPinToTaskManager: () => true, canAddToDesktop: () => true,
+                isOnDesktop: df => df === "/x/there.desktop"
             })
             launchService: ({
                 appActions: sid => sid === "j" ? [{ name: "new", text: "New Window", icon: "" }] : [],
@@ -147,6 +148,15 @@ TestCase {
                 menu.run(r.id, r.arg)
         }
         compare(calls.join("; "), "jump j new; pin /x/j.desktop; desktop /x/j.desktop; edit j; discover j")
+        menu.close()
+    }
+
+    // An app already on the desktop is not offered again (review 2026-12-13,
+    // D13-DS).
+    function test_anAppOnTheDesktopIsNotOfferedAgain() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        menu.showForApp("t", "/x/there.desktop", [])
+        verify(ids(menu.entries).indexOf("addToDesktop") < 0, ids(menu.entries))
         menu.close()
     }
 }

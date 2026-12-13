@@ -45,6 +45,11 @@ public:
     /** True if a Folder View desktop exists to show a dropped launcher. */
     [[nodiscard]] Q_INVOKABLE bool canAddToDesktop() const;
 
+    /** True if @p desktopFile is on the desktop already (a launcher of that
+     *  name in the XDG Desktop directory): the menu then offers no "Add to
+     *  Desktop" that would do nothing (review 2026-12-13, D13-DS). */
+    [[nodiscard]] Q_INVOKABLE bool isOnDesktop(const QString &desktopFile) const;
+
     /** True if KDE Discover is installed. */
     [[nodiscard]] bool isDiscoverAvailable() const;
     /** True if a Discover backend owns the installed copy of @p storageId. */

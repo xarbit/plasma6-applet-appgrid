@@ -123,11 +123,18 @@ void SystemActions::addToDesktop(const QString &desktopFile)
         return;
     }
     if (!QFile::copy(desktopFile, dest)) {
+        qCWarning(APPGRID) << "could not add" << desktopFile << "to the desktop: copying to" << dest << "failed";
         return;
     }
     QFile::setPermissions(dest,
                           QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner | QFileDevice::ReadGroup | QFileDevice::ExeGroup
                               | QFileDevice::ReadOther | QFileDevice::ExeOther);
+}
+
+bool SystemActions::isOnDesktop(const QString &desktopFile) const
+{
+    const QString desktopDir = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    return !desktopFile.isEmpty() && !desktopDir.isEmpty() && QFileInfo::exists(desktopDir + QLatin1Char('/') + QFileInfo(desktopFile).fileName());
 }
 
 bool SystemActions::canAddToDesktop() const

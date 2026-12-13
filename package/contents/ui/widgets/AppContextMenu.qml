@@ -105,7 +105,7 @@ Item {
             canSelect: canSelect,
             isSelected: isSelected,
             canPin: launcherActions.canPinToTaskManager(),
-            canAddToDesktop: launcherActions.canAddToDesktop(),
+            canAddToDesktop: launcherActions.canAddToDesktop() && !launcherActions.isOnDesktop(desktopFile),
             canDiscover: systemActions.canManageInDiscover(storageId),
             isHidden: context.isHidden,
             canAddToFolder: _canCreateFolder,
