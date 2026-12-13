@@ -17,6 +17,7 @@ import "../widgets"
 import "../js/favoriteid.js" as FavoriteId
 import "../js/favoritetoggle.js" as FavoriteToggle
 import "../js/gridmetrics.js" as GridMetrics
+import "../js/recentsrow.js" as RecentsRow
 import "../js/constants.js" as Const
 
 GridView {
@@ -176,32 +177,19 @@ GridView {
     property bool favoritesActive: false
     property bool hideLabelsOnFavorites: false
 
-    // Show recently used apps in the grid header.
-    //
-    // When startWithFavorites is ON:
-    //   → show recents in the Favorites tab (any sort order)
-    //   → hide in All (recents belong with favorites)
-    //
-    // When startWithFavorites is OFF:
-    //   → show recents in All with Alphabetical sort
-    //   → disabled when Most Used (frequent apps already at the top)
-    //   → hide in Favorites (user navigated there manually)
-    //
-    // Never show during search or when a category filter is active.
-    readonly property bool showRecents: {
-        if (!showRecentApps || !appsModel || appsModel.searchText
-            || appsModel.filterCategory || host.recentApps.count === 0)
-            return false
-
-        if (startWithFavorites)
-            return favoritesActive
-
-        // Most Used without startWithFavorites → recents disabled
-        if (appsModel.sortMode === AppFilterModel.MostUsed)
-            return false
-
-        return !favoritesActive
-    }
+    // Whether the Recently Used row shows above the grid (RecentsRow.shown):
+    // with the favourites or with All, never while searching, filtered or
+    // inside a folder.
+    readonly property bool showRecents: RecentsRow.shown({
+        enabled: showRecentApps && !!appsModel,
+        searching: !!appsModel && !!appsModel.searchText,
+        filtered: !!appsModel && !!appsModel.filterCategory,
+        recentCount: host.recentApps.count,
+        insideFolder: _groupedGrid && groupedModel.canGoBack,
+        startWithFavorites: startWithFavorites,
+        favoritesActive: favoritesActive,
+        mostUsed: !!appsModel && appsModel.sortMode === AppFilterModel.MostUsed
+    })
 
     // Keyboard navigation index for recent items in header (-1 = not in recents)
     property int recentIndex: -1
