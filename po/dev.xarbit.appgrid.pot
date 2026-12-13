@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-13 17:57+0100\n"
+"POT-Creation-Date: 2026-12-13 18:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,6 +20,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: package/contents/config/config.qml:17
+#: package/standalone/ConfigWindow.qml:285
 msgctxt "@title:group"
 msgid "General"
 msgstr ""
@@ -260,7 +261,7 @@ msgstr ""
 #: package/contents/ui/widgets/CategoryBar.qml:129
 #: package/contents/ui/widgets/FavoritesTabButton.qml:45
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
-#: package/contents/ui/widgets/RecentAppsHeader.qml:221
+#: package/contents/ui/widgets/RecentAppsHeader.qml:220
 msgid "Favorites"
 msgstr ""
 
@@ -1053,19 +1054,19 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:83
+#: package/contents/ui/widgets/RecentAppsHeader.qml:82
 msgid "Recently Used"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:198
+#: package/contents/ui/widgets/RecentAppsHeader.qml:197
 msgid "Scroll recently used left"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:208
+#: package/contents/ui/widgets/RecentAppsHeader.qml:207
 msgid "Scroll recently used right"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:222
+#: package/contents/ui/widgets/RecentAppsHeader.qml:221
 msgid "All Apps"
 msgstr ""
 
@@ -1105,6 +1106,31 @@ msgstr ""
 #: package/standalone/ConfigWindow.qml:256
 msgctxt "@action:button"
 msgid "Cancel"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:286
+msgctxt "@title:group"
+msgid "Appearance"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:287
+msgctxt "@title:group"
+msgid "Search"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:288
+msgctxt "@title:group"
+msgid "Header Actions"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:289
+msgctxt "@title:group"
+msgid "Hidden Apps"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:290
+msgctxt "@title:group"
+msgid "About"
 msgstr ""
 
 #: src/categorymapping.cpp:170

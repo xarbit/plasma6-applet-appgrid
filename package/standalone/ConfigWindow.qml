@@ -278,21 +278,24 @@ Kirigami.ApplicationWindow {
                     anchors.topMargin: Kirigami.Units.smallSpacing
                     currentIndex: 0
                     keyNavigationEnabled: true
-                    model: ListModel {
-                        ListElement { label: "General";        iconName: "preferences-desktop-plasma" }
-                        ListElement { label: "Appearance";     iconName: "preferences-desktop-theme-applications" }
-                        ListElement { label: "Search";         iconName: "system-search" }
-                        ListElement { label: "Header Actions"; iconName: "configure-toolbars" }
-                        ListElement { label: "Hidden Apps";    iconName: "view-hidden" }
-                        ListElement { label: "About";          iconName: "help-about" }
-                    }
+                    // A JS array, not a ListModel: a ListElement cannot hold
+                    // i18n calls, and a name looked up at runtime never reaches
+                    // the translation template (review 2026-12-13, D4-DS).
+                    model: [
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "General"), iconName: "preferences-desktop-plasma" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Appearance"), iconName: "preferences-desktop-theme-applications" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Search"), iconName: "system-search" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Header Actions"), iconName: "configure-toolbars" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Hidden Apps"), iconName: "view-hidden" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "About"), iconName: "help-about" }
+                    ]
                     // Mirrors Plasma's plasmoid-config sidebar (ConfigCategoryDelegate):
                     // a medium icon over a centered, wrapping label, the style's own
                     // ItemDelegate highlight (no custom background) on the current row.
                     delegate: QQC2.ItemDelegate {
                         id: catDelegate
                         required property int index
-                        required property var model
+                        required property var modelData
                         width: ListView.view.width
                         hoverEnabled: true
                         highlighted: ListView.isCurrentItem
@@ -304,14 +307,14 @@ Kirigami.ApplicationWindow {
                                 Layout.alignment: Qt.AlignHCenter
                                 implicitWidth: Kirigami.Units.iconSizes.medium
                                 implicitHeight: Kirigami.Units.iconSizes.medium
-                                source: catDelegate.model.iconName
+                                source: catDelegate.modelData.iconName
                                 selected: Window.active && (catDelegate.highlighted || catDelegate.pressed)
                             }
                             QQC2.Label {
                                 Layout.fillWidth: true
                                 Layout.leftMargin: Kirigami.Units.smallSpacing
                                 Layout.rightMargin: Kirigami.Units.smallSpacing
-                                text: i18nd("dev.xarbit.appgrid", catDelegate.model.label)
+                                text: catDelegate.modelData.label
                                 textFormat: Text.PlainText
                                 wrapMode: Text.Wrap
                                 horizontalAlignment: Text.AlignHCenter
@@ -339,7 +342,7 @@ Kirigami.ApplicationWindow {
                     Layout.bottomMargin: Kirigami.Units.smallSpacing
                     level: 1
                     text: sidebar.currentIndex >= 0
-                        ? i18nd("dev.xarbit.appgrid", sidebar.model.get(sidebar.currentIndex).label)
+                        ? sidebar.model[sidebar.currentIndex].label
                         : ""
                     textFormat: Text.PlainText
                 }
