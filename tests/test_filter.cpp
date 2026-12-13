@@ -18,6 +18,7 @@ private Q_SLOTS:
     void init();
     void hiddenAppsExcluded();
     void searchMatchesEveryWordAnywhere();
+    void theInstallSourceIsNotSearched();
     void hiddenAppsStayHiddenInSearchByDefault();
     void hiddenAppsSurfaceInSearchWhenToggleOn();
     void categoryFilterIncludesOnlyMatching();
@@ -90,6 +91,17 @@ void TestFilter::searchMatchesEveryWordAnywhere()
     QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kate.desktop")});
     m_filter.setSearchText(QStringLiteral("kate browser"));
     QVERIFY(visibleStorageIds().isEmpty());
+}
+
+// "sys" finds System Settings, not every app whose source is "System".
+void TestFilter::theInstallSourceIsNotSearched()
+{
+    m_source.setApps({
+        {QStringLiteral("Kate"), {}, {}, {}, QStringLiteral("Text Editor"), QStringLiteral("kate.desktop"), {}, {}, QStringLiteral("System")},
+        {QStringLiteral("System Settings"), {}, {}, {}, {}, QStringLiteral("systemsettings.desktop"), {}, {}, QStringLiteral("System")},
+    });
+    m_filter.setSearchText(QStringLiteral("sys"));
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("systemsettings.desktop")});
 }
 
 void TestFilter::hiddenAppsStayHiddenInSearchByDefault()

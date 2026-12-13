@@ -148,7 +148,8 @@ QString AppFilterModel::ensureHaystack(int sourceRow) const
         idx.data(AppModel::KeywordsRole).toStringList().join(QLatin1Char('\n')),
         idx.data(AppModel::CategoriesRole).toStringList().join(QLatin1Char('\n')),
         idx.data(AppModel::CommentRole).toString(),
-        idx.data(AppModel::InstallSourceRole).toString(),
+        // Not the install source: "System" is on nearly every app, so "sys"
+        // matched all of them, ranked as no match below the real answers.
     };
     const QString hay = parts.join(QLatin1Char('\n')).toCaseFolded();
     m_haystackCache.insert(sourceRow, hay);
