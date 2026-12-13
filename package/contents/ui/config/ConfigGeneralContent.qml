@@ -41,6 +41,10 @@ Kirigami.FormLayout {
     // `configuration` for the applet KCM). Shown only when a button exists (#191).
     property bool showButtonAppearance: true
     property var buttonConfiguration: configuration
+    // The settings that only place the launcher window (screen, vertical
+    // position); off when a Panel widget opened the settings, whose popup
+    // Plasma places.
+    property bool launcherWindowSettings: true
     // Bumped by the host to force the value bindings below to re-read.
     property int revision: 0
 
@@ -293,6 +297,8 @@ Kirigami.FormLayout {
     }
     QQC2.ComboBox {
         id: openOnScreen
+        objectName: "openOnScreen"
+        visible: root.launcherWindowSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Open on:")
         // The rows in the order of the setting's values (#236).
         model: [
@@ -306,10 +312,13 @@ Kirigami.FormLayout {
 
     Item {
         Kirigami.FormData.isSection: true
+        visible: root.launcherWindowSettings
     }
 
     QQC2.Slider {
         id: verticalOffset
+        objectName: "verticalOffset"
+        visible: root.launcherWindowSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Vertical position:")
         from: -100; to: 100; stepSize: 25
         snapMode: QQC2.Slider.SnapAlways
@@ -319,8 +328,10 @@ Kirigami.FormLayout {
         onMoved: root.configuration.verticalOffset = value
     }
     // One settings window serves every variant; these two place the launcher
-    // window only (review 2026-12-13, F13-MI).
+    // window only (review 2026-12-13, F13-MI). Hidden altogether when a Panel
+    // widget opened the settings.
     QQC2.Label {
+        visible: root.launcherWindowSettings
         Layout.fillWidth: true
         Layout.maximumWidth: Kirigami.Units.gridUnit * 22
         text: i18nd("dev.xarbit.appgrid", "The screen and the position apply to the launcher window; the Panel widget's popup opens at its panel.")

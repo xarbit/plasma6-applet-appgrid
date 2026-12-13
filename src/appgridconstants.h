@@ -95,12 +95,15 @@ inline QString pathFor(const QString &appletId)
 
 /** Keys for reading the Plasma shell layout (which desktops/containments exist).
  *  Used to tell whether a Folder View desktop is present to show a dropped
- *  .desktop launcher. */
+ *  .desktop launcher, and which AppGrid variant an applet id is. */
 namespace ShellLayout
 {
 inline constexpr QLatin1String AppletsConfig{"plasma-org.kde.plasma.desktop-appletsrc"};
 inline constexpr QLatin1String ContainmentsGroup{"Containments"};
 inline constexpr QLatin1String PluginKey{"plugin"};
+inline constexpr QLatin1String AppletsGroup{"Applets"};
+/** The panel variant's plugin id (package/contents/ui/js/constants.js has it too). */
+inline constexpr QLatin1String PanelPlugin{"dev.xarbit.appgrid.panel"};
 inline constexpr QLatin1String FolderViewPlugin{"org.kde.plasma.folder"};
 }
 }

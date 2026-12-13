@@ -94,6 +94,9 @@ Kirigami.ApplicationWindow {
         void win.revision
         return win.appGridController.plasmoidClient.canConfigureButton()
     }
+    // Opened from a Panel widget: its popup ignores the launcher window's
+    // screen, vertical position and compact mode, so those are not offered.
+    readonly property bool openedFromPanel: win.appGridController.plasmoidClient.buttonTargetIsPanel
     property var _buttonBaseline: ({})
     QtObject {
         id: buttonBuffer
@@ -373,6 +376,7 @@ Kirigami.ApplicationWindow {
                                 categoriesFor: systemMode => win.appGridController.categoriesFor(systemMode)
                                 isUniversalBuild: win.appGridController.isUniversalBuild
                                 defaultIcon: "dev.xarbit.appgrid"
+                                launcherWindowSettings: !win.openedFromPanel
                                 revision: win.revision
                             }
                         }
@@ -387,6 +391,7 @@ Kirigami.ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
                                 configuration: win.appGridConfigBuffer
+                                launcherWindowSettings: !win.openedFromPanel
                                 revision: win.revision
                             }
                         }

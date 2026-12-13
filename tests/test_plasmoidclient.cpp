@@ -11,8 +11,12 @@
 #include "appgridfiles.h"
 #include "plasmoidclient.h"
 
+#include <KConfig>
+
 #include <QDBusConnection>
+#include <QFile>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 
 class TestPlasmoidClient : public QObject
@@ -20,6 +24,35 @@ class TestPlasmoidClient : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    // The settings window learns from the shell layout whether a Panel widget
+    // opened it: that variant registers no D-Bus object to ask.
+    void buttonTargetKnowsAPanelWidget()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        qputenv("XDG_CONFIG_HOME", home.path().toUtf8());
+        QFile layout(home.path() + QStringLiteral("/") + QString(AppGrid::ShellLayout::AppletsConfig));
+        QVERIFY(layout.open(QIODevice::WriteOnly));
+        layout.write(
+            "[Containments][2]\nplugin=org.kde.panel\n\n"
+            "[Containments][2][Applets][41]\nplugin=dev.xarbit.appgrid.panel\n\n"
+            "[Containments][7][Applets][42]\nplugin=dev.xarbit.appgrid.center\n");
+        layout.close();
+
+        QCOMPARE(PlasmoidClient::appletPlugin(KConfig(layout.fileName(), KConfig::SimpleConfig), QStringLiteral("41")),
+                 QStringLiteral("dev.xarbit.appgrid.panel"));
+        QVERIFY(PlasmoidClient::appletPlugin(KConfig(layout.fileName(), KConfig::SimpleConfig), QStringLiteral("99")).isEmpty());
+
+        PlasmoidClient client;
+        client.setButtonTargetId(QStringLiteral("41"));
+        QVERIFY(client.buttonTargetIsPanel());
+        client.setButtonTargetId(QStringLiteral("42"));
+        QVERIFY(!client.buttonTargetIsPanel());
+        client.setButtonTargetId(QString()); // a terminal --configure
+        QVERIFY(!client.buttonTargetIsPanel());
+        qunsetenv("XDG_CONFIG_HOME");
+    }
+
     void inProcessPinEmitsRequest()
     {
         PlasmoidClient client;

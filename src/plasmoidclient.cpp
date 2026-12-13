@@ -8,6 +8,9 @@
 #include "appgridconstants.h"
 #include "plasmoidinterface.h"
 
+#include <KConfig>
+#include <KConfigGroup>
+
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusPendingCallWatcher>
@@ -64,12 +67,41 @@ void PlasmoidClient::setButtonTargetId(const QString &plasmoidId)
         return;
     }
     m_buttonTargetPath = path;
+    // The last target's appearance is not this one's; the next request fills
+    // it in.
+    m_buttonAppearance.clear();
+    // The Panel widget registers no D-Bus object (only the center one does),
+    // so its kind comes from the shell layout, which names every applet's
+    // plugin. Read fresh, not the shared cache: a widget added since the
+    // daemon started is in the file, not in a cached copy.
+    m_buttonTargetIsPanel =
+        !path.isEmpty() && appletPlugin(KConfig(AppGrid::ShellLayout::AppletsConfig, KConfig::SimpleConfig), plasmoidId) == AppGrid::ShellLayout::PanelPlugin;
     Q_EMIT buttonTargetChanged();
 }
 
 bool PlasmoidClient::canConfigureButton() const
 {
     return !m_buttonTargetPath.isEmpty() && plasmoidPresent();
+}
+
+bool PlasmoidClient::buttonTargetIsPanel() const
+{
+    return m_buttonTargetIsPanel;
+}
+
+QString PlasmoidClient::appletPlugin(const KConfig &appletsrc, const QString &appletId)
+{
+    // [Containments][<c>][Applets][<id>] plugin=... ; applet ids are unique
+    // across containments.
+    const KConfigGroup containments = appletsrc.group(AppGrid::ShellLayout::ContainmentsGroup);
+    const auto ids = containments.groupList();
+    for (const QString &id : ids) {
+        const KConfigGroup applets = containments.group(id).group(AppGrid::ShellLayout::AppletsGroup);
+        if (applets.hasGroup(appletId)) {
+            return applets.group(appletId).readEntry(AppGrid::ShellLayout::PluginKey);
+        }
+    }
+    return {};
 }
 
 QVariantMap PlasmoidClient::buttonAppearance() const

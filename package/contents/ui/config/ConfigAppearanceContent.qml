@@ -20,6 +20,10 @@ Kirigami.FormLayout {
 
     // -- Injected context --------------------------------------------------
     property var configuration
+    // Compact mode hides the launcher window's grid; Plasma's popup of the
+    // Panel widget always shows it, so it is off when that widget opened the
+    // settings.
+    property bool launcherWindowSettings: true
     property int revision: 0
 
     QQC2.CheckBox {
@@ -99,10 +103,13 @@ Kirigami.FormLayout {
     }
     Item {
         Kirigami.FormData.isSection: true
+        visible: root.launcherWindowSettings
     }
 
     QQC2.CheckBox {
         id: hideGridWhenEmpty
+        objectName: "hideGridWhenEmpty"
+        visible: root.launcherWindowSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Compact mode:")
         text: i18nd("dev.xarbit.appgrid", "Hide app grid until I start typing")
         checked: { void root.revision; return root.configuration.hideGridWhenEmpty }
