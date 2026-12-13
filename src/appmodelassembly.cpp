@@ -63,6 +63,9 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
             }
         }
         apps.append(occ);
+        if (systemMode) {
+            apps.last().menuPosition = int(apps.size()) - 1;
+        }
     }
 
     QCollator collator;

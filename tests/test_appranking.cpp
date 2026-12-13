@@ -52,6 +52,23 @@ private Q_SLOTS:
         QVERIFY(before(ranking, 1, 0, byCategory)); // Games < Office
     }
 
+    // In system mode the menu editor's order holds within a category (#223);
+    // without a menu place, the name.
+    void byCategoryKeepsTheMenuOrder()
+    {
+        m_model.setApps({
+            {QStringLiteral("Alpha"), {}, {}, {QStringLiteral("Games")}, {}, QStringLiteral("a"), {}, {}, {}, false, 1},
+            {QStringLiteral("Zeta"), {}, {}, {QStringLiteral("Games")}, {}, QStringLiteral("z"), {}, {}, {}, false, 0},
+            {QStringLiteral("Beta"), {}, {}, {QStringLiteral("Games")}, {}, QStringLiteral("b"), {}, {}, {}},
+        });
+        AppRanking ranking;
+        AppRanking::Order byCategory;
+        byCategory.sortMode = AppRanking::ByCategory;
+        QVERIFY(before(ranking, 1, 0, byCategory)); // Zeta first in the menu
+        QVERIFY(before(ranking, 0, 2, byCategory)); // no menu place: by name
+        QVERIFY(before(ranking, 0, 1, {})); // alphabetical stays alphabetical
+    }
+
     void favouritesKeepTheirOrder()
     {
         AppRanking ranking;

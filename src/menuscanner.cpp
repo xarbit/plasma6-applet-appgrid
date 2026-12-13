@@ -63,9 +63,10 @@ RawScan scan(bool systemMode)
             return;
         }
         // sorted = the menu's own order: KServiceGroup applies its <Layout>
-        // (what kmenuedit writes), alphabetical only where none is given.
-        // Unsorted would be the order the .menu files define the groups in.
-        const auto entries = group->entries(true /* sorted */, true /* excludeNoDisplay */, false /* allowSeparators */, true /* sortByGenericName */);
+        // (what kmenuedit writes), alphabetical only where none is given -
+        // by the name the grid shows, not the GenericName (#223). Unsorted
+        // would be the order the .menu files define the groups in.
+        const auto entries = group->entries(true /* sorted */, true /* excludeNoDisplay */, false /* allowSeparators */, false /* sortByGenericName */);
         for (const auto &entry : entries) {
             if (entry->isType(KST_KServiceGroup)) {
                 const auto subGroup = KServiceGroup::Ptr(static_cast<KServiceGroup *>(entry.data()));

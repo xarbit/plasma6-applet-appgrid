@@ -68,6 +68,8 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
         return app.installSource;
     case OutsideMenuRole:
         return app.outsideMenu;
+    case MenuPositionRole:
+        return app.menuPosition;
     default:
         return {};
     }
@@ -87,6 +89,7 @@ QHash<int, QByteArray> AppModel::roleNames() const
         {CommentRole, "comment"},
         {InstallSourceRole, "installSource"},
         {OutsideMenuRole, "outsideMenu"},
+        {MenuPositionRole, "menuPosition"},
     };
 }
 

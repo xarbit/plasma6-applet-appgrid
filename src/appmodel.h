@@ -28,6 +28,9 @@ struct AppEntry {
     // A favourite the XDG menu doesn't list (#224): served for the favourites
     // view only, never in the grid.
     bool outsideMenu = false;
+    // Where the menu lists the app, in system mode (#223): its first place in
+    // the walk, which follows the menu editor's order. -1 elsewhere.
+    int menuPosition = -1;
 };
 
 /**
@@ -54,6 +57,7 @@ public:
         CommentRole,
         InstallSourceRole,
         OutsideMenuRole,
+        MenuPositionRole,
     };
 
     explicit AppModel(QObject *parent = nullptr);

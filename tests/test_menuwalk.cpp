@@ -63,7 +63,10 @@ private Q_SLOTS:
             "<Menu><Name>Writing</Name><Include><Category>WordProcessor</Category></Include></Menu>"
             "</Menu>"
             "<Menu><Name>Alpha</Name><Include><Category>Education</Category></Include></Menu>"
-            "<Menu><Name>Zeta</Name><Include><Category>Game</Category></Include></Menu>"
+            "<Menu><Name>Zeta</Name><Include><Category>Game</Category></Include>"
+            // Apps as kmenuedit orders them: not alphabetical either.
+            "<Layout><Filename>appgrid-menuwalk-game.desktop</Filename>"
+            "<Filename>appgrid-menuwalk-arcade.desktop</Filename><Merge type=\"files\"/></Layout></Menu>"
             "<Include><Category>Utility</Category></Include>"
             // The order as kmenuedit writes it: not alphabetical.
             "<Layout><Menuname>Zeta</Menuname><Menuname>Office</Menuname><Menuname>Alpha</Menuname>"
@@ -76,8 +79,11 @@ private Q_SLOTS:
         writeApp(QStringLiteral("appgrid-menuwalk-sheet.desktop"), "Categories=Office;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-tool.desktop"), "Categories=Utility;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-hidden.desktop"), "Categories=Office;\nNoDisplay=true\n");
-        writeApp(QStringLiteral("appgrid-menuwalk-learn.desktop"), "Categories=Education;\n");
+        // GenericNames the other way round from the names.
+        writeApp(QStringLiteral("appgrid-menuwalk-learn.desktop"), "Categories=Education;\nGenericName=Zzz\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-quiz.desktop"), "Categories=Education;\nGenericName=Aaa\n");
         writeApp(QStringLiteral("appgrid-menuwalk-game.desktop"), "Categories=Game;\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-arcade.desktop"), "Categories=Game;\n");
         KSycoca::self()->ensureCacheValid();
     }
 
@@ -128,6 +134,33 @@ private Q_SLOTS:
         QCOMPARE(topLevel, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")}));
         const auto assembled = AppModelAssembly::assemble(scan.occurrences, true);
         QCOMPARE(assembled.categories.mid(0, 3), (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")}));
+    }
+
+    // The apps too: in the menu editor's order where it gives one, else by
+    // the name shown - not by GenericName (#223).
+    void appsKeepTheMenuOrder()
+    {
+        const auto scan = MenuScanner::scan(true);
+        QStringList order;
+        for (const auto &entry : scan.occurrences) {
+            order << entry.storageId;
+        }
+        const auto before = [&order](const char *first, const char *second) {
+            return order.indexOf(QLatin1String(first)) < order.indexOf(QLatin1String(second));
+        };
+        QVERIFY2(before("appgrid-menuwalk-game.desktop", "appgrid-menuwalk-arcade.desktop"), qPrintable(order.join(u',')));
+        QVERIFY2(before("appgrid-menuwalk-learn.desktop", "appgrid-menuwalk-quiz.desktop"), qPrintable(order.join(u',')));
+        const auto assembled = AppModelAssembly::assemble(scan.occurrences, true);
+        int game = -1;
+        int arcade = -1;
+        for (const auto &app : assembled.apps) {
+            if (app.storageId == QLatin1String("appgrid-menuwalk-game.desktop")) {
+                game = app.menuPosition;
+            } else if (app.storageId == QLatin1String("appgrid-menuwalk-arcade.desktop")) {
+                arcade = app.menuPosition;
+            }
+        }
+        QVERIFY(game >= 0 && game < arcade);
     }
 
     void hiddenAppsNeverComeOut()

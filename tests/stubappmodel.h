@@ -25,6 +25,8 @@ struct StubApp {
     QString installSource;
     // A favourite the XDG menu does not list (#224).
     bool outsideMenu = false;
+    // Its place in the menu, in system mode (#223); -1 elsewhere.
+    int menuPosition = -1;
 };
 
 class StubAppModel : public QAbstractListModel {
@@ -61,6 +63,7 @@ public:
         case AppModel::CommentRole: return app.comment;
         case AppModel::InstallSourceRole: return app.installSource;
         case AppModel::OutsideMenuRole: return app.outsideMenu;
+        case AppModel::MenuPositionRole: return app.menuPosition;
         }
         return {};
     }

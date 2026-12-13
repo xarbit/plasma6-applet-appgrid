@@ -74,6 +74,7 @@ private:
         QString sid;
         QString name;
         QString category;
+        int menuPosition = -1;
         int relevance = SearchRanking::TierNoMatch;
         int launchCount = 0;
         bool isDefault = false; // a mimeapps.list default for some type

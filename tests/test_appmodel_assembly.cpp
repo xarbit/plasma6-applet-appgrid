@@ -40,6 +40,7 @@ private Q_SLOTS:
     void firstOccurrenceWinsFields();
     void simpleModeDropsDuplicateWithoutMerging();
     void systemModeMergesCategoriesOfDuplicates();
+    void systemModeKeepsEachAppsMenuPosition();
     void collectsSortedUniqueCategories();
     void skipsEmptyStorageId();
     void emptyNameClaimsIdAndSuppressesLaterDuplicate();
@@ -96,6 +97,23 @@ void TestAppModelAssembly::systemModeMergesCategoriesOfDuplicates()
     QCOMPARE(r.apps.size(), 1);
     QCOMPARE(r.apps.first().categories,
              (QStringList{QStringLiteral("Development"), QStringLiteral("Utilities")}));
+}
+
+// The apps come out sorted by name, each keeping where the menu listed it
+// first (system mode only), so By Category can follow the menu editor (#223).
+void TestAppModelAssembly::systemModeKeepsEachAppsMenuPosition()
+{
+    const QVector<AppEntry> walk{
+        occ(QStringLiteral("Zeta"), QStringLiteral("z"), {QStringLiteral("Games")}),
+        occ(QStringLiteral("Alpha"), QStringLiteral("a"), {QStringLiteral("Games")}),
+        occ(QStringLiteral("Zeta"), QStringLiteral("z"), {QStringLiteral("Office")}),
+    };
+    const auto system = AppModelAssembly::assemble(walk, /*systemMode=*/true);
+    QCOMPARE(names(system.apps), (QStringList{QStringLiteral("Alpha"), QStringLiteral("Zeta")}));
+    QCOMPARE(system.apps.at(0).menuPosition, 1);
+    QCOMPARE(system.apps.at(1).menuPosition, 0);
+    const auto simple = AppModelAssembly::assemble(walk, /*systemMode=*/false);
+    QCOMPARE(simple.apps.at(0).menuPosition, -1);
 }
 
 void TestAppModelAssembly::collectsSortedUniqueCategories()

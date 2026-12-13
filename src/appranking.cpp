@@ -76,6 +76,10 @@ AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const 
     s.sid = sourceIndex.data(AppModel::StorageIdRole).toString();
     s.name = sourceIndex.data(AppModel::NameRole).toString();
     s.category = sourceIndex.data(AppModel::CategoryRole).toString();
+    // A model without the role (no menu place) reads as none, not as 0.
+    if (const QVariant position = sourceIndex.data(AppModel::MenuPositionRole); position.isValid()) {
+        s.menuPosition = position.toInt();
+    }
     s.launchCount = book.launchCount(s.sid);
     s.isDefault = m_defaultSet.contains(s.sid);
     s.isPreferred = m_preferred.contains(s.sid);
@@ -125,6 +129,12 @@ bool AppRanking::lessThan(const QModelIndex &left, const QModelIndex &right, con
         const int cmp = QString::localeAwareCompare(l.category, r.category);
         if (cmp != 0) {
             return cmp < 0;
+        }
+        // Within a category, the menu editor's order where the menu gives one
+        // (system mode, #223). ponytail: an app in two menu categories keeps
+        // its first place in both; per-category positions if that shows.
+        if (l.menuPosition >= 0 && r.menuPosition >= 0 && l.menuPosition != r.menuPosition) {
+            return l.menuPosition < r.menuPosition;
         }
     }
 
