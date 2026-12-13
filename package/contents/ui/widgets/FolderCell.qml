@@ -75,9 +75,9 @@ Item {
     // The folder tile's rect in this cell's coordinates — the drag-to-folder
     // target zone (#200): landing on it adds to the folder, the rest of the cell
     // reorders.
-    readonly property rect iconRect: Qt.rect(contentLayout.x + tile.x,
-                                             contentLayout.y + tile.y,
-                                             tile.width, tile.height)
+    readonly property rect iconRect: Qt.rect(contentLayout.x + tileSlot.x,
+                                             contentLayout.y + tileSlot.y,
+                                             tileSlot.width, tileSlot.height)
 
     ColumnLayout {
         id: contentLayout
@@ -88,67 +88,79 @@ Item {
         anchors.rightMargin: Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing
 
-        // The folder tile: a rounded, faintly tinted square the size of an app
-        // icon, holding the 2x2 preview inset by a small margin.
-        Rectangle {
-            id: tile
+        // The tile's place in the cell, an app icon's size: the tile grows in
+        // it (the Grow hover) without moving the label.
+        Item {
+            id: tileSlot
+            objectName: "tileSlot"
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: root.cellStyle.iconSize
             implicitHeight: root.cellStyle.iconSize
-            radius: Kirigami.Units.cornerRadius
-            color: ThemeColors.tint(Kirigami.Theme.textColor, 0.1)
 
-            // Over the launcher's delete area → yield to a ✕ marker (#18/#193).
-            readonly property bool _showRemoveMarker: root.dragSource
-                && root.dragSource.dropWillRemove
-                && root.dragSource.isSourceFolder(root.folderId)
+            // The folder tile: a rounded, faintly tinted square the size of an app
+            // icon, holding the 2x2 preview inset by a small margin. Grown, it is
+            // laid out - and its icons drawn - at the grown size, never stretched.
+            Rectangle {
+                id: tile
+                objectName: "tile"
+                anchors.centerIn: parent
+                width: parent.width * motion.grow
+                height: parent.height * motion.grow
+                radius: Kirigami.Units.cornerRadius
+                color: ThemeColors.tint(Kirigami.Theme.textColor, 0.1)
 
-            // Another favourite is hovering this folder to add to it (#200) →
-            // the preview yields to a + marker, mirroring the app-icon fold.
-            readonly property bool _showAddMarker: root.dragSource && root.dragSource.isFoldTargetFolder(root.folderId)
+                // Over the launcher's delete area → yield to a ✕ marker (#18/#193).
+                readonly property bool _showRemoveMarker: root.dragSource
+                    && root.dragSource.dropWillRemove
+                    && root.dragSource.isSourceFolder(root.folderId)
 
-            GridLayout {
-                anchors.fill: parent
-                anchors.margins: Math.round(root.cellStyle.iconSize * root._previewInset)
-                opacity: (parent._showRemoveMarker || parent._showAddMarker) ? root._removeDimOpacity : 1.0
-                visible: !parent._showAddMarker
-                columns: 2
-                rowSpacing: Math.round(root.cellStyle.iconSize * root._previewSpacing)
-                columnSpacing: Math.round(root.cellStyle.iconSize * root._previewSpacing)
+                // Another favourite is hovering this folder to add to it (#200) →
+                // the preview yields to a + marker, mirroring the app-icon fold.
+                readonly property bool _showAddMarker: root.dragSource && root.dragSource.isFoldTargetFolder(root.folderId)
 
-                Repeater {
-                    model: 4
-                    Kirigami.Icon {
-                        id: memberIcon
-                        required property int index
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        // var, not string: a member's icon may be a QIcon
-                        // (a favourited KCM resolved from KAStats), not a name.
-                        readonly property var _icon: memberIcon.index < root.memberIcons.length
-                                                     ? root.memberIcons[memberIcon.index] : ""
-                        source: _icon
-                        visible: !!_icon
+                GridLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(tile.width * root._previewInset)
+                    opacity: (parent._showRemoveMarker || parent._showAddMarker) ? root._removeDimOpacity : 1.0
+                    visible: !parent._showAddMarker
+                    columns: 2
+                    rowSpacing: Math.round(tile.width * root._previewSpacing)
+                    columnSpacing: Math.round(tile.width * root._previewSpacing)
+
+                    Repeater {
+                        model: 4
+                        Kirigami.Icon {
+                            id: memberIcon
+                            required property int index
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            // var, not string: a member's icon may be a QIcon
+                            // (a favourited KCM resolved from KAStats), not a name.
+                            readonly property var _icon: memberIcon.index < root.memberIcons.length
+                                                         ? root.memberIcons[memberIcon.index] : ""
+                            source: _icon
+                            visible: !!_icon
+                        }
                     }
                 }
-            }
 
-            Kirigami.Icon {
-                anchors.centerIn: parent
-                width: root.cellStyle.iconSize * root._removeIconScale
-                height: width
-                visible: tile._showRemoveMarker
-                source: "edit-delete-remove"
-                color: Kirigami.Theme.negativeTextColor
-            }
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    width: root.cellStyle.iconSize * root._removeIconScale
+                    height: width
+                    visible: tile._showRemoveMarker
+                    source: "edit-delete-remove"
+                    color: Kirigami.Theme.negativeTextColor
+                }
 
-            // Add-to-folder marker: a favourite dwelled on this folder long enough
-            // to arm a fold (#200) — replaces the preview, pops to confirm.
-            FoldMarker {
-                width: root.cellStyle.iconSize * root._removeIconScale
-                height: width
-                visible: tile._showAddMarker
-                source: "list-add"
+                // Add-to-folder marker: a favourite dwelled on this folder long enough
+                // to arm a fold (#200) — replaces the preview, pops to confirm.
+                FoldMarker {
+                    width: root.cellStyle.iconSize * root._removeIconScale
+                    height: width
+                    visible: tile._showAddMarker
+                    source: "list-add"
+                }
             }
         }
 
@@ -169,6 +181,29 @@ Item {
 
     HoverHandler {
         id: hoverHandler
+        // The hover animation, as on an app tile (not while touching).
+        onHoveredChanged: if (hovered && !Kirigami.Settings.hasTransientTouchInput) motion.hoverEntered()
+    }
+
+    // How the tile moves - the app tiles' animations (IconMotion): the hover
+    // animation, shake-on-open, a bounce when a finger picks it up.
+    IconMotion {
+        id: motion
+        target: tile
+        hoverAnimation: root.cellStyle.hoverAnimation
+        hovered: hoverHandler.hovered && !Kirigami.Settings.hasTransientTouchInput
+    }
+    Connections {
+        target: gestures
+        function onPickedUpChanged() {
+            if (gestures.pickedUp)
+                motion.bounce()
+        }
+    }
+
+    // Shake-on-open: the configured animation, once.
+    function shake() {
+        motion.play()
     }
     TapHandler {
         acceptedButtons: Qt.LeftButton

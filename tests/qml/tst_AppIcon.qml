@@ -116,4 +116,19 @@ TestCase {
         compare(findChild(icon, "removeMarker").active, data.remove)
         compare(findChild(icon, "foldMarker").active, data.fold)
     }
+
+    // The pointer arriving never pops Grow by scale: Grow follows hovered,
+    // and the hover entry plays the other animations only. (It raced the
+    // hovered binding and could pop it.)
+    function test_hoverEntryLeavesGrowToHovered() {
+        const icon = make({ hoverAnimation: Const.HoverAnimation.Grow })
+        const drawn = findChild(icon, "icon")
+        icon.hoverEntered()
+        wait(250)
+        compare(drawn.scale, 1)
+        compare(findChild(icon, "motion").active, false, "nothing played")
+        const shaking = make({ hoverAnimation: Const.HoverAnimation.Shake })
+        shaking.hoverEntered()
+        tryVerify(() => findChild(shaking, "icon").rotation !== 0, 1000)
+    }
 }

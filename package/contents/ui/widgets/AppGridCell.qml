@@ -114,6 +114,11 @@ Item {
 
     Connections {
         target: delegateRoot.grid
-        function onShakeAllIcons() { iconDelegate.shake() }
+        function onShakeAllIcons() {
+            if (delegateRoot._isFolder && folderLoader.item)
+                (folderLoader.item as FolderCell).shake()
+            else
+                iconDelegate.shake()
+        }
     }
 }

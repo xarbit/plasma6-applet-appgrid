@@ -86,6 +86,16 @@ Item {
         }
     }
 
+    // The pointer arrived: the hover animation (Grow follows the hover
+    // itself), or a shuffle.
+    function _hoverEntered() {
+        if (Kirigami.Units.longDuration === 0) return
+        if (root.cellStyle.hoverAnimation === Const.HoverAnimation.Shuffle)
+            shuffleRequested()
+        else
+            cellIcon.hoverEntered()
+    }
+
     // One-shot bounce acknowledging a Ctrl+D favourite toggle (#193). Dedicated
     // (not the configurable hover animation), so it plays whatever that's set to.
     function bounceFeedback() {
@@ -249,7 +259,7 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: gestures.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
-        onEntered: if (!Kirigami.Settings.hasTransientTouchInput) root.playAnimation()
+        onEntered: if (!Kirigami.Settings.hasTransientTouchInput) root._hoverEntered()
 
         onClicked: function(mouse) {
             root.clicked(mouse)
