@@ -110,6 +110,11 @@ ListView {
         appIndex = -1
         recentIndex = -1
     }
+    // At the top, the list stays there when the recents row above it comes
+    // or goes (a cold start fills it after the first layout).
+    StayAtTop {
+        view: categoryGrid
+    }
 
     // Clear selection whenever the grouped model is rebuilt (search, category
     // pick) so the user doesn't carry ghost selections across filter changes.

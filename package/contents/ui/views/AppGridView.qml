@@ -81,22 +81,18 @@ GridView {
     }
 
     // Back to the just-opened state: top of the grid, nothing selected or
-    // current, no shuffles. The model may still refill after this and move
-    // originY, so the first such move scrolls to the top again.
-    property bool _scrollToTopPending: false
+    // current, no shuffles.
     function resetView() {
         shuffle.clear()
         selection.clear()
         contentY = originY
         currentIndex = -1
         recentIndex = -1
-        _scrollToTopPending = true
     }
-    onOriginYChanged: {
-        if (_scrollToTopPending) {
-            contentY = originY
-            _scrollToTopPending = false
-        }
+    // At the top, the grid stays there when the recents row above it comes
+    // or goes (a cold start fills it after the first layout).
+    StayAtTop {
+        view: gridView
     }
 
     readonly property string defaultIcon: Const.DEFAULT_ICON
