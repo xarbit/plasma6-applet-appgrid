@@ -186,3 +186,16 @@ if(Qt6QuickTest_FOUND)
 else()
     message(STATUS "Qt6QuickTest not found — skipping QML tests")
 endif()
+
+# These tests switch QStandardPaths into test mode, so they share one home
+# (~/.qttest: its applications directory and KSycoca cache). Run in parallel,
+# one deleted or rewrote what another had just written, and they failed at
+# random (review 2026-12-13, A15). One lock runs them one at a time; the rest
+# stay parallel.
+set_tests_properties(
+    test_appidsmodels test_appmodel test_categoryrefresh test_launchstatestore test_menuwalk
+    test_newappstracker test_sharedsettings test_systemactions
+    PROPERTIES RESOURCE_LOCK qttest-home)
+if(TEST test_updatechecker)
+    set_tests_properties(test_updatechecker PROPERTIES RESOURCE_LOCK qttest-home)
+endif()

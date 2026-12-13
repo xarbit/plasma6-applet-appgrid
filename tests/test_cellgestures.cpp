@@ -107,9 +107,12 @@ private Q_SLOTS:
     }
     void aLongPressIsTheMenu()
     {
-        QTest::mousePress(m_view.get(), Qt::LeftButton, {}, QPoint(50, 50));
+        // The pointer rests on the cell first, as a hand's does, so the
+        // press comes with no jump from wherever QTest last left it.
+        QTest::mouseMove(m_view.get(), QPoint(30, 70));
+        QTest::mousePress(m_view.get(), Qt::LeftButton, {}, QPoint(30, 70));
         QTRY_COMPARE_WITH_TIMEOUT(root()->property("clicks").toStringList(), QStringList{u"right"_s}, 3000);
-        QTest::mouseRelease(m_view.get(), Qt::LeftButton, {}, QPoint(50, 50));
+        QTest::mouseRelease(m_view.get(), Qt::LeftButton, {}, QPoint(30, 70));
         QCOMPARE(root()->property("clicks").toStringList(), QStringList{u"right"_s}); // and no click after it
     }
 
@@ -119,6 +122,7 @@ private Q_SLOTS:
     }
     void aMovedPressDrags()
     {
+        QTest::mouseMove(m_view.get(), QPoint(50, 50));
         QTest::mousePress(m_view.get(), Qt::LeftButton, {}, QPoint(50, 50));
         for (int step = 1; step <= 10; ++step) {
             QTest::mouseMove(m_view.get(), QPoint(50 + step * 5, 50));
