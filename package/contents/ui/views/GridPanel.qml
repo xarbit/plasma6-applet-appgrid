@@ -8,6 +8,8 @@
     chromeless Item.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -667,10 +669,10 @@ Item {
             onCategorySelected: function(name) {
                 current.selectCategory(name)
                 searchBar.field.forceActiveFocus()
-                const view = panel.categoryFolders ? menuFolderView
-                           : panel.isSortByCategory ? categoryGridView : null
-                if (view)
-                    view.showCategory(name)
+                if (panel.categoryFolders)
+                    menuFolderView.showCategory(name)
+                else if (panel.isSortByCategory)
+                    categoryGridView.showCategory(name)
             }
         }
 

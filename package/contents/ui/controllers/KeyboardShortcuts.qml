@@ -14,6 +14,8 @@
         KeyboardShortcuts { grid: gridView }
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 Item {
@@ -23,7 +25,9 @@ Item {
     // in its grouped favourites model (the stored order, folders included);
     // we read currentIndex, count, effectiveColumns, model, groupedModel,
     // groupEditable and favoritesActive.
-    required property GridView grid
+    // The AppGridView the shortcuts drive. var, not the type: views imports
+    // controllers, so naming AppGridView here would make the imports circular.
+    required property var grid
 
     required property bool sortFavoritesAlphabetically
 
@@ -32,61 +36,61 @@ Item {
     // Reactive so the Shortcut `enabled` bindings below re-evaluate when any
     // dependency changes — an imperative function call wouldn't track these
     // inside a binding.
-    readonly property bool _canReorder: grid.favoritesActive
-               && grid.groupEditable
-               && !!grid.groupedModel
-               && grid.model === grid.groupedModel
+    readonly property bool _canReorder: shortcuts.grid.favoritesActive
+               && shortcuts.grid.groupEditable
+               && !!shortcuts.grid.groupedModel
+               && shortcuts.grid.model === shortcuts.grid.groupedModel
                && !sortFavoritesAlphabetically
-               && grid.currentIndex >= 0
+               && shortcuts.grid.currentIndex >= 0
 
     function reorderTo(target) {
         if (!shortcuts._canReorder) return false
-        if (target < 0 || target >= grid.count
-                || target === grid.currentIndex) return false
-        grid.groupedModel.moveRow(grid.currentIndex, target)
-        grid.currentIndex = target
+        if (target < 0 || target >= shortcuts.grid.count
+                || target === shortcuts.grid.currentIndex) return false
+        shortcuts.grid.groupedModel.moveRow(shortcuts.grid.currentIndex, target)
+        shortcuts.grid.currentIndex = target
         return true
     }
 
     Shortcut {
         sequence: "Ctrl+Shift+Right"
-        enabled: shortcuts._canReorder && grid.currentIndex < grid.count - 1
-        onActivated: shortcuts.reorderTo(grid.currentIndex + 1)
+        enabled: shortcuts._canReorder && shortcuts.grid.currentIndex < shortcuts.grid.count - 1
+        onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex + 1)
     }
     Shortcut {
         sequence: "Ctrl+Shift+Left"
-        enabled: shortcuts._canReorder && grid.currentIndex > 0
-        onActivated: shortcuts.reorderTo(grid.currentIndex - 1)
+        enabled: shortcuts._canReorder && shortcuts.grid.currentIndex > 0
+        onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex - 1)
     }
     Shortcut {
         sequence: "Ctrl+Shift+Down"
         enabled: shortcuts._canReorder
-                 && grid.currentIndex + grid.effectiveColumns < grid.count
-        onActivated: shortcuts.reorderTo(grid.currentIndex + grid.effectiveColumns)
+                 && shortcuts.grid.currentIndex + shortcuts.grid.effectiveColumns < shortcuts.grid.count
+        onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex + shortcuts.grid.effectiveColumns)
     }
     Shortcut {
         sequence: "Ctrl+Shift+Up"
         enabled: shortcuts._canReorder
-                 && grid.currentIndex - grid.effectiveColumns >= 0
-        onActivated: shortcuts.reorderTo(grid.currentIndex - grid.effectiveColumns)
+                 && shortcuts.grid.currentIndex - shortcuts.grid.effectiveColumns >= 0
+        onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex - shortcuts.grid.effectiveColumns)
     }
 
     // --- Multi-select (Favorites only) ---
 
     Shortcut {
         sequence: StandardKey.SelectAll
-        enabled: grid.multiSelectActive && grid.activeFocus
-                 && grid.count > 0
-        onActivated: grid.selection.selectAllVisible()
+        enabled: shortcuts.grid.multiSelectActive && shortcuts.grid.activeFocus
+                 && shortcuts.grid.count > 0
+        onActivated: shortcuts.grid.selection.selectAllVisible()
     }
     // Delete removes the selected favorites, gated to the favorites view — the
     // All / category views have nothing to remove (apps are listed, not owned),
     // and silently doing nothing there reads as broken, so it stays unbound.
     Shortcut {
         sequence: "Delete"
-        enabled: grid.favoritesActive && grid.multiSelectActive
-                 && grid.activeFocus && grid.selection.selectionCount > 0
-        onActivated: grid.removeSelectedFromFavorites()
+        enabled: shortcuts.grid.favoritesActive && shortcuts.grid.multiSelectActive
+                 && shortcuts.grid.activeFocus && shortcuts.grid.selection.selectionCount > 0
+        onActivated: shortcuts.grid.removeSelectedFromFavorites()
     }
     // Ctrl+D toggles the favourite state of the highlighted app, or the whole
     // selection — browser-style bookmark, in any view (#193). Gated on grid
@@ -94,8 +98,8 @@ Item {
     // selection or a highlighted row (the selection's virtualIndex covers recents + grid).
     Shortcut {
         sequence: "Ctrl+D"
-        enabled: grid.activeFocus
-                 && (grid.selection.selectionCount > 0 || grid.selection.virtualIndex >= 0)
-        onActivated: grid.toggleFavoritesForSelectionOrCurrent()
+        enabled: shortcuts.grid.activeFocus
+                 && (shortcuts.grid.selection.selectionCount > 0 || shortcuts.grid.selection.virtualIndex >= 0)
+        onActivated: shortcuts.grid.toggleFavoritesForSelectionOrCurrent()
     }
 }

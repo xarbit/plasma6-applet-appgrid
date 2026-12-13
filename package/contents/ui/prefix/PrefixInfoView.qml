@@ -3,6 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -48,6 +50,8 @@ ScrollableColumn {
         ]
 
         delegate: Item {
+            id: infoEntry
+            required property var modelData
             Layout.fillWidth: true
             implicitHeight: infoRow.implicitHeight + Kirigami.Units.largeSpacing * 2
 
@@ -61,7 +65,7 @@ ScrollableColumn {
                 spacing: Kirigami.Units.largeSpacing
 
                 PlasmaComponents.Label {
-                    text: modelData.label
+                    text: infoEntry.modelData.label
                     font.bold: true
                     opacity: 0.6
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 5
@@ -71,13 +75,13 @@ ScrollableColumn {
                 // Copy button below still grabs the whole block.
                 Kirigami.SelectableLabel {
                     textFormat: Text.PlainText
-                    text: modelData.value
+                    text: infoEntry.modelData.value
                     font.family: Kirigami.Theme.fixedWidthFont.family
                     Layout.fillWidth: true
                     wrapMode: Text.NoWrap
                 }
                 PlasmaComponents.ToolButton {
-                    visible: modelData.checkUpdates === true
+                    visible: infoEntry.modelData.checkUpdates === true
                              && !!infoView.updateChecker
                     icon.name: checkUpdatesBusy.running ? "view-refresh" : "system-software-update"
                     text: infoView.updateChecker && infoView.updateChecker.hasUpdate === true

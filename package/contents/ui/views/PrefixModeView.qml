@@ -6,7 +6,10 @@
     Each mode is implemented in its own component under prefix/.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import org.kde.plasma.components as PlasmaComponents
 
 import "../prefix" as Prefix
 import "../js/prefixmodes.js" as PrefixModes
@@ -16,7 +19,7 @@ Item {
 
     property string mode: ""
     property string argument: ""
-    property Item searchField: null
+    property PlasmaComponents.TextField searchField: null
     required property bool showScrollbars
 
     // Per-mode dependencies, forwarded to the individual prefix views.

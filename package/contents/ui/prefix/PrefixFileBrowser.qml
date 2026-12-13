@@ -3,6 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -14,7 +16,7 @@ PlasmaComponents.ScrollView {
     id: fileBrowser
 
     property string path: ""
-    property Item searchField: null
+    property PlasmaComponents.TextField searchField: null
     // Lists directories asynchronously: requestDirectoryListing(path), and
     // the answer as signal directoryListed(path, entries) with entries of
     // { name, path, icon, isDir }. The plasmoid bridge, injected.
@@ -103,10 +105,11 @@ PlasmaComponents.ScrollView {
         }
 
         delegate: PlasmaComponents.ItemDelegate {
+            required property var model
             id: fileDelegate
             width: fileList.width
             height: Kirigami.Units.iconSizes.medium + Kirigami.Units.smallSpacing * 2
-            highlighted: fileList.currentIndex === model.index
+            highlighted: fileList.currentIndex === fileDelegate.model.index
 
             contentItem: RowLayout {
                 spacing: Kirigami.Units.largeSpacing
@@ -114,13 +117,13 @@ PlasmaComponents.ScrollView {
                 Kirigami.Icon {
                     implicitWidth: Kirigami.Units.iconSizes.medium
                     implicitHeight: Kirigami.Units.iconSizes.medium
-                    source: model.icon || "application-x-generic"
+                    source: fileDelegate.model.icon || "application-x-generic"
                 }
 
                 PlasmaComponents.Label {
                     Layout.fillWidth: true
                     textFormat: Text.PlainText
-                    text: model.name || ""
+                    text: fileDelegate.model.name || ""
                     elide: Text.ElideRight
                     color: fileDelegate.highlighted
                            ? Kirigami.Theme.highlightedTextColor
@@ -128,7 +131,7 @@ PlasmaComponents.ScrollView {
                 }
 
                 PlasmaComponents.Label {
-                    visible: model.isDir
+                    visible: fileDelegate.model.isDir
                     text: ">"
                     opacity: 0.4
                 }
@@ -138,7 +141,7 @@ PlasmaComponents.ScrollView {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onEntered: fileList.currentIndex = model.index
+                onEntered: fileList.currentIndex = fileDelegate.model.index
                 onClicked: fileList.activateCurrent()
             }
         }

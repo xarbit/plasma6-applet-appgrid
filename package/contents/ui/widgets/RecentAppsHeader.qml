@@ -5,6 +5,8 @@
     Recently used apps header for the app grid view.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import dev.xarbit.appgrid.models
 import org.kde.kirigami as Kirigami
