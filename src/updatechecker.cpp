@@ -152,12 +152,14 @@ bool UpdateChecker::isValidVersionString(const QString &v)
     return re.match(v).hasMatch();
 }
 
-// Both plasmoid variants (center + panel) share this one cache file —
-// a check by either satisfies both via runCheck()'s freshen window.
+// Every process that checks - the applets in plasmashell, the appgrid daemon
+// - shares this one cache file: a check by any satisfies the rest via
+// runCheck()'s freshen window. Hence the generic cache directory: the
+// per-application one (CacheLocation) is ~/.cache/<process name>, a file
+// of its own for each process.
 static QString stateFilePath()
 {
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
-    return dir + QStringLiteral("/dev.xarbit.appgrid.update-checker.json");
+    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/appgrid/update-checker.json");
 }
 
 static int nextPeriodicInterval()

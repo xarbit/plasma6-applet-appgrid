@@ -9,6 +9,7 @@
 
 #include "updatechecker.h"
 
+#include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -207,6 +208,23 @@ private Q_SLOTS:
         QVERIFY(uc.hasUpdate());
     }
 
+    // plasmashell and the appgrid daemon read the same cache: what one wrote,
+    // the other loads, whatever the process is called.
+    void cacheIsSharedAcrossProcesses()
+    {
+        const QString name = QCoreApplication::applicationName();
+        QCoreApplication::setApplicationName(QStringLiteral("plasmashell"));
+        writeCacheFile(QJsonObject{
+            {QStringLiteral("latestVersion"), QStringLiteral("1.8.0")},
+            {QStringLiteral("releaseUrl"), QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
+            {QStringLiteral("lastCheck"), QStringLiteral("2026-01-01T00:00:00Z")},
+        });
+        QCoreApplication::setApplicationName(QStringLiteral("appgrid"));
+        UpdateChecker uc(QStringLiteral("1.0.0"));
+        QCoreApplication::setApplicationName(name);
+        QCOMPARE(uc.latestVersion(), QStringLiteral("1.8.0"));
+    }
+
     void cacheRejectsFutureTimestamp()
     {
         writeCacheFile(QJsonObject{
@@ -391,8 +409,7 @@ private Q_SLOTS:
 private:
     static QString stateFile()
     {
-        return QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
-               + QStringLiteral("/dev.xarbit.appgrid.update-checker.json");
+        return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/appgrid/update-checker.json");
     }
 
     static void writeCacheFile(const QJsonObject &obj)
