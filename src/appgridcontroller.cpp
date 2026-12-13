@@ -4,6 +4,7 @@
 */
 
 #include "appgridcontroller.h"
+#include "appgridfiles.h"
 #include "configsync.h"
 
 #include "appgridconstants.h"
@@ -52,7 +53,7 @@ AppGridController::AppGridController(QObject *parent)
 
     // One-time tidy of stale appgridrc keys older versions left behind (same
     // shared instance LaunchStateStore uses).
-    const KSharedConfig::Ptr appgridrc = KSharedConfig::openConfig(QStringLiteral("appgridrc"));
+    const KSharedConfig::Ptr appgridrc = KSharedConfig::openConfig(AppGridFiles::config());
     KConfigGroup appgridGeneral = appgridrc->group(QStringLiteral("General"));
     ConfigCleanup::pruneObsoleteKeys(appgridGeneral);
     // A 2.0 pre-release kept the new-app baseline here too; it is state now.

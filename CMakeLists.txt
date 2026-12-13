@@ -198,6 +198,7 @@ set(APPGRID_COMMON_SOURCES
     src/documentinfo.cpp
     src/documentinfo.h
     src/iconname.h
+    src/appgridfiles.h
     src/launchservice.cpp
     src/launchservice.h
     src/appactionid.h

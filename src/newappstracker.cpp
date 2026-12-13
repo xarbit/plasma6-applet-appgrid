@@ -4,6 +4,7 @@
 */
 
 #include "newappstracker.h"
+#include "appgridfiles.h"
 #include "configsync.h"
 
 #include "keyvaluelist.h"
@@ -29,7 +30,7 @@ constexpr QLatin1String kFirstSeenKey{"firstSeen"};
 // The state file, ~/.local/state/appgridstaterc.
 KSharedConfig::Ptr openState()
 {
-    const QString name = QStringLiteral("appgridstaterc");
+    const QString name = AppGridFiles::state();
     KSharedConfig::Ptr state = KSharedConfig::openStateConfig(name);
     // Before 2.0 it was ~/.config/appgridstaterc: move the baseline over once,
     // so apps installed meanwhile still flag and nothing old does.

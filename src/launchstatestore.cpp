@@ -4,6 +4,7 @@
 */
 
 #include "launchstatestore.h"
+#include "appgridfiles.h"
 #include "configsync.h"
 
 #include "favoritesfolderlogic.h"
@@ -18,10 +19,6 @@
 
 namespace
 {
-// Configuration: appgridrc [General], the file the daemon's settings live in.
-const QString kConfigName = QStringLiteral("appgridrc");
-// State: ~/.local/state/appgridstaterc [General] (recents, launch counts).
-const QString kStateName = QStringLiteral("appgridstaterc");
 const QString kGroup = QStringLiteral("General");
 const QString kHiddenKey = QStringLiteral("hiddenApps");
 const QString kRecentKey = QStringLiteral("recentApps");
@@ -91,8 +88,8 @@ FavoritesFolderLogic::Layout canonical(FavoritesFolderLogic::Layout layout)
 
 LaunchStateStore::LaunchStateStore(const KSharedConfig::Ptr &config, const KSharedConfig::Ptr &state, QObject *parent)
     : QObject(parent)
-    , m_config(config ? config : KSharedConfig::openConfig(kConfigName))
-    , m_state(state ? state : (config ? config : KSharedConfig::openStateConfig(kStateName)))
+    , m_config(config ? config : KSharedConfig::openConfig(AppGridFiles::config()))
+    , m_state(state ? state : (config ? config : KSharedConfig::openStateConfig(AppGridFiles::state())))
 {
     migrate();
     load();

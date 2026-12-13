@@ -4,6 +4,7 @@
 */
 
 #include "appgridplugin.h"
+#include "appgridfiles.h"
 #include "plasmoidbus.h"
 
 #include "appgridconfig.h"
@@ -128,8 +129,8 @@ void AppGridPlugin::configureStandaloneWindow()
 void AppGridPlugin::migrateConfigToStandalone()
 {
     {
-        KConfig appgridrc(QStringLiteral("appgridrc"));
-        KConfig state(QStringLiteral("appgridstaterc"), KConfig::SimpleConfig, QStandardPaths::GenericStateLocation);
+        KConfig appgridrc(AppGridFiles::config());
+        KConfig state(AppGridFiles::state(), KConfig::SimpleConfig, QStandardPaths::GenericStateLocation);
         AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc, state);
     }
     // The shared settings may already be read: take in what was just copied.
