@@ -189,7 +189,7 @@
       <default>false</default>
     </entry>
     <entry name="sortMode" type="Int">
-      <label>Sort mode (0=Alphabetical, 1=Most Used).</label>
+      <label>Sort mode (0=Alphabetical, 1=Most Used, 2=By Category).</label>
       <default>1</default>
     </entry>
     <entry name="showCategoryBar" type="Bool">

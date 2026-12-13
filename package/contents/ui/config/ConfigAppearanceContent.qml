@@ -86,7 +86,8 @@ Kirigami.FormLayout {
     QQC2.CheckBox {
         id: hideLabelsOnFavorites
         text: i18nd("dev.xarbit.appgrid", "Hide app labels on favorites tab")
-        enabled: { void root.revision; return root.configuration.showCategoryBar }
+        // Not tied to the category bar: the favourites are reachable without
+        // it, as the start tab (review 2026-12-13, F1-13).
         checked: { void root.revision; return root.configuration.hideLabelsOnFavorites }
         onToggled: root.configuration.hideLabelsOnFavorites = checked
     }

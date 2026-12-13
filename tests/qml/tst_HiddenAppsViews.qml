@@ -56,6 +56,18 @@ TestCase {
         memoryLaunchState.hiddenApps = []
     }
 
+    // Two ids unhide those two, not all (review 2026-12-13, F1-14).
+    function test_pageUnhidesExactlyWhatItIsGiven() {
+        var c = Qt.createComponent("../../package/contents/ui/config/ConfigHiddenAppsContent.qml")
+        verify(c.status === Component.Ready, c.errorString())
+        memoryLaunchState.hiddenApps = ["a.desktop", "b.desktop", "c.desktop"]
+        var page = createTemporaryObject(c, testCase, { launchState: memoryLaunchState })
+        page.unhide(["a.desktop", "b.desktop"])
+        compare(memoryLaunchState.hiddenApps, ["c.desktop"])
+        page.commitUnhidden()
+        memoryLaunchState.hiddenApps = []
+    }
+
     // The h: list takes the keyboard: focusList() puts the cursor on the
     // first app, Return unhides it, Up at the top goes back to the field
     // (review 2026-12-13, F1-05).

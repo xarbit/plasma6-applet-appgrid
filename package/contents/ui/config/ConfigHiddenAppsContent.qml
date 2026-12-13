@@ -45,10 +45,10 @@ ColumnLayout {
         const hidden = launchState.hiddenApps
         const fresh = storageIds.filter(sid => hidden.indexOf(sid) >= 0 && unhiddenHere.indexOf(sid) < 0)
         unhiddenHere = unhiddenHere.concat(fresh)
-        if (storageIds.length === 1)
-            hiddenApps.unhide(storageIds[0])
-        else
-            hiddenApps.unhideAll()
+        // Each id it was given - not "all" because it was given several
+        // (review 2026-12-13, F1-14).
+        for (const sid of Array.from(storageIds)) // a copy: it may be the live list
+            hiddenApps.unhide(sid)
     }
     // Cancel / Reset: hide again what this page unhid.
     function restoreUnhidden() {

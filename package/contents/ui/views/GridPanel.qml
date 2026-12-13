@@ -335,7 +335,7 @@ Item {
     // units estimate.
     readonly property real panelHeight: panelMargin * 2 + headerRow.implicitHeight
         + Kirigami.Units.largeSpacing + bodyHeight
-        + (visibility.catBarVisible ? categoryBar.implicitHeight + Kirigami.Units.largeSpacing * 3 : 0)
+        + (visibility.catBarVisible ? catBarBlockHeight : 0) // with its dividers (F1-15)
 
     // Only seed the *initial* popup size via implicitWidth/Height and leave
     // width/height + preferred size unbound, so Plasma's own popup-resize

@@ -38,8 +38,10 @@ QQC2.Button {
 
     implicitWidth: previewFrame.width + Kirigami.Units.smallSpacing * 2
     implicitHeight: previewFrame.height + Kirigami.Units.smallSpacing * 2
-    checkable: true
-    checked: dropArea.containsAcceptableDrag
+    // Not checkable: a press or the menu's close would write `checked` and
+    // break this binding - the drag highlight stopped after the first press
+    // (review 2026-12-13, F1-17).
+    checked: dropArea.containsAcceptableDrag || iconMenu.opened
     onPressed: iconMenu.opened ? iconMenu.close() : iconMenu.open()
 
     QQC2.ToolTip.text: i18ndc("dev.xarbit.appgrid",
@@ -98,7 +100,6 @@ QQC2.Button {
     QQC2.Menu {
         id: iconMenu
         y: parent.height
-        onClosed: iconButton.checked = false
 
         QQC2.MenuItem {
             text: i18ndc("dev.xarbit.appgrid", "@item:inmenu Open icon chooser dialog", "Choose…")
