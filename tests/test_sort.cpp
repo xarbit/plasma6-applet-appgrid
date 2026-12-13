@@ -59,13 +59,16 @@ QStringList TestSort::nameOrder() const
 void TestSort::alphabeticalSortCaseInsensitive()
 {
     m_source.setApps({
-        {QStringLiteral("banana"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
-        {QStringLiteral("Apple"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+        // A case-sensitive sort puts "Banana" before "apple" (B < a), as
+        // localeAwareCompare() does under the C locale; the old names sorted
+        // the same either way (port of main 3e802f9 / 9e38c29).
+        {QStringLiteral("Banana"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("apple"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
         {QStringLiteral("cherry"), {}, {}, {}, {}, QStringLiteral("c"), {}, {}, {}},
     });
     m_filter.setSortMode(AppFilterModel::Alphabetical);
     QCOMPARE(nameOrder(), (QStringList{
-        QStringLiteral("Apple"), QStringLiteral("banana"), QStringLiteral("cherry")}));
+        QStringLiteral("apple"), QStringLiteral("Banana"), QStringLiteral("cherry")}));
 }
 
 void TestSort::mostUsedSortsByLaunchCount()

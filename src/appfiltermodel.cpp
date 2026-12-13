@@ -289,6 +289,21 @@ void AppFilterModel::setFavoriteApps(const QStringList &list)
     Q_EMIT favoriteAppsChanged();
 }
 
+namespace
+{
+// Names in the user's order, never by case: localeAwareCompare() compares
+// code points under the C/POSIX locale, where "Banana" sorted before
+// "apple". Folded first; the plain compare only orders names that differ
+// by case alone (port of main 9e38c29).
+int compareNames(const QString &l, const QString &r)
+{
+    if (const int folded = QString::localeAwareCompare(l.toCaseFolded(), r.toCaseFolded()); folded != 0) {
+        return folded;
+    }
+    return QString::localeAwareCompare(l, r);
+}
+}
+
 bool AppFilterModel::isFavorite(const QString &storageId) const
 {
     return m_book.isFavorite(storageId);
@@ -749,7 +764,7 @@ bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right)
     // user opted into alphabetical ordering.
     if (m_showFavoritesOnly) {
         if (m_sortFavoritesAlphabetically) {
-            return QString::localeAwareCompare(l.name, r.name) < 0;
+            return compareNames(l.name, r.name) < 0;
         }
         // O(1) position lookup via LaunchBookkeeping. A sid missing from the
         // favorites gets the sentinel position so it sorts after every real
@@ -824,13 +839,13 @@ bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right)
             return l.launchCount > r.launchCount;
         }
     } else if (m_sortMode == ByCategory) {
-        const int cmp = QString::localeAwareCompare(l.category, r.category);
+        const int cmp = compareNames(l.category, r.category);
         if (cmp != 0) {
             return cmp < 0;
         }
     }
 
-    return QString::localeAwareCompare(l.name, r.name) < 0;
+    return compareNames(l.name, r.name) < 0;
 }
 
 // --- Category queries ---
