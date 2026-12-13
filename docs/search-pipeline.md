@@ -29,9 +29,9 @@ sees. Reflects the code in `src/appfiltermodel.cpp`, `src/appsearch.cpp`,
 `AppFilterModel` runs against the local `.desktop` index (`AppModel`).
 `RunnerFilterModel` wraps `KRunner::ResultsModel` for non-app hits
 (calculator, unit conversion, file search, web shortcuts, …). A runner row
-that points at a `.desktop` file and whose display name (case-folded) equals a
-visible app's name is dropped as that app's copy; other rows - a window or a
-file named like an app - stay.
+that points at a `.desktop` file whose desktop file ID is a visible app's
+storage id is dropped as that app's copy; other rows - a window or a file named
+like an app, another build of an app with the same name - stay.
 `UnifiedSearchModel` is a thin concatenator — it does not re-rank.
 
 ## Design goal
