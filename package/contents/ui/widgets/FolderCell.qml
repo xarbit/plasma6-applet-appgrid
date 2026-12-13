@@ -49,7 +49,7 @@ Item {
     Accessible.name: i18ndc("dev.xarbit.appgrid", "@info accessible name of a favourites folder tile; %1 is the folder name", "Folder %1", root.folderName)
     Accessible.focusable: true
 
-    function _beginDrag(handler) {
+    function _beginDrag(handler: DragHandler) {
         if (!dragSource)
             return
         if (!handler.active) {
@@ -63,7 +63,8 @@ Item {
     // Hover / keyboard-current highlight, like an app's.
     CellHighlight {
         kind: CellHighlight.Hover
-        shown: (root.cellStyle.hoverHighlight && hoverHandler.hovered) || root.isCurrentItem
+        // Not while touching: a finger leaves no hover to end.
+        shown: (root.cellStyle.hoverHighlight && hoverHandler.hovered && !Kirigami.Settings.hasTransientTouchInput) || root.isCurrentItem
     }
     // A favourite is hovering to drop into this folder (#18).
     CellHighlight {
@@ -172,22 +173,25 @@ Item {
     TapHandler {
         acceptedButtons: Qt.LeftButton
         onTapped: root.clicked()
-        // A long press opens the menu, as on an app tile: on a touchscreen it
-        // is the only way to rename, ungroup or launch all.
-        onLongPressed: root.contextRequested()
+        // A long press with a mouse or a stylus opens the menu, as on an app
+        // tile; on a touchscreen it picks the folder up (CellGestures), and
+        // the menu - rename, ungroup, launch all - comes on release.
+        onLongPressed: if (point.device.type !== PointerDevice.TouchScreen) root.contextRequested()
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
         onTapped: root.contextRequested()
     }
 
-    DragHandler {
-        id: folderDrag
-        enabled: root.dragSource !== null
-        target: null
-        dragThreshold: 16
-        onActiveChanged: root._beginDrag(this)
+    // Drags: past a threshold with a mouse, after a long press on touch, so
+    // a swipe scrolls the grid instead of moving the folder.
+    CellGestures {
+        id: gestures
+        dragEnabled: root.dragSource !== null
+        onDragChanged: handler => root._beginDrag(handler)
+        onMenuRequested: root.contextRequested()
     }
 
-    z: folderDrag.active ? 10 : 0
+    readonly property bool dragging: gestures.dragging
+    z: dragging ? 10 : 0
 }

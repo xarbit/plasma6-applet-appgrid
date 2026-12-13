@@ -100,7 +100,7 @@ Item {
     Loader {
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing
-        active: pointerDrag.active || touchDrag.active
+        active: gestures.dragging
         sourceComponent: Rectangle {
             radius: Kirigami.Units.cornerRadius
             color: Kirigami.Theme.highlightColor
@@ -114,12 +114,12 @@ Item {
     // sit below the content so the icon and label stay legible.
     CellHighlight {
         kind: CellHighlight.Hover
-        shown: ((root.cellStyle.hoverHighlight && delegateMouse.containsMouse) || root.isCurrentItem)
-               && !root.selected && !(pointerDrag.active || touchDrag.active)
+        shown: ((root.cellStyle.hoverHighlight && root._hovered) || root.isCurrentItem)
+               && !root.selected && !gestures.dragging
     }
     CellHighlight {
         kind: root.selectionAnchor ? CellHighlight.Anchor : CellHighlight.Selected
-        shown: root.selected && !(pointerDrag.active || touchDrag.active)
+        shown: root.selected && !gestures.dragging
     }
     // Another favourite is hovering this cell's centre long enough to merge
     // into a folder (#18).
@@ -172,7 +172,7 @@ Item {
                 reloadToken: root.iconGeneration
                 shadowEnabled: root.cellStyle.shadowEnabled
                 hoverAnimation: root.cellStyle.hoverAnimation
-                hovered: delegateMouse.containsMouse
+                hovered: root._hovered
                 marker: root._isFoldTarget ? AppIcon.Marker.FoldTarget
                       : parent._showRemoveMarker ? AppIcon.Marker.Remove : AppIcon.Marker.None
             }
@@ -234,8 +234,8 @@ Item {
         return RichText.plainAsRich(parts.join("\n"))
     }
 
-    PlasmaComponents.ToolTip.text: (root.cellStyle.showTooltips && delegateMouse.containsMouse) ? root._tooltipText() : ""
-    PlasmaComponents.ToolTip.visible: root.cellStyle.showTooltips && delegateMouse.containsMouse
+    PlasmaComponents.ToolTip.text: (root.cellStyle.showTooltips && root._hovered) ? root._tooltipText() : ""
+    PlasmaComponents.ToolTip.visible: root.cellStyle.showTooltips && root._hovered
     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
     MouseArea {
@@ -247,17 +247,20 @@ Item {
         anchors.margins: Kirigami.Units.smallSpacing
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        cursorShape: (pointerDrag.active || touchDrag.active)
-                     ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+        cursorShape: gestures.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
-        onEntered: root.playAnimation()
+        onEntered: if (!Kirigami.Settings.hasTransientTouchInput) root.playAnimation()
 
         onClicked: function(mouse) {
             root.clicked(mouse)
         }
 
+        // A long press with a mouse or a stylus opens the menu; on a
+        // touchscreen the long press picks the icon up (CellGestures), and
+        // the menu comes on release.
         onPressAndHold: function(mouse) {
-            root.clicked({ button: Qt.RightButton, x: mouse.x, y: mouse.y })
+            if (mouse.source === Qt.MouseEventNotSynthesized)
+                root.clicked({ button: Qt.RightButton, x: mouse.x, y: mouse.y })
         }
 
         Accessible.name: root.appName
@@ -280,7 +283,7 @@ Item {
     // drags via dragSource.isOwnDrag(drag) and reads dragSource.sourceItem
     // (set to this delegate). External drop targets receive `text/uri-list`
     // pointing at the app's .desktop file.
-    function _beginDrag(handler) {
+    function _beginDrag(handler: DragHandler) {
         if (!root.dragSource) return
         if (!handler.active) {
             root.dragSource.endDrag()
@@ -311,29 +314,33 @@ Item {
         root.dragSource.beginDrag(root, cellIcon, mime, handler, sids, icons)
     }
 
-    DragHandler {
-        id: pointerDrag
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
-        enabled: root.dragSource !== null
-                 && (root.storageId.length > 0 || root.desktopFile.length > 0)
-        target: null
-        // Higher than the Qt default to avoid accidental drags on jittery
-        // touchpads and high-DPI scrolling.
-        dragThreshold: 16
-        onActiveChanged: root._beginDrag(this)
+    // Drags: past a threshold with a mouse, after a long press on touch, so
+    // a swipe scrolls the grid instead of moving an icon.
+    CellGestures {
+        id: gestures
+        dragEnabled: root.dragSource !== null
+                     && (root.storageId.length > 0 || root.desktopFile.length > 0)
+        onDragChanged: handler => root._beginDrag(handler)
+        onMenuRequested: position => root.clicked({ button: Qt.RightButton, x: position.x, y: position.y })
     }
 
-    DragHandler {
-        id: touchDrag
-        acceptedDevices: PointerDevice.TouchScreen
-        enabled: pointerDrag.enabled
-        target: null
-        // Both axes free — favorites grid reorders in 2D, unlike the list
-        // views in upstream Kickoff that only need a single axis.
-        dragThreshold: 24
-        onActiveChanged: root._beginDrag(this)
+    // A pointer over the cell. Not while the user is touching: a finger
+    // leaves no hover to end, so highlight, tooltip and the hover animation
+    // would stay on the last cell touched.
+    readonly property bool _hovered: delegateMouse.containsMouse && !Kirigami.Settings.hasTransientTouchInput
+
+    // Picked up by a long press on touch: a bounce says so.
+    Connections {
+        target: gestures
+        function onPickedUpChanged() {
+            if (gestures.pickedUp)
+                cellIcon.bounce()
+        }
     }
+
+    // An icon of this cell is being dragged.
+    readonly property bool dragging: gestures.dragging
 
     // Lift delegate above siblings while dragging
-    z: (pointerDrag.active || touchDrag.active) ? 10 : 0
+    z: dragging ? 10 : 0
 }
