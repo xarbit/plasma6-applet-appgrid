@@ -82,7 +82,8 @@ PlasmaComponents.ScrollView {
             } else if (fileBrowser.searchField && GridNav.typedText(event.text, event.modifiers).length > 0) {
                 // Shift types too: "F" narrows the list like "f" (it was dropped).
                 fileBrowser.searchField.forceActiveFocus()
-                fileBrowser.searchField.text += GridNav.typedText(event.text, event.modifiers)
+                fileBrowser.searchField.insert(fileBrowser.searchField.cursorPosition,
+                                               GridNav.typedText(event.text, event.modifiers))
                 event.accepted = true
             }
         }

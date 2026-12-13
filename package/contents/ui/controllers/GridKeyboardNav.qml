@@ -81,7 +81,9 @@ QtObject {
         if (!searchField || typed.length === 0)
             return false
         searchField.forceActiveFocus()
-        searchField.text += typed
+        // At the field's caret, as a person typing there expects (assigning
+        // text put it at the end, wherever the caret was).
+        searchField.insert(searchField.cursorPosition, typed)
         event.accepted = true
         return true
     }

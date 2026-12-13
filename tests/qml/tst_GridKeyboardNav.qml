@@ -109,4 +109,14 @@ TestCase {
         compare(nav.forwardTyping(ev), data.out.length > 0)
         compare(fieldStub.text, data.out)
     }
+
+    // Typed text goes in at the field's caret, not at the end.
+    function test_forwardTypingInsertsAtTheCaret() {
+        fieldStub.text = "kte"
+        fieldStub.cursorPosition = 1
+        var nav = make({ searchField: fieldStub })
+        nav.forwardTyping({ key: 0, text: "a", modifiers: 0, accepted: false })
+        compare(fieldStub.text, "kate")
+        compare(fieldStub.cursorPosition, 2)
+    }
 }
