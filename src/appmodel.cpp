@@ -4,6 +4,7 @@
 */
 
 #include "appmodel.h"
+#include "iconname.h"
 
 #include "appmodelassembly.h"
 #include "categorymapping.h"
@@ -226,7 +227,7 @@ void AppModel::loadApplications()
 
         AppEntry appEntry;
         appEntry.name = service->name();
-        appEntry.icon = service->icon();
+        appEntry.icon = IconName::safe(service->icon());
         appEntry.desktopFile = service->entryPath();
         appEntry.genericName = service->genericName();
         appEntry.storageId = storageId;
@@ -273,7 +274,7 @@ void AppModel::loadApplications()
                     m_categoryMenuPaths[subCategory] = relPath;
                     // The menu group's own .directory icon is the authoritative
                     // KDE icon for this category; the bar uses it directly.
-                    m_categoryIcons[subCategory] = subGroup->icon();
+                    m_categoryIcons[subCategory] = IconName::safe(subGroup->icon());
                 }
                 walkGroup(subGroup, subCategory);
                 continue;

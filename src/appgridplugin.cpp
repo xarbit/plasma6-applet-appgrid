@@ -4,6 +4,7 @@
 */
 
 #include "appgridplugin.h"
+#include "iconname.h"
 
 #include "appgridconstants.h"
 #include "appstreamresolver.h"
@@ -614,7 +615,7 @@ QVariantList AppGridPlugin::appActions(const QString &storageId)
         }
         QVariantMap map;
         map[QStringLiteral("text")] = action.text();
-        map[QStringLiteral("icon")] = action.icon();
+        map[QStringLiteral("icon")] = IconName::safe(action.icon());
         map[QStringLiteral("name")] = action.name();
         result.append(map);
     }
