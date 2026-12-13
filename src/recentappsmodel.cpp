@@ -4,6 +4,7 @@
 */
 
 #include "recentappsmodel.h"
+#include "appactionid.h"
 
 #include <algorithm>
 
@@ -90,7 +91,10 @@ void RecentAppsModel::refresh()
             if (m_limit > 0 && shown.size() >= m_limit) {
                 break;
             }
-            if (!hidden.contains(id) && !fields().fields(id).name.isEmpty() && !(leftOut && leftOut->isFavorite(id))) {
+            // A favourite's jump-list action is the favourite too (review
+            // 2026-12-13, C5-GLM).
+            const bool favorite = leftOut && (leftOut->isFavorite(id) || leftOut->isFavorite(AppActionId::parse(id).storageId));
+            if (!hidden.contains(id) && !fields().fields(id).name.isEmpty() && !favorite) {
                 shown.append(id);
             }
         }
