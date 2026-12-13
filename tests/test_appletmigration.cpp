@@ -52,6 +52,7 @@ private Q_SLOTS:
         general.writeEntry("gridColumns", 7);
         const QStringList actions{QStringLiteral("a,b"), QStringLiteral("c\\d")};
         general.writeEntry("headerActions", actions);
+        general.writeEntry("menuLabel", QStringLiteral("Apps"));
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
         appgridrc.group(QStringLiteral("General")).writeEntry("gridColumns", 9);
@@ -60,6 +61,8 @@ private Q_SLOTS:
 
         KConfig reread(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
         QCOMPARE(reread.group(QStringLiteral("General")).readEntry("gridColumns", 0), 9);
+        // The panel button stays in the widget's config (C4-GLM).
+        QVERIFY(!reread.group(QStringLiteral("General")).hasKey("menuLabel"));
         QCOMPARE(reread.group(QStringLiteral("General")).readEntry("headerActions", QStringList()), actions);
     }
 

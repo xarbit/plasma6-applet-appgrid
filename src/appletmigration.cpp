@@ -6,6 +6,7 @@
 #include "appletmigration.h"
 #include "configsync.h"
 
+#include "appgridfiles.h"
 #include "configcleanup.h"
 
 #include <KConfig>
@@ -45,8 +46,10 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
         }
     }
     const auto entries = appletGeneral.entryMap();
+    // The panel button stays the widget's own (review 2026-12-13, C4-GLM).
+    const QStringList buttonKeys = AppGridFiles::buttonKeys();
     for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
-        if (it.key() == countsKey) {
+        if (it.key() == countsKey || buttonKeys.contains(it.key())) {
             continue;
         }
         KConfigGroup *into = launchState.value(it.key(), nullptr);

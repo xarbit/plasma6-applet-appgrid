@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QString>
+#include <QStringList>
 
 /**
  * The two files every AppGrid process shares: one spelling, so a typo in one
@@ -24,5 +25,12 @@ inline QString config()
 inline QString state()
 {
     return QStringLiteral("appgridstaterc");
+}
+
+/** The settings that stay in each widget's own config (plasmashell's
+ *  appletsrc), not in appgridrc: its panel button. */
+inline QStringList buttonKeys()
+{
+    return {QStringLiteral("icon"), QStringLiteral("useCustomButtonImage"), QStringLiteral("customButtonImage"), QStringLiteral("menuLabel")};
 }
 }

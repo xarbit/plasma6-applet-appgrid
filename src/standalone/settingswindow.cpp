@@ -4,6 +4,7 @@
 */
 
 #include "settingswindow.h"
+#include "appgridfiles.h"
 
 #include "appgridconfig.h"
 #include "appgridcontroller.h"
@@ -54,12 +55,7 @@ QQuickWindow *SettingsWindow::window() const
 
 QStringList SettingsWindow::editableKeys() const
 {
-    static const QStringList buttonKeys{
-        QStringLiteral("icon"),
-        QStringLiteral("useCustomButtonImage"),
-        QStringLiteral("customButtonImage"),
-        QStringLiteral("menuLabel"),
-    };
+    const QStringList buttonKeys = AppGridFiles::buttonKeys();
     QStringList keys;
     const auto items = m_buffer->items();
     for (const KConfigSkeletonItem *item : items) {
