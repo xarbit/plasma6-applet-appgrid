@@ -10,6 +10,7 @@
 #include <QTest>
 
 #include "appmodel.h"
+#include "categorymapping.h"
 
 class TestAppModelHelpers : public QObject
 {
@@ -82,6 +83,8 @@ void TestAppModelHelpers::categoryKeysAreStable()
     const QHash<QString, QString> system = AppModel::categoryKeys(true, folders);
     QCOMPARE(system.value(QStringLiteral("Spiele")), QStringLiteral("Games"));
     QVERIFY(!system.contains(QStringLiteral("Arcade"))); // not top level
+    // The menu-root apps' category, translated, keyed like the bucket (A10-DS).
+    QCOMPARE(system.value(bucketLabel(QStringLiteral("Other"))), QStringLiteral("Other"));
 }
 
 QTEST_MAIN(TestAppModelHelpers)

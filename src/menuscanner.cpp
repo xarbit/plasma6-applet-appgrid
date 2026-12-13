@@ -6,6 +6,7 @@
 #include "menuscanner.h"
 #include "iconname.h"
 
+#include "categorymapping.h"
 #include "installsource.h"
 
 #include <KServiceGroup>
@@ -43,7 +44,10 @@ std::optional<AppEntry> entryFor(const KService::Ptr &service, bool systemMode, 
     appEntry.installSource = InstallSource::of(service);
     appEntry.folderRelPath = relPath;
     if (systemMode) {
-        appEntry.categories.append(topCategory.isEmpty() ? QStringLiteral("Other") : topCategory);
+        // An app at the menu's root: the "Other" bucket, translated as in
+        // AppGrid's own categories - not a hard-coded English word (review
+        // 2026-12-13, A10-DS).
+        appEntry.categories.append(topCategory.isEmpty() ? bucketLabel(QStringLiteral("Other")) : topCategory);
     } else {
         appEntry.categories = AppModel::mapCategories(service->categories());
     }

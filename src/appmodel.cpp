@@ -193,6 +193,8 @@ QHash<QString, QString> AppModel::categoryKeys(bool systemMode, const QList<Menu
                 keys.insert(folder.name, relPath);
             }
         }
+        // The menu-root apps' category (MenuScanner): keyed like the bucket.
+        keys.insert(bucketLabel(QStringLiteral("Other")), QStringLiteral("Other"));
     } else {
         for (const QString &bucket : bucketNames()) {
             keys.insert(bucketLabel(bucket), bucket);
