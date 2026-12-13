@@ -50,8 +50,12 @@ private Q_SLOTS:
     {
         QTemporaryDir home;
         QVERIFY(home.isValid());
+        // HOME and XDG_CONFIG_HOME both: the real user-dirs.dirs may name
+        // another desktop directory (D11-GLM).
         const QByteArray oldHome = qgetenv("HOME");
+        const QByteArray oldConfig = qgetenv("XDG_CONFIG_HOME");
         qputenv("HOME", home.path().toUtf8());
+        qputenv("XDG_CONFIG_HOME", home.filePath(QStringLiteral("config")).toUtf8());
         const QString desktop = home.filePath(QStringLiteral("Desktop"));
         QVERIFY(QDir().mkpath(desktop));
         QFile mine(desktop + QStringLiteral("/appgrid-test.desktop"));
@@ -68,7 +72,20 @@ private Q_SLOTS:
         const bool onDesktop = actions.isOnDesktop(source.fileName());
         const bool otherOnDesktop = actions.isOnDesktop(home.filePath(QStringLiteral("other.desktop")));
         actions.addToDesktop(source.fileName());
+        // And one not there yet is copied there.
+        QFile other(home.filePath(QStringLiteral("other.desktop")));
+        QVERIFY(other.open(QIODevice::WriteOnly));
+        other.write("[Desktop Entry]\nType=Application\nName=Other\nExec=true\n");
+        other.close();
+        actions.addToDesktop(other.fileName());
+        const bool copied = QFile::exists(desktop + QStringLiteral("/other.desktop"));
         qputenv("HOME", oldHome);
+        if (oldConfig.isNull()) {
+            qunsetenv("XDG_CONFIG_HOME");
+        } else {
+            qputenv("XDG_CONFIG_HOME", oldConfig);
+        }
+        QVERIFY(copied);
         QVERIFY(onDesktop);
         QVERIFY(!otherOnDesktop);
         QVERIFY(mine.open(QIODevice::ReadOnly));

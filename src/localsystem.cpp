@@ -7,6 +7,8 @@
 
 #include <algorithm>
 
+#include <KShell>
+
 #include <QDir>
 #include <QFileInfo>
 #include <QMimeDatabase>
@@ -41,10 +43,11 @@ QString terminalScript(const QString &command)
 
 QString expandTilde(const QString &path)
 {
-    if (path.startsWith(QLatin1Char('~'))) {
-        return QDir::homePath() + path.mid(1);
-    }
-    return path;
+    // ~ and ~user, per POSIX; "~foo" for no user foo stays as typed (review
+    // 2026-12-13, D9-GLM: the hand-rolled version made it "<home>foo").
+    // tildeExpand() answers an unknown user with nothing.
+    const QString expanded = KShell::tildeExpand(path);
+    return expanded.isEmpty() ? path : expanded;
 }
 
 QVariantList shapeListing(const QList<ListingEntry> &entries, const QString &dir, const QString &filter)

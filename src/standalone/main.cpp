@@ -197,12 +197,12 @@ int main(int argc, char *argv[])
         return !pendingSave->isActive();
     });
 
-    // The app model defers its .desktop scan to the first event-loop pass (so it
-    // never blocks plasmashell at startup). The plasmoid is created long before
-    // its window opens, so the scan is always done by then; the standalone loads
-    // its QML immediately, so pump the loop here to let the scan finish first —
-    // otherwise the window's syncModelFromConfig() runs against an empty model
-    // and the category bar / hidden-apps filter start blank until the next reset.
+    // The app model defers its .desktop scan to the first event-loop pass. The
+    // daemon loads its QML right below, before that pass, so let the loop run
+    // once here (it returns as soon as nothing is pending, the budget is only
+    // the bound): otherwise the window's syncModelFromConfig() runs against an
+    // empty model and the category bar / hidden-apps filter start blank until
+    // the next reset.
     constexpr int kModelScanBudgetMs = 500;
     QCoreApplication::processEvents(QEventLoop::AllEvents, kModelScanBudgetMs);
 

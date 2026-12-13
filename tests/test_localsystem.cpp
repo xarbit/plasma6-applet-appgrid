@@ -55,6 +55,9 @@ private Q_SLOTS:
     {
         QCOMPARE(expandTilde(QStringLiteral("~/Documents")), QDir::homePath() + QStringLiteral("/Documents"));
         QCOMPARE(expandTilde(QStringLiteral("~")), QDir::homePath());
+        // Another user's home, and a name that is no user (D9-GLM).
+        QCOMPARE(expandTilde(QStringLiteral("~root/x")), QStringLiteral("/root/x"));
+        QCOMPARE(expandTilde(QStringLiteral("~no-such-user-appgrid/x")), QStringLiteral("~no-such-user-appgrid/x"));
     }
 
     void expandTilde_leavesAbsoluteAndRelative()

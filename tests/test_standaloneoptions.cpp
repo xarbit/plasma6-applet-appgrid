@@ -37,9 +37,13 @@ public:
     {
         return m_value;
     }
-    void setValue(int value)
+    // As the generated KConfigXT setters: notify on a change only (D11-GLM).
+    void setValue(int newValue)
     {
-        m_item->setValue(value);
+        if (m_value == newValue) {
+            return;
+        }
+        m_item->setValue(newValue);
         Q_EMIT valueChanged();
     }
 
