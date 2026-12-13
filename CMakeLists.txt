@@ -348,6 +348,10 @@ file(WRITE ${_appgrid_kcfg} "${_appgrid_main_xml}")
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/standalone/appgridconfig.kcfgc
                ${CMAKE_BINARY_DIR}/appgridconfig.kcfgc COPYONLY)
 
+# The core is linked into the applet .so files: everything in it - including
+# the object libraries qt_add_qml_module adds for its resources and type
+# registration, which do not inherit a target's property - must be PIC.
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 add_library(appgrid_core STATIC ${APPGRID_COMMON_SOURCES})
 kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconfig.kcfgc)
 # The models QML reads (dev.xarbit.appgrid.models), declared with QML_ELEMENT:
@@ -360,7 +364,6 @@ qt_add_qml_module(appgrid_core
     VERSION 1.0
     NO_PLUGIN
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/dev/xarbit/appgrid/models)
-set_target_properties(appgrid_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(appgrid_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(appgrid_core PUBLIC ${APPGRID_COMMON_LIBS})
 target_compile_definitions(appgrid_core PUBLIC
