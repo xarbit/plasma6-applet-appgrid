@@ -6,9 +6,9 @@
 #include "updatechecker.h"
 
 #include "appgrid_debug.h"
+#include "applauncher.h"
 
 #include <QAuthenticator>
-#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -127,7 +127,7 @@ int comparePrerelease(const QString &a, const QString &b)
 } // namespace
 
 // The release URL comes from the network: treat it as untrusted on every
-// code path. https only, so QDesktopServices is never sent to file://,
+// code path. https only, so the opener is never sent to file://,
 // mailto:, javascript:, ..., and only the project's own pages - its GitHub
 // repository or its site - so a compromised endpoint cannot open a lookalike
 // page in the user's browser.
@@ -216,7 +216,9 @@ void UpdateChecker::openReleasePage()
         qCWarning(APPGRID, "update check: refusing release URL %s", qPrintable(url.toDisplayString()));
         return;
     }
-    QDesktopServices::openUrl(url);
+    // Through KIO like every other open: its error dialog, the activation
+    // token, the startup notification (review 2026-12-13, D11-DS).
+    AppLauncher::open(url);
 }
 
 void UpdateChecker::runCheck(bool force)
