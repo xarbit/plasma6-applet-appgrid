@@ -267,7 +267,7 @@ void FavoritesGroupedModel::moveRow(int fromRow, int toRow)
         moveRowAt(fromRow, toRow);
         syncRowSources();
         Q_EMIT foldersChanged();
-        Q_EMIT foldersPersistRequested();
+        requestFoldersPersist();
         return;
     }
 
@@ -282,7 +282,7 @@ void FavoritesGroupedModel::moveRow(int fromRow, int toRow)
     moveRowAt(fromRow, toRow);
     syncRowSources();
     Q_EMIT favoriteLayoutChanged();
-    Q_EMIT layoutPersistRequested();
+    requestLayoutPersist();
 }
 
 void FavoritesGroupedModel::reorderInFolder(const QString &folderId, int fromIndex, int toIndex)
@@ -302,13 +302,13 @@ void FavoritesGroupedModel::apply(const Layout &next, bool persist)
     if (foldersMoved) {
         Q_EMIT foldersChanged();
         if (persist) {
-            Q_EMIT foldersPersistRequested();
+            requestFoldersPersist();
         }
     }
     if (tokensMoved) {
         Q_EMIT favoriteLayoutChanged();
         if (persist) {
-            Q_EMIT layoutPersistRequested();
+            requestLayoutPersist();
         }
     }
 }
@@ -422,4 +422,41 @@ void FavoritesGroupedModel::rebuildRows()
     const QList<Row> rows = buildRows(sources);
     m_rowSources = std::move(sources);
     setRows(rows);
+}
+
+void FavoritesGroupedModel::holdPersist()
+{
+    m_persistHeld = true;
+}
+
+void FavoritesGroupedModel::releasePersist()
+{
+    if (!m_persistHeld) {
+        return;
+    }
+    m_persistHeld = false;
+    if (std::exchange(m_foldersPersistPending, false)) {
+        Q_EMIT foldersPersistRequested();
+    }
+    if (std::exchange(m_layoutPersistPending, false)) {
+        Q_EMIT layoutPersistRequested();
+    }
+}
+
+void FavoritesGroupedModel::requestLayoutPersist()
+{
+    if (m_persistHeld) {
+        m_layoutPersistPending = true;
+    } else {
+        Q_EMIT layoutPersistRequested();
+    }
+}
+
+void FavoritesGroupedModel::requestFoldersPersist()
+{
+    if (m_persistHeld) {
+        m_foldersPersistPending = true;
+    } else {
+        Q_EMIT foldersPersistRequested();
+    }
 }

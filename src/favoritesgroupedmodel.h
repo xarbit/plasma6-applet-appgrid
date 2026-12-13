@@ -93,6 +93,13 @@ public:
      *  favourites it in KAStats in parallel; the next real push carries the same id
      *  (the contains() guard makes it idempotent). #18 */
     Q_INVOKABLE void addLooseFavorite(const QString &sid, int index = -1);
+
+    /** While a drag reorders live, hold the saves: the rows move under the
+     *  cursor, but only the order the drag ends with is persisted (once, on
+     *  releasePersist()). A drag cut short - a crash, a logout - leaves the
+     *  saved order as it was. */
+    Q_INVOKABLE void holdPersist();
+    Q_INVOKABLE void releasePersist();
     /** Roll back an optimistic addLooseFavorite (drag left without dropping). */
     Q_INVOKABLE void removeLooseFavorite(const QString &sid);
 
@@ -136,6 +143,12 @@ Q_SIGNALS:
     void groupingEnabledChanged();
 
 private:
+    // Persist now, or once on releasePersist() while held.
+    void requestLayoutPersist();
+    void requestFoldersPersist();
+    bool m_persistHeld = false;
+    bool m_layoutPersistPending = false;
+    bool m_foldersPersistPending = false;
     // Reconcile against the flat favourites, rebuild the visible rows, and emit
     // folders/layout changes when they actually moved. @p persist marks a local
     // user action so the change is written back to the store (see the signals).

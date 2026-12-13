@@ -209,11 +209,24 @@ DropArea {
     }
 
     onEntered: drag => {
+        // Live reorders move the rows but are saved once, when the drag is over
+        // (released below): a drag cut short leaves the saved order alone.
+        if (grid.favoritesGroupedModel)
+            grid.favoritesGroupedModel.holdPersist()
         pendingMoves = []
         addPreviewActive = false
         // No tab auto-switch: an unsolicited tab flip during a drag is
         // jarring. The user reaches the favorites tab by hovering its tab
         // button (CategoryBar handles drag-hover switch).
+    }
+
+    // The drag is over this area - dropped, left, or the area goes: save what
+    // it ended with (or, after onExited's rollback, the order it started with).
+    onContainsDragChanged: if (!containsDrag) _releasePersist()
+    Component.onDestruction: _releasePersist()
+    function _releasePersist() {
+        if (grid.favoritesGroupedModel)
+            grid.favoritesGroupedModel.releasePersist()
     }
 
     onExited: {

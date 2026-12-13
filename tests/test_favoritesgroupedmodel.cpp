@@ -35,6 +35,7 @@ private Q_SLOTS:
     void createFolderFromMembersGroupsAll();
     void ungroupFolderFreesMembers();
     void moveRowReordersLayout();
+    void heldDragSavesOnceOnRelease();
     void addToFolderAdoptsNonFavourite();
     void folderMemberSurvivesStaleFavouritesPush();
     void layoutSurvivesReloadById();
@@ -177,6 +178,26 @@ void TestFavoritesGroupedModel::moveRowReordersLayout()
     m.moveRow(0, 2); // a → end
     QCOMPARE(m.favoriteLayout(), QStringList({QStringLiteral("app:b.desktop"), QStringLiteral("app:c.desktop"), QStringLiteral("app:a.desktop")}));
     QCOMPARE(m.data(m.index(2), AbstractGroupedModel::FavoriteIdRole).toString(), QStringLiteral("applications:a.desktop"));
+}
+
+// A live drag reorders the rows at every step but saves only the order it
+// ends with; a drag cut short (never released) saves nothing.
+void TestFavoritesGroupedModel::heldDragSavesOnceOnRelease()
+{
+    FavoritesGroupedModel m;
+    m.setFlatFavorites({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop")});
+    QSignalSpy saves(&m, &FavoritesGroupedModel::layoutPersistRequested);
+    m.holdPersist();
+    m.moveRow(0, 1);
+    m.moveRow(1, 2);
+    QCOMPARE(saves.count(), 0);
+    QCOMPARE(m.favoriteLayout().last(), QStringLiteral("app:a.desktop")); // rows did move
+    m.releasePersist();
+    QCOMPARE(saves.count(), 1);
+    m.releasePersist(); // idempotent
+    QCOMPARE(saves.count(), 1);
+    m.moveRow(0, 1); // not held: saves at once
+    QCOMPARE(saves.count(), 2);
 }
 
 void TestFavoritesGroupedModel::addToFolderAdoptsNonFavourite()
