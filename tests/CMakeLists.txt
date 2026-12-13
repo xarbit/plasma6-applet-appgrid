@@ -59,9 +59,17 @@ ecm_add_tests(
 # Settings key parity reads the QML sources directly.
 target_compile_definitions(test_configkeys PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
-# The update checker is only built into universal packages.
+# The update checker is only built into universal packages, but tested (and
+# so compiled, linted and warned on) in every build: CI builds the distro
+# configuration (review 2026-12-13, D3-GLM). Its own sources, as the core
+# holds them only in a universal build.
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Network)
 if(APPGRID_UNIVERSAL_BUILD)
     ecm_add_test(test_updatechecker.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
+else()
+    ecm_add_test(test_updatechecker.cpp ${CMAKE_SOURCE_DIR}/src/updatechecker.cpp ${CMAKE_SOURCE_DIR}/src/updatechecker.h
+        TEST_NAME test_updatechecker
+        LINK_LIBRARIES appgrid_core Qt6::Network Qt6::Test)
 endif()
 
 # PopupSizePolicy belongs to the panel applet, not the core.

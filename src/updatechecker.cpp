@@ -27,6 +27,8 @@
 #include <QStandardPaths>
 #include <QUrl>
 
+#include <utility>
+
 namespace
 {
 // Static JSON manifest, served from GitHub Pages — no GitHub API rate
@@ -370,8 +372,8 @@ UpdateChecker::ManifestResult UpdateChecker::parseManifest(const QByteArray &byt
             preVersion.clear();
             preUrl.clear();
         }
-        result.prereleaseVersion = preVersion;
-        result.prereleaseUrl = preUrl;
+        result.prereleaseVersion = std::move(preVersion);
+        result.prereleaseUrl = std::move(preUrl);
     }
 
     result.valid = true;
