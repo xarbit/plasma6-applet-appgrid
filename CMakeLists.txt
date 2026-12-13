@@ -141,6 +141,8 @@ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS
 find_package(LayerShellQt ${PLASMA_MIN_VERSION} REQUIRED)
 find_package(Plasma ${PLASMA_MIN_VERSION} REQUIRED)
 find_package(PlasmaQuick ${PLASMA_MIN_VERSION} REQUIRED)
+# OutputOrderWatcher: the primary screen as Plasma sets it (#236).
+find_package(LibKWorkspace ${PLASMA_MIN_VERSION} REQUIRED)
 # Write-side: KActivities::ResourceInstance::notifyAccessed broadcasts AppGrid
 # launches to the system-wide KActivities database so Kickoff / KRunner / Plasma
 # Activities see AppGrid as a contributing launcher.
@@ -172,6 +174,7 @@ set(APPGRID_COMMON_LIBS
     KF6::IconThemes
     LayerShellQt::Interface
     Plasma::PlasmaQuick
+    PW::KWorkspace
     KF6::Runner
     Plasma::Activities
     Plasma::ActivitiesStats

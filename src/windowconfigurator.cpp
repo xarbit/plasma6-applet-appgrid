@@ -18,6 +18,7 @@
 #include <QMargins>
 #include <QScreen>
 #include <QWindow>
+#include <outputorderwatcher.h>
 
 namespace
 {
@@ -98,7 +99,16 @@ QScreen *panelScreen(const QString &originPlasmoidId)
 WindowConfigurator::WindowConfigurator(const QString &layerScope, QObject *parent)
     : QObject(parent)
     , m_layerScope(layerScope)
+    // Made now, not on open: it learns the order asynchronously.
+    , m_outputOrder(KWindowSystem::isPlatformWayland() ? new OutputOrderWatcher(this) : nullptr)
 {
+}
+
+QScreen *WindowConfigurator::primaryScreen() const
+{
+    const QStringList order = m_outputOrder ? m_outputOrder->outputOrder() : QStringList();
+    QScreen *screen = order.isEmpty() ? nullptr : screenByName(order.first());
+    return screen ? screen : QGuiApplication::primaryScreen();
 }
 
 void WindowConfigurator::configurePanelWayland(QWindow *window)
@@ -147,17 +157,22 @@ void WindowConfigurator::configureFocusHolder(QWindow *window)
     }
 }
 
-void WindowConfigurator::positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, bool useActiveScreen)
+void WindowConfigurator::positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, int screenChoice)
 {
     if (!window || !KWindowSystem::isPlatformWayland()) {
         return;
     }
 
-    // useActiveScreen: the output under attention (KWin's active output). Else
-    // the panel icon's screen (from the plasmoid helper); primary if no plasmoid.
-    QScreen *target = useActiveScreen ? activeScreen() : panelScreen(m_originPlasmoidId);
+    // The active output (KWin's), the panel icon's screen (from the plasmoid
+    // helper) or the primary one; primary too where the first two are unknown.
+    QScreen *target = nullptr;
+    if (screenChoice == ActiveScreen) {
+        target = activeScreen();
+    } else if (screenChoice == PanelScreen) {
+        target = panelScreen(m_originPlasmoidId);
+    }
     if (!target) {
-        target = QGuiApplication::primaryScreen();
+        target = primaryScreen();
     }
     if (!target) {
         return;

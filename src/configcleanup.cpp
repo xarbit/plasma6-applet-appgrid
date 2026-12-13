@@ -35,6 +35,18 @@ void pruneObsoleteKeys(KConfigGroup &group)
         QStringLiteral("knownApps"),
     };
     bool removed = false;
+    // "Open on the screen with mouse focus" (a bool) became the screen to open
+    // on (#236): true was the active screen (0, the default), false the
+    // panel's (1).
+    const QString oldScreenKey = QStringLiteral("openOnActiveScreen");
+    if (group.hasKey(oldScreenKey)) {
+        const QString newScreenKey = QStringLiteral("openOnScreen");
+        if (!group.hasKey(newScreenKey) && !group.readEntry(oldScreenKey, true)) {
+            group.writeEntry(newScreenKey, 1);
+        }
+        group.deleteEntry(oldScreenKey);
+        removed = true;
+    }
     for (const QString &key : obsolete) {
         if (group.hasKey(key)) {
             group.deleteEntry(key);

@@ -8,6 +8,8 @@
 #include <QObject>
 #include <QString>
 
+class OutputOrderWatcher;
+class QScreen;
 class QWindow;
 
 /**
@@ -24,6 +26,14 @@ class WindowConfigurator : public QObject
     Q_OBJECT
 
 public:
+    /** The screen the launcher opens on (the openOnScreen setting, #236). */
+    enum ScreenChoice {
+        ActiveScreen = 0, ///< the output under attention (KWin's active output)
+        PanelScreen = 1, ///< the screen of the panel icon that opened it
+        PrimaryScreen = 2, ///< the primary screen set in the display settings
+    };
+    Q_ENUM(ScreenChoice)
+
     /** @p layerScope decides KWin's WindowType for the window: the daemon uses a
      *  scope KWin maps to WindowType::Normal, so every window open/close effect
      *  animates it like KRunner. */
@@ -40,14 +50,14 @@ public:
     Q_INVOKABLE void configureFocusHolder(QWindow *window);
 
     /** Place the panel surface on the right screen and center it vertically in one
-     *  atomic step (KRunner's model): pick the target screen — KWin's active
-     *  output when @p useActiveScreen, else the panel icon's screen — set the layer
+     *  atomic step (KRunner's model): pick the target screen by @p screenChoice
+     *  (a ScreenChoice; primary where the panel's is not known) — set the layer
      *  surface to it explicitly, and set the top margin from THAT screen's height:
      *  (height - @p panelFullHeight)/2 plus @p verticalOffsetPercent of the slack.
      *  Wayland-only. */
     // A Q_INVOKABLE for QML: must stay a non-static member for moc.
     // cppcheck-suppress functionStatic
-    Q_INVOKABLE void positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, bool useActiveScreen);
+    Q_INVOKABLE void positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, int screenChoice);
 
     /** The plasmoid that opened this launcher session (empty: none, e.g. a
      *  shortcut): "open on the panel's screen" asks it for its screen. */
@@ -60,6 +70,12 @@ private:
     // The only stateful step: the layer scope decides KWin's WindowType.
     void configurePanelWayland(QWindow *window);
 
+    // The primary screen as Plasma sets it: the first output of KWin's order.
+    [[nodiscard]] QScreen *primaryScreen() const;
+
     const QString m_layerScope;
     QString m_originPlasmoidId;
+    // Plasma's output order (Wayland); Qt's primaryScreen() does not follow
+    // the one set in the display settings.
+    OutputOrderWatcher *m_outputOrder = nullptr;
 };

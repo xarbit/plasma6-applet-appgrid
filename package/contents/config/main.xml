@@ -26,9 +26,11 @@
       <label>Text label shown next to the panel icon.</label>
       <default></default>
     </entry>
-    <entry name="openOnActiveScreen" type="Bool">
-      <label>Whether to open on the screen with mouse focus (true) or the screen with the panel (false).</label>
-      <default>true</default>
+    <entry name="openOnScreen" type="Int">
+      <label>The screen the launcher opens on (0=the active screen, 1=the panel's screen, 2=the primary screen).</label>
+      <default>0</default>
+      <min>0</min>
+      <max>2</max>
     </entry>
     <entry name="showDividers" type="Bool">
       <label>Whether to show divider lines between UI sections.</label>

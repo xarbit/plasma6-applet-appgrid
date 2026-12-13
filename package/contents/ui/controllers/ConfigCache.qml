@@ -29,7 +29,7 @@ QtObject {
     readonly property bool useCustomButtonImage: source.useCustomButtonImage
     readonly property url customButtonImage: source.customButtonImage
     readonly property string menuLabel: source.menuLabel
-    readonly property bool openOnActiveScreen: source.openOnActiveScreen
+    readonly property int openOnScreen: source.openOnScreen
     readonly property bool showDividers: source.showDividers
     readonly property bool showScrollbars: source.showScrollbars
     readonly property int verticalOffset: source.verticalOffset

@@ -199,15 +199,16 @@ PlasmaCore.Window {
     }
 
     // Place on the right screen + center vertically, atomically in C++ (KRunner's
-    // model — see WindowConfigurator::positionPanelWindow). It picks
-    // the active output from KWin, sets the layer surface to it explicitly, and
+    // model — see WindowConfigurator::positionPanelWindow). It picks the
+    // screen the settings name (openOnScreen: the active output from KWin, the
+    // panel's or the primary one), sets the layer surface to it explicitly, and
     // sets the top margin from THAT screen's height — so screen and margin agree
     // and the panel never jumps across monitors. The FULL panelHeight is passed
     // (not the live/compact height): a compact panel hangs from the full panel's
     // top, and revealing the grid grows downward without drifting.
     function updatePosition() {
         const fullHeight = panel.panelHeight + win.topPadding + win.bottomPadding
-        win.appGridWindow.positionPanelWindow(win, fullHeight, cfg.verticalOffset, cfg.openOnActiveScreen)
+        win.appGridWindow.positionPanelWindow(win, fullHeight, cfg.verticalOffset, cfg.openOnScreen)
     }
 
     // Close on focus loss (debounced; ignores transient drops e.g. a virtual-

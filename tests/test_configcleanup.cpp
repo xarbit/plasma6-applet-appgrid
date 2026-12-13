@@ -51,6 +51,34 @@ private Q_SLOTS:
         QVERIFY(g.hasKey(QStringLiteral("gridColumns")));
         QVERIFY(g.hasKey(QStringLiteral("hiddenApps")));
     }
+
+    // "Open on the screen with mouse focus" became the screen to open on
+    // (#236): off was the panel's screen; on, the active one, is the default
+    // and needs no entry; a value already set wins.
+    void pruneObsoleteKeys_carriesTheOpenScreenOver()
+    {
+        const QString oldKey = QStringLiteral("openOnActiveScreen");
+        const QString newKey = QStringLiteral("openOnScreen");
+        QTemporaryDir dir;
+        auto cfg = KSharedConfig::openConfig(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
+        KConfigGroup g = cfg->group(QStringLiteral("General"));
+
+        g.writeEntry(oldKey, false);
+        pruneObsoleteKeys(g);
+        QVERIFY(!g.hasKey(oldKey));
+        QCOMPARE(g.readEntry(newKey, -1), 1);
+
+        g.deleteEntry(newKey);
+        g.writeEntry(oldKey, true);
+        pruneObsoleteKeys(g);
+        QVERIFY(!g.hasKey(oldKey));
+        QVERIFY(!g.hasKey(newKey));
+
+        g.writeEntry(newKey, 2);
+        g.writeEntry(oldKey, false);
+        pruneObsoleteKeys(g);
+        QCOMPARE(g.readEntry(newKey, -1), 2);
+    }
 };
 
 QTEST_GUILESS_MAIN(TestConfigCleanup)

@@ -213,11 +213,17 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.openCategoryOnHover }
         onToggled: root.configuration.openCategoryOnHover = checked
     }
-    QQC2.CheckBox {
-        id: openOnActiveScreen
-        text: i18nd("dev.xarbit.appgrid", "Open on screen with mouse focus (otherwise on panel screen)")
-        checked: { void root.revision; return root.configuration.openOnActiveScreen }
-        onToggled: root.configuration.openOnActiveScreen = checked
+    QQC2.ComboBox {
+        id: openOnScreen
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Open on:")
+        // The rows in the order of the setting's values (#236).
+        model: [
+            i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Active screen"),
+            i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Screen with the panel"),
+            i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Primary screen")
+        ]
+        currentIndex: { void root.revision; return root.configuration.openOnScreen }
+        onActivated: root.configuration.openOnScreen = currentIndex
     }
 
     Item {

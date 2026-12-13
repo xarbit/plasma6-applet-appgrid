@@ -39,7 +39,7 @@ TestCase {
         property bool useCustomButtonImage: false
         property url customButtonImage: ""
         property string menuLabel: ""
-        property bool openOnActiveScreen: false
+        property int openOnScreen: 0
         property bool showDividers: true
         property bool showScrollbars: true
         property bool independentTextSize: false
