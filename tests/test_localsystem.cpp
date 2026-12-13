@@ -6,10 +6,13 @@
     browser's directory listing (against a QTemporaryDir).
 */
 
+#include <pwd.h>
+#include <unistd.h>
+
 #include <QDir>
 #include <QFile>
-#include <QTemporaryDir>
 #include <QProcess>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QVariantMap>
 
@@ -55,8 +58,18 @@ private Q_SLOTS:
     {
         QCOMPARE(expandTilde(QStringLiteral("~/Documents")), QDir::homePath() + QStringLiteral("/Documents"));
         QCOMPARE(expandTilde(QStringLiteral("~")), QDir::homePath());
-        // Another user's home, and a name that is no user (D9-GLM).
-        QCOMPARE(expandTilde(QStringLiteral("~root/x")), QStringLiteral("/root/x"));
+        // A user's own name: their home ($HOME, as for "~"). Another user:
+        // that user's home - root's, unless this runs as root (CI's
+        // container, where root's home is $HOME). A name that is no user
+        // stays as typed (D9-GLM).
+        const passwd *self = getpwuid(getuid());
+        QVERIFY(self);
+        QCOMPARE(expandTilde(QLatin1Char('~') + QString::fromLocal8Bit(self->pw_name) + QStringLiteral("/x")), QDir::homePath() + QStringLiteral("/x"));
+        if (getuid() != 0) {
+            const passwd *root = getpwnam("root");
+            QVERIFY(root);
+            QCOMPARE(expandTilde(QStringLiteral("~root/x")), QString::fromLocal8Bit(root->pw_dir) + QStringLiteral("/x"));
+        }
         QCOMPARE(expandTilde(QStringLiteral("~no-such-user-appgrid/x")), QStringLiteral("~no-such-user-appgrid/x"));
     }
 
@@ -131,7 +144,6 @@ private Q_SLOTS:
         const QString out = QString::fromUtf8(sh.readAllStandardOutput());
         QVERIFY2(out.contains(QStringLiteral("hi")) && out.contains(QStringLiteral("PROMPT")), qPrintable(out + QString::fromUtf8(sh.readAllStandardError())));
     }
-
 };
 
 QTEST_GUILESS_MAIN(TestLocalSystem)
