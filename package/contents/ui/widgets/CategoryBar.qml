@@ -328,6 +328,7 @@ RowLayout {
     // -- Scrollable category tabs --
     CategoryTabStrip {
         id: tabStrip
+        objectName: "categoryTabStrip"
         bar: categoryBar
         Layout.fillWidth: true
         onContextMenuRequested: name => {

@@ -42,6 +42,7 @@ TestCase {
 
     SignalSpy { id: categorySpy; signalName: "categorySelected" }
     SignalSpy { id: favoritesSpy; signalName: "favoritesToggled" }
+    SignalSpy { id: stripSpy; signalName: "contextMenuRequested" }
 
     function make() {
         var bar = createTemporaryObject(barComponent, testCase)
@@ -52,6 +53,29 @@ TestCase {
         categorySpy.clear()
         favoritesSpy.clear()
         return bar
+    }
+
+    // A tab's context-menu request reaches the bar through the strip's own
+    // signal (the strip used to reach into the bar's menu id instead).
+    function test_tabContextMenuGoesThroughTheStrip() {
+        var bar = make()
+        var strip = findChild(bar, "categoryTabStrip")
+        verify(strip)
+        stripSpy.target = strip
+        stripSpy.clear()
+        var button = null
+        var queue = [strip]
+        while (queue.length > 0 && !button) {
+            var it = queue.shift()
+            if (it !== strip && it.hasOwnProperty("bar") && typeof it.contextMenuRequested === "function")
+                button = it
+            for (var i = 0; i < it.children.length; ++i)
+                queue.push(it.children[i])
+        }
+        verify(button, "no category tab button")
+        button.contextMenuRequested("Games")
+        compare(stripSpy.count, 1)
+        compare(stripSpy.signalArguments[0][0], "Games")
     }
 
     function test_categoriesNamedLikeAnchorsAreCategories() {

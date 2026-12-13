@@ -216,10 +216,8 @@ Item {
                     model: strip.bar.categoryList
                     delegate: CategoryTabButton {
                         bar: strip.bar
-                        onContextMenuRequested: name => {
-                            catContextMenu.categoryName = name
-                            catContextMenu.popup()
-                        }
+                        // Up to CategoryBar, which owns the menu.
+                        onContextMenuRequested: name => strip.contextMenuRequested(name)
                     }
                 }
             }
