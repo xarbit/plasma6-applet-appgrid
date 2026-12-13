@@ -112,7 +112,7 @@ RowLayout {
     function refreshCategories() {
         var cats;
         if (hideEmptyCategories && categoryBar.appsModel)
-            cats = categoryBar.appsModel.nonEmptyCategories().sort()
+            cats = categoryBar.appsModel.nonEmptyCategories() // ordered in C++
         else
             cats = categoryBar.appsModel ? categoryBar.appsModel.categories() : []
 

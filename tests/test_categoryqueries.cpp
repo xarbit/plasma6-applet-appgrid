@@ -19,6 +19,7 @@ private Q_SLOTS:
     void groupByCategorySectionsSortedWithProxyIndex();
     void groupByCategoryNullModelIsEmpty();
     void nonEmptyCategoriesSkipHiddenApps();
+    void displayOrderFollowsTheLocale();
     void nonEmptyCategoriesSkipAppsOutsideTheMenu();
 };
 
@@ -107,6 +108,17 @@ void TestCategoryQueries::nonEmptyCategoriesSkipAppsOutsideTheMenu()
 void TestCategoryQueries::groupByCategoryNullModelIsEmpty()
 {
     QVERIFY(CategoryQueries::groupByCategory(nullptr).isEmpty());
+}
+
+// Locale-aware and case-insensitive, unlike the code-unit sort the bar
+// used to apply in JavaScript ("Z" < "a" < "Ä").
+void TestCategoryQueries::displayOrderFollowsTheLocale()
+{
+    QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
+    QStringList categories{QStringLiteral("Zubehör"), QStringLiteral("Ärzte"), QStringLiteral("büro"), QStringLiteral("Arbeit")};
+    CategoryQueries::sortForDisplay(categories);
+    QCOMPARE(categories, (QStringList{QStringLiteral("Arbeit"), QStringLiteral("Ärzte"), QStringLiteral("büro"), QStringLiteral("Zubehör")}));
+    QLocale::setDefault(QLocale::c());
 }
 
 QTEST_GUILESS_MAIN(TestCategoryQueries)

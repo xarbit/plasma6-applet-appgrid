@@ -22,12 +22,17 @@ class QModelIndex;
  */
 namespace CategoryQueries
 {
+/** Sort @p categories the one way the bar shows them: by the user's
+ *  locale, case-insensitive ("Ärzte" beside "Arbeit", not after "Z"). */
+void sortForDisplay(QStringList &categories);
+
 /** The app fields a row exposes to QML (name, iconName, desktopFile, storageId,
  *  comment, installSource). Callers add their own extra keys on top. */
 [[nodiscard]] QVariantMap appDataMap(const QModelIndex &index);
 
 /** The categories of @p model's rows that @p isHidden(storageId) keeps out
- *  are skipped: the categories with at least one shown app. Unordered. */
+ *  are skipped: the categories with at least one shown app, in display order
+ *  (sortForDisplay). */
 [[nodiscard]] QStringList nonEmptyCategories(const QAbstractItemModel *model, const std::function<bool(const QString &)> &isHidden);
 
 /** Group @p model's rows into [{category, apps:[appDataMap + proxyIndex]}],

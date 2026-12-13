@@ -8,8 +8,11 @@
 #include "appmodel.h"
 
 #include <QAbstractItemModel>
+#include <QCollator>
 #include <QMap>
 #include <QSet>
+
+#include <algorithm>
 
 namespace CategoryQueries
 {
@@ -23,6 +26,15 @@ QVariantMap appDataMap(const QModelIndex &index)
     map[QStringLiteral("comment")] = index.data(AppModel::CommentRole);
     map[QStringLiteral("installSource")] = index.data(AppModel::InstallSourceRole);
     return map;
+}
+
+void sortForDisplay(QStringList &categories)
+{
+    QCollator collator;
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::sort(categories.begin(), categories.end(), [&collator](const QString &a, const QString &b) {
+        return collator.compare(a, b) < 0;
+    });
 }
 
 QStringList nonEmptyCategories(const QAbstractItemModel *model, const std::function<bool(const QString &)> &isHidden)
@@ -46,7 +58,9 @@ QStringList nonEmptyCategories(const QAbstractItemModel *model, const std::funct
             categories.insert(category);
         }
     }
-    return categories.values();
+    QStringList list = categories.values();
+    sortForDisplay(list);
+    return list;
 }
 
 QVariantList groupByCategory(const QAbstractItemModel *model)

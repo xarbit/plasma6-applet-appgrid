@@ -5,6 +5,8 @@
 
 #include "appmodelassembly.h"
 
+#include "categoryqueries.h"
+
 #include <QCollator>
 #include <QHash>
 #include <QSet>
@@ -64,6 +66,6 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
     Result result;
     result.apps = std::move(apps);
     result.categories = categorySet.values();
-    result.categories.sort();
+    CategoryQueries::sortForDisplay(result.categories);
     return result;
 }
