@@ -204,7 +204,7 @@ jobs:
             rm -rf "$d"
             cp -r package/contents/ui "$d"
             cp package/variants/"$v"/main.qml "$d"/
-            $qmllint "$d"/main.qml "$d"/iconanims/*.qml "$d"/prefix/*.qml
+            $qmllint "$d"/main.qml "$d"/prefix/*.qml
           done
           # The daemon's window and settings window, staged the same way
           # (its qrc puts them beside contents/ui/*).

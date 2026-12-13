@@ -14,7 +14,6 @@ import QtQuick.Window
 import QtTest
 
 import "../../package/contents/ui/widgets"
-import "../../package/contents/ui/iconanims"
 
 TestCase {
     id: testCase
@@ -31,11 +30,6 @@ TestCase {
             id: stage
             anchors.fill: parent
         }
-    }
-
-    Component {
-        id: growComponent
-        GrowAnim {}
     }
 
     Component {
@@ -75,16 +69,5 @@ TestCase {
         icon.grow = 1.0
         compare(crisp.width, 48)
         compare(crisp.roundToIconSize, true)
-    }
-
-    function test_growHoverGrowsWithoutScaling() {
-        var icon = createTemporaryObject(iconComponent, stage, { shadowEnabled: true })
-        var anim = createTemporaryObject(growComponent, stage, { target: icon })
-        anim.hovered = true
-        tryCompare(icon, "grow", 1.3, 2000)
-        compare(icon.scale, 1)
-        anim.hovered = false
-        tryCompare(icon, "grow", 1.0, 2000)
-        compare(icon.scale, 1)
     }
 }

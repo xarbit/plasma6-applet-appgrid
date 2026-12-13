@@ -13,7 +13,6 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
-import "../iconanims"
 import "../js/constants.js" as Const
 import "../js/richtext.js" as RichText
 
@@ -74,33 +73,6 @@ Item {
     // Emitted when shuffle animation wants to swap with another icon
     signal shuffleRequested()
 
-    // Indexed by the hover animation: 0=None, 1=Shake, 2=Grow, 3=Bounce,
-    // 4=Spin, 5=Shuffle.
-    readonly property var iconAnimFiles: [
-        "",                          // 0=None
-        "../iconanims/ShakeAnim.qml",   // 1
-        "../iconanims/GrowAnim.qml",    // 2
-        "../iconanims/BounceAnim.qml",  // 3
-        "../iconanims/SpinAnim.qml"     // 4
-        // 5=Shuffle handled separately via signal
-    ]
-
-    Loader {
-        id: iconAnimLoader
-        // Async so building a screenful of delegates on open does not block
-        // on instantiating one animation object per icon.
-        asynchronous: true
-        source: root.cellStyle.hoverAnimation > 0 && root.cellStyle.hoverAnimation < root.iconAnimFiles.length
-                ? root.iconAnimFiles[root.cellStyle.hoverAnimation] : ""
-        onLoaded: {
-            // All icon animations share the IconAnimBase contract; only Grow
-            // reacts to hovered, the rest ignore it.
-            const anim = item as IconAnimBase
-            anim.target = delegateIcon
-            anim.hovered = Qt.binding(function() { return delegateMouse.containsMouse })
-        }
-    }
-
     function shake() {
         playAnimation()
     }
@@ -109,28 +81,15 @@ Item {
         if (Kirigami.Units.longDuration === 0) return
         if (root.cellStyle.hoverAnimation === Const.HoverAnimation.Shuffle) {
             shuffleRequested()
-        } else if (iconAnimLoader.item) {
-            (iconAnimLoader.item as IconAnimBase).start()
+        } else {
+            cellIcon.play()
         }
     }
 
     // One-shot bounce acknowledging a Ctrl+D favourite toggle (#193). Dedicated
     // (not the configurable hover animation), so it plays whatever that's set to.
     function bounceFeedback() {
-        if (Kirigami.Units.longDuration === 0) return
-        toggleBounce.restart()
-    }
-
-    SequentialAnimation {
-        id: toggleBounce
-        NumberAnimation {
-            target: delegateIcon; property: "scale"
-            from: 1.0; to: 1.2; duration: 110; easing.type: Easing.OutQuad
-        }
-        NumberAnimation {
-            target: delegateIcon; property: "scale"
-            to: 1.0; duration: 180; easing.type: Easing.OutBounce
-        }
+        cellIcon.bounce()
     }
 
     // The drag, selection and fold cues below are only ever shown on a few
@@ -206,43 +165,16 @@ Item {
                 && root.dragSource.dropWillRemove
                 && root.dragSource.isSourceApp(root, root.storageId)
 
-            ShadowedIcon {
-                id: delegateIcon
+            AppIcon {
+                id: cellIcon
                 anchors.fill: parent
                 source: root.displayIcon || root.appIcon || Const.DEFAULT_ICON
                 reloadToken: root.iconGeneration
                 shadowEnabled: root.cellStyle.shadowEnabled
-                // No icon brighten — hover is shown by the Rectangle above (#106).
-                active: false
-                transformOrigin: Item.Center
-                // Dimmed under the ✕ remove marker; fully hidden under the
-                // folder-merge marker, which replaces the icon outright.
-                opacity: root._isFoldTarget ? 0 : (parent._showRemoveMarker ? 0.25 : 1.0)
-            }
-
-            Loader {
-                anchors.centerIn: parent
-                width: root.cellStyle.iconSize
-                height: root.cellStyle.iconSize
-                active: parent._showRemoveMarker
-                sourceComponent: Kirigami.Icon {
-                    source: "edit-delete-remove"
-                    color: Kirigami.Theme.negativeTextColor
-                }
-            }
-
-            // Folder-merge marker: a favourite dwelled on this icon long enough to
-            // arm a fold (#200) — replaces the icon, pops to confirm.
-            Loader {
-                anchors.centerIn: parent
-                width: root.cellStyle.iconSize
-                height: root.cellStyle.iconSize
-                active: root._isFoldTarget
-                sourceComponent: FoldMarker {
-                    width: root.cellStyle.iconSize
-                    height: root.cellStyle.iconSize
-                    source: "folder-new"
-                }
+                hoverAnimation: root.cellStyle.hoverAnimation
+                hovered: delegateMouse.containsMouse
+                marker: root._isFoldTarget ? AppIcon.Marker.FoldTarget
+                      : parent._showRemoveMarker ? AppIcon.Marker.Remove : AppIcon.Marker.None
             }
 
             // "New" badge — Plasma's standard pill (Kirigami.Badge). Behind a
@@ -376,7 +308,7 @@ Item {
         }
         const sids = isMulti ? root.multiSelectionSids : []
         const icons = isMulti ? root.multiSelectionIcons : []
-        root.dragSource.beginDrag(root, delegateIcon, mime, handler, sids, icons)
+        root.dragSource.beginDrag(root, cellIcon, mime, handler, sids, icons)
     }
 
     DragHandler {
