@@ -245,6 +245,11 @@ void AppGridController::setSearchShowsHidden(bool enabled)
     m_filterModel.setSearchShowsHidden(enabled);
 }
 
+void AppGridController::setSearchDescribesByGenericName(bool enabled)
+{
+    m_searchModel.setDescribeByGenericName(enabled);
+}
+
 void AppGridController::setActivityScopingEnabled(bool enabled)
 {
     m_activityScope.setEnabled(enabled);

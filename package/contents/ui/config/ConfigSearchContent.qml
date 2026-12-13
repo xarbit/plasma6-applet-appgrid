@@ -63,6 +63,17 @@ Kirigami.FormLayout {
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
 
+    QQC2.CheckBox {
+        id: searchDescribesByGenericName
+        text: i18nd("dev.xarbit.appgrid", "Show generic name before comment")
+        checked: { void root.revision; return root.configuration.searchDescribesByGenericName }
+        onToggled: root.configuration.searchDescribesByGenericName = checked
+        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
+            "Below each app in the search results, show its generic name (\"Web Browser\") rather than its comment, which can be a long sentence. Where an app has no generic name, the comment is shown.")
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    }
+
     Item { Kirigami.FormData.isSection: true }
 
     QQC2.CheckBox {
@@ -76,6 +87,7 @@ Kirigami.FormLayout {
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
+
 
     Item { Kirigami.FormData.isSection: true }
 

@@ -47,6 +47,17 @@ void UnifiedSearchModel::connectSourceSignals(QAbstractItemModel *model)
     });
 }
 
+void UnifiedSearchModel::setDescribeByGenericName(bool enabled)
+{
+    if (m_describeByGenericName == enabled) {
+        return;
+    }
+    m_describeByGenericName = enabled;
+    if (m_appCount > 0) {
+        Q_EMIT dataChanged(index(0, 0), index(m_appCount - 1, 0), {SubtextRole});
+    }
+}
+
 void UnifiedSearchModel::setAppModel(AppFilterModel *model)
 {
     // Replace, not stack, the old source's connections (the same model set
@@ -163,8 +174,14 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
         case IconRole:
             return srcIdx.data(AppModel::IconRole);
         case SubtextRole: {
-            auto comment = srcIdx.data(AppModel::CommentRole).toString();
-            return comment.isEmpty() ? srcIdx.data(AppModel::GenericNameRole) : comment;
+            const QString name = srcIdx.data(AppModel::NameRole).toString();
+            const QString comment = srcIdx.data(AppModel::CommentRole).toString();
+            QString genericName = srcIdx.data(AppModel::GenericNameRole).toString();
+            if (genericName == name) {
+                genericName.clear(); // says nothing the name does not
+            }
+            const QString &first = m_describeByGenericName ? genericName : comment;
+            return first.isEmpty() ? (m_describeByGenericName ? comment : genericName) : first;
         }
         case CategoryRole:
             // Our app rows share one section. A non-empty sentinel (QML labels it

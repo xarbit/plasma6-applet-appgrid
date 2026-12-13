@@ -105,6 +105,10 @@ public:
     /** Surface hidden apps in search results when @p enabled is true. */
     Q_INVOKABLE void setSearchShowsHidden(bool enabled);
 
+    /** Describe app results by their GenericName instead of their Comment
+     *  when @p enabled is true (#210). */
+    Q_INVOKABLE void setSearchDescribesByGenericName(bool enabled);
+
     /** Opt-in per-activity scoping (favorites menus + folders). Off (default)
      *  feeds the store an empty activity so folders stay global. */
     Q_INVOKABLE void setActivityScopingEnabled(bool enabled);

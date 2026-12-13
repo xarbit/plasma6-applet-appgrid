@@ -3,8 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Pushes a handful of config knobs back into the C++ plasmoid (UpdateChecker
-    enable, search frecency opt-in, search-shows-hidden) on init and on every
-    relevant configuration change. Lives here so both variant main.qml files
+    enable, search frecency opt-in, search-shows-hidden, search descriptions)
+    on init and on every relevant configuration change. Lives here so both variant main.qml files
     stop duplicating the same sync wiring.
 
     Dependencies are injected (configuration handle, updateChecker, the bridge
@@ -26,6 +26,7 @@ QtObject {
             updateChecker.enabled = configuration.checkForUpdates === true
         bridge.setSearchUsesFrecency(configuration.searchUsesFrecency === true)
         bridge.setSearchShowsHidden(configuration.searchShowsHidden === true)
+        bridge.setSearchDescribesByGenericName(configuration.searchDescribesByGenericName === true)
         bridge.setActivityScopingEnabled(configuration.enableActivities === true)
     }
 
@@ -36,6 +37,7 @@ QtObject {
         function onCheckForUpdatesChanged() { sync._sync() }
         function onSearchUsesFrecencyChanged() { sync._sync() }
         function onSearchShowsHiddenChanged() { sync._sync() }
+        function onSearchDescribesByGenericNameChanged() { sync._sync() }
         function onEnableActivitiesChanged() { sync._sync() }
     }
 }

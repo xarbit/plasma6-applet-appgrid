@@ -51,6 +51,11 @@ public:
     void setAppModel(AppFilterModel *model);
     void setRunnerModel(RunnerFilterModel *model);
 
+    /** Describe an app result by its GenericName ("Web Browser") rather than
+     *  its Comment, as Kickoff does; opt-in (#210). Either falls back to the
+     *  other where it is empty or only repeats the name. */
+    void setDescribeByGenericName(bool enabled);
+
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
@@ -100,6 +105,7 @@ private:
     int m_runnerActionsRole = -1;
     int m_runnerMultiLineRole = -1;
     bool m_resetPending = false;
+    bool m_describeByGenericName = false;
     // Row counts of both sources as of the last reset. rowCount() and the row
     // split use these, not the live source counts, so the row count only
     // changes together with a reset the view is told about.

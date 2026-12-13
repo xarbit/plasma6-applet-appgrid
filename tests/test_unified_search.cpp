@@ -76,6 +76,7 @@ private Q_SLOTS:
     void init();
     void emptyHasZeroRowCount();
     void appOnlyMaps1to1();
+    void appDescribedByGenericNameOptIn();
     void runnerOnlyMapsToDisplayRole();
     void appBeforeRunnerInRowOrder();
     void sectionBoundaryOnlyOnFirstRunnerRow();
@@ -142,8 +143,8 @@ void TestUnifiedSearch::appOnlyMaps1to1()
              QStringLiteral("Firefox"));
     QCOMPARE(idx.data(UnifiedSearchModel::IconRole).toString(),
              QStringLiteral("firefox-icon"));
-    // Subtext falls back to GenericName when Comment is empty;
-    // here Comment "Browse the web" is set so it wins.
+    // The Comment by default ("Describe apps by their generic name" is
+    // opt-in, appDescribedByGenericNameOptIn).
     QCOMPARE(idx.data(UnifiedSearchModel::SubtextRole).toString(),
              QStringLiteral("Browse the web"));
     QCOMPARE(idx.data(UnifiedSearchModel::StorageIdRole).toString(),
@@ -152,6 +153,42 @@ void TestUnifiedSearch::appOnlyMaps1to1()
              QStringLiteral("/x/firefox.desktop"));
     QCOMPARE(idx.data(UnifiedSearchModel::InstallSourceRole).toString(),
              QStringLiteral("Flatpak"));
+}
+
+// Opt-in (#210): the GenericName describes an app; the Comment stands in
+// where there is none or it only repeats the name - and the other way round
+// by default.
+void TestUnifiedSearch::appDescribedByGenericNameOptIn()
+{
+    const auto app = [](const QString &name, const QString &genericName, const QString &comment) {
+        return StubApp{name, {}, {}, {}, genericName, name.toLower(), {}, comment, {}};
+    };
+    m_appSource.setApps({
+        app(QStringLiteral("Firefox"), QStringLiteral("Web Browser"), QStringLiteral("Browse the web")),
+        app(QStringLiteral("Resolve"), QString(), QStringLiteral("Edit video")),
+        app(QStringLiteral("Kate"), QStringLiteral("Kate"), QStringLiteral("Advanced text editor")),
+        app(QStringLiteral("Tool"), QStringLiteral("Utility"), QString()),
+    });
+    settle();
+    const auto subtexts = [this]() {
+        QStringList out;
+        for (int row = 0; row < m_unified.rowCount(); ++row) {
+            out << m_unified.index(row, 0).data(UnifiedSearchModel::SubtextRole).toString();
+        }
+        out.sort();
+        return out;
+    };
+    QCOMPARE(subtexts(),
+             (QStringList{QStringLiteral("Advanced text editor"), QStringLiteral("Browse the web"), QStringLiteral("Edit video"), QStringLiteral("Utility")}));
+
+    QSignalSpy changed(&m_unified, &QAbstractItemModel::dataChanged);
+    m_unified.setDescribeByGenericName(true);
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(subtexts(),
+             (QStringList{QStringLiteral("Advanced text editor"), QStringLiteral("Edit video"), QStringLiteral("Utility"), QStringLiteral("Web Browser")}));
+    m_unified.setDescribeByGenericName(true);
+    QCOMPARE(changed.count(), 1); // no change, no signal
+    m_unified.setDescribeByGenericName(false);
 }
 
 void TestUnifiedSearch::runnerOnlyMapsToDisplayRole()

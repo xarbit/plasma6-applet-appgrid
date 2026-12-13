@@ -69,6 +69,7 @@ TestCase {
         property bool useExtraRunners: false
         property bool searchUsesFrecency: false
         property bool searchShowsHidden: false
+        property bool searchDescribesByGenericName: false
         property bool searchInlineCompletion: false
         property bool showSearchShortcuts: false
         property bool hideMenuButtonLabel: false
@@ -90,6 +91,7 @@ TestCase {
         property bool showFavoritesOnly: false
         property bool sortFavoritesAlphabetically: false
         property bool searchShowsHidden: false
+        property bool searchDescribesByGenericName: false
         property int sortMode: 0
         property bool useSystemCategories: false
         property string filterCategory: ""
