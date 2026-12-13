@@ -14,6 +14,7 @@ ecm_add_tests(
     test_appactionid.cpp
     test_appfiltermodel.cpp
     test_appidsmodels.cpp
+    test_appresolver.cpp
     test_appletmigration.cpp
     test_appmodel.cpp
     test_appranking.cpp
