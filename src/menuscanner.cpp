@@ -4,6 +4,7 @@
 */
 
 #include "menuscanner.h"
+#include "iconname.h"
 
 #include "installsource.h"
 
@@ -33,7 +34,7 @@ std::optional<AppEntry> entryFor(const KService::Ptr &service, bool systemMode, 
 
     AppEntry appEntry;
     appEntry.name = service->name();
-    appEntry.icon = service->icon();
+    appEntry.icon = IconName::safe(service->icon());
     appEntry.desktopFile = service->entryPath();
     appEntry.genericName = service->genericName();
     appEntry.storageId = storageId;
@@ -79,7 +80,7 @@ RawScan scan(bool systemMode)
                 MenuTree::RawFolder folder;
                 folder.relPath = subGroup->relPath();
                 folder.name = caption;
-                folder.icon = subGroup->icon();
+                folder.icon = IconName::safe(subGroup->icon());
                 out.folders.append(folder);
 
                 // The top-level caption is the category descendants inherit; once

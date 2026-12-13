@@ -4,6 +4,7 @@
 */
 
 #include "launchservice.h"
+#include "iconname.h"
 
 #include "appactionid.h"
 #include "appgridconstants.h"
@@ -74,7 +75,7 @@ QVariantList LaunchService::appActions(const QString &storageId) const
     for (const KServiceAction &action : actions) {
         result.append(QVariantMap{
             {QStringLiteral("text"), action.text()},
-            {QStringLiteral("icon"), action.icon()},
+            {QStringLiteral("icon"), IconName::safe(action.icon())},
             {QStringLiteral("name"), action.name()},
         });
     }

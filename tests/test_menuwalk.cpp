@@ -84,6 +84,8 @@ private Q_SLOTS:
         writeApp(QStringLiteral("appgrid-menuwalk-quiz.desktop"), "Categories=Education;\nGenericName=Aaa\n");
         writeApp(QStringLiteral("appgrid-menuwalk-game.desktop"), "Categories=Game;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-arcade.desktop"), "Categories=Game;\n");
+        // An Icon= that is a URL: never fetched (review 2026-12-13, F21-MI).
+        writeApp(QStringLiteral("appgrid-menuwalk-remote-icon.desktop"), "Categories=Utility;\nIcon=http://127.0.0.1:9/evil.png\n");
         KSycoca::self()->ensureCacheValid();
     }
 
@@ -161,6 +163,14 @@ private Q_SLOTS:
             }
         }
         QVERIFY(game >= 0 && game < arcade);
+    }
+
+    void aUrlIconIsDropped()
+    {
+        const auto scan = MenuScanner::scan(true);
+        const AppEntry *app = find(scan, QStringLiteral("appgrid-menuwalk-remote-icon.desktop"), QString());
+        QVERIFY(app);
+        QVERIFY2(app->icon.isEmpty(), qPrintable(app->icon));
     }
 
     void hiddenAppsNeverComeOut()

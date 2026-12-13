@@ -13,6 +13,7 @@
 #include "appresolver.h"
 #include "defaultappsresolver.h"
 #include "documentinfo.h"
+#include "iconname.h"
 
 #include <QDir>
 #include <QFile>
@@ -83,6 +84,18 @@ private Q_SLOTS:
         QCOMPARE(AppResolver::resolve(path).icon, QStringLiteral("unknown"));
         QTRY_VERIFY(changed.count() >= 1);
         QCOMPARE(AppResolver::resolve(path).icon, QStringLiteral("inode-directory"));
+    }
+
+    // An icon is a name or a local path; a URL is dropped for the fallback,
+    // never fetched (review 2026-12-13, F21-MI).
+    void anIconUrlIsDropped()
+    {
+        QCOMPARE(IconName::safe(QStringLiteral("org.kde.kate")), QStringLiteral("org.kde.kate"));
+        QCOMPARE(IconName::safe(QStringLiteral("/usr/share/pixmaps/x.png")), QStringLiteral("/usr/share/pixmaps/x.png"));
+        QCOMPARE(IconName::safe(QStringLiteral("file:///usr/share/pixmaps/x.png")), QStringLiteral("file:///usr/share/pixmaps/x.png"));
+        QVERIFY(IconName::safe(QStringLiteral("http://example.org/x.png")).isEmpty());
+        QVERIFY(IconName::safe(QStringLiteral("https://example.org/x.png")).isEmpty());
+        QVERIFY(IconName::safe(QStringLiteral("ftp://example.org/x.png")).isEmpty());
     }
 
     void aFifoDoesNotBlock()

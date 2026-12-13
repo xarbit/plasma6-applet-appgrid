@@ -4,6 +4,7 @@
 */
 
 #include "appresolver.h"
+#include "iconname.h"
 
 #include "defaultappsresolver.h"
 #include "documentinfo.h"
@@ -75,10 +76,10 @@ Target resolve(const QString &id)
     }
     if (target.action) {
         target.name = target.action->text();
-        target.icon = target.action->icon().isEmpty() ? target.service->icon() : target.action->icon();
+        target.icon = IconName::safe(target.action->icon().isEmpty() ? target.service->icon() : target.action->icon());
     } else {
         target.name = target.service->name();
-        target.icon = target.service->icon();
+        target.icon = IconName::safe(target.service->icon());
     }
     return target;
 }
