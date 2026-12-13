@@ -70,6 +70,11 @@
     </screenshots>
 
     <releases>
+        <release version="1.9.8" date="2026-12-13">
+            <description>
+                <p>See CHANGELOG.md for the full list of changes.</p>
+            </description>
+        </release>
         <release version="1.9.7" date="2026-12-12">
             <description>
                 <p>See CHANGELOG.md for the full list of changes.</p>

@@ -6,7 +6,7 @@
 
 All notable changes to AppGrid are documented here.
 
-## [Unreleased]
+## [1.9.8] - 2026-12-13
 
 ### Fixed
 
