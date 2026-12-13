@@ -7,12 +7,14 @@ on:
       - 'maintenance/*'
       - 'hotfix-*'
       - 'patch-*'
+    # Only what no step reads. The metainfo is validated, the installer
+    # tested and the universal package built here, so a change to them runs
+    # CI too (review 2026-12-13, G5-GLM, G8-DS).
     paths-ignore:
       - "**.md"
       - "LICENSE"
       - "screenshots/**"
       - ".gitignore"
-      - "dev.xarbit.appgrid.metainfo.xml"
       - "packaging/extras/**"
   pull_request:
     branches:
@@ -23,9 +25,7 @@ on:
       - "LICENSE"
       - "screenshots/**"
       - ".gitignore"
-      - "dev.xarbit.appgrid.metainfo.xml"
-      - "PKGBUILD"
-      - "packaging/**"
+      - "packaging/extras/**"
   workflow_dispatch:
 
 permissions:
@@ -188,6 +188,28 @@ jobs:
           if [ "$found" = "0" ]; then
             echo "no .po files to check"
           fi
+
+      - name: Translation template up to date
+        # A string added to the code but not to po/*.pot reaches no
+        # translator. Compares the message ids only, not dates or line
+        # numbers: regenerate with scripts/Messages.sh when it fails.
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          podir="$tmp" bash scripts/Messages.sh
+          python3 - po/dev.xarbit.appgrid.pot "$tmp/dev.xarbit.appgrid.pot" <<"PYEOF"
+          import re, sys
+          def ids(path):
+              text = open(path, encoding="utf-8").read()
+              return set(re.findall(r"^msgid \"(.*)\"$", text, re.M)) - {""}
+          committed, current = ids(sys.argv[1]), ids(sys.argv[2])
+          missing, stale = sorted(current - committed), sorted(committed - current)
+          for m in missing:
+              print("::error::not in po/dev.xarbit.appgrid.pot: " + m)
+          for m in stale:
+              print("::error::no longer in the code, still in the template: " + m)
+          sys.exit(1 if missing or stale else 0)
+          PYEOF
 
       - name: Lint QML
         # The QML is compiled into the .so (no on-disk package). Stage each
