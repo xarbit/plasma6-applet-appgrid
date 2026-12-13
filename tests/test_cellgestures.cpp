@@ -2,11 +2,11 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    CellGestures under a cell's MouseArea, with input as a window gets it
-    (QTest through the window system, not the QML TestCase's mouse helpers,
-    which did not show this): a left click reaches the cell's MouseArea and a
-    press moved past the threshold drags. With the gestures stacked above
-    the MouseArea, no left click opened an app, by mouse or touchpad.
+    A cell's pointer gestures with input as a window gets it (QTest through
+    the window system, not the QML TestCase's mouse helpers, which did not
+    show either bug): a left click opens, a right click and a long press are
+    the menu, a press moved past the threshold drags. Before, no left click
+    reached an app cell, and no mouse long press opened its menu.
 */
 
 #include <QQmlComponent>
@@ -22,33 +22,36 @@ class TestCellGestures : public QObject
     Q_OBJECT
 
 private:
-    // A cell as AppIconDelegate builds it - its MouseArea, then the
-    // CellGestures - or, @p folder, as FolderCell does: TapHandlers on the
-    // cell instead of a MouseArea.
+    // The real app cell (AppIconDelegate) or, @p folder, a cell as FolderCell
+    // builds it: TapHandlers on the cell, then the CellGestures.
     static QByteArray cellQml(bool folder)
     {
-        const QByteArray clicks = folder ? "        TapHandler { acceptedButtons: Qt.LeftButton; onTapped: parent.parent.clicks.push(\"left\") }\n"
-                                           "        TapHandler { acceptedButtons: Qt.RightButton; onTapped: parent.parent.clicks.push(\"right\") }\n"
-                                         : "        MouseArea {\n"
-                                           "            anchors.fill: parent\n"
-                                           "            acceptedButtons: Qt.LeftButton | Qt.RightButton\n"
-                                           "            onClicked: mouse => parent.parent.clicks.push(mouse.button === Qt.LeftButton ? \"left\" : \"right\")\n"
-                                           "        }\n";
-        const QByteArray widgets = QUrl::fromLocalFile(QStringLiteral(APPGRID_WIDGETS_DIR)).toString().toUtf8();
+        const QByteArray ui = QUrl::fromLocalFile(QStringLiteral(APPGRID_UI_DIR)).toString().toUtf8();
+        const QByteArray cell = folder
+            ? "    Item {\n"
+              "        width: 100; height: 100\n"
+              "        TapHandler { acceptedButtons: Qt.LeftButton; onTapped: parent.parent.clicks.push(\"left\")\n"
+              "                     onLongPressed: if (point.device.type !== PointerDevice.TouchScreen) parent.parent.clicks.push(\"right\") }\n"
+              "        TapHandler { acceptedButtons: Qt.RightButton; onTapped: parent.parent.clicks.push(\"right\") }\n"
+              "        CellGestures { onDraggingChanged: if (dragging) parent.parent.dragged = true }\n"
+              "    }\n"
+            : "    CellStyle { id: look }\n"
+              "    DragSource { id: dragSource }\n"
+              "    AppIconDelegate {\n"
+              "        width: 100; height: 100\n"
+              "        appName: \"App\"; appIcon: \"user-trash\"; storageId: \"app.desktop\"\n"
+              "        cellStyle: look; dragSource: dragSource\n"
+              "        onClicked: mouse => parent.clicks.push(mouse.button === Qt.LeftButton ? \"left\" : \"right\")\n"
+              "        onDraggingChanged: if (dragging) parent.dragged = true\n"
+              "    }\n";
         return "import QtQuick\n"
-               "import \"" + widgets + "\"\n"
+               "import \"" + ui + "/widgets\"\n"
+               "import \"" + ui + "/controllers\"\n"
                "Item {\n"
                "    width: 200; height: 200\n"
                "    property var clicks: []\n"
                "    property bool dragged: false\n"
-               "    Item {\n"
-               "        width: 100; height: 100\n"
-            + clicks
-            + "        CellGestures {\n"
-               "            onDraggingChanged: if (dragging) parent.parent.dragged = true\n"
-               "        }\n"
-               "    }\n"
-               "}\n";
+            + cell + "}\n";
     }
 
     std::unique_ptr<QQuickView> m_view;
@@ -72,7 +75,7 @@ private Q_SLOTS:
         const bool folder = QByteArray(QTest::currentDataTag()) == "folder";
         m_view = std::make_unique<QQuickView>();
         QQmlComponent component(m_view->engine());
-        component.setData(cellQml(folder), QUrl::fromLocalFile(QStringLiteral(APPGRID_WIDGETS_DIR "/cell.qml")));
+        component.setData(cellQml(folder), QUrl::fromLocalFile(QStringLiteral(APPGRID_UI_DIR "/cell.qml")));
         QVERIFY2(component.isReady(), qPrintable(component.errorString()));
         m_view->setContent(QUrl(), &component, component.create());
         QVERIFY(root());
@@ -94,6 +97,20 @@ private Q_SLOTS:
         QTest::mouseClick(m_view.get(), Qt::LeftButton, {}, QPoint(50, 50));
         QTest::mouseClick(m_view.get(), Qt::RightButton, {}, QPoint(50, 50));
         QCOMPARE(root()->property("clicks").toStringList(), QStringList({u"left"_s, u"right"_s}));
+    }
+
+    // A long press with a mouse or touchpad is the menu (a touchscreen's
+    // picks the cell up instead: tst_TouchGestures).
+    void aLongPressIsTheMenu_data()
+    {
+        cells();
+    }
+    void aLongPressIsTheMenu()
+    {
+        QTest::mousePress(m_view.get(), Qt::LeftButton, {}, QPoint(50, 50));
+        QTRY_COMPARE_WITH_TIMEOUT(root()->property("clicks").toStringList(), QStringList{u"right"_s}, 3000);
+        QTest::mouseRelease(m_view.get(), Qt::LeftButton, {}, QPoint(50, 50));
+        QCOMPARE(root()->property("clicks").toStringList(), QStringList{u"right"_s}); // and no click after it
     }
 
     void aMovedPressDrags_data()

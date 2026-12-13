@@ -265,11 +265,14 @@ Item {
             root.clicked(mouse)
         }
 
-        // A long press with a mouse or a stylus opens the menu; on a
+        // A long press with a mouse, touchpad or stylus opens the menu; on a
         // touchscreen the long press picks the icon up (CellGestures), and
-        // the menu comes on release.
+        // the menu comes on release. Told apart by whether a finger is on the
+        // cell, not by the event's source: Qt hands pressAndHold a
+        // synthesized source for every device, so that test let no long
+        // press through at all.
         onPressAndHold: function(mouse) {
-            if (mouse.source === Qt.MouseEventNotSynthesized)
+            if (!gestures.touching)
                 root.clicked({ button: Qt.RightButton, x: mouse.x, y: mouse.y })
         }
 

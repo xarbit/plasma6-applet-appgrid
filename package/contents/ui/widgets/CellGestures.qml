@@ -42,6 +42,9 @@ Item {
     readonly property bool dragging: pointerDrag.active || touchDrag.active
     // Picked up by a long press, until the finger lifts.
     readonly property bool pickedUp: _pickedUp
+    // A finger is on the cell: its long press is the pick-up, not the
+    // MouseArea's pressAndHold (Qt synthesizes that one from the touch too).
+    readonly property bool touching: touchPoint.active
     property bool _pickedUp: false
 
     anchors.fill: parent
@@ -96,6 +99,7 @@ Item {
     // Follows the finger to its lift: the TapHandler above gives up at the
     // first move, which after a pick-up is the drag starting, not a release.
     PointHandler {
+        id: touchPoint
         objectName: "touchPoint"
         acceptedDevices: PointerDevice.TouchScreen
         onActiveChanged: {

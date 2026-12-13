@@ -182,7 +182,7 @@ if(Qt6QuickTest_FOUND)
     # system), which the QML TestCase's mouse helpers do not reproduce.
     ecm_add_test(test_cellgestures.cpp LINK_LIBRARIES Qt6::Quick Qt6::Qml Qt6::Test)
     target_compile_definitions(test_cellgestures PRIVATE
-        APPGRID_WIDGETS_DIR="${CMAKE_SOURCE_DIR}/package/contents/ui/widgets")
+        APPGRID_UI_DIR="${CMAKE_SOURCE_DIR}/package/contents/ui")
 else()
     message(STATUS "Qt6QuickTest not found — skipping QML tests")
 endif()
