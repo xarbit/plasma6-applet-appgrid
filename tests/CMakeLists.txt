@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 AppGrid Contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-find_package(Qt6 REQUIRED COMPONENTS Test)
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Test)
 include(ECMAddTests)
 
 # StubAppModel, the fake app list the model tests filter, sort and group.
@@ -167,7 +167,7 @@ endif()
 
 # --- QML tests (QtQuickTest) ---
 
-find_package(Qt6 OPTIONAL_COMPONENTS QuickTest Quick Qml Widgets)
+find_package(Qt6 ${QT_MIN_VERSION} OPTIONAL_COMPONENTS QuickTest Quick Qml Widgets)
 
 if(Qt6QuickTest_FOUND)
     # The tests load the components and JS libraries straight from package/

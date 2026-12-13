@@ -113,17 +113,19 @@ message(STATUS "AppGrid version string: ${APPGRID_VERSION_STRING}")
 # (KActivities agent id) — see src/appgridconstants.h.
 set(APPGRID_APP_ID "dev.xarbit.appgrid")
 
-# 2.0 targets Plasma 6.8+ (Wayland-only); KF6 6.30 is what Plasma 6.8 requires.
+# 2.0 targets Plasma 6.8+ (Wayland-only); KF6 6.30 and Qt 6.11 are what
+# Plasma 6.8 requires (its PlasmaActivities and KScreenLocker ask for Qt 6.11).
 # The 1.9.x maintenance line keeps supporting older Plasma 6 releases.
+set(QT_MIN_VERSION 6.11)
 set(KF6_MIN_VERSION 6.30)
 set(PLASMA_MIN_VERSION 6.8)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick Qml Gui DBus)
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Quick Qml Gui DBus)
 # Widgets is needed only by the standalone executable: a QApplication gets the
 # KDE platform style and palette. The plasmoid runs inside the Plasma shell.
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Widgets)
 if(APPGRID_UNIVERSAL_BUILD)
-    find_package(Qt6 REQUIRED COMPONENTS Network)
+    find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Network)
 endif()
 find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS
     Config
