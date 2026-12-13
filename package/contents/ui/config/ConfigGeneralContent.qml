@@ -2,8 +2,8 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Plasmoid-free body of the General settings page. Hosts (the plasmoid's
-    thin ConfigGeneral.qml wrapper and the daemon's ConfigWindow) inject the
+    Plasmoid-free body of the General settings page. The host (the daemon's
+    ConfigWindow) injects the
     configuration object and the bits of context the page needs, then place
     this FormLayout inside their own scrollable page.
 
@@ -24,7 +24,6 @@ Kirigami.FormLayout {
 
     // -- Injected context --------------------------------------------------
     property var configuration
-    property bool isPanel: false
     property int formFactor: 0          // PlasmaCore.Types.FormFactor
     property int location: 0            // PlasmaCore.Types.Location (icon preview frame)
     property var availableShells: []    // string list of shell paths
@@ -67,7 +66,6 @@ Kirigami.FormLayout {
 
     QQC2.SpinBox {
         id: gridColumns
-        visible: !root.isPanel
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icons per row:")
         from: 3; to: 10
         value: { void root.revision; return root.configuration.gridColumns }
@@ -75,7 +73,6 @@ Kirigami.FormLayout {
     }
     QQC2.SpinBox {
         id: gridRows
-        visible: !root.isPanel
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Visible rows:")
         from: 2; to: 10
         value: { void root.revision; return root.configuration.gridRows }
@@ -205,20 +202,17 @@ Kirigami.FormLayout {
     }
     QQC2.CheckBox {
         id: openOnActiveScreen
-        visible: !root.isPanel
         text: i18nd("dev.xarbit.appgrid", "Open on screen with mouse focus (otherwise on panel screen)")
         checked: { void root.revision; return root.configuration.openOnActiveScreen }
         onToggled: root.configuration.openOnActiveScreen = checked
     }
 
     Item {
-        visible: !root.isPanel
         Kirigami.FormData.isSection: true
     }
 
     QQC2.Slider {
         id: verticalOffset
-        visible: !root.isPanel
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Vertical position:")
         from: -100; to: 100; stepSize: 25
         snapMode: QQC2.Slider.SnapAlways

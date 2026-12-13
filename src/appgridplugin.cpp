@@ -6,11 +6,13 @@
 #include "appgridplugin.h"
 #include "plasmoidbus.h"
 
+#include "appgridconfig.h"
 #include "appgridconstants.h"
 #include "appletmigration.h"
 #include "plasmoidadaptor.h"
 #include "plasmoidservice.h"
 #include "qmltypes.h"
+#include "sharedsettings.h"
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -124,8 +126,22 @@ void AppGridPlugin::configureStandaloneWindow()
 
 void AppGridPlugin::migrateConfigToStandalone()
 {
-    KConfig appgridrc(QStringLiteral("appgridrc"));
-    AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc);
+    {
+        KConfig appgridrc(QStringLiteral("appgridrc"));
+        AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc);
+    }
+    // The shared settings may already be read: take in what was just copied.
+    if (m_sharedSettings) {
+        m_sharedSettings->reload();
+    }
+}
+
+QObject *AppGridPlugin::launcherConfig()
+{
+    if (!m_sharedSettings) {
+        m_sharedSettings = new SharedSettings(this);
+    }
+    return m_sharedSettings->config();
 }
 
 void AppGridPlugin::migrateLaunchState()

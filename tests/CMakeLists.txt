@@ -38,6 +38,7 @@ ecm_add_tests(
     test_menutree.cpp
     test_menuscanner.cpp
     test_menuwalk.cpp
+    test_sharedsettings.cpp
     test_newappstracker.cpp
     test_installsource.cpp
     test_configcleanup.cpp

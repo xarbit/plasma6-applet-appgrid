@@ -12,6 +12,7 @@
 #include "standaloneclient.h"
 
 class AppGridPlasmoidService;
+class SharedSettings;
 
 /**
  * @brief Main Plasma applet plugin for the AppGrid application launcher.
@@ -32,6 +33,7 @@ class AppGridPlugin : public Plasma::Applet
 {
     Q_OBJECT
     Q_PROPERTY(AppGridController *controller READ controller CONSTANT)
+    Q_PROPERTY(QObject *launcherConfig READ launcherConfig CONSTANT)
 
 public:
     AppGridPlugin(QObject *parent, const KPluginMetaData &data, const QVariantList &args);
@@ -43,6 +45,11 @@ public:
      *  and the launch-state store out of plasmashell for it. The applet pins the
      *  Task Manager in-process, so it marks the controller when creating it. */
     [[nodiscard]] AppGridController *controller();
+
+    /** The launcher's settings, shared with the daemon (appgridrc, followed
+     *  live), created on first use: the panel variant's launcher reads them so
+     *  both launchers look the same; the daemon's settings window edits them. */
+    [[nodiscard]] QObject *launcherConfig();
 
     /** Name of the screen this applet's containment (the panel) is on — the
      *  daemon's "open on the panel's screen" target. Empty if unknown. */
@@ -102,6 +109,7 @@ private:
     void registerPlasmoidService();
 
     AppGridController *m_controller = nullptr; // see controller()
+    SharedSettings *m_sharedSettings = nullptr; // see launcherConfig()
     AppGridPlasmoidService *m_plasmoidService = nullptr;
     QVariantMap m_buttonAppearance;
     // Reaches the standalone daemon (center variant).

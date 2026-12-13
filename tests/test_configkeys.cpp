@@ -2,17 +2,14 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Key parity for the settings pages. A shared *Content.qml page edits an
-    injected `configuration` object; in the plasmoid dialog that object is the
-    wrapper's buffer, and Plasma only loads and saves keys the wrapper exposes as
-    `cfg_<key>`. A key the Content page uses but the wrapper lacks silently never
-    loads or saves (enableActivities in the panel dialog). Every key a page
-    touches, directly or through the config helpers it embeds, must be a
-    property of its wrapper's buffer and an entry in main.xml; every key it
-    writes must also have a `cfg_` alias so Plasma saves it. (A key only read,
-    like the Appearance page's showCategoryBar gate, is a plain buffer property
-    owned and saved by another page.) The launcher's read surface, ConfigCache,
-    must cover every main.xml entry too.
+    Key parity for the settings pages. The *Content.qml pages are hosted by the
+    daemon's settings window, which buffers every main.xml entry: each key a
+    page touches, directly or through the config helpers it embeds, must be an
+    entry in main.xml. The one Plasma applet page, ConfigButton.qml, is its own
+    wrapper: Plasma only loads and saves keys it exposes as `cfg_<key>`, so
+    every key it uses must be a property of its buffer and every key it writes
+    a `cfg_` alias. The launcher's read surface, ConfigCache, must cover every
+    main.xml entry too.
 */
 
 #include <QDir>
@@ -81,14 +78,7 @@ private Q_SLOTS:
     {
         QTest::addColumn<QString>("page");
         QTest::addColumn<QString>("wrapper");
-        const QStringList contents = QDir(kConfigDir).entryList({QStringLiteral("Config*Content.qml")}, QDir::Files);
-        QVERIFY(!contents.isEmpty());
-        for (const QString &content : contents) {
-            QString wrapper = content;
-            wrapper.replace(QLatin1String("Content.qml"), QLatin1String(".qml"));
-            QTest::newRow(qPrintable(content)) << content << wrapper;
-        }
-        // The button page is its own wrapper and embeds the same helpers.
+        // The button page is its own wrapper and embeds the shared helpers.
         QTest::newRow("ConfigButton.qml") << QStringLiteral("ConfigButton.qml") << QStringLiteral("ConfigButton.qml");
     }
 
@@ -114,6 +104,19 @@ private Q_SLOTS:
         for (const QString &key : keysUsedBy(pagePath, true)) {
             QVERIFY2(saved.contains(key),
                      qPrintable(QStringLiteral("%1 writes configuration.%2 but %3 has no cfg_%2, so it is never saved").arg(page, key, wrapper)));
+        }
+    }
+
+    void contentPageKeysAreInTheSchema()
+    {
+        const QStringList contents = QDir(kConfigDir).entryList({QStringLiteral("Config*Content.qml")}, QDir::Files);
+        QVERIFY(!contents.isEmpty());
+        const QString schema = readFile(kSchema);
+        for (const QString &content : contents) {
+            for (const QString &key : keysUsedBy(kConfigDir + QLatin1Char('/') + content, false)) {
+                QVERIFY2(schema.contains(QStringLiteral("<entry name=\"%1\"").arg(key)),
+                         qPrintable(QStringLiteral("%1 uses %2, missing in main.xml").arg(content, key)));
+            }
         }
     }
 

@@ -34,8 +34,11 @@ PlasmoidItem {
     // GridPanel and the controllers are driven by the applet's controller — the
     // single launcher surface the standalone injects too. No per-variant
     // forwarder to drift out of sync (that lost the runner favourite id once, #200).
+    // The launcher's settings are the daemon's (appgridrc), shared and followed
+    // live: both launchers look the same, and the daemon's settings window edits
+    // them. This applet's own config keeps only its panel button.
     PlasmoidConfigSync {
-        configuration: Plasmoid.configuration
+        configuration: Plasmoid.launcherConfig
         updateChecker: Plasmoid.controller.updateChecker
         bridge: Plasmoid.controller
     }
@@ -44,6 +47,9 @@ PlasmoidItem {
     TaskManagerPinner { applet: appgrid; source: Plasmoid }
 
     Component.onCompleted: {
+        // One-shot: hand this applet's launcher settings to the shared appgridrc
+        // (unless a center plasmoid already did), as the center variant does.
+        Plasmoid.migrateConfigToStandalone()
         // Move this applet's old per-applet hidden/recent/launch-count
         // lists into the shared store, so the panel and center share one list.
         Plasmoid.migrateLaunchState()
@@ -85,15 +91,18 @@ PlasmoidItem {
         Views.GridPanel {
             id: panel
             appletInterface: appgrid
-            configuration: Plasmoid.configuration
+            configuration: Plasmoid.launcherConfig
             plasmoidBridge: Plasmoid.controller
             sysInfoProvider: () => Plasmoid.systemInfo()
             opacity: 1.0
             onCloseRequested: appgrid.expanded = false
             onLaunchCloseRequested: appgrid.expanded = false
-            // The "settings" header action opens the applet's own Plasma config
-            // dialog (the panel variant configures via System Settings) (#191).
-            onConfigureRequested: Plasmoid.internalAction("configure").trigger()
+            // The "settings" header action opens the launcher's settings - the
+            // daemon's window, shared with the center variant (Z2).
+            onConfigureRequested: {
+                appgrid.expanded = false
+                Plasmoid.configureStandaloneWindow()
+            }
 
             // On Wayland resetState()'s focus request can land before the popup
             // window is mapped and active, and is lost when Plasma activates it.
@@ -104,7 +113,7 @@ PlasmoidItem {
 
             function _onOpened() {
                 panel.resetState()
-                if (Plasmoid.configuration.shakeOnOpen)
+                if (Plasmoid.launcherConfig.shakeOnOpen)
                     panel.shakeAllIcons()
                 panel._focusSearchOnActivate = !(panel.Window.window && panel.Window.window.active)
             }

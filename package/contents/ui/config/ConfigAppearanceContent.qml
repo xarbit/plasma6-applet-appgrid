@@ -20,7 +20,6 @@ Kirigami.FormLayout {
 
     // -- Injected context --------------------------------------------------
     property var configuration
-    property bool isPanel: false
     property int revision: 0
 
     QQC2.CheckBox {
@@ -98,13 +97,11 @@ Kirigami.FormLayout {
         onToggled: root.configuration.favoriteFoldersEnabled = checked
     }
     Item {
-        visible: !root.isPanel
         Kirigami.FormData.isSection: true
     }
 
     QQC2.CheckBox {
         id: hideGridWhenEmpty
-        visible: !root.isPanel
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Compact mode:")
         text: i18nd("dev.xarbit.appgrid", "Hide app grid until I start typing")
         checked: { void root.revision; return root.configuration.hideGridWhenEmpty }

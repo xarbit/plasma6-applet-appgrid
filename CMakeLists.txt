@@ -158,6 +158,8 @@ set(APPGRID_COMMON_LIBS
     Qt6::DBus
     Plasma::Plasma
     KF6::ConfigCore
+    # KConfigSkeleton, the base of the generated AppGridConfig.
+    KF6::ConfigGui
     KF6::Service
     KF6::I18n
     KF6::CoreAddons
@@ -250,6 +252,8 @@ set(APPGRID_COMMON_SOURCES
     src/launchbookkeeping.h
     src/favoriteorder.h
     src/launchstatestore.cpp
+    src/sharedsettings.cpp
+    src/sharedsettings.h
     src/launchstatestore.h
     src/keyvaluelist.h
     src/favoritesfolderlogic.cpp
@@ -330,7 +334,22 @@ ecm_qt_declare_logging_category(APPGRID_COMMON_SOURCES
 # The launcher core, compiled once and linked by both applets, the standalone
 # daemon and the tests. Static and position-independent, so it can go into
 # the applet plugins.
+# The launcher's settings class (AppGridConfig on appgridrc), generated from
+# the applet's config/main.xml so the two never drift: identical entries, only
+# the backing file differs. In the core: the daemon and the panel applet (which
+# shares the daemon's settings, Z2) both use it.
+set(_appgrid_kcfg ${CMAKE_BINARY_DIR}/appgridconfig.kcfg)
+file(READ ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/config/main.xml _appgrid_main_xml)
+string(REPLACE "<kcfgfile name=\"\"/>" "<kcfgfile name=\"appgridrc\"/>" _appgrid_main_xml "${_appgrid_main_xml}")
+file(WRITE ${_appgrid_kcfg} "${_appgrid_main_xml}")
+# The .kcfgc's File= points at this generated .kcfg (resolved against the .kcfgc
+# location); copy it next to the generated schema so kconfig_add_kcfg_files
+# finds both in the build dir.
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/standalone/appgridconfig.kcfgc
+               ${CMAKE_BINARY_DIR}/appgridconfig.kcfgc COPYONLY)
+
 add_library(appgrid_core STATIC ${APPGRID_COMMON_SOURCES})
+kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconfig.kcfgc)
 set_target_properties(appgrid_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(appgrid_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(appgrid_core PUBLIC ${APPGRID_COMMON_LIBS})
@@ -392,8 +411,8 @@ function(appgrid_add_compiled_applet)
     # Plasma config entry + KConfigXT schema → qrc root (the flat layout Plasma's
     # compiled applets use; config.qml's "config/Foo.qml" sources resolve under it).
     # The config model is per-variant: config-<variant>.qml aliased to config.qml
-    # when present (the center variant trims it to the panel button, the launcher
-    # being configured from the daemon's own window), else the shared config.qml.
+    # when present, else the shared config.qml (today both variants use it: the
+    # panel button only, the launcher being configured in the daemon's window).
     set(_cfg ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/config/config-${A_VARIANT}.qml)
     if(NOT EXISTS ${_cfg})
         set(_cfg ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/config/config.qml)
@@ -451,17 +470,6 @@ appgrid_add_compiled_applet(
 # animates like KRunner. Reuses the common sources + the controller, plus a
 # KConfigXT config class generated from the SAME schema the applet uses.
 
-# Generate the standalone .kcfg from the applet's config/main.xml so the two
-# never drift: identical entries, only the backing file name differs.
-set(_appgrid_kcfg ${CMAKE_BINARY_DIR}/appgridconfig.kcfg)
-file(READ ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/config/main.xml _appgrid_main_xml)
-string(REPLACE "<kcfgfile name=\"\"/>" "<kcfgfile name=\"appgridrc\"/>" _appgrid_main_xml "${_appgrid_main_xml}")
-file(WRITE ${_appgrid_kcfg} "${_appgrid_main_xml}")
-# The .kcfgc's File= points at this generated .kcfg (resolved against the .kcfgc
-# location); copy it next to the generated schema so kconfig_add_kcfg_files
-# finds both in the build dir.
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/standalone/appgridconfig.kcfgc
-               ${CMAKE_BINARY_DIR}/appgridconfig.kcfgc COPYONLY)
 
 set(APPGRID_STANDALONE_SOURCES
     src/standalone/main.cpp
@@ -477,7 +485,6 @@ set(APPGRID_STANDALONE_SOURCES
 qt_add_dbus_adaptor(APPGRID_STANDALONE_SOURCES ${APPGRID_DBUS_STANDALONE_XML} standalone/appgridstandalone.h AppGridStandalone standaloneadaptor StandaloneAdaptor)
 
 add_executable(appgrid ${APPGRID_STANDALONE_SOURCES})
-kconfig_add_kcfg_files(appgrid GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconfig.kcfgc)
 # KF6::ConfigGui supplies KConfigSkeleton (the generated AppGridConfig base);
 # Widgets gives the KDE platform style and palette (QApplication).
 target_link_libraries(appgrid PRIVATE appgrid_core KF6::ConfigGui Qt6::Widgets KF6::I18nQml)

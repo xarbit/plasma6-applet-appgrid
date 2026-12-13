@@ -353,7 +353,6 @@ Kirigami.ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
                                 configuration: appGridConfigBuffer
-                                isPanel: false
                                 // The panel button's icon + text label belong to the
                                 // center plasmoid; show + edit them here only when one
                                 // is present, round-tripping over D-Bus via buttonBuffer.
@@ -378,7 +377,6 @@ Kirigami.ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
                                 configuration: appGridConfigBuffer
-                                isPanel: false
                                 revision: win.revision
                             }
                         }
