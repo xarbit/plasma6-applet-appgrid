@@ -55,6 +55,11 @@ QtObject {
             const newPath = m ? m.currentPath : ""
             const canGoBack = !!m && m.canGoBack
             if (nav.active && nav.grid) {
+                // A selection is of the level it was made on: kept, Enter in
+                // the folder launched apps of the level left (review
+                // 2026-12-13, F1-01).
+                if (nav.grid.selection)
+                    nav.grid.selection.clear()
                 if (nav.grid.activeFocus) {
                     // Keyboard nav: going back (shorter prefix path) re-selects the
                     // folder just left; going deeper selects the first entry. Snap

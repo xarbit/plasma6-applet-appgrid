@@ -32,6 +32,10 @@ TestCase {
         property real contentY: 40
         property real originY: 0
         property int focusTaken: 0
+        property QtObject selection: QtObject {
+            property int cleared: 0
+            function clear() { cleared++ }
+        }
         function selectSnapped(i) { currentIndex = i }
         function forceActiveFocus() { focusTaken++ }
     }
@@ -43,6 +47,7 @@ TestCase {
         grid.activeFocus = false
         grid.currentIndex = -1
         grid.focusTaken = 0
+        grid.selection.cleared = 0
         return createTemporaryObject(c, testCase, { model: model, grid: grid })
     }
 
@@ -66,6 +71,15 @@ TestCase {
         model.go("games")
         compare(grid.currentIndex, -1)
         compare(grid.focusTaken, 1)
+    }
+
+    // A selection made on one level is not the next level's (F1-01).
+    function test_aLevelChangeClearsTheSelection() {
+        make()
+        model.go("games")
+        compare(grid.selection.cleared, 1)
+        model.go("")
+        compare(grid.selection.cleared, 2)
     }
 
     function test_resetForgetsAndScrollsHome() {
