@@ -299,6 +299,26 @@ def plasma_present() -> bool:
     return shutil.which("plasmashell") is not None
 
 
+# The oldest Plasma this package runs on: it is built against Plasma 6.8
+# (PLASMA_MIN_VERSION in CMakeLists.txt; it links libPlasma.so.8).
+# test_installer keeps the two in step.
+MIN_PLASMA = (6, 8)
+
+
+def plasma_version() -> tuple[int, ...] | None:
+    """The running Plasma's version from `plasmashell --version`
+    ("plasmashell 6.8.4" -> (6, 8, 4)); None when it cannot be read."""
+    try:
+        out = subprocess.run(["plasmashell", "--version"], capture_output=True,
+                             text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    match = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", out)
+    if not match:
+        return None
+    return tuple(int(part) for part in match.groups() if part is not None)
+
+
 # ldd's report of a library that is present but older than the binary needs,
 # e.g. a Qt 6.12 build on Qt 6.11: "/lib64/libQt6Core.so.6: version
 # `Qt_6.12' not found (required by ...)". It would not load.
@@ -636,6 +656,19 @@ def main() -> int:
             info("Your distro isn't in our mapping; install these via your package manager:")
             for pkg in pkgs:
                 info(f"  - {pkg}")
+        info()
+        return 1
+
+    # A Plasma older than the package needs: the libraries are present but
+    # too old, and no package the distro table names would change that.
+    found = plasma_version()
+    if found is not None and found < MIN_PLASMA:
+        need = ".".join(str(part) for part in MIN_PLASMA)
+        info()
+        info(f"error: this is Plasma {'.'.join(str(part) for part in found)}; "
+             f"AppGrid {package_version()} needs Plasma {need} or newer.")
+        info("On an older Plasma, use the AppGrid 1.9.x universal package:")
+        info("  https://github.com/xarbit/plasma6-applet-appgrid/releases")
         info()
         return 1
 

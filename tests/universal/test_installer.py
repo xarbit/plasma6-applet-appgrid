@@ -9,6 +9,7 @@ environment is set. Nothing outside the temporary tree is touched.
 
 import importlib.util
 import os
+import re
 import stat
 import sys
 import tempfile
@@ -175,6 +176,28 @@ class InstallerTest(unittest.TestCase):
         self.install.verify_sha256sums()  # under the cap: fine
 
     # --- versions ---
+
+    # The Plasma check reads the running Plasma, and refuses one older than
+    # the package was built for, rather than suggest packages that cannot
+    # help (review 2026-12-13, G2-DS).
+    def test_plasma_version_is_read_and_compared(self):
+        bin_dir = self.home / "bin"
+        bin_dir.mkdir()
+        shell = bin_dir / "plasmashell"
+        shell.write_text("#!/bin/sh\necho plasmashell 6.4.5\n")
+        shell.chmod(0o755)
+        os.environ["PATH"] = f"{bin_dir}:{os.environ.get('PATH', '')}"
+        self.assertEqual(self.install.plasma_version(), (6, 4, 5))
+        self.assertLess(self.install.plasma_version(), self.install.MIN_PLASMA)
+        shell.write_text("#!/bin/sh\necho plasmashell 6.8.4\n")
+        self.assertGreaterEqual(self.install.plasma_version(), self.install.MIN_PLASMA)
+        shell.write_text("#!/bin/sh\necho nothing useful\n")
+        self.assertIsNone(self.install.plasma_version())
+
+    def test_min_plasma_matches_the_build(self):
+        cmake = (Path(__file__).resolve().parents[2] / "CMakeLists.txt").read_text()
+        floor = re.search(r"set\(PLASMA_MIN_VERSION ([0-9.]+)\)", cmake).group(1)
+        self.assertEqual(self.install.MIN_PLASMA, tuple(int(part) for part in floor.split(".")))
 
     def test_version_transitions(self):
         self.assertEqual(self.install.describe_transition("1.9.7", "1.9.8"), "1.9.7 -> 1.9.8")
