@@ -18,6 +18,7 @@
 #include "appmodel.h"
 
 #include <KSycoca>
+#include <QAbstractItemModelTester>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -105,6 +106,8 @@ int AppModelTest::rowOf(const AppModel &model, const QString &storageId)
 void AppModelTest::appTheMenuLeavesOutIsNotListed()
 {
     AppModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
     QCOMPARE(rowOf(model, kUncategorisedId), -1);
     QCOMPARE(rowOf(model, kCategorisedId), -1);
@@ -113,6 +116,8 @@ void AppModelTest::appTheMenuLeavesOutIsNotListed()
 void AppModelTest::favouriteTheMenuLeavesOutIsServed()
 {
     AppModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
     model.setFavoriteApps({kUncategorisedId, QStringLiteral("not-installed.desktop")});
 
@@ -137,6 +142,8 @@ void AppModelTest::fileFavouriteIsNotReadAsADesktopEntry()
     file.close();
 
     AppModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
     QTest::failOnWarning(QRegularExpression(QStringLiteral("desktop entry file|KConfigIni")));
     model.setFavoriteApps({document});
@@ -146,6 +153,8 @@ void AppModelTest::fileFavouriteIsNotReadAsADesktopEntry()
 void AppModelTest::favouriteOutsideTheMenuShowsOnlyInFavourites()
 {
     AppModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
     AppFilterModel filter;
     filter.setSourceModel(&model);

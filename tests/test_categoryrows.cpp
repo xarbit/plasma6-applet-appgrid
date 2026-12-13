@@ -10,6 +10,7 @@
 #include "categoryrowsmodel.h"
 #include "stubappmodel.h"
 
+#include <QAbstractItemModelTester>
 #include <QSignalSpy>
 #include <QTest>
 #include <QVariantMap>
@@ -104,6 +105,8 @@ private Q_SLOTS:
         StubAppModel source;
         source.setApps(sampleApps());
         CategoryRowsModel model;
+        // The model contract, checked on every change (review 2026-12-13, A9-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setSourceModel(&source);
         QCOMPARE(model.rowCount(), 0);
         QCOMPARE(model.appCount(), 0);
@@ -119,6 +122,8 @@ private Q_SLOTS:
         StubAppModel source;
         source.setApps(sampleApps());
         CategoryRowsModel model;
+        // The model contract, checked on every change (review 2026-12-13, A9-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setColumns(2);
         model.setSourceModel(&source);
         model.setActive(true);
@@ -143,6 +148,8 @@ private Q_SLOTS:
         StubAppModel source;
         source.setApps(sampleApps());
         CategoryRowsModel model;
+        // The model contract, checked on every change (review 2026-12-13, A9-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setSourceModel(&source);
         model.setActive(true);
         QCOMPARE(model.rowCount(), 9);
@@ -165,6 +172,8 @@ private Q_SLOTS:
         StubAppModel source;
         source.setApps(sampleApps());
         CategoryRowsModel model;
+        // The model contract, checked on every change (review 2026-12-13, A9-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setSourceModel(&source);
         model.setActive(true);
 
@@ -182,6 +191,8 @@ private Q_SLOTS:
         StubAppModel source;
         source.setApps(sampleApps());
         CategoryRowsModel model;
+        // The model contract, checked on every change (review 2026-12-13, A9-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setColumns(2);
         model.setSourceModel(&source);
         model.setActive(true);

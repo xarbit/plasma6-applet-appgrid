@@ -7,6 +7,7 @@
 #include "menutree.h"
 #include "menutreemodel.h"
 
+#include <QAbstractItemModelTester>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -127,6 +128,8 @@ void TestMenuTree::previewMembers_gathers_subtree_capped()
 void TestMenuTree::model_lists_current_level()
 {
     MenuTreeModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
 
     // Root: one folder row (Education) + one app row (rootapp), folder first.
@@ -145,6 +148,8 @@ void TestMenuTree::model_lists_current_level()
 void TestMenuTree::model_navigates_in_and_out()
 {
     MenuTreeModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
     QSignalSpy pathSpy(&model, &MenuTreeModel::pathChanged);
 
@@ -177,6 +182,8 @@ void TestMenuTree::model_navigates_in_and_out()
 void TestMenuTree::model_ignores_unknown_folder()
 {
     MenuTreeModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
     QSignalSpy pathSpy(&model, &MenuTreeModel::pathChanged);
 
@@ -189,6 +196,8 @@ void TestMenuTree::model_ignores_unknown_folder()
 void TestMenuTree::model_rootPath_floors_navigation()
 {
     MenuTreeModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
 
     // Floor at Education: it becomes the root, so no Back there.
@@ -222,6 +231,8 @@ void TestMenuTree::model_rootPath_floors_navigation()
 void TestMenuTree::model_enterFolder_tolerates_missing_slash()
 {
     MenuTreeModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
     // The category bar hands a menu path without the trailing slash KServiceGroup
     // uses; it must still enter the right folder.
@@ -232,6 +243,8 @@ void TestMenuTree::model_enterFolder_tolerates_missing_slash()
 void TestMenuTree::model_folderAppIds_lists_direct_apps()
 {
     MenuTreeModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
     // Direct apps only: Education's subfolder apps are not part of it.
     QCOMPARE(model.folderAppIds(QStringLiteral("Education/")), QStringList{QStringLiteral("edu.desktop")});
@@ -251,6 +264,8 @@ void TestMenuTree::model_hideEmpty_drops_empty_folders()
     const QList<RawApp> apps = {app(QStringLiteral("Full/"), QStringLiteral("a.desktop"))};
 
     MenuTreeModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(build(folders, apps));
     QCOMPARE(model.rowCount(), 2); // both folders shown by default
 
@@ -266,6 +281,8 @@ void TestMenuTree::model_hideEmpty_drops_empty_folders()
 void TestMenuTree::model_is_not_editable()
 {
     MenuTreeModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     QVERIFY(!model.isEditable());
 }
 
@@ -274,6 +291,8 @@ void TestMenuTree::model_is_not_editable()
 void TestMenuTree::model_rebuild_keeps_the_open_folder()
 {
     MenuTreeModel model;
+    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
     model.setRootPath(QStringLiteral("Education/"));
     model.enterFolder(QStringLiteral("Education/Science/"));
