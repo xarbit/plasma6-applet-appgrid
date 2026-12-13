@@ -171,6 +171,7 @@ Item {
     // silent no-op.
     readonly property var activeMultiSelectView: showAppGrid ? appGridPane.grid
                                               : visibility.categorySectionsVisible ? categoryGridView
+                                              : visibility.menuFolderVisible ? menuFolderView.grid
                                               : null
 
     // Escape clears a multi-selection, then climbs out of an open folder,

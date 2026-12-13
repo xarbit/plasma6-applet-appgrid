@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-13 19:18+0100\n"
+"POT-Creation-Date: 2026-12-13 20:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -415,7 +415,7 @@ msgid "No matches"
 msgstr ""
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:167
-#: package/contents/ui/prefix/PrefixHiddenView.qml:142
+#: package/contents/ui/prefix/PrefixHiddenView.qml:148
 msgid "Unhide"
 msgstr ""
 
@@ -432,7 +432,7 @@ msgid "Search field text:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:40
-#: package/contents/ui/widgets/SearchBar.qml:86
+#: package/contents/ui/widgets/SearchBar.qml:88
 msgid "Search apps or type ? for commands"
 msgstr ""
 
@@ -554,42 +554,42 @@ msgid "Update"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:35
-#: package/contents/ui/widgets/HeaderActionStrip.qml:79
+#: package/contents/ui/widgets/HeaderActionStrip.qml:82
 msgid "Sleep"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:36
-#: package/contents/ui/widgets/HeaderActionStrip.qml:80
+#: package/contents/ui/widgets/HeaderActionStrip.qml:83
 msgid "Hibernate"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:37
-#: package/contents/ui/widgets/HeaderActionStrip.qml:81
+#: package/contents/ui/widgets/HeaderActionStrip.qml:84
 msgid "Restart"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:38
-#: package/contents/ui/widgets/HeaderActionStrip.qml:82
+#: package/contents/ui/widgets/HeaderActionStrip.qml:85
 msgid "Shut Down"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:39
-#: package/contents/ui/widgets/HeaderActionStrip.qml:83
+#: package/contents/ui/widgets/HeaderActionStrip.qml:86
 msgid "Lock"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:40
-#: package/contents/ui/widgets/HeaderActionStrip.qml:84
+#: package/contents/ui/widgets/HeaderActionStrip.qml:87
 msgid "Log Out"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:41
-#: package/contents/ui/widgets/HeaderActionStrip.qml:85
+#: package/contents/ui/widgets/HeaderActionStrip.qml:88
 msgid "Switch User"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:42
-#: package/contents/ui/widgets/HeaderActionStrip.qml:86
+#: package/contents/ui/widgets/HeaderActionStrip.qml:89
 msgid "Settings"
 msgstr ""
 
@@ -642,156 +642,157 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:50
+#: package/contents/ui/js/menuentries.js:52
+#: package/contents/ui/prefix/PrefixFileBrowser.qml:115
 msgid "Folder"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:54
+#: package/contents/ui/js/menuentries.js:56
 msgid "New Folder…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:55
+#: package/contents/ui/js/menuentries.js:57
 msgid "Add to Folder"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:64
+#: package/contents/ui/js/menuentries.js:66
 msgid "On All Activities"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:67
+#: package/contents/ui/js/menuentries.js:69
 msgid "Activity"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:70
+#: package/contents/ui/js/menuentries.js:72
 msgid "Show in Favorites"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:97
-#: package/contents/ui/js/menuentries.js:188
+#: package/contents/ui/js/menuentries.js:99
+#: package/contents/ui/js/menuentries.js:190
 #: package/contents/ui/views/SearchResultsList.qml:450
 msgid "Remove from Favorites"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:97
-#: package/contents/ui/js/menuentries.js:188
+#: package/contents/ui/js/menuentries.js:99
+#: package/contents/ui/js/menuentries.js:190
 #: package/contents/ui/views/SearchResultsList.qml:451
 msgid "Add to Favorites"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:100
+#: package/contents/ui/js/menuentries.js:102
 msgid "Remove from Folder"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:102
-#: package/contents/ui/js/menuentries.js:148
+#: package/contents/ui/js/menuentries.js:104
+#: package/contents/ui/js/menuentries.js:150
 msgid "Remove from Selection"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:102
+#: package/contents/ui/js/menuentries.js:104
 msgid "Add to Selection"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:107
+#: package/contents/ui/js/menuentries.js:109
 msgid "Pin to Task Manager"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:109
+#: package/contents/ui/js/menuentries.js:111
 msgid "Add to Desktop"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:110
+#: package/contents/ui/js/menuentries.js:112
 msgid "Edit Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:112
+#: package/contents/ui/js/menuentries.js:114
 msgid "Manage in Discover…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:118
+#: package/contents/ui/js/menuentries.js:120
 msgid "Unhide Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:118
+#: package/contents/ui/js/menuentries.js:120
 msgid "Hide Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:132
+#: package/contents/ui/js/menuentries.js:134
 msgid "Add %1 to Favorites"
 msgid_plural "Add %1 to Favorites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:135
+#: package/contents/ui/js/menuentries.js:137
 msgid "Remove %1 from Favorites"
 msgid_plural "Remove %1 from Favorites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:138
+#: package/contents/ui/js/menuentries.js:140
 msgid "Pin %1 to Task Manager"
 msgid_plural "Pin %1 to Task Manager"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:140
+#: package/contents/ui/js/menuentries.js:142
 msgid "Add %1 to Desktop"
 msgid_plural "Add %1 to Desktop"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:141
+#: package/contents/ui/js/menuentries.js:143
 msgid "Launch %1 application"
 msgid_plural "Launch %1 applications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:145
+#: package/contents/ui/js/menuentries.js:147
 msgid "Copy %1 path"
 msgid_plural "Copy %1 paths"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:146
+#: package/contents/ui/js/menuentries.js:148
 msgid "Hide %1 application"
 msgid_plural "Hide %1 applications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:156
-#: package/contents/ui/js/menuentries.js:170
+#: package/contents/ui/js/menuentries.js:158
+#: package/contents/ui/js/menuentries.js:172
 msgid "Open Folder"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:157
-#: package/contents/ui/js/menuentries.js:171
+#: package/contents/ui/js/menuentries.js:159
+#: package/contents/ui/js/menuentries.js:173
 msgid "Launch All"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:158
+#: package/contents/ui/js/menuentries.js:160
 msgid "Rename Folder…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:160
+#: package/contents/ui/js/menuentries.js:162
 msgid "Show in all activities"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:162
+#: package/contents/ui/js/menuentries.js:164
 msgid "Ungroup Folder"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:172
+#: package/contents/ui/js/menuentries.js:174
 msgid "Edit in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:178
+#: package/contents/ui/js/menuentries.js:180
 msgid "Create Folder…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:201
+#: package/contents/ui/js/menuentries.js:203
 msgid "Edit \"%1\" in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:202
+#: package/contents/ui/js/menuentries.js:204
 msgid "Open Menu Editor…"
 msgstr ""
 
@@ -867,7 +868,7 @@ msgstr ""
 msgid "Right-click any app in the grid to hide it"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHiddenView.qml:157
+#: package/contents/ui/prefix/PrefixHiddenView.qml:163
 msgid "%1 hidden application"
 msgid_plural "%1 hidden applications"
 msgstr[0] ""
@@ -1008,20 +1009,20 @@ msgctxt ""
 msgid "Folder %1"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:78
+#: package/contents/ui/widgets/HeaderActionStrip.qml:81
 msgid "Update available"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:137
+#: package/contents/ui/widgets/HeaderActionStrip.qml:182
 msgid "AppGrid %1 is available — click to view release notes"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:180
+#: package/contents/ui/widgets/HeaderActionStrip.qml:229
 msgid "More"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:185
-#: package/contents/ui/widgets/HeaderActionStrip.qml:188
+#: package/contents/ui/widgets/HeaderActionStrip.qml:234
+#: package/contents/ui/widgets/HeaderActionStrip.qml:237
 msgid "More actions"
 msgstr ""
 
@@ -1082,12 +1083,12 @@ msgstr ""
 msgid "All Apps"
 msgstr ""
 
-#: package/contents/ui/widgets/SearchBar.qml:153
+#: package/contents/ui/widgets/SearchBar.qml:156
 msgid "Search applications"
 msgstr ""
 
-#: package/contents/ui/widgets/SearchBar.qml:165
 #: package/contents/ui/widgets/SearchBar.qml:168
+#: package/contents/ui/widgets/SearchBar.qml:171
 msgid "Clear search"
 msgstr ""
 
@@ -1185,7 +1186,7 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: src/standalone/main.cpp:74
+#: src/standalone/main.cpp:77
 msgid "A modern centered application grid launcher for KDE Plasma"
 msgstr ""
 
@@ -1214,7 +1215,7 @@ msgctxt "@info:shell"
 msgid "The panel widget whose button the settings edit."
 msgstr ""
 
-#: src/systemactions.cpp:161
+#: src/systemactions.cpp:168
 msgctxt "@info shown in a terminal after a command finished"
 msgid "[Press Enter to close]"
 msgstr ""

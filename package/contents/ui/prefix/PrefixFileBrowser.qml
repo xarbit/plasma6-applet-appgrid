@@ -109,6 +109,11 @@ PlasmaComponents.ScrollView {
             width: fileList.width
             height: Kirigami.Units.iconSizes.medium + Kirigami.Units.smallSpacing * 2
             highlighted: fileList.currentIndex === fileDelegate.model.index
+            // The row's text is in Labels: name it for a screen reader
+            // (review 2026-12-13, F1-06).
+            Accessible.name: fileDelegate.model.name || ""
+            Accessible.description: fileDelegate.model.isDir ? i18nd("dev.xarbit.appgrid", "Folder") : ""
+            Accessible.role: Accessible.ListItem
 
             contentItem: RowLayout {
                 spacing: Kirigami.Units.largeSpacing

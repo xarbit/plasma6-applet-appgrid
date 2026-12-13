@@ -83,6 +83,19 @@ TestCase {
         lister.requests = []
     }
 
+    // Each row names itself for a screen reader (review 2026-12-13, F1-06).
+    function test_rowsHaveAccessibleNames() {
+        var b = make()
+        var list = findChild(b, "fileList")
+        b.path = "/d/"
+        tryCompare(lister, "requests", ["/d/"])
+        lister.directoryListed("/d/", [entry("notes.txt")])
+        tryVerify(() => list.itemAtIndex(0) !== null)
+        compare(list.itemAtIndex(0).Accessible.name, "notes.txt")
+        b.destroy()
+        lister.requests = []
+    }
+
     function test_hiddenBrowserDoesNotList() {
         var b = make()
         b.visible = false

@@ -38,6 +38,8 @@ Item {
 
     // Drill selection + the canGoBack mirror, shared with the favourites grid.
     readonly property alias canGoBack: nav.canGoBack
+    // The grid, for the panel's selection handling (Escape, the bulk dialogs).
+    readonly property alias grid: menuGrid
     // The category bar picked @p name: root the tree at its menu folder, or at
     // all categories for All ("").
     function showCategory(name) {

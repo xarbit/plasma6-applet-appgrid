@@ -106,6 +106,12 @@ ColumnLayout {
                 required property string iconName
                 required property string genericName
 
+                // The row's text is in Labels: name it for a screen reader
+                // (review 2026-12-13, F1-06).
+                Accessible.name: hiddenDelegate.name
+                Accessible.description: hiddenDelegate.genericName
+                Accessible.role: Accessible.ListItem
+
                 contentItem: RowLayout {
                     spacing: Kirigami.Units.largeSpacing
 

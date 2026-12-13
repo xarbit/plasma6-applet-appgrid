@@ -432,6 +432,32 @@ TestCase {
         configStub.showCategoryBar = false
     }
 
+    // The menu-folder grid is a multi-select grid too: Escape clears its
+    // selection first, before it climbs out (review 2026-12-13, F1-07).
+    function test_menuFolderSelectionIsTheActiveOne() {
+        configStub.showCategoryBar = true
+        configStub.useSystemCategories = true
+        configStub.categoryFoldersEnabled = true
+        configStub.startTab = 2
+        configStub.startCategory = "Games"
+        appsModelStub.categoryList = ["Games", "Office"]
+        appsModelStub.menuPaths = { Games: "Games/" }
+        menuTreeStub.rootPaths = []
+        var p = make()
+        p.resetState()
+        verify(p.activeMultiSelectView !== null, "the menu-folder grid")
+        p.activeMultiSelectView.selection.toggleSid("a.desktop", 0)
+        verify(p.consumeEscape(), "Escape used up by the selection")
+        compare(p.activeMultiSelectView.selection.selectionCount, 0)
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.startCategory = ""
+        configStub.categoryFoldersEnabled = false
+        configStub.useSystemCategories = false
+        configStub.showCategoryBar = false
+    }
+
     // Opening and closing put the panel back to its just-opened state: the
     // search cleared and the views reset, without errors from any of them.
     function test_resetsClearTheSession() {
