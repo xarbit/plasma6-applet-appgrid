@@ -26,7 +26,6 @@ struct Query {
     QString folded;
     // Naive singular of the folded query ("games" → "game"), or empty; a
     // plural query still reaches the singular category.
-    QString foldedSingular;
     // The folded words, and each one's naive singular (or empty): a row
     // matches when every word is found, in any field, in any order.
     QStringList words;

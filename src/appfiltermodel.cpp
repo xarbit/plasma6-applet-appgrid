@@ -32,14 +32,6 @@ AppFilterModel::AppFilterModel(QObject *parent)
     setLaunchState(m_ownState.get());
     sort(0);
 
-    // countChanged: invalidate() (search, sort, recents, launches) emits
-    // layoutChanged, not modelReset; modelReset covers setSourceModel and a
-    // source reset; the row signals cover incremental insertion/removal.
-    connect(this, &QAbstractItemModel::rowsInserted, this, &AppFilterModel::countChanged);
-    connect(this, &QAbstractItemModel::rowsRemoved, this, &AppFilterModel::countChanged);
-    connect(this, &QAbstractItemModel::modelReset, this, &AppFilterModel::countChanged);
-    connect(this, &QAbstractItemModel::layoutChanged, this, &AppFilterModel::countChanged);
-
     // Icon refresh on KIconLoader::iconChanged, which fires for both an icon
     // file replaced on disk (#86) and a system icon-theme switch (#103). The app
     // icon names don't change, so QML's Kirigami.Icon won't re-resolve and the
@@ -209,14 +201,6 @@ QStringList AppFilterModel::hiddenApps() const
 void AppFilterModel::setHiddenApps(const QStringList &list)
 {
     m_state->setHiddenApps(list);
-}
-
-void AppFilterModel::hideApp(int proxyIndex)
-{
-    const auto idx = index(proxyIndex, 0);
-    if (idx.isValid()) {
-        m_state->hide(idx.data(AppModel::StorageIdRole).toString());
-    }
 }
 
 void AppFilterModel::hideByStorageId(const QString &storageId)

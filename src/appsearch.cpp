@@ -22,7 +22,6 @@ Query Query::of(const QString &text)
     query.text = text;
     query.trimmed = text.trimmed();
     query.folded = query.trimmed.toCaseFolded();
-    query.foldedSingular = SearchRanking::singularize(query.folded);
     query.words = query.folded.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
     for (const QString &word : std::as_const(query.words)) {
         query.wordsSingular.append(SearchRanking::singularize(word));

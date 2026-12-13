@@ -38,10 +38,7 @@ private Q_SLOTS:
     void getReturnsEmptyForInvalidRow();
     void nonEmptyCategoriesSkipsHiddenApps();
     void appsByCategoryGroupsMultiCategoryApp();
-    void countSignalEmitsOnSourceChange();
-    void countSignalEmitsWhenSearchChangesRowCount();
     void hideAppByProxyIndexAddsToList();
-    void hideAppDoesNothingForInvalidIndex();
     void searchStateIsOnePass();
     void benchmarkSearchStartAndEnd_data();
     void benchmarkSearchStartAndEnd();
@@ -294,31 +291,6 @@ void TestAppFilterModel::appsByCategoryGroupsMultiCategoryApp()
     QCOMPARE(appsPerCategory.value(QStringLiteral("Util")), 1);
 }
 
-// invalidate() (search, sort, recents) emits layoutChanged, not modelReset.
-void TestAppFilterModel::countSignalEmitsWhenSearchChangesRowCount()
-{
-    m_source.setApps({
-        {QStringLiteral("Alpha"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
-        {QStringLiteral("Beta"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
-        {QStringLiteral("Gamma"), {}, {}, {}, {}, QStringLiteral("g"), {}, {}, {}},
-    });
-    QSignalSpy spy(&m_filter, &AppFilterModel::countChanged);
-    m_filter.setSearchText(QStringLiteral("alp"));
-    QCOMPARE(m_filter.count(), 1);
-    QVERIFY(spy.count() >= 1);
-}
-
-void TestAppFilterModel::countSignalEmitsOnSourceChange()
-{
-    QSignalSpy spy(&m_filter, &AppFilterModel::countChanged);
-    m_source.setApps({
-        {QStringLiteral("A"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
-    });
-    // Exactly once: the ctor de-duplicates countChanged to one emit per reset.
-    QCOMPARE(spy.count(), 1);
-    QCOMPARE(m_filter.count(), 1);
-}
-
 void TestAppFilterModel::hideAppByProxyIndexAddsToList()
 {
     m_source.setApps({
@@ -327,25 +299,16 @@ void TestAppFilterModel::hideAppByProxyIndexAddsToList()
     });
     QSignalSpy spy(&m_filter, &AppFilterModel::hiddenAppsChanged);
     // Alphabetical sort → proxy row 0 is "A" (storageId "a").
-    m_filter.hideApp(0);
+    m_filter.hideByStorageId(QStringLiteral("a"));
     QCOMPARE(spy.count(), 1);
     QCOMPARE(m_filter.hiddenApps(), QStringList{QStringLiteral("a")});
-    // "a" is now filtered out of the normal view, so row 0 becomes "B".
-    // Hiding row 0 again hides "b" — the row shifted; it is not a re-hide.
+    // "a" is now filtered out of the normal view.
     QCOMPARE(m_filter.count(), 1);
-    m_filter.hideApp(0);
+    m_filter.hideByStorageId(QStringLiteral("b"));
     QCOMPARE(spy.count(), 2);
     const auto hidden = m_filter.hiddenApps();
     QVERIFY(hidden.contains(QStringLiteral("a")));
     QVERIFY(hidden.contains(QStringLiteral("b")));
-}
-
-void TestAppFilterModel::hideAppDoesNothingForInvalidIndex()
-{
-    QSignalSpy spy(&m_filter, &AppFilterModel::hiddenAppsChanged);
-    m_filter.hideApp(99);
-    QCOMPARE(spy.count(), 0);
-    QVERIFY(m_filter.hiddenApps().isEmpty());
 }
 
 void TestAppFilterModel::unhideAppRemovesFromList()

@@ -34,18 +34,14 @@ class AppFilterModel : public FilterProxyModel
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Owned by the launcher controller")
+    // Only what QML reads or writes is a property; the launch state, the
+    // favourites, the defaults and the count are the controller's to set
+    // (review 2026-12-13, B6-DS).
     Q_PROPERTY(QString filterCategory READ filterCategory WRITE setFilterCategory NOTIFY filterCategoryChanged)
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY searchTextChanged)
-    Q_PROPERTY(int count READ count NOTIFY countChanged)
-    Q_PROPERTY(QStringList hiddenApps READ hiddenApps WRITE setHiddenApps NOTIFY hiddenAppsChanged)
-    Q_PROPERTY(QStringList favoriteApps READ favoriteApps WRITE setFavoriteApps NOTIFY favoriteAppsChanged)
-    Q_PROPERTY(QStringList recentApps READ recentApps WRITE setRecentApps NOTIFY recentAppsChanged)
     Q_PROPERTY(int sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
-    Q_PROPERTY(QVariantMap launchCounts READ launchCountsMap WRITE setLaunchCountsMap NOTIFY launchCountsChanged)
-    Q_PROPERTY(bool showFavoritesOnly READ showFavoritesOnly WRITE setShowFavoritesOnly NOTIFY showFavoritesOnlyChanged)
     Q_PROPERTY(bool sortFavoritesAlphabetically READ sortFavoritesAlphabetically WRITE setSortFavoritesAlphabetically NOTIFY sortFavoritesAlphabeticallyChanged)
     Q_PROPERTY(bool useSystemCategories READ useSystemCategories WRITE setUseSystemCategories NOTIFY useSystemCategoriesChanged)
-    Q_PROPERTY(QStringList defaultApps READ defaultApps WRITE setDefaultApps NOTIFY defaultAppsChanged)
     // Opt-in: surface hidden apps in search results so a deliberately
     // hidden tool can still be found by name. Default false — hidden
     // means hidden, including from search; on → search bypasses the
@@ -146,7 +142,6 @@ public:
     [[nodiscard]] Q_INVOKABLE QString categoryKey(const QString &category) const;
     [[nodiscard]] Q_INVOKABLE QString categoryForKey(const QString &key) const;
     [[nodiscard]] Q_INVOKABLE QVariantMap get(int proxyRow) const;
-    Q_INVOKABLE void hideApp(int proxyIndex);
     // Hide by storageId — needed for bulk hide where the proxy index of
     // earlier sids in the batch would shift as each hide invalidates the
     // filter. Idempotent: re-hiding an already-hidden sid is a no-op.
@@ -171,7 +166,6 @@ Q_SIGNALS:
     void defaultAppsChanged();
     void filterCategoryChanged();
     void searchTextChanged();
-    void countChanged();
     void hiddenAppsChanged();
     void favoriteAppsChanged();
     void recentAppsChanged();
