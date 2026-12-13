@@ -62,7 +62,8 @@ public:
 
     // Secondary actions for a KRunner row (e.g. calculator "Copy result").
     // Empty list for app rows or when the runner provides no actions.
-    // Each entry is {id, icon, text} so QML can populate a menu directly.
+    // Each entry is {id, icon, text, index}: index is KRunner's, the one
+    // runAction() takes (empty actions are left out of this list).
     [[nodiscard]] Q_INVOKABLE QVariantList runnerActions(int row) const;
 
 Q_SIGNALS:

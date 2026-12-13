@@ -436,7 +436,8 @@ Item {
                 icon.name: modelData.icon || ""
                 text: RichText.neutralize(modelData.text) // a runner's action label
                 onClicked: {
-                    contextMenu.runRunnerAction(contextMenu.popupRunnerSourceIndex, index)
+                    // KRunner's index, not this row's: empty actions are left out.
+                    contextMenu.runRunnerAction(contextMenu.popupRunnerSourceIndex, modelData.index)
                     runnerMenu.close()
                 }
             }
