@@ -91,6 +91,17 @@ TestCase {
         compare(s.runnerSourceModel.queryString, "t")
     }
 
+    // The extra-runner setting changed with text in the field (E2-DS).
+    function test_togglingTheRunnersFollowsAtOnce() {
+        var s = build({ useExtraRunners: true })
+        s.setText("fire")
+        compare(s.runnerSourceModel.queryString, "fire")
+        s.useExtraRunners = false
+        compare(s.runnerSourceModel.queryString, "")
+        s.useExtraRunners = true
+        compare(s.runnerSourceModel.queryString, "fire")
+    }
+
     function test_clearingStopsThePendingQuery() {
         var s = build({ useExtraRunners: true, runnerDebounceMs: 30 })
         s.setText("f")

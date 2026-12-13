@@ -49,6 +49,7 @@ TestCase {
         property bool showNewAppBadge: true
         property bool iconShadow: false
         property int iconSize: 64
+        property int recentAppsCount: 0
         property int hoverAnimation: 0
         property bool shakeOnOpen: false
         property int gridColumns: 6

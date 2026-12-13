@@ -27,6 +27,12 @@ QtObject {
     property var searchModel: null
     // "Use extra runners" (cfg.useExtraRunners).
     property bool useExtraRunners: false
+    // Toggled in the settings while text is in the field: the runner half
+    // follows now, not on the next keystroke (review 2026-12-13, E2-DS).
+    onUseExtraRunnersChanged: {
+        _runnerDebounce.stop()
+        _applyToRunner()
+    }
     property bool isPrefixMode: false
 
     // Short enough to feel live, long enough to collapse a fast-typed query
