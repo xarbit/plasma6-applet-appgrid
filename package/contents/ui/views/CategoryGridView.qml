@@ -211,6 +211,12 @@ ListView {
     Keys.onLeftPressed: event => keyNav.handleArrow(event)
     Keys.onRightPressed: event => keyNav.handleArrow(event)
     function _launchCurrent() {
+        // Only a cursor that is shown: a category picked in the bar moves it
+        // (for Down from the search field) with focus left in the field, and
+        // Enter there launched an app nothing marked (review 2026-12-13,
+        // F1-02). The All grid has no cursor until it is entered.
+        if (!activeFocus)
+            return
         if (recentIndex >= 0 && recentIndex < recentCount && appsModel)
             categoryGrid.host.launchRequested(categoryGrid.host.recentApps.storageIdAt(recentIndex))
         else if (appIndex >= 0 && appIndex < appCount)
