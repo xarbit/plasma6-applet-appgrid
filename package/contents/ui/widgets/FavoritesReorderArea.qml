@@ -24,6 +24,7 @@ import QtQuick
 import dev.xarbit.appgrid.models
 
 import "../controllers"
+import "../js/dragzone.js" as DragZone
 import "../js/favoriteid.js" as FavoriteId
 
 DropArea {
@@ -86,29 +87,10 @@ DropArea {
     function _dragZone(pos, targetIdx, sourceIdx) {
         const t = grid.itemAtIndex(targetIdx) as AppGridCell
         if (!t)
-            return 0
+            return DragZone.NEUTRAL
         const fr = t.foldRect
-        const fx = t.x + fr.x
-        const fy = t.y + fr.y
-        if (pos.x >= fx && pos.x <= fx + fr.width && pos.y >= fy && pos.y <= fy + fr.height)
-            return 1
-        if (sourceIdx < 0)
-            return 0
-        // Direction of travel, source → target, taken from the grid indices, not
-        // the source delegate's pixel centre: itemAtIndex(sourceIdx) can be null
-        // right after open (or once the source recycles mid-drag), and the old
-        // horizontal fallback then misread a vertical approach as a reorder —
-        // swapping instead of folding on the first drag (#200).
-        const cols = grid.effectiveColumns || 1
-        let dx = (targetIdx % cols) - (sourceIdx % cols)
-        let dy = Math.floor(targetIdx / cols) - Math.floor(sourceIdx / cols)
-        const len = Math.hypot(dx, dy) || 1
-        dx /= len
-        dy /= len
-        // Cursor offset from the icon centre projected onto the travel direction:
-        // past it (the far side) reorders, before it stays neutral.
-        const proj = (pos.x - (fx + fr.width / 2)) * dx + (pos.y - (fy + fr.height / 2)) * dy
-        return proj > 0 ? 2 : 0
+        return DragZone.zone(pos, { x: t.x + fr.x, y: t.y + fr.y, width: fr.width, height: fr.height },
+                             sourceIdx, targetIdx, grid.effectiveColumns)
     }
 
     // Arm the fold highlight for the candidate row (or clear it when @p index < 0).
