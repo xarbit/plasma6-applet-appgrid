@@ -198,12 +198,15 @@ jobs:
           # build/qml: the core's dev.xarbit.appgrid.models module (its
           # generated qmltypes), so the C++ models' types are known.
           qmllint="/usr/lib/qt6/bin/qmllint -I /usr/lib/qt6/qml -I build/qml"
+          # Every QML file, not the entry points alone: qmllint checks the files
+          # it is given, not the components they load. .qmllint.ini sets
+          # MaxWarnings=0, so any warning fails the build.
           for v in center panel; do
             d="build/lint-$v"
             rm -rf "$d"
             cp -r package/contents/ui "$d"
             cp package/variants/"$v"/main.qml "$d"/
-            $qmllint "$d"/main.qml "$d"/prefix/*.qml
+            find "$d" -name "*.qml" -print0 | xargs -0 $qmllint
           done
           # The daemon's window and settings window, staged the same way
           # (its qrc puts them beside contents/ui/*).
@@ -211,7 +214,7 @@ jobs:
           rm -rf "$d"
           cp -r package/contents/ui "$d"
           cp package/standalone/*.qml "$d"/
-          $qmllint "$d"/main.qml "$d"/ConfigWindow.qml
+          find "$d" -name "*.qml" -print0 | xargs -0 $qmllint
 
       - name: Lint PKGBUILD
         run: namcap PKGBUILD

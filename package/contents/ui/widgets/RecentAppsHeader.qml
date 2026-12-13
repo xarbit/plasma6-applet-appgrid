@@ -12,7 +12,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import dev.xarbit.appgrid.models
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
