@@ -5,6 +5,7 @@
 
 #include "standaloneclient.h"
 
+#include "appgrid_debug.h"
 #include "appgridconstants.h"
 #include "applauncher.h"
 #include "standaloneinterface.h"
@@ -80,7 +81,16 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     // D-Bus/systemd .service unit, then delivers the call — no explicit launch and
     // no single-instance race. The unit starts it with --daemon (it stays hidden),
     // and this queued method drives the window.
-    daemon.asyncCallWithArgumentList(dbusMethod, dbusArgs);
+    // A failed activation (a broken unit, a removed binary, a start past the
+    // unit's timeout) was dropped: the button did nothing, nothing said why.
+    // Logged, so the journal does (review 2026-12-13, Z7-GLM).
+    auto *activation = new QDBusPendingCallWatcher(daemon.asyncCallWithArgumentList(dbusMethod, dbusArgs), &m_context);
+    QObject::connect(activation, &QDBusPendingCallWatcher::finished, &m_context, [dbusMethod](QDBusPendingCallWatcher *call) {
+        call->deleteLater();
+        if (call->isError()) {
+            qCWarning(APPGRID) << "could not start the AppGrid daemon for" << dbusMethod << ":" << call->error().message();
+        }
+    });
 #else
     // No activation unit (e.g. the relocatable universal build): launch the binary
     // with the matching flags; it registers the service and acts on them on start.

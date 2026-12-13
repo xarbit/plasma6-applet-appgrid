@@ -32,8 +32,9 @@ RowLayout {
     signal leaveRequested()
     function closeMenus() { overflow.close() }
 
-    // User-defined custom actions (#196). Raw config StringList (one JSON object
-    // per entry); parsed/placed here so the host only forwards config + a runner.
+    // User-defined custom actions (#196): the config's list of action records
+    // (one KConfig group each on disk, [CustomHeaderActions][<id>]); placed
+    // here so the host only forwards config + a runner.
     property var customHeaderActions: []
     // Bridge exposing runCommand(cmd, shell) / runInTerminal(cmd, shell); null in
     // tests, in which case custom actions render but do nothing on click.

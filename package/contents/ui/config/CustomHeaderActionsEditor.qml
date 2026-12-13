@@ -5,7 +5,7 @@
     Editor for user-defined custom header actions (#196). One row per action:
     icon picker, label, command, "run in terminal" toggle, Bar/Menu/Off placement,
     and delete. A "+" button appends a blank terminal action. Emits `edited` with
-    the new StringList (one JSON object per entry) on any change.
+    the new list of action records on any change.
 
     The model is (re)seeded from `entries` only on load / `reloadToken` change so
     typing into a field doesn't round-trip back through config and clear the row
@@ -25,7 +25,7 @@ import "../js/customheaderactions.js" as CustomHeaderActions
 ColumnLayout {
     id: root
 
-    // Raw config StringList (one JSON object per entry).
+    // The config's list of action records (one KConfig group each on disk).
     property var entries: []
     // Bump to force a reload from `entries` (after revert / load-defaults).
     property int reloadToken: 0

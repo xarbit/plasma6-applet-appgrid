@@ -22,6 +22,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QStandardPaths>
+#include <QRegularExpression>
 #include <QTest>
 #include <QTimer>
 
@@ -138,6 +139,29 @@ private Q_SLOTS:
                                                            QStringLiteral("Quit"));
         QDBusConnection::sessionBus().call(quit);
         QTRY_VERIFY(!QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::Dbus::Service));
+    }
+
+    // No unit to start it (broken, removed by an upgrade): the failure is
+    // logged, not dropped (review 2026-12-13, Z7-GLM).
+    void aFailedActivationIsLogged()
+    {
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("needs a private bus: run through run-with-activities.sh");
+        }
+        // A unit whose binary is gone - it shadows an installed one, which
+        // would otherwise start the real daemon here.
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/dbus-1/services");
+        QDir().mkpath(dir);
+        QFile service(dir + QLatin1Char('/') + AppGrid::Dbus::Service + QStringLiteral(".service"));
+        QVERIFY(service.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        service.write(QStringLiteral("[D-BUS Service]\nName=%1\nExec=/nonexistent/appgrid --daemon\n").arg(AppGrid::Dbus::Service).toUtf8());
+        service.close();
+        QDBusConnection::sessionBus().interface()->call(QStringLiteral("ReloadConfig"));
+        QVERIFY(!QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::Dbus::Service));
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("could not start the AppGrid daemon")));
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("3"), AppGrid::Dbus::MethodToggle);
+        QTest::qWait(1500);
     }
 
     // A daemon of another build (an upgrade) is asked to quit; ours is started
