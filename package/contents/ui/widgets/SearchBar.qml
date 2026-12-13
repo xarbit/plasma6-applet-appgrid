@@ -83,6 +83,9 @@ RowLayout {
         placeholderText: i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * searchBar.fontScale
         background: Item {}
+        // Room for the clear button while it shows, so the text and the ghost
+        // completion stop before it (port of main d61e3bf).
+        rightPadding: clearButton.visible ? clearButton.width + Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing
         color: Kirigami.Theme.textColor
         placeholderTextColor: searchBar._dimTextColor
 
@@ -149,6 +152,7 @@ RowLayout {
         Accessible.searchEdit: true
 
         PlasmaComponents.ToolButton {
+            id: clearButton
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: textField.text.length > 0 && searchBar.clearButtonEnabled
