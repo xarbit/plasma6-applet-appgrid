@@ -369,7 +369,7 @@ void TestUnifiedSearch::runnerActionsUnwrapsAndSkipsEmpty()
     const KRunner::Action valid(QStringLiteral("act1"), QStringLiteral("icon1"), QStringLiteral("Do Thing"));
     const KRunner::Action empty; // id + text empty → dropped by the unwrap filter
     rich.setRows({
-        {QStringLiteral("calc"), {QVariant::fromValue(valid), QVariant::fromValue(empty)}},
+        {QStringLiteral("calc"), {QVariant::fromValue(empty), QVariant::fromValue(valid)}},
     });
     m_runnerFilter.setSourceModel(&rich);
     // Re-resolve the actions role: setRunnerModel cached it against the empty
@@ -385,6 +385,10 @@ void TestUnifiedSearch::runnerActionsUnwrapsAndSkipsEmpty()
     QCOMPARE(map.value(QStringLiteral("id")).toString(), QStringLiteral("act1"));
     QCOMPARE(map.value(QStringLiteral("icon")).toString(), QStringLiteral("icon1"));
     QCOMPARE(map.value(QStringLiteral("text")).toString(), QStringLiteral("Do Thing"));
+    // Its index is KRunner's - in the list with the empty one - which is what
+    // runAction() takes; the shown position (0) would run the empty one
+    // (review 2026-12-13, B1-GLM).
+    QCOMPARE(map.value(QStringLiteral("index")).toInt(), 1);
 
     // The count role mirrors the unwrap, also skipping the empty action.
     QCOMPARE(m_unified.data(m_unified.index(0, 0),

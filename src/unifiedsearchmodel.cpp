@@ -285,8 +285,8 @@ QVariantList UnifiedSearchModel::runnerActions(int row) const
     const auto rawList = rawRunnerActions(row);
     QVariantList result;
     result.reserve(rawList.size());
-    for (const auto &item : rawList) {
-        const auto action = item.value<KRunner::Action>();
+    for (int index = 0; index < rawList.size(); ++index) {
+        const auto action = rawList.at(index).value<KRunner::Action>();
         if (action.id().isEmpty() && action.text().isEmpty()) {
             continue;
         }
@@ -294,6 +294,9 @@ QVariantList UnifiedSearchModel::runnerActions(int row) const
         map[QStringLiteral("id")] = action.id();
         map[QStringLiteral("icon")] = action.iconSource();
         map[QStringLiteral("text")] = action.text();
+        // KRunner's own index, which runAction() takes: empty actions are
+        // skipped here, so the position in this list is not it.
+        map[QStringLiteral("index")] = index;
         result.append(map);
     }
     return result;

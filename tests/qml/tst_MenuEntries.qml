@@ -126,10 +126,11 @@ TestCase {
     }
 
     function test_runnerMenu() {
-        const actions = [{ text: "Copy", icon: "edit-copy" }, { text: "Open", icon: "" }]
+        // KRunner's indices: an empty action sat between them.
+        const actions = [{ text: "Copy", icon: "edit-copy", index: 0 }, { text: "Open", icon: "", index: 2 }]
         const rows = MenuEntries.runnerMenu({ canFavorite: true, isFavorite: false, actions: actions }, t)
         compare(shape(rows), "favorite --- runnerAction runnerAction")
-        compare(rows[3].arg, 1, "the runner action's index")
+        compare(rows[3].arg, 2, "KRunner's index, not the shown position")
         compare(shape(MenuEntries.runnerMenu({ canFavorite: true, isFavorite: true, actions: [] }, t)), "favorite")
         compare(shape(MenuEntries.runnerMenu({ canFavorite: false, isFavorite: false, actions: actions }, t)),
                 "runnerAction runnerAction")

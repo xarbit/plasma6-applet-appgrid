@@ -179,7 +179,8 @@ function emptyAreaMenu(t) {
 }
 
 // A KRunner result: favourite it (an app's), and the runner's own actions.
-// @p s: { canFavorite, isFavorite, actions: [{ text, icon }] }
+// @p s: { canFavorite, isFavorite, actions: [{ text, icon, index }] }; an
+// action's arg is its KRunner index, which runAction() takes.
 function runnerMenu(s, t) {
     const i18nd = t.i18nd
     const rows = []
@@ -189,7 +190,7 @@ function runnerMenu(s, t) {
         if (s.actions.length > 0)
             rows.push(separator())
     }
-    s.actions.forEach((a, index) => rows.push(action("runnerAction", plain(a.text), a.icon, { arg: index })))
+    s.actions.forEach(a => rows.push(action("runnerAction", plain(a.text), a.icon, { arg: a.index })))
     return rows
 }
 
