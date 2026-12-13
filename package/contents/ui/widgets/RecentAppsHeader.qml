@@ -45,6 +45,8 @@ Column {
     // Live selection dictionary the consumer's SelectionState owns —
     // delegates index into it by storageId to drive the selection halo.
     property var selectionSids: ({})
+    // The selected storage ids as a list (SelectionState.selectedSids).
+    property var multiSelectionSids: []
     property bool multiSelectActive: false
 
     // Parallel URL / icon lists for the current selection, used by the
@@ -102,11 +104,7 @@ Column {
                     dragSource: recentHeader.dragSource
                     selected: recentHeader.multiSelectActive
                               && !!recentHeader.selectionSids[recentDelegate.storageId]
-                    multiSelectionSids: selected
-                        ? Object.keys(recentHeader.selectionSids).filter(function(k) {
-                              return recentHeader.selectionSids[k]
-                          })
-                        : []
+                    multiSelectionSids: selected ? recentHeader.multiSelectionSids : []
                     multiSelectionUrls: selected ? recentHeader.multiSelectionUrls : []
                     multiSelectionIcons: selected ? recentHeader.multiSelectionIcons : []
                     onClicked: function(mouse) {

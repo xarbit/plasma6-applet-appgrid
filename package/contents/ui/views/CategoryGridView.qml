@@ -265,6 +265,7 @@ ListView {
         dragSource: categoryGrid.dragSource
         multiSelectActive: categoryGrid.multiSelectActive
         selectionSids: categoryGrid.selection.selectionSids
+        multiSelectionSids: categoryGrid.selection.selectedSids
         multiSelectionUrls: categoryGrid.selection.selectedDesktopFileUrls()
         multiSelectionIcons: categoryGrid.selection.selectedIconNames()
         onRecentLaunched: function(storageId) { categoryGrid.host.launchRequested(storageId) }

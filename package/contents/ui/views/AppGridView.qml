@@ -451,6 +451,7 @@ GridView {
         dragSource: gridView.dragSource
         multiSelectActive: gridView.multiSelectActive
         selectionSids: gridView.selection.selectionSids
+        multiSelectionSids: gridView.selection.selectedSids
         multiSelectionUrls: gridView.selection.selectedDesktopFileUrls()
         multiSelectionIcons: gridView.selection.selectedIconNames()
         onRecentLaunched: function(storageId) { gridView.host.launchRequested(storageId) }

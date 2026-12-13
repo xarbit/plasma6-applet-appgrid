@@ -51,10 +51,18 @@ Item {
         return sid && selectionSids[sid] === true
     }
 
-    function sidList() {
-        var arr = []
-        for (let k in selectionSids) if (selectionSids[k]) arr.push(k)
+    // The selected storage ids, worked out once per selection change (a
+    // binding caches; every selected cell and the recents row read this
+    // rather than walking selectionSids themselves - k cells x k entries per
+    // click, before).
+    readonly property var selectedSids: {
+        const arr = []
+        for (const k in selectionSids) if (selectionSids[k]) arr.push(k)
         return arr
+    }
+
+    function sidList() {
+        return selectedSids.slice()
     }
 
     // Direct sid toggle — used when the caller already has a storageId

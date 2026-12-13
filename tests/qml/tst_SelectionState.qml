@@ -58,6 +58,21 @@ TestCase {
         compare(list, ["app1.desktop", "app3.desktop"])
     }
 
+    // selectedSids follows every change, and sidList() is a copy a caller
+    // may change without touching it.
+    function test_selectedSidsFollowsTheSelection() {
+        var s = makeSelection(4)
+        compare(s.selectedSids.length, 0)
+        s.toggleAt(1)
+        compare(s.selectedSids, ["app1.desktop"])
+        s.toggleAt(3)
+        compare(s.selectedSids.length, 2)
+        s.sidList().push("x.desktop")
+        compare(s.selectedSids.length, 2)
+        s.toggleAt(1)
+        compare(s.selectedSids, ["app3.desktop"])
+    }
+
     // Direct sid toggle with anchorIdx -1 adds the sid but leaves the anchor
     // where the last indexed toggle put it (the right-click "add to selection"
     // path, which has no grid index).
