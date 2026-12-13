@@ -14,11 +14,26 @@
 #include <QDBusConnectionInterface>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QDBusServiceWatcher>
+#include <QTimer>
 
 #include <utility>
 
+#ifdef APPGRID_DBUS_ACTIVATION
+namespace
+{
+// How long a stale daemon gets to let go of the bus name after Quit before
+// ours is launched over it with --replace.
+constexpr int kReplaceTimeoutMs = 3000;
+}
+#endif
+
 void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &launchArgs, const QVariantList &dbusArgs)
 {
+    if (m_replacing) {
+        m_afterReplace.append(Request{dbusMethod, launchArgs, dbusArgs});
+        return;
+    }
     auto bus = QDBusConnection::sessionBus();
     const bool running = bus.interface() && bus.interface()->isServiceRegistered(AppGrid::Dbus::Service);
     StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus);
@@ -48,13 +63,12 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
             m_versionChecked = true;
             m_versionPending = false;
             const QList<Request> waiting = std::exchange(m_waiting, {});
+            if (m_stale) {
+                replace(waiting);
+                return;
+            }
             for (const Request &queued : waiting) {
                 dispatch(queued);
-                if (!m_versionChecked) {
-                    // A stale daemon was just replaced; the rest would only
-                    // replace it again.
-                    break;
-                }
             }
         });
         return;
@@ -76,19 +90,68 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
 
 void StandaloneClient::dispatch(const Request &request)
 {
-    StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
-    if (!m_stale) {
-        // Current daemon - invoke the requested method on it (with any args).
-        daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs);
+    if (m_stale) {
+        replace({request});
         return;
     }
-    // Stale: ask it to quit, then relaunch our build with --replace (it polls
-    // for the freed bus name and takes over). Re-validate it next time.
-    daemon.Quit();
+    // Current daemon - invoke the requested method on it (with any args).
+    StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
+    daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs);
+}
+
+void StandaloneClient::replace(const QList<Request> &requests)
+{
+    if (requests.isEmpty()) {
+        return;
+    }
+    auto bus = QDBusConnection::sessionBus();
+    StandaloneInterface(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus).Quit();
+    // The new daemon is checked again on the next request.
     m_versionChecked = false;
-    QStringList args = request.launchArgs;
-    args << AppGrid::Standalone::FlagReplace;
-    AppLauncher::start(new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, args));
+    m_stale = false;
+    m_replacing = true;
+    m_afterReplace = requests;
+
+    // Requests made meanwhile are delivered to the new daemon too; the first
+    // one's launch flags start it where it has to be launched.
+    const auto launch = [this]() {
+        m_replacing = false;
+        const QList<Request> pending = std::exchange(m_afterReplace, {});
+        QStringList args = pending.first().launchArgs;
+        args << AppGrid::Standalone::FlagReplace;
+        AppLauncher::start(new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, args));
+    };
+#ifdef APPGRID_DBUS_ACTIVATION
+    // Once the old daemon has let go of the name, a call to it starts ours
+    // through the activation unit - in the session's slice, like any other
+    // start - and is delivered to it.
+    auto *watcher = new QDBusServiceWatcher(AppGrid::Dbus::Service, bus, QDBusServiceWatcher::WatchForUnregistration, &m_context);
+    auto *timeout = new QTimer(&m_context);
+    timeout->setSingleShot(true);
+    const auto finish = [watcher, timeout]() {
+        watcher->deleteLater();
+        timeout->deleteLater();
+    };
+    QObject::connect(watcher, &QDBusServiceWatcher::serviceUnregistered, &m_context, [this, finish]() {
+        finish();
+        m_replacing = false;
+        const QList<Request> pending = std::exchange(m_afterReplace, {});
+        StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
+        for (const Request &request : pending) {
+            daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs);
+        }
+    });
+    // A daemon that does not quit: launch ours over it.
+    QObject::connect(timeout, &QTimer::timeout, &m_context, [launch, finish]() {
+        finish();
+        launch();
+    });
+    timeout->start(kReplaceTimeoutMs);
+#else
+    // No activation unit: launch ours with --replace (it polls for the freed
+    // bus name and takes over).
+    launch();
+#endif
 }
 
 QStringList StandaloneClient::ownerLaunchArgs(const QString &plasmoidId, const QStringList &extraFlags)

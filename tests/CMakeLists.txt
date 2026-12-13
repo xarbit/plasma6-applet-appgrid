@@ -91,6 +91,9 @@ endif()
 # The plasmoid's way to the daemon must never wait on it (D2): a fake daemon
 # on a private bus.
 ecm_add_test(test_standaloneclient.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
+if(APPGRID_DBUS_ACTIVATION)
+    target_compile_definitions(test_standaloneclient PRIVATE APPGRID_DBUS_ACTIVATION)
+endif()
 if(DBUS_RUN_SESSION)
     add_test(NAME test_standaloneclient_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standaloneclient>)
 endif()

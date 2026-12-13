@@ -56,7 +56,7 @@ SPDX-License-Identifier = "GPL-2.0-or-later"
 # The daemon's desktop entries, D-Bus/systemd units and kconfig_compiler
 # input: small data files installed as they are.
 [[annotations]]
-path = ["dev.xarbit.appgrid.desktop", "dev.xarbit.appgrid.autostart.desktop", "dev.xarbit.appgrid.kglobalaccel.desktop", "appgrid.service.in", "dev.xarbit.appgrid.service.in", "src/standalone/appgridconfig.kcfgc"]
+path = ["dev.xarbit.appgrid.desktop", "dev.xarbit.appgrid.autostart.desktop.in", "dev.xarbit.appgrid.kglobalaccel.desktop", "appgrid.service.in", "dev.xarbit.appgrid.service.in", "src/standalone/appgridconfig.kcfgc"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 AppGrid Contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"

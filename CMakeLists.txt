@@ -355,6 +355,12 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/standalone/appgridconfig.kcfgc
 # registration, which do not inherit a target's property - must be PIC.
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 add_library(appgrid_core STATIC ${APPGRID_COMMON_SOURCES})
+# StandaloneClient (in the core) starts the daemon by D-Bus activation where
+# the units are installed - so it runs through appgrid.service, in the
+# session's slice - and launches the binary only where they are not.
+if(APPGRID_DBUS_ACTIVATION)
+    target_compile_definitions(appgrid_core PRIVATE APPGRID_DBUS_ACTIVATION)
+endif()
 kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconfig.kcfgc)
 # The models QML reads (dev.xarbit.appgrid.models) are registered at runtime
 # by AppGridQml::registerTypes() (qmltypes.cpp). Their QML_ELEMENT declarations
@@ -417,9 +423,6 @@ function(appgrid_add_compiled_applet)
     set_target_properties(${A_TARGET} PROPERTIES PREFIX ""
         LIBRARY_OUTPUT_DIRECTORY "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/plasma/applets")
     target_link_libraries(${A_TARGET} PRIVATE appgrid_core)
-    if(APPGRID_DBUS_ACTIVATION)
-        target_compile_definitions(${A_TARGET} PRIVATE APPGRID_DBUS_ACTIVATION)
-    endif()
     appgrid_strict_warnings(${A_TARGET})
 
     # qrc prefix mirrors Applet::qrcPath(): the pluginId (= the .so/target name)
@@ -581,7 +584,18 @@ install(FILES dev.xarbit.appgrid.kglobalaccel.desktop
 # instant instead of a cold start. Shipped enabled; users toggle it in System
 # Settings → Autostart. An XDG autostart entry (not a systemd target hook) so it
 # also covers the universal build, where D-Bus activation is compiled out.
-install(FILES dev.xarbit.appgrid.autostart.desktop
+# Where the activation units are installed it starts the daemon through them,
+# with a D-Bus call to its name (dbus-send, part of D-Bus itself), so it runs in
+# appgrid.service like every other start - in the session's slice, keeping its
+# share of the CPU under load. Without them (universal) it starts the binary.
+if(APPGRID_DBUS_ACTIVATION)
+    set(APPGRID_AUTOSTART_EXEC "dbus-send --session --print-reply --dest=${APPGRID_APP_ID} /Standalone org.freedesktop.DBus.Peer.Ping")
+else()
+    set(APPGRID_AUTOSTART_EXEC "appgrid --daemon")
+endif()
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dev.xarbit.appgrid.autostart.desktop.in
+               ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop @ONLY)
+install(FILES ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop
         DESTINATION ${KDE_INSTALL_SYSCONFDIR}/xdg/autostart)
 
 # --- Tests ---

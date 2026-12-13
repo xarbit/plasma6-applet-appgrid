@@ -4,17 +4,24 @@
 
     StandaloneClient runs in plasmashell: reaching the daemon must never make
     it wait. A fake daemon on a private bus answers Version slowly; trigger()
-    returns at once, and the calls arrive afterwards, in order. Runs only
-    through run-with-activities.sh (a private bus).
+    returns at once, and the calls arrive afterwards, in order. A daemon of
+    another build is asked to quit, and ours is started by D-Bus activation -
+    through the unit, in the session's slice - not launched directly: this
+    binary, run with --fake-daemon, is what the activation file starts. Runs
+    only through run-with-activities.sh (a private bus).
 */
 
 #include "appgridconstants.h"
 #include "standaloneclient.h"
 
+#include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
+#include <QDir>
 #include <QElapsedTimer>
+#include <QFile>
+#include <QStandardPaths>
 #include <QTest>
 #include <QTimer>
 
@@ -26,25 +33,50 @@ class FakeDaemon : public QObject
 public:
     QStringList calls;
     int versionDelayMs = 500;
+    QString version = QString::fromLatin1(APPGRID_VERSION);
+    // The connection it is registered on (for delayed replies and Quit).
+    QString connection = QStringLiteral("fake-daemon");
+    // Where an activated daemon reports what it was called with.
+    QString callsFile;
 
 public Q_SLOTS:
     QString Version(const QDBusMessage &message)
     {
         // Answer late, as a busy or hung daemon does.
         message.setDelayedReply(true);
-        const QDBusMessage reply = message.createReply(QString::fromLatin1(APPGRID_VERSION));
-        QTimer::singleShot(versionDelayMs, this, [reply] {
-            QDBusConnection(QStringLiteral("fake-daemon")).send(reply);
+        const QDBusMessage reply = message.createReply(version);
+        const QString name = connection;
+        QTimer::singleShot(versionDelayMs, this, [reply, name] {
+            QDBusConnection(name).send(reply);
         });
         return {};
     }
     void ToggleFor(const QString &plasmoidId)
     {
-        calls.append(QStringLiteral("ToggleFor ") + plasmoidId);
+        record(QStringLiteral("ToggleFor ") + plasmoidId);
     }
     void ConfigureFor(const QString &plasmoidId)
     {
-        calls.append(QStringLiteral("ConfigureFor ") + plasmoidId);
+        record(QStringLiteral("ConfigureFor ") + plasmoidId);
+    }
+    void Quit()
+    {
+        record(QStringLiteral("Quit"));
+        QDBusConnection bus(connection);
+        bus.unregisterObject(AppGrid::Dbus::Path);
+        bus.unregisterService(AppGrid::Dbus::Service);
+    }
+
+private:
+    void record(const QString &call)
+    {
+        calls.append(call);
+        if (!callsFile.isEmpty()) {
+            QFile file(callsFile);
+            if (file.open(QIODevice::Append)) {
+                file.write(call.toUtf8() + '\n');
+            }
+        }
     }
 };
 
@@ -58,6 +90,10 @@ private Q_SLOTS:
         if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
             QSKIP("claims the daemon's bus name: run through run-with-activities.sh (private bus)");
         }
+    }
+
+    void triggerNeverWaitsOnTheDaemon()
+    {
         // The daemon on a connection of its own, so its replies travel the bus
         // like a separate process's would.
         auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("fake-daemon"));
@@ -65,10 +101,7 @@ private Q_SLOTS:
         QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &m_daemon, QDBusConnection::ExportAllSlots));
         QVERIFY(bus.registerService(AppGrid::Dbus::Service));
         QTRY_VERIFY(QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::Dbus::Service));
-    }
 
-    void triggerNeverWaitsOnTheDaemon()
-    {
         StandaloneClient client;
         QElapsedTimer timer;
         timer.start();
@@ -83,11 +116,102 @@ private Q_SLOTS:
         client.triggerAsOwner(QStringLiteral("9"), AppGrid::Dbus::MethodToggle);
         QTRY_COMPARE(m_daemon.calls.size(), 3);
         QCOMPARE(m_daemon.calls.last(), QStringLiteral("ToggleFor 9"));
+
+        bus.unregisterObject(AppGrid::Dbus::Path);
+        bus.unregisterService(AppGrid::Dbus::Service);
+        QTRY_VERIFY(!QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::Dbus::Service));
     }
 
+#ifdef APPGRID_DBUS_ACTIVATION
+    // No daemon running: the call itself starts it, by activation - through
+    // the unit, in the session's slice - and is delivered to it.
+    void startsTheDaemonThroughActivation()
+    {
+        const QString callsFile = writeActivationFile();
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("5"), AppGrid::Dbus::MethodToggle);
+        QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 5"), 5000);
+        // Let it go, for the next test.
+        QDBusMessage quit = QDBusMessage::createMethodCall(AppGrid::Dbus::Service,
+                                                           AppGrid::Dbus::Path,
+                                                           QStringLiteral("dev.xarbit.appgrid.Standalone"),
+                                                           QStringLiteral("Quit"));
+        QDBusConnection::sessionBus().call(quit);
+        QTRY_VERIFY(!QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::Dbus::Service));
+    }
+
+    // A daemon of another build (an upgrade) is asked to quit; ours is started
+    // by activation, as every start is, and gets the call - never launched
+    // directly, which would put it outside the unit (and its slice).
+    void staleDaemonIsReplacedThroughActivation()
+    {
+        const QString callsFile = writeActivationFile();
+
+        // The stale daemon, answering at once with another version.
+        FakeDaemon stale;
+        stale.version = QStringLiteral("0.0.0-stale");
+        stale.versionDelayMs = 0;
+        stale.connection = QStringLiteral("stale-daemon");
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, stale.connection);
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &stale, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("7"), AppGrid::Dbus::MethodToggle);
+        QTRY_VERIFY_WITH_TIMEOUT(stale.calls.contains(QStringLiteral("Quit")), 5000);
+        // The activated daemon got the call.
+        QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 7"), 5000);
+        QVERIFY(!stale.calls.contains(QStringLiteral("ToggleFor 7")));
+    }
+#endif
+
 private:
+    // What the bus starts for the name: this binary, as the daemon. Returns
+    // the file it reports its calls to (fresh).
+    static QString writeActivationFile()
+    {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/dbus-1/services");
+        QDir().mkpath(dir);
+        const QString callsFile = dir + QStringLiteral("/../activated-calls.txt");
+        QFile::remove(callsFile);
+        QFile service(dir + QLatin1Char('/') + AppGrid::Dbus::Service + QStringLiteral(".service"));
+        if (service.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            service.write(QStringLiteral("[D-BUS Service]\nName=%1\nExec=%2 --fake-daemon %3\n")
+                              .arg(AppGrid::Dbus::Service, QCoreApplication::applicationFilePath(), callsFile)
+                              .toUtf8());
+        }
+        service.close();
+        QDBusConnection::sessionBus().interface()->call(QStringLiteral("ReloadConfig"));
+        return callsFile;
+    }
+
+    static bool calledWith(const QString &callsFile, const QByteArray &call)
+    {
+        QFile file(callsFile);
+        return file.open(QIODevice::ReadOnly) && file.readAll().contains(call);
+    }
+
     FakeDaemon m_daemon;
 };
 
-QTEST_GUILESS_MAIN(TestStandaloneClient)
+// Run with --fake-daemon <calls file>: the daemon the bus activates in
+// staleDaemonIsReplacedThroughActivation(), reporting its calls to the file.
+int main(int argc, char **argv)
+{
+    QCoreApplication app(argc, argv);
+    const QStringList args = app.arguments();
+    if (args.size() >= 3 && args.at(1) == QLatin1String("--fake-daemon")) {
+        FakeDaemon daemon;
+        daemon.versionDelayMs = 0;
+        daemon.callsFile = args.at(2);
+        daemon.connection = QStringLiteral("activated");
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, daemon.connection);
+        bus.registerObject(AppGrid::Dbus::Path, &daemon, QDBusConnection::ExportAllSlots);
+        bus.registerService(AppGrid::Dbus::Service);
+        QTimer::singleShot(10000, &app, &QCoreApplication::quit);
+        return app.exec();
+    }
+    TestStandaloneClient test;
+    return QTest::qExec(&test, argc, argv);
+}
 #include "test_standaloneclient.moc"
