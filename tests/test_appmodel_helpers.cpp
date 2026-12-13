@@ -69,6 +69,10 @@ void TestAppModelHelpers::detectsAppImageCaseInsensitive()
              QStringLiteral("AppImage"));
     QCOMPARE(AppModel::detectInstallSource(QStringLiteral("/home/u/Apps/foo.appimage"), {}),
              QStringLiteral("AppImage"));
+    // Quoted, behind env; and AppImageLauncher itself is a system app.
+    QCOMPARE(AppModel::detectInstallSource(QStringLiteral("env X=1 \"/home/u/Apps/Foo.AppImage\" %U"), {}), QStringLiteral("AppImage"));
+    QCOMPARE(AppModel::detectInstallSource(QStringLiteral("/usr/bin/appimagelauncherd"), QStringLiteral("/usr/share/applications/appimagelauncherd.desktop")),
+             QStringLiteral("System"));
 }
 
 void TestAppModelHelpers::detectsWebAppFromAppFlag()

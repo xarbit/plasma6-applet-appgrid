@@ -166,8 +166,17 @@ QString AppModel::detectInstallSource(const QString &exec, const QString &entryP
     if (entryPath.contains(QLatin1String("/snapd/desktop/")) || exec.contains(QLatin1String("/snap/"))) {
         return QStringLiteral("Snap");
     }
-    if (exec.contains(QLatin1String("appimage"), Qt::CaseInsensitive)) {
-        return QStringLiteral("AppImage");
+    // An AppImage runs a file named *.AppImage; "appimage" anywhere in the
+    // line also took AppImageLauncher itself (port of main 4ee554e).
+    const QStringList words = exec.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    for (const QString &word : words) {
+        QString file = word;
+        if (file.size() > 1 && (file.startsWith(QLatin1Char('"')) || file.startsWith(QLatin1Char('\'')))) {
+            file = file.mid(1, file.size() - 2);
+        }
+        if (file.endsWith(QLatin1String(".appimage"), Qt::CaseInsensitive)) {
+            return QStringLiteral("AppImage");
+        }
     }
     return QStringLiteral("System");
 }
