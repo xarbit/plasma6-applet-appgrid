@@ -12,6 +12,8 @@
                 itself directly — no per-icon offscreen render pass.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami

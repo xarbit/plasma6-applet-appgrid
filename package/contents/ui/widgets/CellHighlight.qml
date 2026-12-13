@@ -14,6 +14,8 @@
                      makes or joins a folder (#18).
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import org.kde.kirigami as Kirigami
 

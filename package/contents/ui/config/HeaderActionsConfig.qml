@@ -7,6 +7,8 @@
     Emits `edited` with the new "id:placement" StringList on any change.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2

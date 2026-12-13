@@ -5,12 +5,15 @@
     Reusable app icon delegate with configurable hover animation.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
+import "../iconanims"
 import "../js/constants.js" as Const
 import "../js/richtext.js" as RichText
 
@@ -90,10 +93,11 @@ Item {
         source: root.cellStyle.hoverAnimation > 0 && root.cellStyle.hoverAnimation < root.iconAnimFiles.length
                 ? root.iconAnimFiles[root.cellStyle.hoverAnimation] : ""
         onLoaded: {
-            item.target = delegateIcon
             // All icon animations share the IconAnimBase contract; only Grow
             // reacts to hovered, the rest ignore it.
-            item.hovered = Qt.binding(function() { return delegateMouse.containsMouse })
+            const anim = item as IconAnimBase
+            anim.target = delegateIcon
+            anim.hovered = Qt.binding(function() { return delegateMouse.containsMouse })
         }
     }
 
@@ -106,7 +110,7 @@ Item {
         if (root.cellStyle.hoverAnimation === Const.HoverAnimation.Shuffle) {
             shuffleRequested()
         } else if (iconAnimLoader.item) {
-            iconAnimLoader.item.start()
+            (iconAnimLoader.item as IconAnimBase).start()
         }
     }
 
@@ -257,7 +261,7 @@ Item {
                 // Scale the badge with the size preset, but steeper than the
                 // labels (fontScale squared): Large stays full size, Medium and
                 // Small shrink more so the pill never crowds a small icon.
-                onLoaded: item.fontScale = Qt.binding(() => root.cellStyle.fontScale * root.cellStyle.fontScale)
+                onLoaded: (item as NewAppBadge).fontScale = Qt.binding(() => root.cellStyle.fontScale * root.cellStyle.fontScale)
             }
 
         }

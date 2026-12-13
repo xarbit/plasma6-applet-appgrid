@@ -9,6 +9,8 @@
     tabs, their look and the hover handling.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -100,7 +102,7 @@ Item {
     function hoveredCategory() {
         const names = bar.categoryList
         for (let i = 0; i < catRepeater.count && i < names.length; i++) {
-            const it = catRepeater.itemAt(i)
+            const it = catRepeater.itemAt(i) as CategoryTabButton
             if (it && it.hovered)
                 return names[i]
         }

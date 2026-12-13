@@ -7,6 +7,8 @@
     calculator's "Copy result").
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import "../js/richtext.js" as RichText
 

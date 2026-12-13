@@ -9,6 +9,8 @@
     grouping (issue #18). Emits clicked(); opening is the caller's concern.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 
@@ -116,12 +118,14 @@ Item {
                 Repeater {
                     model: 4
                     Kirigami.Icon {
+                        id: memberIcon
+                        required property int index
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         // var, not string: a member's icon may be a QIcon
                         // (a favourited KCM resolved from KAStats), not a name.
-                        readonly property var _icon: index < root.memberIcons.length
-                                                     ? root.memberIcons[index] : ""
+                        readonly property var _icon: memberIcon.index < root.memberIcons.length
+                                                     ? root.memberIcons[memberIcon.index] : ""
                         source: _icon
                         visible: !!_icon
                     }

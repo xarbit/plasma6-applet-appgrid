@@ -6,6 +6,8 @@
     When categories overflow, the bar becomes scrollable with directional arrow buttons.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -140,7 +142,7 @@ RowLayout {
 
     MnemonicResolver {
         id: mnemonicResolver
-        names: [allTab].concat(categoryList).concat([favoritesTab])
+        names: [categoryBar.allTab].concat(categoryBar.categoryList).concat([categoryBar.favoritesTab])
         labelOf: categoryBar.tabLabel
     }
 

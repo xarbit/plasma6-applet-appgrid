@@ -12,6 +12,8 @@
     here it lives inline so the same body works for the daemon window too.)
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts

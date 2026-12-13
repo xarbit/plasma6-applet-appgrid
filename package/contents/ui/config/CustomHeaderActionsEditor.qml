@@ -13,6 +13,8 @@
     serialize, so a half-typed action never persists or shows in the header.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2

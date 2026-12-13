@@ -7,6 +7,8 @@
     (CustomHeaderActionsEditor) so the placement vocabulary lives in one place.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2

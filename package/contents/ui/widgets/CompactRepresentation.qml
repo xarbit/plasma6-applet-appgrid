@@ -8,6 +8,8 @@
     the centre variant's hover preload, gated by preloadOnHover.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 
@@ -93,7 +95,7 @@ Item {
             id: buttonIcon
 
             Layout.fillHeight: true
-            Layout.preferredWidth: shouldHaveLabel
+            Layout.preferredWidth: root.shouldHaveLabel
                 ? Math.min(root.height, Kirigami.Units.iconSizes.huge)
                 : root.width
 

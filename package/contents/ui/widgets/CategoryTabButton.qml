@@ -7,6 +7,8 @@
     system categories mode, and arms open-on-hover.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 
@@ -36,9 +38,9 @@ PlasmaComponents.ToolButton {
     text: ""
     contentItem: CategoryTabContent {
         bar: root.bar
-        label: modelData
+        label: root.modelData
         iconSource: root.bar.appsModel
-            ? root.bar.appsModel.categoryIcon(modelData) : ""
+            ? root.bar.appsModel.categoryIcon(root.modelData) : ""
     }
     checked: !root.bar.hover.wheelScrolling
              && !root.bar.favoritesActive

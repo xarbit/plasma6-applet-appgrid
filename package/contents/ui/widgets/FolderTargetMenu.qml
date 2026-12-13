@@ -8,6 +8,8 @@
     do with the chosen folder (#18).
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import org.kde.plasma.components as PlasmaComponents

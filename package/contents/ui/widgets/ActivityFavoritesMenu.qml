@@ -13,6 +13,8 @@
     without rebuilding the menu (rebuilding it on every open corrupted it).
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import org.kde.plasma.components as PlasmaComponents

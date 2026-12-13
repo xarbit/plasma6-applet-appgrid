@@ -9,6 +9,8 @@
     of these passed and each of its requests forwarded by hand.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import dev.xarbit.appgrid.models
 
