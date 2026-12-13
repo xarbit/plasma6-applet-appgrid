@@ -328,10 +328,10 @@ void AppModel::loadApplications()
     }
 }
 
-void AppModel::launch(int index)
+bool AppModel::launch(int index)
 {
     if (index < 0 || index >= m_apps.size()) {
-        return;
+        return false;
     }
 
     const auto &app = m_apps[index];
@@ -345,7 +345,7 @@ void AppModel::launch(int index)
     }
     if (!service) {
         qWarning() << "AppGrid: no service found to launch" << app.storageId << app.desktopFile;
-        return;
+        return false;
     }
 
     auto *job = new KIO::ApplicationLauncherJob(service);
@@ -359,6 +359,7 @@ void AppModel::launch(int index)
         }
     });
     job->start();
+    return true;
 }
 
 QStringList AppModel::categories() const

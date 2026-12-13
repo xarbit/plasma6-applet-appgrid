@@ -106,8 +106,10 @@ public:
     [[nodiscard]] bool useSystemCategories() const;
     void setUseSystemCategories(bool enabled);
 
-    Q_INVOKABLE void launch(int proxyIndex);
-    Q_INVOKABLE void launchByStorageId(const QString &storageId);
+    // False when nothing could be started: the launcher then stays open
+    // (port of main e57796f).
+    Q_INVOKABLE bool launch(int proxyIndex);
+    Q_INVOKABLE bool launchByStorageId(const QString &storageId);
     // Bookkeeping side of launch: prepend to recents (capped), bump
     // launch count, add to known. Public so tests can exercise it
     // without triggering KIO::ApplicationLauncherJob.

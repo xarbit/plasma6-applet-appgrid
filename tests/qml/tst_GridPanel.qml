@@ -125,7 +125,7 @@ TestCase {
         function markAllKnown() {}
         function reloadDefaultApps() {}
         function launch(i) {}
-        function launchByStorageId(sid) { appsModelStub.launchedSids.push(sid) }
+        function launchByStorageId(sid) { appsModelStub.launchedSids.push(sid); return sid !== "gone" }
     }
 
     QtObject {
@@ -247,6 +247,19 @@ TestCase {
         bar.field.text = ""
         p.destroy()
         configStub.showCategoryBar = false
+    }
+
+    // An id that starts nothing (the app was removed) keeps the launcher open
+    // (port of main e57796f).
+    function test_aLaunchOfNothingDoesNotClose() {
+        var p = make()
+        var closes = 0
+        p.launchCloseRequested.connect(function() { closes++ })
+        p.launchAppByStorageId("gone")
+        compare(closes, 0)
+        p.launchAppByStorageId("kate")
+        compare(closes, 1)
+        p.destroy()
     }
 
     // The extra-runner setting turned on with text in the field: the runners

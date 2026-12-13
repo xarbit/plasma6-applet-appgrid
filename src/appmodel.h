@@ -62,7 +62,9 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    Q_INVOKABLE void launch(int index);
+    /** Start the app at @p index; false when nothing could be started (no
+     *  row, no service - an app removed since the row was built). */
+    Q_INVOKABLE bool launch(int index);
     [[nodiscard]] Q_INVOKABLE QStringList categories() const;
     [[nodiscard]] Q_INVOKABLE QString categoryMenuPath(const QString &category) const;
     [[nodiscard]] Q_INVOKABLE QString categoryIcon(const QString &category) const;

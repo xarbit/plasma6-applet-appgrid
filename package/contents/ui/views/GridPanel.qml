@@ -548,10 +548,11 @@ Kirigami.ShadowedRectangle {
     // the notify/launch pair (notifyAppLaunched is the one-way broadcast
     // that lets other Plasma launchers count AppGrid as a contributing
     // source — we don't read this data back).
+    // False when nothing started (port of main e57796f).
     function _launchOneBySid(sid) {
-        if (!sid) return
+        if (!sid) return false
         panel.plasmoidBridge.notifyAppLaunched(sid)
-        appsModel.launchByStorageId(sid)
+        return appsModel.launchByStorageId(sid) !== false
     }
 
     function launchApp(index) {
@@ -559,15 +560,17 @@ Kirigami.ShadowedRectangle {
             return
         const sid = appsModel.get(index).storageId
         if (sid) panel.plasmoidBridge.notifyAppLaunched(sid)
-        appsModel.launch(index)
-        launchCloseRequested()
+        // An app removed since its row was built starts nothing: stay open
+        // rather than close on nothing (port of main e57796f).
+        if (appsModel.launch(index) !== false)
+            launchCloseRequested()
     }
 
     function launchAppByStorageId(sid) {
         if (!appsModel || !sid)
             return
-        _launchOneBySid(sid)
-        launchCloseRequested()
+        if (_launchOneBySid(sid))
+            launchCloseRequested()
     }
 
     // Eat clicks so they don't pass through the panel

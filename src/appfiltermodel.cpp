@@ -1009,7 +1009,7 @@ void AppFilterModel::recordRecentLaunch(const QString &storageId)
     Q_EMIT recentAppsChanged();
 }
 
-void AppFilterModel::launch(int proxyIndex)
+bool AppFilterModel::launch(int proxyIndex)
 {
     const auto idx = index(proxyIndex, 0);
     const auto sid = idx.data(AppModel::StorageIdRole).toString();
@@ -1022,23 +1022,21 @@ void AppFilterModel::launch(int proxyIndex)
     const int sourceRow = mapToSource(idx).row();
     recordRecentLaunch(sid);
 
-    if (auto *model = qobject_cast<AppModel *>(sourceModel())) {
-        model->launch(sourceRow);
-    }
+    auto *model = qobject_cast<AppModel *>(sourceModel());
+    return model && model->launch(sourceRow);
 }
 
-void AppFilterModel::launchByStorageId(const QString &storageId)
+bool AppFilterModel::launchByStorageId(const QString &storageId)
 {
     if (storageId.isEmpty()) {
-        return;
+        return false;
     }
     ensureStorageIdCache();
     const int row = m_storageIdToSourceRow.value(storageId, -1);
     if (row < 0) {
-        return;
+        return false;
     }
     recordRecentLaunch(storageId);
-    if (auto *model = qobject_cast<AppModel *>(sourceModel())) {
-        model->launch(row);
-    }
+    auto *model = qobject_cast<AppModel *>(sourceModel());
+    return model && model->launch(row);
 }
