@@ -40,16 +40,11 @@ namespace
 {
 // PackageKit registers a D-Bus-activated system service; the service file is
 // the reliable "installed" signal — the daemon lives in libexec and the CLI
-// may be absent. Standard freedesktop location, with a source-install fallback.
+// may be absent. Looked up in the XDG data dirs, not two hard-coded prefixes
+// (NixOS and others put it elsewhere; port of main 4ee554e).
 bool packageKitServicePresent()
 {
-    static const QLatin1String bases[] = {QLatin1String("/usr/share"), QLatin1String("/usr/local/share")};
-    for (const auto &base : bases) {
-        if (QFileInfo::exists(base + QLatin1String("/dbus-1/system-services/org.freedesktop.PackageKit.service"))) {
-            return true;
-        }
-    }
-    return false;
+    return !QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("dbus-1/system-services/org.freedesktop.PackageKit.service")).isEmpty();
 }
 }
 
