@@ -7,6 +7,7 @@
 
 #include "appactionid.h"
 #include "appurl.h"
+#include "frecencyscoring.h"
 
 #include <PlasmaActivities/Stats/Query>
 #include <PlasmaActivities/Stats/ResultModel>
@@ -59,10 +60,8 @@ void UsedAppsProvider::rebuild()
             continue;
         }
         next.insert(sid);
-        // Same app, two common .desktop id shapes (as FrecencyScoring indexes
-        // them), so the lookup hits whichever spelling AppModel reports.
-        const QLatin1String kdePrefix("org.kde.");
-        next.insert(sid.startsWith(kdePrefix) ? sid.mid(kdePrefix.size()) : kdePrefix + sid);
+        // Same app, two common .desktop id shapes, as the scores index them.
+        next.insert(FrecencyScoring::otherKdeSpelling(sid));
     }
     setUsed(std::move(next));
 }

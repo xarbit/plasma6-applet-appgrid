@@ -16,6 +16,13 @@ class TestFrecencyScoring : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
+    // The other spelling, both ways (review 2026-12-13, B11-DS).
+    void otherKdeSpellingBothWays()
+    {
+        QCOMPARE(FrecencyScoring::otherKdeSpelling(QStringLiteral("org.kde.kate.desktop")), QStringLiteral("kate.desktop"));
+        QCOMPARE(FrecencyScoring::otherKdeSpelling(QStringLiteral("kate.desktop")), QStringLiteral("org.kde.kate.desktop"));
+    }
+
     void rankScoreTopRowHighest();
     void indexesBothKdeSpellings();
     void neverDemotesHigherScore();

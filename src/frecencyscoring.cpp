@@ -20,12 +20,17 @@ QString storageIdFromResource(const QString &resource)
 }
 }
 
+QString FrecencyScoring::otherKdeSpelling(const QString &storageId)
+{
+    static const QLatin1String kdePrefix("org.kde.");
+    return storageId.startsWith(kdePrefix) ? storageId.mid(kdePrefix.size()) : kdePrefix + storageId;
+}
+
 QHash<QString, int> FrecencyScoring::scoresFromResources(const QStringList &orderedResources)
 {
     const int rows = orderedResources.size();
     QHash<QString, int> scores;
     scores.reserve(static_cast<qsizetype>(rows) * 2);
-    const QLatin1String kdePrefix("org.kde.");
     // Insert keyed by `key`, but never demote an existing higher score (matters
     // when two distinct apps collide on the normalised form).
     const auto add = [&scores](const QString &key, int score) {
@@ -45,13 +50,8 @@ QHash<QString, int> FrecencyScoring::scoresFromResources(const QStringList &orde
         // Rank-based score (top row = `rows`, last row = 1).
         const int score = rows - r;
         add(sid, score);
-        // Same app, two common .desktop id shapes — index both spellings so the
-        // AppFilterModel lookup hits regardless of which AppModel reports.
-        if (sid.startsWith(kdePrefix)) {
-            add(sid.mid(kdePrefix.size()), score);
-        } else {
-            add(kdePrefix + sid, score);
-        }
+        // Same app, two common .desktop id shapes: index both.
+        add(otherKdeSpelling(sid), score);
     }
     return scores;
 }

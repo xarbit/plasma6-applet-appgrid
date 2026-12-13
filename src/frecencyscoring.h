@@ -25,4 +25,10 @@ namespace FrecencyScoring
  * key. Resources without the applications: prefix are skipped.
  */
 [[nodiscard]] QHash<QString, int> scoresFromResources(const QStringList &orderedResources);
+
+/** The other common spelling of a KDE app's .desktop id: "org.kde.kate.desktop"
+ *  for "kate.desktop" and the reverse. Usage is indexed under both, so a lookup
+ *  hits whichever AppModel reports. One rule for the frecency scores and the
+ *  used-apps set (review 2026-12-13, B11-DS). */
+[[nodiscard]] QString otherKdeSpelling(const QString &storageId);
 }
