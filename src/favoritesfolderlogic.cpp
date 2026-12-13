@@ -180,7 +180,7 @@ Layout createFolder(const Layout &in, const QString &id, const QStringList &memb
 
 Layout dissolveFolder(const Layout &in, const QString &folderId)
 {
-    const Layout base = normalize(in);
+    Layout base = normalize(in);
     const int target = folderIndex(base.folders, folderId);
     if (target < 0) {
         return base;

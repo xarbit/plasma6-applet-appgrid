@@ -251,7 +251,7 @@ void LaunchStateStore::migrate()
     }
     // The folders of a 2.0 pre-release: JSON strings in one key, at the top
     // level and per activity. Each becomes its own group.
-    const auto convert = [&changed](KConfigGroup parent, KConfigGroup defs) {
+    const auto convert = [&changed](KConfigGroup parent, const KConfigGroup &defs) {
         if (!parent.hasKey(kLegacyFoldersKey)) {
             return;
         }
