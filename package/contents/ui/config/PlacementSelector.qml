@@ -12,6 +12,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
+import "../js/headeractions.js" as HeaderActions
 
 RowLayout {
     id: root
@@ -22,7 +23,7 @@ RowLayout {
 
     spacing: 0
 
-    readonly property var _order: ["bar", "menu", "off"]
+    readonly property var _order: HeaderActions.PLACEMENTS
     readonly property var _label: ({
         "bar": i18nd("dev.xarbit.appgrid", "Bar"),
         "menu": i18nd("dev.xarbit.appgrid", "Menu"),

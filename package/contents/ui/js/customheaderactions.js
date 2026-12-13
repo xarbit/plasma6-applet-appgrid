@@ -15,9 +15,10 @@
     No QML/Plasma deps so the logic is unit-testable in isolation.
 */
 .pragma library
+.import "headeractions.js" as HeaderActions
 
 var DEFAULT_ICON = "utilities-terminal-symbolic";
-var PLACEMENTS = ["bar", "menu", "off"];
+var PLACEMENTS = HeaderActions.PLACEMENTS;
 
 function _normalizePlacement(p) {
     return PLACEMENTS.indexOf(p) >= 0 ? p : "menu";
