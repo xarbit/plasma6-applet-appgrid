@@ -354,12 +354,20 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/standalone/appgridconfig.kcfgc
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 add_library(appgrid_core STATIC ${APPGRID_COMMON_SOURCES})
 kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconfig.kcfgc)
-# The models QML reads (dev.xarbit.appgrid.models), declared with QML_ELEMENT:
-# registered at startup through the generated qml_register_types_* (see
-# qmltypes.cpp), and described in a qmltypes file so qmllint knows them.
-set_target_properties(appgrid_core PROPERTIES AUTOMOC ON)
+# The models QML reads (dev.xarbit.appgrid.models) are registered at runtime
+# by AppGridQml::registerTypes() (qmltypes.cpp). Their QML_ELEMENT declarations
+# feed only a qmltypes file for qmllint, built by a target of its own that
+# nothing links: a qt_add_qml_module on the core registered the module from a
+# static initializer in every binary holding the core, and plasmashell aborts
+# when the second applet .so registers it again.
 qt_policy(SET QTP0001 NEW)
-qt_add_qml_module(appgrid_core
+add_library(appgrid_qml_lint STATIC
+    src/abstractgroupedmodel.h src/appfiltermodel.h src/hiddenappsmodel.h src/recentappsmodel.h
+    # Their bases and property types, so qmllint can follow them.
+    src/appidsmodel.h src/filterproxymodel.h src/launchstatestore.h)
+set_target_properties(appgrid_qml_lint PROPERTIES AUTOMOC ON)
+target_link_libraries(appgrid_qml_lint PRIVATE appgrid_core)
+qt_add_qml_module(appgrid_qml_lint
     URI dev.xarbit.appgrid.models
     VERSION 1.0
     NO_PLUGIN

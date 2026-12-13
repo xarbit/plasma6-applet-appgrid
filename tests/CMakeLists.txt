@@ -135,6 +135,15 @@ if(CLANG_FORMAT_EXECUTABLE)
     )
 endif()
 
+# Both applets load into one plasmashell: neither may register a QML module
+# from a static initializer (the second registration aborts plasmashell).
+find_program(NM_EXECUTABLE nm)
+if(NM_EXECUTABLE AND TARGET dev.xarbit.appgrid AND TARGET dev.xarbit.appgrid.panel)
+    add_test(NAME applets_register_no_static_qml_module
+        COMMAND sh -c "! ${NM_EXECUTABLE} -CD \"$1\" \"$2\" | grep -q QQmlModuleRegistration" sh
+                $<TARGET_FILE:dev.xarbit.appgrid> $<TARGET_FILE:dev.xarbit.appgrid.panel>)
+endif()
+
 # --- Universal installer (packaging/universal, Python) ---
 find_package(Python3 3.11 COMPONENTS Interpreter)
 if(Python3_FOUND)
