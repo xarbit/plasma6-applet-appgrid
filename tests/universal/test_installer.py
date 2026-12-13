@@ -199,6 +199,30 @@ class InstallerTest(unittest.TestCase):
         floor = re.search(r"set\(PLASMA_MIN_VERSION ([0-9.]+)\)", cmake).group(1)
         self.assertEqual(self.install.MIN_PLASMA, tuple(int(part) for part in floor.split(".")))
 
+    # The QML check knows every module the interface imports, and finds a
+    # module by its qmldir in the import path (review 2026-12-13, G6-MI).
+    def test_required_qml_modules_are_the_imports(self):
+        root = Path(__file__).resolve().parents[2] / "package"
+        imported = set()
+        for qml in root.rglob("*.qml"):
+            for line in qml.read_text(errors="replace").splitlines():
+                match = re.match(r"\s*import\s+((?:QtQuick|org\.kde)[\w.]*)", line)
+                if match:
+                    imported.add(match.group(1))
+        self.assertEqual(set(self.install.REQUIRED_QML_MODULES), imported)
+
+    def test_missing_qml_modules_are_found(self):
+        qml = self.home / "qml"
+        for module in self.install.REQUIRED_QML_MODULES:
+            if module != "org.kde.ksvg":
+                d = qml / module.replace(".", "/")
+                d.mkdir(parents=True)
+                (d / "qmldir").write_text("module " + module + "\n")
+        self.install.qml_import_dirs = lambda: [qml]
+        self.assertEqual(self.install.missing_qml_modules(), ["org.kde.ksvg"])
+        self.install.qml_import_dirs = lambda: []
+        self.assertEqual(self.install.missing_qml_modules(), [], "no QML dir: no verdict")
+
     def test_version_transitions(self):
         self.assertEqual(self.install.describe_transition("1.9.7", "1.9.8"), "1.9.7 -> 1.9.8")
         self.assertEqual(self.install.describe_transition("1.9.8", "1.9.8"), "1.9.8 -> 1.9.8 (reinstall)")

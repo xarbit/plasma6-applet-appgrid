@@ -344,6 +344,48 @@ def dependency_lister() -> list[str] | None:
     return ["ldd"] if shutil.which("ldd") else None
 
 
+# The QML modules AppGrid's interface imports. ldd sees only ELF files: a
+# missing QML module (Kirigami, KCMUtils' QML, QtQuick.Effects) let the
+# install "succeed" and the launcher then fail to load (review 2026-12-13,
+# G6-MI). test_installer keeps this list equal to the imports in package/.
+REQUIRED_QML_MODULES = (
+    "QtQuick", "QtQuick.Controls", "QtQuick.Effects", "QtQuick.Layouts", "QtQuick.Window",
+    "org.kde.draganddrop", "org.kde.iconthemes", "org.kde.kcmutils", "org.kde.kirigami",
+    "org.kde.ksvg", "org.kde.plasma.components", "org.kde.plasma.configuration", "org.kde.plasma.core", "org.kde.plasma.extras",
+    "org.kde.plasma.plasmoid", "org.kde.plasma.private.kicker", "org.kde.plasma.private.sessions",
+)
+
+
+def qml_import_dirs() -> list[Path]:
+    """Where this system's Qt 6 looks for QML modules: the import-path
+    variables, Qt's own QML directory, and the usual distro locations."""
+    dirs: list[Path] = []
+    for var in ("QML_IMPORT_PATH", "QML2_IMPORT_PATH"):
+        dirs += [Path(p) for p in os.environ.get(var, "").split(":") if p]
+    for tool in ("qtpaths6", "qtpaths"):
+        if shutil.which(tool):
+            try:
+                out = subprocess.run([tool, "--query", "QT_INSTALL_QML"], capture_output=True,
+                                     text=True, timeout=10).stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                out = ""
+            if out:
+                dirs.append(Path(out))
+            break
+    dirs += [Path("/usr/lib/qt6/qml"), Path("/usr/lib64/qt6/qml"), *Path("/usr/lib").glob("*/qt6/qml")]
+    return [d for d in dict.fromkeys(dirs) if d.is_dir()]
+
+
+def missing_qml_modules() -> list[str]:
+    """REQUIRED_QML_MODULES with no qmldir in any QML directory; empty when
+    no QML directory is found at all (nothing to tell then)."""
+    dirs = qml_import_dirs()
+    if not dirs:
+        return []
+    return [module for module in REQUIRED_QML_MODULES
+            if not any((d / module.replace(".", "/") / "qmldir").is_file() for d in dirs)]
+
+
 def unresolved_dependencies() -> list[str]:
     """ldd each bundled .so and the `appgrid` launcher binary; return libs
     the dynamic linker can't resolve, or can only resolve in a version older
@@ -700,6 +742,18 @@ def main() -> int:
             info("Install the equivalent packages for your distro:")
             for pkg in pkgs:
                 info(f"  - {pkg}")
+        info()
+        return 1
+
+    missing_qml = missing_qml_modules()
+    if missing_qml:
+        info()
+        info("error: these QML modules AppGrid's interface uses are not installed:")
+        for module in missing_qml:
+            info(f"  - {module}")
+        info()
+        info("They come with KDE Plasma and its frameworks: install your distro's")
+        info("Plasma desktop packages (KDE Frameworks QML modules included).")
         info()
         return 1
 
