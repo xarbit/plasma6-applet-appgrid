@@ -123,8 +123,13 @@ void AppGridController::wireLaunchState()
     const auto syncFavorites = [this]() {
         const QStringList ids = m_favorites.favoriteIds();
         m_filterModel.setFavoriteApps(ids);
-        m_favoritesGrouped.setFavorites(ids);
+        // Only once KActivities answers: before, an empty list says nothing,
+        // and the folder layout shows as stored.
+        if (m_favorites.enabled()) {
+            m_favoritesGrouped.setFavorites(ids);
+        }
     };
+    connect(&m_favorites, &AppGridFavoritesModel::enabledChanged, this, syncFavorites);
     connect(&m_favorites, &QAbstractItemModel::rowsInserted, this, syncFavorites);
     connect(&m_favorites, &QAbstractItemModel::rowsRemoved, this, syncFavorites);
     connect(&m_favorites, &QAbstractItemModel::rowsMoved, this, syncFavorites);

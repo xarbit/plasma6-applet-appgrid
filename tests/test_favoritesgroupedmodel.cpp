@@ -59,6 +59,7 @@ class TestFavoritesGroupedModel : public QObject
 private Q_SLOTS:
     void favouritesShowInLayoutOrderNewOnesAfter();
     void unknownFavouritesShowEverything();
+    void noFavouritesLeftShowsNone();
     void favouritesInBatchesNeverMoveAnything();
     void anUnfavouritedAppKeepsItsPlace();
     void incomingChangesAreNeverEdits();
@@ -96,6 +97,21 @@ void TestFavoritesGroupedModel::unknownFavouritesShowEverything()
     FavoritesGroupedModel m;
     m.setStoredLayout({{}, {app("a"), app("b")}});
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("b")}));
+}
+
+void TestFavoritesGroupedModel::noFavouritesLeftShowsNone()
+{
+    // Known and empty is not unknown: with every favourite removed, neither
+    // the apps nor a folder's members still show (review 2026-12-13,
+    // C2-GLM).
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{folder("f1", {sid("c")})}, {app("a"), fold("f1")}});
+    m.setFavorites({sid("a"), sid("c")});
+    QCOMPARE(rows(m), (QStringList{sid("a"), sid("[f1]")}));
+    m.setFavorites({});
+    // The folder stays - an empty folder is the user's own - but empty.
+    QCOMPARE(rows(m), QStringList{sid("[f1]")});
+    QCOMPARE(m.index(0, 0).data(AbstractGroupedModel::MemberCountRole).toInt(), 0);
 }
 
 void TestFavoritesGroupedModel::favouritesInBatchesNeverMoveAnything()

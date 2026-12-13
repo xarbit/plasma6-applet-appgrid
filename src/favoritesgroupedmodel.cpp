@@ -33,9 +33,10 @@ void FavoritesGroupedModel::setStoredLayout(const Layout &arrangement)
 
 void FavoritesGroupedModel::setFavorites(const QStringList &favorites)
 {
-    if (favorites == m_favorites) {
+    if (m_favoritesKnown && favorites == m_favorites) {
         return;
     }
+    m_favoritesKnown = true;
     m_favorites = favorites;
     m_favoriteSet = QSet<QString>(favorites.cbegin(), favorites.cend());
     // Pending adds KActivities now lists are favourites like any other.
@@ -139,7 +140,7 @@ void FavoritesGroupedModel::edit(const Layout &next)
 QString FavoritesGroupedModel::createFolderFromMembers(const QStringList &sids, const QString &name)
 {
     for (const QString &sid : sids) {
-        if (!sid.isEmpty() && !m_favorites.isEmpty() && !m_favoriteSet.contains(sid)) {
+        if (!sid.isEmpty() && m_favoritesKnown && !m_favoriteSet.contains(sid)) {
             m_pending.insert(sid);
         }
     }
@@ -159,7 +160,7 @@ void FavoritesGroupedModel::addToFolder(const QString &folderId, const QString &
     if (folderIndex(m_layout, folderId) < 0 || sid.isEmpty()) {
         return;
     }
-    if (!m_favorites.isEmpty() && !m_favoriteSet.contains(sid)) {
+    if (m_favoritesKnown && !m_favoriteSet.contains(sid)) {
         m_pending.insert(sid);
     }
     edit(FavoritesFolderLogic::addToFolder(seen(), folderId, sid));
@@ -311,7 +312,7 @@ void FavoritesGroupedModel::commitDrag()
         return;
     }
     const Session session = std::exchange(m_session, Session{});
-    if (session.isNew && !m_favorites.isEmpty() && !m_favoriteSet.contains(session.sid)) {
+    if (session.isNew && m_favoritesKnown && !m_favoriteSet.contains(session.sid)) {
         m_pending.insert(session.sid);
     }
     Q_EMIT draggingChanged();
@@ -340,7 +341,7 @@ bool FavoritesGroupedModel::isShown(const QString &sid) const
     if (m_session.active && m_session.isNew && sid == m_session.sid) {
         return true;
     }
-    return m_favorites.isEmpty() || m_favoriteSet.contains(sid) || m_pending.contains(sid);
+    return !m_favoritesKnown || m_favoriteSet.contains(sid) || m_pending.contains(sid);
 }
 
 int FavoritesGroupedModel::folderIndex(const Layout &arrangement, const QString &folderId)

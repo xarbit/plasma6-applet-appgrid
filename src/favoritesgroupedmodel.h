@@ -59,8 +59,11 @@ public:
     // --- Inputs ---
     /** The stored arrangement (store load, or another launcher's save). */
     void setStoredLayout(const FavoritesFolderLogic::Layout &arrangement);
-    /** The favourites, in KActivities order. Empty means not known yet: then
-     *  everything the layout places shows. */
+    /** The favourites, in KActivities order, once KActivities can say them.
+     *  Until the first call they are not known, and everything the layout
+     *  places shows; from then on an empty list means none (review
+     *  2026-12-13, C2-GLM: empty had meant "not known", so removing every
+     *  favourite left a folder's members showing). */
     void setFavorites(const QStringList &favorites);
 
     /** The arrangement, for the store to save. */
@@ -186,6 +189,8 @@ private:
 
     Layout m_layout;
     QStringList m_favorites;
+    // Whether setFavorites() has been called: before, nothing is known.
+    bool m_favoritesKnown = false;
     QSet<QString> m_favoriteSet;
     // Added through AppGrid, not yet listed by KActivities.
     QSet<QString> m_pending;
