@@ -310,6 +310,11 @@ Flickable {
         _arrowMoveWithSelection(event, _moveDown)
     }
     function _launchCurrent() {
+        // Only a cursor that is shown: a category picked in the bar moves it
+        // (for Down from the search field) with focus left in the field, and
+        // Enter there launched an app nothing marked (port of main 2a471f8).
+        if (!activeFocus)
+            return
         if (recentIndex >= 0 && recentIndex < recentCount && appsModel)
             recentLaunched(appsModel.shownRecentApps[recentIndex])
         else if (currentIndex >= 0 && currentIndex < flatApps.length)
