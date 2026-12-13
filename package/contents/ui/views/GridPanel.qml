@@ -120,7 +120,9 @@ Kirigami.ShadowedRectangle {
     // The five visibility outputs and the _gridRevealed flag all live on
     // visibility (VisibilityState.qml); the aliases below preserve the
     // existing call sites.
-    readonly property bool isSearching: searchBar.text.length > 0
+    // Blank is not a search: a lone space switched views without filtering
+    // or ranking (port of main 598caaa).
+    readonly property bool isSearching: searchBar.text.trim().length > 0
     readonly property bool isFavoritesActive: categoryBar.favoritesActive
 
     VisibilityState {
@@ -642,7 +644,7 @@ Kirigami.ShadowedRectangle {
                     // binding on the same text and may not have updated yet.
                     const inPrefix = PrefixModes.modeFor(text) !== PrefixModes.NONE
                     searchSession.update(text, inPrefix)
-                    var searching = text.length > 0 && !inPrefix
+                    var searching = text.trim().length > 0 && !inPrefix
 
                     // KRunner query is debounced (expensive D-Bus calls), and
                     // only runs when the user opted into extra runners.

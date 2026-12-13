@@ -26,6 +26,7 @@ private Q_SLOTS:
     void favoritesOnlyExcludesNonFavorites();
     void favoritesOnlyRejectsEmptyStorageId();
     void recentsHiddenFromAllViewInAlphabetical();
+    void aBlankSearchIsNoSearch();
     void recentsVisibleInMostUsed();
     void recentsShownWhenCategoryActive();
 
@@ -188,6 +189,21 @@ void TestFilter::recentsHiddenFromAllViewInAlphabetical()
     m_filter.setSortMode(AppFilterModel::Alphabetical);
     m_filter.setRecentApps({QStringLiteral("b")});
     QCOMPARE(visibleStorageIds(), (QStringList{QStringLiteral("a"), QStringLiteral("c")}));
+}
+
+// A lone space is no search: the recents stay out of the alphabetical grid
+// as without text (port of main 598caaa).
+void TestFilter::aBlankSearchIsNoSearch()
+{
+    m_source.setApps({
+        {QStringLiteral("A"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("B"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+    });
+    m_filter.setSortMode(AppFilterModel::Alphabetical);
+    m_filter.setRecentApps({QStringLiteral("b")});
+    m_filter.setSearchText(QStringLiteral(" "));
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("a")});
+    m_filter.setSearchText(QString());
 }
 
 void TestFilter::recentsVisibleInMostUsed()

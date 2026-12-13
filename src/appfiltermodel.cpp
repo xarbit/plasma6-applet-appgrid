@@ -367,7 +367,7 @@ void AppFilterModel::setLaunchCountsMap(const QVariantMap &map)
     invalidateRowScoreCache(); // cached launchCount changed
     // Launch counts order the Most Used grid and break ties in search
     // results; re-sort now rather than on the next keystroke.
-    if (m_sortMode == MostUsed || !m_searchText.isEmpty()) {
+    if (m_sortMode == MostUsed || !m_searchTextTrimmed.isEmpty()) {
         invalidate();
     }
     Q_EMIT launchCountsChanged();
@@ -379,7 +379,7 @@ void AppFilterModel::setFrecencyScores(const QHash<QString, int> &scores)
         return;
     }
     m_frecencyScores = scores;
-    if (m_searchUsesFrecency && !m_searchText.isEmpty()) {
+    if (m_searchUsesFrecency && !m_searchTextTrimmed.isEmpty()) {
         invalidate();
     }
 }
@@ -390,7 +390,7 @@ void AppFilterModel::setSearchUsesFrecency(bool enabled)
         return;
     }
     m_searchUsesFrecency = enabled;
-    if (!m_searchText.isEmpty()) {
+    if (!m_searchTextTrimmed.isEmpty()) {
         invalidate();
     }
 }
@@ -406,7 +406,7 @@ void AppFilterModel::setSearchShowsHidden(bool enabled)
         return;
     }
     m_searchShowsHidden = enabled;
-    if (!m_searchText.isEmpty()) {
+    if (!m_searchTextTrimmed.isEmpty()) {
         invalidateFilterCompat();
     }
     Q_EMIT searchShowsHiddenChanged();
@@ -595,7 +595,7 @@ void AppFilterModel::recordLaunch(const QString &storageId)
     }
     m_book.bumpLaunch(storageId);
     invalidateRowScoreCache(); // cached launchCount changed
-    if (m_sortMode == MostUsed || !m_searchText.isEmpty()) {
+    if (m_sortMode == MostUsed || !m_searchTextTrimmed.isEmpty()) {
         invalidate();
     }
     Q_EMIT launchCountsChanged();
@@ -617,7 +617,7 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
     // chooses) without un-hiding it from the grid.
     const auto sid = idx.data(AppModel::StorageIdRole).toString();
     if (m_book.isHidden(sid)) {
-        if (m_searchText.isEmpty() || !m_searchShowsHidden) {
+        if (m_searchTextTrimmed.isEmpty() || !m_searchShowsHidden) {
             return false;
         }
     }
@@ -661,7 +661,7 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
     // In "All" view (no category, no search), hide recents from the main grid
     // (they are shown in the header section instead).
     // Skip when: sorting by most-used, showing favorites, or filtering by category/search.
-    if (m_sortMode == Alphabetical && !m_showFavoritesOnly && m_filterCategory.isEmpty() && m_searchText.isEmpty() && m_book.hasRecent()
+    if (m_sortMode == Alphabetical && !m_showFavoritesOnly && m_filterCategory.isEmpty() && m_searchTextTrimmed.isEmpty() && m_book.hasRecent()
         && m_book.isRecent(sid)) {
         return false;
     }
@@ -724,7 +724,7 @@ const AppFilterModel::RowScore &AppFilterModel::rowScore(const QModelIndex &sour
     s.isPreferred = m_preferredAppsSet.contains(s.sid);
     // Relevance only matters while searching; skip its role reads + case-folds
     // in the alphabetical / most-used / by-category sort modes.
-    if (!m_searchText.isEmpty()) {
+    if (!m_searchTextTrimmed.isEmpty()) {
         s.relevance = searchRelevance(sourceIndex, m_searchTextTrimmed);
     }
     return *m_rowScoreCache.insert(sourceRow, s);
@@ -759,7 +759,7 @@ bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right)
     }
 
     // When searching, rank by match relevance first
-    if (!m_searchText.isEmpty()) {
+    if (!m_searchTextTrimmed.isEmpty()) {
         const int leftRel = l.relevance;
         const int rightRel = r.relevance;
         // Frecency (when opted in via ConfigSearch) substitutes the raw
