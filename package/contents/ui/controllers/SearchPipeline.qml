@@ -40,6 +40,7 @@ QtObject {
     function setText(newText, inPrefix) {
         text = newText
         _textInPrefix = inPrefix === undefined ? isPrefixMode : inPrefix
+        _gridPending = true
         Qt.callLater(_applyToGrid)
 
         if (_runnerSearching()) {
@@ -62,9 +63,14 @@ QtObject {
     // batch of input events as the last keystroke, before the deferred pass;
     // it calls this first so it acts on the results of what was typed.
     function flush() {
-        if (viewState && viewState.searchText !== text)
-            _applyToGrid()
+        _applyToGrid()
     }
+
+    // Typed text the grid has not been filtered with yet. Its own flag, not a
+    // comparison with the view state's copy: a ViewState.reset() clears that
+    // copy behind the pipeline's back, and flush() then re-applied the old
+    // text unless the field happened to be cleared first.
+    property bool _gridPending: false
 
     // The prefix mode of `text`, fixed when setText() stores it.
     property bool _textInPrefix: false
@@ -74,8 +80,10 @@ QtObject {
     }
 
     function _applyToGrid() {
-        if (viewState)
-            viewState.setSearchText(text)
+        if (!_gridPending || !viewState)
+            return
+        _gridPending = false
+        viewState.setSearchText(text)
     }
 
     function _applyToRunner() {

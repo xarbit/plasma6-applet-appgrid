@@ -45,6 +45,20 @@ TestCase {
         compare(s.viewState.applied[0], "fir")
     }
 
+    // flush() applies what is pending once; the deferred pass then does
+    // nothing, and a later flush - even after the view state was reset
+    // behind the pipeline's back - does not apply the old text again.
+    function test_flushAppliesPendingTextOnce() {
+        var s = build()
+        s.setText("kate")
+        s.flush()
+        compare(s.viewState.applied, ["kate"])
+        wait(20)
+        compare(s.viewState.applied, ["kate"])
+        s.flush()
+        compare(s.viewState.applied, ["kate"])
+    }
+
     function test_runnerLeadingEdgeThenDebounce() {
         var s = build({ useExtraRunners: true, runnerDebounceMs: 30 })
         s.setText("f")
