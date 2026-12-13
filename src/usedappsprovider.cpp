@@ -24,8 +24,16 @@ namespace
 constexpr int kUsedAppsLimit = 1000;
 }
 
+void UsedApps::setUsed(QSet<QString> used)
+{
+    if (used != m_used) {
+        m_used = std::move(used);
+        Q_EMIT usedAppsChanged();
+    }
+}
+
 UsedAppsProvider::UsedAppsProvider(QObject *parent)
-    : QObject(parent)
+    : UsedApps(parent)
 {
     const auto query = KAStats::Query(KASTerms::UsedResources) | KASTerms::Agent::any() | KASTerms::Type::any() | KASTerms::Activity::any()
         | KASTerms::Url::startsWith(AppUrl::Scheme) | KASTerms::Limit(kUsedAppsLimit);
@@ -56,8 +64,5 @@ void UsedAppsProvider::rebuild()
         const QLatin1String kdePrefix("org.kde.");
         next.insert(sid.startsWith(kdePrefix) ? sid.mid(kdePrefix.size()) : kdePrefix + sid);
     }
-    if (next != m_used) {
-        m_used = std::move(next);
-        Q_EMIT usedAppsChanged();
-    }
+    setUsed(std::move(next));
 }

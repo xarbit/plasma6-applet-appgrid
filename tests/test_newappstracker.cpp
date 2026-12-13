@@ -4,8 +4,8 @@
 
     Unit tests for NewAppsTracker: the Kickoff-style new-app detection — a
     persisted installed-apps baseline plus per-app FirstSeen, with a recency
-    window. KActivities usage is injected as null here (covered by the live
-    UsedAppsProvider), so these exercise the baseline/diff/window logic.
+    window - and the rule that a launched app stops being new, with the
+    usage fed through a plain UsedApps instead of KActivities.
 */
 
 #include <QSignalSpy>
@@ -16,6 +16,7 @@
 #include <KSharedConfig>
 
 #include "newappstracker.h"
+#include "usedappsprovider.h"
 
 class TestNewAppsTracker : public QObject
 {
@@ -30,6 +31,7 @@ private Q_SLOTS:
     void futureFirstSeenIsNotNew();
     void emptyRefreshKeepsBaseline();
     void unchangedRefreshDoesNotReemit();
+    void launchedAppIsNoLongerNew();
 
 private:
     KSharedConfig::Ptr freshConfig();
@@ -151,6 +153,23 @@ void TestNewAppsTracker::unchangedRefreshDoesNotReemit()
     tracker.refresh({QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("d")});
     QCOMPARE(spy.count(), 0);
     QCOMPARE(tracker.newApps(), QSet<QString>{QStringLiteral("d")});
+}
+
+// The half of the rule the badge exists for: launching the app (KActivities
+// usage) takes it out of "new" at once.
+void TestNewAppsTracker::launchedAppIsNoLongerNew()
+{
+    auto cfg = freshConfig();
+    UsedApps used;
+    NewAppsTracker tracker(&used, cfg);
+    tracker.refresh({QStringLiteral("a")});
+    tracker.refresh({QStringLiteral("a"), QStringLiteral("d")});
+    QCOMPARE(tracker.newApps(), QSet<QString>{QStringLiteral("d")});
+
+    QSignalSpy spy(&tracker, &NewAppsTracker::newAppsChanged);
+    used.setUsed({QStringLiteral("d")});
+    QVERIFY(tracker.newApps().isEmpty());
+    QCOMPARE(spy.count(), 1);
 }
 
 QTEST_GUILESS_MAIN(TestNewAppsTracker)

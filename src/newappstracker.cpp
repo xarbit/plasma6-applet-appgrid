@@ -53,7 +53,7 @@ QStringList firstSeenToList(const QHash<QString, QDate> &map)
 }
 }
 
-NewAppsTracker::NewAppsTracker(UsedAppsProvider *usedApps, const KSharedConfig::Ptr &config, QObject *parent)
+NewAppsTracker::NewAppsTracker(UsedApps *usedApps, const KSharedConfig::Ptr &config, QObject *parent)
     : QObject(parent)
     , m_usedApps(usedApps)
     // Own state file, NOT the shared appgridrc: syncing it must never trip the
@@ -63,7 +63,7 @@ NewAppsTracker::NewAppsTracker(UsedAppsProvider *usedApps, const KSharedConfig::
 {
     m_firstSeen = firstSeenFromList(m_config->group(kGroup).readEntry(kFirstSeenKey, QStringList()));
     if (m_usedApps) {
-        connect(m_usedApps, &UsedAppsProvider::usedAppsChanged, this, &NewAppsTracker::recompute);
+        connect(m_usedApps, &UsedApps::usedAppsChanged, this, &NewAppsTracker::recompute);
     }
     recompute();
 }
