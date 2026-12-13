@@ -20,7 +20,7 @@ SPDX-License-Identifier = "CC0-1.0"
 
 # Project documentation.
 [[annotations]]
-path = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "docs/**", "packaging/nix/README.md", "packaging/universal/INSTALL.TXT", "packaging/extras/README.md"]
+path = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "docs/**", "packaging/nix/README.md", "packaging/universal/INSTALL.TXT", "packaging/extras/README.md", "packaging/deb/README.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 AppGrid Contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
