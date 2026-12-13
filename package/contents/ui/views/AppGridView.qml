@@ -486,6 +486,21 @@ GridView {
         grid: gridView
     }
 
+    // No favourites yet: say how to add one, rather than an empty grid -
+    // without the category bar the favourites are the launcher (#206). Only
+    // once the store has answered, so a slow start does not flash it.
+    EmptyStateMessage {
+        objectName: "noFavoritesMessage"
+        parent: gridView
+        anchors.centerIn: parent
+        width: parent.width - Kirigami.Units.gridUnit * 4
+        visible: gridView.favoritesActive && gridView.count === 0
+                 && !!gridView.sharedFavoritesModel && gridView.sharedFavoritesModel.enabled
+                 && gridView.sharedFavoritesModel.count === 0
+        iconSource: "bookmarks-symbolic"
+        text: i18nd("dev.xarbit.appgrid", "No favorites yet. Search for an app and choose \"Add to Favorites\".")
+    }
+
     FavoritesReorderArea {
         id: reorderArea
         parent: gridView

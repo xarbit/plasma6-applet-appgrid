@@ -474,8 +474,10 @@ Item {
     // Start tab + cleared live filter. Idempotent — the model setters no-op when
     // the value is unchanged — so it's safe to run on open too: it reflects a
     // config change made while closed without refreshing when nothing changed.
+    // Favourites open with or without the category bar: without it they are
+    // the launcher (the search still finds every app) - #206.
     function _applyStartState() {
-        current.reset(config.showCategoryBar && config.startWithFavorites)
+        current.reset(config.startWithFavorites)
     }
 
     // Pure UI-state reset (scroll, selection, category view). Close-only: running

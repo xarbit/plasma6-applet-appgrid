@@ -330,6 +330,29 @@ TestCase {
         p.destroy()
     }
 
+    // "Start with favorites" opens on the favourites whether the category bar
+    // shows or not: without it they are the launcher (#206).
+    function test_startsOnTheFavoritesWithOrWithoutTheBar_data() {
+        return [
+            { tag: "bar, favorites", bar: true, favorites: true },
+            { tag: "no bar, favorites", bar: false, favorites: true },
+            { tag: "bar, all", bar: true, favorites: false },
+            { tag: "no bar, all", bar: false, favorites: false },
+        ]
+    }
+    function test_startsOnTheFavoritesWithOrWithoutTheBar(data) {
+        configStub.showCategoryBar = data.bar
+        configStub.startWithFavorites = data.favorites
+        var p = make()
+        p.resetState()
+        compare(p.isFavoritesActive, data.favorites)
+        p.resetOnClose()
+        compare(p.isFavoritesActive, data.favorites)
+        p.destroy()
+        configStub.showCategoryBar = false
+        configStub.startWithFavorites = false
+    }
+
     // Opening and closing put the panel back to its just-opened state: the
     // search cleared and the views reset, without errors from any of them.
     function test_resetsClearTheSession() {

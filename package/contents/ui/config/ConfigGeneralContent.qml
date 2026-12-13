@@ -139,7 +139,6 @@ Kirigami.FormLayout {
     QQC2.CheckBox {
         id: startWithFavorites
         text: i18nd("dev.xarbit.appgrid", "Start with favorites tab")
-        enabled: showCategoryBar.checked
         checked: { void root.revision; return root.configuration.startWithFavorites }
         onToggled: root.configuration.startWithFavorites = checked
     }
