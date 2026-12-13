@@ -23,10 +23,17 @@ namespace RunnerResults
  *  back to its desktop file; the caller takes fileName() for the storage id. */
 [[nodiscard]] QString desktopPathFromRunnerUrls(const QVariant &urlsData);
 
-/** Storage id (the .desktop basename) for a KRunner row's "urls" role value,
- *  or empty. The fileName() of desktopPathFromRunnerUrls() — one spelling of the
- *  "runner result → app storage id" rule shared by the runner-backed models. */
+/** Storage id for a KRunner row's "urls" role value, or empty: the desktop
+ *  file ID of desktopPathFromRunnerUrls() - one spelling of the "runner
+ *  result → app storage id" rule shared by the runner-backed models. */
 [[nodiscard]] QString runnerStorageId(const QVariant &urlsData);
+
+/** The desktop file ID of a .desktop @p path (Desktop Entry spec): its path
+ *  below an applications/ directory, "/" turned to "-" -
+ *  applications/kde/foo.desktop is kde-foo.desktop. The basename for a file
+ *  outside one. (The basename alone missed apps in subdirectories: review
+ *  2026-12-13, B3-DS.) */
+[[nodiscard]] QString desktopFileId(const QString &path);
 
 /** Ordered favorite runner plugin IDs from a krunnerrc-shaped @p config: the
  *  [Plugins][Favorites] "plugins" entry. These are the runners KRunner pins

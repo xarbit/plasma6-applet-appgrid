@@ -50,6 +50,19 @@ private Q_SLOTS:
         QVERIFY(desktopPathFromRunnerUrls(QVariant()).isEmpty());
     }
 
+    // The desktop file ID: below applications/, "/" as "-" (review
+    // 2026-12-13, B3-DS); the basename outside an applications/ dir.
+    void desktopFileIdFollowsTheSpec()
+    {
+        QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/usr/share/applications/org.kde.kate.desktop")), QStringLiteral("org.kde.kate.desktop"));
+        QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/usr/share/applications/kde/foo.desktop")), QStringLiteral("kde-foo.desktop"));
+        QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/home/u/.local/share/applications/wine/Programs/Notepad.desktop")),
+                 QStringLiteral("wine-Programs-Notepad.desktop"));
+        QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/opt/foo/bar.desktop")), QStringLiteral("bar.desktop"));
+        const QList<QUrl> urls{QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/kde/foo.desktop"))};
+        QCOMPARE(RunnerResults::runnerStorageId(QVariant::fromValue(urls)), QStringLiteral("kde-foo.desktop"));
+    }
+
     void readRunnerFavorites_readsOrderedPluginList()
     {
         QTemporaryDir dir;
