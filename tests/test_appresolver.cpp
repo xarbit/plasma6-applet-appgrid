@@ -2,18 +2,21 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    AppResolver for a document favourite, which runs on the GUI thread in
-    every model's data(): a name Qt can place decides the type without
-    reading the file, and a FIFO (which Qt types by stat, as inode/fifo)
-    does not block. Review 2026-12-13 A1-DS feared both; this pins that
-    neither happens. (A name without a known extension is still sniffed, and
-    the stat for a deleted file stays: see the review's findings.)
+    AppResolver, which runs on the GUI thread in every model's data() and
+    the favourites' filter. A document favourite resolves without touching
+    the file: by its name at once, then by what KIO learns off the thread
+    (DocumentInfo) - a stat() there blocked on a dead network mount (review
+    2026-12-13, A1-DS). preferred://<role> names the role's default app
+    (A2-DS).
 */
 
 #include "appresolver.h"
 #include "defaultappsresolver.h"
+#include "documentinfo.h"
 
+#include <QDir>
 #include <QFile>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
@@ -56,6 +59,30 @@ private Q_SLOTS:
         if (target.service) {
             QCOMPARE(target.service->storageId(), browser);
         }
+    }
+
+    // A file KIO finds gone is a dead favourite: shown by its name until
+    // KIO answers, then dropped - with no stat() of its own.
+    void aGoneFileDropsOnceKioAnswers()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("never-there.odt"));
+        const AppResolver::Target first = AppResolver::resolve(path);
+        QVERIFY(first.isValid()); // not known yet: shown, typed by its name
+        QCOMPARE(first.icon, QStringLiteral("application-vnd.oasis.opendocument.text"));
+        QTRY_VERIFY(!AppResolver::resolve(path).isValid());
+    }
+
+    // What KIO learns replaces the guess by name: a folder has no extension.
+    void aFolderGetsItsIconFromKio()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("Projects"));
+        QVERIFY(QDir().mkpath(path));
+        QSignalSpy changed(DocumentInfo::instance(), &DocumentInfo::changed);
+        QCOMPARE(AppResolver::resolve(path).icon, QStringLiteral("unknown"));
+        QTRY_VERIFY(changed.count() >= 1);
+        QCOMPARE(AppResolver::resolve(path).icon, QStringLiteral("inode-directory"));
     }
 
     void aFifoDoesNotBlock()

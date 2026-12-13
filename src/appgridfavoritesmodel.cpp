@@ -5,6 +5,8 @@
 
 #include "appgridfavoritesmodel.h"
 
+#include "documentinfo.h"
+
 #include "appresolver.h"
 #include "appurl.h"
 #include "favoriteid.h"
@@ -93,6 +95,15 @@ AppGridFavoritesModel::AppGridFavoritesModel(QObject *parent)
         if (!m_pendingRemovals.isEmpty()) {
             m_pendingRemovals.clear();
             refilter();
+        }
+    });
+
+    // A document favourite's file learnt as gone (or back), or its type: re-run
+    // the filter and redraw (DocumentInfo answers off the GUI thread).
+    connect(DocumentInfo::instance(), &DocumentInfo::changed, this, [this] {
+        refilter();
+        if (rowCount() > 0) {
+            Q_EMIT dataChanged(index(0, 0), index(rowCount() - 1, 0), {Qt::DisplayRole, Qt::DecorationRole});
         }
     });
 

@@ -6,11 +6,11 @@
 #include "appresolver.h"
 
 #include "defaultappsresolver.h"
+#include "documentinfo.h"
 
 #include "appactionid.h"
 #include "favoriteid.h"
 
-#include <QFileInfo>
 #include <QMimeDatabase>
 
 namespace AppResolver
@@ -22,15 +22,26 @@ Target resolveDocument(const QString &id)
     // A bare local path is a file; anything else is taken as a URL.
     const QUrl url = id.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(id) : QUrl(id);
     Target target;
-    // A deleted local file is a dead favourite; a remote URL is assumed reachable.
-    if (url.isLocalFile() && !QFileInfo::exists(url.toLocalFile())) {
-        return target;
-    }
-    const QMimeDatabase mimeDb;
-    const QMimeType mime = url.isLocalFile() ? mimeDb.mimeTypeForFile(url.toLocalFile()) : mimeDb.mimeTypeForUrl(url);
     target.documentUrl = url;
     target.name = url.fileName().isEmpty() ? url.toString() : url.fileName();
-    target.icon = mime.iconName();
+    // Nothing here touches the file: this runs on the GUI thread, in data()
+    // and the favourites' filter. What a local file is - gone (a dead
+    // favourite), or its type - comes from DocumentInfo, learnt through KIO;
+    // a remote URL is assumed reachable.
+    if (url.isLocalFile()) {
+        if (const auto info = DocumentInfo::instance()->known(url)) {
+            if (!info->exists) {
+                return {};
+            }
+            if (!info->icon.isEmpty()) {
+                target.icon = info->icon;
+                return target;
+            }
+        }
+    }
+    // Until KIO answers, or for a remote URL: the type by the name alone.
+    const QList<QMimeType> byName = QMimeDatabase().mimeTypesForFileName(url.fileName());
+    target.icon = byName.isEmpty() ? QStringLiteral("unknown") : byName.first().iconName();
     return target;
 }
 }

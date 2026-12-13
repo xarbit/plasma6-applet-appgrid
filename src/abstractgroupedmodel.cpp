@@ -5,6 +5,8 @@
 
 #include "abstractgroupedmodel.h"
 
+#include "documentinfo.h"
+
 #include "appurl.h"
 
 #include <KSycoca>
@@ -19,6 +21,8 @@ AbstractGroupedModel::AbstractGroupedModel(QObject *parent)
     : QAbstractListModel(parent)
 {
     connect(KSycoca::self(), &KSycoca::databaseChanged, this, &AbstractGroupedModel::dropResolved);
+    // A document favourite's file, learnt or changed (DocumentInfo).
+    connect(DocumentInfo::instance(), &DocumentInfo::changed, this, &AbstractGroupedModel::dropResolved);
 }
 
 QStringList AbstractGroupedModel::memberIcons(const QStringList &members) const

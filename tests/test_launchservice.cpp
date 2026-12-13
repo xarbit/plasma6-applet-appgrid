@@ -67,7 +67,9 @@ private Q_SLOTS:
     void missingDocumentAndUnknownAppDoNotResolve()
     {
         QVERIFY(!AppResolver::resolve(QString()).isValid());
-        QVERIFY(!AppResolver::resolve(QStringLiteral("/nonexistent/appgrid-test/notes.txt")).isValid());
+        // A missing document is dropped once KIO, off the GUI thread, says so
+        // (DocumentInfo); the resolver itself never touches the file.
+        QTRY_VERIFY(!AppResolver::resolve(QStringLiteral("/nonexistent/appgrid-test/notes.txt")).isValid());
         QVERIFY(!AppResolver::resolve(QStringLiteral("appgrid-test-nonexistent.desktop")).isValid());
         QVERIFY(!AppResolver::resolve(QStringLiteral("applications:appgrid-test-nonexistent.desktop?action=x")).isValid());
         QVERIFY(AppResolver::actions(KService::Ptr()).isEmpty());
@@ -81,6 +83,7 @@ private Q_SLOTS:
         QSignalSpy launched(&service, &LaunchService::appLaunched);
         QVERIFY(!service.launch(QString()));
         QVERIFY(!service.launch(QStringLiteral("appgrid-test-nonexistent.desktop")));
+        QTRY_VERIFY(!AppResolver::resolve(QStringLiteral("/nonexistent/appgrid-test/notes.txt")).isValid());
         QVERIFY(!service.launch(QStringLiteral("/nonexistent/appgrid-test/notes.txt")));
         QVERIFY(!service.launchAction(QStringLiteral("appgrid-test-nonexistent.desktop"), QStringLiteral("x")));
         QVERIFY(!service.launchAction(QString(), QStringLiteral("x")));

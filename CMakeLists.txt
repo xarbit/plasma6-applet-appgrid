@@ -195,6 +195,8 @@ set(APPGRID_COMMON_SOURCES
     src/applauncher.h
     src/appresolver.cpp
     src/appresolver.h
+    src/documentinfo.cpp
+    src/documentinfo.h
     src/launchservice.cpp
     src/launchservice.h
     src/appactionid.h

@@ -5,15 +5,20 @@
 
 #include "appidsmodel.h"
 
+#include "documentinfo.h"
+
 #include <KSycoca>
 
 AppIdsModel::AppIdsModel(QObject *parent)
     : QAbstractListModel(parent)
 {
-    connect(KSycoca::self(), &KSycoca::databaseChanged, this, [this]() {
+    const auto refresh = [this]() {
         m_fields.clear();
         appsChanged();
-    });
+    };
+    connect(KSycoca::self(), &KSycoca::databaseChanged, this, refresh);
+    // A document favourite's file, learnt or changed (DocumentInfo).
+    connect(DocumentInfo::instance(), &DocumentInfo::changed, this, refresh);
 }
 
 int AppIdsModel::rowCount(const QModelIndex &parent) const
