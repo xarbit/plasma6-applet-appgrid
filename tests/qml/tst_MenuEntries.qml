@@ -36,6 +36,12 @@ TestCase {
         }, extra || {})
     }
 
+    // A tab or newline in a .desktop action's name is no shortcut column.
+    function test_controlCharactersAreFolded() {
+        const rows = MenuEntries.appMenu(app({ jumpActions: [{ name: "x", text: "Open\tCtrl+Alt+Del\nNow", icon: "" }] }), t)
+        compare(rows[0].text, "Open Ctrl+Alt+Del Now")
+    }
+
     function test_appMenuShortest() {
         compare(shape(MenuEntries.appMenu(app(), t)), "favorite edit --- hide")
     }

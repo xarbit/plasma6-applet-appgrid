@@ -2,8 +2,10 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Pushes the persisted *settings* (sort, categories, recents cap, search
-    toggles) into the AppFilterModel on open and on every reset.
+    Pushes the persisted sort and category settings into the AppFilterModel
+    when the panel opens and resets (GridPanel.syncModelFromConfig()). The
+    search toggles go through PlasmoidConfigSync, on start and on every change;
+    the recents cap reaches its row directly (GridHost).
 
     The per-user launch state — hidden apps, recents, launch counts —
     is NOT bridged here anymore: it lives in the shared LaunchStateStore
@@ -31,6 +33,5 @@ QtObject {
         appsModel.sortMode = cfg.sortMode
         appsModel.useSystemCategories = cfg.useSystemCategories
         appsModel.sortFavoritesAlphabetically = cfg.sortFavoritesAlphabetically
-        appsModel.searchShowsHidden = cfg.searchShowsHidden
     }
 }

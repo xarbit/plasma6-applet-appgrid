@@ -28,9 +28,11 @@
 
 const domain = "dev.xarbit.appgrid"
 
-// Text shown as it is: "&" is a QMenu shortcut marker otherwise.
+// Text shown as it is: "&" is a QMenu shortcut marker otherwise, and a tab
+// starts its shortcut column - a .desktop action's name could show a
+// shortcut no key performs (review 2026-12-13, E11-DS).
 function plain(text) {
-    return String(text === undefined || text === null ? "" : text).replace(/&/g, "&&")
+    return String(text === undefined || text === null ? "" : text).replace(/&/g, "&&").replace(/[\t\n\r]/g, " ")
 }
 
 function action(id, text, icon, extra) {

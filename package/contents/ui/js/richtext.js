@@ -25,10 +25,11 @@ function plainAsRich(text) {
     return escaped.length > 0 ? "<span>" + escaped.replace(/\n/g, "<br>") + "</span>" : ""
 }
 
-// For menu items: PlasmaComponents.MenuItem has no textFormat (AutoText) and
-// reads "&" as a mnemonic marker, which breaks escape(). A word joiner
-// (U+2060, zero width) after every "<" keeps Qt from seeing a tag, so the
-// text shows as typed - "<b>" stays "<b>", an <img> is never fetched.
+// For a label whose text format cannot be set to plain text (a button's
+// text is AutoText): "&" would read as a mnemonic marker there, which breaks
+// escape(). A word joiner (U+2060, zero width) after every "<" keeps Qt from
+// seeing a tag, so the text shows as typed - "<b>" stays "<b>", an <img> is
+// never fetched. Not for native menus: menuentries.js plain() is theirs.
 function neutralize(text) {
     return String(text === undefined || text === null ? "" : text).replace(/</g, "<\u2060")
 }
