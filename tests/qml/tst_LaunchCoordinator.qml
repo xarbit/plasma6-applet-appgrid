@@ -43,7 +43,7 @@ TestCase {
     QtObject {
         id: bridgeStub
         readonly property var launchService: ({
-            launch: function(sid) { testCase.launchedSids.push(sid); return true }
+            launch: function(sid) { testCase.launchedSids.push(sid); return sid !== "gone" }
         })
         readonly property var runner: ({
             substitutionText: function(i) { return testCase.nextSubst },
@@ -91,6 +91,14 @@ TestCase {
         compare(launchedSids.join(","), "alpha")
         compare(launchCloseSpy.count, 1)
         compare(closeSpy.count, 0)
+    }
+
+    // An id that resolves to nothing (app removed) keeps the launcher open.
+    function test_aLaunchOfNothingDoesNotClose() {
+        _reset()
+        coord.launchAppByStorageId("gone")
+        compare(launchedSids.join(","), "gone")
+        compare(launchCloseSpy.count, 0)
     }
 
     // A search result of type "app" launches the app at its source row.

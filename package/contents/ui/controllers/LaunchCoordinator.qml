@@ -41,15 +41,15 @@ QtObject {
     function launchApp(index) {
         if (!appsModel || index < 0)
             return
-        _launchOneBySid(appsModel.get(index).storageId)
-        launchCloseRequested()
+        if (_launchOneBySid(appsModel.get(index).storageId))
+            launchCloseRequested()
     }
 
     function launchAppByStorageId(sid) {
         if (!appsModel || !sid)
             return
-        _launchOneBySid(sid)
-        launchCloseRequested()
+        if (_launchOneBySid(sid))
+            launchCloseRequested()
     }
 
     function launchSearchResult(index) {
@@ -72,10 +72,12 @@ QtObject {
     }
 
     // One launch step, shared by every path: the launch service starts it and
-    // records an app launch (KActivities, recents, launch counts).
+    // records an app launch (KActivities, recents, launch counts). False when
+    // the id resolves to nothing (the app was removed since the row was built):
+    // the launcher then stays open rather than close on nothing (review
+    // 2026-12-13, C8-DS).
     function _launchOneBySid(sid) {
-        if (sid)
-            plasmoidBridge.launchService.launch(sid)
+        return !!sid && plasmoidBridge.launchService.launch(sid)
     }
 
     // Launch @p sids: a selection, or a folder's apps when @p fromFolder.
