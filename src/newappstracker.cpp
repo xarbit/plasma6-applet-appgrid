@@ -9,6 +9,8 @@
 #include "usedappsprovider.h"
 
 #include <KConfigGroup>
+#include <QFile>
+#include <QStandardPaths>
 
 #include <optional>
 #include <utility>
@@ -22,6 +24,29 @@ constexpr int kNewAppDays = 3;
 constexpr QLatin1String kGroup{"NewApps"};
 constexpr QLatin1String kInstalledKey{"installedApps"};
 constexpr QLatin1String kFirstSeenKey{"firstSeen"};
+
+// The state file, ~/.local/state/appgridstaterc.
+KSharedConfig::Ptr openState()
+{
+    const QString name = QStringLiteral("appgridstaterc");
+    KSharedConfig::Ptr state = KSharedConfig::openStateConfig(name);
+    // Before 2.0 it was ~/.config/appgridstaterc: move the baseline over once,
+    // so apps installed meanwhile still flag and nothing old does.
+    const QString old = QStandardPaths::locate(QStandardPaths::GenericConfigLocation, name);
+    if (!old.isEmpty()) {
+        KConfigGroup to = state->group(kGroup);
+        if (!to.hasKey(kInstalledKey)) {
+            const KConfig from(old, KConfig::SimpleConfig);
+            const QMap<QString, QString> entries = from.group(kGroup).entryMap();
+            for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
+                to.writeEntry(it.key(), it.value());
+            }
+            state->sync();
+        }
+        QFile::remove(old);
+    }
+    return state;
+}
 
 // An app is "newly installed" while its first-seen date is valid and inside the
 // window; the same predicate gates both the stored set and the badge set.
@@ -56,10 +81,9 @@ QStringList firstSeenToList(const QHash<QString, QDate> &map)
 NewAppsTracker::NewAppsTracker(UsedApps *usedApps, const KSharedConfig::Ptr &config, QObject *parent)
     : QObject(parent)
     , m_usedApps(usedApps)
-    // Own state file, NOT the shared appgridrc: syncing it must never trip the
-    // launch-state KConfigWatcher (that reload would clobber in-memory favorites
-    // / recents). Kickoff keeps its new-app state in a separate config too.
-    , m_config(config ? config : KSharedConfig::openConfig(QStringLiteral("appgridstaterc")))
+    // The state file, shared with the launch state's recents; written without
+    // Notify, so its syncs never wake the launch-state watchers.
+    , m_config(config ? config : openState())
 {
     m_firstSeen = firstSeenFromList(m_config->group(kGroup).readEntry(kFirstSeenKey, QStringList()));
     if (m_usedApps) {

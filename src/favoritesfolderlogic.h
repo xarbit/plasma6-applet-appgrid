@@ -99,11 +99,11 @@ struct Layout {
 /** A folder id no other process picks at the same time ("f-" + random). */
 [[nodiscard]] QString newFolderId();
 
-// Boundary conversions for the QVariant world (QML + LaunchStateStore).
+// The folders as QML reads them: a list of {id, name, members, global} maps.
 [[nodiscard]] QVariantList foldersToVariant(const QList<Folder> &folders);
 [[nodiscard]] QList<Folder> foldersFromVariant(const QVariantList &list);
-// On-disk form: one compact-JSON object per StringList entry.
-[[nodiscard]] QStringList foldersToJsonList(const QVariantList &folders);
+// The pre-release on-disk form, one compact-JSON object per StringList entry:
+// read once, by the store's migration.
 [[nodiscard]] QVariantList foldersFromJsonList(const QStringList &list);
 
 }

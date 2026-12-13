@@ -19,18 +19,15 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
         return; // already migrated — the daemon owns appgridrc now
     }
     // Same schema, same keys: the applet's settings copy over as they are.
-    // Its [General] still holds 1.9's launch state too, and appgridrc's
-    // [General] is also the shared LaunchStateStore: those keys only seed
-    // what the store lacks, the rule of LaunchStateStore::migrateFrom(), so a
-    // hide or launch recorded since is never overwritten.
+    // Its [General] still holds 1.9's launch state too: that is not settings,
+    // and moveLaunchState() seeds the store with it.
     static const QStringList launchStateKeys = {QStringLiteral("hiddenApps"), QStringLiteral("recentApps"), QStringLiteral("launchCounts")};
     KConfigGroup general = appgridrc.group(QStringLiteral("General"));
     const auto entries = appletGeneral.entryMap();
     for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
-        if (launchStateKeys.contains(it.key()) && !general.readEntry(it.key(), QStringList()).isEmpty()) {
-            continue;
+        if (!launchStateKeys.contains(it.key())) {
+            general.writeEntry(it.key(), it.value());
         }
-        general.writeEntry(it.key(), it.value());
     }
     marker.writeEntry("fromPlasmoid", true);
     appgridrc.sync();

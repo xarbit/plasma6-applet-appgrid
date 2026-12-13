@@ -2,16 +2,17 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Unit tests for LaunchStateStore: the shared per-user launch state (hidden /
-    recent apps + launch counts) persisted to appgridrc, the single
-    source of truth both plasmoid variants and the daemon read.
+    Unit tests for LaunchStateStore: the shared per-user launch state both
+    plasmoid variants and the daemon read - the hidden apps and the
+    favourites folders in appgridrc, the recents and launch counts in the
+    state file - and the moves of the older layouts into it.
 */
 
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include <QSignalSpy>
 #include <QStandardPaths>
-#include <QCoreApplication>
-#include <QFile>
-#include <QDir>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -35,8 +36,10 @@ private Q_SLOTS:
     void favoriteFolders_roundtripThroughFile();
     void perActivityFolders_globalAndLocal();
     void pruneDropsUnknownActivityGroups();
-    void favoriteLayout_roundtripThroughFile();
     void saveKeepsTheOtherProcesssChange();
+    void stateGoesToTheStateFile();
+    void migrateMovesStateOutOfTheConfig();
+    void migrateConvertsJsonFolders();
 
 private:
     KSharedConfig::Ptr freshConfig();
@@ -196,51 +199,51 @@ void TestLaunchStateStore::migrateFrom_seedsOnlyAbsentKeys()
 void TestLaunchStateStore::favoriteFolders_roundtripThroughFile()
 {
     auto cfg = freshConfig();
-    const QVariantList folders = {QVariantMap{
-        {QStringLiteral("id"), QStringLiteral("f1")},
-        {QStringLiteral("name"), QStringLiteral("Games")},
-        {QStringLiteral("members"), QStringList({QStringLiteral("a.desktop"), QStringLiteral("b.desktop")})},
-    }};
+    const FavoritesFolderLogic::Layout arrangement{
+        {{QStringLiteral("f2"), QStringLiteral("Games, old"), {QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}},
+         {QStringLiteral("f1"), QStringLiteral("Empty"), {}}},
+        {QStringLiteral("folder:f2"), QStringLiteral("app:c.desktop"), QStringLiteral("folder:f1")}};
     {
         LaunchStateStore store(cfg);
-        store.setFavoriteArrangement(folders, store.favoriteLayout());
+        store.setFavoriteArrangement(arrangement);
         QTest::qWait(700);
     }
-    // On disk: one compact-JSON object per StringList entry. No activity set, so
-    // the shared default — the legacy [General] group.
-    const QStringList raw = cfg->group(QStringLiteral("General")).readEntry("favoriteFolders", QStringList());
-    QCOMPARE(raw.size(), 1);
-    QVERIFY(raw.first().contains(QStringLiteral("Games")));
+    // On disk: a group per folder; no activity set, so at the top level.
+    const KConfigGroup f2 = cfg->group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f2"));
+    QCOMPARE(f2.readEntry("Name", QString()), QStringLiteral("Games, old"));
+    QCOMPARE(f2.readEntry("Members", QStringList()), (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}));
+    QCOMPARE(cfg->group(QStringLiteral("General")).readEntry("favoriteLayout", QStringList()), arrangement.tokens);
 
     LaunchStateStore reopened(cfg);
-    QCOMPARE(reopened.favoriteFolders().size(), 1);
-    QCOMPARE(reopened.favoriteFolders().first().toMap().value(QStringLiteral("id")).toString(), QStringLiteral("f1"));
-    QCOMPARE(reopened.favoriteFolders().first().toMap().value(QStringLiteral("members")).toStringList().size(), 2);
+    QCOMPARE(reopened.favoriteArrangement().tokens, arrangement.tokens);
+    QCOMPARE(reopened.favoriteArrangement().folders.size(), 2);
+    QCOMPARE(reopened.favoriteArrangement().folders.at(1), arrangement.folders.at(0));
+
+    // A folder gone from the arrangement is gone from the file.
+    reopened.setFavoriteArrangement({{arrangement.folders.at(0)}, {QStringLiteral("folder:f2")}});
+    QTest::qWait(700);
+    QVERIFY(!cfg->group(QStringLiteral("FavoriteFolders")).hasGroup(QStringLiteral("f1")));
 }
 
 void TestLaunchStateStore::perActivityFolders_globalAndLocal()
 {
     auto cfg = freshConfig();
     const auto folder = [](const QString &id, const QString &name, bool global) {
-        QVariantMap m{{QStringLiteral("id"), id}, {QStringLiteral("name"), name}, {QStringLiteral("members"), QStringList{QStringLiteral("a.desktop")}}};
-        if (global) {
-            m[QStringLiteral("global")] = true;
-        }
-        return m;
+        return FavoritesFolderLogic::Folder{id, name, {QStringLiteral("a.desktop")}, global};
     };
     const auto names = [](const LaunchStateStore &s) {
         QStringList out;
-        for (const QVariant &v : s.favoriteFolders()) {
-            out << v.toMap().value(QStringLiteral("name")).toString();
+        for (const auto &f : s.favoriteArrangement().folders) {
+            out << f.name;
         }
         out.sort();
         return out;
     };
 
-    // A global folder, created with scoping off (→ [General]).
+    // A global folder, created with scoping off (the top level).
     {
         LaunchStateStore store(cfg);
-        store.setFavoriteArrangement({folder(QStringLiteral("g"), QStringLiteral("Global"), true)}, store.favoriteLayout());
+        store.setFavoriteArrangement({{folder(QStringLiteral("g"), QStringLiteral("Global"), true)}, {}});
         QTest::qWait(700);
     }
     // Activity A sees the global folder; add a local one.
@@ -248,9 +251,11 @@ void TestLaunchStateStore::perActivityFolders_globalAndLocal()
         LaunchStateStore store(cfg);
         store.setActivity(QStringLiteral("activity-A"));
         QCOMPARE(names(store), QStringList{QStringLiteral("Global")});
-        store.setFavoriteArrangement({folder(QStringLiteral("g"), QStringLiteral("Global"), true), folder(QStringLiteral("a"), QStringLiteral("WorkOnly"), false)}, store.favoriteLayout());
+        store.setFavoriteArrangement(
+            {{folder(QStringLiteral("g"), QStringLiteral("Global"), true), folder(QStringLiteral("a"), QStringLiteral("WorkOnly"), false)}, {}});
         QTest::qWait(700);
     }
+    QVERIFY(cfg->group(QStringLiteral("Folders")).group(QStringLiteral("activity-A")).group(QStringLiteral("FavoriteFolders")).hasGroup(QStringLiteral("a")));
     // A sees both; B and the off/global view see only the global one.
     {
         LaunchStateStore store(cfg);
@@ -290,19 +295,6 @@ void TestLaunchStateStore::pruneDropsUnknownActivityGroups()
     QVERIFY(cfg->group(QStringLiteral("Folders")).hasGroup(QStringLiteral("act-A")));
 }
 
-void TestLaunchStateStore::favoriteLayout_roundtripThroughFile()
-{
-    auto cfg = freshConfig();
-    const QStringList layout = {QStringLiteral("folder:f1"), QStringLiteral("app:c.desktop")};
-    {
-        LaunchStateStore store(cfg);
-        store.setFavoriteArrangement(store.favoriteFolders(), layout);
-        QTest::qWait(700);
-    }
-    LaunchStateStore reopened(cfg);
-    QCOMPARE(reopened.favoriteLayout(), layout);
-}
-
 // Two launchers (the panel in plasmashell, the daemon) share one file. A
 // save writes what this process changed, not its whole picture: one
 // process's hide must survive the other's later launch.
@@ -329,6 +321,77 @@ void TestLaunchStateStore::saveKeepsTheOtherProcesssChange()
     const KConfigGroup general = file.group(QStringLiteral("General"));
     QCOMPARE(general.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("hidden.desktop")});
     QCOMPARE(general.readEntry("recentApps", QStringList()), QStringList{QStringLiteral("launched.desktop")});
+}
+
+void TestLaunchStateStore::stateGoesToTheStateFile()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString configPath = dir.filePath(QStringLiteral("appgridrc"));
+    const QString statePath = dir.filePath(QStringLiteral("appgridstaterc"));
+    {
+        LaunchStateStore store(KSharedConfig::openConfig(configPath, KConfig::SimpleConfig), KSharedConfig::openConfig(statePath, KConfig::SimpleConfig));
+        store.hide(QStringLiteral("hidden.desktop"));
+        store.recordLaunch(QStringLiteral("launched.desktop"), 6);
+    }
+    const KConfig config(configPath, KConfig::SimpleConfig);
+    const KConfig state(statePath, KConfig::SimpleConfig);
+    QCOMPARE(config.group(QStringLiteral("General")).readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("hidden.desktop")});
+    QVERIFY(!config.group(QStringLiteral("General")).hasKey("recentApps"));
+    QVERIFY(!config.group(QStringLiteral("General")).hasKey("launchCounts"));
+    QCOMPARE(state.group(QStringLiteral("General")).readEntry("recentApps", QStringList()), QStringList{QStringLiteral("launched.desktop")});
+    QCOMPARE(state.group(QStringLiteral("General")).readEntry("launchCounts", QStringList()), QStringList{QStringLiteral("launched.desktop=1")});
+    QVERIFY(!state.group(QStringLiteral("General")).hasKey("hiddenApps"));
+}
+
+void TestLaunchStateStore::migrateMovesStateOutOfTheConfig()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString configPath = dir.filePath(QStringLiteral("appgridrc"));
+    const QString statePath = dir.filePath(QStringLiteral("appgridstaterc"));
+    {
+        KConfig config(configPath, KConfig::SimpleConfig);
+        KConfigGroup general = config.group(QStringLiteral("General"));
+        general.writeEntry("hiddenApps", QStringList{QStringLiteral("h.desktop")});
+        general.writeEntry("recentApps", QStringList{QStringLiteral("old.desktop")});
+        general.writeEntry("launchCounts", QStringList{QStringLiteral("old.desktop=3")});
+        // Another launcher already moved the recents, and launched since.
+        KConfig state(statePath, KConfig::SimpleConfig);
+        state.group(QStringLiteral("General")).writeEntry("recentApps", QStringList{QStringLiteral("new.desktop")});
+    }
+    LaunchStateStore store(KSharedConfig::openConfig(configPath, KConfig::SimpleConfig), KSharedConfig::openConfig(statePath, KConfig::SimpleConfig));
+    QCOMPARE(store.hiddenApps(), QStringList{QStringLiteral("h.desktop")});
+    QCOMPARE(store.recentApps(), QStringList{QStringLiteral("new.desktop")});
+    QCOMPARE(store.book().launchCount(QStringLiteral("old.desktop")), 3);
+    const KConfig config(configPath, KConfig::SimpleConfig);
+    QVERIFY(!config.group(QStringLiteral("General")).hasKey("recentApps"));
+    QVERIFY(!config.group(QStringLiteral("General")).hasKey("launchCounts"));
+    QVERIFY(config.group(QStringLiteral("General")).hasKey("hiddenApps"));
+}
+
+void TestLaunchStateStore::migrateConvertsJsonFolders()
+{
+    auto cfg = freshConfig();
+    cfg->group(QStringLiteral("General"))
+        .writeEntry("favoriteFolders", QStringList{QStringLiteral("{\"id\":\"f5\",\"members\":[\"a.desktop\",\"b.desktop\"],\"name\":\"Old, one\"}")});
+    cfg->group(QStringLiteral("General")).writeEntry("favoriteLayout", QStringList{QStringLiteral("folder:f5")});
+    KConfigGroup activity = cfg->group(QStringLiteral("Folders")).group(QStringLiteral("act-A"));
+    activity.writeEntry("favoriteFolders", QStringList{QStringLiteral("{\"id\":\"f6\",\"members\":[\"c.desktop\"],\"name\":\"Local\"}")});
+    activity.writeEntry("favoriteLayout", QStringList{QStringLiteral("folder:f6"), QStringLiteral("folder:f5")});
+    cfg->sync();
+
+    LaunchStateStore store(cfg);
+    QVERIFY(!cfg->group(QStringLiteral("General")).hasKey("favoriteFolders"));
+    QVERIFY(!activity.hasKey("favoriteFolders"));
+    const KConfigGroup f5 = cfg->group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f5"));
+    QCOMPARE(f5.readEntry("Name", QString()), QStringLiteral("Old, one"));
+    QCOMPARE(f5.readEntry("Members", QStringList()), (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}));
+    QCOMPARE(store.favoriteArrangement().tokens, QStringList{QStringLiteral("folder:f5")});
+
+    store.setActivity(QStringLiteral("act-A"));
+    QCOMPARE(store.favoriteArrangement().folders.size(), 2);
+    QCOMPARE(store.favoriteArrangement().tokens, (QStringList{QStringLiteral("folder:f6"), QStringLiteral("folder:f5")}));
 }
 
 QTEST_MAIN(TestLaunchStateStore)

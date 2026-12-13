@@ -18,9 +18,9 @@ FavoritesGroupedModel::FavoritesGroupedModel(QObject *parent)
 
 // --- Inputs ---
 
-void FavoritesGroupedModel::setStoredLayout(const QVariantList &folders, const QStringList &tokens)
+void FavoritesGroupedModel::setStoredLayout(const Layout &layout)
 {
-    const Layout next = normalize({foldersFromVariant(folders), tokens});
+    const Layout next = normalize(layout);
     if (next == m_layout) {
         return;
     }
@@ -28,6 +28,7 @@ void FavoritesGroupedModel::setStoredLayout(const QVariantList &folders, const Q
     // progress keeps its own copy until it ends.
     m_layout = next;
     rebuildRows();
+    Q_EMIT foldersChanged();
 }
 
 void FavoritesGroupedModel::setFavorites(const QStringList &favorites)
@@ -47,12 +48,14 @@ void FavoritesGroupedModel::setFavorites(const QStringList &favorites)
 
 QVariantList FavoritesGroupedModel::favoriteFolders() const
 {
-    return foldersToVariant(m_layout.folders);
-}
-
-QStringList FavoritesGroupedModel::favoriteLayout() const
-{
-    return m_layout.tokens;
+    QList<FavoritesFolderLogic::Folder> ordered;
+    for (const QString &token : m_layout.tokens) {
+        const int idx = isFolderToken(token) ? folderIndex(m_layout, tokenPayload(token)) : -1;
+        if (idx >= 0) {
+            ordered.append(m_layout.folders.at(idx));
+        }
+    }
+    return foldersToVariant(ordered);
 }
 
 // --- Navigation ---
@@ -129,6 +132,7 @@ void FavoritesGroupedModel::edit(const Layout &next)
     rebuildRows();
     if (changed) {
         Q_EMIT layoutEdited();
+        Q_EMIT foldersChanged();
     }
 }
 
@@ -215,6 +219,7 @@ bool FavoritesGroupedModel::moveEntry(int fromRow, int toRow)
         setRows(rows);
     }
     Q_EMIT layoutEdited();
+    Q_EMIT foldersChanged();
     return true;
 }
 

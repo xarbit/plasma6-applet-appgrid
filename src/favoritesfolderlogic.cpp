@@ -338,17 +338,6 @@ QList<Folder> foldersFromVariant(const QVariantList &list)
     return folders;
 }
 
-QStringList foldersToJsonList(const QVariantList &folders)
-{
-    QStringList list;
-    list.reserve(folders.size());
-    for (const QVariant &v : folders) {
-        const QJsonObject obj = QJsonObject::fromVariantMap(v.toMap());
-        list.append(QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact)));
-    }
-    return list;
-}
-
 QVariantList foldersFromJsonList(const QStringList &list)
 {
     QVariantList folders;

@@ -58,7 +58,7 @@ private Q_SLOTS:
     void renameAndGlobalKeepTheRest();
     void unknownFolderEditsChangeNothing();
     void newFolderIdsDiffer();
-    void jsonRoundTripKeepsTheGlobalFlag();
+    void legacyJsonReadsBack();
 };
 
 void TestFavoritesFolderLogic::normalizeKeepsOnePlacePerApp()
@@ -246,12 +246,16 @@ void TestFavoritesFolderLogic::newFolderIdsDiffer()
     QVERIFY(newFolderId().startsWith(QStringLiteral("f-")));
 }
 
-void TestFavoritesFolderLogic::jsonRoundTripKeepsTheGlobalFlag()
+void TestFavoritesFolderLogic::legacyJsonReadsBack()
 {
-    QList<Folder> folders{folder("f1", {sid("a"), sid("b")}, QStringLiteral("Games")), folder("f2", {}, QStringLiteral("Work"))};
-    folders[1].global = true;
-    const QList<Folder> back = foldersFromVariant(foldersFromJsonList(foldersToJsonList(foldersToVariant(folders))));
-    QCOMPARE(back, folders); // and a missing flag reads back as local
+    // The pre-release on-disk form the store migrates from.
+    const QStringList json{QStringLiteral("{\"id\":\"f1\",\"members\":[\"a\",\"b\"],\"name\":\"Games\"}"),
+                           QStringLiteral("{\"global\":true,\"id\":\"f2\",\"members\":[],\"name\":\"Work\"}"),
+                           QStringLiteral("not json")};
+    QList<Folder> expected{folder("f1", {sid("a"), sid("b")}, QStringLiteral("Games")), folder("f2", {}, QStringLiteral("Work"))};
+    expected[1].global = true;
+    QCOMPARE(foldersFromVariant(foldersFromJsonList(json)), expected);
+    QCOMPARE(foldersFromVariant(foldersToVariant(expected)), expected);
 }
 
 QTEST_GUILESS_MAIN(TestFavoritesFolderLogic)

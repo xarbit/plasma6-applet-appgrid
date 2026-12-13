@@ -35,7 +35,7 @@ public Q_SLOTS:
         // A real launch state store, in memory (an empty name with SimpleConfig
         // writes no file).
         engine->rootContext()->setContextProperty(QStringLiteral("memoryLaunchState"),
-                                                  new LaunchStateStore(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig), engine));
+                                                  new LaunchStateStore(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig), {}, engine));
     }
 };
 

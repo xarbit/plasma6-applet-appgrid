@@ -8,6 +8,8 @@
     usage fed through a plain UsedApps instead of KActivities.
 */
 
+#include <QDir>
+#include <QFile>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
@@ -32,6 +34,7 @@ private Q_SLOTS:
     void emptyRefreshKeepsBaseline();
     void unchangedRefreshDoesNotReemit();
     void launchedAppIsNoLongerNew();
+    void baselineMovesToTheStateFile();
 
 private:
     KSharedConfig::Ptr freshConfig();
@@ -170,6 +173,31 @@ void TestNewAppsTracker::launchedAppIsNoLongerNew()
     used.setUsed({QStringLiteral("d")});
     QVERIFY(tracker.newApps().isEmpty());
     QCOMPARE(spy.count(), 1);
+}
+
+void TestNewAppsTracker::baselineMovesToTheStateFile()
+{
+    // A 2.0 pre-release kept the baseline in ~/.config/appgridstaterc.
+    const QString name = QStringLiteral("appgridstaterc");
+    const QString configDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    const QString stateDir = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
+    QVERIFY(QDir().mkpath(configDir) && QDir().mkpath(stateDir));
+    QFile::remove(stateDir + QLatin1Char('/') + name);
+    KSharedConfig::openStateConfig(name)->reparseConfiguration();
+    {
+        KConfig old(configDir + QLatin1Char('/') + name, KConfig::SimpleConfig);
+        old.group(QStringLiteral("NewApps")).writeEntry("installedApps", QStringList{QStringLiteral("a"), QStringLiteral("b")});
+        QVERIFY(old.sync());
+    }
+
+    NewAppsTracker tracker(nullptr);
+    QVERIFY(!QFile::exists(configDir + QLatin1Char('/') + name));
+    tracker.refresh({QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c")});
+    // The baseline came along: only c is new.
+    QCOMPARE(tracker.newApps(), QSet<QString>{QStringLiteral("c")});
+    const KConfig state(stateDir + QLatin1Char('/') + name, KConfig::SimpleConfig);
+    QCOMPARE(state.group(QStringLiteral("NewApps")).readEntry("installedApps", QStringList()).size(), 3);
+    QFile::remove(stateDir + QLatin1Char('/') + name);
 }
 
 QTEST_GUILESS_MAIN(TestNewAppsTracker)

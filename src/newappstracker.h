@@ -29,15 +29,16 @@ class UsedApps;
  * to KActivities) drops it from the used-set's complement, clearing the badge
  * before the window even lapses — exactly Kickoff's resource-score clear.
  *
- * State lives in its own config file (appgridstaterc), never the shared
- * appgridrc: it is recomputed locally on every KSycoca change, and keeping its
- * sync off appgridrc means it can't trip the launch-state KConfigWatcher.
+ * The baseline is state, not configuration: it lives in the state file
+ * (~/.local/state/appgridstaterc, [NewApps]), written without Notify - it is
+ * recomputed locally on every KSycoca change, and no other launcher needs to
+ * hear of it.
  */
 class NewAppsTracker : public QObject
 {
     Q_OBJECT
 public:
-    /** @p config defaults to appgridstaterc; injectable so tests can use a scratch file. */
+    /** @p config defaults to the state file; injectable so tests can use a scratch file. */
     explicit NewAppsTracker(UsedApps *usedApps, const KSharedConfig::Ptr &config = {}, QObject *parent = nullptr);
 
     /** Diff @p installedIds against the stored baseline, stamp newly-installed

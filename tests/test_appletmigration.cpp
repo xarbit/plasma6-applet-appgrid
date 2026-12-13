@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     AppletMigration: an older applet's settings copy into appgridrc once and
-    only once, and its launch lists seed only what the store lacks. Also the
+    only once; its launch lists seed only what the store lacks. Also the
     flags a plasmoid starts the daemon with on its own behalf.
 */
 
@@ -41,10 +41,10 @@ private Q_SLOTS:
         QCOMPARE(appgridrc.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
     }
 
-    // The applet's [General] still carries 1.9's launch state; the copy must
-    // not overwrite what the shared store already holds (a hide made since),
-    // and seeds only what it lacks.
-    void settingsCopyKeepsTheStoresLaunchState()
+    // The applet's [General] still carries 1.9's launch state: not settings.
+    // The copy leaves it to moveLaunchState(), so what the shared store holds
+    // (a hide made since) stays.
+    void settingsCopyLeavesTheLaunchStateAlone()
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
@@ -62,8 +62,8 @@ private Q_SLOTS:
         AppletMigration::copySettingsToStandalone(general, appgridrc);
         QCOMPARE(store.readEntry("gridColumns", 0), 7);
         QCOMPARE(store.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("current.desktop")});
-        QCOMPARE(store.readEntry("recentApps", QStringList()), QStringList{QStringLiteral("old-recent.desktop")});
-        QCOMPARE(store.readEntry("launchCounts", QStringList()), QStringList{QStringLiteral("old.desktop=9")});
+        QVERIFY(!store.hasKey("recentApps"));
+        QVERIFY(!store.hasKey("launchCounts"));
     }
 
     void launchStateSeedsOnlyWhatIsMissing()

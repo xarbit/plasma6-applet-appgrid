@@ -37,6 +37,8 @@ class FavoritesGroupedModel : public AbstractGroupedModel
     // Whether folders render as tiles (true) or fold out into their members in
     // place (false). Toggling only collapses/expands folders where they sit; it
     // never reorders the favourites (issue #200).
+    // The folders, in the order they show: for the "Add to Folder" menus.
+    Q_PROPERTY(QVariantList favoriteFolders READ favoriteFolders NOTIFY foldersChanged)
     Q_PROPERTY(bool groupingEnabled READ groupingEnabled WRITE setGroupingEnabled NOTIFY groupingEnabledChanged)
     // Drill-in-place navigation (issue #18): the visible rows are the top level
     // (folders + loose apps) or, inside a folder, that folder's members.
@@ -56,14 +58,17 @@ public:
 
     // --- Inputs ---
     /** The stored arrangement (store load, or another launcher's save). */
-    void setStoredLayout(const QVariantList &folders, const QStringList &tokens);
+    void setStoredLayout(const FavoritesFolderLogic::Layout &layout);
     /** The favourites, in KActivities order. Empty means not known yet: then
      *  everything the layout places shows. */
     void setFavorites(const QStringList &favorites);
 
-    // --- The arrangement, for the store ---
+    /** The arrangement, for the store to save. */
+    [[nodiscard]] const FavoritesFolderLogic::Layout &layout() const
+    {
+        return m_layout;
+    }
     [[nodiscard]] QVariantList favoriteFolders() const;
-    [[nodiscard]] QStringList favoriteLayout() const;
 
     // --- Navigation (single level: top <-> one open folder) ---
     /** Show @p folderId's members; a no-op if it isn't a folder here. */
@@ -133,9 +138,11 @@ public:
     }
 
 Q_SIGNALS:
-    // The user edited the arrangement: the store saves favoriteFolders() and
-    // favoriteLayout() together. Never emitted for an incoming change.
+    // The user edited the arrangement: the store saves layout(). Never emitted
+    // for an incoming change.
     void layoutEdited();
+    // The arrangement changed, edited here or stored elsewhere.
+    void foldersChanged();
     // Navigation level changed (entered/left a folder, or the open folder
     // dissolved while inside it).
     void pathChanged();

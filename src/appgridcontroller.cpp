@@ -49,8 +49,14 @@ AppGridController::AppGridController(QObject *parent)
 
     // One-time tidy of stale appgridrc keys older versions left behind (same
     // shared instance LaunchStateStore uses).
-    KConfigGroup appgridGeneral = KSharedConfig::openConfig(QStringLiteral("appgridrc"))->group(QStringLiteral("General"));
+    const KSharedConfig::Ptr appgridrc = KSharedConfig::openConfig(QStringLiteral("appgridrc"));
+    KConfigGroup appgridGeneral = appgridrc->group(QStringLiteral("General"));
     ConfigCleanup::pruneObsoleteKeys(appgridGeneral);
+    // A 2.0 pre-release kept the new-app baseline here too; it is state now.
+    if (appgridrc->hasGroup(QStringLiteral("NewApps"))) {
+        appgridrc->deleteGroup(QStringLiteral("NewApps"));
+        appgridrc->sync();
+    }
 
     // The AppStream pool is NOT warmed here. Its metadata catalogs are large
     // (~25 MB, dominated by the Flatpak remote catalog the distro lookup leans on
@@ -99,12 +105,12 @@ void AppGridController::wireLaunchState()
     // grouped model shows it. Store -> model is a plain read (a load, another
     // launcher's save); model -> store happens only on layoutEdited, a user edit
     // here, folders and order together. An incoming change is never echoed back.
-    m_favoritesGrouped.setStoredLayout(m_launchState.favoriteFolders(), m_launchState.favoriteLayout());
+    m_favoritesGrouped.setStoredLayout(m_launchState.favoriteArrangement());
     connect(&m_launchState, &LaunchStateStore::favoriteArrangementChanged, &m_favoritesGrouped, [this]() {
-        m_favoritesGrouped.setStoredLayout(m_launchState.favoriteFolders(), m_launchState.favoriteLayout());
+        m_favoritesGrouped.setStoredLayout(m_launchState.favoriteArrangement());
     });
     connect(&m_favoritesGrouped, &FavoritesGroupedModel::layoutEdited, &m_launchState, [this]() {
-        m_launchState.setFavoriteArrangement(m_favoritesGrouped.favoriteFolders(), m_favoritesGrouped.favoriteLayout());
+        m_launchState.setFavoriteArrangement(m_favoritesGrouped.layout());
     });
 
     // The favourites list is held in three places: the KActivities model (the
