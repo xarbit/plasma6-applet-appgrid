@@ -23,6 +23,10 @@ import "../js/constants.js" as Const
 ListView {
     id: categoryGrid
 
+    // A list of the categories' apps for a screen reader (Z10-DS).
+    Accessible.role: Accessible.List
+    Accessible.name: i18nd("dev.xarbit.appgrid", "Applications by category")
+
     clip: true
 
     WheelScroller { target: categoryGrid }

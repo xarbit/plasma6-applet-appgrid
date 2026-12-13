@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-13 20:55+0100\n"
+"POT-Creation-Date: 2026-12-13 21:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -260,6 +260,7 @@ msgid "All applications"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:160
+#: package/contents/ui/views/AppGridView.qml:29
 #: package/contents/ui/widgets/CategoryBar.qml:129
 #: package/contents/ui/widgets/FavoritesTabButton.qml:45
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
@@ -267,100 +268,100 @@ msgstr ""
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:205
+#: package/contents/ui/config/ConfigGeneralContent.qml:218
 msgid "Sort favorites alphabetically"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:211
+#: package/contents/ui/config/ConfigGeneralContent.qml:224
 msgid "Scope favorites and folders per activity"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:222
+#: package/contents/ui/config/ConfigGeneralContent.qml:235
 msgid ""
 "Off keeps favorites and folders global. Turning it off later does not delete "
 "per-activity data, it just hides it until enabled again."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:226
+#: package/contents/ui/config/ConfigGeneralContent.qml:239
 msgid "Show recently used applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:234
+#: package/contents/ui/config/ConfigGeneralContent.qml:247
 msgid "Recently used shown:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:238
-#: package/contents/ui/config/ConfigGeneralContent.qml:240
+#: package/contents/ui/config/ConfigGeneralContent.qml:251
+#: package/contents/ui/config/ConfigGeneralContent.qml:253
 msgctxt "@item:inrange as many recent apps as fit the row"
 msgid "Automatic"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:247
+#: package/contents/ui/config/ConfigGeneralContent.qml:260
 msgid "Leave favorites out of recently used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:254
+#: package/contents/ui/config/ConfigGeneralContent.qml:267
 msgid "Use system categories (supports KDE Menu Editor)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:261
+#: package/contents/ui/config/ConfigGeneralContent.qml:274
 msgid "Group categories into folders"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:269
+#: package/contents/ui/config/ConfigGeneralContent.qml:282
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:276
+#: package/contents/ui/config/ConfigGeneralContent.qml:289
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:283
+#: package/contents/ui/config/ConfigGeneralContent.qml:296
 msgid "Open on:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:286
+#: package/contents/ui/config/ConfigGeneralContent.qml:299
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Active screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:287
+#: package/contents/ui/config/ConfigGeneralContent.qml:300
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Screen with the panel"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:288
+#: package/contents/ui/config/ConfigGeneralContent.qml:301
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Primary screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:300
+#: package/contents/ui/config/ConfigGeneralContent.qml:313
 msgid "Vertical position:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:313
+#: package/contents/ui/config/ConfigGeneralContent.qml:326
 msgid ""
 "The screen and the position apply to the launcher window; the Panel widget's "
 "popup opens at its panel."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:323
+#: package/contents/ui/config/ConfigGeneralContent.qml:336
 msgid "Terminal shell:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:328
+#: package/contents/ui/config/ConfigGeneralContent.qml:341
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:355
+#: package/contents/ui/config/ConfigGeneralContent.qml:368
 msgid "Updates:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:356
+#: package/contents/ui/config/ConfigGeneralContent.qml:369
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:359
+#: package/contents/ui/config/ConfigGeneralContent.qml:372
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
@@ -944,12 +945,17 @@ msgstr ""
 msgid "Include this info when reporting issues on GitHub"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:496
+#: package/contents/ui/views/AppGridView.qml:30
+#: package/contents/ui/views/SearchResultsList.qml:222
+msgid "Applications"
+msgstr ""
+
+#: package/contents/ui/views/AppGridView.qml:502
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:222
-msgid "Applications"
+#: package/contents/ui/views/CategoryGridView.qml:28
+msgid "Applications by category"
 msgstr ""
 
 #: package/contents/ui/views/SearchResultsList.qml:228
@@ -985,7 +991,7 @@ msgstr ""
 
 #: package/contents/ui/widgets/AppContextMenu.qml:209
 #: package/contents/ui/widgets/AppContextMenu.qml:225
-#: package/contents/ui/widgets/FavoritesReorderArea.qml:327
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:309
 msgid "New Folder"
 msgstr ""
 

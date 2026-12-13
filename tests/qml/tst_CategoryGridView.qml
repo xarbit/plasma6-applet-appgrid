@@ -52,4 +52,12 @@ TestCase {
         compare(launched.count, 1)
         compare(launched.signalArguments[0][0], 40)
     }
+
+    // A list with a name for a screen reader (review 2026-12-13, Z10-DS).
+    function test_theViewIsANamedList() {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        const v = createTemporaryObject(c, testCase, { host: host, rowsModel: rows, model: 0 })
+        compare(v.Accessible.role, Accessible.List)
+        verify(v.Accessible.name.length > 0)
+    }
 }

@@ -23,6 +23,12 @@ import "../js/constants.js" as Const
 GridView {
     id: gridView
 
+    // The grid as a list a screen reader can name and count (review
+    // 2026-12-13, Z10-DS, Z6-MI); each tile names itself.
+    Accessible.role: Accessible.List
+    Accessible.name: favoritesActive ? i18nd("dev.xarbit.appgrid", "Favorites")
+                                     : i18nd("dev.xarbit.appgrid", "Applications")
+
     // The panel this grid lives in (GridHost): the models and objects it reads,
     // and where its launches and menus go.
     required property GridHost host
