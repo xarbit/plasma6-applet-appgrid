@@ -21,15 +21,16 @@ IconAnimBase {
         NumberAnimation { target: root.target; property: "scale"; from: 1.2; to: 1.0; duration: 200; easing.type: Easing.InOutQuad }
     }
 
-    // Persistent hover scale with smooth transitions
+    // Persistent hover growth. The icon is drawn at the larger size
+    // (ShadowedIcon.grow), not scaled up, so it stays sharp (#227).
     NumberAnimation {
         id: growIn
-        target: root.target; property: "scale"
+        target: root.target; property: "grow"
         to: 1.3; duration: 150; easing.type: Easing.OutBack
     }
     NumberAnimation {
         id: growOut
-        target: root.target; property: "scale"
+        target: root.target; property: "grow"
         to: 1.0; duration: 200; easing.type: Easing.InOutQuad
     }
 

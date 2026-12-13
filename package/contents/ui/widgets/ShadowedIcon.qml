@@ -35,6 +35,11 @@ Item {
     // and rebind the source to make it (and the shadow's MultiEffect texture)
     // re-render with the new theme. See AppFilterModel.iconGeneration.
     property int reloadToken: 0
+
+    // Drawn at this multiple of its size, centred (the Grow hover). Unlike
+    // scale, the icon is rendered at the larger size, so it stays sharp
+    // instead of a small texture stretched (#227).
+    property real grow: 1.0
     onReloadTokenChanged: {
         icon.source = ""
         icon.source = Qt.binding(() => root.source)
@@ -46,7 +51,12 @@ Item {
     Kirigami.Icon {
         id: icon
         objectName: "crispIcon"
-        anchors.fill: parent
+        anchors.centerIn: parent
+        width: root.width * root.grow
+        height: root.height * root.grow
+        // At rest Kirigami picks the nearest standard icon size, as everywhere
+        // in Plasma; grown, that would pick the smaller one and stretch it.
+        roundToIconSize: root.grow === 1.0
         source: root.source
         // Always drawn, above the shadow pass.
         z: 1
