@@ -137,6 +137,10 @@ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS
     Service
     WindowSystem
 )
+# An API deprecated at or before the floor fails the build instead of a
+# review (review 2026-12-13, C9-GLM).
+include(ECMDeprecationSettings)
+ecm_set_disabled_deprecation_versions(QT ${QT_MIN_VERSION} KF ${KF6_MIN_VERSION})
 # LayerShellQt is versioned with Plasma.
 find_package(LayerShellQt ${PLASMA_MIN_VERSION} REQUIRED)
 find_package(Plasma ${PLASMA_MIN_VERSION} REQUIRED)
