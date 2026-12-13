@@ -58,7 +58,7 @@ public:
 
     // --- Inputs ---
     /** The stored arrangement (store load, or another launcher's save). */
-    void setStoredLayout(const FavoritesFolderLogic::Layout &layout);
+    void setStoredLayout(const FavoritesFolderLogic::Layout &arrangement);
     /** The favourites, in KActivities order. Empty means not known yet: then
      *  everything the layout places shows. */
     void setFavorites(const QStringList &favorites);
@@ -175,14 +175,14 @@ private:
     // favourites are not known yet.
     [[nodiscard]] bool isShown(const QString &sid) const;
     // Build the rows (and each row's source) for @p layout.
-    [[nodiscard]] QList<Row> buildRows(const Layout &layout, QList<RowSource> &sources) const;
+    [[nodiscard]] QList<Row> buildRows(const Layout &arrangement, QList<RowSource> &sources) const;
     void rebuildRows();
     // Index of the folder with @p folderId in @p layout, or -1.
-    [[nodiscard]] static int folderIndex(const Layout &layout, const QString &folderId);
+    [[nodiscard]] static int folderIndex(const Layout &arrangement, const QString &folderId);
     [[nodiscard]] static Row appRow(const QString &sid);
     // @p layout with visible row @p from moved to visible row @p to, or @p
     // layout itself when it cannot move (a folded-out member).
-    [[nodiscard]] Layout moved(const Layout &layout, int from, int to) const;
+    [[nodiscard]] Layout moved(const Layout &arrangement, int from, int to) const;
 
     Layout m_layout;
     QStringList m_favorites;

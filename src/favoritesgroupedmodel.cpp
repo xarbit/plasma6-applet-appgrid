@@ -18,9 +18,9 @@ FavoritesGroupedModel::FavoritesGroupedModel(QObject *parent)
 
 // --- Inputs ---
 
-void FavoritesGroupedModel::setStoredLayout(const Layout &layout)
+void FavoritesGroupedModel::setStoredLayout(const Layout &arrangement)
 {
-    const Layout next = normalize(layout);
+    const Layout next = normalize(arrangement);
     if (next == m_layout) {
         return;
     }
@@ -343,10 +343,10 @@ bool FavoritesGroupedModel::isShown(const QString &sid) const
     return m_favorites.isEmpty() || m_favoriteSet.contains(sid) || m_pending.contains(sid);
 }
 
-int FavoritesGroupedModel::folderIndex(const Layout &layout, const QString &folderId)
+int FavoritesGroupedModel::folderIndex(const Layout &arrangement, const QString &folderId)
 {
-    for (int i = 0; i < layout.folders.size(); ++i) {
-        if (layout.folders.at(i).id == folderId) {
+    for (int i = 0; i < arrangement.folders.size(); ++i) {
+        if (arrangement.folders.at(i).id == folderId) {
             return i;
         }
     }
@@ -361,7 +361,7 @@ AbstractGroupedModel::Row FavoritesGroupedModel::appRow(const QString &sid)
     return row;
 }
 
-QList<AbstractGroupedModel::Row> FavoritesGroupedModel::buildRows(const Layout &layout, QList<RowSource> &sources) const
+QList<AbstractGroupedModel::Row> FavoritesGroupedModel::buildRows(const Layout &arrangement, QList<RowSource> &sources) const
 {
     QList<Row> rows;
     sources.clear();
@@ -378,10 +378,10 @@ QList<AbstractGroupedModel::Row> FavoritesGroupedModel::buildRows(const Layout &
 
     // Drilled into a folder (grouping only): its shown members.
     if (m_groupingEnabled && !m_openFolder.isEmpty()) {
-        const int idx = folderIndex(layout, m_openFolder);
+        const int idx = folderIndex(arrangement, m_openFolder);
         if (idx >= 0) {
-            const int token = int(layout.tokens.indexOf(folderToken(m_openFolder)));
-            const QStringList &members = layout.folders.at(idx).members;
+            const int token = int(arrangement.tokens.indexOf(folderToken(m_openFolder)));
+            const QStringList &members = arrangement.folders.at(idx).members;
             for (int m = 0; m < members.size(); ++m) {
                 if (isShown(members.at(m))) {
                     rows.append(appRow(members.at(m)));
@@ -392,14 +392,14 @@ QList<AbstractGroupedModel::Row> FavoritesGroupedModel::buildRows(const Layout &
         return rows;
     }
 
-    for (int t = 0; t < layout.tokens.size(); ++t) {
-        const QString &token = layout.tokens.at(t);
+    for (int t = 0; t < arrangement.tokens.size(); ++t) {
+        const QString &token = arrangement.tokens.at(t);
         if (isFolderToken(token)) {
-            const int idx = folderIndex(layout, tokenPayload(token));
+            const int idx = folderIndex(arrangement, tokenPayload(token));
             if (idx < 0) {
                 continue;
             }
-            const FavoritesFolderLogic::Folder &f = layout.folders.at(idx);
+            const FavoritesFolderLogic::Folder &f = arrangement.folders.at(idx);
             if (m_groupingEnabled) {
                 rows.append({AbstractGroupedModel::Folder, {}, f.id, f.name, shownMembers(f.members)});
                 sources.append({t, -1});
@@ -438,21 +438,21 @@ void FavoritesGroupedModel::rebuildRows()
     setRows(rows);
 }
 
-FavoritesGroupedModel::Layout FavoritesGroupedModel::moved(const Layout &layout, int from, int to) const
+FavoritesGroupedModel::Layout FavoritesGroupedModel::moved(const Layout &arrangement, int from, int to) const
 {
     QList<RowSource> sources;
-    (void)buildRows(layout, sources);
+    (void)buildRows(arrangement, sources);
     if (from < 0 || to < 0 || from >= sources.size() || to >= sources.size() || from == to) {
-        return layout;
+        return arrangement;
     }
     const RowSource a = sources.at(from);
     const RowSource b = sources.at(to);
     if (m_groupingEnabled && !m_openFolder.isEmpty()) {
-        return moveMember(layout, m_openFolder, a.member, b.member);
+        return moveMember(arrangement, m_openFolder, a.member, b.member);
     }
     // A folded-out member (grouping off) is not a top-level entry.
     if (a.member >= 0 || b.member >= 0) {
-        return layout;
+        return arrangement;
     }
-    return moveToken(layout, a.token, b.token);
+    return moveToken(arrangement, a.token, b.token);
 }
