@@ -24,6 +24,7 @@ private Q_SLOTS:
     void emptyCategoryAcceptsAll();
     void favoritesOnlyExcludesNonFavorites();
     void favoritesOnlyRejectsEmptyStorageId();
+    void aFavoriteOutsideTheMenuShowsOnlyAmongFavorites();
     void recentsHiddenFromAllViewInAlphabetical();
     void recentsVisibleInMostUsed();
     void recentsShownWhenCategoryActive();
@@ -133,6 +134,23 @@ void TestFilter::favoritesOnlyExcludesNonFavorites()
     m_filter.setFavoriteApps({QStringLiteral("c"), QStringLiteral("a")});
     m_filter.setShowFavoritesOnly(true);
     QCOMPARE(visibleStorageIds(), (QStringList{QStringLiteral("a"), QStringLiteral("c")}));
+}
+
+// A favourite the menu does not list (a System Settings module): only among
+// the favourites, not while browsing (#224; review 2026-12-13, B10-DS).
+void TestFilter::aFavoriteOutsideTheMenuShowsOnlyAmongFavorites()
+{
+    StubApp kcm{QStringLiteral("Mouse"), {}, {}, {}, {}, QStringLiteral("kcm_mouse.desktop"), {}, {}, {}};
+    kcm.outsideMenu = true;
+    m_source.setApps({
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate.desktop"), {}, {}, {}},
+        kcm,
+    });
+    m_filter.setFavoriteApps({QStringLiteral("kcm_mouse.desktop")});
+    m_filter.setShowFavoritesOnly(false);
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kate.desktop")});
+    m_filter.setShowFavoritesOnly(true);
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kcm_mouse.desktop")});
 }
 
 void TestFilter::favoritesOnlyRejectsEmptyStorageId()

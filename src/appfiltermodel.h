@@ -122,9 +122,9 @@ public:
      *  manager / terminal); they outrank the mime defaults in search. */
     void setPreferredApps(const QSet<QString> &apps);
 
-    // Opt-in: substitute KActivities frecency scores for the raw launchCount
-    // tiebreak inside search ranking. Off by default; the grid sort is never
-    // touched by this regardless of state (see #95 close-out + ConfigSearch).
+    // Substitute KActivities frecency scores for the raw launchCount tiebreak
+    // inside search ranking. On by default (searchUsesFrecency, main.xml);
+    // the grid sort is never touched by it (see #95 close-out + ConfigSearch).
     void setFrecencyScores(const QHash<QString, int> &scores);
     void setSearchUsesFrecency(bool enabled);
 

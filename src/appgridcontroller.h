@@ -99,7 +99,8 @@ public:
     [[nodiscard]] UpdateChecker *updateChecker() const;
 #endif
 
-    /** Enable/disable the search-time frecency bias (opt-in via ConfigSearch). */
+    /** Enable/disable the search-time frecency bias (on by default; the
+     *  user's choice in ConfigSearch). */
     Q_INVOKABLE void setSearchUsesFrecency(bool enabled);
 
     /** Surface hidden apps in search results when @p enabled is true. */
