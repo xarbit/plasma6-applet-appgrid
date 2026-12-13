@@ -207,6 +207,13 @@ void TestMenuTree::model_rootPath_floors_navigation()
     model.goBack();
     QCOMPARE(model.currentPath(), QStringLiteral("Education/"));
 
+    // A folder outside the floor is not entered.
+    model.setRootPath(QStringLiteral("Education/Science/"));
+    model.enterFolder(QStringLiteral("Education/"));
+    QCOMPARE(model.currentPath(), QStringLiteral("Education/Science/"));
+    QVERIFY(!model.canGoBack());
+    model.setRootPath(QStringLiteral("Education/"));
+
     // Re-floor at all categories.
     model.setRootPath(QString());
     QCOMPARE(model.currentPath(), QString());

@@ -68,7 +68,10 @@ void MenuTreeModel::enterFolder(const QString &relPath)
     // KServiceGroup relPaths carry a trailing slash; the category bar's stored
     // menu path does not. Normalise so either form enters the same folder.
     const QString target = relPath.endsWith(QLatin1Char('/')) ? relPath : relPath + QLatin1Char('/');
-    if (target == m_path || !MenuTree::findNode(m_root, target)) {
+    // Only below the floor: a folder outside the selected category would show
+    // a listing the bar's category does not match, and Back would then jump
+    // to the floor instead of the folder's parent.
+    if (target == m_path || !target.startsWith(m_rootPath) || !MenuTree::findNode(m_root, target)) {
         return;
     }
     m_path = target;
@@ -100,8 +103,8 @@ void MenuTreeModel::goBack()
         return;
     }
     QString parent = MenuTree::parentPath(m_path);
-    // Never climb above the floor.
-    if (parent.length() < m_rootPath.length()) {
+    // Never climb above the floor: the parent must still lie below it.
+    if (!parent.startsWith(m_rootPath)) {
         parent = m_rootPath;
     }
     m_path = std::move(parent);
