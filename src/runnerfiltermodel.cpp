@@ -19,7 +19,17 @@ RunnerFilterModel::RunnerFilterModel(QObject *parent)
 
 void RunnerFilterModel::setAppModel(AppFilterModel *model)
 {
+    // Replace, not stack: a second call (the same model included) must not
+    // leave the old connections behind.
+    if (m_appModel) {
+        disconnect(m_appModel, nullptr, this, nullptr);
+    }
     m_appModel = model;
+    m_appSidCacheDirty = true;
+    if (!m_appModel) {
+        invalidate();
+        return;
+    }
     // App-model changes only mark the sid cache dirty + re-filter; the
     // O(app-count) rebuild is deferred to the next filter pass that needs it
     // (ensureAppSidCache), coalescing the burst of signals one keystroke emits.
@@ -36,7 +46,8 @@ void RunnerFilterModel::setAppModel(AppFilterModel *model)
     // own rows.
     connect(m_appModel, &AppFilterModel::hiddenAppsChanged, this, &RunnerFilterModel::invalidate);
     connect(m_appModel, &AppFilterModel::searchShowsHiddenChanged, this, &RunnerFilterModel::invalidate);
-    m_appSidCacheDirty = true;
+    // The rows decided against the old model: decide them again.
+    invalidate();
 }
 
 void RunnerFilterModel::setSourceModel(QAbstractItemModel *model)
