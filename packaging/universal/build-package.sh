@@ -122,7 +122,13 @@ EOF
     find files -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
 
 TARBALL="$OUT_DIR/${PKG_NAME}.tar.gz"
-( cd "$STAGE_DIR" && tar -czf "$TARBALL" "$PKG_NAME" )
+# Reproducible: the same content gives the same tarball, so anyone can rebuild
+# a tag and compare the published checksum. Fixed member order, owner and
+# mtime (SOURCE_DATE_EPOCH: CI passes the commit time), no timestamp in gzip.
+EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$(dirname "$0")" log -1 --format=%ct 2>/dev/null || date +%s)}"
+( cd "$STAGE_DIR" && tar --sort=name --mtime="@$EPOCH" --owner=0 --group=0 --numeric-owner \
+    --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime \
+    -cf - "$PKG_NAME" | gzip -n -9 > "$TARBALL" )
 ( cd "$OUT_DIR" && sha256sum "${PKG_NAME}.tar.gz" > "${PKG_NAME}.tar.gz.sha256" )
 
 echo "Built: $TARBALL"

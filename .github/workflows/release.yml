@@ -118,6 +118,7 @@ jobs:
             -e APP_VERSION="${APP_VERSION}" \
             -e BUILD_TYPE="${BUILD_TYPE}" \
             -e ARCH="${{ matrix.arch }}" \
+            -e SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
             fedora:44 bash /workspace/packaging/universal/ci-build.sh
 
       - name: Upload artifact
