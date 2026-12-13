@@ -117,18 +117,11 @@ AppGridFavoritesModel::AppGridFavoritesModel(QObject *parent)
     connect(this, &QAbstractItemModel::rowsRemoved, this, &AppGridFavoritesModel::countChanged);
     connect(this, &QAbstractItemModel::modelReset, this, &AppGridFavoritesModel::countChanged);
 
-    // Activity-submenu caches: the running-activities list rebuilds when the set
-    // changes; the per-resource linked-activities lookup clears whenever the
-    // favourite rows change (external link edits surface as row inserts/removals).
+    // Activity-submenu cache: the running-activities list rebuilds when the set
+    // changes.
     connect(m_consumer, &KActivities::Consumer::activitiesChanged, this, [this] {
         m_activitiesCacheValid = false;
     });
-    const auto clearLinked = [this] {
-        m_linkedActivitiesCache.clear();
-    };
-    connect(this, &QAbstractItemModel::rowsInserted, this, clearLinked);
-    connect(this, &QAbstractItemModel::rowsRemoved, this, clearLinked);
-    connect(this, &QAbstractItemModel::modelReset, this, clearLinked);
 }
 
 AppGridFavoritesModel::~AppGridFavoritesModel() = default;
@@ -423,10 +416,6 @@ QStringList AppGridFavoritesModel::linkedActivitiesFor(const QString &id) const
     if (resource.isEmpty()) {
         return {};
     }
-    const auto cached = m_linkedActivitiesCache.constFind(resource);
-    if (cached != m_linkedActivitiesCache.constEnd()) {
-        return cached.value();
-    }
     // Look at every stored variant: an older spelling may hold the links.
     QStringList variants = storedVariants(id);
     if (variants.isEmpty()) {
@@ -435,7 +424,9 @@ QStringList AppGridFavoritesModel::linkedActivitiesFor(const QString &id) const
     // One query per agent, over every activity: each result says which
     // activities it is linked to. (Asking per activity and variant ran up to
     // (activities + 1) x variants queries on the GUI thread on the first menu
-    // open per app - review 2026-12-13, C3-DS.)
+    // open per app - review 2026-12-13, C3-DS.) Not cached: it runs once per
+    // menu open, and a link changed in another launcher moves no row here, so
+    // a cache had nothing to clear it (C4-DS).
     QSet<QString> agents;
     for (const QString &variant : std::as_const(variants)) {
         agents.insert(agentForResource(variant));
@@ -461,7 +452,6 @@ QStringList AppGridFavoritesModel::linkedActivitiesFor(const QString &id) const
             }
         }
     }
-    m_linkedActivitiesCache.insert(resource, linked);
     return linked;
 }
 
@@ -500,8 +490,6 @@ void AppGridFavoritesModel::setLinkedActivities(const QString &id, const QString
     // current activity; otherwise it left, so hide it ahead of the async drop.
     const bool stillVisible = activityIds.isEmpty() || activityIds.contains(m_consumer->currentActivity());
     setResourceHidden(resource, !stillVisible);
-    // The links just changed — drop the stale lookup (its row may not move).
-    m_linkedActivitiesCache.remove(resource);
 }
 
 void AppGridFavoritesModel::removeFavorite(const QString &id)

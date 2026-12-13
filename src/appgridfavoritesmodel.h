@@ -151,5 +151,4 @@ private:
     mutable bool m_activitiesCacheValid = false;
     // One Info per listed activity, kept so a rename drops the cache.
     mutable std::vector<std::unique_ptr<KActivities::Info>> m_activityInfos;
-    mutable QHash<QString, QStringList> m_linkedActivitiesCache;
 };

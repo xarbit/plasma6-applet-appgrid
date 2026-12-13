@@ -294,6 +294,15 @@ private Q_SLOTS:
         model->setLinkedActivities(QStringLiteral("fav-a.desktop"), {});
         QTRY_COMPARE(model->count(), 1);
         QTRY_COMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList());
+        // Pinned to this activity from another launcher: the row stays in both,
+        // nothing moves - the second model must still read the new links, not
+        // a lookup it made before (review 2026-12-13, C4-DS).
+        auto otherLauncher = makeModel();
+        QTRY_COMPARE(otherLauncher->count(), 1);
+        QCOMPARE(otherLauncher->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList());
+        model->setLinkedActivities(QStringLiteral("fav-a.desktop"), {current});
+        QTRY_COMPARE(otherLauncher->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList{current});
+        QCOMPARE(otherLauncher->count(), 1);
     }
 };
 
