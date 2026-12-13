@@ -220,6 +220,15 @@ Item {
 
     // Tooltip (app name, description, install source) — built lazily on hover
     // rather than eagerly per delegate at grid build.
+    // The install source is a key ("System", "Web App"; C++ AppModel):
+    // shown translated. Flatpak, Snap and AppImage are names (port of main
+    // 07974e6).
+    function _sourceLabel(source) {
+        return source === "System" ? i18ndc("dev.xarbit.appgrid", "@info where an app was installed from", "System")
+             : source === "Web App" ? i18ndc("dev.xarbit.appgrid", "@info where an app was installed from", "Web App")
+             : source
+    }
+
     function _tooltipText() {
         var parts = []
         if (root.appName)
@@ -229,7 +238,7 @@ Item {
         else if (root.appGenericName && root.appGenericName !== root.appName)
             parts.push(root.appGenericName)
         if (root.installSource.length > 0)
-            parts.push(i18nd("dev.xarbit.appgrid", "Source: %1", root.installSource))
+            parts.push(i18nd("dev.xarbit.appgrid", "Source: %1", _sourceLabel(root.installSource)))
         // The attached tooltip is one shared AutoText label: escape the parts
         // (they come from the desktop entry) so they render as written.
         return RichText.plainAsRich(parts.join("\n"))

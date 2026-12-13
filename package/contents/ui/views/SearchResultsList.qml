@@ -347,7 +347,10 @@ ListView {
                         visible: model.installSource !== undefined
                                  && model.installSource.length > 0
                                  && model.installSource !== "System"
-                        text: model.installSource || ""
+                        // A key; "Web App" shown translated (port of main 07974e6).
+                        text: model.installSource === "Web App"
+                              ? i18ndc("dev.xarbit.appgrid", "@info where an app was installed from", "Web App")
+                              : model.installSource || ""
                         Layout.alignment: Qt.AlignTop
                     }
                     InfoChip {
