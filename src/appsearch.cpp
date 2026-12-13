@@ -52,7 +52,10 @@ QString haystack(const QModelIndex &index)
         index.data(AppModel::KeywordsRole).toStringList().join(QLatin1Char('\n')),
         index.data(AppModel::CategoriesRole).toStringList().join(QLatin1Char('\n')),
         index.data(AppModel::CommentRole).toString(),
-        index.data(AppModel::InstallSourceRole).toString(),
+        // Not the install source: "System" is on nearly every app, so "sys"
+        // matched all of them, and relevance() - which reads exactly these
+        // fields - left the rest at the bottom as no match (review
+        // 2026-12-13, A3-DS).
     };
     return parts.join(QLatin1Char('\n')).toCaseFolded();
 }

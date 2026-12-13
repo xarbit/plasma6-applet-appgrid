@@ -54,10 +54,19 @@ private Q_SLOTS:
                         QStringLiteral("Edit files"),
                         QStringLiteral("Flatpak")}});
         const QString hay = AppSearch::haystack(model.index(0, 0));
-        for (const char *part : {"kate", "text editor", "notepad", "utility", "edit files", "flatpak"}) {
+        for (const char *part : {"kate", "text editor", "notepad", "utility", "edit files"}) {
             QVERIFY2(hay.contains(QLatin1String(part)), part);
         }
         QVERIFY(!hay.contains(QLatin1String("org.kde")));
+        // The install source is a badge, not search text: "sys" matched every
+        // system app (review 2026-12-13, A3-DS).
+        QVERIFY(!hay.contains(QLatin1String("flatpak")));
+
+        // So "sys" does not find an app whose only "sys" is its source.
+        StubApp plain{QStringLiteral("Kate"), {}, {}, {QStringLiteral("Utility")}, QStringLiteral("Text Editor"),
+                      QStringLiteral("org.kde.kate.desktop"), {}, QStringLiteral("Edit files"), QStringLiteral("System")};
+        model.setApps({plain});
+        QVERIFY(!AppSearch::Query::of(QStringLiteral("sys")).matches(AppSearch::haystack(model.index(0, 0))));
     }
 
     void completionPrefersANameThenAWord()

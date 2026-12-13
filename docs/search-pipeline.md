@@ -75,7 +75,7 @@ other Plasma launcher.
 `filterAcceptsRow` uses a pre-folded haystack per row (`AppSearch::haystack`):
 
 ```
-"name\ngeneric\nkw1\nkw2\n…\ncat1\n…\ncomment\nsource"
+"name\ngeneric\nkw1\nkw2\n…\ncat1\n…\ncomment"
 ```
 
 The whole haystack is `toCaseFolded()` once. The query
@@ -84,8 +84,9 @@ matches when **every word** appears somewhere in the haystack, as typed or as
 its singular (`SearchRanking::singularize`: "games" finds `Game`). So a
 trailing space changes nothing, and "kate editor" finds Kate by name and
 generic name together. A row that matches *anywhere* (name, generic name,
-keyword, category, comment, install source) is in the result set even when it
-ends up at the bottom of the ranking.
+keyword, category, comment) is in the result set even when it ends up at the
+bottom of the ranking. The install source is not searched: "System" is on
+nearly every app, so "sys" matched them all.
 
 ## AppFilterModel — relevance ranking
 
