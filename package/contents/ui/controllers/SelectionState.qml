@@ -44,6 +44,14 @@ Item {
     // E4-DS: the grid's cells compared their own index with the anchor's,
     // which counts the recents first).
     readonly property string anchorSid: anchor >= 0 ? sidAt(anchor) : ""
+    // The selection as it was when the anchor was set: a Shift range is this
+    // plus anchor..target, so walking back toward the anchor shrinks it again,
+    // as in Dolphin (review 2026-12-13, E4-GLM).
+    property var _rangeBase: ({})
+    function _setAnchor(index) {
+        anchor = index
+        _rangeBase = selectionSids
+    }
 
     // Cached count maintained by the mutation helpers below. Previously a
     // derived property that ran `for...in selectionSids` on every read —
@@ -86,7 +94,7 @@ Item {
         }
         selectionSids = copy
         if (anchorIdx !== undefined && anchorIdx >= 0)
-            anchor = anchorIdx
+            _setAnchor(anchorIdx)
     }
 
     function toggleAt(idx) {
@@ -101,17 +109,14 @@ Item {
         }
         const lo = Math.min(anchor, idx)
         const hi = Math.max(anchor, idx)
-        var copy = Object.assign({}, selectionSids)
-        var added = 0
+        var copy = Object.assign({}, _rangeBase)
         for (let i = lo; i <= hi; ++i) {
             const sid = sidAt(i)
-            if (sid && !copy[sid]) {
+            if (sid)
                 copy[sid] = true
-                ++added
-            }
         }
         selectionSids = copy
-        selectionCount += added
+        selectionCount = Object.keys(copy).length
     }
 
     function selectAll(currentIdx) {
@@ -126,7 +131,7 @@ Item {
         }
         selectionSids = copy
         selectionCount = n
-        if (anchor < 0) anchor = currentIdx >= 0 ? currentIdx : 0
+        if (anchor < 0) _setAnchor(currentIdx >= 0 ? currentIdx : 0)
     }
 
     function clear() {
@@ -134,6 +139,7 @@ Item {
         selectionSids = ({})
         selectionCount = 0
         anchor = -1
+        _rangeBase = ({})
     }
 
     // Esc clears any pending selection. Returns true if the key was
@@ -167,7 +173,7 @@ Item {
     function extendOrMove(event, moveFn, currentIdxFn) {
         const shift = (event.modifiers & Qt.ShiftModifier) !== 0
         if (shift) {
-            if (anchor < 0) anchor = currentIdxFn()
+            if (anchor < 0) _setAnchor(currentIdxFn())
             moveFn()
             rangeTo(currentIdxFn())
         } else {
