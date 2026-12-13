@@ -580,7 +580,7 @@ Item {
             categoryBar.altHeld = true
         if (!categoryBar.visible || !(event.modifiers & Qt.AltModifier))
             return
-        if (event.key >= Qt.Key_A && event.key <= Qt.Key_Z) {
+        if (categoryBar.isMnemonicKey(event.key)) {
             if (categoryBar.selectByMnemonic(event.key))
                 event.accepted = true
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {

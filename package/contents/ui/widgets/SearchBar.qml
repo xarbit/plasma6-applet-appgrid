@@ -165,7 +165,11 @@ RowLayout {
                 if (num >= 1 && num <= 9) {
                     searchBar.altNumberPressed(num)
                     event.accepted = true
-                } else if (event.key >= Qt.Key_A && event.key <= Qt.Key_Z) {
+                } else if (event.key > 0x40 && event.key < 0x01000000
+                           && String.fromCharCode(event.key) !== String.fromCharCode(event.key).toLowerCase()) {
+                    // A letter key of any cased script (Z8-GLM) - by its code,
+                    // as the text can be empty with Alt held; the bar decides
+                    // whether it is a mnemonic.
                     searchBar.altLetterPressed(event.key)
                     event.accepted = true
                 }

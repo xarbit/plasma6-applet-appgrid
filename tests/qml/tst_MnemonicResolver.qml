@@ -36,6 +36,23 @@ TestCase {
         compare(r.map["P"], "Apricot")
     }
 
+    // Russian or Greek tabs get mnemonics, reached by the key code Qt
+    // reports for those letters (review 2026-12-13, Z8-GLM); a script
+    // without case (Chinese) gets none, and neither do digits.
+    function test_anyCasedScriptGetsMnemonics() {
+        var r = resolver(["Сеть", "Офис", "Μουσική", "游戏"])
+        compare(r.map["С"], "Сеть")
+        compare(r.map["О"], "Офис")
+        compare(r.map["Μ"], "Μουσική")
+        compare(Object.keys(r.map).length, 3)
+        compare(r.nameForKey("С".charCodeAt(0)), "Сеть")
+        compare(r.richTextFor("Сеть"), "<u>С</u>еть")
+        verify(r.isLetterKey("С".charCodeAt(0)))
+        verify(r.isLetterKey(Qt.Key_A))
+        verify(!r.isLetterKey(Qt.Key_1))
+        verify(!r.isLetterKey(Qt.Key_Left))
+    }
+
     function test_noLettersLeavesUnassigned() {
         var r = resolver(["123", "456"])
         compare(Object.keys(r.map).length, 0)
@@ -150,17 +167,19 @@ TestCase {
         compare(r.indexFor("AA"), -1)
     }
 
-    function test_nonAsciiLettersAreSkipped() {
-        // Accented chars don't fall in the A..Z range after toUpperCase,
-        // so the resolver skips them. "éA" should pick A, not é.
+    // An accented letter is a letter: "é" on a French keyboard, "Ü" on a
+    // German one reach it by their key (review 2026-12-13, Z8-GLM; it used
+    // to be skipped). Digits never are.
+    function test_accentedLettersAreLetters() {
         var r = resolver(["éA"])
-        compare(r.map["A"], "éA")
-        verify(!r.map["É"])
+        compare(r.map["É"], "éA")
+        verify(!r.map["A"])
     }
 
-    function test_nameWithOnlyNonAsciiIsUnassigned() {
+    function test_digitsAloneAreUnassigned() {
         var r = resolver(["éü", "123"])
-        compare(Object.keys(r.map).length, 0)
+        compare(r.map["É"], "éü")
+        compare(Object.keys(r.map).length, 1, "the digits get none")
     }
 
     function test_deterministicAcrossRebuilds() {

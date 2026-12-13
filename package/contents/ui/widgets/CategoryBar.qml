@@ -185,6 +185,7 @@ RowLayout {
         scrollToSelected()
     }
 
+    function isMnemonicKey(key) { return mnemonicResolver.isLetterKey(key) }
     function selectByMnemonic(key) {
         var name = mnemonicResolver.nameForKey(key)
         if (!name) return false

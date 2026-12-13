@@ -3,7 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Pure-logic component that assigns Alt+letter mnemonics to a list of
-    labels (first unused uppercase letter wins). Used by CategoryBar;
+    labels (first unused letter wins, in any script with upper and lower
+    case: "С" of "Сеть" as much as "N" of "Network"). Used by CategoryBar;
     covered by tst_MnemonicResolver.qml.
 */
 
@@ -29,9 +30,12 @@ QtObject {
             const label = _label(name)
             for (let j = 0; j < label.length; j++) {
                 const ch = label.charAt(j).toUpperCase()
-                // One character only: "ß" upper-cases to "SS", which compares
-                // between "A" and "Z" as a string but is no key's letter.
-                if (ch.length === 1 && ch >= 'A' && ch <= 'Z' && !used[ch]) {
+                // A letter of a cased script - Latin, Cyrillic, Greek,
+                // Armenian... - not only A-Z: in Russian or Greek no tab got
+                // one (review 2026-12-13, Z8-GLM). Qt reports such a key by
+                // its upper-case code point, which nameForKey() reads. One
+                // character only: "ß" upper-cases to "SS", no key's letter.
+                if (ch.length === 1 && ch !== ch.toLowerCase() && !used[ch]) {
                     used[ch] = true
                     m[ch] = name
                     break
@@ -76,9 +80,16 @@ QtObject {
             + _escape(label.substring(idx + 1))
     }
 
-    // Resolves a key code (Qt.Key_A..Qt.Key_Z) to the assigned name, or "".
+    // Resolves a letter key's code (Qt's code is the upper-case letter's
+    // code point, Qt.Key_A or U+0421 alike) to the assigned name, or "".
     function nameForKey(key) {
         var letter = String.fromCharCode(key).toUpperCase()
         return map[letter] || ""
+    }
+
+    // Whether @p key is a letter key a mnemonic can be (any cased script).
+    function isLetterKey(key) {
+        const ch = String.fromCharCode(key)
+        return key > 0x40 && ch.length === 1 && ch !== ch.toLowerCase()
     }
 }
