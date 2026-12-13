@@ -173,6 +173,34 @@ private Q_SLOTS:
         QCOMPARE(model->count(), 0);
     }
 
+    // #214: shortcuts Wine, Lutris or Steam make live in a subdirectory of
+    // the applications directory, often with a space in the name; the
+    // favourite must survive a restart (a new model on the same client).
+    void appInASubdirectorySurvivesARestart()
+    {
+        QVERIFY(QDir().mkpath(m_applications + QStringLiteral("/wine/Programs")));
+        writeApp(QStringLiteral("wine/Programs/Fav Wine.desktop"));
+        // As the menu lists it: the path below applications/, dashes for slashes.
+        KService::Ptr service;
+        QTRY_VERIFY_WITH_TIMEOUT((KSycoca::self()->ensureCacheValid(), service = KService::serviceByMenuId(QStringLiteral("wine-Programs-Fav Wine.desktop")))
+                                     != nullptr,
+                                 10000);
+
+        const QString client = QStringLiteral("appgrid-test-restart");
+        {
+            AppGridFavoritesModel model;
+            model.initForClient(client);
+            QTRY_VERIFY(model.enabled());
+            model.addFavorite(service->storageId());
+            QTRY_COMPARE(model.count(), 1);
+        }
+        AppGridFavoritesModel restarted;
+        restarted.initForClient(client);
+        QTRY_VERIFY(restarted.enabled());
+        QTest::qWait(500);
+        QCOMPARE(restarted.favoriteIds(), QStringList{QStringLiteral("wine-Programs-Fav Wine.desktop")});
+    }
+
     void uninstalledAppIsHiddenNotUnlinked()
     {
         auto model = makeModel();
