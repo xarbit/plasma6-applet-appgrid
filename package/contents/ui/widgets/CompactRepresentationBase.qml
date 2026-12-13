@@ -34,6 +34,26 @@ Item {
     property bool preloadOnHover: false
 
     signal activated()
+
+    // The keyboard and the accessibility tree reach the button here, on its
+    // root: Plasma's panel navigation focuses a compact representation's
+    // root item. On the MouseArea inside, which nothing focuses, they were
+    // never reached.
+    activeFocusOnTab: true
+    Accessible.name: root.title
+    Accessible.role: Accessible.Button
+    Accessible.onPressAction: root.activated()
+    Keys.onPressed: event => {
+        switch (event.key) {
+        case Qt.Key_Space:
+        case Qt.Key_Enter:
+        case Qt.Key_Return:
+        case Qt.Key_Select:
+            root.activated();
+            event.accepted = true;
+            break;
+        }
+    }
     // A mouse press on the button, before the click that activates it.
     signal pressed()
     signal preloadRequested()
@@ -138,20 +158,6 @@ Item {
         // Build the launcher window ahead of the click, while the cursor is
         // still travelling to the icon (centre variant only).
         onContainsMouseChanged: if (root.preloadOnHover && containsMouse) root.preloadRequested()
-
-        Accessible.name: root.title
-        Accessible.role: Accessible.Button
-
-        Keys.onPressed: event => {
-            switch (event.key) {
-            case Qt.Key_Space:
-            case Qt.Key_Enter:
-            case Qt.Key_Return:
-            case Qt.Key_Select:
-                root.activated();
-                break;
-            }
-        }
 
         onPressed: root.pressed()
         onClicked: root.activated()
