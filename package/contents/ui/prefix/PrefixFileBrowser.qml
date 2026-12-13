@@ -82,7 +82,8 @@ PlasmaComponents.ScrollView {
                 event.accepted = true
             } else if (GridNav.typedText(event.text, event.modifiers).length > 0 && fileBrowser.searchField) {
                 fileBrowser.searchField.forceActiveFocus()
-                fileBrowser.searchField.text += event.text
+                fileBrowser.searchField.insert(fileBrowser.searchField.cursorPosition,
+                                               GridNav.typedText(event.text, event.modifiers))
                 event.accepted = true
             }
         }

@@ -347,7 +347,9 @@ Flickable {
         const typed = GridNav.typedText(event.text, event.modifiers)
         if (typed.length > 0 && searchField) {
             searchField.forceActiveFocus()
-            searchField.text += typed
+            // At the field's caret, as a person typing there expects
+            // (assigning text put it at the end, wherever the caret was).
+            searchField.insert(searchField.cursorPosition, typed)
             currentIndex = -1
             recentIndex = -1
             event.accepted = true

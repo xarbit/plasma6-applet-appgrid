@@ -88,4 +88,17 @@ TestCase {
         verify(list.width > 0 && list.height > 0, "file list has no size: " + list.width + "x" + list.height)
         b.destroy()
     }
+
+    // A key typed in the list goes into the search field at its caret.
+    TextInput { id: fieldStub }
+    function test_typingInsertsAtTheCaret() {
+        fieldStub.text = "/usr/bn"
+        fieldStub.cursorPosition = 6
+        var b = make({ searchField: fieldStub })
+        var list = findChild(b, "fileList")
+        list.forceActiveFocus()
+        keyClick("i")
+        compare(fieldStub.text, "/usr/bin")
+        b.destroy()
+    }
 }
