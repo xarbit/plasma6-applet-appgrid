@@ -40,7 +40,7 @@ AppIconDelegate {
     // pivot of Shift+click / Shift+Arrow range selection.
     selected: view.multiSelectActive && !!view.selection.selectionSids[storageId]
     selectionAnchor: view.multiSelectActive
-                     && view.selection.anchor === cellIndex
+                     && view.selection.anchorSid === storageId
                      && view.selection.selectionCount > 0
     // The whole selection rides along when a selected cell is dragged, so the
     // drag-out carries every selected app.

@@ -51,6 +51,25 @@ TestCase {
         compare(s.sidList().length, 0, "selection cleared")
     }
 
+    // The recents fill in (or change with the width) after a grid tile was
+    // toggled: the anchor stays on that tile, and Shift+click ranges from it
+    // (review 2026-12-13, E4-DS).
+    function test_theAnchorFollowsTheRecentsRow() {
+        var s = make({ recentCount: 0, itemCount: 3 })
+        s.toggleSelectionAt(1)
+        compare(s.anchorSid, "g1")
+        s.recentCount = 2
+        compare(s.anchorSid, "g1")
+        s.rangeSelectTo(2)
+        compare(s.sidList().sort().join(","), "g1,g2")
+        // A recent as anchor, no longer shown: no anchor.
+        s.clear()
+        s.applyRecentClickModifiers({ modifiers: Qt.ControlModifier }, 1)
+        compare(s.anchorSid, "r1")
+        s.recentCount = 1
+        compare(s.anchor, -1)
+    }
+
     function test_sharedIndexSpace() {
         var s = make()
         compare(s.gridCount, 5)

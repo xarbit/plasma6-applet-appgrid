@@ -37,6 +37,22 @@ SelectionState {
                                         : -1
 
     gridCount: recentCount + itemCount
+
+    // The recents row fills in after the first layout and changes with the
+    // width: the anchor counts it first, so it moves with it - on the same
+    // app in the grid, dropped when its recent is no longer shown (review
+    // 2026-12-13, E4-DS).
+    property int _anchorRecentCount: 0
+    onRecentCountChanged: {
+        const before = _anchorRecentCount
+        _anchorRecentCount = recentCount
+        if (anchor < 0 || recentCount === before)
+            return
+        if (anchor >= before)
+            anchor += recentCount - before
+        else if (anchor >= recentCount)
+            anchor = -1
+    }
     sidAt: function(index) {
         if (index < 0)
             return ""

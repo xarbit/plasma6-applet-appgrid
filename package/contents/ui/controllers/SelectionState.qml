@@ -39,6 +39,11 @@ Item {
     // Index of the last toggle (Ctrl+click / Space) — pivot for Shift+click
     // and Shift+Arrow range selection. -1 = no anchor.
     property int anchor: -1
+    // The app at the anchor: what a cell compares itself with to show the
+    // pivot, whatever index space the cell counts in (review 2026-12-13,
+    // E4-DS: the grid's cells compared their own index with the anchor's,
+    // which counts the recents first).
+    readonly property string anchorSid: anchor >= 0 ? sidAt(anchor) : ""
 
     // Cached count maintained by the mutation helpers below. Previously a
     // derived property that ran `for...in selectionSids` on every read —
