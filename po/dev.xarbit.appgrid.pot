@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-13 21:26+0100\n"
+"POT-Creation-Date: 2026-12-13 21:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -255,7 +255,7 @@ msgid "Start with:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:159
-#: package/contents/ui/widgets/CategoryBar.qml:321
+#: package/contents/ui/widgets/CategoryBar.qml:322
 msgid "All applications"
 msgstr ""
 
@@ -563,42 +563,42 @@ msgid "Update"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:35
-#: package/contents/ui/widgets/HeaderActionStrip.qml:83
+#: package/contents/ui/widgets/HeaderActionStrip.qml:84
 msgid "Sleep"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:36
-#: package/contents/ui/widgets/HeaderActionStrip.qml:84
+#: package/contents/ui/widgets/HeaderActionStrip.qml:85
 msgid "Hibernate"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:37
-#: package/contents/ui/widgets/HeaderActionStrip.qml:85
+#: package/contents/ui/widgets/HeaderActionStrip.qml:86
 msgid "Restart"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:38
-#: package/contents/ui/widgets/HeaderActionStrip.qml:86
+#: package/contents/ui/widgets/HeaderActionStrip.qml:87
 msgid "Shut Down"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:39
-#: package/contents/ui/widgets/HeaderActionStrip.qml:87
+#: package/contents/ui/widgets/HeaderActionStrip.qml:88
 msgid "Lock"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:40
-#: package/contents/ui/widgets/HeaderActionStrip.qml:88
+#: package/contents/ui/widgets/HeaderActionStrip.qml:89
 msgid "Log Out"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:41
-#: package/contents/ui/widgets/HeaderActionStrip.qml:89
+#: package/contents/ui/widgets/HeaderActionStrip.qml:90
 msgid "Switch User"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:42
-#: package/contents/ui/widgets/HeaderActionStrip.qml:90
+#: package/contents/ui/widgets/HeaderActionStrip.qml:91
 msgid "Settings"
 msgstr ""
 
@@ -678,13 +678,13 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:192
-#: package/contents/ui/views/SearchResultsList.qml:467
+#: package/contents/ui/views/SearchResultsList.qml:470
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:192
-#: package/contents/ui/views/SearchResultsList.qml:468
+#: package/contents/ui/views/SearchResultsList.qml:471
 msgid "Add to Favorites"
 msgstr ""
 
@@ -980,7 +980,13 @@ msgstr ""
 msgid "hidden"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:491
+#: package/contents/ui/views/SearchResultsList.qml:433
+#: package/contents/ui/widgets/AppIconDelegate.qml:236
+msgctxt "@info where an app was installed from"
+msgid "Web App"
+msgstr ""
+
+#: package/contents/ui/views/SearchResultsList.qml:494
 msgid "More options"
 msgstr ""
 
@@ -995,21 +1001,26 @@ msgstr ""
 msgid "New Folder"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:240
+#: package/contents/ui/widgets/AppIconDelegate.qml:235
+msgctxt "@info where an app was installed from"
+msgid "System"
+msgstr ""
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:249
 msgid "Source: %1"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:281
+#: package/contents/ui/widgets/AppIconDelegate.qml:290
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new, selected"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:282
+#: package/contents/ui/widgets/AppIconDelegate.qml:291
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:283
+#: package/contents/ui/widgets/AppIconDelegate.qml:292
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, selected"
 msgstr ""
@@ -1036,20 +1047,20 @@ msgctxt ""
 msgid "Folder %1"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:82
+#: package/contents/ui/widgets/HeaderActionStrip.qml:83
 msgid "Update available"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:183
+#: package/contents/ui/widgets/HeaderActionStrip.qml:184
 msgid "AppGrid %1 is available — click to view release notes"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:230
+#: package/contents/ui/widgets/HeaderActionStrip.qml:231
 msgid "More"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:235
-#: package/contents/ui/widgets/HeaderActionStrip.qml:238
+#: package/contents/ui/widgets/HeaderActionStrip.qml:236
+#: package/contents/ui/widgets/HeaderActionStrip.qml:239
 msgid "More actions"
 msgstr ""
 
@@ -1110,12 +1121,12 @@ msgstr ""
 msgid "All Apps"
 msgstr ""
 
-#: package/contents/ui/widgets/SearchBar.qml:175
+#: package/contents/ui/widgets/SearchBar.qml:179
 msgid "Search applications"
 msgstr ""
 
-#: package/contents/ui/widgets/SearchBar.qml:188
-#: package/contents/ui/widgets/SearchBar.qml:191
+#: package/contents/ui/widgets/SearchBar.qml:192
+#: package/contents/ui/widgets/SearchBar.qml:195
 msgid "Clear search"
 msgstr ""
 

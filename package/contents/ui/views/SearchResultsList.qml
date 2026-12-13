@@ -428,7 +428,10 @@ ListView {
                         visible: resultDelegate.model.installSource !== undefined
                                  && resultDelegate.model.installSource.length > 0
                                  && resultDelegate.model.installSource !== "System"
-                        text: resultDelegate.model.installSource || ""
+                        // A key; "Web App" shown translated (A5-DS).
+                        text: resultDelegate.model.installSource === "Web App"
+                              ? i18ndc("dev.xarbit.appgrid", "@info where an app was installed from", "Web App")
+                              : resultDelegate.model.installSource || ""
                         Layout.alignment: Qt.AlignTop
                     }
                 }
