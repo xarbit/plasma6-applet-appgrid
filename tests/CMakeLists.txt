@@ -99,6 +99,15 @@ if(DBUS_RUN_SESSION)
     add_test(NAME test_standaloneclient_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standaloneclient>)
 endif()
 
+# The scope settling and the cross-launcher reload need a session bus (and
+# the scope kactivitymanagerd): the plain runs skip those cases.
+if(DBUS_RUN_SESSION)
+    foreach(_t test_activityscope test_launchstatestore)
+        add_test(NAME ${_t}_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:${_t}>)
+        set_tests_properties(${_t}_privatebus PROPERTIES TIMEOUT 120)
+    endforeach()
+endif()
+
 # A favourites reorder through the real controller reaches appgridrc.
 ecm_add_test(test_controllerpersist.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
 if(DBUS_RUN_SESSION)

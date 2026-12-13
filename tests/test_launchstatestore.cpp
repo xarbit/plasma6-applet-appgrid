@@ -39,6 +39,8 @@ private Q_SLOTS:
     void anActivityStartsWithTheGlobalOrder();
     void pruneDropsUnknownActivityGroups();
     void anUnknownScopeWritesNoFolders();
+    void switchingActivitySavesTheOutgoingEdit();
+    void aHideInOneLauncherReachesTheOther();
     void saveKeepsTheOtherProcesssChange();
     void launchesInTwoProcessesBothCount();
     void stateGoesToTheStateFile();
@@ -332,6 +334,39 @@ void TestLaunchStateStore::anUnknownScopeWritesNoFolders()
     off.setScope(QString(), true);
     QTest::qWait(700);
     QCOMPARE(cfg->group(QStringLiteral("General")).readEntry("favoriteLayout", QStringList()), edit);
+}
+
+void TestLaunchStateStore::switchingActivitySavesTheOutgoingEdit()
+{
+    // A drag, then an activity switch before the debounce fires: the edit
+    // saves to the activity it was made in (review 2026-12-13, C12-DS).
+    auto cfg = freshConfig();
+    const QStringList edit{FavoritesFolderLogic::appToken(QStringLiteral("x.desktop"))};
+    LaunchStateStore store(cfg);
+    store.setActivity(QStringLiteral("act-A"));
+    store.setFavoriteArrangement({{}, edit});
+    store.setActivity(QStringLiteral("act-B"));
+    QCOMPARE(cfg->group(QStringLiteral("Folders")).group(QStringLiteral("act-A")).readEntry("favoriteLayout", QStringList()), edit);
+    QVERIFY(!cfg->group(QStringLiteral("Folders")).group(QStringLiteral("act-B")).hasKey("favoriteLayout"));
+}
+
+void TestLaunchStateStore::aHideInOneLauncherReachesTheOther()
+{
+    // Two launchers, two config objects on one file: a hide in one shows up
+    // in the other through KConfigWatcher (review 2026-12-13, C12-DS). The
+    // change notification goes over the session bus: a private one only.
+    if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+        QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
+    }
+    auto panelConfig = freshConfig();
+    auto daemonConfig = KSharedConfig::openConfig(panelConfig->name(), KConfig::NoGlobals);
+    QVERIFY(panelConfig.data() != daemonConfig.data());
+    LaunchStateStore panel(panelConfig);
+    LaunchStateStore daemon(daemonConfig);
+    QSignalSpy hiddenChanged(&daemon, &LaunchStateStore::hiddenAppsChanged);
+    panel.setHiddenApps({QStringLiteral("h.desktop")});
+    QTRY_COMPARE(daemon.hiddenApps(), QStringList{QStringLiteral("h.desktop")});
+    QCOMPARE(hiddenChanged.count(), 1);
 }
 
 void TestLaunchStateStore::pruneDropsUnknownActivityGroups()

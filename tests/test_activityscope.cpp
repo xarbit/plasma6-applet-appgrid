@@ -35,6 +35,24 @@ private Q_SLOTS:
         QCOMPARE(changed.count(), 2);
         QVERIFY(changed.last().at(0).toString().isEmpty());
     }
+
+    // Once kactivitymanagerd runs, the scope settles on the current activity
+    // and the activities are reported (review 2026-12-13, C12-DS).
+    void settlesWhenTheServiceRuns()
+    {
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("talks to kactivitymanagerd: run through run-with-activities.sh (private bus, throwaway home)");
+        }
+        ActivityScope scope;
+        QSignalSpy changed(&scope, &ActivityScope::activityChanged);
+        QSignalSpy activities(&scope, &ActivityScope::activitiesChanged);
+        scope.setEnabled(true);
+        QTRY_VERIFY_WITH_TIMEOUT(scope.isSettled(), 15000);
+        QVERIFY(!scope.activity().isEmpty());
+        QCOMPARE(changed.last().at(0).toString(), scope.activity());
+        QTRY_VERIFY(!activities.isEmpty());
+        QVERIFY(activities.last().at(0).toStringList().contains(scope.activity()));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestActivityScope)
