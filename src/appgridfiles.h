@@ -7,6 +7,7 @@
 
 #include <QString>
 #include <QStringList>
+#include <QVariantMap>
 
 /**
  * The two files every AppGrid process shares: one spelling, so a typo in one
@@ -32,5 +33,25 @@ inline QString state()
 inline QStringList buttonKeys()
 {
     return {QStringLiteral("icon"), QStringLiteral("useCustomButtonImage"), QStringLiteral("customButtonImage"), QStringLiteral("menuLabel")};
+}
+
+/** What of @p values may become a panel button: the button keys only, each
+ *  of its type (a flag for useCustomButtonImage, text for the rest). The map
+ *  comes over the session bus from any process of the user, and goes into
+ *  plasmashell's config (review 2026-12-13, D14-DS). */
+inline QVariantMap acceptedButtonAppearance(const QVariantMap &values)
+{
+    QVariantMap accepted;
+    const QStringList keys = buttonKeys();
+    for (auto it = values.cbegin(); it != values.cend(); ++it) {
+        if (!keys.contains(it.key())) {
+            continue;
+        }
+        const int wanted = it.key() == QLatin1String("useCustomButtonImage") ? QMetaType::Bool : QMetaType::QString;
+        if (it.value().typeId() == wanted) {
+            accepted.insert(it.key(), it.value());
+        }
+    }
+    return accepted;
 }
 }

@@ -7,6 +7,7 @@
     D-Bus side needs a center plasmoid on the bus and is not exercised.
 */
 
+#include "appgridfiles.h"
 #include "plasmoidclient.h"
 
 #include <QSignalSpy>
@@ -47,6 +48,30 @@ private Q_SLOTS:
         client.setButtonTargetId(QString());
         QCOMPARE(changed.count(), 2);
         QVERIFY(!client.canConfigureButton());
+    }
+
+    // An id that is not an applet's number targets nothing (D14-DS).
+    void aBadIdTargetsNothing()
+    {
+        PlasmoidClient client;
+        QSignalSpy changed(&client, &PlasmoidClient::buttonTargetChanged);
+        client.setButtonTargetId(QStringLiteral("not a path"));
+        client.setButtonTargetId(QStringLiteral("../42"));
+        QCOMPARE(changed.count(), 0);
+        QVERIFY(!client.canConfigureButton());
+        client.setButtonAppearance({{QStringLiteral("menuLabel"), QStringLiteral("x")}}); // no target: no call
+    }
+
+    // Only the button's keys, each of its type, reach plasmashell (D14-DS).
+    void onlyTheButtonIsAccepted()
+    {
+        const QVariantMap accepted = AppGridFiles::acceptedButtonAppearance({
+            {QStringLiteral("menuLabel"), QStringLiteral("Apps")},
+            {QStringLiteral("useCustomButtonImage"), true},
+            {QStringLiteral("icon"), 7},
+            {QStringLiteral("gridColumns"), QStringLiteral("9")},
+        });
+        QCOMPARE(accepted.keys(), (QStringList{QStringLiteral("menuLabel"), QStringLiteral("useCustomButtonImage")}));
     }
 
     void noTargetFetchesNothing()

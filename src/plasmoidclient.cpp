@@ -12,6 +12,7 @@
 #include <QDBusConnectionInterface>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QRegularExpression>
 
 PlasmoidClient::PlasmoidClient(QObject *parent)
     : QObject(parent)
@@ -54,8 +55,11 @@ bool PlasmoidClient::canPinToTaskManager() const
 void PlasmoidClient::setButtonTargetId(const QString &plasmoidId)
 {
     // A launcher started from a terminal / autostart / its own settings action
-    // has no origin plasmoid, so it edits no button.
-    const QString path = plasmoidId.isEmpty() ? QString() : AppGrid::PlasmoidDbus::pathFor(plasmoidId);
+    // has no origin plasmoid, so it edits no button. An applet id is a number;
+    // anything else (it comes over the bus and the command line) would make
+    // an invalid object path (review 2026-12-13, D14-DS).
+    static const QRegularExpression appletId(QStringLiteral("^[0-9]+$"));
+    const QString path = appletId.match(plasmoidId).hasMatch() ? AppGrid::PlasmoidDbus::pathFor(plasmoidId) : QString();
     if (m_buttonTargetPath == path) {
         return;
     }
@@ -95,6 +99,10 @@ void PlasmoidClient::requestButtonAppearance()
 
 void PlasmoidClient::setButtonAppearance(const QVariantMap &values)
 {
+    // No target, no call: an empty object path is not one (D15-DS).
+    if (m_buttonTargetPath.isEmpty()) {
+        return;
+    }
     PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, m_buttonTargetPath, QDBusConnection::sessionBus());
     plasmoid.setButtonAppearance(values);
 }
