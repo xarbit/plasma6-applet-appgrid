@@ -29,6 +29,7 @@
 #include <PlasmaQuick/PlasmaQuick>
 
 #include <QApplication>
+#include <QCommandLineParser>
 #include <QEventLoop>
 #include <QIcon>
 #include <QQmlComponent>
@@ -91,7 +92,15 @@ int main(int argc, char *argv[])
     ResidentQuitGuard quitGuard;
     app.installEventFilter(&quitGuard);
 
-    const StandaloneOptions options = StandaloneOptions::parse(app.arguments());
+    // --help, --version and an unknown option end here, before any D-Bus
+    // traffic: "appgrid --help" toggled the launcher (review 2026-12-13,
+    // D10-DS).
+    QCommandLineParser parser;
+    about.setupCommandLine(&parser);
+    parser.addOptions(StandaloneOptions::commandLineOptions());
+    parser.process(app);
+    about.processCommandLine(&parser);
+    const StandaloneOptions options = StandaloneOptions::fromParser(parser);
     const QString &plasmoidId = options.plasmoidId;
 
     // Single instance: a second launch toggles the running window and exits, so

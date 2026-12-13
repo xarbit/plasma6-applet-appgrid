@@ -5,8 +5,12 @@
 
 #pragma once
 
+#include <QCommandLineOption>
+#include <QList>
 #include <QString>
 #include <QStringList>
+
+class QCommandLineParser;
 
 /** What the `appgrid` command line asks for. */
 struct StandaloneOptions {
@@ -30,6 +34,13 @@ struct StandaloneOptions {
     QString plasmoidId;
 
     [[nodiscard]] static StandaloneOptions parse(const QStringList &arguments);
+
+    /** The options above, with their --help text: main() adds them to its
+     *  parser beside --help and --version, and an unknown option is refused
+     *  instead of toggling the launcher (review 2026-12-13, D10-DS). */
+    [[nodiscard]] static QList<QCommandLineOption> commandLineOptions();
+    /** The options from a parser that has processed commandLineOptions(). */
+    [[nodiscard]] static StandaloneOptions fromParser(const QCommandLineParser &parser);
 
     // What a second launch asks the already running daemon to do.
     enum class Forward {
