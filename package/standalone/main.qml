@@ -16,6 +16,8 @@
     object are injected from C++ as context properties (see src/standalone).
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import org.kde.plasma.core as PlasmaCore
@@ -59,12 +61,14 @@ PlasmaCore.Window {
     width: Math.round(panel.implicitWidth + leftPadding + rightPadding)
     height: Math.round(panel.implicitHeight + topPadding + bottomPadding)
 
-    ConfigCache { id: cfg; source: appGridConfig }
+    ConfigCache { id: cfg; source: win.appGridConfig }
 
     // The structural appletInterface GridPanel expects.
-    readonly property QtObject appletInterface: QtObject {
+    readonly property alias appletInterface: appletIface
+    QtObject {
+        id: appletIface
         property var dragSource: null
-        readonly property bool isDragInFlight: dragSource ? dragSource.isDragInFlight : false
+        readonly property bool isDragInFlight: appletIface.dragSource ? appletIface.dragSource.isDragInFlight : false
         function closeWindow() { win.closeWindow() }
     }
 
@@ -77,11 +81,11 @@ PlasmaCore.Window {
         // keeps the owner plasmoid set when this launcher session was opened, so
         // its panel-button rows show. Goes through C++ so the settings window
         // loads in its own desktop-themed engine, not this Plasma-themed one.
-        onConfigureRequested: appGridStandalone.openSettings()
+        onConfigureRequested: win.appGridStandalone.openSettings()
         appletInterface: win.appletInterface
-        configuration: appGridConfig
-        plasmoidBridge: appGridController
-        sysInfoProvider: () => appGridController.systemActions.systemInfo("Standalone")
+        configuration: win.appGridConfig
+        plasmoidBridge: win.appGridController
+        sysInfoProvider: () => win.appGridController.systemActions.systemInfo("Standalone")
         onCloseRequested: win.closeWindow()
         onLaunchCloseRequested: win.closeWindowAfterLaunch()
 
@@ -99,9 +103,9 @@ PlasmaCore.Window {
     // Push the config-driven C++ toggles (search frecency/hidden, update check)
     // on init and on change — the same controller the plasmoid variants use.
     PlasmoidConfigSync {
-        configuration: appGridConfig
-        updateChecker: appGridController.isUniversalBuild ? appGridController.updateChecker : null
-        bridge: appGridController
+        configuration: win.appGridConfig
+        updateChecker: win.appGridController.isUniversalBuild ? win.appGridController.updateChecker : null
+        bridge: win.appGridController
     }
 
     // -- Lifecycle ---------------------------------------------------------
@@ -112,7 +116,7 @@ PlasmaCore.Window {
     function showWindow(compact) {
         endFocusHold()
         panel.forceCompact = (compact === true)
-        appGridWindow.configurePanelWindow(win)
+        win.appGridWindow.configurePanelWindow(win)
         panel.resetState()
         updatePosition()
         closeOnDeactivate = false
@@ -185,7 +189,7 @@ PlasmaCore.Window {
         visible: false
         color: "transparent"
         flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput
-        Component.onCompleted: appGridWindow.configureFocusHolder(focusHolder)
+        Component.onCompleted: win.appGridWindow.configureFocusHolder(focusHolder)
         onActiveChanged: {
             if (active && win.visible)
                 win.hidePanel()
@@ -203,7 +207,7 @@ PlasmaCore.Window {
     // top, and revealing the grid grows downward without drifting.
     function updatePosition() {
         const fullHeight = panel.panelHeight + win.topPadding + win.bottomPadding
-        appGridWindow.positionPanelWindow(win, fullHeight, cfg.verticalOffset, cfg.openOnActiveScreen)
+        win.appGridWindow.positionPanelWindow(win, fullHeight, cfg.verticalOffset, cfg.openOnActiveScreen)
     }
 
     // Close on focus loss (debounced; ignores transient drops e.g. a virtual-
@@ -242,7 +246,7 @@ PlasmaCore.Window {
     // -- Single-instance D-Bus bridge -------------------------------------
 
     property Connections _instanceConn: Connections {
-        target: appGridStandalone
+        target: win.appGridStandalone
         function onShowRequested() { win.showWindow() }
         function onHideRequested() { win.closeWindow() }
         function onToggleRequested() {
@@ -265,7 +269,7 @@ PlasmaCore.Window {
     // local engine; re-push the model-driven settings (hidden filter, sort,
     // categories) when they change. Reactive bindings (blur, grid) self-update.
     property Connections _settingsConn: Connections {
-        target: appGridConfig
+        target: win.appGridConfig
         // Hidden-apps changes flow straight into the model via the shared
         // LaunchStateStore (AppGridController), so they are not re-synced here.
         function onSortModeChanged() { panel.syncModelFromConfig() }
@@ -279,5 +283,5 @@ PlasmaCore.Window {
     // opens straight into its settings window, the launcher waits for a toggle.
     // --compact (appGridStartCompact) opens collapsed: the compact-mode shortcut
     // fired while the daemon was not yet running.
-    Component.onCompleted: if (appGridAutoShow) showWindow(appGridStartCompact)
+    Component.onCompleted: if (win.appGridAutoShow) showWindow(win.appGridStartCompact)
 }
