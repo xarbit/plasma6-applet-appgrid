@@ -90,53 +90,17 @@ QHash<int, QByteArray> AppModel::roleNames() const
     };
 }
 
-static QString translateCategory(const QString &name)
-{
-    // Each string must appear literally for xgettext extraction
-    if (name == QLatin1String("Utilities")) {
-        return i18n("Utilities");
-    }
-    if (name == QLatin1String("Development")) {
-        return i18n("Development");
-    }
-    if (name == QLatin1String("Graphics")) {
-        return i18n("Graphics");
-    }
-    if (name == QLatin1String("Internet")) {
-        return i18n("Internet");
-    }
-    if (name == QLatin1String("Multimedia")) {
-        return i18n("Multimedia");
-    }
-    if (name == QLatin1String("Office")) {
-        return i18n("Office");
-    }
-    if (name == QLatin1String("Games")) {
-        return i18n("Games");
-    }
-    if (name == QLatin1String("Education")) {
-        return i18n("Education");
-    }
-    if (name == QLatin1String("System")) {
-        return i18n("System");
-    }
-    if (name == QLatin1String("Other")) {
-        return i18n("Other");
-    }
-    return name;
-}
-
 QStringList AppModel::mapCategories(const QStringList &categories)
 {
     QSet<QString> result;
     for (const auto &cat : categories) {
         const auto bucket = mapCategoryToken(cat);
         if (!bucket.isEmpty()) {
-            result.insert(translateCategory(bucket));
+            result.insert(bucketLabel(bucket));
         }
     }
     if (result.isEmpty()) {
-        result.insert(translateCategory(QStringLiteral("Other")));
+        result.insert(bucketLabel(QStringLiteral("Other")));
     }
     // Sorted: the first bucket is the app's CategoryRole (the chip in search
     // results, the By Category sort key), and QSet's order follows the
@@ -212,9 +176,8 @@ void AppModel::loadApplications()
     } else {
         // Simple mode: the bar shows translated bucket names, so key the icon
         // lookup by the same translated label.
-        const auto &iconMap = bucketIconMap();
-        for (auto it = iconMap.cbegin(); it != iconMap.cend(); ++it) {
-            m_categoryIcons.insert(translateCategory(it.key()), it.value());
+        for (const QString &bucket : bucketNames()) {
+            m_categoryIcons.insert(bucketLabel(bucket), bucketIcon(bucket));
         }
     }
 }

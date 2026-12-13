@@ -113,17 +113,7 @@ private Q_SLOTS:
         // QHash deduplicates by key automatically, but a key collision
         // in the source file would silently shadow the earlier entry.
         // Sanity-check: every value is one of the known buckets.
-        static const QSet<QString> validBuckets = {
-            QStringLiteral("Utilities"),
-            QStringLiteral("Development"),
-            QStringLiteral("Graphics"),
-            QStringLiteral("Internet"),
-            QStringLiteral("Multimedia"),
-            QStringLiteral("Office"),
-            QStringLiteral("Games"),
-            QStringLiteral("Education"),
-            QStringLiteral("System"),
-        };
+        const QStringList validBuckets = bucketNames();
         const auto &map = categoryMap();
         QVERIFY(!map.isEmpty()); // also catches an accidental wipe of the table
         for (auto it = map.constBegin(); it != map.constEnd(); ++it) {
@@ -145,11 +135,10 @@ private Q_SLOTS:
     {
         // Every bucket icon must be a -symbolic variant so the bar renders
         // monochrome, matching Kickoff.
-        const auto &map = bucketIconMap();
-        for (auto it = map.constBegin(); it != map.constEnd(); ++it) {
-            QVERIFY2(it.value().endsWith(QStringLiteral("-symbolic")),
+        for (const QString &bucket : bucketNames()) {
+            QVERIFY2(bucketIcon(bucket).endsWith(QStringLiteral("-symbolic")),
                      qPrintable(QStringLiteral("Bucket '%1' icon '%2' is not -symbolic")
-                                    .arg(it.key(), it.value())));
+                                    .arg(bucket, bucketIcon(bucket))));
         }
     }
 
@@ -163,12 +152,17 @@ private Q_SLOTS:
     {
         // The two tables must stay in sync: every bucket categoryMap() can
         // emit must resolve to an icon, and so must the "Other" fallback.
-        QVERIFY(bucketIconMap().contains(QStringLiteral("Other")));
+        // One table now: every bucket categoryMap() emits is in it (so has a
+        // label and an icon), and "Other" is the last.
+        QCOMPARE(bucketNames().last(), QStringLiteral("Other"));
         const auto &map = categoryMap();
         for (auto it = map.constBegin(); it != map.constEnd(); ++it) {
-            QVERIFY2(bucketIconMap().contains(it.value()),
-                     qPrintable(QStringLiteral("Bucket '%1' has no icon").arg(it.value())));
+            QVERIFY2(bucketNames().contains(it.value()),
+                     qPrintable(QStringLiteral("Bucket '%1' is not in the bucket table").arg(it.value())));
         }
+        // An unknown bucket keeps its name as label.
+        QCOMPARE(bucketLabel(QStringLiteral("Nope")), QStringLiteral("Nope"));
+        QCOMPARE(bucketLabel(QStringLiteral("Games")), QStringLiteral("Games")); // untranslated C locale
     }
 
 };
