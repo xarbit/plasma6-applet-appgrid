@@ -77,5 +77,5 @@ private:
     QString m_originPlasmoidId;
     // Plasma's output order (Wayland); Qt's primaryScreen() does not follow
     // the one set in the display settings.
-    OutputOrderWatcher *m_outputOrder = nullptr;
+    OutputOrderWatcher *const m_outputOrder;
 };

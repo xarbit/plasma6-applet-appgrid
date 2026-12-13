@@ -297,6 +297,8 @@ QVariantMap SystemActions::systemInfo(const QString &variant) const
     info[QStringLiteral("plasmaVersion")] = QStringLiteral(PLASMA_VERSION_STRING);
     info[QStringLiteral("kfVersion")] = QStringLiteral(KCOREADDONS_VERSION_STRING);
     info[QStringLiteral("qtVersion")] = QString::fromLatin1(qVersion());
+    // What runs, not what is supported (Wayland only): a report from an X11
+    // session says so.
     info[QStringLiteral("sessionType")] = KWindowSystem::isPlatformWayland() ? QStringLiteral("Wayland") : QStringLiteral("X11");
     info[QStringLiteral("variant")] = variant;
 #ifdef APPGRID_UNIVERSAL_BUILD

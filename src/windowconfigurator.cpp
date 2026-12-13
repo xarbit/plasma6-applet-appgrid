@@ -8,7 +8,6 @@
 #include "appgridconstants.h"
 #include "plasmoidinterface.h"
 
-#include <KWindowSystem>
 #include <LayerShellQt/window.h>
 #include <QCursor>
 #include <QDBusConnection>
@@ -100,13 +99,13 @@ WindowConfigurator::WindowConfigurator(const QString &layerScope, QObject *paren
     : QObject(parent)
     , m_layerScope(layerScope)
     // Made now, not on open: it learns the order asynchronously.
-    , m_outputOrder(KWindowSystem::isPlatformWayland() ? new OutputOrderWatcher(this) : nullptr)
+    , m_outputOrder(new OutputOrderWatcher(this))
 {
 }
 
 QScreen *WindowConfigurator::primaryScreen() const
 {
-    const QStringList order = m_outputOrder ? m_outputOrder->outputOrder() : QStringList();
+    const QStringList order = m_outputOrder->outputOrder();
     QScreen *screen = order.isEmpty() ? nullptr : screenByName(order.first());
     return screen ? screen : QGuiApplication::primaryScreen();
 }
@@ -132,9 +131,7 @@ void WindowConfigurator::configurePanelWindow(QWindow *window)
         return;
     }
     enableAlphaChannel(window);
-    if (KWindowSystem::isPlatformWayland()) {
-        configurePanelWayland(window);
-    }
+    configurePanelWayland(window);
 }
 
 void WindowConfigurator::configureFocusHolder(QWindow *window)
@@ -146,20 +143,18 @@ void WindowConfigurator::configureFocusHolder(QWindow *window)
     // Clicks go through: an empty input region on Wayland.
     window->setFlag(Qt::WindowTransparentForInput);
     window->resize(1, 1);
-    if (KWindowSystem::isPlatformWayland()) {
-        auto *layer = LayerShellQt::Window::get(window);
-        layer->setLayer(LayerShellQt::Window::LayerTop);
-        layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
-        layer->setActivateOnShow(true);
-        layer->setScope(m_layerScope);
-        layer->setExclusiveZone(0);
-        layer->setAnchors(LayerShellQt::Window::AnchorTop);
-    }
+    auto *layer = LayerShellQt::Window::get(window);
+    layer->setLayer(LayerShellQt::Window::LayerTop);
+    layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+    layer->setActivateOnShow(true);
+    layer->setScope(m_layerScope);
+    layer->setExclusiveZone(0);
+    layer->setAnchors(LayerShellQt::Window::AnchorTop);
 }
 
 void WindowConfigurator::positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, int screenChoice)
 {
-    if (!window || !KWindowSystem::isPlatformWayland()) {
+    if (!window) {
         return;
     }
 
