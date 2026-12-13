@@ -128,7 +128,6 @@ jobs:
       - name: REUSE compliance
         # Blocking: every tracked file carries copyright and licence info.
         run: reuse lint
-        continue-on-error: true
 
       - name: Build (with tests)
         env:
