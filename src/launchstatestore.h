@@ -90,7 +90,7 @@ public:
 
     /** Scope folders/layout to @p activityId (per-activity folders). Flushes the
      *  outgoing activity's pending edits, then loads the new activity's layout,
-     *  falling back to the shared legacy layout until that activity diverges. The
+     *  starting from the global order until that activity's first edit. The
      *  id is fed from the controller's KActivities consumer, so this class stays
      *  KConfig-only. */
     void setActivity(const QString &activityId);

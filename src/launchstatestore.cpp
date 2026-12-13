@@ -325,10 +325,13 @@ void LaunchStateStore::loadFolders()
         m_arrangement = {readFolders(globalDefs, false), m_config->group(kGroup).readEntry(kLayoutKey, QStringList())};
     } else {
         // Per-activity: the global folders plus this activity's own; the
-        // activity owns the top-level order (empty until its first edit - the
-        // grouped model then shows the global folders last).
+        // activity owns the top-level order once it has one (its first edit
+        // saves it). Until then it starts from the global order, so turning
+        // the option on keeps the arrangement made with it off.
         const KConfigGroup local = m_config->group(kFoldersGroup).group(m_activity);
-        m_arrangement = {readFolders(globalDefs, true) + readFolders(local.group(kFolderDefsGroup), false), local.readEntry(kLayoutKey, QStringList())};
+        const QStringList order =
+            local.hasKey(kLayoutKey) ? local.readEntry(kLayoutKey, QStringList()) : m_config->group(kGroup).readEntry(kLayoutKey, QStringList());
+        m_arrangement = {readFolders(globalDefs, true) + readFolders(local.group(kFolderDefsGroup), false), order};
     }
     m_arrangement = canonical(m_arrangement);
     m_savedArrangement = m_arrangement;

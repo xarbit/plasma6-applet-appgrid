@@ -36,6 +36,7 @@ private Q_SLOTS:
     void persists_acrossInstances();
     void favoriteFolders_roundtripThroughFile();
     void perActivityFolders_globalAndLocal();
+    void anActivityStartsWithTheGlobalOrder();
     void pruneDropsUnknownActivityGroups();
     void saveKeepsTheOtherProcesssChange();
     void launchesInTwoProcessesBothCount();
@@ -277,6 +278,24 @@ void TestLaunchStateStore::perActivityFolders_globalAndLocal()
         LaunchStateStore store(cfg); // scoping off
         QCOMPARE(names(store), QStringList{QStringLiteral("Global")});
     }
+}
+
+void TestLaunchStateStore::anActivityStartsWithTheGlobalOrder()
+{
+    // Turning per-activity folders on must not drop the arrangement the user
+    // made with it off: an activity with no order of its own starts from the
+    // global one, until its first edit saves its own (review 2026-12-13, C1).
+    auto cfg = freshConfig();
+    const QStringList order{FavoritesFolderLogic::appToken(QStringLiteral("b.desktop")), FavoritesFolderLogic::folderToken(QStringLiteral("g")),
+                            FavoritesFolderLogic::appToken(QStringLiteral("a.desktop"))};
+    {
+        LaunchStateStore store(cfg); // scoping off
+        store.setFavoriteArrangement({{{QStringLiteral("g"), QStringLiteral("Global"), {QStringLiteral("c.desktop")}, true}}, order});
+        QTest::qWait(700);
+    }
+    LaunchStateStore store(cfg);
+    store.setActivity(QStringLiteral("activity-A"));
+    QCOMPARE(store.favoriteArrangement().tokens, order);
 }
 
 void TestLaunchStateStore::pruneDropsUnknownActivityGroups()
