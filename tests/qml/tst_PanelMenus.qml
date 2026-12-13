@@ -88,4 +88,33 @@ TestCase {
         compare(editedPaths.join(","), "/Games/,,Office/")
         menus.close()
     }
+
+    // Over the grid, the menus leave the cells their hover and their
+    // clicks, and keep where a right click was (#209).
+    Window {
+        id: win
+        width: 200
+        height: 200
+        visible: true
+        MouseArea {
+            id: cellStub
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            property int clicks: 0
+            onClicked: clicks++
+        }
+    }
+
+    function test_cellsKeepHoverAndClicks() {
+        var menus = createTemporaryObject(menusComponent, win.contentItem, { "anchors.fill": win.contentItem })
+        tryVerify(() => win.visible)
+        waitForRendering(win.contentItem)
+        mouseMove(cellStub, 50, 50, -1, Qt.NoButton)
+        mouseMove(cellStub, 60, 60, -1, Qt.NoButton)
+        tryVerify(() => cellStub.containsMouse, 1000, "the cell still hovers")
+        mouseClick(cellStub, 80, 90, Qt.RightButton)
+        compare(cellStub.clicks, 1, "the cell still gets the click")
+        compare(menus._pointer, Qt.point(80, 90), "where the menu opens")
+    }
 }

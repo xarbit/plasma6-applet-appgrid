@@ -42,13 +42,12 @@ Item {
 
     readonly property var _menuModel: plasmoidBridge ? plasmoidBridge.menuTreeModel : null
 
-    // Where the pointer last was over the panel: hovering, or pressed - a
-    // touch has no hover.
+    // Where the panel was last pressed - a right click, a long press, a
+    // touch. Only a PointHandler: it watches without taking the press. A
+    // HoverHandler here, above the grid, would take the hover from every
+    // cell (no highlight, no hover animation, a pressed cell left marked).
     property point _pointer: Qt.point(width / 2, height / 2)
 
-    HoverHandler {
-        onPointChanged: menus._pointer = point.position
-    }
     PointHandler {
         acceptedButtons: Qt.AllButtons
         onPointChanged: if (active) menus._pointer = point.position
