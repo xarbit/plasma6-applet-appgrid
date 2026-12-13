@@ -15,7 +15,6 @@
 
 #include <KConfigGroup>
 #include <KRunner/ResultsModel>
-#include <QQuickWindow>
 #include <QWindow>
 
 #ifdef APPGRID_UNIVERSAL_BUILD
@@ -47,8 +46,6 @@ AppGridController::AppGridController(QObject *parent)
         m_filterModel.setDefaultApps(QStringList(defaults.cbegin(), defaults.cend()));
         m_filterModel.setPreferredApps(m_defaultApps.preferred());
     });
-    QQuickWindow::setDefaultAlphaBuffer(true);
-
     wireLaunchState();
 
     // One-time tidy of stale appgridrc keys older versions left behind (same

@@ -142,9 +142,10 @@ int main(int argc, char *argv[])
         app.quit();
     });
 
-    // Alpha buffer is required for the transparent overlay + blur region. The
-    // controller also sets this, but do it here too in case any QML window is
-    // created before the controller's constructor runs.
+    // Alpha buffer is required for the transparent overlay + blur region, set
+    // before any window exists. Only here: the controller is also built inside
+    // plasmashell (the panel widget), where this process-wide default would
+    // change every other widget's windows (review 2026-12-13, D3-DS).
     QQuickWindow::setDefaultAlphaBuffer(true);
 
     AppGridController controller;
