@@ -4,6 +4,7 @@
 */
 
 #include "appletmigration.h"
+#include "configsync.h"
 
 #include "configcleanup.h"
 
@@ -60,7 +61,7 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
     // rest; the launcher's own tidy ran before this, so tidy here.
     ConfigCleanup::pruneObsoleteKeys(general);
     marker.writeEntry("fromPlasmoid", true);
-    state.sync();
-    appgridrc.sync();
+    ConfigSync::now(state);
+    ConfigSync::now(appgridrc);
 }
 }

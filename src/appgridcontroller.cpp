@@ -4,6 +4,7 @@
 */
 
 #include "appgridcontroller.h"
+#include "configsync.h"
 
 #include "appgridconstants.h"
 #include "appmodelassembly.h"
@@ -57,7 +58,7 @@ AppGridController::AppGridController(QObject *parent)
     // A 2.0 pre-release kept the new-app baseline here too; it is state now.
     if (appgridrc->hasGroup(QStringLiteral("NewApps"))) {
         appgridrc->deleteGroup(QStringLiteral("NewApps"));
-        appgridrc->sync();
+        ConfigSync::now(*appgridrc);
     }
 
     // The AppStream pool is NOT warmed here. Its metadata catalogs are large

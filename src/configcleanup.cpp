@@ -4,6 +4,7 @@
 */
 
 #include "configcleanup.h"
+#include "configsync.h"
 
 #include <KConfigGroup>
 
@@ -65,7 +66,7 @@ void pruneObsoleteKeys(KConfigGroup &group)
         }
     }
     if (removed) {
-        group.sync();
+        ConfigSync::now(group);
     }
 }
 }

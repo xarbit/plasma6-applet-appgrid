@@ -8,6 +8,7 @@
 */
 
 #include "appgridcontroller.h"
+#include "configsync.h"
 #include "favoritesgroupedmodel.h"
 #include "launchstatestore.h"
 
@@ -35,7 +36,7 @@ private Q_SLOTS:
                                        QStringLiteral("{\"id\":\"f2\",\"members\":[\"d.desktop\"],\"name\":\"Two\"}")});
         general.writeEntry("favoriteLayout", QStringList{QStringLiteral("folder:f1"), QStringLiteral("folder:f2"), QStringLiteral("app:a.desktop")});
         general.writeEntry("launchCounts", QStringList{QStringLiteral("a.desktop=4")});
-        QVERIFY(rc.sync());
+        QVERIFY(ConfigSync::now(rc));
     }
 
     void reorderReachesTheFile()

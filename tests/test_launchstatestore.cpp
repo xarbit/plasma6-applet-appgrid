@@ -9,6 +9,7 @@
 */
 
 #include <QCoreApplication>
+#include "configsync.h"
 #include <QDir>
 #include <QFile>
 #include <QSignalSpy>
@@ -80,7 +81,7 @@ KSharedConfig::Ptr TestLaunchStateStore::freshConfig()
     for (const QString &group : groups) {
         cfg->deleteGroup(group);
     }
-    cfg->sync();
+    ConfigSync::now(*cfg);
     return cfg;
 }
 
@@ -287,7 +288,7 @@ void TestLaunchStateStore::pruneDropsUnknownActivityGroups()
     cfg->group(QStringLiteral("Folders"))
         .group(QStringLiteral("act-B"))
         .writeEntry(QStringLiteral("favoriteLayout"), QStringList{QStringLiteral("app:y.desktop")});
-    cfg->sync();
+    ConfigSync::now(*cfg);
 
     LaunchStateStore store(cfg);
     store.pruneActivities({QStringLiteral("act-A")}); // B is gone → its group is dropped
@@ -388,7 +389,7 @@ void TestLaunchStateStore::migrateConvertsJsonFolders()
     KConfigGroup activity = cfg->group(QStringLiteral("Folders")).group(QStringLiteral("act-A"));
     activity.writeEntry("favoriteFolders", QStringList{QStringLiteral("{\"id\":\"f6\",\"members\":[\"c.desktop\"],\"name\":\"Local\"}")});
     activity.writeEntry("favoriteLayout", QStringList{QStringLiteral("folder:f6"), QStringLiteral("folder:f5")});
-    cfg->sync();
+    ConfigSync::now(*cfg);
 
     LaunchStateStore store(cfg);
     QVERIFY(!cfg->group(QStringLiteral("General")).hasKey("favoriteFolders"));

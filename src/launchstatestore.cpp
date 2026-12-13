@@ -4,6 +4,7 @@
 */
 
 #include "launchstatestore.h"
+#include "configsync.h"
 
 #include "favoritesfolderlogic.h"
 #include "keyvaluelist.h"
@@ -269,8 +270,8 @@ void LaunchStateStore::migrate()
         convert(activities.group(id), activities.group(id).group(kFolderDefsGroup));
     }
     if (changed) {
-        m_config->sync();
-        m_state->sync();
+        ConfigSync::now(*m_config);
+        ConfigSync::now(*m_state);
     }
 }
 
@@ -417,8 +418,8 @@ void LaunchStateStore::save()
         saveFolders();
         m_savedArrangement = m_arrangement;
     }
-    m_config->sync();
-    m_state->sync();
+    ConfigSync::now(*m_config);
+    ConfigSync::now(*m_state);
 }
 
 void LaunchStateStore::reloadFromExternalChange()

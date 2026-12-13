@@ -4,6 +4,7 @@
 */
 
 #include "newappstracker.h"
+#include "configsync.h"
 
 #include "keyvaluelist.h"
 #include "usedappsprovider.h"
@@ -41,7 +42,7 @@ KSharedConfig::Ptr openState()
             for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
                 to.writeEntry(it.key(), it.value());
             }
-            state->sync();
+            ConfigSync::now(*state);
         }
         QFile::remove(old);
     }
@@ -136,7 +137,7 @@ void NewAppsTracker::refresh(const QStringList &installedIds)
         group.writeEntry(kFirstSeenKey, nextList);
     }
     if (group.config()->isDirty()) {
-        group.sync();
+        ConfigSync::now(group);
     }
 
     m_firstSeen = std::move(next);

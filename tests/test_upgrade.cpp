@@ -11,6 +11,7 @@
 */
 
 #include "appgridconfig.h"
+#include "configsync.h"
 #include "appgridcontroller.h"
 #include "appletmigration.h"
 #include "favoritesgroupedmodel.h"
@@ -163,10 +164,10 @@ private Q_SLOTS:
             activity.writeEntry("favoriteLayout", QStringList{QStringLiteral("folder:f6")});
             config.group(QStringLiteral("NewApps")).writeEntry("installedApps", QStringList{QStringLiteral("stale")});
             config.group(QStringLiteral("Migration")).writeEntry("fromPlasmoid", true);
-            QVERIFY(config.sync());
+            QVERIFY(ConfigSync::now(config));
             KConfig oldState(configFile(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
             oldState.group(QStringLiteral("NewApps")).writeEntry("installedApps", QStringList{QStringLiteral("x.desktop")});
-            QVERIFY(oldState.sync());
+            QVERIFY(ConfigSync::now(oldState));
         }
         KSharedConfig::openConfig(QStringLiteral("appgridrc"))->reparseConfiguration();
 
@@ -236,10 +237,10 @@ private Q_SLOTS:
             custom.writeEntry("RunInTerminal", true);
             custom.writeEntry("Placement", QStringLiteral("bar"));
             config.group(QStringLiteral("Migration")).writeEntry("fromPlasmoid", true);
-            QVERIFY(config.sync());
+            QVERIFY(ConfigSync::now(config));
             KConfig state(staterc(), KConfig::SimpleConfig);
             state.group(QStringLiteral("LaunchCounts")).writeEntry("r.desktop", 5);
-            QVERIFY(state.sync());
+            QVERIFY(ConfigSync::now(state));
         }
         KSharedConfig::openConfig(QStringLiteral("appgridrc"))->reparseConfiguration();
         KSharedConfig::openStateConfig(QStringLiteral("appgridstaterc"))->reparseConfiguration();

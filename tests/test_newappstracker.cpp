@@ -9,6 +9,7 @@
 */
 
 #include <QDir>
+#include "configsync.h"
 #include <QFile>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -53,7 +54,7 @@ KSharedConfig::Ptr TestNewAppsTracker::freshConfig()
     for (const QString &group : groups) {
         cfg->deleteGroup(group);
     }
-    cfg->sync();
+    ConfigSync::now(*cfg);
     return cfg;
 }
 
@@ -98,7 +99,7 @@ void TestNewAppsTracker::expiredFirstSeenIsNotNew()
     KConfigGroup g = cfg->group(QStringLiteral("NewApps"));
     g.writeEntry("installedApps", QStringList{QStringLiteral("a")});
     g.writeEntry("firstSeen", QStringList{QStringLiteral("a=") + QDate::currentDate().addDays(-5).toString(Qt::ISODate)});
-    cfg->sync();
+    ConfigSync::now(*cfg);
 
     NewAppsTracker tracker(nullptr, cfg);
     QVERIFY(tracker.newApps().isEmpty());
@@ -113,7 +114,7 @@ void TestNewAppsTracker::futureFirstSeenIsNotNew()
     KConfigGroup g = cfg->group(QStringLiteral("NewApps"));
     g.writeEntry("installedApps", QStringList{QStringLiteral("a")});
     g.writeEntry("firstSeen", QStringList{QStringLiteral("a=") + QDate::currentDate().addDays(30).toString(Qt::ISODate)});
-    cfg->sync();
+    ConfigSync::now(*cfg);
 
     NewAppsTracker tracker(nullptr, cfg);
     QVERIFY(tracker.newApps().isEmpty());
@@ -125,7 +126,7 @@ void TestNewAppsTracker::freshFirstSeenIsNew()
     KConfigGroup g = cfg->group(QStringLiteral("NewApps"));
     g.writeEntry("installedApps", QStringList{QStringLiteral("a")});
     g.writeEntry("firstSeen", QStringList{QStringLiteral("a=") + QDate::currentDate().toString(Qt::ISODate)});
-    cfg->sync();
+    ConfigSync::now(*cfg);
 
     NewAppsTracker tracker(nullptr, cfg);
     QCOMPARE(tracker.newApps(), QSet<QString>{QStringLiteral("a")});
@@ -187,7 +188,7 @@ void TestNewAppsTracker::baselineMovesToTheStateFile()
     {
         KConfig old(configDir + QLatin1Char('/') + name, KConfig::SimpleConfig);
         old.group(QStringLiteral("NewApps")).writeEntry("installedApps", QStringList{QStringLiteral("a"), QStringLiteral("b")});
-        QVERIFY(old.sync());
+        QVERIFY(ConfigSync::now(old));
     }
 
     NewAppsTracker tracker(nullptr);

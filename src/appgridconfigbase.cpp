@@ -4,6 +4,7 @@
 */
 
 #include "appgridconfigbase.h"
+#include "configsync.h"
 
 #include <KConfigGroup>
 #include <QJsonDocument>
@@ -176,5 +177,5 @@ void AppGridConfigBase::migrateCustomHeaderActions(KConfig &config)
         }
     }
     writeActions(config, actions, KConfigBase::Persistent);
-    config.sync();
+    ConfigSync::now(config);
 }

@@ -8,6 +8,7 @@
 */
 
 #include "appgridconfigbase.h"
+#include "configsync.h"
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -101,7 +102,7 @@ private Q_SLOTS:
                     "customHeaderActions",
                     QStringList{QStringLiteral("{\"command\":\"plasmashell --replace\",\"icon\":\"view-refresh\",\"id\":\"custom-1\",\"label\":\"Restart, "
                                                "Plasma\",\"placement\":\"menu\",\"runInTerminal\":false}")});
-            QVERIFY(file.sync());
+            QVERIFY(ConfigSync::now(file));
         }
         AppGridConfigBase config(path);
         QCOMPARE(config.customHeaderActions().size(), 1);

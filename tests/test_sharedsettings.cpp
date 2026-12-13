@@ -7,6 +7,7 @@
 */
 
 #include "appgridconfig.h"
+#include "configsync.h"
 #include "sharedsettings.h"
 
 #include <KConfig>
@@ -37,7 +38,7 @@ private Q_SLOTS:
         // The daemon's settings window saving (its own config object).
         KConfig daemon(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
         daemon.group(QStringLiteral("General")).writeEntry("gridColumns", wanted);
-        QVERIFY(daemon.sync());
+        QVERIFY(ConfigSync::now(daemon));
 
         QTRY_COMPARE_WITH_TIMEOUT(settings.config()->gridColumns(), wanted, 5000);
         QVERIFY(changed.count() >= 1);
@@ -48,7 +49,7 @@ private Q_SLOTS:
         SharedSettings settings;
         KConfig migration(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
         migration.group(QStringLiteral("General")).writeEntry("gridRows", 7);
-        QVERIFY(migration.sync());
+        QVERIFY(ConfigSync::now(migration));
         settings.reload();
         QCOMPARE(settings.config()->gridRows(), 7);
     }
