@@ -132,7 +132,8 @@ Kirigami.ApplicationWindow {
     // Reads both sides + revision so it re-evaluates on any change.
     readonly property bool dirty: {
         void win.revision   // re-check after a bulk copy
-        return ConfigBuffer.isDirty(appGridConfigBuffer, appGridConfig, _editableKeys)
+        return hiddenAppsPage.unhiddenHere.length > 0
+            || ConfigBuffer.isDirty(appGridConfigBuffer, appGridConfig, _editableKeys)
             || (canConfigureButton && ConfigBuffer.isDirty(buttonBuffer, win._buttonBaseline, _buttonKeys))
     }
 
@@ -178,6 +179,7 @@ Kirigami.ApplicationWindow {
         ConfigBuffer.applyChanged(appGridConfigBuffer, appGridConfig, win._liveBaseline, _editableKeys)
         appGridConfig.save()
         _applyButtonToPlasmoid()
+        hiddenAppsPage.commitUnhidden()
         _syncFromLive()   // re-baseline + refresh `dirty` (now false)
     }
 
@@ -185,7 +187,14 @@ Kirigami.ApplicationWindow {
     // Re-sync when the window is (re-)shown — the same window instance is reused
     // across opens (main.cpp caches the engine), and the launcher may have
     // mutated the live config in between (e.g. right-click "Hide Application").
-    onVisibleChanged: if (visible) _syncFromLive()
+    // Closed without OK (Cancel, the title bar): hide again what the Hidden
+    // Apps page unhid.
+    onVisibleChanged: {
+        if (visible)
+            _syncFromLive()
+        else
+            hiddenAppsPage.restoreUnhidden()
+    }
 
     // The button-edit target switched to another plasmoid (Configure opened from
     // a different instance while this window was already up) — re-read its button.
@@ -216,7 +225,10 @@ Kirigami.ApplicationWindow {
                     text: i18ndc("dev.xarbit.appgrid", "@action:button discard unsaved changes", "Reset")
                     icon.name: "edit-undo"
                     enabled: win.dirty
-                    onClicked: win._syncFromLive()
+                    onClicked: {
+                        hiddenAppsPage.restoreUnhidden()
+                        win._syncFromLive()
+                    }
                 }
                 QQC2.Button {
                     text: i18ndc("dev.xarbit.appgrid", "@action:button reset all settings to their defaults", "Defaults")
@@ -406,10 +418,12 @@ Kirigami.ApplicationWindow {
                     // (no outer ScrollView — it manages its own list view).
                     Item {
                         ConfigHiddenAppsContent {
+                            id: hiddenAppsPage
                             anchors.fill: parent
                             anchors.margins: Kirigami.Units.largeSpacing
                             // The shared store (appgridrc) the launcher reads:
-                            // edits apply live, like the grid's right-click "Hide".
+                            // edits apply live, like the grid's right-click "Hide";
+                            // Cancel / Reset hide again what was unhidden here.
                             launchState: appGridController.launchState
                         }
                     }

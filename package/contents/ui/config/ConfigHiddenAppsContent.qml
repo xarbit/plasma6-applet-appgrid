@@ -31,6 +31,39 @@ ColumnLayout {
 
     spacing: Kirigami.Units.smallSpacing
 
+    // Apps unhidden on this page since the host last committed: a host with
+    // Apply/Cancel (the daemon's settings window) hides them again on Cancel
+    // or Reset. Only this page's unhides - a right-click "Hide" in the grid
+    // meanwhile is not undone.
+    property var unhiddenHere: []
+
+    function unhide(storageIds) {
+        if (!launchState)
+            return
+        const hidden = launchState.hiddenApps
+        const fresh = storageIds.filter(sid => hidden.indexOf(sid) >= 0 && unhiddenHere.indexOf(sid) < 0)
+        unhiddenHere = unhiddenHere.concat(fresh)
+        if (storageIds.length === 1)
+            hiddenApps.unhide(storageIds[0])
+        else
+            hiddenApps.unhideAll()
+    }
+    // Cancel / Reset: hide again what this page unhid.
+    function restoreUnhidden() {
+        if (!launchState || unhiddenHere.length === 0)
+            return
+        const hidden = launchState.hiddenApps.slice()
+        for (const sid of unhiddenHere)
+            if (hidden.indexOf(sid) < 0)
+                hidden.push(sid)
+        unhiddenHere = []
+        launchState.hiddenApps = hidden
+    }
+    // Apply / OK: the unhides stand.
+    function commitUnhidden() {
+        unhiddenHere = []
+    }
+
     HiddenAppsModel {
         id: hiddenApps
         launchState: root.launchState
@@ -60,7 +93,7 @@ ColumnLayout {
             text: i18nd("dev.xarbit.appgrid", "Unhide All")
             icon.name: "edit-undo"
             enabled: !hiddenApps.empty
-            onClicked: hiddenApps.unhideAll()
+            onClicked: root.unhide(root.launchState ? root.launchState.hiddenApps : [])
         }
     }
 
@@ -133,7 +166,7 @@ ColumnLayout {
                         Accessible.name: QQC2.ToolTip.text
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                        onClicked: hiddenApps.unhide(hiddenDelegate.storageId)
+                        onClicked: root.unhide([hiddenDelegate.storageId])
                     }
                 }
             }

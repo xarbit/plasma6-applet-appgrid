@@ -3,8 +3,11 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+#include "launchstatestore.h"
 #include "qmltypes.h"
 #include "systemactions.h"
+
+#include <KSharedConfig>
 
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -29,6 +32,10 @@ public Q_SLOTS:
     void qmlEngineAvailable(QQmlEngine *engine)
     {
         engine->rootContext()->setContextProperty(QStringLiteral("realSystemActions"), new SystemActions(engine));
+        // A real launch state store, in memory (an empty name with SimpleConfig
+        // writes no file).
+        engine->rootContext()->setContextProperty(QStringLiteral("memoryLaunchState"),
+                                                  new LaunchStateStore(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig), engine));
     }
 };
 
