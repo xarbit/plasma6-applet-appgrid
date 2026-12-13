@@ -9,6 +9,7 @@
 
 #include <QAbstractItemModelTester>
 #include <QSignalSpy>
+#include <QRegularExpression>
 #include <QTest>
 
 #include "favoritesgroupedmodel.h"
@@ -17,6 +18,13 @@ class TestFavoritesGroupedModel : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
+    // Every live move is checked against a rebuild (syncRowSources); a
+    // divergence warns, and fails the test that caused it.
+    void init()
+    {
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("diverged")));
+    }
+
     void isEditable();
     void flatFavouritesBecomeAppRows();
     void appRowExposesFavoriteId();

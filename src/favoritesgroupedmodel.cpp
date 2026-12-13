@@ -5,6 +5,8 @@
 
 #include "favoritesgroupedmodel.h"
 
+#include "appgrid_debug.h"
+
 #include "appurl.h"
 
 #include <utility>
@@ -391,9 +393,16 @@ QList<AbstractGroupedModel::Row> FavoritesGroupedModel::buildRows(QList<RowSourc
 void FavoritesGroupedModel::syncRowSources()
 {
     QList<RowSource> sources;
-    [[maybe_unused]] const QList<Row> rows = buildRows(sources);
-    // A live move must leave exactly the rows a rebuild would produce.
-    Q_ASSERT(rows == visibleRows());
+    const QList<Row> rows = buildRows(sources);
+    // A live move must leave exactly the rows a rebuild would produce. Checked
+    // in every build (a Q_ASSERT ran nowhere: CI and packages are Release);
+    // should it ever diverge, rebuild rather than serve rows that disagree
+    // with their sources.
+    if (rows != visibleRows()) {
+        qCWarning(APPGRID, "favourites: a live move diverged from the layout; rebuilding the rows");
+        rebuildRows();
+        return;
+    }
     m_rowSources = std::move(sources);
 }
 
