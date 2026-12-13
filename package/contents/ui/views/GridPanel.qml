@@ -595,6 +595,7 @@ Item {
                 // proportion with grid labels without a separate setting (#163).
                 fontScale: panel.densityScale
                 completion: panel.searchCompletion
+                placeholder: config.searchPlaceholder
 
                 // Classify the new text here: panel.isPrefixMode is a
                 // binding on the same text and may not have updated yet.

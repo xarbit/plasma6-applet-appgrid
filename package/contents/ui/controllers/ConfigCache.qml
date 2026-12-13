@@ -78,6 +78,7 @@ QtObject {
     readonly property bool searchUsesFrecency: source.searchUsesFrecency
     readonly property bool searchShowsHidden: source.searchShowsHidden
     readonly property bool searchDescribesByGenericName: source.searchDescribesByGenericName
+    readonly property string searchPlaceholder: source.searchPlaceholder
     readonly property bool searchInlineCompletion: source.searchInlineCompletion
     readonly property bool showSearchShortcuts: source.showSearchShortcuts
     readonly property string terminalShell: source.terminalShell

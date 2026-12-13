@@ -132,6 +132,10 @@
       <label>Surface hidden applications in search results so a deliberately hidden tool stays findable by name. Off (default) → hidden apps drop out of search the same way they drop out of the grid.</label>
       <default>false</default>
     </entry>
+    <entry name="searchPlaceholder" type="String">
+      <label>The text the empty search field shows. Empty shows the default ("Search apps or type ? for commands").</label>
+      <default></default>
+    </entry>
     <entry name="searchDescribesByGenericName" type="Bool">
       <label>Describe apps in search results by their generic name (e.g. "Web Browser") instead of their comment, as Kickoff does. Off (default) shows the comment.</label>
       <default>false</default>

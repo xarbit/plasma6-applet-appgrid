@@ -10,6 +10,7 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
@@ -27,6 +28,24 @@ Kirigami.FormLayout {
         text: i18nd("dev.xarbit.appgrid", "Search all apps regardless of active tab")
         checked: { void root.revision; return root.configuration.searchAll }
         onToggled: root.configuration.searchAll = checked
+    }
+
+    // The text the empty search field shows (#212); empty keeps the default,
+    // which the field shows as its own placeholder.
+    Kirigami.ActionTextField {
+        id: searchPlaceholder
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Search field text:")
+        Layout.fillWidth: true
+        Layout.minimumWidth: Kirigami.Units.gridUnit * 14
+        placeholderText: i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
+        text: { void root.revision; return root.configuration.searchPlaceholder }
+        onTextChanged: root.configuration.searchPlaceholder = text
+        rightActions: Kirigami.Action {
+            icon.name: "edit-clear"
+            visible: searchPlaceholder.text.length > 0
+            // clear() edits like typing, so the binding stays (LauncherLabelField).
+            onTriggered: searchPlaceholder.clear()
+        }
     }
 
     Item { Kirigami.FormData.isSection: true }

@@ -30,6 +30,9 @@ RowLayout {
     // "t" → "erminal" greyed). Tab fills it in. Caller derives it from the
     // best matching search term; empty means no suggestion.
     property string completion: ""
+    // The text the empty field shows, as the user set it (#212); empty: the
+    // default.
+    property string placeholder: ""
 
     // Dimmed text colour shared by the placeholder and the completion ghost.
     readonly property color _dimTextColor: ThemeColors.tint(Kirigami.Theme.textColor, 0.4)
@@ -80,7 +83,7 @@ RowLayout {
     PlasmaComponents.TextField {
         id: textField
         Layout.fillWidth: true
-        placeholderText: i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
+        placeholderText: searchBar.placeholder || i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * searchBar.fontScale
         background: Item {}
         color: Kirigami.Theme.textColor
