@@ -26,6 +26,7 @@
 #include <KAboutData>
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>
+#include <KSignalHandler>
 #include <PlasmaQuick/PlasmaQuick>
 
 #include <QApplication>
@@ -37,6 +38,8 @@
 #include <QQuickWindow>
 #include <QThread>
 #include <QTimer>
+
+#include <csignal>
 
 #include <memory>
 
@@ -145,11 +148,19 @@ int main(int argc, char *argv[])
             return 0;
         }
     }
-    // The only sanctioned exit: an upgrade's D-Bus Quit. Lift the guard, then quit.
-    QObject::connect(&standalone, &AppGridStandalone::quitRequested, &app, [&app, &quitGuard]() {
+    // The sanctioned exits: an upgrade's D-Bus Quit, and SIGTERM (systemd at
+    // logout, the unit stopping) or SIGINT (a terminal). Lift the guard, then
+    // quit through the event loop, so aboutToQuit and the destructors flush
+    // the settings and launch state a debounce still holds (review
+    // 2026-12-13, D5-GLM): a signal's default action dropped them.
+    const auto quitCleanly = [&app, &quitGuard]() {
         quitGuard.allowQuit = true;
         app.quit();
-    });
+    };
+    QObject::connect(&standalone, &AppGridStandalone::quitRequested, &app, quitCleanly);
+    KSignalHandler::self()->watchSignal(SIGTERM);
+    KSignalHandler::self()->watchSignal(SIGINT);
+    QObject::connect(KSignalHandler::self(), &KSignalHandler::signalReceived, &app, quitCleanly);
 
     // Alpha buffer is required for the transparent overlay + blur region, set
     // before any window exists. Only here: the controller is also built inside
