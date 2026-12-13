@@ -173,8 +173,9 @@ SearchRanking::ResultRank{s.relevance, frecency ? m_frecency.value(s.sid, 0) : s
 ```
 
 (The launch counts come from `LaunchBookkeeping` — `src/launchbookkeeping.cpp`
-— owned by `LaunchStateStore`, which holds the hidden/favorite/recent/known
-lists and the counts.)
+— owned by `LaunchStateStore`, which holds the hidden and recent lists and
+the counts. Favourites are KActivities links; the apps already seen for the
+new-app badge are `NewAppsTracker`'s.)
 
 If the toggle is off, or the KAStats query has not yet populated, the
 ranking is bit-for-bit identical to the no-frecency path.
@@ -238,4 +239,4 @@ nothing more than `setFrecencyScores({...})` and `setSearchUsesFrecency(true)`
 The extracted units are also tested directly: the pure tier logic
 (`relevance_classifiesEachTier`, `singularize_rules`,
 `containsAtWordBoundary_rules`, `completionWord_rules` in the same file) and the launch state in
-`tests/test_launchbookkeeping.cpp` (hidden/favorite/recent/known + counts).
+`tests/test_launchbookkeeping.cpp` (hidden and recent lists, counts).

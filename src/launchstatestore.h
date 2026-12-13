@@ -42,8 +42,11 @@ class LaunchStateStore : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QStringList hiddenApps READ hiddenApps WRITE setHiddenApps NOTIFY hiddenAppsChanged)
-    Q_PROPERTY(QStringList recentApps READ recentApps WRITE setRecentApps NOTIFY recentAppsChanged)
-    Q_PROPERTY(QVariantMap launchCounts READ launchCounts WRITE setLaunchCounts NOTIFY launchCountsChanged)
+    // Read-only to QML: only the owner records launches; a client writing a
+    // stale copy back would drop the launches made since (review 2026-12-13,
+    // C17-DS).
+    Q_PROPERTY(QStringList recentApps READ recentApps NOTIFY recentAppsChanged)
+    Q_PROPERTY(QVariantMap launchCounts READ launchCounts NOTIFY launchCountsChanged)
 
 public:
     /** @p config defaults to appgridrc and @p state to appgridstaterc; both are

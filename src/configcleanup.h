@@ -13,8 +13,9 @@ namespace ConfigCleanup
  *  code reads — 1.x→2.0 migration flags and appearance settings removed in the
  *  2.0 window rework — and carry a replaced setting over to its new key
  *  (openOnActiveScreen → openOnScreen, #236; startWithFavorites →
- *  startTab, #222). Used for both appgridrc
- *  [General] and the applet's own config group. Idempotent; syncs only when
- *  something changed. */
+ *  startTab, #222). For appgridrc [General] only - never the applet's
+ *  config(), which is plasmashell's appletsrc: writing and syncing that from
+ *  the applet's constructor resets panel settings (see AppGridPlugin's
+ *  constructor). Idempotent; syncs only when something changed. */
 void pruneObsoleteKeys(KConfigGroup &group);
 }
