@@ -69,6 +69,14 @@ public:
     [[nodiscard]] Q_INVOKABLE QStringList categories() const;
     [[nodiscard]] Q_INVOKABLE QString categoryMenuPath(const QString &category) const;
     [[nodiscard]] Q_INVOKABLE QString categoryIcon(const QString &category) const;
+    /** A category's identity, the same in every language: the bucket token
+     *  ("Games") in AppGrid's own categories, the top-level menu folder in
+     *  KDE's menu. What a setting stores (review 2026-12-13, Z1-DS: the
+     *  translated name lapsed with the language). Empty for an unknown one. */
+    [[nodiscard]] Q_INVOKABLE QString categoryKey(const QString &category) const;
+    /** The category named now for @p key, empty when the current mode has
+     *  none. */
+    [[nodiscard]] Q_INVOKABLE QString categoryForKey(const QString &key) const;
 
     /** Storage ids of every app the menu lists, in model order. The new-app
      *  tracker diffs this against its stored baseline. */
@@ -95,6 +103,8 @@ public:
      *  built-in buckets' (keyed by their translated label). Empty where a
      *  folder carries none: categoryIcon() falls back. */
     [[nodiscard]] static QHash<QString, QString> categoryIcons(bool systemMode, const QList<MenuTree::RawFolder> &folders);
+    /** Category name -> key (see categoryKey()), for either mode. */
+    [[nodiscard]] static QHash<QString, QString> categoryKeys(bool systemMode, const QList<MenuTree::RawFolder> &folders);
 
     [[nodiscard]] bool useSystemCategories() const;
     void setUseSystemCategories(bool enabled);

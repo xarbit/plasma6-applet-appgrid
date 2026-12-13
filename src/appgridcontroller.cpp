@@ -260,22 +260,25 @@ void AppGridController::setSearchDescribesByGenericName(bool enabled)
 
 QVariantList AppGridController::categoriesFor(bool systemMode) const
 {
-    const auto entry = [](const QString &name, const QString &icon) {
-        return QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("icon"), icon}};
+    // "key": what the start-category setting stores - not the translated
+    // name (review 2026-12-13, Z1-DS).
+    const auto entry = [](const QString &name, const QString &icon, const QString &key) {
+        return QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("icon"), icon}, {QStringLiteral("key"), key.isEmpty() ? name : key}};
     };
     QVariantList out;
     if (systemMode == m_appModel.useSystemCategories()) {
         for (const QString &name : m_appModel.categories()) {
-            out.append(entry(name, m_appModel.categoryIcon(name)));
+            out.append(entry(name, m_appModel.categoryIcon(name), m_appModel.categoryKey(name)));
         }
         return out;
     }
     const MenuScanner::RawScan scan = MenuScanner::scan(systemMode);
     const QHash<QString, QString> icons = AppModel::categoryIcons(systemMode, scan.folders);
+    const QHash<QString, QString> keys = AppModel::categoryKeys(systemMode, scan.folders);
     const QStringList categories = AppModelAssembly::assemble(scan.occurrences, systemMode).categories;
     for (const QString &name : categories) {
         const QString icon = icons.value(name);
-        out.append(entry(name, icon.isEmpty() ? QStringLiteral("applications-other-symbolic") : icon));
+        out.append(entry(name, icon.isEmpty() ? QStringLiteral("applications-other-symbolic") : icon, keys.value(name)));
     }
     return out;
 }

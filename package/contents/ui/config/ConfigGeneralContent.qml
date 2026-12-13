@@ -159,7 +159,9 @@ Kirigami.FormLayout {
         model: [{ value: "", text: i18nd("dev.xarbit.appgrid", "All applications"), icon: "applications-all-symbolic" },
                 { value: favoritesValue, text: i18nd("dev.xarbit.appgrid", "Favorites"), icon: "bookmarks-symbolic" }].concat(
             (showCategoryBar.checked && root.categoriesFor ? root.categoriesFor(useSystemCategories.checked) : [])
-                .map(category => ({ value: category.name, text: category.name, icon: category.icon })))
+                // The key, not the shown name: a translated name lapsed when
+                // the language changed (review 2026-12-13, Z1-DS).
+                .map(category => ({ value: category.key || category.name, text: category.name, icon: category.icon })))
         // The two fixed tabs, then a line, then the categories.
         readonly property int firstCategoryRow: 2
         delegate: QQC2.ItemDelegate {
@@ -189,6 +191,17 @@ Kirigami.FormLayout {
             root.configuration.startCategory = tab === 2 ? value : ""
             root.configuration.startTab = tab
         }
+        // The row of a stored category: by its key, or by its name for a
+        // value stored before keys (it then still names the category).
+        function _rowOf(stored) {
+            const byKey = indexOfValue(stored)
+            if (byKey >= 0)
+                return byKey
+            for (let i = firstCategoryRow; i < model.length; ++i)
+                if (model[i].text === stored)
+                    return i
+            return -1
+        }
         // Bound once the model is there, as categoryBarDisplay below.
         Component.onCompleted: currentIndex = Qt.binding(function() {
             void root.revision
@@ -197,7 +210,7 @@ Kirigami.FormLayout {
             void model
             const tab = root.configuration.startTab
             return tab === 1 ? 1
-                : tab === 2 ? Math.max(0, indexOfValue(root.configuration.startCategory)) : 0
+                : tab === 2 ? Math.max(0, _rowOf(root.configuration.startCategory)) : 0
         })
     }
     QQC2.CheckBox {

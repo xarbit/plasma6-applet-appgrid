@@ -508,6 +508,18 @@ QString AppFilterModel::categoryIcon(const QString &category) const
     return model ? model->categoryIcon(category) : QString();
 }
 
+QString AppFilterModel::categoryKey(const QString &category) const
+{
+    auto *model = qobject_cast<AppModel *>(sourceModel());
+    return model ? model->categoryKey(category) : QString();
+}
+
+QString AppFilterModel::categoryForKey(const QString &key) const
+{
+    auto *model = qobject_cast<AppModel *>(sourceModel());
+    return model ? model->categoryForKey(key) : QString();
+}
+
 QVariantMap AppFilterModel::getByStorageId(const QString &storageId) const
 {
     QVariantMap map;

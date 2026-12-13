@@ -57,6 +57,17 @@ TestCase {
         }
     }
 
+    // A German UI: the bar says "Spiele", the setting keeps the key.
+    Component {
+        id: keyedPageComponent
+        ConfigGeneralContent {
+            configuration: configStub
+            showButtonAppearance: false
+            categoriesFor: systemMode => [{ name: "Spiele", icon: "applications-games", key: "Games" },
+                                          { name: "Büro", icon: "applications-office", key: "Office" }]
+        }
+    }
+
     function startBox(page) {
         return findChild(page, "startTab")
     }
@@ -114,6 +125,22 @@ TestCase {
         configStub.useSystemCategories = true
         compare(box.currentValue, "Office", "the same category, on its new row")
         configStub.useSystemCategories = false
+        configStub.startTab = 0
+        configStub.startCategory = ""
+    }
+
+    // The setting stores the key, not the translated name; a name stored
+    // before keys still finds its row (review 2026-12-13, Z1-DS).
+    function test_theKeyIsStoredNotTheName() {
+        configStub.startTab = 0
+        configStub.startCategory = ""
+        const page = createTemporaryObject(keyedPageComponent, testCase)
+        const box = startBox(page)
+        choose(box, "Games")
+        compare(configStub.startCategory, "Games")
+        compare(box.currentText, "Spiele")
+        configStub.startCategory = "Büro" // stored by an older version
+        compare(box.currentText, "Büro")
         configStub.startTab = 0
         configStub.startCategory = ""
     }

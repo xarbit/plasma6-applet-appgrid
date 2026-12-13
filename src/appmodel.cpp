@@ -180,6 +180,46 @@ void AppModel::loadApplications()
     m_categoryIcons = categoryIcons(systemMode, m_menuFolders);
 }
 
+QHash<QString, QString> AppModel::categoryKeys(bool systemMode, const QList<MenuTree::RawFolder> &folders)
+{
+    QHash<QString, QString> keys;
+    if (systemMode) {
+        for (const auto &folder : folders) {
+            QString relPath = folder.relPath;
+            if (relPath.endsWith(QLatin1Char('/'))) {
+                relPath.chop(1);
+            }
+            if (!relPath.isEmpty() && !relPath.contains(QLatin1Char('/'))) {
+                keys.insert(folder.name, relPath);
+            }
+        }
+    } else {
+        for (const QString &bucket : bucketNames()) {
+            keys.insert(bucketLabel(bucket), bucket);
+        }
+    }
+    return keys;
+}
+
+QString AppModel::categoryKey(const QString &category) const
+{
+    return categoryKeys(m_useSystemCategories, m_menuFolders).value(category);
+}
+
+QString AppModel::categoryForKey(const QString &key) const
+{
+    if (key.isEmpty()) {
+        return {};
+    }
+    const QHash<QString, QString> keys = categoryKeys(m_useSystemCategories, m_menuFolders);
+    for (auto it = keys.cbegin(); it != keys.cend(); ++it) {
+        if (it.value() == key && categories().contains(it.key())) {
+            return it.key();
+        }
+    }
+    return {};
+}
+
 QHash<QString, QString> AppModel::categoryIcons(bool systemMode, const QList<MenuTree::RawFolder> &folders)
 {
     QHash<QString, QString> icons;

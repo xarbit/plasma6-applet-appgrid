@@ -24,6 +24,9 @@ TestCase {
             property int stateCalls: 0
             property var categoryList: ["Development", "Games"]
             function categories() { return categoryList }
+            // Keys as the model gives them: here a German UI ("Spiele").
+            property var keyed: ({})
+            function categoryForKey(key) { return keyed[key] || "" }
             function setSearchState(text, category, favoritesOnly) {
                 searchText = text
                 filterCategory = category
@@ -163,6 +166,16 @@ TestCase {
 
     // The start category where the model has it, else All; every start and
     // every choice - the same one again too - says where to go (#222).
+    // A stored key opens its category under whatever name it has in the
+    // current language (review 2026-12-13, Z1-DS).
+    function test_aStoredKeyOpensItsCategoryInAnyLanguage() {
+        var f = build()
+        f.model.categoryList = ["Entwicklung", "Spiele"]
+        f.model.keyed = { "Games": "Spiele" }
+        f.state.reset(false, "Games")
+        compare(f.state.category, "Spiele")
+    }
+
     function test_resetStartsOnAKnownCategory() {
         var f = build()
         var shown = []

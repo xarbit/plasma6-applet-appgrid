@@ -11,7 +11,8 @@
 
 #include "appmodel.h"
 
-class TestAppModelHelpers : public QObject {
+class TestAppModelHelpers : public QObject
+{
     Q_OBJECT
 private Q_SLOTS:
     void mapsKnownCategoryToBuiltinBucket();
@@ -19,6 +20,7 @@ private Q_SLOTS:
     void unknownCategoriesFallToOther();
     void mapCategoriesIsSorted();
     void emptyInputReturnsOther();
+    void categoryKeysAreStable();
 };
 
 void TestAppModelHelpers::mapsKnownCategoryToBuiltinBucket()
@@ -30,8 +32,7 @@ void TestAppModelHelpers::mapsKnownCategoryToBuiltinBucket()
 
 void TestAppModelHelpers::mapsMultipleCategoriesToBucket()
 {
-    const QStringList result = AppModel::mapCategories(
-        {QStringLiteral("AudioVideo"), QStringLiteral("Graphics")});
+    const QStringList result = AppModel::mapCategories({QStringLiteral("AudioVideo"), QStringLiteral("Graphics")});
     QVERIFY(result.contains(QStringLiteral("Multimedia")));
     QVERIFY(result.contains(QStringLiteral("Graphics")));
 }
@@ -52,13 +53,35 @@ void TestAppModelHelpers::emptyInputReturnsOther()
 // order, or it changes between runs.
 void TestAppModelHelpers::mapCategoriesIsSorted()
 {
-    const QStringList result = AppModel::mapCategories(
-        {QStringLiteral("Qt"), QStringLiteral("KDE"), QStringLiteral("Development"), QStringLiteral("TextEditor"),
-         QStringLiteral("Graphics"), QStringLiteral("Game"), QStringLiteral("Network")});
+    const QStringList result = AppModel::mapCategories({QStringLiteral("Qt"),
+                                                        QStringLiteral("KDE"),
+                                                        QStringLiteral("Development"),
+                                                        QStringLiteral("TextEditor"),
+                                                        QStringLiteral("Graphics"),
+                                                        QStringLiteral("Game"),
+                                                        QStringLiteral("Network")});
     QVERIFY(result.size() >= 3);
     QStringList sorted = result;
     sorted.sort();
     QCOMPARE(result, sorted);
+}
+
+// A category's key does not follow the language: the bucket token in simple
+// mode, the top-level menu folder in KDE's menu (review 2026-12-13, Z1-DS).
+void TestAppModelHelpers::categoryKeysAreStable()
+{
+    const QHash<QString, QString> simple = AppModel::categoryKeys(false, {});
+    QVERIFY(simple.size() > 5);
+    for (auto it = simple.cbegin(); it != simple.cend(); ++it) {
+        QVERIFY(!it.value().isEmpty());
+    }
+    QCOMPARE(simple.key(QStringLiteral("Games")).isEmpty(), false);
+
+    const QList<MenuTree::RawFolder> folders{{QStringLiteral("Games/"), QStringLiteral("Spiele"), QString()},
+                                             {QStringLiteral("Games/Arcade/"), QStringLiteral("Arcade"), QString()}};
+    const QHash<QString, QString> system = AppModel::categoryKeys(true, folders);
+    QCOMPARE(system.value(QStringLiteral("Spiele")), QStringLiteral("Games"));
+    QVERIFY(!system.contains(QStringLiteral("Arcade"))); // not top level
 }
 
 QTEST_MAIN(TestAppModelHelpers)

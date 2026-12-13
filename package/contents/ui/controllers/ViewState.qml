@@ -77,7 +77,11 @@ QtObject {
     // Back to the start tab with no search: the favourites, or @p startCategory
     // where the apps model has it, else All.
     function reset(startWithFavorites, startCategory) {
-        const start = startCategory || ""
+        // A stored key (review 2026-12-13, Z1-DS), or a name stored before
+        // keys: either names a category the current mode has, or none.
+        const stored = startCategory || ""
+        const byKey = stored !== "" && !!appsModel && appsModel.categoryForKey ? appsModel.categoryForKey(stored) : ""
+        const start = byKey || stored
         const known = start !== "" && !!appsModel && appsModel.categories().indexOf(start) >= 0
         favorites = startWithFavorites
         category = !startWithFavorites && known ? start : ""
