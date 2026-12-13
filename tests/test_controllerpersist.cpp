@@ -58,7 +58,7 @@ private Q_SLOTS:
                  QStringList{QStringLiteral("d.desktop")});
         QVERIFY(!rc.group(QStringLiteral("General")).hasKey("launchCounts"));
         KConfig state(QStringLiteral("appgridstaterc"), KConfig::SimpleConfig, QStandardPaths::GenericStateLocation);
-        QCOMPARE(state.group(QStringLiteral("General")).readEntry("launchCounts", QStringList()), QStringList{QStringLiteral("a.desktop=4")});
+        QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("a.desktop", 0), 4);
     }
 };
 

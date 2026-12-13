@@ -36,6 +36,7 @@ private Q_SLOTS:
     void perActivityFolders_globalAndLocal();
     void pruneDropsUnknownActivityGroups();
     void saveKeepsTheOtherProcesssChange();
+    void launchesInTwoProcessesBothCount();
     void stateGoesToTheStateFile();
     void migrateMovesStateOutOfTheConfig();
     void migrateConvertsJsonFolders();
@@ -149,17 +150,27 @@ void TestLaunchStateStore::launchCounts_roundtripThroughFile()
     auto cfg = freshConfig();
     {
         LaunchStateStore store(cfg);
-        store.setLaunchCounts({{QStringLiteral("a.desktop"), 3}, {QStringLiteral("b.desktop"), 1}});
+        // An app action's key carries a '=' of its own.
+        store.setLaunchCounts({{QStringLiteral("a.desktop"), 3}, {QStringLiteral("b.desktop?action=new-window"), 1}});
         QTest::qWait(700); // let the debounced save fire
     }
-    // The on-disk form is the "storageId=count" StringList the daemon used.
-    const QStringList raw = cfg->group(QStringLiteral("General")).readEntry("launchCounts", QStringList());
-    QVERIFY(raw.contains(QStringLiteral("a.desktop=3")));
-    QVERIFY(raw.contains(QStringLiteral("b.desktop=1")));
+    // On disk: an entry per app in [LaunchCounts].
+    const KConfigGroup counts = cfg->group(QStringLiteral("LaunchCounts"));
+    QCOMPARE(counts.readEntry("a.desktop", 0), 3);
+    QCOMPARE(counts.readEntry("b.desktop?action=new-window", 0), 1);
+    QVERIFY(!cfg->group(QStringLiteral("General")).hasKey("launchCounts"));
 
+    // Read back from the file itself, not the shared in-memory copy.
+    cfg->reparseConfiguration();
     LaunchStateStore reopened(cfg);
     QCOMPARE(reopened.launchCounts().value(QStringLiteral("a.desktop")).toInt(), 3);
-    QCOMPARE(reopened.launchCounts().value(QStringLiteral("b.desktop")).toInt(), 1);
+    QCOMPARE(reopened.launchCounts().value(QStringLiteral("b.desktop?action=new-window")).toInt(), 1);
+    QCOMPARE(reopened.launchCounts().size(), 2);
+
+    // A count gone from the store is gone from the file.
+    reopened.setLaunchCounts({{QStringLiteral("a.desktop"), 3}});
+    QTest::qWait(700);
+    QVERIFY(!cfg->group(QStringLiteral("LaunchCounts")).hasKey("b.desktop?action=new-window"));
 }
 
 void TestLaunchStateStore::persists_acrossInstances()
@@ -320,7 +331,7 @@ void TestLaunchStateStore::stateGoesToTheStateFile()
     QVERIFY(!config.group(QStringLiteral("General")).hasKey("recentApps"));
     QVERIFY(!config.group(QStringLiteral("General")).hasKey("launchCounts"));
     QCOMPARE(state.group(QStringLiteral("General")).readEntry("recentApps", QStringList()), QStringList{QStringLiteral("launched.desktop")});
-    QCOMPARE(state.group(QStringLiteral("General")).readEntry("launchCounts", QStringList()), QStringList{QStringLiteral("launched.desktop=1")});
+    QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("launched.desktop", 0), 1);
     QVERIFY(!state.group(QStringLiteral("General")).hasKey("hiddenApps"));
 }
 
@@ -335,7 +346,7 @@ void TestLaunchStateStore::migrateMovesStateOutOfTheConfig()
         KConfigGroup general = config.group(QStringLiteral("General"));
         general.writeEntry("hiddenApps", QStringList{QStringLiteral("h.desktop")});
         general.writeEntry("recentApps", QStringList{QStringLiteral("old.desktop")});
-        general.writeEntry("launchCounts", QStringList{QStringLiteral("old.desktop=3")});
+        general.writeEntry("launchCounts", QStringList{QStringLiteral("old.desktop=3"), QStringLiteral("x.desktop?action=a=2")});
         // Another launcher already moved the recents, and launched since.
         KConfig state(statePath, KConfig::SimpleConfig);
         state.group(QStringLiteral("General")).writeEntry("recentApps", QStringList{QStringLiteral("new.desktop")});
@@ -344,6 +355,10 @@ void TestLaunchStateStore::migrateMovesStateOutOfTheConfig()
     QCOMPARE(store.hiddenApps(), QStringList{QStringLiteral("h.desktop")});
     QCOMPARE(store.recentApps(), QStringList{QStringLiteral("new.desktop")});
     QCOMPARE(store.book().launchCount(QStringLiteral("old.desktop")), 3);
+    QCOMPARE(store.book().launchCount(QStringLiteral("x.desktop?action=a")), 2);
+    const KConfig state(statePath, KConfig::SimpleConfig);
+    QVERIFY(!state.group(QStringLiteral("General")).hasKey("launchCounts"));
+    QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("old.desktop", 0), 3);
     const KConfig config(configPath, KConfig::SimpleConfig);
     QVERIFY(!config.group(QStringLiteral("General")).hasKey("recentApps"));
     QVERIFY(!config.group(QStringLiteral("General")).hasKey("launchCounts"));
@@ -372,6 +387,29 @@ void TestLaunchStateStore::migrateConvertsJsonFolders()
     store.setActivity(QStringLiteral("act-A"));
     QCOMPARE(store.favoriteArrangement().folders.size(), 2);
     QCOMPARE(store.favoriteArrangement().tokens, (QStringList{QStringLiteral("folder:f6"), QStringLiteral("folder:f5")}));
+}
+
+// Each app's count is an entry of its own: the panel launching one app and
+// the daemon another, both counts survive both saves.
+void TestLaunchStateStore::launchesInTwoProcessesBothCount()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("appgridstaterc"));
+    auto panelState = KSharedConfig::openConfig(path, KConfig::SimpleConfig);
+    auto daemonState = KSharedConfig::openConfig(path, KConfig::NoGlobals);
+    QVERIFY(panelState.data() != daemonState.data());
+    {
+        LaunchStateStore panel(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig), panelState);
+        LaunchStateStore daemon(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig), daemonState);
+        panel.recordLaunch(QStringLiteral("a.desktop"), 6);
+        daemon.recordLaunch(QStringLiteral("b.desktop"), 6);
+    }
+    panelState.reset();
+    daemonState.reset();
+    const KConfig file(path, KConfig::SimpleConfig);
+    QCOMPARE(file.group(QStringLiteral("LaunchCounts")).readEntry("a.desktop", 0), 1);
+    QCOMPARE(file.group(QStringLiteral("LaunchCounts")).readEntry("b.desktop", 0), 1);
 }
 
 QTEST_MAIN(TestLaunchStateStore)

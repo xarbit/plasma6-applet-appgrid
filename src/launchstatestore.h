@@ -121,10 +121,8 @@ private:
     // Re-read after an external change and emit only the keys that moved.
     void reloadFromExternalChange();
 
-    // launchCounts persists as a "storageId=count" StringList (the on-disk form
-    // the daemon already used); convert at the file boundary.
+    // The pre-release form of the launch counts, a "storageId=count" list.
     [[nodiscard]] static QVariantMap countsFromList(const QStringList &list);
-    [[nodiscard]] static QStringList countsToList(const QVariantMap &map);
 
     KSharedConfig::Ptr m_config;
     KSharedConfig::Ptr m_state;
@@ -146,6 +144,6 @@ private:
     // the other process's change.
     QStringList m_savedHidden;
     QStringList m_savedRecent;
-    QStringList m_savedCounts;
+    QHash<QString, int> m_savedCounts;
     FavoritesFolderLogic::Layout m_savedArrangement;
 };

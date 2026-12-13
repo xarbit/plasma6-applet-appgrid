@@ -64,7 +64,8 @@ private Q_SLOTS:
         QVERIFY(!config.hasKey("recentApps"));
         QVERIFY(!config.hasKey("launchCounts"));
         QCOMPARE(stateGeneral.readEntry("recentApps", QStringList()), QStringList{QStringLiteral("new.desktop")});
-        QCOMPARE(stateGeneral.readEntry("launchCounts", QStringList()), QStringList{QStringLiteral("old.desktop=9")});
+        QVERIFY(!stateGeneral.hasKey("launchCounts"));
+        QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("old.desktop", 0), 9);
     }
 
     // The bug the one-shot flag prevents: the user unhides everything, and a

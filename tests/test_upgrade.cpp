@@ -113,7 +113,7 @@ private Q_SLOTS:
                 QVERIFY2(!general(config).hasKey(gone), gone);
             }
             QCOMPARE(general(state).readEntry("recentApps", QStringList()), QStringList{QStringLiteral("r.desktop")});
-            QCOMPARE(general(state).readEntry("launchCounts", QStringList()), QStringList{QStringLiteral("r.desktop=5")});
+            QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("r.desktop", 0), 5);
 
             // And the running launcher took it in, without a restart.
             QTRY_COMPARE(store->hiddenApps(), QStringList{QStringLiteral("h.desktop")});
@@ -199,7 +199,8 @@ private Q_SLOTS:
         QCOMPARE(activity.group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f6")).readEntry("Name", QString()), QStringLiteral("Local"));
 
         KConfig state(staterc(), KConfig::SimpleConfig);
-        QCOMPARE(general(state).readEntry("launchCounts", QStringList()), QStringList{QStringLiteral("r.desktop=5")});
+        QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("r.desktop", 0), 5);
+        QVERIFY(!general(state).hasKey("launchCounts"));
         QCOMPARE(state.group(QStringLiteral("NewApps")).readEntry("installedApps", QStringList()).isEmpty(), false);
         QVERIFY(!QFile::exists(configFile(QStringLiteral("appgridstaterc"))));
     }
@@ -235,7 +236,7 @@ private Q_SLOTS:
             config.group(QStringLiteral("Migration")).writeEntry("fromPlasmoid", true);
             QVERIFY(config.sync());
             KConfig state(staterc(), KConfig::SimpleConfig);
-            general(state).writeEntry("launchCounts", QStringList{QStringLiteral("r.desktop=5")});
+            state.group(QStringLiteral("LaunchCounts")).writeEntry("r.desktop", 5);
             QVERIFY(state.sync());
         }
         KSharedConfig::openConfig(QStringLiteral("appgridrc"))->reparseConfiguration();
@@ -269,7 +270,8 @@ private Q_SLOTS:
         // Nothing was migrated, so nothing was written.
         QCOMPARE(read(rc()), configBefore);
         KConfig state(staterc(), KConfig::SimpleConfig);
-        QCOMPARE(general(state).readEntry("launchCounts", QStringList()), QStringList{QStringLiteral("r.desktop=5")});
+        QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("r.desktop", 0), 5);
+        QVERIFY(!general(state).hasKey("launchCounts"));
         QVERIFY(!general(state).hasKey("hiddenApps"));
     }
 };

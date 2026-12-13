@@ -28,10 +28,26 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
     const QHash<QString, KConfigGroup *> launchState{
         {QStringLiteral("hiddenApps"), &general},
         {QStringLiteral("recentApps"), &stateGeneral},
-        {QStringLiteral("launchCounts"), &stateGeneral},
     };
+    // The launch counts, a "storageId=count" list in 1.9: one entry per app
+    // in the state file's [LaunchCounts].
+    const QString countsKey = QStringLiteral("launchCounts");
+    KConfigGroup counts = state.group(QStringLiteral("LaunchCounts"));
+    if (counts.keyList().isEmpty()) {
+        const QStringList list = appletGeneral.readEntry(countsKey, QStringList());
+        for (const QString &pair : list) {
+            const qsizetype eq = pair.lastIndexOf(QLatin1Char('='));
+            const int n = eq > 0 ? pair.mid(eq + 1).toInt() : 0;
+            if (n > 0) {
+                counts.writeEntry(pair.left(eq), n, flags);
+            }
+        }
+    }
     const auto entries = appletGeneral.entryMap();
     for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
+        if (it.key() == countsKey) {
+            continue;
+        }
         KConfigGroup *into = launchState.value(it.key(), nullptr);
         if (!into) {
             // Same schema, same keys: a setting copies over as it is.

@@ -24,7 +24,10 @@ const QString kStateName = QStringLiteral("appgridstaterc");
 const QString kGroup = QStringLiteral("General");
 const QString kHiddenKey = QStringLiteral("hiddenApps");
 const QString kRecentKey = QStringLiteral("recentApps");
-const QString kLaunchCountsKey = QStringLiteral("launchCounts");
+// Launch counts: [LaunchCounts] in the state file, one entry per app
+// (<storageId>=<count>). Before, a "storageId=count" list in one key.
+const QString kCountsGroup = QStringLiteral("LaunchCounts");
+const QString kLegacyCountsKey = QStringLiteral("launchCounts");
 const QString kLayoutKey = QStringLiteral("favoriteLayout");
 
 // Folders, one group each, under [FavoriteFolders][<id>] (Name=, Members=).
@@ -221,7 +224,7 @@ void LaunchStateStore::migrate()
     if (m_state != m_config) {
         KConfigGroup from = m_config->group(kGroup);
         KConfigGroup to = m_state->group(kGroup);
-        for (const QString &key : {kRecentKey, kLaunchCountsKey}) {
+        for (const QString &key : {kRecentKey, kLegacyCountsKey}) {
             if (!from.hasKey(key)) {
                 continue;
             }
@@ -231,6 +234,20 @@ void LaunchStateStore::migrate()
             from.deleteEntry(key, kWriteFlags);
             changed = true;
         }
+    }
+    // The launch counts of a pre-release: a "storageId=count" list, each
+    // pair an entry of its own group now.
+    KConfigGroup stateGeneral = m_state->group(kGroup);
+    if (stateGeneral.hasKey(kLegacyCountsKey)) {
+        KConfigGroup counts = m_state->group(kCountsGroup);
+        if (counts.keyList().isEmpty()) {
+            const QVariantMap legacy = countsFromList(stateGeneral.readEntry(kLegacyCountsKey, QStringList()));
+            for (auto it = legacy.cbegin(); it != legacy.cend(); ++it) {
+                counts.writeEntry(it.key(), it.value().toInt(), kWriteFlags);
+            }
+        }
+        stateGeneral.deleteEntry(kLegacyCountsKey, kWriteFlags);
+        changed = true;
     }
     // The folders of a 2.0 pre-release: JSON strings in one key, at the top
     // level and per activity. Each becomes its own group.
@@ -263,10 +280,17 @@ void LaunchStateStore::load()
     const KConfigGroup stateGroup = m_state->group(kGroup);
     m_book.setHidden(group.readEntry(kHiddenKey, QStringList()));
     m_book.setRecent(stateGroup.readEntry(kRecentKey, QStringList()));
-    m_book.setLaunchCountsFromMap(countsFromList(stateGroup.readEntry(kLaunchCountsKey, QStringList())));
+    QVariantMap counts;
+    const QMap<QString, QString> entries = m_state->group(kCountsGroup).entryMap();
+    for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
+        if (const int n = it.value().toInt(); n > 0) {
+            counts.insert(it.key(), n);
+        }
+    }
+    m_book.setLaunchCountsFromMap(counts);
     m_savedHidden = m_book.hidden();
     m_savedRecent = m_book.recent();
-    m_savedCounts = countsToList(m_book.launchCountsMap());
+    m_savedCounts = m_book.launchCounts();
     loadFolders();
 }
 
@@ -372,9 +396,21 @@ void LaunchStateStore::save()
         stateGroup.writeEntry(kRecentKey, recent, kWriteFlags);
         m_savedRecent = recent;
     }
-    const QStringList counts = countsToList(m_book.launchCountsMap());
+    // Per app, only the counts that changed here: another launcher's launch
+    // of a different app, saved meanwhile, stays.
+    const QHash<QString, int> &counts = m_book.launchCounts();
     if (counts != m_savedCounts) {
-        stateGroup.writeEntry(kLaunchCountsKey, counts, kWriteFlags);
+        KConfigGroup countsGroup = m_state->group(kCountsGroup);
+        for (auto it = counts.cbegin(); it != counts.cend(); ++it) {
+            if (m_savedCounts.value(it.key()) != it.value()) {
+                countsGroup.writeEntry(it.key(), it.value(), kWriteFlags);
+            }
+        }
+        for (auto it = m_savedCounts.cbegin(); it != m_savedCounts.cend(); ++it) {
+            if (!counts.contains(it.key())) {
+                countsGroup.deleteEntry(it.key(), kWriteFlags);
+            }
+        }
         m_savedCounts = counts;
     }
     if (m_arrangement != m_savedArrangement) {
@@ -427,12 +463,5 @@ QVariantMap LaunchStateStore::countsFromList(const QStringList &list)
 {
     return KeyValueList::fromList<QVariantMap>(list, [](const QString &value) {
         return std::optional<int>(value.toInt());
-    });
-}
-
-QStringList LaunchStateStore::countsToList(const QVariantMap &map)
-{
-    return KeyValueList::toList(map, [](const QVariant &value) {
-        return QString::number(value.toInt());
     });
 }
