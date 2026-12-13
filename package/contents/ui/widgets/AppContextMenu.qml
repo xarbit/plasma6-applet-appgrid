@@ -273,14 +273,20 @@ Item {
             onObjectRemoved: (idx, obj) => singleMenu.removeItem(obj)
         }
 
+        // Both need the app's .desktop file: a favourite with none (a System
+        // Settings module) would do nothing (port of main 142b74a).
         PlasmaComponents.MenuItem {
             id: pinItem
+            visible: contextMenu.popupDesktopFile.length > 0
+            height: visible ? implicitHeight : 0
             icon.name: "pin"
             text: i18nd("dev.xarbit.appgrid", "Pin to Task Manager")
             onClicked: contextMenu.pinToTaskManager(contextMenu.popupDesktopFile)
         }
 
         PlasmaComponents.MenuItem {
+            visible: contextMenu.popupDesktopFile.length > 0
+            height: visible ? implicitHeight : 0
             icon.name: "desktop"
             text: i18nd("dev.xarbit.appgrid", "Add to Desktop")
             onClicked: contextMenu.addToDesktop(contextMenu.popupDesktopFile)

@@ -62,4 +62,18 @@ TestCase {
             wait(300) // past the reopen guard (a second click on the same tile closes)
         }
     }
+
+    // A favourite with no .desktop file: no pin or desktop row that would do
+    // nothing (port of main 142b74a).
+    function test_noFileNoPinOrDesktop() {
+        const m = createTemporaryObject(menuComp, testCase.parent)
+        m.showForApp("kcm_mouse", "", [], true)
+        tryCompare(m, "popupStorageId", "kcm_mouse")
+        const menu = singleMenu(m)
+        const shown = []
+        for (let i = 0; i < menu.count; ++i)
+            if (menu.itemAt(i).visible)
+                shown.push(menu.itemAt(i).text)
+        verify(shown.indexOf("Pin to Task Manager") < 0 && shown.indexOf("Add to Desktop") < 0, shown.join(" | "))
+    }
 }
