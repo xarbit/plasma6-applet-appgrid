@@ -6,6 +6,7 @@
 #pragma once
 
 #include "appfieldscache.h"
+#include <QtQmlIntegration/qqmlintegration.h>
 
 #include <QAbstractListModel>
 #include <QStringList>
@@ -31,6 +32,8 @@
 class AbstractGroupedModel : public QAbstractListModel
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Owned by the launcher controller")
     Q_PROPERTY(bool editable READ isEditable CONSTANT)
 
 public:

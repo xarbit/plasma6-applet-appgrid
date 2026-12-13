@@ -7,6 +7,7 @@
 
 #include "appidsmodel.h"
 #include "launchstatestore.h"
+#include <QtQmlIntegration/qqmlintegration.h>
 
 #include <QPointer>
 
@@ -22,6 +23,7 @@
 class HiddenAppsModel : public AppIdsModel
 {
     Q_OBJECT
+    QML_ELEMENT
     Q_PROPERTY(LaunchStateStore *launchState READ launchState WRITE setLaunchState NOTIFY launchStateChanged)
     Q_PROPERTY(QString filter READ filter WRITE setFilter NOTIFY filterChanged)
     // Hidden apps exist at all, filter aside.

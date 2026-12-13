@@ -16,6 +16,8 @@
 
 import QtQuick
 
+import "../controllers"
+
 DropArea {
     id: hover
 
@@ -65,6 +67,7 @@ DropArea {
     onPositionChanged: hover._sync(drag)
     onExited: {
         dwell.stop()
-        if (drag.source) drag.source.blockedOnFavoritesTab = false
+        const source = drag.source as DragSource
+        if (source) source.blockedOnFavoritesTab = false
     }
 }

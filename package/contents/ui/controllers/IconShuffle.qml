@@ -19,7 +19,9 @@ QtObject {
     // model and the cell style.
     property var grid: null
     // The ShuffleOverlay the icons fly across, or null.
-    property Item overlay: null
+    // The ShuffleOverlay the icons fly across. var, not the type: widgets
+    // imports controllers, so naming it here would make the imports circular.
+    property var overlay: null
 
     // Grid index -> the icon shown there instead of the app's own.
     property var swaps: ({})

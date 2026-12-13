@@ -118,7 +118,7 @@ set(APPGRID_APP_ID "dev.xarbit.appgrid")
 set(KF6_MIN_VERSION 6.30)
 set(PLASMA_MIN_VERSION 6.8)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick Gui DBus)
+find_package(Qt6 REQUIRED COMPONENTS Quick Qml Gui DBus)
 # Widgets is needed only by the standalone executable: a QApplication gets the
 # KDE platform style and palette. The plasmoid runs inside the Plasma shell.
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
@@ -350,6 +350,16 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/standalone/appgridconfig.kcfgc
 
 add_library(appgrid_core STATIC ${APPGRID_COMMON_SOURCES})
 kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconfig.kcfgc)
+# The models QML reads (dev.xarbit.appgrid.models), declared with QML_ELEMENT:
+# registered at startup through the generated qml_register_types_* (see
+# qmltypes.cpp), and described in a qmltypes file so qmllint knows them.
+set_target_properties(appgrid_core PROPERTIES AUTOMOC ON)
+qt_policy(SET QTP0001 NEW)
+qt_add_qml_module(appgrid_core
+    URI dev.xarbit.appgrid.models
+    VERSION 1.0
+    NO_PLUGIN
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/dev/xarbit/appgrid/models)
 set_target_properties(appgrid_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(appgrid_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(appgrid_core PUBLIC ${APPGRID_COMMON_LIBS})

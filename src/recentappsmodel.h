@@ -7,6 +7,7 @@
 
 #include "appidsmodel.h"
 #include "launchstatestore.h"
+#include <QtQmlIntegration/qqmlintegration.h>
 
 #include <QPointer>
 
@@ -18,6 +19,7 @@
 class RecentAppsModel : public AppIdsModel
 {
     Q_OBJECT
+    QML_ELEMENT
     Q_PROPERTY(LaunchStateStore *launchState READ launchState WRITE setLaunchState NOTIFY launchStateChanged)
 
 public:
