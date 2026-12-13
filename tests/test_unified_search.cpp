@@ -69,7 +69,8 @@ private:
     QVector<Row> m_rows;
 };
 
-class TestUnifiedSearch : public QObject {
+class TestUnifiedSearch : public QObject
+{
     Q_OBJECT
 
 private Q_SLOTS:
@@ -129,31 +130,29 @@ void TestUnifiedSearch::emptyHasZeroRowCount()
 void TestUnifiedSearch::appOnlyMaps1to1()
 {
     m_appSource.setApps({
-        {QStringLiteral("Firefox"), QStringLiteral("firefox-icon"),
-         QStringLiteral("/x/firefox.desktop"), {QStringLiteral("Internet")},
-         QStringLiteral("Web Browser"), QStringLiteral("firefox"),
-         {}, QStringLiteral("Browse the web"), QStringLiteral("Flatpak")},
+        {QStringLiteral("Firefox"),
+         QStringLiteral("firefox-icon"),
+         QStringLiteral("/x/firefox.desktop"),
+         {QStringLiteral("Internet")},
+         QStringLiteral("Web Browser"),
+         QStringLiteral("firefox"),
+         {},
+         QStringLiteral("Browse the web"),
+         QStringLiteral("Flatpak")},
     });
     settle();
     QCOMPARE(m_unified.rowCount(), 1);
 
     const auto idx = m_unified.index(0, 0);
-    QCOMPARE(idx.data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("app"));
-    QCOMPARE(idx.data(UnifiedSearchModel::NameRole).toString(),
-             QStringLiteral("Firefox"));
-    QCOMPARE(idx.data(UnifiedSearchModel::IconRole).toString(),
-             QStringLiteral("firefox-icon"));
+    QCOMPARE(idx.data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("app"));
+    QCOMPARE(idx.data(UnifiedSearchModel::NameRole).toString(), QStringLiteral("Firefox"));
+    QCOMPARE(idx.data(UnifiedSearchModel::IconRole).toString(), QStringLiteral("firefox-icon"));
     // The Comment by default ("Describe apps by their generic name" is
     // opt-in, appDescribedByGenericNameOptIn).
-    QCOMPARE(idx.data(UnifiedSearchModel::SubtextRole).toString(),
-             QStringLiteral("Browse the web"));
-    QCOMPARE(idx.data(UnifiedSearchModel::StorageIdRole).toString(),
-             QStringLiteral("firefox"));
-    QCOMPARE(idx.data(UnifiedSearchModel::DesktopFileRole).toString(),
-             QStringLiteral("/x/firefox.desktop"));
-    QCOMPARE(idx.data(UnifiedSearchModel::InstallSourceRole).toString(),
-             QStringLiteral("Flatpak"));
+    QCOMPARE(idx.data(UnifiedSearchModel::SubtextRole).toString(), QStringLiteral("Browse the web"));
+    QCOMPARE(idx.data(UnifiedSearchModel::StorageIdRole).toString(), QStringLiteral("firefox"));
+    QCOMPARE(idx.data(UnifiedSearchModel::DesktopFileRole).toString(), QStringLiteral("/x/firefox.desktop"));
+    QCOMPARE(idx.data(UnifiedSearchModel::InstallSourceRole).toString(), QStringLiteral("Flatpak"));
 }
 
 // Opt-in (#210): the GenericName describes an app; the Comment stands in
@@ -224,14 +223,11 @@ void TestUnifiedSearch::runnerOnlyMapsToDisplayRole()
     QCOMPARE(m_unified.rowCount(), 1);
 
     const auto idx = m_unified.index(0, 0);
-    QCOMPARE(idx.data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("runner"));
-    QCOMPARE(idx.data(UnifiedSearchModel::NameRole).toString(),
-             QStringLiteral("Calculator"));
+    QCOMPARE(idx.data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("runner"));
+    QCOMPARE(idx.data(UnifiedSearchModel::NameRole).toString(), QStringLiteral("Calculator"));
     // Subtext/category come from dynamic KRunner roles that
     // QStringListModel doesn't expose — read as empty.
-    QVERIFY(!idx.data(UnifiedSearchModel::SubtextRole).isValid()
-            || idx.data(UnifiedSearchModel::SubtextRole).toString().isEmpty());
+    QVERIFY(!idx.data(UnifiedSearchModel::SubtextRole).isValid() || idx.data(UnifiedSearchModel::SubtextRole).toString().isEmpty());
 }
 
 void TestUnifiedSearch::appBeforeRunnerInRowOrder()
@@ -245,12 +241,9 @@ void TestUnifiedSearch::appBeforeRunnerInRowOrder()
     settle();
 
     QCOMPARE(m_unified.rowCount(), 3);
-    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("app"));
-    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("app"));
-    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("runner"));
+    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("app"));
+    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("app"));
+    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("runner"));
 }
 
 void TestUnifiedSearch::sectionBoundaryOnlyOnFirstRunnerRow()
@@ -262,12 +255,9 @@ void TestUnifiedSearch::sectionBoundaryOnlyOnFirstRunnerRow()
     m_runnerSource.setStringList({QStringLiteral("Runner1"), QStringLiteral("Runner2")});
     settle();
 
-    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(),
-             false);
-    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(),
-             true);
-    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(),
-             false);
+    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), false);
+    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), true);
+    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), false);
 }
 
 void TestUnifiedSearch::sectionBoundaryFalseWhenAppsEmpty()
@@ -276,27 +266,23 @@ void TestUnifiedSearch::sectionBoundaryFalseWhenAppsEmpty()
     // no app section above it to separate from.
     m_runnerSource.setStringList({QStringLiteral("Runner1")});
     settle();
-    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(),
-             false);
+    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), false);
 }
 
 void TestUnifiedSearch::shortcutNumberCapsAtNine()
 {
     QVector<StubApp> apps;
     for (int i = 0; i < 12; ++i) {
-        apps.append({QStringLiteral("App%1").arg(i), {}, {}, {}, {},
-                     QStringLiteral("a%1").arg(i), {}, {}, {}});
+        apps.append({QStringLiteral("App%1").arg(i), {}, {}, {}, {}, QStringLiteral("a%1").arg(i), {}, {}, {}});
     }
     m_appSource.setApps(apps);
     settle();
 
     for (int row = 0; row < 9; ++row) {
-        QCOMPARE(m_unified.index(row, 0).data(UnifiedSearchModel::ShortcutNumberRole).toInt(),
-                 row + 1);
+        QCOMPARE(m_unified.index(row, 0).data(UnifiedSearchModel::ShortcutNumberRole).toInt(), row + 1);
     }
     for (int row = 9; row < 12; ++row) {
-        QCOMPARE(m_unified.index(row, 0).data(UnifiedSearchModel::ShortcutNumberRole).toInt(),
-                 0);
+        QCOMPARE(m_unified.index(row, 0).data(UnifiedSearchModel::ShortcutNumberRole).toInt(), 0);
     }
 }
 
@@ -327,18 +313,14 @@ void TestUnifiedSearch::resultTypeReflectsRowSide()
     m_runnerSource.setStringList({QStringLiteral("Runner1")});
     settle();
 
-    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("app"));
-    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("runner"));
+    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("app"));
+    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("runner"));
 }
 
 void TestUnifiedSearch::getReturnsAllRolesForRow()
 {
     m_appSource.setApps({
-        {QStringLiteral("Kate"), QStringLiteral("kate-icon"),
-         QStringLiteral("/x/kate.desktop"), {}, {}, QStringLiteral("kate"),
-         {}, {}, {}},
+        {QStringLiteral("Kate"), QStringLiteral("kate-icon"), QStringLiteral("/x/kate.desktop"), {}, {}, QStringLiteral("kate"), {}, {}, {}},
     });
     settle();
     const auto map = m_unified.get(0);
@@ -355,8 +337,7 @@ void TestUnifiedSearch::dataReturnsEmptyForInvalidIndex()
     });
     settle();
     QVERIFY(!m_unified.index(-1, 0).isValid());
-    QVERIFY(m_unified.data(m_unified.index(99, 0),
-                            UnifiedSearchModel::NameRole).toString().isEmpty());
+    QVERIFY(m_unified.data(m_unified.index(99, 0), UnifiedSearchModel::NameRole).toString().isEmpty());
 }
 
 void TestUnifiedSearch::roleNamesContainsAllPublicRoles()
@@ -417,8 +398,7 @@ void TestUnifiedSearch::runnerActionsUnwrapsAndSkipsEmpty()
     QCOMPARE(map.value(QStringLiteral("index")).toInt(), 1);
 
     // The count role mirrors the unwrap, also skipping the empty action.
-    QCOMPARE(m_unified.data(m_unified.index(0, 0),
-                            UnifiedSearchModel::RunnerActionsCountRole).toInt(), 1);
+    QCOMPARE(m_unified.data(m_unified.index(0, 0), UnifiedSearchModel::RunnerActionsCountRole).toInt(), 1);
 }
 
 // rowCount() must only change together with a reset the view is told about:

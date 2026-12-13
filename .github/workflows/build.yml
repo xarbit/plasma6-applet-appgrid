@@ -157,7 +157,8 @@ jobs:
 
       - name: clang-format
         run: |
-          git ls-files 'src/*.cpp' 'src/*.h' \
+          # The tests too (review 2026-12-13, G15-GLM).
+          git ls-files 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' \
             | xargs clang-format --dry-run -Werror
 
       - name: Run tests

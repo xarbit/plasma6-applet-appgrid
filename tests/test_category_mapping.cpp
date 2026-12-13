@@ -11,7 +11,8 @@
 
 #include "categorymapping.h"
 
-class TestCategoryMapping : public QObject {
+class TestCategoryMapping : public QObject
+{
     Q_OBJECT
 
 private Q_SLOTS:
@@ -91,8 +92,7 @@ private Q_SLOTS:
         // Before the dedup: appeared as both Utilities and Multimedia,
         // QHash last-write-wins gave Multimedia. Pin that as the
         // intentional choice now that the duplicate is removed.
-        QCOMPARE(mapCategoryToken(QStringLiteral("DiscBurning")),
-                 QStringLiteral("Multimedia"));
+        QCOMPARE(mapCategoryToken(QStringLiteral("DiscBurning")), QStringLiteral("Multimedia"));
     }
 
     void emulatorResolvesToGames()
@@ -102,8 +102,7 @@ private Q_SLOTS:
         // "Emulator" are game emulators (RetroArch, MAME, Dolphin).
         // Virtualisation apps tag "System;Emulator" and hit System on
         // the first token, so they still bucket correctly.
-        QCOMPARE(mapCategoryToken(QStringLiteral("Emulator")),
-                 QStringLiteral("Games"));
+        QCOMPARE(mapCategoryToken(QStringLiteral("Emulator")), QStringLiteral("Games"));
     }
 
     // --- table integrity ---
@@ -117,9 +116,7 @@ private Q_SLOTS:
         const auto &map = categoryMap();
         QVERIFY(!map.isEmpty()); // also catches an accidental wipe of the table
         for (auto it = map.constBegin(); it != map.constEnd(); ++it) {
-            QVERIFY2(validBuckets.contains(it.value()),
-                     qPrintable(QStringLiteral("Unexpected bucket '%1' for key '%2'")
-                                    .arg(it.value(), it.key())));
+            QVERIFY2(validBuckets.contains(it.value()), qPrintable(QStringLiteral("Unexpected bucket '%1' for key '%2'").arg(it.value(), it.key())));
         }
     }
 
@@ -137,15 +134,13 @@ private Q_SLOTS:
         // monochrome, matching Kickoff.
         for (const QString &bucket : bucketNames()) {
             QVERIFY2(bucketIcon(bucket).endsWith(QStringLiteral("-symbolic")),
-                     qPrintable(QStringLiteral("Bucket '%1' icon '%2' is not -symbolic")
-                                    .arg(bucket, bucketIcon(bucket))));
+                     qPrintable(QStringLiteral("Bucket '%1' icon '%2' is not -symbolic").arg(bucket, bucketIcon(bucket))));
         }
     }
 
     void bucketIconUnknownFallsBackToOther()
     {
-        QCOMPARE(bucketIcon(QStringLiteral("DoesNotExist")),
-                 QStringLiteral("applications-other-symbolic"));
+        QCOMPARE(bucketIcon(QStringLiteral("DoesNotExist")), QStringLiteral("applications-other-symbolic"));
     }
 
     void everyMappedBucketHasAnIcon()
@@ -157,14 +152,12 @@ private Q_SLOTS:
         QCOMPARE(bucketNames().last(), QStringLiteral("Other"));
         const auto &map = categoryMap();
         for (auto it = map.constBegin(); it != map.constEnd(); ++it) {
-            QVERIFY2(bucketNames().contains(it.value()),
-                     qPrintable(QStringLiteral("Bucket '%1' is not in the bucket table").arg(it.value())));
+            QVERIFY2(bucketNames().contains(it.value()), qPrintable(QStringLiteral("Bucket '%1' is not in the bucket table").arg(it.value())));
         }
         // An unknown bucket keeps its name as label.
         QCOMPARE(bucketLabel(QStringLiteral("Nope")), QStringLiteral("Nope"));
         QCOMPARE(bucketLabel(QStringLiteral("Games")), QStringLiteral("Games")); // untranslated C locale
     }
-
 };
 
 QTEST_MAIN(TestCategoryMapping)

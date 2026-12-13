@@ -8,8 +8,8 @@
     usage fed through a plain UsedApps instead of KActivities.
 */
 
-#include <QDir>
 #include "configsync.h"
+#include <QDir>
 #include <QFile>
 #include <QSignalSpy>
 #include <QStandardPaths>

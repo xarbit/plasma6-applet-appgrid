@@ -11,9 +11,9 @@
 */
 
 #include "appgridconfig.h"
-#include "configsync.h"
 #include "appgridcontroller.h"
 #include "appletmigration.h"
+#include "configsync.h"
 #include "favoritesgroupedmodel.h"
 #include "launchstatestore.h"
 

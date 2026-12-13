@@ -63,7 +63,8 @@ private:
     QVector<Row> m_rows;
 };
 
-class TestRunnerFilter : public QObject {
+class TestRunnerFilter : public QObject
+{
     Q_OBJECT
 
 private Q_SLOTS:
@@ -114,8 +115,7 @@ void TestRunnerFilter::hidesRunnerRowOfVisibleApp()
     setRunnerApps({QStringLiteral("Firefox"), QStringLiteral("Calculator")});
 
     QCOMPARE(m_runnerFilter.rowCount(), 1);
-    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(),
-             QStringLiteral("Calculator"));
+    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(), QStringLiteral("Calculator"));
 }
 
 void TestRunnerFilter::desktopFileDecidesNotName()
@@ -167,8 +167,7 @@ void TestRunnerFilter::rebuildsCacheOnAppRowsInserted()
         {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
     });
     QCOMPARE(m_runnerFilter.rowCount(), 1);
-    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(),
-             QStringLiteral("Kate"));
+    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(), QStringLiteral("Kate"));
 }
 
 // A KRunner row for a hidden app (resolved via its urls -> .desktop id) drops
@@ -186,8 +185,7 @@ void TestRunnerFilter::hidesHiddenRunnerRowByDesktopId()
 
     // searchShowsHidden defaults off → the hidden row drops, the other stays.
     QCOMPARE(m_runnerFilter.rowCount(), 1);
-    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(),
-             QStringLiteral("Calculator"));
+    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(), QStringLiteral("Calculator"));
 }
 
 void TestRunnerFilter::keepsHiddenRunnerRowWhenSearchShowsHidden()

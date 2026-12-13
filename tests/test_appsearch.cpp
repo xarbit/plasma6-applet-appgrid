@@ -63,8 +63,15 @@ private Q_SLOTS:
         QVERIFY(!hay.contains(QLatin1String("flatpak")));
 
         // So "sys" does not find an app whose only "sys" is its source.
-        StubApp plain{QStringLiteral("Kate"), {}, {}, {QStringLiteral("Utility")}, QStringLiteral("Text Editor"),
-                      QStringLiteral("org.kde.kate.desktop"), {}, QStringLiteral("Edit files"), QStringLiteral("System")};
+        StubApp plain{QStringLiteral("Kate"),
+                      {},
+                      {},
+                      {QStringLiteral("Utility")},
+                      QStringLiteral("Text Editor"),
+                      QStringLiteral("org.kde.kate.desktop"),
+                      {},
+                      QStringLiteral("Edit files"),
+                      QStringLiteral("System")};
         model.setApps({plain});
         QVERIFY(!AppSearch::Query::of(QStringLiteral("sys")).matches(AppSearch::haystack(model.index(0, 0))));
     }

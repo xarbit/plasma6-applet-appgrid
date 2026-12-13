@@ -11,7 +11,8 @@
 #include "appfiltermodel.h"
 #include "stubappmodel.h"
 
-class TestFilter : public QObject {
+class TestFilter : public QObject
+{
     Q_OBJECT
 private Q_SLOTS:
     void initTestCase();
@@ -55,8 +56,9 @@ void TestFilter::init()
 QStringList TestFilter::visibleStorageIds() const
 {
     QStringList ids;
-    for (int i = 0; i < m_filter.count(); ++i)
+    for (int i = 0; i < m_filter.count(); ++i) {
         ids << m_filter.index(i, 0).data(AppModel::StorageIdRole).toString();
+    }
     ids.sort();
     return ids;
 }
@@ -76,7 +78,7 @@ void TestFilter::hiddenAppsStayHiddenInSearchByDefault()
 {
     m_source.setApps({
         {QStringLiteral("Konsole"), {}, {}, {}, {}, QStringLiteral("konsole.desktop"), {}, {}, {}},
-        {QStringLiteral("Krita"),   {}, {}, {}, {}, QStringLiteral("krita.desktop"),   {}, {}, {}},
+        {QStringLiteral("Krita"), {}, {}, {}, {}, QStringLiteral("krita.desktop"), {}, {}, {}},
     });
     m_filter.setHiddenApps({QStringLiteral("krita.desktop")});
     // Empty query → hidden app excluded from the grid (existing).
@@ -90,7 +92,7 @@ void TestFilter::hiddenAppsSurfaceInSearchWhenToggleOn()
 {
     m_source.setApps({
         {QStringLiteral("Konsole"), {}, {}, {}, {}, QStringLiteral("konsole.desktop"), {}, {}, {}},
-        {QStringLiteral("Krita"),   {}, {}, {}, {}, QStringLiteral("krita.desktop"),   {}, {}, {}},
+        {QStringLiteral("Krita"), {}, {}, {}, {}, QStringLiteral("krita.desktop"), {}, {}, {}},
     });
     m_filter.setHiddenApps({QStringLiteral("krita.desktop")});
     m_filter.setSearchShowsHidden(true);

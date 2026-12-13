@@ -8,8 +8,8 @@
     state file - and the moves of the older layouts into it.
 */
 
-#include <QCoreApplication>
 #include "configsync.h"
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QSignalSpy>
@@ -289,7 +289,8 @@ void TestLaunchStateStore::anActivityStartsWithTheGlobalOrder()
     // made with it off: an activity with no order of its own starts from the
     // global one, until its first edit saves its own (review 2026-12-13, C1).
     auto cfg = freshConfig();
-    const QStringList order{FavoritesFolderLogic::appToken(QStringLiteral("b.desktop")), FavoritesFolderLogic::folderToken(QStringLiteral("g")),
+    const QStringList order{FavoritesFolderLogic::appToken(QStringLiteral("b.desktop")),
+                            FavoritesFolderLogic::folderToken(QStringLiteral("g")),
                             FavoritesFolderLogic::appToken(QStringLiteral("a.desktop"))};
     {
         LaunchStateStore store(cfg); // scoping off
