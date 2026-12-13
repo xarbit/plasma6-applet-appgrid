@@ -11,7 +11,7 @@ distro where you prefer a user-local install.
  Requirements
 ----------------------------------------------------------------
 
-  - Plasma 6.8 or newer, Wayland session (Plasma 6.8 has no X11)
+  - Plasma 6.8 or newer; AppGrid 2.0 runs on Wayland sessions only
   - KDE Frameworks 6.30 or newer (SONAME 6 for KF6 libs)
   - Qt 6.11 or newer (SONAME 6 for Qt6 libs)
   - Python 3.11 or newer (uses stdlib `tomllib`)
@@ -27,7 +27,7 @@ distro where you prefer a user-local install.
 
 If `plasmashell` is not on PATH, the installer refuses to
 proceed. If any of the libraries above are missing or have an
-older SONAME, install.sh detects it with `ldd` and prints the
+older SONAME, install.sh detects it with the system's dynamic loader and prints the
 exact install command for your distro before aborting.
 
 ----------------------------------------------------------------
@@ -61,7 +61,9 @@ The installer will:
 
   1. Detect your distro from /etc/os-release.
   2. Verify SHA256SUMS over the payload.
-  3. Run `ldd` over the bundled .so files and the launcher.
+  3. List what the bundled .so files and the launcher need with the
+     system's dynamic loader (`ld-linux… --list`; `ldd` only where no
+     loader is found - ldd may run an interpreter the file names).
      If any library is unresolved, it prints the per-distro
      install command and exits without touching anything.
   4. Show a summary (file count, target prefix) and ask to
@@ -183,7 +185,7 @@ Quick reference:
 
   Update indicator never updates / always shows
       Cache lives at
-          ~/.cache/plasmashell/dev.xarbit.appgrid.update-checker.json
+          ~/.cache/appgrid/update-checker.json
       Delete it to force a fresh check on next plasmashell
       restart. The setting must be enabled in AppGrid's
       config ("Check the AppGrid website for new releases").

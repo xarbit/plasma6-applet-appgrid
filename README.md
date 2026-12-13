@@ -19,7 +19,7 @@ A grid-style application launcher for KDE Plasma 6. Ships as two plasmoids — a
 
 ## Install
 
-Built, signed, and published by the AppGrid maintainer. These are the channels safe to recommend by default.
+Built and published by the AppGrid maintainer from this repository's CI. These are the channels safe to recommend by default.
 
 | Distro | Command |
 |---|---|

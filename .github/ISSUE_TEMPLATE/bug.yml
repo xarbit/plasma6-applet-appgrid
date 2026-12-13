@@ -129,7 +129,7 @@ body:
       label: Session
       options:
         - Wayland
-        - X11
+        - X11 (AppGrid 1.9.x only)
     validations:
       required: true
 

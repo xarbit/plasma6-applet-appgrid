@@ -4,9 +4,10 @@ AppGrid ships a standalone flake at the repository root (`flake.nix`) and the
 derivation under `packaging/nix/package.nix`. Both classic Nix and flake-based
 workflows are supported.
 
-> **Note:** AppGrid is a Plasma *applet* — a `.so` plugin with its QML compiled
-> in, not a standalone executable. There is no `nix run`; you install it as a package
-> and then add the AppGrid widget through Plasma's *Add Widgets* dialog.
+> **Note:** AppGrid is two pieces: the Plasma widgets (`.so` plugins with their
+> QML compiled in), added through Plasma's *Add Widgets* dialog, and the
+> `appgrid` launcher daemon they open. Install the package for both;
+> `nix run github:xarbit/plasma6-applet-appgrid` starts the daemon alone.
 
 ## Build / inspect
 
