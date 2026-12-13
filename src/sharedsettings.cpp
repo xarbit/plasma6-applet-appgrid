@@ -16,22 +16,38 @@ SharedSettings::SharedSettings(QObject *parent)
     , m_settings(new AppGridConfig)
 {
     m_settings->setParent(this);
-    // The daemon saves with a plain KConfig write (no change notification), so
-    // watch the file itself; a save replaces it (created) or rewrites it (dirty).
-    const QString name = m_settings->sharedConfig()->name();
-    const QString path =
-        name.startsWith(QLatin1Char('/')) ? name : QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QLatin1Char('/') + name;
-    auto *watch = new KDirWatch(this);
-    watch->addFile(path);
-    connect(watch, &KDirWatch::dirty, this, &SharedSettings::reload);
-    connect(watch, &KDirWatch::created, this, &SharedSettings::reload);
+    follow(m_settings, this);
 }
 
 SharedSettings::~SharedSettings() = default;
 
 void SharedSettings::reload()
 {
-    m_settings->sharedConfig()->reparseConfiguration();
+    reread(m_settings);
+}
+
+void SharedSettings::reread(AppGridConfig *config)
+{
+    config->sharedConfig()->reparseConfiguration();
     // Each value that changed emits its own notify signal.
-    m_settings->read();
+    config->read();
+}
+
+void SharedSettings::follow(AppGridConfig *config, QObject *owner, const std::function<bool()> &mayReload)
+{
+    // A save from another process is a plain KConfig write (no change
+    // notification), so watch the file itself; a save replaces it (created)
+    // or rewrites it (dirty).
+    const QString name = config->sharedConfig()->name();
+    const QString path =
+        name.startsWith(QLatin1Char('/')) ? name : QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QLatin1Char('/') + name;
+    auto *watch = new KDirWatch(owner);
+    watch->addFile(path);
+    const auto onWrite = [config, mayReload]() {
+        if (!mayReload || mayReload()) {
+            reread(config);
+        }
+    };
+    QObject::connect(watch, &KDirWatch::dirty, owner, onWrite);
+    QObject::connect(watch, &KDirWatch::created, owner, onWrite);
 }

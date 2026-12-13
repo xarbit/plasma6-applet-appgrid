@@ -14,7 +14,7 @@
 
 namespace ConfigAutosave
 {
-void install(KCoreConfigSkeleton *config, int debounceMs)
+QTimer *install(KCoreConfigSkeleton *config, int debounceMs)
 {
     auto *saveTimer = new QTimer(config);
     saveTimer->setSingleShot(true);
@@ -33,5 +33,6 @@ void install(KCoreConfigSkeleton *config, int debounceMs)
     QObject::connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, config, [config]() {
         config->save();
     });
+    return saveTimer;
 }
 }

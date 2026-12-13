@@ -6,6 +6,7 @@
 #pragma once
 
 class KCoreConfigSkeleton;
+class QTimer;
 
 namespace ConfigAutosave
 {
@@ -19,6 +20,8 @@ namespace ConfigAutosave
  * generated setters emit their own *Changed() signal, configChanged() only
  * fires around save() itself. Connecting every NOTIFY covers each writable
  * key as the schema grows.
+ *
+ * Returns the save timer: active while a save is pending.
  */
-void install(KCoreConfigSkeleton *config, int debounceMs = 500);
+QTimer *install(KCoreConfigSkeleton *config, int debounceMs = 500);
 }

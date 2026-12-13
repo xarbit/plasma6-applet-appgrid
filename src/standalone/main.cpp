@@ -19,6 +19,7 @@
 #include "qmltypes.h"
 #include "residentquitguard.h"
 #include "settingswindow.h"
+#include "sharedsettings.h"
 #include "standaloneoptions.h"
 #include "windowconfigurator.h"
 
@@ -34,6 +35,7 @@
 #include <QQmlEngine>
 #include <QQuickWindow>
 #include <QThread>
+#include <QTimer>
 
 #include <memory>
 
@@ -178,7 +180,12 @@ int main(int argc, char *argv[])
     AppGridConfig configBuffer;
 
     // The launcher changes settings live; keep the file in step.
-    ConfigAutosave::install(&config);
+    const QTimer *pendingSave = ConfigAutosave::install(&config);
+    // And follow the file when another process writes it (the panel applet's
+    // 1.9 hand-over, a hand edit), except while a save of ours is pending.
+    SharedSettings::follow(&config, &app, [pendingSave]() {
+        return !pendingSave->isActive();
+    });
 
     // The app model defers its .desktop scan to the first event-loop pass (so it
     // never blocks plasmashell at startup). The plasmoid is created long before

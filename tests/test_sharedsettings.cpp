@@ -54,6 +54,30 @@ private Q_SLOTS:
         QCOMPARE(settings.config()->gridRows(), 7);
     }
 
+    // The daemon follows the file too - a migration or a hand edit - but not
+    // while a save of its own is pending: then its change wins (review
+    // 2026-12-13, D2-MI).
+    void theDaemonFollowsUnlessItsOwnSaveIsPending()
+    {
+        AppGridConfig config;
+        QObject owner;
+        bool savePending = true;
+        SharedSettings::follow(&config, &owner, [&savePending]() {
+            return !savePending;
+        });
+        const int mine = config.gridRows();
+        KConfig other(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
+        other.group(QStringLiteral("General")).writeEntry("gridRows", mine + 2);
+        QVERIFY(ConfigSync::now(other));
+        QTest::qWait(1500);
+        QCOMPARE(config.gridRows(), mine); // its own pending change wins
+
+        savePending = false;
+        other.group(QStringLiteral("General")).writeEntry("gridRows", mine + 3);
+        QVERIFY(ConfigSync::now(other));
+        QTRY_COMPARE_WITH_TIMEOUT(config.gridRows(), mine + 3, 5000);
+    }
+
     void cleanupTestCase()
     {
         QFile::remove(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/appgridrc"));
