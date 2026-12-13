@@ -26,6 +26,8 @@ TestCase {
         function pageDown() { testCase.calls.push("pageDown") }
         function goHome() { testCase.calls.push("home") }
         function goEnd() { testCase.calls.push("end") }
+        function toggleCurrentFavorite() { testCase.calls.push("favorite") }
+        function openCurrentMenu() { testCase.calls.push("menu") }
     }
     QtObject {
         id: gridStub
@@ -74,6 +76,18 @@ TestCase {
         compare(launchSpy.count, 2, "no fourth result")
         r.pageDown(); r.home()
         compare(calls.join(","), "pageDown,home")
+    }
+
+    // Ctrl+D and the menu key act on the current result while results show,
+    // and on nothing otherwise (review 2026-12-13, F1-04).
+    function test_resultActionsFromTheKeyboard() {
+        var r = make({ resultsShown: true, searching: true })
+        r.toggleFavorite()
+        r.openMenu()
+        r.resultsShown = false
+        r.toggleFavorite()
+        r.openMenu()
+        compare(calls.join(","), "favorite,menu")
     }
 
     function test_theGridTakesTheKeysOtherwise() {

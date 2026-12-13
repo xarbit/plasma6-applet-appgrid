@@ -51,6 +51,36 @@ TestCase {
         field.text = ""
     }
 
+    // The current result's star and menu, from the keyboard (review
+    // 2026-12-13, F1-04).
+    QtObject {
+        id: favoritesStub
+        property var toggled: []
+        function isFavorite(id) { return false }
+        function toggleFavorite(id) { toggled = toggled.concat([id]) }
+    }
+    SignalSpy { id: menuSpy; signalName: "contextMenuRequested" }
+
+    function test_theCurrentResultsActionsFromTheKeyboard() {
+        var list = make()
+        list.favoritesManager = favoritesStub
+        favoritesStub.toggled = []
+        menuSpy.target = list
+        menuSpy.clear()
+        var r = row("Kate")
+        r.storageId = "org.kde.kate.desktop"
+        r.desktopFile = "/apps/kate.desktop"
+        results.append(r)
+        settle(list)
+        list.currentIndex = 0
+        list.toggleCurrentFavorite()
+        compare(favoritesStub.toggled, ["applications:org.kde.kate.desktop"])
+        list.openCurrentMenu()
+        compare(menuSpy.count, 1)
+        compare(menuSpy.signalArguments[0][1], "org.kde.kate.desktop")
+        list.destroy()
+    }
+
     // A runner's category is a section title shown as written: markup in it
     // is not read (review 2026-12-13, B4-DS).
     function test_aRunnerCategoryIsText() {

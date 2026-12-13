@@ -139,6 +139,23 @@ ListView {
     // loses a result; if the bottom fits fully, step past it. PgUp goes
     // the symmetric distance back from the current top, so a PgDn/PgUp
     // pair returns to the previous viewport.
+    // The current result's two row actions, for the keyboard (review
+    // 2026-12-13, F1-04: the star and the menu button were pointer-only).
+    function toggleCurrentFavorite() {
+        const row = currentItem
+        if (row && row.favoritable && favoritesManager)
+            favoritesManager.toggleFavorite(row.favoriteId)
+    }
+    function openCurrentMenu() {
+        const row = currentItem
+        if (!row)
+            return
+        if (row.actsLikeApp)
+            contextMenuRequested(row.model.index, row.model.storageId || "", row.model.desktopFile || "")
+        else
+            runnerContextMenuRequested(row.model.index)
+    }
+
     function pageDown() {
         if (count === 0) return
         const { top, bottom } = _viewportEdges()

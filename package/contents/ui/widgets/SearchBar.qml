@@ -58,6 +58,9 @@ RowLayout {
     signal tabPressed()
     // Shift+Tab: into the header actions (the owner routes it).
     signal backtabPressed()
+    // Ctrl+D and the menu key (or Shift+F10): the current result's actions.
+    signal favoriteKeyPressed()
+    signal menuKeyPressed()
     signal pageUp()
     signal pageDown()
     signal home()
@@ -100,6 +103,7 @@ RowLayout {
                 searchBar.tabPressed()
         }
         Keys.onBacktabPressed: searchBar.backtabPressed()
+        Keys.onMenuPressed: searchBar.menuKeyPressed()
 
         // Width of the already-typed text, so the ghost suffix starts exactly
         // where the real text ends.
@@ -139,6 +143,18 @@ RowLayout {
                 if (textField.cursorPosition === textField.text.length
                         && searchBar.acceptCompletion())
                     event.accepted = true
+                return
+            }
+            // Ctrl+D and Shift+F10: the current result's favourite toggle and
+            // context menu (the menu key itself is onMenuPressed).
+            if (event.key === Qt.Key_D && event.modifiers === Qt.ControlModifier) {
+                searchBar.favoriteKeyPressed()
+                event.accepted = true
+                return
+            }
+            if (event.key === Qt.Key_F10 && event.modifiers === Qt.ShiftModifier) {
+                searchBar.menuKeyPressed()
+                event.accepted = true
                 return
             }
             if (event.modifiers & Qt.AltModifier) {

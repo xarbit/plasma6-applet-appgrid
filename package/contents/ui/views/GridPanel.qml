@@ -635,6 +635,8 @@ Item {
                 onMoveUp: searchKeys.moveUp()
                 onTabPressed: searchKeys.tab()
                 onBacktabPressed: headerActions.focusActions()
+                onFavoriteKeyPressed: searchKeys.toggleFavorite()
+                onMenuKeyPressed: searchKeys.openMenu()
                 onPageUp: searchKeys.pageUp()
                 onPageDown: searchKeys.pageDown()
                 onHome: searchKeys.home()

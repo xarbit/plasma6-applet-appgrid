@@ -96,6 +96,19 @@ QtObject {
     function home() { _flush(); if (resultsShown && results) results.goHome() }
     function end() { _flush(); if (resultsShown && results) results.goEnd() }
 
+    // Ctrl+D and the menu key act on the current search result, as Ctrl+D
+    // and the context menu do on a grid cell (F1-04).
+    function toggleFavorite() {
+        _flush()
+        if (resultsShown && results)
+            results.toggleCurrentFavorite()
+    }
+    function openMenu() {
+        _flush()
+        if (resultsShown && results)
+            results.openCurrentMenu()
+    }
+
     // Alt+1..9 launches that search result.
     function altNumber(number) {
         _flush()
