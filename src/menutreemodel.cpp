@@ -112,16 +112,6 @@ void MenuTreeModel::goBack()
     Q_EMIT pathChanged();
 }
 
-void MenuTreeModel::resetToRoot()
-{
-    if (m_path == m_rootPath) {
-        return;
-    }
-    m_path = m_rootPath;
-    rebuildRows();
-    Q_EMIT pathChanged();
-}
-
 QString MenuTreeModel::currentFolderName() const
 {
     const MenuTree::Node *node = MenuTree::findNode(m_root, m_path);

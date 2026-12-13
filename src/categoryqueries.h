@@ -40,6 +40,7 @@ void orderLike(QStringList &categories, const QStringList &order);
 [[nodiscard]] QStringList nonEmptyCategories(const QAbstractItemModel *model, const std::function<bool(const QString &)> &isHidden);
 
 /** Group @p model's rows into [{category, apps:[appDataMap + proxyIndex]}],
- *  one section per category an app declares (categories sorted by QMap). */
+ *  one section per category an app declares, in @p order (the model's
+ *  category order; the menu's in system mode). */
 [[nodiscard]] QVariantList groupByCategory(const QAbstractItemModel *model, const QStringList &order = {});
 }

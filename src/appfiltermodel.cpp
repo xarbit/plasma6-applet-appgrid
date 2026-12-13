@@ -76,6 +76,13 @@ AppFilterModel::AppFilterModel(QObject *parent)
         connect(src, &QAbstractItemModel::modelReset, this, &AppFilterModel::announceCategoriesIfChanged);
         connect(src, &QAbstractItemModel::rowsInserted, this, invalidateBoth);
         connect(src, &QAbstractItemModel::rowsRemoved, this, invalidateBoth);
+        // Row data changed, the rows did not (no source emits it today): the
+        // search texts and scores go, the row index stays (review
+        // 2026-12-13, A11-DS - invalidateHaystacks() had no caller).
+        connect(src, &QAbstractItemModel::dataChanged, this, [this]() {
+            m_index.invalidateHaystacks();
+            m_ranking.invalidate();
+        });
     });
 }
 

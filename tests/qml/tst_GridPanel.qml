@@ -137,7 +137,6 @@ TestCase {
         function setRootPath(path) { rootPaths.push(path); currentPath = path }
         function enterFolder(path) {}
         function goBack() {}
-        function resetToRoot() {}
         function indexOfFolder(path) { return -1 }
         function folderAppIds(path) { return [] }
     }

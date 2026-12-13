@@ -68,8 +68,6 @@ public:
 
     /** Step up one level; a no-op at the root floor. */
     Q_INVOKABLE void goBack();
-    /** Jump back to the root floor. */
-    Q_INVOKABLE void resetToRoot();
 
     [[nodiscard]] bool canGoBack() const
     {

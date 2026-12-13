@@ -60,8 +60,8 @@ bool withinWindow(const QDate &firstSeen, const QDate &today)
     return age >= 0 && age < kNewAppDays;
 }
 
-// firstSeen persists as a "storageId=yyyy-MM-dd" StringList, mirroring the
-// launch-count on-disk form; convert at the file boundary.
+// firstSeen persists as a "storageId=yyyy-MM-dd" StringList (KeyValueList's
+// form); convert at the file boundary.
 QHash<QString, QDate> firstSeenFromList(const QStringList &list)
 {
     return KeyValueList::fromList<QHash<QString, QDate>>(list, [](const QString &value) -> std::optional<QDate> {
