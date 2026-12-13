@@ -17,10 +17,11 @@ PlasmaComponents.ScrollView {
 
     property string path: ""
     property PlasmaComponents.TextField searchField: null
-    // Lists directories asynchronously: requestDirectoryListing(path), and
-    // the answer as signal directoryListed(path, entries) with entries of
-    // { name, path, icon, isDir }. The plasmoid bridge, injected.
-    required property var directoryLister
+    // The files service (SystemActions), injected: lists directories
+    // asynchronously - requestDirectoryListing(path), and the answer as signal
+    // directoryListed(path, entries) with entries of { name, path, icon,
+    // isDir } - and opens a file with openFile(path), through KIO.
+    required property var files
     // Typing a path fires a request per keystroke; wait for a pause.
     property int listingDelay: 150
 
@@ -52,8 +53,8 @@ PlasmaComponents.ScrollView {
             id: listingDebounce
             interval: fileBrowser.listingDelay
             onTriggered: {
-                if (fileBrowser.visible && fileBrowser.directoryLister)
-                    fileBrowser.directoryLister.requestDirectoryListing(fileBrowser.path)
+                if (fileBrowser.visible && fileBrowser.files)
+                    fileBrowser.files.requestDirectoryListing(fileBrowser.path)
             }
         }
         currentIndex: 0
@@ -97,9 +98,7 @@ PlasmaComponents.ScrollView {
             if (item.isDir) {
                 fileBrowser.directoryNavigated(item.path + "/")
             } else {
-                // Percent-encode each segment: a "#", "?" or "%" in a name
-                // would otherwise truncate or change the path.
-                Qt.openUrlExternally("file://" + item.path.split("/").map(encodeURIComponent).join("/"))
+                fileBrowser.files.openFile(item.path)
                 fileBrowser.fileOpened()
             }
         }
@@ -152,7 +151,7 @@ PlasmaComponents.ScrollView {
         }
 
         Connections {
-            target: fileBrowser.directoryLister
+            target: fileBrowser.files
             ignoreUnknownSignals: true
             // Answers for a path the user has typed past are dropped.
             function onDirectoryListed(path, entries) {

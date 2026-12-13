@@ -26,7 +26,7 @@ Item {
     // The controller's LaunchStateStore, for the hidden apps (h:).
     required property var launchState
     // Lists directories for the file browser (f:): SystemActions.
-    required property var directoryLister
+    required property var files
     required property var sysInfoProvider
     required property var updateChecker
 
@@ -78,7 +78,7 @@ Item {
         visible: prefixView.mode === PrefixModes.FILES
         path: prefixView.argument
         searchField: prefixView.searchField
-        directoryLister: prefixView.directoryLister
+        files: prefixView.files
         onFileOpened: prefixView.fileOpened()
         onDirectoryNavigated: function(path) { prefixView.directoryNavigated(path) }
     }

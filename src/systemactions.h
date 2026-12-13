@@ -60,6 +60,12 @@ public:
      *  with the last component as a name filter. */
     Q_INVOKABLE void requestDirectoryListing(const QString &path);
 
+    /** Open the file at @p path with its default app, through KIO: startup
+     *  feedback, the Wayland activation token, and KIO's dialog if it
+     *  fails - not Qt.openUrlExternally's silent failure (review 2026-12-13,
+     *  F11-GLM). */
+    Q_INVOKABLE void openFile(const QString &path);
+
     /** System and environment info for bug reports. @p variant labels the
      *  form factor (Center, Panel or Standalone). */
     [[nodiscard]] Q_INVOKABLE QVariantMap systemInfo(const QString &variant) const;

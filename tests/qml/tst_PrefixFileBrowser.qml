@@ -19,9 +19,13 @@ TestCase {
     QtObject {
         id: lister
         property var requests: []
+        property var opened: []
         signal directoryListed(string path, var entries)
         function requestDirectoryListing(path) {
             lister.requests = lister.requests.concat([path])
+        }
+        function openFile(path) {
+            lister.opened = lister.opened.concat([path])
         }
     }
 
@@ -32,7 +36,7 @@ TestCase {
     function make(props) {
         var c = Qt.createComponent("../../package/contents/ui/prefix/PrefixFileBrowser.qml")
         verify(c.status === Component.Ready, "PrefixFileBrowser load error: " + c.errorString())
-        var p = Object.assign({ width: 400, height: 400, directoryLister: lister, listingDelay: 20 }, props || {})
+        var p = Object.assign({ width: 400, height: 400, files: lister, listingDelay: 20 }, props || {})
         // TestCase itself is not visible; its parent, the window root, is.
         var b = c.createObject(testCase.parent, p)
         verify(b !== null)
@@ -65,6 +69,20 @@ TestCase {
         b.destroy()
     }
 
+    // A file opens through the files service (KIO), by its path - not with
+    // Qt.openUrlExternally (review 2026-12-13, F11-GLM).
+    function test_aFileOpensThroughTheService() {
+        var b = make()
+        lister.opened = []
+        b.path = "/d/"
+        tryCompare(lister, "requests", ["/d/"])
+        lister.directoryListed("/d/", [entry("a #1.txt")])
+        b.activateCurrent()
+        compare(lister.opened, ["/d/a #1.txt"])
+        b.destroy()
+        lister.requests = []
+    }
+
     function test_hiddenBrowserDoesNotList() {
         var b = make()
         b.visible = false
@@ -80,7 +98,7 @@ TestCase {
     function test_realListerListsTheRoot() {
         var c = Qt.createComponent("../../package/contents/ui/prefix/PrefixFileBrowser.qml")
         verify(c.status === Component.Ready, c.errorString())
-        var b = c.createObject(testCase.parent, { width: 400, height: 400, directoryLister: realSystemActions, listingDelay: 20 })
+        var b = c.createObject(testCase.parent, { width: 400, height: 400, files: realSystemActions, listingDelay: 20 })
         b.path = "/"
         var list = findChild(b, "fileList")
         tryVerify(function() { return list.count > 3 }, 5000, "root listed " + list.count + " entries")

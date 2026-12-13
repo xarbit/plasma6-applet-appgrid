@@ -28,7 +28,7 @@ TestCase {
         verify(c.status === Component.Ready, "PrefixModeView load error: " + c.errorString())
         var v = c.createObject(testCase.parent, {
             width: 400, height: 400, showScrollbars: false,
-            launchState: null, directoryLister: lister, sysInfoProvider: null, updateChecker: null,
+            launchState: null, files: lister, sysInfoProvider: null, updateChecker: null,
             mode: mode, argument: argument
         })
         verify(v !== null)
@@ -39,7 +39,7 @@ TestCase {
         var v = make("files", "/")
         var browser = null
         for (var i = 0; i < v.children.length; ++i) {
-            if (v.children[i].hasOwnProperty("directoryLister"))
+            if (v.children[i].hasOwnProperty("files"))
                 browser = v.children[i]
         }
         verify(browser !== null, "no file browser")

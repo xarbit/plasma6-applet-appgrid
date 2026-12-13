@@ -730,7 +730,7 @@ Item {
                     searchField: searchBar.field
                     showScrollbars: look.showScrollbars
                     launchState: panel.plasmoidBridge ? panel.plasmoidBridge.launchState : null
-                    directoryLister: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
+                    files: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
                     sysInfoProvider: panel.sysInfoProvider
                     updateChecker: panel.updateChecker
                     onFileOpened: panel.closeRequested()

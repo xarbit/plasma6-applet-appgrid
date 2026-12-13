@@ -242,6 +242,13 @@ void SystemActions::openInDiscover(const QString &storageId)
     });
 }
 
+void SystemActions::openFile(const QString &path)
+{
+    if (!path.isEmpty()) {
+        AppLauncher::open(QUrl::fromLocalFile(path));
+    }
+}
+
 void SystemActions::requestDirectoryListing(const QString &path)
 {
     if (m_listJob) {
