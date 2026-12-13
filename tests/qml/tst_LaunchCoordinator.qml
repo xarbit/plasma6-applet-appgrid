@@ -101,6 +101,16 @@ TestCase {
         compare(launchCloseSpy.count, 0)
     }
 
+    // A runner row that is an installed app launches as the app - recorded
+    // like one - not through the runner (B2-DS).
+    function test_aRunnerAppRowLaunchesAsTheApp() {
+        _reset()
+        testCase.nextItem = ({ resultType: "runner", sourceIndex: 2, storageId: "org.kde.kate.desktop" })
+        coord.launchSearchResult(0)
+        compare(launchedSids.join(","), "org.kde.kate.desktop")
+        compare(launchCloseSpy.count, 1)
+    }
+
     // A search result of type "app" launches the app at its source row.
     function test_launchSearchResultApp() {
         _reset()

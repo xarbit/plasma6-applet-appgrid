@@ -60,6 +60,15 @@ QtObject {
             launchApp(item.sourceIndex)
             return
         }
+        // A runner row that is an installed app (KRunner's services runner):
+        // launched as the app, so it counts in the recents and launch counts
+        // like any other launch (review 2026-12-13, B2-DS). A jump-list
+        // action row stays the runner's.
+        if (item.storageId && item.isRunnerAction !== true) {
+            if (_launchOneBySid(item.storageId))
+                launchCloseRequested()
+            return
+        }
         // KRunner UX: calculator hits paste the result back into the search
         // field so the user can keep extending the expression.
         var subst = plasmoidBridge.runner.substitutionText(item.sourceIndex)
