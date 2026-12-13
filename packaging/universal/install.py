@@ -27,7 +27,6 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PAYLOAD_DIR = SCRIPT_DIR / "files"
-MANIFEST_FILE = SCRIPT_DIR / "MANIFEST"
 SHA256SUMS_FILE = SCRIPT_DIR / "SHA256SUMS"
 DISTROS_TOML = SCRIPT_DIR / "distros.toml"
 VERSION_FILE = SCRIPT_DIR / "VERSION"

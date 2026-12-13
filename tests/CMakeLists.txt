@@ -205,7 +205,9 @@ if(Qt6QuickTest_FOUND)
     target_compile_definitions(test_cellgestures PRIVATE
         APPGRID_UI_DIR="${CMAKE_SOURCE_DIR}/package/contents/ui")
 else()
-    message(STATUS "Qt6QuickTest not found — skipping QML tests")
+    # Loud: the whole QML suite is gone (CI checks tst_qml is built; review
+    # 2026-12-13, G18-DS).
+    message(WARNING "Qt6QuickTest not found - the QML tests are not built")
 endif()
 
 # These tests switch QStandardPaths into test mode, so they share one home

@@ -117,13 +117,11 @@ removes only the files it placed there.
 - \`distros.toml\` — per-distro dependency declarations
 - \`INSTALL.TXT\` — full installation guide (steps, upgrade,
   troubleshooting)
-- \`MANIFEST\` — list of payload files
 - \`SHA256SUMS\` — checksums of the payload, verified by install.py
 - \`VERSION\` — version string baked at build time (read by install.py to
   detect upgrade vs. reinstall vs. downgrade of an existing install)
 EOF
 
-( cd "$PAYLOAD_ROOT" && find . -type f -printf "%P\n" | sort ) > "$PKG_ROOT/MANIFEST"
 ( cd "$PKG_ROOT" && \
     find files -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
 

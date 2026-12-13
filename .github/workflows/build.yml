@@ -138,6 +138,9 @@ jobs:
             -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DAPPGRID_STRICT_WARNINGS=ON
           cmake --build build -j$(nproc)
+          # The QML suite is optional in CMake (Qt6QuickTest); here it must be
+          # there, not skipped with a warning nobody reads.
+          test -x build/bin/tst_qml
 
       - name: clang-tidy
         run: |

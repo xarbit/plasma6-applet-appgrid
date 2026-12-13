@@ -7,11 +7,20 @@ project(AppGrid VERSION 2.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# 2.0 targets Plasma 6.8+ (Wayland-only); KF6 6.30 and Qt 6.11 are what
+# Plasma 6.8 requires (its PlasmaActivities and KScreenLocker ask for Qt 6.11).
+# The 1.9.x maintenance line keeps supporting older Plasma 6 releases.
+set(QT_MIN_VERSION 6.11)
+set(KF6_MIN_VERSION 6.30)
+set(PLASMA_MIN_VERSION 6.8)
+
 # ECM ships KDEInstallDirs, which defines the KDE_INSTALL_* paths this build
 # installs into. Include it before find_package(Qt6) — Qt pulls in
 # GNUInstallDirs, and if that runs first the KDE_INSTALL_* dirs get shadowed
 # by CMAKE_INSTALL_*, which ECM warns about.
-find_package(ECM 6.0 REQUIRED NO_MODULE)
+# At the frameworks floor: KF6 6.30's own config asks for an ECM as new
+# (review 2026-12-13, G15-DS, G12-GLM).
+find_package(ECM ${KF6_MIN_VERSION} REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 
 # Test suite off by default so distro/makepkg builds stay lean; the ci/tests
@@ -113,12 +122,6 @@ message(STATUS "AppGrid version string: ${APPGRID_VERSION_STRING}")
 # (KActivities agent id) — see src/appgridconstants.h.
 set(APPGRID_APP_ID "dev.xarbit.appgrid")
 
-# 2.0 targets Plasma 6.8+ (Wayland-only); KF6 6.30 and Qt 6.11 are what
-# Plasma 6.8 requires (its PlasmaActivities and KScreenLocker ask for Qt 6.11).
-# The 1.9.x maintenance line keeps supporting older Plasma 6 releases.
-set(QT_MIN_VERSION 6.11)
-set(KF6_MIN_VERSION 6.30)
-set(PLASMA_MIN_VERSION 6.8)
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Quick Qml Gui DBus)
 # Widgets is needed only by the standalone executable: a QApplication gets the
@@ -153,12 +156,12 @@ find_package(LibKWorkspace ${PLASMA_MIN_VERSION} REQUIRED)
 # Read-side: PlasmaActivitiesStats exposes the frecency-ordered ResultModel that
 # powers the opt-in "Bias results by recent usage" search ranking (see
 # FrecencyProvider). The grid sort intentionally stays off this — #95 close-out.
-find_package(PlasmaActivities REQUIRED)
-find_package(PlasmaActivitiesStats REQUIRED)
+find_package(PlasmaActivities ${PLASMA_MIN_VERSION} REQUIRED)
+find_package(PlasmaActivitiesStats ${PLASMA_MIN_VERSION} REQUIRED)
 # AppStream metadata pool — resolves an app's .desktop id to its canonical
 # component id across all backends (distro/PackageKit, Flatpak, Snap) for
 # the "Manage in Discover" action. Same resolver Kicker and Discover use.
-find_package(AppStreamQt REQUIRED)
+find_package(AppStreamQt 1.0 REQUIRED)
 
 set(APPGRID_COMMON_LIBS
     Qt6::Quick
@@ -357,6 +360,9 @@ set(_appgrid_kcfg ${CMAKE_BINARY_DIR}/appgridconfig.kcfg)
 file(READ ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/config/main.xml _appgrid_main_xml)
 string(REPLACE "<kcfgfile name=\"\"/>" "<kcfgfile name=\"appgridrc\"/>" _appgrid_main_xml "${_appgrid_main_xml}")
 file(WRITE ${_appgrid_kcfg} "${_appgrid_main_xml}")
+# Editing main.xml (a new settings key) re-runs the configure step that
+# writes the .kcfg from it (review 2026-12-13, G16-DS).
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/config/main.xml)
 # The .kcfgc's File= points at this generated .kcfg (resolved against the .kcfgc
 # location); copy it next to the generated schema so kconfig_add_kcfg_files
 # finds both in the build dir.
@@ -381,6 +387,9 @@ kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconf
 # nothing links: a qt_add_qml_module on the core registered the module from a
 # static initializer in every binary holding the core, and plasmashell aborts
 # when the second applet .so registers it again.
+# Only where the tests (and the lint over them) are built: nothing ships it
+# (review 2026-12-13, G23-DS).
+if(BUILD_TESTING)
 qt_policy(SET QTP0001 NEW)
 add_library(appgrid_qml_lint STATIC
     src/abstractgroupedmodel.h src/appfiltermodel.h src/hiddenappsmodel.h src/recentappsmodel.h
@@ -393,6 +402,7 @@ qt_add_qml_module(appgrid_qml_lint
     VERSION 1.0
     NO_PLUGIN
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/dev/xarbit/appgrid/models)
+endif()
 target_include_directories(appgrid_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(appgrid_core PUBLIC ${APPGRID_COMMON_LIBS})
 target_compile_definitions(appgrid_core PUBLIC
