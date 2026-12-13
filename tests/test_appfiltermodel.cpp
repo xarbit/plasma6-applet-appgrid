@@ -53,7 +53,7 @@ private Q_SLOTS:
     void recordRecentLaunchDeduplicatesPriorEntry();
     void recordRecentLaunchIgnoresEmptyId();
     void iconChangedBumpsIconGeneration();
-    void databaseReloadPrunesUninstalledRecents();
+    void databaseReloadKeepsTheRecentsHistory();
 
 private:
     // ~300 apps over a few categories, every 10th a favourite: enough rows
@@ -443,25 +443,27 @@ void TestAppFilterModel::iconChangedBumpsIconGeneration()
     QVERIFY(m_filter.iconGeneration() > before);
 }
 
-void TestAppFilterModel::databaseReloadPrunesUninstalledRecents()
+void TestAppFilterModel::databaseReloadKeepsTheRecentsHistory()
 {
-    // Two apps installed, both recent. After one is uninstalled (the source
-    // model resets to just the survivor), the recents list must drop the gone
-    // app and emit recentAppsChanged so the persisted store follows (#).
+    // The history is the store's, kept whole (RecentAppsModel hides what does
+    // not resolve, and an app that comes back shows again): a reload of the
+    // app list - an uninstall, or a list that is briefly empty - must not cut
+    // it, nor drop a jump-list action's entry, whose key no app row has
+    // (review 2026-12-13, C2-DS).
     m_source.setApps({
         {QStringLiteral("Keep"), {}, QStringLiteral("/x/keep.desktop"), {}, {}, QStringLiteral("keep.desktop"), {}, {}, {}},
         {QStringLiteral("Gone"), {}, QStringLiteral("/x/gone.desktop"), {}, {}, QStringLiteral("gone.desktop"), {}, {}, {}},
     });
-    m_filter.setRecentApps({QStringLiteral("gone.desktop"), QStringLiteral("keep.desktop")});
+    const QStringList history{QStringLiteral("keep.desktop?action=new-window"), QStringLiteral("gone.desktop"), QStringLiteral("keep.desktop")};
+    m_filter.setRecentApps(history);
 
     QSignalSpy spy(&m_filter, &AppFilterModel::recentAppsChanged);
-    // Uninstall "gone": the source reloads with only the survivor.
     m_source.setApps({
         {QStringLiteral("Keep"), {}, QStringLiteral("/x/keep.desktop"), {}, {}, QStringLiteral("keep.desktop"), {}, {}, {}},
     });
-
-    QCOMPARE(spy.count(), 1);
-    QCOMPARE(m_filter.recentApps(), QStringList{QStringLiteral("keep.desktop")});
+    m_source.setApps({});
+    QCOMPARE(spy.count(), 0);
+    QCOMPARE(m_filter.recentApps(), history);
 }
 
 void TestAppFilterModel::fillManyApps()

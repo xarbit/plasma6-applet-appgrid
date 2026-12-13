@@ -187,10 +187,6 @@ protected:
     bool lessThan(const QModelIndex &left, const QModelIndex &right) const override;
 
 private:
-    // Drop recents whose app left the database (uninstalled); keeps the recents
-    // row from showing dead entries. Runs on every KSycoca reload.
-    void pruneRecentsToExisting();
-
     // Emit categoriesChanged when a source reload changed the category list:
     // the category bar rebuilds its tabs only on that signal.
     void announceCategoriesIfChanged();

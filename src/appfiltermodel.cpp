@@ -71,9 +71,6 @@ AppFilterModel::AppFilterModel(QObject *parent)
             m_ranking.invalidate();
         };
         connect(src, &QAbstractItemModel::modelReset, this, invalidateBoth);
-        // After a database reload the app set may have shrunk (uninstall); drop any
-        // recents whose app is now gone so the recents row doesn't show dead ids.
-        connect(src, &QAbstractItemModel::modelReset, this, &AppFilterModel::pruneRecentsToExisting);
         // An install or removal can bring or drop a category; the category
         // bar rebuilds its tabs only on categoriesChanged.
         connect(src, &QAbstractItemModel::modelReset, this, &AppFilterModel::announceCategoriesIfChanged);
@@ -121,22 +118,6 @@ void AppFilterModel::setLaunchState(LaunchStateStore *state)
 const LaunchBookkeeping &AppFilterModel::book() const
 {
     return m_state->book();
-}
-
-void AppFilterModel::pruneRecentsToExisting()
-{
-    const QStringList current = book().recent();
-    QStringList kept;
-    kept.reserve(current.size());
-    for (const auto &sid : current) {
-        if (m_index.contains(sid)) {
-            kept.append(sid);
-        }
-    }
-    if (kept.size() != current.size()) {
-        // The store persists the shorter list and re-sorts us.
-        setRecentApps(kept);
-    }
 }
 
 // --- Property accessors ---
