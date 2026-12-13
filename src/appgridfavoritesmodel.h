@@ -125,8 +125,6 @@ private:
     // Every stored form of the favourite @p id (see FavoriteId::variantsOf),
     // across all source rows, including the ones filtered out of view.
     [[nodiscard]] QStringList storedVariants(const QString &id) const;
-    // Whether @p resource is currently linked under @p agent in @p activity.
-    [[nodiscard]] static bool isLinkedTo(const QString &resource, const QString &agent, const QString &activity);
     // Optimistically show/hide @p resource ahead of the async KActivities change
     // the ResultModel doesn't reliably reflect. Re-filters only on a real change.
     void setResourceHidden(const QString &resource, bool hidden);

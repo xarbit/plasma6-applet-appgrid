@@ -390,18 +390,6 @@ QVariantList AppGridFavoritesModel::activities() const
     return m_activitiesCache;
 }
 
-bool AppGridFavoritesModel::isLinkedTo(const QString &resource, const QString &agent, const QString &activity)
-{
-    const auto results = KAStats::ResultSet(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({agent}) | KASTerms::Activity(activity)
-                                            | KASTerms::Type::any() | KASTerms::Limit(kFavoritesLimit));
-    for (const auto &result : results) {
-        if (result.resource() == resource) {
-            return true;
-        }
-    }
-    return false;
-}
-
 void AppGridFavoritesModel::setResourceHidden(const QString &resource, bool hidden)
 {
     bool changed = false;
@@ -433,17 +421,31 @@ QStringList AppGridFavoritesModel::linkedActivitiesFor(const QString &id) const
     if (variants.isEmpty()) {
         variants.append(resource);
     }
-    const auto linkedTo = [&](const QString &activity) {
-        return std::any_of(variants.cbegin(), variants.cend(), [&](const QString &variant) {
-            return isLinkedTo(variant, agentForResource(variant), activity);
-        });
-    };
+    // One query per agent, over every activity: each result says which
+    // activities it is linked to. (Asking per activity and variant ran up to
+    // (activities + 1) x variants queries on the GUI thread on the first menu
+    // open per app - review 2026-12-13, C3-DS.)
+    QSet<QString> agents;
+    for (const QString &variant : std::as_const(variants)) {
+        agents.insert(agentForResource(variant));
+    }
+    QSet<QString> linkedTo;
+    for (const QString &agent : std::as_const(agents)) {
+        const auto results = KAStats::ResultSet(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({agent}) | KASTerms::Activity::any()
+                                                | KASTerms::Type::any() | KASTerms::Limit(kFavoritesLimit));
+        for (const auto &result : results) {
+            if (variants.contains(result.resource())) {
+                const QStringList linkedHere = result.linkedActivities();
+                linkedTo.unite(QSet<QString>(linkedHere.cbegin(), linkedHere.cend()));
+            }
+        }
+    }
     QStringList linked;
     // A global link means "every activity"; report that as an empty list (the
     // contract setLinkedActivities() takes) so callers never handle the sentinel.
-    if (!linkedTo(kActivityGlobal)) {
+    if (!linkedTo.contains(kActivityGlobal)) {
         for (const QString &activity : m_consumer->activities()) {
-            if (linkedTo(activity)) {
+            if (linkedTo.contains(activity)) {
                 linked.append(activity);
             }
         }
