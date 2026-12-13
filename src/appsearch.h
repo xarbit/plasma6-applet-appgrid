@@ -32,9 +32,11 @@ struct Query {
     QStringList wordsSingular;
 
     [[nodiscard]] static Query of(const QString &text);
+    // Blank counts as empty: a lone space is no search (review 2026-12-13,
+    // B2-GLM - it switched views but neither filtered nor ranked).
     [[nodiscard]] bool isEmpty() const
     {
-        return text.isEmpty();
+        return trimmed.isEmpty();
     }
     /** Whether a row with @p rowText (see haystack()) matches. An empty
      *  query matches every row. */

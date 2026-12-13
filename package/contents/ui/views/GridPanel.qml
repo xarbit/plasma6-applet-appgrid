@@ -82,7 +82,8 @@ Item {
     // Which views show is VisibilityState's (`visibility`), compact mode
     // included: it hides the grid and category chrome until the user types,
     // or pops the grid open (gridRevealed) with Down or the wheel.
-    readonly property bool isSearching: searchBar.text.length > 0
+    // Blank is not a search (B2-GLM): as the filter and the ranker read it.
+    readonly property bool isSearching: searchBar.text.trim().length > 0
     // The views switch between grid and search list on the search the model
     // has actually been filtered with, not the live field text: the filter
     // pass is deferred (see SearchPipeline), and switching early showed the

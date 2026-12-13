@@ -89,7 +89,7 @@ QtObject {
     property bool _textInPrefix: false
 
     function _runnerSearching() {
-        return text.length > 0 && !_textInPrefix && useExtraRunners
+        return text.trim().length > 0 && !_textInPrefix && useExtraRunners
     }
 
     function _applyToGrid() {

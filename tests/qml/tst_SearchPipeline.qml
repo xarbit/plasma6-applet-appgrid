@@ -105,6 +105,14 @@ TestCase {
         compare(s.runnerSourceModel.queryString, "fire")
     }
 
+    // A lone space queries no runner (B2-GLM).
+    function test_blankQueriesNoRunner() {
+        var s = build({ useExtraRunners: true })
+        s.setText(" ")
+        wait(60)
+        compare(s.runnerSourceModel.queryString, "")
+    }
+
     function test_clearingStopsThePendingQuery() {
         var s = build({ useExtraRunners: true, runnerDebounceMs: 30 })
         s.setText("f")

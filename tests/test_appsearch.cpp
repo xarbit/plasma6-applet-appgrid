@@ -25,6 +25,7 @@ private Q_SLOTS:
         QVERIFY(!AppSearch::Query::of(QStringLiteral("browser")).matches(hay));
         QVERIFY(AppSearch::Query::of(QString()).matches(hay));
         QVERIFY(AppSearch::Query::of(QString()).isEmpty());
+        QVERIFY(AppSearch::Query::of(QStringLiteral("  ")).isEmpty()); // blank is no search (B2-GLM)
     }
 
     // Typed queries carry spaces: a trailing one ("kate "), or words that are
