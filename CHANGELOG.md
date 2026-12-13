@@ -6,6 +6,100 @@
 
 All notable changes to AppGrid are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- *(grid)* Flick faster on touch swipes (#234)
+- *(favorites)* Remove the "Re-run migration" button
+- *(recents)* Keep the stored list while the row is hidden
+- *(grid)* By Category tiles launch the app they show
+- *(search)* Keep the chosen result when runner results arrive
+- *(search)* Filter again after leaving a prefix mode
+- *(universal)* Find distro installs and the env dir on every distro
+- *(release)* Keep pre-releases out of the metainfo release list
+- *(files)* List directories without blocking plasmashell
+- *(universal)* Uninstall the env script wherever it was installed
+- *(center)* Open on the panel's own screen
+- *(categories)* No empty tab for a favourite the menu doesn't list
+- *(prefix)* Run t: and : commands reliably and report failures
+- *(search)* Rank results in one consistent order
+- *(panel)* Bare t: and : stay open; compact shortcut keeps Up and wheel
+- *(grid)* Type only text from a focused grid
+- *(files)* Encode file names in file URLs
+- *(categories)* Keep the picked tab in view in By Category sort
+- *(selection)* Escape clears a multi-selection before closing
+- *(center)* Reopening during the close animation stays open
+- *(center)* Place a tall compact panel on screen
+- *(categories)* Arrow keys follow the By Category rows
+- *(touch)* Flick the whole launcher at the same speed
+- *(security)* Show names and runner text as text, not markup
+- *(categories)* Escape names in the Alt mnemonic; ß underline
+- *(apps)* A multi-category app keeps the same category chip
+- *(scroll)* Stay inside the content when scrolling from code
+- *(selection)* Draw the anchor ring on the anchor with recents shown
+- *(search)* No inline completion for right-to-left text
+- *(recents)* The row, its keyboard cursor and launches agree
+- *(menu)* The app context menu lists its entries in order
+- *(config)* A header layout saved before the first open is kept
+- *(search)* Keep runner results that only share an app's name
+- *(search)* A runner result updated in place is redrawn
+- *(panel)* Do not write the popup size into plasmashellrc at logout
+- *(panel)* Clicking the icon closes an open launcher
+- *(categories)* Do not rebuild the category bar on every open
+- *(search)* Read KDE's default apps for the ranking boost
+- *(universal)* The Plasma 6.8 payload loads on Qt 6.11
+- *(grid)* Shuffled icons do not move to other apps
+- *(search)* A resting cursor does not take the highlight from the best match
+- *(favorites)* A dropped .desktop file is stored under its real id
+- *(categories)* The category bar learns of a newly installed category
+- *(favorites)* A malformed URL in a drop no longer aborts it
+- *(security)* Show outside text in menus as text
+- *(search)* A trailing space or two words no longer empty the apps
+- *(search)* A default app is the first match per MIME type
+- *(config)* A dropped launcher image with a space in its path shows
+- *(apps)* List D-Bus activatable apps that have no Exec
+- *(search)* Rank a row by what the filter matched it on
+- *(universal)* An unreadable payload is not installed as healthy
+- *(i18n)* The settings tab names are translated
+- *(files)* The / file browser shows its list again
+- *(apps)* A file favourite is not read as a desktop entry
+- *(update)* Open only the project's own release pages
+- *(release)* The release's changelog section carries its version
+- *(universal)* The installer sets modes, caps hashing, never runs ldd on the payload
+- *(search)* The .desktop file, not the name, marks a runner duplicate
+- *(qml)* RTL detection reads past U+FFFF
+- *(search)* Setting a source model replaces its connections
+- *(keyboard)* Typing from the grid inserts at the field's caret
+- *(a11y)* The icon shuffle follows Plasma's animation speed
+- *(categories)* One category order - the menu's in system mode, by locale otherwise
+- *(metainfo)* Screenshots point at a fixed commit
+- *(icons)* Keep icons sharp under the shadow at fractional scales
+- *(icons)* The Grow hover draws the icon larger instead of stretching it (#227)
+- *(search)* A runner's action menu runs the action chosen
+- *(search)* The install source is no longer search text
+- *(security)* An Icon= URL is never fetched
+- *(a11y)* The panel button opens by keyboard and to a screen reader
+- *(search)* A lone space is no search
+- *(sort)* Names sort without regard to case, in every locale
+- *(selection)* A Shift range shrinks again when walked back
+- *(source)* AppImage means a .AppImage file
+- *(discover)* Find PackageKit through the XDG data dirs
+- *(search)* A KRunner app row's id is its desktop file ID, not its basename
+- *(i18n)* An app's install source is shown translated
+- *(update)* A version string with a trailing newline is not valid
+- *(menu)* No pin or desktop row for an app without a .desktop file
+- *(search)* The search text stops before the clear button
+- *(config)* The icon picker's drag highlight keeps working
+- *(categories)* Enter launches only from a cursor that is shown
+- *(grid)* The keyboard cursor is drawn once
+- *(selection)* The range anchor stays on its app when the recents change
+- *(search)* The runner rows follow the setting, not the next keystroke
+- *(search)* Enter right after typing reads this search's results
+- *(menu)* The favourite row does what it said
+- *(launch)* Stay open when the clicked app launches nothing
+
+
 ## [1.9.7] - 2026-12-12
 
 ### Fixed
