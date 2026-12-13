@@ -463,12 +463,12 @@ Item {
     // instead of flashing on the next open.
     function resetOnClose() {
         _resetSession()
-        categoryBar.resetScroll()
         // The visible state reset happens HERE, while the popup is hidden behind
         // the fade-out, so the next open shows a clean grid instead of flashing
-        // the refresh as it appears.
-        _applyStartState()
+        // the refresh as it appears. The views back to their top first, then
+        // to the start tab, which may root or scroll them again (#222).
         _resetGridUiState()
+        _applyStartState()
     }
 
     // Start tab + cleared live filter. Idempotent — the model setters no-op when
@@ -476,8 +476,25 @@ Item {
     // config change made while closed without refreshing when nothing changed.
     // Favourites open with or without the category bar: without it they are
     // the launcher (the search still finds every app) - #206.
+    // The start tab, and the category bar scrolled to it (#222).
+    // A start category only with the category bar, the way back out of it.
     function _applyStartState() {
-        current.reset(config.startWithFavorites)
+        current.reset(config.startWithFavorites,
+                      config.startTab === 2 && config.showCategoryBar ? config.startCategory : "")
+        categoryBar.scrollToSelected()
+    }
+
+    // Where a chosen or start category takes the views (#222): a flat sort
+    // filters (the view state does that), the folder tree roots at it, By
+    // Category scrolls to its section.
+    Connections {
+        target: current
+        function onCategoryShown(name) {
+            if (panel.categoryFolders)
+                menuFolderView.showCategory(name)
+            else if (panel.isSortByCategory)
+                categoryGridView.showCategory(name)
+        }
     }
 
     // Pure UI-state reset (scroll, selection, category view). Close-only: running
@@ -666,16 +683,11 @@ Item {
                 current.selectFavorites(active)
                 searchBar.field.forceActiveFocus()
             }
-            // One feature across all sorts: flat sorts filter the grid (the view
-            // state does that), folders root the tree, By Category scrolls to the
-            // section.
+            // One feature across all sorts: the view state's categoryShown
+            // takes every view there (onCategoryShown above).
             onCategorySelected: function(name) {
                 current.selectCategory(name)
                 searchBar.field.forceActiveFocus()
-                if (panel.categoryFolders)
-                    menuFolderView.showCategory(name)
-                else if (panel.isSortByCategory)
-                    categoryGridView.showCategory(name)
             }
         }
 

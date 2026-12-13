@@ -109,6 +109,13 @@ public:
      *  when @p enabled is true (#210). */
     Q_INVOKABLE void setSearchDescribesByGenericName(bool enabled);
 
+    /** The categories the launcher shows with the KDE menu's (@p systemMode)
+     *  or its own, in their order, each as {name, icon} - for the settings'
+     *  start tab (#222), which follows the mode chosen there before it is
+     *  applied. The model's where the mode is the current one; else a walk of
+     *  the menu. */
+    [[nodiscard]] Q_INVOKABLE QVariantList categoriesFor(bool systemMode) const;
+
     /** Opt-in per-activity scoping (favorites menus + folders). Off (default)
      *  feeds the store an empty activity so folders stay global. */
     Q_INVOKABLE void setActivityScopingEnabled(bool enabled);

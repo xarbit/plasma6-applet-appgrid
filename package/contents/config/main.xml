@@ -104,9 +104,15 @@
       <label>Compact mode: hide the app grid and category bar until the user types something.</label>
       <default>false</default>
     </entry>
-    <entry name="startWithFavorites" type="Bool">
-      <label>Whether to show the favorites tab by default when opening the launcher.</label>
-      <default>false</default>
+    <entry name="startTab" type="Int">
+      <label>The tab the launcher opens on (#222): 0=all applications, 1=the favorites (also placed first, with the recently used row), 2=the category in startCategory.</label>
+      <default>0</default>
+      <min>0</min>
+      <max>2</max>
+    </entry>
+    <entry name="startCategory" type="String">
+      <label>The category the launcher opens on with startTab 2, with the category bar shown. A category the current mode does not have: all applications.</label>
+      <default></default>
     </entry>
     <entry name="hoverAnimation" type="Int">
       <label>Icon hover animation (0=None, 1=Shake, 2=Grow, 3=Bounce, 4=Spin, 5=Shuffle).</label>

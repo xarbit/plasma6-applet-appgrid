@@ -367,6 +367,7 @@ Kirigami.ApplicationWindow {
                                 formFactor: 0
                                 location: 0
                                 availableShells: win.appGridController.systemActions.availableShells()
+                                categoriesFor: systemMode => win.appGridController.categoriesFor(systemMode)
                                 isUniversalBuild: win.appGridController.isUniversalBuild
                                 defaultIcon: "dev.xarbit.appgrid"
                                 revision: win.revision

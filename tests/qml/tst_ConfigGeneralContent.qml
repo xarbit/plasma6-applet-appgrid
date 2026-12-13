@@ -1,0 +1,102 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    Coverage for ConfigGeneralContent.qml's "Start with" choice (#222): one
+    choice of All, Favorites or a category, stored as startTab and
+    startCategory - each choice taking at once, from whatever was chosen
+    before.
+*/
+
+import QtQuick
+import QtTest
+
+import "../../package/contents/ui/config"
+
+TestCase {
+    id: testCase
+    name: "ConfigGeneralContent"
+    when: windowShown
+
+    // The settings the page reads, at their defaults.
+    QtObject {
+        id: configStub
+        property int startTab: 0
+        property string startCategory: ""
+        property bool showCategoryBar: true
+        property bool useSystemCategories: false
+        property bool categoryFoldersEnabled: false
+        property bool hideEmptyCategories: true
+        property bool openCategoryOnHover: false
+        property int categoryBarDisplay: 0
+        property bool showRecentApps: true
+        property int recentAppsCount: 0
+        property bool hideFavoritesFromRecents: false
+        property bool sortFavoritesAlphabetically: false
+        property bool enableActivities: false
+        property int sortMode: 0
+        property int iconSize: 1
+        property int gridColumns: 7
+        property int gridRows: 4
+        property int openOnScreen: 0
+        property int verticalOffset: 0
+        property bool checkForUpdates: false
+        property string terminalShell: ""
+        property string menuLabel: ""
+    }
+
+    Component {
+        id: pageComponent
+        ConfigGeneralContent {
+            configuration: configStub
+            showButtonAppearance: false
+            categoriesFor: systemMode => [{ name: "Games", icon: "applications-games" },
+                                          { name: "Office", icon: "applications-office" }]
+        }
+    }
+
+    function startBox(page) {
+        return findChild(page, "startTab")
+    }
+
+    // As the user does, by keyboard: a step at a time, each one a choice
+    // (assigning currentIndex would break the binding the bug lives in).
+    function choose(box, value) {
+        box.forceActiveFocus()
+        const target = box.indexOfValue(value)
+        for (let step = 0; step < 10 && box.currentIndex !== target; ++step)
+            keyClick(box.currentIndex < target ? Qt.Key_Down : Qt.Key_Up)
+    }
+
+    // Favorites, then a category (the step that came out as All), and back -
+    // every choice sticks at once.
+    function test_eachChoiceTakes() {
+        configStub.startTab = 0
+        configStub.startCategory = ""
+        const page = createTemporaryObject(pageComponent, testCase)
+        const box = startBox(page)
+        verify(box)
+        compare(box.currentText, "All applications")
+
+        choose(box, box.favoritesValue)
+        compare(configStub.startTab, 1)
+        compare(box.currentText, "Favorites")
+
+        choose(box, "Games")
+        compare(configStub.startTab, 2, "a category after Favorites")
+        compare(configStub.startCategory, "Games")
+        compare(box.currentText, "Games")
+
+        choose(box, "Office")
+        compare(configStub.startCategory, "Office")
+        compare(box.currentText, "Office")
+
+        choose(box, box.favoritesValue)
+        compare(configStub.startTab, 1)
+        compare(configStub.startCategory, "")
+
+        choose(box, "")
+        compare(configStub.startTab, 0)
+        compare(box.currentText, "All applications")
+    }
+}

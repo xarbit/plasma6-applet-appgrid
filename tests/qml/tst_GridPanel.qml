@@ -59,7 +59,8 @@ TestCase {
         property int sortMode: 0
         property bool showRecentApps: false
         property bool hideGridWhenEmpty: false
-        property bool startWithFavorites: false
+        property int startTab: 0
+        property string startCategory: ""
         property bool sortFavoritesAlphabetically: false
         property bool hideLabelsOnFavorites: false
         property var hiddenApps: []
@@ -97,7 +98,6 @@ TestCase {
         property int sortMode: 0
         property bool useSystemCategories: false
         property string filterCategory: ""
-        property string categoryMenuPath: ""
 
         // Emitted by the production model when the category set changes;
         // CategoryBar connects to it.
@@ -105,9 +105,14 @@ TestCase {
 
         function get(i) { return ({ storageId: "stub-" + i }) }
         function getByStorageId(sid) { return ({ name: "", iconName: "", desktopFile: "", genericName: "", comment: "", installSource: "" }) }
-        function categories() { return [] }
-        function nonEmptyCategories() { return [] }
-        function categoryMenuPath(name) { return "" }
+        // The categories of the current mode.
+        property var categoryList: []
+        function categories() { return categoryList }
+        function nonEmptyCategories() { return categoryList }
+        // category -> its menu path, in system mode.
+        property var menuPaths: ({})
+        function categoryMenuPath(name) { return menuPaths[name] || "" }
+        function categoryIcon(name) { return "" }
         function isNewApp(sid) { return false }
         function hideApp(i) {}
         function hideByStorageId(sid) {}
@@ -117,6 +122,22 @@ TestCase {
             filterCategory = category
             showFavoritesOnly = favoritesOnly
         }
+    }
+
+    // The menu tree (#201), keeping the roots it is asked for.
+    ListModel {
+        id: menuTreeStub
+        property bool hideEmpty: false
+        property bool canGoBack: false
+        property string currentPath: ""
+        property string currentFolderName: ""
+        property var rootPaths: []
+        function setRootPath(path) { rootPaths.push(path); currentPath = path }
+        function enterFolder(path) {}
+        function goBack() {}
+        function resetToRoot() {}
+        function indexOfFolder(path) { return -1 }
+        function folderAppIds(path) { return [] }
     }
 
     QtObject {
@@ -161,6 +182,7 @@ TestCase {
             appsModel: appsModelStub,
             searchModel: searchModel || searchModelStub,
             runnerSourceModel: runnerStub,
+            menuTreeModel: menuTreeStub,
             isUniversalBuild: false
         })
         var obj = c.createObject(null, {
@@ -225,7 +247,7 @@ TestCase {
 
     // A typed "/" (a key event through the field, not an assignment).
     function test_typedSlashListsTheRoot(data) {
-        configStub.startWithFavorites = data.favorites
+        configStub.startTab = data.favorites ? 1 : 0
         configStub.useSystemCategories = data.system
         configStub.showRecentApps = data.recents
         var p = make()
@@ -247,7 +269,7 @@ TestCase {
         keyClick("u")
         tryCompare(bar, "text", "/u")
         p.destroy()
-        configStub.startWithFavorites = false
+        configStub.startTab = 0
         configStub.useSystemCategories = false
         configStub.showRecentApps = false
     }
@@ -345,7 +367,7 @@ TestCase {
     }
     function test_startsOnTheFavoritesWithOrWithoutTheBar(data) {
         configStub.showCategoryBar = data.bar
-        configStub.startWithFavorites = data.favorites
+        configStub.startTab = data.favorites ? 1 : 0
         var p = make()
         p.resetState()
         compare(p.isFavoritesActive, data.favorites)
@@ -353,7 +375,59 @@ TestCase {
         compare(p.isFavoritesActive, data.favorites)
         p.destroy()
         configStub.showCategoryBar = false
-        configStub.startWithFavorites = false
+        configStub.startTab = 0
+    }
+
+    // The start category opens filtered to it, where the current mode has
+    // it; one it does not have, or the favourites, open unfiltered (#222).
+    function test_startsOnTheStartCategory_data() {
+        return [
+            { tag: "a known category", start: "Games", favorites: false, filter: "Games" },
+            { tag: "unknown in this mode", start: "Spiele", favorites: false, filter: "" },
+            { tag: "none set", start: "", favorites: false, filter: "" },
+            { tag: "the favourites win", start: "Games", favorites: true, filter: "" },
+            { tag: "no bar, no way back: All", start: "Games", favorites: false, filter: "", noBar: true },
+        ]
+    }
+    function test_startsOnTheStartCategory(data) {
+        configStub.showCategoryBar = !data.noBar
+        configStub.startTab = data.favorites ? 1 : data.start !== "" ? 2 : 0
+        configStub.startCategory = data.start
+        appsModelStub.categoryList = ["Games", "Office"]
+        var p = make()
+        p.resetState()
+        compare(appsModelStub.filterCategory, data.filter)
+        compare(p.isFavoritesActive, data.favorites)
+        p.destroy()
+        appsModelStub.categoryList = []
+        configStub.startCategory = ""
+        configStub.startTab = 0
+        configStub.showCategoryBar = false
+    }
+
+    // With the categories grouped into folders the start category roots the
+    // folder tree, on open and again after a close (#222).
+    function test_startCategoryRootsTheFolderTree() {
+        configStub.showCategoryBar = true
+        configStub.useSystemCategories = true
+        configStub.categoryFoldersEnabled = true
+        configStub.startTab = 2
+        configStub.startCategory = "Games"
+        appsModelStub.categoryList = ["Games", "Office"]
+        appsModelStub.menuPaths = { Games: "Games/" }
+        menuTreeStub.rootPaths = []
+        var p = make()
+        p.resetState()
+        compare(menuTreeStub.currentPath, "Games/", "rooted on open")
+        p.resetOnClose()
+        compare(menuTreeStub.currentPath, "Games/", "and still after the close's reset")
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.startCategory = ""
+        configStub.categoryFoldersEnabled = false
+        configStub.useSystemCategories = false
+        configStub.showCategoryBar = false
     }
 
     // Opening and closing put the panel back to its just-opened state: the

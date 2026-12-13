@@ -162,9 +162,10 @@ void AppModel::loadApplications()
     m_loaded = true;
 
     if (systemMode) {
-        // The category label is a top-level group's caption; its menu path and
-        // .directory icon come straight from that folder. Top-level folders are
-        // the ones one segment deep ("Education/", not "Education/Science/").
+        // The category label is a top-level group's caption; its menu path
+        // comes straight from that folder (its icon too: categoryIcons()).
+        // Top-level folders are the ones one segment deep ("Education/", not
+        // "Education/Science/").
         for (const auto &folder : std::as_const(m_menuFolders)) {
             QString relPath = folder.relPath;
             if (relPath.endsWith(QLatin1Char('/'))) {
@@ -174,15 +175,30 @@ void AppModel::loadApplications()
                 continue; // not top level
             }
             m_categoryMenuPaths[folder.name] = relPath;
-            m_categoryIcons[folder.name] = folder.icon;
+        }
+    }
+    m_categoryIcons = categoryIcons(systemMode, m_menuFolders);
+}
+
+QHash<QString, QString> AppModel::categoryIcons(bool systemMode, const QList<MenuTree::RawFolder> &folders)
+{
+    QHash<QString, QString> icons;
+    if (systemMode) {
+        // Top-level folders are one segment deep ("Education/", not
+        // "Education/Science/").
+        for (const auto &folder : folders) {
+            if (folder.relPath.count(QLatin1Char('/')) <= 1) {
+                icons.insert(folder.name, folder.icon);
+            }
         }
     } else {
         // Simple mode: the bar shows translated bucket names, so key the icon
         // lookup by the same translated label.
         for (const QString &bucket : bucketNames()) {
-            m_categoryIcons.insert(bucketLabel(bucket), bucketIcon(bucket));
+            icons.insert(bucketLabel(bucket), bucketIcon(bucket));
         }
     }
+    return icons;
 }
 
 QStringList AppModel::categories() const

@@ -47,6 +47,17 @@ void pruneObsoleteKeys(KConfigGroup &group)
         group.deleteEntry(oldScreenKey);
         removed = true;
     }
+    // "Start with favorites tab" (a bool) became the start tab (#222): true
+    // was the favourites (1); false, All, is the default and needs no entry.
+    const QString oldStartKey = QStringLiteral("startWithFavorites");
+    if (group.hasKey(oldStartKey)) {
+        const QString newStartKey = QStringLiteral("startTab");
+        if (!group.hasKey(newStartKey) && group.readEntry(oldStartKey, false)) {
+            group.writeEntry(newStartKey, 1);
+        }
+        group.deleteEntry(oldStartKey);
+        removed = true;
+    }
     for (const QString &key : obsolete) {
         if (group.hasKey(key)) {
             group.deleteEntry(key);

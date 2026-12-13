@@ -208,7 +208,6 @@ RowLayout {
 
     // -- Category action helpers --
 
-    function resetScroll() { tabStrip.setContentX(0) }
 
     function selectAll() {
         categorySelected("")

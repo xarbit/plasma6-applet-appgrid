@@ -90,6 +90,12 @@ public:
     // Pure helpers — testable without constructing the model.
     [[nodiscard]] static QStringList mapCategories(const QStringList &categories);
 
+    /** Each category's icon: in system mode a top-level menu folder's
+     *  .directory icon from @p folders (keyed by its caption), else the
+     *  built-in buckets' (keyed by their translated label). Empty where a
+     *  folder carries none: categoryIcon() falls back. */
+    [[nodiscard]] static QHash<QString, QString> categoryIcons(bool systemMode, const QList<MenuTree::RawFolder> &folders);
+
     [[nodiscard]] bool useSystemCategories() const;
     void setUseSystemCategories(bool enabled);
 

@@ -6,7 +6,9 @@
 #include "appgridcontroller.h"
 
 #include "appgridconstants.h"
+#include "appmodelassembly.h"
 #include "configcleanup.h"
+#include "menuscanner.h"
 #include "menutreesource.h"
 
 #include <KConfigGroup>
@@ -248,6 +250,28 @@ void AppGridController::setSearchShowsHidden(bool enabled)
 void AppGridController::setSearchDescribesByGenericName(bool enabled)
 {
     m_searchModel.setDescribeByGenericName(enabled);
+}
+
+QVariantList AppGridController::categoriesFor(bool systemMode) const
+{
+    const auto entry = [](const QString &name, const QString &icon) {
+        return QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("icon"), icon}};
+    };
+    QVariantList out;
+    if (systemMode == m_appModel.useSystemCategories()) {
+        for (const QString &name : m_appModel.categories()) {
+            out.append(entry(name, m_appModel.categoryIcon(name)));
+        }
+        return out;
+    }
+    const MenuScanner::RawScan scan = MenuScanner::scan(systemMode);
+    const QHash<QString, QString> icons = AppModel::categoryIcons(systemMode, scan.folders);
+    const QStringList categories = AppModelAssembly::assemble(scan.occurrences, systemMode).categories;
+    for (const QString &name : categories) {
+        const QString icon = icons.value(name);
+        out.append(entry(name, icon.isEmpty() ? QStringLiteral("applications-other-symbolic") : icon));
+    }
+    return out;
 }
 
 void AppGridController::setActivityScopingEnabled(bool enabled)

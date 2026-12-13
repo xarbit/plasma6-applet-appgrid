@@ -107,7 +107,9 @@ private Q_SLOTS:
             KConfig config(rc(), KConfig::SimpleConfig);
             KConfig state(staterc(), KConfig::SimpleConfig);
             QCOMPARE(general(config).readEntry("gridColumns", 0), 7);
-            QCOMPARE(general(config).readEntry("startWithFavorites", false), true);
+            // "Start with favorites" carried over as the start tab (#222).
+            QCOMPARE(general(config).readEntry("startTab", 0), 1);
+            QVERIFY(!general(config).hasKey("startWithFavorites"));
             QCOMPARE(general(config).readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("h.desktop")});
             for (const char *gone : {"recentApps", "launchCounts", "knownApps", "dimBackground", "powerButtonsMigrated"}) {
                 QVERIFY2(!general(config).hasKey(gone), gone);

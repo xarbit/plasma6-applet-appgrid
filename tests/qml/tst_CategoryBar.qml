@@ -121,7 +121,9 @@ TestCase {
         bar.selectedCategory = "Games"
         bar.scrollToSelected()
         wait(50)
-        bar.resetScroll()
+        bar.selectedCategory = ""
+        bar.scrollToSelected()
+        wait(50)
         compare(bar.hoveredTab(), "", "nothing under the pointer")
     }
 

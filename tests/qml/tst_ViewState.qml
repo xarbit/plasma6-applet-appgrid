@@ -22,6 +22,8 @@ TestCase {
             property bool showFavoritesOnly: false
             property string searchText: ""
             property int stateCalls: 0
+            property var categoryList: ["Development", "Games"]
+            function categories() { return categoryList }
             function setSearchState(text, category, favoritesOnly) {
                 searchText = text
                 filterCategory = category
@@ -157,6 +159,25 @@ TestCase {
         compare(f.state.category, "")
         compare(f.model.searchText, "")
         compare(f.model.showFavoritesOnly, true)
+    }
+
+    // The start category where the model has it, else All; every start and
+    // every choice - the same one again too - says where to go (#222).
+    function test_resetStartsOnAKnownCategory() {
+        var f = build()
+        var shown = []
+        f.state.categoryShown.connect(name => shown.push(name))
+        f.state.reset(false, "Games")
+        compare(f.state.category, "Games")
+        compare(f.model.filterCategory, "Games")
+        f.state.reset(false, "Spiele")
+        compare(f.state.category, "", "not in this mode: All")
+        f.state.reset(true, "Games")
+        compare(f.state.category, "", "the favourites win")
+        compare(f.state.favorites, true)
+        f.state.selectCategory("Games")
+        f.state.selectCategory("Games")
+        compare(shown.join(","), "Games,,,Games,Games")
     }
 
     // --- one model call per change ---

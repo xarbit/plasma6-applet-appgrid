@@ -79,6 +79,34 @@ private Q_SLOTS:
         pruneObsoleteKeys(g);
         QCOMPARE(g.readEntry(newKey, -1), 2);
     }
+
+    // "Start with favorites tab" became the start tab (#222): on was the
+    // favourites (1); off, All, is the default and needs no entry; a value
+    // already set wins.
+    void pruneObsoleteKeys_carriesTheStartTabOver()
+    {
+        const QString oldKey = QStringLiteral("startWithFavorites");
+        const QString newKey = QStringLiteral("startTab");
+        QTemporaryDir dir;
+        auto cfg = KSharedConfig::openConfig(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
+        KConfigGroup g = cfg->group(QStringLiteral("General"));
+
+        g.writeEntry(oldKey, true);
+        pruneObsoleteKeys(g);
+        QVERIFY(!g.hasKey(oldKey));
+        QCOMPARE(g.readEntry(newKey, -1), 1);
+
+        g.deleteEntry(newKey);
+        g.writeEntry(oldKey, false);
+        pruneObsoleteKeys(g);
+        QVERIFY(!g.hasKey(oldKey));
+        QVERIFY(!g.hasKey(newKey));
+
+        g.writeEntry(newKey, 2);
+        g.writeEntry(oldKey, true);
+        pruneObsoleteKeys(g);
+        QCOMPARE(g.readEntry(newKey, -1), 2);
+    }
 };
 
 QTEST_GUILESS_MAIN(TestConfigCleanup)

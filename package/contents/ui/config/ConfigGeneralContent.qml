@@ -12,6 +12,8 @@
     useDefaults() may not emit per-property NOTIFY signals.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -27,6 +29,9 @@ Kirigami.FormLayout {
     property int formFactor: 0          // PlasmaCore.Types.FormFactor
     property int location: 0            // PlasmaCore.Types.Location (icon preview frame)
     property var availableShells: []    // string list of shell paths
+    // (systemMode) -> the categories of that mode, in order, for the start
+    // category; null: none offered (#222).
+    property var categoriesFor: null
     property bool isUniversalBuild: false
     property string defaultIcon: "dev.xarbit.appgrid"
     // The launcher button's icon + text label belong to the panel plasmoid. The
@@ -136,11 +141,61 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.showCategoryBar }
         onToggled: root.configuration.showCategoryBar = checked
     }
-    QQC2.CheckBox {
-        id: startWithFavorites
-        text: i18nd("dev.xarbit.appgrid", "Start with favorites tab")
-        checked: { void root.revision; return root.configuration.startWithFavorites }
-        onToggled: root.configuration.startWithFavorites = checked
+    // The tab the launcher opens on (#222): All, the favourites, or one of the
+    // categories of the mode chosen below - KDE's menu or AppGrid's own - as
+    // they are now; a category only with the bar, the way back out of it.
+    // Stored as startTab (0 All, 1 Favorites, 2 a category) and the category.
+    // A category the mode does not have opens on All, and the box shows All.
+    QQC2.ComboBox {
+        id: startTab
+        objectName: "startTab"
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Start with:")
+        // An id no category name can take (as CategoryBar's tabs).
+        readonly property string favoritesValue: "\u0001favorites"
+        readonly property bool favorites: currentValue === favoritesValue
+        textRole: "text"
+        valueRole: "value"
+        // The tabs with the icons the category bar gives them.
+        model: [{ value: "", text: i18nd("dev.xarbit.appgrid", "All applications"), icon: "applications-all-symbolic" },
+                { value: favoritesValue, text: i18nd("dev.xarbit.appgrid", "Favorites"), icon: "bookmarks-symbolic" }].concat(
+            (showCategoryBar.checked && root.categoriesFor ? root.categoriesFor(useSystemCategories.checked) : [])
+                .map(category => ({ value: category.name, text: category.name, icon: category.icon })))
+        // The two fixed tabs, then a line, then the categories.
+        readonly property int firstCategoryRow: 2
+        delegate: QQC2.ItemDelegate {
+            id: startRow
+            required property var modelData
+            required property int index
+            readonly property bool firstCategory: startRow.index === startTab.firstCategoryRow
+            width: ListView.view ? ListView.view.width : implicitWidth
+            text: startRow.modelData.text
+            icon.name: startRow.modelData.icon
+            highlighted: startTab.highlightedIndex === startRow.index
+            topPadding: startRow.firstCategory ? separator.height + Kirigami.Units.smallSpacing * 2 : undefined
+            Kirigami.Separator {
+                id: separator
+                visible: startRow.firstCategory
+                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: Kirigami.Units.smallSpacing }
+            }
+        }
+        // The choice is read before writing: each write re-runs the
+        // currentIndex binding below, which moves currentValue (and
+        // favorites) back to what is stored until both are written - the
+        // second write then wrote that old choice, and a category picked
+        // after Favorites came out as All.
+        onActivated: {
+            const value = currentValue
+            const tab = value === favoritesValue ? 1 : value === "" ? 0 : 2
+            root.configuration.startCategory = tab === 2 ? value : ""
+            root.configuration.startTab = tab
+        }
+        // Bound once the model is there, as categoryBarDisplay below.
+        Component.onCompleted: currentIndex = Qt.binding(function() {
+            void root.revision
+            const tab = root.configuration.startTab
+            return tab === 1 ? 1
+                : tab === 2 ? Math.max(0, indexOfValue(root.configuration.startCategory)) : 0
+        })
     }
     QQC2.CheckBox {
         id: sortFavoritesAlphabetically
@@ -166,7 +221,7 @@ Kirigami.FormLayout {
     QQC2.CheckBox {
         id: showRecentApps
         text: i18nd("dev.xarbit.appgrid", "Show recently used applications")
-        enabled: sortMode.currentIndex !== AppFilterModel.MostUsed || startWithFavorites.checked
+        enabled: sortMode.currentIndex !== AppFilterModel.MostUsed || startTab.favorites
         checked: { void root.revision; return root.configuration.showRecentApps }
         onToggled: root.configuration.showRecentApps = checked
     }

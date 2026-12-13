@@ -14,6 +14,12 @@
       selection comes back when the search is cleared — the selection itself
       never changes while searching, so there is nothing to save and restore;
     - a prefix mode (t:, c:, …) pushes no search text.
+
+    categoryShown(name) says where to go each time a category is chosen or
+    the launcher starts on one (#222) - also the same one again - so every
+    view follows the same event: the folder tree roots there, By Category
+    scrolls there. The start category is checked here: one the apps model
+    does not have opens on All.
 */
 
 import QtQuick
@@ -41,6 +47,9 @@ QtObject {
 
     readonly property bool searching: searchText.length > 0 && !isPrefixMode
 
+    // A category (empty: All) was chosen or started on.
+    signal categoryShown(string name)
+
     // --- Changes ---
 
     // The favourites tab on or off; on also clears the category.
@@ -56,6 +65,7 @@ QtObject {
         favorites = false
         category = name
         _push()
+        categoryShown(name)
     }
 
     // The search the model filters with (deferred by the caller).
@@ -64,12 +74,16 @@ QtObject {
         _push()
     }
 
-    // Back to the start tab with no search.
-    function reset(startWithFavorites) {
+    // Back to the start tab with no search: the favourites, or @p startCategory
+    // where the apps model has it, else All.
+    function reset(startWithFavorites, startCategory) {
+        const start = startCategory || ""
+        const known = start !== "" && !!appsModel && appsModel.categories().indexOf(start) >= 0
         favorites = startWithFavorites
-        category = ""
+        category = !startWithFavorites && known ? start : ""
         searchText = ""
         _push()
+        categoryShown(category)
     }
 
     onCategoryFiltersChanged: _push()
