@@ -55,40 +55,23 @@ class InstallerTest(unittest.TestCase):
     def test_safe_extra_takes_only_our_files(self):
         for module in (self.install, self.uninstall):
             env = self.home / "cfg/plasma-workspace/env/appgrid-user-local.sh"
-            autostart = self.home / "cfg/autostart/dev.xarbit.appgrid.autostart.desktop"
             self.assertEqual(module.safe_extra(str(env)), env.resolve())
-            self.assertEqual(module.safe_extra(str(autostart)), autostart.resolve())
             with self.assertRaises(SystemExit):
                 module.safe_extra("/etc/passwd")
             with self.assertRaises(SystemExit):
                 module.safe_extra(str(self.home / "cfg/autostart/other.desktop"))
 
-    # --- the env script: a change asks for a new session ---
+    # --- the env script: written on every install, new only the first time ---
 
-    def test_env_script_change_is_reported(self):
-        path, changed = self.install.write_plasma_env()
-        self.assertTrue(changed, "first install")
-        self.assertIn(".local/bin", path.read_text())
+    def test_env_script_is_rewritten_and_new_once(self):
+        path, was_new = self.install.write_plasma_env()
+        self.assertTrue(was_new, "first install")
+        self.assertIn(".local/lib/qt6/plugins", path.read_text())
         self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
-        _, changed = self.install.write_plasma_env()
-        self.assertFalse(changed, "same script again")
-        path.write_text("#!/bin/sh\nexport QT_PLUGIN_PATH=$HOME/.local/lib/qt6/plugins\n")
-        _, changed = self.install.write_plasma_env()
-        self.assertTrue(changed, "an older script without PATH")
-
-    # --- autostart: installed, and left off once the user turned it off ---
-
-    def test_autostart_respects_hidden(self):
-        payload = self.home / "payload"
-        (payload / "share/appgrid").mkdir(parents=True)
-        entry = payload / "share/appgrid/dev.xarbit.appgrid.autostart.desktop"
-        entry.write_text("[Desktop Entry]\nType=Application\nExec=appgrid --daemon\n")
-        self.install.AUTOSTART_PAYLOAD = entry
-        target = self.install.write_autostart()
-        self.assertEqual(target.read_text(), entry.read_text())
-        target.write_text(target.read_text() + "Hidden=true\n")
-        self.install.write_autostart()
-        self.assertIn("Hidden=true", target.read_text())
+        path.write_text("#!/bin/sh\nexport QT_PLUGIN_PATH=/somewhere/else\n")
+        _, was_new = self.install.write_plasma_env()
+        self.assertFalse(was_new, "an upgrade")
+        self.assertIn(".local/lib/qt6/plugins", path.read_text())
 
     # --- ldd: what counts as unresolved ---
 
@@ -108,16 +91,71 @@ class InstallerTest(unittest.TestCase):
             """))
         fake.chmod(0o755)
         os.environ["PATH"] = f"{bindir}:{os.environ['PATH']}"
+        self.install.TRUSTED_LOADERS = ()  # no system loader: falls back to ldd
         payload = self.home / "files"
         (payload / "lib").mkdir(parents=True)
         for name in ("fine.so", "missing.so", "old.so", "unreadable.so"):
             (payload / "lib" / name).write_text("x")
         self.install.PAYLOAD_DIR = payload
-        missing = self.install.unresolved_dependencies()
+        missing = self.install.unresolved_dependencies(payload)
         self.assertIn("libGone.so.1", missing)
         self.assertIn("libQt6Core.so.6 (needs Qt_6.12)", missing)
         self.assertTrue(any(m.startswith("unreadable.so (ldd failed") for m in missing), missing)
         self.assertFalse(any("fine" in m for m in missing))
+
+    def test_the_system_loader_lists_not_ldd(self):
+        # ldd may run the interpreter a file names; the system loader with
+        # --list does not. It is used whenever one exists.
+        bindir = self.home / "fakeloader"
+        bindir.mkdir()
+        loader = bindir / "ld.so"
+        loader.write_text(textwrap.dedent("""\
+            #!/bin/sh
+            [ "$1" = "--list" ] || exit 9
+            echo "        libGone.so.1 => not found"
+            """))
+        loader.chmod(0o755)
+        self.install.TRUSTED_LOADERS = (str(loader),)
+        payload = self.home / "files"
+        (payload / "lib").mkdir(parents=True)
+        (payload / "lib" / "a.so").write_text("x")
+        self.install.PAYLOAD_DIR = payload
+        self.assertEqual(self.install.dependency_lister(), [str(loader), "--list"])
+        self.assertEqual(self.install.unresolved_dependencies(payload), ["libGone.so.1"])
+
+    # --- what the payload may carry in ---
+
+    def test_installed_modes_come_from_the_installer(self):
+        payload = self.home / "files"
+        (payload / "bin").mkdir(parents=True)
+        (payload / "share").mkdir()
+        tool = payload / "bin" / "appgrid"
+        tool.write_text("#!/bin/sh\n")
+        tool.chmod(0o4777)  # setuid, world-writable
+        data = payload / "share" / "x.txt"
+        data.write_text("x")
+        data.chmod(0o666)
+        self.install.PAYLOAD_DIR = payload
+        self.install.install_payload(dry_run=False)
+        prefix = self.home / ".local"
+        self.assertEqual(stat.S_IMODE((prefix / "bin/appgrid").stat().st_mode), 0o755)
+        self.assertEqual(stat.S_IMODE((prefix / "share/x.txt").stat().st_mode), 0o644)
+
+    def test_size_cap_applies_while_hashing(self):
+        import hashlib
+        pkg = self.home / "pkg"
+        (pkg / "files").mkdir(parents=True)
+        big = pkg / "files" / "big.bin"
+        big.write_bytes(b"\0" * 4096)
+        (pkg / "SHA256SUMS").write_text(f"{hashlib.sha256(big.read_bytes()).hexdigest()}  files/big.bin\n")
+        self.install.SCRIPT_DIR = pkg
+        self.install.PAYLOAD_DIR = pkg / "files"
+        self.install.SHA256SUMS_FILE = pkg / "SHA256SUMS"
+        self.install.MAX_PAYLOAD_BYTES = 1024
+        with self.assertRaises(SystemExit):
+            self.install.verify_sha256sums([pkg / "files"])
+        self.install.MAX_PAYLOAD_BYTES = 1024 * 1024
+        self.install.verify_sha256sums([pkg / "files"])  # under the cap: fine
 
     # --- versions ---
 
