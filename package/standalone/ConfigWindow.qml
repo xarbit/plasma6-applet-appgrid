@@ -188,9 +188,9 @@ Kirigami.ApplicationWindow {
     }
 
     Component.onCompleted: _syncFromLive()
-    // Re-sync when the window is (re-)shown — the same window instance is reused
-    // across opens (main.cpp caches the engine), and the launcher may have
-    // mutated the live config in between (e.g. right-click "Hide Application").
+    // Re-sync when the window is shown: SettingsWindow builds it afresh on each
+    // open, and the launcher may have mutated the live config in between (e.g.
+    // right-click "Hide Application").
     // Closed without OK (Cancel, the title bar): hide again what the Hidden
     // Apps page unhid.
     onVisibleChanged: {

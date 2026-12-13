@@ -13,7 +13,8 @@
     open/close effect (Glide/Scale/Fade) animates it, like KRunner.
 
     Models, the bridge (the controller doubles as PlasmoidBridge) and the config
-    object are injected from C++ as context properties (see src/standalone).
+    object are injected from C++ as the root's required initial properties
+    (see src/standalone/main.cpp).
 */
 
 pragma ComponentBehavior: Bound
