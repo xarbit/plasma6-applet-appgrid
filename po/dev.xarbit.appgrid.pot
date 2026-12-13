@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-13 20:37+0100\n"
+"POT-Creation-Date: 2026-12-13 20:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -98,7 +98,9 @@ msgid "Hide app grid until I start typing"
 msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:116
-msgid "Tip: press the Down arrow key to reveal the grid without typing."
+msgid ""
+"Tip: press the Down arrow key to reveal the grid without typing. The Panel "
+"widget's popup always shows the grid."
 msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:128
@@ -337,22 +339,28 @@ msgid "Vertical position:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:313
+msgid ""
+"The screen and the position apply to the launcher window; the Panel widget's "
+"popup opens at its panel."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:323
 msgid "Terminal shell:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:318
+#: package/contents/ui/config/ConfigGeneralContent.qml:328
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:345
+#: package/contents/ui/config/ConfigGeneralContent.qml:355
 msgid "Updates:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:346
+#: package/contents/ui/config/ConfigGeneralContent.qml:356
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:349
+#: package/contents/ui/config/ConfigGeneralContent.qml:359
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."

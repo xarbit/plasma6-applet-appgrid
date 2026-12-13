@@ -113,7 +113,7 @@ Kirigami.FormLayout {
         Layout.fillWidth: true
         Layout.maximumWidth: Kirigami.Units.gridUnit * 22
         text: i18nd("dev.xarbit.appgrid",
-            "Tip: press the Down arrow key to reveal the grid without typing.")
+            "Tip: press the Down arrow key to reveal the grid without typing. The Panel widget's popup always shows the grid.")
         font: Kirigami.Theme.smallFont
         opacity: 0.7
         wrapMode: Text.WordWrap

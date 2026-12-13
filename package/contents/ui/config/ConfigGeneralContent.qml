@@ -305,6 +305,16 @@ Kirigami.FormLayout {
         value: { void root.revision; return root.configuration.verticalOffset }
         onMoved: root.configuration.verticalOffset = value
     }
+    // One settings window serves every variant; these two place the launcher
+    // window only (review 2026-12-13, F13-MI).
+    QQC2.Label {
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+        text: i18nd("dev.xarbit.appgrid", "The screen and the position apply to the launcher window; the Panel widget's popup opens at its panel.")
+        wrapMode: Text.Wrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+    }
 
     Item { Kirigami.FormData.isSection: true }
 
