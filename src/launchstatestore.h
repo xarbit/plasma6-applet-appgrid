@@ -95,6 +95,13 @@ public:
      *  KConfig-only. */
     void setActivity(const QString &activityId);
 
+    /** As setActivity(), from ActivityScope: @p known false means the scope is
+     *  per-activity but which activity is not known yet. Folder edits are then
+     *  not written - the shared layout is not the activity's - and when the
+     *  activity arrives its own layout replaces them (they were made on a view
+     *  without its folders). */
+    void setScope(const QString &activityId, bool known);
+
     /** Drop [Folders][<id>] groups for activities no longer in @p activityIds
      *  (deleted in Plasma), so stale per-activity layouts don't accumulate. A
      *  no-op when @p activityIds is empty (KActivities not ready yet). */
@@ -141,6 +148,7 @@ private:
     // Current activity id; folders/layout are scoped to it. Empty = the shared
     // legacy layout (the only state single-activity users ever see).
     QString m_activity;
+    bool m_scopeKnown = true;
 
     // What this process last read from or wrote to the file, per key. save()
     // writes only the keys that differ from it: the other launcher shares the

@@ -38,6 +38,7 @@ private Q_SLOTS:
     void perActivityFolders_globalAndLocal();
     void anActivityStartsWithTheGlobalOrder();
     void pruneDropsUnknownActivityGroups();
+    void anUnknownScopeWritesNoFolders();
     void saveKeepsTheOtherProcesssChange();
     void launchesInTwoProcessesBothCount();
     void stateGoesToTheStateFile();
@@ -296,6 +297,41 @@ void TestLaunchStateStore::anActivityStartsWithTheGlobalOrder()
     LaunchStateStore store(cfg);
     store.setActivity(QStringLiteral("activity-A"));
     QCOMPARE(store.favoriteArrangement().tokens, order);
+}
+
+void TestLaunchStateStore::anUnknownScopeWritesNoFolders()
+{
+    // Per-activity folders on, the activity manager not answered yet: an edit
+    // must not land in the shared layout, and the activity's own layout wins
+    // when it arrives (review 2026-12-13, C5-DS).
+    auto cfg = freshConfig();
+    const QStringList shared{FavoritesFolderLogic::appToken(QStringLiteral("a.desktop"))};
+    const QStringList mine{FavoritesFolderLogic::appToken(QStringLiteral("m.desktop"))};
+    cfg->group(QStringLiteral("General")).writeEntry(QStringLiteral("favoriteLayout"), shared);
+    cfg->group(QStringLiteral("Folders")).group(QStringLiteral("act-A")).writeEntry(QStringLiteral("favoriteLayout"), mine);
+    ConfigSync::now(*cfg);
+
+    LaunchStateStore store(cfg);
+    store.setScope(QString(), false);
+    store.setFavoriteArrangement({{}, {FavoritesFolderLogic::appToken(QStringLiteral("edit.desktop"))}});
+    QTest::qWait(700);
+    QCOMPARE(cfg->group(QStringLiteral("General")).readEntry("favoriteLayout", QStringList()), shared);
+
+    store.setScope(QStringLiteral("act-A"), true);
+    QCOMPARE(store.favoriteArrangement().tokens, mine);
+    QTest::qWait(700);
+    QCOMPARE(cfg->group(QStringLiteral("General")).readEntry("favoriteLayout", QStringList()), shared);
+    QCOMPARE(cfg->group(QStringLiteral("Folders")).group(QStringLiteral("act-A")).readEntry("favoriteLayout", QStringList()), mine);
+
+    // Turned off before it was known: the edit was on the shared layout, and
+    // saves there.
+    LaunchStateStore off(cfg);
+    off.setScope(QString(), false);
+    const QStringList edit{FavoritesFolderLogic::appToken(QStringLiteral("e.desktop"))};
+    off.setFavoriteArrangement({{}, edit});
+    off.setScope(QString(), true);
+    QTest::qWait(700);
+    QCOMPARE(cfg->group(QStringLiteral("General")).readEntry("favoriteLayout", QStringList()), edit);
 }
 
 void TestLaunchStateStore::pruneDropsUnknownActivityGroups()

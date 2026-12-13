@@ -98,7 +98,9 @@ void AppGridController::wireLaunchState()
     // of activities removed in Plasma. It re-reads that activity's layout and
     // emits the folders/layout-changed signals the grouped-model wiring below
     // handles.
-    connect(&m_activityScope, &ActivityScope::activityChanged, &m_launchState, &LaunchStateStore::setActivity);
+    connect(&m_activityScope, &ActivityScope::activityChanged, &m_launchState, [this](const QString &activity) {
+        m_launchState.setScope(activity, m_activityScope.isSettled());
+    });
     connect(&m_activityScope, &ActivityScope::activitiesChanged, &m_launchState, &LaunchStateStore::pruneActivities);
 
     // The By Category view groups the filtered apps itself, while it is shown.

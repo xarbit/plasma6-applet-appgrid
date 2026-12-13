@@ -42,6 +42,13 @@ public:
      *  empty. */
     [[nodiscard]] QString activity() const;
 
+    /** False while scoped to the current activity but the activity manager
+     *  has not answered yet: activity() is then a placeholder, not "off". */
+    [[nodiscard]] bool isSettled() const
+    {
+        return !m_enabled || isKnown();
+    }
+
 Q_SIGNALS:
     /** The scope changed (or became known); @p activity as activity(). */
     void activityChanged(const QString &activity);

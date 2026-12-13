@@ -376,6 +376,28 @@ void LaunchStateStore::setActivity(const QString &activityId)
     }
 }
 
+void LaunchStateStore::setScope(const QString &activityId, bool known)
+{
+    if (!known) {
+        // Edits made in the scope still in force save there, then hold.
+        if (m_saveTimer->isActive()) {
+            m_saveTimer->stop();
+            save();
+        }
+        m_scopeKnown = false;
+        return;
+    }
+    // While unknown, setActivity()'s flush writes no folders (review
+    // 2026-12-13, C5-DS); the activity's layout then replaces the held edit.
+    setActivity(activityId);
+    m_scopeKnown = true;
+    // Scoping turned off before the activity was known: the held edit was
+    // made on the shared layout, which is the scope again - save it.
+    if (m_arrangement != m_savedArrangement) {
+        scheduleSave();
+    }
+}
+
 void LaunchStateStore::scheduleSave()
 {
     m_saveTimer->start();
@@ -417,7 +439,7 @@ void LaunchStateStore::save()
         }
         m_savedCounts = counts;
     }
-    if (m_arrangement != m_savedArrangement) {
+    if (m_scopeKnown && m_arrangement != m_savedArrangement) {
         saveFolders();
         m_savedArrangement = m_arrangement;
     }
