@@ -9,8 +9,11 @@
 */
 
 #include "appgridfavoritesmodel.h"
+#include "launchstatestore.h"
+#include "recentappsmodel.h"
 
 #include <KService>
+#include <KSharedConfig>
 #include <KSycoca>
 #include <PlasmaActivities/Consumer>
 #include <PlasmaActivities/Controller>
@@ -128,6 +131,38 @@ private Q_SLOTS:
         QTRY_VERIFY(other->enabled());
         QTest::qWait(200);
         QCOMPARE(other->count(), 0);
+    }
+
+    // The recents row can leave out the favourites (#233): on its option
+    // only, and following the favourites as they change.
+    void recentsCanLeaveOutTheFavorites()
+    {
+        const QString favorite = QStringLiteral("fav-a.desktop");
+        const QString other = QStringLiteral("fav-b.desktop");
+        auto favorites = makeModel();
+        QTRY_VERIFY(favorites->enabled());
+        favorites->addFavorite(favorite);
+        QTRY_VERIFY(favorites->isFavorite(favorite));
+
+        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        store.recordLaunch(favorite);
+        store.recordLaunch(other);
+        RecentAppsModel recents;
+        recents.setLaunchState(&store);
+        recents.setFavorites(favorites.get());
+        QCOMPARE(recents.rowCount(), 2); // off by default
+
+        recents.setHideFavorites(true);
+        QCOMPARE(recents.rowCount(), 1);
+        QCOMPARE(recents.storageIdAt(0), other);
+
+        favorites->removeFavorite(favorite);
+        QTRY_COMPARE(recents.rowCount(), 2); // no longer a favourite: back
+        favorites->addFavorite(favorite);
+        QTRY_COMPARE(recents.rowCount(), 1);
+
+        recents.setHideFavorites(false);
+        QCOMPARE(recents.rowCount(), 2);
     }
 
     void addingTwiceLinksOnce()

@@ -172,6 +172,10 @@
       <min>0</min>
       <max>30</max>
     </entry>
+    <entry name="hideFavoritesFromRecents" type="Bool">
+      <label>Leave the favourites out of the recently used row, so an app does not show twice (#233).</label>
+      <default>false</default>
+    </entry>
     <entry name="iconSize" type="Int">
       <label>Icon size preset (0=Small, 1=Medium, 2=Large).</label>
       <default>2</default>

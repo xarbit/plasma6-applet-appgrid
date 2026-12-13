@@ -32,6 +32,8 @@ QtObject {
         // A chosen number; 0 (as many as fit) keeps them all, and the row
         // shows what fits (RecentAppsHeader).
         limit: host.recentAppsCount
+        favorites: (host.favoritesManager && host.favoritesManager.sharedFavoritesModel) || null
+        hideFavorites: host.hideFavoriteRecents
     }
     // The DragSource of the launcher's own drags; null disables dragging.
     property var dragSource: null
@@ -43,6 +45,8 @@ QtObject {
     property int columns: 5
     // How many recents the row shows; 0: as many as fit (#216).
     property int recentAppsCount: 0
+    // Leave the favourites out of the row (#233).
+    property bool hideFavoriteRecents: false
 
     // --- What the grids ask for ---
 

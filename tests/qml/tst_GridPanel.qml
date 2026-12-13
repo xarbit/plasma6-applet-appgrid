@@ -61,6 +61,7 @@ TestCase {
         property bool hideGridWhenEmpty: false
         property int startTab: 0
         property string startCategory: ""
+        property bool hideFavoritesFromRecents: false
         property bool sortFavoritesAlphabetically: false
         property bool hideLabelsOnFavorites: false
         property var hiddenApps: []

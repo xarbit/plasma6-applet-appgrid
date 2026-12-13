@@ -240,6 +240,13 @@ Kirigami.FormLayout {
         onValueModified: root.configuration.recentAppsCount = value
     }
     QQC2.CheckBox {
+        id: hideFavoritesFromRecents
+        text: i18nd("dev.xarbit.appgrid", "Leave favorites out of recently used")
+        enabled: showRecentApps.checked && showRecentApps.enabled
+        checked: { void root.revision; return root.configuration.hideFavoritesFromRecents }
+        onToggled: root.configuration.hideFavoritesFromRecents = checked
+    }
+    QQC2.CheckBox {
         id: useSystemCategories
         text: i18nd("dev.xarbit.appgrid", "Use system categories (supports KDE Menu Editor)")
         enabled: showCategoryBar.checked

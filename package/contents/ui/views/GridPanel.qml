@@ -230,6 +230,7 @@ Item {
         cellStyle: look
         columns: config.gridColumns
         recentAppsCount: config.recentAppsCount
+        hideFavoriteRecents: config.hideFavoritesFromRecents
         onLaunchAppRequested: index => launcher.launchApp(index)
         onLaunchRequested: storageId => launcher.launchAppByStorageId(storageId)
         onBulkLaunchRequested: sids => launcher.requestBulkLaunch(sids)

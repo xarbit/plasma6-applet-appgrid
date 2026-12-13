@@ -55,6 +55,7 @@ QtObject {
     readonly property int sortMode: source.sortMode
     readonly property bool showRecentApps: source.showRecentApps
     readonly property int recentAppsCount: source.recentAppsCount || 0
+    readonly property bool hideFavoritesFromRecents: source.hideFavoritesFromRecents
     readonly property bool hideGridWhenEmpty: source.hideGridWhenEmpty
     // The start tab (#222): 0 All, 1 Favorites, 2 startCategory.
     readonly property int startTab: source.startTab || 0

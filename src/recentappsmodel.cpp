@@ -40,6 +40,36 @@ void RecentAppsModel::setLimit(int rows)
     Q_EMIT limitChanged();
 }
 
+void RecentAppsModel::setFavorites(AppGridFavoritesModel *model)
+{
+    if (m_favorites == model) {
+        return;
+    }
+    if (m_favorites) {
+        disconnect(m_favorites, nullptr, this, nullptr);
+    }
+    m_favorites = model;
+    if (m_favorites) {
+        // Any change to the favourites can change which recents show.
+        connect(m_favorites, &QAbstractItemModel::rowsInserted, this, &RecentAppsModel::refresh);
+        connect(m_favorites, &QAbstractItemModel::rowsRemoved, this, &RecentAppsModel::refresh);
+        connect(m_favorites, &QAbstractItemModel::modelReset, this, &RecentAppsModel::refresh);
+        connect(m_favorites, &QAbstractItemModel::dataChanged, this, &RecentAppsModel::refresh);
+    }
+    refresh();
+    Q_EMIT favoritesChanged();
+}
+
+void RecentAppsModel::setHideFavorites(bool hide)
+{
+    if (m_hideFavorites == hide) {
+        return;
+    }
+    m_hideFavorites = hide;
+    refresh();
+    Q_EMIT hideFavoritesChanged();
+}
+
 void RecentAppsModel::appsChanged()
 {
     AppIdsModel::appsChanged();
@@ -55,11 +85,12 @@ void RecentAppsModel::refresh()
     QStringList shown;
     if (m_state) {
         const QStringList hidden = m_state->hiddenApps();
+        const AppGridFavoritesModel *leftOut = m_hideFavorites ? m_favorites.data() : nullptr;
         for (const QString &id : m_state->recentApps()) {
             if (m_limit > 0 && shown.size() >= m_limit) {
                 break;
             }
-            if (!hidden.contains(id) && !fields().fields(id).name.isEmpty()) {
+            if (!hidden.contains(id) && !fields().fields(id).name.isEmpty() && !(leftOut && leftOut->isFavorite(id))) {
                 shown.append(id);
             }
         }
