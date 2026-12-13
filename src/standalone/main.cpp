@@ -217,7 +217,6 @@ int main(int argc, char *argv[])
         qCWarning(APPGRID) << "failed to load standalone entry QML:" << component.errorString();
         return 1;
     }
-    standalone.releaseRequests();
 
     // Settings window, in its own engine (see SettingsWindow). Declared after the
     // QApplication so it is torn down before it — a clean QQC2 window teardown.
@@ -234,6 +233,11 @@ int main(int argc, char *argv[])
     QObject::connect(&standalone, &AppGridStandalone::openSettingsRequested, &app, [&settings]() {
         settings.show();
     });
+    // Only now play the calls that arrived while starting: everything that
+    // answers them is connected. Released before these connects, a cold-start
+    // "Configure AppGrid…" (the call that activated the daemon) was emitted
+    // to no one and the settings never opened (review 2026-12-13, D1-DS).
+    standalone.releaseRequests();
 
     // Launched as "appgrid --configure" (plasmoid, daemon not yet running): open
     // the settings window now. The launcher itself stayed hidden (appGridAutoShow).
