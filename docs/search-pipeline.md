@@ -62,13 +62,14 @@ plugins before re-ranking — and the app-specific heuristics this document
 covers (tiered relevance, word-boundary discrimination, mime-default boost,
 inviolate tier endpoints).
 
-KActivities is treated the same way. We do not maintain our own usage
-database alongside the system one — instead AppGrid broadcasts every launch
-via `KActivities::ResourceInstance::notifyAccessed` (so Kickoff / KRunner /
-others see AppGrid as a contributing launcher), and the search frecency
-tiebreak (on by default) reads back the system-wide ranking through
-`KActivities::Stats::ResultModel`. One source of truth, shared with every
-other Plasma launcher.
+KActivities is used for ranking, not for everything. AppGrid broadcasts
+every launch via `KActivities::ResourceInstance::notifyAccessed` (so
+Kickoff / KRunner / others see AppGrid as a contributing launcher), and the
+search frecency tiebreak (on by default) reads back the system-wide ranking
+through `KActivities::Stats::ResultModel`. The **Recently Used** row and the
+**Most Used** sort, though, come from AppGrid's own history - the recents
+and launch counts `LaunchStateStore` keeps in `$XDG_STATE_HOME/appgridstaterc`
+- so they list launches made in AppGrid, not those from KRunner or Kickoff.
 
 ## AppFilterModel — filter step
 
