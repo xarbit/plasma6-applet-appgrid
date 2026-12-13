@@ -19,17 +19,6 @@ namespace
 const QLatin1String kAppPrefix("app:");
 const QLatin1String kFolderPrefix("folder:");
 
-// Index of the folder with @p id, or -1.
-int folderIndex(const QList<Folder> &folders, const QString &id)
-{
-    for (int i = 0; i < folders.size(); ++i) {
-        if (folders.at(i).id == id) {
-            return i;
-        }
-    }
-    return -1;
-}
-
 // Members deduplicated, preserving first-seen order.
 QStringList dedupMembers(const QStringList &members)
 {
@@ -43,6 +32,16 @@ QStringList dedupMembers(const QStringList &members)
     }
     return out;
 }
+}
+
+int folderIndex(const Layout &layout, const QString &id)
+{
+    for (int i = 0; i < layout.folders.size(); ++i) {
+        if (layout.folders.at(i).id == id) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 QString appToken(const QString &storageId)
@@ -146,7 +145,7 @@ Layout materialize(const Layout &in, const QStringList &favourites)
 Layout createFolder(const Layout &in, const QString &id, const QStringList &members, const QString &name)
 {
     Layout base = normalize(in);
-    if (id.isEmpty() || folderIndex(base.folders, id) >= 0) {
+    if (id.isEmpty() || folderIndex(base, id) >= 0) {
         return base;
     }
     const QStringList unique = dedupMembers(members);
@@ -181,7 +180,7 @@ Layout createFolder(const Layout &in, const QString &id, const QStringList &memb
 Layout dissolveFolder(const Layout &in, const QString &folderId)
 {
     Layout base = normalize(in);
-    const int target = folderIndex(base.folders, folderId);
+    const int target = folderIndex(base, folderId);
     if (target < 0) {
         return base;
     }
@@ -207,7 +206,7 @@ Layout dissolveFolder(const Layout &in, const QString &folderId)
 Layout addToFolder(const Layout &in, const QString &folderId, const QString &sid)
 {
     Layout out = normalize(in);
-    const int target = folderIndex(out.folders, folderId);
+    const int target = folderIndex(out, folderId);
     if (target < 0 || sid.isEmpty()) {
         return out;
     }
@@ -222,7 +221,7 @@ Layout addToFolder(const Layout &in, const QString &folderId, const QString &sid
 Layout removeFromFolder(const Layout &in, const QString &folderId, const QString &sid)
 {
     Layout out = normalize(in);
-    const int target = folderIndex(out.folders, folderId);
+    const int target = folderIndex(out, folderId);
     if (target < 0 || !out.folders.at(target).members.contains(sid)) {
         return out;
     }
@@ -245,7 +244,7 @@ Layout removeApp(const Layout &in, const QString &sid)
 Layout renameFolder(const Layout &in, const QString &folderId, const QString &name)
 {
     Layout out = normalize(in);
-    const int target = folderIndex(out.folders, folderId);
+    const int target = folderIndex(out, folderId);
     if (target >= 0) {
         out.folders[target].name = name;
     }
@@ -255,7 +254,7 @@ Layout renameFolder(const Layout &in, const QString &folderId, const QString &na
 Layout setFolderGlobal(const Layout &in, const QString &folderId, bool global)
 {
     Layout out = normalize(in);
-    const int target = folderIndex(out.folders, folderId);
+    const int target = folderIndex(out, folderId);
     if (target >= 0) {
         out.folders[target].global = global;
     }
@@ -275,7 +274,7 @@ Layout moveToken(const Layout &in, int from, int to)
 Layout moveMember(const Layout &in, const QString &folderId, int from, int to)
 {
     Layout out = normalize(in);
-    const int target = folderIndex(out.folders, folderId);
+    const int target = folderIndex(out, folderId);
     if (target < 0) {
         return out;
     }

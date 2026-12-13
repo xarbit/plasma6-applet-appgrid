@@ -344,16 +344,6 @@ bool FavoritesGroupedModel::isShown(const QString &sid) const
     return !m_favoritesKnown || m_favoriteSet.contains(sid) || m_pending.contains(sid);
 }
 
-int FavoritesGroupedModel::folderIndex(const Layout &arrangement, const QString &folderId)
-{
-    for (int i = 0; i < arrangement.folders.size(); ++i) {
-        if (arrangement.folders.at(i).id == folderId) {
-            return i;
-        }
-    }
-    return -1;
-}
-
 AbstractGroupedModel::Row FavoritesGroupedModel::appRow(const QString &sid)
 {
     Row row;

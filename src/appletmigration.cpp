@@ -8,10 +8,13 @@
 
 #include "appgridfiles.h"
 #include "configcleanup.h"
+#include "keyvaluelist.h"
 
 #include <KConfig>
 #include <KConfigGroup>
 #include <QHash>
+
+#include <optional>
 
 namespace AppletMigration
 {
@@ -36,13 +39,13 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
     const QString countsKey = QStringLiteral("launchCounts");
     KConfigGroup counts = state.group(QStringLiteral("LaunchCounts"));
     if (counts.keyList().isEmpty()) {
-        const QStringList list = appletGeneral.readEntry(countsKey, QStringList());
-        for (const QString &pair : list) {
-            const qsizetype eq = pair.lastIndexOf(QLatin1Char('='));
-            const int n = eq > 0 ? pair.mid(eq + 1).toInt() : 0;
-            if (n > 0) {
-                counts.writeEntry(pair.left(eq), n, flags);
-            }
+        // The one parser of the format (review 2026-12-13, C8-GLM).
+        const auto parsed = KeyValueList::fromList<QHash<QString, int>>(appletGeneral.readEntry(countsKey, QStringList()), [](const QString &value) {
+            const int n = value.toInt();
+            return n > 0 ? std::optional<int>(n) : std::nullopt;
+        });
+        for (auto it = parsed.cbegin(); it != parsed.cend(); ++it) {
+            counts.writeEntry(it.key(), it.value(), flags);
         }
     }
     const auto entries = appletGeneral.entryMap();

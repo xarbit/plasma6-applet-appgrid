@@ -48,6 +48,9 @@ struct Layout {
     }
 };
 
+/** Index of the folder with @p id in @p layout, or -1. */
+[[nodiscard]] int folderIndex(const Layout &layout, const QString &id);
+
 // Token helpers.
 [[nodiscard]] QString appToken(const QString &storageId);
 [[nodiscard]] QString folderToken(const QString &folderId);
