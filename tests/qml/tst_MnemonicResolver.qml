@@ -96,12 +96,12 @@ TestCase {
     function test_eachLetterAssignedOnceAcrossLargeList() {
         // 26 single-letter names, each gets exactly the letter it carries.
         var names = []
-        for (var i = 0; i < 26; ++i)
+        for (let i = 0; i < 26; ++i)
             names.push(String.fromCharCode(65 + i))
         var r = resolver(names)
         compare(Object.keys(r.map).length, 26)
-        for (var j = 0; j < 26; ++j) {
-            var letter = String.fromCharCode(65 + j)
+        for (let j = 0; j < 26; ++j) {
+            let letter = String.fromCharCode(65 + j)
             compare(r.map[letter], letter)
         }
     }
@@ -172,7 +172,7 @@ TestCase {
         const keysA = Object.keys(a.map).sort()
         const keysB = Object.keys(b.map).sort()
         compare(keysA, keysB)
-        for (var k = 0; k < keysA.length; ++k)
+        for (let k = 0; k < keysA.length; ++k)
             compare(a.map[keysA[k]], b.map[keysA[k]])
     }
 

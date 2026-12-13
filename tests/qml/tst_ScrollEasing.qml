@@ -93,7 +93,7 @@ TestCase {
         // delta must be >= the previous (strictly > except for ties
         // at saturation).
         var last = -1
-        for (var step = 0; step <= 10; ++step) {
+        for (let step = 0; step <= 10; ++step) {
             const y = edge - (edge * step / 10)
             const d = ScrollEasing.deltaPerTick(true, y, edge, viewH,
                                                  minPx, maxPx)

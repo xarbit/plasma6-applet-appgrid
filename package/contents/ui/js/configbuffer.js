@@ -17,7 +17,8 @@
 .pragma library
 
 function _eq(a, b) { return JSON.stringify(a) === JSON.stringify(b) }
-function _clone(v) { return JSON.parse(JSON.stringify(v)) }
+// undefined has no JSON form (a SyntaxError on the way back): it is null here.
+function _clone(v) { return v === undefined ? null : JSON.parse(JSON.stringify(v)) }
 
 // Deep (value) copy of each key off `src`, detaching the list-valued ones
 // (hiddenApps, headerActions) so the snapshot doesn't alias the source object.

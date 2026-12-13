@@ -59,6 +59,17 @@ TestCase {
 
     // --- serialize: drops empty-command rows, round-trips the rest ---
 
+    // An entry without an id before one with the explicit id "custom-1": the
+    // minted id is another, so neither is dropped on the next load (E11-GLM).
+    function test_serializeMintsNoIdGivenLater() {
+        var out = CHA.serialize([
+            { label: "first", command: "a" },
+            { id: "custom-1", label: "second", command: "b" }
+        ])
+        verify(out[0].id !== "custom-1", out[0].id)
+        compare(CHA.parse(out).length, 2)
+    }
+
     function test_serializeDropsEmptyCommand() {
         var entries = [
             { id: "a", label: "L", icon: "i", command: "run", runInTerminal: true, placement: "bar" },

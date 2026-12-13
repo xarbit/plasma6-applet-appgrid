@@ -65,10 +65,10 @@ TestCase {
         var button = null
         var queue = [strip]
         while (queue.length > 0 && !button) {
-            var it = queue.shift()
+            let it = queue.shift()
             if (it !== strip && it.hasOwnProperty("bar") && typeof it.contextMenuRequested === "function")
                 button = it
-            for (var i = 0; i < it.children.length; ++i)
+            for (let i = 0; i < it.children.length; ++i)
                 queue.push(it.children[i])
         }
         verify(button, "no category tab button")

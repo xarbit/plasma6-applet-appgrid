@@ -244,7 +244,7 @@ TestCase {
         s.toggleAt(2)                  // anchor = 2
         var cursor = 2
         // Walk three steps forward with Shift held.
-        for (var i = 0; i < 3; ++i) {
+        for (let i = 0; i < 3; ++i) {
             s.extendOrMove({ modifiers: Qt.ShiftModifier },
                            function() { cursor++ },
                            function() { return cursor })

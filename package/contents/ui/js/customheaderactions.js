@@ -64,7 +64,10 @@ function serialize(entries) {
         if (!command)
             continue;
         out.push({
-            id: e.id ? String(e.id) : makeId(_idsOf(out)),
+            // Clear of the ids already out and of every explicit one still to
+            // come: "custom-1" minted here and given later would collide, and
+            // parse() keeps the first (review 2026-12-13, E11-GLM).
+            id: e.id ? String(e.id) : makeId(_idsOf(out).concat(_idsOf(list).filter(Boolean))),
             label: e.label ? String(e.label).trim() : "",
             icon: e.icon ? String(e.icon).trim() : DEFAULT_ICON,
             command: command,

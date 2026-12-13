@@ -24,6 +24,13 @@ TestCase {
     function _json(v) { return JSON.stringify(v) }
 
     // sync copies live -> buffer and returns a baseline equal to live.
+    // A key whose live value is undefined baselines as null, not a throw
+    // (E12-GLM).
+    function test_snapshotOfUndefinedIsNull() {
+        var baseline = ConfigBuffer.syncFromLive(({}), ({ missing: undefined }), ["missing"])
+        compare(baseline.missing, null)
+    }
+
     function test_syncCopiesAndBaselines() {
         var live = _live(), buffer = ({})
         var baseline = ConfigBuffer.syncFromLive(buffer, live, keys)

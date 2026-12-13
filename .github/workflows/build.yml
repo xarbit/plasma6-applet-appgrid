@@ -237,6 +237,8 @@ jobs:
           cp -r package/contents/ui "$d"
           cp package/standalone/*.qml "$d"/
           find "$d" -name "*.qml" -print0 | xargs -0 $qmllint
+          # The QML tests too, in place: they import the sources by path.
+          (cd tests/qml && $qmllint -I ../../build/qml *.qml)
 
       - name: Lint PKGBUILD
         run: namcap PKGBUILD

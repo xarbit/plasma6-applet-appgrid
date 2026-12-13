@@ -90,10 +90,10 @@ QtObject {
 
     function tab() { _flush(); _step(1, true) }
 
-    function pageUp() { _flush(); if (resultsShown) results.pageUp() }
-    function pageDown() { _flush(); if (resultsShown) results.pageDown() }
-    function home() { _flush(); if (resultsShown) results.goHome() }
-    function end() { _flush(); if (resultsShown) results.goEnd() }
+    function pageUp() { _flush(); if (resultsShown && results) results.pageUp() }
+    function pageDown() { _flush(); if (resultsShown && results) results.pageDown() }
+    function home() { _flush(); if (resultsShown && results) results.goHome() }
+    function end() { _flush(); if (resultsShown && results) results.goEnd() }
 
     // Alt+1..9 launches that search result.
     function altNumber(number) {

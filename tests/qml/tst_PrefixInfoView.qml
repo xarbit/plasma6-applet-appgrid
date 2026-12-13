@@ -41,13 +41,13 @@ TestCase {
     function findButton(item) {
         if (item.hasOwnProperty("answer") && item.hasOwnProperty("checked"))
             return item
-        for (var i = 0; i < item.children.length; ++i) {
-            var found = findButton(item.children[i])
+        for (let i = 0; i < item.children.length; ++i) {
+            let found = findButton(item.children[i])
             if (found)
                 return found
         }
         if (item.contentItem && item.contentItem !== item) {
-            var inContent = findButton(item.contentItem)
+            let inContent = findButton(item.contentItem)
             if (inContent)
                 return inContent
         }

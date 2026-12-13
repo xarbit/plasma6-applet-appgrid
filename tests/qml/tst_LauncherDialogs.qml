@@ -38,7 +38,7 @@ TestCase {
 
     // The dialogs are popups, held in the item's data, not its children.
     function dialog(d, name) {
-        for (var i = 0; i < d.data.length; ++i) {
+        for (let i = 0; i < d.data.length; ++i) {
             if (d.data[i].objectName === name)
                 return d.data[i]
         }

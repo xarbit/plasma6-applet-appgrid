@@ -104,7 +104,7 @@ TestCase {
     function test_newQueryResetsTheHoverGate() {
         var list = make()
         var gate = null
-        for (var i = 0; i < list.data.length; ++i) {
+        for (let i = 0; i < list.data.length; ++i) {
             if (list.data[i].allows !== undefined)
                 gate = list.data[i]
         }

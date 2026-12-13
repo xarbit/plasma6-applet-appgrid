@@ -26,7 +26,7 @@ TestCase {
         verify(c.status === Component.Ready, "load error: " + c.errorString())
         var p = { active: true, appsModel: appsStub, recentApps: appsStub, recentCount: 2, itemCount: 3,
                   gridSidAt: function(i) { return ["g0", "g1", "g2"][i] || "" } }
-        for (var k in props || {}) p[k] = props[k]
+        for (let k in props || {}) p[k] = props[k]
         return createTemporaryObject(c, null, p)
     }
 

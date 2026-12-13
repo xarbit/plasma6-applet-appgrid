@@ -18,7 +18,9 @@ TestCase {
         id: viewStateComponent
         QtObject {
             property var applied: []
-            function setSearchText(text) { applied.push(text) }
+            // The view state's own copy, which ViewState.reset() clears.
+            property string searchText: ""
+            function setSearchText(text) { applied.push(text); searchText = text }
         }
     }
     Component {
@@ -55,6 +57,7 @@ TestCase {
         compare(s.viewState.applied, ["kate"])
         wait(20)
         compare(s.viewState.applied, ["kate"])
+        s.viewState.searchText = "" // a reset behind the pipeline's back (E8-GLM)
         s.flush()
         compare(s.viewState.applied, ["kate"])
     }

@@ -195,6 +195,9 @@ if(Qt6QuickTest_FOUND)
     target_compile_definitions(tst_qml PRIVATE
         QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
     add_test(NAME tst_qml COMMAND tst_qml)
+    # Headless wherever ctest runs (review 2026-12-13, E10-GLM); the language
+    # is pinned for every test below.
+    set_tests_properties(tst_qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     # A cell's gestures under real window input (QTest through the window
     # system), which the QML TestCase's mouse helpers do not reproduce.

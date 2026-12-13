@@ -16,34 +16,34 @@ TestCase {
     name: "RecentsRow"
 
     // The favourites tab with "Start with favorites": the row shows.
-    function state(overrides) {
+    function rowState(overrides) {
         return Object.assign({ enabled: true, searching: false, filtered: false, recentCount: 3,
                                insideFolder: false, startWithFavorites: true, favoritesActive: true,
                                mostUsed: false }, overrides || {})
     }
 
     function test_withTheFavourites() {
-        verify(RecentsRow.shown(state()))
-        verify(!RecentsRow.shown(state({ favoritesActive: false })), "not with All")
-        verify(RecentsRow.shown(state({ mostUsed: true })), "any sort order")
+        verify(RecentsRow.shown(rowState()))
+        verify(!RecentsRow.shown(rowState({ favoritesActive: false })), "not with All")
+        verify(RecentsRow.shown(rowState({ mostUsed: true })), "any sort order")
     }
 
     function test_withAll() {
         const all = { startWithFavorites: false, favoritesActive: false }
-        verify(RecentsRow.shown(state(all)))
-        verify(!RecentsRow.shown(state(Object.assign({}, all, { mostUsed: true }))), "Most used has them on top")
-        verify(!RecentsRow.shown(state(Object.assign({}, all, { favoritesActive: true }))), "not in Favorites")
+        verify(RecentsRow.shown(rowState(all)))
+        verify(!RecentsRow.shown(rowState(Object.assign({}, all, { mostUsed: true }))), "Most used has them on top")
+        verify(!RecentsRow.shown(rowState(Object.assign({}, all, { favoritesActive: true }))), "not in Favorites")
     }
 
     function test_neverInsideAFolder() {
-        verify(!RecentsRow.shown(state({ insideFolder: true })))
-        verify(!RecentsRow.shown(state({ startWithFavorites: false, favoritesActive: false, insideFolder: true })))
+        verify(!RecentsRow.shown(rowState({ insideFolder: true })))
+        verify(!RecentsRow.shown(rowState({ startWithFavorites: false, favoritesActive: false, insideFolder: true })))
     }
 
     function test_neverWhileSearchingFilteredDisabledOrEmpty() {
-        verify(!RecentsRow.shown(state({ searching: true })))
-        verify(!RecentsRow.shown(state({ filtered: true })))
-        verify(!RecentsRow.shown(state({ enabled: false })))
-        verify(!RecentsRow.shown(state({ recentCount: 0 })))
+        verify(!RecentsRow.shown(rowState({ searching: true })))
+        verify(!RecentsRow.shown(rowState({ filtered: true })))
+        verify(!RecentsRow.shown(rowState({ enabled: false })))
+        verify(!RecentsRow.shown(rowState({ recentCount: 0 })))
     }
 }

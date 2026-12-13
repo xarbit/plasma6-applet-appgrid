@@ -38,7 +38,7 @@ TestCase {
     function test_loadsAndShowsTheFileBrowser() {
         var v = make("files", "/")
         var browser = null
-        for (var i = 0; i < v.children.length; ++i) {
+        for (let i = 0; i < v.children.length; ++i) {
             if (v.children[i].hasOwnProperty("files"))
                 browser = v.children[i]
         }
