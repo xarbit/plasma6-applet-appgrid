@@ -49,21 +49,34 @@ void UnifiedSearchModel::connectSourceSignals(QAbstractItemModel *model)
 
 void UnifiedSearchModel::setAppModel(AppFilterModel *model)
 {
+    // Replace, not stack, the old source's connections (the same model set
+    // again is reconnected once).
+    if (m_appModel) {
+        disconnect(m_appModel, nullptr, this, nullptr);
+    }
     beginResetModel();
     m_appModel = model;
     m_appCount = model ? model->rowCount() : 0;
     endResetModel();
     Q_EMIT resultCountsChanged();
-    connectSourceSignals(model);
+    if (model) {
+        connectSourceSignals(model);
+    }
 }
 
 void UnifiedSearchModel::setRunnerModel(RunnerFilterModel *model)
 {
+    if (m_runnerModel) {
+        disconnect(m_runnerModel, nullptr, this, nullptr);
+    }
     beginResetModel();
     m_runnerModel = model;
     m_runnerCount = model ? model->rowCount() : 0;
     endResetModel();
     Q_EMIT resultCountsChanged();
+    if (!model) {
+        return;
+    }
     connectSourceSignals(model);
 
     const auto roles = model->roleNames();

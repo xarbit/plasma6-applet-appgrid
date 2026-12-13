@@ -7,6 +7,7 @@
     and that the file, not the name, decides.
 */
 
+#include <QSignalSpy>
 #include <QTest>
 #include <QUrl>
 
@@ -75,6 +76,7 @@ private Q_SLOTS:
     void hidesHiddenRunnerRowByDesktopId();
     void keepsHiddenRunnerRowWhenSearchShowsHidden();
     void keepsNonAppRowNamedLikeAnApp();
+    void swappingTheAppModelLeavesTheOldOne();
 
 private:
     StubAppModel m_appSource;
@@ -96,6 +98,7 @@ private:
 
 void TestRunnerFilter::init()
 {
+    m_appFilter.setHiddenApps({});
     m_appSource.setApps({});
     m_appFilter.setSourceModel(&m_appSource);
     m_runnerSource.setRows({});
@@ -216,6 +219,33 @@ void TestRunnerFilter::keepsNonAppRowNamedLikeAnApp()
     });
 
     QCOMPARE(m_runnerFilter.rowCount(), 2);
+}
+
+// A new app model replaces the old one: the dedup follows the new model,
+// and a change in the old one no longer reaches the filter.
+void TestRunnerFilter::swappingTheAppModelLeavesTheOldOne()
+{
+    m_appSource.setApps({
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
+    });
+    setRunnerApps({QStringLiteral("Firefox")});
+    QCOMPARE(m_runnerFilter.rowCount(), 0);
+
+    StubAppModel otherSource;
+    AppFilterModel other;
+    other.setSourceModel(&otherSource);
+    m_runnerFilter.setAppModel(&other);
+    QCOMPARE(m_runnerFilter.rowCount(), 1); // nothing visible in the new one
+
+    QSignalSpy refiltered(&m_runnerFilter, &QAbstractItemModel::rowsRemoved);
+    m_appSource.setApps({
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate.desktop"), {}, {}, {}},
+    });
+    QCOMPARE(m_runnerFilter.rowCount(), 1);
+    QCOMPARE(refiltered.count(), 0);
+
+    m_runnerFilter.setAppModel(&m_appFilter); // back, for the next test
 }
 
 QTEST_MAIN(TestRunnerFilter)
