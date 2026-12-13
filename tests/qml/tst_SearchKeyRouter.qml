@@ -35,7 +35,7 @@ TestCase {
     QtObject {
         id: filesStub
         function activateFileCurrent() { testCase.calls.push("openFile") }
-        function focusFileList() { testCase.calls.push("focusFiles") }
+        function focusContent() { testCase.calls.push("focusContent"); return true }
     }
 
     Component {
@@ -97,11 +97,13 @@ TestCase {
         r.prefixMode = "files"
         r.accept()
         r.moveDown()
-        compare(calls.join(","), "openFile,focusFiles")
+        compare(calls.join(","), "openFile,focusContent")
+        // h:, i:, ?: Enter and Down go into the page (review 2026-12-13,
+        // F1-05; they took no keys).
         r.prefixMode = "help"
         r.accept()
         r.moveDown()
-        compare(calls.length, 2, "other prefix views keep their own keys")
+        compare(calls.join(","), "openFile,focusContent,focusContent,focusContent")
     }
 
     // Each key first flushes the search still pending, then routes on its

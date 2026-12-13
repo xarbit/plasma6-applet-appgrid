@@ -12,6 +12,7 @@ import org.kde.plasma.components as PlasmaComponents
 import dev.xarbit.appgrid.models
 
 import "../js/constants.js" as Const
+import "../js/gridnav.js" as GridNav
 
 ColumnLayout {
     id: hiddenView
@@ -19,6 +20,18 @@ ColumnLayout {
     // The controller's LaunchStateStore. The list follows it live, also when
     // another launcher hides or unhides an app.
     required property var launchState
+    // The search field, where typing and Up at the top go back to.
+    property Item searchField: null
+
+    // The keyboard's way in (review 2026-12-13, F1-05): the list, on its
+    // first app; Return unhides the current one.
+    function focusList() {
+        if (hiddenApps.empty)
+            return
+        if (hiddenList.currentIndex < 0)
+            hiddenList.currentIndex = 0
+        hiddenList.forceActiveFocus()
+    }
 
     HiddenAppsModel {
         id: hiddenApps
@@ -90,15 +103,31 @@ ColumnLayout {
 
         ListView {
             id: hiddenList
+            objectName: "hiddenList"
             // Touch flick tuning shared with the app grids (#234).
             maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
             flickDeceleration: Const.FLICK_DECELERATION
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: hiddenApps
+            keyNavigationEnabled: true
+            Keys.onReturnPressed: _unhideCurrent()
+            Keys.onEnterPressed: _unhideCurrent()
+            Keys.onUpPressed: function(event) {
+                if (currentIndex <= 0 && hiddenView.searchField)
+                    hiddenView.searchField.forceActiveFocus()
+                else
+                    decrementCurrentIndex()
+            }
+            Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, hiddenView.searchField)
+            function _unhideCurrent() {
+                if (currentItem)
+                    hiddenApps.unhide(currentItem.storageId)
+            }
 
             delegate: PlasmaComponents.ItemDelegate {
                 id: hiddenDelegate
+                highlighted: ListView.isCurrentItem && hiddenList.activeFocus
                 width: hiddenList.width
                 height: Kirigami.Units.iconSizes.medium + Kirigami.Units.smallSpacing * 2
                 required property string storageId

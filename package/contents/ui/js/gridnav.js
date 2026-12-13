@@ -129,3 +129,22 @@ function typedText(text, modifiers) {
     return c < 0x20 || c === 0x7f ? "" : text
 }
 
+
+// A key in a list that hands typing back to the search field (the prefix
+// views): Backspace deletes there, a typed character goes on there; focus
+// moves with it. True when the key was used.
+function typeIntoField(event, field) {
+    if (!field)
+        return false
+    if (event.key === Qt.Key_Backspace) {
+        field.forceActiveFocus()
+        field.text = field.text.slice(0, -1)
+        return true
+    }
+    const typed = typedText(event.text, event.modifiers)
+    if (typed.length === 0)
+        return false
+    field.forceActiveFocus()
+    field.insert(field.cursorPosition, typed)
+    return true
+}

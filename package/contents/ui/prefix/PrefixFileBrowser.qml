@@ -77,19 +77,9 @@ PlasmaComponents.ScrollView {
 
         Keys.onReturnPressed: activateCurrent()
         Keys.onEnterPressed: activateCurrent()
-        Keys.onPressed: function(event) {
-            if (event.key === Qt.Key_Backspace && fileBrowser.searchField) {
-                fileBrowser.searchField.forceActiveFocus()
-                fileBrowser.searchField.text = fileBrowser.searchField.text.slice(0, -1)
-                event.accepted = true
-            } else if (fileBrowser.searchField && GridNav.typedText(event.text, event.modifiers).length > 0) {
-                // Shift types too: "F" narrows the list like "f" (it was dropped).
-                fileBrowser.searchField.forceActiveFocus()
-                fileBrowser.searchField.insert(fileBrowser.searchField.cursorPosition,
-                                               GridNav.typedText(event.text, event.modifiers))
-                event.accepted = true
-            }
-        }
+        // Typing goes back to the field (Shift types too: "F" narrows the
+        // list like "f").
+        Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, fileBrowser.searchField)
 
         function activateCurrent() {
             if (currentIndex < 0 || currentIndex >= fileModel.count)

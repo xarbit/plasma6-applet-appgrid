@@ -35,10 +35,24 @@ Item {
 
     function focusFileList() { fileBrowser.focusList() }
     function activateFileCurrent() { fileBrowser.activateCurrent() }
+    // Down (or Enter) from the search field into the shown mode's content:
+    // the file list, the hidden-apps list, the info page's copy button, the
+    // help page (review 2026-12-13, F1-05). False when the mode has none.
+    function focusContent() {
+        switch (prefixView.mode) {
+        case PrefixModes.FILES: fileBrowser.focusList(); return true
+        case PrefixModes.HIDDEN: hiddenView.focusList(); return true
+        case PrefixModes.INFO: if (infoLoader.item) infoLoader.item.focusFirst(); return true
+        case PrefixModes.HELP: helpView.forceActiveFocus(); return true
+        }
+        return false
+    }
 
     // -- Help --
     Prefix.PrefixHelpView {
+        id: helpView
         anchors.fill: parent
+        returnFocusTo: prefixView.searchField
         visible: prefixView.mode === PrefixModes.HELP
         showScrollbars: prefixView.showScrollbars
     }
@@ -55,9 +69,11 @@ Item {
     // os-release once when built, which must stay off the other prefixes and
     // the launcher's open path (#200).
     Loader {
+        id: infoLoader
         anchors.fill: parent
         active: prefixView.mode === PrefixModes.INFO
         sourceComponent: Prefix.PrefixInfoView {
+            returnFocusTo: prefixView.searchField
             showScrollbars: prefixView.showScrollbars
             sysInfoProvider: prefixView.sysInfoProvider
             updateChecker: prefixView.updateChecker
@@ -66,7 +82,9 @@ Item {
 
     // -- Hidden apps --
     Prefix.PrefixHiddenView {
+        id: hiddenView
         anchors.fill: parent
+        searchField: prefixView.searchField
         visible: prefixView.mode === PrefixModes.HIDDEN
         launchState: prefixView.launchState
     }

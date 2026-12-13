@@ -13,6 +13,7 @@ import org.kde.plasma.components as PlasmaComponents
 import "../widgets"
 import "../js/sysinfoformat.js" as SysInfoFormat
 import "../js/richtext.js" as RichText
+import "../js/gridnav.js" as GridNav
 
 ScrollableColumn {
     id: infoView
@@ -141,9 +142,17 @@ ScrollableColumn {
         }
     }
 
+    // The keyboard's way in (F1-05): the copy button, the page's purpose.
+    function focusFirst() { copyButton.forceActiveFocus(Qt.TabFocusReason) }
+
     PlasmaComponents.Button {
+        id: copyButton
         Layout.alignment: Qt.AlignHCenter
         Layout.topMargin: Kirigami.Units.largeSpacing
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
+        Keys.onUpPressed: if (infoView.returnFocusTo) infoView.returnFocusTo.forceActiveFocus()
+        Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, infoView.returnFocusTo)
         icon.name: copyTimer.running ? "dialog-ok-apply" : "edit-copy"
         text: copyTimer.running
             ? i18nd("dev.xarbit.appgrid", "Copied!")

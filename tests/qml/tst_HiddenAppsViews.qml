@@ -55,4 +55,28 @@ TestCase {
         compare(memoryLaunchState.hiddenApps.length, 0, "committed unhides stand")
         memoryLaunchState.hiddenApps = []
     }
+
+    // The h: list takes the keyboard: focusList() puts the cursor on the
+    // first app, Return unhides it, Up at the top goes back to the field
+    // (review 2026-12-13, F1-05).
+    TextInput { id: field }
+    function test_prefixListTakesTheKeyboard() {
+        memoryLaunchState.hiddenApps = ["org.kde.dolphin.desktop", "org.kde.konsole.desktop"]
+        var c = Qt.createComponent("../../package/contents/ui/prefix/PrefixHiddenView.qml")
+        verify(c.status === Component.Ready, c.errorString())
+        var view = createTemporaryObject(c, testCase.parent, { launchState: memoryLaunchState, searchField: field })
+        var list = findChild(view, "hiddenList")
+        verify(list)
+        if (list.count === 0)
+            skip("the two apps are not installed here")
+        view.focusList()
+        verify(list.activeFocus)
+        compare(list.currentIndex, 0)
+        keyClick(Qt.Key_Return)
+        compare(memoryLaunchState.hiddenApps.length, 1, "Return unhid the current app")
+        list.currentIndex = 0
+        keyClick(Qt.Key_Up)
+        verify(field.activeFocus)
+        memoryLaunchState.hiddenApps = []
+    }
 }
