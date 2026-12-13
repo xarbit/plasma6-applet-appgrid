@@ -56,6 +56,8 @@ RowLayout {
     signal moveDown()
     signal moveUp()
     signal tabPressed()
+    // Shift+Tab: into the header actions (the owner routes it).
+    signal backtabPressed()
     signal pageUp()
     signal pageDown()
     signal home()
@@ -97,6 +99,7 @@ RowLayout {
             if (!searchBar.acceptCompletion())
                 searchBar.tabPressed()
         }
+        Keys.onBacktabPressed: searchBar.backtabPressed()
 
         // Width of the already-typed text, so the ghost suffix starts exactly
         // where the real text ends.

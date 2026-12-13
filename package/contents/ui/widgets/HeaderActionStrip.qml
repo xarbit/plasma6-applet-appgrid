@@ -26,6 +26,9 @@ RowLayout {
     signal actionTriggered()
     // Emitted by the "settings" action; the host opens its settings surface.
     signal configureRequested()
+    // Keyboard focus leaves the strip (Escape, or Tab past either end): the
+    // owner puts it back in the search field.
+    signal leaveRequested()
     function closeMenus() { overflow.close() }
 
     // User-defined custom actions (#196). Raw config StringList (one JSON object
@@ -119,10 +122,52 @@ RowLayout {
     readonly property var barItems: _layout.bar
     readonly property var menuItems: _layout.menu
 
+    // The keyboard route in: Shift+Tab from the search field (review
+    // 2026-12-13, F1-03 - Tab is the field's, for completion and the results).
+    // Inside, Tab / Shift+Tab and the arrows walk the buttons.
+    function focusFirst() {
+        const buttons = _keyButtons()
+        if (buttons.length === 0)
+            return false
+        buttons[0].forceActiveFocus(Qt.BacktabFocusReason)
+        return true
+    }
+    function _keyButtons() {
+        const out = []
+        for (let i = 0; i < children.length; ++i) {
+            const c = children[i]
+            if (c.visible && c._stripKey === true)
+                out.push(c)
+        }
+        return out
+    }
+    function _keyNav(event, button) {
+        let step = 0
+        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Right)
+            step = 1
+        else if (event.key === Qt.Key_Backtab || event.key === Qt.Key_Left)
+            step = -1
+        else if (event.key === Qt.Key_Escape) {
+            event.accepted = true
+            leaveRequested()
+            return
+        } else
+            return
+        event.accepted = true
+        const buttons = _keyButtons()
+        const next = buttons.indexOf(button) + step
+        if (next < 0 || next >= buttons.length)
+            leaveRequested()
+        else
+            buttons[next].forceActiveFocus(step > 0 ? Qt.TabFocusReason : Qt.BacktabFocusReason)
+    }
+
     Repeater {
         model: actions.barItems
         delegate: PlasmaComponents.ToolButton {
             id: barButton
+            readonly property bool _stripKey: true
+            Keys.onPressed: event => actions._keyNav(event, barButton)
             required property string modelData
             readonly property bool isUpdate: modelData === "updateCheck"
 
@@ -152,6 +197,8 @@ RowLayout {
         model: actions.customBarItems
         delegate: PlasmaComponents.ToolButton {
             id: customBarButton
+            readonly property bool _stripKey: true
+            Keys.onPressed: event => actions._keyNav(event, customBarButton)
             required property var modelData
             readonly property string _label: CustomHeaderActions.displayLabel(modelData)
 
@@ -174,6 +221,8 @@ RowLayout {
 
     PlasmaComponents.ToolButton {
         id: menuButton
+        readonly property bool _stripKey: true
+        Keys.onPressed: event => actions._keyNav(event, menuButton)
         visible: actions.menuItems.length > 0 || actions.customMenuItems.length > 0
         Layout.alignment: Qt.AlignVCenter
         icon.name: actions.menuButtonIcon || HeaderActions.MENU_BUTTON_DEFAULT_ICON

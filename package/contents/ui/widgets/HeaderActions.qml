@@ -48,6 +48,11 @@ RowLayout {
     readonly property alias actionsImplicitHeight: headerActionStrip.implicitHeight
 
     function closeMenus() { headerActionStrip.closeMenus() }
+    // Keyboard focus into the strip; false when it has no button to focus.
+    function focusActions() { return !root.isSearching && headerActionStrip.focusFirst() }
+    signal actionsLeft()
+    // Whether a header button holds the keyboard focus.
+    readonly property bool actionsFocused: headerActionStrip.activeFocus
 
     spacing: Kirigami.Units.largeSpacing
 
@@ -77,6 +82,7 @@ RowLayout {
 
         HeaderActionStrip {
             id: headerActionStrip
+            onLeaveRequested: root.actionsLeft()
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             // `visible: false` (not opacity:0) so the buttons stop hit-testing —

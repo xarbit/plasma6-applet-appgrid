@@ -179,6 +179,11 @@ Item {
     // first) and also fires while the search field has focus, so the
     // shortcuts ask here. Returns true when Escape was used up.
     function consumeEscape() {
+        // In the header actions: back to the search field first (F1-03).
+        if (headerActions.actionsFocused) {
+            focusSearchField()
+            return true
+        }
         const v = activeMultiSelectView
         if (v && v.selection && v.selection.consumeEscape())
             return true
@@ -628,6 +633,7 @@ Item {
                 onMoveDown: searchKeys.moveDown()
                 onMoveUp: searchKeys.moveUp()
                 onTabPressed: searchKeys.tab()
+                onBacktabPressed: headerActions.focusActions()
                 onPageUp: searchKeys.pageUp()
                 onPageDown: searchKeys.pageDown()
                 onHome: searchKeys.home()
@@ -653,6 +659,7 @@ Item {
                 sessionActions: session
                 onActionTriggered: panel.closeRequested()
                 onConfigureRequested: panel.configureRequested()
+                onActionsLeft: panel.focusSearchField()
             }
         }
 
