@@ -88,7 +88,14 @@ void UnifiedSearchModel::onSourceChanged()
 {
     if (!m_resetPending) {
         m_resetPending = true;
-        QMetaObject::invokeMethod(this, &UnifiedSearchModel::doReset, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(this, &UnifiedSearchModel::sync, Qt::QueuedConnection);
+    }
+}
+
+void UnifiedSearchModel::sync()
+{
+    if (m_resetPending) {
+        doReset();
     }
 }
 

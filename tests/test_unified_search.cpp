@@ -89,6 +89,7 @@ private Q_SLOTS:
     void runnerActionsEmptyForOutOfRangeRow();
     void runnerActionsUnwrapsAndSkipsEmpty();
     void inPlaceRunnerUpdateIsAnnounced();
+    void aResultReadRightAfterASearchIsTheNewOne();
 
 private:
     StubAppModel m_appSource;
@@ -354,6 +355,27 @@ void TestUnifiedSearch::inPlaceRunnerUpdateIsAnnounced()
     const int last = args.at(1).value<QModelIndex>().row();
     QVERIFY2(first <= 2 && last >= 2, "covers the runner row after the two apps");
     QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::NameRole).toString(), QStringLiteral("New result"));
+}
+
+// Enter right after typing reads the top result before the queued reset has
+// run: the rows must be the new search's (port of main f29dc3f).
+void TestUnifiedSearch::aResultReadRightAfterASearchIsTheNewOne()
+{
+    m_appSource.setApps({
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate"), {}, {}, {}},
+    });
+    m_appFilter.setSearchText(QStringLiteral("firefox"));
+    QCoreApplication::processEvents();
+    QCOMPARE(m_unified.appResultCount(), 1);
+    m_appFilter.setSearchText(QStringLiteral("firefoxz"));
+    m_unified.sync();
+    QCOMPARE(m_unified.rowCount(), 0);
+    m_appFilter.setSearchText(QStringLiteral("kate"));
+    m_unified.sync();
+    QCOMPARE(m_unified.get(0).value(QStringLiteral("storageId")).toString(), QStringLiteral("kate"));
+    m_appFilter.setSearchText(QString());
+    QCoreApplication::processEvents();
 }
 
 QTEST_MAIN(TestUnifiedSearch)

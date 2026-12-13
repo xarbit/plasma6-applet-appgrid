@@ -65,6 +65,11 @@ public:
     // Each entry is {id, icon, text, index}: index is KRunner's, the one
     // runAction() takes (empty actions are left out of this list).
     [[nodiscard]] Q_INVOKABLE QVariantList runnerActions(int row) const;
+    /** Take in a source change now, not on the next event-loop pass. Enter
+     *  calls it before it reads the top result: after the last keystroke the
+     *  reset was still queued, and the old count read over the new rows
+     *  (port of main f29dc3f). */
+    Q_INVOKABLE void sync();
 
 Q_SIGNALS:
     // Emitted after a reset so the appResultCount/runnerResultCount bindings

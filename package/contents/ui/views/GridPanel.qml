@@ -663,6 +663,9 @@ Kirigami.ShadowedRectangle {
                 }
             onAltNumberPressed: function(number) {
                     if (!panel.isSearching || panel.isPrefixMode) return
+                    // The results of this search, not the last one (the
+                    // model's reset may still be queued; port of main f29dc3f).
+                    if (panel.searchModel && panel.searchModel.sync) panel.searchModel.sync()
                     if (number >= 1 && number <= searchResultsList.count)
                         panel.launchSearchResult(number - 1)
                 }
@@ -680,6 +683,7 @@ Kirigami.ShadowedRectangle {
                         prefixModeView.activateFileCurrent()
                     } else if (!panel.isPrefixMode) {
                         if (panel.isSearching) {
+                            if (panel.searchModel && panel.searchModel.sync) panel.searchModel.sync()
                             var idx = searchResultsList.currentIndex >= 0 ? searchResultsList.currentIndex : 0
                             if (searchResultsList.count > 0) panel.launchSearchResult(idx)
                         } else {
