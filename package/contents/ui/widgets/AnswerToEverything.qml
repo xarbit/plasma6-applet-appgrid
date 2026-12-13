@@ -22,6 +22,10 @@ PlasmaComponents.ItemDelegate {
     property bool resultsActive: false
     property real iconSize: Kirigami.Units.iconSizes.large
 
+    // A clickable row: named for a screen reader, its text being custom
+    // content (review 2026-12-13, F29-GLM).
+    Accessible.name: i18nd("dev.xarbit.appgrid", "The Answer to the Ultimate Question of Life, the Universe, and Everything")
+
     Layout.fillWidth: true
     leftPadding: Kirigami.Units.largeSpacing
     rightPadding: Kirigami.Units.largeSpacing

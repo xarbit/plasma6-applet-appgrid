@@ -104,8 +104,11 @@ Item {
             inFolder: _canFolder && favoritesGroupedModel.folderOfMember(storageId).length > 0,
             canSelect: canSelect,
             isSelected: isSelected,
-            canPin: launcherActions.canPinToTaskManager(),
-            canAddToDesktop: launcherActions.canAddToDesktop() && !launcherActions.isOnDesktop(desktopFile),
+            // Both need the app's .desktop file: a favourite with none (a
+            // System Settings module) would do nothing (review 2026-12-13,
+            // F25-GLM).
+            canPin: launcherActions.canPinToTaskManager() && !!desktopFile,
+            canAddToDesktop: launcherActions.canAddToDesktop() && !!desktopFile && !launcherActions.isOnDesktop(desktopFile),
             canDiscover: systemActions.canManageInDiscover(storageId),
             isHidden: context.isHidden,
             canAddToFolder: _canCreateFolder,

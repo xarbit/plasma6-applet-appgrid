@@ -152,6 +152,16 @@ TestCase {
         menu.close()
     }
 
+    // A favourite with no .desktop file (a System Settings module): no
+    // pin or desktop row that would do nothing (review 2026-12-13, F25-GLM).
+    function test_noFileNoPinOrDesktop() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        menu.showForApp("kcm_mouse", "", [])
+        const shown = ids(menu.entries)
+        verify(shown.indexOf("pin") < 0 && shown.indexOf("addToDesktop") < 0, shown)
+        menu.close()
+    }
+
     // An app already on the desktop is not offered again (review 2026-12-13,
     // D13-DS).
     function test_anAppOnTheDesktopIsNotOfferedAgain() {

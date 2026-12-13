@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-13 20:49+0100\n"
+"POT-Creation-Date: 2026-12-13 20:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -255,7 +255,7 @@ msgid "Start with:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:159
-#: package/contents/ui/widgets/CategoryBar.qml:322
+#: package/contents/ui/widgets/CategoryBar.qml:321
 msgid "All applications"
 msgstr ""
 
@@ -263,7 +263,7 @@ msgstr ""
 #: package/contents/ui/widgets/CategoryBar.qml:129
 #: package/contents/ui/widgets/FavoritesTabButton.qml:45
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
-#: package/contents/ui/widgets/RecentAppsHeader.qml:220
+#: package/contents/ui/widgets/RecentAppsHeader.qml:228
 msgid "Favorites"
 msgstr ""
 
@@ -978,26 +978,32 @@ msgstr ""
 msgid "More options"
 msgstr ""
 
-#: package/contents/ui/widgets/AppContextMenu.qml:204
+#: package/contents/ui/widgets/AnswerToEverything.qml:27
+msgid ""
+"The Answer to the Ultimate Question of Life, the Universe, and Everything"
+msgstr ""
+
+#: package/contents/ui/widgets/AppContextMenu.qml:209
+#: package/contents/ui/widgets/AppContextMenu.qml:225
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:327
 msgid "New Folder"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:239
+#: package/contents/ui/widgets/AppIconDelegate.qml:240
 msgid "Source: %1"
-msgstr ""
-
-#: package/contents/ui/widgets/AppIconDelegate.qml:280
-msgctxt "@info accessible name of an app tile; %1 is the app's name"
-msgid "%1, new, selected"
 msgstr ""
 
 #: package/contents/ui/widgets/AppIconDelegate.qml:281
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
-msgid "%1, new"
+msgid "%1, new, selected"
 msgstr ""
 
 #: package/contents/ui/widgets/AppIconDelegate.qml:282
+msgctxt "@info accessible name of an app tile; %1 is the app's name"
+msgid "%1, new"
+msgstr ""
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:283
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, selected"
 msgstr ""
@@ -1018,7 +1024,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: package/contents/ui/widgets/FolderCell.qml:47
+#: package/contents/ui/widgets/FolderCell.qml:48
 msgctxt ""
 "@info accessible name of a favourites folder tile; %1 is the folder name"
 msgid "Folder %1"
@@ -1090,11 +1096,11 @@ msgstr ""
 msgid "Scroll recently used left"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:207
+#: package/contents/ui/widgets/RecentAppsHeader.qml:211
 msgid "Scroll recently used right"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:221
+#: package/contents/ui/widgets/RecentAppsHeader.qml:229
 msgid "All Apps"
 msgstr ""
 
