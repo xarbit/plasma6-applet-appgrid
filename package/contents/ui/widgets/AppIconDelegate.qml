@@ -28,7 +28,6 @@ Item {
     property string installSource: ""
     // How the cell draws (CellStyle).
     required property CellStyle cellStyle
-    property bool isCurrentItem: false
     property bool isNew: false
     property bool hideLabel: false
     // Bumped by the model on a system icon-theme change so the icon re-renders
@@ -124,7 +123,7 @@ Item {
     // sit below the content so the icon and label stay legible.
     CellHighlight {
         kind: CellHighlight.Hover
-        shown: ((root.cellStyle.hoverHighlight && root._hovered) || root.isCurrentItem)
+        shown: root.cellStyle.hoverHighlight && root._hovered
                && !root.selected && !gestures.dragging
     }
     CellHighlight {

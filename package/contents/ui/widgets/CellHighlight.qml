@@ -6,8 +6,10 @@
     only while it shows. One look per kind:
 
       * Hover      — soft neutral fill, like Dolphin's icon-view hover
-                     (QPalette::Text at alpha 0.06, rounded, borderless); also
-                     marks the keyboard cursor.
+                     (QPalette::Text at alpha 0.06, rounded, borderless). The
+                     keyboard cursor is the view's GridHighlight, which
+                     moves with it - one owner, not a second fill here
+                     (review 2026-12-13, F21-DS).
       * Selected   — accent fill and border of a multi-selected cell.
       * Anchor     — Selected with a stronger border: the selection's anchor.
       * FoldTarget — strong accent ring: a favourite dropping into the cell

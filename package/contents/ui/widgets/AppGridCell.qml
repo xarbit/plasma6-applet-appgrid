@@ -55,7 +55,6 @@ Item {
             memberIcons: delegateRoot.model.memberIcons || []
             cellStyle: delegateRoot.grid.cellStyle
             hideLabel: delegateRoot.grid.hideLabelsOnFavorites && delegateRoot.grid.favoritesActive
-            isCurrentItem: delegateRoot.grid.currentIndex === delegateRoot.model.index && delegateRoot.grid.activeFocus
             dragSource: delegateRoot.grid.dragSource
             gridRow: delegateRoot.model.index
             // Record the tile as current so focus returns here when the folder
@@ -82,7 +81,6 @@ Item {
         appComment: delegateRoot.model.comment || ""
         installSource: delegateRoot.model.installSource || ""
         hideLabel: delegateRoot.grid.hideLabelsOnFavorites && delegateRoot.grid.favoritesActive
-        isCurrentItem: delegateRoot.grid.currentIndex === delegateRoot.model.index && delegateRoot.grid.activeFocus
         newBadgeAllowed: !delegateRoot._fromGrouped
         storageId: delegateRoot._sid
         desktopFile: delegateRoot.model.desktopFile || ""

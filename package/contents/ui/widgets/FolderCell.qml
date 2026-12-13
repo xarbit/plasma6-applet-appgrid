@@ -29,7 +29,6 @@ Item {
     // How the cell draws (CellStyle).
     required property var cellStyle
     property bool hideLabel: false
-    property bool isCurrentItem: false
     // Shared DragSource + this cell's grid row, so a folder can be drag-reordered
     // through the same path as app cells (issue #18).
     property var dragSource: null
@@ -64,7 +63,7 @@ Item {
     CellHighlight {
         kind: CellHighlight.Hover
         // Not while touching: a finger leaves no hover to end.
-        shown: (root.cellStyle.hoverHighlight && hoverHandler.hovered && !Kirigami.Settings.hasTransientTouchInput) || root.isCurrentItem
+        shown: root.cellStyle.hoverHighlight && hoverHandler.hovered && !Kirigami.Settings.hasTransientTouchInput
     }
     // A favourite is hovering to drop into this folder (#18).
     CellHighlight {

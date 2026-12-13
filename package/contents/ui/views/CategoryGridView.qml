@@ -367,7 +367,6 @@ ListView {
                         appIcon: cell.appData.iconName || Const.DEFAULT_ICON
                         appComment: cell.appData.comment || ""
                         installSource: cell.appData.installSource || ""
-                        isCurrentItem: categoryGrid.appIndex === cell.flatIndex && categoryGrid.activeFocus
                         storageId: cell.appData.storageId || ""
                         desktopFile: cell.appData.desktopFile || ""
 
