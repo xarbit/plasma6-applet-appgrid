@@ -40,10 +40,10 @@ private Q_SLOTS:
     {
         AppGridController controller;
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
-        grouped->setFlatFavorites({QStringLiteral("a.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
+        grouped->setFavorites({QStringLiteral("a.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
         QCOMPARE(grouped->favoriteLayout(), (QStringList{QStringLiteral("folder:f1"), QStringLiteral("folder:f2"), QStringLiteral("app:a.desktop")}));
         // The app between the two folders.
-        grouped->moveRow(2, 1);
+        QVERIFY(grouped->moveEntry(2, 1));
         const QStringList moved{QStringLiteral("folder:f1"), QStringLiteral("app:a.desktop"), QStringLiteral("folder:f2")};
         QCOMPARE(grouped->favoriteLayout(), moved);
         QTest::qWait(1500);

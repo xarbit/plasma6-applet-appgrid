@@ -43,8 +43,8 @@ class LaunchStateStore : public QObject
     // Favourites folders (issue #18): an AppGrid-only grouping over the shared
     // KAStats favourites. The favourites themselves stay in KAStats; only the
     // folder definitions + top-level order live here, shared across variants.
-    Q_PROPERTY(QVariantList favoriteFolders READ favoriteFolders WRITE setFavoriteFolders NOTIFY favoriteFoldersChanged)
-    Q_PROPERTY(QStringList favoriteLayout READ favoriteLayout WRITE setFavoriteLayout NOTIFY favoriteLayoutChanged)
+    Q_PROPERTY(QVariantList favoriteFolders READ favoriteFolders NOTIFY favoriteArrangementChanged)
+    Q_PROPERTY(QStringList favoriteLayout READ favoriteLayout NOTIFY favoriteArrangementChanged)
 
 public:
     /** @p config defaults to appgridrc; injectable so tests can point at a
@@ -75,8 +75,9 @@ public:
     /** @p key (an app, or one of its actions) was launched: it goes to the
      *  front of the recents, capped at @p maxRecent, and its count goes up. */
     void recordLaunch(const QString &key, int maxRecent);
-    void setFavoriteFolders(const QVariantList &folders);
-    void setFavoriteLayout(const QStringList &layout);
+    /** The favourites arrangement (folders + top-level order) the user edited:
+     *  stored and saved together, so no half of it is ever written alone. */
+    void setFavoriteArrangement(const QVariantList &folders, const QStringList &layout);
 
     /** Scope folders/layout to @p activityId (per-activity folders). Flushes the
      *  outgoing activity's pending edits, then loads the new activity's layout,
@@ -100,8 +101,9 @@ Q_SIGNALS:
     void hiddenAppsChanged();
     void recentAppsChanged();
     void launchCountsChanged();
-    void favoriteFoldersChanged();
-    void favoriteLayoutChanged();
+    // The stored arrangement changed: loaded for another activity, or saved by
+    // another launcher (not for setFavoriteArrangement() itself).
+    void favoriteArrangementChanged();
 
 private:
     void load();

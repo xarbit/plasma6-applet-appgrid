@@ -50,15 +50,14 @@ Item {
             sharedFavoritesModel.addFavorite(FavoriteId.toPrefixed(sid))
     }
 
-    // Unfavourite @p sid and pull it out of any folder it was in — folders hold
-    // favourites, so a stale member left behind would resurface (#18). The
-    // model hides the favourite at once and the controller pushes the shorter
-    // list to the folder layout in the same call, so the folder edit below
-    // never re-places it as a loose favourite.
+    // Unfavourite @p sid here, and forget its place in the arrangement: a
+    // favourite added again later starts after the others, like a new one. (An
+    // app unfavourited elsewhere - Kickoff - only hides, and keeps its place.)
     function removeFavorite(sid) {
         if (!sharedFavoritesModel || !sid) return
         sharedFavoritesModel.removeFavorite(FavoriteId.toPrefixed(sid))
-        removeFromAnyFolder(sid)
+        if (favoritesGroupedModel)
+            favoritesGroupedModel.forgetApp(sid)
     }
 
     // Folder removal without unfavouriting — the "Remove from Folder" action and

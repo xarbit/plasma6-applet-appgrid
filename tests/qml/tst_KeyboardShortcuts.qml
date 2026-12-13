@@ -20,9 +20,10 @@ TestCase {
         ListElement { name: "a" }
         ListElement { name: "b" }
         ListElement { name: "c" }
-        function moveRow(from, to) {
+        function moveEntry(from, to) {
             moves.push(from + ">" + to)
             move(from, to, 1)
+            return true
         }
     }
 

@@ -72,10 +72,6 @@ void AppGridController::wireLaunchState()
     const auto onAppListChanged = [this]() {
         const QStringList installed = m_appModel.storageIds();
         m_newAppsTracker.refresh(installed);
-        // The favourites-folder grid hides a member whose app was uninstalled
-        // (it would otherwise linger as a dead tile / preview icon); the installed
-        // set is its "still here" test.
-        m_favoritesGrouped.setKnownApps(installed);
     };
     onAppListChanged();
     connect(&m_appModel, &QAbstractItemModel::modelReset, this, onAppListChanged);
@@ -99,26 +95,16 @@ void AppGridController::wireLaunchState()
     // The By Category view groups the filtered apps itself, while it is shown.
     m_categoryRows.setSourceModel(&m_filterModel);
 
-    // Favourites folders (issue #18): the store owns the persisted definitions +
-    // layout, the grouped model owns the live reconciled view. Store → model is a
-    // plain read (incoming external changes update the view). Model → store writes
-    // ONLY on the model's persist signals, which fire for local user actions — not
-    // when the model reconciled an incoming change. That stops a process that's
-    // merely reading another instance's update from echoing it back and clobbering
-    // a member another instance just added.
-    m_favoritesGrouped.setFavoriteFolders(m_launchState.favoriteFolders());
-    m_favoritesGrouped.setFavoriteLayout(m_launchState.favoriteLayout());
-    connect(&m_launchState, &LaunchStateStore::favoriteFoldersChanged, &m_favoritesGrouped, [this]() {
-        m_favoritesGrouped.setFavoriteFolders(m_launchState.favoriteFolders());
+    // Favourites folders (issue #18): the store holds the arrangement, the
+    // grouped model shows it. Store -> model is a plain read (a load, another
+    // launcher's save); model -> store happens only on layoutEdited, a user edit
+    // here, folders and order together. An incoming change is never echoed back.
+    m_favoritesGrouped.setStoredLayout(m_launchState.favoriteFolders(), m_launchState.favoriteLayout());
+    connect(&m_launchState, &LaunchStateStore::favoriteArrangementChanged, &m_favoritesGrouped, [this]() {
+        m_favoritesGrouped.setStoredLayout(m_launchState.favoriteFolders(), m_launchState.favoriteLayout());
     });
-    connect(&m_launchState, &LaunchStateStore::favoriteLayoutChanged, &m_favoritesGrouped, [this]() {
-        m_favoritesGrouped.setFavoriteLayout(m_launchState.favoriteLayout());
-    });
-    connect(&m_favoritesGrouped, &FavoritesGroupedModel::foldersPersistRequested, &m_launchState, [this]() {
-        m_launchState.setFavoriteFolders(m_favoritesGrouped.favoriteFolders());
-    });
-    connect(&m_favoritesGrouped, &FavoritesGroupedModel::layoutPersistRequested, &m_launchState, [this]() {
-        m_launchState.setFavoriteLayout(m_favoritesGrouped.favoriteLayout());
+    connect(&m_favoritesGrouped, &FavoritesGroupedModel::layoutEdited, &m_launchState, [this]() {
+        m_launchState.setFavoriteArrangement(m_favoritesGrouped.favoriteFolders(), m_favoritesGrouped.favoriteLayout());
     });
 
     // The favourites list is held in three places: the KActivities model (the
@@ -128,7 +114,7 @@ void AppGridController::wireLaunchState()
     const auto syncFavorites = [this]() {
         const QStringList ids = m_favorites.favoriteIds();
         m_filterModel.setFavoriteApps(ids);
-        m_favoritesGrouped.setFlatFavorites(ids);
+        m_favoritesGrouped.setFavorites(ids);
     };
     connect(&m_favorites, &QAbstractItemModel::rowsInserted, this, syncFavorites);
     connect(&m_favorites, &QAbstractItemModel::rowsRemoved, this, syncFavorites);

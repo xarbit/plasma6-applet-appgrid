@@ -10,14 +10,18 @@
 #include <QVariantList>
 
 /**
- * Pure, Qt-free-of-QObject logic for the favourites folder layer (issue #18).
+ * Pure, QObject-free logic for the favourites folder layer (issue #18).
  *
- * Folders are an AppGrid-only grouping over the flat KAStats favourites list: a
- * top-level @c layout of ordered tokens ("app:<storageId>" or "folder:<id>")
- * plus a set of @c Folder definitions. KAStats stays the source of truth for
- * which apps are favourites; this layer only arranges them. Everything here is a
- * value transform — no model, no I/O — so it unit-tests directly (mirrors
- * frecencyscoring).
+ * The layout is the user's arrangement of favourites: a top-level order of
+ * tokens ("app:<storageId>" / "folder:<id>") and the folder definitions. It is
+ * the user's intent and nothing else changes it: KActivities decides which apps
+ * ARE favourites, and the grouped model shows the layout filtered to those
+ * (FavoritesGroupedModel::buildRows). A favourites list arriving - in batches
+ * after a start, or changed by Kickoff - never rewrites the layout, so it can
+ * neither lose a place nor need repairing.
+ *
+ * Every function here is a value transform - no model, no I/O - and every
+ * mutation returns a normalize()d layout.
  */
 namespace FavoritesFolderLogic
 {
@@ -52,41 +56,48 @@ struct Layout {
 [[nodiscard]] QString tokenPayload(const QString &token); // sid or folder id
 
 /**
- * Reconcile @p in against the live flat favourite list @p flatFavorites
- * (KAStats order). Pure; returns a normalised layout where:
- *  - folder members are KEPT regardless of favourite status, so a member added on
- *    another instance survives a reconcile against this instance's stale flat list
- *    (#18). Dead members (uninstalled app, deleted file) are hidden at render by
- *    FavoritesGroupedModel::shownMembers, not dropped here,
- *  - folders are kept at any size (empty or single included); only an explicit
- *    ungroup removes one,
- *  - loose favourites not in @p flatFavorites are dropped (cleans externally
- *    removed favourites),
- *  - every favourite appears in exactly one place (folder membership wins),
- *  - favourites absent from the layout are appended in @p flatFavorites order.
+ * The structural rules, independent of which apps are favourites: every app
+ * sits in one place only (the first folder holding it, else its first
+ * top-level token), every folder has exactly one token (missing ones are
+ * appended), tokens of unknown folders and empty or unknown tokens go.
+ * Idempotent.
  */
-[[nodiscard]] Layout reconcile(const QStringList &flatFavorites, const Layout &in);
+[[nodiscard]] Layout normalize(const Layout &in);
 
-// Mutations — each returns a new layout to be reconcile()d by the caller. A bad
-// argument (unknown folder, identical sids) returns @p in unchanged.
-[[nodiscard]] Layout createFolder(const Layout &in, const QString &sidA, const QString &sidB, const QString &name);
-// Group @p members (deduplicated) into a new folder anchored at the first
-// member's slot. One member or none makes a one-member or empty folder, as
-// createEmptyFolder relies on.
-[[nodiscard]] Layout createFolderWith(const Layout &in, const QStringList &members, const QString &name);
+/**
+ * @p in with the favourites it does not place yet appended as top-level apps,
+ * in @p favourites order - what the grid shows them as. Called before a user
+ * edit, so the edit applies to the arrangement the user sees.
+ */
+[[nodiscard]] Layout materialize(const Layout &in, const QStringList &favourites);
+
+// User edits. An unknown folder or an out-of-range index returns @p in
+// (normalized) unchanged.
+
+/** A new folder @p id holding @p members, at the first member's place (at the
+ *  end when it has none, or none of them is placed at the top level). */
+[[nodiscard]] Layout createFolder(const Layout &in, const QString &id, const QStringList &members, const QString &name);
+/** Move @p sid into @p folderId (out of wherever it was). */
 [[nodiscard]] Layout addToFolder(const Layout &in, const QString &folderId, const QString &sid);
+/** Take @p sid out of @p folderId; it returns to the top level just after the
+ *  folder. */
 [[nodiscard]] Layout removeFromFolder(const Layout &in, const QString &folderId, const QString &sid);
+/** Take @p sid out of the layout entirely (it is no longer a favourite). */
+[[nodiscard]] Layout removeApp(const Layout &in, const QString &sid);
 [[nodiscard]] Layout renameFolder(const Layout &in, const QString &folderId, const QString &name);
 // Mark a folder shown in every activity (global) or only the current one.
 [[nodiscard]] Layout setFolderGlobal(const Layout &in, const QString &folderId, bool global);
-// Dissolve a folder: remove it and drop its members back in its place as loose
-// top-level apps (they stay favourites).
+/** Dissolve a folder: its members take its place as top-level apps. */
 [[nodiscard]] Layout dissolveFolder(const Layout &in, const QString &folderId);
-[[nodiscard]] Layout moveTopLevel(const Layout &in, int fromRow, int toRow);
-[[nodiscard]] Layout reorderInFolder(const Layout &in, const QString &folderId, int fromIndex, int toIndex);
+/** Move the top-level token at @p from to index @p to. */
+[[nodiscard]] Layout moveToken(const Layout &in, int from, int to);
+/** Move member @p from of @p folderId to index @p to. */
+[[nodiscard]] Layout moveMember(const Layout &in, const QString &folderId, int from, int to);
+/** Place @p sid at top-level index @p at (clamped; out of anywhere else first). */
+[[nodiscard]] Layout insertApp(const Layout &in, const QString &sid, int at);
 
-/** Next free "f<n>" id given the existing folders. */
-[[nodiscard]] QString nextFolderId(const QList<Folder> &folders);
+/** A folder id no other process picks at the same time ("f-" + random). */
+[[nodiscard]] QString newFolderId();
 
 // Boundary conversions for the QVariant world (QML + LaunchStateStore).
 [[nodiscard]] QVariantList foldersToVariant(const QList<Folder> &folders);

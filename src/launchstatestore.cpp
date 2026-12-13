@@ -175,24 +175,14 @@ QStringList LaunchStateStore::favoriteLayout() const
     return m_favoriteLayout;
 }
 
-void LaunchStateStore::setFavoriteFolders(const QVariantList &folders)
+void LaunchStateStore::setFavoriteArrangement(const QVariantList &folders, const QStringList &layout)
 {
-    if (m_favoriteFolders == folders) {
+    if (m_favoriteFolders == folders && m_favoriteLayout == layout) {
         return;
     }
     m_favoriteFolders = folders;
-    scheduleSave();
-    Q_EMIT favoriteFoldersChanged();
-}
-
-void LaunchStateStore::setFavoriteLayout(const QStringList &layout)
-{
-    if (m_favoriteLayout == layout) {
-        return;
-    }
     m_favoriteLayout = layout;
     scheduleSave();
-    Q_EMIT favoriteLayoutChanged();
 }
 
 bool LaunchStateStore::migrateFrom(const QStringList &hidden, const QStringList &recent, const QStringList &counts)
@@ -322,11 +312,8 @@ void LaunchStateStore::setActivity(const QString &activityId)
     const QVariantList prevFolders = m_favoriteFolders;
     const QStringList prevLayout = m_favoriteLayout;
     loadFolders();
-    if (m_favoriteFolders != prevFolders) {
-        Q_EMIT favoriteFoldersChanged();
-    }
-    if (m_favoriteLayout != prevLayout) {
-        Q_EMIT favoriteLayoutChanged();
+    if (m_favoriteFolders != prevFolders || m_favoriteLayout != prevLayout) {
+        Q_EMIT favoriteArrangementChanged();
     }
 }
 
@@ -398,11 +385,8 @@ void LaunchStateStore::reloadFromExternalChange()
     if (m_book.launchCounts() != counts) {
         Q_EMIT launchCountsChanged();
     }
-    if (m_favoriteFolders != folders) {
-        Q_EMIT favoriteFoldersChanged();
-    }
-    if (m_favoriteLayout != layout) {
-        Q_EMIT favoriteLayoutChanged();
+    if (m_favoriteFolders != folders || m_favoriteLayout != layout) {
+        Q_EMIT favoriteArrangementChanged();
     }
 }
 

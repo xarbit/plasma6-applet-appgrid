@@ -12,32 +12,39 @@
 #include <QVariantList>
 
 /**
- * @brief Editable grouped model for the favourites tab (issue #18).
+ * @brief The favourites tab: favourites in the user's arrangement, with
+ * folders (issue #18).
  *
- * Owns the folder definitions and top-level layout (persisted to appgridrc via
- * LaunchStateStore). KAStats stays the source of truth for membership: QML pushes
- * the flat, ordered favourite list in via setFlatFavorites(), which reconciles
- * the layout (cleaning removed favourites, auto-ungrouping, appending new ones).
- * Folder mutations never touch KAStats — a grouped app is still a favourite.
+ * Three inputs, one rule each:
+ *  - the layout (setStoredLayout(), from LaunchStateStore) is the user's
+ *    arrangement. Only a user edit here changes it, and every user edit emits
+ *    layoutEdited() once, for the store to save;
+ *  - the favourites (setFavorites(), from KActivities) say which apps are
+ *    favourites. They never change the layout: the rows show the layout
+ *    filtered to the favourites - folder members included - and favourites the
+ *    layout does not place yet after it, in KActivities order;
+ *  - a drag is a session on a copy of the layout (beginDrag/dragTo, then
+ *    commitDrag or cancelDrag): the rows follow the cursor, and only a commit
+ *    edits the layout. A drag that never ends leaves the layout as it was.
  *
- * Holds no Kicker/AppFilterModel dependency, so it unit-tests headlessly; the
- * folder math lives in the pure FavoritesFolderLogic namespace.
+ * An app added through AppGrid (a drag in from another tab, "add to folder")
+ * shows at once, before KActivities lists it: it is held as pending until the
+ * favourites contain it.
  */
 class FavoritesGroupedModel : public AbstractGroupedModel
 {
     Q_OBJECT
-    Q_PROPERTY(QVariantList favoriteFolders READ favoriteFolders WRITE setFavoriteFolders NOTIFY foldersChanged)
-    Q_PROPERTY(QStringList favoriteLayout READ favoriteLayout WRITE setFavoriteLayout NOTIFY favoriteLayoutChanged)
     // Whether folders render as tiles (true) or fold out into their members in
-    // place (false). The favourites tab drives both states from this one model
-    // and layout, so toggling grouping only collapses/expands folders where they
-    // sit — it never reorders the favourites (issue #200).
+    // place (false). Toggling only collapses/expands folders where they sit; it
+    // never reorders the favourites (issue #200).
     Q_PROPERTY(bool groupingEnabled READ groupingEnabled WRITE setGroupingEnabled NOTIFY groupingEnabledChanged)
     // Drill-in-place navigation (issue #18): the visible rows are the top level
     // (folders + loose apps) or, inside a folder, that folder's members.
     Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY pathChanged)
     Q_PROPERTY(QString currentPath READ currentPath NOTIFY pathChanged)
     Q_PROPERTY(QString currentFolderName READ currentFolderName NOTIFY pathChanged)
+    // A drag session is open (beginDrag / beginDragNew until commit or cancel).
+    Q_PROPERTY(bool dragging READ isDragging NOTIFY draggingChanged)
 
 public:
     explicit FavoritesGroupedModel(QObject *parent = nullptr);
@@ -46,6 +53,17 @@ public:
     {
         return true;
     }
+
+    // --- Inputs ---
+    /** The stored arrangement (store load, or another launcher's save). */
+    void setStoredLayout(const QVariantList &folders, const QStringList &tokens);
+    /** The favourites, in KActivities order. Empty means not known yet: then
+     *  everything the layout places shows. */
+    void setFavorites(const QStringList &favorites);
+
+    // --- The arrangement, for the store ---
+    [[nodiscard]] QVariantList favoriteFolders() const;
+    [[nodiscard]] QStringList favoriteLayout() const;
 
     // --- Navigation (single level: top <-> one open folder) ---
     /** Show @p folderId's members; a no-op if it isn't a folder here. */
@@ -66,133 +84,115 @@ public:
     }
     [[nodiscard]] QString currentFolderName() const;
 
-    [[nodiscard]] QVariantList favoriteFolders() const;
-    void setFavoriteFolders(const QVariantList &folders);
-    [[nodiscard]] QStringList favoriteLayout() const;
-    void setFavoriteLayout(const QStringList &layout);
-
     [[nodiscard]] bool groupingEnabled() const
     {
         return m_groupingEnabled;
     }
     void setGroupingEnabled(bool enabled);
 
-    /** The live, ordered favourite storageIds from KAStats. Reconciles. */
-    Q_INVOKABLE void setFlatFavorites(const QStringList &flatFavorites);
-
-    /** The storageIds of every currently installed app (AppModel). Lets a folder
-     *  hide a member whose app was uninstalled while keeping a member that's
-     *  installed but not yet in this instance's flat list (a cross-process add).
-     *  See shownMembers(). */
-    void setKnownApps(const QStringList &storageIds);
-
-    /** Optimistically add @p sid as a loose favourite *now*, so a drag-into-
-     *  favourites reflows it instantly instead of waiting for the async KAStats
-     *  round-trip. @p index is the visible slot to drop it at (the cursor), so it
-     *  appears under the pointer rather than at the bottom; -1 appends. The UI
-     *  favourites it in KAStats in parallel; the next real push carries the same id
-     *  (the contains() guard makes it idempotent). #18 */
-    Q_INVOKABLE void addLooseFavorite(const QString &sid, int index = -1);
-
-    /** While a drag reorders live, hold the saves: the rows move under the
-     *  cursor, but only the order the drag ends with is persisted (once, on
-     *  releasePersist()). A drag cut short - a crash, a logout - leaves the
-     *  saved order as it was. */
-    Q_INVOKABLE void holdPersist();
-    Q_INVOKABLE void releasePersist();
-    /** Roll back an optimistic addLooseFavorite (drag left without dropping). */
-    Q_INVOKABLE void removeLooseFavorite(const QString &sid);
-
-    // Folder mutations (config only — never touch KAStats membership).
-    Q_INVOKABLE QString createFolder(const QString &sidA, const QString &sidB, const QString &name = {});
+    // --- User edits (each edits the layout and emits layoutEdited once) ---
+    /** A new folder of @p sids at the first one's place; returns its id. */
     Q_INVOKABLE QString createFolderFromMembers(const QStringList &sids, const QString &name = {});
     // An empty, named folder (created from blank grid space) to drag apps into.
     Q_INVOKABLE QString createEmptyFolder(const QString &name = {});
+    /** Move @p sid into @p folderId. A non-favourite (the UI favourites it in
+     *  the same step) shows at once. */
     Q_INVOKABLE void addToFolder(const QString &folderId, const QString &sid);
+    /** Take @p sid out of @p folderId, back to the top level after the folder. */
     Q_INVOKABLE void removeFromFolder(const QString &folderId, const QString &sid);
+    /** Forget @p sid's place: the user unfavourited it here. */
+    Q_INVOKABLE void forgetApp(const QString &sid);
     Q_INVOKABLE void renameFolder(const QString &folderId, const QString &name);
     // Show a folder in every activity (global) or only the current one.
     Q_INVOKABLE void setFolderGlobal(const QString &folderId, bool global);
     [[nodiscard]] Q_INVOKABLE bool isFolderGlobal(const QString &folderId) const;
-    // Dissolve a folder: its members return to the top level as loose favourites.
+    // Dissolve a folder: its members return to the top level in its place.
     Q_INVOKABLE void ungroupFolder(const QString &folderId);
-    Q_INVOKABLE void moveTopLevel(int fromRow, int toRow);
-    // Live single-row reorder for drag: @p fromRow / @p toRow are visible rows.
-    // Moves the matching layout token (or open-folder member) and emits a
-    // row-move (no reconcile/reset) so the grid animates the displacement. With
-    // grouping off, rows that are a folder's members folded out in place are not
-    // top-level entries, so a move from or onto one is ignored.
-    Q_INVOKABLE void moveRow(int fromRow, int toRow);
-    Q_INVOKABLE void reorderInFolder(const QString &folderId, int fromIndex, int toIndex);
+    /** Move visible row @p fromRow to @p toRow at once (the keyboard). Returns
+     *  whether it moved: a folded-out member (grouping off) does not. */
+    Q_INVOKABLE bool moveEntry(int fromRow, int toRow);
+
+    // --- Drag session ---
+    /** Start dragging the entry at visible row @p row. Returns false (no
+     *  session) for a row that cannot move: a folded-out member. */
+    Q_INVOKABLE bool beginDrag(int row);
+    /** Start dragging @p sid in from elsewhere (not a favourite yet): it shows
+     *  at visible row @p row, or last. */
+    Q_INVOKABLE bool beginDragNew(const QString &sid, int row = -1);
+    /** Move the dragged entry to visible row @p row (live, animated). */
+    Q_INVOKABLE void dragTo(int row);
+    /** The visible row of the dragged entry, or -1. */
+    [[nodiscard]] Q_INVOKABLE int dragRow() const;
+    /** Keep the dragged entry where it is now: edits the layout once. */
+    Q_INVOKABLE void commitDrag();
+    /** Drop the session: the rows return to the layout as it was. */
+    Q_INVOKABLE void cancelDrag();
+    [[nodiscard]] bool isDragging() const
+    {
+        return m_session.active;
+    }
 
 Q_SIGNALS:
-    void foldersChanged();
-    void favoriteLayoutChanged();
+    // The user edited the arrangement: the store saves favoriteFolders() and
+    // favoriteLayout() together. Never emitted for an incoming change.
+    void layoutEdited();
     // Navigation level changed (entered/left a folder, or the open folder
     // dissolved while inside it).
     void pathChanged();
-    // Persist signals: emitted only for LOCAL user actions, never when applying an
-    // incoming store/KAStats change. The store mirror writes on these so a process
-    // that merely reads an external update never echoes it back — that write-back
-    // is what let one instance clobber another's just-added folder member (#18).
-    void foldersPersistRequested();
-    void layoutPersistRequested();
-    // A new folder was just created (drag-fold, menu, or empty) — the UI prompts
+    // A new folder was just created (drag-fold, menu, or empty) - the UI prompts
     // for its name.
     void folderCreated(const QString &folderId);
     void groupingEnabledChanged();
+    void draggingChanged();
 
 private:
-    // Persist now, or once on releasePersist() while held.
-    void requestLayoutPersist();
-    void requestFoldersPersist();
-    bool m_persistHeld = false;
-    bool m_layoutPersistPending = false;
-    bool m_foldersPersistPending = false;
-    // Reconcile against the flat favourites, rebuild the visible rows, and emit
-    // folders/layout changes when they actually moved. @p persist marks a local
-    // user action so the change is written back to the store (see the signals).
-    void apply(const FavoritesFolderLogic::Layout &next, bool persist = false);
-    // Apply a create transform, returning + announcing the new folder id.
-    QString _applyCreate(const FavoritesFolderLogic::Layout &next);
-    // Optimistically take @p sids into the flat favourite list (the UI is
-    // favouriting them in KAStats in the same step) so grouping survives reconcile.
-    void _adoptFavorites(const QStringList &sids);
+    using Layout = FavoritesFolderLogic::Layout;
+
     // Where a visible row comes from: the index of its layout token, and for a
     // folder member (drilled in, or folded out with grouping off) its index in
-    // that folder's raw member list, else -1.
+    // that folder's member list, else -1.
     struct RowSource {
         int token = -1;
         int member = -1;
     };
-    // Build the visible rows (and each row's source) from the current state.
-    [[nodiscard]] QList<Row> buildRows(QList<RowSource> &sources) const;
-    // Refresh m_rowSources after a live row move (layout indices shifted).
-    void syncRowSources();
-    void rebuildRows();
-    // The members of @p members to actually SHOW (drilled-in rows + 2x2 preview):
-    // keep a member that's still installed (m_knownApps — covers a cross-process
-    // favourite not yet in this instance's flat list) or still a live favourite
-    // (m_flatFavorites — covers file/document favourites, which aren't apps). A
-    // member in neither is an uninstalled app / deleted file; hide it. The layout
-    // keeps it persisted (#18), so a reinstall restores it. Until the app list has
-    // loaded (m_knownApps empty) we can't tell installed from gone, so show all
-    // rather than blank folders on a cold open.
-    [[nodiscard]] QStringList shownMembers(const QStringList &members) const;
-    // Index of the folder with @p folderId in m_state, or -1.
-    [[nodiscard]] int folderIndex(const QString &folderId) const;
-    // Build an App leaf row for @p sid — the one place a favourite storageId
-    // becomes a row, shared by the drilled-in, folded-out, and loose paths.
-    [[nodiscard]] static Row appRow(const QString &sid);
 
-    FavoritesFolderLogic::Layout m_state;
-    QStringList m_flatFavorites;
-    // storageIds of every installed app; empty until AppModel loads.
-    QSet<QString> m_knownApps;
-    // The folder currently drilled into; empty = top level.
+    // Apply a user edit: the layout becomes @p next, the rows follow, and the
+    // store is told once.
+    void edit(const Layout &next);
+    // The layout as the user sees it (favourites not yet placed appended):
+    // what an edit applies to.
+    [[nodiscard]] Layout seen() const;
+    // The layout the rows show: the drag's copy while dragging.
+    [[nodiscard]] Layout shown() const;
+    // Whether @p sid shows: a favourite, pending, or anything while the
+    // favourites are not known yet.
+    [[nodiscard]] bool isShown(const QString &sid) const;
+    // Build the rows (and each row's source) for @p layout.
+    [[nodiscard]] QList<Row> buildRows(const Layout &layout, QList<RowSource> &sources) const;
+    void rebuildRows();
+    // Index of the folder with @p folderId in @p layout, or -1.
+    [[nodiscard]] static int folderIndex(const Layout &layout, const QString &folderId);
+    [[nodiscard]] static Row appRow(const QString &sid);
+    // @p layout with visible row @p from moved to visible row @p to, or @p
+    // layout itself when it cannot move (a folded-out member).
+    [[nodiscard]] Layout moved(const Layout &layout, int from, int to) const;
+
+    Layout m_layout;
+    QStringList m_favorites;
+    QSet<QString> m_favoriteSet;
+    // Added through AppGrid, not yet listed by KActivities.
+    QSet<QString> m_pending;
     QString m_openFolder;
-    // Folders as tiles (true) or folded out into their members in place (false).
     bool m_groupingEnabled = true;
-    // Source of each row in m_rows, kept in step by rebuildRows() and moveRow().
+    // Source of each row in the current rows.
     QList<RowSource> m_rowSources;
+
+    struct Session {
+        bool active = false;
+        Layout preview;
+        QString sid; // the dragged app ("" for a folder)
+        QString folderId; // the dragged folder
+        bool isNew = false; // dragged in from elsewhere
+    };
+    Session m_session;
 };

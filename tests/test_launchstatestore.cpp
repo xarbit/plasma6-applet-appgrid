@@ -203,7 +203,7 @@ void TestLaunchStateStore::favoriteFolders_roundtripThroughFile()
     }};
     {
         LaunchStateStore store(cfg);
-        store.setFavoriteFolders(folders);
+        store.setFavoriteArrangement(folders, store.favoriteLayout());
         QTest::qWait(700);
     }
     // On disk: one compact-JSON object per StringList entry. No activity set, so
@@ -240,7 +240,7 @@ void TestLaunchStateStore::perActivityFolders_globalAndLocal()
     // A global folder, created with scoping off (→ [General]).
     {
         LaunchStateStore store(cfg);
-        store.setFavoriteFolders({folder(QStringLiteral("g"), QStringLiteral("Global"), true)});
+        store.setFavoriteArrangement({folder(QStringLiteral("g"), QStringLiteral("Global"), true)}, store.favoriteLayout());
         QTest::qWait(700);
     }
     // Activity A sees the global folder; add a local one.
@@ -248,7 +248,7 @@ void TestLaunchStateStore::perActivityFolders_globalAndLocal()
         LaunchStateStore store(cfg);
         store.setActivity(QStringLiteral("activity-A"));
         QCOMPARE(names(store), QStringList{QStringLiteral("Global")});
-        store.setFavoriteFolders({folder(QStringLiteral("g"), QStringLiteral("Global"), true), folder(QStringLiteral("a"), QStringLiteral("WorkOnly"), false)});
+        store.setFavoriteArrangement({folder(QStringLiteral("g"), QStringLiteral("Global"), true), folder(QStringLiteral("a"), QStringLiteral("WorkOnly"), false)}, store.favoriteLayout());
         QTest::qWait(700);
     }
     // A sees both; B and the off/global view see only the global one.
@@ -296,7 +296,7 @@ void TestLaunchStateStore::favoriteLayout_roundtripThroughFile()
     const QStringList layout = {QStringLiteral("folder:f1"), QStringLiteral("app:c.desktop")};
     {
         LaunchStateStore store(cfg);
-        store.setFavoriteLayout(layout);
+        store.setFavoriteArrangement(store.favoriteFolders(), layout);
         QTest::qWait(700);
     }
     LaunchStateStore reopened(cfg);

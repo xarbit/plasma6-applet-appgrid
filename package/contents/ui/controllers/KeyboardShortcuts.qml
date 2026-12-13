@@ -47,7 +47,8 @@ Item {
         if (!shortcuts._canReorder) return false
         if (target < 0 || target >= shortcuts.grid.count
                 || target === shortcuts.grid.currentIndex) return false
-        shortcuts.grid.groupedModel.moveRow(shortcuts.grid.currentIndex, target)
+        if (!shortcuts.grid.groupedModel.moveEntry(shortcuts.grid.currentIndex, target))
+            return false
         shortcuts.grid.currentIndex = target
         return true
     }
