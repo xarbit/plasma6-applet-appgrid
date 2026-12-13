@@ -5,7 +5,9 @@
     How a cell (an app, a folder) answers pointer gestures, the same in every
     grid, so a list of cells scrolls under a finger.
 
-      Mouse, touchpad, stylus  a press moved past a small threshold drags.
+      Mouse, touchpad, stylus  a press moved past a small threshold drags
+                               (the handler sits on the cell, below its
+                               MouseArea, so a click stays the MouseArea's).
       Touchscreen              a swipe, in any direction, belongs to the view
                                it scrolls: the cell does not take it. A long
                                press picks the cell up (pickedUp): moved
@@ -44,9 +46,16 @@ Item {
 
     anchors.fill: parent
 
+    // On the cell itself - the parent of its MouseArea, as Qt's handlers sit
+    // on the item they act for - not on this item above the MouseArea: there
+    // it took every left press first, and the MouseArea never one, so no left
+    // click opened an app, by mouse or touchpad (right clicks and touch still
+    // worked; test_cellgestures). The touch handlers below stay above the
+    // MouseArea: they need the finger before it does.
     DragHandler {
         id: pointerDrag
         objectName: "pointerDrag"
+        parent: root.parent
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
         enabled: root.dragEnabled
         target: null

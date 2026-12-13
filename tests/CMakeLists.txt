@@ -177,6 +177,12 @@ if(Qt6QuickTest_FOUND)
     target_compile_definitions(tst_qml PRIVATE
         QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
     add_test(NAME tst_qml COMMAND tst_qml)
+
+    # A cell's gestures under real window input (QTest through the window
+    # system), which the QML TestCase's mouse helpers do not reproduce.
+    ecm_add_test(test_cellgestures.cpp LINK_LIBRARIES Qt6::Quick Qt6::Qml Qt6::Test)
+    target_compile_definitions(test_cellgestures PRIVATE
+        APPGRID_WIDGETS_DIR="${CMAKE_SOURCE_DIR}/package/contents/ui/widgets")
 else()
     message(STATUS "Qt6QuickTest not found — skipping QML tests")
 endif()
