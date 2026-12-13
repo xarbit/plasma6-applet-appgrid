@@ -174,10 +174,7 @@ Item {
         // One app.
         case "jumpAction": launchService.launchAction(sid, arg); break
         case "favorite":
-            if (c.kind === "runner")
-                _toggleFavorite(c.favoriteId)
-            else
-                _toggleFavorite(FavoriteId.toPrefixed(sid))
+            _setFavorite(c.kind === "runner" ? c.favoriteId : FavoriteId.toPrefixed(sid), arg !== "remove")
             break
         case "removeFromFolder": favoritesManager.removeFromAnyFolder(sid); break
         case "selection": toggleSelectionRequested(sid); break
@@ -231,10 +228,16 @@ Item {
         }
     }
 
-    // Toggle an already-prefixed KActivities favourite id.
-    function _toggleFavorite(id) {
-        if (favoritesManager && id)
-            favoritesManager.toggleFavorite(FavoriteId.stripPrefix(id))
+    // Do what the row said for an already-prefixed favourite id: the state
+    // may have moved since the menu opened (another launcher, Kickoff).
+    function _setFavorite(id, add) {
+        if (!favoritesManager || !id)
+            return
+        const sid = FavoriteId.stripPrefix(id)
+        if (add)
+            favoritesManager.ensureFavorite(sid)
+        else if (favoritesManager.isFavorite(sid))
+            favoritesManager.removeFavorite(sid)
     }
 
     function _setActivities(activityIds) {

@@ -72,20 +72,16 @@ TestCase {
         verify(RichText.neutralize("<img src=\"http://x\">").indexOf("<img") < 0)
     }
 
-    // A menu item given neutralized markup shows it literally: an <img> is
-    // never loaded, "<b>" is not bold.
+    // A button given neutralized markup shows it literally - neutralize()'s
+    // use now, the update button's version (the menus are native QMenus,
+    // plain() covers them; review 2026-12-13, F2A-DS).
     Component {
-        id: menuComponent
-        PlasmaComponents.Menu {
-            property alias item: entry
-            PlasmaComponents.MenuItem { id: entry; text: RichText.neutralize("<b>Bold</b>") }
-        }
+        id: buttonComponent
+        PlasmaComponents.ToolButton { text: RichText.neutralize("<b>Bold</b>") }
     }
 
-    function test_menuItemShowsNeutralizedMarkupLiterally() {
-        const menu = createTemporaryObject(menuComponent, testCase)
-        menu.popup(testCase, 0, 0)
-        tryVerify(() => menu.opened)
+    function test_buttonShowsNeutralizedMarkupLiterally() {
+        const button = createTemporaryObject(buttonComponent, testCase)
         const find = o => {
             if (o && o.textFormat !== undefined && o.text !== undefined) return o
             for (let i = 0; o && o.children && i < o.children.length; ++i) {
@@ -93,8 +89,8 @@ TestCase {
             }
             return null
         }
-        const label = find(menu.item.contentItem)
-        verify(label, "the item's label")
+        const label = find(button.contentItem)
+        verify(label, "the button's label")
         const plain = createTemporaryQmlObject("import QtQuick; Text { textFormat: Text.PlainText; text: \"<b>Bold</b>\" }", testCase)
         verify(Math.abs(label.contentWidth - plain.contentWidth) < plain.contentWidth * 0.25,
                "as wide as the literal text: " + label.contentWidth + " vs " + plain.contentWidth)

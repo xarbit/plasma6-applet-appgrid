@@ -274,9 +274,13 @@ Item {
                 root.clicked({ button: Qt.RightButton, x: mouse.x, y: mouse.y })
         }
 
-        Accessible.name: root.appName
-            + (root.isNew ? ", " + i18nd("dev.xarbit.appgrid", "new") : "")
-            + (root.selected ? ", " + i18nd("dev.xarbit.appgrid", "selected") : "")
+        // Whole sentences, so a translator orders and punctuates them
+        // (review 2026-12-13, F27-DS).
+        Accessible.name: root.isNew && root.selected
+            ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, new, selected", root.appName)
+            : root.isNew ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, new", root.appName)
+            : root.selected ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, selected", root.appName)
+            : root.appName
         Accessible.role: Accessible.Button
         Accessible.description: root.appGenericName
         Accessible.focusable: true

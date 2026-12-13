@@ -96,8 +96,10 @@ function appMenu(s, t) {
     const rows = []
     for (const a of s.jumpActions)
         rows.push(action("jumpAction", plain(a.text), a.icon, { arg: a.name }))
+    // arg: what the row said when shown - not a toggle of whatever is true
+    // when it is chosen (review 2026-12-13, F28-DS).
     rows.push(action("favorite", s.isFavorite ? i18nd(domain, "Remove from Favorites") : i18nd(domain, "Add to Favorites"),
-                     s.isFavorite ? "bookmark-remove" : "bookmark-new", { enabled: !s.favoritesLocked }))
+                     s.isFavorite ? "bookmark-remove" : "bookmark-new", { enabled: !s.favoritesLocked, arg: s.isFavorite ? "remove" : "add" }))
     if (s.inFolder)
         rows.push(action("removeFromFolder", i18nd(domain, "Remove from Folder"), "folder-remove"))
     if (s.canSelect) {
@@ -188,7 +190,7 @@ function runnerMenu(s, t) {
     const rows = []
     if (s.canFavorite) {
         rows.push(action("favorite", s.isFavorite ? i18nd(domain, "Remove from Favorites") : i18nd(domain, "Add to Favorites"),
-                         s.isFavorite ? "bookmark-remove" : "bookmark-new"))
+                         s.isFavorite ? "bookmark-remove" : "bookmark-new", { arg: s.isFavorite ? "remove" : "add" }))
         if (s.actions.length > 0)
             rows.push(separator())
     }

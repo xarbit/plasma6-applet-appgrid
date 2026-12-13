@@ -42,6 +42,7 @@ TestCase {
         property var favouriteSids: []
         function isFavorite(sid) { return favouriteSids.indexOf(sid) >= 0 }
         function ensureFavorite(sid) { testCase.calls.push("favorite " + sid) }
+        function removeFavorite(sid) { testCase.calls.push("unfavorite " + sid) }
     }
 
     Component {
@@ -158,5 +159,22 @@ TestCase {
         menu.showForApp("t", "/x/there.desktop", [])
         verify(ids(menu.entries).indexOf("addToDesktop") < 0, ids(menu.entries))
         menu.close()
+    }
+
+    // The row does what it said when shown: "Add" adds even if the app was
+    // favourited meanwhile elsewhere, never removes (review 2026-12-13,
+    // F28-DS).
+    function test_theFavoriteRowDoesWhatItSaid() {
+        var menu = createTemporaryObject(menuComponent, testCase)
+        managerStub.favouriteSids = []
+        calls = []
+        menu.showForApp("a", "", [])
+        const row = menu.entries.filter(r => r.id === "favorite")[0]
+        compare(row.arg, "add")
+        managerStub.favouriteSids = ["a"] // favourited in another launcher
+        menu.run(row.id, row.arg)
+        compare(calls.join("; "), "favorite a")
+        menu.close()
+        managerStub.favouriteSids = []
     }
 }

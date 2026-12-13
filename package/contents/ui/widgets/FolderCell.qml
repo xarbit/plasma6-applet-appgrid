@@ -149,6 +149,7 @@ Item {
                     visible: tile._showRemoveMarker
                     source: "edit-delete-remove"
                     color: Kirigami.Theme.negativeTextColor
+                    Accessible.ignored: true // decorative (F29-DS)
                 }
 
                 // Add-to-folder marker: a favourite dwelled on this folder long enough
@@ -158,6 +159,7 @@ Item {
                     height: width
                     visible: tile._showAddMarker
                     source: "list-add"
+                    Accessible.ignored: true
                 }
             }
         }

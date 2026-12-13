@@ -10,7 +10,7 @@
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents
 
 import org.kde.kirigami as Kirigami
 
@@ -27,7 +27,7 @@ ColumnLayout {
         implicitHeight: Kirigami.Units.iconSizes.huge
         opacity: 0.6
     }
-    QQC2.Label {
+    PlasmaComponents.Label {
         id: label
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignHCenter

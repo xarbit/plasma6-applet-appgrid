@@ -16,6 +16,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
+import "../js/richtext.js" as RichText
 import "../js/headeractions.js" as HeaderActions
 import "../js/customheaderactions.js" as CustomHeaderActions
 import "../js/menuentries.js" as MenuEntries
@@ -180,7 +181,7 @@ RowLayout {
 
             PlasmaComponents.ToolTip.text: barButton.isUpdate && actions.updateChecker
                 ? i18nd("dev.xarbit.appgrid", "AppGrid %1 is available — click to view release notes",
-                        actions.updateChecker.latestVersion)
+                        RichText.neutralize(actions.updateChecker.latestVersion))
                 : actions._meta[modelData].label
             PlasmaComponents.ToolTip.visible: hovered && (!actions.showActionLabels || barButton.isUpdate)
             PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay

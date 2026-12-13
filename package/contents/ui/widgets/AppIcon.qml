@@ -92,6 +92,7 @@ Item {
         sourceComponent: Kirigami.Icon {
             source: "edit-delete-remove"
             color: Kirigami.Theme.negativeTextColor
+            Accessible.ignored: true // decorative, as NewAppBadge (F29-DS)
         }
     }
 
@@ -101,6 +102,7 @@ Item {
         active: root.marker === AppIcon.Marker.FoldTarget
         sourceComponent: FoldMarker {
             source: "folder-new"
+            Accessible.ignored: true
         }
     }
 }
