@@ -43,6 +43,9 @@ private Q_SLOTS:
     void collectsSortedUniqueCategories();
     void skipsEmptyStorageId();
     void emptyNameClaimsIdAndSuppressesLaterDuplicate();
+    void systemModeKeepsTheMenuOrder();
+    void flatBucketsFollowTheLocale();
+    void orderLikeFollowsTheModelOrder();
 };
 
 void TestAppModelAssembly::sortsCaseInsensitiveByName()
@@ -126,6 +129,37 @@ void TestAppModelAssembly::emptyNameClaimsIdAndSuppressesLaterDuplicate()
         occ(QStringLiteral("Ghost"), QStringLiteral("ghost")),
     }, false);
     QVERIFY(r.apps.isEmpty());
+}
+
+// System mode: the categories in the order the walk met them - the menu's
+// own order (its <Layout>), not the alphabet (#223).
+void TestAppModelAssembly::systemModeKeepsTheMenuOrder()
+{
+    const auto r = AppModelAssembly::assemble(
+        {
+            occ(QStringLiteral("A"), QStringLiteral("a"), {QStringLiteral("Zeta")}),
+            occ(QStringLiteral("B"), QStringLiteral("b"), {QStringLiteral("Office")}),
+            occ(QStringLiteral("C"), QStringLiteral("c"), {QStringLiteral("Alpha")}),
+        },
+        true);
+    QCOMPARE(r.categories, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")}));
+}
+
+// The flat buckets: locale-aware and case-insensitive, not by code point.
+void TestAppModelAssembly::flatBucketsFollowTheLocale()
+{
+    QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
+    QStringList categories{QStringLiteral("Zubehör"), QStringLiteral("Ärzte"), QStringLiteral("büro"), QStringLiteral("Arbeit")};
+    AppModelAssembly::sortForDisplay(categories);
+    QCOMPARE(categories, (QStringList{QStringLiteral("Arbeit"), QStringLiteral("Ärzte"), QStringLiteral("büro"), QStringLiteral("Zubehör")}));
+    QLocale::setDefault(QLocale::c());
+}
+
+void TestAppModelAssembly::orderLikeFollowsTheModelOrder()
+{
+    QStringList categories{QStringLiteral("Alpha"), QStringLiteral("Extra"), QStringLiteral("Zeta"), QStringLiteral("Office")};
+    AppModelAssembly::orderLike(categories, {QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")});
+    QCOMPARE(categories, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha"), QStringLiteral("Extra")}));
 }
 
 QTEST_GUILESS_MAIN(TestAppModelAssembly)

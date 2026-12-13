@@ -35,4 +35,12 @@ struct Result {
  * walk). The result is sorted by name with a case-insensitive QCollator.
  */
 [[nodiscard]] Result assemble(const QVector<AppEntry> &occurrences, bool systemMode);
+
+/** Sort @p categories the one way the flat buckets show: by the user's
+ *  locale, case-insensitive ("Ärzte" beside "Arbeit", not after "Z"). */
+void sortForDisplay(QStringList &categories);
+
+/** Order @p categories like @p order (the model's category list: the menu's
+ *  order in system mode); any not in it follow, sortForDisplay'd. */
+void orderLike(QStringList &categories, const QStringList &order);
 }

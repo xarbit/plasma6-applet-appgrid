@@ -5,6 +5,8 @@
 
 #include "appfiltermodel.h"
 
+#include "appmodelassembly.h"
+
 #include <QRegularExpression>
 
 #include <algorithm>
@@ -838,7 +840,7 @@ QVariantList AppFilterModel::appsByCategory() const
         return m_groupedByCategoryCache;
     }
 
-    QMap<QString, QVariantList> catMap;
+    QHash<QString, QVariantList> catMap;
     for (int i = 0; i < rowCount(); ++i) {
         const auto idx = index(i, 0);
         const auto cats = idx.data(AppModel::CategoriesRole).toStringList();
@@ -857,11 +859,14 @@ QVariantList AppFilterModel::appsByCategory() const
         }
     }
 
+    // Sections in the model's category order (the menu's in system mode).
+    QStringList order = catMap.keys();
+    AppModelAssembly::orderLike(order, categories());
     QVariantList result;
-    for (auto it = catMap.constBegin(); it != catMap.constEnd(); ++it) {
+    for (const QString &category : std::as_const(order)) {
         QVariantMap section;
-        section[QStringLiteral("category")] = it.key();
-        section[QStringLiteral("apps")] = it.value();
+        section[QStringLiteral("category")] = category;
+        section[QStringLiteral("apps")] = catMap.value(category);
         result.append(section);
     }
     m_groupedByCategoryCache = result;
@@ -893,7 +898,10 @@ QStringList AppFilterModel::nonEmptyCategories() const
             cats.insert(c);
         }
     }
-    return cats.values();
+    // The model's order: the menu's in system mode.
+    QStringList present = cats.values();
+    AppModelAssembly::orderLike(present, categories());
+    return present;
 }
 
 QStringList AppFilterModel::categories() const

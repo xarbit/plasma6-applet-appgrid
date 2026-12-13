@@ -18,6 +18,8 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
     // entry" on a repeat occurrence (avoids a linear scan per duplicate on
     // large, heavily-categorised installs).
     QHash<QString, int> seenIndex;
+    // Categories in the order first met: the menu order in system mode.
+    QStringList categoryOrder;
     QSet<QString> categorySet;
     QVector<AppEntry> apps;
     apps.reserve(occurrences.size());
@@ -34,7 +36,10 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
                     for (const auto &cat : occ.categories) {
                         if (!existing.categories.contains(cat)) {
                             existing.categories.append(cat);
-                            categorySet.insert(cat);
+                            if (!categorySet.contains(cat)) {
+                                categorySet.insert(cat);
+                                categoryOrder.append(cat);
+                            }
                         }
                     }
                 }
@@ -50,7 +55,10 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
 
         seenIndex.insert(occ.storageId, apps.size());
         for (const auto &cat : occ.categories) {
-            categorySet.insert(cat);
+            if (!categorySet.contains(cat)) {
+                categorySet.insert(cat);
+                categoryOrder.append(cat);
+            }
         }
         apps.append(occ);
     }
@@ -63,7 +71,34 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
 
     Result result;
     result.apps = std::move(apps);
-    result.categories = categorySet.values();
-    result.categories.sort();
+    result.categories = std::move(categoryOrder);
+    // The flat buckets read best alphabetically; system mode keeps the menu's
+    // own order (KServiceGroup applies its <Layout>, what kmenuedit writes).
+    if (!systemMode) {
+        sortForDisplay(result.categories);
+    }
     return result;
+}
+
+void AppModelAssembly::sortForDisplay(QStringList &categories)
+{
+    QCollator collator;
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::sort(categories.begin(), categories.end(), [&collator](const QString &a, const QString &b) {
+        return collator.compare(a, b) < 0;
+    });
+}
+
+void AppModelAssembly::orderLike(QStringList &categories, const QStringList &order)
+{
+    QStringList known;
+    QStringList rest;
+    for (const QString &category : std::as_const(categories)) {
+        (order.contains(category) ? known : rest).append(category);
+    }
+    std::sort(known.begin(), known.end(), [&order](const QString &a, const QString &b) {
+        return order.indexOf(a) < order.indexOf(b);
+    });
+    sortForDisplay(rest);
+    categories = known + rest;
 }
