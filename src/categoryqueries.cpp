@@ -9,6 +9,7 @@
 
 #include <QAbstractItemModel>
 #include <QCollator>
+#include <QHash>
 #include <QMap>
 #include <QSet>
 
@@ -37,6 +38,20 @@ void sortForDisplay(QStringList &categories)
     });
 }
 
+void orderLike(QStringList &categories, const QStringList &order)
+{
+    QStringList known;
+    QStringList rest;
+    for (const QString &category : std::as_const(categories)) {
+        (order.contains(category) ? known : rest).append(category);
+    }
+    std::sort(known.begin(), known.end(), [&order](const QString &a, const QString &b) {
+        return order.indexOf(a) < order.indexOf(b);
+    });
+    sortForDisplay(rest);
+    categories = known + rest;
+}
+
 QStringList nonEmptyCategories(const QAbstractItemModel *model, const std::function<bool(const QString &)> &isHidden)
 {
     if (!model) {
@@ -63,13 +78,13 @@ QStringList nonEmptyCategories(const QAbstractItemModel *model, const std::funct
     return list;
 }
 
-QVariantList groupByCategory(const QAbstractItemModel *model)
+QVariantList groupByCategory(const QAbstractItemModel *model, const QStringList &order)
 {
     if (!model) {
         return {};
     }
 
-    QMap<QString, QVariantList> byCategory; // sorted by category name
+    QHash<QString, QVariantList> byCategory;
     for (int row = 0; row < model->rowCount(); ++row) {
         const QModelIndex idx = model->index(row, 0);
         QVariantMap app = appDataMap(idx);
@@ -80,12 +95,15 @@ QVariantList groupByCategory(const QAbstractItemModel *model)
         }
     }
 
+    // Sections in the model's category order (the menu's in system mode).
+    QStringList categories = byCategory.keys();
+    orderLike(categories, order);
     QVariantList sections;
-    sections.reserve(byCategory.size());
-    for (auto it = byCategory.cbegin(); it != byCategory.cend(); ++it) {
+    sections.reserve(categories.size());
+    for (const QString &category : std::as_const(categories)) {
         sections.append(QVariantMap{
-            {QStringLiteral("category"), it.key()},
-            {QStringLiteral("apps"), it.value()},
+            {QStringLiteral("category"), category},
+            {QStringLiteral("apps"), byCategory.value(category)},
         });
     }
     return sections;

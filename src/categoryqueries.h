@@ -26,6 +26,10 @@ namespace CategoryQueries
  *  locale, case-insensitive ("Ärzte" beside "Arbeit", not after "Z"). */
 void sortForDisplay(QStringList &categories);
 
+/** Order @p categories like @p order (the model's category list: the menu's
+ *  order in system mode); any not in it follow, sortForDisplay'd. */
+void orderLike(QStringList &categories, const QStringList &order);
+
 /** The app fields a row exposes to QML (name, iconName, desktopFile, storageId,
  *  comment, installSource). Callers add their own extra keys on top. */
 [[nodiscard]] QVariantMap appDataMap(const QModelIndex &index);
@@ -37,5 +41,5 @@ void sortForDisplay(QStringList &categories);
 
 /** Group @p model's rows into [{category, apps:[appDataMap + proxyIndex]}],
  *  one section per category an app declares (categories sorted by QMap). */
-[[nodiscard]] QVariantList groupByCategory(const QAbstractItemModel *model);
+[[nodiscard]] QVariantList groupByCategory(const QAbstractItemModel *model, const QStringList &order = {});
 }

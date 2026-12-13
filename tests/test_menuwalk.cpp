@@ -9,6 +9,7 @@
     and that hidden apps never come out.
 */
 
+#include "appmodelassembly.h"
 #include "menuscanner.h"
 
 #include <KSycoca>
@@ -61,7 +62,12 @@ private Q_SLOTS:
             "<Menu><Name>Office</Name><Include><Category>Office</Category></Include>"
             "<Menu><Name>Writing</Name><Include><Category>WordProcessor</Category></Include></Menu>"
             "</Menu>"
+            "<Menu><Name>Alpha</Name><Include><Category>Education</Category></Include></Menu>"
+            "<Menu><Name>Zeta</Name><Include><Category>Game</Category></Include></Menu>"
             "<Include><Category>Utility</Category></Include>"
+            // The order as kmenuedit writes it: not alphabetical.
+            "<Layout><Menuname>Zeta</Menuname><Menuname>Office</Menuname><Menuname>Alpha</Menuname>"
+            "<Merge type=\"files\"/></Layout>"
             "</Menu>\n");
         menu.close();
         m_applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
@@ -70,6 +76,8 @@ private Q_SLOTS:
         writeApp(QStringLiteral("appgrid-menuwalk-sheet.desktop"), "Categories=Office;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-tool.desktop"), "Categories=Utility;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-hidden.desktop"), "Categories=Office;\nNoDisplay=true\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-learn.desktop"), "Categories=Education;\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-game.desktop"), "Categories=Game;\n");
         KSycoca::self()->ensureCacheValid();
     }
 
@@ -104,6 +112,22 @@ private Q_SLOTS:
         const AppEntry *writer = find(scan, QStringLiteral("appgrid-menuwalk-writer.desktop"), QStringLiteral("Office/Writing/"));
         QVERIFY(writer);
         QCOMPARE(writer->categories, QStringList{QStringLiteral("Office")});
+    }
+
+    // System mode follows the menu as authored (its <Layout>), not the
+    // alphabet: the folders and the category list (#223).
+    void systemModeKeepsTheMenuOrder()
+    {
+        const auto scan = MenuScanner::scan(true);
+        QStringList topLevel;
+        for (const auto &folder : scan.folders) {
+            if (folder.relPath.count(QLatin1Char('/')) == 1) {
+                topLevel << folder.name;
+            }
+        }
+        QCOMPARE(topLevel, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")}));
+        const auto assembled = AppModelAssembly::assemble(scan.occurrences, true);
+        QCOMPARE(assembled.categories.mid(0, 3), (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")}));
     }
 
     void hiddenAppsNeverComeOut()

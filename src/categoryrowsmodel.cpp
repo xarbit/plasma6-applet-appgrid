@@ -5,6 +5,7 @@
 
 #include "categoryrowsmodel.h"
 
+#include "appfiltermodel.h"
 #include "categoryqueries.h"
 
 #include <QVariantMap>
@@ -208,7 +209,10 @@ int CategoryRowsModel::flatIndexOfCategory(const QString &category) const
 void CategoryRowsModel::refresh()
 {
     m_refreshTimer.stop();
-    setSections(m_active && m_source ? CategoryQueries::groupByCategory(m_source) : QVariantList());
+    // Sections in the launcher's category order (the menu's in system mode).
+    const auto *filter = qobject_cast<const AppFilterModel *>(m_source.data());
+    const QStringList order = filter ? filter->categories() : QStringList();
+    setSections(m_active && m_source ? CategoryQueries::groupByCategory(m_source, order) : QVariantList());
 }
 
 void CategoryRowsModel::setSections(const QVariantList &sections)

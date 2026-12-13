@@ -62,6 +62,9 @@ RawScan scan(bool systemMode)
         if (!group || !group->isValid()) {
             return;
         }
+        // sorted = the menu's own order: KServiceGroup applies its <Layout>
+        // (what kmenuedit writes), alphabetical only where none is given.
+        // Unsorted would be the order the .menu files define the groups in.
         const auto entries = group->entries(true /* sorted */, true /* excludeNoDisplay */, false /* allowSeparators */, true /* sortByGenericName */);
         for (const auto &entry : entries) {
             if (entry->isType(KST_KServiceGroup)) {

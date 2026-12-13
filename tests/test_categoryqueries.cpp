@@ -20,6 +20,7 @@ private Q_SLOTS:
     void groupByCategoryNullModelIsEmpty();
     void nonEmptyCategoriesSkipHiddenApps();
     void displayOrderFollowsTheLocale();
+    void orderLikeFollowsTheModelOrder();
     void nonEmptyCategoriesSkipAppsOutsideTheMenu();
 };
 
@@ -119,6 +120,14 @@ void TestCategoryQueries::displayOrderFollowsTheLocale()
     CategoryQueries::sortForDisplay(categories);
     QCOMPARE(categories, (QStringList{QStringLiteral("Arbeit"), QStringLiteral("Ärzte"), QStringLiteral("büro"), QStringLiteral("Zubehör")}));
     QLocale::setDefault(QLocale::c());
+}
+
+// The model's order first (the menu's in system mode), the rest after it.
+void TestCategoryQueries::orderLikeFollowsTheModelOrder()
+{
+    QStringList categories{QStringLiteral("Alpha"), QStringLiteral("Extra"), QStringLiteral("Zeta"), QStringLiteral("Office")};
+    CategoryQueries::orderLike(categories, {QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")});
+    QCOMPARE(categories, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha"), QStringLiteral("Extra")}));
 }
 
 QTEST_GUILESS_MAIN(TestCategoryQueries)
