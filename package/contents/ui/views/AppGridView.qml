@@ -253,6 +253,21 @@ GridView {
     property int recentIndex: -1
     // The Recently Used row as drawn: no uninstalled or hidden apps.
     readonly property int recentCount: showRecents ? appsModel.shownRecentApps.length : 0
+    // The selection anchor counts the recents first: when the row fills in
+    // (a cold start) or changes, the anchor moves with it - on the same app
+    // in the grid, dropped when its recent is no longer shown (port of main
+    // ab69776).
+    property int _anchorRecentCount: 0
+    onRecentCountChanged: {
+        const before = _anchorRecentCount
+        _anchorRecentCount = recentCount
+        if (selection.anchor < 0 || recentCount === before)
+            return
+        if (selection.anchor >= before)
+            selection.anchor += recentCount - before
+        else if (selection.anchor >= recentCount)
+            selection.anchor = -1
+    }
 
     // -- Multi-select --
     // Enabled in Favorites view (drives reorder/remove flows against
