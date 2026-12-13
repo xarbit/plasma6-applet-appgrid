@@ -96,7 +96,7 @@ QString RunnerFilterModel::storageIdFromRow(const QModelIndex &idx) const
         return {};
     }
     const QString path = PluginHelpers::desktopPathFromRunnerUrls(idx.data(m_urlsRole));
-    return path.isEmpty() ? QString() : QFileInfo(path).fileName();
+    return path.isEmpty() ? QString() : PluginHelpers::desktopFileId(path);
 }
 
 bool RunnerFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const

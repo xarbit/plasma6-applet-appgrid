@@ -236,6 +236,16 @@ QString desktopPathFromRunnerUrls(const QVariant &urlsData)
     return {};
 }
 
+QString desktopFileId(const QString &path)
+{
+    static const QLatin1String marker("/applications/");
+    const qsizetype at = path.lastIndexOf(marker);
+    if (at < 0) {
+        return QFileInfo(path).fileName();
+    }
+    return path.mid(at + marker.size()).replace(QLatin1Char('/'), QLatin1Char('-'));
+}
+
 QStringList parseKdeTerminalDefaults(const QString &contents)
 {
     QStringList values;

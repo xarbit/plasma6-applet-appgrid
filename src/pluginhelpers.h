@@ -84,6 +84,13 @@ struct ListingTarget {
  *  back to its desktop file; the caller takes fileName() for the storage id. */
 [[nodiscard]] QString desktopPathFromRunnerUrls(const QVariant &urlsData);
 
+/** The desktop file ID of a .desktop @p path (Desktop Entry spec): its path
+ *  below an applications/ directory, "/" turned to "-" -
+ *  applications/kde/foo.desktop is kde-foo.desktop. The basename for a file
+ *  outside one. The basename alone missed apps in subdirectories (port of
+ *  main 337aaec). */
+[[nodiscard]] QString desktopFileId(const QString &path);
+
 /** Terminal-default values (TerminalApplication / TerminalService) from the
  *  [General] section of a kdeglobals file's @p contents. Each value is either a
  *  .desktop id or an exec line; resolving it to a storage id is the caller's

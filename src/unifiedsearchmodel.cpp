@@ -193,7 +193,7 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
             if (path.isEmpty()) {
                 return QString();
             }
-            return role == StorageIdRole ? QFileInfo(path).fileName() : path;
+            return role == StorageIdRole ? PluginHelpers::desktopFileId(path) : path;
         }
         case IsNewRole:
         case IsHiddenRole:

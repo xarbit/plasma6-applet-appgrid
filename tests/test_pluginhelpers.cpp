@@ -10,12 +10,12 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
-#include <QList>
-#include <QTemporaryDir>
 #include <QDir>
 #include <QFile>
+#include <QList>
 #include <QProcess>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
 #include <QVariantMap>
@@ -32,12 +32,22 @@ private:
     static QStringList entryNames(const QVariantList &list)
     {
         QStringList names;
-        for (const auto &v : list)
+        for (const auto &v : list) {
             names << v.toMap().value(QStringLiteral("name")).toString();
+        }
         return names;
     }
 
 private Q_SLOTS:
+    // The desktop file ID: below applications/, "/" as "-"; the basename
+    // outside an applications/ dir (port of main 337aaec).
+    void desktopFileIdFollowsTheSpec()
+    {
+        QCOMPARE(PluginHelpers::desktopFileId(QStringLiteral("/usr/share/applications/org.kde.kate.desktop")), QStringLiteral("org.kde.kate.desktop"));
+        QCOMPARE(PluginHelpers::desktopFileId(QStringLiteral("/usr/share/applications/kde/foo.desktop")), QStringLiteral("kde-foo.desktop"));
+        QCOMPARE(PluginHelpers::desktopFileId(QStringLiteral("/opt/foo/bar.desktop")), QStringLiteral("bar.desktop"));
+    }
+
     void parseShells_keepsValidLines()
     {
         const QString contents = QStringLiteral(
@@ -78,10 +88,8 @@ private Q_SLOTS:
     // closing quote-strip didn't see endsWith('"').
     void parseOsPrettyName_handlesCrlf()
     {
-        QCOMPARE(parseOsPrettyName(QStringLiteral("PRETTY_NAME=\"Foo\"\r\n")),
-                 QStringLiteral("Foo"));
-        QCOMPARE(parseOsPrettyName(QStringLiteral("PRETTY_NAME=Bar\r\n")),
-                 QStringLiteral("Bar"));
+        QCOMPARE(parseOsPrettyName(QStringLiteral("PRETTY_NAME=\"Foo\"\r\n")), QStringLiteral("Foo"));
+        QCOMPARE(parseOsPrettyName(QStringLiteral("PRETTY_NAME=Bar\r\n")), QStringLiteral("Bar"));
     }
 
     // Comment lines must not be matched as the key.
@@ -99,8 +107,7 @@ private Q_SLOTS:
     // documents that current behavior rather than relying on it.
     void parseOsPrettyName_toleratesLeadingWhitespace()
     {
-        QCOMPARE(parseOsPrettyName(QStringLiteral("    PRETTY_NAME=Indented\n")),
-                 QStringLiteral("Indented"));
+        QCOMPARE(parseOsPrettyName(QStringLiteral("    PRETTY_NAME=Indented\n")), QStringLiteral("Indented"));
     }
 
     // The first matching key wins; later definitions are ignored
@@ -146,10 +153,11 @@ private Q_SLOTS:
         int lastDir = -1;
         int firstFile = list.size();
         for (int i = 0; i < list.size(); ++i) {
-            if (list.at(i).toMap().value(QStringLiteral("isDir")).toBool())
+            if (list.at(i).toMap().value(QStringLiteral("isDir")).toBool()) {
                 lastDir = i;
-            else if (firstFile == list.size())
+            } else if (firstFile == list.size()) {
                 firstFile = i;
+            }
         }
         QVERIFY(lastDir < firstFile);
     }
@@ -182,8 +190,9 @@ private Q_SLOTS:
 
         for (const auto &v : listDirectoryAt(tmp.path())) {
             const auto map = v.toMap();
-            if (map.value(QStringLiteral("isDir")).toBool())
+            if (map.value(QStringLiteral("isDir")).toBool()) {
                 QCOMPARE(map.value(QStringLiteral("icon")).toString(), QStringLiteral("folder"));
+            }
         }
     }
 
@@ -297,8 +306,7 @@ private Q_SLOTS:
     {
         const QList<QUrl> urls{QUrl::fromLocalFile(QStringLiteral("/tmp/note.txt")),
                                QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/org.kde.kate.desktop"))};
-        QCOMPARE(desktopPathFromRunnerUrls(QVariant::fromValue(urls)),
-                 QStringLiteral("/usr/share/applications/org.kde.kate.desktop"));
+        QCOMPARE(desktopPathFromRunnerUrls(QVariant::fromValue(urls)), QStringLiteral("/usr/share/applications/org.kde.kate.desktop"));
     }
 
     void desktopPathFromRunnerUrls_emptyWhenNoDesktop()
@@ -350,9 +358,7 @@ private Q_SLOTS:
     {
         QTemporaryDir dir;
         auto cfg = KSharedConfig::openConfig(dir.filePath(QStringLiteral("krunnerrc")), KConfig::SimpleConfig);
-        const QStringList arrangement{QStringLiteral("windows"),
-                                      QStringLiteral("krunner_services"),
-                                      QStringLiteral("krunner_systemsettings")};
+        const QStringList arrangement{QStringLiteral("windows"), QStringLiteral("krunner_services"), QStringLiteral("krunner_systemsettings")};
         cfg->group(QStringLiteral("Plugins")).group(QStringLiteral("Favorites")).writeEntry("plugins", arrangement);
 
         // Order must be preserved exactly — it is the plugin arrangement.
