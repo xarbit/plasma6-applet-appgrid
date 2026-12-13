@@ -51,8 +51,14 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
         }
         KConfigGroup *into = launchState.value(it.key(), nullptr);
         if (!into) {
-            // Same schema, same keys: a setting copies over as it is.
-            general.writeEntry(it.key(), it.value(), flags);
+            // Same schema, same keys: a setting copies over as it is - unless
+            // the daemon, run before the applet, already holds one the user
+            // set there (review 2026-12-13, C9-DS). entryMap() gives the
+            // entry's text, list escapes included; written as text it reads
+            // back as the same list (test_appletmigration).
+            if (!general.hasKey(it.key())) {
+                general.writeEntry(it.key(), it.value(), flags);
+            }
         } else if (into->readEntry(it.key(), QStringList()).isEmpty()) {
             into->writeEntry(it.key(), it.value(), flags);
         }

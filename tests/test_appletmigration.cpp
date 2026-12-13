@@ -40,6 +40,29 @@ private Q_SLOTS:
         QCOMPARE(appgridrc.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
     }
 
+    // The daemon ran first and the user set something there: the applet's
+    // hand-over fills only what is not set (review 2026-12-13, C9-DS). A list
+    // holding a comma comes over as the same list (C10-DS).
+    void theDaemonsOwnSettingsStay()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig applet(dir.filePath(QStringLiteral("appletrc")), KConfig::SimpleConfig);
+        KConfigGroup general = applet.group(QStringLiteral("General"));
+        general.writeEntry("gridColumns", 7);
+        const QStringList actions{QStringLiteral("a,b"), QStringLiteral("c\\d")};
+        general.writeEntry("headerActions", actions);
+
+        KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
+        appgridrc.group(QStringLiteral("General")).writeEntry("gridColumns", 9);
+        KConfig state(dir.filePath(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
+
+        KConfig reread(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
+        QCOMPARE(reread.group(QStringLiteral("General")).readEntry("gridColumns", 0), 9);
+        QCOMPARE(reread.group(QStringLiteral("General")).readEntry("headerActions", QStringList()), actions);
+    }
+
     // 1.9 kept the launch lists in the applet: the hidden apps go to appgridrc,
     // the recents and counts to the state file - each only where not there yet.
     void launchStateGoesWhereItLivesNow()
