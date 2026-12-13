@@ -157,7 +157,9 @@ Kirigami.ApplicationWindow {
     // public defaultXValue Q_PROPERTY for them (only a private _helper), so read
     // them from this table instead. Values mirror config/main.xml.
     readonly property var _emptyDefaults: ({
-        "terminalShell": ""
+        "terminalShell": "",
+        // An item of its own (AppGridConfigBase), not from main.xml.
+        "customHeaderActions": []
     })
 
     // Stage each property's default value in the buffer (Defaults). Not applied

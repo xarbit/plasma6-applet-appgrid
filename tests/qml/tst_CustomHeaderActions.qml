@@ -16,7 +16,8 @@ import "../../package/contents/ui/js/customheaderactions.js" as CHA
 TestCase {
     name: "CustomHeaderActions"
 
-    function _json(o) { return JSON.stringify(o) }
+    // An entry as the config list holds it.
+    function _json(o) { return o }
 
     // --- parse: normalization + validation ---
 
@@ -40,7 +41,7 @@ TestCase {
     }
 
     function test_parseDropsMalformedAndIdless() {
-        var r = CHA.parse(["not json", _json({ label: "no id" }), _json({ id: "ok", command: "x" })])
+        var r = CHA.parse(["not an object", null, _json({ label: "no id" }), _json({ id: "ok", command: "x" })])
         compare(r.length, 1)
         compare(r[0].id, "ok")
     }
@@ -77,7 +78,7 @@ TestCase {
         var list = [_json({ id: "x", label: "Restart", icon: "system-reboot",
                             command: "systemctl --user restart plasma-plasmashell",
                             runInTerminal: false, placement: "bar" })]
-        compare(CHA.serialize(CHA.parse(list)), list)
+        compare(JSON.stringify(CHA.serialize(CHA.parse(list))), JSON.stringify(list))
     }
 
     // --- runnable: only entries with a command ---

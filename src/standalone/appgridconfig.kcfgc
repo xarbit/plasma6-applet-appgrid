@@ -5,3 +5,5 @@ Mutators=true
 GenerateProperties=true
 DefaultValueGetters=true
 ItemAccessors=true
+Inherits=AppGridConfigBase
+IncludeFiles=appgridconfigbase.h

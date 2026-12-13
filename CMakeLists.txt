@@ -184,6 +184,8 @@ set(APPGRID_COMMON_SOURCES
     src/activityscope.cpp
     src/activityscope.h
     src/appactionid.cpp
+    src/appgridconfigbase.cpp
+    src/appgridconfigbase.h
     src/applauncher.cpp
     src/applauncher.h
     src/appresolver.cpp

@@ -10,6 +10,7 @@
     run-with-activities.sh (private bus, throwaway XDG home).
 */
 
+#include "appgridconfig.h"
 #include "appgridcontroller.h"
 #include "appletmigration.h"
 #include "favoritesgroupedmodel.h"
@@ -153,6 +154,8 @@ private Q_SLOTS:
             g.writeEntry("launchCounts", QStringList{QStringLiteral("r.desktop=5")});
             g.writeEntry("favoriteFolders", QStringList{QStringLiteral("{\"id\":\"f5\",\"members\":[\"a.desktop\"],\"name\":\"Old, one\"}")});
             g.writeEntry("favoriteLayout", QStringList{QStringLiteral("app:b.desktop"), QStringLiteral("folder:f5")});
+            g.writeEntry("customHeaderActions",
+                         QStringList{QStringLiteral("{\"command\":\"ls -a\",\"id\":\"custom-1\",\"label\":\"List, all\",\"placement\":\"bar\"}")});
             KConfigGroup activity = config.group(QStringLiteral("Folders")).group(QStringLiteral("act-A"));
             activity.writeEntry("favoriteFolders", QStringList{QStringLiteral("{\"id\":\"f6\",\"members\":[\"c.desktop\"],\"name\":\"Local\"}")});
             activity.writeEntry("favoriteLayout", QStringList{QStringLiteral("folder:f6")});
@@ -166,6 +169,7 @@ private Q_SLOTS:
         KSharedConfig::openConfig(QStringLiteral("appgridrc"))->reparseConfiguration();
 
         AppGridController controller;
+        AppGridConfig settings; // as the daemon opens its settings
         // A 1.9 applet still around hands over nothing: that was done.
         KConfig appletrc(QString(), KConfig::SimpleConfig);
         general(appletrc).writeEntry("hiddenApps", QStringList{QStringLiteral("other.desktop")});
@@ -176,6 +180,8 @@ private Q_SLOTS:
         QCOMPARE(store->book().launchCount(QStringLiteral("r.desktop")), 5);
         QCOMPARE(store->favoriteArrangement().tokens, (QStringList{QStringLiteral("app:b.desktop"), QStringLiteral("folder:f5")}));
         QCOMPARE(controller.favoritesGroupedModel()->layout().folders.first().name, QStringLiteral("Old, one"));
+        QCOMPARE(settings.customHeaderActions().size(), 1);
+        QCOMPARE(settings.customHeaderActions().first().toMap().value(QStringLiteral("label")).toString(), QStringLiteral("List, all"));
 
         KConfig config(rc(), KConfig::SimpleConfig);
         QCOMPARE(general(config).readEntry("gridColumns", 0), 6);
@@ -183,6 +189,9 @@ private Q_SLOTS:
             QVERIFY2(!general(config).hasKey(gone), gone);
         }
         QVERIFY(!config.hasGroup(QStringLiteral("NewApps")));
+        QCOMPARE(general(config).readEntry("customHeaderActions", QStringList()), QStringList{QStringLiteral("custom-1")});
+        QCOMPARE(config.group(QStringLiteral("CustomHeaderActions")).group(QStringLiteral("custom-1")).readEntry("Command", QString()),
+                 QStringLiteral("ls -a"));
         QCOMPARE(config.group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f5")).readEntry("Members", QStringList()),
                  QStringList{QStringLiteral("a.desktop")});
         const KConfigGroup activity = config.group(QStringLiteral("Folders")).group(QStringLiteral("act-A"));
@@ -216,6 +225,13 @@ private Q_SLOTS:
             KConfigGroup local = config.group(QStringLiteral("Folders")).group(activity);
             local.writeEntry("favoriteLayout", QStringList{QStringLiteral("folder:f-2")});
             local.group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f-2")).writeEntry("Name", QStringLiteral("Local"));
+            g.writeEntry("customHeaderActions", QStringList{QStringLiteral("custom-1")});
+            KConfigGroup custom = config.group(QStringLiteral("CustomHeaderActions")).group(QStringLiteral("custom-1"));
+            custom.writeEntry("Label", QStringLiteral("List, all"));
+            custom.writeEntry("Icon", QStringLiteral("view-list"));
+            custom.writeEntry("Command", QStringLiteral("ls -a"));
+            custom.writeEntry("RunInTerminal", true);
+            custom.writeEntry("Placement", QStringLiteral("bar"));
             config.group(QStringLiteral("Migration")).writeEntry("fromPlasmoid", true);
             QVERIFY(config.sync());
             KConfig state(staterc(), KConfig::SimpleConfig);
@@ -234,6 +250,7 @@ private Q_SLOTS:
         // Two starts, each with an applet handing over (it does every time).
         for (int start = 0; start < 2; ++start) {
             AppGridController controller;
+            AppGridConfig settings;
             KConfig appletrc(QString(), KConfig::SimpleConfig);
             general(appletrc).writeEntry("hiddenApps", QStringList{QStringLiteral("other.desktop")});
             general(appletrc).writeEntry("gridColumns", 9);
@@ -245,6 +262,8 @@ private Q_SLOTS:
             QCOMPARE(store->book().launchCount(QStringLiteral("r.desktop")), 5);
             QCOMPARE(store->favoriteArrangement().tokens, (QStringList{QStringLiteral("app:b.desktop"), QStringLiteral("folder:f-1")}));
             QCOMPARE(store->favoriteArrangement().folders.first().name, QStringLiteral("Games, and more"));
+            QCOMPARE(settings.customHeaderActions().size(), 1);
+            QCOMPARE(settings.customHeaderActions().first().toMap().value(QStringLiteral("runInTerminal")).toBool(), true);
         }
 
         // Nothing was migrated, so nothing was written.

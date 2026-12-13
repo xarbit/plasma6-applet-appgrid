@@ -102,6 +102,8 @@ if(DBUS_RUN_SESSION)
     set_tests_properties(test_controllerpersist_privatebus PROPERTIES TIMEOUT 120)
 endif()
 
+ecm_add_test(test_appgridconfigbase.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
+
 # The upgrades from 1.9.x and from a 2.0 pre-release, end to end, against a
 # real controller on a private bus.
 ecm_add_test(test_upgrade.cpp LINK_LIBRARIES appgrid_core Qt6::Test)

@@ -23,6 +23,8 @@ namespace
 {
 const QString kConfigDir = QStringLiteral(APPGRID_SOURCE_DIR "/package/contents/ui/config");
 const QString kSchema = QStringLiteral(APPGRID_SOURCE_DIR "/package/contents/config/main.xml");
+// The settings main.xml cannot describe, items of their own on the same config.
+const QString kConfigBase = QStringLiteral(APPGRID_SOURCE_DIR "/src/appgridconfigbase.h");
 
 QString readFile(const QString &path)
 {
@@ -112,10 +114,12 @@ private Q_SLOTS:
         const QStringList contents = QDir(kConfigDir).entryList({QStringLiteral("Config*Content.qml")}, QDir::Files);
         QVERIFY(!contents.isEmpty());
         const QString schema = readFile(kSchema);
+        const QString base = readFile(kConfigBase);
         for (const QString &content : contents) {
             for (const QString &key : keysUsedBy(kConfigDir + QLatin1Char('/') + content, false)) {
-                QVERIFY2(schema.contains(QStringLiteral("<entry name=\"%1\"").arg(key)),
-                         qPrintable(QStringLiteral("%1 uses %2, missing in main.xml").arg(content, key)));
+                QVERIFY2(schema.contains(QStringLiteral("<entry name=\"%1\"").arg(key))
+                             || base.contains(QStringLiteral("Q_PROPERTY(QVariantList %1 ").arg(key)),
+                         qPrintable(QStringLiteral("%1 uses %2, in neither main.xml nor AppGridConfigBase").arg(content, key)));
             }
         }
     }

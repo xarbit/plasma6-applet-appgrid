@@ -38,10 +38,6 @@
       <label>Header actions in display order as "id:placement" (placement = bar, menu, or off). Empty falls back to the built-in default; missing known ids are appended at their default placement.</label>
       <default>updateCheck:bar,sleep:bar,restart:bar,shutdown:bar,lock:menu,logout:menu,switchuser:menu</default>
     </entry>
-    <entry name="customHeaderActions" type="StringList">
-      <label>User-defined header actions (#196), one JSON object per entry: { id, label, icon, command, runInTerminal, placement }. Each runs a user command, optionally in the configured terminal, and carries its own placement (bar, menu, or off). Appended after the built-in header actions.</label>
-      <default></default>
-    </entry>
     <entry name="menuButtonIcon" type="String">
       <label>Freedesktop icon name for the header overflow (⋮) menu button (#190). Empty uses the default "overflow-menu" icon.</label>
       <default></default>
