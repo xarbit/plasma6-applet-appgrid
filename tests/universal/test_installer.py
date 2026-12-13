@@ -108,6 +108,7 @@ class InstallerTest(unittest.TestCase):
             """))
         fake.chmod(0o755)
         os.environ["PATH"] = f"{bindir}:{os.environ['PATH']}"
+        self.install.TRUSTED_LOADERS = ()  # no system loader: falls back to ldd
         payload = self.home / "files"
         (payload / "lib").mkdir(parents=True)
         for name in ("fine.so", "missing.so", "old.so", "unreadable.so"):
@@ -118,6 +119,60 @@ class InstallerTest(unittest.TestCase):
         self.assertIn("libQt6Core.so.6 (needs Qt_6.12)", missing)
         self.assertTrue(any(m.startswith("unreadable.so (ldd failed") for m in missing), missing)
         self.assertFalse(any("fine" in m for m in missing))
+
+    def test_the_system_loader_lists_not_ldd(self):
+        # ldd may run the interpreter a file names; the system loader with
+        # --list does not. It is used whenever one exists.
+        bindir = self.home / "fakeloader"
+        bindir.mkdir()
+        loader = bindir / "ld.so"
+        loader.write_text(textwrap.dedent("""\
+            #!/bin/sh
+            [ "$1" = "--list" ] || exit 9
+            echo "        libGone.so.1 => not found"
+            """))
+        loader.chmod(0o755)
+        self.install.TRUSTED_LOADERS = (str(loader),)
+        payload = self.home / "files"
+        (payload / "lib").mkdir(parents=True)
+        (payload / "lib" / "a.so").write_text("x")
+        self.install.PAYLOAD_DIR = payload
+        self.assertEqual(self.install.dependency_lister(), [str(loader), "--list"])
+        self.assertEqual(self.install.unresolved_dependencies(), ["libGone.so.1"])
+
+    # --- what the payload may carry in ---
+
+    def test_installed_modes_come_from_the_installer(self):
+        payload = self.home / "files"
+        (payload / "bin").mkdir(parents=True)
+        (payload / "share").mkdir()
+        tool = payload / "bin" / "appgrid"
+        tool.write_text("#!/bin/sh\n")
+        tool.chmod(0o4777)  # setuid, world-writable
+        data = payload / "share" / "x.txt"
+        data.write_text("x")
+        data.chmod(0o666)
+        self.install.PAYLOAD_DIR = payload
+        self.install.install_payload(dry_run=False)
+        prefix = self.home / ".local"
+        self.assertEqual(stat.S_IMODE((prefix / "bin/appgrid").stat().st_mode), 0o755)
+        self.assertEqual(stat.S_IMODE((prefix / "share/x.txt").stat().st_mode), 0o644)
+
+    def test_size_cap_applies_while_hashing(self):
+        import hashlib
+        pkg = self.home / "pkg"
+        (pkg / "files").mkdir(parents=True)
+        big = pkg / "files" / "big.bin"
+        big.write_bytes(b"\0" * 4096)
+        (pkg / "SHA256SUMS").write_text(f"{hashlib.sha256(big.read_bytes()).hexdigest()}  files/big.bin\n")
+        self.install.SCRIPT_DIR = pkg
+        self.install.PAYLOAD_DIR = pkg / "files"
+        self.install.SHA256SUMS_FILE = pkg / "SHA256SUMS"
+        self.install.MAX_PAYLOAD_BYTES = 1024
+        with self.assertRaises(SystemExit):
+            self.install.verify_sha256sums()
+        self.install.MAX_PAYLOAD_BYTES = 1024 * 1024
+        self.install.verify_sha256sums()  # under the cap: fine
 
     # --- versions ---
 

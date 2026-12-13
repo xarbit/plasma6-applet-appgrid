@@ -304,20 +304,41 @@ def plasma_present() -> bool:
 # `Qt_6.12' not found (required by ...)". It would not load.
 LDD_VERSION_RE = re.compile(r"(\S+): version [`']([^']+)' not found")
 
+# The system's own dynamic loader. Run with --list it reports what a file
+# needs without executing it; ldd instead may run the interpreter the file
+# itself names (PT_INTERP), which a tampered payload chooses. ldd is the
+# fallback only where none of these exist.
+TRUSTED_LOADERS = (
+    "/lib64/ld-linux-x86-64.so.2",
+    "/lib/ld-linux-aarch64.so.1",
+    "/usr/lib/ld-linux-x86-64.so.2",
+    "/usr/lib64/ld-linux-x86-64.so.2",
+    "/usr/lib/ld-linux-aarch64.so.1",
+)
+
+
+def dependency_lister() -> list[str] | None:
+    """The command that lists a binary's libraries, or None if none exists."""
+    for loader in TRUSTED_LOADERS:
+        if os.access(loader, os.X_OK):
+            return [loader, "--list"]
+    return ["ldd"] if shutil.which("ldd") else None
+
 
 def unresolved_dependencies() -> list[str]:
     """ldd each bundled .so and the `appgrid` launcher binary; return libs
     the dynamic linker can't resolve, or can only resolve in a version older
     than the build needs (listed as "libQt6Core.so.6 (needs Qt_6.12)"), or
     that ldd could not read."""
-    if not shutil.which("ldd"):
+    lister = dependency_lister()
+    if lister is None:
         return []
 
     missing: set[str] = set()
     binaries = [*PAYLOAD_DIR.rglob("*.so"), *(PAYLOAD_DIR / "bin").glob("*")]
     for so in binaries:
         try:
-            result = subprocess.run(["ldd", str(so)], capture_output=True,
+            result = subprocess.run([*lister, str(so)], capture_output=True,
                                     text=True, check=False)
         except OSError as err:
             # ldd could not run on it: unreadable, or not a binary. That is
@@ -420,6 +441,7 @@ def verify_sha256sums() -> None:
             f"build-package.sh which generates SHA256SUMS; if you "
             f"downloaded it, the tarball is corrupt or tampered.")
     listed_paths: set[str] = set()
+    hashed_bytes = 0
     for n, raw in enumerate(SHA256SUMS_FILE.read_text().splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -434,7 +456,17 @@ def verify_sha256sums() -> None:
         target = SCRIPT_DIR / rel
         if not target.is_file():
             die(f"missing payload file listed in SHA256SUMS: {rel}")
-        digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        # Streamed, and the size cap applies while reading: a crafted
+        # multi-GB payload must not be read into memory before it is refused.
+        sha = hashlib.sha256()
+        with target.open("rb") as stream:
+            while chunk := stream.read(1024 * 1024):
+                hashed_bytes += len(chunk)
+                if hashed_bytes > MAX_PAYLOAD_BYTES:
+                    die(f"payload exceeds {MAX_PAYLOAD_BYTES // (1024 * 1024)} MiB "
+                        f"size cap — refusing to install something this size.")
+                sha.update(chunk)
+        digest = sha.hexdigest()
         if digest != expected:
             die(f"SHA256 mismatch for {rel}\n"
                 f"  expected: {expected}\n  actual:   {digest}")
@@ -474,6 +506,10 @@ def install_payload(*, dry_run: bool) -> list[Path]:
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, target)
+            # Modes from the installer, not the archive (as pacman and dpkg
+            # do): executable or not, never setuid or writable by others.
+            executable = src.stat().st_mode & 0o111
+            target.chmod(0o755 if executable else 0o644)
         installed.append(rel)
     return installed
 
