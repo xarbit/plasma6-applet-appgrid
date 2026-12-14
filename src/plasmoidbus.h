@@ -8,7 +8,7 @@
 #include <QObject>
 #include <QString>
 
-/** The center plasmoids' presence on the session bus, for the daemon.
+/** The plasmoids' presence on the session bus (either variant), for the daemon.
  *
  *  Every instance exports its service object at its own path; one of them
  *  also holds the shared path and the bus name (the corona-only operations:

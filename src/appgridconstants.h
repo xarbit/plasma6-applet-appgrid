@@ -86,7 +86,7 @@ namespace PlasmoidDbus
 inline constexpr QLatin1String Service{APPGRID_APP_ID ".plasmoid"};
 inline constexpr QLatin1String Path{"/Plasmoid"};
 // Per-instance object path so the daemon can address one specific plasmoid's
-// button. Each center plasmoid registers its service here (and shares Path).
+// button. Each plasmoid (either variant) registers its service here (and shares Path).
 inline QString pathFor(const QString &appletId)
 {
     return Path + QLatin1String("/") + appletId;
