@@ -16,6 +16,7 @@ TestCase {
     QtObject {
         id: appsStub
         property var recentApps: ["r0", "r1"]
+        signal modelReset()
         // GridHost.recentApps' lookup.
         function storageIdAt(i) { return recentApps[i] || "" }
         function getByStorageId(sid) { return ({ desktopFile: "/apps/" + sid + ".desktop", iconName: sid + "-icon" }) }
@@ -68,6 +69,21 @@ TestCase {
         compare(s.anchorSid, "r1")
         s.recentCount = 1
         compare(s.anchor, -1)
+    }
+
+    // The recents reorder at the same count (a launch, here or in another
+    // launcher): the anchor stays on its app, not on its old place (review
+    // 2026-12-14, E13-DS).
+    function test_theAnchorStaysOnItsRecentWhenTheRowReorders() {
+        var s = make()
+        s.applyRecentClickModifiers({ modifiers: Qt.ControlModifier }, 1)
+        compare(s.anchorSid, "r1")
+        appsStub.recentApps = ["r1", "r0"]
+        appsStub.modelReset()
+        compare(s.anchor, 0)
+        compare(s.anchorSid, "r1")
+        appsStub.recentApps = ["r0", "r1"]
+        appsStub.modelReset()
     }
 
     function test_sharedIndexSpace() {

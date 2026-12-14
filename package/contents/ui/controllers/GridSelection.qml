@@ -38,20 +38,39 @@ SelectionState {
 
     gridCount: recentCount + itemCount
 
-    // The recents row fills in after the first layout and changes with the
-    // width: the anchor counts it first, so it moves with it - on the same
-    // app in the grid, dropped when its recent is no longer shown (review
-    // 2026-12-13, E4-DS).
-    property int _anchorRecentCount: 0
-    onRecentCountChanged: {
-        const before = _anchorRecentCount
-        _anchorRecentCount = recentCount
-        if (anchor < 0 || recentCount === before)
+    // The anchor is an index into the recents and the grid, and the recents
+    // change under it: the row fills in after the first layout, follows the
+    // width, and reorders (a launch, in this launcher or another) at the same
+    // count. It stays on its app: kept by storage id and found again when the
+    // recents change, dropped when that app is no longer shown (review
+    // 2026-12-13, E4-DS; at the same count, review 2026-12-14, E13-DS).
+    property string _anchorSid: ""
+    property bool _reanchoring: false
+    onAnchorChanged: {
+        if (!_reanchoring)
+            _anchorSid = anchor >= 0 ? sidAt(anchor) : ""
+    }
+    function _reanchor() {
+        if (anchor < 0 || _anchorSid === "" || sidAt(anchor) === _anchorSid)
             return
-        if (anchor >= before)
-            anchor += recentCount - before
-        else if (anchor >= recentCount)
-            anchor = -1
+        let found = -1
+        // Not gridCount: in onRecentCountChanged its binding may not have
+        // caught up with the new count yet.
+        const count = recentCount + itemCount
+        for (let i = 0; i < count && found < 0; ++i) {
+            if (sidAt(i) === _anchorSid)
+                found = i
+        }
+        _reanchoring = true
+        anchor = found
+        _reanchoring = false
+    }
+    onRecentCountChanged: _reanchor()
+    property Connections _recentsChange: Connections {
+        target: gridSelection.recentApps
+        ignoreUnknownSignals: true
+        function onModelReset() { gridSelection._reanchor() }
+        function onRecentAppsChanged() { gridSelection._reanchor() }
     }
     sidAt: function(index) {
         if (index < 0)
