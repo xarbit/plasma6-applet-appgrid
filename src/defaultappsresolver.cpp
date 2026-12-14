@@ -10,6 +10,7 @@
 #include <KConfigGroup>
 #include <KService>
 #include <KSharedConfig>
+#include <KShell>
 
 #include <QSet>
 #include <QStandardPaths>
@@ -200,14 +201,13 @@ QStringList loadKdeTerminalDefaults()
 
 QString execBinaryName(const QString &execLine)
 {
-    QString token = execLine.trimmed().section(QLatin1Char(' '), 0, 0);
-    // Drop surrounding quotes from a quoted exec path before taking the basename.
-    if (token.startsWith(QLatin1Char('"')) || token.startsWith(QLatin1Char('\''))) {
-        token.remove(0, 1);
-    }
-    if (token.endsWith(QLatin1Char('"')) || token.endsWith(QLatin1Char('\''))) {
-        token.chop(1);
-    }
+    // The first argument as the shell splits it: a quoted path with a space
+    // is one (review 2026-12-14 second round, A4-DS; InstallSource splits so
+    // too). A line KShell cannot split - an unclosed quote - falls back to
+    // its first word.
+    KShell::Errors error = KShell::NoError;
+    const QStringList args = KShell::splitArgs(execLine.trimmed(), KShell::NoOptions, &error);
+    QString token = error == KShell::NoError && !args.isEmpty() ? args.constFirst() : execLine.trimmed().section(QLatin1Char(' '), 0, 0);
     const int slash = token.lastIndexOf(QLatin1Char('/'));
     if (slash >= 0) {
         token = token.mid(slash + 1);

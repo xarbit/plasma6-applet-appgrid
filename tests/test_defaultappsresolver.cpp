@@ -133,6 +133,10 @@ private Q_SLOTS:
         QCOMPARE(execBinaryName(QStringLiteral("/usr/bin/ghostty --gtk-single-instance=true")), QStringLiteral("ghostty"));
         QCOMPARE(execBinaryName(QStringLiteral("konsole")), QStringLiteral("konsole"));
         QCOMPARE(execBinaryName(QStringLiteral("firefox.desktop")), QStringLiteral("firefox.desktop"));
+        // A quoted path with a space is one argument (review 2026-12-14
+        // second round, A4-DS): split as the shell does.
+        QCOMPARE(execBinaryName(QStringLiteral("\"/opt/My Terminal/term\" -e")), QStringLiteral("term"));
+        QCOMPARE(execBinaryName(QStringLiteral("'/opt/My Terminal/term'")), QStringLiteral("term"));
         QCOMPARE(execBinaryName(QStringLiteral("  /opt/x/bin/foo -e ")), QStringLiteral("foo"));
         QCOMPARE(execBinaryName(QStringLiteral("\"/usr/bin/ghostty\"")), QStringLiteral("ghostty"));
         QVERIFY(execBinaryName(QString()).isEmpty());
