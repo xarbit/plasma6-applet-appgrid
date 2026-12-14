@@ -85,6 +85,10 @@ SelectionState {
     function toggleSelectionAt(gridIndex) {
         if (active) toggleAt(recentCount + gridIndex)
     }
+    // A recent, at its own index (the recents come first).
+    function toggleRecentAt(recentIndex) {
+        if (active && recentIndex >= 0 && recentIndex < recentCount) toggleAt(recentIndex)
+    }
     function toggleSelectionBySid(sid) {
         if (active) toggleSid(sid, -1)
     }

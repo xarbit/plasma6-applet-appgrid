@@ -86,6 +86,18 @@ TestCase {
         appsStub.modelReset()
     }
 
+    // Space on a highlighted recent selects it, at its own index (review
+    // 2026-12-14, F14-GLM).
+    function test_aRecentToggles() {
+        var s = make()
+        s.toggleRecentAt(1)
+        verify(s.contains("r1"))
+        s.toggleRecentAt(1)
+        verify(!s.contains("r1"))
+        s.toggleRecentAt(5) // past the recents: nothing
+        compare(s.selectionCount, 0)
+    }
+
     function test_sharedIndexSpace() {
         var s = make()
         compare(s.gridCount, 5)
