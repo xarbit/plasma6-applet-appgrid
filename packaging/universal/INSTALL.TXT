@@ -57,29 +57,41 @@ system has with:
   cd appgrid-universal-<version>-<arch>
   ./install.sh
 
-The installer will:
+The installer will, in this order:
 
   1. Detect your distro from /etc/os-release.
-  2. Verify SHA256SUMS over the payload.
-  3. List what the bundled .so files and the launcher need with the
+  2. Stop if AppGrid is already installed as a distro package:
+     Plasma would load that copy, not this one. It names the
+     command to remove it (--allow-coexist installs anyway).
+  3. Check that Plasma is there, and new enough: 2.0 needs
+     Plasma 6.8 (older ones: the 1.9.x universal package).
+  4. Verify SHA256SUMS over the payload.
+  5. List what the bundled .so files and the launcher need with the
      system's dynamic loader (`ld-linux… --list`; `ldd` only where no
      loader is found - ldd may run an interpreter the file names).
      If any library is unresolved, it prints the per-distro
      install command and exits without touching anything.
-  4. Show a summary (file count, target prefix) and ask to
-     confirm. Pass `-y` to skip the prompt.
-  5. Copy files/ into ~/.local/.
-  6. Drop a small plasma-workspace env script at
+  6. Check that the QML modules the interface imports are
+     installed (they come with Plasma and KDE Frameworks).
+  7. Show a summary (file count, target prefix; on an upgrade the
+     versions and the old files that go) and ask to confirm. Pass
+     `-y` to skip the prompt; `--dry-run` shows it without asking.
+  8. Write the manifest at ~/.local/share/appgrid/MANIFEST - first,
+     so an interrupted install can still be uninstalled - and
+     remove the files of the previous install this one no longer
+     has.
+  9. Copy files/ into ~/.local/.
+ 10. Drop a small plasma-workspace env script at
      ~/.config/plasma-workspace/env/appgrid-user-local.sh
      so Qt's plugin loader finds the .so under ~/.local/ and
      the session finds the `appgrid` launcher in ~/.local/bin
      (not every distro puts that directory on PATH).
-  7. Put the launcher's autostart entry (it starts `appgrid
+ 11. Put the launcher's autostart entry (it starts `appgrid
      --daemon` at login, so the first open is instant) in
      ~/.config/autostart/. If you turned it off in System
      Settings > Autostart, an upgrade leaves it off.
-  8. Refresh KDE's service cache (kbuildsycoca6).
-  9. Write a manifest at ~/.local/share/appgrid/MANIFEST.
+ 12. Refresh KDE's service cache (kbuildsycoca6) and, on an
+     upgrade, offer to restart plasmashell (below).
 
 After the FIRST install, log out and log back in. A plain
 plasmashell restart does NOT reload the session environment,
@@ -141,7 +153,11 @@ delete appgridrc, if you want a fully clean state.
                              after install. Combine with -y for
                              a fully unattended upgrade+restart.
   --dry-run                  Print what would happen; no files
-                             changed.
+                             changed, nothing asked.
+  --allow-coexist            Install even though AppGrid is also
+                             installed as a distro package. Not
+                             recommended: Plasma may load the
+                             system copy instead of this one.
 
 Quick reference:
 
