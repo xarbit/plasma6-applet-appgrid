@@ -50,6 +50,15 @@ TestCase {
 
     // --- search starts → filters cleared, originals saved ---
 
+    // A lone space is no search: the tab's filters stay (port of main
+    // c5cdf4f).
+    function test_aLoneSpaceKeepsTheFilters() {
+        var f = build()
+        f.model.filterCategory = "Development"
+        f.session.update(" ")
+        compare(f.model.filterCategory, "Development")
+    }
+
     function test_enterSearchClearsFiltersAndStashesOriginals() {
         var f = build()
         f.model.filterCategory = "Development"

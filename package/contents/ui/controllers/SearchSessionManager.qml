@@ -41,7 +41,9 @@ QtObject {
     // model's search text and list every app.
     function update(text, inPrefix) {
         const prefix = inPrefix === undefined ? isPrefixMode : inPrefix
-        const searching = text.length > 0 && !prefix
+        // Trimmed: a lone space is no search - it dropped the Favorites tab's
+        // and the category's filter (port of main c5cdf4f).
+        const searching = text.trim().length > 0 && !prefix
 
         if (searching && searchAll && !_filtersCleared) {
             _savedCategory = appsModel ? appsModel.filterCategory : ""
