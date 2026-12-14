@@ -14,9 +14,10 @@
 
 #include <mutex>
 
-// Imperative on purpose: both applet .so files and the daemon carry this, and
-// two applets in one plasmashell must be able to register the module twice
-// (a declarative module registration aborts on the second). The classes'
+// Imperative, once per process: every applet calls this when it starts, and
+// both variants share the one core library, so the second call is a no-op.
+// (When the core was linked statically into each applet, a declarative module
+// registration aborted plasmashell on the second applet.) The classes'
 // QML_ELEMENT declarations only describe them to qmllint.
 void AppGridQml::registerTypes()
 {

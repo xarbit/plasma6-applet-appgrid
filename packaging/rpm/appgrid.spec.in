@@ -85,6 +85,7 @@ fi
 %{_qt6_plugindir}/plasma/applets/dev.xarbit.appgrid.so
 %{_qt6_plugindir}/plasma/applets/dev.xarbit.appgrid.panel.so
 %{_bindir}/appgrid
+%{_libdir}/appgrid/
 %{_datadir}/dbus-1/services/dev.xarbit.appgrid.service
 %{_userunitdir}/appgrid.service
 %{_datadir}/applications/dev.xarbit.appgrid.desktop

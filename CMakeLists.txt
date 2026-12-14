@@ -369,11 +369,49 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_S
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/standalone/appgridconfig.kcfgc
                ${CMAKE_BINARY_DIR}/appgridconfig.kcfgc COPYONLY)
 
-# The core is linked into the applet .so files: everything in it - including
-# the object libraries qt_add_qml_module adds for its resources and type
-# registration, which do not inherit a target's property - must be PIC.
+# Everything that goes into the applet .so files and the core library must be
+# PIC, including object libraries that do not inherit a target's property.
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-add_library(appgrid_core STATIC ${APPGRID_COMMON_SOURCES})
+# One shared core for both applets and the daemon. Linked statically, each
+# applet .so carried its own copy, and plasmashell (which loads both) held
+# every piece of process-wide state twice: two lists of the widgets on the
+# bus (switching a widget's variant gave the bus name up under the new one),
+# two registrations of the QML types. A private library: no headers, no
+# version links, in a directory of its own, found through the RPATH below.
+add_library(appgrid_core SHARED ${APPGRID_COMMON_SOURCES})
+# Private and consumed whole by our own binaries: export everything rather
+# than mark every class (ECM hides symbols by default).
+set_target_properties(appgrid_core PROPERTIES
+    OUTPUT_NAME appgridcore
+    CXX_VISIBILITY_PRESET default
+    VISIBILITY_INLINES_HIDDEN OFF)
+set(APPGRID_CORE_INSTALL_DIR "${KDE_INSTALL_LIBDIR}/appgrid")
+install(TARGETS appgrid_core LIBRARY DESTINATION ${APPGRID_CORE_INSTALL_DIR})
+# Where the applets and the daemon find it. A distro package knows its prefix:
+# an absolute path to the private directory (Fedora's check-rpaths rejects ".."
+# in an RPATH). The universal package is moved under ~/.local, so a path
+# relative to each binary.
+function(appgrid_find_core target from_dir)
+    # KDEInstallDirs gives these relative to the prefix, or absolute when set so.
+    foreach(_d from_dir core_dir)
+        if(_d STREQUAL "core_dir")
+            set(_p "${APPGRID_CORE_INSTALL_DIR}")
+        else()
+            set(_p "${from_dir}")
+        endif()
+        if(NOT IS_ABSOLUTE "${_p}")
+            set(_p "${CMAKE_INSTALL_PREFIX}/${_p}")
+        endif()
+        set(_abs_${_d} "${_p}")
+    endforeach()
+    if(APPGRID_UNIVERSAL_BUILD)
+        file(RELATIVE_PATH _rel "${_abs_from_dir}" "${_abs_core_dir}")
+        set(_rpath "$ORIGIN/${_rel}")
+    else()
+        set(_rpath "${_abs_core_dir}")
+    endif()
+    set_target_properties(${target} PROPERTIES INSTALL_RPATH "${_rpath}")
+endfunction()
 # StandaloneClient (in the core) starts the daemon by D-Bus activation where
 # the units are installed - so it runs through appgrid.service, in the
 # session's slice - and launches the binary only where they are not.
@@ -384,9 +422,9 @@ kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconf
 # The models QML reads (dev.xarbit.appgrid.models) are registered at runtime
 # by AppGridQml::registerTypes() (qmltypes.cpp). Their QML_ELEMENT declarations
 # feed only a qmltypes file for qmllint, built by a target of its own that
-# nothing links: a qt_add_qml_module on the core registered the module from a
-# static initializer in every binary holding the core, and plasmashell aborts
-# when the second applet .so registers it again.
+# nothing links: a qt_add_qml_module on the core, back when each applet .so
+# linked its own static copy, registered the module from a static initializer
+# in each, and plasmashell aborted when the second registered it again.
 # Only where the tests (and the lint over them) are built: nothing ships it
 # (review 2026-12-13, G23-DS).
 if(BUILD_TESTING)
@@ -496,6 +534,7 @@ function(appgrid_add_compiled_applet)
     set_property(TARGET ${A_TARGET} APPEND PROPERTY AUTOMOC_MOC_OPTIONS "-I${_embed}")
 
     install(TARGETS ${A_TARGET} DESTINATION ${KDE_INSTALL_PLUGINDIR}/plasma/applets)
+    appgrid_find_core(${A_TARGET} "${KDE_INSTALL_PLUGINDIR}/plasma/applets")
 endfunction()
 
 # --- Center variant (custom Window with centered popup) ---
@@ -568,6 +607,7 @@ endforeach()
 qt_add_resources(appgrid "appgrid_standalone_qml" PREFIX ${_appgrid_qml_prefix} FILES ${_appgrid_qml_files})
 
 install(TARGETS appgrid DESTINATION ${KDE_INSTALL_BINDIR})
+appgrid_find_core(appgrid "${KDE_INSTALL_BINDIR}")
 install(FILES dev.xarbit.appgrid.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 
 # On-demand activation: a D-Bus service file delegates to a Type=dbus systemd
