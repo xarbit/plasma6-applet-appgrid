@@ -304,13 +304,21 @@ private Q_SLOTS:
 
         auto model = makeModel();
         QTRY_VERIFY(model->enabled());
+        // The submenu lists both activities, each with its name (ActivityNames,
+        // review 2026-12-14, R2-DS (C)).
+        QTRY_COMPARE(model->activities().size(), 2);
+        for (const QVariant &activity : model->activities()) {
+            QVERIFY(!activity.toMap().value(QStringLiteral("id")).toString().isEmpty());
+            QVERIFY(activity.toMap().contains(QStringLiteral("name")));
+        }
         model->addFavorite(QStringLiteral("fav-a.desktop"));
         QTRY_COMPARE(model->count(), 1);
         QCOMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList());
 
         // Pinned elsewhere only: it leaves this activity's view. The global
-        // link it had is gone - ":any" removed it; a global link would read
-        // back as "every activity", an empty list (review 2026-12-14, C4-DS).
+        // link it had is gone - unlinkEverywhere() removed it; a global link
+        // would read back as "every activity", an empty list (review
+        // 2026-12-14, C4-DS).
         model->setLinkedActivities(QStringLiteral("fav-a.desktop"), {other});
         QCOMPARE(model->count(), 0);
         QTRY_COMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList{other});

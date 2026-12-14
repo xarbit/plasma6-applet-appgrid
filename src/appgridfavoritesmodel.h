@@ -5,9 +5,6 @@
 
 #pragma once
 
-#include <memory>
-#include <vector>
-
 #include "filterproxymodel.h"
 
 #include <QSet>
@@ -18,7 +15,6 @@ class QTimer;
 namespace KActivities
 {
 class Consumer;
-class Info;
 namespace Stats
 {
 class ResultModel;
@@ -50,6 +46,8 @@ class ResultWatcher;
  * same way Kicker hides it. The KActivities link is left in place — the favourite
  * comes back if the app is reinstalled — so this is non-destructive.
  */
+class ActivityNames;
+
 class AppGridFavoritesModel : public FilterProxyModel
 {
     Q_OBJECT
@@ -128,13 +126,15 @@ private:
     // Every stored form of the favourite @p id (see FavoriteId::variantsOf),
     // across all source rows, including the ones filtered out of view.
     [[nodiscard]] QStringList storedVariants(const QString &id) const;
-    // Optimistically show/hide @p resource ahead of the async KActivities change
-    // the ResultModel doesn't reliably reflect. Re-filters only on a real change.
     // Every link of @p resource gone (the global one, each activity's).
     void unlinkEverywhere(const QString &resource);
+    // Optimistically show/hide @p resource ahead of the async KActivities change
+    // the ResultModel doesn't reliably reflect. Re-filters only on a real change.
     void setResourceHidden(const QString &resource, bool hidden);
 
     KActivities::Consumer *const m_consumer;
+    // The "Show in Favorites" submenu's activities.
+    ActivityNames *const m_activityNames;
     KActivities::Stats::ResultModel *m_results = nullptr;
     // Watches the same favourites query for cross-process link/unlink: the
     // ResultModel doesn't drop a row on unlink, so a removal in one launcher
@@ -148,12 +148,4 @@ private:
     // own model for the same reason), so the view would otherwise only refresh on
     // reload. Filtered out until the real removal lands or the id is re-added.
     QSet<QString> m_pendingRemovals;
-
-    // Caches for the activity submenu, rebuilt per right-click otherwise. The
-    // running-activities list (+ names) is rebuilt on activitiesChanged; the
-    // per-resource linked-activities lookup is cleared whenever links change.
-    mutable QVariantList m_activitiesCache;
-    mutable bool m_activitiesCacheValid = false;
-    // One Info per listed activity, kept so a rename drops the cache.
-    mutable std::vector<std::unique_ptr<KActivities::Info>> m_activityInfos;
 };

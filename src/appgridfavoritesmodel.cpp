@@ -5,6 +5,8 @@
 
 #include "appgridfavoritesmodel.h"
 
+#include "activitynames.h"
+
 #include "documentinfo.h"
 
 #include "appresolver.h"
@@ -14,7 +16,6 @@
 #include <KSycoca>
 
 #include <PlasmaActivities/Consumer>
-#include <PlasmaActivities/Info>
 #include <PlasmaActivities/Stats/Query>
 #include <PlasmaActivities/Stats/ResultModel>
 #include <PlasmaActivities/Stats/ResultSet>
@@ -66,6 +67,7 @@ QUrl urlForId(const QString &id)
 AppGridFavoritesModel::AppGridFavoritesModel(QObject *parent)
     : FilterProxyModel(parent)
     , m_consumer(new KActivities::Consumer(this))
+    , m_activityNames(new ActivityNames(m_consumer, this))
 {
     // Coalesce the burst of watcher signals one external change emits (an unlink
     // fires resultUnlinked twice) into a single rebuild.
@@ -115,12 +117,6 @@ AppGridFavoritesModel::AppGridFavoritesModel(QObject *parent)
     connect(this, &QAbstractItemModel::rowsInserted, this, &AppGridFavoritesModel::countChanged);
     connect(this, &QAbstractItemModel::rowsRemoved, this, &AppGridFavoritesModel::countChanged);
     connect(this, &QAbstractItemModel::modelReset, this, &AppGridFavoritesModel::countChanged);
-
-    // Activity-submenu cache: the running-activities list rebuilds when the set
-    // changes.
-    connect(m_consumer, &KActivities::Consumer::activitiesChanged, this, [this] {
-        m_activitiesCacheValid = false;
-    });
 }
 
 AppGridFavoritesModel::~AppGridFavoritesModel() = default;
@@ -366,25 +362,7 @@ void AppGridFavoritesModel::addFavorite(const QString &id, int index)
 
 QVariantList AppGridFavoritesModel::activities() const
 {
-    if (m_activitiesCacheValid) {
-        return m_activitiesCache;
-    }
-    m_activitiesCache.clear();
-    m_activityInfos.clear();
-    const QStringList ids = m_consumer->activities();
-    m_activitiesCache.reserve(ids.size());
-    for (const QString &id : ids) {
-        // Kept alive: a renamed activity drops the cache, so the "Show in
-        // Favorites" submenu shows the new name (the set's signal misses it).
-        auto info = std::make_unique<KActivities::Info>(id);
-        connect(info.get(), &KActivities::Info::nameChanged, this, [this] {
-            m_activitiesCacheValid = false;
-        });
-        m_activitiesCache.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("name"), info->name()}});
-        m_activityInfos.push_back(std::move(info));
-    }
-    m_activitiesCacheValid = true;
-    return m_activitiesCache;
+    return m_activityNames->list();
 }
 
 void AppGridFavoritesModel::setResourceHidden(const QString &resource, bool hidden)

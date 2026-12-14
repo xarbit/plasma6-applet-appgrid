@@ -214,6 +214,7 @@ set(APPGRID_COMMON_SOURCES
     src/appactionid.h
     src/appgridcontroller.cpp
     src/appgridcontroller.h
+    src/activitynames.cpp
     src/appgridfavoritesmodel.cpp
     src/appgridfavoritesmodel.h
     src/favoriteid.cpp
