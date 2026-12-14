@@ -168,19 +168,6 @@ arch = "kdeclarative"
 # QML: org.kde.kcmutils (Fedora, Debian: through plasma-desktop).
 arch = "kcmutils"
 
-[kcompletion]
-# Linked by the daemon (through KIOWidgets). Arch lists linked libraries;
-# Fedora and Debian derive them from the binaries.
-arch = "kcompletion"
-
-[kjobwidgets]
-# Linked by the daemon (through KIOWidgets), as kcompletion.
-arch = "kjobwidgets"
-
-[kwidgetsaddons]
-# Linked by the daemon (through KIOWidgets), as kcompletion.
-arch = "kwidgetsaddons"
-
 [hicolor-icon-theme]
 # AppGrid's icon goes into the hicolor theme, which Arch asks to depend on.
 arch = "hicolor-icon-theme"
@@ -191,20 +178,12 @@ rpm = "appstream-qt-devel"
 deb = "libappstreamqt-dev"
 
 # --- System libraries (Arch names them, the others resolve them) ----------
-
-[libx11]
-# Linked by the daemon through Qt (libX11, as libGLX and libOpenGL below),
-# Wayland-only as 2.0 is.
-arch = "libx11"
-
-[libglvnd]
-arch = "libglvnd"
+# Only those the files link themselves: the C library and the C++ runtime.
+# The daemon links nothing else of the system directly since bbdbd2b (X11
+# and GL come with Qt; KIOWidgets' own dependencies with kio).
 
 [glibc]
 arch = "glibc"
-
-[libgcc]
-arch = "libgcc"
 
 [libstdcxx]
 arch = "libstdc++"
