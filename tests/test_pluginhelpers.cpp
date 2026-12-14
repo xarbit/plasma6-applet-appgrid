@@ -351,6 +351,9 @@ private Q_SLOTS:
         QCOMPARE(execBinaryName(QStringLiteral("firefox.desktop")), QStringLiteral("firefox.desktop"));
         QCOMPARE(execBinaryName(QStringLiteral("  /opt/x/bin/foo -e ")), QStringLiteral("foo"));
         QCOMPARE(execBinaryName(QStringLiteral("\"/usr/bin/ghostty\"")), QStringLiteral("ghostty"));
+        // A quoted path with a space is one argument (port of main 40bc5f3).
+        QCOMPARE(execBinaryName(QStringLiteral("\"/opt/My Terminal/term\" -e")), QStringLiteral("term"));
+        QCOMPARE(execBinaryName(QStringLiteral("'/opt/My Terminal/term'")), QStringLiteral("term"));
         QVERIFY(execBinaryName(QString()).isEmpty());
     }
 

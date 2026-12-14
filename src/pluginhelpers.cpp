@@ -9,6 +9,7 @@
 
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <KShell>
 
 #include <QDir>
 #include <QFile>
@@ -274,7 +275,12 @@ QStringList loadKdeTerminalDefaults()
 
 QString execBinaryName(const QString &execLine)
 {
-    QString token = execLine.trimmed().section(QLatin1Char(' '), 0, 0);
+    // The first argument as the shell splits it: a quoted path with a space
+    // is one (port of main 40bc5f3). A line KShell cannot split - an
+    // unclosed quote - falls back to its first word.
+    KShell::Errors error = KShell::NoError;
+    const QStringList args = KShell::splitArgs(execLine.trimmed(), KShell::NoOptions, &error);
+    QString token = error == KShell::NoError && !args.isEmpty() ? args.constFirst() : execLine.trimmed().section(QLatin1Char(' '), 0, 0);
     // Drop surrounding quotes from a quoted exec path before taking the basename.
     if (token.startsWith(QLatin1Char('"')) || token.startsWith(QLatin1Char('\''))) {
         token.remove(0, 1);

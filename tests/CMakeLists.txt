@@ -64,7 +64,7 @@ add_executable(test_pluginhelpers
     ${CMAKE_SOURCE_DIR}/src/pluginhelpers.cpp
     ${CMAKE_SOURCE_DIR}/src/pluginhelpers.h
 )
-target_link_libraries(test_pluginhelpers PRIVATE Qt6::Test Qt6::Core KF6::ConfigCore)
+target_link_libraries(test_pluginhelpers PRIVATE Qt6::Test Qt6::Core KF6::ConfigCore KF6::CoreAddons)
 add_test(NAME test_pluginhelpers COMMAND test_pluginhelpers)
 
 # App actions are launched by name (the menu's row index skipped text-less
