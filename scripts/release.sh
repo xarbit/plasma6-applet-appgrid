@@ -93,26 +93,37 @@ echo "  PKGBUILD          -> pkgver=$CMAKE_VER pkgrel=1"
 TODAY="$(date -u +%Y-%m-%d)"
 if [[ "$VER" == *-* ]]; then
     echo "  metainfo          -> pre-release $VER: skipped"
-elif grep -q "<release version=\"$VER\"" dev.xarbit.appgrid.metainfo.xml; then
-    echo "  metainfo          -> release entry already exists, skipping"
 else
+    # A stable entry already there is left; a development one - written while
+    # the version was being made - becomes the release, dated today, its
+    # description kept (review 2026-12-14, G12-DS: 2.0.0 would have shipped
+    # June's date as "development").
     python3 - "$VER" "$TODAY" <<'PY'
 import sys, re, pathlib
 ver, date = sys.argv[1], sys.argv[2]
 p = pathlib.Path("dev.xarbit.appgrid.metainfo.xml")
 src = p.read_text()
-new = f'''        <release version="{ver}" date="{date}">
+existing = re.search(r'<release version="' + re.escape(ver) + r'"[^>]*>', src)
+if existing:
+    if 'type="development"' not in existing.group(0):
+        print("  metainfo          -> stable release entry already there, left")
+        sys.exit(0)
+    src = src.replace(existing.group(0), f'<release version="{ver}" date="{date}" type="stable">', 1)
+    p.write_text(src)
+    print(f"  metainfo          -> development entry released: {date}, stable")
+    sys.exit(0)
+new = f"""        <release version="{ver}" date="{date}" type="stable">
             <description>
                 <p>See CHANGELOG.md for the full list of changes.</p>
             </description>
         </release>
-'''
+"""
 patched, n = re.subn(r"(    <releases>\n)", r"\1" + new, src, count=1)
 if n != 1:
     sys.exit("metainfo: <releases> opening tag not found")
 p.write_text(patched)
+print(f'  metainfo          -> + <release version="{ver}" date="{date}"/>')
 PY
-    echo "  metainfo          -> + <release version=\"$VER\" date=\"$TODAY\"/>"
 fi
 
 # --- 4. Regenerate CHANGELOG.md ---
