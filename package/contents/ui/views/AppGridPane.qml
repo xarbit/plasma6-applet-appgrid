@@ -31,8 +31,12 @@ ColumnLayout {
     readonly property alias grid: appGrid
     // Inside a favourites folder: Esc climbs out rather than closing.
     readonly property bool folderOpen: favoritesActive && nav.canGoBack
-    // Climb out of the open folder (the window's Escape, from anywhere).
-    function goBack() { nav.goBack() }
+    // Climb out of the open folder (the window's Escape, from anywhere): a
+    // key, so the folder left is selected.
+    function goBack() {
+        appGrid._byKey()
+        nav.goBack()
+    }
 
     signal folderContextMenuRequested(string folderId)
     signal emptyAreaContextMenuRequested()
@@ -81,7 +85,10 @@ ColumnLayout {
             id: folderSwipe
             anchors.fill: parent
             active: pane.folderOpen
-            onBackRequested: nav.goBack()
+            onBackRequested: {
+                appGrid._byPointer()
+                nav.goBack()
+            }
         }
 
         // Favourites come from KActivities, which may still be starting on a
@@ -96,6 +103,7 @@ ColumnLayout {
 
         AppGridView {
             id: appGrid
+            objectName: "appGrid"
             anchors.fill: parent
             host: pane.host
             model: pane.model

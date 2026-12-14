@@ -60,7 +60,10 @@ QtObject {
                 // 2026-12-13, F1-01).
                 if (nav.grid.selection)
                     nav.grid.selection.clear()
-                if (nav.grid.activeFocus) {
+                // Keyboard: the grid has focus and the last input was a key.
+                // Inside a folder the grid always has focus (below), so focus
+                // alone took a swipe back for the keyboard (QA6).
+                if (nav.grid.activeFocus && nav.grid.keyboardDriven) {
                     // Keyboard nav: going back (shorter prefix path) re-selects the
                     // folder just left; going deeper selects the first entry. Snap
                     // the highlight so it lands on the cell instead of sliding.

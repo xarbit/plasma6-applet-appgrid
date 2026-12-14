@@ -121,8 +121,10 @@ GridView {
     Kirigami.WheelHandler {
         target: gridView
         // A sideways scroll inside a folder goes back (SwipeBack) instead.
-        onWheel: wheel => wheel.accepted = !!gridView.swipeBack
-                                           && gridView.swipeBack.takeWheel(wheel.pixelDelta, wheel.angleDelta)
+        onWheel: wheel => {
+            gridView._byPointer()
+            wheel.accepted = !!gridView.swipeBack && gridView.swipeBack.takeWheel(wheel.pixelDelta, wheel.angleDelta)
+        }
     }
 
     // Cache buffer: a viewport of delegates kept alive off-screen. Builds the
@@ -341,8 +343,16 @@ GridView {
     function activateCurrent() {
         selection.activate(sids => host.bulkLaunchRequested(sids), _launchCurrent)
     }
-    Keys.onReturnPressed: activateCurrent()
-    Keys.onEnterPressed: activateCurrent()
+    // Whether the last input here was a key, not a pointer: a level change
+    // (DrillNavigator) selects a cell only for the keyboard. Focus alone said
+    // nothing - a folder takes it for Esc - and a swipe back, then a tap
+    // into the folder again, left a cell selected (QA 2026-12-14, QA6).
+    property bool keyboardDriven: false
+    function _byKey() { keyboardDriven = true }
+    function _byPointer() { keyboardDriven = false }
+
+    Keys.onReturnPressed: { _byKey(); activateCurrent() }
+    Keys.onEnterPressed: { _byKey(); activateCurrent() }
 
     // Enter the grid from the search field (Down / Tab): focus it and select
     // its first entry, the recents row's when it shows.
@@ -382,16 +392,17 @@ GridView {
         }
         onExitRequested: gridView._exitToSearchField()
     }
-    Keys.onUpPressed: event => keyNav.handleArrow(event)
-    Keys.onDownPressed: event => keyNav.handleArrow(event)
-    Keys.onLeftPressed: event => keyNav.handleArrow(event)
-    Keys.onRightPressed: event => keyNav.handleArrow(event)
+    Keys.onUpPressed: event => { _byKey(); keyNav.handleArrow(event) }
+    Keys.onDownPressed: event => { _byKey(); keyNav.handleArrow(event) }
+    Keys.onLeftPressed: event => { _byKey(); keyNav.handleArrow(event) }
+    Keys.onRightPressed: event => { _byKey(); keyNav.handleArrow(event) }
 
     // Esc clears multi-selection first. With no selection, hand off to the host
     // (e.g. the menu drill view goes back a level); if the host doesn't act, the
     // event is left unaccepted so the window Shortcut can close the launcher.
     signal escapePressed()
     Keys.onEscapePressed: function(event) {
+        _byKey()
         if (selection.consumeEscape()) {
             event.accepted = true
             return
@@ -416,6 +427,7 @@ GridView {
     }
 
     Keys.onPressed: function(event) {
+        _byKey()
         // Redirect typing to search bar, but not Tab or special keys
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
             return

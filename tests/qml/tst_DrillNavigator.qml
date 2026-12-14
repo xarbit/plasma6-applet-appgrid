@@ -27,6 +27,7 @@ TestCase {
     QtObject {
         id: grid
         property bool activeFocus: false
+        property bool keyboardDriven: false
         property int count: 5
         property int currentIndex: -1
         property real contentY: 40
@@ -45,6 +46,7 @@ TestCase {
         verify(c.status === Component.Ready, c.errorString())
         model.currentPath = ""
         grid.activeFocus = false
+        grid.keyboardDriven = false
         grid.currentIndex = -1
         grid.focusTaken = 0
         grid.selection.cleared = 0
@@ -54,6 +56,7 @@ TestCase {
     function test_keyboardDeeperSelectsTheFirstBackTheFolderLeft() {
         const n = make()
         grid.activeFocus = true
+        grid.keyboardDriven = true
         model.go("games")
         compare(grid.currentIndex, 0)
         verify(n.canGoBack)
@@ -71,6 +74,20 @@ TestCase {
         model.go("games")
         compare(grid.currentIndex, -1)
         compare(grid.focusTaken, 1)
+    }
+
+    // QA 2026-12-14, QA6: inside a folder the grid holds focus (for Esc), so
+    // focus says nothing of the input. A swipe back out, and a tap into the
+    // folder again, select nothing: only a key does.
+    function test_aSwipeOutAndATapInSelectNothing() {
+        make()
+        model.go("games") // tapped open: the grid takes focus
+        grid.activeFocus = true
+        model.go("") // swiped back
+        compare(grid.currentIndex, -1, "no folder selected on the way out")
+        grid.currentIndex = 2 // the tap records the folder tile
+        model.go("games") // tapped open again
+        compare(grid.currentIndex, -1, "no cell selected inside")
     }
 
     // A selection made on one level is not the next level's (F1-01).

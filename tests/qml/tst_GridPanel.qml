@@ -479,6 +479,28 @@ TestCase {
         configStub.showCategoryBar = false
     }
 
+    // QA 2026-12-14, QA6: the grid knows whether its last input was a key -
+    // the folder navigation selects a cell only then. A key says keyboard,
+    // a scroll (the touchpad's swipe back comes as one) says pointer.
+    function test_theGridTellsKeyFromPointer() {
+        var win = Qt.createQmlObject("import QtQuick; Window { width: 600; height: 800; visible: true }", testCase)
+        var p = make()
+        p.parent = win.contentItem
+        waitForRendering(p)
+        var grid = findChild(p, "appGrid")
+        verify(grid && grid.visible, "the app grid shows")
+        grid.forceActiveFocus()
+        verify(!grid.keyboardDriven, "nothing pressed yet")
+        keyClick(Qt.Key_Down)
+        verify(grid.keyboardDriven, "an arrow is a key")
+        mouseWheel(grid, 20, 20, 0, -120)
+        verify(!grid.keyboardDriven, "a scroll is a pointer")
+        keyClick(Qt.Key_Escape)
+        verify(grid.keyboardDriven, "Escape is a key")
+        p.destroy()
+        win.destroy()
+    }
+
     // Opening and closing put the panel back to its just-opened state: the
     // search cleared and the views reset, without errors from any of them.
     function test_resetsClearTheSession() {

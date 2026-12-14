@@ -29,6 +29,7 @@ AppGridCell {
         // Record the tile as current so focus returns here when the folder
         // closes (e.g. Esc), not to the search field.
         onClicked: {
+            cell.grid._byPointer()
             cell.grid.currentIndex = cell.model.index
             cell.grid.openFolderRequested(cell.model.folderId)
         }

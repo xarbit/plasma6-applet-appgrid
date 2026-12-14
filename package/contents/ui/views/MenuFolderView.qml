@@ -62,8 +62,12 @@ Item {
         nav.reset()
     }
 
-    // Climb out one folder level (the window's Escape, from anywhere).
-    function goBack() { nav.goBack() }
+    // Climb out one folder level (the window's Escape, from anywhere): a
+    // key, so the folder left is selected.
+    function goBack() {
+        menuGrid._byKey()
+        nav.goBack()
+    }
 
     DrillNavigator {
         id: nav
@@ -85,7 +89,10 @@ Item {
         id: folderSwipe
         anchors.fill: parent
         active: nav.canGoBack
-        onBackRequested: nav.goBack()
+        onBackRequested: {
+            menuGrid._byPointer()
+            nav.goBack()
+        }
     }
 
     ColumnLayout {
