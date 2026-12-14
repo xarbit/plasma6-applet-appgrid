@@ -25,7 +25,7 @@ class PlasmoidClient : public QObject
 {
     Q_OBJECT
     /** The target widget is a Panel widget: its popup ignores the launcher
-     *  window's columns, rows, screen, vertical position and compact mode.
+     *  window's screen, vertical position and compact mode.
      *  Known once its widget settings arrived; false until then. */
     Q_PROPERTY(bool targetWidgetIsPanel READ targetWidgetIsPanel NOTIFY widgetSettingsChanged)
     /** The applet id of the widget the settings were opened from; empty for

@@ -2,11 +2,12 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    The settings that only reach the launcher window - its grid's columns
-    and rows, the screen it opens on, its vertical position, compact mode -
-    are not offered when a Panel widget opened the settings: Plasma sizes
-    and places its popup and always shows the grid. Opened from anywhere
-    else, they are.
+    The settings that only reach the launcher window - the screen it opens
+    on, its vertical position, compact mode - are not offered when a Panel
+    widget opened the settings: Plasma places its popup and always shows the
+    grid. Opened from anywhere else, they are. The grid's columns and rows
+    show either way: the Panel widget's popup lays out the columns and sizes
+    its body to the rows (#205).
 */
 
 import QtQuick
@@ -84,8 +85,8 @@ TestCase {
         const general = createTemporaryObject(generalComponent, testCase.parent, { launcherWindowSettings: data.window })
         const appearance = createTemporaryObject(appearanceComponent, testCase.parent, { launcherWindowSettings: data.window })
         verify(general && appearance)
-        compare(findChild(general, "gridColumns").visible, data.window)
-        compare(findChild(general, "gridRows").visible, data.window)
+        verify(findChild(general, "gridColumns").visible, "the popup lays out the columns")
+        verify(findChild(general, "gridRows").visible, "the popup sizes its body to the rows")
         compare(findChild(general, "openOnScreen").visible, data.window)
         compare(findChild(general, "verticalOffset").visible, data.window)
         compare(findChild(appearance, "hideGridWhenEmpty").visible, data.window)

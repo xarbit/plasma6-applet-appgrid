@@ -44,9 +44,10 @@ Kirigami.FormLayout {
     // (keySequence) -> its portable text, for the widget's shortcut; null: no
     // shortcut row.
     property var shortcutText: null
-    // The settings only the launcher window honours (its grid's columns and
-    // rows, the screen it opens on, its vertical position); off when a Panel
-    // widget opened the settings, whose popup Plasma sizes and places.
+    // The settings only the launcher window honours (the screen it opens on,
+    // its vertical position); off when a Panel widget opened the settings,
+    // whose popup Plasma places. Not the grid's columns and rows: the popup
+    // lays out the columns and sizes its body to the rows (#205).
     property bool launcherWindowSettings: true
     // Bumped by the host to force the value bindings below to re-read.
     property int revision: 0
@@ -98,7 +99,6 @@ Kirigami.FormLayout {
     QQC2.SpinBox {
         id: gridColumns
         objectName: "gridColumns"
-        visible: root.launcherWindowSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icons per row:")
         from: 3; to: 10
         value: { void root.revision; return root.configuration.gridColumns }
@@ -107,7 +107,6 @@ Kirigami.FormLayout {
     QQC2.SpinBox {
         id: gridRows
         objectName: "gridRows"
-        visible: root.launcherWindowSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Visible rows:")
         from: 2; to: 10
         value: { void root.revision; return root.configuration.gridRows }

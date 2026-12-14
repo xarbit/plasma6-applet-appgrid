@@ -104,7 +104,7 @@ Kirigami.ApplicationWindow {
         return win.appGridController.plasmoidClient.hasTargetWidget()
     }
     // Opened from a Panel widget: its popup ignores the launcher window's
-    // columns, rows, screen, vertical position and compact mode, so those are
+    // screen, vertical position and compact mode, so those are
     // not offered. Decided by who opened the window, not by what is in use:
     // with a Panel widget and the launcher window (its global shortcut) both
     // in use, those settings are reached through the launcher's own Settings
