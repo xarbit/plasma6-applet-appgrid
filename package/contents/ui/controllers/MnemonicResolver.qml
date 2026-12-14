@@ -10,6 +10,8 @@
 
 import QtQuick
 
+import "../js/richtext.js" as RichText
+
 QtObject {
     id: resolver
 
@@ -62,22 +64,16 @@ QtObject {
         return -1
     }
 
-    // The label is outside text (a menu caption, a .directory Name): escape
-    // it before it goes into rich text, or a "<" swallows the rest.
-    function _escape(text) {
-        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    }
-
     // Returns the label of `name` with the mnemonic letter wrapped in
     // <u>...</u>, or the plain label when no mnemonic was assigned; escaped
     // either way.
     function richTextFor(name) {
         var label = _label(name)
         var idx = indexFor(name)
-        if (idx < 0) return _escape(label)
-        return _escape(label.substring(0, idx))
-            + "<u>" + _escape(label.charAt(idx)) + "</u>"
-            + _escape(label.substring(idx + 1))
+        if (idx < 0) return RichText.escape(label)
+        return RichText.escape(label.substring(0, idx))
+            + "<u>" + RichText.escape(label.charAt(idx)) + "</u>"
+            + RichText.escape(label.substring(idx + 1))
     }
 
     // The letter assigned to `name`, or "".
