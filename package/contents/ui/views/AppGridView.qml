@@ -118,7 +118,12 @@ GridView {
     // Kirigami's WheelHandler event-filters the view: it replaces a bare
     // Flickable's slow built-in wheel step, and touchpads stay smooth. The
     // other views use it the same way.
-    Kirigami.WheelHandler { target: gridView }
+    Kirigami.WheelHandler {
+        target: gridView
+        // A sideways scroll inside a folder goes back (SwipeBack) instead.
+        onWheel: wheel => wheel.accepted = !!gridView.swipeBack
+                                           && gridView.swipeBack.takeWheel(wheel.pixelDelta, wheel.angleDelta)
+    }
 
     // Cache buffer: a viewport of delegates kept alive off-screen. Builds the
     // next rows ahead of the scroll so they aren't constructed on-frame (the main
@@ -173,6 +178,9 @@ GridView {
     // (#201). Both expose the AbstractGroupedModel row API, so the delegate and
     // selection treat them identically; only mutation differs (groupEditable).
     property var groupedModel: null
+    // The SwipeBack under this grid in a folder view, fed its sideways
+    // scrolls; null elsewhere.
+    property var swipeBack: null
     // Favourites grouping is editable (reorder, drag-to-folder, create folder);
     // the menu tree is read-only. Gates those mutations.
     property bool groupEditable: true

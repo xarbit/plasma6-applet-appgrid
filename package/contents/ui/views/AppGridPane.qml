@@ -75,6 +75,15 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
 
+        // Swipe or two-finger scroll left to right: out of the folder, the
+        // grid sliding along.
+        SwipeBack {
+            id: folderSwipe
+            anchors.fill: parent
+            active: pane.folderOpen
+            onBackRequested: nav.goBack()
+        }
+
         // Favourites come from KActivities, which may still be starting on a
         // cold boot; show a loading state instead of an empty grid until the
         // store is ready.
@@ -92,6 +101,8 @@ ColumnLayout {
             model: pane.model
             // Editable here (unlike the read-only menu tree).
             groupedModel: pane.favoritesGroupedModel
+            swipeBack: folderSwipe
+            transform: Translate { x: folderSwipe.offset }
             adaptiveColumns: true
             // The shuffle animation's icons fly across the overlay.
             shuffle.overlay: shuffleOverlay

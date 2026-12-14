@@ -1,0 +1,125 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    Swipe back out of a folder: a finger on the touchscreen, or two on the
+    touchpad (a sideways scroll), moving toward the reading direction's
+    start edge - left to right, right to left in a right-to-left language -
+    takes the content along (bind it: `transform: Translate { x: swipe.offset }`)
+    and, let go past a third of the width or with a flick, slides it out and
+    goes back a level; short of that it springs back.
+
+    Placed under the content, over the same area: the grid scrolls up and
+    down and keeps its vertical swipes and taps; only a sideways movement
+    reaches this. The touchpad comes through the grid's wheel handler
+    (takeWheel). A tile is picked up by a long press
+    (CellGestures), never by a swipe, so a swipe moves no icon.
+*/
+
+import QtQuick
+import org.kde.kirigami as Kirigami
+
+import "../js/constants.js" as Const
+
+Item {
+    id: swipe
+
+    // There is a level to go back to.
+    property bool active: false
+    // A right-to-left layout: "back" is the other way.
+    property bool mirrored: Qt.application.layoutDirection === Qt.RightToLeft
+
+    // How far the content has followed, in pixels, toward "back".
+    readonly property real offset: _offset
+
+    // Past this share of the width, a let-go goes back.
+    property real commitFraction: 1 / 3
+    // A flick this fast (px/s) goes back however short.
+    property real flickVelocity: 1000
+
+    signal backRequested()
+
+    property real _offset: 0
+    readonly property int _dir: mirrored ? -1 : 1
+    // The touchpad's scroll, summed over a gesture.
+    property real _wheelSum: 0
+
+    // Follow @p dx (positive: toward "back" in a left-to-right layout), only
+    // that way, never past the width.
+    function _follow(dx) {
+        if (!active || _settle.running)
+            return
+        _offset = _dir * Math.max(0, Math.min(width, dx * _dir))
+    }
+
+    // The gesture ended: go back, or spring back.
+    function _finish(velocity) {
+        if (_offset === 0)
+            return
+        const far = Math.abs(_offset) > width * commitFraction
+        const fast = velocity * _dir > flickVelocity
+        _settle.to = far || fast ? _dir * width : 0
+        _settle.commit = far || fast
+        _settle.restart()
+    }
+
+    NumberAnimation {
+        id: _settle
+        property bool commit: false
+        target: swipe
+        property: "_offset"
+        duration: Math.round(250 * Const.animationScale(Kirigami.Units.longDuration))
+        easing.type: Easing.OutCubic
+        onFinished: {
+            if (commit) {
+                swipe.backRequested()
+                // The level shown now is the one above: in place again.
+                swipe._offset = 0
+            }
+        }
+    }
+
+    // A finger: a sideways drag. The grid takes up-and-down ones first.
+    DragHandler {
+        id: touch
+        target: null
+        enabled: swipe.active
+        acceptedDevices: PointerDevice.TouchScreen
+        // From the grid's flick, not from a picked-up tile's drag
+        // (CellGestures): an icon being moved stays moved.
+        grabPermissions: PointerHandler.CanTakeOverFromItems
+        xAxis.enabled: true
+        yAxis.enabled: false
+        onActiveTranslationChanged: swipe._follow(activeTranslation.x)
+        onActiveChanged: {
+            if (!active)
+                swipe._finish(centroid.velocity.x)
+        }
+    }
+
+    // The touchpad (or a tilt wheel): a sideways scroll, summed until it
+    // rests. Fed by the grid's Kirigami.WheelHandler, which scrolls the grid
+    // otherwise and so sees every wheel event first: its onWheel calls this
+    // and blocks its own scrolling when it returns true. An up-and-down
+    // scroll is the grid's and returns false.
+    function takeWheel(pixelDelta, angleDelta) {
+        if (!active)
+            return false
+        const dx = pixelDelta.x !== 0 ? pixelDelta.x : angleDelta.x / 2
+        const dy = pixelDelta.y !== 0 ? pixelDelta.y : angleDelta.y / 2
+        if (Math.abs(dx) <= Math.abs(dy))
+            return false
+        _wheelSum += dx
+        _follow(_wheelSum)
+        _wheelRest.restart()
+        return true
+    }
+    Timer {
+        id: _wheelRest
+        interval: 150
+        onTriggered: {
+            swipe._wheelSum = 0
+            swipe._finish(0)
+        }
+    }
+}

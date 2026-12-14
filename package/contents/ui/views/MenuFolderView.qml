@@ -79,6 +79,15 @@ Item {
         when: !!root.menuModel
     }
 
+    // Swipe or two-finger scroll left to right: up a folder level, the grid
+    // sliding along.
+    SwipeBack {
+        id: folderSwipe
+        anchors.fill: parent
+        active: nav.canGoBack
+        onBackRequested: nav.goBack()
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: Kirigami.Units.smallSpacing
@@ -97,6 +106,8 @@ Item {
 
             model: root.menuModel
             groupedModel: root.menuModel
+            swipeBack: folderSwipe
+            transform: Translate { x: folderSwipe.offset }
             groupEditable: false        // read-only: kmenuedit owns authoring
             favoritesActive: false
             showRecentApps: false
