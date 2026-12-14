@@ -14,11 +14,34 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QNetworkReply>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
+
+// A reply that failed, as a dropped network or an HTTP error gives it.
+class FailedReply : public QNetworkReply
+{
+public:
+    FailedReply()
+    {
+        setError(QNetworkReply::HostNotFoundError, QStringLiteral("no network"));
+        setAttribute(QNetworkRequest::HttpStatusCodeAttribute, 0);
+        open(QIODevice::ReadOnly);
+        setFinished(true);
+    }
+    void abort() override
+    {
+    }
+
+protected:
+    qint64 readData(char *, qint64) override
+    {
+        return -1;
+    }
+};
 
 class TestUpdateChecker : public QObject
 {
@@ -208,6 +231,27 @@ private Q_SLOTS:
         QCOMPARE(finished.count(), 1);
         QCOMPARE(finished.first().at(0).toBool(), true);
         QVERIFY(uc.hasUpdate());
+    }
+
+    // A failed check leaves the cache as it was: freshened, the next "Check
+    // for updates" answered "up to date" from it within a minute, without
+    // asking (review 2026-12-14, D1-DS).
+    void aFailedCheckDoesNotFreshenTheCache()
+    {
+        writeCacheFile(QJsonObject{
+            {QStringLiteral("latestVersion"), QStringLiteral("1.0.0")},
+            {QStringLiteral("releaseUrl"), QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
+            {QStringLiteral("lastCheck"), QStringLiteral("2026-01-01T00:00:00Z")},
+        });
+        const QDateTime old = QDateTime::currentDateTime().addSecs(-3600);
+        {
+            QFile f(stateFile());
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            QVERIFY(f.setFileTime(old, QFileDevice::FileModificationTime));
+        }
+        UpdateChecker uc(QStringLiteral("1.0.0"));
+        QVERIFY(!uc.handleReply(new FailedReply));
+        QCOMPARE(QFileInfo(stateFile()).lastModified().toSecsSinceEpoch(), old.toSecsSinceEpoch());
     }
 
     // plasmashell and the appgrid daemon read the same cache: what one wrote,

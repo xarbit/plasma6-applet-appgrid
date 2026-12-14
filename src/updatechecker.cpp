@@ -404,15 +404,17 @@ bool UpdateChecker::handleReply(QNetworkReply *reply)
         return true;
     }
 
+    // A failed check leaves the cache as it was: saving it freshened the
+    // file, and the sibling de-dup in runCheck() then answered the next
+    // "Check for updates" within a minute from that cache - "up to date",
+    // without asking (review 2026-12-14, D1-DS).
     if (reply->error() != QNetworkReply::NoError || status != kHttpOk) {
         qCWarning(APPGRID, "update check: %s (HTTP %d)", qPrintable(reply->errorString()), status);
-        saveState();
         return false;
     }
 
     const auto manifest = parseManifest(reply->readAll());
     if (!manifest.valid) {
-        saveState();
         return false;
     }
 

@@ -90,6 +90,7 @@ Q_SIGNALS:
     void checkFinished(bool ok);
 
 private:
+    friend class TestUpdateChecker; // feeds handleReply() a failed reply
     void runCheck(bool force);
     // False when the check failed (network, HTTP, a malformed manifest).
     [[nodiscard]] bool handleReply(class QNetworkReply *reply);
