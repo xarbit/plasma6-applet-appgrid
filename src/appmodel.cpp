@@ -15,6 +15,7 @@
 #include <KLocalizedString>
 #include <KService>
 #include <KServiceGroup>
+#include <KShell>
 #include <KSycoca>
 
 #include <QTimer>
@@ -132,21 +133,27 @@ static QString translateCategory(const QString &name)
 
 QStringList AppModel::mapCategories(const QStringList &categories)
 {
-    QSet<QString> result;
+    QSet<QString> keys;
     for (const auto &cat : categories) {
         const auto bucket = mapCategoryToken(cat);
         if (!bucket.isEmpty()) {
-            result.insert(translateCategory(bucket));
+            keys.insert(bucket);
         }
     }
-    if (result.isEmpty()) {
-        result.insert(translateCategory(QStringLiteral("Other")));
+    if (keys.isEmpty()) {
+        keys.insert(QStringLiteral("Other"));
     }
     // Sorted: the first bucket is the app's CategoryRole (the chip in search
     // results, the By Category sort key), and QSet's order follows the
-    // per-process hash seed, so it changed between plasmashell runs.
-    QStringList buckets = result.values();
-    buckets.sort();
+    // per-process hash seed, so it changed between plasmashell runs. By the
+    // English key, not the translated label, which made the category follow
+    // the UI language (port of main cddea40).
+    QStringList sorted = keys.values();
+    sorted.sort();
+    QStringList buckets;
+    for (const QString &key : std::as_const(sorted)) {
+        buckets.append(translateCategory(key));
+    }
     return buckets;
 }
 
@@ -168,12 +175,10 @@ QString AppModel::detectInstallSource(const QString &exec, const QString &entryP
     }
     // An AppImage runs a file named *.AppImage; "appimage" anywhere in the
     // line also took AppImageLauncher itself (port of main 4ee554e).
-    const QStringList words = exec.split(QLatin1Char(' '), Qt::SkipEmptyParts);
-    for (const QString &word : words) {
-        QString file = word;
-        if (file.size() > 1 && (file.startsWith(QLatin1Char('"')) || file.startsWith(QLatin1Char('\'')))) {
-            file = file.mid(1, file.size() - 2);
-        }
+    // Split as the Exec line's quoting says: a quoted path with a space is
+    // one argument (port of main aa5d9bf).
+    const QStringList words = KShell::splitArgs(exec);
+    for (const QString &file : words) {
         if (file.endsWith(QLatin1String(".appimage"), Qt::CaseInsensitive)) {
             return QStringLiteral("AppImage");
         }
