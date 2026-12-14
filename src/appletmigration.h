@@ -5,8 +5,10 @@
 
 #pragma once
 
+#include <KConfigGroup>
+#include <QList>
+
 class KConfig;
-class KConfigGroup;
 
 /**
  * The one-shot move of what a 1.9 applet kept in its own config to where it
@@ -19,6 +21,11 @@ namespace AppletMigration
  *  apps there too, its recents and launch counts into @p state (the state
  *  file, the counts as its [LaunchCounts] group). A launch list another launcher already holds is kept. Flagged in
  *  @p appgridrc, so it runs once: a list the user empties later is never
- *  seeded again. Written with Notify, so a running launcher picks it up. */
-void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgridrc, KConfig &state);
+ *  seeded again. Written with Notify, so a running launcher picks it up.
+ *
+ *  1.9 kept the launch state per widget: @p otherApplets, the other AppGrid
+ *  widgets' [General], are taken in at the same time - their hidden apps and
+ *  recents added, their launch counts summed. Their settings are not: one
+ *  set of settings is the first widget's. */
+void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgridrc, KConfig &state, const QList<KConfigGroup> &otherApplets = {});
 }

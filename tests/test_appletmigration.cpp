@@ -94,6 +94,38 @@ private Q_SLOTS:
         QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("old.desktop", 0), 9);
     }
 
+    // 1.9 kept the launch state per widget: a user of both variants keeps
+    // both widgets' hidden apps and recents, and the launches of both count
+    // (review 2026-12-14, C2-GLM). The settings are the first widget's.
+    void everyWidgetsLaunchStateComesAlong()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig applets(dir.filePath(QStringLiteral("appletsrc")), KConfig::SimpleConfig);
+        KConfigGroup center = applets.group(QStringLiteral("Center"));
+        center.writeEntry("hiddenApps", QStringList{QStringLiteral("a.desktop")});
+        center.writeEntry("recentApps", QStringList{QStringLiteral("r1.desktop")});
+        center.writeEntry("launchCounts", QStringList{QStringLiteral("x.desktop=2")});
+        center.writeEntry("gridColumns", 6);
+        KConfigGroup panel = applets.group(QStringLiteral("Panel"));
+        panel.writeEntry("hiddenApps", QStringList{QStringLiteral("b.desktop")});
+        panel.writeEntry("recentApps", QStringList{QStringLiteral("r2.desktop"), QStringLiteral("r1.desktop")});
+        panel.writeEntry("launchCounts", QStringList{QStringLiteral("x.desktop=3"), QStringLiteral("y.desktop=1")});
+        panel.writeEntry("gridColumns", 9);
+
+        KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
+        KConfig state(dir.filePath(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone(center, appgridrc, state, {panel});
+        const KConfigGroup config = appgridrc.group(QStringLiteral("General"));
+        QCOMPARE(config.readEntry("hiddenApps", QStringList()), (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}));
+        QCOMPARE(config.readEntry("gridColumns", 0), 6);
+        QCOMPARE(state.group(QStringLiteral("General")).readEntry("recentApps", QStringList()),
+                 (QStringList{QStringLiteral("r1.desktop"), QStringLiteral("r2.desktop")}));
+        const KConfigGroup counts = state.group(QStringLiteral("LaunchCounts"));
+        QCOMPARE(counts.readEntry("x.desktop", 0), 5);
+        QCOMPARE(counts.readEntry("y.desktop", 0), 1);
+    }
+
     // The bug the one-shot flag prevents: the user unhides everything, and a
     // later start must not hide the 1.9 list again.
     void anEmptiedListStaysEmpty()

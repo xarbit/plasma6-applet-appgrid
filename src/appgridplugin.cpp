@@ -24,6 +24,8 @@
 #include <QStandardPaths>
 #include <QTimer>
 
+#include <Plasma/Containment>
+#include <Plasma/Corona>
 #include <PlasmaQuick/AppletQuickItem>
 
 AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
@@ -160,7 +162,22 @@ void AppGridPlugin::migrateConfigToStandalone()
     {
         KConfig appgridrc(AppGridFiles::config());
         KConfig state(AppGridFiles::state(), KConfig::SimpleConfig, QStandardPaths::GenericStateLocation);
-        AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc, state);
+        // 1.9 kept the hidden apps, recents and counts per widget: take in
+        // every AppGrid widget's at once (review 2026-12-14, C2-GLM).
+        QList<KConfigGroup> others;
+        const Plasma::Corona *corona = containment() ? containment()->corona() : nullptr;
+        if (corona) {
+            const auto containments = corona->containments();
+            for (const Plasma::Containment *c : containments) {
+                const auto applets = c->applets();
+                for (Plasma::Applet *applet : applets) {
+                    if (applet != this && applet->pluginMetaData().pluginId().startsWith(AppGrid::ApplicationId)) {
+                        others.append(applet->config().group(QStringLiteral("General")));
+                    }
+                }
+            }
+        }
+        AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc, state, others);
     }
     // The shared settings may already be read: take in what was just copied.
     if (m_sharedSettings) {

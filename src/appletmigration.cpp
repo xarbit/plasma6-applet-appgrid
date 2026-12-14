@@ -18,7 +18,20 @@
 
 namespace AppletMigration
 {
-void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgridrc, KConfig &state)
+namespace
+{
+// The 1.9 "storageId=count" list (the one parser of the format: review
+// 2026-12-13, C8-GLM).
+QHash<QString, int> parseCounts(const KConfigGroup &general)
+{
+    return KeyValueList::fromList<QHash<QString, int>>(general.readEntry(QStringLiteral("launchCounts"), QStringList()), [](const QString &value) {
+        const int n = value.toInt();
+        return n > 0 ? std::optional<int>(n) : std::nullopt;
+    });
+}
+}
+
+void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgridrc, KConfig &state, const QList<KConfigGroup> &otherApplets)
 {
     KConfigGroup marker = appgridrc.group(QStringLiteral("Migration"));
     if (marker.readEntry("fromPlasmoid", false)) {
@@ -39,13 +52,36 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
     const QString countsKey = QStringLiteral("launchCounts");
     KConfigGroup counts = state.group(QStringLiteral("LaunchCounts"));
     if (counts.keyList().isEmpty()) {
-        // The one parser of the format (review 2026-12-13, C8-GLM).
-        const auto parsed = KeyValueList::fromList<QHash<QString, int>>(appletGeneral.readEntry(countsKey, QStringList()), [](const QString &value) {
-            const int n = value.toInt();
-            return n > 0 ? std::optional<int>(n) : std::nullopt;
-        });
+        // Every widget counted its own launches: the counts add up.
+        QHash<QString, int> parsed = parseCounts(appletGeneral);
+        for (const KConfigGroup &other : otherApplets) {
+            const QHash<QString, int> theirs = parseCounts(other);
+            for (auto it = theirs.cbegin(); it != theirs.cend(); ++it) {
+                parsed[it.key()] += it.value();
+            }
+        }
         for (auto it = parsed.cbegin(); it != parsed.cend(); ++it) {
             counts.writeEntry(it.key(), it.value(), flags);
+        }
+    }
+    // The hidden apps and the recents of every widget, this one's first: the
+    // first widget to migrate used to win, and the other's hidden apps came
+    // back, its recents went (review 2026-12-14, C2-GLM).
+    const auto merged = [&appletGeneral, &otherApplets](const QString &key) {
+        QStringList list = appletGeneral.readEntry(key, QStringList());
+        for (const KConfigGroup &other : otherApplets) {
+            for (const QString &id : other.readEntry(key, QStringList())) {
+                if (!list.contains(id)) {
+                    list.append(id);
+                }
+            }
+        }
+        return list;
+    };
+    for (auto it = launchState.cbegin(); it != launchState.cend(); ++it) {
+        const QStringList list = merged(it.key());
+        if (!list.isEmpty() && it.value()->readEntry(it.key(), QStringList()).isEmpty()) {
+            it.value()->writeEntry(it.key(), list, flags);
         }
     }
     const auto entries = appletGeneral.entryMap();
@@ -55,18 +91,16 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
         if (it.key() == countsKey || buttonKeys.contains(it.key())) {
             continue;
         }
-        KConfigGroup *into = launchState.value(it.key(), nullptr);
-        if (!into) {
-            // Same schema, same keys: a setting copies over as it is - unless
-            // the daemon, run before the applet, already holds one the user
-            // set there (review 2026-12-13, C9-DS). entryMap() gives the
-            // entry's text, list escapes included; written as text it reads
-            // back as the same list (test_appletmigration).
-            if (!general.hasKey(it.key())) {
-                general.writeEntry(it.key(), it.value(), flags);
-            }
-        } else if (into->readEntry(it.key(), QStringList()).isEmpty()) {
-            into->writeEntry(it.key(), it.value(), flags);
+        if (launchState.contains(it.key())) {
+            continue; // merged above
+        }
+        // Same schema, same keys: a setting copies over as it is - unless the
+        // daemon, run before the applet, already holds one the user set there
+        // (review 2026-12-13, C9-DS). entryMap() gives the entry's text, list
+        // escapes included; written as text it reads back as the same list
+        // (test_appletmigration).
+        if (!general.hasKey(it.key())) {
+            general.writeEntry(it.key(), it.value(), flags);
         }
     }
     // The keys 1.9 still had and 2.0 no longer reads came along with the
