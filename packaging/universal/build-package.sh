@@ -70,6 +70,12 @@ cp "$PROJECT_ROOT/packaging/universal/uninstall.sh" "$PKG_ROOT/"
 cp "$PROJECT_ROOT/packaging/universal/uninstall.py" "$PKG_ROOT/"
 cp "$PROJECT_ROOT/packaging/universal/distros.toml" "$PKG_ROOT/"
 cp "$PROJECT_ROOT/packaging/universal/INSTALL.TXT"  "$PKG_ROOT/"
+# The licences of what it carries: the code (GPL-2.0-or-later) and the icons
+# (CC0-1.0, REUSE.toml). A tarball has no system licence directory to rely
+# on, as a distro package does (review 2026-12-14, G3-DS).
+cp "$PROJECT_ROOT/LICENSE" "$PKG_ROOT/"
+mkdir -p "$PKG_ROOT/LICENSES"
+cp "$PROJECT_ROOT/LICENSES/GPL-2.0-or-later.txt" "$PROJECT_ROOT/LICENSES/CC0-1.0.txt" "$PKG_ROOT/LICENSES/"
 chmod +x "$PKG_ROOT/install.sh" "$PKG_ROOT/install.py" \
          "$PKG_ROOT/uninstall.sh" "$PKG_ROOT/uninstall.py"
 
