@@ -219,6 +219,8 @@ function categoryMenu(s, t) {
 // @p s: { builtIn: [{ id, text, icon }], custom: [{ text, icon }] }; a
 // custom one's arg is its index.
 function headerMenu(s) {
-    return s.builtIn.map(a => action("builtIn", a.text, a.icon, { arg: a.id }))
+    // Built-in texts are translations: a "&" in one is text too (review
+    // 2026-12-14, F24-MI).
+    return s.builtIn.map(a => action("builtIn", plain(a.text), a.icon, { arg: a.id }))
         .concat(s.custom.map((a, index) => action("custom", plain(a.text), a.icon, { arg: index })))
 }

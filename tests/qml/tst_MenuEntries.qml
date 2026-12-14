@@ -158,10 +158,11 @@ TestCase {
         const cat = MenuEntries.categoryMenu({ categoryName: "R&D" }, t)
         compare(cat[0].text, "Edit \"R&&D\" in Menu Editor…")
         compare(shape(cat), "editCategory editMenu")
-        const header = MenuEntries.headerMenu({ builtIn: [{ id: "lock", text: "Lock", icon: "lock" }],
+        const header = MenuEntries.headerMenu({ builtIn: [{ id: "lock", text: "Lock & Leave", icon: "lock" }],
                                                 custom: [{ text: "A&B", icon: "" }] })
         compare(shape(header), "builtIn custom")
         compare(header[0].arg, "lock")
+        compare(header[0].text, "Lock && Leave", "a built-in text is plain too")
         compare(header[1].arg, 0)
         compare(header[1].text, "A&&B")
     }
