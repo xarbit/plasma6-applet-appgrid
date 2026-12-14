@@ -50,6 +50,7 @@ ecm_add_tests(
     test_plasmoidbus.cpp
     test_runner_filter.cpp
     test_runnerresults.cpp
+    test_runnerservice.cpp
     test_search_ranking.cpp
     test_sort.cpp
     test_systemactions.cpp

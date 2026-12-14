@@ -10,6 +10,8 @@
 #include <KConfigWatcher>
 #include <KSharedConfig>
 #include <QObject>
+#include <QUrl>
+#include <QVariant>
 
 namespace KRunner
 {
@@ -49,6 +51,8 @@ public:
      *  URL for an app or System Settings module, its file URL for a local
      *  file; empty when it has none (a calculator answer). */
     [[nodiscard]] Q_INVOKABLE QString favoriteId(int row) const;
+    /** favoriteId()'s rule, from a match's data() and urls(). */
+    [[nodiscard]] static QString favoriteIdFor(const QVariant &data, const QList<QUrl> &urls);
 
 Q_SIGNALS:
     /** A result asked, when run, for this text in the search field (the

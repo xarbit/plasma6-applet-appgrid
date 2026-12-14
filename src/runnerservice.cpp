@@ -82,12 +82,16 @@ QString RunnerService::favoriteId(int row) const
         return {};
     }
     const auto match = m_results->getQueryMatch(index);
+    return favoriteIdFor(match.data(), match.urls());
+}
 
+QString RunnerService::favoriteIdFor(const QVariant &data, const QList<QUrl> &urls)
+{
     // The services runner puts the canonical id in data(): "applications:<id>" for
     // an app, "applications:<id>?action=<name>" for a jump-list action. Favourite
     // it directly — for an action the query rides along, and the model stores it
     // verbatim instead of collapsing it to the bare app the way Kicker does (#64).
-    const QUrl dataUrl = match.data().toUrl();
+    const QUrl dataUrl = data.toUrl();
     if (dataUrl.scheme() == QLatin1String("applications")) {
         return dataUrl.toString();
     }
@@ -95,7 +99,7 @@ QString RunnerService::favoriteId(int row) const
     // Other runners: a local file/image result (baloo, places). A .desktop URL is
     // an app (the data() path above, or the app model), not a document; remote
     // URLs aren't wired through the UI.
-    for (const QUrl &url : match.urls()) {
+    for (const QUrl &url : urls) {
         if (url.isLocalFile() && !url.path().endsWith(QLatin1String(".desktop"))) {
             return url.toString();
         }
