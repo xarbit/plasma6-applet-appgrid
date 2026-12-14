@@ -455,16 +455,14 @@ Item {
     // pointer is: over the grid its wheel handler takes it, and this one
     // everywhere else - the margins, the drill bar, the window's edges
     // (QA 2026-12-14, QA8: near an edge the swipe did nothing).
-    readonly property SwipeBack _openFolderSwipe: favFolderOpen ? appGridPane.swipe
+    // The host's window may reach past the panel (the daemon's frame
+    // padding): it feeds the same swipe there (openFolderSwipe).
+    readonly property SwipeBack openFolderSwipe: favFolderOpen ? appGridPane.swipe
         : menuFolderCanGoBack ? menuFolderView.swipe : null
-    WheelHandler {
-        target: null
-        // Sideways scrolls only (the default is up and down).
-        orientation: Qt.Horizontal
-        onWheel: event => {
-            const swipe = panel._openFolderSwipe
-            event.accepted = !!swipe && swipe.takeWheel(event.pixelDelta, event.angleDelta)
-        }
+    SidewaysSwipeCatcher {
+        anchors.fill: parent
+        z: -1
+        swipe: panel.openFolderSwipe
     }
     Connections {
         target: panel.favoritesGroupedModel

@@ -24,6 +24,7 @@ import QtQuick
 import org.kde.plasma.core as PlasmaCore
 
 import "controllers"
+import "widgets" as Widgets
 import "views" as Views
 
 PlasmaCore.Window {
@@ -71,6 +72,15 @@ PlasmaCore.Window {
         property var dragSource: null
         readonly property bool isDragInFlight: appletIface.dragSource ? appletIface.dragSource.isDragInFlight : false
         function closeWindow() { win.closeWindow() }
+    }
+
+    // A sideways touchpad scroll over the frame's padding, past the panel's
+    // edge, swipes out of an open folder as it does over the panel (QA8).
+    Widgets.SidewaysSwipeCatcher {
+        parent: win.contentItem
+        anchors.fill: parent
+        z: -1
+        swipe: panel.openFolderSwipe
     }
 
     // -- Content: GridPanel as the Plasma dialog's mainItem ----------------
