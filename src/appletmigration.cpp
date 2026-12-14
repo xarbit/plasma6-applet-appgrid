@@ -24,7 +24,7 @@ namespace
 // 2026-12-13, C8-GLM).
 QHash<QString, int> parseCounts(const KConfigGroup &general)
 {
-    return KeyValueList::fromList<QHash<QString, int>>(general.readEntry(QStringLiteral("launchCounts"), QStringList()), [](const QString &value) {
+    return KeyValueList::fromList<QHash<QString, int>>(general.readEntry(AppGridFiles::legacyLaunchCountsKey(), QStringList()), [](const QString &value) {
         const int n = value.toInt();
         return n > 0 ? std::optional<int>(n) : std::nullopt;
     });
@@ -44,13 +44,13 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
     // launch counts state. Each seeds only a list not there yet (the daemon
     // may have run first and recorded a launch).
     const QHash<QString, KConfigGroup *> launchState{
-        {QStringLiteral("hiddenApps"), &general},
-        {QStringLiteral("recentApps"), &stateGeneral},
+        {AppGridFiles::hiddenAppsKey(), &general},
+        {AppGridFiles::recentAppsKey(), &stateGeneral},
     };
     // The launch counts, a "storageId=count" list in 1.9: one entry per app
     // in the state file's [LaunchCounts].
-    const QString countsKey = QStringLiteral("launchCounts");
-    KConfigGroup counts = state.group(QStringLiteral("LaunchCounts"));
+    const QString countsKey = AppGridFiles::legacyLaunchCountsKey();
+    KConfigGroup counts = state.group(AppGridFiles::launchCountsGroup());
     if (counts.keyList().isEmpty()) {
         // Every widget counted its own launches: the counts add up.
         QHash<QString, int> parsed = parseCounts(appletGeneral);

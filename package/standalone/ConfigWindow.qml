@@ -98,7 +98,10 @@ Kirigami.ApplicationWindow {
     // here only when a widget opened the window; the values round-trip to it
     // over D-Bus (the controller's plasmoidClient). Buffered like the rest so
     // Apply/Cancel work.
-    readonly property var _widgetKeys: ["icon", "customButtonImage", "useCustomButtonImage", "menuLabel", "globalShortcut"]
+    // A widget's button and shortcut keys, from C++ (AppGridFiles::widgetKeys)
+    // like editableKeys: one list for both sides.
+    required property var widgetKeys
+    readonly property var _widgetKeys: widgetKeys
     readonly property bool hasTargetWidget: {
         void win.revision
         return win.appGridController.plasmoidClient.hasTargetWidget()

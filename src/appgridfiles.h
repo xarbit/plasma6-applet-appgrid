@@ -37,11 +37,40 @@ inline QStringList buttonKeys()
     return {QStringLiteral("icon"), QStringLiteral("useCustomButtonImage"), QStringLiteral("customButtonImage"), QStringLiteral("menuLabel")};
 }
 
+/** The launch state's keys, shared by LaunchStateStore and the 1.9
+ *  hand-over (review 2026-12-14, C3-MI): the hidden apps in appgridrc's
+ *  [General], the recents in the state file's [General], one entry per app
+ *  in its [LaunchCounts]; launchCounts was 1.9's "id=count" list. */
+inline QString hiddenAppsKey()
+{
+    return QStringLiteral("hiddenApps");
+}
+inline QString recentAppsKey()
+{
+    return QStringLiteral("recentApps");
+}
+inline QString launchCountsGroup()
+{
+    return QStringLiteral("LaunchCounts");
+}
+inline QString legacyLaunchCountsKey()
+{
+    return QStringLiteral("launchCounts");
+}
+
 /** The widget's activation shortcut, edited with its panel button: Plasma
  *  keeps it as the applet's globalShortcut (portable text), not in its config. */
 inline QString shortcutKey()
 {
     return QStringLiteral("globalShortcut");
+}
+
+/** What the settings window edits of a widget: its button and its shortcut
+ *  (the window gets it from here, not a list of its own: review 2026-12-14,
+ *  D3-MI). */
+inline QStringList widgetKeys()
+{
+    return buttonKeys() << shortcutKey();
 }
 
 /** Which variant the widget is ("panel" or "center"), reported with its
@@ -65,7 +94,7 @@ inline QString formFactorKey()
 inline QVariantMap acceptedWidgetSettings(const QVariantMap &values)
 {
     QVariantMap accepted;
-    const QStringList keys = buttonKeys() << shortcutKey();
+    const QStringList keys = widgetKeys();
     for (auto it = values.cbegin(); it != values.cend(); ++it) {
         if (!keys.contains(it.key())) {
             continue;

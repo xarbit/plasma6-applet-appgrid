@@ -80,6 +80,7 @@ void SettingsWindow::load()
         {QStringLiteral("appGridController"), QVariant::fromValue(m_controller)},
         {QStringLiteral("aboutData"), QVariant::fromValue(KAboutData::applicationData())},
         {QStringLiteral("editableKeys"), editableKeys()},
+        {QStringLiteral("widgetKeys"), AppGridFiles::widgetKeys()},
     });
     m_engine->load(QUrl(QStringLiteral("qrc:/qt/qml/appgrid/ConfigWindow.qml")));
     const QQuickWindow *w = window();

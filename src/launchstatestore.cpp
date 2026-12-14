@@ -20,12 +20,12 @@
 namespace
 {
 const QString kGroup = QStringLiteral("General");
-const QString kHiddenKey = QStringLiteral("hiddenApps");
-const QString kRecentKey = QStringLiteral("recentApps");
+const QString kHiddenKey = AppGridFiles::hiddenAppsKey();
+const QString kRecentKey = AppGridFiles::recentAppsKey();
 // Launch counts: [LaunchCounts] in the state file, one entry per app
 // (<storageId>=<count>). Before, a "storageId=count" list in one key.
-const QString kCountsGroup = QStringLiteral("LaunchCounts");
-const QString kLegacyCountsKey = QStringLiteral("launchCounts");
+const QString kCountsGroup = AppGridFiles::launchCountsGroup();
+const QString kLegacyCountsKey = AppGridFiles::legacyLaunchCountsKey();
 const QString kLayoutKey = QStringLiteral("favoriteLayout");
 
 // Folders, one group each, under [FavoriteFolders][<id>] (Name=, Members=).
