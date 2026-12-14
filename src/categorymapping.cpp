@@ -34,6 +34,7 @@ const QHash<QString, QString> &categoryMap()
         {QStringLiteral("Clock"), QStringLiteral("Utilities")},
         {QStringLiteral("ConsoleOnly"), QStringLiteral("Utilities")},
         {QStringLiteral("Viewer"), QStringLiteral("Utilities")},
+        {QStringLiteral("PDA"), QStringLiteral("Utilities")},
         // Development
         {QStringLiteral("Development"), QStringLiteral("Development")},
         {QStringLiteral("IDE"), QStringLiteral("Development")},
@@ -69,6 +70,11 @@ const QHash<QString, QString> &categoryMap()
         {QStringLiteral("News"), QStringLiteral("Internet")},
         {QStringLiteral("Feed"), QStringLiteral("Internet")},
         {QStringLiteral("Telephony"), QStringLiteral("Internet")},
+        // Registered categories that were missing and landed in "Other"
+        // (review 2026-12-14, A7-DS).
+        {QStringLiteral("Dialup"), QStringLiteral("Internet")},
+        {QStringLiteral("HamRadio"), QStringLiteral("Internet")},
+        {QStringLiteral("TelephonyTools"), QStringLiteral("Internet")},
         {QStringLiteral("VideoConference"), QStringLiteral("Internet")},
         // Multimedia
         // DiscBurning lives here (Brasero, K3b, GNOME-Disks) — most
@@ -76,6 +82,7 @@ const QHash<QString, QString> &categoryMap()
         {QStringLiteral("AudioVideo"), QStringLiteral("Multimedia")},
         {QStringLiteral("Audio"), QStringLiteral("Multimedia")},
         {QStringLiteral("Video"), QStringLiteral("Multimedia")},
+        {QStringLiteral("AudioVideoEditing"), QStringLiteral("Multimedia")},
         {QStringLiteral("Music"), QStringLiteral("Multimedia")},
         {QStringLiteral("Player"), QStringLiteral("Multimedia")},
         {QStringLiteral("Recorder"), QStringLiteral("Multimedia")},
@@ -104,6 +111,7 @@ const QHash<QString, QString> &categoryMap()
         // emulators are the common case. Virtualisation engines tag
         // System;Emulator so they resolve to System on first hit.
         {QStringLiteral("Game"), QStringLiteral("Games")},
+        {QStringLiteral("Shooter"), QStringLiteral("Games")},
         {QStringLiteral("ActionGame"), QStringLiteral("Games")},
         {QStringLiteral("AdventureGame"), QStringLiteral("Games")},
         {QStringLiteral("ArcadeGame"), QStringLiteral("Games")},
@@ -120,6 +128,14 @@ const QHash<QString, QString> &categoryMap()
         // Education & Science
         {QStringLiteral("Education"), QStringLiteral("Education")},
         {QStringLiteral("Science"), QStringLiteral("Education")},
+        {QStringLiteral("ArtificialIntelligence"), QStringLiteral("Education")},
+        {QStringLiteral("ComputerScience"), QStringLiteral("Education")},
+        {QStringLiteral("Geoscience"), QStringLiteral("Education")},
+        {QStringLiteral("Humanities"), QStringLiteral("Education")},
+        {QStringLiteral("Maps"), QStringLiteral("Education")},
+        {QStringLiteral("MedicalSoftware"), QStringLiteral("Education")},
+        {QStringLiteral("NumericalAnalysis"), QStringLiteral("Education")},
+        {QStringLiteral("ParallelComputing"), QStringLiteral("Education")},
         {QStringLiteral("Math"), QStringLiteral("Education")},
         {QStringLiteral("Astronomy"), QStringLiteral("Education")},
         {QStringLiteral("Chemistry"), QStringLiteral("Education")},
@@ -140,6 +156,7 @@ const QHash<QString, QString> &categoryMap()
         // System
         {QStringLiteral("System"), QStringLiteral("System")},
         {QStringLiteral("Settings"), QStringLiteral("System")},
+        {QStringLiteral("DesktopSettings"), QStringLiteral("System")},
         {QStringLiteral("Monitor"), QStringLiteral("System")},
         {QStringLiteral("Security"), QStringLiteral("System")},
         {QStringLiteral("PackageManager"), QStringLiteral("System")},

@@ -22,6 +22,32 @@ private Q_SLOTS:
         QVERIFY(mapCategoryToken(QString()).isEmpty());
     }
 
+    // The registered categories that landed in "Other" (review 2026-12-14,
+    // A7-DS): each now has a bucket.
+    void registeredCategoriesAllHaveABucket()
+    {
+        const QStringList tokens{QStringLiteral("AudioVideoEditing"),
+                                 QStringLiteral("Shooter"),
+                                 QStringLiteral("Maps"),
+                                 QStringLiteral("ComputerScience"),
+                                 QStringLiteral("Geoscience"),
+                                 QStringLiteral("Humanities"),
+                                 QStringLiteral("NumericalAnalysis"),
+                                 QStringLiteral("MedicalSoftware"),
+                                 QStringLiteral("ArtificialIntelligence"),
+                                 QStringLiteral("ParallelComputing"),
+                                 QStringLiteral("DesktopSettings"),
+                                 QStringLiteral("Dialup"),
+                                 QStringLiteral("HamRadio"),
+                                 QStringLiteral("TelephonyTools"),
+                                 QStringLiteral("PDA")};
+        for (const QString &token : tokens) {
+            QVERIFY2(!mapCategoryToken(token).isEmpty(), qPrintable(token));
+        }
+        QCOMPARE(mapCategoryToken(QStringLiteral("Shooter")), QStringLiteral("Games"));
+        QCOMPARE(mapCategoryToken(QStringLiteral("DesktopSettings")), QStringLiteral("System"));
+    }
+
     void utilityTokensMapToUtilities()
     {
         QCOMPARE(mapCategoryToken(QStringLiteral("Utility")), QStringLiteral("Utilities"));
