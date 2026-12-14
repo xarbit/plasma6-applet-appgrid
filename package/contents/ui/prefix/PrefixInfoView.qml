@@ -180,7 +180,7 @@ ScrollableColumn {
         Layout.topMargin: Kirigami.Units.smallSpacing
         text: i18nd("dev.xarbit.appgrid", "Include this info when reporting issues on GitHub")
         font: Kirigami.Theme.smallFont
-        opacity: 0.35
+        opacity: 0.7 // dimmed, still readable (WCAG AA; review 2026-12-14, Z5-DS)
         horizontalAlignment: Text.AlignHCenter
     }
 }

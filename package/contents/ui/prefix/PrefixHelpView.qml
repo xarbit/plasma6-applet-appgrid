@@ -56,7 +56,7 @@ ScrollableColumn {
                 text: helpEntry.modelData.section || ""
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                 font.bold: true
-                opacity: 0.4
+                opacity: 0.7 // dimmed, still readable (WCAG AA; review 2026-12-14, Z5-DS)
                 font.capitalization: Font.AllUppercase
             }
 
@@ -103,7 +103,7 @@ ScrollableColumn {
                     text: helpEntry.modelData.example || ""
                     font.family: Kirigami.Theme.fixedWidthFont.family
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
-                    opacity: 0.4
+                    opacity: 0.7 // dimmed, still readable (WCAG AA; review 2026-12-14, Z5-DS)
                 }
             }
 
@@ -121,7 +121,7 @@ ScrollableColumn {
         Layout.topMargin: Kirigami.Units.largeSpacing
         text: i18nd("dev.xarbit.appgrid", "Alt+1 – Alt+9 launches search results instantly")
         font: Kirigami.Theme.smallFont
-        opacity: 0.35
+        opacity: 0.7 // dimmed, still readable (WCAG AA; review 2026-12-14, Z5-DS)
         horizontalAlignment: Text.AlignHCenter
     }
 }

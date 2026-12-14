@@ -89,7 +89,7 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignHCenter
                 text: i18nd("dev.xarbit.appgrid", "Right-click any app in the grid to hide it")
                 font: Kirigami.Theme.smallFont
-                opacity: 0.35
+                opacity: 0.7 // dimmed, still readable (WCAG AA; review 2026-12-14, Z5-DS)
             }
         }
     }
@@ -194,7 +194,7 @@ ColumnLayout {
         visible: !hiddenApps.empty
         text: i18ndp("dev.xarbit.appgrid", "%1 hidden application", "%1 hidden applications", hiddenApps.count)
         font: Kirigami.Theme.smallFont
-        opacity: 0.35
+        opacity: 0.7 // dimmed, still readable (WCAG AA; review 2026-12-14, Z5-DS)
         horizontalAlignment: Text.AlignHCenter
     }
 }
