@@ -6,6 +6,7 @@
 #include "unifiedsearchmodel.h"
 
 #include "appmodel.h"
+#include "iconname.h"
 #include "pluginhelpers.h"
 
 #include <KRunner/Action>
@@ -185,8 +186,12 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
         switch (role) {
         case NameRole:
             return srcIdx.data(Qt::DisplayRole);
-        case IconRole:
-            return srcIdx.data(Qt::DecorationRole);
+        case IconRole: {
+            // A runner names its icon: no URL, which Kirigami.Icon would
+            // fetch (port of main 87c1e94).
+            const QVariant icon = srcIdx.data(Qt::DecorationRole);
+            return icon.typeId() == QMetaType::QString ? QVariant(IconName::safe(icon.toString())) : icon;
+        }
         case SubtextRole:
             return m_runnerSubtextRole >= 0 ? srcIdx.data(m_runnerSubtextRole) : QVariant();
         case CategoryRole:
