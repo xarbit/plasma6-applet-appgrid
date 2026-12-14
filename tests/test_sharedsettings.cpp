@@ -54,6 +54,23 @@ private Q_SLOTS:
         QCOMPARE(settings.config()->gridRows(), 7);
     }
 
+    // A hand-edited value outside what the settings offer reads as the
+    // nearest bound, not as a grid of 99 columns (review 2026-12-14,
+    // F16-GLM).
+    void aValueOutOfRangeReadsAsItsBound()
+    {
+        SharedSettings settings;
+        KConfig edit(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
+        edit.group(QStringLiteral("General")).writeEntry("gridColumns", 99);
+        edit.group(QStringLiteral("General")).writeEntry("verticalOffset", -500);
+        edit.group(QStringLiteral("General")).writeEntry("hoverAnimation", 42);
+        QVERIFY(ConfigSync::now(edit));
+        settings.reload();
+        QCOMPARE(settings.config()->gridColumns(), 10);
+        QCOMPARE(settings.config()->verticalOffset(), -100);
+        QCOMPARE(settings.config()->hoverAnimation(), 5);
+    }
+
     // The daemon follows the file too - a migration or a hand edit - but not
     // while a save of its own is pending: then its change wins (review
     // 2026-12-13, D2-MI).

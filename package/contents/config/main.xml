@@ -51,6 +51,8 @@
     <entry name="verticalOffset" type="Int">
       <label>Vertical position of the centered launcher as a percent of the free space (-100 = top, 0 = centered, 100 = bottom).</label>
       <default>0</default>
+      <min>-100</min>
+      <max>100</max>
     </entry>
     <entry name="showTooltips" type="Bool">
       <label>Show hover-tooltips on app icons (grid, recents, by-category). Other tooltips — header actions, More options, settings — are always shown; Qt/KDE has no system-wide tooltip toggle to defer to.</label>
@@ -117,6 +119,8 @@
     <entry name="hoverAnimation" type="Int">
       <label>Icon hover animation (0=None, 1=Shake, 2=Grow, 3=Bounce, 4=Spin, 5=Shuffle).</label>
       <default>1</default>
+      <min>0</min>
+      <max>5</max>
     </entry>
     <entry name="showActionLabels" type="Bool">
       <label>Whether to show text labels on power/session buttons.</label>
@@ -157,10 +161,14 @@
     <entry name="gridColumns" type="Int">
       <label>Maximum number of icons per row.</label>
       <default>5</default>
+      <min>3</min>
+      <max>10</max>
     </entry>
     <entry name="gridRows" type="Int">
       <label>Maximum number of visible rows.</label>
       <default>4</default>
+      <min>2</min>
+      <max>10</max>
     </entry>
     <entry name="showRecentApps" type="Bool">
       <label>Whether to show recently used applications at the top of the grid.</label>
@@ -179,6 +187,8 @@
     <entry name="iconSize" type="Int">
       <label>Icon size preset (0=Small, 1=Medium, 2=Large).</label>
       <default>2</default>
+      <min>0</min>
+      <max>2</max>
     </entry>
     <entry name="independentTextSize" type="Bool">
       <label>Decouple text/spacing from the icon-size preset: when on, Size changes only the app icons while labels, secondary icons, and spacing stay at the default size.</label>
@@ -191,6 +201,8 @@
     <entry name="sortMode" type="Int">
       <label>Sort mode (0=Alphabetical, 1=Most Used, 2=By Category).</label>
       <default>1</default>
+      <min>0</min>
+      <max>2</max>
     </entry>
     <entry name="showCategoryBar" type="Bool">
       <label>Whether to show the category filter bar.</label>
@@ -211,6 +223,8 @@
     <entry name="categoryBarDisplay" type="Int">
       <label>Category bar tab style (0=Default, 2=Icon and text, 3=Icon only; 1=legacy text-only, same as Default).</label>
       <default>0</default>
+      <min>0</min>
+      <max>3</max>
     </entry>
     <entry name="terminalShell" type="String">
       <label>Shell to use for t: terminal commands (e.g. /bin/bash, /bin/zsh). Empty uses /bin/sh.</label>
