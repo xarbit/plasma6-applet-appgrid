@@ -221,6 +221,10 @@ Quick reference:
   ~/.local/share/kglobalaccel/dev.xarbit.appgrid.launcher.desktop
                                          (global shortcut)
   ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.svg
+  ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.applet.svg
+  ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.panel.applet.svg
+                                         (the widgets' pictures in the
+                                          widget explorer)
   ~/.local/share/locale/*/LC_MESSAGES/dev.xarbit.appgrid.mo
   ~/.local/share/metainfo/dev.xarbit.appgrid.metainfo.xml
   ~/.local/share/qlogging-categories6/appgrid.categories

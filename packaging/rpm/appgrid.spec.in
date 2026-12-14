@@ -92,6 +92,8 @@ fi
 %config(noreplace) %{_sysconfdir}/xdg/autostart/dev.xarbit.appgrid.autostart.desktop
 %{_metainfodir}/dev.xarbit.appgrid.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/dev.xarbit.appgrid.svg
+%{_datadir}/icons/hicolor/scalable/apps/dev.xarbit.appgrid.applet.svg
+%{_datadir}/icons/hicolor/scalable/apps/dev.xarbit.appgrid.panel.applet.svg
 %{_datadir}/qlogging-categories6/appgrid.categories
 %{_datadir}/dev.xarbit.appgrid/
 

@@ -11,7 +11,7 @@
     "Copyright": "2026 Jason Scurtu",
     "Description": "A modern style application launcher",
     "FormFactors": ["desktop"],
-    "Icon": "dev.xarbit.appgrid",
+    "Icon": "dev.xarbit.appgrid.applet",
     "License": "GPL-2.0-or-later",
     "Name": "AppGrid Launcher Center",
     "Version": "@APPGRID_VERSION_STRING@",

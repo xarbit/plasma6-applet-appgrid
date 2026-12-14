@@ -678,6 +678,12 @@ install(FILES dev.xarbit.appgrid.metainfo.xml
 
 install(FILES dev.xarbit.appgrid.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
+# The widgets' pictures in Plasma's widget explorer: a sketch of each, as
+# Breeze draws Kickoff's and Kicker's, not the app icon. Only the explorer
+# (and the widget's settings window) shows them: the panel button keeps the
+# configured icon.
+install(FILES icons/dev.xarbit.appgrid.applet.svg icons/dev.xarbit.appgrid.panel.applet.svg
+        DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
 
 # Global launcher shortcut, plasmoid-independent (#195): kglobalacceld reads this
 # at session start so "Open AppGrid" / "Open in Compact Mode" appear in System
