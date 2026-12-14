@@ -21,12 +21,17 @@
 #include <PlasmaActivities/Stats/ResultModel>
 #include <PlasmaActivities/Stats/ResultSet>
 #include <PlasmaActivities/Stats/Terms>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
 #include <QDir>
 #include <QFile>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+
+#include <csignal>
 
 namespace KAStats = KActivities::Stats;
 namespace KASTerms = KActivities::Stats::Terms;
@@ -187,6 +192,49 @@ private Q_SLOTS:
 
         recents.setHideFavorites(false);
         QCOMPARE(recents.rowCount(), 3);
+    }
+
+    // Review 2026-12-14 (second round), C1-DS: when kactivitymanagerd
+    // (re)starts, the model says "enabled" only with its favourites in:
+    // said before its query was rebuilt, the folder view took "known, none"
+    // and showed "No favorites yet" over a full list.
+    // A model built while kactivitymanagerd is not up yet (a slow login)
+    // says "enabled" with its favourites in: KAStats reads the database
+    // itself, so even the query built before the service came up has the
+    // rows. Review 2026-12-14 (second round) C1-DS took it for empty, which
+    // would have shown "No favorites yet" over a full list; this keeps it so.
+    void aLateServiceNeverReportsNoFavorites()
+    {
+        {
+            auto first = makeModel();
+            QTRY_VERIFY(first->enabled());
+            first->addFavorite(QStringLiteral("fav-a.desktop"));
+            QTRY_COMPARE(ids(*first), QStringList{QStringLiteral("fav-a.desktop")});
+        }
+        const QString service = QStringLiteral("org.kde.ActivityManager");
+        const uint pid = QDBusConnection::sessionBus().interface()->servicePid(service);
+        QVERIFY(pid > 0);
+        ::kill(pid_t(pid), SIGTERM);
+        QTRY_VERIFY_WITH_TIMEOUT(!QDBusConnection::sessionBus().interface()->isServiceRegistered(service), 10000);
+
+        auto model = makeModel(); // built while the service is down
+        QTRY_VERIFY(!model->enabled());
+        QList<QStringList> seenWhenEnabled;
+        connect(model.get(), &AppGridFavoritesModel::enabledChanged, this, [&model, &seenWhenEnabled] {
+            if (model->enabled()) {
+                seenWhenEnabled.append(model->favoriteIds());
+            }
+        });
+        // Activated by a call, as any client brings it up.
+        QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(service,
+                                                                          QStringLiteral("/ActivityManager/Activities"),
+                                                                          QStringLiteral("org.kde.ActivityManager.Activities"),
+                                                                          QStringLiteral("CurrentActivity")));
+        QTRY_VERIFY_WITH_TIMEOUT(model->enabled(), 15000);
+        QVERIFY(!seenWhenEnabled.isEmpty());
+        for (const QStringList &favourites : std::as_const(seenWhenEnabled)) {
+            QCOMPARE(favourites, QStringList{QStringLiteral("fav-a.desktop")});
+        }
     }
 
     void addingTwiceLinksOnce()
