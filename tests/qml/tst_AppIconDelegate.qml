@@ -25,9 +25,8 @@ TestCase {
     }
 
     function test_theSourceIsShownAsALabel() {
-        compare(make("System")._sourceLabel("System"), "System")
-        compare(make("Web App")._sourceLabel("Web App"), "Web App")
-        compare(make("Flatpak")._sourceLabel("Flatpak"), "Flatpak")
+        // The label itself is js/installsource.js's (tst_InstallSource).
         verify(make("Flatpak")._tooltipText().indexOf("Source: Flatpak") >= 0)
+        verify(make("System")._tooltipText().indexOf("Source: System") >= 0)
     }
 }

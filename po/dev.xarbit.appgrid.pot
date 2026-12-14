@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-14 14:11+0100\n"
+"POT-Creation-Date: 2026-12-14 16:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,7 +20,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: package/contents/config/config.qml:17
-#: package/standalone/ConfigWindow.qml:316
+#: package/standalone/ConfigWindow.qml:319
 msgctxt "@title:group"
 msgid "General"
 msgstr ""
@@ -242,10 +242,10 @@ msgid "All applications"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:189
-#: package/contents/ui/views/AppGridView.qml:29
+#: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:129
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
-#: package/contents/ui/widgets/RecentAppsHeader.qml:228
+#: package/contents/ui/widgets/RecentAppsHeader.qml:233
 msgid "Favorites"
 msgstr ""
 
@@ -653,6 +653,16 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
+#: package/contents/ui/js/installsource.js:29
+msgctxt "@info where an app was installed from"
+msgid "System"
+msgstr ""
+
+#: package/contents/ui/js/installsource.js:31
+msgctxt "@info where an app was installed from"
+msgid "Web App"
+msgstr ""
+
 #: package/contents/ui/js/menuentries.js:52
 msgctxt "@item:inmenu a favourites folder that has no name"
 msgid "Folder"
@@ -681,13 +691,13 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:200
-#: package/contents/ui/views/SearchResultsList.qml:485
+#: package/contents/ui/views/SearchResultsList.qml:484
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:200
-#: package/contents/ui/views/SearchResultsList.qml:486
+#: package/contents/ui/views/SearchResultsList.qml:485
 msgid "Add to Favorites"
 msgstr ""
 
@@ -962,12 +972,12 @@ msgstr ""
 msgid "Include this info when reporting issues on GitHub"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:30
-#: package/contents/ui/views/SearchResultsList.qml:227
+#: package/contents/ui/views/AppGridView.qml:31
+#: package/contents/ui/views/SearchResultsList.qml:230
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:508
+#: package/contents/ui/views/AppGridView.qml:516
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
@@ -975,45 +985,39 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:30
+#: package/contents/ui/views/SearchResultsList.qml:33
 msgid "Search results"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:233
+#: package/contents/ui/views/SearchResultsList.qml:236
 msgid "Plasma Plugins (%1)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:234
+#: package/contents/ui/views/SearchResultsList.qml:237
 msgid "Plasma Plugins"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:284
+#: package/contents/ui/views/SearchResultsList.qml:287
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:301
+#: package/contents/ui/views/SearchResultsList.qml:304
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:326
+#: package/contents/ui/views/SearchResultsList.qml:329
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:329
+#: package/contents/ui/views/SearchResultsList.qml:332
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:448
-#: package/contents/ui/widgets/AppIconDelegate.qml:236
-msgctxt "@info where an app was installed from"
-msgid "Web App"
-msgstr ""
-
-#: package/contents/ui/views/SearchResultsList.qml:509
+#: package/contents/ui/views/SearchResultsList.qml:508
 msgid "More options"
 msgstr ""
 
@@ -1022,32 +1026,27 @@ msgid ""
 "The Answer to the Ultimate Question of Life, the Universe, and Everything"
 msgstr ""
 
-#: package/contents/ui/widgets/AppContextMenu.qml:221
-#: package/contents/ui/widgets/AppContextMenu.qml:237
-#: package/contents/ui/widgets/FavoritesReorderArea.qml:309
+#: package/contents/ui/widgets/AppContextMenu.qml:235
+#: package/contents/ui/widgets/AppContextMenu.qml:251
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:310
 msgid "New Folder"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:235
-msgctxt "@info where an app was installed from"
-msgid "System"
-msgstr ""
-
-#: package/contents/ui/widgets/AppIconDelegate.qml:249
+#: package/contents/ui/widgets/AppIconDelegate.qml:232
 msgid "Source: %1"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:264
+#: package/contents/ui/widgets/AppIconDelegate.qml:247
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new, selected"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:265
+#: package/contents/ui/widgets/AppIconDelegate.qml:248
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:266
+#: package/contents/ui/widgets/AppIconDelegate.qml:249
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, selected"
 msgstr ""
@@ -1069,7 +1068,7 @@ msgstr ""
 msgid "Scroll categories right"
 msgstr ""
 
-#: package/contents/ui/widgets/DrillBar.qml:58
+#: package/contents/ui/widgets/DrillBar.qml:59
 msgid "Back"
 msgstr ""
 
@@ -1137,19 +1136,19 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:82
+#: package/contents/ui/widgets/RecentAppsHeader.qml:85
 msgid "Recently Used"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:197
+#: package/contents/ui/widgets/RecentAppsHeader.qml:202
 msgid "Scroll recently used left"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:211
+#: package/contents/ui/widgets/RecentAppsHeader.qml:216
 msgid "Scroll recently used right"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:229
+#: package/contents/ui/widgets/RecentAppsHeader.qml:234
 msgid "All Apps"
 msgstr ""
 
@@ -1176,56 +1175,56 @@ msgctxt "@title:window %1 is the widget's id"
 msgid "AppGrid Settings — Center widget %1"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:255
+#: package/standalone/ConfigWindow.qml:258
 msgctxt "@action:button discard unsaved changes"
 msgid "Reset"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:264
+#: package/standalone/ConfigWindow.qml:267
 msgctxt "@action:button reset all settings to their defaults"
 msgid "Defaults"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:271
+#: package/standalone/ConfigWindow.qml:274
 msgctxt "@action:button apply and close"
 msgid "OK"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:276
+#: package/standalone/ConfigWindow.qml:279
 msgctxt "@action:button apply settings"
 msgid "Apply"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:282
+#: package/standalone/ConfigWindow.qml:285
 msgctxt "@action:button"
 msgid "Cancel"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:311
+#: package/standalone/ConfigWindow.qml:314
 msgid "Settings sections"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:317
-msgctxt "@title:group"
-msgid "Appearance"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:318
-msgctxt "@title:group"
-msgid "Search"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:319
-msgctxt "@title:group"
-msgid "Header Actions"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:320
 msgctxt "@title:group"
-msgid "Hidden Apps"
+msgid "Appearance"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:321
+msgctxt "@title:group"
+msgid "Search"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:322
+msgctxt "@title:group"
+msgid "Header Actions"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:323
+msgctxt "@title:group"
+msgid "Hidden Apps"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:324
 msgctxt "@title:group"
 msgid "About"
 msgstr ""

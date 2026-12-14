@@ -13,16 +13,16 @@ QString detect(const QString &exec, const QString &entryPath, const QString &sna
 {
     // A web app may itself run in a Flatpak browser; it is still a web app.
     if (exec.contains(QLatin1String("--app=")) || exec.contains(QLatin1String("--app-id="))) {
-        return QStringLiteral("Web App");
+        return WebApp;
     }
     // Whole path segments only: a name merely containing "snap" (snapper,
     // Snapshot) or "flatpak" is a system app. Not the X-Flatpak key either:
     // the distro's Podman Desktop package ships upstream's .desktop with it.
     if (entryPath.contains(QLatin1String("/flatpak/exports/")) || exec.contains(QLatin1String("flatpak run"))) {
-        return QStringLiteral("Flatpak");
+        return Flatpak;
     }
     if (!snapName.isEmpty() || entryPath.contains(QLatin1String("/snapd/desktop/")) || exec.contains(QLatin1String("/snap/"))) {
-        return QStringLiteral("Snap");
+        return Snap;
     }
     // An AppImage runs a file named *.AppImage; "appimage" anywhere in the
     // line also took AppImageLauncher itself (review 2026-12-13, A4-MI).
@@ -32,10 +32,10 @@ QString detect(const QString &exec, const QString &entryPath, const QString &sna
     const QStringList words = KShell::splitArgs(exec);
     for (const QString &file : words) {
         if (file.endsWith(QLatin1String(".appimage"), Qt::CaseInsensitive)) {
-            return QStringLiteral("AppImage");
+            return AppImage;
         }
     }
-    return QStringLiteral("System");
+    return System;
 }
 
 QString of(const KService::Ptr &service)

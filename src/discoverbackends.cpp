@@ -4,6 +4,7 @@
 */
 
 #include "discoverbackends.h"
+#include "installsource.h"
 
 #include <QCoreApplication>
 #include <QFileInfo>
@@ -13,13 +14,13 @@ namespace DiscoverBackends
 {
 QString forInstallSource(const QString &source)
 {
-    if (source == QLatin1String("System")) {
+    if (source == InstallSource::System) {
         return QStringLiteral("packagekit");
     }
-    if (source == QLatin1String("Flatpak")) {
+    if (source == InstallSource::Flatpak) {
         return QStringLiteral("flatpak");
     }
-    if (source == QLatin1String("Snap")) {
+    if (source == InstallSource::Snap) {
         return QStringLiteral("snap");
     }
     return {};

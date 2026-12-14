@@ -8,6 +8,7 @@
 #include <KService>
 
 #include <QString>
+#include <QStringList>
 
 /**
  * Where an installed app came from: "Web App", "Flatpak", "Snap", "AppImage"
@@ -15,6 +16,21 @@
  */
 namespace InstallSource
 {
+// The keys detect() gives, each spelled once (review 2026-12-14, A5-DS).
+// QML shows them through js/installsource.js; tests/qml/
+// installsource_keys.js holds both sides to one list.
+inline constexpr QLatin1String System{"System"};
+inline constexpr QLatin1String WebApp{"Web App"};
+inline constexpr QLatin1String Flatpak{"Flatpak"};
+inline constexpr QLatin1String Snap{"Snap"};
+inline constexpr QLatin1String AppImage{"AppImage"};
+
+/** Every key detect() can give. */
+[[nodiscard]] inline QStringList keys()
+{
+    return {System, WebApp, Flatpak, Snap, AppImage};
+}
+
 /** The source of the app with @p exec, installed at @p entryPath. snapd
  *  marks the desktop files it exports with @p snapName (X-SnapInstanceName);
  *  otherwise the export dirs and the exec line tell. Flatpak's X-Flatpak key

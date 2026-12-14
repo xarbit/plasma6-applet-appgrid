@@ -22,9 +22,12 @@ import "../js/richtext.js" as RichText
 import "../js/themecolors.js" as ThemeColors
 import "../js/constants.js" as Const
 import "../js/favoriteid.js" as FavoriteId
+import "../js/installsource.js" as InstallSource
 
 ListView {
     id: listView
+    // For js/installsource.js, which has no i18n of its own.
+    readonly property var _t: ({ i18ndc: i18ndc })
     // A list for a screen reader, as the grids are (review 2026-12-14, F13-GLM).
     Accessible.role: Accessible.List
     Accessible.name: i18nd("dev.xarbit.appgrid", "Search results")
@@ -440,13 +443,9 @@ ListView {
                     // pill was dropped (#189): redundant with the section header,
                     // and it stole width from long result text.
                     InfoChip {
-                        visible: resultDelegate.model.installSource !== undefined
-                                 && resultDelegate.model.installSource.length > 0
-                                 && resultDelegate.model.installSource !== "System"
-                        // A key; "Web App" shown translated (A5-DS).
-                        text: resultDelegate.model.installSource === "Web App"
-                              ? i18ndc("dev.xarbit.appgrid", "@info where an app was installed from", "Web App")
-                              : resultDelegate.model.installSource || ""
+                        visible: InstallSource.shownOnResult(resultDelegate.model.installSource)
+                        // A key, shown through js/installsource.js (A5-DS).
+                        text: InstallSource.label(resultDelegate.model.installSource, listView._t)
                         Layout.alignment: Qt.AlignTop
                     }
                 }

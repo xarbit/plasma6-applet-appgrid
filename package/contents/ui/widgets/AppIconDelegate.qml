@@ -16,6 +16,7 @@ import org.kde.plasma.components as PlasmaComponents
 import "../controllers"
 import "../js/constants.js" as Const
 import "../js/richtext.js" as RichText
+import "../js/installsource.js" as InstallSource
 
 Item {
     id: root
@@ -215,15 +216,9 @@ Item {
     }
 
     // Tooltip (app name, description, install source) — built lazily on hover
-    // rather than eagerly per delegate at grid build.
-    // The install source is a key ("System", "Web App"; C++ InstallSource):
-    // shown translated. Flatpak, Snap and AppImage are names (review
-    // 2026-12-13, A5-DS).
-    function _sourceLabel(source) {
-        return source === "System" ? i18ndc("dev.xarbit.appgrid", "@info where an app was installed from", "System")
-             : source === "Web App" ? i18ndc("dev.xarbit.appgrid", "@info where an app was installed from", "Web App")
-             : source
-    }
+    // rather than eagerly per delegate at grid build. The install source is a
+    // key, shown through js/installsource.js.
+    readonly property var _t: ({ i18ndc: i18ndc })
 
     function _tooltipText() {
         var parts = []
@@ -234,7 +229,7 @@ Item {
         else if (root.appGenericName && root.appGenericName !== root.appName)
             parts.push(root.appGenericName)
         if (root.installSource.length > 0)
-            parts.push(i18nd("dev.xarbit.appgrid", "Source: %1", _sourceLabel(root.installSource)))
+            parts.push(i18nd("dev.xarbit.appgrid", "Source: %1", InstallSource.label(root.installSource, root._t)))
         // The attached tooltip is one shared AutoText label: escape the parts
         // (they come from the desktop entry) so they render as written.
         return RichText.plainAsRich(parts.join("\n"))

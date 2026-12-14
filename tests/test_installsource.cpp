@@ -8,6 +8,9 @@
 
 #include "installsource.h"
 
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QTest>
 
 using InstallSource::detect;
@@ -17,6 +20,21 @@ class TestInstallSource : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    // The keys are the list js/installsource.js is tested against too
+    // (review 2026-12-14, A5-DS).
+    void theKeysAreTheSharedList()
+    {
+        QFile file(QStringLiteral(APPGRID_SOURCE_DIR "/tests/qml/installsource_keys.js"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray text = file.readAll();
+        const QJsonArray shared = QJsonDocument::fromJson(text.mid(text.indexOf("var keys = [") + 11)).array();
+        QStringList keys;
+        for (const QJsonValue &key : shared) {
+            keys.append(key.toString());
+        }
+        QCOMPARE(InstallSource::keys(), keys);
+    }
+
     void flatpak()
     {
         QCOMPARE(detect(QStringLiteral("/usr/bin/flatpak run org.gnome.Gedit"), QStringLiteral("/usr/share/applications/gedit.desktop")),
