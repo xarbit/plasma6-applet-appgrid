@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "appsearch.h"
 #include "favoriteorder.h"
 #include "searchranking.h"
 
@@ -36,7 +37,7 @@ public:
     // What orders the rows now, from the model's view state.
     struct Order {
         // The search; non-empty ranks by relevance.
-        QString query;
+        AppSearch::Query query;
         bool favoritesOnly = false;
         bool favoritesAlphabetical = false;
         int sortMode = Alphabetical;
@@ -84,7 +85,7 @@ private:
     // By value, not by reference: the cache is a QHash and a later insert can
     // rehash it (was issue #202). The contents are implicitly shared QStrings
     // and scalars, so the copy is cheap.
-    [[nodiscard]] RowScore rowScore(const QModelIndex &sourceIndex, const QString &query, const LaunchBookkeeping &book) const;
+    [[nodiscard]] RowScore rowScore(const QModelIndex &sourceIndex, const AppSearch::Query &query, const LaunchBookkeeping &book) const;
 
     FavoriteOrder m_favorites;
     QStringList m_defaultApps;

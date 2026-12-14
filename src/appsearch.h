@@ -30,6 +30,8 @@ struct Query {
     // order, and a plural still reaches the singular category.
     QStringList words;
     QStringList wordsSingular;
+    // The whole folded query's singular, or empty.
+    QString foldedSingular;
 
     [[nodiscard]] static Query of(const QString &text);
     // Blank counts as empty: a lone space is no search (review 2026-12-13,
@@ -47,8 +49,10 @@ struct Query {
  *  keywords, categories, comment and install source of @p index. */
 [[nodiscard]] QString haystack(const QModelIndex &index);
 
-/** SearchRanking::relevance() of the row @p index for @p query. */
-[[nodiscard]] int relevance(const QModelIndex &index, const QString &query);
+/** SearchRanking::relevance() of the row @p index for @p query. The query
+ *  is split and singularised once, in Query::of(), not per row (review
+ *  2026-12-14 second round, B3-MI). */
+[[nodiscard]] int relevance(const QModelIndex &index, const Query &query);
 
 /** The inline completion for @p query from the first @p scanLimit rows of
  *  @p ranked (best first): the first name that starts with it, else the

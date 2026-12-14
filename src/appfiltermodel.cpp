@@ -465,7 +465,7 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
 
 bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right) const
 {
-    return m_ranking.lessThan(left, right, {m_query.trimmed, m_showFavoritesOnly, m_sortFavoritesAlphabetically, m_sortMode}, book());
+    return m_ranking.lessThan(left, right, {m_query, m_showFavoritesOnly, m_sortFavoritesAlphabetically, m_sortMode}, book());
 }
 
 // --- Category queries ---

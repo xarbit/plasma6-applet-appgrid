@@ -127,7 +127,7 @@ void AppRanking::invalidate()
     m_cache.clear();
 }
 
-AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const QString &query, const LaunchBookkeeping &book) const
+AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const AppSearch::Query &query, const LaunchBookkeeping &book) const
 {
     const int sourceRow = sourceIndex.row();
     const auto cached = m_cache.constFind(sourceRow);

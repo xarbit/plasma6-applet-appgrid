@@ -86,7 +86,7 @@ private Q_SLOTS:
     {
         AppRanking ranking;
         AppRanking::Order search;
-        search.query = QStringLiteral("t");
+        search.query = AppSearch::Query::of(QStringLiteral("t"));
         // "Terminal Tool" starts with the query; Beta only contains it.
         QVERIFY(before(ranking, 2, 1, search));
         // Within the same tier, a preferred app outranks a default one.
@@ -109,7 +109,7 @@ private Q_SLOTS:
         });
         AppRanking ranking;
         AppRanking::Order search;
-        search.query = QStringLiteral("t");
+        search.query = AppSearch::Query::of(QStringLiteral("t"));
         m_book.bumpLaunch(QStringLiteral("x"));
         QVERIFY(before(ranking, 0, 1, search));
         QVERIFY(ranking.setFrecencyScores({{QStringLiteral("y"), 5}}));
