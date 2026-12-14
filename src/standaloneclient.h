@@ -43,21 +43,24 @@ private:
         QStringList launchArgs;
         QVariantList dbusArgs;
     };
-    // Act on @p request now that the running daemon's version is known.
-    void dispatch(const Request &request);
-    // Replace the stale daemon and deliver @p requests to the new one.
-    void replace(const QList<Request> &requests);
+    // Call the running daemon, which is current.
+    static void call(const Request &request);
+    // Start the daemon (activation, or a launch) with @p request.
+    void start(const Request &request);
+    // Replace the stale daemon and deliver the queue to the new one.
+    void replace();
 
-    // Cached result of the running daemon's version probe.
-    bool m_versionChecked = false;
-    bool m_stale = false;
-    // The probe is asynchronous (this runs in plasmashell, which must never
-    // wait on the daemon): requests made while it runs wait here, in order.
-    bool m_versionPending = false;
-    QList<Request> m_waiting;
-    // A stale daemon is being replaced: requests wait for the new one.
-    bool m_replacing = false;
-    QList<Request> m_afterReplace;
+    // Where the client is with the running daemon (review 2026-12-14,
+    // R2-DS (D): five flags and two lists encoded this):
+    enum class Phase {
+        Unchecked, // its version not asked yet (or a new one started)
+        Probing, // asked, the reply not in: requests queue
+        Current, // the installed build: requests go straight to it
+        Replacing, // a stale one quits: requests queue for the new one
+    };
+    Phase m_phase = Phase::Unchecked;
+    // Requests not delivered yet, in order: while probing or replacing.
+    QList<Request> m_queue;
     // A stale daemon was replaced: the one now running is the installed
     // build, never replaced again for its version.
     bool m_replaced = false;

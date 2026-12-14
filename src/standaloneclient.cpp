@@ -31,56 +31,63 @@ constexpr int kReplaceTimeoutMs = 3000;
 
 void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &launchArgs, const QVariantList &dbusArgs)
 {
-    if (m_replacing) {
-        m_afterReplace.append(Request{dbusMethod, launchArgs, dbusArgs});
+    const Request request{dbusMethod, launchArgs, dbusArgs};
+    // A stale daemon is being replaced: the request waits for the new one.
+    if (m_phase == Phase::Replacing) {
+        m_queue.append(request);
         return;
     }
     auto bus = QDBusConnection::sessionBus();
     const bool running = bus.interface() && bus.interface()->isServiceRegistered(AppGrid::Dbus::Service);
-    StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus);
-
-    if (running) {
-        const Request request{dbusMethod, launchArgs, dbusArgs};
-        if (m_versionChecked) {
-            dispatch(request);
-            return;
-        }
-        m_waiting.append(request);
-        if (m_versionPending) {
-            return;
-        }
-        // Detect a stale daemon left over from an upgrade - its build differs
-        // from ours, so it lacks our D-Bus methods. Checked once and cached;
-        // re-checked after a replace (so the fresh instance is re-validated).
-        // Asynchronous: a hung daemon must not freeze the panel. On timeout
-        // the reply is invalid -> treated as not stale -> we just call it.
-        m_versionPending = true;
-        daemon.setTimeout(AppGrid::Dbus::CallTimeoutMs);
-        auto *watcher = new QDBusPendingCallWatcher(daemon.Version(), &m_context);
-        QObject::connect(watcher, &QDBusPendingCallWatcher::finished, &m_context, [this](QDBusPendingCallWatcher *finished) {
-            finished->deleteLater();
-            const QDBusPendingReply<QString> version = *finished;
-            // The daemon we replaced a stale one with runs the build installed
-            // now: take it whatever its version. After an upgrade plasmashell
-            // still holds the old core (the shared library stays loaded), so
-            // "different from ours" would replace the new daemon with itself
-            // on every trigger (review 2026-12-14, D1-GLM).
-            m_stale = version.isValid() && version.value() != QLatin1String(APPGRID_VERSION) && !m_replaced;
-            m_versionChecked = true;
-            m_versionPending = false;
-            const QList<Request> waiting = std::exchange(m_waiting, {});
-            if (m_stale) {
-                replace(waiting);
-                return;
-            }
-            for (const Request &queued : waiting) {
-                dispatch(queued);
-            }
-        });
+    if (!running) {
+        start(request);
         return;
     }
+    if (m_phase == Phase::Current) {
+        call(request);
+        return;
+    }
+    m_queue.append(request);
+    if (m_phase == Phase::Probing) {
+        return; // the probe running delivers it
+    }
+    // Detect a stale daemon left over from an upgrade - its build differs
+    // from ours, so it lacks our D-Bus methods. Checked once and kept;
+    // checked again after a replace (so the fresh instance is validated).
+    // Asynchronous: this runs in plasmashell, which must never wait on the
+    // daemon. On timeout the reply is invalid -> not stale -> we just call it.
+    m_phase = Phase::Probing;
+    StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus);
+    daemon.setTimeout(AppGrid::Dbus::CallTimeoutMs);
+    auto *watcher = new QDBusPendingCallWatcher(daemon.Version(), &m_context);
+    QObject::connect(watcher, &QDBusPendingCallWatcher::finished, &m_context, [this](QDBusPendingCallWatcher *finished) {
+        finished->deleteLater();
+        const QDBusPendingReply<QString> version = *finished;
+        // The daemon we replaced a stale one with runs the build installed
+        // now: take it whatever its version. After an upgrade plasmashell
+        // still holds the old core (the shared library stays loaded), so
+        // "different from ours" would replace the new daemon with itself on
+        // every trigger (review 2026-12-14, D1-GLM).
+        const bool stale = version.isValid() && version.value() != QLatin1String(APPGRID_VERSION) && !m_replaced;
+        if (stale) {
+            replace();
+            return;
+        }
+        m_phase = Phase::Current;
+        for (const Request &queued : std::exchange(m_queue, {})) {
+            call(queued);
+        }
+    });
+}
 
-    // Not running.
+void StandaloneClient::call(const Request &request)
+{
+    StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
+    daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs);
+}
+
+void StandaloneClient::start(const Request &request)
+{
 #ifdef APPGRID_DBUS_ACTIVATION
     // A method call to the activatable name starts the installed build via the
     // D-Bus/systemd .service unit, then delivers the call — no explicit launch and
@@ -89,75 +96,58 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     // A failed activation (a broken unit, a removed binary, a start past the
     // unit's timeout) was dropped: the button did nothing, nothing said why.
     // Logged, so the journal does (review 2026-12-13, Z7-GLM).
-    auto *activation = new QDBusPendingCallWatcher(daemon.asyncCallWithArgumentList(dbusMethod, dbusArgs), &m_context);
-    QObject::connect(activation, &QDBusPendingCallWatcher::finished, &m_context, [dbusMethod](QDBusPendingCallWatcher *call) {
-        call->deleteLater();
-        if (call->isError()) {
-            qCWarning(APPGRID) << "could not start the AppGrid daemon for" << dbusMethod << ":" << call->error().message();
+    StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
+    auto *activation = new QDBusPendingCallWatcher(daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs), &m_context);
+    const QString method = request.dbusMethod;
+    QObject::connect(activation, &QDBusPendingCallWatcher::finished, &m_context, [method](QDBusPendingCallWatcher *activated) {
+        activated->deleteLater();
+        if (activated->isError()) {
+            qCWarning(APPGRID) << "could not start the AppGrid daemon for" << method << ":" << activated->error().message();
         }
     });
 #else
     // No activation unit (e.g. the relocatable universal build): launch the binary
     // with the matching flags; it registers the service and acts on them on start.
-    AppLauncher::start(new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, launchArgs));
+    AppLauncher::start(new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, request.launchArgs));
 #endif
 }
 
-void StandaloneClient::dispatch(const Request &request)
+void StandaloneClient::replace()
 {
-    if (m_stale) {
-        replace({request});
-        return;
-    }
-    // Current daemon - invoke the requested method on it (with any args).
-    StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
-    daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs);
-}
-
-void StandaloneClient::replace(const QList<Request> &requests)
-{
-    if (requests.isEmpty()) {
-        return;
-    }
     auto bus = QDBusConnection::sessionBus();
     StandaloneInterface(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus).Quit();
-    // The new daemon is checked again on the next request.
-    m_versionChecked = false;
-    m_stale = false;
-    m_replacing = true;
+    // Requests made meanwhile join the queue; all of it goes to the new
+    // daemon. The new one is checked again on the next request.
+    m_phase = Phase::Replacing;
     m_replaced = true;
-    m_afterReplace = requests;
 
-    // Requests made meanwhile are delivered to the new daemon too; the first
-    // one's launch flags start it where it has to be launched.
+    // Ours launched over the old one: the first request's launch flags start
+    // it, the rest go to it once it holds the name (they were dropped:
+    // review 2026-12-14, D4-DS = D2-GLM).
     const auto launch = [this]() {
-        m_replacing = false;
-        const QList<Request> pending = std::exchange(m_afterReplace, {});
+        m_phase = Phase::Unchecked;
+        QList<Request> pending = std::exchange(m_queue, {});
         if (pending.isEmpty()) {
             return;
         }
-        QStringList args = pending.first().launchArgs;
+        QStringList args = pending.takeFirst().launchArgs;
         args << AppGrid::Standalone::FlagReplace;
         AppLauncher::start(new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, args));
-        // The first request starts ours; the rest go to it once it holds the
-        // name (they were dropped: review 2026-12-14, D4-DS = D2-GLM).
-        const QList<Request> rest = pending.mid(1);
-        if (rest.isEmpty()) {
+        if (pending.isEmpty()) {
             return;
         }
         auto *owner = new QDBusServiceWatcher(AppGrid::Dbus::Service, QDBusConnection::sessionBus(), QDBusServiceWatcher::WatchForOwnerChange, &m_context);
         QObject::connect(owner,
                          &QDBusServiceWatcher::serviceOwnerChanged,
                          &m_context,
-                         [owner, rest](const QString &, const QString &, const QString &newOwner) {
+                         [owner, pending](const QString &, const QString &, const QString &newOwner) {
                              if (newOwner.isEmpty()) {
                                  return;
                              }
                              QObject::disconnect(owner, &QDBusServiceWatcher::serviceOwnerChanged, nullptr, nullptr);
                              owner->deleteLater();
-                             StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
-                             for (const Request &request : rest) {
-                                 daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs);
+                             for (const Request &request : pending) {
+                                 call(request);
                              }
                          });
     };
@@ -182,11 +172,9 @@ void StandaloneClient::replace(const QList<Request> &requests)
     };
     QObject::connect(watcher, &QDBusServiceWatcher::serviceUnregistered, &m_context, [this, finish]() {
         finish();
-        m_replacing = false;
-        const QList<Request> pending = std::exchange(m_afterReplace, {});
-        StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
-        for (const Request &request : pending) {
-            daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs);
+        m_phase = Phase::Unchecked;
+        for (const Request &request : std::exchange(m_queue, {})) {
+            call(request);
         }
     });
     // A daemon that does not quit: launch ours over it.
