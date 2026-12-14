@@ -37,7 +37,21 @@ Item {
     property alias anchorPoint: menu.anchorPoint
     // The rows of the menu open last, and what it was opened for.
     readonly property alias entries: menu.entries
-    property var context: ({})
+    property var context: _contextOf("", {})
+
+    // What the menu was opened for, in one shape for every kind - an app, a
+    // selection, a runner result, a folder, the empty area: a field a kind
+    // does not set holds its empty value, never undefined (review
+    // 2026-12-14, R2-DS (F2): five writers built five shapes).
+    function _contextOf(kind, fields) {
+        return Object.assign({
+            kind: kind,
+            storageId: "", desktopFile: "", sids: [],         // app, selection
+            isFavorite: false, isHidden: false, linkedActivities: [],
+            sourceIndex: -1, favoriteId: "",                  // runner
+            folderId: "", members: [], isGlobal: false        // folder
+        }, fields)
+    }
 
     property var appletInterface: null
     property var appsModel: null
@@ -96,9 +110,9 @@ Item {
         const favorites = sharedFavoritesModel
         const activities = enableActivities && favorites ? favorites.activities() : []
         const linked = isFavorite && activities.length > 1 ? favorites.linkedActivitiesFor(FavoriteId.toPrefixed(storageId)) : []
-        context = { kind: "app", storageId: storageId, desktopFile: desktopFile,
-                    isFavorite: isFavorite, isHidden: appsModel ? appsModel.isHidden(storageId) : false,
-                    linkedActivities: linked }
+        const isHidden = appsModel ? appsModel.isHidden(storageId) : false
+        context = _contextOf("app", { storageId: storageId, desktopFile: desktopFile,
+                                      isFavorite: isFavorite, isHidden: isHidden, linkedActivities: linked })
         menu.popup(MenuEntries.appMenu({
             jumpActions: launchService.appActions(storageId) || [],
             isFavorite: isFavorite,
@@ -112,7 +126,7 @@ Item {
             canPin: launcherActions.canPinToTaskManager() && !!desktopFile,
             canAddToDesktop: launcherActions.canAddToDesktop() && !!desktopFile && !launcherActions.isOnDesktop(desktopFile),
             canDiscover: systemActions.canManageInDiscover(storageId),
-            isHidden: context.isHidden,
+            isHidden: isHidden,
             canAddToFolder: _canCreateFolder,
             folders: _folders(),
             currentFolderId: _canFolder ? favoritesGroupedModel.folderOfMember(storageId) : "",
@@ -123,7 +137,7 @@ Item {
 
     function _showForSelection(storageId, sids) {
         const favoriteCount = favoritesManager ? sids.filter(sid => favoritesManager.isFavorite(sid)).length : 0
-        context = { kind: "selection", storageId: storageId, sids: sids }
+        context = _contextOf("selection", { storageId: storageId, sids: sids })
         menu.popup(MenuEntries.selectionMenu({
             count: sids.length,
             fileCount: _desktopFiles(context).length,
@@ -139,7 +153,7 @@ Item {
     function showForRunner(runnerSourceIndex, actions, favoriteId) {
         const favId = favoriteId || ""
         const canFavorite = favId.length > 0 && !!sharedFavoritesModel
-        context = { kind: "runner", sourceIndex: runnerSourceIndex, favoriteId: favId }
+        context = _contextOf("runner", { sourceIndex: runnerSourceIndex, favoriteId: favId })
         menu.popup(MenuEntries.runnerMenu({
             canFavorite: canFavorite,
             isFavorite: canFavorite && sharedFavoritesModel.isFavorite(favId),
@@ -151,8 +165,8 @@ Item {
         if (!_canFolder || !folderId)
             return
         const members = favoritesGroupedModel.folderMembers(folderId)
-        context = { kind: "folder", folderId: folderId, members: members,
-                    isGlobal: favoritesGroupedModel.isFolderGlobal(folderId) }
+        context = _contextOf("folder", { folderId: folderId, members: members,
+                                         isGlobal: favoritesGroupedModel.isFolderGlobal(folderId) })
         menu.popup(MenuEntries.favoritesFolderMenu({
             memberCount: members.length,
             enableActivities: enableActivities,
@@ -163,7 +177,7 @@ Item {
     function showForEmptyArea() {
         if (!_canCreateFolder)
             return
-        context = { kind: "emptyArea" }
+        context = _contextOf("emptyArea", {})
         menu.popup(MenuEntries.emptyAreaMenu(_t), "")
     }
 

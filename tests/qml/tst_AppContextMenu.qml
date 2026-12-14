@@ -112,6 +112,10 @@ TestCase {
         managerStub.favouriteSids = ["b"]
         menu.showForApp("a", "", ["a", "b", "c"])
         compare(menu.context.kind, "selection")
+        // One shape for every kind: what a selection does not use is empty,
+        // not undefined (review 2026-12-14, R2-DS (F2)).
+        compare(menu.context.folderId, "")
+        compare(menu.context.sourceIndex, -1)
         // The stub's apps have no .desktop file: nothing to copy a path of.
         compare(ids(menu.entries), "addFavorites removeFavorites launch [Add to Folder] --- hide --- selection")
         menu.close()
