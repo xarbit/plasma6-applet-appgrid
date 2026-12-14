@@ -1,5 +1,5 @@
 [Unit]
-Description=Restart Plasma when the AppGrid plugin is updated
+Description=Restart Plasma when the AppGrid plugin or its core library is updated
 Documentation=https://appgrid.xarbit.dev
 
 [Path]
@@ -19,6 +19,16 @@ PathChanged=/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appg
 PathChanged=/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
 PathChanged=/usr/lib/aarch64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
 PathChanged=/usr/lib/aarch64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
+# The core library both applets load (since c5319a7): an update that
+# changes only it - a developer's `cmake --install` - restarts too (review
+# 2026-12-14, G2-MI). The universal package puts it under lib64 when built
+# on a lib64 distro.
+PathChanged=%h/.local/lib/appgrid/libappgridcore.so
+PathChanged=%h/.local/lib64/appgrid/libappgridcore.so
+PathChanged=/usr/lib/appgrid/libappgridcore.so
+PathChanged=/usr/lib64/appgrid/libappgridcore.so
+PathChanged=/usr/lib/x86_64-linux-gnu/appgrid/libappgridcore.so
+PathChanged=/usr/lib/aarch64-linux-gnu/appgrid/libappgridcore.so
 Unit=appgrid-restart-plasma.service
 
 [Install]
