@@ -256,6 +256,20 @@ Item {
     PlasmaComponents.ToolTip.visible: root.cellStyle.showTooltips && root._hovered
     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
+    // On the tile, not its MouseArea (an inset child an assistive tool
+    // treats as a separate, unnamed object); a press from one launches it
+    // like a click (review 2026-12-14, F21-DS). Whole sentences, so a
+    // translator orders and punctuates them (review 2026-12-13, F27-DS).
+    Accessible.name: root.isNew && root.selected
+        ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, new, selected", root.appName)
+        : root.isNew ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, new", root.appName)
+        : root.selected ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, selected", root.appName)
+        : root.appName
+    Accessible.role: Accessible.Button
+    Accessible.description: root.appGenericName
+    Accessible.focusable: true
+    Accessible.onPressAction: root.clicked({ button: Qt.LeftButton, modifiers: Qt.NoModifier, x: 0, y: 0 })
+
     MouseArea {
         id: delegateMouse
         // Match the highlight inset (above) rather than filling the whole cell, so
@@ -284,16 +298,6 @@ Item {
                 root.clicked({ button: Qt.RightButton, x: mouse.x, y: mouse.y })
         }
 
-        // Whole sentences, so a translator orders and punctuates them
-        // (review 2026-12-13, F27-DS).
-        Accessible.name: root.isNew && root.selected
-            ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, new, selected", root.appName)
-            : root.isNew ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, new", root.appName)
-            : root.selected ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, selected", root.appName)
-            : root.appName
-        Accessible.role: Accessible.Button
-        Accessible.description: root.appGenericName
-        Accessible.focusable: true
     }
 
     // QUrl typed property for the .desktop file. The Drag.mimeData array form

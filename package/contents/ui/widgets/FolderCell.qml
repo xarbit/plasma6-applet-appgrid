@@ -47,6 +47,9 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: i18ndc("dev.xarbit.appgrid", "@info accessible name of a favourites folder tile; %1 is the folder name", "Folder %1", root.folderName)
     Accessible.focusable: true
+    // A press from an assistive tool opens it like a click (review
+    // 2026-12-14, F21-DS).
+    Accessible.onPressAction: root.clicked()
 
     function _beginDrag(handler: DragHandler) {
         if (!dragSource)
