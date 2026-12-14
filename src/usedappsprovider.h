@@ -8,6 +8,7 @@
 #include <QObject>
 #include <QSet>
 #include <QString>
+#include <QTimer>
 
 namespace KActivities
 {
@@ -64,4 +65,7 @@ private:
     void rebuild();
 
     KActivities::Stats::ResultModel *m_model = nullptr;
+    // One rebuild per burst of KActivities signals (a launch inserts a row,
+    // a "Launch All" several), as FrecencyProvider does.
+    QTimer *m_rebuildTimer = nullptr;
 };

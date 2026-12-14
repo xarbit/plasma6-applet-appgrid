@@ -40,9 +40,19 @@ UsedAppsProvider::UsedAppsProvider(QObject *parent)
         | KASTerms::Url::startsWith(AppUrl::Scheme) | KASTerms::Limit(kUsedAppsLimit);
 
     m_model = new KAStats::ResultModel(query, this);
-    connect(m_model, &QAbstractItemModel::modelReset, this, &UsedAppsProvider::rebuild);
-    connect(m_model, &QAbstractItemModel::rowsInserted, this, &UsedAppsProvider::rebuild);
-    connect(m_model, &QAbstractItemModel::rowsRemoved, this, &UsedAppsProvider::rebuild);
+    // Coalesced: each signal walked up to kUsedAppsLimit rows, uncoalesced,
+    // on the thread that also runs plasmashell's UI (review 2026-12-14,
+    // B7-DS).
+    m_rebuildTimer = new QTimer(this);
+    m_rebuildTimer->setSingleShot(true);
+    m_rebuildTimer->setInterval(0);
+    connect(m_rebuildTimer, &QTimer::timeout, this, &UsedAppsProvider::rebuild);
+    const auto schedule = [this]() {
+        m_rebuildTimer->start();
+    };
+    connect(m_model, &QAbstractItemModel::modelReset, this, schedule);
+    connect(m_model, &QAbstractItemModel::rowsInserted, this, schedule);
+    connect(m_model, &QAbstractItemModel::rowsRemoved, this, schedule);
     rebuild();
 }
 
