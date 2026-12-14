@@ -24,6 +24,18 @@ import "../js/menuentries.js" as MenuEntries
 RowLayout {
     id: actions
 
+    // A button of the strip holds the keyboard focus. Not `activeFocus`: a
+    // RowLayout is no FocusScope, so its own stays false while a child has
+    // the focus - and Escape on a header button closed the launcher instead
+    // of going back to the field (review 2026-12-14, F11-DS).
+    readonly property bool hasKeyFocus: {
+        for (let item = actions.Window.activeFocusItem; item; item = item.parent) {
+            if (item === actions)
+                return true
+        }
+        return false
+    }
+
     signal actionTriggered()
     // Emitted by the "settings" action; the host opens its settings surface.
     signal configureRequested()

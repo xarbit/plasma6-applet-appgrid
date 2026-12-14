@@ -52,7 +52,7 @@ RowLayout {
     function focusActions() { return !root.isSearching && headerActionStrip.focusFirst() }
     signal actionsLeft()
     // Whether a header button holds the keyboard focus.
-    readonly property bool actionsFocused: headerActionStrip.activeFocus
+    readonly property bool actionsFocused: headerActionStrip.hasKeyFocus
 
     spacing: Kirigami.Units.largeSpacing
 

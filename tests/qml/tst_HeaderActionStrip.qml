@@ -66,4 +66,16 @@ TestCase {
         keyClick(Qt.Key_Escape)
         compare(leaveSpy.count, 2)
     }
+
+    // The panel's Escape asks whether a header button has the focus, to go
+    // back to the field rather than close. The strip's own activeFocus never
+    // says so (a RowLayout is no FocusScope): hasKeyFocus does (review
+    // 2026-12-14, F11-DS).
+    function test_theStripKnowsItHasTheFocus() {
+        const s = make()
+        verify(!s.hasKeyFocus)
+        verify(s.focusFirst())
+        verify(s.hasKeyFocus, "a header button has the focus")
+        verify(!s.activeFocus, "the RowLayout itself never does")
+    }
 }
