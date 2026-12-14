@@ -179,7 +179,9 @@ Item {
         if (!_canCreateFolder)
             return
         context = _contextOf("emptyArea", {})
-        menu.popup(MenuEntries.emptyAreaMenu(_t), "")
+        // A key, so the reopen guard covers it (review 2026-12-14 second
+        // round, F22-GLM).
+        menu.popup(MenuEntries.emptyAreaMenu(_t), "emptyArea")
     }
 
     function close() {
@@ -300,6 +302,7 @@ Item {
     TextEdit { id: clipboard; visible: false }
 
     readonly property bool reopenGuarded: menu.reopenGuarded
+    readonly property bool opened: menu.opened
 
     ActionMenu {
         id: menu

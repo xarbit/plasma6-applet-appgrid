@@ -219,4 +219,21 @@ TestCase {
         menu.close()
         managerStub.favouriteSids = []
     }
+
+    // A right-click on the empty area right as its menu closed does not
+    // open it again, as for an app (review 2026-12-14 second round,
+    // F22-GLM: its key was "", which the guard skips).
+    function test_theEmptyAreaMenuHasTheReopenGuard() {
+        var menu = createTemporaryObject(menuComponent, testCase)
+        menu.showForEmptyArea()
+        tryVerify(() => menu.opened)
+        menu.close()
+        tryVerify(() => !menu.opened)
+        menu.showForEmptyArea()
+        verify(!menu.opened, "at once: stays closed")
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        menu.showForEmptyArea()
+        tryVerify(() => menu.opened, 1000, "later it opens")
+        menu.close()
+    }
 }
