@@ -21,7 +21,26 @@ Item {
     property string pendingFromIcon: ""
     property string pendingToIcon: ""
 
+    // Report the swap in flight once: from the animation's end, or from a
+    // new shuffle that cuts it short.
+    function _land() {
+        flyA.visible = false
+        flyB.visible = false
+        if (pendingFromIndex < 0)
+            return
+        const from = pendingFromIndex
+        pendingFromIndex = -1
+        swapFinished(from, pendingToIndex, pendingFromIcon, pendingToIcon)
+    }
+
     function startAnim(fromX, fromY, toX, toY, fromIcon, toIcon, fromIndex, toIndex) {
+        // A shuffle while one is in flight: the first swap lands now. start()
+        // on a running animation is a no-op, so the first pair was dropped and
+        // the second flew to its targets (review 2026-12-14, F33-DS).
+        if (flyAnim.running) {
+            flyAnim.stop()
+            _land()
+        }
         pendingFromIndex = fromIndex
         pendingToIndex = toIndex
         pendingFromIcon = fromIcon
@@ -89,13 +108,6 @@ Item {
             NumberAnimation { target: flyB; property: "y"; from: flyAnim.midY; to: flyAnim.fromY; duration: flyAnim.flight / 2; easing.type: Easing.InQuad }
         }
 
-        onFinished: {
-            flyA.visible = false
-            flyB.visible = false
-            overlay.swapFinished(overlay.pendingFromIndex,
-                                 overlay.pendingToIndex,
-                                 overlay.pendingFromIcon,
-                                 overlay.pendingToIcon)
-        }
+        onFinished: overlay._land()
     }
 }
