@@ -40,9 +40,13 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
         m_queue.append(request);
         return;
     }
+    followPresence();
+    if (m_presence == Presence::Unknown) {
+        m_awaitingPresence.append(request);
+        return;
+    }
     auto bus = QDBusConnection::sessionBus();
-    const bool running = bus.interface() && bus.interface()->isServiceRegistered(AppGrid::Dbus::Service);
-    if (!running) {
+    if (m_presence == Presence::Absent) {
         start(request);
         return;
     }
@@ -61,7 +65,10 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     m_phase = Phase::Probing;
     StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus);
     daemon.setTimeout(AppGrid::Dbus::CallTimeoutMs);
-    auto *watcher = new QDBusPendingCallWatcher(daemon.BuildId(), &m_context);
+    // Owned by m_context (set after construction, where the static analyzer
+    // sees it), deleted when it answers.
+    auto *watcher = new QDBusPendingCallWatcher(daemon.BuildId());
+    watcher->setParent(&m_context);
     QObject::connect(watcher, &QDBusPendingCallWatcher::finished, &m_context, [this](QDBusPendingCallWatcher *finished) {
         finished->deleteLater();
         const QDBusPendingReply<QString> buildId = *finished;
@@ -87,6 +94,42 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     });
 }
 
+void StandaloneClient::followPresence()
+{
+    if (m_presenceAsked) {
+        return;
+    }
+    m_presenceAsked = true;
+    auto bus = QDBusConnection::sessionBus();
+    m_presenceWatcher.setConnection(bus);
+    m_presenceWatcher.setWatchMode(QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration);
+    m_presenceWatcher.addWatchedService(AppGrid::Dbus::Service);
+    QObject::connect(&m_presenceWatcher, &QDBusServiceWatcher::serviceRegistered, &m_context, [this] {
+        m_presence = Presence::Running;
+    });
+    QObject::connect(&m_presenceWatcher, &QDBusServiceWatcher::serviceUnregistered, &m_context, [this] {
+        m_presence = Presence::Absent;
+    });
+    const QDBusMessage ask = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.DBus"),
+                                                            QStringLiteral("/org/freedesktop/DBus"),
+                                                            QStringLiteral("org.freedesktop.DBus"),
+                                                            QStringLiteral("NameHasOwner"))
+        << QString(AppGrid::Dbus::Service);
+    m_presenceAnswer = std::make_unique<QDBusPendingCallWatcher>(bus.asyncCall(ask, AppGrid::Dbus::CallTimeoutMs));
+    QObject::connect(m_presenceAnswer.get(), &QDBusPendingCallWatcher::finished, &m_context, [this](QDBusPendingCallWatcher *finished) {
+        const QDBusPendingReply<bool> owned = *finished;
+        // The watcher may have answered first; the bus's word does not undo it.
+        // No answer (a hung bus): take it as absent - starting goes through
+        // activation, which finds a running daemon itself.
+        if (m_presence == Presence::Unknown) {
+            m_presence = owned.isValid() && owned.value() ? Presence::Running : Presence::Absent;
+        }
+        for (const Request &request : std::exchange(m_awaitingPresence, {})) {
+            trigger(request.dbusMethod, request.launchArgs, request.dbusArgs);
+        }
+    });
+}
+
 void StandaloneClient::call(const Request &request)
 {
     StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
@@ -104,7 +147,9 @@ void StandaloneClient::start(const Request &request)
     // unit's timeout) was dropped: the button did nothing, nothing said why.
     // Logged, so the journal does (review 2026-12-13, Z7-GLM).
     StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
-    auto *activation = new QDBusPendingCallWatcher(daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs), &m_context);
+    // Owned by m_context, deleted when it answers (see the probe above).
+    auto *activation = new QDBusPendingCallWatcher(daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs));
+    activation->setParent(&m_context);
     const QString method = request.dbusMethod;
     QObject::connect(activation, &QDBusPendingCallWatcher::finished, &m_context, [method](QDBusPendingCallWatcher *activated) {
         activated->deleteLater();

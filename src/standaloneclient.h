@@ -5,11 +5,15 @@
 
 #pragma once
 
+#include <QDBusPendingCallWatcher>
+#include <QDBusServiceWatcher>
 #include <QList>
 #include <QObject>
 #include <QString>
 #include <QStringList>
 #include <QVariantList>
+
+#include <memory>
 
 /**
  * How a plasmoid reaches the standalone `appgrid` daemon: call a method on the
@@ -73,6 +77,23 @@ private:
     // still differs from it is not replaced again (no loop), until another
     // build is installed.
     QString m_replacedFor;
+    // Whether the daemon holds its bus name, as the bus last said. Asked once,
+    // asynchronously, then followed by a QDBusServiceWatcher: asking on every
+    // press (isServiceRegistered) blocked plasmashell's GUI thread for up to
+    // the bus's 25 s timeout (review 2026-12-14 second round, D1-DS).
+    enum class Presence {
+        Unknown,
+        Running,
+        Absent,
+    };
+    Presence m_presence = Presence::Unknown;
+    bool m_presenceAsked = false;
+    QDBusServiceWatcher m_presenceWatcher;
+    std::unique_ptr<QDBusPendingCallWatcher> m_presenceAnswer;
+    // Requests made before the bus answered: delivered once it has.
+    QList<Request> m_awaitingPresence;
+    // Ask the bus once and follow the name from then on.
+    void followPresence();
     // Context of the probe's reply handler: it dies with this client.
     QObject m_context;
 };

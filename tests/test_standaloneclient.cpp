@@ -248,6 +248,34 @@ private Q_SLOTS:
         QVERIFY2(!calledWith(callsFile, "Quit"), "the replacement was asked to quit");
     }
 
+    // The client follows the daemon's name instead of asking the bus on
+    // every press (review 2026-12-14 second round, D1-DS: that call blocked
+    // plasmashell): one client sees the daemon go, and its next press starts
+    // it again.
+    void oneClientFollowsTheDaemonGoingAway()
+    {
+        quitTheDaemon();
+        const QString callsFile = writeActivationFile();
+        FakeDaemon running;
+        running.versionDelayMs = 0;
+        running.connection = QStringLiteral("going-daemon");
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, running.connection);
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &running, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("1"), AppGrid::Dbus::MethodToggle);
+        QTRY_COMPARE_WITH_TIMEOUT(running.calls, QStringList{QStringLiteral("ToggleFor 1")}, 5000);
+
+        bus.unregisterObject(AppGrid::Dbus::Path);
+        bus.unregisterService(AppGrid::Dbus::Service);
+        QTRY_VERIFY(!QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::Dbus::Service));
+        QTest::qWait(100); // the watcher's signal
+        client.triggerAsOwner(QStringLiteral("2"), AppGrid::Dbus::MethodToggle);
+        QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 2"), 5000);
+        quitTheDaemon();
+    }
+
     // QA 2026-12-14, QA4: after an upgrade plasmashell keeps the old core, so
     // this client is as old as a daemon that was not restarted. The daemon
     // is held to the installed build, not to the client: it is replaced.
