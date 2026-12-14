@@ -163,6 +163,13 @@ Kirigami.ApplicationWindow {
         return ConfigBuffer.atDefaults(win.appGridConfigBuffer, _editableKeys, _emptyDefaults)
     }
 
+    // Escape is Cancel, as in every KDE settings dialog (review 2026-12-14,
+    // D7-GLM). An open popup or the shortcut recorder takes Escape first.
+    Shortcut {
+        sequences: [StandardKey.Cancel]
+        onActivated: win.close()
+    }
+
     // Copy live -> buffer: the pages start from what is actually saved.
     // Called on open and on Reset (discard staged edits).
     function _syncFromLive() {
@@ -297,6 +304,11 @@ Kirigami.ApplicationWindow {
                     anchors.topMargin: Kirigami.Units.smallSpacing
                     currentIndex: 0
                     keyNavigationEnabled: true
+                    // Reachable by Tab, Up/Down picks the section (review
+                    // 2026-12-14, Z3-DS).
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.List
+                    Accessible.name: i18nd("dev.xarbit.appgrid", "Settings sections")
                     // A JS array, not a ListModel: a ListElement cannot hold
                     // i18n calls, and a name looked up at runtime never reaches
                     // the translation template (review 2026-12-13, D4-DS).
@@ -318,6 +330,9 @@ Kirigami.ApplicationWindow {
                         width: ListView.view.width
                         hoverEnabled: true
                         highlighted: ListView.isCurrentItem
+                        // The list holds the focus, not each row.
+                        focusPolicy: Qt.NoFocus
+                        Accessible.name: catDelegate.modelData.label
                         onClicked: sidebar.currentIndex = catDelegate.index
 
                         contentItem: ColumnLayout {
