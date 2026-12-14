@@ -83,11 +83,15 @@ private:
     [[nodiscard]] static bool plasmoidPresent();
 
     bool m_inProcessPin = false;
-    // Object path of the widget the settings edit; empty for none.
-    QString m_targetPath;
-    QVariantMap m_widgetSettings;
-    bool m_targetIsPanel = false;
-    // Bumped on every retarget: a reply for an older target is dropped.
-    quint64 m_requestSerial = 0;
-    QString m_targetId;
+
+    // The widget the settings edit, as one value: a retarget replaces all of
+    // it at once, so no field outlives its widget (review 2026-12-14, R1-DS
+    // (D)). Its variant and form factor are read from its settings.
+    struct Target {
+        QString id; // the applet id; empty for none
+        QString path; // its object path; empty for none
+        QVariantMap settings; // as last fetched
+        quint64 serial = 0; // a reply asked for an older target is dropped
+    };
+    Target m_target;
 };
