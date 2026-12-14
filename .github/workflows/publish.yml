@@ -31,8 +31,11 @@ on:
     secrets:
       COPR_CONFIG:
         required: true
+      # Not required while the launchpad job is off (if: false, below): a
+      # caller without it - a fork - would fail for a job that never runs
+      # (review 2026-12-14, G10-DS). Back to true with the job.
       LAUNCHPAD_GPG_KEY:
-        required: true
+        required: false
       AUR_SSH_KEY:
         required: false
 
