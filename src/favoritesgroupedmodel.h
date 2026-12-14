@@ -34,11 +34,11 @@
 class FavoritesGroupedModel : public AbstractGroupedModel
 {
     Q_OBJECT
+    // The folders, in the order they show: for the "Add to Folder" menus.
+    Q_PROPERTY(QVariantList favoriteFolders READ favoriteFolders NOTIFY foldersChanged)
     // Whether folders render as tiles (true) or fold out into their members in
     // place (false). Toggling only collapses/expands folders where they sit; it
     // never reorders the favourites (issue #200).
-    // The folders, in the order they show: for the "Add to Folder" menus.
-    Q_PROPERTY(QVariantList favoriteFolders READ favoriteFolders NOTIFY foldersChanged)
     Q_PROPERTY(bool groupingEnabled READ groupingEnabled WRITE setGroupingEnabled NOTIFY groupingEnabledChanged)
     // "Sort favourites alphabetically": the rows by name instead of the
     // arrangement, which then cannot be changed by moving or dragging.

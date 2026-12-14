@@ -3,8 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Coverage for headeractions.js — parsing the "id:placement" config into
-    ordered bar/menu lists (order, off, unknown ids, forward-compat append)
-    and the legacy powerButton -> headerActions migration.
+    ordered bar/menu lists (order, off, unknown ids, forward-compat append).
 */
 
 import QtQuick

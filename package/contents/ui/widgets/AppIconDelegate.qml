@@ -117,10 +117,10 @@ Item {
         }
     }
 
-    // Hover / keyboard-current highlight. Mouse hover is gated by
-    // hoverHighlight; keyboard navigation always shows it so the current item
-    // stays visible. A selected cell shows the selection halo instead. Both
-    // sit below the content so the icon and label stay legible.
+    // The hover highlight, gated by hoverHighlight (the keyboard's current
+    // cell is the grid's GridHighlight, shown whatever that setting). A
+    // selected cell shows the selection halo instead. Both sit below the
+    // content so the icon and label stay legible.
     CellHighlight {
         kind: CellHighlight.Hover
         shown: root.cellStyle.hoverHighlight && root._hovered

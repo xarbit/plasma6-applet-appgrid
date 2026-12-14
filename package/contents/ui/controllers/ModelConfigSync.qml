@@ -9,7 +9,8 @@
 
     The per-user launch state — hidden apps, recents, launch counts —
     is NOT bridged here anymore: it lives in the shared LaunchStateStore
-    (appgridrc) and AppGridController syncs it into the model directly in C++, so
+    (hidden apps in appgridrc, recents and counts in appgridstaterc) and
+    AppGridController syncs it into the model directly in C++, so
     every variant and the daemon share one list. See src/launchstatestore.h.
 
     `cfg` is the ConfigCache read surface. Kept injected so the panel doesn't

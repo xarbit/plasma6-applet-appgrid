@@ -72,7 +72,8 @@ QtObject {
     readonly property bool enableActivities: source.enableActivities
 
     // Hidden / recent apps and launch counts are no longer here: that
-    // per-user launch state lives in the shared LaunchStateStore (appgridrc),
+    // per-user launch state lives in the shared LaunchStateStore (hidden apps
+    // in appgridrc, recents and counts in appgridstaterc),
     // synced straight into the model by AppGridController, so every variant and
     // the daemon share one list. See src/launchstatestore.h.
 

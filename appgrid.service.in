@@ -14,8 +14,10 @@ BusName=@APPGRID_APP_ID@
 # not background.slice: the launcher is the shell's, opened with Meta and
 # expected at once, and background.slice weighs a third of the apps' share
 # (CPUWeight 30). Under full load from apps it keeps its share and opens
-# without stutter. Every start goes through this unit: the plasmoid's D-Bus
-# call, the autostart entry, the replacement of a stale daemon.
+# without stutter. Starts go through this unit: the plasmoid's D-Bus call,
+# the autostart entry, the replacement of a stale daemon - except when a
+# stale one does not quit within its timeout: then the new one is launched
+# over it with --replace, outside the unit (StandaloneClient).
 Slice=session.slice
 TimeoutSec=5sec
 # D-Bus re-activates the daemon on demand, so restarting it on exit is pointless.

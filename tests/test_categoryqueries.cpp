@@ -60,7 +60,7 @@ void TestCategoryQueries::groupByCategorySectionsSortedWithProxyIndex()
 
     const QVariantList sections = CategoryQueries::groupByCategory(&model);
     QCOMPARE(sections.size(), 2);
-    // QMap keeps sections alphabetical: Development before Network.
+    // Sections come alphabetically: Development before Network.
     QCOMPARE(sections.at(0).toMap().value(QStringLiteral("category")).toString(), QStringLiteral("Development"));
     QCOMPARE(sections.at(1).toMap().value(QStringLiteral("category")).toString(), QStringLiteral("Network"));
 

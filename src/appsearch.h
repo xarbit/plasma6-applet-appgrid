@@ -23,11 +23,11 @@ struct Query {
     QString text;
     // Trimmed: what ranks the rows ("kate " ranks like "kate").
     QString trimmed;
+    // Case-folded (simple folding, as the CaseInsensitive compares).
     QString folded;
-    // Naive singular of the folded query ("games" → "game"), or empty; a
-    // plural query still reaches the singular category.
-    // The folded words, and each one's naive singular (or empty): a row
-    // matches when every word is found, in any field, in any order.
+    // The folded words, and each one's naive singular ("games" → "game"), or
+    // empty: a row matches when every word is found, in any field, in any
+    // order, and a plural still reaches the singular category.
     QStringList words;
     QStringList wordsSingular;
 

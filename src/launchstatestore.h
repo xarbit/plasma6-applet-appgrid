@@ -35,8 +35,9 @@ class QTimer;
  * instance changes it, so a hide in one launcher shows up live in the rest.
  * Writes are coalesced into a debounced save.
  *
- * Favourites are NOT here: they already live in the system-wide KActivities
- * stats database (KAStatsFavoritesModel), which is global by construction.
+ * The favourites themselves are not here: they are KActivities links
+ * (AppGridFavoritesModel), shared with Kickoff. What AppGrid adds to them -
+ * their order and folders (favoriteArrangement()) - is.
  */
 class LaunchStateStore : public QObject
 {

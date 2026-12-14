@@ -30,8 +30,8 @@ Item {
     // How the cell draws (CellStyle).
     required property var cellStyle
     property bool hideLabel: false
-    // Shared DragSource + this cell's grid row, so a folder can be drag-reordered
-    // through the same path as app cells (issue #18).
+    // Shared DragSource, so a folder can be drag-reordered through the same
+    // path as app cells (issue #18).
     property var dragSource: null
 
     // 2x2 preview geometry, as fractions of the tile (iconSize).

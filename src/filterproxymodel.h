@@ -8,9 +8,8 @@
 #include <QSortFilterProxyModel>
 
 /**
- * A QSortFilterProxyModel with a filter-only refresh that works across Qt
- * versions. Base of AppGrid's filtering proxies; it adds no signals, slots or
- * properties.
+ * A QSortFilterProxyModel with a filter-only refresh (refilter()). Base of
+ * AppGrid's filtering proxies; it adds no signals, slots or properties.
  */
 class FilterProxyModel : public QSortFilterProxyModel
 {

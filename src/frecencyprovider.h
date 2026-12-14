@@ -22,8 +22,9 @@ class ResultModel;
  * from KActivities and exposes it as a storageId → integer rank map. Higher
  * map value = better rank (top of the KAStats list = the largest score).
  *
- * Opt-in: idle until setEnabled(true) — there is no KAStats traffic and the
- * map stays empty for users who have not turned the search frecency bias on.
+ * Idle until setEnabled(true) - no KAStats traffic, an empty map - which
+ * follows searchUsesFrecency (on by default): a user who turns the bias off
+ * pays nothing for it.
  * Read-only with respect to KActivities; AppGrid's launch broadcasts already
  * feed the database (see #95 close-out / LaunchService::launch).
  */
