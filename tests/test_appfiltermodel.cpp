@@ -38,7 +38,7 @@ private Q_SLOTS:
     void getReturnsEmptyForInvalidRow();
     void nonEmptyCategoriesSkipsHiddenApps();
     void appsByCategoryGroupsMultiCategoryApp();
-    void hideAppByProxyIndexAddsToList();
+    void hideByStorageIdAddsToList();
     void searchStateIsOnePass();
     void benchmarkSearchStartAndEnd_data();
     void benchmarkSearchStartAndEnd();
@@ -137,6 +137,7 @@ void TestAppFilterModel::init()
     m_filter.setShowFavoritesOnly(false);
     m_filter.setSortMode(AppFilterModel::Alphabetical);
     m_filter.setLaunchCountsMap({});
+    m_filter.setSearchShowsHidden(false);
 }
 
 void TestAppFilterModel::searchTextEmitsSignalOnceOnChange()
@@ -291,7 +292,7 @@ void TestAppFilterModel::appsByCategoryGroupsMultiCategoryApp()
     QCOMPARE(appsPerCategory.value(QStringLiteral("Util")), 1);
 }
 
-void TestAppFilterModel::hideAppByProxyIndexAddsToList()
+void TestAppFilterModel::hideByStorageIdAddsToList()
 {
     m_source.setApps({
         {QStringLiteral("A"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},

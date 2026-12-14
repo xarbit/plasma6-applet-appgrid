@@ -79,6 +79,11 @@ void TestSearchRanking::init()
     m_filter.setSortMode(AppFilterModel::Alphabetical);
     m_filter.setLaunchCountsMap({});
     m_filter.setDefaultApps({});
+    // State a test sets and another must not inherit (review 2026-12-14,
+    // B10-DS).
+    m_filter.setPreferredApps({});
+    m_filter.setFrecencyScores({});
+    m_filter.setSearchShowsHidden(false);
 }
 
 QString TestSearchRanking::nameAt(int row) const

@@ -101,6 +101,7 @@ private:
 void TestRunnerFilter::init()
 {
     m_appFilter.setHiddenApps({});
+    m_appFilter.setSearchShowsHidden(false); // a test turns it on
     m_appSource.setApps({});
     m_appFilter.setSourceModel(&m_appSource);
     m_runnerSource.setRows({});

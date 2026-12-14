@@ -240,3 +240,6 @@ endif()
 # (CMake 3.22+; an older CMake ignores the property).
 get_property(_appgrid_tests DIRECTORY PROPERTY TESTS)
 set_property(TEST ${_appgrid_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION "LANGUAGE=set:en_US")
+# Name order follows the locale's collation (localeAwareCompare): the sort
+# tests run under one, whatever the machine's (review 2026-12-14, B10-DS).
+set_property(TEST test_sort test_search_ranking APPEND PROPERTY ENVIRONMENT_MODIFICATION "LC_ALL=set:C.UTF-8")
