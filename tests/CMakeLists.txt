@@ -57,6 +57,13 @@ ecm_add_tests(
     test_unified_search.cpp
     LINK_LIBRARIES appgrid_teststubs appgrid_core Qt6::Test
 )
+# What a test includes itself it links itself: the core keeps its own
+# libraries PRIVATE (the review 2026-12-14 follow-up on over-linking).
+target_link_libraries(test_appfiltermodel KF6::IconThemes)
+target_link_libraries(test_appmodel_helpers KF6::I18n)
+target_link_libraries(test_runnerservice KF6::Runner)
+target_link_libraries(test_unified_search KF6::Runner)
+
 # Settings key parity reads the QML sources directly.
 target_compile_definitions(test_configkeys PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 # The favourite-id table it shares with tst_FavoriteId.
@@ -138,7 +145,7 @@ ecm_add_test(test_appgridconfigbase.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
 
 # The upgrades from 1.9.x and from a 2.0 pre-release, end to end, against a
 # real controller on a private bus.
-ecm_add_test(test_upgrade.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
+ecm_add_test(test_upgrade.cpp LINK_LIBRARIES appgrid_core Plasma::Activities Qt6::Test)
 if(DBUS_RUN_SESSION)
     add_test(NAME test_upgrade_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_upgrade>)
     set_tests_properties(test_upgrade_privatebus PROPERTIES TIMEOUT 120)
@@ -170,7 +177,7 @@ ecm_add_test(test_standaloneoptions.cpp
     ${CMAKE_SOURCE_DIR}/src/standalone/standaloneoptions.cpp
     ${CMAKE_SOURCE_DIR}/src/standalone/configautosave.cpp
     TEST_NAME test_standaloneoptions
-    LINK_LIBRARIES appgrid_core Qt6::Test)
+    LINK_LIBRARIES appgrid_core KF6::I18n Qt6::Test)
 target_include_directories(test_standaloneoptions PRIVATE ${CMAKE_SOURCE_DIR}/src/standalone)
 
 # --- clang-format check ---

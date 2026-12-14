@@ -177,17 +177,24 @@ find_package(PlasmaActivitiesStats ${PLASMA_MIN_VERSION} REQUIRED)
 # the "Manage in Discover" action. Same resolver Kicker and Discover use.
 find_package(AppStreamQt 1.0 REQUIRED)
 
-set(APPGRID_COMMON_LIBS
+# What the core's headers show its users (the applets, the daemon, the
+# tests): those link it through the core. The rest the core uses inside, and
+# links PRIVATE - a user that needs one of them links it itself. Before,
+# all of it was PUBLIC, and the daemon carried some 25 libraries it never
+# called in its own NEEDED list (namcap; review 2026-12-14 follow-up).
+set(APPGRID_CORE_PUBLIC_LIBS
     Qt6::Quick
     Qt6::Gui
     Qt6::DBus
-    Plasma::Plasma
     KF6::ConfigCore
     # KConfigSkeleton, the base of the generated AppGridConfig.
     KF6::ConfigGui
     KF6::Service
-    KF6::I18n
     KF6::CoreAddons
+)
+set(APPGRID_COMMON_LIBS
+    Plasma::Plasma
+    KF6::I18n
     KF6::KIOGui
     # Registers the default KIO job UI delegate factory (launch prompts/errors).
     KF6::KIOWidgets
@@ -457,7 +464,7 @@ qt_add_qml_module(appgrid_qml_lint
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/dev/xarbit/appgrid/models)
 endif()
 target_include_directories(appgrid_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
-target_link_libraries(appgrid_core PUBLIC ${APPGRID_COMMON_LIBS})
+target_link_libraries(appgrid_core PUBLIC ${APPGRID_CORE_PUBLIC_LIBS} PRIVATE ${APPGRID_COMMON_LIBS})
 target_compile_definitions(appgrid_core PUBLIC
     "APPGRID_VERSION=\"${APPGRID_VERSION_STRING}\""
     "TRANSLATION_DOMAIN=\"${APPGRID_APP_ID}\""
@@ -498,7 +505,7 @@ function(appgrid_add_compiled_applet)
     add_library(${A_TARGET} SHARED ${A_SOURCES} ${APPGRID_APPLET_SOURCES})
     set_target_properties(${A_TARGET} PROPERTIES PREFIX ""
         LIBRARY_OUTPUT_DIRECTORY "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/plasma/applets")
-    target_link_libraries(${A_TARGET} PRIVATE appgrid_core)
+    target_link_libraries(${A_TARGET} PRIVATE appgrid_core Plasma::Plasma Plasma::PlasmaQuick)
     appgrid_strict_warnings(${A_TARGET})
 
     # qrc prefix mirrors Applet::qrcPath(): the pluginId (= the .so/target name)
@@ -590,12 +597,14 @@ qt_add_dbus_adaptor(APPGRID_STANDALONE_SOURCES ${APPGRID_DBUS_STANDALONE_XML} st
 add_executable(appgrid ${APPGRID_STANDALONE_SOURCES})
 # KF6::ConfigGui supplies KConfigSkeleton (the generated AppGridConfig base);
 # Widgets gives the KDE platform style and palette (QApplication).
-target_link_libraries(appgrid PRIVATE appgrid_core KF6::ConfigGui Qt6::Widgets KF6::I18nQml)
+target_link_libraries(appgrid PRIVATE appgrid_core KF6::ConfigGui Qt6::Widgets KF6::I18n KF6::I18nQml Plasma::Plasma Plasma::PlasmaQuick
+    KF6::KIOWidgets)
 # KIOWidgets is linked for one side effect: loading it registers the job UI
 # delegate factory, so a failed launch shows KIO's error dialog. No symbol of
 # it is called, so a distribution's -Wl,--as-needed (Arch's makepkg default)
 # dropped it, and launches failed in silence (review 2026-12-13, G1-GLM). Keep
-# every library this executable is linked against.
+# every library this executable is linked against - its own: the core's
+# are PRIVATE to the core, so KIOWidgets is named above, not inherited.
 target_link_options(appgrid PRIVATE "LINKER:--no-as-needed")
 appgrid_strict_warnings(appgrid)
 
