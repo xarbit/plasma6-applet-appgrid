@@ -39,7 +39,9 @@ private Q_SLOTS:
                                   "Dialup",
                                   "HamRadio",
                                   "TelephonyTools",
-                                  "PDA"}) {
+                                  "PDA",
+                                  // Port of main 7de62b9.
+                                  "Amusement"}) {
             QVERIFY2(!mapCategoryToken(QString::fromLatin1(token)).isEmpty(), token);
         }
     }

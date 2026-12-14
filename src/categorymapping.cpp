@@ -120,6 +120,9 @@ const QHash<QString, QString> &categoryMap()
         {QStringLiteral("RolePlaying"), QStringLiteral("Games")},
         {QStringLiteral("Emulator"), QStringLiteral("Games")},
         {QStringLiteral("KidsGame"), QStringLiteral("Games")},
+        // "A simple amusement", registered beside the games (port of main
+        // 7de62b9).
+        {QStringLiteral("Amusement"), QStringLiteral("Games")},
         // Education & Science
         {QStringLiteral("Education"), QStringLiteral("Education")},
         {QStringLiteral("Science"), QStringLiteral("Education")},
