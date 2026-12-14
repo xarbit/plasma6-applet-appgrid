@@ -133,6 +133,7 @@ Item {
 
         PlasmaComponents.Label {
             id: labelTextField
+            objectName: "buttonLabel"
 
             Layout.fillHeight: true
             Layout.leftMargin: Kirigami.Units.smallSpacing
@@ -141,6 +142,9 @@ Item {
             visible: root.shouldHaveLabel
 
             text: root.menuLabel
+            // The label can be set over D-Bus by any process of the user: shown
+            // as text, never as markup (review 2026-12-14, D3-GLM).
+            textFormat: Text.PlainText
             horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.NoWrap

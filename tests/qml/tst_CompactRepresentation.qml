@@ -55,6 +55,15 @@ TestCase {
         compare(activatedSpy.count, 1)
     }
 
+    // The label can be set over D-Bus by any process of the user: text, never
+    // markup (review 2026-12-14, D3-GLM).
+    function test_theLabelIsPlainText() {
+        configStub.menuLabel = "<b>Apps</b>"
+        const button = createTemporaryObject(buttonComponent, testCase)
+        compare(findChild(button, "buttonLabel").textFormat, Text.PlainText)
+        configStub.menuLabel = ""
+    }
+
     function test_aScreenReaderCanPressIt() {
         const button = createTemporaryObject(buttonComponent, testCase)
         compare(button.Accessible.role, Accessible.Button)
