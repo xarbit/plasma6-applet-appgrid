@@ -86,6 +86,28 @@ TestCase {
         appsStub.modelReset()
     }
 
+    // The grid's rows change under the anchor too - an app installed above
+    // it, a re-sort: it stays on its app (review 2026-12-14 second round,
+    // E1-GLM; it stayed on the index, another app).
+    QtObject {
+        id: gridStub
+        property var sids: ["g0", "g1", "g2"]
+        signal modelReset()
+    }
+    function test_theAnchorStaysOnItsAppWhenTheGridChanges() {
+        gridStub.sids = ["g0", "g1", "g2"]
+        var s = make({ gridModel: gridStub, gridSidAt: function(i) { return gridStub.sids[i] || "" } })
+        s.applyClickModifiers({ modifiers: Qt.ControlModifier }, 2)
+        compare(s.anchorSid, "g2")
+        gridStub.sids = ["gx", "g0", "g1", "g2"]
+        s.itemCount = 4
+        compare(s.anchor, 5, "an app installed above it")
+        gridStub.sids = ["g2", "gx", "g0", "g1"]
+        gridStub.modelReset()
+        compare(s.anchor, 2, "re-sorted at the same count")
+        compare(s.anchorSid, "g2")
+    }
+
     // Space on a highlighted recent selects it, at its own index (review
     // 2026-12-14, F14-GLM).
     function test_aRecentToggles() {

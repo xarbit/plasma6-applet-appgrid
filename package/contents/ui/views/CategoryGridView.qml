@@ -103,6 +103,7 @@ ListView {
         recentIndex: categoryGrid.recentIndex
         currentIndex: categoryGrid.appIndex
         gridSidAt: function(index) { return categoryGrid.rowsModel ? categoryGrid.rowsModel.storageIdAt(index) : "" }
+        gridModel: categoryGrid.rowsModel
     }
     readonly property alias selection: gridSelection
 

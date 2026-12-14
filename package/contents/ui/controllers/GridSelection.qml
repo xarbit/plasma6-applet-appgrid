@@ -30,6 +30,8 @@ SelectionState {
     property int currentIndex: -1
     // Callable: the storageId of grid item @p index, "" if it has none.
     property var gridSidAt: function(index) { return "" }
+    // The grid's model, to follow its rows changing (optional).
+    property var gridModel: null
 
     // The cursor in the shared index space.
     readonly property int virtualIndex: recentIndex >= 0 ? recentIndex
@@ -42,8 +44,9 @@ SelectionState {
     // change under it: the row fills in after the first layout, follows the
     // width, and reorders (a launch, in this launcher or another) at the same
     // count. It stays on its app: kept by storage id and found again when the
-    // recents change, dropped when that app is no longer shown (review
-    // 2026-12-13, E4-DS; at the same count, review 2026-12-14, E13-DS).
+    // recents or the grid change, dropped when that app is no longer shown
+    // (review 2026-12-13, E4-DS; at the same count, review 2026-12-14,
+    // E13-DS; the grid, second round, E1-GLM).
     property string _anchorSid: ""
     property bool _reanchoring: false
     onAnchorChanged: {
@@ -66,6 +69,14 @@ SelectionState {
         _reanchoring = false
     }
     onRecentCountChanged: _reanchor()
+    onItemCountChanged: _reanchor()
+    property Connections _gridChange: Connections {
+        target: gridSelection.gridModel
+        ignoreUnknownSignals: true
+        function onModelReset() { gridSelection._reanchor() }
+        function onLayoutChanged() { gridSelection._reanchor() }
+        function onRowsMoved() { gridSelection._reanchor() }
+    }
     property Connections _recentsChange: Connections {
         target: gridSelection.recentApps
         ignoreUnknownSignals: true

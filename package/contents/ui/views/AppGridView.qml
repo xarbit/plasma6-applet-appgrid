@@ -234,6 +234,7 @@ GridView {
         recentIndex: gridView.recentIndex
         currentIndex: gridView.currentIndex
         gridSidAt: function(index) { return gridView._sidAt(index) }
+        gridModel: gridView.model
     }
     readonly property alias selection: gridSelection
 
