@@ -117,6 +117,21 @@ private Q_SLOTS:
         QCOMPARE(model.rowCount(), 0);
     }
 
+    // A source change that leaves the grouping as it was resets nothing
+    // (review 2026-12-14, A6-MI).
+    void anUnchangedGroupingDoesNotReset()
+    {
+        StubAppModel source;
+        source.setApps(sampleApps());
+        CategoryRowsModel model;
+        model.setSourceModel(&source);
+        model.setActive(true);
+        QSignalSpy resets(&model, &QAbstractItemModel::modelReset);
+        Q_EMIT source.dataChanged(source.index(0, 0), source.index(0, 0));
+        QTest::qWait(50);
+        QCOMPARE(resets.count(), 0);
+    }
+
     void modelExposesRows()
     {
         StubAppModel source;

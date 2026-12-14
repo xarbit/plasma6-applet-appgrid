@@ -217,16 +217,26 @@ void CategoryRowsModel::refresh()
 
 void CategoryRowsModel::setSections(const QVariantList &sections)
 {
-    m_categories.clear();
-    m_apps.clear();
-    m_sectionStarts.clear();
-    m_appCount = 0;
+    QStringList categories;
+    QList<QVariantList> apps;
     for (const QVariant &section : sections) {
         const QVariantMap map = section.toMap();
-        m_categories.append(map.value(QStringLiteral("category")).toString());
-        m_apps.append(map.value(QStringLiteral("apps")).toList());
+        categories.append(map.value(QStringLiteral("category")).toString());
+        apps.append(map.value(QStringLiteral("apps")).toList());
+    }
+    // The same grouping: nothing to reset. Every source dataChanged (an icon
+    // or a count of one app) regrouped and reset the whole By Category view
+    // (review 2026-12-14, A6-MI).
+    if (categories == m_categories && apps == m_apps) {
+        return;
+    }
+    m_categories = std::move(categories);
+    m_apps = std::move(apps);
+    m_sectionStarts.clear();
+    m_appCount = 0;
+    for (const QVariantList &section : std::as_const(m_apps)) {
         m_sectionStarts.append(m_appCount);
-        m_appCount += m_apps.constLast().size();
+        m_appCount += section.size();
     }
     rebuildRows();
     Q_EMIT sectionsChanged();
