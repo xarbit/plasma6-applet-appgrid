@@ -233,9 +233,10 @@ GridView {
     //   → disabled when Most Used (frequent apps already at the top)
     //   → hide in Favorites (user navigated there manually)
     //
-    // Never show during search or when a category filter is active.
+    // Never show during search or when a category filter is active. A blank
+    // search text is no search (port of main c09805d: one space hid the row).
     readonly property bool showRecents: {
-        if (!showRecentApps || !appsModel || appsModel.searchText
+        if (!showRecentApps || !appsModel || (appsModel.searchText || "").trim().length > 0
             || appsModel.filterCategory || appsModel.shownRecentApps.length === 0)
             return false
 
