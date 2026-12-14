@@ -11,6 +11,8 @@
 #include "keyvaluelist.h"
 
 #include <KConfigGroup>
+#include <KDirWatch>
+#include <QDir>
 #include <QSet>
 #include <QTimer>
 
@@ -111,15 +113,30 @@ LaunchStateStore::LaunchStateStore(const KSharedConfig::Ptr &config, const KShar
     // either file. Both are ours, so any change is relevant; our own writes
     // reload to identical values (reloadFromExternalChange only emits on a
     // real change), so no self-notification guard is needed.
-    const auto reload = [this](const KConfigGroup &, const QByteArrayList &) {
-        m_reloadTimer->start();
-    };
-    m_watcher = KConfigWatcher::create(m_config);
-    connect(m_watcher.data(), &KConfigWatcher::configChanged, this, reload);
+    m_watcher = watch(m_config);
     if (m_state != m_config) {
-        m_stateWatcher = KConfigWatcher::create(m_state);
-        connect(m_stateWatcher.data(), &KConfigWatcher::configChanged, this, reload);
+        m_stateWatcher = watch(m_state);
     }
+}
+
+KConfigWatcher::Ptr LaunchStateStore::watch(const KSharedConfig::Ptr &config)
+{
+    // KConfigWatcher watches a file opened by name in the config location
+    // only. The state file is opened by its absolute path (openStateConfig):
+    // KConfigWatcher warned "Watching absolute paths is not supported" and
+    // watched nothing, so a launch in the daemon never reached a Panel
+    // widget's recents (found in CI's warnings, 2026-12-14). Such a file is
+    // watched on disk.
+    if (QDir::isAbsolutePath(config->name())) {
+        auto *files = new KDirWatch(this);
+        files->addFile(config->name());
+        connect(files, &KDirWatch::dirty, m_reloadTimer, qOverload<>(&QTimer::start));
+        connect(files, &KDirWatch::created, m_reloadTimer, qOverload<>(&QTimer::start));
+        return {};
+    }
+    KConfigWatcher::Ptr watcher = KConfigWatcher::create(config);
+    connect(watcher.data(), &KConfigWatcher::configChanged, m_reloadTimer, qOverload<>(&QTimer::start));
+    return watcher;
 }
 
 LaunchStateStore::~LaunchStateStore()

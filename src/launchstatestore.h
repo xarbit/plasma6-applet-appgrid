@@ -31,7 +31,8 @@ class QTimer;
  *    folders, in appgridrc (~/.config);
  *  - state, what use accumulates: the recents and the launch counts, in
  *    appgridstaterc (~/.local/state, KSharedConfig::openStateConfig).
- * A KConfigWatcher on each re-reads it when another process or applet
+ * A KConfigWatcher (on the state file, opened by its absolute path, a
+ * KDirWatch) on each re-reads it when another process or applet
  * instance changes it, so a hide in one launcher shows up live in the rest.
  * Writes are coalesced into a debounced save.
  *
@@ -147,6 +148,9 @@ private:
 
     KSharedConfig::Ptr m_config;
     KSharedConfig::Ptr m_state;
+    // Follow @p config's changes by another process: KConfigWatcher, or the
+    // file on disk when it was opened by an absolute path.
+    KConfigWatcher::Ptr watch(const KSharedConfig::Ptr &config);
     KConfigWatcher::Ptr m_watcher;
     KConfigWatcher::Ptr m_stateWatcher;
     QTimer *m_saveTimer = nullptr;

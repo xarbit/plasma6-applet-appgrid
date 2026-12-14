@@ -41,6 +41,7 @@ private Q_SLOTS:
     void anUnknownScopeWritesNoFolders();
     void switchingActivitySavesTheOutgoingEdit();
     void aHideInOneLauncherReachesTheOther();
+    void aLaunchInOneLauncherReachesTheOther();
     void saveKeepsTheOtherProcesssChange();
     void launchesInTwoProcessesBothCount();
     void stateGoesToTheStateFile();
@@ -368,6 +369,27 @@ void TestLaunchStateStore::aHideInOneLauncherReachesTheOther()
     panel.setHiddenApps({QStringLiteral("h.desktop")});
     QTRY_COMPARE(daemon.hiddenApps(), QStringList{QStringLiteral("h.desktop")});
     QCOMPARE(hiddenChanged.count(), 1);
+}
+
+// The state file (launch counts, recents) is opened by its absolute path
+// (openStateConfig), which KConfigWatcher cannot watch ("Watching absolute
+// paths is not supported"): a launch in the daemon never reached a Panel
+// widget's recents until it restarted. Found reading CI's warnings,
+// 2026-12-14.
+void TestLaunchStateStore::aLaunchInOneLauncherReachesTheOther()
+{
+    if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+        QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
+    }
+    const QString name = QStringLiteral("appgrid-test-state-%1rc").arg(++m_seq);
+    QVERIFY(QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation)));
+    auto panelState = KSharedConfig::openStateConfig(name);
+    auto daemonState = KSharedConfig::openConfig(panelState->name(), KConfig::NoGlobals);
+    QVERIFY(panelState.data() != daemonState.data());
+    LaunchStateStore panel(freshConfig(), panelState);
+    LaunchStateStore daemon(freshConfig(), daemonState);
+    panel.recordLaunch(QStringLiteral("a.desktop"));
+    QTRY_COMPARE_WITH_TIMEOUT(daemon.recentApps(), QStringList{QStringLiteral("a.desktop")}, 5000);
 }
 
 void TestLaunchStateStore::pruneDropsUnknownActivityGroups()
