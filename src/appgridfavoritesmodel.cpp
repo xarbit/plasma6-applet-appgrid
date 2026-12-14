@@ -513,12 +513,12 @@ void AppGridFavoritesModel::removeFavorite(const QString &id)
     }
     const auto currentActivities = m_consumer->activities();
     for (const QString &variant : std::as_const(variants)) {
-        // Unlink from the global link AND every activity it could be pinned to.
-        // ":any" does not remove the global link, so the favourite was never
-        // actually unlinked — only hidden locally, which is why a removal never
-        // reached the other launcher variant. Unlinking the real targets
-        // removes it and makes kactivitymanagerd broadcast the unlink the
-        // other process picks up.
+        // Unlink from the global link and every activity it could be pinned
+        // to, each by name, so kactivitymanagerd broadcasts every unlink the
+        // other launcher picks up. (":any" removes the global link too -
+        // setLinkedActivities relies on it, and test_favoritesmodel's
+        // pinToAnotherActivityAndBack proves it: an older comment here said
+        // the opposite - review 2026-12-14, C4-DS.)
         const QUrl url = urlForId(variant);
         const auto agent = KASTerms::Agent(agentForResource(variant));
         m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityGlobal), agent);

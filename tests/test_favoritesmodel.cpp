@@ -308,10 +308,16 @@ private Q_SLOTS:
         QTRY_COMPARE(model->count(), 1);
         QCOMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList());
 
-        // Pinned elsewhere only: it leaves this activity's view.
+        // Pinned elsewhere only: it leaves this activity's view. The global
+        // link it had is gone - ":any" removed it; a global link would read
+        // back as "every activity", an empty list (review 2026-12-14, C4-DS).
         model->setLinkedActivities(QStringLiteral("fav-a.desktop"), {other});
         QCOMPARE(model->count(), 0);
         QTRY_COMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList{other});
+        auto freshView = makeModel();
+        QTRY_VERIFY(freshView->enabled());
+        QTest::qWait(200);
+        QCOMPARE(freshView->count(), 0);
 
         // Back to every activity: one global link, shown again.
         model->setLinkedActivities(QStringLiteral("fav-a.desktop"), {});
