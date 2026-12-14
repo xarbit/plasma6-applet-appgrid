@@ -52,6 +52,8 @@ private Q_SLOTS:
         QCOMPARE(detect(QStringLiteral("/home/u/Apps/foo.appimage"), {}), QStringLiteral("AppImage"));
         // Quoted, with arguments, behind env (A4-MI).
         QCOMPARE(detect(QStringLiteral("env X=1 \"/home/u/Apps/Foo.AppImage\" %U"), {}), QStringLiteral("AppImage"));
+        // A quoted path with a space is one argument (review 2026-12-14, A8-DS).
+        QCOMPARE(detect(QStringLiteral("\"/home/u/My Apps/Foo.AppImage\" %U"), {}), QStringLiteral("AppImage"));
         // AppImageLauncher itself is a system app: "appimage" in its name is
         // not a .AppImage file.
         QCOMPARE(detect(QStringLiteral("/usr/bin/appimagelauncherd"), QStringLiteral("/usr/share/applications/appimagelauncherd.desktop")),

@@ -5,6 +5,8 @@
 
 #include "installsource.h"
 
+#include <KShell>
+
 namespace InstallSource
 {
 QString detect(const QString &exec, const QString &entryPath, const QString &snapName)
@@ -24,12 +26,11 @@ QString detect(const QString &exec, const QString &entryPath, const QString &sna
     }
     // An AppImage runs a file named *.AppImage; "appimage" anywhere in the
     // line also took AppImageLauncher itself (review 2026-12-13, A4-MI).
-    const QStringList words = exec.split(QLatin1Char(' '), Qt::SkipEmptyParts);
-    for (const QString &word : words) {
-        QString file = word;
-        if (file.size() > 1 && (file.startsWith(QLatin1Char('"')) || file.startsWith(QLatin1Char('\'')))) {
-            file = file.mid(1, file.size() - 2);
-        }
+    // Split as the Exec line's quoting says: a quoted path with a space is
+    // one argument (it was two, and the AppImage a "System" app - review
+    // 2026-12-14, A8-DS).
+    const QStringList words = KShell::splitArgs(exec);
+    for (const QString &file : words) {
         if (file.endsWith(QLatin1String(".appimage"), Qt::CaseInsensitive)) {
             return QStringLiteral("AppImage");
         }
