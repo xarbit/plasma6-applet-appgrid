@@ -90,8 +90,17 @@ Item {
 
     function rangeTo(idx) {
         if (idx < 0 || idx >= gridCount) return
+        // No anchor yet ("Add to Selection" sets none): select the app and
+        // make it the anchor - a toggle deselected it (port of main 356dd99).
         if (anchor < 0) {
-            toggleAt(idx)
+            const sid = sidAt(idx)
+            if (sid && !selectionSids[sid]) {
+                const added = Object.assign({}, selectionSids)
+                added[sid] = true
+                selectionSids = added
+                ++selectionCount
+            }
+            _setAnchor(idx)
             return
         }
         const lo = Math.min(anchor, idx)
