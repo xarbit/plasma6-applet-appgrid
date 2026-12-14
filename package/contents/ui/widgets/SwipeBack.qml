@@ -29,13 +29,17 @@ Item {
     // A right-to-left layout: "back" is the other way.
     property bool mirrored: Qt.application.layoutDirection === Qt.RightToLeft
 
-    // How far the content has followed, in pixels, toward "back".
+    // How far the content has followed, in pixels, toward "back" - or,
+    // after going back, from where the level above comes in.
     readonly property real offset: _offset
+    // The same as a share of the width, 0..1: for the content's fade and
+    // shrink, so the swipe reads as the page being taken away.
+    readonly property real progress: width > 0 ? Math.min(1, Math.abs(_offset) / width) : 0
 
     // Past this share of the width, a let-go goes back.
-    property real commitFraction: 1 / 3
+    property real commitFraction: 1 / 5
     // A flick this fast (px/s) goes back however short.
-    property real flickVelocity: 1000
+    property real flickVelocity: 600
 
     signal backRequested()
 
@@ -47,7 +51,7 @@ Item {
     // Follow @p dx (positive: toward "back" in a left-to-right layout), only
     // that way, never past the width.
     function _follow(dx) {
-        if (!active || _settle.running)
+        if (!active || _settle.running || _enter.running)
             return
         _offset = _dir * Math.max(0, Math.min(width, dx * _dir))
     }
@@ -73,10 +77,20 @@ Item {
         onFinished: {
             if (commit) {
                 swipe.backRequested()
-                // The level shown now is the one above: in place again.
-                swipe._offset = 0
+                // The level above comes in from the start edge, the way the
+                // one left went out.
+                swipe._offset = -swipe._dir * swipe.width * 0.3
+                _enter.restart()
             }
         }
+    }
+    NumberAnimation {
+        id: _enter
+        target: swipe
+        property: "_offset"
+        to: 0
+        duration: Math.round(250 * Const.animationScale(Kirigami.Units.longDuration))
+        easing.type: Easing.OutCubic
     }
 
     // A finger: a sideways drag. The grid takes up-and-down ones first.

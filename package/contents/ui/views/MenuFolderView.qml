@@ -107,7 +107,17 @@ Item {
             model: root.menuModel
             groupedModel: root.menuModel
             swipeBack: folderSwipe
-            transform: Translate { x: folderSwipe.offset }
+            // Taken along by a swipe back, fading and shrinking a little.
+            transform: [
+                Scale {
+                    origin.x: width / 2
+                    origin.y: height / 2
+                    xScale: 1 - 0.08 * folderSwipe.progress
+                    yScale: xScale
+                },
+                Translate { x: folderSwipe.offset }
+            ]
+            opacity: 1 - 0.6 * folderSwipe.progress
             groupEditable: false        // read-only: kmenuedit owns authoring
             favoritesActive: false
             showRecentApps: false

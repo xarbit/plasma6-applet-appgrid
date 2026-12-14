@@ -102,7 +102,17 @@ ColumnLayout {
             // Editable here (unlike the read-only menu tree).
             groupedModel: pane.favoritesGroupedModel
             swipeBack: folderSwipe
-            transform: Translate { x: folderSwipe.offset }
+            // Taken along by a swipe back, fading and shrinking a little.
+            transform: [
+                Scale {
+                    origin.x: width / 2
+                    origin.y: height / 2
+                    xScale: 1 - 0.08 * folderSwipe.progress
+                    yScale: xScale
+                },
+                Translate { x: folderSwipe.offset }
+            ]
+            opacity: 1 - 0.6 * folderSwipe.progress
             adaptiveColumns: true
             // The shuffle animation's icons fly across the overlay.
             shuffle.overlay: shuffleOverlay

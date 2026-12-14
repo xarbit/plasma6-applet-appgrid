@@ -3,8 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Swipe back out of a folder: a finger or a touchpad moving left to right
-    takes the grid along and, far enough or fast enough, goes back; short of
-    that it springs back. Up-and-down swipes still scroll the grid, and
+    takes the grid along and, past a fifth of the width or fast enough, goes
+    back; short of that it springs back. Up-and-down swipes still scroll the grid, and
     nothing happens at the top level.
 */
 
@@ -94,6 +94,18 @@ TestCase {
         seq.release(0, scene, 110, 200).commit()
         tryCompare(scene.swipe, "offset", 0, 2000)
         compare(scene.backs, 0)
+    }
+
+    // A quarter of the width, slowly, is enough; the level above then comes
+    // in from the left and settles in place.
+    function test_aQuarterGoesBackAndTheLevelAboveComesIn() {
+        const scene = make()
+        const seq = drag(scene, 50, 200, 150, 200, 10, 40)
+        seq.release(0, scene, 150, 200).commit()
+        tryCompare(scene, "backs", 1, 2000)
+        verify(scene.swipe.offset <= 0, "comes in from the left: " + scene.swipe.offset)
+        tryCompare(scene.swipe, "offset", 0, 2000)
+        compare(scene.swipe.progress, 0)
     }
 
     function test_theOtherWayDoesNothing() {
