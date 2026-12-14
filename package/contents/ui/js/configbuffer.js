@@ -47,11 +47,17 @@ function isDirty(buffer, live, keys) {
 }
 
 // Per-key default: the emptyDefaults override if present, else the generated
-// defaultXValue Q_PROPERTY on the buffer (a CONSTANT mirror of main.xml).
+// defaultXValue Q_PROPERTY on the buffer (a CONSTANT mirror of main.xml). A
+// text key with an empty default has none (kconfig_compiler emits only a
+// private helper): its default is "". Before, Defaults left menuButtonIcon,
+// searchPlaceholder and startCategory as they were (review 2026-12-14, F12-DS).
 function defaultFor(buffer, k, emptyDefaults) {
     if (emptyDefaults.hasOwnProperty(k))
         return emptyDefaults[k]
-    return buffer["default" + k.charAt(0).toUpperCase() + k.slice(1) + "Value"]
+    const generated = buffer["default" + k.charAt(0).toUpperCase() + k.slice(1) + "Value"]
+    if (generated === undefined && typeof buffer[k] === "string")
+        return ""
+    return generated
 }
 
 // True when the buffer already holds every key's default (Defaults disables).

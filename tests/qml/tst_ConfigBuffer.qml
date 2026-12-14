@@ -102,6 +102,17 @@ TestCase {
         verify(ConfigBuffer.atDefaults(buffer, keys, emptyDefaults), "at defaults after load")
     }
 
+    // A text key whose default is empty has no generated mirror; Defaults
+    // still clears it (review 2026-12-14, F12-DS).
+    function test_emptyTextDefaultWithoutMirror() {
+        var buffer = ({ searchPlaceholder: "Find…", gridColumns: 9, defaultGridColumnsValue: 5 })
+        var k = ["searchPlaceholder", "gridColumns"]
+        ConfigBuffer.loadDefaults(buffer, k, {})
+        compare(buffer.searchPlaceholder, "")
+        compare(buffer.gridColumns, 5)
+        verify(ConfigBuffer.atDefaults(buffer, k, {}))
+    }
+
     // The baseline snapshot detaches list values: mutating the live list in
     // place must not retroactively change a snapshot taken earlier.
     function test_snapshotDetachesLists() {

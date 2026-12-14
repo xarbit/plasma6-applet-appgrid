@@ -171,9 +171,10 @@ Kirigami.ApplicationWindow {
         win.revision++
     }
 
-    // Keys whose KConfigXT default is empty/derived: kconfig_compiler emits no
-    // public defaultXValue Q_PROPERTY for them (only a private _helper), so read
-    // them from this table instead. Values mirror config/main.xml.
+    // Keys whose default the generated mirror cannot give: an empty text
+    // default has no public defaultXValue Q_PROPERTY (only a private _helper);
+    // configbuffer.js takes "" for any such text key, so only what is not
+    // plain text needs a row here. Values mirror config/main.xml.
     readonly property var _emptyDefaults: ({
         "terminalShell": "",
         // An item of its own (AppGridConfigBase), not from main.xml.
