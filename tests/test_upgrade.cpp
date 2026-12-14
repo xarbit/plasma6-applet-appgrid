@@ -98,6 +98,33 @@ private Q_SLOTS:
         KSharedConfig::openStateConfig(QStringLiteral("appgridstaterc"))->reparseConfiguration();
     }
 
+    // Review 2026-12-14 (second round), C1-MI: the 2.0 daemon ran first and
+    // counted a launch; the 1.9 counts still arrive, added to its own.
+    void from19AfterTheDaemonCounted()
+    {
+        {
+            KConfig state(staterc(), KConfig::SimpleConfig);
+            KConfigGroup counts = state.group(QStringLiteral("LaunchCounts"));
+            counts.writeEntry("a.desktop", 1);
+            counts.writeEntry("r.desktop", 2);
+            QVERIFY(ConfigSync::now(state));
+        }
+        KSharedConfig::openStateConfig(QStringLiteral("appgridstaterc"))->reparseConfiguration();
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig appletrc(dir.filePath(QStringLiteral("appletrc")), KConfig::SimpleConfig);
+        KConfigGroup applet = general(appletrc);
+        applet.writeEntry("launchCounts", QStringList{QStringLiteral("r.desktop=5"), QStringLiteral("old.desktop=9")});
+
+        AppGridController controller;
+        appletHandsOver(applet);
+        KConfig state(staterc(), KConfig::SimpleConfig);
+        const KConfigGroup counts = state.group(QStringLiteral("LaunchCounts"));
+        QCOMPARE(counts.readEntry("old.desktop", 0), 9);
+        QCOMPARE(counts.readEntry("r.desktop", 0), 7);
+        QCOMPARE(counts.readEntry("a.desktop", 0), 1);
+    }
+
     void from19()
     {
         // 1.9 kept everything in the applet's own config.

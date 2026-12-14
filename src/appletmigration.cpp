@@ -50,19 +50,21 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
     // The launch counts, a "storageId=count" list in 1.9: one entry per app
     // in the state file's [LaunchCounts].
     const QString countsKey = AppGridFiles::legacyLaunchCountsKey();
+    // Every widget counted its own launches, and the 2.0 daemon may have
+    // counted some since the upgrade: they all add up. The migration runs
+    // once (the marker above), so nothing is added twice. Only into an empty
+    // group, as before, the 1.9 counts were lost once the daemon had counted
+    // one launch (review 2026-12-14 second round, C1-MI).
     KConfigGroup counts = state.group(AppGridFiles::launchCountsGroup());
-    if (counts.keyList().isEmpty()) {
-        // Every widget counted its own launches: the counts add up.
-        QHash<QString, int> parsed = parseCounts(appletGeneral);
-        for (const KConfigGroup &other : otherApplets) {
-            const QHash<QString, int> theirs = parseCounts(other);
-            for (auto it = theirs.cbegin(); it != theirs.cend(); ++it) {
-                parsed[it.key()] += it.value();
-            }
+    QHash<QString, int> parsed = parseCounts(appletGeneral);
+    for (const KConfigGroup &other : otherApplets) {
+        const QHash<QString, int> theirs = parseCounts(other);
+        for (auto it = theirs.cbegin(); it != theirs.cend(); ++it) {
+            parsed[it.key()] += it.value();
         }
-        for (auto it = parsed.cbegin(); it != parsed.cend(); ++it) {
-            counts.writeEntry(it.key(), it.value(), flags);
-        }
+    }
+    for (auto it = parsed.cbegin(); it != parsed.cend(); ++it) {
+        counts.writeEntry(it.key(), counts.readEntry(it.key(), 0) + it.value(), flags);
     }
     // The hidden apps and the recents of every widget, this one's first: the
     // first widget to migrate used to win, and the other's hidden apps came
