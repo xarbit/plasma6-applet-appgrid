@@ -182,8 +182,19 @@ TestCase {
         tryVerify(() => !anyDragging(root))
     }
 
-    function test_aLongPressReleasedAsksForTheMenu() {
-        const root = make()
+    // Both kinds of tile answer a gesture the same (review 2026-12-14,
+    // R1-DS (F2): the app tile handles the pointer with a MouseArea, the
+    // folder tile with TapHandlers).
+    function kinds_data() {
+        return [{ tag: "app" }, { tag: "folder" }]
+    }
+    function makeKind(data) {
+        return data.tag === "folder" ? makeFolders() : make()
+    }
+
+    function test_aLongPressReleasedAsksForTheMenu_data() { return kinds_data() }
+    function test_aLongPressReleasedAsksForTheMenu(data) {
+        const root = makeKind(data)
         const seq = touchEvent(root.grid)
         seq.press(0, root.grid, 150, 150).commit()
         wait(Qt.styleHints.mousePressAndHoldInterval + 200)
@@ -192,22 +203,38 @@ TestCase {
         verify(!anyDragging(root))
     }
 
-    function test_aTapOpens() {
-        const root = make()
+    function test_aTapOpens_data() { return kinds_data() }
+    function test_aTapOpens(data) {
+        const root = makeKind(data)
         const seq = touchEvent(root.grid)
         seq.press(0, root.grid, 150, 150).commit()
         seq.release(0, root.grid, 150, 150).commit()
         tryCompare(root, "clicks", ["5 open"], 2000)
     }
 
-    function test_theMouseStillDragsPastTheThreshold() {
-        const root = make()
+    function test_theMouseStillDragsPastTheThreshold_data() { return kinds_data() }
+    function test_theMouseStillDragsPastTheThreshold(data) {
+        const root = makeKind(data)
         mousePress(root.grid, 150, 150)
         for (let i = 1; i <= 6; ++i) {
             mouseMove(root.grid, 150 + i * 10, 150, -1, Qt.LeftButton)
         }
         verify(root.grid.itemAtIndex(5).dragging)
         mouseRelease(root.grid, 210, 150)
+    }
+
+    // A long press with the mouse asks for the menu at once, on release
+    // nothing more; a right click too.
+    function test_aMouseLongPressAndARightClickAskForTheMenu_data() { return kinds_data() }
+    function test_aMouseLongPressAndARightClickAskForTheMenu(data) {
+        const root = makeKind(data)
+        mousePress(root.grid, 150, 150)
+        wait(Qt.styleHints.mousePressAndHoldInterval + 200)
+        mouseRelease(root.grid, 150, 150)
+        tryCompare(root, "clicks", ["5 menu"], 2000)
+        verify(!anyDragging(root))
+        mouseClick(root.grid, 250, 150, Qt.RightButton)
+        tryCompare(root, "clicks", ["5 menu", "6 menu"], 2000)
     }
 
     // Folder tiles: the same gestures.

@@ -217,6 +217,9 @@ Item {
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
+        // A finger has no buttons: acceptedButtons does not filter a touch
+        // point, and a tap on a folder opened it and its menu at once.
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
         onTapped: root.contextRequested()
     }
 

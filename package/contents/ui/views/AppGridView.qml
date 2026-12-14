@@ -64,6 +64,9 @@ GridView {
     // folder (which raise their own menus) doesn't also fire this (#18).
     TapHandler {
         acceptedButtons: Qt.RightButton
+        // A finger has no buttons: without this a tap on the empty area was
+        // a right click.
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
         onTapped: eventPoint => {
             // Create-folder on empty space: favourites-editable, and only at the
             // top level — no nesting inside an open folder (#18).

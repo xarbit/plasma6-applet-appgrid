@@ -370,6 +370,9 @@ ListView {
 
         TapHandler {
             acceptedButtons: Qt.RightButton
+            // A finger has no buttons: without this a tap on a result was the
+            // menu's too (review 2026-12-14, found with the tile parity tests).
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
             onTapped: {
                 if (resultDelegate.actsLikeApp) {
                     listView.contextMenuRequested(resultDelegate.model.index,

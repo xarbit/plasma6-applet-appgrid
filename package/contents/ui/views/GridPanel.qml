@@ -386,6 +386,8 @@ Item {
     // handlers and so win the gesture before this one fires. (#158)
     TapHandler {
         acceptedButtons: Qt.RightButton
+        // Right clicks only: a finger has no buttons, and this took its taps.
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
         gesturePolicy: TapHandler.WithinBounds
         onTapped: { }
     }
