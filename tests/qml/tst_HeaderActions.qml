@@ -59,6 +59,16 @@ TestCase {
         compare(e.length, 9); // whole catalogue present
     }
 
+    // An unknown placement is off in the editor as in the header: the two
+    // agreed on nothing for "lock:xyz" (review 2026-12-14, F15-GLM).
+    function test_anUnknownPlacementIsOffInBoth() {
+        const config = ["lock:xyz"]
+        const shown = HeaderActions.parse(config, false)
+        verify(shown.bar.indexOf("lock") < 0 && shown.menu.indexOf("lock") < 0)
+        const lock = HeaderActions.entries(config, false).find(e => e.id === "lock")
+        compare(lock.placement, "off")
+    }
+
     function test_entriesEmptyIsCatalogueDefaults() {
         var e = HeaderActions.entries([]);
         compare(e.length, 9);

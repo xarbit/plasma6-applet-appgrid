@@ -139,8 +139,11 @@ function entriesEqual(a, b) {
 function entries(configList, universalBuild) {
     var out = [];
     var seen = _walkConfig(configList, universalBuild, function (id, placement) {
+        // As parse() reads it: an unknown placement is off. The editor showed
+        // it at its default while the header hid it, and saving another row
+        // then wrote that default back (review 2026-12-14, F15-GLM).
         if (PLACEMENTS.indexOf(placement) < 0)
-            placement = _defaultPlacement(id);
+            placement = "off";
         out.push({ id: id, placement: placement });
     });
     for (var j = 0; j < CATALOGUE.length; ++j) {
