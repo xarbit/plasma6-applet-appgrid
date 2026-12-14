@@ -45,9 +45,10 @@ AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const
             if (auto *quickItem = PlasmaQuick::AppletQuickItem::itemForApplet(this)) {
                 disconnect(this, &Plasma::Applet::activated, quickItem, nullptr);
             }
-            // Let the standalone daemon delegate its in-process Task Manager pin.
-            registerPlasmoidService();
         }
+        // Both variants: the daemon delegates its in-process Task Manager pin
+        // here, and its settings window edits this widget's panel button.
+        registerPlasmoidService();
     });
 }
 

@@ -86,7 +86,7 @@ Kirigami.ApplicationWindow {
     property var _liveBaseline: ({})
 
     // -- Panel button appearance (icon + text label) ---------------------------
-    // Edited here only when a center plasmoid is in the panel to apply them; the
+    // Edited here only when opened from a plasmoid in the panel to apply them; the
     // values round-trip to it over D-Bus (the controller's plasmoidClient).
     // Buffered like the rest so Apply/Cancel work (#191).
     readonly property var _buttonKeys: ["icon", "customButtonImage", "useCustomButtonImage", "menuLabel"]
@@ -95,7 +95,8 @@ Kirigami.ApplicationWindow {
         return win.appGridController.plasmoidClient.canConfigureButton()
     }
     // Opened from a Panel widget: its popup ignores the launcher window's
-    // screen, vertical position and compact mode, so those are not offered.
+    // columns, rows, screen, vertical position and compact mode, so those are
+    // not offered.
     readonly property bool openedFromPanel: win.appGridController.plasmoidClient.buttonTargetIsPanel
     property var _buttonBaseline: ({})
     QtObject {
@@ -366,8 +367,8 @@ Kirigami.ApplicationWindow {
                                 Layout.margins: Kirigami.Units.largeSpacing
                                 configuration: win.appGridConfigBuffer
                                 // The panel button's icon + text label belong to the
-                                // center plasmoid; show + edit them here only when one
-                                // is present, round-tripping over D-Bus via buttonBuffer.
+                                // plasmoid that opened the settings; show + edit them
+                                // here only then, round-tripping over D-Bus via buttonBuffer.
                                 showButtonAppearance: win.canConfigureButton
                                 buttonConfiguration: buttonBuffer
                                 formFactor: 0

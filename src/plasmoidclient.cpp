@@ -70,9 +70,8 @@ void PlasmoidClient::setButtonTargetId(const QString &plasmoidId)
     // The last target's appearance is not this one's; the next request fills
     // it in.
     m_buttonAppearance.clear();
-    // The Panel widget registers no D-Bus object (only the center one does),
-    // so its kind comes from the shell layout, which names every applet's
-    // plugin. Read fresh, not the shared cache: a widget added since the
+    // Which variant it is comes from the shell layout, which names every
+    // applet's plugin (nothing to ask over the bus first). Read fresh, not the shared cache: a widget added since the
     // daemon started is in the file, not in a cached copy.
     m_buttonTargetIsPanel =
         !path.isEmpty() && appletPlugin(KConfig(AppGrid::ShellLayout::AppletsConfig, KConfig::SimpleConfig), plasmoidId) == AppGrid::ShellLayout::PanelPlugin;

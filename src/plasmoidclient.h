@@ -11,12 +11,12 @@
 class KConfig;
 
 /**
- * @brief What the launcher asks of the center plasmoid.
+ * @brief What the launcher asks of an AppGrid plasmoid.
  *
  * Pinning to the Task Manager needs a live applet and corona. Hosted by an
  * applet (setInProcessPin) the pin goes back to that applet's QML through
  * addToTaskManagerRequested; the standalone daemon has neither, so it asks a
- * center plasmoid over dev.xarbit.appgrid.Plasmoid instead. The daemon's
+ * plasmoid (either variant) over dev.xarbit.appgrid.Plasmoid instead. The daemon's
  * settings window also reads and writes the panel button of the plasmoid it
  * was opened from (#191).
  */
@@ -24,7 +24,8 @@ class PlasmoidClient : public QObject
 {
     Q_OBJECT
     /** The settings were opened from a Panel widget: its popup ignores the
-     *  launcher window's screen, vertical position and compact mode. */
+     *  launcher window's columns, rows, screen, vertical position and compact
+     *  mode. */
     Q_PROPERTY(bool buttonTargetIsPanel READ buttonTargetIsPanel NOTIFY buttonTargetChanged)
 
 public:
@@ -36,15 +37,15 @@ public:
 
     /** Pin @p desktopFile (an absolute .desktop path) to the Task Manager. */
     Q_INVOKABLE void addToTaskManager(const QString &desktopFile);
-    /** True if pinning is possible: in-process, or a center plasmoid is on the
+    /** True if pinning is possible: in-process, or a plasmoid is on the
      *  bus. The menu hides the action otherwise. */
     [[nodiscard]] Q_INVOKABLE bool canPinToTaskManager() const;
 
-    /** Edit the button of the center plasmoid @p plasmoidId (its D-Bus object
+    /** Edit the button of the plasmoid @p plasmoidId (its D-Bus object
      *  path). Empty means no origin plasmoid, so nothing to edit. */
     void setButtonTargetId(const QString &plasmoidId);
     /** True when the settings window has a button to edit: it was opened from
-     *  a center plasmoid that is still on the bus. */
+     *  a plasmoid that is still on the bus. */
     [[nodiscard]] Q_INVOKABLE bool canConfigureButton() const;
     [[nodiscard]] bool buttonTargetIsPanel() const;
     /** The plugin id of applet @p appletId in the shell layout @p appletsrc;

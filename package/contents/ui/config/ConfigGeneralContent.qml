@@ -41,9 +41,9 @@ Kirigami.FormLayout {
     // `configuration` for the applet KCM). Shown only when a button exists (#191).
     property bool showButtonAppearance: true
     property var buttonConfiguration: configuration
-    // The settings that only place the launcher window (screen, vertical
-    // position); off when a Panel widget opened the settings, whose popup
-    // Plasma places.
+    // The settings only the launcher window honours (its grid's columns and
+    // rows, the screen it opens on, its vertical position); off when a Panel
+    // widget opened the settings, whose popup Plasma sizes and places.
     property bool launcherWindowSettings: true
     // Bumped by the host to force the value bindings below to re-read.
     property int revision: 0
@@ -75,6 +75,8 @@ Kirigami.FormLayout {
 
     QQC2.SpinBox {
         id: gridColumns
+        objectName: "gridColumns"
+        visible: root.launcherWindowSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icons per row:")
         from: 3; to: 10
         value: { void root.revision; return root.configuration.gridColumns }
@@ -82,6 +84,8 @@ Kirigami.FormLayout {
     }
     QQC2.SpinBox {
         id: gridRows
+        objectName: "gridRows"
+        visible: root.launcherWindowSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Visible rows:")
         from: 2; to: 10
         value: { void root.revision; return root.configuration.gridRows }
