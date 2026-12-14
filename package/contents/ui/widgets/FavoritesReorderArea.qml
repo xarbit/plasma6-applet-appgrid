@@ -88,7 +88,12 @@ DropArea {
         // button (CategoryBar handles drag-hover switch).
     }
 
-    onExited: {
+    onExited: _takeTheDragBack()
+    // The grid goes mid-drag (the launcher closes): the same, or the live
+    // reorders and the preview favourite stayed (port of main afb7155).
+    Component.onDestruction: _takeTheDragBack()
+
+    function _takeTheDragBack() {
         // Undo every pending reorder when the cursor leaves without dropping.
         while (pendingMoves.length > 0) {
             const [from, to] = pendingMoves.pop()
