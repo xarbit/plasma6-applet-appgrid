@@ -15,10 +15,36 @@ QString singularize(const QString &query)
     return query.chopped(1);
 }
 
+namespace
+{
+// Scripts written without spaces between words: every character can start one.
+bool unspacedScript(QChar c)
+{
+    switch (c.script()) {
+    case QChar::Script_Han:
+    case QChar::Script_Hiragana:
+    case QChar::Script_Katakana:
+    case QChar::Script_Hangul:
+    case QChar::Script_Thai:
+    case QChar::Script_Lao:
+    case QChar::Script_Khmer:
+    case QChar::Script_Myanmar:
+        return true;
+    default:
+        return false;
+    }
+}
+}
+
 bool containsAtWordBoundary(const QString &haystack, const QString &needle)
 {
     if (needle.isEmpty()) {
         return false;
+    }
+    // Chinese, Japanese, Thai ... put no space between words, so a boundary is
+    // anywhere (port of main 8067e60).
+    if (unspacedScript(needle.at(0)) && haystack.contains(needle, Qt::CaseInsensitive)) {
+        return true;
     }
     int from = 0;
     while (true) {
@@ -83,6 +109,13 @@ int relevance(const QString &name,
     }
 
     if (name.contains(query, Qt::CaseInsensitive)) {
+        return TierNameMidword;
+    }
+    // Every other field the filter matches on: a Comment hit beside a
+    // GenericName (#210 keeps those below the generic name), a mid-word one
+    // in either. The filter accepted these rows, and they ranked as no match
+    // (port of main ab9d58e).
+    if (genericName.contains(query, Qt::CaseInsensitive) || comment.contains(query, Qt::CaseInsensitive)) {
         return TierNameMidword;
     }
 

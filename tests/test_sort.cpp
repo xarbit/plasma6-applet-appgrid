@@ -69,6 +69,13 @@ void TestSort::alphabeticalSortCaseInsensitive()
     m_filter.setSortMode(AppFilterModel::Alphabetical);
     QCOMPARE(nameOrder(), (QStringList{
         QStringLiteral("apple"), QStringLiteral("Banana"), QStringLiteral("cherry")}));
+    // Numbers by their value (port of main 6f78a28).
+    m_source.setApps({
+        {QStringLiteral("App 10"), {}, {}, {}, {}, QStringLiteral("x10"), {}, {}, {}},
+        {QStringLiteral("App 2"), {}, {}, {}, {}, QStringLiteral("x2"), {}, {}, {}},
+        {QStringLiteral("App 1"), {}, {}, {}, {}, QStringLiteral("x1"), {}, {}, {}},
+    });
+    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("App 1"), QStringLiteral("App 2"), QStringLiteral("App 10")}));
 }
 
 void TestSort::mostUsedSortsByLaunchCount()

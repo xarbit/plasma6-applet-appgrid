@@ -291,14 +291,60 @@ void AppFilterModel::setFavoriteApps(const QStringList &list)
 
 namespace
 {
+// The run of digits or of other characters starting at @p from.
+qsizetype runEnd(const QString &s, qsizetype from)
+{
+    const bool digits = s.at(from).isDigit();
+    qsizetype end = from;
+    while (end < s.size() && s.at(end).isDigit() == digits) {
+        ++end;
+    }
+    return end;
+}
+
+// Two runs of digits by their value.
+int compareNumbers(QStringView a, QStringView b)
+{
+    const auto stripped = [](QStringView n) {
+        qsizetype i = 0;
+        while (i + 1 < n.size() && n.at(i) == QLatin1Char('0')) {
+            ++i;
+        }
+        return n.mid(i);
+    };
+    a = stripped(a);
+    b = stripped(b);
+    if (a.size() != b.size()) {
+        return a.size() < b.size() ? -1 : 1;
+    }
+    return a.compare(b);
+}
+
 // Names in the user's order, never by case: localeAwareCompare() compares
 // code points under the C/POSIX locale, where "Banana" sorted before
 // "apple". Folded first; the plain compare only orders names that differ
-// by case alone (port of main 9e38c29).
+// by case alone (port of main 9e38c29). Numbers by their value: "App 2"
+// before "App 10" (port of main 6f78a28).
 int compareNames(const QString &l, const QString &r)
 {
-    if (const int folded = QString::localeAwareCompare(l.toCaseFolded(), r.toCaseFolded()); folded != 0) {
-        return folded;
+    const QString a = l.toCaseFolded();
+    const QString b = r.toCaseFolded();
+    qsizetype i = 0;
+    qsizetype j = 0;
+    while (i < a.size() && j < b.size()) {
+        const qsizetype ie = runEnd(a, i);
+        const qsizetype je = runEnd(b, j);
+        const bool numbers = a.at(i).isDigit() && b.at(j).isDigit();
+        const int order = numbers ? compareNumbers(QStringView(a).mid(i, ie - i), QStringView(b).mid(j, je - j))
+                                  : QString::localeAwareCompare(a.mid(i, ie - i), b.mid(j, je - j));
+        if (order != 0) {
+            return order;
+        }
+        i = ie;
+        j = je;
+    }
+    if (i < a.size() || j < b.size()) {
+        return i < a.size() ? 1 : -1;
     }
     return QString::localeAwareCompare(l, r);
 }
@@ -700,7 +746,13 @@ static int searchRelevance(const QModelIndex &idx, const QString &query)
     const auto rank = [&](const QString &q) {
         const int tier = SearchRanking::relevance(name, genericName, comment, keywords, categories, q);
         const QString singular = SearchRanking::singularize(q.toCaseFolded());
-        return singular.isEmpty() ? tier : std::min(tier, SearchRanking::relevance(name, genericName, comment, keywords, categories, singular));
+        if (singular.isEmpty()) {
+            return tier;
+        }
+        // The singular is a guess at a category's word: it ranks no higher
+        // than a keyword or category hit (port of main bc45792).
+        const int bySingular = SearchRanking::relevance(name, genericName, comment, keywords, categories, singular);
+        return std::min(tier, std::max(bySingular, int(SearchRanking::TierKeyword)));
     };
     const int whole = rank(query);
     if (whole != SearchRanking::TierNoMatch) {

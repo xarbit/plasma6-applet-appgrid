@@ -21,6 +21,7 @@ private Q_SLOTS:
     void init();
     void prefixBeatsSubstring();
     void trailingSpaceKeepsTheRanking();
+    void theSingularDoesNotMakeANamePrefix();
     void pluralQueryRanksTheAppByItsSingular();
     void launchDuringSearchReorders();
     void rankingDoesNotDependOnSourceOrder();
@@ -508,6 +509,11 @@ void TestSearchRanking::relevance_classifiesEachTier()
     QCOMPARE(relevance(QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("fire")), TierNamePrefix);
     QCOMPARE(relevance(QStringLiteral("Mozilla Firefox"), {}, {}, {}, {}, QStringLiteral("fire")), TierNameWordBoundary);
     QCOMPARE(relevance(QStringLiteral("Kate"), QStringLiteral("Text Editor"), {}, {}, {}, QStringLiteral("editor")), TierGeneric);
+    // What the filter accepts ranks (port of main ab9d58e).
+    QCOMPARE(relevance(QStringLiteral("Kate"), QStringLiteral("Text Editor"), QStringLiteral("Advanced text editor"), {}, {}, QStringLiteral("advanced")),
+             TierNameMidword);
+    // A word inside a name in a script without spaces (port of main 8067e60).
+    QCOMPARE(relevance(QStringLiteral("网易云音乐"), {}, {}, {}, {}, QStringLiteral("音乐")), TierNameWordBoundary);
     // Comment is the tier-2 source only when GenericName is empty.
     QCOMPARE(relevance(QStringLiteral("Foo"), {}, QStringLiteral("A music player"), {}, {}, QStringLiteral("music")), TierGeneric);
     QCOMPARE(relevance(QStringLiteral("Kate"), {}, {}, {QStringLiteral("ide")}, {}, QStringLiteral("ide")), TierKeyword);
@@ -544,6 +550,18 @@ void TestSearchRanking::completionWord_rules()
     QVERIFY(completionWord(QStringLiteral("Terminal"), QStringLiteral("terminal")).isEmpty());
     QVERIFY(completionWord(QString(), QStringLiteral("te")).isEmpty());
     QVERIFY(completionWord(QStringLiteral("Terminal"), QString()).isEmpty());
+}
+
+// The naive singular ("press" without its last "s") must not make "Presage"
+// a name prefix ahead of "Pressure" (port of main bc45792).
+void TestSearchRanking::theSingularDoesNotMakeANamePrefix()
+{
+    m_source.setApps({
+        {QStringLiteral("Presage"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Pressure"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+    });
+    m_filter.setSearchText(QStringLiteral("press"));
+    QCOMPARE(nameAt(0), QStringLiteral("Pressure"));
 }
 
 QTEST_MAIN(TestSearchRanking)
