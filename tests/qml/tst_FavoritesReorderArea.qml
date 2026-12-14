@@ -82,6 +82,20 @@ TestCase {
         verify(!area._isAddFromOtherTab({ source: ownDrag }))
     }
 
+    // Review 2026-12-14 (second round), F23-GLM: the launcher closing in
+    // the middle of a drag-in takes the preview favourite back out, as the
+    // drag leaving does - the user never dropped it.
+    function test_closingMidDragTakesThePreviewBack() {
+        const c = Qt.createComponent("../../package/contents/ui/widgets/FavoritesReorderArea.qml")
+        verify(c.status === Component.Ready, c.errorString())
+        const area = c.createObject(testCase, { grid: grid, edgeScroller: scroller })
+        favorites.addFavorite("applications:a.desktop")
+        area.addPreviewActive = true
+        area.destroy()
+        tryVerify(() => testCase.calls.indexOf("remove applications:a.desktop") >= 0)
+        verify(!favorites.isFavorite("applications:a.desktop"))
+    }
+
     function test_aForeignDragIsNoAdd() {
         const area = make()
         verify(!area._isAddFromOtherTab({ source: null }))

@@ -209,13 +209,25 @@ DropArea {
     onExited: {
         if (grid.favoritesGroupedModel)
             grid.favoritesGroupedModel.cancelDrag()
+        _takeThePreviewBack()
+        _clearFold()
+    }
+    // The grid goes mid-drag (the launcher closes): the rows go back too, and
+    // the preview favourite, which the user never dropped (review 2026-12-14
+    // second round, F23-GLM: it stayed a favourite).
+    Component.onDestruction: {
+        if (grid.favoritesGroupedModel)
+            grid.favoritesGroupedModel.cancelDrag()
+        _takeThePreviewBack()
+    }
+
+    // The flat grid's live add, taken out again: the drag left or ended
+    // without a drop.
+    function _takeThePreviewBack() {
         if (addPreviewActive && _sourceId && grid.sharedFavoritesModel)
             grid.sharedFavoritesModel.removeFavorite(FavoriteId.toPrefixed(_sourceId))
         addPreviewActive = false
-        _clearFold()
     }
-    // The grid goes mid-drag (the launcher closes): the rows go back too.
-    Component.onDestruction: if (grid.favoritesGroupedModel) grid.favoritesGroupedModel.cancelDrag()
 
     // Open the model's drag session for this drag, once: an app or folder of
     // this grid, or an app dragged in from elsewhere (shown at @p row).
