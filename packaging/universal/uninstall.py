@@ -168,7 +168,9 @@ def main() -> int:
     total = len(rel_entries) + len(abs_entries)
     info(f"Found AppGrid universal install (version: {installed_version})")
     info(f"About to remove {total} files (including {len(abs_entries)} extras outside {USER_PREFIX})")
-    if not confirm("Proceed?", assume_yes=args.yes):
+    # A dry run changes nothing: it shows what would go without asking, as
+    # the installer's does.
+    if not args.dry_run and not confirm("Proceed?", assume_yes=args.yes):
         info("Aborted.")
         return 0
 
