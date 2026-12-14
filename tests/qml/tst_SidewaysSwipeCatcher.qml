@@ -70,6 +70,13 @@ TestCase {
         tryCompare(testCase, "backs", 1, 2000)
     }
 
+    // A touchpad scroll: pixel deltas, in phases (begin, updates, end).
+    function test_aTouchpadScrollOnTheEdgeSwipes() {
+        const edge = win.contentItem.mapFromItem(panel, 0, 0)
+        touchpad.scroll(win.contentItem, edge.x / 2, win.height / 2, 30, 0, 8)
+        tryCompare(testCase, "backs", 1, 2000)
+    }
+
     function test_upAndDownPassesBy() {
         for (let i = 0; i < 5; ++i)
             mouseWheel(win.contentItem, 5, win.height / 2, 0, -120)

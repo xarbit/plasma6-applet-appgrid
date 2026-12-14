@@ -18,13 +18,15 @@ Item {
     // The swipe to feed (null: no folder open, nothing taken).
     property SwipeBack swipe: null
 
-    WheelHandler {
-        target: null
-        // Sideways scrolls only (the default is up and down).
-        orientation: Qt.Horizontal
-        onWheel: event => {
+    // A MouseArea that takes no button, for its wheel: a WheelHandler let a
+    // touchpad's scroll - pixel deltas in phases, a begin without a delta -
+    // go by. Not taken, a scroll goes on to what is below.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        onWheel: wheel => {
             const swipe = catcher.swipe
-            event.accepted = !!swipe && swipe.takeWheel(event.pixelDelta, event.angleDelta)
+            wheel.accepted = !!swipe && swipe.takeWheel(wheel.pixelDelta, wheel.angleDelta)
         }
     }
 }

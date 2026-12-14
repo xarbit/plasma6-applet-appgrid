@@ -581,6 +581,28 @@ TestCase {
         dropFavorites(s)
     }
 
+    // QA 2026-12-14, QA8: a touchpad swipe in an open folder goes the whole
+    // way wherever the pointer is - at the panel's edge, near the grid's
+    // left edge (the grid used to slide out from under the pointer and the
+    // swipe stalled after its first step), in the middle, at the right.
+    // Real touchpad scrolls: pixel deltas in phases.
+    function test_aTouchpadSwipeAnywhereInTheFolderGoesTheWholeWay() {
+        var s = makeFavorites()
+        var swipe = s.panel.openFolderSwipe
+        var g = s.grid.mapToItem(s.panel, 0, 0)
+        for (let x of [2, 10, 30, 60, 300, s.panel.width - 3]) {
+            if (!testFavoritesGrouped.canGoBack)
+                testFavoritesGrouped.enterFolder("f1")
+            tryVerify(() => s.panel.favFolderOpen && s.panel.openFolderSwipe && s.panel.openFolderSwipe.offset === 0, 3000)
+            swipe = s.panel.openFolderSwipe
+            waitForRendering(s.panel)
+            touchpad.scroll(s.panel, x, g.y + 400, 15, 0, 4)
+            compare(Math.round(swipe.offset), 60, "every step taken at x " + x)
+            wait(450) // it springs back or goes back before the next
+        }
+        dropFavorites(s)
+    }
+
     // Opening and closing put the panel back to its just-opened state: the
     // search cleared and the views reset, without errors from any of them.
     function test_resetsClearTheSession() {

@@ -19,12 +19,61 @@
 #include <QAbstractListModel>
 #include <QApplication>
 #include <QObject>
+#include <QPointingDevice>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QWheelEvent>
 #include <QtQuickTest>
 
 // Rows rebuilt the way UnifiedSearchModel rebuilds them: a real model reset,
 // bracketed by aboutToRebuild()/rebuilt(). A ListModel's clear() and
 // append() are removals and inserts, which a ListView follows row by row -
 // not what the search list meets (QA 2026-12-14, QA2).
+// What a touchpad sends for a two-finger scroll, which the QML TestCase's
+// mouseWheel (a mouse's angle steps) does not: pixel deltas from a touchpad
+// device, in phases - begin (no delta), updates, end (no delta). Qt hands a
+// phase on to what took its beginning (QA 2026-12-14, QA8).
+class TouchpadInput : public QObject
+{
+    Q_OBJECT
+
+public:
+    using QObject::QObject;
+
+    Q_INVOKABLE void scroll(QQuickItem *item, qreal x, qreal y, qreal dx, qreal dy, int steps)
+    {
+        QQuickWindow *window = item ? item->window() : nullptr;
+        if (!window) {
+            return;
+        }
+        const QPointF pos = item->mapToScene(QPointF(x, y));
+        const QPointF global = window->mapToGlobal(pos);
+        const auto send = [&](QPointF delta, Qt::ScrollPhase phase) {
+            QWheelEvent
+                event(pos, global, delta.toPoint(), (delta * 2).toPoint(), Qt::NoButton, Qt::NoModifier, phase, false, Qt::MouseEventNotSynthesized, device());
+            QCoreApplication::sendEvent(window, &event);
+        };
+        send({}, Qt::ScrollBegin);
+        for (int i = 0; i < steps; ++i) {
+            send({dx, dy}, Qt::ScrollUpdate);
+        }
+        send({}, Qt::ScrollEnd);
+    }
+
+private:
+    static const QPointingDevice *device()
+    {
+        static const QPointingDevice touchpad(QStringLiteral("test touchpad"),
+                                              4242,
+                                              QInputDevice::DeviceType::TouchPad,
+                                              QPointingDevice::PointerType::Finger,
+                                              QInputDevice::Capability::Position | QInputDevice::Capability::Scroll | QInputDevice::Capability::PixelScroll,
+                                              2,
+                                              0);
+        return &touchpad;
+    }
+};
+
 class ResettingListModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -103,6 +152,7 @@ public Q_SLOTS:
         KLocalization::setupLocalizedContext(engine);
         engine->rootContext()->setContextProperty(QStringLiteral("realSystemActions"), new SystemActions(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("rebuildingModel"), new ResettingListModel(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("touchpad"), new TouchpadInput(engine));
         // A real favourites grid model, for the panel's folder tests: a
         // folder of two apps, then two apps.
         auto *grouped = new FavoritesGroupedModel(engine);
