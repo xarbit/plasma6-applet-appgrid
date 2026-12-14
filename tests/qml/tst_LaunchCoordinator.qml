@@ -147,6 +147,14 @@ TestCase {
 
     // Below the confirm threshold (4), requestBulkLaunch fires immediately:
     // one launch per sid, one close.
+    // A batch that started nothing (every app removed) stays open, as one
+    // launch of nothing does (review 2026-12-14, E3-DS).
+    function test_aBulkLaunchOfNothingDoesNotClose() {
+        _reset()
+        coord.requestBulkLaunch(["gone", "gone"])
+        compare(launchCloseSpy.count, 0)
+    }
+
     function test_requestBulkLaunchBelowThreshold() {
         _reset()
         coord.requestBulkLaunch(["a", "b", "c"])

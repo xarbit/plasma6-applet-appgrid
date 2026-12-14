@@ -102,10 +102,14 @@ QtObject {
     function runBulkLaunch(sids) {
         if (!appsModel)
             return
-        // _launchOneBySid does not close; run it per sid then close once.
+        // _launchOneBySid does not close; run it per sid then close once - and
+        // only when something started, as a single launch does (review
+        // 2026-12-14, E3-DS).
+        let launched = false
         for (let i = 0; i < sids.length; ++i)
-            _launchOneBySid(sids[i])
-        launchCloseRequested()
+            launched = _launchOneBySid(sids[i]) || launched
+        if (launched)
+            launchCloseRequested()
     }
 
     function runBulkHide(sids) {
