@@ -215,7 +215,7 @@ jobs:
               git config --global --add safe.directory "$GITHUB_WORKSPACE"
               # Same version pkgver() computes at build time, baked in so
               # the AUR page shows it: base.r<commit-count>.g<short-sha>.
-              BASE="$(grep -oP 'project\(AppGrid VERSION \K[0-9.]+' CMakeLists.txt)"
+              BASE="$(sh scripts/version.sh)"
               export PKGVER="${BASE}.r$(git rev-list --count HEAD).g$(git rev-parse --short HEAD)"
               envsubst '$PKGVER' < packaging/aur/PKGBUILD-git.in > PKGBUILD
               ;;

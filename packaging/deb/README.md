@@ -11,7 +11,7 @@ To build a package locally, do what that job does:
 ```sh
 cp -r packaging/deb/debian debian
 dch --create --package plasma-applet-appgrid \
-    --newversion "$(grep -oP 'project\(AppGrid VERSION \K[0-9.]+' CMakeLists.txt)" \
+    --newversion "$(sh scripts/version.sh)" \
     --distribution UNRELEASED "Local build."
 dpkg-buildpackage -us -uc -b
 ```

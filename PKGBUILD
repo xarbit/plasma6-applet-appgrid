@@ -56,7 +56,7 @@ makedepends=(
 source=()
 
 pkgver() {
-    grep -oP 'project\(AppGrid VERSION \K[0-9]+\.[0-9]+\.[0-9]+' "$startdir/CMakeLists.txt"
+    sh "$startdir/scripts/version.sh" "$startdir"
 }
 
 build() {

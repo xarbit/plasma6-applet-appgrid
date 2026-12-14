@@ -75,6 +75,11 @@ echo "=== release v$VER on $BRANCH ==="
 # numerics; the tag carries the suffix instead.
 CMAKE_VER="${VER%%-*}"
 sed -i -E "s/project\(AppGrid VERSION [0-9.]+ /project(AppGrid VERSION $CMAKE_VER /" CMakeLists.txt
+# Read back the way every recipe reads it: a malformed line fails here.
+if [ "$(sh scripts/version.sh)" != "$CMAKE_VER" ]; then
+    echo "error: CMakeLists.txt now says '$(sh scripts/version.sh 2>&1)', not $CMAKE_VER" >&2
+    exit 1
+fi
 echo "  CMakeLists.txt    -> project(AppGrid VERSION $CMAKE_VER)"
 
 # --- 2. PKGBUILD: pkgver=X.Y.Z + reset pkgrel ---

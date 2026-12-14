@@ -15,10 +15,11 @@
 
 let
   # Derive the version from CMakeLists.txt so it always matches the
-  # checked-out source — no separate bump needed in this file.
+  # checked-out source — no separate bump needed in this file. The same
+  # X.Y.Z rule as scripts/version.sh, which Nix cannot run at evaluation.
   cmakeContents = builtins.readFile ../../CMakeLists.txt;
   versionMatch = builtins.match
-    ".*project\\(AppGrid VERSION ([0-9.]+).*"
+    ".*project\\(AppGrid VERSION ([0-9]+\\.[0-9]+\\.[0-9]+)[ )].*"
     cmakeContents;
   upstreamVersion = if versionMatch == null
     then throw "package.nix: could not parse VERSION from CMakeLists.txt"

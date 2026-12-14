@@ -58,7 +58,7 @@ sha256sums=('SKIP')
 pkgver() {
     cd "plasma6-applet-appgrid"
     local base
-    base=$(grep -oP 'project\(AppGrid VERSION \K[0-9.]+' CMakeLists.txt)
+    base=$(sh scripts/version.sh .)
     printf '%s.r%s.g%s' "$base" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
 }
 
