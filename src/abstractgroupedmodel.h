@@ -121,6 +121,13 @@ protected:
         return m_rows;
     }
 
+    /** The resolved name of the app favourite @p favoriteId; empty when it
+     *  resolves to nothing. */
+    [[nodiscard]] QString appName(const QString &favoriteId) const
+    {
+        return m_resolved.fields(favoriteId).name;
+    }
+
 private:
     [[nodiscard]] QStringList memberIcons(const QStringList &members) const;
     // The installed apps changed: resolve again.

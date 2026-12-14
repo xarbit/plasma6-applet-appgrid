@@ -5,6 +5,8 @@
 
 #include "favoritesgroupedmodel.h"
 
+#include <numeric>
+
 #include "appurl.h"
 
 #include <utility>
@@ -200,6 +202,10 @@ void FavoritesGroupedModel::ungroupFolder(const QString &folderId)
 
 bool FavoritesGroupedModel::moveEntry(int fromRow, int toRow)
 {
+    // Sorted by name, the order is the alphabet's: nothing to move.
+    if (m_sortAlphabetically) {
+        return false;
+    }
     if (m_session.active) {
         return false;
     }
@@ -228,6 +234,10 @@ bool FavoritesGroupedModel::moveEntry(int fromRow, int toRow)
 
 bool FavoritesGroupedModel::beginDrag(int row)
 {
+    // Sorted by name, the order is the alphabet's: nothing to move.
+    if (m_sortAlphabetically) {
+        return false;
+    }
     cancelDrag();
     if (row < 0 || row >= m_rowSources.size()) {
         return false;
@@ -424,9 +434,48 @@ void FavoritesGroupedModel::rebuildRows()
         Q_EMIT pathChanged();
     }
     QList<RowSource> sources;
-    const QList<Row> rows = buildRows(shown(), sources);
+    QList<Row> rows = buildRows(shown(), sources);
+    if (m_sortAlphabetically) {
+        // By name, folders and apps alike, sources kept beside their rows. The
+        // alphabetical favourites were the app model's rows, which hold only
+        // menu apps: a preferred:// favourite, an action or a document vanished
+        // there (review 2026-12-14, A1-GLM).
+        QList<int> order(rows.size());
+        std::iota(order.begin(), order.end(), 0);
+        const auto nameOf = [this, &rows](int i) {
+            const Row &row = rows.at(i);
+            const QString name = row.type == Folder ? row.name : appName(row.favoriteId);
+            return name.isEmpty() ? row.favoriteId : name;
+        };
+        std::stable_sort(order.begin(), order.end(), [&nameOf](int a, int b) {
+            return QString::localeAwareCompare(nameOf(a).toCaseFolded(), nameOf(b).toCaseFolded()) < 0;
+        });
+        QList<Row> sortedRows;
+        QList<RowSource> sortedSources;
+        for (const int i : std::as_const(order)) {
+            sortedRows.append(rows.at(i));
+            sortedSources.append(sources.at(i));
+        }
+        rows = std::move(sortedRows);
+        sources = std::move(sortedSources);
+    }
     m_rowSources = std::move(sources);
     setRows(rows);
+}
+
+bool FavoritesGroupedModel::sortAlphabetically() const
+{
+    return m_sortAlphabetically;
+}
+
+void FavoritesGroupedModel::setSortAlphabetically(bool enabled)
+{
+    if (m_sortAlphabetically == enabled) {
+        return;
+    }
+    m_sortAlphabetically = enabled;
+    rebuildRows();
+    Q_EMIT sortAlphabeticallyChanged();
 }
 
 FavoritesGroupedModel::Layout FavoritesGroupedModel::moved(const Layout &arrangement, int from, int to) const

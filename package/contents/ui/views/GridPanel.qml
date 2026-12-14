@@ -417,13 +417,23 @@ Item {
 
     // Favourites folders (issue #18). The C++ grouped model (shared by both
     // variants via the bridge) composes KAStats favourites with the folder layout.
-    // One model owns the favourites tab (alpha-sort off): the grouped model in
-    // both grouping states. Its groupingEnabled flag (bound below from
-    // favoriteFoldersEnabled) folds folders into tiles or expands them inline, so
-    // toggling grouping keeps a single layout and order (issue #200).
+    // One model owns the favourites tab: the grouped model in both grouping
+    // states. Its groupingEnabled flag (bound below from favoriteFoldersEnabled)
+    // folds folders into tiles or expands them inline, so toggling grouping
+    // keeps a single layout and order (issue #200); sortAlphabetically sorts
+    // its rows by name. Alpha-sort fell back to the flat appsModel, which holds
+    // menu apps only: a preferred:// favourite, an action or a document
+    // vanished (review 2026-12-14, A1-GLM).
     readonly property var favoritesGroupedModel: panel.plasmoidBridge
         ? panel.plasmoidBridge.favoritesGroupedModel : null
-    readonly property bool useFavoritesGrouped: favoritesGroupedModel && !config.sortFavoritesAlphabetically
+    readonly property bool useFavoritesGrouped: !!favoritesGroupedModel
+    Binding {
+        target: panel.favoritesGroupedModel
+        property: "sortAlphabetically"
+        value: config.sortFavoritesAlphabetically
+        when: panel.favoritesGroupedModel
+        restoreMode: Binding.RestoreNone
+    }
     Binding {
         target: panel.favoritesGroupedModel
         property: "groupingEnabled"

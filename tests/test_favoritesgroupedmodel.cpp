@@ -58,6 +58,7 @@ class TestFavoritesGroupedModel : public QObject
 
 private Q_SLOTS:
     void favouritesShowInLayoutOrderNewOnesAfter();
+    void sortedAlphabeticallyKeepsEveryFavourite();
     void unknownFavouritesShowEverything();
     void noFavouritesLeftShowsNone();
     void favouritesInBatchesNeverMoveAnything();
@@ -425,6 +426,25 @@ void TestFavoritesGroupedModel::modelContractHolds()
     m.setGroupingEnabled(false);
     m.setGroupingEnabled(true);
     m.ungroupFolder(sid("f1"));
+}
+
+// "Sort favourites alphabetically" sorts this model's rows (by name; an id
+// that resolves to no app by the id itself), keeping every kind of favourite,
+// and nothing moves while sorted (review 2026-12-14, A1-GLM).
+void TestFavoritesGroupedModel::sortedAlphabeticallyKeepsEveryFavourite()
+{
+    FavoritesGroupedModel m;
+    m.setFavorites({sid("c"), sid("preferred://browser"), sid("a")});
+    m.setSortAlphabetically(true);
+    QStringList order;
+    for (int r = 0; r < m.rowCount(); ++r) {
+        order.append(m.data(m.index(r, 0), AbstractGroupedModel::FavoriteIdRole).toString());
+    }
+    // Unresolved ids sort by the id: a, c, preferred://browser.
+    QCOMPARE(order, (QStringList{QStringLiteral("applications:a"), QStringLiteral("applications:c"), QStringLiteral("preferred://browser")}));
+    QVERIFY(!m.moveEntry(0, 1));
+    m.setSortAlphabetically(false);
+    QVERIFY(m.moveEntry(0, 1));
 }
 
 QTEST_GUILESS_MAIN(TestFavoritesGroupedModel)

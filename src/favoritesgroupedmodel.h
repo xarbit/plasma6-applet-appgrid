@@ -40,6 +40,9 @@ class FavoritesGroupedModel : public AbstractGroupedModel
     // The folders, in the order they show: for the "Add to Folder" menus.
     Q_PROPERTY(QVariantList favoriteFolders READ favoriteFolders NOTIFY foldersChanged)
     Q_PROPERTY(bool groupingEnabled READ groupingEnabled WRITE setGroupingEnabled NOTIFY groupingEnabledChanged)
+    // "Sort favourites alphabetically": the rows by name instead of the
+    // arrangement, which then cannot be changed by moving or dragging.
+    Q_PROPERTY(bool sortAlphabetically READ sortAlphabetically WRITE setSortAlphabetically NOTIFY sortAlphabeticallyChanged)
     // Drill-in-place navigation (issue #18): the visible rows are the top level
     // (folders + loose apps) or, inside a folder, that folder's members.
     Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY pathChanged)
@@ -97,6 +100,8 @@ public:
         return m_groupingEnabled;
     }
     void setGroupingEnabled(bool enabled);
+    [[nodiscard]] bool sortAlphabetically() const;
+    void setSortAlphabetically(bool enabled);
 
     // --- User edits (each edits the layout and emits layoutEdited once) ---
     /** A new folder of @p sids at the first one's place; returns its id. */
@@ -153,6 +158,7 @@ Q_SIGNALS:
     // for its name.
     void folderCreated(const QString &folderId);
     void groupingEnabledChanged();
+    void sortAlphabeticallyChanged();
     void draggingChanged();
 
 private:
@@ -194,6 +200,7 @@ private:
     QSet<QString> m_pending;
     QString m_openFolder;
     bool m_groupingEnabled = true;
+    bool m_sortAlphabetically = false;
     // Source of each row in the current rows.
     QList<RowSource> m_rowSources;
 
