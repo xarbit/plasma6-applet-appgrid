@@ -267,8 +267,7 @@ endif()
 
 # Every test in English whatever the machine's language: tests that compare a
 # text compare the source string, not an installed translation (review
-# 2026-12-13, E1). Modified, not set, so a test's own environment stays
-# (CMake 3.22+; an older CMake ignores the property).
+# 2026-12-13, E1). Modified, not set, so a test's own environment stays.
 get_property(_appgrid_tests DIRECTORY PROPERTY TESTS)
 set_property(TEST ${_appgrid_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION "LANGUAGE=set:en_US")
 # Name order follows the locale's collation (localeAwareCompare): the sort

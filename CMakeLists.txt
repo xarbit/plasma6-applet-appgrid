@@ -1,7 +1,9 @@
 # SPDX-FileCopyrightText: 2026 AppGrid Contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-cmake_minimum_required(VERSION 3.20)
+# 3.22: the tests set their environment with ENVIRONMENT_MODIFICATION
+# (tests/CMakeLists.txt). Any distro with Plasma 6.8 has a newer one.
+cmake_minimum_required(VERSION 3.22)
 project(AppGrid VERSION 2.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
