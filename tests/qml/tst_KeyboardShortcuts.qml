@@ -13,6 +13,7 @@ import QtTest
 TestCase {
     id: testCase
     name: "KeyboardShortcuts"
+    when: windowShown
 
     ListModel {
         id: groupedStub
@@ -43,10 +44,26 @@ TestCase {
         property var selection: ({ selectionCount: 0, virtualIndex: -1 })
     }
 
+    TextInput { id: field }
+
     function make(sorted) {
         var c = Qt.createComponent("../../package/contents/ui/controllers/KeyboardShortcuts.qml")
         verify(c.status === Component.Ready, "load error: " + c.errorString())
         return createTemporaryObject(c, testCase, { grid: grid, sortFavoritesAlphabetically: sorted })
+    }
+
+    // The reorder keys are window shortcuts: with the focus in the search
+    // field they must not move a favourite (Ctrl+Shift+Left selects a word
+    // there) - review 2026-12-14, E2-DS.
+    function test_reorderKeysNeedTheGridsFocus() {
+        var s = make(false)
+        grid.currentIndex = 1
+        field.forceActiveFocus()
+        for (const name of ["reorderRight", "reorderLeft"])
+            verify(!findChild(s, name).enabled, name + " off while the field has focus")
+        grid.forceActiveFocus()
+        for (const name of ["reorderRight", "reorderLeft"])
+            verify(findChild(s, name).enabled, name + " on while the grid has focus")
     }
 
     function init() {

@@ -43,6 +43,12 @@ Item {
                && !sortFavoritesAlphabetically
                && shortcuts.grid.currentIndex >= 0
 
+    // The reorder keys act on the grid only while it holds the focus, as the
+    // other shortcuts here do: they are window shortcuts, handled before the
+    // focused item, and Ctrl+Shift+Left/Right select a word in the search field
+    // (review 2026-12-14, E2-DS).
+    readonly property bool _keysReorder: _canReorder && shortcuts.grid.activeFocus
+
     function reorderTo(target) {
         if (!shortcuts._canReorder) return false
         if (target < 0 || target >= shortcuts.grid.count
@@ -54,24 +60,28 @@ Item {
     }
 
     Shortcut {
+        objectName: "reorderRight"
         sequence: "Ctrl+Shift+Right"
-        enabled: shortcuts._canReorder && shortcuts.grid.currentIndex < shortcuts.grid.count - 1
+        enabled: shortcuts._keysReorder && shortcuts.grid.currentIndex < shortcuts.grid.count - 1
         onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex + 1)
     }
     Shortcut {
+        objectName: "reorderLeft"
         sequence: "Ctrl+Shift+Left"
-        enabled: shortcuts._canReorder && shortcuts.grid.currentIndex > 0
+        enabled: shortcuts._keysReorder && shortcuts.grid.currentIndex > 0
         onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex - 1)
     }
     Shortcut {
+        objectName: "reorderDown"
         sequence: "Ctrl+Shift+Down"
-        enabled: shortcuts._canReorder
+        enabled: shortcuts._keysReorder
                  && shortcuts.grid.currentIndex + shortcuts.grid.effectiveColumns < shortcuts.grid.count
         onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex + shortcuts.grid.effectiveColumns)
     }
     Shortcut {
+        objectName: "reorderUp"
         sequence: "Ctrl+Shift+Up"
-        enabled: shortcuts._canReorder
+        enabled: shortcuts._keysReorder
                  && shortcuts.grid.currentIndex - shortcuts.grid.effectiveColumns >= 0
         onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex - shortcuts.grid.effectiveColumns)
     }
