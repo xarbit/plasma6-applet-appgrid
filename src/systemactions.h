@@ -8,6 +8,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QStringList>
+#include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
 
@@ -70,6 +71,9 @@ public:
      *  fails - not Qt.openUrlExternally's silent failure (review 2026-12-13,
      *  F11-GLM). */
     Q_INVOKABLE void openFile(const QString &path);
+    /** Open the web page @p url in the user's browser, the same way. Only
+     *  http(s): any other scheme is refused. */
+    Q_INVOKABLE void openWebPage(const QUrl &url);
 
     /** System and environment info for bug reports. @p variant labels the
      *  form factor (Center, Panel or Standalone). */

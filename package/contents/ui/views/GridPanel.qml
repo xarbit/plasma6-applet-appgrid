@@ -735,6 +735,7 @@ Item {
             queryText: searchBar.text
             resultsActive: panel.showSearchResults && !panel.isPrefixMode
             iconSize: panel.gridIconSize
+            systemActions: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
         }
 
         // The body: one view at a time fills it (a prefix mode's, the search

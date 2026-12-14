@@ -256,6 +256,13 @@ void SystemActions::openFile(const QString &path)
     }
 }
 
+void SystemActions::openWebPage(const QUrl &url)
+{
+    if (url.scheme() == QLatin1String("https") || url.scheme() == QLatin1String("http")) {
+        AppLauncher::open(url);
+    }
+}
+
 void SystemActions::requestDirectoryListing(const QString &path)
 {
     if (m_listJob) {

@@ -21,6 +21,9 @@ PlasmaComponents.ItemDelegate {
     property string queryText: ""
     property bool resultsActive: false
     property real iconSize: Kirigami.Units.iconSizes.large
+    // Opens the page through KIO, as every other open (review 2026-12-14,
+    // F25-GLM).
+    property var systemActions: null
 
     // A clickable row: named for a screen reader, its text being custom
     // content (review 2026-12-13, F29-GLM).
@@ -31,7 +34,7 @@ PlasmaComponents.ItemDelegate {
     rightPadding: Kirigami.Units.largeSpacing
     visible: root.resultsActive && Number(root.queryText.trim()) === 6 * 7
     implicitHeight: Math.max(root.iconSize, _answerRow.implicitHeight) + Kirigami.Units.smallSpacing * 2
-    onClicked: Qt.openUrlExternally("https://en.wikipedia.org/wiki/Phrases_from_The_Hitchhiker%27s_Guide_to_the_Galaxy")
+    onClicked: if (root.systemActions) root.systemActions.openWebPage("https://en.wikipedia.org/wiki/Phrases_from_The_Hitchhiker%27s_Guide_to_the_Galaxy")
 
     contentItem: RowLayout {
         id: _answerRow
