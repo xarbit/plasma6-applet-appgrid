@@ -119,11 +119,18 @@ void TestAppGridStandalone::aStaleDaemonHandsTheRequestOver()
     standalone.ConfigureFor(QStringLiteral("3"));
     QCOMPARE(launched.last(), (QStringList{QStringLiteral("--configure"), QStringLiteral("--plasmoid-id=3"), QStringLiteral("--replace")}));
 
+    // Show too (review 2026-12-14 second round, D1-GLM): it opened the old
+    // build's window.
+    QSignalSpy show(&standalone, &AppGridStandalone::showRequested);
+    standalone.Show();
+    QCOMPARE(launched.last(), (QStringList{QStringLiteral("--plasmoid-id="), QStringLiteral("--replace")}));
+    QCOMPARE(show.count(), 0);
+
     stale = false;
     standalone.ToggleFor(QStringLiteral("8"));
-    QCOMPARE(launched.size(), 3);
+    QCOMPARE(launched.size(), 4);
     QCOMPARE(toggle.count(), 1);
-    QCOMPARE(quit.count(), 3);
+    QCOMPARE(quit.count(), 4);
 }
 
 void TestAppGridStandalone::methodsEmitSignals_data()

@@ -95,6 +95,11 @@ void AppGridStandalone::request(std::function<void()> emitIt)
 
 void AppGridStandalone::Show()
 {
+    // Stale, it would show the old build's window (review 2026-12-14 second
+    // round, D1-GLM). Hide needs no hand-over: hiding the old window is fine.
+    if (handedOver(StandaloneClient::ownerLaunchArgs(QString(), {}))) {
+        return;
+    }
     request([this] {
         Q_EMIT showRequested();
     });
