@@ -79,6 +79,33 @@ TestCase {
         menu.close()
     }
 
+    QtObject {
+        id: activitiesStub
+        property var links: []
+        property var written: null
+        function activities() { return ["act1", "act2"] }
+        function isFavorite(id) { return true }
+        function linkedActivitiesFor(id) { return links }
+        function setLinkedActivities(id, ids) { written = ids }
+    }
+
+    // An activity row toggles against the links as they are when it is
+    // picked: pinned to act2 since the menu opened, picking act1 keeps act2
+    // (review 2026-12-14, F22-DS).
+    function test_anActivityRowTogglesTheLiveLinks() {
+        managerStub.sharedFavoritesModel = activitiesStub
+        managerStub.favouriteSids = ["a"]
+        var menu = createTemporaryObject(menuComponent, testCase, { enableActivities: true })
+        activitiesStub.links = []
+        menu.showForApp("a", "", [])
+        activitiesStub.links = ["act2"] // another launcher pinned it meanwhile
+        menu.run("activity", "act1")
+        compare(activitiesStub.written.slice().sort().join(","), "act1,act2")
+        menu.close()
+        managerStub.sharedFavoritesModel = null
+        managerStub.favouriteSids = []
+    }
+
     // Right-clicking a selected app among several opens the selection menu.
     function test_selectionMenu() {
         var menu = createTemporaryObject(menuComponent, testCase)

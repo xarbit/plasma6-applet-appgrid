@@ -195,9 +195,18 @@ Item {
                 appsModel.hideByStorageId(sid)
             break
         case "allActivities": _setActivities([]); break
-        case "activity":
-            _setActivities(MenuEntries.toggledActivities(c.linkedActivities, c.isFavorite, arg))
+        case "activity": {
+            // Toggle against the links as they are now, not as they were when
+            // the menu opened: another launcher (or an earlier pick) may have
+            // changed them, and the whole set is written back (review
+            // 2026-12-14, F22-DS).
+            const prefixed = FavoriteId.toPrefixed(c.storageId)
+            const live = sharedFavoritesModel
+            const linked = live ? live.linkedActivitiesFor(prefixed) : c.linkedActivities
+            const isFavorite = live ? live.isFavorite(prefixed) : c.isFavorite
+            _setActivities(MenuEntries.toggledActivities(linked, isFavorite, arg))
             break
+        }
         case "addToFolder":
         case "newFolder": {
             const members = c.kind === "selection" ? c.sids : [sid]
