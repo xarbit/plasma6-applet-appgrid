@@ -369,27 +369,25 @@ Kirigami.FormLayout {
 
     QQC2.ComboBox {
         id: terminalShell
+        objectName: "terminalShell"
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Terminal shell:")
         Layout.fillWidth: true
         Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-        model: {
-            var shells = root.availableShells || []
-            return [i18nd("dev.xarbit.appgrid", "Default (/bin/sh)")].concat(shells)
+        // The installed shells, and the stored one if it is not among them
+        // (set by hand, or uninstalled): the box showed "Default" for it
+        // while the launcher used it (review 2026-12-14 second round, F16-DS).
+        readonly property var shells: {
+            const installed = root.availableShells || []
+            const stored = root.configuration.terminalShell
+            return stored && installed.indexOf(stored) < 0 ? installed.concat([stored]) : installed
         }
+        model: [i18nd("dev.xarbit.appgrid", "Default (/bin/sh)")].concat(shells)
         currentIndex: {
             void root.revision // re-read trigger
-            if (!root.configuration.terminalShell) return 0
-            var shells = root.availableShells || []
-            var idx = shells.indexOf(root.configuration.terminalShell)
-            return idx >= 0 ? idx + 1 : 0
+            return shells.indexOf(root.configuration.terminalShell) + 1
         }
         onActivated: function(index) {
-            if (index === 0) {
-                root.configuration.terminalShell = ""
-            } else {
-                const shells = root.availableShells || []
-                root.configuration.terminalShell = shells[index - 1] || ""
-            }
+            root.configuration.terminalShell = index === 0 ? "" : shells[index - 1] || ""
         }
     }
 

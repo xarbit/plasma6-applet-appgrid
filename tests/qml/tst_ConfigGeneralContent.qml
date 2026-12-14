@@ -144,4 +144,18 @@ TestCase {
         configStub.startTab = 0
         configStub.startCategory = ""
     }
+
+    // A stored shell the system does not list is shown, not "Default"
+    // (review 2026-12-14 second round, F16-DS).
+    function test_anUnlistedShellIsShown() {
+        configStub.terminalShell = "/opt/fish/bin/fish"
+        const page = createTemporaryObject(pageComponent, testCase, { availableShells: ["/bin/bash"] })
+        const box = findChild(page, "terminalShell")
+        verify(box)
+        compare(box.currentText, "/opt/fish/bin/fish")
+        configStub.terminalShell = "/bin/bash"
+        compare(box.currentText, "/bin/bash")
+        configStub.terminalShell = ""
+        compare(box.currentIndex, 0)
+    }
 }
