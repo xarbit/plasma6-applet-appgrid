@@ -153,8 +153,14 @@ int main(int argc, char *argv[])
     // quit through the event loop, so aboutToQuit and the destructors flush
     // the settings and launch state a debounce still holds (review
     // 2026-12-13, D5-GLM): a signal's default action dropped them.
-    const auto quitCleanly = [&app, &quitGuard]() {
+    // A quit asked before app.exec() - in the start-up processEvents() below,
+    // during a slow login - was lost: quit() does nothing while no event loop
+    // runs, and systemd waited out its stop timeout (review 2026-12-14 second
+    // round, D1-MI). It is remembered and asked again as the loop starts.
+    bool quitAsked = false;
+    const auto quitCleanly = [&app, &quitGuard, &quitAsked]() {
         quitGuard.allowQuit = true;
+        quitAsked = true;
         app.quit();
     };
     QObject::connect(&standalone, &AppGridStandalone::quitRequested, &app, quitCleanly);
@@ -275,5 +281,9 @@ int main(int argc, char *argv[])
         standalone.ConfigureFor(plasmoidId);
     }
 
+    if (quitAsked) {
+        // Through the loop, not a return here: aboutToQuit saves the settings.
+        QMetaObject::invokeMethod(&app, &QCoreApplication::quit, Qt::QueuedConnection);
+    }
     return app.exec();
 }

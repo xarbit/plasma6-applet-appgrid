@@ -112,6 +112,9 @@ if(DBUS_RUN_SESSION)
     # service the bus activated (kactivitymanagerd on the user's real
     # favourites database, otherwise) is stopped afterwards.
     add_test(NAME test_standalone_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standalone>)
+    # The daemon itself, stopped while it starts up.
+    add_test(NAME daemon_quits_at_start COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-quits-at-start.sh $<TARGET_FILE:appgrid>)
+    set_tests_properties(daemon_quits_at_start PROPERTIES TIMEOUT 60)
     add_test(NAME test_plasmoidbus_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_plasmoidbus>)
 endif()
 
