@@ -29,6 +29,10 @@
 
 namespace
 {
+// How long the app list may take to load: KSycoca builds its database in the
+// test's throwaway home first, which a busy CI runner takes seconds over.
+constexpr int kAppListLoadsMs = 30000;
+
 QString configFile(const QString &name)
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QLatin1Char('/') + name;
@@ -212,7 +216,9 @@ private Q_SLOTS:
         // Once the app list is in, the dates' list is [NewApps][FirstSeen]
         // (review 2026-12-14, A3-DS). x.desktop is not installed here, so
         // it drops out; the apps the baseline lacks come in as new.
-        QTRY_VERIFY(!KConfig(staterc(), KConfig::SimpleConfig).group(QStringLiteral("NewApps")).hasKey("firstSeen"));
+        // The app list loads asynchronously, after KSycoca has built its
+        // database in this throwaway home: seconds on a slow CI runner.
+        QTRY_VERIFY_WITH_TIMEOUT(!KConfig(staterc(), KConfig::SimpleConfig).group(QStringLiteral("NewApps")).hasKey("firstSeen"), kAppListLoadsMs);
         const KConfig migrated(staterc(), KConfig::SimpleConfig);
         const KConfigGroup dates = migrated.group(QStringLiteral("NewApps")).group(QStringLiteral("FirstSeen"));
         QVERIFY(!dates.keyList().isEmpty());
@@ -270,7 +276,13 @@ private Q_SLOTS:
             general(appletrc).writeEntry("hiddenApps", QStringList{QStringLiteral("other.desktop")});
             general(appletrc).writeEntry("gridColumns", 9);
             appletHandsOver(general(appletrc));
-            QTest::qWait(1000); // the app list loads, the watchers fire
+            // The app list loads (KSycoca builds its database first: seconds
+            // on a slow CI runner) and the tracker writes it; then the
+            // watchers fire.
+            QTRY_VERIFY_WITH_TIMEOUT(
+                !KConfig(staterc(), KConfig::SimpleConfig).group(QStringLiteral("NewApps")).readEntry("installedApps", QStringList()).isEmpty(),
+                kAppListLoadsMs);
+            QTest::qWait(1000);
 
             const LaunchStateStore *store = controller.launchState();
             QCOMPARE(store->hiddenApps(), QStringList{QStringLiteral("h.desktop")});
