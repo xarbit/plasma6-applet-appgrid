@@ -51,6 +51,16 @@ TestCase {
         compare(selectSpy.count, 0)
     }
 
+    // Leaving the bar inside the wheel's grace window ends the scroll state
+    // too (review 2026-12-14, E4-DS).
+    function test_leavingEndsTheWheel() {
+        var h = make()
+        h.wheel()
+        verify(h.wheelScrolling)
+        h.crossBar(false)
+        verify(!h.wheelScrolling)
+    }
+
     function test_wheelSettlesOnTheTabUnderThePointer() {
         var h = make()
         h.wheel()

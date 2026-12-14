@@ -80,6 +80,10 @@ QtObject {
             _activation.clear()
             _dwellTimer.stop()
             _settleTimer.stop()
+            // The settle timer is what clears it: stopped here, it stayed set
+            // after a pointer left inside the grace window (review 2026-12-14,
+            // E4-DS).
+            wheelScrolling = false
         }
     }
 
