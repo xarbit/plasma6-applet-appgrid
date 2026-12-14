@@ -90,4 +90,17 @@ TestCase {
         seq.release(0, cell, 60, 40).commit()
         tryCompare(tile, "scale", 1, 2000)
     }
+
+    // "Show tooltips" off: no tooltip on a folder tile either, as on an app
+    // tile (review 2026-12-14 second round, F23-DS).
+    function test_noTooltipWithTooltipsOff() {
+        const cell = make(0)
+        cell.hideLabel = true
+        mouseMove(cell, cell.width / 2, cell.height / 2)
+        tryVerify(() => cell.hovered)
+        verify(cell.toolTipShown, "labels hidden: the name shows on hover")
+        look.showTooltips = false
+        verify(!cell.toolTipShown, "tooltips off: none")
+        look.showTooltips = true
+    }
 }

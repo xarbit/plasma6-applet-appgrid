@@ -43,8 +43,10 @@ GridCell {
     // Read out like an app tile: a button named after the folder.
     accessibleName: i18ndc("dev.xarbit.appgrid", "@info accessible name of a favourites folder tile; %1 is the folder name", "Folder %1", root.folderName)
     // With the labels hidden, the name on hover - as an app tile's tooltip
-    // does (review 2026-12-13, F30-GLM). The user's own text: shown as typed.
-    toolTipShown: root.hideLabel && root.hovered && root.folderName.length > 0
+    // does (review 2026-12-13, F30-GLM), and like it only with tooltips on
+    // (review 2026-12-14 second round, F23-DS). The user's own text: shown
+    // as typed.
+    toolTipShown: root.cellStyle.showTooltips && root.hideLabel && root.hovered && root.folderName.length > 0
     toolTipText: RichText.plainAsRich(root.folderName)
 
     onActivated: root.clicked()
