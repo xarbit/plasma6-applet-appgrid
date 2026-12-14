@@ -73,6 +73,7 @@ private Q_SLOTS:
     void dragInsideAFolderReordersMembers();
     void storedLayoutArrivingMidDragWaits();
     void addToFolderShowsANonFavouriteAtOnce();
+    void aFavouriteThatNeverArrivesLeavesTheFolder();
     void folderEditsKeepTheirPlaces();
     void groupingOffFoldsOutAndMembersDoNotMove();
     void enterFolderGoBackAndAVanishedFolder();
@@ -308,6 +309,21 @@ void TestFavoritesGroupedModel::addToFolderShowsANonFavouriteAtOnce()
     m.setFavorites({sid("a")});
     m.addToFolder(sid("f1"), sid("n")); // the UI favourites it in the same step
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("a"), sid("n")}));
+}
+
+// The add to KActivities failed (kactivitymanagerd could not write, QA7):
+// the app never becomes a favourite. Shown while it is on its way, it does
+// not stay in the folder for good (review 2026-12-14 second round, C8-GLM).
+void TestFavoritesGroupedModel::aFavouriteThatNeverArrivesLeavesTheFolder()
+{
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{folder("f1", {sid("a")})}, {fold("f1")}});
+    m.setFavorites({sid("a")});
+    m.addToFolder(sid("f1"), sid("n"));
+    m.addToFolder(sid("f1"), sid("m"));
+    QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("a"), sid("n"), sid("m")}));
+    m.setFavorites({sid("a"), sid("m")}); // m arrived, n did not
+    QTRY_COMPARE_WITH_TIMEOUT(m.folderMembers(sid("f1")), (QStringList{sid("a"), sid("m")}), 8000);
 }
 
 void TestFavoritesGroupedModel::folderEditsKeepTheirPlaces()

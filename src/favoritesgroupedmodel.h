@@ -9,6 +9,7 @@
 #include "favoritesfolderlogic.h"
 
 #include <QSet>
+#include <QTimer>
 #include <QVariantList>
 
 /**
@@ -208,8 +209,12 @@ private:
     // Whether setFavorites() has been called: before, nothing is known.
     bool m_favoritesKnown = false;
     QSet<QString> m_favoriteSet;
-    // Added through AppGrid, not yet listed by KActivities.
+    // Added through AppGrid, not yet listed by KActivities. An add that never
+    // arrives (KActivities could not write) expires (review 2026-12-14
+    // second round, C8-GLM).
     QSet<QString> m_pending;
+    QTimer m_pendingExpiry;
+    void markPending(const QString &sid);
     QSet<QString> m_hidden;
     QString m_openFolder;
     bool m_groupingEnabled = true;

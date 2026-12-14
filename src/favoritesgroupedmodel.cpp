@@ -14,9 +14,30 @@
 
 using namespace FavoritesFolderLogic;
 
+namespace
+{
+// How long an add waits to be listed by KActivities: it lands well within a
+// second when the write works.
+constexpr int kPendingExpiryMs = 5000;
+}
+
 FavoritesGroupedModel::FavoritesGroupedModel(QObject *parent)
     : AbstractGroupedModel(parent)
 {
+    m_pendingExpiry.setSingleShot(true);
+    m_pendingExpiry.setInterval(kPendingExpiryMs);
+    connect(&m_pendingExpiry, &QTimer::timeout, this, [this] {
+        if (!m_pending.isEmpty()) {
+            m_pending.clear();
+            rebuildRows();
+        }
+    });
+}
+
+void FavoritesGroupedModel::markPending(const QString &sid)
+{
+    m_pending.insert(sid);
+    m_pendingExpiry.start();
 }
 
 // --- Inputs ---
@@ -158,7 +179,7 @@ QString FavoritesGroupedModel::createFolderFromMembers(const QStringList &sids, 
 {
     for (const QString &sid : sids) {
         if (!sid.isEmpty() && m_favoritesKnown && !m_favoriteSet.contains(sid)) {
-            m_pending.insert(sid);
+            markPending(sid);
         }
     }
     const QString id = newFolderId();
@@ -189,7 +210,7 @@ void FavoritesGroupedModel::addToFolder(const QString &folderId, const QString &
         return;
     }
     if (m_favoritesKnown && !m_favoriteSet.contains(sid)) {
-        m_pending.insert(sid);
+        markPending(sid);
     }
     edit(FavoritesFolderLogic::addToFolder(seen(), folderId, sid));
 }
@@ -331,7 +352,7 @@ void FavoritesGroupedModel::commitDrag()
     }
     const Session session = std::exchange(m_session, Session{});
     if (session.isNew && m_favoritesKnown && !m_favoriteSet.contains(session.sid)) {
-        m_pending.insert(session.sid);
+        markPending(session.sid);
     }
     Q_EMIT draggingChanged();
     edit(session.preview);
