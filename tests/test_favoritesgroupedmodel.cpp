@@ -80,6 +80,7 @@ private Q_SLOTS:
     void folderRowsListShownMembersOnly();
     void folderOfMemberReadsTheLayout();
     void aMemberThatIsNoFavouriteIsInNoFolder();
+    void aNewFolderFromInsideAFolderShowsAtTheTop();
     void favoriteFoldersPropertyFollowsTheGrid();
     void modelContractHolds();
 };
@@ -411,6 +412,32 @@ void TestFavoritesGroupedModel::aMemberThatIsNoFavouriteIsInNoFolder()
     m.setFavorites({sid("a"), sid("b")});
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("b")}));
     QCOMPARE(m.folderOfMember(sid("b")), sid("f1"));
+}
+
+void TestFavoritesGroupedModel::aNewFolderFromInsideAFolderShowsAtTheTop()
+{
+    // QA 2026-12-14, QA3: folders do not nest. "New Folder" on a member of
+    // the open folder makes a top-level folder of it - and the grid goes to
+    // the top level to show it, instead of staying in the folder the member
+    // silently left.
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{folder("f1", {sid("a"), sid("b")})}, {fold("f1")}});
+    m.setFavorites({sid("a"), sid("b")});
+    m.enterFolder(sid("f1"));
+    QSignalSpy path(&m, &FavoritesGroupedModel::pathChanged);
+    QSignalSpy created(&m, &FavoritesGroupedModel::folderCreated);
+    const QString id = m.createFolderFromMembers({sid("b")}, sid("New"));
+    QVERIFY(!m.canGoBack());
+    QCOMPARE(m.currentPath(), QString());
+    QCOMPARE(path.count(), 1);
+    QCOMPARE(created.count(), 1);
+    QCOMPARE(rows(m), (QStringList{sid("[f1]"), QLatin1Char('[') + id + QLatin1Char(']')}));
+    QCOMPARE(m.folderOfMember(sid("b")), id);
+
+    // From the top level nothing moves.
+    path.clear();
+    m.createFolderFromMembers({sid("a")}, sid("Other"));
+    QCOMPARE(path.count(), 0);
 }
 
 void TestFavoritesGroupedModel::favoriteFoldersPropertyFollowsTheGrid()

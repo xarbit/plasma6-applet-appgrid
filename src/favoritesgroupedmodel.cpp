@@ -150,7 +150,18 @@ QString FavoritesGroupedModel::createFolderFromMembers(const QStringList &sids, 
         }
     }
     const QString id = newFolderId();
+    // Folders do not nest: a new folder is a top-level one, even made from
+    // inside a folder ("Add to Folder > New Folder" on a member). Show the
+    // level it is on, or it was made out of sight - the member just left the
+    // open folder (QA 2026-12-14, QA3).
+    const bool leaveFolder = !m_openFolder.isEmpty();
+    if (leaveFolder) {
+        m_openFolder.clear();
+    }
     edit(createFolder(seen(), id, sids, name));
+    if (leaveFolder) {
+        Q_EMIT pathChanged();
+    }
     Q_EMIT folderCreated(id);
     return id;
 }
