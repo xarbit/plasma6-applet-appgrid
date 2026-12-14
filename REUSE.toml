@@ -13,7 +13,7 @@ SPDX-License-Identifier = "GPL-2.0-or-later"
 # Project icons and screenshots — released into the public domain so
 # distros and Flatpak metadata can redistribute freely.
 [[annotations]]
-path = ["images/**", "dev.xarbit.appgrid.svg", "package/contents/icons/**"]
+path = ["images/**", "dev.xarbit.appgrid.svg", "icons/**", "package/contents/icons/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "AppGrid Contributors"
 SPDX-License-Identifier = "CC0-1.0"
