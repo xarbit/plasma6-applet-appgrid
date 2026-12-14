@@ -138,15 +138,20 @@ function selectionMenu(s, t) {
     if (s.favoriteCount > 0)
         rows.push(action("removeFavorites", i18ndp(domain, "Remove %1 from Favorites", "Remove %1 from Favorites", s.favoriteCount),
                          "bookmark-remove", { enabled: !s.favoritesLocked }))
-    if (s.canPin)
-        rows.push(action("pin", i18ndp(domain, "Pin %1 to Task Manager", "Pin %1 to Task Manager", s.count), "pin"))
-    if (s.canAddToDesktop)
-        rows.push(action("addToDesktop", i18ndp(domain, "Add %1 to Desktop", "Add %1 to Desktop", s.count), "desktop"))
+    // Pin, Add to Desktop and Copy Paths act on the selected apps that have a
+    // .desktop file, so they count those - "Pin 3" pinned 2 when a selected
+    // favourite had none (review 2026-12-14, F23-DS).
+    const files = s.fileCount === undefined ? s.count : s.fileCount
+    if (s.canPin && files > 0)
+        rows.push(action("pin", i18ndp(domain, "Pin %1 to Task Manager", "Pin %1 to Task Manager", files), "pin"))
+    if (s.canAddToDesktop && files > 0)
+        rows.push(action("addToDesktop", i18ndp(domain, "Add %1 to Desktop", "Add %1 to Desktop", files), "desktop"))
     rows.push(action("launch", i18ndp(domain, "Launch %1 application", "Launch %1 applications", s.count), "system-run"))
     if (s.canAddToFolder)
         rows.push(folderTarget({ folders: s.folders, currentFolderId: "" }, t))
     rows.push(separator())
-    rows.push(action("copyPaths", i18ndp(domain, "Copy %1 path", "Copy %1 paths", s.count), "edit-copy"))
+    if (files > 0)
+        rows.push(action("copyPaths", i18ndp(domain, "Copy %1 path", "Copy %1 paths", files), "edit-copy"))
     rows.push(action("hide", i18ndp(domain, "Hide %1 application", "Hide %1 applications", s.count), "view-hidden"))
     rows.push(separator())
     rows.push(action("selection", i18nd(domain, "Remove from Selection"), "edit-select-none"))

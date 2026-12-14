@@ -117,6 +117,14 @@ TestCase {
         compare(rows[3].text, "Launch 3 applications")
         compare(shape(MenuEntries.selectionMenu(Object.assign({}, base, { favoriteCount: 3, canPin: false, canAddToFolder: false }), t)),
                 "removeFavorites launch --- copyPaths hide --- selection")
+        // The file rows count the apps with a .desktop file, and leave when
+        // there is none (review 2026-12-14, F23-DS).
+        const files = MenuEntries.selectionMenu(Object.assign({}, base, { fileCount: 2, canAddToDesktop: true }), t)
+        compare(files.find(r => r.id === "pin").text, "Pin 2 to Task Manager")
+        compare(files.find(r => r.id === "addToDesktop").text, "Add 2 to Desktop")
+        compare(files.find(r => r.id === "copyPaths").text, "Copy 2 paths")
+        compare(shape(MenuEntries.selectionMenu(Object.assign({}, base, { fileCount: 0, canAddToFolder: false }), t)),
+                "addFavorites removeFavorites launch --- hide --- selection")
     }
 
     function test_folderMenus() {

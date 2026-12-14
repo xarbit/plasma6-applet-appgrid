@@ -85,7 +85,8 @@ TestCase {
         managerStub.favouriteSids = ["b"]
         menu.showForApp("a", "", ["a", "b", "c"])
         compare(menu.context.kind, "selection")
-        compare(ids(menu.entries), "addFavorites removeFavorites launch [Add to Folder] --- copyPaths hide --- selection")
+        // The stub's apps have no .desktop file: nothing to copy a path of.
+        compare(ids(menu.entries), "addFavorites removeFavorites launch [Add to Folder] --- hide --- selection")
         menu.close()
         managerStub.favouriteSids = []
     }

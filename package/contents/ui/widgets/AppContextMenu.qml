@@ -124,6 +124,7 @@ Item {
         context = { kind: "selection", storageId: storageId, sids: sids }
         menu.popup(MenuEntries.selectionMenu({
             count: sids.length,
+            fileCount: _desktopFiles(context).length,
             favoriteCount: favoriteCount,
             favoritesLocked: _favsLocked,
             canPin: launcherActions.canPinToTaskManager(),
