@@ -67,6 +67,7 @@ void PlasmoidClient::setButtonTargetId(const QString &plasmoidId)
         return;
     }
     m_buttonTargetPath = path;
+    m_buttonTargetId = path.isEmpty() ? QString() : plasmoidId;
     // The last target's appearance is not this one's; the next request fills
     // it in.
     m_buttonAppearance.clear();
@@ -86,6 +87,11 @@ bool PlasmoidClient::canConfigureButton() const
 bool PlasmoidClient::buttonTargetIsPanel() const
 {
     return m_buttonTargetIsPanel;
+}
+
+QString PlasmoidClient::buttonTargetId() const
+{
+    return m_buttonTargetId;
 }
 
 QString PlasmoidClient::appletPlugin(const KConfig &appletsrc, const QString &appletId)
@@ -131,6 +137,11 @@ void PlasmoidClient::requestButtonAppearance()
         }
         call->deleteLater();
     });
+}
+
+QString PlasmoidClient::shortcutText(const QKeySequence &shortcut)
+{
+    return shortcut.toString(QKeySequence::PortableText);
 }
 
 void PlasmoidClient::setButtonAppearance(const QVariantMap &values)

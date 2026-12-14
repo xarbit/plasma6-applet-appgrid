@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <QKeySequence>
 #include <QObject>
 #include <QVariantMap>
 
@@ -27,6 +28,9 @@ class PlasmoidClient : public QObject
      *  launcher window's columns, rows, screen, vertical position and compact
      *  mode. */
     Q_PROPERTY(bool buttonTargetIsPanel READ buttonTargetIsPanel NOTIFY buttonTargetChanged)
+    /** The applet id of the widget the settings were opened from; empty for
+     *  none (the launcher's own settings action, a terminal). */
+    Q_PROPERTY(QString buttonTargetId READ buttonTargetId NOTIFY buttonTargetChanged)
 
 public:
     explicit PlasmoidClient(QObject *parent = nullptr);
@@ -48,6 +52,7 @@ public:
      *  a plasmoid that is still on the bus. */
     [[nodiscard]] Q_INVOKABLE bool canConfigureButton() const;
     [[nodiscard]] bool buttonTargetIsPanel() const;
+    [[nodiscard]] QString buttonTargetId() const;
     /** The plugin id of applet @p appletId in the shell layout @p appletsrc;
      *  empty when no containment holds it. */
     [[nodiscard]] static QString appletPlugin(const KConfig &appletsrc, const QString &appletId);
@@ -56,6 +61,9 @@ public:
     [[nodiscard]] Q_INVOKABLE QVariantMap buttonAppearance() const;
     /** Fetch the button appearance; buttonAppearanceChanged() follows. */
     Q_INVOKABLE void requestButtonAppearance();
+    /** @p shortcut as the plasmoid takes it (portable text): QML would turn
+     *  a key sequence into the translated text ("Strg+…"). */
+    [[nodiscard]] Q_INVOKABLE static QString shortcutText(const QKeySequence &shortcut);
     /** Apply a new button appearance on the plasmoid. */
     Q_INVOKABLE void setButtonAppearance(const QVariantMap &values);
 
@@ -76,4 +84,5 @@ private:
     QString m_buttonTargetPath;
     QVariantMap m_buttonAppearance;
     bool m_buttonTargetIsPanel = false;
+    QString m_buttonTargetId;
 };

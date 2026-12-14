@@ -35,14 +35,21 @@ inline QStringList buttonKeys()
     return {QStringLiteral("icon"), QStringLiteral("useCustomButtonImage"), QStringLiteral("customButtonImage"), QStringLiteral("menuLabel")};
 }
 
-/** What of @p values may become a panel button: the button keys only, each
- *  of its type (a flag for useCustomButtonImage, text for the rest). The map
- *  comes over the session bus from any process of the user, and goes into
- *  plasmashell's config (review 2026-12-13, D14-DS). */
+/** The widget's activation shortcut, edited with its panel button: Plasma
+ *  keeps it as the applet's globalShortcut (portable text), not in its config. */
+inline QString shortcutKey()
+{
+    return QStringLiteral("globalShortcut");
+}
+
+/** What of @p values may become a panel button: the button keys and the
+ *  shortcut only, each of its type (a flag for useCustomButtonImage, text for
+ *  the rest). The map comes over the session bus from any process of the
+ *  user, and goes into plasmashell's config (review 2026-12-13, D14-DS). */
 inline QVariantMap acceptedButtonAppearance(const QVariantMap &values)
 {
     QVariantMap accepted;
-    const QStringList keys = buttonKeys();
+    const QStringList keys = buttonKeys() << shortcutKey();
     for (auto it = values.cbegin(); it != values.cend(); ++it) {
         if (!keys.contains(it.key())) {
             continue;

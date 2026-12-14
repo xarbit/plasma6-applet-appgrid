@@ -19,6 +19,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
+import org.kde.kquickcontrols as KQuickControls
 import dev.xarbit.appgrid.models
 
 Kirigami.FormLayout {
@@ -41,6 +42,9 @@ Kirigami.FormLayout {
     // `configuration` for the applet KCM). Shown only when a button exists (#191).
     property bool showButtonAppearance: true
     property var buttonConfiguration: configuration
+    // (keySequence) -> its portable text, for the widget's shortcut; null: no
+    // shortcut row.
+    property var shortcutText: null
     // The settings only the launcher window honours (its grid's columns and
     // rows, the screen it opens on, its vertical position); off when a Panel
     // widget opened the settings, whose popup Plasma sizes and places.
@@ -66,6 +70,25 @@ Kirigami.FormLayout {
         configuration: root.buttonConfiguration
         formFactor: root.formFactor
         revision: root.revision
+    }
+
+    // The widget's own shortcut (Plasma's "Keyboard Shortcuts" page, which
+    // "Configure AppGrid…" no longer opens). Meta alone is allowed, as there.
+    KQuickControls.KeySequenceItem {
+        id: widgetShortcut
+        objectName: "widgetShortcut"
+        visible: root.showButtonAppearance && root.shortcutText !== null
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Shortcut:")
+        patterns: KQuickControls.ShortcutPattern.Modifier | KQuickControls.ShortcutPattern.ModifierAndKey
+        onKeySequenceModified: root.buttonConfiguration.globalShortcut = root.shortcutText(keySequence)
+        // Set, not bound: its clear button assigns keySequence, which would
+        // end a binding - a Reset or Cancel after that would show nothing.
+        function load() { keySequence = root.buttonConfiguration.globalShortcut || "" }
+        Component.onCompleted: load()
+        Connections {
+            target: root
+            function onRevisionChanged() { widgetShortcut.load() }
+        }
     }
 
     Item {

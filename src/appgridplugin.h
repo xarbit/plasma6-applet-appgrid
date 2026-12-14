@@ -97,9 +97,11 @@ protected:
     bool m_useNativeActivation = false;
 
 private:
-    // Export this applet on the session bus (center variant) so the standalone
-    // daemon can delegate the in-process Task Manager pin to it.
+    // Export this applet on the session bus so the standalone daemon can
+    // delegate the in-process Task Manager pin to it and edit its button.
     void registerPlasmoidService();
+    // Point Plasma's "Configure AppGrid…" at the launcher's settings window.
+    void openSettingsFromConfigure();
 
     AppGridController *m_controller = nullptr; // see controller()
     SharedSettings *m_sharedSettings = nullptr; // see launcherConfig()

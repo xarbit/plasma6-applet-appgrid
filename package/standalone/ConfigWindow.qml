@@ -61,7 +61,15 @@ Kirigami.ApplicationWindow {
     required property var aboutData
     //   editableKeys        — the settings buffered for Apply/Cancel (below)
 
-    title: i18nd("dev.xarbit.appgrid", "AppGrid Settings")
+    // Which widget's button and shortcut this edits, when a widget opened it.
+    title: {
+        const client = win.appGridController.plasmoidClient
+        if (!client.buttonTargetId)
+            return i18nd("dev.xarbit.appgrid", "AppGrid Settings")
+        return client.buttonTargetIsPanel
+            ? i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Panel widget %1", client.buttonTargetId)
+            : i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Center widget %1", client.buttonTargetId)
+    }
     width: Kirigami.Units.gridUnit * 44
     height: Kirigami.Units.gridUnit * 34
     minimumWidth: Kirigami.Units.gridUnit * 36
@@ -89,7 +97,7 @@ Kirigami.ApplicationWindow {
     // Edited here only when opened from a plasmoid in the panel to apply them; the
     // values round-trip to it over D-Bus (the controller's plasmoidClient).
     // Buffered like the rest so Apply/Cancel work (#191).
-    readonly property var _buttonKeys: ["icon", "customButtonImage", "useCustomButtonImage", "menuLabel"]
+    readonly property var _buttonKeys: ["icon", "customButtonImage", "useCustomButtonImage", "menuLabel", "globalShortcut"]
     readonly property bool canConfigureButton: {
         void win.revision
         return win.appGridController.plasmoidClient.canConfigureButton()
@@ -105,6 +113,8 @@ Kirigami.ApplicationWindow {
         property string customButtonImage
         property bool useCustomButtonImage
         property string menuLabel
+        // The widget's activation shortcut, portable text ("Meta+Alt+A").
+        property string globalShortcut
     }
     function _fillButtonBuffer() {
         var live = win.appGridController.plasmoidClient.buttonAppearance()
@@ -371,6 +381,7 @@ Kirigami.ApplicationWindow {
                                 // here only then, round-tripping over D-Bus via buttonBuffer.
                                 showButtonAppearance: win.canConfigureButton
                                 buttonConfiguration: buttonBuffer
+                                shortcutText: sequence => win.appGridController.plasmoidClient.shortcutText(sequence)
                                 formFactor: 0
                                 location: 0
                                 availableShells: win.appGridController.systemActions.availableShells()

@@ -17,6 +17,8 @@
 
 #include <KConfig>
 #include <KConfigGroup>
+#include <QAction>
+#include <QKeySequence>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QStandardPaths>
@@ -49,6 +51,7 @@ AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const
         // Both variants: the daemon delegates its in-process Task Manager pin
         // here, and its settings window edits this widget's panel button.
         registerPlasmoidService();
+        openSettingsFromConfigure();
     });
 }
 
@@ -82,6 +85,13 @@ void AppGridPlugin::registerPlasmoidService()
         }
     });
     connect(m_plasmoidService, &AppGridPlasmoidService::setButtonAppearanceRequested, this, &AppGridPlugin::setButtonAppearanceRequested);
+    // The shortcut is the applet's own, not a config key the QML writes.
+    connect(m_plasmoidService, &AppGridPlasmoidService::setButtonAppearanceRequested, this, [this](const QVariantMap &values) {
+        const auto shortcut = values.constFind(AppGridFiles::shortcutKey());
+        if (shortcut != values.cend()) {
+            setGlobalShortcut(QKeySequence::fromString(shortcut->toString(), QKeySequence::PortableText));
+        }
+    });
 
     new PlasmoidAdaptor(m_plasmoidService);
     // Its own path addresses THIS plasmoid's button (#191); the shared path and
@@ -119,6 +129,24 @@ QString AppGridPlugin::panelScreenName() const
 QVariantMap AppGridPlugin::systemInfo()
 {
     return controller()->systemActions()->systemInfo(m_useNativeActivation ? QStringLiteral("Panel") : QStringLiteral("Center"));
+}
+
+void AppGridPlugin::openSettingsFromConfigure()
+{
+    // "Configure AppGrid…" (the context menu, the panel's edit mode) opens the
+    // launcher's settings window, which also edits this widget's button and
+    // shortcut - Plasma's own dialog would only hold those. It takes Plasma's
+    // text, icon and state; Plasma finds it by name from then on (locking the
+    // widgets disables it as it did Plasma's).
+    const QAction *plasmaConfigure = internalAction(QStringLiteral("configure"));
+    if (!plasmaConfigure) {
+        return;
+    }
+    auto *configure = new QAction(plasmaConfigure->icon(), plasmaConfigure->text(), this);
+    configure->setEnabled(plasmaConfigure->isEnabled());
+    configure->setShortcut(plasmaConfigure->shortcut());
+    connect(configure, &QAction::triggered, this, &AppGridPlugin::configureStandaloneWindow);
+    setInternalAction(QStringLiteral("configure"), configure);
 }
 
 void AppGridPlugin::configureStandaloneWindow()

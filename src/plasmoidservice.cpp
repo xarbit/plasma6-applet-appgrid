@@ -9,6 +9,8 @@
 #include "appgridplugin.h"
 #include "appurl.h"
 
+#include <QKeySequence>
+
 AppGridPlasmoidService::AppGridPlasmoidService(AppGridPlugin *plugin, QObject *parent)
     : QObject(parent)
     , m_plugin(plugin)
@@ -33,7 +35,12 @@ QString AppGridPlasmoidService::panelScreenName() const
 
 QVariantMap AppGridPlasmoidService::buttonAppearance() const
 {
-    return m_plugin ? m_plugin->buttonAppearance() : QVariantMap();
+    if (!m_plugin) {
+        return {};
+    }
+    QVariantMap appearance = m_plugin->buttonAppearance();
+    appearance.insert(AppGridFiles::shortcutKey(), m_plugin->globalShortcut().toString(QKeySequence::PortableText));
+    return appearance;
 }
 
 void AppGridPlasmoidService::setButtonAppearance(const QVariantMap &values)

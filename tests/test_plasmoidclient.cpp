@@ -46,10 +46,12 @@ private Q_SLOTS:
         PlasmoidClient client;
         client.setButtonTargetId(QStringLiteral("41"));
         QVERIFY(client.buttonTargetIsPanel());
+        QCOMPARE(client.buttonTargetId(), QStringLiteral("41")); // the window title names it
         client.setButtonTargetId(QStringLiteral("42"));
         QVERIFY(!client.buttonTargetIsPanel());
         client.setButtonTargetId(QString()); // a terminal --configure
         QVERIFY(!client.buttonTargetIsPanel());
+        QVERIFY(client.buttonTargetId().isEmpty());
         qunsetenv("XDG_CONFIG_HOME");
     }
 
@@ -105,8 +107,18 @@ private Q_SLOTS:
             {QStringLiteral("useCustomButtonImage"), true},
             {QStringLiteral("icon"), 7},
             {QStringLiteral("gridColumns"), QStringLiteral("9")},
+            {QStringLiteral("globalShortcut"), QStringLiteral("Meta+Alt+A")},
         });
-        QCOMPARE(accepted.keys(), (QStringList{QStringLiteral("menuLabel"), QStringLiteral("useCustomButtonImage")}));
+        QCOMPARE(accepted.keys(), (QStringList{QStringLiteral("globalShortcut"), QStringLiteral("menuLabel"), QStringLiteral("useCustomButtonImage")}));
+        QVERIFY(AppGridFiles::acceptedButtonAppearance({{QStringLiteral("globalShortcut"), 5}}).isEmpty());
+    }
+
+    // The widget's shortcut goes as portable text, whatever the language:
+    // the applet reads it back as such.
+    void theShortcutIsPortableText()
+    {
+        QCOMPARE(PlasmoidClient::shortcutText(QKeySequence(Qt::META | Qt::ALT | Qt::Key_A)), QStringLiteral("Meta+Alt+A"));
+        QCOMPARE(PlasmoidClient::shortcutText(QKeySequence()), QString());
     }
 
     // The target widget removed while another keeps the service name: the
