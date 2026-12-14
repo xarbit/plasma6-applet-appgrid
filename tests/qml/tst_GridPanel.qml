@@ -87,6 +87,8 @@ TestCase {
     QtObject {
         id: appsModelStub
         property string searchText: ""
+        // The word a completion reads from the rows of the last filter pass.
+        function completionFor(q) { return searchText === "fi" ? "firefox" : "falkon" }
         property var recentApps: []
         property var favoriteApps: []
         property var hiddenApps: []
@@ -333,6 +335,25 @@ TestCase {
     // the search: switching on the live field text showed the search list
     // with the unfiltered apps for a frame, and on clearing rebuilt the grid
     // from the stale search results before the restored filter landed.
+    // The inline completion comes from this text's filter pass, never from
+    // the rows of the last one (review 2026-12-14, B6-DS).
+    function test_theCompletionWaitsForItsPass() {
+        appsModelStub.searchText = ""
+        configStub.searchInlineCompletion = true
+        var p = make()
+        var bar = findChild(p, "searchBar")
+        // A search already showing: the next keystroke's pass is deferred.
+        bar.text = "f"
+        tryCompare(appsModelStub, "searchText", "f")
+        tryCompare(p, "showSearchResults", true)
+        bar.text = "fi"
+        compare(p.searchCompletion, "", "not from the last pass's rows")
+        tryCompare(p, "searchCompletion", "refox")
+        bar.text = ""
+        configStub.searchInlineCompletion = false
+        p.destroy()
+    }
+
     function test_viewsSwitchAfterFilterApplied() {
         appsModelStub.searchText = ""
         var p = make()

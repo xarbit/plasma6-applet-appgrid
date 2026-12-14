@@ -153,6 +153,13 @@ Item {
         const q = searchBar.text
         if (q.length === 0)
             return ""
+        // Only once the filter pass for this text has run: before it, the
+        // rows are the last text's (the pass is deferred), and the word came
+        // from them - "f" completed to the alphabetical first app, not the
+        // best match (review 2026-12-14, B6-DS). The pass runs before the
+        // next frame, so nothing blank is ever drawn.
+        if (current.searchText !== q)
+            return ""
         const word = panel.appsModel.completionFor(q)
         return word.length > q.length ? word.substring(q.length) : ""
     }
