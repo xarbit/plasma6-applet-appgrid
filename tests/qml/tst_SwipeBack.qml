@@ -158,6 +158,42 @@ TestCase {
         compare(scene.grid.contentY, 0, "and did not scroll")
     }
 
+    // QA 2026-12-14, QA5: a touchpad swipe is never quite level. Once it
+    // goes sideways, it stays sideways until it rests: a steeper event in
+    // between neither stops the grid nor scrolls it, and the grid never
+    // springs back mid-swipe.
+    function test_aSidewaysScrollStaysSidewaysToTheEnd() {
+        const scene = make()
+        let last = 0
+        for (let i = 0; i < 12; ++i) {
+            // Every third event steeper than level.
+            if (i % 3 === 2)
+                mouseWheel(scene, 200, 200, 12, -30)
+            else
+                mouseWheel(scene, 200, 200, 30, 0)
+            verify(scene.swipe.offset >= last, "never stops or goes back: " + scene.swipe.offset + " < " + last)
+            last = scene.swipe.offset
+            wait(10)
+        }
+        compare(scene.grid.contentY, 0, "and did not scroll")
+        tryCompare(scene, "backs", 1, 2000)
+    }
+
+    // QA5: when the fingers lift, the touchpad sends a scroll that moves
+    // nothing. The swipe settles at once, not after a pause.
+    function test_liftingTheFingersSettlesAtOnce() {
+        const scene = make()
+        for (let i = 0; i < 6; ++i) {
+            mouseWheel(scene, 200, 200, 40, 0)
+            wait(10)
+        }
+        const before = scene.swipe.offset
+        mouseWheel(scene, 200, 200, 0, 0)
+        wait(80) // well before the 150 ms rest
+        verify(scene.swipe.offset > before, "already settling: " + scene.swipe.offset + " <= " + before)
+        tryCompare(scene, "backs", 1, 2000)
+    }
+
     function test_anUpAndDownScrollStillScrolls() {
         const scene = make()
         for (let i = 0; i < 5; ++i)

@@ -122,8 +122,20 @@ Item {
             return false
         const dx = pixelDelta.x !== 0 ? pixelDelta.x : angleDelta.x / 2
         const dy = pixelDelta.y !== 0 ? pixelDelta.y : angleDelta.y / 2
-        if (Math.abs(dx) <= Math.abs(dy))
+        // A swipe under way keeps every scroll until it rests: a touchpad
+        // swipe is never quite level, and a steeper event let the grid
+        // scroll and the swipe stall - past the rest, spring back - mid-way
+        // (QA 2026-12-14, QA5). Only its start must be sideways.
+        const going = _wheelRest.running
+        if (!going && Math.abs(dx) <= Math.abs(dy))
             return false
+        // The fingers lifting: the touchpad's last scroll moves nothing.
+        // Settle now, not after the rest's pause (QA5).
+        if (going && dx === 0 && dy === 0) {
+            _wheelRest.stop()
+            _wheelRest.triggered()
+            return true
+        }
         _wheelSum += dx
         _follow(_wheelSum)
         _wheelRest.restart()
