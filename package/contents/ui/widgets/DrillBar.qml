@@ -19,6 +19,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../js/themecolors.js" as ThemeColors
+import "../js/constants.js" as Const
 
 Item {
     id: bar
@@ -29,9 +30,9 @@ Item {
 
     signal removeMemberRequested(string sid)
 
-    // Spring-loaded back: a drag must dwell this long over the header before it
-    // navigates up, so a quick pass-through doesn't. Matches the fold dwell.
-    readonly property int springDwellMs: 500
+    // Spring-loaded back: a drag must dwell over the header before it
+    // navigates up, so a quick pass-through doesn't.
+    readonly property int springDwellMs: Const.DRAG_DWELL_MS
     property bool _springArmed: false
 
     visible: !!model && model.canGoBack

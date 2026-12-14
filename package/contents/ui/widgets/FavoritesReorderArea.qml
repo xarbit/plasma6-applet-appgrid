@@ -26,6 +26,7 @@ import dev.xarbit.appgrid.models
 import "../controllers"
 import "../js/dragzone.js" as DragZone
 import "../js/favoriteid.js" as FavoriteId
+import "../js/constants.js" as Const
 
 DropArea {
     id: reorderArea
@@ -69,7 +70,7 @@ DropArea {
     // Spring-loaded fold: the cursor must dwell this long over a target's icon
     // before the fold arms, so a quick pass-over keeps reordering and only a
     // deliberate pause merges (Dolphin/Kickoff spring-loaded folders).
-    readonly property int foldDwellMs: 500
+    readonly property int foldDwellMs: Const.DRAG_DWELL_MS
     // Both single and multi drags can fold onto an icon; a folder source can't,
     // and folding is off while drilled inside a folder (folders are single level,
     // no nesting — #18).

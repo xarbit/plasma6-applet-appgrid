@@ -17,6 +17,7 @@
 import QtQuick
 
 import "../controllers"
+import "../js/constants.js" as Const
 
 DropArea {
     id: hover
@@ -25,9 +26,8 @@ DropArea {
     // dwell timer fires.
     required property var target
 
-    // Dwell time before the tab switches — short enough to feel responsive,
-    // long enough that a passing cursor doesn't trip it.
-    property int dwellMs: 600
+    // Dwell time before the tab switches, so a passing cursor doesn't trip it.
+    property int dwellMs: Const.DRAG_DWELL_MS
 
     anchors.fill: parent
 

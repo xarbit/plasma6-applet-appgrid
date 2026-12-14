@@ -16,6 +16,21 @@ var PLUGIN_ID_CENTER = "dev.xarbit.appgrid"
 // Freedesktop fallback icon, shown when an app exposes no icon name.
 var DEFAULT_ICON = "application-x-executable"
 
+// Plasma's animation speed as a factor of the default: Kirigami's
+// longDuration is 200 ms at the default speed and 0 with animations off, so
+// a duration written for the default, times this, follows the user's setting
+// (review 2026-12-14, F32-DS: spelled twice before).
+function animationScale(longDuration) {
+    return longDuration / 200
+}
+
+// How long a drag must rest over something before it acts on it - a folder
+// it would fold into, the drill bar's way back, the Favorites tab - so a
+// quick pass-over does nothing (review 2026-12-14, R3-DS (F2): three
+// constants, 500, 500 and 600). Not scaled with the animation speed: with
+// animations off that would be no pause at all.
+var DRAG_DWELL_MS = 500
+
 // Row opacity for a hidden app shown in search results (when "show hidden in
 // search" is on): dimmed enough to read as hidden, legible enough to still pick.
 var HIDDEN_RESULT_OPACITY = 0.55

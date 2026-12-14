@@ -8,6 +8,7 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
+import "../js/constants.js" as Const
 
 Item {
     id: overlay
@@ -86,9 +87,9 @@ Item {
         property real toX: 0
         property real toY: 0
         readonly property real midY: Math.min(fromY, toY) - overlay.iconSize * 0.6
-        // From Plasma's animation speed (350 ms at the default): slower or
-        // faster with the user's setting, and instant with animations off.
-        readonly property int flight: Math.round(Kirigami.Units.longDuration * 1.75)
+        // 350 ms at Plasma's default animation speed: slower or faster with
+        // the user's setting, and instant with animations off.
+        readonly property int flight: Math.round(350 * Const.animationScale(Kirigami.Units.longDuration))
 
         // Icon A flies to B's position via arc
         SequentialAnimation {
