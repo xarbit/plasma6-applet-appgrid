@@ -50,6 +50,29 @@ TestCase {
     }
     function key(k, modifiers) { return ({ key: k, modifiers: modifiers || 0, accepted: false }) }
 
+    // Home/End and the page keys move through the grid (review 2026-12-14,
+    // F12-GLM): 10 apps, 4 columns, a page of 2 rows.
+    function test_homeEndAndPageKeys() {
+        var nav = make({ gridIndex: 5, pageRows: 2 })
+        var e = key(Qt.Key_Home)
+        verify(nav.handleJump(e))
+        verify(e.accepted)
+        compare(cursorSpy.signalArguments[0][1], 0)
+        nav.handleJump(key(Qt.Key_End))
+        compare(cursorSpy.signalArguments[1][1], 9)
+        nav.gridIndex = 1
+        nav.handleJump(key(Qt.Key_PageDown))
+        compare(cursorSpy.signalArguments[2][1], 9, "two rows down")
+        nav.gridIndex = 9
+        nav.handleJump(key(Qt.Key_PageUp))
+        compare(cursorSpy.signalArguments[3][1], 1, "two rows up")
+        nav.gridIndex = 1
+        nav.handleJump(key(Qt.Key_PageUp))
+        compare(cursorSpy.signalArguments[4][1], 1, "the top row stops it, not the search field")
+        compare(exitSpy.count, 0)
+        verify(!nav.handleJump(key(Qt.Key_A)), "other keys are not taken")
+    }
+
     function test_arrowsMoveTheCursor() {
         var nav = make({ gridIndex: 5 })
         var e = key(Qt.Key_Down)

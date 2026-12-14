@@ -364,6 +364,7 @@ GridView {
         gridCount: gridView.count
         columns: gridView.effectiveColumns
         mirrored: gridView.effectiveLayoutDirection === Qt.RightToLeft
+        pageRows: Math.max(1, Math.floor(gridView.height / Math.max(1, gridView.cellHeight)))
         selection: gridView.selection
         selectionActive: gridView.multiSelectActive
         onCategoryNavRequested: direction => gridView.host.categoryNavRequested(direction)
@@ -409,6 +410,8 @@ GridView {
     Keys.onPressed: function(event) {
         // Redirect typing to search bar, but not Tab or special keys
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
+            return
+        if (keyNav.handleJump(event))
             return
         // The menu key or Shift+F10: the current cell's context menu, as a
         // right-click opens it (review 2026-12-13, F26-DS).

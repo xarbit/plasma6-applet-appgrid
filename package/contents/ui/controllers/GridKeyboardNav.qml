@@ -27,6 +27,8 @@ QtObject {
     property int gridCount: 0
     property int columns: 1
     property bool mirrored: false
+    // The rows one page holds, for PageUp/PageDown.
+    property int pageRows: 1
     // Optional verticalTarget(grid, down) -> index (-1: Up leaves the grid), for
     // a view whose rows are not one flat grid (GridNav.moveCursor).
     property var verticalTarget: null
@@ -61,6 +63,35 @@ QtObject {
         else
             GridNav.arrowMoveWithSelection(selection, selectionActive, event, move,
                                            () => selection.virtualIndex)
+    }
+
+    // Home/End: the first and last app; PageUp/PageDown: a page of rows,
+    // row by row through the same rule as the arrows, so By Category's
+    // sections count right (review 2026-12-14, F12-GLM). Returns true when
+    // it took the key.
+    function handleJump(event) {
+        const k = event.key
+        if (k !== Qt.Key_Home && k !== Qt.Key_End && k !== Qt.Key_PageUp && k !== Qt.Key_PageDown)
+            return false
+        event.accepted = true
+        if (gridCount <= 0)
+            return true
+        if (k === Qt.Key_Home || k === Qt.Key_End) {
+            cursorRequested(-1, k === Qt.Key_Home ? 0 : gridCount - 1)
+            return true
+        }
+        const arrow = k === Qt.Key_PageDown ? Qt.Key_Down : Qt.Key_Up
+        let grid = gridIndex >= 0 ? gridIndex : 0
+        for (let i = 0; i < Math.max(1, pageRows); ++i) {
+            const next = GridNav.moveCursor({ recent: -1, grid: grid }, arrow,
+                { recentCount: 0, recentFirst: 0, gridCount: gridCount, columns: columns,
+                  mirrored: mirrored, verticalTarget: verticalTarget })
+            if (next.exit || next.grid < 0 || next.grid === grid)
+                break
+            grid = next.grid
+        }
+        cursorRequested(-1, grid)
+        return true
     }
 
     // Alt+Left/Right pages the category bar instead of moving the cursor. Returns

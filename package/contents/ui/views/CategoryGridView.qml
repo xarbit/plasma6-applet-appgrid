@@ -195,6 +195,7 @@ ListView {
         gridCount: categoryGrid.appCount
         columns: categoryGrid.itemsPerRow
         mirrored: categoryGrid.effectiveLayoutDirection === Qt.RightToLeft
+        pageRows: Math.max(1, Math.floor(categoryGrid.height / Math.max(1, categoryGrid.cellHeight)))
         // Each category starts a new row: move by the real rows.
         verticalTarget: (index, down) => categoryGrid.rowsModel ? categoryGrid.rowsModel.verticalTarget(index, down) : -1
         selection: categoryGrid.selection
@@ -238,6 +239,8 @@ ListView {
     Keys.onBacktabPressed: function(event) { event.accepted = true }
     Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
+            return
+        if (keyNav.handleJump(event))
             return
         // Space toggles selection on focused item (see AppGridView). Caught
         // here ahead of the search-bar typing redirect that would otherwise
