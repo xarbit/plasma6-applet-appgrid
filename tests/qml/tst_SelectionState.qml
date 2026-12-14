@@ -85,6 +85,18 @@ TestCase {
         compare(s.anchor, 2)        // unchanged
     }
 
+    // Shift+click with no anchor selects, never deselects: an app added
+    // through "Add to Selection" (no anchor) stays (review 2026-12-14, E3-GLM).
+    function test_rangeToWithoutAnchorSelects() {
+        var s = makeSelection(5)
+        s.toggleSid("app2.desktop", -1)
+        compare(s.anchor, -1)
+        s.rangeTo(2)
+        verify(s.contains("app2.desktop"), "still selected")
+        compare(s.selectionCount, 1)
+        compare(s.anchor, 2)
+    }
+
     // A range that overlaps already-selected items counts each app once.
     function test_rangeToWithOverlapDoesNotDoubleCount() {
         var s = makeSelection(5)

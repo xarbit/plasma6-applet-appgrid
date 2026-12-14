@@ -104,8 +104,18 @@ Item {
 
     function rangeTo(idx) {
         if (idx < 0 || idx >= gridCount) return
+        // No anchor yet (the app came in through "Add to Selection"): select
+        // it and make it the anchor - a toggle deselected an app the user had
+        // just added (review 2026-12-14, E3-GLM).
         if (anchor < 0) {
-            toggleAt(idx)
+            const sid = sidAt(idx)
+            if (sid && !selectionSids[sid]) {
+                const added = Object.assign({}, selectionSids)
+                added[sid] = true
+                selectionSids = added
+                ++selectionCount
+            }
+            _setAnchor(idx)
             return
         }
         const lo = Math.min(anchor, idx)
