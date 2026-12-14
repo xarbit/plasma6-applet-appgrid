@@ -122,7 +122,8 @@ by install or uninstall.
   ./uninstall.sh
 
 Reads ~/.local/share/appgrid/MANIFEST and removes only the files
-listed there. Prunes empty AppGrid-specific directories. The
+listed there. Prunes the AppGrid-specific directories it leaves
+empty (~/.local/share/appgrid, the core library's directory). The
 plasma-workspace env script and the autostart entry are
 removed too. Your settings (~/.config/appgridrc, and the widget
 in plasma-org.kde.plasma.desktop-appletsrc) are left alone —
@@ -195,6 +196,9 @@ Quick reference:
 ----------------------------------------------------------------
 
   ~/.local/bin/appgrid                   (the launcher daemon)
+  ~/.local/lib64/appgrid/libappgridcore.so
+                                         (the core both widgets and the
+                                          daemon load; lib/ on some builds)
   ~/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
   ~/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
   ~/.local/share/applications/dev.xarbit.appgrid.desktop

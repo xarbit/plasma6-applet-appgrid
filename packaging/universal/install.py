@@ -615,6 +615,19 @@ def write_manifest(installed: list[Path], extras: list[Path], version: str) -> N
     USER_MANIFEST.write_text("\n".join(lines) + "\n")
 
 
+def write_manifest_before_copy(existing, new_rel: set[str], new_abs: set[str],
+                               version: str) -> None:
+    """Record every file that may be on disk - the old install's and the
+    new payload's - before anything is removed or copied. An upgrade cut
+    short (Ctrl-C, a full disk, a power loss) then still has a MANIFEST that
+    names each of them, and uninstall removes them all; written last, it
+    named only the old files (review 2026-12-14, G6-DS). The final MANIFEST
+    replaces it once the copy is done."""
+    old_rel, old_abs = (existing[1], existing[2]) if existing else (set(), set())
+    write_manifest([Path(p) for p in old_rel | new_rel],
+                   extras=[Path(p) for p in sorted(old_abs | new_abs)], version=version)
+
+
 def remove_orphans(existing_rel: set[str], existing_abs: set[str],
                    new_rel: set[str], new_abs: set[str],
                    *, dry_run: bool) -> int:
@@ -797,6 +810,7 @@ def main() -> int:
         install_payload(dry_run=True)
         return 0
 
+    write_manifest_before_copy(existing, new_rel_paths, new_abs_paths, new_version)
     if existing:
         old_version, old_rel, old_abs = existing
         remove_orphans(old_rel, old_abs, new_rel_paths, new_abs_paths, dry_run=False)

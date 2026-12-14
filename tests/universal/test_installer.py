@@ -47,6 +47,30 @@ class InstallerTest(unittest.TestCase):
 
     # --- the allowlists a tampered MANIFEST must not get past ---
 
+    # An upgrade cut short must leave a MANIFEST naming the old and the new
+    # files, so uninstall finds them all (review 2026-12-14, G6-DS).
+    def test_manifest_names_old_and_new_before_the_copy(self):
+        existing = ("1.0", {"bin/old-tool"}, {str(self.install.PLASMA_ENV_FILE)})
+        self.install.write_manifest_before_copy(
+            existing, {"bin/appgrid", "lib/appgrid/libappgridcore.so"},
+            {str(self.install.PLASMA_ENV_FILE)}, "2.0")
+        text = self.install.USER_MANIFEST.read_text()
+        for entry in ("bin/old-tool", "bin/appgrid", "lib/appgrid/libappgridcore.so",
+                      "@" + str(self.install.PLASMA_ENV_FILE)):
+            self.assertIn(entry, text.splitlines())
+        _, rel, extras = self.install.read_existing_manifest()
+        self.assertEqual(rel, {"bin/old-tool", "bin/appgrid", "lib/appgrid/libappgridcore.so"})
+        self.assertEqual(extras, {str(self.install.PLASMA_ENV_FILE)})
+
+    # The core library's private dir goes with the last file in it
+    # (review 2026-12-14, G6-MI).
+    def test_uninstall_prunes_the_core_library_dir(self):
+        for lib in ("lib", "lib64"):
+            d = self.uninstall.USER_PREFIX / lib / "appgrid"
+            d.mkdir(parents=True)
+            self.uninstall.prune_empty_dirs()
+            self.assertFalse(d.exists(), d)
+
     def test_safe_rel_rejects_escape(self):
         self.assertEqual(self.install.safe_rel("share/appgrid/MANIFEST"),
                          (self.home / ".local/share/appgrid/MANIFEST").resolve())

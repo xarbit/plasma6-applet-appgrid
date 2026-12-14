@@ -39,9 +39,13 @@ ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE, LEGACY_PLASMA_ENV_FILE, AUTOSTA
 
 # Dirs pruned (only if empty) after removing files. Hardcoded so we never
 # recurse the whole ~/.local tree. The applet plugins live in the shared
-# plasma/applets dir (not pruned); only our own bookkeeping dir is ours to drop.
+# plasma/applets dir (not pruned); ours to drop are the bookkeeping dir and
+# the core library's private dir (lib, or lib64 for a payload built on a
+# lib64 distro) - review 2026-12-14, G6-MI.
 PRUNE_CANDIDATES = (
     USER_PREFIX / "share" / "appgrid",
+    USER_PREFIX / "lib" / "appgrid",
+    USER_PREFIX / "lib64" / "appgrid",
 )
 
 
