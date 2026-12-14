@@ -7,6 +7,7 @@
     KService / KSycoca.
 */
 
+#include <KLocalizedString>
 #include <QTest>
 
 #include "appmodel.h"
@@ -22,7 +23,23 @@ private Q_SLOTS:
     void mapCategoriesIsSorted();
     void emptyInputReturnsOther();
     void categoryKeysAreStable();
+    void theCategoryDoesNotFollowTheLanguage();
 };
+
+// An app's category is the first of its buckets by the English key, whatever
+// the UI language: by the translated label, Graphics;Utility was "Grafik" in
+// English order but "Dienstprogramme" in German (review 2026-12-14, A4-DS).
+void TestAppModelHelpers::theCategoryDoesNotFollowTheLanguage()
+{
+    KLocalizedString::setLanguages({QStringLiteral("de")});
+    if (bucketLabel(QStringLiteral("Utilities")) == QLatin1String("Utilities")) {
+        KLocalizedString::clearLanguages();
+        QSKIP("no German catalog installed for dev.xarbit.appgrid");
+    }
+    const QStringList result = AppModel::mapCategories({QStringLiteral("Utility"), QStringLiteral("Graphics")});
+    QCOMPARE(result.first(), bucketLabel(QStringLiteral("Graphics")));
+    KLocalizedString::clearLanguages();
+}
 
 void TestAppModelHelpers::mapsKnownCategoryToBuiltinBucket()
 {

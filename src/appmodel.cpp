@@ -95,21 +95,27 @@ QHash<int, QByteArray> AppModel::roleNames() const
 
 QStringList AppModel::mapCategories(const QStringList &categories)
 {
-    QSet<QString> result;
+    QSet<QString> keys;
     for (const auto &cat : categories) {
         const auto bucket = mapCategoryToken(cat);
         if (!bucket.isEmpty()) {
-            result.insert(bucketLabel(bucket));
+            keys.insert(bucket);
         }
     }
-    if (result.isEmpty()) {
-        result.insert(bucketLabel(QStringLiteral("Other")));
+    if (keys.isEmpty()) {
+        keys.insert(QStringLiteral("Other"));
     }
     // Sorted: the first bucket is the app's CategoryRole (the chip in search
     // results, the By Category sort key), and QSet's order follows the
-    // per-process hash seed, so it changed between plasmashell runs.
-    QStringList buckets = result.values();
-    buckets.sort();
+    // per-process hash seed, so it changed between plasmashell runs. By the
+    // English key, not the translated label: by the label, an app's category
+    // changed with the UI language (review 2026-12-14, A4-DS).
+    QStringList sorted = keys.values();
+    sorted.sort();
+    QStringList buckets;
+    for (const QString &key : std::as_const(sorted)) {
+        buckets.append(bucketLabel(key));
+    }
     return buckets;
 }
 
