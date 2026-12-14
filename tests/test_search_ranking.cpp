@@ -512,6 +512,10 @@ void TestSearchRanking::relevance_classifiesEachTier()
     // A script without spaces between words: a hit inside the name is a word
     // (review 2026-12-14, B5-DS).
     QCOMPARE(relevance(QStringLiteral("网易云音乐"), {}, {}, {}, {}, QStringLiteral("音乐")), TierNameWordBoundary);
+    // Korean spaces its words (eojeol): inside one, a hit is mid-word, not a
+    // word start (review 2026-12-14 second round, B5-DS).
+    QCOMPARE(relevance(QStringLiteral("그림"), {}, {}, {}, {}, QStringLiteral("림")), TierNameMidword);
+    QCOMPARE(relevance(QStringLiteral("사진 그림"), {}, {}, {}, {}, QStringLiteral("그림")), TierNameWordBoundary);
     // What the filter accepts ranks: a Comment hit beside a GenericName stays
     // below the generic name (#210) but is no "no match", nor is a mid-word
     // hit in either (review 2026-12-14, B1-DS).
