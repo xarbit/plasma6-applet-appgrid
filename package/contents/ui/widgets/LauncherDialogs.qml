@@ -70,6 +70,13 @@ Item {
         title: i18nd("dev.xarbit.appgrid", "Rename Folder")
         standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
 
+        function updateOk() {
+            const ok = standardButton(Kirigami.Dialog.Ok)
+            if (ok)
+                ok.enabled = nameField.text.trim().length > 0
+        }
+        onOpened: updateOk()
+
         function openFor(fid) {
             folderId = fid
             nameField.text = root.favoritesGroupedModel
@@ -91,7 +98,13 @@ Item {
             // announce, and a hint for everyone.
             placeholderText: i18nd("dev.xarbit.appgrid", "Folder name")
             Accessible.name: i18nd("dev.xarbit.appgrid", "Folder name")
-            onAccepted: renameFolderDialog.accept()
+            // No name, no OK: it closed the dialog and did nothing (review
+            // 2026-12-14, F26-DS).
+            onTextChanged: renameFolderDialog.updateOk()
+            onAccepted: {
+                if (text.trim().length > 0)
+                    renameFolderDialog.accept()
+            }
         }
     }
 }

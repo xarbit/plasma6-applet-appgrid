@@ -9,6 +9,7 @@
 
 import QtQuick
 import QtTest
+import org.kde.kirigami as Kirigami
 
 TestCase {
     id: testCase
@@ -82,7 +83,9 @@ TestCase {
         d.renameFolder("f1")
         var field = findChild(rename.contentItem, "nameField") || rename.contentItem
         compare(field.text, "Old")
+        tryCompare(rename, "opened", true) // the buttons are off while it opens
         field.text = "  "
+        verify(!rename.standardButton(Kirigami.Dialog.Ok).enabled, "no name, no OK (review 2026-12-14, F26-DS)")
         rename.accept()
         compare(foldersStub.renamed.length, 0)
 
