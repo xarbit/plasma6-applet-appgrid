@@ -80,6 +80,16 @@ private Q_SLOTS:
 
         client.setTargetWidget(QString()); // a terminal --configure
         QVERIFY(client.targetWidgetId().isEmpty());
+
+        // Retargeted while the first widget's reply is on its way: that reply
+        // answers the old target and must not fill the new one (review
+        // 2026-12-14, D3-DS).
+        client.setTargetWidget(QStringLiteral("41"));
+        client.requestWidgetSettings();
+        client.setTargetWidget(QStringLiteral("42"));
+        QTest::qWait(300);
+        QVERIFY2(!client.targetWidgetIsPanel(), "widget 41's reply was applied to widget 42");
+        QCOMPARE(client.targetWidgetId(), QStringLiteral("42"));
         other.unregisterService(AppGrid::PlasmoidDbus::Service);
         QDBusConnection::disconnectFromBus(QStringLiteral("panel-widget"));
     }

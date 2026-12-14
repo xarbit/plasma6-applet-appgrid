@@ -83,5 +83,7 @@ private:
     QString m_targetPath;
     QVariantMap m_widgetSettings;
     bool m_targetIsPanel = false;
+    // Bumped on every retarget: a reply for an older target is dropped.
+    quint64 m_requestSerial = 0;
     QString m_targetId;
 };

@@ -65,6 +65,8 @@ void PlasmoidClient::setTargetWidget(const QString &plasmoidId)
         return;
     }
     m_targetPath = path;
+    // A reply still on its way answers the last target, not this one.
+    ++m_requestSerial;
     m_targetId = path.isEmpty() ? QString() : plasmoidId;
     // The last target's appearance and variant are not this one's; the next
     // request fills them in.
@@ -104,7 +106,16 @@ void PlasmoidClient::requestWidgetSettings()
     // and notify when the reply lands instead.
     PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, m_targetPath, QDBusConnection::sessionBus());
     auto *watcher = new QDBusPendingCallWatcher(plasmoid.buttonAppearance(), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *call) {
+    const quint64 serial = m_requestSerial;
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, serial](QDBusPendingCallWatcher *call) {
+        call->deleteLater();
+        // Retargeted since it was asked: this is another widget's answer, and
+        // it must neither fill the current one's settings nor, when it says
+        // the old widget is gone, clear the current target (review
+        // 2026-12-14, D3-DS).
+        if (serial != m_requestSerial) {
+            return;
+        }
         const QDBusPendingReply<QVariantMap> reply = *call;
         if (reply.isValid()) {
             m_widgetSettings = reply.value();
@@ -118,7 +129,6 @@ void PlasmoidClient::requestWidgetSettings()
             // 2026-12-13, D4-MI).
             setTargetWidget(QString());
         }
-        call->deleteLater();
     });
 }
 
