@@ -50,13 +50,14 @@
     {
       "name": "universal",
       "displayName": "Universal tarball",
-      "description": "Release with the in-app update checker compiled in. Used by the universal tarball CI job — distros leave this OFF.",
+      "description": "Release with the in-app update checker compiled in, laid out like the universal tarball: the CI job builds it with packaging/universal/ci-build.sh, this preset the same way for a local package. Distros leave it OFF.",
       "binaryDir": "${sourceDir}/build-universal",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
         "APPGRID_UNIVERSAL_BUILD": "ON",
-        "CMAKE_INSTALL_PREFIX": "/usr"
+        "CMAKE_INSTALL_PREFIX": "/usr",
+        "KDE_INSTALL_QTPLUGINDIR": "lib/qt6/plugins"
       }
     }
   ],
