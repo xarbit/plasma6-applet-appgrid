@@ -33,8 +33,13 @@ Item {
     signal fileOpened()
     signal directoryNavigated(string path)
 
-    function focusFileList() { fileBrowser.focusList() }
-    function activateFileCurrent() { fileBrowser.activateCurrent() }
+    // Enter in "/" opens the current file. Through the Loader: the browser
+    // is built only for its prefix (f19b6b0 left this on a removed id, and
+    // Enter opened nothing).
+    function activateFileCurrent() {
+        if (fileLoader.item)
+            fileLoader.item.activateCurrent()
+    }
     // Down (or Enter) from the search field into the shown mode's content:
     // the file list, the hidden-apps list, the info page's copy button, the
     // help page (review 2026-12-13, F1-05). False when the mode has none.

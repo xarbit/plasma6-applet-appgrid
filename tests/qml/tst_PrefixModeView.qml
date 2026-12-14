@@ -22,6 +22,8 @@ TestCase {
         id: lister
         signal directoryListed(string path, var entries)
         function requestDirectoryListing(path) {}
+        property var openedPaths: []
+        function openFile(path) { openedPaths = openedPaths.concat([path]) }
     }
 
     // The search field the pages hand typing back to.
@@ -57,6 +59,19 @@ TestCase {
         verify(browser.hasOwnProperty("files"), "no file browser")
         verify(browser.visible)
         compare(browser.path, "/")
+        v.destroy()
+    }
+
+    // Enter in "/" reaches the browser in its Loader.
+    function test_enterOpensTheCurrentFile() {
+        var v = make("files", "/")
+        var opened = 0
+        v.fileOpened.connect(() => opened++)
+        lister.directoryListed("/", [{ name: "a.txt", path: "/a.txt", isDir: false, iconName: "text-plain" }])
+        lister.openedPaths = []
+        v.activateFileCurrent()
+        compare(lister.openedPaths, ["/a.txt"])
+        compare(opened, 1)
         v.destroy()
     }
 
