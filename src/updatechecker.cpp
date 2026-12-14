@@ -9,6 +9,7 @@
 #include "applauncher.h"
 
 #include <QAuthenticator>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -389,7 +390,6 @@ UpdateChecker::ManifestResult UpdateChecker::parseManifest(const QByteArray &byt
 bool UpdateChecker::handleReply(QNetworkReply *reply)
 {
     reply->deleteLater();
-    m_lastCheck = QDateTime::currentDateTimeUtc();
 
     // Capture ETag even on errors — server may have set one.
     const QByteArray etag = reply->rawHeader("ETag");
@@ -484,13 +484,6 @@ void UpdateChecker::loadState()
         }
     }
 
-    // Reject future lastCheck — clock skew or tampering. Otherwise the
-    // periodic timer could be tricked into believing we already checked.
-    const auto lc = QDateTime::fromString(obj.value(QStringLiteral("lastCheck")).toString(), Qt::ISODate);
-    if (lc.isValid() && lc <= QDateTime::currentDateTimeUtc().addDays(1)) {
-        m_lastCheck = lc;
-    }
-
     m_hasUpdate = !m_latestVersion.isEmpty() && isNewer(m_latestVersion, m_currentVersion);
 }
 
@@ -515,7 +508,6 @@ void UpdateChecker::saveState()
         {QStringLiteral("latestVersion"), m_latestVersion},
         {QStringLiteral("releaseUrl"), m_releaseUrl},
         {QStringLiteral("etag"), m_etag},
-        {QStringLiteral("lastCheck"), m_lastCheck.toString(Qt::ISODate)},
         {QStringLiteral("etagAge"), m_etagAge},
     };
     f.write(QJsonDocument(obj).toJson(QJsonDocument::Compact));

@@ -271,21 +271,17 @@ private Q_SLOTS:
         QCOMPARE(uc.latestVersion(), QStringLiteral("1.8.0"));
     }
 
-    void cacheRejectsFutureTimestamp()
+    // An older cache's lastCheck - no longer written or read (review
+    // 2026-12-14, D6-DS) - does not stop the rest from loading.
+    void anOldCachesLastCheckIsIgnored()
     {
         writeCacheFile(QJsonObject{
             {QStringLiteral("latestVersion"), QStringLiteral("1.8.0")},
             {QStringLiteral("releaseUrl"), QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
             {QStringLiteral("etag"), QStringLiteral("abc")},
-            // Far future — should be ignored; no way to verify this directly
-            // through the API, but the resulting checker should still behave
-            // (the load just silently discards the lastCheck field).
             {QStringLiteral("lastCheck"), QStringLiteral("2099-01-01T00:00:00Z")},
         });
         UpdateChecker uc(QStringLiteral("1.0.0"));
-        // Version + URL still load; only lastCheck is rejected. The visible
-        // effect is that the periodic timer won't be silently skipped on
-        // next enable because of a poisoned "we already checked tomorrow".
         QCOMPARE(uc.latestVersion(), QStringLiteral("1.8.0"));
     }
 

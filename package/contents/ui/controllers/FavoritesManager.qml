@@ -27,9 +27,6 @@ Item {
 
     // --- Outputs (panel re-exposes these via aliases) ---
 
-    // The shared model's favourite-id role; -1 while there is no model, so
-    // consumers must guard on that before reading row data at the role.
-    readonly property int favoriteIdRole: sharedFavoritesModel ? sharedFavoritesModel.favoriteIdRole : -1
 
     // No layout; pure controller.
     visible: false

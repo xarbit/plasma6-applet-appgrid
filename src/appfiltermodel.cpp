@@ -264,11 +264,6 @@ void AppFilterModel::setSortMode(int mode)
     Q_EMIT sortModeChanged();
 }
 
-QVariantMap AppFilterModel::launchCountsMap() const
-{
-    return book().launchCountsMap();
-}
-
 void AppFilterModel::setLaunchCountsMap(const QVariantMap &map)
 {
     m_state->setLaunchCounts(map);
@@ -389,12 +384,12 @@ QString AppFilterModel::completionFor(const QString &query) const
     return AppSearch::completion(*this, query, kCompletionScanLimit);
 }
 
-// --- Default apps (mimeapps.list) ---
-
-QStringList AppFilterModel::defaultApps() const
+QVariantMap AppFilterModel::launchCountsMap() const
 {
-    return m_ranking.defaultApps();
+    return book().launchCountsMap();
 }
+
+// --- Default apps (mimeapps.list) ---
 
 void AppFilterModel::setDefaultApps(const QStringList &list)
 {
@@ -402,7 +397,6 @@ void AppFilterModel::setDefaultApps(const QStringList &list)
         return;
     }
     invalidate(); // search ranking depends on this
-    Q_EMIT defaultAppsChanged();
 }
 
 void AppFilterModel::setPreferredApps(const QSet<QString> &apps)
@@ -497,12 +491,6 @@ QString AppFilterModel::categoryIcon(const QString &category) const
 {
     auto *model = qobject_cast<AppModel *>(sourceModel());
     return model ? model->categoryIcon(category) : QString();
-}
-
-QString AppFilterModel::categoryKey(const QString &category) const
-{
-    auto *model = qobject_cast<AppModel *>(sourceModel());
-    return model ? model->categoryKey(category) : QString();
 }
 
 QString AppFilterModel::categoryForKey(const QString &key) const

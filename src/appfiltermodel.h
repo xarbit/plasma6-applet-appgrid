@@ -116,7 +116,6 @@ public:
     // (capped) and bump the launch count.
     void recordRecentLaunch(const QString &storageId);
 
-    [[nodiscard]] QStringList defaultApps() const;
     void setDefaultApps(const QStringList &list);
     /** Storage ids of the role defaults (default browser / mail / file
      *  manager / terminal); they outrank the mime defaults in search. */
@@ -139,7 +138,6 @@ public:
     [[nodiscard]] Q_INVOKABLE QStringList categories() const;
     [[nodiscard]] Q_INVOKABLE QString categoryMenuPath(const QString &category) const;
     [[nodiscard]] Q_INVOKABLE QString categoryIcon(const QString &category) const;
-    [[nodiscard]] Q_INVOKABLE QString categoryKey(const QString &category) const;
     [[nodiscard]] Q_INVOKABLE QString categoryForKey(const QString &key) const;
     [[nodiscard]] Q_INVOKABLE QVariantMap get(int proxyRow) const;
     // Hide by storageId — needed for bulk hide where the proxy index of
@@ -163,7 +161,6 @@ public:
 
 Q_SIGNALS:
     void iconGenerationChanged();
-    void defaultAppsChanged();
     void filterCategoryChanged();
     void searchTextChanged();
     void hiddenAppsChanged();

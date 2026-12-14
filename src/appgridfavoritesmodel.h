@@ -79,7 +79,7 @@ public:
 
     /** Build (or rebuild) the backing query for @p clientId — the ordering
      *  scope shared across AppGrid variants. */
-    Q_INVOKABLE void initForClient(const QString &clientId);
+    void initForClient(const QString &clientId);
 
     /** The shown favourites as the app models key them (FavoriteId::plainIds),
      *  in order. */

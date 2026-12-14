@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <QDateTime>
 #include <QObject>
 #include <QTimer>
 
@@ -100,7 +99,6 @@ private:
     QString m_currentVersion;
     QString m_latestVersion;
     QString m_releaseUrl;
-    QDateTime m_lastCheck;
     QString m_etag;
     bool m_hasUpdate = false;
     bool m_enabled = false;

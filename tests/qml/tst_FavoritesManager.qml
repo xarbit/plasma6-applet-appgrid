@@ -18,7 +18,6 @@ TestCase {
 
     QtObject {
         id: favorites
-        property int favoriteIdRole: 7
         property var stored: ({})
         function isFavorite(id) { return !!stored[id] }
         function addFavorite(id) { testCase.calls.push("add " + id); stored[id] = true }
@@ -43,7 +42,6 @@ TestCase {
 
     function test_toggleAddsPrefixedThenRemovesAndForgets() {
         const m = make()
-        compare(m.favoriteIdRole, 7)
         m.toggleFavorite("a.desktop")
         verify(m.isFavorite("a.desktop"))
         m.toggleFavorite("a.desktop")
@@ -68,7 +66,6 @@ TestCase {
     // Without the models (no C++ plugin): nothing happens, nothing throws.
     function test_withoutModelsNothing() {
         const m = make(false)
-        compare(m.favoriteIdRole, -1)
         verify(!m.isFavorite("a.desktop"))
         m.toggleFavorite("a.desktop")
         m.removeFromAnyFolder("in.desktop")

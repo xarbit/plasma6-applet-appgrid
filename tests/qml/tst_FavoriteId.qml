@@ -62,26 +62,6 @@ TestCase {
         compare(FavoriteId.stripPrefix({}), "")
     }
 
-    // --- hasPrefix: case-sensitive exact match ---
-
-    function test_hasPrefixTrueForSchemedId() {
-        verify(FavoriteId.hasPrefix("applications:kate.desktop"))
-    }
-
-    function test_hasPrefixFalseForBareId() {
-        verify(!FavoriteId.hasPrefix("kate.desktop"))
-    }
-
-    function test_hasPrefixIsCaseSensitive() {
-        verify(!FavoriteId.hasPrefix("APPLICATIONS:kate.desktop"))
-    }
-
-    function test_hasPrefixFalseForNonString() {
-        verify(!FavoriteId.hasPrefix(null))
-        verify(!FavoriteId.hasPrefix(undefined))
-        verify(!FavoriteId.hasPrefix(42))
-    }
-
     // --- round-trip: drag-reorder relies on this being stable ---
 
     function test_roundTripBareId() {

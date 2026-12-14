@@ -161,8 +161,6 @@ GridView {
     // rows still resolve via favoriteId (like KAStats), and folder rows render a
     // FolderCell that opens on click.
     readonly property var favoritesGroupedModel: favoritesManager ? favoritesManager.favoritesGroupedModel : null
-    // The favourites model's FavoriteId role; -1 without one.
-    readonly property int favoriteIdRole: favoritesManager ? favoritesManager.favoriteIdRole : -1
     // The grouped model this grid renders when `model` is bound to it — the
     // favourites folders (favoritesGroupedModel) or the read-only menu tree
     // (#201). Both expose the AbstractGroupedModel row API, so the delegate and
@@ -229,12 +227,6 @@ GridView {
     // Any grouped grid is selectable too (favourites: reorder/remove; menu:
     // drag-out / add-to-favourites).
     readonly property bool multiSelectActive: _favoritesSelect || _otherSelect || _groupedGrid
-
-    // Row of the folder @p folderId in the current grouped level (0 if absent) —
-    // used to re-select the folder just left when a drill view goes back a level.
-    function rowOfFolder(folderId) {
-        return _groupedGrid ? Math.max(0, groupedModel.indexOfFolder(folderId)) : 0
-    }
 
     function _sidAt(idx) {
         if (!multiSelectActive || idx < 0 || idx >= count) return ""

@@ -43,7 +43,6 @@ Item {
     property string sourceStorageId: ""
     // Set when a folder cell is dragged (#18) — empty for app drags.
     property string sourceFolderId: ""
-    property string sourceDesktopFile: ""
 
     // Cached selection at beginDrag() — populated only when the dragged item
     // was part of a multi-selection (length > 1). FavoritesReorderArea reads
@@ -147,7 +146,6 @@ Item {
         source.sourceItem = delegate
         source.sourceStorageId = delegate.storageId || ""
         source.sourceFolderId = delegate.folderId || ""
-        source.sourceDesktopFile = delegate.desktopFile || ""
         source.sourceStorageIds = sids
         source.Drag.imageSource = imageUrl
         source.Drag.mimeData = mimeData
@@ -193,7 +191,6 @@ Item {
         source.sourceItem = null
         source.sourceStorageId = ""
         source.sourceFolderId = ""
-        source.sourceDesktopFile = ""
         source.sourceStorageIds = []
         source.dropWillRemove = false
         source.blockedOnFavoritesTab = false
