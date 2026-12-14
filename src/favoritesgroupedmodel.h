@@ -185,7 +185,11 @@ private:
     [[nodiscard]] bool isShown(const QString &sid) const;
     // Build the rows (and each row's source) for @p layout.
     [[nodiscard]] QList<Row> buildRows(const Layout &arrangement, QList<RowSource> &sources) const;
-    void rebuildRows();
+    // The rows of what is shown - the one path every change takes (review
+    // 2026-12-14, C5-DS = R1-GLM: a reorder and a drag step had copies).
+    // @p movedFrom / @p movedTo: the row that moved, to animate it when
+    // nothing else changed.
+    void rebuildRows(int movedFrom = -1, int movedTo = -1);
     [[nodiscard]] static Row appRow(const QString &sid);
     // @p layout with visible row @p from moved to visible row @p to, or @p
     // layout itself when it cannot move (a folded-out member).

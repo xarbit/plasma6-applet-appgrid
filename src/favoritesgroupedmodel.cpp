@@ -215,16 +215,7 @@ bool FavoritesGroupedModel::moveEntry(int fromRow, int toRow)
         return false;
     }
     m_layout = normalize(next);
-    QList<RowSource> sources;
-    const QList<Row> rows = buildRows(m_layout, sources);
-    QList<Row> expected = visibleRows();
-    expected.move(fromRow, toRow);
-    m_rowSources = std::move(sources);
-    if (rows == expected) {
-        moveRowAt(fromRow, toRow); // the grid animates the displacement
-    } else {
-        setRows(rows);
-    }
+    rebuildRows(fromRow, toRow);
     Q_EMIT layoutEdited();
     Q_EMIT foldersChanged();
     return true;
@@ -304,16 +295,7 @@ void FavoritesGroupedModel::dragTo(int row)
         return;
     }
     m_session.preview = next;
-    QList<RowSource> sources;
-    const QList<Row> rows = buildRows(next, sources);
-    QList<Row> expected = visibleRows();
-    expected.move(from, row);
-    m_rowSources = std::move(sources);
-    if (rows == expected) {
-        moveRowAt(from, row);
-    } else {
-        setRows(rows);
-    }
+    rebuildRows(from, row);
 }
 
 void FavoritesGroupedModel::commitDrag()
@@ -425,7 +407,7 @@ QList<AbstractGroupedModel::Row> FavoritesGroupedModel::buildRows(const Layout &
     return rows;
 }
 
-void FavoritesGroupedModel::rebuildRows()
+void FavoritesGroupedModel::rebuildRows(int movedFrom, int movedTo)
 {
     // The open folder is gone (ungrouped, or another launcher removed it):
     // back to the top level, and say so for the back affordance.
@@ -459,8 +441,20 @@ void FavoritesGroupedModel::rebuildRows()
         rows = std::move(sortedRows);
         sources = std::move(sortedSources);
     }
+    // One row moved (a reorder, a drag step): when that is all that changed,
+    // move it, so the grid animates the displacement; anything else resets.
+    bool justMoved = false;
+    if (movedFrom >= 0) {
+        QList<Row> expected = visibleRows();
+        expected.move(movedFrom, movedTo);
+        justMoved = rows == expected;
+    }
     m_rowSources = std::move(sources);
-    setRows(rows);
+    if (justMoved) {
+        moveRowAt(movedFrom, movedTo);
+    } else {
+        setRows(rows);
+    }
 }
 
 bool FavoritesGroupedModel::sortAlphabetically() const
