@@ -58,6 +58,9 @@ private:
     // A stale daemon is being replaced: requests wait for the new one.
     bool m_replacing = false;
     QList<Request> m_afterReplace;
+    // A stale daemon was replaced: the one now running is the installed
+    // build, never replaced again for its version.
+    bool m_replaced = false;
     // Context of the probe's reply handler: it dies with this client.
     QObject m_context;
 };

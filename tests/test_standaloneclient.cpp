@@ -187,12 +187,43 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 7"), 5000);
         QVERIFY(!stale.calls.contains(QStringLiteral("ToggleFor 7")));
     }
+
+    // After an upgrade plasmashell still holds the old core, so the daemon
+    // that replaced the stale one reports a version other than the caller's.
+    // It is the installed build: the next trigger reaches it, and it is never
+    // asked to quit (it was, on every trigger - review 2026-12-14, D1-GLM).
+    void theReplacementIsNotReplacedAgain()
+    {
+        // The daemon the previous test activated still holds the name: let it go.
+        auto session = QDBusConnection::sessionBus();
+        session.call(QDBusMessage::createMethodCall(AppGrid::Dbus::Service,
+                                                    AppGrid::Dbus::Path,
+                                                    QStringLiteral("dev.xarbit.appgrid.Standalone"),
+                                                    QStringLiteral("Quit")));
+        QTRY_VERIFY_WITH_TIMEOUT(!session.interface()->isServiceRegistered(AppGrid::Dbus::Service).value(), 5000);
+        const QString callsFile = writeActivationFile(QStringLiteral("9.9.9-installed"));
+
+        FakeDaemon stale;
+        stale.version = QStringLiteral("0.0.0-stale");
+        stale.versionDelayMs = 0;
+        stale.connection = QStringLiteral("stale-daemon-2");
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, stale.connection);
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &stale, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("7"), AppGrid::Dbus::MethodToggle);
+        QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 7"), 5000);
+        client.triggerAsOwner(QStringLiteral("8"), AppGrid::Dbus::MethodToggle);
+        QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 8"), 5000);
+        QVERIFY2(!calledWith(callsFile, "Quit"), "the replacement was asked to quit");
+    }
 #endif
 
 private:
     // What the bus starts for the name: this binary, as the daemon. Returns
     // the file it reports its calls to (fresh).
-    static QString writeActivationFile()
+    static QString writeActivationFile(const QString &version = QString())
     {
         const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/dbus-1/services");
         QDir().mkpath(dir);
@@ -200,8 +231,8 @@ private:
         QFile::remove(callsFile);
         QFile service(dir + QLatin1Char('/') + AppGrid::Dbus::Service + QStringLiteral(".service"));
         if (service.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            service.write(QStringLiteral("[D-BUS Service]\nName=%1\nExec=%2 --fake-daemon %3\n")
-                              .arg(AppGrid::Dbus::Service, QCoreApplication::applicationFilePath(), callsFile)
+            service.write(QStringLiteral("[D-BUS Service]\nName=%1\nExec=%2 --fake-daemon %3 %4\n")
+                              .arg(AppGrid::Dbus::Service, QCoreApplication::applicationFilePath(), callsFile, version)
                               .toUtf8());
         }
         service.close();
@@ -218,8 +249,8 @@ private:
     FakeDaemon m_daemon;
 };
 
-// Run with --fake-daemon <calls file>: the daemon the bus activates in
-// staleDaemonIsReplacedThroughActivation(), reporting its calls to the file.
+// Run with --fake-daemon <calls file> [version]: the daemon the bus activates
+// in the stale-daemon tests, reporting its calls to the file.
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -228,6 +259,9 @@ int main(int argc, char **argv)
         FakeDaemon daemon;
         daemon.versionDelayMs = 0;
         daemon.callsFile = args.at(2);
+        if (args.size() >= 4) {
+            daemon.version = args.at(3);
+        }
         daemon.connection = QStringLiteral("activated");
         auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, daemon.connection);
         bus.registerObject(AppGrid::Dbus::Path, &daemon, QDBusConnection::ExportAllSlots);

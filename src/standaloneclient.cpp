@@ -60,7 +60,12 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
         QObject::connect(watcher, &QDBusPendingCallWatcher::finished, &m_context, [this](QDBusPendingCallWatcher *finished) {
             finished->deleteLater();
             const QDBusPendingReply<QString> version = *finished;
-            m_stale = version.isValid() && version.value() != QLatin1String(APPGRID_VERSION);
+            // The daemon we replaced a stale one with runs the build installed
+            // now: take it whatever its version. After an upgrade plasmashell
+            // still holds the old core (the shared library stays loaded), so
+            // "different from ours" would replace the new daemon with itself
+            // on every trigger (review 2026-12-14, D1-GLM).
+            m_stale = version.isValid() && version.value() != QLatin1String(APPGRID_VERSION) && !m_replaced;
             m_versionChecked = true;
             m_versionPending = false;
             const QList<Request> waiting = std::exchange(m_waiting, {});
@@ -120,6 +125,7 @@ void StandaloneClient::replace(const QList<Request> &requests)
     m_versionChecked = false;
     m_stale = false;
     m_replacing = true;
+    m_replaced = true;
     m_afterReplace = requests;
 
     // Requests made meanwhile are delivered to the new daemon too; the first
@@ -127,9 +133,33 @@ void StandaloneClient::replace(const QList<Request> &requests)
     const auto launch = [this]() {
         m_replacing = false;
         const QList<Request> pending = std::exchange(m_afterReplace, {});
+        if (pending.isEmpty()) {
+            return;
+        }
         QStringList args = pending.first().launchArgs;
         args << AppGrid::Standalone::FlagReplace;
         AppLauncher::start(new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, args));
+        // The first request starts ours; the rest go to it once it holds the
+        // name (they were dropped: review 2026-12-14, D4-DS = D2-GLM).
+        const QList<Request> rest = pending.mid(1);
+        if (rest.isEmpty()) {
+            return;
+        }
+        auto *owner = new QDBusServiceWatcher(AppGrid::Dbus::Service, QDBusConnection::sessionBus(), QDBusServiceWatcher::WatchForOwnerChange, &m_context);
+        QObject::connect(owner,
+                         &QDBusServiceWatcher::serviceOwnerChanged,
+                         &m_context,
+                         [owner, rest](const QString &, const QString &, const QString &newOwner) {
+                             if (newOwner.isEmpty()) {
+                                 return;
+                             }
+                             QObject::disconnect(owner, &QDBusServiceWatcher::serviceOwnerChanged, nullptr, nullptr);
+                             owner->deleteLater();
+                             StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
+                             for (const Request &request : rest) {
+                                 daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs);
+                             }
+                         });
     };
 #ifdef APPGRID_DBUS_ACTIVATION
     // Once the old daemon has let go of the name, a call to it starts ours
@@ -138,7 +168,15 @@ void StandaloneClient::replace(const QList<Request> &requests)
     auto *watcher = new QDBusServiceWatcher(AppGrid::Dbus::Service, bus, QDBusServiceWatcher::WatchForUnregistration, &m_context);
     auto *timeout = new QTimer(&m_context);
     timeout->setSingleShot(true);
+    // Whichever path comes first ends the other: deleteLater() alone left
+    // the timer running, and its launch() could follow the delivery below
+    // (review 2026-12-14, D4-DS).
     const auto finish = [watcher, timeout]() {
+        timeout->stop();
+        // Only our own signals: a wildcard disconnect also cuts the watcher's
+        // destroyed(), which QtDBus uses to drop it from its watch list.
+        QObject::disconnect(watcher, &QDBusServiceWatcher::serviceUnregistered, nullptr, nullptr);
+        QObject::disconnect(timeout, &QTimer::timeout, nullptr, nullptr);
         watcher->deleteLater();
         timeout->deleteLater();
     };
