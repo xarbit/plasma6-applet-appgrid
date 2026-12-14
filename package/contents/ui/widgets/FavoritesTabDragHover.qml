@@ -44,10 +44,17 @@ DropArea {
     // forbid the drop. Don't dwell-switch, reject here, and flag the shared drag
     // source so the #193 remove area stands down too — with nothing accepting
     // over the tab the platform shows the forbidden cursor and the drop cancels.
+    // A multi-drag is judged by all its apps, not by the cell it was grabbed
+    // from: blocked only when every one is a favourite already (review
+    // 2026-12-14, F26-GLM).
     function _blocked(drag) {
-        return drag.source && drag.source.sourceStorageId
-            && hover.target.isFavorite
-            && hover.target.isFavorite(drag.source.sourceStorageId)
+        const source = drag.source
+        if (!source || !hover.target.isFavorite)
+            return false
+        const ids = (source.sourceStorageIds && source.sourceStorageIds.length > 0)
+            ? Array.from(source.sourceStorageIds) : [source.sourceStorageId]
+        const apps = ids.filter(id => !!id)
+        return apps.length > 0 && apps.every(id => hover.target.isFavorite(id))
     }
 
     function _sync(drag) {
