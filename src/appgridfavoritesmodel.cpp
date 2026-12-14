@@ -117,6 +117,19 @@ AppGridFavoritesModel::AppGridFavoritesModel(QObject *parent)
     connect(this, &QAbstractItemModel::rowsInserted, this, &AppGridFavoritesModel::countChanged);
     connect(this, &QAbstractItemModel::rowsRemoved, this, &AppGridFavoritesModel::countChanged);
     connect(this, &QAbstractItemModel::modelReset, this, &AppGridFavoritesModel::countChanged);
+
+    // Any change of the shown rows, or of what an id resolves to, rebuilds
+    // isFavorite()'s set on its next use.
+    const auto dropShownIds = [this] {
+        m_shownIdsValid = false;
+    };
+    connect(this, &QAbstractItemModel::rowsInserted, this, dropShownIds);
+    connect(this, &QAbstractItemModel::rowsRemoved, this, dropShownIds);
+    connect(this, &QAbstractItemModel::rowsMoved, this, dropShownIds);
+    connect(this, &QAbstractItemModel::modelReset, this, dropShownIds);
+    connect(this, &QAbstractItemModel::layoutChanged, this, dropShownIds);
+    connect(this, &QAbstractItemModel::dataChanged, this, dropShownIds);
+    connect(KSycoca::self(), &KSycoca::databaseChanged, this, dropShownIds);
 }
 
 AppGridFavoritesModel::~AppGridFavoritesModel() = default;
@@ -278,12 +291,14 @@ bool AppGridFavoritesModel::isFavorite(const QString &id) const
         return false;
     }
     // Compare stored forms: an older entry may be stored in another spelling.
-    for (int row = 0, rows = rowCount(); row < rows; ++row) {
-        if (storeId(data(index(row, 0), FavoriteIdRole).toString()) == target) {
-            return true;
+    if (!m_shownIdsValid) {
+        m_shownIds.clear();
+        for (int row = 0, rows = rowCount(); row < rows; ++row) {
+            m_shownIds.insert(storeId(data(index(row, 0), FavoriteIdRole).toString()));
         }
+        m_shownIdsValid = true;
     }
-    return false;
+    return m_shownIds.contains(target);
 }
 
 QStringList AppGridFavoritesModel::storedVariants(const QString &id) const

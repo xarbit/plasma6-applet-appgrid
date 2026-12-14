@@ -155,4 +155,10 @@ private:
     // own model for the same reason), so the view would otherwise only refresh on
     // reload. Filtered out until the real removal lands or the id is re-added.
     QSet<QString> m_pendingRemovals;
+    // The shown favourites' stored forms, for isFavorite(): built on the
+    // first ask after a change of the rows. It walked every row with a
+    // KService lookup per call, per result row and per tile (review
+    // 2026-12-14 second round, C5-DS).
+    mutable QSet<QString> m_shownIds;
+    mutable bool m_shownIdsValid = false;
 };

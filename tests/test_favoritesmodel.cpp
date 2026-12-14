@@ -151,6 +151,9 @@ private Q_SLOTS:
 
         model->removeFavorite(QStringLiteral("fav-a.desktop"));
         QCOMPARE(model->count(), 0); // hidden at once
+        // isFavorite() answers from a set kept across calls (review
+        // 2026-12-14 second round, C5-DS): the removal reaches it at once.
+        QVERIFY(!model->isFavorite(QStringLiteral("fav-a.desktop")));
         QTRY_VERIFY(storedLinks().isEmpty()); // and really unlinked
         // A second launcher (a fresh model) does not see it either.
         auto other = makeModel();
