@@ -21,6 +21,7 @@ TestCase {
     QtObject {
         id: resultsStub
         property int currentIndex: 0
+        function choose(row) { currentIndex = row }
         property int count: 3
         function pageUp() { testCase.calls.push("pageUp") }
         function pageDown() { testCase.calls.push("pageDown") }

@@ -159,11 +159,59 @@ TestCase {
         var eco = row("Ecosia Browser"); eco.storageId = "ecosia.desktop"
         rebuilding.rebuild([db, eco])
         settle(list)
-        list.currentIndex = 1 // Ecosia, then starred: it ranks first
+        list.choose(1) // Ecosia, then starred: it ranks first
         rebuilding.rebuild([eco, db])
         settle(list)
         compare(list.currentIndex, 0, "still Ecosia")
         compare(rebuilding.get(list.currentIndex).storageId, "ecosia.desktop")
+        list.destroy()
+    }
+
+    // QA 2026-12-14, QA12: the top row the list picked by itself is no
+    // choice of the user's. Later results ranking above it leave the
+    // selection on the top, not on that result further down.
+    function test_theTopPickStaysOnTop() {
+        var list = make(rebuilding)
+        field.text = "t"
+        var a = row("Tab"); a.storageId = "a.desktop"
+        var b = row("Tub"); b.storageId = "b.desktop"
+        var c = row("T"); c.storageId = "c.desktop"
+        rebuilding.rebuild([a, b])
+        settle(list)
+        compare(list.currentIndex, 0)
+        rebuilding.rebuild([c, a, b])
+        settle(list)
+        compare(list.currentIndex, 0, "still the top")
+        // Starring the top result is a choice: it stays on that result.
+        list.favoritesManager = favoritesStub
+        list.toggleCurrentFavorite()
+        rebuilding.rebuild([a, c, b])
+        settle(list)
+        compare(rebuilding.get(list.currentIndex).storageId, "c.desktop", "the starred one")
+        list.destroy()
+    }
+
+    // QA 2026-12-14, QA12: a row the list took by itself - here the view
+    // keeping an index - is no choice of the user's. The selection does not
+    // follow that app through the rebuilds (it jumped to one app, far down,
+    // whenever the first letter matched it).
+    function test_aRowTheListTookIsNotFollowed() {
+        var list = make(rebuilding)
+        var rows = ["A", "B", "C", "D"].map(n => { var r = row(n); r.storageId = n + ".desktop"; return r })
+        field.text = "t"
+        rebuilding.rebuild(rows)
+        settle(list)
+        list.currentIndex = 1 // not choose(): the view's own doing
+        rebuilding.rebuild([rows[2], rows[3], rows[0], rows[1]])
+        settle(list)
+        verify(list.currentIndex !== 3, "not following B down")
+        list.choose(1) // the user picks D
+        rebuilding.rebuild(rows)
+        settle(list)
+        compare(rebuilding.get(list.currentIndex).storageId, "D.desktop", "the user's pick is followed")
+        rebuilding.rebuild([rows[3], rows[0], rows[1], rows[2]])
+        settle(list)
+        compare(rebuilding.get(list.currentIndex).storageId, "D.desktop", "and again")
         list.destroy()
     }
 
@@ -175,7 +223,7 @@ TestCase {
         var file = row("2+2.txt"); file.category = "Files"
         rebuilding.rebuild([file, calc])
         settle(list)
-        list.currentIndex = 1
+        list.choose(1)
         rebuilding.rebuild([calc, file])
         settle(list)
         compare(list.currentIndex, 0)
@@ -192,7 +240,7 @@ TestCase {
         var c = row("C"); c.storageId = "c.desktop"
         rebuilding.rebuild([a, b])
         settle(list)
-        list.currentIndex = 1
+        list.choose(1)
         rebuilding.rebuild([c, a])
         settle(list)
         compare(list.currentIndex, 1)

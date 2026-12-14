@@ -131,9 +131,23 @@ ListView {
     // result under the same index, and the next star or Enter hit that one
     // (QA 2026-12-14, QA2). The key is taken whenever the selection moves,
     // never during a rebuild - the sources already hold the new order then.
+    // Only a result the user chose (choose()) is followed. A row the list
+    // took by itself - its top pick, the index the view kept when the model
+    // came back on the first letter - was followed too: the selection
+    // jumped to that app, far down, whenever it matched (QA 2026-12-14,
+    // QA12).
     property string _currentKey: ""
     property string _currentKeyQuery: ""
+    property bool _keyChosen: false
     property bool _rebuilding: false
+    // The user selects @p row (keys, pointer, star): the selection follows
+    // that result as the list rebuilds.
+    function choose(row) {
+        currentIndex = row
+        _currentKey = _keyAt(currentIndex)
+        _currentKeyQuery = searchField ? searchField.text : ""
+        _keyChosen = _currentKey.length > 0
+    }
     // The model's own count: the view's follows only on its next polish.
     function _rows() {
         return model ? model.rowCount() : 0
@@ -150,6 +164,7 @@ ListView {
             return
         _currentKey = _keyAt(currentIndex)
         _currentKeyQuery = searchField ? searchField.text : ""
+        _keyChosen = false
     }
     Connections {
         target: listView.model
@@ -162,21 +177,25 @@ ListView {
     }
     function _followCurrentKey() {
         const query = searchField ? searchField.text : ""
-        if (_currentKey.length > 0 && query === _currentKeyQuery) {
+        if (_keyChosen && _currentKey.length > 0 && query === _currentKeyQuery) {
             for (let row = 0, rows = _rows(); row < rows; ++row) {
                 if (_keyAt(row) === _currentKey) {
                     if (currentIndex !== row) {
                         _suppressHighlightAnim = true
                         currentIndex = row
+                        // Still the user's choice, on its new row.
+                        _keyChosen = true
                         Qt.callLater(_clearSuppressHighlightAnim)
                     }
                     return
                 }
             }
         }
-        // Gone, or another query: whatever the list selects now is it.
+        // Not chosen, gone, or another query: whatever the list selects now
+        // is it.
         _currentKey = _keyAt(currentIndex)
         _currentKeyQuery = query
+        _keyChosen = false
     }
 
     function _tryHoverSelect(row, pointerY, idx, scenePos) {
@@ -191,7 +210,7 @@ ListView {
 
         if ((!clipped || !inBottomEdge) && currentIndex !== idx) {
             _suppressHighlightAnim = true
-            currentIndex = idx
+            choose(idx)
             Qt.callLater(_clearSuppressHighlightAnim)
         }
     }
@@ -207,8 +226,12 @@ ListView {
     // qmllint disable missing-property
     function toggleCurrentFavorite() {
         const row = currentItem
-        if (row && row.favoritable && favoritesManager)
+        if (row && row.favoritable && favoritesManager) {
+            // Starring is a choice: the selection follows the result as it
+            // re-ranks (QA2), the top pick too.
+            choose(currentIndex)
             favoritesManager.toggleFavorite(row.favoriteId)
+        }
     }
     function openCurrentMenu() {
         const row = currentItem
@@ -239,7 +262,7 @@ ListView {
     }
     function goHome() {
         if (count === 0) return
-        currentIndex = 0
+        choose(0)
         positionViewAtBeginning()
     }
     // Back to the just-opened state: the top, the first result current.
@@ -249,7 +272,7 @@ ListView {
     }
     function goEnd() {
         if (count === 0) return
-        currentIndex = count - 1
+        choose(count - 1)
         positionViewAtEnd()
     }
 
@@ -272,7 +295,7 @@ ListView {
     }
     function _navTo(idx) {
         if (idx === currentIndex) return
-        currentIndex = idx
+        choose(idx)
         positionViewAtIndex(idx, ListView.Beginning)
     }
 
@@ -584,3 +607,4 @@ ListView {
 
     }
 }
+

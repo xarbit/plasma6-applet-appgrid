@@ -125,7 +125,7 @@ QtObject {
                 return
             const next = SearchResultNav.nextIndex(results.currentIndex, results.count, step, wrap)
             if (next !== results.currentIndex)
-                results.currentIndex = next
+                results.choose(next) // a choice the list follows (QA12)
         } else if (keyView) {
             keyView.enterFromSearch()
         }
