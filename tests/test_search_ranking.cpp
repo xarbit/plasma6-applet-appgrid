@@ -504,6 +504,9 @@ void TestSearchRanking::relevance_classifiesEachTier()
     QCOMPARE(relevance(QStringLiteral("Foo"), {}, QStringLiteral("A music player"), {}, {}, QStringLiteral("music")), TierGeneric);
     QCOMPARE(relevance(QStringLiteral("Kate"), {}, {}, {QStringLiteral("ide")}, {}, QStringLiteral("ide")), TierKeyword);
     QCOMPARE(relevance(QStringLiteral("ghostwriter"), {}, {}, {}, {}, QStringLiteral("ter")), TierNameMidword);
+    // A script without spaces between words: a hit inside the name is a word
+    // (review 2026-12-14, B5-DS).
+    QCOMPARE(relevance(QStringLiteral("网易云音乐"), {}, {}, {}, {}, QStringLiteral("音乐")), TierNameWordBoundary);
     // What the filter accepts ranks: a Comment hit beside a GenericName stays
     // below the generic name (#210) but is no "no match", nor is a mid-word
     // hit in either (review 2026-12-14, B1-DS).

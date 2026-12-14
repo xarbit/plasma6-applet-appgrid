@@ -17,10 +17,37 @@ QString singularize(const QString &query)
     return query.chopped(1);
 }
 
+namespace
+{
+// Scripts written without spaces between words: every character can start one.
+bool unspacedScript(QChar c)
+{
+    switch (c.script()) {
+    case QChar::Script_Han:
+    case QChar::Script_Hiragana:
+    case QChar::Script_Katakana:
+    case QChar::Script_Hangul:
+    case QChar::Script_Thai:
+    case QChar::Script_Lao:
+    case QChar::Script_Khmer:
+    case QChar::Script_Myanmar:
+        return true;
+    default:
+        return false;
+    }
+}
+}
+
 bool containsAtWordBoundary(const QString &haystack, const QString &needle)
 {
     if (needle.isEmpty()) {
         return false;
+    }
+    // Chinese, Japanese, Thai … put no space between words, so a boundary is
+    // anywhere: "音乐" in "网易云音乐" is a word, not a mid-word hit at the
+    // bottom tier (review 2026-12-14, B5-DS).
+    if (unspacedScript(needle.at(0)) && haystack.contains(needle, Qt::CaseInsensitive)) {
+        return true;
     }
     int from = 0;
     while (true) {
