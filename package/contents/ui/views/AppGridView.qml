@@ -8,6 +8,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQml.Models
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 import dev.xarbit.appgrid.models
@@ -485,8 +486,19 @@ GridView {
         }
     }
 
-    delegate: AppGridCell {
-        grid: gridView
+    // A folder row builds a folder cell, every other row an app cell; a
+    // grouped model changes a row's kind only by a reset or a move, which
+    // re-chooses (review 2026-12-14, F29-GLM). The app model has no
+    // entryType: its rows take the default, the app cell.
+    delegate: DelegateChooser {
+        role: "entryType"
+        DelegateChoice {
+            roleValue: AbstractGroupedModel.Folder
+            AppGridFolderCell { grid: gridView }
+        }
+        DelegateChoice {
+            AppGridAppCell { grid: gridView }
+        }
     }
 
     // No favourites yet: say how to add one, rather than an empty grid -
