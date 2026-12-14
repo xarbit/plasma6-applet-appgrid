@@ -6,6 +6,9 @@
 */
 
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -31,6 +34,23 @@ private Q_SLOTS:
         // A file favourite is stored as a bare path — it must NOT be prefixed,
         // or isFavorite/remove never match the stored row.
         QCOMPARE(toFavoriteId(QStringLiteral("/home/u/pic.png")), QStringLiteral("/home/u/pic.png"));
+    }
+
+    // The table favoriteid.js is tested against too: the two spellings of
+    // the rule agree on every case in it (review 2026-12-14, E10-DS).
+    void theSharedTableHoldsHere()
+    {
+        QFile file(QStringLiteral(APPGRID_SOURCE_DIR "/tests/qml/favoriteid_cases.js"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray text = file.readAll();
+        const QJsonArray cases = QJsonDocument::fromJson(text.mid(text.indexOf("var cases = [") + 12)).array();
+        QVERIFY(cases.size() > 5);
+        for (const QJsonValue &value : cases) {
+            const QJsonObject c = value.toObject();
+            const QString in = c.value(QStringLiteral("in")).toString();
+            QCOMPARE(toFavoriteId(in), c.value(QStringLiteral("prefixed")).toString());
+            QCOMPARE(stripScheme(in), c.value(QStringLiteral("stripped")).toString());
+        }
     }
 
     // What the plasmoid's D-Bus pin method accepts: the shape of a .desktop

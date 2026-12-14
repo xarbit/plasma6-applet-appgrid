@@ -59,6 +59,8 @@ ecm_add_tests(
 )
 # Settings key parity reads the QML sources directly.
 target_compile_definitions(test_configkeys PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+# The favourite-id table it shares with tst_FavoriteId.
+target_compile_definitions(test_appurl PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
 # The update checker is only built into universal packages, but tested (and
 # so compiled, linted and warned on) in every build: CI builds the distro

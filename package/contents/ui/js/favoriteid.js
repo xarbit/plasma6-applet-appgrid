@@ -16,8 +16,8 @@ const SCHEME = "applications:"
 // Returns `id` with the scheme prepended if it isn't already a complete id.
 // An id that carries a scheme (preferred://) or is a local path (a file
 // favourite, stored bare) is returned unchanged. `null` / `undefined` / empty
-// become the bare scheme. Mirror of C++ AppUrl::toFavoriteId (src/appurl.h) — keep the
-// "already complete" rule identical in both.
+// become the bare scheme. The same rule as C++ AppUrl::toFavoriteId
+// (src/appurl.h): tests/qml/favoriteid_cases.js holds both to one table.
 function toPrefixed(id) {
     if (!id) return SCHEME
     return (id.indexOf(":") >= 0 || id.charAt(0) === "/") ? id : SCHEME + id

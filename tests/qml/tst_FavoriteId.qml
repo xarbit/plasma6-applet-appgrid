@@ -11,11 +11,22 @@
 import QtQuick
 import QtTest
 import "../../package/contents/ui/js/favoriteid.js" as FavoriteId
+import "favoriteid_cases.js" as Cases
 
 TestCase {
     name: "FavoriteId"
 
     // --- toPrefixed: adds scheme only when no colon is present ---
+
+    // The table AppUrl (C++) is tested against too (test_appurl): the two
+    // spellings of the rule agree on every case (review 2026-12-14, E10-DS).
+    function test_theSharedTableHoldsHere() {
+        verify(Cases.cases.length > 5)
+        for (const c of Cases.cases) {
+            compare(FavoriteId.toPrefixed(c["in"]), c.prefixed, "toPrefixed " + c["in"])
+            compare(FavoriteId.stripPrefix(c["in"]), c.stripped, "stripPrefix " + c["in"])
+        }
+    }
 
     function test_toPrefixedAddsSchemeToBareId() {
         compare(FavoriteId.toPrefixed("kate.desktop"),
