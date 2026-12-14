@@ -86,6 +86,11 @@ bool PlasmoidClient::targetWidgetIsPanel() const
     return m_targetIsPanel;
 }
 
+int PlasmoidClient::targetWidgetFormFactor() const
+{
+    return m_widgetSettings.value(AppGridFiles::formFactorKey(), 0).toInt();
+}
+
 QString PlasmoidClient::targetWidgetId() const
 {
     return m_targetId;

@@ -28,6 +28,9 @@ class PlasmoidClient : public QObject
      *  window's screen, vertical position and compact mode.
      *  Known once its widget settings arrived; false until then. */
     Q_PROPERTY(bool targetWidgetIsPanel READ targetWidgetIsPanel NOTIFY widgetSettingsChanged)
+    /** The target widget's Plasma::Types::FormFactor (0, Planar, until its
+     *  settings arrived): the label field is off on a vertical panel. */
+    Q_PROPERTY(int targetWidgetFormFactor READ targetWidgetFormFactor NOTIFY widgetSettingsChanged)
     /** The applet id of the widget the settings were opened from; empty for
      *  none (the launcher's own settings action, a terminal). */
     Q_PROPERTY(QString targetWidgetId READ targetWidgetId NOTIFY targetWidgetChanged)
@@ -52,6 +55,7 @@ public:
      *  from one that is still on the bus. */
     [[nodiscard]] Q_INVOKABLE bool hasTargetWidget() const;
     [[nodiscard]] bool targetWidgetIsPanel() const;
+    [[nodiscard]] int targetWidgetFormFactor() const;
     [[nodiscard]] QString targetWidgetId() const;
     /** The target widget's settings as last fetched: its button (icon,
      *  customButtonImage, useCustomButtonImage, menuLabel), globalShortcut

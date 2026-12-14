@@ -402,7 +402,9 @@ Kirigami.ApplicationWindow {
                                 showWidgetSettings: win.hasTargetWidget
                                 widgetConfiguration: widgetBuffer
                                 shortcutText: sequence => win.appGridController.plasmoidClient.shortcutText(sequence)
-                                formFactor: 0
+                                // The widget's own: the label is off on a vertical
+                                // panel (review 2026-12-14, F18-DS).
+                                formFactor: win.appGridController.plasmoidClient.targetWidgetFormFactor
                                 location: 0
                                 availableShells: win.appGridController.systemActions.availableShells()
                                 categoriesFor: systemMode => win.appGridController.categoriesFor(systemMode)

@@ -51,6 +51,13 @@ inline QString variantKey()
     return QStringLiteral("variant");
 }
 
+/** The widget's form factor (Plasma::Types::FormFactor), reported the same
+ *  way: a vertical panel has no room for a text label. */
+inline QString formFactorKey()
+{
+    return QStringLiteral("formFactor");
+}
+
 /** What of @p values may become a panel button: the button keys and the
  *  shortcut only, each of its type (a flag for useCustomButtonImage, text for
  *  the rest). The map comes over the session bus from any process of the

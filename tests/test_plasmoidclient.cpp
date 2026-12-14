@@ -33,6 +33,7 @@ public Q_SLOTS:
         QVariantMap settings{{QStringLiteral("icon"), QStringLiteral("start-here-kde")}};
         if (!m_variant.isEmpty()) {
             settings.insert(AppGridFiles::variantKey(), m_variant);
+            settings.insert(AppGridFiles::formFactorKey(), 3); // Plasma::Types::Vertical
         }
         return settings;
     }
@@ -70,6 +71,9 @@ private Q_SLOTS:
         client.requestWidgetSettings();
         QTRY_COMPARE(settings.count(), 1);
         QVERIFY(client.targetWidgetIsPanel());
+        // Its form factor comes along: the label field knows a vertical panel
+        // (review 2026-12-14, F18-DS).
+        QCOMPARE(client.targetWidgetFormFactor(), 3);
 
         client.setTargetWidget(QStringLiteral("42"));
         QVERIFY(!client.targetWidgetIsPanel()); // the last widget's variant is gone
@@ -77,6 +81,7 @@ private Q_SLOTS:
         client.requestWidgetSettings();
         QTRY_COMPARE(settings.count(), 1);
         QVERIFY(!client.targetWidgetIsPanel());
+        QCOMPARE(client.targetWidgetFormFactor(), 0); // an older widget says nothing
 
         client.setTargetWidget(QString()); // a terminal --configure
         QVERIFY(client.targetWidgetId().isEmpty());

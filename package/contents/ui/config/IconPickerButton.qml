@@ -32,8 +32,8 @@ QQC2.Button {
     // The configured icon: its theme name, or the dropped image's path.
     readonly property string _iconText: {
         void iconButton.revision
-        return iconButton.configuration.useCustomButtonImage
-            ? iconButton.configuration.customButtonImage : iconButton.configuration.icon
+        return (iconButton.configuration.useCustomButtonImage
+            ? iconButton.configuration.customButtonImage : iconButton.configuration.icon) || ""
     }
 
     implicitWidth: previewFrame.width + Kirigami.Units.smallSpacing * 2

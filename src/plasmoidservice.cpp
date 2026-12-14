@@ -41,6 +41,7 @@ QVariantMap AppGridPlasmoidService::buttonAppearance() const
     QVariantMap appearance = m_plugin->buttonAppearance();
     appearance.insert(AppGridFiles::shortcutKey(), m_plugin->globalShortcut().toString(QKeySequence::PortableText));
     appearance.insert(AppGridFiles::variantKey(), m_plugin->isPanelVariant() ? QStringLiteral("panel") : QStringLiteral("center"));
+    appearance.insert(AppGridFiles::formFactorKey(), static_cast<int>(m_plugin->formFactor()));
     return appearance;
 }
 
