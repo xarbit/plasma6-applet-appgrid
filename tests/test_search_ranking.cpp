@@ -21,6 +21,7 @@ private Q_SLOTS:
     void init();
     void prefixBeatsSubstring();
     void trailingSpaceKeepsTheRanking();
+    void theSingularDoesNotMakeANamePrefix();
     void pluralQueryRanksTheAppByItsSingular();
     void substringBeatsGeneric();
     void genericBeatsKeyword();
@@ -96,6 +97,19 @@ void TestSearchRanking::prefixBeatsSubstring()
     QCOMPARE(m_filter.count(), 2);
     QCOMPARE(nameAt(0), QStringLiteral("Able-Editor")); // prefix wins
     QCOMPARE(nameAt(1), QStringLiteral("Tableau"));
+}
+
+// The naive singular ("press" without its last "s") is for a category's word: it must
+// not make "Presage" a name prefix ahead of the app the user typed (review
+// 2026-12-14, B4-DS).
+void TestSearchRanking::theSingularDoesNotMakeANamePrefix()
+{
+    m_source.setApps({
+        {QStringLiteral("Presage"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Pressure"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+    });
+    m_filter.setSearchText(QStringLiteral("press"));
+    QCOMPARE(nameAt(0), QStringLiteral("Pressure"));
 }
 
 // "able " ranks like "able": the trailing space the user typed is not part

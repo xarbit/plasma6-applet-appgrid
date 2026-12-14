@@ -77,11 +77,18 @@ int relevance(const QModelIndex &index, const QString &query)
     const QStringList keywords = index.data(AppModel::KeywordsRole).toStringList();
     const QStringList categories = index.data(AppModel::CategoriesRole).toStringList();
     // The tier of @p q, or of its singular when that ranks better: the filter
-    // accepts a plural query by its singular ("games" for "Game Center").
+    // accepts a plural query by its singular ("games" for "Game Center"). The
+    // singular is a guess at a category's word, so it ranks no higher than a
+    // keyword or category hit: "press" lost its last "s" and put "Presage" at
+    // the top as a name prefix (review 2026-12-14, B4-DS).
     const auto rank = [&](const QString &q) {
         const int tier = SearchRanking::relevance(name, genericName, comment, keywords, categories, q);
         const QString singular = SearchRanking::singularize(q.toCaseFolded());
-        return singular.isEmpty() ? tier : std::min(tier, SearchRanking::relevance(name, genericName, comment, keywords, categories, singular));
+        if (singular.isEmpty()) {
+            return tier;
+        }
+        const int bySingular = SearchRanking::relevance(name, genericName, comment, keywords, categories, singular);
+        return std::min(tier, std::max(bySingular, int(SearchRanking::TierKeyword)));
     };
     const int whole = rank(query);
     if (whole != SearchRanking::TierNoMatch) {
