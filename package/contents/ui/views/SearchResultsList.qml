@@ -25,6 +25,9 @@ import "../js/favoriteid.js" as FavoriteId
 
 ListView {
     id: listView
+    // A list for a screen reader, as the grids are (review 2026-12-14, F13-GLM).
+    Accessible.role: Accessible.List
+    Accessible.name: i18nd("dev.xarbit.appgrid", "Search results")
     // Touch flick tuning shared with the app grids (#234).
     maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
     flickDeceleration: Const.FLICK_DECELERATION

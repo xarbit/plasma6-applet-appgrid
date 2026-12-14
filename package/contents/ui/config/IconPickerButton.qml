@@ -43,6 +43,10 @@ QQC2.Button {
     // (review 2026-12-13, F1-17).
     checked: dropArea.containsAcceptableDrag || iconMenu.opened
     onPressed: iconMenu.opened ? iconMenu.close() : iconMenu.open()
+    // The button shows only a picture: named for a screen reader (review
+    // 2026-12-14, F15-DS).
+    Accessible.name: i18ndc("dev.xarbit.appgrid", "@action:button", "Choose icon")
+    Accessible.description: QQC2.ToolTip.text
 
     QQC2.ToolTip.text: i18ndc("dev.xarbit.appgrid",
                               "@info:tooltip %1 is the icon-theme name or, if an image was dropped in, the file path of the configured launcher icon",

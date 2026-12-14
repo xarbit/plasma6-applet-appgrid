@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-14 13:47+0100\n"
+"POT-Creation-Date: 2026-12-14 13:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -396,17 +396,22 @@ msgstr ""
 msgid "Unhide All"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:119
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:112
+#: package/contents/ui/prefix/PrefixHiddenView.qml:109
+msgid "Hidden apps"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:122
 #: package/contents/ui/prefix/PrefixHiddenView.qml:84
 msgid "No hidden applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:127
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:130
 msgid "No matches"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:167
-#: package/contents/ui/prefix/PrefixHiddenView.qml:177
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:170
+#: package/contents/ui/prefix/PrefixHiddenView.qml:180
 msgid "Unhide"
 msgstr ""
 
@@ -611,19 +616,24 @@ msgstr ""
 msgid "Choose icon (%1)"
 msgstr ""
 
-#: package/contents/ui/config/IconPickerButton.qml:49
+#: package/contents/ui/config/IconPickerButton.qml:48
+msgctxt "@action:button"
+msgid "Choose icon"
+msgstr ""
+
+#: package/contents/ui/config/IconPickerButton.qml:53
 msgctxt ""
 "@info:tooltip %1 is the icon-theme name or, if an image was dropped in, the "
 "file path of the configured launcher icon"
 msgid "Icon name is \"%1\""
 msgstr ""
 
-#: package/contents/ui/config/IconPickerButton.qml:105
+#: package/contents/ui/config/IconPickerButton.qml:109
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose…"
 msgstr ""
 
-#: package/contents/ui/config/IconPickerButton.qml:110
+#: package/contents/ui/config/IconPickerButton.qml:114
 msgctxt "@item:inmenu Reset icon to default"
 msgid "Clear Icon"
 msgstr ""
@@ -645,7 +655,7 @@ msgid "Off"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:52
-#: package/contents/ui/prefix/PrefixFileBrowser.qml:108
+#: package/contents/ui/prefix/PrefixFileBrowser.qml:111
 msgid "Folder"
 msgstr ""
 
@@ -671,13 +681,13 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:200
-#: package/contents/ui/views/SearchResultsList.qml:476
+#: package/contents/ui/views/SearchResultsList.qml:479
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:200
-#: package/contents/ui/views/SearchResultsList.qml:477
+#: package/contents/ui/views/SearchResultsList.qml:480
 msgid "Add to Favorites"
 msgstr ""
 
@@ -820,6 +830,10 @@ msgstr ""
 msgid "Press Enter to execute"
 msgstr ""
 
+#: package/contents/ui/prefix/PrefixFileBrowser.qml:51
+msgid "Files"
+msgstr ""
+
 #: package/contents/ui/prefix/PrefixHelpView.qml:18
 msgid "Quick Commands"
 msgstr ""
@@ -876,7 +890,7 @@ msgstr ""
 msgid "Right-click any app in the grid to hide it"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHiddenView.qml:192
+#: package/contents/ui/prefix/PrefixHiddenView.qml:195
 msgid "%1 hidden application"
 msgid_plural "%1 hidden applications"
 msgstr[0] ""
@@ -945,7 +959,7 @@ msgid "Include this info when reporting issues on GitHub"
 msgstr ""
 
 #: package/contents/ui/views/AppGridView.qml:30
-#: package/contents/ui/views/SearchResultsList.qml:224
+#: package/contents/ui/views/SearchResultsList.qml:227
 msgid "Applications"
 msgstr ""
 
@@ -957,35 +971,39 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:230
+#: package/contents/ui/views/SearchResultsList.qml:30
+msgid "Search results"
+msgstr ""
+
+#: package/contents/ui/views/SearchResultsList.qml:233
 msgid "Plasma Plugins (%1)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:231
+#: package/contents/ui/views/SearchResultsList.qml:234
 msgid "Plasma Plugins"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:281
-#: package/contents/ui/views/SearchResultsList.qml:320
+#: package/contents/ui/views/SearchResultsList.qml:284
+#: package/contents/ui/views/SearchResultsList.qml:323
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:298
+#: package/contents/ui/views/SearchResultsList.qml:301
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:322
+#: package/contents/ui/views/SearchResultsList.qml:325
 msgid "hidden"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:439
+#: package/contents/ui/views/SearchResultsList.qml:442
 #: package/contents/ui/widgets/AppIconDelegate.qml:236
 msgctxt "@info where an app was installed from"
 msgid "Web App"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:500
+#: package/contents/ui/views/SearchResultsList.qml:503
 msgid "More options"
 msgstr ""
 

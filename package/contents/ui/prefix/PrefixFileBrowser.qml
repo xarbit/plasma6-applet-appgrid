@@ -46,6 +46,9 @@ PlasmaComponents.ScrollView {
         maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
         flickDeceleration: Const.FLICK_DECELERATION
         objectName: "fileList"
+        // A list for a screen reader, as the grids are (review 2026-12-14, F13-GLM).
+        Accessible.role: Accessible.List
+        Accessible.name: i18nd("dev.xarbit.appgrid", "Files")
         clip: true
 
         // Inside the ListView, not beside it: the ListView must be the

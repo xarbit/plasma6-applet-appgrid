@@ -107,6 +107,9 @@ ColumnLayout {
 
         ListView {
             id: hiddenList
+            // A list for a screen reader, as the grids are (review 2026-12-14, F13-GLM).
+            Accessible.role: Accessible.List
+            Accessible.name: i18nd("dev.xarbit.appgrid", "Hidden apps")
             model: hiddenApps
             spacing: 0
             reuseItems: true
