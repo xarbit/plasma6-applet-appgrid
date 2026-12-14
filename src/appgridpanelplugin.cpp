@@ -43,10 +43,8 @@ KConfigGroup appletGlobalConfig(const Plasma::Applet *applet)
 }
 
 AppGridPanelPlugin::AppGridPanelPlugin(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
-    : AppGridPlugin(parent, data, args)
+    : AppGridPlugin(parent, data, args, Variant::Panel)
 {
-    m_useNativeActivation = true;
-
     // Deferred to ctor-completion so Plasma has finished wiring this applet
     // into its containment slot's config space before we read or write it.
     QTimer::singleShot(0, this, &AppGridPanelPlugin::restorePopupSizeIfStranger);

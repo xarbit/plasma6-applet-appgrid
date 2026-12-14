@@ -36,7 +36,15 @@ class AppGridPlugin : public Plasma::Applet
     Q_PROPERTY(QObject *launcherConfig READ launcherConfig CONSTANT)
 
 public:
-    AppGridPlugin(QObject *parent, const KPluginMetaData &data, const QVariantList &args);
+    /** Which widget this is, fixed when it is built (review 2026-12-14,
+     *  R4-DS (D): it was a flag the Panel subclass set after the base
+     *  constructor, read as two different facts). */
+    enum class Variant {
+        Center, // opens the daemon's window
+        Panel, // Plasma's own popup
+    };
+
+    AppGridPlugin(QObject *parent, const KPluginMetaData &data, const QVariantList &args, Variant variant = Variant::Center);
     ~AppGridPlugin() override;
 
     /** The launcher controller QML drives (models + every Q_INVOKABLE), created
@@ -61,7 +69,7 @@ public:
      *  window). */
     [[nodiscard]] bool isPanelVariant() const
     {
-        return m_useNativeActivation;
+        return m_variant == Variant::Panel;
     }
 
     /** Toggle the standalone `appgrid` daemon's window, launching the daemon if
@@ -99,10 +107,9 @@ Q_SIGNALS:
      *  context menu (through the controller). TaskManagerPinner runs it. */
     void addToTaskManagerRequested(const QString &desktopFile);
 
-protected:
-    bool m_useNativeActivation = false;
-
 private:
+    const Variant m_variant;
+
     // Export this applet on the session bus so the standalone daemon can
     // delegate the in-process Task Manager pin to it and edit its button.
     void registerPlasmoidService();

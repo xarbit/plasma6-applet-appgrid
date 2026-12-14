@@ -28,8 +28,9 @@
 #include <Plasma/Corona>
 #include <PlasmaQuick/AppletQuickItem>
 
-AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
+AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const QVariantList &args, Variant variant)
     : Plasma::Applet(parent, data, args)
+    , m_variant(variant)
 {
     // The shared QML names the C++ enums; register them before it loads.
     AppGridQml::registerTypes();
@@ -43,9 +44,9 @@ AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const
     // even briefly shows the shell's popup for the empty fullRepresentation
     // and raises the applet status, which slides an auto-hiding panel in and
     // out on every Meta press. The QML side still handles activated.
-    // The popup variant sets m_useNativeActivation = true to skip this.
+    // The Panel widget keeps it: Plasma's popup is its launcher.
     QTimer::singleShot(0, this, [this]() {
-        if (!m_useNativeActivation) {
+        if (!isPanelVariant()) {
             if (auto *quickItem = PlasmaQuick::AppletQuickItem::itemForApplet(this)) {
                 disconnect(this, &Plasma::Applet::activated, quickItem, nullptr);
             }
@@ -132,7 +133,7 @@ QString AppGridPlugin::panelScreenName() const
 
 QVariantMap AppGridPlugin::systemInfo()
 {
-    return controller()->systemActions()->systemInfo(m_useNativeActivation ? QStringLiteral("Panel") : QStringLiteral("Center"));
+    return controller()->systemActions()->systemInfo(isPanelVariant() ? QStringLiteral("Panel") : QStringLiteral("Center"));
 }
 
 void AppGridPlugin::openSettingsFromConfigure()
