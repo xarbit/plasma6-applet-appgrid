@@ -11,8 +11,8 @@
                                 daemon window holds focus until the app has
                                 raised itself (#237)
       * closeRequested        — close the launcher after a runner ran
-      * substitutionRequested — paste a runner substitution (calculator result)
-                                back into the search field
+      * substitutionRequested — put the text a runner asked for (the
+                                calculator's answer) into the search field
       * bulkLaunchConfirmRequested — above the threshold, ask before launching
                                      (fromFolder: a folder's "Launch All")
 
@@ -30,13 +30,22 @@ QtObject {
 
     signal launchCloseRequested()
     signal closeRequested()
-    signal substitutionRequested(string text)
+    signal substitutionRequested(string text, int cursorPosition)
     signal bulkLaunchConfirmRequested(var sids, bool fromFolder)
 
     // Direct fire below the threshold (typical workflow bundles are 2-3 apps);
     // at/above it we prompt, because launching e.g. all 80 installed apps would
     // be an irrecoverable surprise.
     readonly property int bulkLaunchConfirmThreshold: 4
+
+    // KRunner's request for the search text (review 2026-12-14, B2-GLM).
+    property Connections _runnerText: Connections {
+        target: root.plasmoidBridge ? root.plasmoidBridge.runner : null
+        ignoreUnknownSignals: true
+        function onQueryStringChangeRequested(text, cursorPosition) {
+            root.substitutionRequested(text, cursorPosition)
+        }
+    }
 
     function launchApp(index) {
         if (!appsModel || index < 0)
@@ -69,13 +78,9 @@ QtObject {
                 launchCloseRequested()
             return
         }
-        // KRunner UX: calculator hits paste the result back into the search
-        // field so the user can keep extending the expression.
-        var subst = plasmoidBridge.runner.substitutionText(item.sourceIndex)
-        if (subst.length > 0) {
-            substitutionRequested(subst)
-            return
-        }
+        // A runner that puts its answer in the field (the calculator) asks
+        // for it while it runs, and run() returns false: the launcher stays
+        // open (see _runnerText).
         if (plasmoidBridge.runner.run(item.sourceIndex))
             closeRequested()
     }

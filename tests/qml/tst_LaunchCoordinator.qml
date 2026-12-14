@@ -45,10 +45,18 @@ TestCase {
         readonly property var launchService: ({
             launch: function(sid) { testCase.launchedSids.push(sid); return sid !== "gone" }
         })
-        readonly property var runner: ({
-            substitutionText: function(i) { return testCase.nextSubst },
-            run: function(i) { return testCase.nextRunResult }
-        })
+        // KRunner's model: a run that asks for the search text emits it
+        // and returns false.
+        readonly property QtObject runner: QtObject {
+            signal queryStringChangeRequested(string text, int cursorPosition)
+            function run(i) {
+                if (testCase.nextSubst.length > 0) {
+                    queryStringChangeRequested(testCase.nextSubst, testCase.nextSubst.length)
+                    return false
+                }
+                return testCase.nextRunResult
+            }
+        }
     }
 
     LaunchCoordinator {
@@ -130,6 +138,7 @@ TestCase {
         coord.launchSearchResult(0)
         compare(substSpy.count, 1, "substitution emitted")
         compare(substSpy.signalArguments[0][0], "1234", "with the substitution text")
+        compare(substSpy.signalArguments[0][1], 4, "with KRunner's cursor")
         compare(closeSpy.count, 0, "did not close")
         compare(launchedSids.length, 0)
     }

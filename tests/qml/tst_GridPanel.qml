@@ -172,7 +172,6 @@ TestCase {
             runner: ({
                 run: function(idx) { return false },
                 runAction: function(idx, actIdx) { return false },
-                substitutionText: function(idx) { return "" },
                 favoriteId: function(idx) { return "" }
             }),
             systemActions: ({

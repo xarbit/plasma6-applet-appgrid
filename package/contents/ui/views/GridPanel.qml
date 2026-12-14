@@ -570,9 +570,9 @@ Item {
         plasmoidBridge: panel.plasmoidBridge
         onLaunchCloseRequested: panel.launchCloseRequested()
         onCloseRequested: panel.closeRequested()
-        onSubstitutionRequested: function(text) {
+        onSubstitutionRequested: function(text, cursorPosition) {
             searchBar.field.text = text
-            searchBar.field.cursorPosition = text.length
+            searchBar.field.cursorPosition = cursorPosition
         }
         onBulkLaunchConfirmRequested: function(sids, fromFolder) {
             dialogs.confirmBulkLaunch(sids, fromFolder)

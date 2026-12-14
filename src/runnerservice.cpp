@@ -18,6 +18,10 @@ RunnerService::RunnerService(QObject *parent)
     , m_results(new KRunner::ResultsModel(this))
 {
     m_filterModel.setSourceModel(m_results);
+    // A runner that wants its answer in the field (the calculator, in its
+    // run()) asks KRunner for it: no list of runner ids here (review
+    // 2026-12-14, B2-GLM).
+    connect(m_results, &KRunner::ResultsModel::queryStringChangeRequested, this, &RunnerService::queryStringChangeRequested);
 
     // Order runner results by the user's configured plugin arrangement
     // (krunnerrc [Plugins][Favorites]), the same way KRunner/Kickoff do, and
@@ -69,25 +73,6 @@ bool RunnerService::runAction(int row, int actionIndex)
 {
     const auto index = sourceIndex(row);
     return index.isValid() && m_results->runAction(index, actionIndex);
-}
-
-QString RunnerService::substitutionText(int row) const
-{
-    const auto index = sourceIndex(row);
-    if (!index.isValid()) {
-        return {};
-    }
-    // calculator is the only KRunner plugin where "keep iterating the
-    // expression" beats "run and close". Extend the list as other in-place
-    // runners earn their place.
-    const auto match = m_results->getQueryMatch(index);
-    // The runners whose result goes back into the field (B7-MI: named, so
-    // the next one is a list entry).
-    static const QStringList inPlaceRunners{QStringLiteral("calculator")};
-    if (!match.runner() || !inPlaceRunners.contains(match.runner()->id())) {
-        return {};
-    }
-    return match.text();
 }
 
 QString RunnerService::favoriteId(int row) const

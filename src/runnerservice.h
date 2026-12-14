@@ -45,12 +45,16 @@ public:
     Q_INVOKABLE bool run(int row);
     /** Run secondary action @p actionIndex of the result at @p row. */
     Q_INVOKABLE bool runAction(int row, int actionIndex);
-    /** Substitution text for in-place results (calculator), else empty. */
-    [[nodiscard]] Q_INVOKABLE QString substitutionText(int row) const;
     /** The favourite id of the result at @p row (#64): its "applications:"
      *  URL for an app or System Settings module, its file URL for a local
      *  file; empty when it has none (a calculator answer). */
     [[nodiscard]] Q_INVOKABLE QString favoriteId(int row) const;
+
+Q_SIGNALS:
+    /** A result asked, when run, for this text in the search field (the
+     *  calculator's answer, to go on with): KRunner's own request, from
+     *  ResultsModel. run() returns false then. */
+    void queryStringChangeRequested(const QString &text, int cursorPosition);
 
 private:
     void applyRunnerFavorites();
