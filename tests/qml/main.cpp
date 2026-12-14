@@ -74,6 +74,21 @@ private:
     }
 };
 
+// The application's reading direction, for the right-to-left tests
+// (review 2026-12-14 second round, F21-DS).
+class LayoutDirection : public QObject
+{
+    Q_OBJECT
+
+public:
+    using QObject::QObject;
+
+    Q_INVOKABLE void setRightToLeft(bool rtl)
+    {
+        QGuiApplication::setLayoutDirection(rtl ? Qt::RightToLeft : Qt::LeftToRight);
+    }
+};
+
 class ResettingListModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -153,6 +168,7 @@ public Q_SLOTS:
         engine->rootContext()->setContextProperty(QStringLiteral("realSystemActions"), new SystemActions(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("rebuildingModel"), new ResettingListModel(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("touchpad"), new TouchpadInput(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("layoutDirection"), new LayoutDirection(engine));
         // A real favourites grid model, for the panel's folder tests: a
         // folder of two apps, then two apps.
         auto *grouped = new FavoritesGroupedModel(engine);

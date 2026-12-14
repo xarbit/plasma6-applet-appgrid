@@ -77,6 +77,59 @@ TestCase {
         compare(stripSpy.signalArguments[0][0], "Games")
     }
 
+    // Review 2026-12-14 (second round), F21-DS: right to left, the strip
+    // reads from the right - its first category rightmost - and starts at
+    // that end when its tabs overflow.
+    function test_rightToLeftReadsFromTheRight() {
+        layoutDirection.setRightToLeft(true)
+        try {
+            const bar = createTemporaryObject(narrowBarComponent, testCase)
+            verify(bar)
+            bar.refreshCategories()
+            const strip = findChild(bar, "categoryTabStrip")
+            verify(strip)
+            waitForRendering(bar)
+            let first = null, last = null
+            const queue = [strip]
+            while (queue.length > 0) {
+                let it = queue.shift()
+                if (it.hasOwnProperty("modelData") && it.hasOwnProperty("bar")) {
+                    if (it.modelData === "Cat0") first = it
+                    if (it.modelData === "Cat11") last = it
+                }
+                for (let i = 0; i < it.children.length; ++i)
+                    queue.push(it.children[i])
+            }
+            verify(first && last, "the tabs")
+            verify(first.x > last.x, "the first category is rightmost: " + first.x + " <= " + last.x)
+            tryVerify(() => {
+                const p = first.mapToItem(strip, first.width, 0)
+                return p.x <= strip.width + 1 && p.x > strip.width / 2
+            }, 2000, "the strip starts at the reading start, its right end")
+        } finally {
+            layoutDirection.setRightToLeft(false)
+        }
+    }
+
+    QtObject {
+        id: manyStub
+        property bool useSystemCategories: false
+        signal categoriesChanged()
+        signal hiddenAppsChanged()
+        function categories() { const out = []; for (let i = 0; i < 12; ++i) out.push("Cat" + i); return out }
+        function nonEmptyCategories() { return categories() }
+        function categoryIcon(name) { return "" }
+        function categoryMenuPath(name) { return "" }
+    }
+    Component {
+        id: narrowBarComponent
+        CategoryBar {
+            width: 300
+            appsModel: manyStub
+            hideEmptyCategories: false
+        }
+    }
+
     function test_categoriesNamedLikeAnchorsAreCategories() {
         var bar = make()
         compare(bar.orderedTabs.length, 5, "All, three categories, Favorites")

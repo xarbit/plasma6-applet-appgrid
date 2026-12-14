@@ -26,6 +26,15 @@ import "../js/scale.js" as Scale
 Item {
     id: panel
 
+    // Right to left the whole launcher mirrors: Qt Quick does not on its own,
+    // and Plasma opts in only at the roots it owns (an applet's popup) - the
+    // daemon's window was never mirrored (review 2026-12-14 second round,
+    // F21-DS). The grids, the recents row and Alt+arrows already follow the
+    // effective direction; the category strip keeps its own geometry.
+    // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
+    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft // qmllint disable missing-property
+    LayoutMirroring.childrenInherit: true
+
     signal closeRequested()
     // Close after launching an app. Separate from closeRequested() so the
     // standalone window can keep focus until the launched app takes it over.

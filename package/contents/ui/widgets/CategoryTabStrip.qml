@@ -24,6 +24,20 @@ Item {
     // The CategoryBar this strip belongs to.
     required property var bar
 
+    // Right to left (review 2026-12-14 second round, F21-DS): the scroll
+    // geometry stays physical - CategoryScroll counts contentX from the left,
+    // tested - so the strip itself is not mirrored. The tabs come in reverse,
+    // the first category rightmost, and the reading start is the right end.
+    // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
+    readonly property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft // qmllint disable missing-property
+    readonly property var shownCategories: rightToLeft ? strip.bar.categoryList.slice().reverse() : strip.bar.categoryList
+    LayoutMirroring.enabled: false
+    LayoutMirroring.childrenInherit: true
+    // The contentX of the reading start.
+    function _startX() {
+        return rightToLeft ? _clampTarget(Number.MAX_SAFE_INTEGER) : _clampTarget(0)
+    }
+
     // Right-click on a category tab.
     signal contextMenuRequested(string name)
 
@@ -62,7 +76,7 @@ Item {
 
     // Glide to the start (the All tab was clicked).
     function scrollToStart() {
-        catFlick.contentX = _clampTarget(0)
+        catFlick.contentX = _startX()
     }
 
     // Page by ~one viewport per click; CategoryScroll.pageTarget gives one
@@ -81,10 +95,10 @@ Item {
     // Bring the tab of category @p name into view; "" (All) scrolls to the start.
     function scrollToTab(name) {
         if (name === "") {
-            setContentX(0)
+            setContentX(_startX())
             return
         }
-        const names = bar.categoryList
+        const names = shownCategories
         for (let i = 0; i < catRepeater.count && i < names.length; i++) {
             const item = catRepeater.itemAt(i)
             if (item && names[i] === name) {
@@ -100,7 +114,7 @@ Item {
 
     // The category whose tab is under the pointer, or "".
     function hoveredCategory() {
-        const names = bar.categoryList
+        const names = shownCategories
         for (let i = 0; i < catRepeater.count && i < names.length; i++) {
             const it = catRepeater.itemAt(i) as CategoryTabButton
             if (it && it.hovered)
@@ -154,6 +168,9 @@ Item {
             // settles, against the final width (#172).
             property bool _suppressContentXAnim: false
             onWidthChanged: Qt.callLater(_clampToBounds)
+            // Right to left the tabs start at the right end: as they arrive
+            // or the strip resizes, keep the selected tab (or the start) in view.
+            onContentWidthChanged: if (strip.rightToLeft) Qt.callLater(strip.scrollToTab, strip.bar.selectedCategory)
             function _clampToBounds() {
                 const maxX = CategoryScroll.maxContentX(contentWidth, width)
                 if (contentX > maxX) {
@@ -215,9 +232,12 @@ Item {
 
                 Repeater {
                     id: catRepeater
-                    model: strip.bar.categoryList
+                    model: strip.shownCategories
                     delegate: CategoryTabButton {
                         bar: strip.bar
+                        // The tab's own content reads in the session's direction.
+                        LayoutMirroring.enabled: strip.rightToLeft
+                        LayoutMirroring.childrenInherit: true
                         // Up to CategoryBar, which owns the menu.
                         onContextMenuRequested: name => strip.contextMenuRequested(name)
                     }

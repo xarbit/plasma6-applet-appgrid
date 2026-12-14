@@ -603,6 +603,21 @@ TestCase {
         dropFavorites(s)
     }
 
+    // Review 2026-12-14 (second round), F21-DS: right to left the launcher
+    // mirrors - the grid lays out from the right.
+    function test_rightToLeftMirrorsTheLauncher() {
+        layoutDirection.setRightToLeft(true)
+        try {
+            const p = make()
+            const grid = findChild(p, "appGrid")
+            verify(grid)
+            compare(grid.effectiveLayoutDirection, Qt.RightToLeft)
+            p.destroy()
+        } finally {
+            layoutDirection.setRightToLeft(false)
+        }
+    }
+
     // Opening and closing put the panel back to its just-opened state: the
     // search cleared and the views reset, without errors from any of them.
     function test_resetsClearTheSession() {
