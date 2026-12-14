@@ -11,6 +11,9 @@
 
 #include "runnerservice.h"
 
+#include <KRunner/ResultsModel>
+#include <KRunner/RunnerManager>
+
 class TestRunnerService : public QObject
 {
     Q_OBJECT
@@ -45,6 +48,50 @@ private Q_SLOTS:
         QFETCH(QList<QUrl>, urls);
         QFETCH(QString, expected);
         QCOMPARE(RunnerService::favoriteIdFor(data, urls), expected);
+    }
+
+    // What the runners are asked, and when (review 2026-12-14, R1-DS (B):
+    // the QML pipeline's until then).
+    void theQueryHasALeadingEdgeAndADebounce()
+    {
+        // No runner runs (below); still only on a private bus, so a KRunner
+        // that ignored the allowed list could not reach the user's session.
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("queries KRunner: run through run-with-activities.sh");
+        }
+        RunnerService service;
+        KRunner::ResultsModel *results = service.resultsModel();
+        // No runner allowed: the query string is all this test reads, and
+        // no installed runner may run - a D-Bus one would be asked on the
+        // session bus.
+        results->runnerManager()->setAllowedRunners({QStringLiteral("appgrid-test-no-runner")});
+        service.setQuery(QStringLiteral("fire"), false);
+        QCOMPARE(results->queryString(), QString()); // extra runners off
+        service.setExtraRunners(true);
+        QCOMPARE(results->queryString(), QStringLiteral("fire")); // at once, with text in the field
+
+        service.setQuery(QString(), false);
+        QCOMPARE(results->queryString(), QString());
+        service.setQuery(QStringLiteral("f"), false);
+        QCOMPARE(results->queryString(), QStringLiteral("f")); // a fresh query: the leading edge
+        service.setQuery(QStringLiteral("fi"), false);
+        QCOMPARE(results->queryString(), QStringLiteral("f")); // then the debounce
+        QTRY_COMPARE(results->queryString(), QStringLiteral("fi"));
+
+        service.setQuery(QStringLiteral("fir"), false);
+        service.setQuery(QString(), false); // cleared before the debounce ran
+        QCOMPARE(results->queryString(), QString());
+        QTest::qWait(RunnerService::QueryDebounceMs * 2);
+        QCOMPARE(results->queryString(), QString());
+
+        service.setQuery(QStringLiteral("t:ls"), true);
+        service.setQuery(QStringLiteral(" "), false);
+        QTest::qWait(RunnerService::QueryDebounceMs * 2);
+        QCOMPARE(results->queryString(), QString()); // a prefix, a blank: no runner
+
+        service.setQuery(QStringLiteral("fire"), false);
+        service.setExtraRunners(false);
+        QCOMPARE(results->queryString(), QString());
     }
 
     void aRowOutsideTheResultsIsNothing()

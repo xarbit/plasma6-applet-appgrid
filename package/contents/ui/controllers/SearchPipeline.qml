@@ -7,10 +7,9 @@
 
     - the app grid filter and ranking (the view state's search text) runs
       once per event-loop turn, so a burst of keystrokes filters once;
-    - KRunner (which runs every enabled runner in-process) gets the first
-      character of a fresh query at once, so results start landing, and
-      further keystrokes after a short trailing debounce. It only runs with
-      the extra runners on and outside prefix modes.
+    - KRunner gets every change too; RunnerService decides what it queries
+      and when (a fresh query at once, then a short debounce; nothing with
+      the extra runners off or in a prefix mode).
 */
 
 import QtQuick
@@ -21,23 +20,11 @@ QtObject {
     // --- Inputs ---
 
     property var viewState: null
-    // The KRunner results model (its queryString drives the runners).
-    property var runnerSourceModel: null
+    // The RunnerService: it owns the runner query.
+    property var runner: null
     // The search results (UnifiedSearchModel): flush() brings them up to date.
     property var searchModel: null
-    // "Use extra runners" (cfg.useExtraRunners).
-    property bool useExtraRunners: false
-    // Toggled in the settings while text is in the field: the runner half
-    // follows now, not on the next keystroke (review 2026-12-13, E2-DS).
-    onUseExtraRunnersChanged: {
-        _runnerDebounce.stop()
-        _applyToRunner()
-    }
     property bool isPrefixMode: false
-
-    // Short enough to feel live, long enough to collapse a fast-typed query
-    // into a single runner query.
-    property int runnerDebounceMs: 50
 
     // The latest field text.
     property string text: ""
@@ -50,20 +37,8 @@ QtObject {
         _textInPrefix = inPrefix === undefined ? isPrefixMode : inPrefix
         _gridPending = true
         Qt.callLater(_applyToGrid)
-
-        if (_runnerSearching()) {
-            // Leading edge: KRunner still idle → fire now; later keystrokes
-            // ride the trailing debounce.
-            if (runnerSourceModel && runnerSourceModel.queryString.length === 0) {
-                _runnerDebounce.stop()
-                _applyToRunner()
-            } else {
-                _runnerDebounce.restart()
-            }
-        } else if (runnerSourceModel) {
-            _runnerDebounce.stop()
-            runnerSourceModel.queryString = ""
-        }
+        if (runner)
+            runner.setQuery(newText, _textInPrefix)
     }
 
     // Filter the grid with the latest text now, if that is still pending. A
@@ -88,24 +63,10 @@ QtObject {
     // The prefix mode of `text`, fixed when setText() stores it.
     property bool _textInPrefix: false
 
-    function _runnerSearching() {
-        return text.trim().length > 0 && !_textInPrefix && useExtraRunners
-    }
-
     function _applyToGrid() {
         if (!_gridPending || !viewState)
             return
         _gridPending = false
         viewState.setSearchText(text)
-    }
-
-    function _applyToRunner() {
-        if (runnerSourceModel)
-            runnerSourceModel.queryString = _runnerSearching() ? text : ""
-    }
-
-    property Timer _runnerDebounce: Timer {
-        interval: pipeline.runnerDebounceMs
-        onTriggered: pipeline._applyToRunner()
     }
 }

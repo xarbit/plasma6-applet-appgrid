@@ -3,9 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Coverage for SearchPipeline.qml: a burst of keystrokes filters the grid
-    once, KRunner gets a fresh query's first character at once and the rest
-    after the debounce, and no runner query runs with the extra runners off,
-    in a prefix mode, or after the field is cleared.
+    once, and every change goes to the runner service with its prefix mode
+    (what that queries, and when, is test_runnerservice's).
 */
 
 import QtQuick
@@ -25,7 +24,10 @@ TestCase {
     }
     Component {
         id: runnerComponent
-        QtObject { property string queryString: "" }
+        QtObject {
+            property var queries: []
+            function setQuery(text, inPrefix) { queries = queries.concat([text + (inPrefix ? " (prefix)" : "")]) }
+        }
     }
 
     function build(props) {
@@ -33,7 +35,7 @@ TestCase {
         verify(c.status === Component.Ready, "load error: " + c.errorString())
         var p = props || {}
         p.viewState = viewStateComponent.createObject(null)
-        p.runnerSourceModel = runnerComponent.createObject(null)
+        p.runner = runnerComponent.createObject(null)
         return c.createObject(null, p)
     }
 
@@ -72,64 +74,16 @@ TestCase {
         compare(synced, 1)
     }
 
-    function test_runnerLeadingEdgeThenDebounce() {
-        var s = build({ useExtraRunners: true, runnerDebounceMs: 30 })
-        s.setText("f")
-        compare(s.runnerSourceModel.queryString, "f")
-        s.setText("fi")
-        compare(s.runnerSourceModel.queryString, "f")
-        tryCompare(s.runnerSourceModel, "queryString", "fi")
-    }
-
-    function test_noRunnerQueryWithRunnersOff() {
-        var s = build({ useExtraRunners: false })
-        s.setText("fire")
-        wait(60)
-        compare(s.runnerSourceModel.queryString, "")
-    }
-
-    function test_noRunnerQueryInPrefixMode() {
-        var s = build({ useExtraRunners: true, isPrefixMode: true })
+    // Every change reaches the runners with its own prefix mode. Leaving a
+    // prefix ("t:" -> "t"): the text-changed handler runs before the
+    // isPrefixMode binding has caught up, so the caller passes the new
+    // text's mode and "t" goes out as a search.
+    function test_everyChangeGoesToTheRunners() {
+        var s = build({ isPrefixMode: true })
         s.setText("t:ls")
-        wait(80)
-        compare(s.runnerSourceModel.queryString, "")
-    }
-
-    // Leaving a prefix ("t:" -> "t"): the text-changed handler runs before
-    // the isPrefixMode binding on the same text has caught up, so the caller
-    // passes the new text's mode and the runners are queried for "t".
-    function test_leavingPrefixQueriesTheRunners() {
-        var s = build({ useExtraRunners: true, isPrefixMode: true })
         s.setText("t", false)
-        compare(s.runnerSourceModel.queryString, "t")
-    }
-
-    // The extra-runner setting changed with text in the field (E2-DS).
-    function test_togglingTheRunnersFollowsAtOnce() {
-        var s = build({ useExtraRunners: true })
-        s.setText("fire")
-        compare(s.runnerSourceModel.queryString, "fire")
-        s.useExtraRunners = false
-        compare(s.runnerSourceModel.queryString, "")
-        s.useExtraRunners = true
-        compare(s.runnerSourceModel.queryString, "fire")
-    }
-
-    // A lone space queries no runner (B2-GLM).
-    function test_blankQueriesNoRunner() {
-        var s = build({ useExtraRunners: true })
-        s.setText(" ")
-        wait(60)
-        compare(s.runnerSourceModel.queryString, "")
-    }
-
-    function test_clearingStopsThePendingQuery() {
-        var s = build({ useExtraRunners: true, runnerDebounceMs: 30 })
-        s.setText("f")
-        s.setText("fi")
+        s.isPrefixMode = false
         s.setText("")
-        compare(s.runnerSourceModel.queryString, "")
-        wait(60)
-        compare(s.runnerSourceModel.queryString, "")
+        compare(s.runner.queries, ["t:ls (prefix)", "t", ""])
     }
 }

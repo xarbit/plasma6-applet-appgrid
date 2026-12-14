@@ -10,6 +10,7 @@
 #include <KConfigWatcher>
 #include <KSharedConfig>
 #include <QObject>
+#include <QTimer>
 #include <QUrl>
 #include <QVariant>
 
@@ -43,6 +44,19 @@ public:
     /** The results without the apps the grid already shows. */
     [[nodiscard]] RunnerFilterModel *filterModel();
 
+    /** What the runners search for: @p text as the field holds it, and
+     *  whether that is a prefix command (t:, /, …) - those query no runner.
+     *  A fresh query's first character goes out at once, so results start
+     *  landing; the keystrokes after it ride a short trailing debounce.
+     *  Nothing is queried while the extra runners are off or the text is
+     *  blank (review 2026-12-14, R1-DS (B): this was the QML pipeline's). */
+    Q_INVOKABLE void setQuery(const QString &text, bool inPrefix);
+    /** "Use extra runners": off clears the query, on applies it - at once,
+     *  with text in the field (review 2026-12-13, E2-DS). */
+    void setExtraRunners(bool enabled);
+    /** The debounce of the keystrokes after the first, in ms. */
+    static constexpr int QueryDebounceMs = 50;
+
     /** Run the result at @p row. Returns true if the UI should close. */
     Q_INVOKABLE bool run(int row);
     /** Run secondary action @p actionIndex of the result at @p row. */
@@ -62,8 +76,14 @@ Q_SIGNALS:
 
 private:
     void applyRunnerFavorites();
+    [[nodiscard]] bool searching() const;
+    void applyQuery();
     [[nodiscard]] QModelIndex sourceIndex(int row) const;
 
+    QString m_queryText;
+    bool m_queryInPrefix = false;
+    bool m_extraRunners = false;
+    QTimer m_queryDebounce;
     KRunner::ResultsModel *m_results = nullptr;
     RunnerFilterModel m_filterModel;
     KSharedConfig::Ptr m_krunnerConfig;

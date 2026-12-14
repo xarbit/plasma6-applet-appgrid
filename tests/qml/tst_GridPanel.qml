@@ -171,6 +171,7 @@ TestCase {
                 appActions: function(sid) { return [] }
             }),
             runner: ({
+                setQuery: function(text, inPrefix) {},
                 run: function(idx) { return false },
                 runAction: function(idx, actIdx) { return false },
                 favoriteId: function(idx) { return "" }

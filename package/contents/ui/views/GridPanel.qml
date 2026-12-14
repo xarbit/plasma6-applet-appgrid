@@ -168,9 +168,8 @@ Item {
     SearchPipeline {
         id: searchPipeline
         viewState: current
-        runnerSourceModel: panel.runnerSourceModel
+        runner: panel.plasmoidBridge ? panel.plasmoidBridge.runner : null
         searchModel: panel.searchModel
-        useExtraRunners: config.useExtraRunners
         isPrefixMode: panel.isPrefixMode
     }
 

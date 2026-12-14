@@ -258,6 +258,7 @@ void AppGridController::setConfig(AppGridConfig *config)
         setSearchShowsHidden(m_config->searchShowsHidden());
         setSearchDescribesByGenericName(m_config->searchDescribesByGenericName());
         setActivityScopingEnabled(m_config->enableActivities());
+        m_runner.setExtraRunners(m_config->useExtraRunners());
     };
     apply();
     connect(config, &AppGridConfig::checkForUpdatesChanged, this, apply);
@@ -265,6 +266,7 @@ void AppGridController::setConfig(AppGridConfig *config)
     connect(config, &AppGridConfig::searchShowsHiddenChanged, this, apply);
     connect(config, &AppGridConfig::searchDescribesByGenericNameChanged, this, apply);
     connect(config, &AppGridConfig::enableActivitiesChanged, this, apply);
+    connect(config, &AppGridConfig::useExtraRunnersChanged, this, apply);
 }
 
 void AppGridController::setSearchUsesFrecency(bool enabled)

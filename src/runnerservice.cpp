@@ -18,6 +18,9 @@ RunnerService::RunnerService(QObject *parent)
     , m_results(new KRunner::ResultsModel(this))
 {
     m_filterModel.setSourceModel(m_results);
+    m_queryDebounce.setSingleShot(true);
+    m_queryDebounce.setInterval(QueryDebounceMs);
+    connect(&m_queryDebounce, &QTimer::timeout, this, &RunnerService::applyQuery);
     // A runner that wants its answer in the field (the calculator, in its
     // run()) asks KRunner for it: no list of runner ids here (review
     // 2026-12-14, B2-GLM).
@@ -33,6 +36,45 @@ RunnerService::RunnerService(QObject *parent)
     connect(m_krunnerWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &, const QByteArrayList &) {
         applyRunnerFavorites();
     });
+}
+
+void RunnerService::setQuery(const QString &text, bool inPrefix)
+{
+    m_queryText = text;
+    m_queryInPrefix = inPrefix;
+    if (!searching()) {
+        m_queryDebounce.stop();
+        m_results->setQueryString(QString());
+        return;
+    }
+    // Leading edge: KRunner idle, so this query goes now; later keystrokes
+    // ride the trailing debounce.
+    if (m_results->queryString().isEmpty()) {
+        m_queryDebounce.stop();
+        applyQuery();
+    } else {
+        m_queryDebounce.start();
+    }
+}
+
+void RunnerService::setExtraRunners(bool enabled)
+{
+    if (m_extraRunners == enabled) {
+        return;
+    }
+    m_extraRunners = enabled;
+    m_queryDebounce.stop();
+    applyQuery();
+}
+
+bool RunnerService::searching() const
+{
+    return m_extraRunners && !m_queryInPrefix && !m_queryText.trimmed().isEmpty();
+}
+
+void RunnerService::applyQuery()
+{
+    m_results->setQueryString(searching() ? m_queryText : QString());
 }
 
 void RunnerService::setAppModel(AppFilterModel *apps)
