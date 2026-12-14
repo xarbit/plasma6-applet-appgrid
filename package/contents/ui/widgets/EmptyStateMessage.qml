@@ -3,9 +3,11 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     A simple centered empty-state: a large dimmed icon over a wrapped label.
-    Stands in for Kirigami.PlaceholderMessage, which fails to load on some
-    Kirigami builds (IconPropertiesGroup type clash) and took the whole panel
-    down with it. Set iconSource + text; size/position it from the caller.
+    Not PlasmaExtras.PlaceholderMessage: its heading and explanation render
+    AutoText and do not let a caller change that, and "No results for ..."
+    carries what the user typed - markup there (an <img> with a URL) would
+    render and fetch. This label is plain text (review 2026-12-14, F28-GLM:
+    declined). Set iconSource + text; size/position it from the caller.
 */
 
 import QtQuick
