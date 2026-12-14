@@ -27,12 +27,18 @@ constexpr QLatin1String kGlobalPopupHeight{"appgridPopupHeight"};
 // Plasma 6.8 removed Plasma::Applet::globalConfig() (#229). Mirror what it
 // returned in 6.0-6.7 — [AppletGlobals][<pluginId>] in the corona's config —
 // so the stored size keeps its location across the upgrade.
+// Invalid without a corona: the fallback was plasmashell's own config
+// (plasmashellrc), the file this applet must not write - the destructor
+// guarded against it, the restore on start did not (review 2026-12-14,
+// D10-DS). Callers skip an invalid group.
 KConfigGroup appletGlobalConfig(const Plasma::Applet *applet)
 {
     const Plasma::Containment *cont = applet->containment();
     const Plasma::Corona *corona = cont ? cont->corona() : nullptr;
-    const KSharedConfig::Ptr config = corona ? corona->config() : KSharedConfig::openConfig();
-    return config->group(QStringLiteral("AppletGlobals")).group(applet->pluginMetaData().pluginId());
+    if (!corona) {
+        return {};
+    }
+    return corona->config()->group(QStringLiteral("AppletGlobals")).group(applet->pluginMetaData().pluginId());
 }
 }
 
@@ -53,9 +59,9 @@ AppGridPanelPlugin::~AppGridPanelPlugin()
     // user's current size always reaches globalConfig before instance
     // death, no matter how the destruction was triggered.
     // Not during session teardown: there the applet dies as a child of a
-    // containment already being destroyed, containment() is null and
-    // appletGlobalConfig() would fall back to plasmashellrc. Every popup
-    // close has persisted the size already.
+    // containment already being destroyed and containment() is null (and
+    // appletGlobalConfig() gives an invalid group then). Every popup close
+    // has persisted the size already.
     if (containment()) {
         persistPopupSize();
     }
@@ -65,6 +71,9 @@ void AppGridPanelPlugin::restorePopupSizeIfStranger()
 {
     auto inst = config();
     auto global = appletGlobalConfig(this);
+    if (!global.isValid()) {
+        return;
+    }
 
     const int instW = inst.readEntry(kPopupWidth, -1);
     const int instH = inst.readEntry(kPopupHeight, -1);
@@ -97,6 +106,9 @@ void AppGridPanelPlugin::persistPopupSize()
 {
     auto inst = config();
     auto global = appletGlobalConfig(this);
+    if (!global.isValid()) {
+        return;
+    }
 
     const int w = inst.readEntry(kPopupWidth, 0);
     const int h = inst.readEntry(kPopupHeight, 0);
