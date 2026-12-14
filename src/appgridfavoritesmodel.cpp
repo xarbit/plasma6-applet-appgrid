@@ -483,6 +483,10 @@ void AppGridFavoritesModel::removeFavorite(const QString &id)
         // Hide it now; the ResultModel doesn't drop the row synchronously.
         setResourceHidden(variant, true);
     }
+    QStringList removed = FavoriteId::plainIds(variants);
+    removed.append(AppUrl::stripScheme(id));
+    removed.removeDuplicates();
+    Q_EMIT favoriteRemoved(removed);
 }
 
 void AppGridFavoritesModel::unlinkEverywhere(const QString &resource)

@@ -79,6 +79,7 @@ private Q_SLOTS:
     void createFolderAnnouncesAUniqueId();
     void folderRowsListShownMembersOnly();
     void folderOfMemberReadsTheLayout();
+    void aMemberThatIsNoFavouriteIsInNoFolder();
     void favoriteFoldersPropertyFollowsTheGrid();
     void modelContractHolds();
 };
@@ -386,6 +387,30 @@ void TestFavoritesGroupedModel::folderOfMemberReadsTheLayout()
     // Inside the folder there is no folder row, but the layout knows.
     QCOMPARE(m.folderOfMember(sid("a")), sid("f1"));
     QCOMPARE(m.folderOfMember(sid("b")), QString());
+}
+
+void TestFavoritesGroupedModel::aMemberThatIsNoFavouriteIsInNoFolder()
+{
+    // QA 2026-12-14, QA1: "b" sits in f1, but its favourite link is gone
+    // (unlinked in Kickoff, or the app was away during an update). It does
+    // not show, so it is in no folder: "Add to Folder" offers f1 again.
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{folder("f1", {sid("a"), sid("b")})}, {fold("f1")}});
+    m.setFavorites({sid("a")});
+    QCOMPARE(m.folderOfMember(sid("a")), sid("f1"));
+    QCOMPARE(m.folderOfMember(sid("b")), QString());
+    m.enterFolder(sid("f1"));
+    QCOMPARE(rows(m), QStringList{sid("a")});
+
+    // Added to f1 again (the menu favourites it first): it shows there at
+    // once, before KActivities answers, and is in f1.
+    m.addToFolder(sid("f1"), sid("b"));
+    QCOMPARE(m.folderOfMember(sid("b")), sid("f1"));
+    QCOMPARE(rows(m), (QStringList{sid("a"), sid("b")}));
+    // The link arrives: nothing moves.
+    m.setFavorites({sid("a"), sid("b")});
+    QCOMPARE(rows(m), (QStringList{sid("a"), sid("b")}));
+    QCOMPARE(m.folderOfMember(sid("b")), sid("f1"));
 }
 
 void TestFavoritesGroupedModel::favoriteFoldersPropertyFollowsTheGrid()

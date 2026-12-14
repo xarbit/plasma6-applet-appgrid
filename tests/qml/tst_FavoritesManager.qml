@@ -40,13 +40,13 @@ TestCase {
         })
     }
 
-    function test_toggleAddsPrefixedThenRemovesAndForgets() {
+    function test_toggleAddsPrefixedThenRemoves() {
         const m = make()
         m.toggleFavorite("a.desktop")
         verify(m.isFavorite("a.desktop"))
         m.toggleFavorite("a.desktop")
         verify(!m.isFavorite("a.desktop"))
-        compare(calls.join("; "), "add applications:a.desktop; remove applications:a.desktop; forget a.desktop")
+        compare(calls.join("; "), "add applications:a.desktop; remove applications:a.desktop")
     }
 
     function test_ensureFavoriteAddsOnce() {

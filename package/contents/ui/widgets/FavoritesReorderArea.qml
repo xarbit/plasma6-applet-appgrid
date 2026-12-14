@@ -137,7 +137,13 @@ DropArea {
     function _isAddFromOtherTab(drag) {
         if (!_source || !_source.isOwnDrag(drag) || !_sourceId)
             return false
-        return grid.findFavoriteRow(_sourceId) < 0
+        if (grid.findFavoriteRow(_sourceId) >= 0)
+            return false
+        // Stored in another spelling, or hidden in a folder the grid is not
+        // showing: still a favourite. The preview add would link nothing,
+        // and leaving the grid would then unfavourite it (QA 2026-12-14, QA1).
+        const model = grid.sharedFavoritesModel
+        return !(model && model.isFavorite(FavoriteId.toPrefixed(_sourceId)))
     }
 
     // Multi-drag (selection of 2+ favorites) is treated as drag-OUT only.

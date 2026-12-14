@@ -113,6 +113,13 @@ public:
     [[nodiscard]] static QString storeId(const QString &id);
 
 Q_SIGNALS:
+    /**
+     * removeFavorite() unlinked @p storageIds: the bare ids, every spelling
+     * the favourite was stored in. The controller takes them out of the folder
+     * layout, so no unfavourite path - QML's or C++'s - leaves a folder member
+     * behind that is no favourite (QA 2026-12-14, QA1).
+     */
+    void favoriteRemoved(const QStringList &storageIds);
     void countChanged();
     void enabledChanged();
 

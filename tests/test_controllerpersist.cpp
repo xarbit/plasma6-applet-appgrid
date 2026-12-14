@@ -10,6 +10,7 @@
 #include "appfiltermodel.h"
 #include "appgridconfig.h"
 #include "appgridcontroller.h"
+#include "appgridfavoritesmodel.h"
 #include "configsync.h"
 #include "favoritesgroupedmodel.h"
 #include "launchstatestore.h"
@@ -76,6 +77,29 @@ private Q_SLOTS:
         QVERIFY(!rc.group(QStringLiteral("General")).hasKey("launchCounts"));
         KConfig state(QStringLiteral("appgridstaterc"), KConfig::SimpleConfig, QStandardPaths::GenericStateLocation);
         QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("a.desktop", 0), 4);
+    }
+
+    // QA 2026-12-14, QA1: unfavouriting through the favourites model - from
+    // any caller, the drag preview's too - takes the app out of its folder.
+    // Before, only the QML manager did, and a folder kept a member that was
+    // no favourite: hidden, yet "in" the folder for the menus.
+    void unfavouritingLeavesNoFolderMember()
+    {
+        AppGridController controller;
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        QTRY_VERIFY(controller.favoritesModel()->enabled());
+        const auto membersOfF1 = [grouped]() {
+            const auto &folders = grouped->layout().folders;
+            for (const auto &f : folders) {
+                if (f.id == QLatin1String("f1")) {
+                    return f.members;
+                }
+            }
+            return QStringList{QStringLiteral("<no f1>")};
+        };
+        QCOMPARE(membersOfF1(), QStringList{QStringLiteral("c.desktop")});
+        controller.favoritesModel()->removeFavorite(QStringLiteral("applications:c.desktop"));
+        QCOMPARE(membersOfF1(), QStringList());
     }
 };
 

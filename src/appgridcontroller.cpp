@@ -131,6 +131,12 @@ void AppGridController::wireLaunchState()
         }
     };
     connect(&m_favorites, &AppGridFavoritesModel::enabledChanged, this, syncFavorites);
+    // Unfavourited here: out of the arrangement too, whichever path asked.
+    connect(&m_favorites, &AppGridFavoritesModel::favoriteRemoved, &m_favoritesGrouped, [this](const QStringList &storageIds) {
+        for (const QString &sid : storageIds) {
+            m_favoritesGrouped.forgetApp(sid);
+        }
+    });
     connect(&m_favorites, &QAbstractItemModel::rowsInserted, this, syncFavorites);
     connect(&m_favorites, &QAbstractItemModel::rowsRemoved, this, syncFavorites);
     connect(&m_favorites, &QAbstractItemModel::rowsMoved, this, syncFavorites);

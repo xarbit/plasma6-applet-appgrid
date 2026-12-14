@@ -96,6 +96,9 @@ QString FavoritesGroupedModel::currentFolderName() const
 
 QString FavoritesGroupedModel::folderOfMember(const QString &sid) const
 {
+    if (!isShown(sid)) {
+        return {};
+    }
     for (const FavoritesFolderLogic::Folder &folder : m_layout.folders) {
         if (folder.members.contains(sid)) {
             return folder.id;

@@ -23,6 +23,7 @@
 #include <PlasmaActivities/Stats/Terms>
 #include <QDir>
 #include <QFile>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -226,9 +227,13 @@ private Q_SLOTS:
         QTRY_COMPARE(storedLinks().size(), 2);
         QTRY_COMPARE(model->count(), 2);
 
+        QSignalSpy removed(model.get(), &AppGridFavoritesModel::favoriteRemoved);
         model->removeFavorite(QStringLiteral("fav-a.desktop"));
         QTRY_VERIFY(storedLinks().isEmpty());
         QCOMPARE(model->count(), 0);
+        // Said once, with the bare id the folder layout holds (QA1).
+        QCOMPARE(removed.size(), 1);
+        QCOMPARE(removed.first().first().toStringList(), QStringList{QStringLiteral("fav-a.desktop")});
     }
 
     // #214: shortcuts Wine, Lutris or Steam make live in a subdirectory of

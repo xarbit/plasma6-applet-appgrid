@@ -52,9 +52,9 @@ Item {
     // app unfavourited elsewhere - Kickoff - only hides, and keeps its place.)
     function removeFavorite(sid) {
         if (!sharedFavoritesModel || !sid) return
+        // The model's favoriteRemoved takes it out of the folder layout
+        // (the controller wires it), for every caller alike.
         sharedFavoritesModel.removeFavorite(FavoriteId.toPrefixed(sid))
-        if (favoritesGroupedModel)
-            favoritesGroupedModel.forgetApp(sid)
     }
 
     // Folder removal without unfavouriting — the "Remove from Folder" action and
