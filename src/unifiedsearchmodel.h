@@ -64,6 +64,10 @@ public:
     [[nodiscard]] int runnerResultCount() const;
 
     [[nodiscard]] Q_INVOKABLE QVariantMap get(int row) const;
+    /** Which result row @p row is, to find it again after a rebuild: "app:"
+     *  and the storage id, or "run:" and the category, name and subtext; ""
+     *  out of range. Three role reads, not get()'s map of every role. */
+    [[nodiscard]] Q_INVOKABLE QString resultKeyAt(int row) const;
 
     /** Take in a source change now, not on the next event-loop pass: rows and
      *  counts are the sources' as they are. The search calls it before Enter

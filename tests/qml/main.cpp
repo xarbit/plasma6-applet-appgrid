@@ -126,6 +126,20 @@ public:
     {
         return row >= 0 && row < m_rows.size() ? m_rows.at(row).toMap() : QVariantMap();
     }
+    // As UnifiedSearchModel::resultKeyAt(), which the list follows rows by.
+    Q_INVOKABLE QString resultKeyAt(int row) const
+    {
+        const QVariantMap r = get(row);
+        if (r.isEmpty()) {
+            return {};
+        }
+        const QString storageId = r.value(QStringLiteral("storageId")).toString();
+        if (!storageId.isEmpty()) {
+            return QStringLiteral("app:") + storageId;
+        }
+        return QStringLiteral("run:") + r.value(QStringLiteral("category")).toString() + QLatin1Char('\n') + r.value(QStringLiteral("name")).toString()
+            + QLatin1Char('\n') + r.value(QStringLiteral("subtext")).toString();
+    }
     Q_INVOKABLE void rebuild(const QVariantList &rows)
     {
         Q_EMIT aboutToRebuild();

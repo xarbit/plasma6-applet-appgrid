@@ -88,6 +88,7 @@ private Q_SLOTS:
     void sourceIndexRelativeToEachSide();
     void resultTypeReflectsRowSide();
     void getReturnsAllRolesForRow();
+    void resultKeyNamesTheResult();
     void dataReturnsEmptyForInvalidIndex();
     void roleNamesContainsAllPublicRoles();
     void runnerActionsEmptyForAppRow();
@@ -330,6 +331,23 @@ void TestUnifiedSearch::getReturnsAllRolesForRow()
     QCOMPARE(map.value(QStringLiteral("iconName")).toString(), QStringLiteral("kate-icon"));
     QCOMPARE(map.value(QStringLiteral("storageId")).toString(), QStringLiteral("kate"));
     QCOMPARE(map.value(QStringLiteral("resultType")).toString(), QStringLiteral("app"));
+}
+
+// What the search list follows the selection by, read without a get() map
+// per row (review 2026-12-14 second round, B8-GLM): an app by its storage
+// id, a runner result by its category, name and subtext.
+void TestUnifiedSearch::resultKeyNamesTheResult()
+{
+    m_appSource.setApps({
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate"), {}, {}, {}},
+    });
+    settle();
+    m_runnerSource.setStringList({QStringLiteral("Calculator")});
+    settle();
+    QCOMPARE(m_unified.resultKeyAt(0), QStringLiteral("app:kate"));
+    QCOMPARE(m_unified.resultKeyAt(1), QStringLiteral("run:plasma:\nCalculator\n")); // the category role's own prefix
+    QVERIFY(m_unified.resultKeyAt(2).isEmpty());
+    QVERIFY(m_unified.resultKeyAt(-1).isEmpty());
 }
 
 void TestUnifiedSearch::dataReturnsEmptyForInvalidIndex()

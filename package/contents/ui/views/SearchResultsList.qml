@@ -153,6 +153,11 @@ ListView {
         return model ? model.rowCount() : 0
     }
     function _keyAt(row) {
+        // The search model names a row without a map of every role (review
+        // 2026-12-14 second round, B8-GLM); a plain list model has no such
+        // call, and reads the row.
+        if (model && typeof model.resultKeyAt === "function")
+            return model.resultKeyAt(row)
         const r = row >= 0 && row < _rows() ? model.get(row) : null
         if (!r)
             return ""
