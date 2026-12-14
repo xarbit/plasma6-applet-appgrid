@@ -94,7 +94,10 @@ void RecentAppsModel::refresh()
             // A favourite's jump-list action is the favourite too (review
             // 2026-12-13, C5-GLM).
             const bool favorite = leftOut && (leftOut->isFavorite(id) || leftOut->isFavorite(AppActionId::parse(id).storageId));
-            if (!hidden.contains(id) && !fields().fields(id).name.isEmpty() && !favorite) {
+            // A jump-list action of a hidden app is hidden too: the hidden
+            // list holds bare app ids (review 2026-12-14, C2-DS).
+            const bool isHidden = hidden.contains(id) || hidden.contains(AppActionId::parse(id).storageId);
+            if (!isHidden && !fields().fields(id).name.isEmpty() && !favorite) {
                 shown.append(id);
             }
         }

@@ -52,7 +52,9 @@ private Q_SLOTS:
         m_recentDesktopFile = dir + QStringLiteral("/appgrid-test-recent.desktop");
         QFile file(m_recentDesktopFile);
         QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
-        file.write("[Desktop Entry]\nType=Application\nName=AppGrid Test Recent\nExec=true\n");
+        file.write(
+            "[Desktop Entry]\nType=Application\nName=AppGrid Test Recent\nExec=true\nActions=new;\n\n"
+            "[Desktop Action new]\nName=New Window\nExec=true\n");
         file.close();
         m_otherDesktopFile = dir + QStringLiteral("/appgrid-test-other.desktop");
         QFile other(m_otherDesktopFile);
@@ -183,6 +185,20 @@ private Q_SLOTS:
         QVERIFY(count.count() > 0);
         store.setHiddenApps({});
         QCOMPARE(ids(model), QStringList({other, recent}));
+    }
+
+    // A hidden app's jump-list action is hidden too: the hidden list holds the
+    // bare app id, the recent the action key (review 2026-12-14, C2-DS).
+    void hiddenAppsActionLeavesTheRow()
+    {
+        const QString action = QStringLiteral("appgrid-test-recent.desktop?action=new");
+        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        RecentAppsModel model;
+        model.setLaunchState(&store);
+        store.recordLaunch(action);
+        QCOMPARE(ids(model), QStringList({action}));
+        store.setHiddenApps({QStringLiteral("appgrid-test-recent.desktop")});
+        QCOMPARE(ids(model), QStringList());
     }
 
     // The .desktop file of a recent app is removed (a browser deleting its web
