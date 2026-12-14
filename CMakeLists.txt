@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 AppGrid Contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-# 3.22: the tests set their environment with ENVIRONMENT_MODIFICATION
-# (tests/CMakeLists.txt). Any distro with Plasma 6.8 has a newer one.
-cmake_minimum_required(VERSION 3.22)
+# 3.24: the daemon keeps one library with $<LINK_LIBRARY:...> (below); the
+# tests set their environment with ENVIRONMENT_MODIFICATION (3.22). Any
+# distro with Plasma 6.8 has a newer CMake.
+cmake_minimum_required(VERSION 3.24)
 project(AppGrid VERSION 2.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -597,15 +598,17 @@ qt_add_dbus_adaptor(APPGRID_STANDALONE_SOURCES ${APPGRID_DBUS_STANDALONE_XML} st
 add_executable(appgrid ${APPGRID_STANDALONE_SOURCES})
 # KF6::ConfigGui supplies KConfigSkeleton (the generated AppGridConfig base);
 # Widgets gives the KDE platform style and palette (QApplication).
-target_link_libraries(appgrid PRIVATE appgrid_core KF6::ConfigGui Qt6::Widgets KF6::I18n KF6::I18nQml Plasma::Plasma Plasma::PlasmaQuick
-    KF6::KIOWidgets)
 # KIOWidgets is linked for one side effect: loading it registers the job UI
 # delegate factory, so a failed launch shows KIO's error dialog. No symbol of
 # it is called, so a distribution's -Wl,--as-needed (Arch's makepkg default)
-# dropped it, and launches failed in silence (review 2026-12-13, G1-GLM). Keep
-# every library this executable is linked against - its own: the core's
-# are PRIVATE to the core, so KIOWidgets is named above, not inherited.
-target_link_options(appgrid PRIVATE "LINKER:--no-as-needed")
+# dropped it, and launches failed in silence (review 2026-12-13, G1-GLM). It
+# alone is kept --no-as-needed; the rest is linked as the distribution links,
+# so the daemon carries no library it does not call (the whole executable
+# was --no-as-needed before, and namcap found ~20 unused).
+set(CMAKE_LINK_LIBRARY_USING_KEEP "LINKER:--push-state,--no-as-needed" "<LINK_ITEM>" "LINKER:--pop-state")
+set(CMAKE_LINK_LIBRARY_USING_KEEP_SUPPORTED TRUE)
+target_link_libraries(appgrid PRIVATE appgrid_core KF6::ConfigGui Qt6::Widgets KF6::I18n KF6::I18nQml Plasma::Plasma Plasma::PlasmaQuick
+    "$<LINK_LIBRARY:KEEP,KF6::KIOWidgets>")
 appgrid_strict_warnings(appgrid)
 
 # Bundle the shared QML the same way the applet does, but under a private prefix
