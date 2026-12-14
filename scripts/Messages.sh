@@ -41,6 +41,11 @@ XGETTEXT_FLAGS="--from-code=UTF-8 -kde -ci18n -ki18n:1 -ki18nc:1c,2 -ki18np:1,2 
     -kaliasLocale -kki18n:1 -kki18nc:1c,2 -kki18np:1,2 -kki18ncp:1c,2,3 \
     -kkli18n:1 -kkli18nc:1c,2 -kkli18np:1,2 -kkli18ncp:1c,2,3"
 
+# A failing step stops the script, and the template is replaced only once
+# it is complete (review 2026-12-14, G11-DS: a failed xgettext left a
+# broken one in place).
+set -eu
+
 # Output directory for .pot and temp files (defaults to "po")
 PODIR="${podir:-po}"
 
@@ -51,7 +56,10 @@ BUGADDR="https://github.com/xarbit/plasma6-applet-appgrid/issues"
 # All QML (and the JS libraries that translate, js/menuentries.js) under
 # package/: the shared UI, the settings sidebars (contents/config)
 # and the standalone daemon's settings window.
-{ find package -name '*.qml' -o -name '*.js'; find src -name '*.cpp'; } | sort > "${PODIR}/sourcefiles.list"
+# Build trees (src/build from makepkg, build-*) are not sources: their
+# generated files would only add noise (G12-GLM).
+{ find package \( -name '*.qml' -o -name '*.js' \) -not -path '*/build*'
+  find src -name '*.cpp' -not -path '*/build*'; } | sort > "${PODIR}/sourcefiles.list"
 
 # Run xgettext to extract strings into the .pot template.
 # Additional -k flags for domain-aware i18nd/i18ndc variants used in this project.
@@ -63,7 +71,8 @@ BUGADDR="https://github.com/xarbit/plasma6-applet-appgrid/issues"
 xgettext ${XGETTEXT_FLAGS} --language=C --msgid-bugs-address="${BUGADDR}" \
     -ki18nd:2 -ki18ndc:2c,3 -ki18ndp:2,3 \
     --files-from="${PODIR}/sourcefiles.list" \
-    -D "${PWD}" -o "${PODIR}/dev.xarbit.appgrid.pot"
+    -D "${PWD}" -o "${PODIR}/dev.xarbit.appgrid.pot.new"
+mv "${PODIR}/dev.xarbit.appgrid.pot.new" "${PODIR}/dev.xarbit.appgrid.pot"
 
 # Clean up temp file
 rm -f "${PODIR}/sourcefiles.list"

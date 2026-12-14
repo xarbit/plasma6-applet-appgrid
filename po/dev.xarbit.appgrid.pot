@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-14 16:13+0100\n"
+"POT-Creation-Date: 2026-12-14 17:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -691,13 +691,13 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:200
-#: package/contents/ui/views/SearchResultsList.qml:484
+#: package/contents/ui/views/SearchResultsList.qml:487
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:200
-#: package/contents/ui/views/SearchResultsList.qml:485
+#: package/contents/ui/views/SearchResultsList.qml:488
 msgid "Add to Favorites"
 msgstr ""
 
@@ -977,7 +977,7 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:516
+#: package/contents/ui/views/AppGridView.qml:527
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
@@ -1017,7 +1017,7 @@ msgctxt ""
 msgid "Alt+%1: %2"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:508
+#: package/contents/ui/views/SearchResultsList.qml:511
 msgid "More options"
 msgstr ""
 
@@ -1032,23 +1032,23 @@ msgstr ""
 msgid "New Folder"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:232
-msgid "Source: %1"
-msgstr ""
-
-#: package/contents/ui/widgets/AppIconDelegate.qml:247
+#: package/contents/ui/widgets/AppIconDelegate.qml:70
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new, selected"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:248
+#: package/contents/ui/widgets/AppIconDelegate.qml:71
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:249
+#: package/contents/ui/widgets/AppIconDelegate.qml:72
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, selected"
+msgstr ""
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:128
+msgid "Source: %1"
 msgstr ""
 
 #: package/contents/ui/widgets/CategoryBar.qml:128
@@ -1072,7 +1072,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: package/contents/ui/widgets/FolderCell.qml:48
+#: package/contents/ui/widgets/FolderCell.qml:44
 msgctxt ""
 "@info accessible name of a favourites folder tile; %1 is the folder name"
 msgid "Folder %1"
