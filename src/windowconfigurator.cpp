@@ -6,11 +6,8 @@
 #include "windowconfigurator.h"
 
 #include "appgridconstants.h"
+#include "plasmoidinterface.h"
 
-#include <KWindowSystem>
-#ifdef APPGRID_X11_SUPPORT
-#include <KX11Extras>
-#endif
 #include <LayerShellQt/window.h>
 #include <QCursor>
 #include <QDBusConnection>
@@ -20,6 +17,7 @@
 #include <QMargins>
 #include <QScreen>
 #include <QWindow>
+#include <outputorderwatcher.h>
 
 namespace
 {
@@ -68,35 +66,48 @@ QScreen *activeScreen()
     auto msg =
         QDBusMessage::createMethodCall(AppGrid::KWinDbus::Service, AppGrid::KWinDbus::Path, AppGrid::KWinDbus::Interface, AppGrid::KWinDbus::ActiveOutputName);
     // Short timeout on the launcher-open path; fall back to the cursor's screen.
-    const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, AppGrid::Dbus::CallTimeoutMs);
+    const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, AppGrid::Dbus::OpenPathTimeoutMs);
     QScreen *screen = reply.isValid() ? screenByName(reply.value()) : nullptr;
     return screen ? screen : screenForCursor();
 }
 
-QScreen *panelScreen()
+QScreen *askPanelScreen(const QString &path)
 {
-    // The daemon has no containment, so ask the plasmoid's helper which screen
-    // the panel icon is on (the "open on the panel's screen" option).
-    auto msg = QDBusMessage::createMethodCall(AppGrid::PlasmoidDbus::Service,
-                                              AppGrid::PlasmoidDbus::Path,
-                                              AppGrid::PlasmoidDbus::Interface,
-                                              AppGrid::PlasmoidDbus::PanelScreenName);
-    const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, AppGrid::Dbus::CallTimeoutMs);
+    PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, path, QDBusConnection::sessionBus());
+    plasmoid.setTimeout(AppGrid::Dbus::OpenPathTimeoutMs);
+    QDBusPendingReply<QString> reply = plasmoid.panelScreenName();
+    reply.waitForFinished();
     return reply.isValid() ? screenByName(reply.value()) : nullptr;
 }
 
-#ifdef APPGRID_X11_SUPPORT
-void configureX11(QWindow *window)
+QScreen *panelScreen(const QString &originPlasmoidId)
 {
-    window->setFlags(window->flags() | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
-    KX11Extras::setState(window->winId(), NET::SkipTaskbar | NET::SkipPager);
+    // The daemon has no containment, so ask a plasmoid's helper which screen
+    // its panel icon is on (the "open on the panel's screen" option): the one
+    // that opened the launcher, at its own path; else, or if it does not
+    // answer, whichever holds the shared path.
+    if (!originPlasmoidId.isEmpty()) {
+        if (QScreen *screen = askPanelScreen(AppGrid::PlasmoidDbus::pathFor(originPlasmoidId))) {
+            return screen;
+        }
+    }
+    return askPanelScreen(AppGrid::PlasmoidDbus::Path);
 }
-#endif
 }
 
-void WindowConfigurator::setLayerScope(const QString &scope)
+WindowConfigurator::WindowConfigurator(const QString &layerScope, QObject *parent)
+    : QObject(parent)
+    , m_layerScope(layerScope)
+    // Made now, not on open: it learns the order asynchronously.
+    , m_outputOrder(new OutputOrderWatcher(this))
 {
-    m_layerScope = scope;
+}
+
+QScreen *WindowConfigurator::primaryScreen() const
+{
+    const QStringList order = m_outputOrder->outputOrder();
+    QScreen *screen = order.isEmpty() ? nullptr : screenByName(order.first());
+    return screen ? screen : QGuiApplication::primaryScreen();
 }
 
 void WindowConfigurator::configurePanelWayland(QWindow *window)
@@ -104,9 +115,7 @@ void WindowConfigurator::configurePanelWayland(QWindow *window)
     auto *layer = LayerShellQt::Window::get(window);
     layer->setLayer(LayerShellQt::Window::LayerTop);
     layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
-    // m_layerScope decides KWin's WindowType: the standalone sets it
-    // (setLayerScope) to a scope KWin maps to WindowType::Normal so every window
-    // open/close effect animates it, like KRunner.
+    // m_layerScope decides KWin's WindowType (see the constructor).
     layer->setScope(m_layerScope);
     layer->setExclusiveZone(0);
     // Anchor the top edge only: horizontally the surface stays centered (no
@@ -122,27 +131,43 @@ void WindowConfigurator::configurePanelWindow(QWindow *window)
         return;
     }
     enableAlphaChannel(window);
-    if (KWindowSystem::isPlatformWayland()) {
-        configurePanelWayland(window);
-    }
-#ifdef APPGRID_X11_SUPPORT
-    else {
-        configureX11(window);
-    }
-#endif
+    configurePanelWayland(window);
 }
 
-void WindowConfigurator::positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, bool useActiveScreen)
+void WindowConfigurator::configureFocusHolder(QWindow *window)
 {
-    if (!window || !KWindowSystem::isPlatformWayland()) {
+    if (!window) {
+        return;
+    }
+    enableAlphaChannel(window);
+    // Clicks go through: an empty input region on Wayland.
+    window->setFlag(Qt::WindowTransparentForInput);
+    window->resize(1, 1);
+    auto *layer = LayerShellQt::Window::get(window);
+    layer->setLayer(LayerShellQt::Window::LayerTop);
+    layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+    layer->setActivateOnShow(true);
+    layer->setScope(m_layerScope);
+    layer->setExclusiveZone(0);
+    layer->setAnchors(LayerShellQt::Window::AnchorTop);
+}
+
+void WindowConfigurator::positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, int screenChoice)
+{
+    if (!window) {
         return;
     }
 
-    // useActiveScreen: the output under attention (KWin's active output). Else
-    // the panel icon's screen (from the plasmoid helper); primary if no plasmoid.
-    QScreen *target = useActiveScreen ? activeScreen() : panelScreen();
+    // The active output (KWin's), the panel icon's screen (from the plasmoid
+    // helper) or the primary one; primary too where the first two are unknown.
+    QScreen *target = nullptr;
+    if (screenChoice == ActiveScreen) {
+        target = activeScreen();
+    } else if (screenChoice == PanelScreen) {
+        target = panelScreen(m_originPlasmoidId);
+    }
     if (!target) {
-        target = QGuiApplication::primaryScreen();
+        target = primaryScreen();
     }
     if (!target) {
         return;
@@ -155,11 +180,8 @@ void WindowConfigurator::positionPanelWindow(QWindow *window, int panelFullHeigh
     window->setScreen(target);
     auto *layer = LayerShellQt::Window::get(window);
     layer->setAnchors(LayerShellQt::Window::AnchorTop);
-#ifdef HAVE_LAYERSHELLQT_SETSCREEN
-    // Pin the surface to the chosen output explicitly. On older LayerShellQt
-    // (no setScreen) the surface follows the QWindow::setScreen above instead.
+    // Pin the surface to the chosen output explicitly.
     layer->setScreen(target);
-#endif
 
     // Center the full panel; the user vertical offset is a fraction of the slack
     // between the full panel and the screen edge. A compact panel uses the full

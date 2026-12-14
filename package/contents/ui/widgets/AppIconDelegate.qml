@@ -5,14 +5,17 @@
     Reusable app icon delegate with configurable hover animation.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import "../js/fileurl.js" as FileUrl
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
-import "../js/themecolors.js" as ThemeColors
 import "../js/constants.js" as Const
+import "../js/richtext.js" as RichText
 
 Item {
     id: root
@@ -24,18 +27,13 @@ Item {
     property string appGenericName: ""
     property string appComment: ""
     property string installSource: ""
-    property bool showTooltip: false
-    property bool hoverHighlight: true
-    property bool isCurrentItem: false
+    // How the cell draws (CellStyle).
+    required property CellStyle cellStyle
     property bool isNew: false
     property bool hideLabel: false
-    property real iconSize: Kirigami.Units.iconSizes.huge
     // Bumped by the model on a system icon-theme change so the icon re-renders
     // in place (a same-named icon won't reload otherwise). See ShadowedIcon.
     property int iconGeneration: 0
-    // Multiplier on the label font, following the size preset (Scale.textScale).
-    // Pinned to 1.0 when text size is decoupled from the preset (#167).
-    property real fontScale: 1.0
     // Identity used by the favorites drag controller. Set externally;
     // empty disables dragging when desktopFile is also empty.
     property string storageId: ""
@@ -43,7 +41,6 @@ Item {
     // a text/uri-list MIME entry so external targets (taskbar, panel,
     // Dolphin, desktop) accept the dropped app.
     property string desktopFile: ""
-    property int gridRow: -1
     // Shared DragSource that carries the grab image and mime data while this
     // delegate is being dragged. Same pattern as Kickoff's `dragSource` (see
     // BUG 449426). When null, dragging is disabled entirely.
@@ -75,114 +72,70 @@ Item {
     // Emitted when shuffle animation wants to swap with another icon
     signal shuffleRequested()
 
-    // 0=None, 1=Shake, 2=Grow, 3=Bounce, 4=Spin, 5=Shuffle
-    required property int hoverAnimation
-    required property bool shadowEnabled
-    readonly property var iconAnimFiles: [
-        "",                          // 0=None
-        "../iconanims/ShakeAnim.qml",   // 1
-        "../iconanims/GrowAnim.qml",    // 2
-        "../iconanims/BounceAnim.qml",  // 3
-        "../iconanims/SpinAnim.qml"     // 4
-        // 5=Shuffle handled separately via signal
-    ]
-
-    Loader {
-        id: iconAnimLoader
-        // Async so building a screenful of delegates on open does not block
-        // on instantiating one animation object per icon.
-        asynchronous: true
-        source: hoverAnimation > 0 && hoverAnimation < iconAnimFiles.length ? iconAnimFiles[hoverAnimation] : ""
-        onLoaded: {
-            item.target = delegateIcon
-            // All icon animations share the IconAnimBase contract; only Grow
-            // reacts to hovered, the rest ignore it.
-            item.hovered = Qt.binding(function() { return delegateMouse.containsMouse })
-        }
-    }
-
     function shake() {
         playAnimation()
     }
 
     function playAnimation() {
         if (Kirigami.Units.longDuration === 0) return
-        if (hoverAnimation === 5) {
+        if (root.cellStyle.hoverAnimation === Const.HoverAnimation.Shuffle) {
             shuffleRequested()
-        } else if (iconAnimLoader.item) {
-            iconAnimLoader.item.start()
+        } else {
+            cellIcon.play()
         }
+    }
+
+    // The pointer arrived: the hover animation (Grow follows the hover
+    // itself), or a shuffle.
+    function _hoverEntered() {
+        if (Kirigami.Units.longDuration === 0) return
+        if (root.cellStyle.hoverAnimation === Const.HoverAnimation.Shuffle)
+            shuffleRequested()
+        else
+            cellIcon.hoverEntered()
     }
 
     // One-shot bounce acknowledging a Ctrl+D favourite toggle (#193). Dedicated
     // (not the configurable hover animation), so it plays whatever that's set to.
     function bounceFeedback() {
-        if (Kirigami.Units.longDuration === 0) return
-        toggleBounce.restart()
+        cellIcon.bounce()
     }
 
-    SequentialAnimation {
-        id: toggleBounce
-        NumberAnimation {
-            target: delegateIcon; property: "scale"
-            from: 1.0; to: 1.2; duration: 110; easing.type: Easing.OutQuad
-        }
-        NumberAnimation {
-            target: delegateIcon; property: "scale"
-            to: 1.0; duration: 180; easing.type: Easing.OutBounce
-        }
-    }
+    // The drag, selection and fold cues below are only ever shown on a few
+    // cells at a time, so each is loaded on demand instead of being built (and
+    // its colour bindings evaluated) in every cell of the grid.
 
     // Highlight background shown while this delegate is being dragged.
-    Rectangle {
+    Loader {
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing
-        radius: Kirigami.Units.cornerRadius
-        color: Kirigami.Theme.highlightColor
-        opacity: 0.25
-        visible: pointerDrag.active || touchDrag.active
+        active: gestures.dragging
+        sourceComponent: Rectangle {
+            radius: Kirigami.Units.cornerRadius
+            color: Kirigami.Theme.highlightColor
+            opacity: 0.25
+        }
     }
 
-    // Soft hover / keyboard-current highlight — neutral grey fill, no border,
-    // matching Dolphin's icon-view hover (KItemListWidget draws an unselected
-    // hover as QPalette::Text at alpha 0.06, rounded, borderless). Mouse hover
-    // is gated by hoverHighlight; keyboard navigation always shows it so the
-    // current item stays visible. Multi-selection uses the accent halo below.
-    Rectangle {
-        anchors.fill: parent
-        anchors.margins: Kirigami.Units.smallSpacing
-        radius: Kirigami.Units.cornerRadius
-        color: ThemeColors.tint(Kirigami.Theme.textColor, 0.06)
-        visible: ((root.hoverHighlight && delegateMouse.containsMouse) || root.isCurrentItem)
-                 && !root.selected && !(pointerDrag.active || touchDrag.active)
+    // Hover / keyboard-current highlight. Mouse hover is gated by
+    // hoverHighlight; keyboard navigation always shows it so the current item
+    // stays visible. A selected cell shows the selection halo instead. Both
+    // sit below the content so the icon and label stay legible.
+    CellHighlight {
+        kind: CellHighlight.Hover
+        shown: root.cellStyle.hoverHighlight && root._hovered
+               && !root.selected && !gestures.dragging
     }
-
-    // -- Multi-select halo --
-    // Persistent accent fill+border for items in the selection. Sits below
-    // the content (z is default) so the icon and label stay legible.
-    Rectangle {
-        anchors.fill: parent
-        anchors.margins: Kirigami.Units.smallSpacing
-        radius: Kirigami.Units.cornerRadius
-        color: ThemeColors.tint(Kirigami.Theme.highlightColor, 0.18)
-        border.width: root.selectionAnchor ? 2 : 1
-        border.color: ThemeColors.tint(Kirigami.Theme.highlightColor,
-                                       root.selectionAnchor ? 0.9 : 0.55)
-        visible: root.selected && !(pointerDrag.active || touchDrag.active)
+    CellHighlight {
+        kind: root.selectionAnchor ? CellHighlight.Anchor : CellHighlight.Selected
+        shown: root.selected && !gestures.dragging
     }
-
-    // -- Fold target halo (#18) --
-    // Another favourite is hovering this cell's centre long enough to merge into
-    // a folder; a strong accent ring previews the fold.
-    readonly property bool _isFoldTarget: root.dragSource && root.dragSource.isFoldTargetApp(root.storageId)
-    Rectangle {
-        anchors.fill: parent
-        anchors.margins: Kirigami.Units.smallSpacing
-        radius: Kirigami.Units.cornerRadius
-        color: ThemeColors.tint(Kirigami.Theme.highlightColor, 0.3)
-        border.width: 2
-        border.color: Kirigami.Theme.highlightColor
-        visible: root._isFoldTarget
+    // Another favourite is hovering this cell's centre long enough to merge
+    // into a folder (#18).
+    readonly property bool _isFoldTarget: !!root.dragSource && root.dragSource.isFoldTargetApp(root.storageId)
+    CellHighlight {
+        kind: CellHighlight.FoldTarget
+        shown: root._isFoldTarget
     }
 
     // The app icon's rect in this delegate's coordinates — the fold target zone
@@ -208,8 +161,8 @@ Item {
         Item {
             id: iconCell
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: root.iconSize
-            implicitHeight: root.iconSize
+            implicitWidth: root.cellStyle.iconSize
+            implicitHeight: root.cellStyle.iconSize
 
             // True while this cell is part of the favorites drag being held over
             // the launcher's delete area — its icon yields to a ✕ remove marker,
@@ -221,42 +174,20 @@ Item {
                 && root.dragSource.dropWillRemove
                 && root.dragSource.isSourceApp(root, root.storageId)
 
-            ShadowedIcon {
-                id: delegateIcon
+            AppIcon {
+                id: cellIcon
                 anchors.fill: parent
                 source: root.displayIcon || root.appIcon || Const.DEFAULT_ICON
                 reloadToken: root.iconGeneration
-                shadowEnabled: root.shadowEnabled
-                // No icon brighten — hover is shown by the Rectangle above (#106).
-                active: false
-                transformOrigin: Item.Center
-                // Dimmed under the ✕ remove marker; fully hidden under the
-                // folder-merge marker, which replaces the icon outright.
-                opacity: root._isFoldTarget ? 0 : (parent._showRemoveMarker ? 0.25 : 1.0)
+                shadowEnabled: root.cellStyle.shadowEnabled
+                hoverAnimation: root.cellStyle.hoverAnimation
+                hovered: root._hovered
+                marker: root._isFoldTarget ? AppIcon.Marker.FoldTarget
+                      : parent._showRemoveMarker ? AppIcon.Marker.Remove : AppIcon.Marker.None
             }
 
-            Kirigami.Icon {
-                anchors.centerIn: parent
-                width: root.iconSize
-                height: root.iconSize
-                visible: parent._showRemoveMarker
-                source: "edit-delete-remove"
-                color: Kirigami.Theme.negativeTextColor
-            }
-
-            // Folder-merge marker: a favourite dwelled on this icon long enough to
-            // arm a fold (#200) — replaces the icon, pops to confirm.
-            FoldMarker {
-                width: root.iconSize
-                height: root.iconSize
-                visible: root._isFoldTarget
-                source: "folder-new"
-            }
-
-            // "New" badge — Plasma's standard pill (Kirigami.Badge, Frameworks
-            // 6.25+). Behind a Loader so older Plasma 6 (Kirigami < 6.25, no Badge
-            // type) errors the Loader and falls back to the plain dot below
-            // instead of failing the whole delegate to load.
+            // "New" badge — Plasma's standard pill (Kirigami.Badge). Behind a
+            // Loader so it is only created for icons that are actually new.
             Loader {
                 id: newBadgeLoader
                 active: root.isNew
@@ -271,20 +202,7 @@ Item {
                 // Scale the badge with the size preset, but steeper than the
                 // labels (fontScale squared): Large stays full size, Medium and
                 // Small shrink more so the pill never crowds a small icon.
-                onLoaded: item.fontScale = Qt.binding(() => root.fontScale * root.fontScale)
-            }
-
-            // Fallback dot for Kirigami < 6.25, where the badge Loader errors.
-            Rectangle {
-                visible: root.isNew && newBadgeLoader.status === Loader.Error
-                width: Kirigami.Units.smallSpacing * 3
-                height: width
-                radius: width / 2
-                color: Kirigami.Theme.positiveTextColor
-                anchors.top: parent.top
-                anchors.right: parent.right
-
-                Accessible.ignored: true
+                onLoaded: (item as NewAppBadge).fontScale = Qt.binding(() => root.cellStyle.fontScale * root.cellStyle.fontScale)
             }
 
         }
@@ -297,8 +215,10 @@ Item {
             Layout.preferredHeight: lineCount === 1 ? implicitHeight * 2 : implicitHeight
             visible: !root.hideLabel
             verticalAlignment: Text.AlignTop
+            // The name comes from a desktop entry any app can install: never markup.
+            textFormat: Text.PlainText
             text: root.appName
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize * root.fontScale
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize * root.cellStyle.fontScale
             elide: Text.ElideRight
             maximumLineCount: 2
             wrapMode: Text.Wrap
@@ -308,6 +228,15 @@ Item {
 
     // Tooltip (app name, description, install source) — built lazily on hover
     // rather than eagerly per delegate at grid build.
+    // The install source is a key ("System", "Web App"; C++ InstallSource):
+    // shown translated. Flatpak, Snap and AppImage are names (review
+    // 2026-12-13, A5-DS).
+    function _sourceLabel(source) {
+        return source === "System" ? i18ndc("dev.xarbit.appgrid", "@info where an app was installed from", "System")
+             : source === "Web App" ? i18ndc("dev.xarbit.appgrid", "@info where an app was installed from", "Web App")
+             : source
+    }
+
     function _tooltipText() {
         var parts = []
         if (root.appName)
@@ -317,12 +246,14 @@ Item {
         else if (root.appGenericName && root.appGenericName !== root.appName)
             parts.push(root.appGenericName)
         if (root.installSource.length > 0)
-            parts.push(i18nd("dev.xarbit.appgrid", "Source: %1", root.installSource))
-        return parts.join("\n")
+            parts.push(i18nd("dev.xarbit.appgrid", "Source: %1", _sourceLabel(root.installSource)))
+        // The attached tooltip is one shared AutoText label: escape the parts
+        // (they come from the desktop entry) so they render as written.
+        return RichText.plainAsRich(parts.join("\n"))
     }
 
-    PlasmaComponents.ToolTip.text: (root.showTooltip && delegateMouse.containsMouse) ? root._tooltipText() : ""
-    PlasmaComponents.ToolTip.visible: root.showTooltip && delegateMouse.containsMouse
+    PlasmaComponents.ToolTip.text: (root.cellStyle.showTooltips && root._hovered) ? root._tooltipText() : ""
+    PlasmaComponents.ToolTip.visible: root.cellStyle.showTooltips && root._hovered
     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
     MouseArea {
@@ -334,22 +265,32 @@ Item {
         anchors.margins: Kirigami.Units.smallSpacing
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        cursorShape: (pointerDrag.active || touchDrag.active)
-                     ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+        cursorShape: gestures.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
-        onEntered: root.playAnimation()
+        onEntered: if (!Kirigami.Settings.hasTransientTouchInput) root._hoverEntered()
 
         onClicked: function(mouse) {
             root.clicked(mouse)
         }
 
+        // A long press with a mouse, touchpad or stylus opens the menu; on a
+        // touchscreen the long press picks the icon up (CellGestures), and
+        // the menu comes on release. Told apart by whether a finger is on the
+        // cell, not by the event's source: Qt hands pressAndHold a
+        // synthesized source for every device, so that test let no long
+        // press through at all.
         onPressAndHold: function(mouse) {
-            root.clicked({ button: Qt.RightButton, x: mouse.x, y: mouse.y })
+            if (!gestures.touching)
+                root.clicked({ button: Qt.RightButton, x: mouse.x, y: mouse.y })
         }
 
-        Accessible.name: root.appName
-            + (root.isNew ? ", " + i18nd("dev.xarbit.appgrid", "new") : "")
-            + (root.selected ? ", " + i18nd("dev.xarbit.appgrid", "selected") : "")
+        // Whole sentences, so a translator orders and punctuates them
+        // (review 2026-12-13, F27-DS).
+        Accessible.name: root.isNew && root.selected
+            ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, new, selected", root.appName)
+            : root.isNew ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, new", root.appName)
+            : root.selected ? i18ndc("dev.xarbit.appgrid", "@info accessible name of an app tile; %1 is the app's name", "%1, selected", root.appName)
+            : root.appName
         Accessible.role: Accessible.Button
         Accessible.description: root.appGenericName
         Accessible.focusable: true
@@ -359,7 +300,7 @@ Item {
     // of text/uri-list requires QUrl values (not strings), so we bind once
     // here so QML does the string → url conversion at the property boundary.
     readonly property url desktopFileUrl: root.desktopFile.length > 0
-        ? "file://" + root.desktopFile : ""
+        ? FileUrl.toFileUrl(root.desktopFile) : ""
 
     // -- Drag handler for favorites reordering and external drag-out --
     // A DragHandler on this delegate activates the shared DragSource (see
@@ -367,7 +308,7 @@ Item {
     // drags via dragSource.isOwnDrag(drag) and reads dragSource.sourceItem
     // (set to this delegate). External drop targets receive `text/uri-list`
     // pointing at the app's .desktop file.
-    function _beginDrag(handler) {
+    function _beginDrag(handler: DragHandler) {
         if (!root.dragSource) return
         if (!handler.active) {
             root.dragSource.endDrag()
@@ -395,32 +336,36 @@ Item {
         }
         const sids = isMulti ? root.multiSelectionSids : []
         const icons = isMulti ? root.multiSelectionIcons : []
-        root.dragSource.beginDrag(root, delegateIcon, mime, handler, sids, icons)
+        root.dragSource.beginDrag(root, cellIcon, mime, handler, sids, icons)
     }
 
-    DragHandler {
-        id: pointerDrag
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
-        enabled: root.dragSource !== null
-                 && (root.storageId.length > 0 || root.desktopFile.length > 0)
-        target: null
-        // Higher than the Qt default to avoid accidental drags on jittery
-        // touchpads and high-DPI scrolling.
-        dragThreshold: 16
-        onActiveChanged: root._beginDrag(this)
+    // Drags: past a threshold with a mouse, after a long press on touch, so
+    // a swipe scrolls the grid instead of moving an icon.
+    CellGestures {
+        id: gestures
+        dragEnabled: root.dragSource !== null
+                     && (root.storageId.length > 0 || root.desktopFile.length > 0)
+        onDragChanged: handler => root._beginDrag(handler)
+        onMenuRequested: position => root.clicked({ button: Qt.RightButton, x: position.x, y: position.y })
     }
 
-    DragHandler {
-        id: touchDrag
-        acceptedDevices: PointerDevice.TouchScreen
-        enabled: pointerDrag.enabled
-        target: null
-        // Both axes free — favorites grid reorders in 2D, unlike the list
-        // views in upstream Kickoff that only need a single axis.
-        dragThreshold: 24
-        onActiveChanged: root._beginDrag(this)
+    // A pointer over the cell. Not while the user is touching: a finger
+    // leaves no hover to end, so highlight, tooltip and the hover animation
+    // would stay on the last cell touched.
+    readonly property bool _hovered: delegateMouse.containsMouse && !Kirigami.Settings.hasTransientTouchInput
+
+    // Picked up by a long press on touch: a bounce says so.
+    Connections {
+        target: gestures
+        function onPickedUpChanged() {
+            if (gestures.pickedUp)
+                cellIcon.bounce()
+        }
     }
+
+    // An icon of this cell is being dragged.
+    readonly property bool dragging: gestures.dragging
 
     // Lift delegate above siblings while dragging
-    z: (pointerDrag.active || touchDrag.active) ? 10 : 0
+    z: dragging ? 10 : 0
 }

@@ -7,7 +7,7 @@
 
 #include "appactionid.h"
 #include "appmodel.h"
-#include "pluginhelpers.h"
+#include "runnerresults.h"
 
 #include <KRunner/QueryMatch>
 #include <KRunner/ResultsModel>
@@ -15,19 +15,29 @@
 #include <QUrl>
 
 RunnerFilterModel::RunnerFilterModel(QObject *parent)
-    : QSortFilterProxyModel(parent)
+    : FilterProxyModel(parent)
 {
 }
 
 void RunnerFilterModel::setAppModel(AppFilterModel *model)
 {
+    // Replace, not stack: a second call (the same model included) must not
+    // leave the old connections behind.
+    if (m_appModel) {
+        disconnect(m_appModel, nullptr, this, nullptr);
+    }
     m_appModel = model;
-    // App-model changes only mark the name cache dirty + re-filter; the
+    m_appSidCacheDirty = true;
+    if (!m_appModel) {
+        refilter();
+        return;
+    }
+    // App-model changes only mark the sid cache dirty + re-filter; the
     // O(app-count) rebuild is deferred to the next filter pass that needs it
-    // (ensureAppNameCache), coalescing the burst of signals one keystroke emits.
+    // (ensureAppSidCache), coalescing the burst of signals one keystroke emits.
     const auto markDirty = [this]() {
-        m_appNameCacheDirty = true;
-        invalidate();
+        m_appSidCacheDirty = true;
+        refilter();
     };
     connect(m_appModel, &QAbstractItemModel::modelReset, this, markDirty);
     connect(m_appModel, &QAbstractItemModel::layoutChanged, this, markDirty);
@@ -36,9 +46,10 @@ void RunnerFilterModel::setAppModel(AppFilterModel *model)
     // Hidden-set + searchShowsHidden control whether KRunner-served
     // hidden apps drop out — same gate AppFilterModel applies on its
     // own rows.
-    connect(m_appModel, &AppFilterModel::hiddenAppsChanged, this, &RunnerFilterModel::invalidate);
-    connect(m_appModel, &AppFilterModel::searchShowsHiddenChanged, this, &RunnerFilterModel::invalidate);
-    m_appNameCacheDirty = true;
+    connect(m_appModel, &AppFilterModel::hiddenAppsChanged, this, &RunnerFilterModel::refilter);
+    connect(m_appModel, &AppFilterModel::searchShowsHiddenChanged, this, &RunnerFilterModel::refilter);
+    // The rows decided against the old model: decide them again.
+    refilter();
 }
 
 void RunnerFilterModel::setSourceModel(QAbstractItemModel *model)
@@ -66,23 +77,23 @@ void RunnerFilterModel::captureSourceRoles()
     m_urlsRole = sourceModel()->roleNames().key(QByteArrayLiteral("urls"), -1);
 }
 
-void RunnerFilterModel::ensureAppNameCache() const
+void RunnerFilterModel::ensureAppSidCache() const
 {
-    if (!m_appNameCacheDirty) {
+    if (!m_appSidCacheDirty) {
         return;
     }
-    m_appNameCache.clear();
+    m_appSidCache.clear();
     if (m_appModel) {
         const int n = m_appModel->rowCount();
-        m_appNameCache.reserve(n);
+        m_appSidCache.reserve(n);
         for (int i = 0; i < n; ++i) {
-            const auto name = m_appModel->index(i, 0).data(AppModel::NameRole).toString();
-            if (!name.isEmpty()) {
-                m_appNameCache.insert(name.toCaseFolded());
+            const auto sid = m_appModel->index(i, 0).data(AppModel::StorageIdRole).toString();
+            if (!sid.isEmpty()) {
+                m_appSidCache.insert(sid);
             }
         }
     }
-    m_appNameCacheDirty = false;
+    m_appSidCacheDirty = false;
 }
 
 QString RunnerFilterModel::storageIdFromRow(const QModelIndex &idx) const
@@ -90,7 +101,7 @@ QString RunnerFilterModel::storageIdFromRow(const QModelIndex &idx) const
     if (m_urlsRole < 0) {
         return {};
     }
-    return PluginHelpers::runnerStorageId(idx.data(m_urlsRole));
+    return RunnerResults::runnerStorageId(idx.data(m_urlsRole));
 }
 
 bool RunnerFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
@@ -101,14 +112,19 @@ bool RunnerFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourc
 
     const auto idx = sourceModel()->index(sourceRow, 0, sourceParent);
 
-    // Dedup against visible app names so the unified view doesn't show
-    // the same app twice (once via AppFilterModel, once via KRunner's
-    // services runner). The name cache is rebuilt here lazily on first use
-    // after an app-model change.
-    ensureAppNameCache();
-    const auto runnerName = idx.data(Qt::DisplayRole).toString();
-    if (m_appNameCache.contains(runnerName.toCaseFolded())) {
-        return false;
+    // Dedup against the visible apps so the unified view doesn't show the
+    // same app twice (once via AppFilterModel, once via KRunner's services
+    // runner). Only rows that point at a .desktop file are an app's copy, and
+    // the .desktop file decides: an open window or a file titled like an app
+    // stays, and so does another app that shares the name (a Flatpak beside
+    // the distro build). The cache is rebuilt lazily on first use after an
+    // app-model change.
+    const auto sid = storageIdFromRow(idx);
+    if (!sid.isEmpty()) {
+        ensureAppSidCache();
+        if (m_appSidCache.contains(sid)) {
+            return false;
+        }
     }
 
     // Hidden-app filter — mirrors AppFilterModel: hidden rows drop out
@@ -116,7 +132,6 @@ bool RunnerFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourc
     // toggling the knob off would still leak hidden apps via the
     // services runner's row for the same .desktop file.
     if (!m_appModel->searchShowsHidden()) {
-        const auto sid = storageIdFromRow(idx);
         if (!sid.isEmpty() && m_appModel->isHidden(sid)) {
             return false;
         }

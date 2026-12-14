@@ -5,14 +5,15 @@
 
 #include "frecencyprovider.h"
 
+#include "appgrid_frecency_debug.h"
+
+#include "appurl.h"
 #include "frecencyscoring.h"
-#include "pluginhelpers.h"
 
 #include <PlasmaActivities/Stats/Query>
 #include <PlasmaActivities/Stats/ResultModel>
 #include <PlasmaActivities/Stats/Terms>
-
-#include <QLoggingCategory>
+#include <QTimer>
 
 #include <algorithm>
 
@@ -21,11 +22,6 @@ namespace KASTerms = KActivities::Stats::Terms;
 
 namespace
 {
-// Opt-in via QT_LOGGING_RULES='appgrid.frecency.debug=true'. Used to triage
-// storage-id mismatches between KAStats's resource URIs and the .desktop ids
-// AppModel::StorageIdRole hands AppFilterModel.
-Q_LOGGING_CATEGORY(lcFrecency, "appgrid.frecency", QtWarningMsg)
-
 // Cap how many top-frecent apps we track. The ranking only needs enough rows
 // to win tiebreaks among search hits, not the full launch history.
 constexpr int kFrecencyLimit = 200;
@@ -33,7 +29,11 @@ constexpr int kFrecencyLimit = 200;
 
 FrecencyProvider::FrecencyProvider(QObject *parent)
     : QObject(parent)
+    , m_rebuildTimer(new QTimer(this))
 {
+    m_rebuildTimer->setSingleShot(true);
+    m_rebuildTimer->setInterval(0);
+    connect(m_rebuildTimer, &QTimer::timeout, this, &FrecencyProvider::rebuildScores);
 }
 
 FrecencyProvider::~FrecencyProvider() = default;
@@ -52,13 +52,16 @@ void FrecencyProvider::setEnabled(bool enabled)
     // Seed the chain with an explicit Query — the `Select | Order` overload
     // is not provided, so we cannot start the chain with two bare enums.
     const auto query = KAStats::Query(KASTerms::UsedResources) | KASTerms::HighScoredFirst | KASTerms::Agent::any() | KASTerms::Type::any()
-        | KASTerms::Activity::any() | KASTerms::Url::startsWith(PluginHelpers::ApplicationsUrlPrefix) | KASTerms::Limit(kFrecencyLimit);
+        | KASTerms::Activity::any() | KASTerms::Url::startsWith(AppUrl::Scheme) | KASTerms::Limit(kFrecencyLimit);
 
     m_model = new KAStats::ResultModel(query, this);
-    connect(m_model, &QAbstractItemModel::modelReset, this, &FrecencyProvider::rebuildScores);
-    connect(m_model, &QAbstractItemModel::rowsInserted, this, &FrecencyProvider::rebuildScores);
-    connect(m_model, &QAbstractItemModel::rowsRemoved, this, &FrecencyProvider::rebuildScores);
-    connect(m_model, &QAbstractItemModel::dataChanged, this, &FrecencyProvider::rebuildScores);
+    const auto schedule = [this]() {
+        m_rebuildTimer->start();
+    };
+    connect(m_model, &QAbstractItemModel::modelReset, this, schedule);
+    connect(m_model, &QAbstractItemModel::rowsInserted, this, schedule);
+    connect(m_model, &QAbstractItemModel::rowsRemoved, this, schedule);
+    connect(m_model, &QAbstractItemModel::dataChanged, this, schedule);
     rebuildScores();
 }
 
@@ -91,13 +94,13 @@ void FrecencyProvider::rebuildScores()
 
     if (next != m_scores) {
         m_scores = next;
-        if (lcFrecency().isDebugEnabled()) {
+        if (APPGRID_FRECENCY().isDebugEnabled()) {
             QStringList sample = m_scores.keys();
             std::sort(sample.begin(), sample.end());
             if (sample.size() > 10) {
                 sample = sample.mid(0, 10);
             }
-            qCDebug(lcFrecency) << "scores populated:" << m_scores.size() << "keys; sample:" << sample;
+            qCDebug(APPGRID_FRECENCY) << "scores populated:" << m_scores.size() << "keys; sample:" << sample;
         }
         Q_EMIT scoresChanged();
     }

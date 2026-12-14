@@ -39,15 +39,20 @@ QtObject {
         && dropArea.containsDrag
         && dropArea.drag.y >= 0
         && dropArea.drag.y < edge
-        && flickable.contentY > 0
+        && flickable.contentY > _range.min
 
     readonly property bool scrollingDown: dropArea.enabled
         && dropArea.containsDrag
         && dropArea.drag.y > flickable.height - edge
         && dropArea.drag.y <= flickable.height
-        && flickable.contentY < (flickable.contentHeight - flickable.height)
+        && flickable.contentY < _range.max
 
     readonly property bool active: scrollingUp || scrollingDown
+
+    // Where contentY may go: a view with a header (the recents header on the
+    // favourites grid) starts at a negative originY.
+    readonly property var _range: ScrollEasing.contentYRange(
+        flickable.originY, flickable.contentHeight, flickable.height)
 
     property Timer _timer: Timer {
         interval: scroller.intervalMs
@@ -62,10 +67,9 @@ QtObject {
                 scroller.minPxPerTick,
                 scroller.maxPxPerTick)
             const dir = scroller.scrollingUp ? -1 : 1
-            const max = Math.max(0,
-                scroller.flickable.contentHeight - scroller.flickable.height)
-            scroller.flickable.contentY = Math.max(0,
-                Math.min(max, scroller.flickable.contentY + dir * delta))
+            const range = scroller._range
+            scroller.flickable.contentY = Math.max(range.min,
+                Math.min(range.max, scroller.flickable.contentY + dir * delta))
         }
     }
 }

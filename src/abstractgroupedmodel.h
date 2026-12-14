@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "appfieldscache.h"
+#include <QtQmlIntegration/qqmlintegration.h>
+
 #include <QAbstractListModel>
 #include <QStringList>
 
@@ -20,10 +23,17 @@
  * (editable, KAStats-backed, issue #18) and, later, a read-only category model
  * over the app menu tree. The folder UI never learns which — it only reads this
  * contract and @c editable.
+ *
+ * An App row also serves the app's fields under the app model's role names
+ * (name, iconName, genericName, …), resolved once per id through AppResolver,
+ * and a Folder row its first members' icons: the grid shows a row of either
+ * model the same way, without looking anything up itself.
  */
 class AbstractGroupedModel : public QAbstractListModel
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Owned by the launcher controller")
     Q_PROPERTY(bool editable READ isEditable CONSTANT)
 
 public:
@@ -39,6 +49,16 @@ public:
         FolderIdRole,
         FolderMembersRole,
         MemberCountRole,
+        // An App row's fields, under the app model's role names.
+        NameRole,
+        IconNameRole,
+        GenericNameRole,
+        CommentRole,
+        DesktopFileRole,
+        StorageIdRole,
+        InstallSourceRole,
+        // A Folder row: the icons of its first members, for the 2x2 preview.
+        MemberIconsRole,
         // Qt::DisplayRole carries the app/folder name.
     };
 
@@ -53,7 +73,9 @@ public:
     /** Display name of @p folderId, empty if it is not a folder here. */
     [[nodiscard]] Q_INVOKABLE QString folderName(const QString &folderId) const;
     /** The folder id that currently contains @p sid, empty if none. */
-    [[nodiscard]] Q_INVOKABLE QString folderOfMember(const QString &sid) const;
+    // Virtual: the rows shown are only the open level, while a model with a
+    // stored layout knows every folder (FavoritesGroupedModel).
+    [[nodiscard]] Q_INVOKABLE virtual QString folderOfMember(const QString &sid) const;
 
     // Row accessors for QML keyboard activation, which has no delegate context to
     // read named roles from.
@@ -93,6 +115,18 @@ protected:
      *  their own ordering in sync alongside this. */
     void moveRowAt(int from, int to);
 
+    /** The current visible rows. */
+    [[nodiscard]] const QList<Row> &visibleRows() const
+    {
+        return m_rows;
+    }
+
 private:
+    [[nodiscard]] QStringList memberIcons(const QStringList &members) const;
+    // The installed apps changed: resolve again.
+    void dropResolved();
+
     QList<Row> m_rows;
+    // App rows' fields, resolved from their ids.
+    AppFieldsCache m_resolved;
 };

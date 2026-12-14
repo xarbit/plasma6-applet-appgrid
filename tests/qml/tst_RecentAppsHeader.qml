@@ -1,0 +1,110 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    The recents row (#216): one row, most recent first. With no number chosen
+    it shows as many as fit and does not scroll; with one it shows that many,
+    and scrolls sideways - arrows at its edges, following the keyboard
+    cursor - when they do not fit.
+*/
+
+import QtQuick
+import QtQuick.Window
+import QtTest
+
+import "../../package/contents/ui/widgets"
+import "../../package/contents/ui/controllers"
+
+TestCase {
+    id: testCase
+    name: "RecentAppsHeader"
+    when: windowShown
+
+    // TestCase itself is not visible: a window of its own.
+    Window {
+        width: 520
+        height: 300
+        visible: true
+        Item {
+            id: stage
+            anchors.fill: parent
+        }
+    }
+
+    ListModel {
+        id: twelve
+        Component.onCompleted: {
+            for (let i = 0; i < 12; ++i)
+                append({ storageId: "app-" + i + ".desktop", name: "App " + i, iconName: "user-trash",
+                         genericName: "", comment: "", installSource: "", desktopFile: "" })
+        }
+    }
+
+    // What RecentAppsModel gives for a chosen 4: it cuts to the limit.
+    ListModel {
+        id: four
+        Component.onCompleted: {
+            for (let i = 0; i < 4; ++i)
+                append({ storageId: "app-" + i + ".desktop", name: "App " + i, iconName: "user-trash",
+                         genericName: "", comment: "", installSource: "", desktopFile: "" })
+        }
+    }
+
+    CellStyle { id: look }
+
+    Component {
+        id: headerComponent
+        RecentAppsHeader {
+            width: 500
+            cellWidth: 100
+            cellHeight: 100
+            cellStyle: look
+            recentApps: twelve
+        }
+    }
+
+    function make(props) {
+        return createTemporaryObject(headerComponent, stage, props || {})
+    }
+
+    function test_automaticShowsWhatFitsAndDoesNotScroll() {
+        const header = make({ chosenCount: 0 })
+        compare(header.fitCount, 5)
+        compare(header.reachableCount, 5)
+        verify(!header.scrollable)
+        verify(!findChild(header, "recentRow").interactive)
+        verify(!findChild(header, "recentScrollRight").visible)
+    }
+
+    function test_aChosenNumberThatFitsDoesNotScroll() {
+        const header = make({ chosenCount: 4, recentApps: four })
+        verify(!header.scrollable)
+        compare(header.reachableCount, 4)
+        verify(!findChild(header, "recentScrollRight").visible)
+    }
+
+    function test_moreThanFitsScrollsByPagesAndFollowsTheCursor() {
+        const header = make({ chosenCount: 12 })
+        const row = findChild(header, "recentRow")
+        verify(header.scrollable)
+        verify(row.interactive)
+        compare(header.reachableCount, 12)
+        compare(header.firstVisibleIndex, 0)
+        const left = findChild(header, "recentScrollLeft")
+        const right = findChild(header, "recentScrollRight")
+        verify(!left.visible)
+        verify(right.visible)
+
+        // A page is what fits less one, so the edge cell stays in view.
+        right.clicked()
+        tryCompare(header, "firstVisibleIndex", 4)
+        verify(left.visible)
+
+        // The keyboard cursor pulls the row along.
+        header.currentRecentIndex = 11
+        tryVerify(() => header.firstVisibleIndex >= 7)
+        tryVerify(() => !right.visible)
+        header.currentRecentIndex = 0
+        tryCompare(header, "firstVisibleIndex", 0)
+    }
+}

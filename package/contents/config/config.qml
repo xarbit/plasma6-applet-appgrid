@@ -1,6 +1,12 @@
 /*
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
+
+    The applet config model of both variants. The launcher's settings are
+    shared by every AppGrid front end (appgridrc) and edited in the daemon's
+    settings window, so the Plasma applet config keeps only this applet's panel
+    button (icon + label).
+    Plasma appends Keyboard Shortcuts and About automatically.
 */
 
 import QtQuick
@@ -8,28 +14,8 @@ import org.kde.plasma.configuration
 
 ConfigModel {
     ConfigCategory {
-        name: i18nc("@title:group", "General")
+        name: i18ndc("dev.xarbit.appgrid", "@title:group", "General")
         icon: "preferences-desktop-plasma"
-        source: "config/ConfigGeneral.qml"
-    }
-    ConfigCategory {
-        name: i18nc("@title:group", "Appearance")
-        icon: "preferences-desktop-theme-applications"
-        source: "config/ConfigAppearance.qml"
-    }
-    ConfigCategory {
-        name: i18nc("@title:group", "Search")
-        icon: "system-search"
-        source: "config/ConfigSearch.qml"
-    }
-    ConfigCategory {
-        name: i18nc("@title:group", "Header Actions")
-        icon: "configure-toolbars"
-        source: "config/ConfigHeaderActions.qml"
-    }
-    ConfigCategory {
-        name: i18nc("@title:group", "Hidden Apps")
-        icon: "view-hidden"
-        source: "config/ConfigHiddenApps.qml"
+        source: "config/ConfigButton.qml"
     }
 }

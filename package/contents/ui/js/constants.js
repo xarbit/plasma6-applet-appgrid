@@ -5,10 +5,6 @@
 
 .pragma library
 
-// Stable KAStats client id for favorites — survives plasmoid remove/re-add
-// (Plasmoid.id changes each time), shared across both variants (#147).
-var FAVORITES_CLIENT_ID = "dev.xarbit.appgrid.favorites"
-
 // Plugin id of the panel-icon variant. Config pages use it to gate
 // panel-only knobs that the centered variant ignores.
 var PLUGIN_ID_PANEL = "dev.xarbit.appgrid.panel"
@@ -24,10 +20,19 @@ var DEFAULT_ICON = "application-x-executable"
 // search" is on): dimmed enough to read as hidden, legible enough to still pick.
 var HIDDEN_RESULT_OPACITY = 0.55
 
-// sortMode config values (config/main.xml + the General page's combo order).
-// Named so call sites read intent instead of a bare 0/1/2.
-var SortMode = {
-    Alphabetical: 0,
-    MostUsed: 1,
-    ByCategory: 2,
+// hoverAnimation config values (config/main.xml + the Appearance page's combo
+// order). The sort modes are the C++ AppFilterModel.SortMode enum.
+var HoverAnimation = {
+    None: 0,
+    Shake: 1,
+    Grow: 2,
+    Bounce: 3,
+    Spin: 4,
+    Shuffle: 5,
 }
+
+// Touch flick tuning for the app grids (#234). Qt's default cap of 2500 px/s
+// makes a quick swipe stop early; these are the values Kirigami's
+// ScrollablePage sets for the same reason (QTBUG-121500).
+var FLICK_MAX_VELOCITY = 5000
+var FLICK_DECELERATION = 1500

@@ -1,0 +1,190 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    Coverage for AppContextMenu.qml: what the menu reads about the app when it
+    opens - each time, not from the last open - and what a chosen row does.
+*/
+
+import QtQuick
+import QtTest
+
+import "../../package/contents/ui/widgets"
+
+TestCase {
+    id: testCase
+    name: "AppContextMenu"
+    width: 400
+    height: 400
+    when: windowShown
+
+    // sid -> folder id, read by the grouped-model stub.
+    property var folderOf: ({})
+    // What the stubs were asked to do.
+    property var calls: []
+
+    Item { id: anchor; width: 400; height: 400 }
+
+    QtObject {
+        id: groupedStub
+        property bool editable: true
+        property bool canGoBack: false
+        property var favoriteFolders: []
+        function folderOfMember(sid) { return testCase.folderOf[sid] || "" }
+        function addToFolder(folderId, sid) { testCase.calls.push("addToFolder " + folderId + " " + sid) }
+        function createFolderFromMembers(sids, name) { testCase.calls.push("newFolder " + sids.join(",") + (name ? " " + name : "")) }
+        function folderMembers(folderId) { return [] }
+    }
+    QtObject {
+        id: managerStub
+        property var sharedFavoritesModel: null
+        property var favoritesGroupedModel: groupedStub
+        property var favouriteSids: []
+        function isFavorite(sid) { return favouriteSids.indexOf(sid) >= 0 }
+        function ensureFavorite(sid) { testCase.calls.push("favorite " + sid) }
+        function removeFavorite(sid) { testCase.calls.push("unfavorite " + sid) }
+    }
+
+    Component {
+        id: menuComponent
+        AppContextMenu {
+            anchorItem: anchor
+            favoritesManager: managerStub
+            foldersEnabled: true
+            launcherActions: ({
+                pinToTaskManager: df => {}, addToDesktop: df => {}, editMenuItem: sid => {},
+                canPinToTaskManager: () => false, canAddToDesktop: () => false, isOnDesktop: df => false
+            })
+            launchService: ({ appActions: sid => [], launchAction: (sid, name) => {} })
+            systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} })
+            runner: ({ runAction: (row, action) => false })
+        }
+    }
+
+    function ids(rows) {
+        return rows.map(r => r.type === "separator" ? "---" : r.subActions ? "[" + r.text + "]" : r.id).join(" ")
+    }
+
+    function test_removeFromFolderFollowsTheFolderOnOpen() {
+        var menu = createTemporaryObject(menuComponent, testCase)
+        verify(menu)
+        testCase.folderOf = { a: "f1" }
+        menu.showForApp("a", "", [])
+        verify(ids(menu.entries).indexOf("removeFromFolder") >= 0, "in a folder")
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000) // past the reopen guard
+        testCase.folderOf = {}
+        menu.showForApp("a", "", [])
+        verify(ids(menu.entries).indexOf("removeFromFolder") < 0, "no longer in a folder")
+        menu.close()
+    }
+
+    // Right-clicking a selected app among several opens the selection menu.
+    function test_selectionMenu() {
+        var menu = createTemporaryObject(menuComponent, testCase)
+        managerStub.favouriteSids = ["b"]
+        menu.showForApp("a", "", ["a", "b", "c"])
+        compare(menu.context.kind, "selection")
+        compare(ids(menu.entries), "addFavorites removeFavorites launch [Add to Folder] --- copyPaths hide --- selection")
+        menu.close()
+        managerStub.favouriteSids = []
+    }
+
+    function test_noFolderRowWithFoldersOff() {
+        var menu = createTemporaryObject(menuComponent, testCase, { foldersEnabled: false })
+        testCase.folderOf = { a: "f1" }
+        menu.showForApp("a", "", [])
+        compare(ids(menu.entries), "favorite selection --- edit --- hide")
+        menu.close()
+        testCase.folderOf = {}
+    }
+
+    // A folder chosen for one app favourites it and adds it; for a selection,
+    // every selected app.
+    function test_addToFolderRuns() {
+        var menu = createTemporaryObject(menuComponent, testCase)
+        calls = []
+        menu.showForApp("a", "", [])
+        menu.run("addToFolder", "f2")
+        compare(calls.join("; "), "favorite a; addToFolder f2 a")
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        calls = []
+        menu.showForApp("a", "", ["a", "b"])
+        menu.run("newFolder", null)
+        compare(calls.join("; "), "favorite a; favorite b; newFolder a,b New Folder")
+        menu.close()
+    }
+
+    // Every service a single-app row calls, with what it was opened for.
+    Component {
+        id: fullMenuComponent
+        AppContextMenu {
+            anchorItem: anchor
+            favoritesManager: managerStub
+            foldersEnabled: true
+            launcherActions: ({
+                pinToTaskManager: df => testCase.calls.push("pin " + df),
+                addToDesktop: df => testCase.calls.push("desktop " + df),
+                editMenuItem: sid => testCase.calls.push("edit " + sid),
+                canPinToTaskManager: () => true, canAddToDesktop: () => true,
+                isOnDesktop: df => df === "/x/there.desktop"
+            })
+            launchService: ({
+                appActions: sid => sid === "j" ? [{ name: "new", text: "New Window", icon: "" }] : [],
+                launchAction: (sid, name) => testCase.calls.push("jump " + sid + " " + name)
+            })
+            systemActions: ({ canManageInDiscover: sid => true, openInDiscover: sid => testCase.calls.push("discover " + sid) })
+            runner: ({ runAction: (row, action) => false })
+        }
+    }
+
+    function test_singleAppRowsRun() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        calls = []
+        menu.showForApp("j", "/x/j.desktop", [])
+        compare(ids(menu.entries), "jumpAction favorite selection --- pin addToDesktop edit discover [Add to Folder] --- hide")
+        for (const r of menu.entries) {
+            if (r.id && ["jumpAction", "pin", "addToDesktop", "edit", "discover"].indexOf(r.id) >= 0)
+                menu.run(r.id, r.arg)
+        }
+        compare(calls.join("; "), "jump j new; pin /x/j.desktop; desktop /x/j.desktop; edit j; discover j")
+        menu.close()
+    }
+
+    // A favourite with no .desktop file (a System Settings module): no
+    // pin or desktop row that would do nothing (review 2026-12-13, F25-GLM).
+    function test_noFileNoPinOrDesktop() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        menu.showForApp("kcm_mouse", "", [])
+        const shown = ids(menu.entries)
+        verify(shown.indexOf("pin") < 0 && shown.indexOf("addToDesktop") < 0, shown)
+        menu.close()
+    }
+
+    // An app already on the desktop is not offered again (review 2026-12-13,
+    // D13-DS).
+    function test_anAppOnTheDesktopIsNotOfferedAgain() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        menu.showForApp("t", "/x/there.desktop", [])
+        verify(ids(menu.entries).indexOf("addToDesktop") < 0, ids(menu.entries))
+        menu.close()
+    }
+
+    // The row does what it said when shown: "Add" adds even if the app was
+    // favourited meanwhile elsewhere, never removes (review 2026-12-13,
+    // F28-DS).
+    function test_theFavoriteRowDoesWhatItSaid() {
+        var menu = createTemporaryObject(menuComponent, testCase)
+        managerStub.favouriteSids = []
+        calls = []
+        menu.showForApp("a", "", [])
+        const row = menu.entries.filter(r => r.id === "favorite")[0]
+        compare(row.arg, "add")
+        managerStub.favouriteSids = ["a"] // favourited in another launcher
+        menu.run(row.id, row.arg)
+        compare(calls.join("; "), "favorite a")
+        menu.close()
+        managerStub.favouriteSids = []
+    }
+}

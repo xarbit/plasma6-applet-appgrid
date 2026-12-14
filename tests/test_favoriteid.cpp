@@ -93,6 +93,10 @@ private Q_SLOTS:
         QTest::newRow("local path") << QStringLiteral("/home/u/pic.png") << true;
         QTest::newRow("remote url") << QStringLiteral("smb://host/share/x.txt") << true;
         QTest::newRow("empty") << QString() << false;
+        QTest::newRow("colon in the name") << QStringLiteral("My:App.desktop") << false;
+        QTest::newRow("colon, action") << QStringLiteral("My:App.desktop?action=new") << false;
+        QTest::newRow("desktop file as a document") << QStringLiteral("file:///home/u/x.desktop") << true;
+        QTest::newRow("mailto") << QStringLiteral("mailto:someone@example.org") << true;
     }
 
     void classifiesDocuments()
@@ -100,6 +104,58 @@ private Q_SLOTS:
         QFETCH(QString, id);
         QFETCH(bool, isDocument);
         QCOMPARE(FavoriteId::isDocument(id), isDocument);
+    }
+
+    // An app favourited by an older version can be stored bare and prefixed at
+    // once; both are the same favourite, so removing it must find both.
+    void variantsOfFindsLegacyAndPrefixedEntries()
+    {
+        const auto resolver = [](const QString &storageId) -> QString {
+            return storageId.endsWith(QLatin1String(".desktop")) ? storageId : QString();
+        };
+        const auto normalize = [&](const QString &id) {
+            return FavoriteId::normalized(id, resolver);
+        };
+        const QStringList stored{
+            QStringLiteral("claude-desktop.desktop"),
+            QStringLiteral("applications:claude-desktop.desktop"),
+            QStringLiteral("applications:org.kde.kate.desktop"),
+            QStringLiteral("applications:claude-desktop.desktop?action=new-window"),
+            QStringLiteral("/home/user/notes.pdf"),
+        };
+        const QStringList both{QStringLiteral("claude-desktop.desktop"), QStringLiteral("applications:claude-desktop.desktop")};
+        // Found from either spelling of the id.
+        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("claude-desktop.desktop"), normalize), both);
+        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("applications:claude-desktop.desktop"), normalize), both);
+        // A jump-list action is its own favourite.
+        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("applications:claude-desktop.desktop?action=new-window"), normalize),
+                 QStringList{QStringLiteral("applications:claude-desktop.desktop?action=new-window")});
+        // Unrelated and unknown ids.
+        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("org.kde.kate.desktop"), normalize),
+                 QStringList{QStringLiteral("applications:org.kde.kate.desktop")});
+        QVERIFY(FavoriteId::variantsOf(stored, QStringLiteral("gone.desktop"), normalize).isEmpty());
+        QVERIFY(FavoriteId::variantsOf(stored, QString(), normalize).isEmpty());
+    }
+
+    // The app models key favourites on bare storage ids: the scheme goes,
+    // bare ids and documents stay as they are, empty rows drop out.
+    void plainIdsStripTheScheme()
+    {
+        QVERIFY(FavoriteId::plainIds({}).isEmpty());
+        const QStringList stored{
+            QStringLiteral("applications:firefox.desktop"),
+            QString(),
+            QStringLiteral("kate.desktop"),
+            QStringLiteral("applications:vivaldi.desktop?action=new-window"),
+            QStringLiteral("/home/user/notes.pdf"),
+        };
+        const QStringList expected{
+            QStringLiteral("firefox.desktop"),
+            QStringLiteral("kate.desktop"),
+            QStringLiteral("vivaldi.desktop?action=new-window"),
+            QStringLiteral("/home/user/notes.pdf"),
+        };
+        QCOMPARE(FavoriteId::plainIds(stored), expected);
     }
 };
 

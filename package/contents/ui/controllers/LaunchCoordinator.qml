@@ -2,15 +2,19 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Launch routing lifted out of GridPanel: the single/bulk launch paths, the
-    KActivities broadcast pairing, and the bulk-confirm threshold. Pure logic —
+    Launch routing lifted out of GridPanel: the single/bulk launch paths and the
+    bulk-confirm threshold, over the controller's launch service. Pure logic —
     every UI side effect is a signal the panel handles, so this stays free of the
     search field and the confirm dialogs:
 
-      * closeRequested        — close the launcher after a launch
+      * launchCloseRequested  — close the launcher after an app launch; the
+                                daemon window holds focus until the app has
+                                raised itself (#237)
+      * closeRequested        — close the launcher after a runner ran
       * substitutionRequested — paste a runner substitution (calculator result)
                                 back into the search field
       * bulkLaunchConfirmRequested — above the threshold, ask before launching
+                                     (fromFolder: a folder's "Launch All")
 
     Injected appsModel / searchModel / plasmoidBridge so it tests with stubs.
 */
@@ -24,9 +28,10 @@ QtObject {
     property var searchModel: null
     property var plasmoidBridge: null
 
+    signal launchCloseRequested()
     signal closeRequested()
     signal substitutionRequested(string text)
-    signal bulkLaunchConfirmRequested(var sids)
+    signal bulkLaunchConfirmRequested(var sids, bool fromFolder)
 
     // Direct fire below the threshold (typical workflow bundles are 2-3 apps);
     // at/above it we prompt, because launching e.g. all 80 installed apps would
@@ -36,18 +41,15 @@ QtObject {
     function launchApp(index) {
         if (!appsModel || index < 0)
             return
-        const sid = appsModel.get(index).storageId
-        if (sid)
-            plasmoidBridge.notifyAppLaunched(sid)
-        appsModel.launch(index)
-        closeRequested()
+        if (_launchOneBySid(appsModel.get(index).storageId))
+            launchCloseRequested()
     }
 
     function launchAppByStorageId(sid) {
         if (!appsModel || !sid)
             return
-        _launchOneBySid(sid)
-        closeRequested()
+        if (_launchOneBySid(sid))
+            launchCloseRequested()
     }
 
     function launchSearchResult(index) {
@@ -58,33 +60,41 @@ QtObject {
             launchApp(item.sourceIndex)
             return
         }
+        // A runner row that is an installed app (KRunner's services runner):
+        // launched as the app, so it counts in the recents and launch counts
+        // like any other launch (review 2026-12-13, B2-DS). A jump-list
+        // action row stays the runner's.
+        if (item.storageId && item.isRunnerAction !== true) {
+            if (_launchOneBySid(item.storageId))
+                launchCloseRequested()
+            return
+        }
         // KRunner UX: calculator hits paste the result back into the search
         // field so the user can keep extending the expression.
-        var subst = plasmoidBridge.runnerSubstitutionText(item.sourceIndex)
+        var subst = plasmoidBridge.runner.substitutionText(item.sourceIndex)
         if (subst.length > 0) {
             substitutionRequested(subst)
             return
         }
-        if (plasmoidBridge.runRunnerResult(item.sourceIndex))
+        if (plasmoidBridge.runner.run(item.sourceIndex))
             closeRequested()
     }
 
-    // One launch step: KActivities broadcast plus the model launch. Shared by
-    // the single-sid path and the bulk path so neither repeats the notify/launch
-    // pair (notifyAppLaunched is the one-way broadcast that lets other Plasma
-    // launchers count AppGrid as a contributing source — not read back).
+    // One launch step, shared by every path: the launch service starts it and
+    // records an app launch (KActivities, recents, launch counts). False when
+    // the id resolves to nothing (the app was removed since the row was built):
+    // the launcher then stays open rather than close on nothing (review
+    // 2026-12-13, C8-DS).
     function _launchOneBySid(sid) {
-        if (!sid)
-            return
-        plasmoidBridge.notifyAppLaunched(sid)
-        appsModel.launchByStorageId(sid)
+        return !!sid && plasmoidBridge.launchService.launch(sid)
     }
 
-    function requestBulkLaunch(sids) {
+    // Launch @p sids: a selection, or a folder's apps when @p fromFolder.
+    function requestBulkLaunch(sids, fromFolder = false) {
         if (!sids || sids.length === 0)
             return
         if (sids.length >= bulkLaunchConfirmThreshold)
-            bulkLaunchConfirmRequested(sids)
+            bulkLaunchConfirmRequested(sids, fromFolder)
         else
             runBulkLaunch(sids)
     }
@@ -93,15 +103,15 @@ QtObject {
         if (!appsModel)
             return
         // _launchOneBySid does not close; run it per sid then close once.
-        for (var i = 0; i < sids.length; ++i)
+        for (let i = 0; i < sids.length; ++i)
             _launchOneBySid(sids[i])
-        closeRequested()
+        launchCloseRequested()
     }
 
     function runBulkHide(sids) {
         if (!appsModel)
             return
-        for (var i = 0; i < sids.length; ++i)
+        for (let i = 0; i < sids.length; ++i)
             appsModel.hideByStorageId(sids[i])
     }
 }

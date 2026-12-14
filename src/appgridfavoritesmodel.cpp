@@ -5,12 +5,12 @@
 
 #include "appgridfavoritesmodel.h"
 
-#include "appactionid.h"
-#include "favoriteid.h"
-#include "pluginhelpers.h"
+#include "documentinfo.h"
 
-#include <KIO/ApplicationLauncherJob>
-#include <KIO/OpenUrlJob>
+#include "appresolver.h"
+#include "appurl.h"
+#include "favoriteid.h"
+
 #include <KSycoca>
 
 #include <PlasmaActivities/Consumer>
@@ -22,11 +22,11 @@
 #include <PlasmaActivities/Stats/Terms>
 
 #include <QFileInfo>
-#include <QMimeType>
-#include <QQmlEngine>
 #include <QTimer>
 
+#include <algorithm>
 #include <memory>
+#include <utility>
 
 namespace KAStats = KActivities::Stats;
 namespace KASTerms = KActivities::Stats::Terms;
@@ -64,13 +64,8 @@ QUrl urlForId(const QString &id)
 }
 }
 
-void AppGridFavoritesModel::registerQmlType()
-{
-    qmlRegisterType<AppGridFavoritesModel>("dev.xarbit.appgrid.models", 1, 0, "AppGridFavoritesModel");
-}
-
 AppGridFavoritesModel::AppGridFavoritesModel(QObject *parent)
-    : QSortFilterProxyModel(parent)
+    : FilterProxyModel(parent)
     , m_consumer(new KActivities::Consumer(this))
 {
     // Coalesce the burst of watcher signals one external change emits (an unlink
@@ -99,13 +94,22 @@ AppGridFavoritesModel::AppGridFavoritesModel(QObject *parent)
     connect(m_consumer, &KActivities::Consumer::currentActivityChanged, this, [this] {
         if (!m_pendingRemovals.isEmpty()) {
             m_pendingRemovals.clear();
-            invalidateFilterCompat();
+            refilter();
+        }
+    });
+
+    // A document favourite's file learnt as gone (or back), or its type: re-run
+    // the filter and redraw (DocumentInfo answers off the GUI thread).
+    connect(DocumentInfo::instance(), &DocumentInfo::changed, this, [this] {
+        refilter();
+        if (rowCount() > 0) {
+            Q_EMIT dataChanged(index(0, 0), index(rowCount() - 1, 0), {Qt::DisplayRole, Qt::DecorationRole});
         }
     });
 
     // An app installed or removed at runtime flips a favourite's validity; re-run
     // the filter so an uninstalled one drops (and a reinstalled one returns).
-    connect(KSycoca::self(), &KSycoca::databaseChanged, this, &AppGridFavoritesModel::invalidateFilterCompat);
+    connect(KSycoca::self(), &KSycoca::databaseChanged, this, &AppGridFavoritesModel::refilter);
 
     // The proxy's own row signals already fold in filtering, so count tracks the
     // visible favourites, not the raw store.
@@ -113,18 +117,11 @@ AppGridFavoritesModel::AppGridFavoritesModel(QObject *parent)
     connect(this, &QAbstractItemModel::rowsRemoved, this, &AppGridFavoritesModel::countChanged);
     connect(this, &QAbstractItemModel::modelReset, this, &AppGridFavoritesModel::countChanged);
 
-    // Activity-submenu caches: the running-activities list rebuilds when the set
-    // changes; the per-resource linked-activities lookup clears whenever the
-    // favourite rows change (external link edits surface as row inserts/removals).
+    // Activity-submenu cache: the running-activities list rebuilds when the set
+    // changes.
     connect(m_consumer, &KActivities::Consumer::activitiesChanged, this, [this] {
         m_activitiesCacheValid = false;
     });
-    const auto clearLinked = [this] {
-        m_linkedActivitiesCache.clear();
-    };
-    connect(this, &QAbstractItemModel::rowsInserted, this, clearLinked);
-    connect(this, &QAbstractItemModel::rowsRemoved, this, clearLinked);
-    connect(this, &QAbstractItemModel::modelReset, this, clearLinked);
 }
 
 AppGridFavoritesModel::~AppGridFavoritesModel() = default;
@@ -175,9 +172,9 @@ void AppGridFavoritesModel::initForClient(const QString &clientId)
     // the unlink resource WITHOUT the "applications:" scheme the model keys on, so
     // a string match would never hit. Coalesced via m_reloadTimer.
     connect(m_watcher, &KAStats::ResultWatcher::resultUnlinked, m_reloadTimer, qOverload<>(&QTimer::start));
-    // Deliberately NOT wiring resultsInvalidated → rebuild. Our own moveRow()
-    // reorder calls setResultPosition() once per cell-crossing during a drag, and
-    // each write trips that broad "reload everything" broadcast. Rebuilding on it
+    // Deliberately NOT wiring resultsInvalidated → rebuild. A setResultPosition()
+    // write (addFavorite; a live reorder used to write one per cell-crossing during
+    // a drag) trips that broad "reload everything" broadcast. Rebuilding on it
     // meant a full initForClient() (new ResultModel + setSourceModel reset + a
     // fresh kactivitymanagerd query) fired mid-drag, per move — recycling the
     // dragged delegate and flooding the daemon until the whole panel froze hard
@@ -209,20 +206,17 @@ bool AppGridFavoritesModel::filterAcceptsRow(int sourceRow, const QModelIndex &s
     // Drop dead favourites — an uninstalled app or a deleted file. Non-destructive:
     // the KActivities link stays, so reinstalling the app or restoring the file
     // brings the favourite back, matching Kicker, which also hides rather than unlinks.
-    return resolve(resource).valid;
+    return AppResolver::resolve(resource).isValid();
 }
 
-void AppGridFavoritesModel::invalidateFilterCompat()
+QStringList AppGridFavoritesModel::favoriteIds() const
 {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 13, 0)
-    beginFilterChange();
-    endFilterChange();
-#else
-    QT_WARNING_PUSH
-    QT_WARNING_DISABLE_DEPRECATED
-    invalidateFilter();
-    QT_WARNING_POP
-#endif
+    QStringList stored;
+    stored.reserve(rowCount());
+    for (int row = 0, rows = rowCount(); row < rows; ++row) {
+        stored.append(resourceAt(index(row, 0)));
+    }
+    return FavoriteId::plainIds(stored);
 }
 
 QString AppGridFavoritesModel::resourceForSourceRow(int sourceRow, const QModelIndex &sourceParent) const
@@ -252,65 +246,9 @@ QString AppGridFavoritesModel::storeId(const QString &id) const
         return url.toString();
     }
     return FavoriteId::normalized(id, [](const QString &storageId) -> QString {
-        const KService::Ptr service = serviceFor(storageId);
+        const KService::Ptr service = AppResolver::resolve(storageId).service;
         return service ? service->menuId() : QString();
     });
-}
-
-KService::Ptr AppGridFavoritesModel::serviceFor(const QString &storageId)
-{
-    if (storageId.isEmpty()) {
-        return {};
-    }
-    if (KService::Ptr service = KService::serviceByMenuId(storageId)) {
-        return service;
-    }
-    if (KService::Ptr service = KService::serviceByStorageId(storageId)) {
-        return service;
-    }
-    return KService::serviceByDesktopPath(storageId);
-}
-
-AppGridFavoritesModel::ResolvedFavorite AppGridFavoritesModel::resolve(const QString &favoriteId) const
-{
-    ResolvedFavorite resolved;
-    if (favoriteId.isEmpty()) {
-        return resolved;
-    }
-
-    if (FavoriteId::isDocument(favoriteId)) {
-        const QUrl url = urlForId(favoriteId);
-        // A deleted local file is a dead favourite (filtered out like an
-        // uninstalled app); a remote URL is assumed reachable.
-        if (url.isLocalFile() && !QFileInfo::exists(url.toLocalFile())) {
-            return resolved;
-        }
-        const QMimeType mime = url.isLocalFile() ? m_mimeDb.mimeTypeForFile(url.toLocalFile()) : m_mimeDb.mimeTypeForUrl(url);
-        resolved.valid = true;
-        resolved.documentUrl = url;
-        resolved.name = url.fileName().isEmpty() ? url.toString() : url.fileName();
-        resolved.icon = mime.iconName();
-        return resolved;
-    }
-
-    const AppActionId::Parsed parsed = AppActionId::parse(favoriteId);
-    const KService::Ptr service = serviceFor(parsed.storageId);
-    if (!service) {
-        return resolved;
-    }
-    resolved.valid = true;
-    resolved.service = service;
-    if (!parsed.actionName.isEmpty()) {
-        resolved.action = AppActionId::resolveAction(service, parsed.actionName);
-    }
-    if (resolved.action) {
-        resolved.name = resolved.action->text();
-        resolved.icon = resolved.action->icon();
-    } else {
-        resolved.name = service->name();
-        resolved.icon = service->icon();
-    }
-    return resolved;
 }
 
 QVariant AppGridFavoritesModel::data(const QModelIndex &index, int role) const
@@ -326,8 +264,8 @@ QVariant AppGridFavoritesModel::data(const QModelIndex &index, int role) const
         return QSortFilterProxyModel::data(index, role);
     }
 
-    const ResolvedFavorite resolved = resolve(resourceAt(index));
-    if (!resolved.valid) {
+    const AppResolver::Target resolved = AppResolver::resolve(resourceAt(index));
+    if (!resolved.isValid()) {
         return role == Qt::DisplayRole ? resourceAt(index) : QString();
     }
     return role == Qt::DisplayRole ? resolved.name : resolved.icon;
@@ -348,12 +286,26 @@ bool AppGridFavoritesModel::isFavorite(const QString &id) const
     if (target.isEmpty()) {
         return false;
     }
+    // Compare stored forms: an older entry may be stored in another spelling.
     for (int row = 0, rows = rowCount(); row < rows; ++row) {
-        if (data(index(row, 0), FavoriteIdRole).toString() == target) {
+        if (storeId(data(index(row, 0), FavoriteIdRole).toString()) == target) {
             return true;
         }
     }
     return false;
+}
+
+QStringList AppGridFavoritesModel::storedVariants(const QString &id) const
+{
+    QStringList stored;
+    if (sourceModel()) {
+        for (int row = 0, rows = sourceModel()->rowCount(); row < rows; ++row) {
+            stored.append(resourceForSourceRow(row, {}));
+        }
+    }
+    return FavoriteId::variantsOf(stored, id, [this](const QString &entry) {
+        return storeId(entry);
+    });
 }
 
 int AppGridFavoritesModel::rowOfFavoriteId(const QString &storageId) const
@@ -361,7 +313,7 @@ int AppGridFavoritesModel::rowOfFavoriteId(const QString &storageId) const
     // Match the stored favourite id against the dragged app's id in either
     // spelling (bare or "applications:"-prefixed), mirroring the QML helper this
     // replaced so drag-reorder keeps resolving the same row.
-    const QString prefixed = PluginHelpers::toFavoriteId(storageId);
+    const QString prefixed = AppUrl::toFavoriteId(storageId);
     for (int row = 0, rows = rowCount(); row < rows; ++row) {
         const QString value = data(index(row, 0), FavoriteIdRole).toString();
         if (value == storageId || value == prefixed) {
@@ -380,25 +332,42 @@ void AppGridFavoritesModel::addFavorite(const QString &id, int index)
     if (resource.isEmpty()) {
         return;
     }
-    // Re-adding something just optimistically removed: un-hide it.
-    setResourceHidden(resource, false);
-    if (index >= 0) {
-        // linkToActivity is asynchronous; place the row once it surfaces. Watch
-        // the model the link targets (not the member, which initForClient may
-        // swap) and act only on the batch that actually carries this resource,
-        // then disconnect — so racing adds don't each fire on the first insert.
-        auto *model = m_results;
-        const auto connection = std::make_shared<QMetaObject::Connection>();
-        *connection = connect(model, &QAbstractItemModel::rowsInserted, this, [model, resource, index, connection](const QModelIndex &, int first, int last) {
-            for (int row = first; row <= last; ++row) {
-                if (model->index(row, 0).data(KAStats::ResultModel::ResourceRole).toString() == resource) {
-                    model->setResultPosition(resource, index);
-                    QObject::disconnect(*connection);
-                    return;
-                }
-            }
-        });
+    // Re-adding something just optimistically removed: un-hide it. Any other
+    // stored variant means it is already a favourite (maybe in an older
+    // spelling): don't link a duplicate.
+    bool alreadyStored = false;
+    const QStringList variants = storedVariants(id);
+    for (const QString &variant : variants) {
+        if (m_pendingRemovals.contains(variant)) {
+            setResourceHidden(variant, false);
+        } else {
+            alreadyStored = true;
+        }
     }
+    setResourceHidden(resource, false);
+    if (alreadyStored) {
+        return;
+    }
+    // linkToActivity is asynchronous; place the row once it surfaces - always:
+    // the store puts an unplaced new link first, so -1 must place it last.
+    // Watch the model the link targets (not the member, which initForClient may
+    // swap) and act only on the batch that actually carries this resource, then
+    // disconnect - so racing adds don't each fire on the first insert.
+    auto *model = m_results;
+    // @p index is a row of this (filtered) model; setResultPosition orders the
+    // underlying store, so place by the source position of that row - hidden
+    // favourites would otherwise skew it.
+    const int position = index >= 0 && index < rowCount() ? mapToSource(this->index(index, 0)).row() : model->rowCount();
+    const auto connection = std::make_shared<QMetaObject::Connection>();
+    *connection = connect(model, &QAbstractItemModel::rowsInserted, this, [model, resource, position, connection](const QModelIndex &, int first, int last) {
+        for (int row = first; row <= last; ++row) {
+            if (model->index(row, 0).data(KAStats::ResultModel::ResourceRole).toString() == resource) {
+                model->setResultPosition(resource, position);
+                QObject::disconnect(*connection);
+                return;
+            }
+        }
+    });
     m_results->linkToActivity(urlForId(resource), KASTerms::Activity(kActivityGlobal), KASTerms::Agent(agentForResource(resource)));
 }
 
@@ -408,26 +377,21 @@ QVariantList AppGridFavoritesModel::activities() const
         return m_activitiesCache;
     }
     m_activitiesCache.clear();
+    m_activityInfos.clear();
     const QStringList ids = m_consumer->activities();
     m_activitiesCache.reserve(ids.size());
     for (const QString &id : ids) {
-        KActivities::Info info(id);
-        m_activitiesCache.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("name"), info.name()}});
+        // Kept alive: a renamed activity drops the cache, so the "Show in
+        // Favorites" submenu shows the new name (the set's signal misses it).
+        auto info = std::make_unique<KActivities::Info>(id);
+        connect(info.get(), &KActivities::Info::nameChanged, this, [this] {
+            m_activitiesCacheValid = false;
+        });
+        m_activitiesCache.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("name"), info->name()}});
+        m_activityInfos.push_back(std::move(info));
     }
     m_activitiesCacheValid = true;
     return m_activitiesCache;
-}
-
-bool AppGridFavoritesModel::isLinkedTo(const QString &resource, const QString &agent, const QString &activity)
-{
-    const auto results = KAStats::ResultSet(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({agent}) | KASTerms::Activity(activity)
-                                            | KASTerms::Type::any() | KASTerms::Limit(kFavoritesLimit));
-    for (const auto &result : results) {
-        if (result.resource() == resource) {
-            return true;
-        }
-    }
-    return false;
 }
 
 void AppGridFavoritesModel::setResourceHidden(const QString &resource, bool hidden)
@@ -442,7 +406,7 @@ void AppGridFavoritesModel::setResourceHidden(const QString &resource, bool hidd
         changed = m_pendingRemovals.remove(resource);
     }
     if (changed) {
-        invalidateFilterCompat();
+        refilter();
     }
 }
 
@@ -452,22 +416,42 @@ QStringList AppGridFavoritesModel::linkedActivitiesFor(const QString &id) const
     if (resource.isEmpty()) {
         return {};
     }
-    const auto cached = m_linkedActivitiesCache.constFind(resource);
-    if (cached != m_linkedActivitiesCache.constEnd()) {
-        return cached.value();
+    // Look at every stored variant: an older spelling may hold the links.
+    QStringList variants = storedVariants(id);
+    if (variants.isEmpty()) {
+        variants.append(resource);
     }
-    const QString agent = agentForResource(resource);
+    // One query per agent, over every activity: each result says which
+    // activities it is linked to. (Asking per activity and variant ran up to
+    // (activities + 1) x variants queries on the GUI thread on the first menu
+    // open per app - review 2026-12-13, C3-DS.) Not cached: it runs once per
+    // menu open, and a link changed in another launcher moves no row here, so
+    // a cache had nothing to clear it (C4-DS).
+    QSet<QString> agents;
+    for (const QString &variant : std::as_const(variants)) {
+        agents.insert(agentForResource(variant));
+    }
+    QSet<QString> linkedTo;
+    for (const QString &agent : std::as_const(agents)) {
+        const auto results = KAStats::ResultSet(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({agent}) | KASTerms::Activity::any()
+                                                | KASTerms::Type::any() | KASTerms::Limit(kFavoritesLimit));
+        for (const auto &result : results) {
+            if (variants.contains(result.resource())) {
+                const QStringList linkedHere = result.linkedActivities();
+                linkedTo.unite(QSet<QString>(linkedHere.cbegin(), linkedHere.cend()));
+            }
+        }
+    }
     QStringList linked;
     // A global link means "every activity"; report that as an empty list (the
     // contract setLinkedActivities() takes) so callers never handle the sentinel.
-    if (!isLinkedTo(resource, agent, kActivityGlobal)) {
+    if (!linkedTo.contains(kActivityGlobal)) {
         for (const QString &activity : m_consumer->activities()) {
-            if (isLinkedTo(resource, agent, activity)) {
+            if (linkedTo.contains(activity)) {
                 linked.append(activity);
             }
         }
     }
-    m_linkedActivitiesCache.insert(resource, linked);
     return linked;
 }
 
@@ -482,8 +466,18 @@ void AppGridFavoritesModel::setLinkedActivities(const QString &id, const QString
     }
     const QUrl url = urlForId(resource);
     const auto agent = KASTerms::Agent({agentForResource(resource)});
-    // Replace the whole link set: clear every link, then re-link to the target.
-    // An empty set means "all activities" → a single global link.
+    // Replace the whole link set: clear every link of every stored variant
+    // (older spellings are folded into the canonical one here), then re-link
+    // the canonical form to the target. An empty set means "all activities" →
+    // a single global link.
+    const QStringList variants = storedVariants(id);
+    for (const QString &variant : variants) {
+        if (variant != resource) {
+            m_results->unlinkFromActivity(urlForId(variant), KASTerms::Activity(kActivityAny), KASTerms::Agent({agentForResource(variant)}));
+            m_results->unlinkFromActivity(urlForId(variant), KASTerms::Activity(kActivityGlobal), KASTerms::Agent({agentForResource(variant)}));
+            setResourceHidden(variant, true);
+        }
+    }
     m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityAny), agent);
     if (activityIds.isEmpty()) {
         m_results->linkToActivity(url, KASTerms::Activity(kActivityGlobal), agent);
@@ -496,8 +490,6 @@ void AppGridFavoritesModel::setLinkedActivities(const QString &id, const QString
     // current activity; otherwise it left, so hide it ahead of the async drop.
     const bool stillVisible = activityIds.isEmpty() || activityIds.contains(m_consumer->currentActivity());
     setResourceHidden(resource, !stillVisible);
-    // The links just changed — drop the stale lookup (its row may not move).
-    m_linkedActivitiesCache.remove(resource);
 }
 
 void AppGridFavoritesModel::removeFavorite(const QString &id)
@@ -509,54 +501,28 @@ void AppGridFavoritesModel::removeFavorite(const QString &id)
     if (resource.isEmpty()) {
         return;
     }
-    // Unlink from the global link AND every activity it could be pinned to.
-    // ":any" does not remove the global link, so the favourite was never actually
-    // unlinked — only hidden locally, which is why a removal never reached the
-    // other launcher variant. Unlinking the real targets removes it and makes
-    // kactivitymanagerd broadcast the unlink the other process picks up.
-    const QUrl url = urlForId(resource);
-    const auto agent = KASTerms::Agent(agentForResource(resource));
-    m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityGlobal), agent);
+    // Remove every stored variant: an older version may have stored the same
+    // app bare and prefixed, and unlinking only the canonical form left the
+    // other one behind, so the favourite never went away.
+    QStringList variants = storedVariants(id);
+    if (!variants.contains(resource)) {
+        variants.append(resource);
+    }
     const auto currentActivities = m_consumer->activities();
-    for (const QString &activity : currentActivities) {
-        m_results->unlinkFromActivity(url, KASTerms::Activity(activity), agent);
+    for (const QString &variant : std::as_const(variants)) {
+        // Unlink from the global link AND every activity it could be pinned to.
+        // ":any" does not remove the global link, so the favourite was never
+        // actually unlinked — only hidden locally, which is why a removal never
+        // reached the other launcher variant. Unlinking the real targets
+        // removes it and makes kactivitymanagerd broadcast the unlink the
+        // other process picks up.
+        const QUrl url = urlForId(variant);
+        const auto agent = KASTerms::Agent(agentForResource(variant));
+        m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityGlobal), agent);
+        for (const QString &activity : currentActivities) {
+            m_results->unlinkFromActivity(url, KASTerms::Activity(activity), agent);
+        }
+        // Hide it now; the ResultModel doesn't drop the row synchronously.
+        setResourceHidden(variant, true);
     }
-    // Hide it now; the ResultModel doesn't drop the row synchronously.
-    setResourceHidden(resource, true);
-}
-
-void AppGridFavoritesModel::moveRow(int from, int to)
-{
-    if (!m_results || from < 0 || to < 0 || from >= rowCount() || to >= rowCount() || from == to) {
-        return;
-    }
-    const QString resource = data(index(from, 0), FavoriteIdRole).toString();
-    if (resource.isEmpty()) {
-        return;
-    }
-    // setResultPosition orders the underlying store; map the target proxy row to
-    // its source position so hidden (filtered) rows don't skew the placement.
-    const int sourcePosition = mapToSource(index(to, 0)).row();
-    m_results->setResultPosition(resource, sourcePosition);
-}
-
-bool AppGridFavoritesModel::trigger(int row, const QString &actionId, const QVariant &argument)
-{
-    Q_UNUSED(actionId);
-    Q_UNUSED(argument);
-    if (row < 0 || row >= rowCount()) {
-        return false;
-    }
-    const ResolvedFavorite resolved = resolve(data(index(row, 0), FavoriteIdRole).toString());
-    if (!resolved.valid) {
-        return false;
-    }
-    if (resolved.service) {
-        auto *job = resolved.action ? new KIO::ApplicationLauncherJob(*resolved.action) : new KIO::ApplicationLauncherJob(resolved.service);
-        job->start();
-        return true;
-    }
-    auto *job = new KIO::OpenUrlJob(resolved.documentUrl);
-    job->start();
-    return true;
 }

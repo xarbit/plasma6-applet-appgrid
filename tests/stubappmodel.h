@@ -23,12 +23,20 @@ struct StubApp {
     QStringList keywords;
     QString comment;
     QString installSource;
+    // A favourite the XDG menu does not list (#224).
+    bool outsideMenu = false;
+    // Its place in the menu, in system mode (#223); -1 elsewhere.
+    int menuPosition = -1;
 };
 
-class StubAppModel : public QAbstractListModel {
+class StubAppModel : public QAbstractListModel
+{
     Q_OBJECT
 public:
-    explicit StubAppModel(QObject *parent = nullptr) : QAbstractListModel(parent) {}
+    explicit StubAppModel(QObject *parent = nullptr)
+        : QAbstractListModel(parent)
+    {
+    }
 
     void setApps(const QVector<StubApp> &apps)
     {
@@ -44,20 +52,35 @@ public:
 
     QVariant data(const QModelIndex &index, int role) const override
     {
-        if (!index.isValid() || index.row() < 0 || index.row() >= m_apps.size())
+        if (!index.isValid() || index.row() < 0 || index.row() >= m_apps.size()) {
             return {};
+        }
         const auto &app = m_apps[index.row()];
         switch (role) {
-        case AppModel::NameRole: return app.name;
-        case AppModel::IconRole: return app.icon;
-        case AppModel::DesktopFileRole: return app.desktopFile;
-        case AppModel::CategoryRole: return app.categories.value(0);
-        case AppModel::CategoriesRole: return app.categories;
-        case AppModel::GenericNameRole: return app.genericName;
-        case AppModel::StorageIdRole: return app.storageId;
-        case AppModel::KeywordsRole: return app.keywords;
-        case AppModel::CommentRole: return app.comment;
-        case AppModel::InstallSourceRole: return app.installSource;
+        case AppModel::NameRole:
+            return app.name;
+        case AppModel::IconRole:
+            return app.icon;
+        case AppModel::DesktopFileRole:
+            return app.desktopFile;
+        case AppModel::CategoryRole:
+            return app.categories.value(0);
+        case AppModel::CategoriesRole:
+            return app.categories;
+        case AppModel::GenericNameRole:
+            return app.genericName;
+        case AppModel::StorageIdRole:
+            return app.storageId;
+        case AppModel::KeywordsRole:
+            return app.keywords;
+        case AppModel::CommentRole:
+            return app.comment;
+        case AppModel::InstallSourceRole:
+            return app.installSource;
+        case AppModel::OutsideMenuRole:
+            return app.outsideMenu;
+        case AppModel::MenuPositionRole:
+            return app.menuPosition;
         }
         return {};
     }

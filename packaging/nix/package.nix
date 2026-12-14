@@ -77,13 +77,13 @@ stdenv.mkDerivation (finalAttrs: {
       reordering, multi-select with bulk actions, and support for
       immutable distros via a user-local Universal Package.
 
-      This is a Plasma applet — a .so plugin with its QML compiled in,
-      not a standalone executable. After installing, add the AppGrid
-      widget through Plasma's "Add Widgets" dialog.
+      It ships the Plasma applets (add AppGrid through Plasma's "Add
+      Widgets" dialog) and the `appgrid` launcher daemon they start,
+      which can also be bound to a global shortcut.
     '';
     homepage = "https://appgrid.xarbit.dev";
     license = licenses.gpl2Plus;
     platforms = platforms.linux;
-    # No mainProgram: AppGrid ships a Plasma applet plugin, no executable.
+    mainProgram = "appgrid";
   };
 })

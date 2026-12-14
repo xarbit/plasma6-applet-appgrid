@@ -8,10 +8,9 @@
     types are explicit, and tests can swap `source` for a plain
     QObject stub without touching the consumers.
 
-    Writes still go directly through Plasmoid.configuration — they
-    happen in a handful of spots (recents, launchCounts,
-    the migration flags) and centralising them belongs in a separate
-    pass.
+    Nothing here writes: launch state (recents, launch counts, hidden
+    apps) is kept by LaunchStateStore in C++, and the settings pages
+    write their own keys.
 */
 
 import QtQuick
@@ -30,7 +29,7 @@ QtObject {
     readonly property bool useCustomButtonImage: source.useCustomButtonImage
     readonly property url customButtonImage: source.customButtonImage
     readonly property string menuLabel: source.menuLabel
-    readonly property bool openOnActiveScreen: source.openOnActiveScreen
+    readonly property int openOnScreen: source.openOnScreen
     readonly property bool showDividers: source.showDividers
     readonly property bool showScrollbars: source.showScrollbars
     readonly property int verticalOffset: source.verticalOffset
@@ -55,8 +54,14 @@ QtObject {
     readonly property bool useSystemCategories: source.useSystemCategories
     readonly property int sortMode: source.sortMode
     readonly property bool showRecentApps: source.showRecentApps
+    readonly property int recentAppsCount: source.recentAppsCount ?? 0
+    readonly property bool hideFavoritesFromRecents: source.hideFavoritesFromRecents
     readonly property bool hideGridWhenEmpty: source.hideGridWhenEmpty
-    readonly property bool startWithFavorites: source.startWithFavorites
+    // The start tab (#222): 0 All, 1 Favorites, 2 startCategory.
+    readonly property int startTab: source.startTab || 0
+    readonly property string startCategory: source.startCategory
+    // The favourites start: placed first, with the recents row.
+    readonly property bool startWithFavorites: startTab === 1
 
     // --- Favorites ---
 
@@ -77,6 +82,8 @@ QtObject {
     readonly property bool useExtraRunners: source.useExtraRunners
     readonly property bool searchUsesFrecency: source.searchUsesFrecency
     readonly property bool searchShowsHidden: source.searchShowsHidden
+    readonly property bool searchDescribesByGenericName: source.searchDescribesByGenericName
+    readonly property string searchPlaceholder: source.searchPlaceholder
     readonly property bool searchInlineCompletion: source.searchInlineCompletion
     readonly property bool showSearchShortcuts: source.showSearchShortcuts
     readonly property string terminalShell: source.terminalShell
@@ -84,7 +91,7 @@ QtObject {
     // --- Power / session ---
 
     readonly property list<string> headerActions: source.headerActions
-    readonly property list<string> customHeaderActions: source.customHeaderActions
+    readonly property var customHeaderActions: source.customHeaderActions || []
     readonly property string menuButtonIcon: source.menuButtonIcon
     readonly property bool showActionLabels: source.showActionLabels
     readonly property bool hideMenuButtonLabel: source.hideMenuButtonLabel

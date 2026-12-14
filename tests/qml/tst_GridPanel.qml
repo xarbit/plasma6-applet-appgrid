@@ -6,7 +6,7 @@
     GridPanel loads from pure stubs — a QObject configuration, plain-object
     models, and plain-function callbacks — with no live Plasma plasmoid
     context. Asserts default visibility and that the bulk-launch path fires
-    the injected notifyAppLaunched / launchByStorageId callbacks per sid.
+    the injected launch service once per sid.
 */
 
 import QtQuick
@@ -16,18 +16,30 @@ TestCase {
     id: testCase
     name: "GridPanel"
 
-    // notifyAppLaunched spy.
+    // launchService.launch spy.
     property var launchedSids: []
+    property var listedPaths: []
 
     // Stub configuration — mirrors the ConfigCache `source` surface so
     // GridPanel's single ConfigCache resolves every setting it reads.
     QtObject {
         id: configStub
+        // Every key ConfigCache reads, at the schema's defaults (main.xml): a
+        // missing one reads undefined and lands on false/0, which hid that
+        // favourite folders ship on.
+        property bool reduceGridSpacing: false
+        property bool openCategoryOnHover: false
+        property int categoryBarDisplay: 0
+        property bool favoriteFoldersEnabled: true
+        property bool categoryFoldersEnabled: false
+        property bool enableActivities: false
+        property var customHeaderActions: []
+        property string menuButtonIcon: ""
         property string icon: ""
         property bool useCustomButtonImage: false
         property url customButtonImage: ""
         property string menuLabel: ""
-        property bool openOnActiveScreen: false
+        property int openOnScreen: 0
         property bool showDividers: true
         property bool showScrollbars: true
         property bool independentTextSize: false
@@ -37,6 +49,7 @@ TestCase {
         property bool showNewAppBadge: true
         property bool iconShadow: false
         property int iconSize: 64
+        property int recentAppsCount: 0
         property int hoverAnimation: 0
         property bool shakeOnOpen: false
         property int gridColumns: 6
@@ -47,7 +60,9 @@ TestCase {
         property int sortMode: 0
         property bool showRecentApps: false
         property bool hideGridWhenEmpty: false
-        property bool startWithFavorites: false
+        property int startTab: 0
+        property string startCategory: ""
+        property bool hideFavoritesFromRecents: false
         property bool sortFavoritesAlphabetically: false
         property bool hideLabelsOnFavorites: false
         property var hiddenApps: []
@@ -57,6 +72,8 @@ TestCase {
         property bool useExtraRunners: false
         property bool searchUsesFrecency: false
         property bool searchShowsHidden: false
+        property bool searchDescribesByGenericName: false
+        property string searchPlaceholder: ""
         property bool searchInlineCompletion: false
         property bool showSearchShortcuts: false
         property bool hideMenuButtonLabel: false
@@ -71,38 +88,57 @@ TestCase {
         id: appsModelStub
         property string searchText: ""
         property var recentApps: []
-        property var groupedByCategory: []
         property var favoriteApps: []
         property var hiddenApps: []
         property var launchCounts: []
-        property int maxRecentApps: 6
         property int iconGeneration: 0
         property bool showFavoritesOnly: false
         property bool sortFavoritesAlphabetically: false
         property bool searchShowsHidden: false
+        property bool searchDescribesByGenericName: false
+        property string searchPlaceholder: ""
         property int sortMode: 0
         property bool useSystemCategories: false
         property string filterCategory: ""
-        property string categoryMenuPath: ""
 
         // Emitted by the production model when the category set changes;
         // CategoryBar connects to it.
         signal categoriesChanged()
 
-        // launchByStorageId spy.
-        property var launchedSids: []
-
         function get(i) { return ({ storageId: "stub-" + i }) }
         function getByStorageId(sid) { return ({ name: "", iconName: "", desktopFile: "", genericName: "", comment: "", installSource: "" }) }
-        function categories() { return [] }
-        function nonEmptyCategories() { return [] }
-        function categoryMenuPath(name) { return "" }
+        // The categories of the current mode.
+        property var categoryList: []
+        function categories() { return categoryList }
+        function nonEmptyCategories() { return categoryList }
+        // category -> its menu path, in system mode.
+        property var menuPaths: ({})
+        function categoryMenuPath(name) { return menuPaths[name] || "" }
+        function categoryIcon(name) { return "" }
         function isNewApp(sid) { return false }
         function hideApp(i) {}
         function hideByStorageId(sid) {}
         function unhideApp(sid) {}
-        function launch(i) {}
-        function launchByStorageId(sid) { appsModelStub.launchedSids.push(sid) }
+        function setSearchState(text, category, favoritesOnly) {
+            searchText = text
+            filterCategory = category
+            showFavoritesOnly = favoritesOnly
+        }
+    }
+
+    // The menu tree (#201), keeping the roots it is asked for.
+    ListModel {
+        id: menuTreeStub
+        property bool hideEmpty: false
+        property bool canGoBack: false
+        property string currentPath: ""
+        property string currentFolderName: ""
+        property var rootPaths: []
+        function setRootPath(path) { rootPaths.push(path); currentPath = path }
+        function enterFolder(path) {}
+        function goBack() {}
+        function indexOfFolder(path) { return -1 }
+        function folderAppIds(path) { return [] }
     }
 
     QtObject {
@@ -115,58 +151,156 @@ TestCase {
         property string queryString: ""
     }
 
-    function make() {
+    // A search result list with one app, for the Enter tests.
+    ListModel {
+        id: searchResultsStub
+        ListElement { resultType: "app"; sourceIndex: 0; name: "Kate"; iconName: "kate"; subtext: ""; category: ""; storageId: "stub-0"; desktopFile: ""; isNew: false; isHidden: false; shortcutNumber: 1; isSectionBoundary: false; installSource: ""; runnerActionsCount: 0; isRunnerAction: false; multiLine: false }
+        function iconNameAt(i) { return get(i).iconName }
+    }
+
+    function make(searchModel) {
         var c = Qt.createComponent("../../package/contents/ui/views/GridPanel.qml")
         verify(c.status === Component.Ready, "GridPanel load error: " + c.errorString())
         var bridgeStub = ({
-            notifyAppLaunched: function(sid) { testCase.launchedSids.push(sid) },
-            runInTerminal: function(cmd, shell) {},
-            runCommand: function(cmd, shell) {},
-            runRunnerResult: function(idx) { return false },
-            runRunnerAction: function(idx, actIdx) { return false },
-            runnerSubstitutionText: function(idx) { return "" },
-            appActions: function(sid) { return [] },
-            launchAppAction: function(sid, idx) {},
-            canManageInDiscover: function(sid) { return false },
-            openInDiscover: function(sid) {},
-            listDirectory: function(path) { return [] }
+            launchService: ({
+                launch: function(sid) { testCase.launchedSids.push(sid); return true },
+                launchAction: function(sid, actionName) { return false },
+                appActions: function(sid) { return [] }
+            }),
+            runner: ({
+                run: function(idx) { return false },
+                runAction: function(idx, actIdx) { return false },
+                substitutionText: function(idx) { return "" },
+                favoriteId: function(idx) { return "" }
+            }),
+            systemActions: ({
+                runInTerminal: function(cmd, shell) {},
+                runCommand: function(cmd, shell) {},
+                canManageInDiscover: function(sid) { return false },
+                openInDiscover: function(sid) {},
+                requestDirectoryListing: function(path) { testCase.listedPaths.push(path) }
+            }),
+            appsModel: appsModelStub,
+            searchModel: searchModel || searchModelStub,
+            runnerSourceModel: runnerStub,
+            menuTreeModel: menuTreeStub,
+            isUniversalBuild: false
         })
         var obj = c.createObject(null, {
             width: 600,
             height: 800,
-            appsModel: appsModelStub,
-            searchModel: searchModelStub,
-            runnerSourceModel: runnerStub,
             configuration: configStub,
             plasmoidBridge: bridgeStub,
-            updateChecker: null,
-            favoritesClientInstance: "dev.xarbit.appgrid.favorites.instance-test",
             sysInfoProvider: () => ({})
         })
         verify(obj !== null, "GridPanel create returned null")
         return obj
     }
 
+    // The category bar hides while searching; the daemon window follows the
+    // panel's implicitHeight, so the body takes over the bar's space and the
+    // window keeps its size as the user types. The layout only settles in a
+    // window, so the panel is shown in one.
+    function test_searchingKeepsTheContentHeight_data() {
+        return [
+            { tag: "category bar", catBar: true },
+            { tag: "no category bar", catBar: false },
+        ]
+    }
+
+    function test_searchingKeepsTheContentHeight(data) {
+        configStub.showCategoryBar = data.catBar
+        var win = Qt.createQmlObject("import QtQuick; Window { width: 800; height: 1200; visible: true }", testCase)
+        var p = make()
+        p.parent = win.contentItem
+        p.sizeToContent = true
+        waitForRendering(p)
+        var before = p.implicitHeight
+        findChild(p, "searchBar").text = "kate"
+        verify(p.isSearching, "panel is searching")
+        waitForRendering(p)
+        tryCompare(p, "implicitHeight", before)
+        findChild(p, "searchBar").text = ""
+        p.destroy()
+        win.destroy()
+        configStub.showCategoryBar = false
+    }
+
     // The decoupling milestone: GridPanel constructs with no Plasmoid.
+    // With the real lister: "/" shows the root's entries in the browser.
+    function test_slashListsTheRootWithTheRealLister() {
+        var p = make()
+        p.plasmoidBridge = Object.assign({}, p.plasmoidBridge, { systemActions: realSystemActions })
+        findChild(p, "searchBar").text = "/"
+        tryVerify(function() {
+            var list = findChild(p, "fileList")
+            return list !== null && list.count > 3 && list.visible && list.height > 0
+        }, 5000, "file list not shown with entries")
+        p.destroy()
+    }
+
+    function test_typedSlashListsTheRoot_data() {
+        return [
+            { tag: "defaults", favorites: false, system: false, recents: false },
+            { tag: "favourites, system categories, recents", favorites: true, system: true, recents: true },
+        ]
+    }
+
+    // A typed "/" (a key event through the field, not an assignment).
+    function test_typedSlashListsTheRoot(data) {
+        configStub.startTab = data.favorites ? 1 : 0
+        configStub.useSystemCategories = data.system
+        configStub.showRecentApps = data.recents
+        var p = make()
+        p.parent = testCase.parent
+        p.plasmoidBridge = Object.assign({}, p.plasmoidBridge, { systemActions: realSystemActions })
+        var bar = findChild(p, "searchBar")
+        bar.field.forceActiveFocus()
+        keyClick("/")
+        tryCompare(bar, "text", "/")
+        tryVerify(function() {
+            var list = findChild(p, "fileList")
+            return list !== null && list.count > 3 && list.visible
+        }, 5000, "file list not shown with entries; text=" + bar.text)
+        var list = findChild(p, "fileList")
+        // Shown means a size too: a ListView beside a sibling in the
+        // ScrollView ended up 0x0.
+        verify(list.width > 0 && list.height > 0, "file list has no size: " + list.width + "x" + list.height)
+        bar.field.forceActiveFocus()
+        keyClick("u")
+        tryCompare(bar, "text", "/u")
+        p.destroy()
+        configStub.startTab = 0
+        configStub.useSystemCategories = false
+        configStub.showRecentApps = false
+    }
+
+    // Typing "/" opens the file browser, and it asks for the listing.
+    function test_slashOpensTheFileBrowser() {
+        testCase.listedPaths = []
+        var p = make()
+        findChild(p, "searchBar").text = "/"
+        tryVerify(function() { return testCase.listedPaths.indexOf("/") >= 0 }, 2000,
+                  "no listing requested for /: " + JSON.stringify(testCase.listedPaths))
+        p.destroy()
+    }
+
     function test_instantiatesFromStubs() {
         var p = make()
         verify(p, "panel instantiated")
         p.destroy()
     }
 
-    // Bulk launch below the confirm threshold runs immediately, firing the
-    // injected notify + launch callbacks once per sid.
+    // Bulk launch below the confirm threshold runs immediately, launching
+    // through the injected service once per sid.
     function test_bulkLaunchFiresCallbacksPerSid() {
         testCase.launchedSids = []
-        appsModelStub.launchedSids = []
         var p = make()
 
-        p._runBulkLaunch(["alpha", "beta", "gamma"])
+        p.launchCoordinator.runBulkLaunch(["alpha", "beta", "gamma"])
 
         compare(testCase.launchedSids.join(","), "alpha,beta,gamma",
-                "notifyAppLaunched fired per sid in order")
-        compare(appsModelStub.launchedSids.join(","), "alpha,beta,gamma",
-                "launchByStorageId fired per sid in order")
+                "launchService.launch fired per sid in order")
         p.destroy()
     }
 
@@ -175,26 +309,211 @@ TestCase {
     // accident. This is the riskiest path; without the gate it would fire all.
     function test_bulkLaunchAboveThresholdDoesNotLaunch() {
         testCase.launchedSids = []
-        appsModelStub.launchedSids = []
         var p = make()
 
-        p._requestBulkLaunch(["a", "b", "c", "d"]) // 4 == threshold
+        p.launchCoordinator.requestBulkLaunch(["a", "b", "c", "d"]) // 4 == threshold
 
-        compare(testCase.launchedSids.length, 0, "no notifyAppLaunched above threshold")
-        compare(appsModelStub.launchedSids.length, 0, "no launchByStorageId above threshold")
+        compare(testCase.launchedSids.length, 0, "nothing launched above threshold")
         p.destroy()
     }
 
     // Below the threshold the same gate fires immediately, no prompt.
     function test_bulkLaunchBelowThresholdFiresImmediately() {
         testCase.launchedSids = []
-        appsModelStub.launchedSids = []
         var p = make()
 
-        p._requestBulkLaunch(["a", "b", "c"]) // 3 < threshold
+        p.launchCoordinator.requestBulkLaunch(["a", "b", "c"]) // 3 < threshold
 
-        compare(appsModelStub.launchedSids.join(","), "a,b,c",
-                "launchByStorageId fired per sid below threshold")
+        compare(testCase.launchedSids.join(","), "a,b,c",
+                "launchService.launch fired per sid below threshold")
+        p.destroy()
+    }
+
+    // The grid and the search list swap only once the model's filter matches
+    // the search: switching on the live field text showed the search list
+    // with the unfiltered apps for a frame, and on clearing rebuilt the grid
+    // from the stale search results before the restored filter landed.
+    function test_viewsSwitchAfterFilterApplied() {
+        appsModelStub.searchText = ""
+        var p = make()
+        var bar = findChild(p, "searchBar")
+        verify(bar, "search field found")
+
+        // Typing: the filter pass is deferred (Qt.callLater), so right after the
+        // keystroke the search list must not show yet with the old query.
+        bar.text = "fi"
+        verify(!(p.showSearchResults && appsModelStub.searchText !== "fi"),
+               "search list shown before the query was applied")
+        tryCompare(p, "showSearchResults", true)
+        compare(appsModelStub.searchText, "fi")
+
+        // Clearing: the grid must not come back on the stale search filter.
+        bar.text = ""
+        verify(!(p.showAppGrid && appsModelStub.searchText !== ""),
+               "grid shown before the cleared query was applied")
+        tryCompare(p, "showAppGrid", true)
+        compare(appsModelStub.searchText, "")
+        p.destroy()
+    }
+
+    // "Start with favorites" opens on the favourites whether the category bar
+    // shows or not: without it they are the launcher (#206).
+    function test_startsOnTheFavoritesWithOrWithoutTheBar_data() {
+        return [
+            { tag: "bar, favorites", bar: true, favorites: true },
+            { tag: "no bar, favorites", bar: false, favorites: true },
+            { tag: "bar, all", bar: true, favorites: false },
+            { tag: "no bar, all", bar: false, favorites: false },
+        ]
+    }
+    function test_startsOnTheFavoritesWithOrWithoutTheBar(data) {
+        configStub.showCategoryBar = data.bar
+        configStub.startTab = data.favorites ? 1 : 0
+        var p = make()
+        p.resetState()
+        compare(p.isFavoritesActive, data.favorites)
+        p.resetOnClose()
+        compare(p.isFavoritesActive, data.favorites)
+        p.destroy()
+        configStub.showCategoryBar = false
+        configStub.startTab = 0
+    }
+
+    // The start category opens filtered to it, where the current mode has
+    // it; one it does not have, or the favourites, open unfiltered (#222).
+    function test_startsOnTheStartCategory_data() {
+        return [
+            { tag: "a known category", start: "Games", favorites: false, filter: "Games" },
+            { tag: "unknown in this mode", start: "Spiele", favorites: false, filter: "" },
+            { tag: "none set", start: "", favorites: false, filter: "" },
+            { tag: "the favourites win", start: "Games", favorites: true, filter: "" },
+            { tag: "no bar, no way back: All", start: "Games", favorites: false, filter: "", noBar: true },
+        ]
+    }
+    function test_startsOnTheStartCategory(data) {
+        configStub.showCategoryBar = !data.noBar
+        configStub.startTab = data.favorites ? 1 : data.start !== "" ? 2 : 0
+        configStub.startCategory = data.start
+        appsModelStub.categoryList = ["Games", "Office"]
+        var p = make()
+        p.resetState()
+        compare(appsModelStub.filterCategory, data.filter)
+        compare(p.isFavoritesActive, data.favorites)
+        p.destroy()
+        appsModelStub.categoryList = []
+        configStub.startCategory = ""
+        configStub.startTab = 0
+        configStub.showCategoryBar = false
+    }
+
+    // With the categories grouped into folders the start category roots the
+    // folder tree, on open and again after a close (#222).
+    function test_startCategoryRootsTheFolderTree() {
+        configStub.showCategoryBar = true
+        configStub.useSystemCategories = true
+        configStub.categoryFoldersEnabled = true
+        configStub.startTab = 2
+        configStub.startCategory = "Games"
+        appsModelStub.categoryList = ["Games", "Office"]
+        appsModelStub.menuPaths = { Games: "Games/" }
+        menuTreeStub.rootPaths = []
+        var p = make()
+        p.resetState()
+        compare(menuTreeStub.currentPath, "Games/", "rooted on open")
+        p.resetOnClose()
+        compare(menuTreeStub.currentPath, "Games/", "and still after the close's reset")
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.startCategory = ""
+        configStub.categoryFoldersEnabled = false
+        configStub.useSystemCategories = false
+        configStub.showCategoryBar = false
+    }
+
+    // The menu-folder grid is a multi-select grid too: Escape clears its
+    // selection first, before it climbs out (review 2026-12-13, F1-07).
+    function test_menuFolderSelectionIsTheActiveOne() {
+        configStub.showCategoryBar = true
+        configStub.useSystemCategories = true
+        configStub.categoryFoldersEnabled = true
+        configStub.startTab = 2
+        configStub.startCategory = "Games"
+        appsModelStub.categoryList = ["Games", "Office"]
+        appsModelStub.menuPaths = { Games: "Games/" }
+        menuTreeStub.rootPaths = []
+        var p = make()
+        p.resetState()
+        verify(p.activeMultiSelectView !== null, "the menu-folder grid")
+        p.activeMultiSelectView.selection.toggleSid("a.desktop", 0)
+        verify(p.consumeEscape(), "Escape used up by the selection")
+        compare(p.activeMultiSelectView.selection.selectionCount, 0)
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.startCategory = ""
+        configStub.categoryFoldersEnabled = false
+        configStub.useSystemCategories = false
+        configStub.showCategoryBar = false
+    }
+
+    // Opening and closing put the panel back to its just-opened state: the
+    // search cleared and the views reset, without errors from any of them.
+    function test_resetsClearTheSession() {
+        var p = make()
+        var bar = findChild(p, "searchBar")
+        bar.text = "fi"
+        p.resetOnClose()
+        compare(bar.text, "")
+        bar.text = "fi"
+        p.resetState()
+        compare(bar.text, "")
+        p.destroy()
+    }
+
+    // Enter after the results show launches the top result.
+    function test_enterLaunchesTheTopResult() {
+        testCase.launchedSids = []
+        appsModelStub.searchText = ""
+        var p = make(searchResultsStub)
+        var bar = findChild(p, "searchBar")
+        bar.text = "kate"
+        tryCompare(p, "showSearchResults", true)
+        bar.accepted()
+        compare(testCase.launchedSids.join(","), "stub-0")
+        p.destroy()
+    }
+
+    // Enter pressed in the same event-loop turn as the last keystroke (a fast
+    // typist, or keys sent in bulk): the Return key event is handled before
+    // the deferred search pass. The Enter flushes that pass first and launches
+    // the top result, rather than going to the grid and being dropped.
+    function test_enterRightAfterTypingIsNotLost() {
+        testCase.launchedSids = []
+        appsModelStub.searchText = ""
+        var p = make(searchResultsStub)
+        var bar = findChild(p, "searchBar")
+        bar.text = "kate"
+        verify(!p.showSearchResults, "the search pass hasn't run yet")
+        bar.accepted()
+        compare(testCase.launchedSids.join(","), "stub-0", "the early Enter launched the top result")
+        verify(p.showSearchResults)
+        p.destroy()
+    }
+
+    // Down / Tab / Enter in the search field reach the shown grid through one
+    // interface; while searching the results list takes them instead.
+    function test_keyViewFollowsTheShownView() {
+        appsModelStub.searchText = ""
+        var p = make()
+        tryCompare(p, "showAppGrid", true)
+        verify(p.activeKeyView, "the grid takes the keys")
+        compare(typeof p.activeKeyView.enterFromSearch, "function")
+        compare(typeof p.activeKeyView.activateCurrent, "function")
+
+        findChild(p, "searchBar").text = "fi"
+        tryCompare(p, "showSearchResults", true)
+        compare(p.activeKeyView, null, "no grid while searching")
         p.destroy()
     }
 }

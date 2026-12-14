@@ -9,13 +9,17 @@
     owns the per-action icon/label/availability/trigger registry.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
+import "../js/richtext.js" as RichText
 import "../js/headeractions.js" as HeaderActions
 import "../js/customheaderactions.js" as CustomHeaderActions
+import "../js/menuentries.js" as MenuEntries
 
 RowLayout {
     id: actions
@@ -23,10 +27,14 @@ RowLayout {
     signal actionTriggered()
     // Emitted by the "settings" action; the host opens its settings surface.
     signal configureRequested()
-    function closeMenus() { if (overflowMenu) overflowMenu.close() }
+    // Keyboard focus leaves the strip (Escape, or Tab past either end): the
+    // owner puts it back in the search field.
+    signal leaveRequested()
+    function closeMenus() { overflow.close() }
 
-    // User-defined custom actions (#196). Raw config StringList (one JSON object
-    // per entry); parsed/placed here so the host only forwards config + a runner.
+    // User-defined custom actions (#196): the config's list of action records
+    // (one KConfig group each on disk, [CustomHeaderActions][<id>]); placed
+    // here so the host only forwards config + a runner.
     property var customHeaderActions: []
     // Bridge exposing runCommand(cmd, shell) / runInTerminal(cmd, shell); null in
     // tests, in which case custom actions render but do nothing on click.
@@ -116,13 +124,52 @@ RowLayout {
     readonly property var barItems: _layout.bar
     readonly property var menuItems: _layout.menu
 
-    // The live overflow menu, so closeMenus() can reach it.
-    property var overflowMenu: null
+    // The keyboard route in: Shift+Tab from the search field (review
+    // 2026-12-13, F1-03 - Tab is the field's, for completion and the results).
+    // Inside, Tab / Shift+Tab and the arrows walk the buttons.
+    function focusFirst() {
+        const buttons = _keyButtons()
+        if (buttons.length === 0)
+            return false
+        buttons[0].forceActiveFocus(Qt.BacktabFocusReason)
+        return true
+    }
+    function _keyButtons() {
+        const out = []
+        for (let i = 0; i < children.length; ++i) {
+            const c = children[i]
+            if (c.visible && c._stripKey === true)
+                out.push(c)
+        }
+        return out
+    }
+    function _keyNav(event, button) {
+        let step = 0
+        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Right)
+            step = 1
+        else if (event.key === Qt.Key_Backtab || event.key === Qt.Key_Left)
+            step = -1
+        else if (event.key === Qt.Key_Escape) {
+            event.accepted = true
+            leaveRequested()
+            return
+        } else
+            return
+        event.accepted = true
+        const buttons = _keyButtons()
+        const next = buttons.indexOf(button) + step
+        if (next < 0 || next >= buttons.length)
+            leaveRequested()
+        else
+            buttons[next].forceActiveFocus(step > 0 ? Qt.TabFocusReason : Qt.BacktabFocusReason)
+    }
 
     Repeater {
         model: actions.barItems
         delegate: PlasmaComponents.ToolButton {
             id: barButton
+            readonly property bool _stripKey: true
+            Keys.onPressed: event => actions._keyNav(event, barButton)
             required property string modelData
             readonly property bool isUpdate: modelData === "updateCheck"
 
@@ -135,7 +182,7 @@ RowLayout {
 
             PlasmaComponents.ToolTip.text: barButton.isUpdate && actions.updateChecker
                 ? i18nd("dev.xarbit.appgrid", "AppGrid %1 is available — click to view release notes",
-                        actions.updateChecker.latestVersion)
+                        RichText.neutralize(actions.updateChecker.latestVersion))
                 : actions._meta[modelData].label
             PlasmaComponents.ToolTip.visible: hovered && (!actions.showActionLabels || barButton.isUpdate)
             PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -152,6 +199,8 @@ RowLayout {
         model: actions.customBarItems
         delegate: PlasmaComponents.ToolButton {
             id: customBarButton
+            readonly property bool _stripKey: true
+            Keys.onPressed: event => actions._keyNav(event, customBarButton)
             required property var modelData
             readonly property string _label: CustomHeaderActions.displayLabel(modelData)
 
@@ -174,20 +223,15 @@ RowLayout {
 
     PlasmaComponents.ToolButton {
         id: menuButton
+        readonly property bool _stripKey: true
+        Keys.onPressed: event => actions._keyNav(event, menuButton)
         visible: actions.menuItems.length > 0 || actions.customMenuItems.length > 0
         Layout.alignment: Qt.AlignVCenter
         icon.name: actions.menuButtonIcon || HeaderActions.MENU_BUTTON_DEFAULT_ICON
         text: actions._menuLabelVisible ? i18nd("dev.xarbit.appgrid", "More") : ""
         display: actions._menuLabelVisible ? PlasmaComponents.AbstractButton.TextBesideIcon
                                            : PlasmaComponents.AbstractButton.IconOnly
-        checked: overflow.visible
-
-        property bool _menuJustClosed: false
-        Timer {
-            id: reopenGuard
-            interval: 300
-            onTriggered: menuButton._menuJustClosed = false
-        }
+        checked: overflow.opened
 
         PlasmaComponents.ToolTip.text: i18nd("dev.xarbit.appgrid", "More actions")
         PlasmaComponents.ToolTip.visible: !actions._menuLabelVisible && hovered
@@ -195,45 +239,19 @@ RowLayout {
         Accessible.name: i18nd("dev.xarbit.appgrid", "More actions")
         Accessible.role: Accessible.Button
 
-        onClicked: if (!menuButton._menuJustClosed) overflow.open()
+        onClicked: overflow.openBelow(MenuEntries.headerMenu({
+            builtIn: actions.menuItems.map(id => ({ id: id, text: actions._meta[id].label, icon: actions._meta[id].icon })),
+            custom: actions.customMenuItems.map(entry => ({ text: CustomHeaderActions.displayLabel(entry), icon: entry.icon }))
+        }), menuButton, "overflow")
+    }
 
-        AppGridMenu {
-            id: overflow
-            y: menuButton.height
-            x: menuButton.width - width
-
-            Component.onCompleted: actions.overflowMenu = overflow
-            Component.onDestruction: if (actions.overflowMenu === overflow) actions.overflowMenu = null
-
-            onAboutToHide: {
-                menuButton._menuJustClosed = true
-                reopenGuard.restart()
-            }
-
-            Instantiator {
-                model: actions.menuItems
-                delegate: AppGridMenuItem {
-                    required property string modelData
-                    icon.name: actions._meta[modelData].icon
-                    text: actions._meta[modelData].label
-                    onClicked: actions._run(modelData)
-                }
-                onObjectAdded: (idx, obj) => overflow.insertItem(idx, obj)
-                onObjectRemoved: (idx, obj) => overflow.removeItem(obj)
-            }
-
-            // Custom user actions placed in the overflow menu, after built-ins.
-            Instantiator {
-                model: actions.customMenuItems
-                delegate: AppGridMenuItem {
-                    required property var modelData
-                    icon.name: modelData.icon
-                    text: CustomHeaderActions.displayLabel(modelData)
-                    onClicked: actions._runCustom(modelData)
-                }
-                onObjectAdded: (idx, obj) => overflow.insertItem(actions.menuItems.length + idx, obj)
-                onObjectRemoved: (idx, obj) => overflow.removeItem(obj)
-            }
+    ActionMenu {
+        id: overflow
+        onTriggered: (id, arg) => {
+            if (id === "builtIn")
+                actions._run(arg)
+            else
+                actions._runCustom(actions.customMenuItems[arg])
         }
     }
 }

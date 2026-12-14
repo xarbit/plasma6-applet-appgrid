@@ -5,45 +5,77 @@
 
 #pragma once
 
+#include <QObject>
 #include <QString>
 
+class OutputOrderWatcher;
+class QScreen;
 class QWindow;
 
 /**
  * @brief Owns the standalone daemon's launcher-window surface configuration.
  *
- * Layer-shell setup (Wayland), the X11 fallback, and the atomic
+ * Layer-shell setup (Wayland; Plasma 6.8 has no X11 session) and the atomic
  * screen-pick-plus-vertical-center positioning the panel needs on a
- * multi-monitor setup. Pure side effects on a QWindow + a little KWin/plasmoid
- * D-Bus to find the right output; no identity or signals, so a plain class, not
- * a QObject. AppGridController forwards its Q_INVOKABLEs here. The stateless
- * screen-picking helpers live as free functions in the .cpp.
+ * multi-monitor setup: side effects on a QWindow and a little KWin/plasmoid
+ * D-Bus to find the right output. The daemon owns one and hands it to its QML;
+ * the screen-picking helpers are free functions in the .cpp.
  */
-class WindowConfigurator
+class WindowConfigurator : public QObject
 {
+    Q_OBJECT
+
 public:
-    /** Layer-shell scope the next configurePanelWindow() applies. The standalone
-     *  sets a scope KWin maps to WindowType::Normal so the window open/close
-     *  effect animates it like KRunner. Must be set before configurePanelWindow(). */
-    void setLayerScope(const QString &scope);
+    /** The screen the launcher opens on (the openOnScreen setting, #236). */
+    enum ScreenChoice {
+        ActiveScreen = 0, ///< the output under attention (KWin's active output)
+        PanelScreen = 1, ///< the screen of the panel icon that opened it
+        PrimaryScreen = 2, ///< the primary screen set in the display settings
+    };
+    Q_ENUM(ScreenChoice)
+
+    /** @p layerScope decides KWin's WindowType for the window: the daemon uses a
+     *  scope KWin maps to WindowType::Normal, so every window open/close effect
+     *  animates it like KRunner. */
+    explicit WindowConfigurator(const QString &layerScope, QObject *parent = nullptr);
 
     /** Configure @p window as the centered, content-sized panel surface that
      *  carries the theme background and blur. */
-    void configurePanelWindow(QWindow *window);
+    Q_INVOKABLE void configurePanelWindow(QWindow *window);
+
+    /** Configure @p window as the focus holder after a launch: a 1x1,
+     *  fully transparent surface that takes no pointer input but takes the
+     *  keyboard focus when shown, so the launcher can vanish at once while
+     *  focus stays with AppGrid until the launched app activates (#237). */
+    Q_INVOKABLE void configureFocusHolder(QWindow *window);
 
     /** Place the panel surface on the right screen and center it vertically in one
-     *  atomic step (KRunner's model): pick the target screen — KWin's active
-     *  output when @p useActiveScreen, else the panel icon's screen — set the layer
+     *  atomic step (KRunner's model): pick the target screen by @p screenChoice
+     *  (a ScreenChoice; primary where the panel's is not known) — set the layer
      *  surface to it explicitly, and set the top margin from THAT screen's height:
      *  (height - @p panelFullHeight)/2 plus @p verticalOffsetPercent of the slack.
      *  Wayland-only. */
-    void positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, bool useActiveScreen);
+    // A Q_INVOKABLE for QML: must stay a non-static member for moc.
+    // cppcheck-suppress functionStatic
+    Q_INVOKABLE void positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, int screenChoice);
+
+    /** The plasmoid that opened this launcher session (empty: none, e.g. a
+     *  shortcut): "open on the panel's screen" asks it for its screen. */
+    void setOriginPlasmoid(const QString &plasmoidId)
+    {
+        m_originPlasmoidId = plasmoidId;
+    }
 
 private:
     // The only stateful step: the layer scope decides KWin's WindowType.
     void configurePanelWayland(QWindow *window);
 
-    // Always set by setLayerScope() before configurePanelWayland() reads it; the
-    // standalone is the only caller and uses "appgrid-standalone".
-    QString m_layerScope = QStringLiteral("appgrid-standalone");
+    // The primary screen as Plasma sets it: the first output of KWin's order.
+    [[nodiscard]] QScreen *primaryScreen() const;
+
+    const QString m_layerScope;
+    QString m_originPlasmoidId;
+    // Plasma's output order (Wayland); Qt's primaryScreen() does not follow
+    // the one set in the display settings.
+    OutputOrderWatcher *const m_outputOrder;
 };

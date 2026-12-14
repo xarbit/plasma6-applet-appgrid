@@ -5,7 +5,9 @@
 
 #include "menutreemodel.h"
 
-#include "pluginhelpers.h"
+#include "appurl.h"
+
+#include <utility>
 
 MenuTreeModel::MenuTreeModel(QObject *parent)
     : AbstractGroupedModel(parent)
@@ -15,8 +17,15 @@ MenuTreeModel::MenuTreeModel(QObject *parent)
 void MenuTreeModel::setTree(MenuTree::Node root)
 {
     m_root = std::move(root);
-    m_path.clear();
-    m_rootPath.clear();
+    // Every KSycoca change rebuilds the tree (an install, a menu edit): keep
+    // the open folder and the category floor while they still exist, rather
+    // than throwing the user back to the top.
+    if (!m_rootPath.isEmpty() && !MenuTree::findNode(m_root, m_rootPath)) {
+        m_rootPath.clear();
+    }
+    if (!m_path.isEmpty() && (!MenuTree::findNode(m_root, m_path) || !m_path.startsWith(m_rootPath))) {
+        m_path = m_rootPath;
+    }
     rebuildRows();
     Q_EMIT pathChanged();
 }
@@ -36,7 +45,7 @@ void MenuTreeModel::setRootPath(const QString &relPath)
         return;
     }
     m_rootPath = floor;
-    m_path = floor;
+    m_path = std::move(floor);
     rebuildRows();
     Q_EMIT pathChanged();
 }
@@ -59,12 +68,33 @@ void MenuTreeModel::enterFolder(const QString &relPath)
     // KServiceGroup relPaths carry a trailing slash; the category bar's stored
     // menu path does not. Normalise so either form enters the same folder.
     const QString target = relPath.endsWith(QLatin1Char('/')) ? relPath : relPath + QLatin1Char('/');
-    if (target == m_path || !MenuTree::findNode(m_root, target)) {
+    // Only below the floor: a folder outside the selected category would show
+    // a listing the bar's category does not match, and Back would then jump
+    // to the floor instead of the folder's parent.
+    if (target == m_path || !target.startsWith(m_rootPath) || !MenuTree::findNode(m_root, target)) {
         return;
     }
     m_path = target;
     rebuildRows();
     Q_EMIT pathChanged();
+}
+
+QStringList MenuTreeModel::folderAppIds(const QString &relPath) const
+{
+    if (relPath.isEmpty()) {
+        return {};
+    }
+    const QString path = relPath.endsWith(QLatin1Char('/')) ? relPath : relPath + QLatin1Char('/');
+    const MenuTree::Node *node = MenuTree::findNode(m_root, path);
+    if (!node) {
+        return {};
+    }
+    QStringList ids;
+    ids.reserve(int(node->apps.size()));
+    for (const MenuTree::AppLeaf &app : node->apps) {
+        ids.append(app.storageId);
+    }
+    return ids;
 }
 
 void MenuTreeModel::goBack()
@@ -73,21 +103,11 @@ void MenuTreeModel::goBack()
         return;
     }
     QString parent = MenuTree::parentPath(m_path);
-    // Never climb above the floor.
-    if (parent.length() < m_rootPath.length()) {
+    // Never climb above the floor: the parent must still lie below it.
+    if (!parent.startsWith(m_rootPath)) {
         parent = m_rootPath;
     }
-    m_path = parent;
-    rebuildRows();
-    Q_EMIT pathChanged();
-}
-
-void MenuTreeModel::resetToRoot()
-{
-    if (m_path == m_rootPath) {
-        return;
-    }
-    m_path = m_rootPath;
+    m_path = std::move(parent);
     rebuildRows();
     Q_EMIT pathChanged();
 }
@@ -126,7 +146,7 @@ void MenuTreeModel::rebuildRows()
     for (const MenuTree::AppLeaf &app : node->apps) {
         Row row;
         row.type = App;
-        row.favoriteId = PluginHelpers::toFavoriteId(app.storageId);
+        row.favoriteId = AppUrl::toFavoriteId(app.storageId);
         row.name = app.name;
         rows.append(row);
     }

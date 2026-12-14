@@ -3,6 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -10,6 +12,8 @@ import org.kde.plasma.components as PlasmaComponents
 
 import "../widgets"
 import "../js/sysinfoformat.js" as SysInfoFormat
+import "../js/richtext.js" as RichText
+import "../js/gridnav.js" as GridNav
 
 ScrollableColumn {
     id: infoView
@@ -47,6 +51,8 @@ ScrollableColumn {
         ]
 
         delegate: Item {
+            id: infoEntry
+            required property var modelData
             Layout.fillWidth: true
             implicitHeight: infoRow.implicitHeight + Kirigami.Units.largeSpacing * 2
 
@@ -60,7 +66,7 @@ ScrollableColumn {
                 spacing: Kirigami.Units.largeSpacing
 
                 PlasmaComponents.Label {
-                    text: modelData.label
+                    text: infoEntry.modelData.label
                     font.bold: true
                     opacity: 0.6
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 5
@@ -69,24 +75,35 @@ ScrollableColumn {
                 // Selectable so a single value can be copied on its own; the
                 // Copy button below still grabs the whole block.
                 Kirigami.SelectableLabel {
-                    text: modelData.value
+                    textFormat: Text.PlainText
+                    text: infoEntry.modelData.value
                     font.family: Kirigami.Theme.fixedWidthFont.family
                     Layout.fillWidth: true
                     wrapMode: Text.NoWrap
                 }
                 PlasmaComponents.ToolButton {
-                    visible: modelData.checkUpdates === true
+                    id: checkUpdatesButton
+                    // What the last press got back: "", "checking", "current"
+                    // or "failed" - a press always answers (review 2026-12-13,
+                    // D12-DS).
+                    property string answer: ""
+                    visible: infoEntry.modelData.checkUpdates === true
                              && !!infoView.updateChecker
-                    icon.name: checkUpdatesBusy.running ? "view-refresh" : "system-software-update"
+                    icon.name: answer === "checking" ? "view-refresh"
+                             : answer === "failed" ? "dialog-warning"
+                             : "system-software-update"
                     text: infoView.updateChecker && infoView.updateChecker.hasUpdate === true
                           ? i18nd("dev.xarbit.appgrid", "Update %1 available",
-                                  infoView.updateChecker.latestVersion)
+                                  RichText.neutralize(infoView.updateChecker.latestVersion))
+                          : answer === "checking" ? i18nd("dev.xarbit.appgrid", "Checking…")
+                          : answer === "current" ? i18nd("dev.xarbit.appgrid", "AppGrid is up to date")
+                          : answer === "failed" ? i18nd("dev.xarbit.appgrid", "Could not check for updates")
                           : i18nd("dev.xarbit.appgrid", "Check for updates")
                     display: PlasmaComponents.AbstractButton.TextBesideIcon
                     PlasmaComponents.ToolTip.text: infoView.updateChecker && infoView.updateChecker.hasUpdate === true
                         ? i18nd("dev.xarbit.appgrid",
                                 "Click to open release notes for %1",
-                                infoView.updateChecker.latestVersion)
+                                RichText.neutralize(infoView.updateChecker.latestVersion))
                         : i18nd("dev.xarbit.appgrid",
                                 "Force an immediate check against the AppGrid website (bypasses the 24h schedule).")
                     PlasmaComponents.ToolTip.visible: hovered
@@ -95,14 +112,24 @@ ScrollableColumn {
                         if (!infoView.updateChecker) return
                         if (infoView.updateChecker.hasUpdate === true) {
                             infoView.updateChecker.openReleasePage()
-                        } else {
+                        } else if (checkUpdatesButton.answer !== "checking") {
+                            checkUpdatesButton.answer = "checking"
                             infoView.updateChecker.checkNow()
-                            checkUpdatesBusy.restart()
+                        }
+                    }
+                    Connections {
+                        target: infoView.updateChecker
+                        function onCheckFinished(ok) {
+                            if (checkUpdatesButton.answer !== "checking")
+                                return
+                            checkUpdatesButton.answer = ok ? "current" : "failed"
+                            answerShown.restart()
                         }
                     }
                     Timer {
-                        id: checkUpdatesBusy
-                        interval: 2000
+                        id: answerShown
+                        interval: 5000
+                        onTriggered: checkUpdatesButton.answer = ""
                     }
                 }
             }
@@ -115,9 +142,17 @@ ScrollableColumn {
         }
     }
 
+    // The keyboard's way in (F1-05): the copy button, the page's purpose.
+    function focusFirst() { copyButton.forceActiveFocus(Qt.TabFocusReason) }
+
     PlasmaComponents.Button {
+        id: copyButton
         Layout.alignment: Qt.AlignHCenter
         Layout.topMargin: Kirigami.Units.largeSpacing
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
+        Keys.onUpPressed: if (infoView.returnFocusTo) infoView.returnFocusTo.forceActiveFocus()
+        Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, infoView.returnFocusTo)
         icon.name: copyTimer.running ? "dialog-ok-apply" : "edit-copy"
         text: copyTimer.running
             ? i18nd("dev.xarbit.appgrid", "Copied!")

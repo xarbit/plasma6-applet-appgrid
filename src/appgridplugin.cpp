@@ -4,51 +4,46 @@
 */
 
 #include "appgridplugin.h"
+#include "appgridfiles.h"
+#include "plasmoidbus.h"
 
+#include "appgridconfig.h"
 #include "appgridconstants.h"
+#include "appletmigration.h"
+#include "plasmoidadaptor.h"
+#include "plasmoidservice.h"
+#include "qmltypes.h"
+#include "sharedsettings.h"
 
 #include <KConfig>
 #include <KConfigGroup>
-#include <KIO/CommandLauncherJob>
-#include <QDBusConnection>
-#include <QDBusConnectionInterface>
-#include <QDBusMessage>
-#include <QDBusReply>
-#include <QGuiApplication>
 #include <QQuickWindow>
 #include <QScreen>
+#include <QStandardPaths>
 #include <QTimer>
 
 #include <PlasmaQuick/AppletQuickItem>
 
 AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
     : Plasma::Applet(parent, data, args)
-    , m_controller(this)
 {
-    // A live applet hosts the controller, so the Task Manager pin runs in-process
-    // (Kicker's ContainmentInterface needs a corona); the controller emits a
-    // request the variant's QML handles. The standalone daemon leaves this off.
-    m_controller.setInProcessTaskManagerPin(true);
-
+    // The shared QML names the C++ enums; register them before it loads.
+    AppGridQml::registerTypes();
     // Do NOT prune/sync this applet's config here: config() is plasmashell's
     // appletsrc, and writing+syncing it from the constructor (before the shell
     // finishes restoring its containments) persists a partial file and resets
     // panel settings. Legacy keys are harmless; leave them.
 
-    // PlasmoidItem::init() connects activated → setExpanded(true). For custom
-    // Window mode, we add a second connection (fires after PlasmoidItem's) that
-    // immediately reverses the expansion, preventing the native popup from
-    // showing. The popup variant sets m_useNativeActivation = true to skip this.
+    // PlasmoidItem::init() connects activated → setExpanded(true). The custom
+    // Window mode opens its own window, so drop that connection: expanding
+    // even briefly shows the shell's popup for the empty fullRepresentation
+    // and raises the applet status, which slides an auto-hiding panel in and
+    // out on every Meta press. The QML side still handles activated.
+    // The popup variant sets m_useNativeActivation = true to skip this.
     QTimer::singleShot(0, this, [this]() {
         if (!m_useNativeActivation) {
-            auto *quickItem = PlasmaQuick::AppletQuickItem::itemForApplet(this);
-            if (quickItem) {
-                // Context object is quickItem (not this): the lambda captures it
-                // raw, so the connection must die with it — the applet outlives
-                // the QML representation when Plasma recreates it.
-                connect(this, &Plasma::Applet::activated, quickItem, [quickItem]() {
-                    quickItem->setProperty("expanded", false);
-                });
+            if (auto *quickItem = PlasmaQuick::AppletQuickItem::itemForApplet(this)) {
+                disconnect(this, &Plasma::Applet::activated, quickItem, nullptr);
             }
             // Let the standalone daemon delegate its in-process Task Manager pin.
             registerPlasmoidService();
@@ -56,32 +51,11 @@ AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const
     });
 }
 
-AppGridPlugin::~AppGridPlugin() = default;
-
-AppGridPlasmoidService::AppGridPlasmoidService(AppGridPlugin *plugin, QObject *parent)
-    : QObject(parent)
-    , m_plugin(plugin)
+AppGridPlugin::~AppGridPlugin()
 {
-}
-
-void AppGridPlasmoidService::requestAddToTaskManager(const QString &desktopFile)
-{
-    Q_EMIT addToTaskManagerRequested(desktopFile);
-}
-
-QString AppGridPlasmoidService::panelScreenName() const
-{
-    return m_plugin ? m_plugin->panelScreenName() : QString();
-}
-
-QVariantMap AppGridPlasmoidService::buttonAppearance() const
-{
-    return m_plugin ? m_plugin->buttonAppearance() : QVariantMap();
-}
-
-void AppGridPlasmoidService::setButtonAppearance(const QVariantMap &values)
-{
-    Q_EMIT setButtonAppearanceRequested(values);
+    if (m_plasmoidService) {
+        PlasmoidBus::detach(m_plasmoidService, QString::number(id()));
+    }
 }
 
 void AppGridPlugin::updateButtonAppearanceCache(const QVariantMap &values)
@@ -99,27 +73,34 @@ QVariantMap AppGridPlugin::buttonAppearance() const
 void AppGridPlugin::registerPlasmoidService()
 {
     m_plasmoidService = new AppGridPlasmoidService(this, this);
-    // The daemon's pin request reaches the controller, which (in-process) emits
-    // addToTaskManagerRequested for this center plasmoid's QML to run the real pin.
-    connect(m_plasmoidService, &AppGridPlasmoidService::addToTaskManagerRequested, &m_controller, &AppGridController::addToTaskManager);
+    // The daemon's pin request goes straight to this applet's QML, which runs the
+    // real pin (no controller needed for that).
+    connect(m_plasmoidService, &AppGridPlasmoidService::addToTaskManagerRequested, this, [this](const QString &desktopFile) {
+        if (!desktopFile.isEmpty()) {
+            Q_EMIT addToTaskManagerRequested(desktopFile);
+        }
+    });
     connect(m_plasmoidService, &AppGridPlasmoidService::setButtonAppearanceRequested, this, &AppGridPlugin::setButtonAppearanceRequested);
 
-    auto bus = QDBusConnection::sessionBus();
-    // Per-instance object path so the daemon can address THIS plasmoid's button
-    // (icon/label) specifically when the user configures from it (#191). Each
-    // instance owns a different path, so registration never collides.
-    bus.registerObject(AppGrid::PlasmoidDbus::pathFor(QString::number(id())), m_plasmoidService, QDBusConnection::ExportScriptableContents);
-    // Also at the shared /Plasmoid path: the first instance wins it and services
-    // the corona-only ops (pin, panel screen) and the no-origin settings case.
-    bus.registerObject(AppGrid::PlasmoidDbus::Path, m_plasmoidService, QDBusConnection::ExportScriptableContents);
-    // registerService may fail if another center plasmoid already owns the name —
-    // harmless: that instance services the daemon's requests.
-    bus.registerService(AppGrid::PlasmoidDbus::Service);
+    new PlasmoidAdaptor(m_plasmoidService);
+    // Its own path addresses THIS plasmoid's button (#191); the shared path and
+    // the name serve the corona-only ops (pin, panel screen). PlasmoidBus hands
+    // them on when an instance goes, and lets the name go with the last one.
+    PlasmoidBus::attach(m_plasmoidService, QString::number(id()));
 }
 
 AppGridController *AppGridPlugin::controller()
 {
-    return &m_controller;
+    if (!m_controller) {
+        m_controller = new AppGridController(this);
+        // A live applet hosts the controller, so the Task Manager pin runs
+        // in-process (Kicker's ContainmentInterface needs a corona): the
+        // controller emits a request this applet forwards to its QML. The
+        // standalone daemon leaves this off.
+        m_controller->plasmoidClient()->setInProcessPin(true);
+        connect(m_controller->plasmoidClient(), &PlasmoidClient::addToTaskManagerRequested, this, &AppGridPlugin::addToTaskManagerRequested);
+    }
+    return m_controller;
 }
 
 QString AppGridPlugin::panelScreenName() const
@@ -136,112 +117,39 @@ QString AppGridPlugin::panelScreenName() const
 
 QVariantMap AppGridPlugin::systemInfo()
 {
-    return m_controller.systemInfo(m_useNativeActivation ? QStringLiteral("Panel") : QStringLiteral("Center"));
-}
-
-void AppGridPlugin::triggerStandalone(const QString &dbusMethod, const QStringList &launchArgs, const QVariantList &dbusArgs)
-{
-    auto bus = QDBusConnection::sessionBus();
-    const bool running = bus.interface() && bus.interface()->isServiceRegistered(AppGrid::Dbus::Service);
-
-    if (running) {
-        // Detect a stale daemon left over from an upgrade — its build differs
-        // from ours, so it lacks our D-Bus methods. Checked once and cached;
-        // re-checked after a replace (so the fresh instance is re-validated).
-        if (!m_daemonVersionChecked) {
-            // Short timeout: this runs in plasmashell, so a hung daemon must not
-            // freeze the panel. On timeout the reply is invalid → treated as not
-            // stale → we just toggle it rather than aggressively replacing it.
-            auto probe = QDBusMessage::createMethodCall(AppGrid::Dbus::Service, AppGrid::Dbus::Path, AppGrid::Dbus::Interface, AppGrid::Dbus::MethodVersion);
-            const QDBusReply<QString> version = bus.call(probe, QDBus::Block, AppGrid::Dbus::CallTimeoutMs);
-            m_daemonStale = version.isValid() && version.value() != QLatin1String(APPGRID_VERSION);
-            m_daemonVersionChecked = true;
-        }
-        if (!m_daemonStale) {
-            // Current daemon — invoke the requested method on it (with any args).
-            auto call = QDBusMessage::createMethodCall(AppGrid::Dbus::Service, AppGrid::Dbus::Path, AppGrid::Dbus::Interface, dbusMethod);
-            if (!dbusArgs.isEmpty()) {
-                call.setArguments(dbusArgs);
-            }
-            bus.send(call);
-            return;
-        }
-        // Stale: ask it to quit, then relaunch our build with --replace (it polls
-        // for the freed bus name and takes over). Re-validate it next time.
-        bus.send(QDBusMessage::createMethodCall(AppGrid::Dbus::Service, AppGrid::Dbus::Path, AppGrid::Dbus::Interface, AppGrid::Dbus::MethodQuit));
-        m_daemonVersionChecked = false;
-        QStringList args = launchArgs;
-        args << AppGrid::Standalone::FlagReplace;
-        auto *job = new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, args, this);
-        job->start();
-        return;
-    }
-
-    // Not running.
-#ifdef APPGRID_DBUS_ACTIVATION
-    // A method call to the activatable name starts the installed build via the
-    // D-Bus/systemd .service unit, then delivers the call — no explicit launch and
-    // no single-instance race. The unit starts it with --daemon (it stays hidden),
-    // and this queued method drives the window.
-    auto call = QDBusMessage::createMethodCall(AppGrid::Dbus::Service, AppGrid::Dbus::Path, AppGrid::Dbus::Interface, dbusMethod);
-    if (!dbusArgs.isEmpty()) {
-        call.setArguments(dbusArgs);
-    }
-    bus.send(call);
-#else
-    // No activation unit (e.g. the relocatable universal build): launch the binary
-    // with the matching flags; it registers the service and acts on them on start.
-    auto *job = new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, launchArgs, this);
-    job->start();
-#endif
-}
-
-void AppGridPlugin::triggerStandaloneAsOwner(const QString &dbusMethod, const QStringList &extraFlags)
-{
-    // The id reaches a running daemon as the D-Bus method arg and a cold start as
-    // a launch flag, so either way it learns which plasmoid this came from.
-    const QString plasmoidId = QString::number(id());
-    QStringList launchArgs = extraFlags;
-    launchArgs << AppGrid::Standalone::FlagPlasmoidId + plasmoidId;
-    triggerStandalone(dbusMethod, launchArgs, {plasmoidId});
+    return controller()->systemActions()->systemInfo(m_useNativeActivation ? QStringLiteral("Panel") : QStringLiteral("Center"));
 }
 
 void AppGridPlugin::configureStandaloneWindow()
 {
     // Open straight into the settings window; --configure skips popping the launcher.
-    triggerStandaloneAsOwner(AppGrid::Dbus::MethodConfigure, {AppGrid::Standalone::FlagConfigure});
+    m_standalone.triggerAsOwner(QString::number(id()), AppGrid::Dbus::MethodConfigure, {AppGrid::Standalone::FlagConfigure});
 }
 
 void AppGridPlugin::migrateConfigToStandalone()
 {
-    KConfig dst(QStringLiteral("appgridrc"));
-    KConfigGroup marker = dst.group(QStringLiteral("Migration"));
-    if (marker.readEntry("fromPlasmoid", false)) {
-        return; // already migrated — the daemon owns appgridrc now
+    {
+        KConfig appgridrc(AppGridFiles::config());
+        KConfig state(AppGridFiles::state(), KConfig::SimpleConfig, QStandardPaths::GenericStateLocation);
+        AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc, state);
     }
-    // The applet's KConfigXT values live under [Configuration][General]; copy
-    // them into the daemon's appgridrc [General] (same schema, same keys).
-    KConfigGroup src = config().group(QStringLiteral("General"));
-    KConfigGroup dstGeneral = dst.group(QStringLiteral("General"));
-    src.copyTo(&dstGeneral);
-    marker.writeEntry("fromPlasmoid", true);
-    dst.sync();
+    // The shared settings may already be read: take in what was just copied.
+    if (m_sharedSettings) {
+        m_sharedSettings->reload();
+    }
 }
 
-void AppGridPlugin::migrateLaunchState()
+QObject *AppGridPlugin::launcherConfig()
 {
-    // The applet's old per-applet launch lists live under [Configuration][General]
-    // (the same keys, even though the schema no longer maps them). Hand them to
-    // the store, which seeds only the lists it doesn't already hold.
-    const KConfigGroup src = config().group(QStringLiteral("General"));
-    m_controller.launchState()->migrateFrom(src.readEntry("hiddenApps", QStringList()),
-                                            src.readEntry("recentApps", QStringList()),
-                                            src.readEntry("launchCounts", QStringList()));
+    if (!m_sharedSettings) {
+        m_sharedSettings = new SharedSettings(this);
+    }
+    return m_sharedSettings->config();
 }
 
 void AppGridPlugin::toggleStandaloneWindow()
 {
     // This plasmoid owns the launcher session it opens, so the launcher's
     // Settings action edits this plasmoid's panel button (#191).
-    triggerStandaloneAsOwner(AppGrid::Dbus::MethodToggle);
+    m_standalone.triggerAsOwner(QString::number(id()), AppGrid::Dbus::MethodToggle);
 }

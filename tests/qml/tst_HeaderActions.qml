@@ -9,7 +9,7 @@
 
 import QtQuick
 import QtTest
-import "headeractions.js" as HeaderActions
+import "../../package/contents/ui/js/headeractions.js" as HeaderActions
 
 TestCase {
     name: "HeaderActions"
@@ -89,7 +89,7 @@ TestCase {
     function test_entriesOmitsUpdateCheckOnNonUniversal() {
         var e = HeaderActions.entries([], false);
         compare(e.length, 8); // catalogue minus updateCheck
-        for (var i = 0; i < e.length; ++i)
+        for (let i = 0; i < e.length; ++i)
             verify(e[i].id !== "updateCheck");
     }
 

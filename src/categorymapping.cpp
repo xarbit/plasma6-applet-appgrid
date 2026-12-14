@@ -5,6 +5,10 @@
 
 #include "categorymapping.h"
 
+#include <KLazyLocalizedString>
+
+#include <array>
+
 // freedesktop category tokens → AppGrid display buckets. Each token
 // appears at most once; previously this table had silent duplicates
 // (DiscBurning and Emulator) that QHash's last-insert-wins semantics
@@ -151,28 +155,58 @@ QString mapCategoryToken(const QString &token)
     return categoryMap().value(token);
 }
 
-// AppGrid display buckets → freedesktop menu-category icons. The -symbolic
-// variants are the monochrome icons KDE's own menu (.directory files) ship and
-// Kickoff renders for these categories, so the simple-mode bar matches it. Keys
-// are the untranslated buckets produced by categoryMap() plus "Other".
-const QHash<QString, QString> &bucketIconMap()
+namespace
 {
-    static const QHash<QString, QString> map = {
-        {QStringLiteral("Utilities"), QStringLiteral("applications-utilities-symbolic")},
-        {QStringLiteral("Development"), QStringLiteral("applications-development-symbolic")},
-        {QStringLiteral("Graphics"), QStringLiteral("applications-graphics-symbolic")},
-        {QStringLiteral("Internet"), QStringLiteral("applications-internet-symbolic")},
-        {QStringLiteral("Multimedia"), QStringLiteral("applications-multimedia-symbolic")},
-        {QStringLiteral("Office"), QStringLiteral("applications-office-symbolic")},
-        {QStringLiteral("Games"), QStringLiteral("applications-games-symbolic")},
-        {QStringLiteral("Education"), QStringLiteral("applications-education-symbolic")},
-        {QStringLiteral("System"), QStringLiteral("applications-system-symbolic")},
-        {QStringLiteral("Other"), QStringLiteral("applications-other-symbolic")},
-    };
-    return map;
+// The buckets: English token (the key everything else uses), the label shown
+// (kli18n marks it for extraction; translated at use) and the -symbolic icon
+// KDE's own menu (.directory files) ships, so the bar matches Kickoff. "Other"
+// is the fallback for an app no token maps; it stays last.
+struct Bucket {
+    QLatin1StringView key;
+    KLazyLocalizedString label;
+    QLatin1StringView icon;
+};
+constexpr std::array kBuckets{
+    Bucket{QLatin1StringView("Utilities"), kli18n("Utilities"), QLatin1StringView("applications-utilities-symbolic")},
+    Bucket{QLatin1StringView("Development"), kli18n("Development"), QLatin1StringView("applications-development-symbolic")},
+    Bucket{QLatin1StringView("Graphics"), kli18n("Graphics"), QLatin1StringView("applications-graphics-symbolic")},
+    Bucket{QLatin1StringView("Internet"), kli18n("Internet"), QLatin1StringView("applications-internet-symbolic")},
+    Bucket{QLatin1StringView("Multimedia"), kli18n("Multimedia"), QLatin1StringView("applications-multimedia-symbolic")},
+    Bucket{QLatin1StringView("Office"), kli18n("Office"), QLatin1StringView("applications-office-symbolic")},
+    Bucket{QLatin1StringView("Games"), kli18n("Games"), QLatin1StringView("applications-games-symbolic")},
+    Bucket{QLatin1StringView("Education"), kli18n("Education"), QLatin1StringView("applications-education-symbolic")},
+    Bucket{QLatin1StringView("System"), kli18n("System"), QLatin1StringView("applications-system-symbolic")},
+    Bucket{QLatin1StringView("Other"), kli18n("Other"), QLatin1StringView("applications-other-symbolic")},
+};
+
+const Bucket *findBucket(const QString &bucket)
+{
+    for (const Bucket &entry : kBuckets) {
+        if (entry.key == bucket) {
+            return &entry;
+        }
+    }
+    return nullptr;
+}
+}
+
+QStringList bucketNames()
+{
+    QStringList names;
+    for (const Bucket &entry : kBuckets) {
+        names.append(entry.key);
+    }
+    return names;
+}
+
+QString bucketLabel(const QString &bucket)
+{
+    const Bucket *entry = findBucket(bucket);
+    return entry ? entry->label.toString(TRANSLATION_DOMAIN) : bucket;
 }
 
 QString bucketIcon(const QString &bucket)
 {
-    return bucketIconMap().value(bucket, QStringLiteral("applications-other-symbolic"));
+    const Bucket *entry = findBucket(bucket);
+    return entry ? QString(entry->icon) : QString(kBuckets.back().icon);
 }

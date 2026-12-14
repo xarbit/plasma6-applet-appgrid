@@ -10,7 +10,7 @@ TestCase {
     name: "MnemonicResolver"
 
     function resolver(names) {
-        var c = Qt.createComponent("MnemonicResolver.qml")
+        var c = Qt.createComponent("../../package/contents/ui/controllers/MnemonicResolver.qml")
         verify(c.status === Component.Ready, "component error: " + c.errorString())
         return c.createObject(null, { names: names })
     }
@@ -34,6 +34,23 @@ TestCase {
         var r = resolver(["Apple", "Apricot"])
         compare(r.map["A"], "Apple")
         compare(r.map["P"], "Apricot")
+    }
+
+    // Russian or Greek tabs get mnemonics, reached by the key code Qt
+    // reports for those letters (review 2026-12-13, Z8-GLM); a script
+    // without case (Chinese) gets none, and neither do digits.
+    function test_anyCasedScriptGetsMnemonics() {
+        var r = resolver(["Сеть", "Офис", "Μουσική", "游戏"])
+        compare(r.map["С"], "Сеть")
+        compare(r.map["О"], "Офис")
+        compare(r.map["Μ"], "Μουσική")
+        compare(Object.keys(r.map).length, 3)
+        compare(r.nameForKey("С".charCodeAt(0)), "Сеть")
+        compare(r.richTextFor("Сеть"), "<u>С</u>еть")
+        verify(r.isLetterKey("С".charCodeAt(0)))
+        verify(r.isLetterKey(Qt.Key_A))
+        verify(!r.isLetterKey(Qt.Key_1))
+        verify(!r.isLetterKey(Qt.Key_Left))
     }
 
     function test_noLettersLeavesUnassigned() {
@@ -96,12 +113,12 @@ TestCase {
     function test_eachLetterAssignedOnceAcrossLargeList() {
         // 26 single-letter names, each gets exactly the letter it carries.
         var names = []
-        for (var i = 0; i < 26; ++i)
+        for (let i = 0; i < 26; ++i)
             names.push(String.fromCharCode(65 + i))
         var r = resolver(names)
         compare(Object.keys(r.map).length, 26)
-        for (var j = 0; j < 26; ++j) {
-            var letter = String.fromCharCode(65 + j)
+        for (let j = 0; j < 26; ++j) {
+            let letter = String.fromCharCode(65 + j)
             compare(r.map[letter], letter)
         }
     }
@@ -150,17 +167,19 @@ TestCase {
         compare(r.indexFor("AA"), -1)
     }
 
-    function test_nonAsciiLettersAreSkipped() {
-        // Accented chars don't fall in the A..Z range after toUpperCase,
-        // so the resolver skips them. "éA" should pick A, not é.
+    // An accented letter is a letter: "é" on a French keyboard, "Ü" on a
+    // German one reach it by their key (review 2026-12-13, Z8-GLM; it used
+    // to be skipped). Digits never are.
+    function test_accentedLettersAreLetters() {
         var r = resolver(["éA"])
-        compare(r.map["A"], "éA")
-        verify(!r.map["É"])
+        compare(r.map["É"], "éA")
+        verify(!r.map["A"])
     }
 
-    function test_nameWithOnlyNonAsciiIsUnassigned() {
+    function test_digitsAloneAreUnassigned() {
         var r = resolver(["éü", "123"])
-        compare(Object.keys(r.map).length, 0)
+        compare(r.map["É"], "éü")
+        compare(Object.keys(r.map).length, 1, "the digits get none")
     }
 
     function test_deterministicAcrossRebuilds() {
@@ -172,7 +191,22 @@ TestCase {
         const keysA = Object.keys(a.map).sort()
         const keysB = Object.keys(b.map).sort()
         compare(keysA, keysB)
-        for (var k = 0; k < keysA.length; ++k)
+        for (let k = 0; k < keysA.length; ++k)
             compare(a.map[keysA[k]], b.map[keysA[k]])
+    }
+
+    // A "<" in a menu caption must not open a tag in the underlined text.
+    function test_richTextEscapesTheName() {
+        var r = resolver(["Dev <3 Tools"])
+        compare(r.richTextFor("Dev <3 Tools"), "<u>D</u>ev &lt;3 Tools")
+        compare(r.richTextFor("not assigned <b>"), "not assigned &lt;b&gt;")
+    }
+
+    // "ß" upper-cases to "SS": the underline must still land on the
+    // assigned letter of the original name.
+    function test_indexForIgnoresLengthChangingCase() {
+        var r = resolver(["ßeta"])
+        compare(r.indexFor("ßeta"), 1)
+        compare(r.richTextFor("ßeta"), "ß<u>e</u>ta")
     }
 }

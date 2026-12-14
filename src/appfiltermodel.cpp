@@ -7,83 +7,30 @@
 
 #include "appactionid.h"
 #include "appmodel.h"
+#include "appresolver.h"
 #include "categoryqueries.h"
-#include "defaultappsresolver.h"
-#include "searchranking.h"
+#include "launchstatestore.h"
 
-#include <KConfigGroup>
-#include <KIO/ApplicationLauncherJob>
 #include <KIconLoader>
-#include <KService>
 #include <KSharedConfig>
-#include <KSycoca>
-
-#include <QElapsedTimer>
-#include <QLoggingCategory>
-
-#include <cstdlib>
-#include <limits>
 
 namespace
 {
-// Off by default; enable with QT_LOGGING_RULES="appgrid.perf.debug=true" to time
-// the per-refresh cost of resolving the role defaults (#200).
-Q_LOGGING_CATEGORY(lcPerf, "appgrid.perf", QtWarningMsg)
-
 // completionFor() scans only the top-ranked rows for an inline-completion word,
 // so it stays cheap enough to run synchronously on every keystroke (the heavy
 // filter pass is what's deferred in QML).
 constexpr int kCompletionScanLimit = 25;
 }
 
-// Re-run only the filter (not the sort). Qt 6.13 replaced invalidateFilter()
-// with begin/endFilterChange(); bridge both without leaking a deprecation
-// warning on the older path. Sort-affecting changes call invalidate() directly.
-void AppFilterModel::invalidateFilterCompat()
-{
-#if QT_VERSION >= QT_VERSION_CHECK(6, 13, 0)
-    beginFilterChange();
-    endFilterChange();
-#else
-    QT_WARNING_PUSH
-    QT_WARNING_DISABLE_DEPRECATED
-    invalidateFilter();
-    QT_WARNING_POP
-#endif
-}
-
 // --- Constructor ---
 
 AppFilterModel::AppFilterModel(QObject *parent)
-    : QSortFilterProxyModel(parent)
+    : FilterProxyModel(parent)
+    // In memory (no file) until the controller hands over the shared store.
+    , m_ownState(std::make_unique<LaunchStateStore>(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig)))
 {
-    setSortCaseSensitivity(Qt::CaseInsensitive);
-    setFilterCaseSensitivity(Qt::CaseInsensitive);
+    setLaunchState(m_ownState.get());
     sort(0);
-
-    reloadDefaultApps();
-
-    // Refresh the role defaults on change instead of re-resolving them on every
-    // popup open (#200): DefaultAppsResolver::resolve() runs full KApplicationTrader
-    // service-DB scans, far too costly for the open path. KSycoca::databaseChanged
-    // covers app install/removal and the mimeapps default set; the kdeglobals
-    // watcher below covers the terminal override the KCM writes there.
-    connect(KSycoca::self(), &KSycoca::databaseChanged, this, &AppFilterModel::reloadDefaultApps);
-
-    m_kdeglobalsWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
-    connect(m_kdeglobalsWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group, const QByteArrayList &) {
-        if (group.name() == QLatin1String("General")) {
-            reloadDefaultApps();
-        }
-    });
-
-    // countChanged: modelReset covers invalidate() / setSourceModel; the row
-    // signals cover incremental row insertion/removal. Earlier code also
-    // connected layoutChanged, which fired alongside modelReset for sort
-    // changes and double-emitted countChanged on every filter refresh.
-    connect(this, &QAbstractItemModel::rowsInserted, this, &AppFilterModel::countChanged);
-    connect(this, &QAbstractItemModel::rowsRemoved, this, &AppFilterModel::countChanged);
-    connect(this, &QAbstractItemModel::modelReset, this, &AppFilterModel::countChanged);
 
     // Icon refresh on KIconLoader::iconChanged, which fires for both an icon
     // file replaced on disk (#86) and a system icon-theme switch (#103). The app
@@ -97,126 +44,79 @@ AppFilterModel::AppFilterModel(QObject *parent)
         Q_EMIT iconGenerationChanged();
     });
 
-    // groupedByCategory depends on visible rows — re-emit when filter state
-    // changes. The lambda marks the cache dirty before the signal travels
-    // to QML so the next groupedByCategory read recomputes.
-    auto markGroupedDirty = [this]() {
-        m_groupedByCategoryDirty = true;
-        Q_EMIT groupedByCategoryChanged();
-    };
-    connect(this, &AppFilterModel::hiddenAppsChanged, this, markGroupedDirty);
-    connect(this, &AppFilterModel::showFavoritesOnlyChanged, this, markGroupedDirty);
-    connect(this, &AppFilterModel::filterCategoryChanged, this, markGroupedDirty);
-    connect(this, &QAbstractItemModel::modelReset, this, markGroupedDirty);
-
-    // storageId → source-row cache and per-row haystack cache: rebuilt
-    // lazily on first read, invalidated together whenever the source
-    // model changes shape or row data. Hooks attached via
-    // sourceModelChanged so we don't need to override setSourceModel
-    // (moc generates a duplicate definition for QSortFilterProxyModel
-    // overrides that don't carry Q_INVOKABLE).
+    // The row index and the row-score cache are rebuilt lazily on first read
+    // and dropped whenever the source model changes shape or row data. Hooks
+    // attached via sourceModelChanged so we don't need to override
+    // setSourceModel (moc generates a duplicate definition for
+    // QSortFilterProxyModel overrides that don't carry Q_INVOKABLE).
     connect(this, &QSortFilterProxyModel::sourceModelChanged, this, [this]() {
-        invalidateStorageIdCache();
-        invalidateHaystackCache();
-        invalidateRowScoreCache();
+        m_index.setModel(sourceModel());
+        m_ranking.invalidate();
         auto *src = sourceModel();
         if (!src) {
             return;
         }
         // Row-set changes shift source rows + their name/sid/category, so the
-        // row-score cache goes with the storage-id / haystack caches. The
-        // dataChanged below is icon-only (AppModel) and touches no RowScore
-        // field, so it deliberately leaves the row-score cache alone.
+        // row-score cache goes with the row index.
         auto invalidateBoth = [this]() {
-            invalidateStorageIdCache();
-            invalidateHaystackCache();
-            invalidateRowScoreCache();
+            m_index.invalidate();
+            m_ranking.invalidate();
         };
         connect(src, &QAbstractItemModel::modelReset, this, invalidateBoth);
-        // After a database reload the app set may have shrunk (uninstall); drop any
-        // recents whose app is now gone so the recents row doesn't show dead ids.
-        connect(src, &QAbstractItemModel::modelReset, this, &AppFilterModel::pruneRecentsToExisting);
+        // An install or removal can bring or drop a category; the category
+        // bar rebuilds its tabs only on categoriesChanged.
+        connect(src, &QAbstractItemModel::modelReset, this, &AppFilterModel::announceCategoriesIfChanged);
         connect(src, &QAbstractItemModel::rowsInserted, this, invalidateBoth);
         connect(src, &QAbstractItemModel::rowsRemoved, this, invalidateBoth);
-        // Per-row data updates (e.g. icon refresh) keep the storage id
-        // map valid but invalidate the haystack for that row.
-        connect(src, &QAbstractItemModel::dataChanged, this, &AppFilterModel::invalidateHaystackCache);
+        // Row data changed, the rows did not (no source emits it today): the
+        // search texts and scores go, the row index stays (review
+        // 2026-12-13, A11-DS - invalidateHaystacks() had no caller).
+        connect(src, &QAbstractItemModel::dataChanged, this, [this]() {
+            m_index.invalidateHaystacks();
+            m_ranking.invalidate();
+        });
     });
 }
 
-void AppFilterModel::invalidateHaystackCache()
+AppFilterModel::~AppFilterModel() = default;
+
+void AppFilterModel::setLaunchState(LaunchStateStore *state)
 {
-    m_haystackCache.clear();
-}
-
-QString AppFilterModel::ensureHaystack(int sourceRow) const
-{
-    const auto cached = m_haystackCache.constFind(sourceRow);
-    if (cached != m_haystackCache.constEnd()) {
-        return *cached;
-    }
-
-    auto *src = sourceModel();
-    if (!src) {
-        return {};
-    }
-
-    const auto idx = src->index(sourceRow, 0);
-    QStringList parts{
-        idx.data(AppModel::NameRole).toString(),
-        idx.data(AppModel::GenericNameRole).toString(),
-        idx.data(AppModel::KeywordsRole).toStringList().join(QLatin1Char('\n')),
-        idx.data(AppModel::CategoriesRole).toStringList().join(QLatin1Char('\n')),
-        idx.data(AppModel::CommentRole).toString(),
-        idx.data(AppModel::InstallSourceRole).toString(),
-    };
-    const QString hay = parts.join(QLatin1Char('\n')).toCaseFolded();
-    m_haystackCache.insert(sourceRow, hay);
-    return hay;
-}
-
-void AppFilterModel::invalidateStorageIdCache()
-{
-    m_storageIdToSourceRow.clear();
-    m_storageIdCacheDirty = true;
-}
-
-void AppFilterModel::ensureStorageIdCache() const
-{
-    if (!m_storageIdCacheDirty) {
+    if (!state || state == m_state) {
         return;
     }
-    m_storageIdToSourceRow.clear();
-    auto *src = sourceModel();
-    if (src) {
-        const int n = src->rowCount();
-        m_storageIdToSourceRow.reserve(n);
-        for (int i = 0; i < n; ++i) {
-            const auto sid = src->index(i, 0).data(AppModel::StorageIdRole).toString();
-            if (!sid.isEmpty()) {
-                m_storageIdToSourceRow.insert(sid, i);
-            }
-        }
+    if (m_state) {
+        disconnect(m_state, nullptr, this, nullptr);
     }
-    m_storageIdCacheDirty = false;
+    m_state = state;
+    connect(state, &LaunchStateStore::hiddenAppsChanged, this, [this]() {
+        refilter();
+        Q_EMIT hiddenAppsChanged();
+    });
+    connect(state, &LaunchStateStore::recentAppsChanged, this, [this]() {
+        // Recents leave the All grid (see filterAcceptsRow).
+        invalidate();
+        Q_EMIT recentAppsChanged();
+    });
+    connect(state, &LaunchStateStore::launchCountsChanged, this, [this]() {
+        m_ranking.invalidate(); // cached launchCount changed
+        // Launch counts order the Most Used grid and break ties in search
+        // results; re-sort now rather than on the next keystroke.
+        if (m_sortMode == MostUsed || !m_query.isEmpty()) {
+            invalidate();
+        }
+        Q_EMIT launchCountsChanged();
+    });
+    m_ranking.invalidate();
+    invalidate();
+    Q_EMIT hiddenAppsChanged();
+    Q_EMIT recentAppsChanged();
+    Q_EMIT launchCountsChanged();
 }
 
-void AppFilterModel::pruneRecentsToExisting()
+const LaunchBookkeeping &AppFilterModel::book() const
 {
-    ensureStorageIdCache();
-    const QStringList current = m_book.recent();
-    QStringList kept;
-    kept.reserve(current.size());
-    for (const auto &sid : current) {
-        if (m_storageIdToSourceRow.contains(sid)) {
-            kept.append(sid);
-        }
-    }
-    if (kept.size() != current.size()) {
-        // setRecentApps emits recentAppsChanged, which the controller mirrors back
-        // into the persisted launch-state store.
-        setRecentApps(kept);
-    }
+    return m_state->book();
 }
 
 // --- Property accessors ---
@@ -237,81 +137,98 @@ void AppFilterModel::setFilterCategory(const QString &category)
         return;
     }
     m_filterCategory = category;
-    invalidateFilterCompat();
+    refilter();
     Q_EMIT filterCategoryChanged();
 }
 
 QString AppFilterModel::searchText() const
 {
-    return m_searchText;
+    return m_query.text;
+}
+
+void AppFilterModel::applySearchText(const QString &text)
+{
+    m_query = AppSearch::Query::of(text);
+    m_ranking.invalidate(); // cached relevance depends on the query
 }
 
 void AppFilterModel::setSearchText(const QString &text)
 {
-    if (m_searchText == text) {
+    if (m_query.text == text) {
         return;
     }
-    m_searchText = text;
-    m_searchTextLower = text.toCaseFolded();
-    m_searchTextLowerSingular = SearchRanking::singularize(m_searchTextLower);
-    invalidateRowScoreCache(); // cached relevance depends on the query
+    applySearchText(text);
     invalidate(); // Re-run filter + sort for relevance ranking
     Q_EMIT searchTextChanged();
 }
 
+void AppFilterModel::setSearchState(const QString &text, const QString &category, bool favoritesOnly)
+{
+    const bool textChanged = m_query.text != text;
+    const bool categoryChanged = m_filterCategory != category;
+    const bool favoritesChanged = m_showFavoritesOnly != favoritesOnly;
+    if (!textChanged && !categoryChanged && !favoritesChanged) {
+        return;
+    }
+    if (textChanged) {
+        applySearchText(text);
+    }
+    m_filterCategory = category;
+    m_showFavoritesOnly = favoritesOnly;
+    // One pass: the query and favourites mode affect the sort order (see
+    // setShowFavoritesOnly), the category only the filter.
+    if (textChanged || favoritesChanged) {
+        invalidate();
+    } else {
+        refilter();
+    }
+    if (categoryChanged) {
+        Q_EMIT filterCategoryChanged();
+    }
+    if (favoritesChanged) {
+        Q_EMIT showFavoritesOnlyChanged();
+    }
+    if (textChanged) {
+        Q_EMIT searchTextChanged();
+    }
+}
+
 QStringList AppFilterModel::hiddenApps() const
 {
-    return m_book.hidden();
+    return book().hidden();
 }
 
 void AppFilterModel::setHiddenApps(const QStringList &list)
 {
-    if (!m_book.setHidden(list)) {
-        return;
-    }
-    invalidateFilterCompat();
-    Q_EMIT hiddenAppsChanged();
-}
-
-void AppFilterModel::hideApp(int proxyIndex)
-{
-    const auto idx = index(proxyIndex, 0);
-    if (!idx.isValid()) {
-        return;
-    }
-    if (m_book.hide(idx.data(AppModel::StorageIdRole).toString())) {
-        invalidateFilterCompat();
-        Q_EMIT hiddenAppsChanged();
-    }
+    m_state->setHiddenApps(list);
 }
 
 void AppFilterModel::hideByStorageId(const QString &storageId)
 {
-    if (m_book.hide(storageId)) {
-        invalidateFilterCompat();
-        Q_EMIT hiddenAppsChanged();
-    }
+    m_state->hide(storageId);
 }
 
 void AppFilterModel::unhideApp(const QString &storageId)
 {
-    if (m_book.unhide(storageId)) {
-        invalidateFilterCompat();
-        Q_EMIT hiddenAppsChanged();
-    }
+    m_state->unhide(storageId);
 }
 
 QStringList AppFilterModel::favoriteApps() const
 {
-    return m_book.favorites();
+    return m_ranking.favorites().list();
 }
 
 void AppFilterModel::setFavoriteApps(const QStringList &list)
 {
-    if (!m_book.setFavorites(list)) {
+    if (!m_ranking.setFavorites(list)) {
         return;
     }
-    if (m_showFavoritesOnly) {
+    if (auto *model = qobject_cast<AppModel *>(sourceModel())) {
+        model->setFavoriteApps(list);
+    }
+    // Favourite order drives the favourites-only view, and being a favourite
+    // ranks search results.
+    if (m_showFavoritesOnly || !m_query.isEmpty()) {
         invalidate();
     }
     Q_EMIT favoriteAppsChanged();
@@ -319,40 +236,17 @@ void AppFilterModel::setFavoriteApps(const QStringList &list)
 
 bool AppFilterModel::isFavorite(const QString &storageId) const
 {
-    return m_book.isFavorite(storageId);
+    return m_ranking.favorites().contains(storageId);
 }
 
 QStringList AppFilterModel::recentApps() const
 {
-    return m_book.recent();
+    return book().recent();
 }
 
 void AppFilterModel::setRecentApps(const QStringList &list)
 {
-    if (!m_book.setRecent(list)) {
-        return;
-    }
-    invalidate();
-    Q_EMIT recentAppsChanged();
-}
-
-int AppFilterModel::maxRecentApps() const
-{
-    return m_maxRecentApps;
-}
-
-void AppFilterModel::setMaxRecentApps(int max)
-{
-    if (m_maxRecentApps == max) {
-        return;
-    }
-    m_maxRecentApps = max;
-    Q_EMIT maxRecentAppsChanged();
-}
-
-bool AppFilterModel::isRecent(const QString &storageId) const
-{
-    return m_book.isRecent(storageId);
+    m_state->setRecentApps(list);
 }
 
 int AppFilterModel::sortMode() const
@@ -372,39 +266,24 @@ void AppFilterModel::setSortMode(int mode)
 
 QVariantMap AppFilterModel::launchCountsMap() const
 {
-    return m_book.launchCountsMap();
+    return book().launchCountsMap();
 }
 
 void AppFilterModel::setLaunchCountsMap(const QVariantMap &map)
 {
-    if (!m_book.setLaunchCountsFromMap(map)) {
-        return; // no change — skip the emit/writeback/re-sort (e.g. re-sync on every open)
-    }
-    invalidateRowScoreCache(); // cached launchCount changed
-    if (m_sortMode == MostUsed) {
-        invalidate();
-    }
-    Q_EMIT launchCountsChanged();
+    m_state->setLaunchCounts(map);
 }
 
 void AppFilterModel::setFrecencyScores(const QHash<QString, int> &scores)
 {
-    if (m_frecencyScores == scores) {
-        return;
-    }
-    m_frecencyScores = scores;
-    if (m_searchUsesFrecency && !m_searchText.isEmpty()) {
+    if (m_ranking.setFrecencyScores(scores) && m_ranking.useFrecency() && !m_query.isEmpty()) {
         invalidate();
     }
 }
 
 void AppFilterModel::setSearchUsesFrecency(bool enabled)
 {
-    if (m_searchUsesFrecency == enabled) {
-        return;
-    }
-    m_searchUsesFrecency = enabled;
-    if (!m_searchText.isEmpty()) {
+    if (m_ranking.setUseFrecency(enabled) && !m_query.isEmpty()) {
         invalidate();
     }
 }
@@ -420,15 +299,15 @@ void AppFilterModel::setSearchShowsHidden(bool enabled)
         return;
     }
     m_searchShowsHidden = enabled;
-    if (!m_searchText.isEmpty()) {
-        invalidateFilterCompat();
+    if (!m_query.isEmpty()) {
+        refilter();
     }
     Q_EMIT searchShowsHiddenChanged();
 }
 
 bool AppFilterModel::isHidden(const QString &storageId) const
 {
-    return m_book.isHidden(storageId);
+    return book().isHidden(storageId);
 }
 
 void AppFilterModel::setNewApps(const QSet<QString> &newApps)
@@ -458,7 +337,7 @@ void AppFilterModel::setShowFavoritesOnly(bool enabled)
         return;
     }
     m_showFavoritesOnly = enabled;
-    // Use invalidate() instead of invalidateFilterCompat() because
+    // Use invalidate() instead of refilter() because
     // toggling favorites mode changes the sort order (lessThan sorts by
     // favorite position when enabled, alphabetical otherwise).
     // A filter-only refresh would keep the previous sort, causing
@@ -482,107 +361,55 @@ void AppFilterModel::setUseSystemCategories(bool enabled)
     if (!src || src->useSystemCategories() == enabled) {
         return;
     }
+    // The mode switch reloads the source; announce once, here, even when the
+    // names match (the tabs' icons and menu paths differ between the modes).
+    m_switchingCategoryMode = true;
     src->setUseSystemCategories(enabled);
+    m_switchingCategoryMode = false;
+    m_announcedCategories = categories();
     Q_EMIT useSystemCategoriesChanged();
     Q_EMIT categoriesChanged();
 }
 
-int AppFilterModel::getLaunchCount(const QString &storageId) const
+void AppFilterModel::announceCategoriesIfChanged()
 {
-    return m_book.launchCount(storageId);
+    if (m_switchingCategoryMode) {
+        return;
+    }
+    const QStringList current = categories();
+    if (current == m_announcedCategories) {
+        return;
+    }
+    m_announcedCategories = current;
+    Q_EMIT categoriesChanged();
 }
 
 QString AppFilterModel::completionFor(const QString &query) const
 {
-    if (query.isEmpty()) {
-        return {};
-    }
-    const QString folded = query.toCaseFolded();
-    const int limit = qMin(rowCount(), kCompletionScanLimit);
-
-    // Pass 1: an app whose *name* starts with the query — complete the whole
-    // name (e.g. "vi" → "Visual Studio Code"), highest-ranked first.
-    for (int i = 0; i < limit; ++i) {
-        const QString name = index(i, 0).data(AppModel::NameRole).toString();
-        if (name.size() > query.size() && name.toCaseFolded().startsWith(folded)) {
-            return name;
-        }
-    }
-
-    // Pass 2: no name prefix-matched — complete to the best matching *word*
-    // across name / generic name / keywords, so a fuzzy top hit (a terminal
-    // named "Ghostty") still completes "te" → "terminal" from its term.
-    for (int i = 0; i < limit; ++i) {
-        const auto idx = index(i, 0);
-        const QString fields[] = {
-            idx.data(AppModel::NameRole).toString(),
-            idx.data(AppModel::GenericNameRole).toString(),
-        };
-        for (const auto &field : fields) {
-            const QString word = SearchRanking::completionWord(field, query);
-            if (!word.isEmpty()) {
-                return word;
-            }
-        }
-        const auto keywords = idx.data(AppModel::KeywordsRole).toStringList();
-        for (const auto &keyword : keywords) {
-            const QString word = SearchRanking::completionWord(keyword, query);
-            if (!word.isEmpty()) {
-                return word;
-            }
-        }
-    }
-    return {};
+    return AppSearch::completion(*this, query, kCompletionScanLimit);
 }
 
 // --- Default apps (mimeapps.list) ---
 
 QStringList AppFilterModel::defaultApps() const
 {
-    return m_defaultApps;
+    return m_ranking.defaultApps();
 }
 
 void AppFilterModel::setDefaultApps(const QStringList &list)
 {
-    if (m_defaultApps == list) {
+    if (!m_ranking.setDefaultApps(list)) {
         return;
     }
-    m_defaultApps = list;
-    m_defaultAppsSet = QSet<QString>(list.cbegin(), list.cend());
-    invalidateRowScoreCache(); // cached isDefault changed
     invalidate(); // search ranking depends on this
     Q_EMIT defaultAppsChanged();
 }
 
-void AppFilterModel::reloadDefaultApps()
+void AppFilterModel::setPreferredApps(const QSet<QString> &apps)
 {
-    QElapsedTimer timer;
-    timer.start();
-
-    // DefaultAppsResolver reads every source (mimeapps, KApplicationTrader,
-    // kdeglobals). setDefaultApps already change-detects + re-sorts + notifies
-    // for the broad default set; handle the preferred (role-default) set here.
-    const auto resolved = DefaultAppsResolver::resolve();
-    setDefaultApps(QStringList(resolved.defaults.cbegin(), resolved.defaults.cend()));
-    if (resolved.preferred != m_preferredAppsSet) {
-        m_preferredAppsSet = resolved.preferred;
-        invalidateRowScoreCache(); // cached isPreferred changed
-        invalidate();
+    if (m_ranking.setPreferredApps(apps)) {
+        invalidate(); // search ranking depends on this
     }
-
-    qCDebug(lcPerf) << "reloadDefaultApps resolved" << resolved.defaults.size() << "defaults in" << timer.nsecsElapsed() / 1000 << "us";
-}
-
-void AppFilterModel::recordLaunch(const QString &storageId)
-{
-    if (storageId.isEmpty()) {
-        return;
-    }
-    m_book.bumpLaunch(storageId);
-    invalidateRowScoreCache(); // cached launchCount changed
-    Q_EMIT launchCountsChanged();
-    // The launch also reached KActivities (notifyAccessed); UsedAppsProvider
-    // picks it up and clears the new-app badge.
 }
 
 // --- Filtering ---
@@ -596,15 +423,20 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
     // deliberately hidden tool stay findable by name (when the user
     // chooses) without un-hiding it from the grid.
     const auto sid = idx.data(AppModel::StorageIdRole).toString();
-    if (m_book.isHidden(sid)) {
-        if (m_searchText.isEmpty() || !m_searchShowsHidden) {
+    if (book().isHidden(sid)) {
+        if (m_query.isEmpty() || !m_searchShowsHidden) {
             return false;
         }
     }
 
+    // A favourite the menu doesn't list shows only among the favourites (#224).
+    if (!m_showFavoritesOnly && idx.data(AppModel::OutsideMenuRole).toBool()) {
+        return false;
+    }
+
     // Favorites-only filter
     if (m_showFavoritesOnly) {
-        if (sid.isEmpty() || !m_book.isFavorite(sid)) {
+        if (sid.isEmpty() || !m_ranking.favorites().contains(sid)) {
             return false;
         }
     }
@@ -616,23 +448,14 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
         }
     }
 
-    if (!m_searchTextLower.isEmpty()) {
-        // Match against the pre-folded "name\ngeneric\nkw…\ncategories\n
-        // comment\nsource" haystack so a single case-sensitive contains()
-        // replaces multiple case-insensitive ones. Plural queries also try
-        // the singular form so "games" still reaches a row whose category
-        // is "Game"/"ArcadeGame"/etc.
-        const auto &haystack = ensureHaystack(sourceRow);
-        if (!haystack.contains(m_searchTextLower) && (m_searchTextLowerSingular.isEmpty() || !haystack.contains(m_searchTextLowerSingular))) {
-            return false;
-        }
+    if (!m_query.isEmpty() && !m_query.matches(m_index.haystack(sourceRow))) {
+        return false;
     }
 
     // In "All" view (no category, no search), hide recents from the main grid
     // (they are shown in the header section instead).
     // Skip when: sorting by most-used, showing favorites, or filtering by category/search.
-    if (m_sortMode == Alphabetical && !m_showFavoritesOnly && m_filterCategory.isEmpty() && m_searchText.isEmpty() && m_book.hasRecent()
-        && m_book.isRecent(sid)) {
+    if (m_sortMode == Alphabetical && !m_showFavoritesOnly && m_filterCategory.isEmpty() && m_query.isEmpty() && book().hasRecent() && book().isRecent(sid)) {
         return false;
     }
 
@@ -641,160 +464,21 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
 
 // --- Sorting ---
 
-// Reads the app's text roles off @p idx and delegates to the pure
-// SearchRanking::relevance(). Lower score = better match.
-static int searchRelevance(const QModelIndex &idx, const QString &query)
-{
-    return SearchRanking::relevance(idx.data(AppModel::NameRole).toString(),
-                                    idx.data(AppModel::GenericNameRole).toString(),
-                                    idx.data(AppModel::CommentRole).toString(),
-                                    idx.data(AppModel::KeywordsRole).toStringList(),
-                                    idx.data(AppModel::CategoriesRole).toStringList(),
-                                    query);
-}
-
-AppFilterModel::RowScore AppFilterModel::rowScore(const QModelIndex &sourceIndex) const
-{
-    // lessThan() is handed *source* indices; key by the source row, which is
-    // stable across a re-sort — so sorting alone (the per-keystroke case)
-    // never invalidates the cache.
-    const int sourceRow = sourceIndex.row();
-    const auto cached = m_rowScoreCache.constFind(sourceRow);
-    if (cached != m_rowScoreCache.constEnd()) {
-        return *cached;
-    }
-
-    RowScore s;
-    s.sid = sourceIndex.data(AppModel::StorageIdRole).toString();
-    s.name = sourceIndex.data(AppModel::NameRole).toString();
-    s.category = sourceIndex.data(AppModel::CategoryRole).toString();
-    s.launchCount = m_book.launchCount(s.sid);
-    s.isDefault = m_defaultAppsSet.contains(s.sid);
-    s.isPreferred = m_preferredAppsSet.contains(s.sid);
-    // Relevance only matters while searching; skip its role reads + case-folds
-    // in the alphabetical / most-used / by-category sort modes.
-    if (!m_searchText.isEmpty()) {
-        s.relevance = searchRelevance(sourceIndex, m_searchText);
-    }
-    return *m_rowScoreCache.insert(sourceRow, s);
-}
-
-void AppFilterModel::invalidateRowScoreCache()
-{
-    m_rowScoreCache.clear();
-}
-
 bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right) const
 {
-    const RowScore l = rowScore(left);
-    const RowScore r = rowScore(right);
-
-    // In favorites mode, sort by position in favoriteApps list — unless the
-    // user opted into alphabetical ordering.
-    if (m_showFavoritesOnly) {
-        if (m_sortFavoritesAlphabetically) {
-            return QString::localeAwareCompare(l.name, r.name) < 0;
-        }
-        // O(1) position lookup via LaunchBookkeeping. A sid missing from the
-        // favorites gets the sentinel position so it sorts after every real
-        // entry.
-        constexpr int kSortToEnd = std::numeric_limits<int>::max();
-        return m_book.favoritePosition(l.sid, kSortToEnd) < m_book.favoritePosition(r.sid, kSortToEnd);
-    }
-
-    // When searching, rank by match relevance first
-    if (!m_searchText.isEmpty()) {
-        const int leftRel = l.relevance;
-        const int rightRel = r.relevance;
-        // Frecency (when opted in via ConfigSearch) substitutes the raw
-        // launchCount everywhere the search tiebreak / tier-promotion looks it
-        // up — same paths, time-weighted input. O(1) hash by the cached sid,
-        // so it stays live without caching frecency itself.
-        const bool useFrecency = m_searchUsesFrecency && !m_frecencyScores.isEmpty();
-        const int leftCount = useFrecency ? m_frecencyScores.value(l.sid, 0) : l.launchCount;
-        const int rightCount = useFrecency ? m_frecencyScores.value(r.sid, 0) : r.launchCount;
-
-        if (leftRel != rightRel) {
-            // Promotion: a heavily used app may jump up exactly one tier (so a
-            // frequent keyword-match outranks a never-launched generic-match).
-            // Endpoint tiers are inviolate, never crossed by launch count:
-            //   TierNamePrefix — must always win
-            //   TierNameMidword — must always lose
-            const bool endpointInvolved = leftRel == SearchRanking::TierNamePrefix || rightRel == SearchRanking::TierNamePrefix
-                || leftRel == SearchRanking::TierNameMidword || rightRel == SearchRanking::TierNameMidword;
-            // Also block the generic↔keyword boundary so a heavy *keyword*
-            // match can't leap past a generic-name / Comment match. Keywords
-            // are a marketing tag bag; generic/Comment text is a semantic
-            // signal. The promotions that motivated the rule (name-substring
-            // vs generic, keyword vs mid-word) still fire.
-            const bool keywordVsGenericBoundary = (leftRel == SearchRanking::TierGeneric && rightRel == SearchRanking::TierKeyword)
-                || (leftRel == SearchRanking::TierKeyword && rightRel == SearchRanking::TierGeneric);
-            if (!endpointInvolved && !keywordVsGenericBoundary && std::abs(leftRel - rightRel) <= 1 && leftCount != rightCount) {
-                return leftCount > rightCount;
-            }
-            return leftRel < rightRel;
-        }
-
-        // Within the same relevance tier, the user's role defaults (default
-        // browser / mail / file manager / terminal) outrank everything —
-        // including other mime defaults and launch count / frecency.
-        if (l.isPreferred != r.isPreferred) {
-            return l.isPreferred; // true sorts before false
-        }
-
-        // Then any other mime default (e.g. the text editor for text/plain).
-        if (l.isDefault != r.isDefault) {
-            return l.isDefault;
-        }
-
-        if (leftCount != rightCount) {
-            return leftCount > rightCount;
-        }
-    } else if (m_sortMode == MostUsed) {
-        if (l.launchCount != r.launchCount) {
-            return l.launchCount > r.launchCount;
-        }
-    } else if (m_sortMode == ByCategory) {
-        const int cmp = QString::localeAwareCompare(l.category, r.category);
-        if (cmp != 0) {
-            return cmp < 0;
-        }
-    }
-
-    return QString::localeAwareCompare(l.name, r.name) < 0;
+    return m_ranking.lessThan(left, right, {m_query.trimmed, m_showFavoritesOnly, m_sortFavoritesAlphabetically, m_sortMode}, book());
 }
 
 // --- Category queries ---
 
-QVariantList AppFilterModel::appsByCategory() const
-{
-    if (m_groupedByCategoryDirty) {
-        m_groupedByCategoryCache = CategoryQueries::groupByCategory(this);
-        m_groupedByCategoryDirty = false;
-    }
-    return m_groupedByCategoryCache;
-}
-
 QStringList AppFilterModel::nonEmptyCategories() const
 {
-    auto *src = sourceModel();
-    if (!src) {
-        return {};
-    }
-
-    QSet<QString> cats;
-    for (int i = 0; i < src->rowCount(); ++i) {
-        const auto idx = src->index(i, 0);
-        const auto sid = idx.data(AppModel::StorageIdRole).toString();
-        if (m_book.isHidden(sid)) {
-            continue;
-        }
-        const auto appCats = idx.data(AppModel::CategoriesRole).toStringList();
-        for (const auto &c : appCats) {
-            cats.insert(c);
-        }
-    }
-    return cats.values();
+    QStringList present = CategoryQueries::nonEmptyCategories(sourceModel(), [this](const QString &sid) {
+        return book().isHidden(sid);
+    });
+    // The model's order: the menu's in system mode.
+    CategoryQueries::orderLike(present, categories());
+    return present;
 }
 
 QStringList AppFilterModel::categories() const
@@ -815,6 +499,18 @@ QString AppFilterModel::categoryIcon(const QString &category) const
     return model ? model->categoryIcon(category) : QString();
 }
 
+QString AppFilterModel::categoryKey(const QString &category) const
+{
+    auto *model = qobject_cast<AppModel *>(sourceModel());
+    return model ? model->categoryKey(category) : QString();
+}
+
+QString AppFilterModel::categoryForKey(const QString &key) const
+{
+    auto *model = qobject_cast<AppModel *>(sourceModel());
+    return model ? model->categoryForKey(key) : QString();
+}
+
 QVariantMap AppFilterModel::getByStorageId(const QString &storageId) const
 {
     QVariantMap map;
@@ -822,33 +518,16 @@ QVariantMap AppFilterModel::getByStorageId(const QString &storageId) const
         return map;
     }
 
-    // Jump-list action favourite (applications:<id>?action=<name>, #64): resolve the
-    // action from KService so the tile shows the action's own name/icon on every
-    // Plasma, not only where Kicker's AppEntry understands the url. The parent app's
-    // desktop file rides along so the launch path treats it as launchable.
+    // Jump-list action favourite (applications:<id>?action=<name>, #64): the
+    // action's own name and icon on every Plasma, not only where Kicker's
+    // AppEntry understands the url.
     if (AppActionId::hasAction(storageId)) {
-        const auto parsed = AppActionId::parse(storageId);
-        const auto service = KService::serviceByStorageId(parsed.storageId);
-        const auto action = AppActionId::resolveAction(service, parsed.actionName);
-        if (service && action) {
-            map[QStringLiteral("name")] = action->text();
-            map[QStringLiteral("iconName")] = action->icon().isEmpty() ? service->icon() : action->icon();
-            map[QStringLiteral("desktopFile")] = service->entryPath();
-            map[QStringLiteral("storageId")] = storageId;
-            map[QStringLiteral("genericName")] = service->genericName();
-            map[QStringLiteral("comment")] = service->comment();
-            map[QStringLiteral("installSource")] = QString();
-        }
-        return map;
+        return AppResolver::actionData(storageId);
     }
 
     auto *src = sourceModel();
-    if (!src) {
-        return map;
-    }
-    ensureStorageIdCache();
-    const int row = m_storageIdToSourceRow.value(storageId, -1);
-    if (row < 0) {
+    const int row = m_index.rowOf(storageId);
+    if (!src || row < 0) {
         return map;
     }
     const auto idx = src->index(row, 0);
@@ -895,61 +574,8 @@ void AppFilterModel::recordRecentLaunch(const QString &storageId)
     if (storageId.isEmpty()) {
         return;
     }
-    m_book.recordRecent(storageId, m_maxRecentApps);
-    // Bump the launch count before re-sorting so Most Used reflects this launch
-    // on the first click, not the next. recordLaunch clears the row-score cache
-    // but does not itself re-sort; the invalidate() below does, now reading the
-    // incremented count.
-    recordLaunch(storageId);
-    invalidate();
-    Q_EMIT recentAppsChanged();
-}
-
-void AppFilterModel::launch(int proxyIndex)
-{
-    const auto idx = index(proxyIndex, 0);
-    const auto sid = idx.data(AppModel::StorageIdRole).toString();
-    // Resolve the source row BEFORE recordRecentLaunch: that call invalidate()s
-    // the proxy, freeing the internal mapping `idx` points into — using `idx`
-    // (or mapToSource on it) afterwards is a use-after-free. Capture the row
-    // now, record the bookkeeping, then launch with the captured row. The
-    // bookkeeping runs ahead of the AppModel cast so it stays testable with a
-    // non-AppModel stub source (recordRecentLaunch no-ops on an empty sid).
-    const int sourceRow = mapToSource(idx).row();
-    recordRecentLaunch(sid);
-
-    if (auto *model = qobject_cast<AppModel *>(sourceModel())) {
-        model->launch(sourceRow);
-    }
-}
-
-void AppFilterModel::launchByStorageId(const QString &storageId)
-{
-    if (storageId.isEmpty()) {
-        return;
-    }
-
-    // Jump-list action favourite (#64): launch the named KServiceAction directly,
-    // rather than the bare app, mirroring KIO's ApplicationLauncherJob(action).
-    if (AppActionId::hasAction(storageId)) {
-        const auto parsed = AppActionId::parse(storageId);
-        const auto service = KService::serviceByStorageId(parsed.storageId);
-        const auto action = AppActionId::resolveAction(service, parsed.actionName);
-        if (action) {
-            recordRecentLaunch(storageId);
-            auto *job = new KIO::ApplicationLauncherJob(*action);
-            job->start();
-        }
-        return;
-    }
-
-    ensureStorageIdCache();
-    const int row = m_storageIdToSourceRow.value(storageId, -1);
-    if (row < 0) {
-        return;
-    }
-    recordRecentLaunch(storageId);
-    if (auto *model = qobject_cast<AppModel *>(sourceModel())) {
-        model->launch(row);
-    }
+    // The store re-sorts us through its change signals. The launch also
+    // reached KActivities (notifyAccessed); UsedAppsProvider picks it up and
+    // clears the new-app badge.
+    m_state->recordLaunch(storageId);
 }

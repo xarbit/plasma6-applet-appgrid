@@ -6,6 +6,7 @@
 # against `aliases` (exact) and `prefixes` (startswith).
 #
 # Schema: aliases[], prefixes[], display, packages[], install, notes.
+# 2.0 needs Plasma 6.8 or newer: libPlasma SONAME 8.
 
 [arch]
 aliases  = ["arch", "manjaro", "endeavouros", "cachyos", "garuda"]
@@ -49,9 +50,31 @@ packages = [
 install  = "sudo dnf install {packages}"
 
 [debian]
-aliases  = ["debian", "ubuntu", "linuxmint", "pop", "kali"]
-display  = "Debian / Ubuntu"
+aliases  = ["debian", "kali"]
+display  = "Debian"
 # Qt6 carries the t64 suffix (64-bit time_t transition) on Debian 13+.
+# Debian names libplasma and plasma-activities after their SONAME
+# (libplasma8 for Plasma 6.8; plasma-activities is libplasmaactivities7).
+packages = [
+    "libqt6core6t64", "libqt6gui6", "libqt6quick6", "libqt6qml6",
+    "libqt6network6t64", "libqt6dbus6",
+    "libplasma8", "libkf6package6",
+    "libkf6kiocore6", "libkf6kiogui6", "libkf6kiofilewidgets6",
+    "libkf6service6", "libkf6i18n6", "libkf6configcore6", "libkf6coreaddons6",
+    "libkf6windowsystem6", "libkf6globalaccel6", "libkf6runner6",
+    "qml6-module-org-kde-kirigami",
+    "liblayershellqtinterface6", "libplasmaactivities7",
+    "libplasmaactivitiesstats1",
+    "plasma-workspace",
+    "libappstreamqt3",
+]
+install  = "sudo apt install {packages}"
+
+[ubuntu]
+aliases  = ["ubuntu", "linuxmint", "pop"]
+display  = "Ubuntu"
+# Ubuntu keeps the Plasma 6 major version in these names whatever the
+# SONAME (25.10, Plasma 6.4: libplasma6, libplasmaactivities6).
 packages = [
     "libqt6core6t64", "libqt6gui6", "libqt6quick6", "libqt6qml6",
     "libqt6network6t64", "libqt6dbus6",
@@ -70,11 +93,12 @@ install  = "sudo apt install {packages}"
 [suse]
 aliases  = ["opensuse-tumbleweed", "opensuse-leap"]
 display  = "openSUSE / SUSE"
-# Runtime libs named by SONAME (libPlasma7); layer-shell-qt has -qt6 suffix.
+# Runtime libs named by SONAME (libPlasma8 for Plasma 6.8); layer-shell-qt
+# has -qt6 suffix.
 packages = [
     "libQt6Core6", "libQt6Gui6", "libQt6Quick6", "libQt6Qml6",
     "libQt6Network6", "libQt6DBus6",
-    "libPlasma7", "libPlasmaActivities7", "libPlasmaActivitiesStats1",
+    "libPlasma8", "libPlasmaActivities7", "libPlasmaActivitiesStats1",
     "kf6-kpackage", "kf6-kio", "kf6-kservice", "kf6-ki18n",
     "kf6-kconfig", "kf6-kcoreaddons", "kf6-kwindowsystem", "kf6-krunner", "kf6-kirigami",
     "layer-shell-qt6", "plasma6-workspace",

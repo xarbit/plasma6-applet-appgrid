@@ -13,9 +13,14 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
+import "../js/constants.js" as Const
+import "../js/gridnav.js" as GridNav
 
 Flickable {
     id: pane
+    // Touch flick tuning shared with the app grids (#234).
+    maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+    flickDeceleration: Const.FLICK_DECELERATION
 
     default property alias content: column.data
 
@@ -30,6 +35,34 @@ Flickable {
     PlasmaComponents.ScrollBar.vertical: OverlayScrollBar { showScrollbars: pane.showScrollbars }
 
     WheelScroller { target: pane }
+
+    // Keyboard: the arrows and page keys scroll; Up at the top, or typing,
+    // goes back to @p returnFocusTo, the search field (review 2026-12-13,
+    // F1-05: the ? and i: pages took no keys).
+    property Item returnFocusTo: null
+    readonly property real _keyStep: Kirigami.Units.gridUnit * 2
+    function _scrollBy(dy) {
+        contentY = Math.max(0, Math.min(contentHeight - height, contentY + dy))
+    }
+    Keys.onPressed: function(event) {
+        switch (event.key) {
+        case Qt.Key_Down: _scrollBy(_keyStep); break
+        case Qt.Key_PageDown: _scrollBy(height); break
+        case Qt.Key_PageUp: _scrollBy(-height); break
+        case Qt.Key_Home: contentY = 0; break
+        case Qt.Key_End: _scrollBy(contentHeight); break
+        case Qt.Key_Up:
+            if (contentY <= 0 && returnFocusTo)
+                returnFocusTo.forceActiveFocus()
+            else
+                _scrollBy(-_keyStep)
+            break
+        default:
+            event.accepted = GridNav.typeIntoField(event, returnFocusTo)
+            return
+        }
+        event.accepted = true
+    }
 
     ColumnLayout {
         id: column

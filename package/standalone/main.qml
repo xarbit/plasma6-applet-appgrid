@@ -13,8 +13,11 @@
     open/close effect (Glide/Scale/Fade) animates it, like KRunner.
 
     Models, the bridge (the controller doubles as PlasmoidBridge) and the config
-    object are injected from C++ as context properties (see src/standalone).
+    object are injected from C++ as the root's required initial properties
+    (see src/standalone/main.cpp).
 */
+
+pragma ComponentBehavior: Bound
 
 import QtQuick
 
@@ -22,7 +25,6 @@ import org.kde.plasma.core as PlasmaCore
 
 import "controllers"
 import "views" as Views
-import "js/constants.js" as Const
 
 PlasmaCore.Window {
     id: win
@@ -41,6 +43,8 @@ PlasmaCore.Window {
     required property var appGridController
     required property var appGridConfig
     required property var appGridStandalone
+    // Places the window (WindowConfigurator).
+    required property var appGridWindow
     required property bool appGridAutoShow
     required property bool appGridStartCompact
 
@@ -58,12 +62,14 @@ PlasmaCore.Window {
     width: Math.round(panel.implicitWidth + leftPadding + rightPadding)
     height: Math.round(panel.implicitHeight + topPadding + bottomPadding)
 
-    ConfigCache { id: cfg; source: appGridConfig }
+    ConfigCache { id: cfg; source: win.appGridConfig }
 
     // The structural appletInterface GridPanel expects.
-    readonly property QtObject appletInterface: QtObject {
+    readonly property alias appletInterface: appletIface
+    QtObject {
+        id: appletIface
         property var dragSource: null
-        readonly property bool isDragInFlight: dragSource ? dragSource.isDragInFlight : false
+        readonly property bool isDragInFlight: appletIface.dragSource ? appletIface.dragSource.isDragInFlight : false
         function closeWindow() { win.closeWindow() }
     }
 
@@ -76,17 +82,13 @@ PlasmaCore.Window {
         // keeps the owner plasmoid set when this launcher session was opened, so
         // its panel-button rows show. Goes through C++ so the settings window
         // loads in its own desktop-themed engine, not this Plasma-themed one.
-        onConfigureRequested: appGridStandalone.openSettings()
+        onConfigureRequested: win.appGridStandalone.openSettings()
         appletInterface: win.appletInterface
-        appsModel: appGridController.appsModel
-        searchModel: appGridController.searchModel
-        runnerSourceModel: appGridController.runnerSourceModel
-        configuration: appGridConfig
-        plasmoidBridge: appGridController
-        updateChecker: appGridController.isUniversalBuild ? appGridController.updateChecker : null
-        favoritesClientInstance: Const.FAVORITES_CLIENT_ID
-        sysInfoProvider: () => appGridController.systemInfo("Standalone")
+        configuration: win.appGridConfig
+        plasmoidBridge: win.appGridController
+        sysInfoProvider: () => win.appGridController.systemActions.systemInfo("Standalone")
         onCloseRequested: win.closeWindow()
+        onLaunchCloseRequested: win.closeWindowAfterLaunch()
 
         Component.onCompleted: {
             const ds = dragSourceComponent.createObject(panel)
@@ -102,9 +104,9 @@ PlasmaCore.Window {
     // Push the config-driven C++ toggles (search frecency/hidden, update check)
     // on init and on change — the same controller the plasmoid variants use.
     PlasmoidConfigSync {
-        configuration: appGridConfig
-        updateChecker: appGridController.isUniversalBuild ? appGridController.updateChecker : null
-        bridge: appGridController
+        configuration: win.appGridConfig
+        updateChecker: win.appGridController.isUniversalBuild ? win.appGridController.updateChecker : null
+        bridge: win.appGridController
     }
 
     // -- Lifecycle ---------------------------------------------------------
@@ -113,8 +115,9 @@ PlasmaCore.Window {
     // secondary shortcut); set before resetState / the margin calc so the panel
     // reports its compact height from frame one. Cleared on a normal open.
     function showWindow(compact) {
+        endFocusHold()
         panel.forceCompact = (compact === true)
-        appGridController.configurePanelWindow(win)
+        win.appGridWindow.configurePanelWindow(win)
         panel.resetState()
         updatePosition()
         closeOnDeactivate = false
@@ -126,22 +129,87 @@ PlasmaCore.Window {
     }
 
     function closeWindow() {
+        endFocusHold()
+        hidePanel()
+    }
+
+    function hidePanel() {
         closeOnDeactivate = false
         deactivateGuard.stop()
+        closeDelay.stop()
+        handOver.stop()
         panel.resetOnClose()
         win.visible = false
     }
 
+    // KWin honours only the most recently issued activation token. Hiding right
+    // after a launch hands focus back to the previously active window; if that
+    // app requests a token of its own on focus (Claude Desktop does), ours is no
+    // longer the newest and an already-running app we just launched can't raise
+    // itself, it only demands attention (#237). Keeping the launcher up until
+    // the app activates looked like a freeze, so focus moves to an invisible
+    // 1x1 holder instead and the launcher vanishes at once; the holder goes
+    // when it loses focus (normally: the launched app activated itself) or a
+    // second passes.
+    function closeWindowAfterLaunch() {
+        if (!win.active) {
+            closeWindow()
+            return
+        }
+        closeOnDeactivate = false
+        deactivateGuard.stop()
+        closeDelay.stop()
+        launchFocusHold.start()
+        focusHolder.visible = true
+        focusHolder.requestActivate()
+        // Hide once the holder has the focus, so it never passes through the
+        // previous window; handOver covers a compositor that never says so.
+        handOver.start()
+    }
+    function endFocusHold() {
+        launchFocusHold.stop()
+        handOver.stop()
+        focusHolder.visible = false
+    }
+    Timer {
+        id: launchFocusHold
+        // Long enough for a running app to raise itself or a light app to map
+        // its first window; a slower cold start falls back to the old behaviour.
+        interval: 1000
+        onTriggered: win.endFocusHold()
+    }
+    Timer {
+        id: handOver
+        interval: 150
+        onTriggered: win.hidePanel()
+    }
+    Window {
+        id: focusHolder
+        width: 1
+        height: 1
+        visible: false
+        color: "transparent"
+        flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput
+        Component.onCompleted: win.appGridWindow.configureFocusHolder(focusHolder)
+        onActiveChanged: {
+            if (active && win.visible)
+                win.hidePanel()
+            else if (!active && launchFocusHold.running && !win.visible)
+                win.endFocusHold()
+        }
+    }
+
     // Place on the right screen + center vertically, atomically in C++ (KRunner's
-    // model — see AppGridController::positionPanelWindow). The controller picks
-    // the active output from KWin, sets the layer surface to it explicitly, and
+    // model — see WindowConfigurator::positionPanelWindow). It picks the
+    // screen the settings name (openOnScreen: the active output from KWin, the
+    // panel's or the primary one), sets the layer surface to it explicitly, and
     // sets the top margin from THAT screen's height — so screen and margin agree
     // and the panel never jumps across monitors. The FULL panelHeight is passed
     // (not the live/compact height): a compact panel hangs from the full panel's
     // top, and revealing the grid grows downward without drifting.
     function updatePosition() {
         const fullHeight = panel.panelHeight + win.topPadding + win.bottomPadding
-        appGridController.positionPanelWindow(win, fullHeight, cfg.verticalOffset, cfg.openOnActiveScreen)
+        win.appGridWindow.positionPanelWindow(win, fullHeight, cfg.verticalOffset, cfg.openOnScreen)
     }
 
     // Close on focus loss (debounced; ignores transient drops e.g. a virtual-
@@ -167,18 +235,20 @@ PlasmaCore.Window {
 
     Shortcut {
         sequence: "Escape"
-        // Yield to an open folder: a window-level Shortcut outranks a grid's Keys
-        // handler, so disable it while a favourites folder is open or the menu
-        // folder view is inside a sub-folder. Esc then climbs out one level; the
-        // window closes only once there's nothing left to leave.
-        enabled: win.visible && !panel.drillCanGoBack
-        onActivated: win.closeWindow()
+        // Esc clears a selection, climbs out of an open folder (consumeEscape),
+        // and closes the window once nothing is left to leave - wherever the
+        // focus is, the search field included.
+        enabled: win.visible
+        onActivated: {
+            if (!panel.consumeEscape())
+                win.closeWindow()
+        }
     }
 
     // -- Single-instance D-Bus bridge -------------------------------------
 
     property Connections _instanceConn: Connections {
-        target: appGridStandalone
+        target: win.appGridStandalone
         function onShowRequested() { win.showWindow() }
         function onHideRequested() { win.closeWindow() }
         function onToggleRequested() {
@@ -201,7 +271,7 @@ PlasmaCore.Window {
     // local engine; re-push the model-driven settings (hidden filter, sort,
     // categories) when they change. Reactive bindings (blur, grid) self-update.
     property Connections _settingsConn: Connections {
-        target: appGridConfig
+        target: win.appGridConfig
         // Hidden-apps changes flow straight into the model via the shared
         // LaunchStateStore (AppGridController), so they are not re-synced here.
         function onSortModeChanged() { panel.syncModelFromConfig() }
@@ -215,5 +285,5 @@ PlasmaCore.Window {
     // opens straight into its settings window, the launcher waits for a toggle.
     // --compact (appGridStartCompact) opens collapsed: the compact-mode shortcut
     // fired while the daemon was not yet running.
-    Component.onCompleted: if (appGridAutoShow) showWindow(appGridStartCompact)
+    Component.onCompleted: if (win.appGridAutoShow) showWindow(win.appGridStartCompact)
 }

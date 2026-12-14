@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=AppGrid Launcher
+GenericName=Application Launcher
+Comment=Keeps the AppGrid launcher resident so it opens instantly
+# Starts the launcher resident WITHOUT showing a window (appgrid --daemon); it
+# then answers the global shortcut / panel button instantly instead of paying a
+# cold start on the first open. Like KRunner being warm at login. Users can turn
+# this off in System Settings -> Autostart. Exec is filled in at build time:
+# where the activation units are installed, a D-Bus call to the daemon's name,
+# which starts it through appgrid.service (the session's slice); otherwise the
+# binary itself.
+Exec=@APPGRID_AUTOSTART_EXEC@
+Icon=dev.xarbit.appgrid
+Terminal=false
+OnlyShowIn=KDE;
+# Start once the Plasma session is up, not during early login.
+X-KDE-autostart-phase=2
+X-GNOME-Autostart-enabled=true

@@ -1,0 +1,36 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    The standalone appgrid daemon at /Standalone. The plasmoid toggles it, a
+    second appgrid process forwards to it, and the plasmoid checks its Version
+    to replace a stale daemon after an upgrade. plasmoidId is the center
+    plasmoid that opened the launcher (empty when run from a terminal). Method
+    names are unique, as the introspection format requires (gdbus, busctl and
+    Python key methods by name): Toggle, ToggleCompact and Configure take no
+    argument, for plain callers such as scripts; the *For variants carry the
+    plasmoid id.
+-->
+<node>
+  <interface name="dev.xarbit.appgrid.Standalone">
+    <method name="Show"/>
+    <method name="Hide"/>
+    <method name="Toggle"/>
+    <method name="ToggleFor">
+      <arg name="plasmoidId" type="s" direction="in"/>
+    </method>
+    <method name="ToggleCompact"/>
+    <method name="ToggleCompactFor">
+      <arg name="plasmoidId" type="s" direction="in"/>
+    </method>
+    <method name="Configure"/>
+    <method name="ConfigureFor">
+      <arg name="plasmoidId" type="s" direction="in"/>
+    </method>
+    <method name="Version">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="Quit"/>
+  </interface>
+</node>

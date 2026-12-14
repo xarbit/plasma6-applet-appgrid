@@ -11,12 +11,13 @@
 
 import QtQuick
 import QtTest
-import "customheaderactions.js" as CHA
+import "../../package/contents/ui/js/customheaderactions.js" as CHA
 
 TestCase {
     name: "CustomHeaderActions"
 
-    function _json(o) { return JSON.stringify(o) }
+    // An entry as the config list holds it.
+    function _json(o) { return o }
 
     // --- parse: normalization + validation ---
 
@@ -40,7 +41,7 @@ TestCase {
     }
 
     function test_parseDropsMalformedAndIdless() {
-        var r = CHA.parse(["not json", _json({ label: "no id" }), _json({ id: "ok", command: "x" })])
+        var r = CHA.parse(["not an object", null, _json({ label: "no id" }), _json({ id: "ok", command: "x" })])
         compare(r.length, 1)
         compare(r[0].id, "ok")
     }
@@ -57,6 +58,17 @@ TestCase {
     }
 
     // --- serialize: drops empty-command rows, round-trips the rest ---
+
+    // An entry without an id before one with the explicit id "custom-1": the
+    // minted id is another, so neither is dropped on the next load (E11-GLM).
+    function test_serializeMintsNoIdGivenLater() {
+        var out = CHA.serialize([
+            { label: "first", command: "a" },
+            { id: "custom-1", label: "second", command: "b" }
+        ])
+        verify(out[0].id !== "custom-1", out[0].id)
+        compare(CHA.parse(out).length, 2)
+    }
 
     function test_serializeDropsEmptyCommand() {
         var entries = [
@@ -77,7 +89,7 @@ TestCase {
         var list = [_json({ id: "x", label: "Restart", icon: "system-reboot",
                             command: "systemctl --user restart plasma-plasmashell",
                             runInTerminal: false, placement: "bar" })]
-        compare(CHA.serialize(CHA.parse(list)), list)
+        compare(JSON.stringify(CHA.serialize(CHA.parse(list))), JSON.stringify(list))
     }
 
     // --- runnable: only entries with a command ---

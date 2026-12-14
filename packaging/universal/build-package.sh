@@ -41,6 +41,27 @@ mkdir -p "$PKG_ROOT" "$PAYLOAD_ROOT"
 DESTDIR="$PAYLOAD_ROOT/__prefix__" \
     cmake --install "$BUILD_DIR" --prefix "/.local"
 mv "$PAYLOAD_ROOT/__prefix__/.local/"* "$PAYLOAD_ROOT/"
+# The XDG autostart entry (pre-warm the daemon at login) installs under
+# SYSCONFDIR, outside the ~/.local tree. Carry it in share/appgrid/;
+# install.py puts it in the user's autostart directory.
+# It is under /etc because the build's prefix is /usr (ci-build.sh sets it):
+# with another prefix ECM's SYSCONFDIR turns relative, the entry would land
+# inside ~/.local where nothing reads it - so a missing entry stops the
+# package rather than ship without it.
+AUTOSTART="$PAYLOAD_ROOT/__prefix__/etc/xdg/autostart/dev.xarbit.appgrid.autostart.desktop"
+if [ ! -f "$AUTOSTART" ]; then
+    echo "error: the autostart entry is not at $AUTOSTART (build prefix not /usr?)" >&2
+    exit 1
+fi
+mkdir -p "$PAYLOAD_ROOT/share/appgrid"
+mv "$AUTOSTART" "$PAYLOAD_ROOT/share/appgrid/"
+# Anything else installed outside ~/.local would be lost here without a word.
+LEFTOVER=$(find "$PAYLOAD_ROOT/__prefix__" -type f)
+if [ -n "$LEFTOVER" ]; then
+    echo "error: installed outside the ~/.local tree, not carried by the package:" >&2
+    echo "$LEFTOVER" >&2
+    exit 1
+fi
 rm -rf "$PAYLOAD_ROOT/__prefix__"
 
 cp "$PROJECT_ROOT/packaging/universal/install.sh"   "$PKG_ROOT/"
@@ -96,18 +117,22 @@ removes only the files it placed there.
 - \`distros.toml\` — per-distro dependency declarations
 - \`INSTALL.TXT\` — full installation guide (steps, upgrade,
   troubleshooting)
-- \`MANIFEST\` — list of payload files
 - \`SHA256SUMS\` — checksums of the payload, verified by install.py
 - \`VERSION\` — version string baked at build time (read by install.py to
   detect upgrade vs. reinstall vs. downgrade of an existing install)
 EOF
 
-( cd "$PAYLOAD_ROOT" && find . -type f -printf "%P\n" | sort ) > "$PKG_ROOT/MANIFEST"
 ( cd "$PKG_ROOT" && \
     find files -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
 
 TARBALL="$OUT_DIR/${PKG_NAME}.tar.gz"
-( cd "$STAGE_DIR" && tar -czf "$TARBALL" "$PKG_NAME" )
+# Reproducible: the same content gives the same tarball, so anyone can rebuild
+# a tag and compare the published checksum. Fixed member order, owner and
+# mtime (SOURCE_DATE_EPOCH: CI passes the commit time), no timestamp in gzip.
+EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$(dirname "$0")" log -1 --format=%ct 2>/dev/null || date +%s)}"
+( cd "$STAGE_DIR" && tar --sort=name --mtime="@$EPOCH" --owner=0 --group=0 --numeric-owner \
+    --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime \
+    -cf - "$PKG_NAME" | gzip -n -9 > "$TARBALL" )
 ( cd "$OUT_DIR" && sha256sum "${PKG_NAME}.tar.gz" > "${PKG_NAME}.tar.gz.sha256" )
 
 echo "Built: $TARBALL"

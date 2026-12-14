@@ -6,7 +6,7 @@
 
 A grid-style application launcher for KDE Plasma 6. Ships as two plasmoids — a standalone centered popup (**AppGrid**) and a native Plasma panel popup (**AppGrid Panel**) — both sharing the same grid, search, categories, and config.
 
-![KDE Plasma](https://img.shields.io/badge/KDE_Plasma-6.0+-blue) ![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green)
+![KDE Plasma](https://img.shields.io/badge/KDE_Plasma-6.8+-blue) ![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green)
 
 ![AppGrid](images/launcher-main.png)
 
@@ -19,14 +19,14 @@ A grid-style application launcher for KDE Plasma 6. Ships as two plasmoids — a
 
 ## Install
 
-Built, signed, and published by the AppGrid maintainer. These are the channels safe to recommend by default.
+Built and published by the AppGrid maintainer from this repository's CI. These are the channels safe to recommend by default.
 
 | Distro | Command |
 |---|---|
 | **Arch Linux + derivatives** (AUR) | `yay -S plasma6-applets-appgrid` |
-| **Ubuntu 25.10+** (Launchpad PPA) | `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
+| **Ubuntu** (Launchpad PPA) | AppGrid 1.9.x for now: no Ubuntu release ships Plasma 6.8 yet, which 2.0 needs. `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
 | **Fedora** (Copr) | `sudo dnf copr enable scujas/plasma-applet-appgrid && sudo dnf install plasma-applet-appgrid` |
-| **Immutable distros** (KDE Linux, Kinoite, Bazzite, Aurora, Kalpa, SteamOS) | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
+| **Immutable distros** (KDE Linux, Kinoite, Bazzite, Aurora, Kalpa; Plasma 6.8+) | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
 | **Nix / NixOS** | Flake — see [packaging/nix/README.md](packaging/nix/README.md) |
 
 After install: right-click the panel launcher → **Show Alternatives** → **AppGrid**.
@@ -47,7 +47,7 @@ If you maintain an AppGrid package for a distro not listed here, open an issue a
 
 ### Build from source
 
-Requires Plasma 6.0+ (6.4+ recommended) and the KDE Frameworks 6 development headers — see [`PKGBUILD`](PKGBUILD) for the Arch list, or [`packaging/`](packaging/) for the Fedora spec and Ubuntu `debian/` packaging.
+Requires Plasma 6.8+ (Wayland) and the KDE Frameworks 6 development headers; for older Plasma 6 releases, use AppGrid 1.9.x — see [`PKGBUILD`](PKGBUILD) for the Arch list, or [`packaging/`](packaging/) for the Fedora spec and Ubuntu `debian/` packaging.
 
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
@@ -78,14 +78,6 @@ Full docs live on the website: **[appgrid.xarbit.dev/docs](https://appgrid.xarbi
 - **Translations** — `.po` files live in [`po/`](po/); add or improve a language and open a PR
 - **Code** — fork, branch, PR. Keep changes focused; test against both AppGrid Center and AppGrid Panel
 - **Packaging** — if you maintain AppGrid for a distro not listed above, open an issue and I'll add it
-
----
-
-## Credits
-
-- **Jason Scurtu** — author
-
-This project is developed with [Claude Code](https://claude.com/product/claude-code) as an AI pair programmer. Context-engineered and reviewed, not vibe-coded — but if AI-assisted code gives you the ick, this might not be the launcher for you.
 
 ---
 

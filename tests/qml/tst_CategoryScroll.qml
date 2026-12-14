@@ -10,7 +10,7 @@
 
 import QtQuick
 import QtTest
-import "categoryscroll.js" as CategoryScroll
+import "../../package/contents/ui/js/categoryscroll.js" as CategoryScroll
 
 TestCase {
     name: "CategoryScroll"
@@ -174,17 +174,17 @@ TestCase {
 
     function _uniform(n, w, gap) {
         var a = [], x = 0
-        for (var i = 0; i < n; i++) { a.push({ x: x, width: w }); x += w + gap }
+        for (let i = 0; i < n; i++) { a.push({ x: x, width: w }); x += w + gap }
         return a
     }
     function _contentWidth(a) { var l = a[a.length - 1]; return l.x + l.width }
     function _isTabRight(a, edge) {
-        for (var i = 0; i < a.length; i++)
+        for (let i = 0; i < a.length; i++)
             if (Math.abs(a[i].x + a[i].width - edge) < 2) return true
         return false
     }
     function _isTabLeft(a, x) {
-        for (var i = 0; i < a.length; i++)
+        for (let i = 0; i < a.length; i++)
             if (Math.abs(a[i].x - x) < 2) return true
         return false
     }
@@ -194,7 +194,7 @@ TestCase {
         const maxX = Math.max(0, cw - vp)
         var cx = 0, fwd = 0
         while (cx < maxX && fwd < 200) {
-            var n = CategoryScroll.pageTarget(a, cx, vp, cw, 1)
+            let n = CategoryScroll.pageTarget(a, cx, vp, cw, 1)
             verify(n > cx, "right no progress at " + cx)
             verify(_isTabRight(a, n + vp), "right last tab not flush at " + n + " vp " + vp)
             cx = n; ++fwd
@@ -202,7 +202,7 @@ TestCase {
         compare(cx, maxX, "right did not reach the end (vp " + vp + ")")
         var bwd = 0
         while (cx > 0 && bwd < 200) {
-            var p = CategoryScroll.pageTarget(a, cx, vp, cw, -1)
+            let p = CategoryScroll.pageTarget(a, cx, vp, cw, -1)
             verify(p < cx, "left no progress at " + cx)
             verify(_isTabLeft(a, p), "left first tab not flush at " + p + " vp " + vp)
             cx = p; ++bwd

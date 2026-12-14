@@ -4,59 +4,94 @@
 */
 
 #include "launchstatestore.h"
+#include "appgridfiles.h"
+#include "configsync.h"
 
 #include "favoritesfolderlogic.h"
 #include "keyvaluelist.h"
 
 #include <KConfigGroup>
+#include <QSet>
 #include <QTimer>
 
+#include <algorithm>
 #include <optional>
 
 namespace
 {
-// The same file + group + keys the daemon already persisted these to, so the
-// center variant needs no migration: the store just keeps reading them.
-const QString kConfigName = QStringLiteral("appgridrc");
 const QString kGroup = QStringLiteral("General");
 const QString kHiddenKey = QStringLiteral("hiddenApps");
 const QString kRecentKey = QStringLiteral("recentApps");
-const QString kLaunchCountsKey = QStringLiteral("launchCounts");
-const QString kFoldersKey = QStringLiteral("favoriteFolders");
+// Launch counts: [LaunchCounts] in the state file, one entry per app
+// (<storageId>=<count>). Before, a "storageId=count" list in one key.
+const QString kCountsGroup = QStringLiteral("LaunchCounts");
+const QString kLegacyCountsKey = QStringLiteral("launchCounts");
 const QString kLayoutKey = QStringLiteral("favoriteLayout");
 
-// Folder storage. Global folder definitions live in [General] (shown in every
-// activity); an activity's local folders + its top-level order live under
-// [Folders][<activityId>]. With no activity set (scoping off) everything is in
-// [General] — the previous global behaviour.
+// Folders, one group each, under [FavoriteFolders][<id>] (Name=, Members=).
+// Global folders (shown in every activity) and, with scoping off, all of
+// them are at the top level; an activity's own folders and its top-level
+// order under [Folders][<activityId>]. Global is where a folder is stored.
 const QString kFoldersGroup = QStringLiteral("Folders");
+const QString kFolderDefsGroup = QStringLiteral("FavoriteFolders");
+const QString kNameKey = QStringLiteral("Name");
+const QString kMembersKey = QStringLiteral("Members");
+// Before 2.0 was released the folders were JSON strings in one key.
+const QString kLegacyFoldersKey = QStringLiteral("favoriteFolders");
 
 // Coalesce bursts of live writes (hide, launch, recents) into one save.
 constexpr int kSaveDebounceMs = 500;
 
+constexpr auto kWriteFlags = KConfigBase::Persistent | KConfigBase::Notify;
+
 using FavoritesFolderLogic::Folder;
 
-// A group's folders, with their global flag forced — the group they load from is
-// the authority (the on-disk flag is only a carrier).
-QList<Folder> readFolders(const KConfigGroup &group, bool global)
+QList<Folder> readFolders(const KConfigGroup &defs, bool global)
 {
-    QList<Folder> folders = FavoritesFolderLogic::foldersFromVariant(FavoritesFolderLogic::foldersFromJsonList(group.readEntry(kFoldersKey, QStringList())));
-    for (Folder &f : folders) {
-        f.global = global;
+    QStringList ids = defs.groupList();
+    ids.sort(); // groupList() has no order; folders show in token order anyway
+    QList<Folder> folders;
+    for (const QString &id : std::as_const(ids)) {
+        const KConfigGroup g = defs.group(id);
+        folders.append(Folder{id, g.readEntry(kNameKey, QString()), g.readEntry(kMembersKey, QStringList()), global});
     }
     return folders;
 }
 
-QStringList foldersToJson(const QList<Folder> &folders)
+void writeFolders(KConfigGroup defs, const QList<Folder> &folders, KConfigBase::WriteConfigFlags flags)
 {
-    return FavoritesFolderLogic::foldersToJsonList(FavoritesFolderLogic::foldersToVariant(folders));
+    QSet<QString> ids;
+    for (const Folder &f : folders) {
+        ids.insert(f.id);
+        KConfigGroup g = defs.group(f.id);
+        g.writeEntry(kNameKey, f.name, flags);
+        g.writeEntry(kMembersKey, f.members, flags);
+    }
+    const QStringList stored = defs.groupList();
+    for (const QString &id : stored) {
+        if (!ids.contains(id)) {
+            defs.group(id).deleteGroup(flags);
+        }
+    }
+}
+
+// The folders in one canonical order, the order they load in, so a load of
+// what was saved compares equal to it.
+FavoritesFolderLogic::Layout canonical(FavoritesFolderLogic::Layout layout)
+{
+    std::sort(layout.folders.begin(), layout.folders.end(), [](const Folder &a, const Folder &b) {
+        return a.id < b.id;
+    });
+    return layout;
 }
 }
 
-LaunchStateStore::LaunchStateStore(const KSharedConfig::Ptr &config, QObject *parent)
+LaunchStateStore::LaunchStateStore(const KSharedConfig::Ptr &config, const KSharedConfig::Ptr &state, QObject *parent)
     : QObject(parent)
-    , m_config(config ? config : KSharedConfig::openConfig(kConfigName))
+    , m_config(config ? config : KSharedConfig::openConfig(AppGridFiles::config()))
+    , m_state(state ? state : (config ? config : KSharedConfig::openStateConfig(AppGridFiles::state())))
 {
+    migrate();
     load();
 
     m_saveTimer = new QTimer(this);
@@ -72,130 +107,188 @@ LaunchStateStore::LaunchStateStore(const KSharedConfig::Ptr &config, QObject *pa
     m_reloadTimer->setInterval(0);
     connect(m_reloadTimer, &QTimer::timeout, this, &LaunchStateStore::reloadFromExternalChange);
 
-    // Pick up changes made by another launcher process or applet instance — both
-    // [General] (hides/launches/global folders) and a [Folders][<activity>] group
-    // (per-activity folders). appgridrc is ours, so any change is relevant; our
-    // own writes reload to identical values (reloadFromExternalChange only emits
-    // on a real change), so no self-notification guard is needed.
-    m_watcher = KConfigWatcher::create(m_config);
-    connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &, const QByteArrayList &) {
+    // Pick up changes made by another launcher process or applet instance, in
+    // either file. Both are ours, so any change is relevant; our own writes
+    // reload to identical values (reloadFromExternalChange only emits on a
+    // real change), so no self-notification guard is needed.
+    const auto reload = [this](const KConfigGroup &, const QByteArrayList &) {
         m_reloadTimer->start();
-    });
+    };
+    m_watcher = KConfigWatcher::create(m_config);
+    connect(m_watcher.data(), &KConfigWatcher::configChanged, this, reload);
+    if (m_state != m_config) {
+        m_stateWatcher = KConfigWatcher::create(m_state);
+        connect(m_stateWatcher.data(), &KConfigWatcher::configChanged, this, reload);
+    }
+}
+
+LaunchStateStore::~LaunchStateStore()
+{
+    // A change in the last moments before quitting would otherwise be lost.
+    if (m_saveTimer->isActive()) {
+        save();
+    }
 }
 
 QStringList LaunchStateStore::hiddenApps() const
 {
-    return m_hidden;
+    return m_book.hidden();
 }
 
 QStringList LaunchStateStore::recentApps() const
 {
-    return m_recent;
+    return m_book.recent();
 }
 
 QVariantMap LaunchStateStore::launchCounts() const
 {
-    return m_launchCounts;
+    return m_book.launchCountsMap();
 }
 
 void LaunchStateStore::setHiddenApps(const QStringList &list)
 {
-    if (m_hidden == list) {
+    if (!m_book.setHidden(list)) {
         return;
     }
-    m_hidden = list;
     scheduleSave();
     Q_EMIT hiddenAppsChanged();
 }
 
 void LaunchStateStore::setRecentApps(const QStringList &list)
 {
-    if (m_recent == list) {
+    if (!m_book.setRecent(list)) {
         return;
     }
-    m_recent = list;
     scheduleSave();
     Q_EMIT recentAppsChanged();
 }
 
 void LaunchStateStore::setLaunchCounts(const QVariantMap &counts)
 {
-    if (m_launchCounts == counts) {
+    if (!m_book.setLaunchCountsFromMap(counts)) {
         return;
     }
-    m_launchCounts = counts;
     scheduleSave();
     Q_EMIT launchCountsChanged();
 }
 
-QVariantList LaunchStateStore::favoriteFolders() const
+void LaunchStateStore::hide(const QString &storageId)
 {
-    return m_favoriteFolders;
-}
-
-QStringList LaunchStateStore::favoriteLayout() const
-{
-    return m_favoriteLayout;
-}
-
-void LaunchStateStore::setFavoriteFolders(const QVariantList &folders)
-{
-    if (m_favoriteFolders == folders) {
+    if (!m_book.hide(storageId)) {
         return;
     }
-    m_favoriteFolders = folders;
     scheduleSave();
-    Q_EMIT favoriteFoldersChanged();
+    Q_EMIT hiddenAppsChanged();
 }
 
-void LaunchStateStore::setFavoriteLayout(const QStringList &layout)
+void LaunchStateStore::unhide(const QString &storageId)
 {
-    if (m_favoriteLayout == layout) {
+    if (!m_book.unhide(storageId)) {
         return;
     }
-    m_favoriteLayout = layout;
     scheduleSave();
-    Q_EMIT favoriteLayoutChanged();
+    Q_EMIT hiddenAppsChanged();
 }
 
-bool LaunchStateStore::migrateFrom(const QStringList &hidden, const QStringList &recent, const QStringList &counts)
+void LaunchStateStore::recordLaunch(const QString &key)
 {
-    KConfigGroup group = m_config->group(kGroup);
-    bool migrated = false;
-    // Seed a list only when the store currently has none (empty or absent), so
-    // the first launcher to migrate wins and a populated store is never clobbered.
-    const auto flags = KConfigBase::Persistent | KConfigBase::Notify;
-    const auto seed = [&](const QString &key, QStringList &current, const QStringList &incoming) {
-        if (incoming.isEmpty() || !current.isEmpty()) {
+    if (key.isEmpty()) {
+        return;
+    }
+    // The count first, so a "Most used" sort reacting to the recents change
+    // already sees this launch.
+    m_book.bumpLaunch(key);
+    m_book.recordRecent(key, RecentHistoryLength);
+    scheduleSave();
+    Q_EMIT launchCountsChanged();
+    Q_EMIT recentAppsChanged();
+}
+
+void LaunchStateStore::setFavoriteArrangement(const FavoritesFolderLogic::Layout &arrangement)
+{
+    const FavoritesFolderLogic::Layout next = canonical(arrangement);
+    if (next == m_arrangement) {
+        return;
+    }
+    m_arrangement = next;
+    scheduleSave();
+}
+
+void LaunchStateStore::migrate()
+{
+    bool changed = false;
+    // The recents and launch counts are state: out of appgridrc, into the
+    // state file - unless that already has them (another launcher was first).
+    if (m_state != m_config) {
+        KConfigGroup from = m_config->group(kGroup);
+        KConfigGroup to = m_state->group(kGroup);
+        for (const QString &key : {kRecentKey, kLegacyCountsKey}) {
+            if (!from.hasKey(key)) {
+                continue;
+            }
+            if (!to.hasKey(key)) {
+                to.writeEntry(key, from.readEntry(key, QStringList()), kWriteFlags);
+            }
+            from.deleteEntry(key, kWriteFlags);
+            changed = true;
+        }
+    }
+    // The launch counts of a pre-release: a "storageId=count" list, each
+    // pair an entry of its own group now.
+    KConfigGroup stateGeneral = m_state->group(kGroup);
+    if (stateGeneral.hasKey(kLegacyCountsKey)) {
+        KConfigGroup counts = m_state->group(kCountsGroup);
+        if (counts.keyList().isEmpty()) {
+            const QVariantMap legacy = countsFromList(stateGeneral.readEntry(kLegacyCountsKey, QStringList()));
+            for (auto it = legacy.cbegin(); it != legacy.cend(); ++it) {
+                counts.writeEntry(it.key(), it.value().toInt(), kWriteFlags);
+            }
+        }
+        stateGeneral.deleteEntry(kLegacyCountsKey, kWriteFlags);
+        changed = true;
+    }
+    // The folders of a 2.0 pre-release: JSON strings in one key, at the top
+    // level and per activity. Each becomes its own group.
+    const auto convert = [&changed](KConfigGroup parent, const KConfigGroup &defs) {
+        if (!parent.hasKey(kLegacyFoldersKey)) {
             return;
         }
-        group.writeEntry(key, incoming, flags);
-        current = incoming;
-        migrated = true;
+        if (defs.groupList().isEmpty()) {
+            const QStringList json = parent.readEntry(kLegacyFoldersKey, QStringList());
+            writeFolders(defs, FavoritesFolderLogic::foldersFromVariant(FavoritesFolderLogic::foldersFromJsonList(json)), kWriteFlags);
+        }
+        parent.deleteEntry(kLegacyFoldersKey, kWriteFlags);
+        changed = true;
     };
-    seed(kHiddenKey, m_hidden, hidden);
-    seed(kRecentKey, m_recent, recent);
-    if (!counts.isEmpty() && m_launchCounts.isEmpty()) {
-        group.writeEntry(kLaunchCountsKey, counts, flags);
-        m_launchCounts = countsFromList(counts);
-        migrated = true;
+    convert(m_config->group(kGroup), m_config->group(kFolderDefsGroup));
+    const KConfigGroup activities = m_config->group(kFoldersGroup);
+    const QStringList ids = activities.groupList();
+    for (const QString &id : ids) {
+        convert(activities.group(id), activities.group(id).group(kFolderDefsGroup));
     }
-
-    if (migrated) {
-        group.sync();
-        Q_EMIT hiddenAppsChanged();
-        Q_EMIT recentAppsChanged();
-        Q_EMIT launchCountsChanged();
+    if (changed) {
+        ConfigSync::now(*m_config);
+        ConfigSync::now(*m_state);
     }
-    return migrated;
 }
 
 void LaunchStateStore::load()
 {
     const KConfigGroup group = m_config->group(kGroup);
-    m_hidden = group.readEntry(kHiddenKey, QStringList());
-    m_recent = group.readEntry(kRecentKey, QStringList());
-    m_launchCounts = countsFromList(group.readEntry(kLaunchCountsKey, QStringList()));
+    const KConfigGroup stateGroup = m_state->group(kGroup);
+    m_book.setHidden(group.readEntry(kHiddenKey, QStringList()));
+    m_book.setRecent(stateGroup.readEntry(kRecentKey, QStringList()));
+    QVariantMap counts;
+    const QMap<QString, QString> entries = m_state->group(kCountsGroup).entryMap();
+    for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
+        if (const int n = it.value().toInt(); n > 0) {
+            counts.insert(it.key(), n);
+        }
+    }
+    m_book.setLaunchCountsFromMap(counts);
+    m_savedHidden = m_book.hidden();
+    m_savedRecent = m_book.recent();
+    m_savedCounts = m_book.launchCounts();
     loadFolders();
 }
 
@@ -223,42 +316,42 @@ void LaunchStateStore::pruneActivities(const QStringList &activityIds)
 
 void LaunchStateStore::loadFolders()
 {
-    const KConfigGroup globalGroup = m_config->group(kGroup);
+    const KConfigGroup globalDefs = m_config->group(kFolderDefsGroup);
     if (m_activity.isEmpty()) {
-        // Scoping off: everything is global, in [General].
-        m_favoriteFolders = FavoritesFolderLogic::foldersToVariant(readFolders(globalGroup, false));
-        m_favoriteLayout = globalGroup.readEntry(kLayoutKey, QStringList());
-        return;
+        // Scoping off: every folder at the top level, the order in [General].
+        m_arrangement = {readFolders(globalDefs, false), m_config->group(kGroup).readEntry(kLayoutKey, QStringList())};
+    } else {
+        // Per-activity: the global folders plus this activity's own; the
+        // activity owns the top-level order once it has one (its first edit
+        // saves it). Until then it starts from the global order, so turning
+        // the option on keeps the arrangement made with it off.
+        const KConfigGroup local = m_config->group(kFoldersGroup).group(m_activity);
+        const QStringList order =
+            local.hasKey(kLayoutKey) ? local.readEntry(kLayoutKey, QStringList()) : m_config->group(kGroup).readEntry(kLayoutKey, QStringList());
+        m_arrangement = {readFolders(globalDefs, true) + readFolders(local.group(kFolderDefsGroup), false), order};
     }
-    // Per-activity: global folders ([General]) plus this activity's local folders;
-    // the activity owns the top-level order (empty until first edit — reconcile
-    // then appends the global folders).
-    const KConfigGroup localGroup = m_config->group(kFoldersGroup).group(m_activity);
-    m_favoriteFolders = FavoritesFolderLogic::foldersToVariant(readFolders(globalGroup, true) + readFolders(localGroup, false));
-    m_favoriteLayout = localGroup.readEntry(kLayoutKey, QStringList());
+    m_arrangement = canonical(m_arrangement);
+    m_savedArrangement = m_arrangement;
 }
 
 void LaunchStateStore::saveFolders()
 {
-    const auto flags = KConfigBase::Persistent | KConfigBase::Notify;
-    KConfigGroup globalGroup = m_config->group(kGroup);
-    const QList<Folder> all = FavoritesFolderLogic::foldersFromVariant(m_favoriteFolders);
     if (m_activity.isEmpty()) {
-        globalGroup.writeEntry(kFoldersKey, foldersToJson(all), flags);
-        globalGroup.writeEntry(kLayoutKey, m_favoriteLayout, flags);
+        writeFolders(m_config->group(kFolderDefsGroup), m_arrangement.folders, kWriteFlags);
+        m_config->group(kGroup).writeEntry(kLayoutKey, m_arrangement.tokens, kWriteFlags);
         return;
     }
-    // Split by the global flag: global defs to [General], local defs + the
-    // activity's order to [Folders][<activity>].
+    // Split by the global flag: global folders at the top level, the
+    // activity's own ones and its order under [Folders][<activity>].
     QList<Folder> globalDefs;
     QList<Folder> localDefs;
-    for (const Folder &f : all) {
+    for (const Folder &f : std::as_const(m_arrangement.folders)) {
         (f.global ? globalDefs : localDefs).append(f);
     }
-    globalGroup.writeEntry(kFoldersKey, foldersToJson(globalDefs), flags);
-    KConfigGroup localGroup = m_config->group(kFoldersGroup).group(m_activity);
-    localGroup.writeEntry(kFoldersKey, foldersToJson(localDefs), flags);
-    localGroup.writeEntry(kLayoutKey, m_favoriteLayout, flags);
+    writeFolders(m_config->group(kFolderDefsGroup), globalDefs, kWriteFlags);
+    KConfigGroup local = m_config->group(kFoldersGroup).group(m_activity);
+    writeFolders(local.group(kFolderDefsGroup), localDefs, kWriteFlags);
+    local.writeEntry(kLayoutKey, m_arrangement.tokens, kWriteFlags);
 }
 
 void LaunchStateStore::setActivity(const QString &activityId)
@@ -273,14 +366,32 @@ void LaunchStateStore::setActivity(const QString &activityId)
         save();
     }
     m_activity = activityId;
-    const QVariantList prevFolders = m_favoriteFolders;
-    const QStringList prevLayout = m_favoriteLayout;
+    const FavoritesFolderLogic::Layout prev = m_arrangement;
     loadFolders();
-    if (m_favoriteFolders != prevFolders) {
-        Q_EMIT favoriteFoldersChanged();
+    if (m_arrangement != prev) {
+        Q_EMIT favoriteArrangementChanged();
     }
-    if (m_favoriteLayout != prevLayout) {
-        Q_EMIT favoriteLayoutChanged();
+}
+
+void LaunchStateStore::setScope(const QString &activityId, bool known)
+{
+    if (!known) {
+        // Edits made in the scope still in force save there, then hold.
+        if (m_saveTimer->isActive()) {
+            m_saveTimer->stop();
+            save();
+        }
+        m_scopeKnown = false;
+        return;
+    }
+    // While unknown, setActivity()'s flush writes no folders (review
+    // 2026-12-13, C5-DS); the activity's layout then replaces the held edit.
+    setActivity(activityId);
+    m_scopeKnown = true;
+    // Scoping turned off before the activity was known: the held edit was
+    // made on the shared layout, which is the scope again - save it.
+    if (m_arrangement != m_savedArrangement) {
+        scheduleSave();
     }
 }
 
@@ -294,13 +405,43 @@ void LaunchStateStore::save()
     // Notify: emit the D-Bus change signal on sync so another launcher process's
     // KConfigWatcher fires and re-reads — without it the other variant only sees
     // the change on its next restart.
-    const auto flags = KConfigBase::Persistent | KConfigBase::Notify;
+    // Only what changed here: sync() then merges the keys we left alone from
+    // disk, so the other launcher's concurrent change to them survives.
     KConfigGroup group = m_config->group(kGroup);
-    group.writeEntry(kHiddenKey, m_hidden, flags);
-    group.writeEntry(kRecentKey, m_recent, flags);
-    group.writeEntry(kLaunchCountsKey, countsToList(m_launchCounts), flags);
-    saveFolders();
-    group.sync();
+    KConfigGroup stateGroup = m_state->group(kGroup);
+    const QStringList hidden = m_book.hidden();
+    if (hidden != m_savedHidden) {
+        group.writeEntry(kHiddenKey, hidden, kWriteFlags);
+        m_savedHidden = hidden;
+    }
+    const QStringList recent = m_book.recent();
+    if (recent != m_savedRecent) {
+        stateGroup.writeEntry(kRecentKey, recent, kWriteFlags);
+        m_savedRecent = recent;
+    }
+    // Per app, only the counts that changed here: another launcher's launch
+    // of a different app, saved meanwhile, stays.
+    const QHash<QString, int> &counts = m_book.launchCounts();
+    if (counts != m_savedCounts) {
+        KConfigGroup countsGroup = m_state->group(kCountsGroup);
+        for (auto it = counts.cbegin(); it != counts.cend(); ++it) {
+            if (m_savedCounts.value(it.key()) != it.value()) {
+                countsGroup.writeEntry(it.key(), it.value(), kWriteFlags);
+            }
+        }
+        for (auto it = m_savedCounts.cbegin(); it != m_savedCounts.cend(); ++it) {
+            if (!counts.contains(it.key())) {
+                countsGroup.deleteEntry(it.key(), kWriteFlags);
+            }
+        }
+        m_savedCounts = counts;
+    }
+    if (m_scopeKnown && m_arrangement != m_savedArrangement) {
+        saveFolders();
+        m_savedArrangement = m_arrangement;
+    }
+    ConfigSync::now(*m_config);
+    ConfigSync::now(*m_state);
 }
 
 void LaunchStateStore::reloadFromExternalChange()
@@ -314,31 +455,30 @@ void LaunchStateStore::reloadFromExternalChange()
         save();
     }
 
-    const QStringList hidden = m_hidden;
-    const QStringList recent = m_recent;
-    const QVariantMap counts = m_launchCounts;
-    const QVariantList folders = m_favoriteFolders;
-    const QStringList layout = m_favoriteLayout;
+    const QStringList hidden = m_book.hidden();
+    const QStringList recent = m_book.recent();
+    const QHash<QString, int> counts = m_book.launchCounts();
+    const FavoritesFolderLogic::Layout arrangement = m_arrangement;
 
     // openConfig() shares one in-memory copy per file; reparse so the read below
     // sees the on-disk change the watcher just announced.
     m_config->reparseConfiguration();
+    if (m_state != m_config) {
+        m_state->reparseConfiguration();
+    }
     load();
 
-    if (m_hidden != hidden) {
+    if (m_book.hidden() != hidden) {
         Q_EMIT hiddenAppsChanged();
     }
-    if (m_recent != recent) {
+    if (m_book.recent() != recent) {
         Q_EMIT recentAppsChanged();
     }
-    if (m_launchCounts != counts) {
+    if (m_book.launchCounts() != counts) {
         Q_EMIT launchCountsChanged();
     }
-    if (m_favoriteFolders != folders) {
-        Q_EMIT favoriteFoldersChanged();
-    }
-    if (m_favoriteLayout != layout) {
-        Q_EMIT favoriteLayoutChanged();
+    if (m_arrangement != arrangement) {
+        Q_EMIT favoriteArrangementChanged();
     }
 }
 
@@ -346,12 +486,5 @@ QVariantMap LaunchStateStore::countsFromList(const QStringList &list)
 {
     return KeyValueList::fromList<QVariantMap>(list, [](const QString &value) {
         return std::optional<int>(value.toInt());
-    });
-}
-
-QStringList LaunchStateStore::countsToList(const QVariantMap &map)
-{
-    return KeyValueList::toList(map, [](const QVariant &value) {
-        return QString::number(value.toInt());
     });
 }

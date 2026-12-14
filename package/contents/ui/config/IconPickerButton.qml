@@ -20,6 +20,7 @@ import org.kde.iconthemes as KIconThemes
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.plasma.core as PlasmaCore
+import "../js/fileurl.js" as FileUrl
 
 QQC2.Button {
     id: iconButton
@@ -28,19 +29,25 @@ QQC2.Button {
     property int location: 0            // PlasmaCore.Types.Location (preview frame)
     property string defaultIcon: "dev.xarbit.appgrid"
     property int revision: 0
+    // The configured icon: its theme name, or the dropped image's path.
+    readonly property string _iconText: {
+        void iconButton.revision
+        return iconButton.configuration.useCustomButtonImage
+            ? iconButton.configuration.customButtonImage : iconButton.configuration.icon
+    }
 
     implicitWidth: previewFrame.width + Kirigami.Units.smallSpacing * 2
     implicitHeight: previewFrame.height + Kirigami.Units.smallSpacing * 2
-    checkable: true
-    checked: dropArea.containsAcceptableDrag
+    // Not checkable: a press or the menu's close would write `checked` and
+    // break this binding - the drag highlight stopped after the first press
+    // (review 2026-12-13, F1-17).
+    checked: dropArea.containsAcceptableDrag || iconMenu.opened
     onPressed: iconMenu.opened ? iconMenu.close() : iconMenu.open()
 
     QQC2.ToolTip.text: i18ndc("dev.xarbit.appgrid",
                               "@info:tooltip %1 is the icon-theme name or, if an image was dropped in, the file path of the configured launcher icon",
                               "Icon name is \"%1\"",
-                              (iconButton.revision, iconButton.configuration.useCustomButtonImage)
-                                  ? iconButton.configuration.customButtonImage
-                                  : iconButton.configuration.icon)
+                              iconButton._iconText)
     QQC2.ToolTip.visible: iconButton.hovered
     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
 
@@ -59,7 +66,7 @@ QQC2.Button {
         onDragLeave: containsAcceptableDrag = false
         onDrop: event => {
             if (containsAcceptableDrag)
-                iconDialog.setCustomButtonImage(event.mimeData.url.toString().substr("file://".length));
+                iconDialog.setCustomButtonImage(FileUrl.localPath(event.mimeData.url)); // decoded: "My%20Icons" names nothing
             containsAcceptableDrag = false;
         }
     }
@@ -86,16 +93,13 @@ QQC2.Button {
             anchors.centerIn: parent
             width: Kirigami.Units.iconSizes.large
             height: width
-            source: (iconButton.revision, iconButton.configuration.useCustomButtonImage)
-                    ? iconButton.configuration.customButtonImage
-                    : iconButton.configuration.icon
+            source: iconButton._iconText
         }
     }
 
     QQC2.Menu {
         id: iconMenu
         y: parent.height
-        onClosed: iconButton.checked = false
 
         QQC2.MenuItem {
             text: i18ndc("dev.xarbit.appgrid", "@item:inmenu Open icon chooser dialog", "Choose…")

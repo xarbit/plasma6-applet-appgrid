@@ -6,7 +6,7 @@
 #include "unifiedsearchmodel.h"
 
 #include "appmodel.h"
-#include "pluginhelpers.h"
+#include "runnerresults.h"
 
 #include <KRunner/Action>
 
@@ -29,17 +29,65 @@ void UnifiedSearchModel::connectSourceSignals(QAbstractItemModel *model)
     connect(model, &QAbstractItemModel::layoutChanged, this, &UnifiedSearchModel::onSourceChanged);
     connect(model, &QAbstractItemModel::rowsInserted, this, &UnifiedSearchModel::onSourceChanged);
     connect(model, &QAbstractItemModel::rowsRemoved, this, &UnifiedSearchModel::onSourceChanged);
+    // In-place updates: KRunner replaces a category's matches without a reset
+    // when a runner re-delivers the same number of results. Map them onto
+    // the combined rows, or the list keeps showing the old text while the
+    // row already launches the new match. A pending reset refreshes all.
+    connect(model, &QAbstractItemModel::dataChanged, this, [this, model](const QModelIndex &topLeft, const QModelIndex &bottomRight) {
+        if (m_resetPending) {
+            return;
+        }
+        const int offset = model == static_cast<QAbstractItemModel *>(m_runnerModel) ? appResultCount() : 0;
+        const int first = offset + topLeft.row();
+        const int last = offset + bottomRight.row();
+        if (first < 0 || last >= rowCount() || first > last) {
+            return;
+        }
+        Q_EMIT dataChanged(index(first), index(last));
+    });
+}
+
+void UnifiedSearchModel::setDescribeByGenericName(bool enabled)
+{
+    if (m_describeByGenericName == enabled) {
+        return;
+    }
+    m_describeByGenericName = enabled;
+    if (m_appCount > 0) {
+        Q_EMIT dataChanged(index(0, 0), index(m_appCount - 1, 0), {SubtextRole});
+    }
 }
 
 void UnifiedSearchModel::setAppModel(AppFilterModel *model)
 {
+    // Replace, not stack, the old source's connections (the same model set
+    // again is reconnected once).
+    if (m_appModel) {
+        disconnect(m_appModel, nullptr, this, nullptr);
+    }
+    beginResetModel();
     m_appModel = model;
-    connectSourceSignals(model);
+    m_appCount = model ? model->rowCount() : 0;
+    endResetModel();
+    Q_EMIT resultCountsChanged();
+    if (model) {
+        connectSourceSignals(model);
+    }
 }
 
 void UnifiedSearchModel::setRunnerModel(RunnerFilterModel *model)
 {
+    if (m_runnerModel) {
+        disconnect(m_runnerModel, nullptr, this, nullptr);
+    }
+    beginResetModel();
     m_runnerModel = model;
+    m_runnerCount = model ? model->rowCount() : 0;
+    endResetModel();
+    Q_EMIT resultCountsChanged();
+    if (!model) {
+        return;
+    }
     connectSourceSignals(model);
 
     const auto roles = model->roleNames();
@@ -54,7 +102,14 @@ void UnifiedSearchModel::onSourceChanged()
 {
     if (!m_resetPending) {
         m_resetPending = true;
-        QMetaObject::invokeMethod(this, &UnifiedSearchModel::doReset, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(this, &UnifiedSearchModel::sync, Qt::QueuedConnection);
+    }
+}
+
+void UnifiedSearchModel::sync()
+{
+    if (m_resetPending) {
+        doReset();
     }
 }
 
@@ -62,18 +117,20 @@ void UnifiedSearchModel::doReset()
 {
     m_resetPending = false;
     beginResetModel();
+    m_appCount = m_appModel ? m_appModel->rowCount() : 0;
+    m_runnerCount = m_runnerModel ? m_runnerModel->rowCount() : 0;
     endResetModel();
     Q_EMIT resultCountsChanged();
 }
 
 int UnifiedSearchModel::appResultCount() const
 {
-    return m_appModel ? m_appModel->rowCount() : 0;
+    return m_appCount;
 }
 
 int UnifiedSearchModel::runnerResultCount() const
 {
-    return m_runnerModel ? m_runnerModel->rowCount() : 0;
+    return m_runnerCount;
 }
 
 int UnifiedSearchModel::rowCount(const QModelIndex &parent) const
@@ -124,8 +181,14 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
         case IconRole:
             return srcIdx.data(AppModel::IconRole);
         case SubtextRole: {
-            auto comment = srcIdx.data(AppModel::CommentRole).toString();
-            return comment.isEmpty() ? srcIdx.data(AppModel::GenericNameRole) : comment;
+            const QString name = srcIdx.data(AppModel::NameRole).toString();
+            const QString comment = srcIdx.data(AppModel::CommentRole).toString();
+            QString genericName = srcIdx.data(AppModel::GenericNameRole).toString();
+            if (genericName == name) {
+                genericName.clear(); // says nothing the name does not
+            }
+            const QString &first = m_describeByGenericName ? genericName : comment;
+            return first.isEmpty() ? (m_describeByGenericName ? comment : genericName) : first;
         }
         case CategoryRole:
             // Our app rows share one section. A non-empty sentinel (QML labels it
@@ -168,7 +231,7 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
                 return QString();
             }
             const QVariant urls = srcIdx.data(m_runnerUrlsRole);
-            return role == StorageIdRole ? PluginHelpers::runnerStorageId(urls) : PluginHelpers::desktopPathFromRunnerUrls(urls);
+            return role == StorageIdRole ? RunnerResults::runnerStorageId(urls) : RunnerResults::desktopPathFromRunnerUrls(urls);
         }
         case IsNewRole:
         case IsHiddenRole:
@@ -229,8 +292,8 @@ QVariantList UnifiedSearchModel::runnerActions(int row) const
     const auto rawList = rawRunnerActions(row);
     QVariantList result;
     result.reserve(rawList.size());
-    for (const auto &item : rawList) {
-        const auto action = item.value<KRunner::Action>();
+    for (int index = 0; index < rawList.size(); ++index) {
+        const auto action = rawList.at(index).value<KRunner::Action>();
         if (action.id().isEmpty() && action.text().isEmpty()) {
             continue;
         }
@@ -238,6 +301,9 @@ QVariantList UnifiedSearchModel::runnerActions(int row) const
         map[QStringLiteral("id")] = action.id();
         map[QStringLiteral("icon")] = action.iconSource();
         map[QStringLiteral("text")] = action.text();
+        // KRunner's own index, which runAction() takes: empty actions are
+        // skipped here, so the position in this list is not it.
+        map[QStringLiteral("index")] = index;
         result.append(map);
     }
     return result;

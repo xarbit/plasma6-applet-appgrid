@@ -11,13 +11,13 @@
 import QtQuick
 import QtTest
 
+import "../../package/contents/ui/controllers"
+
 TestCase {
     id: testCase
     name: "LaunchCoordinator"
     when: windowShown
 
-    property var notified: []
-    property var launchedIdx: []
     property var launchedSids: []
     property var hiddenSids: []
     // searchModel.get() result + bridge return values, set per test.
@@ -26,16 +26,14 @@ TestCase {
     property bool nextRunResult: false
 
     function _reset() {
-        notified = []; launchedIdx = []; launchedSids = []; hiddenSids = []
+        launchedSids = []; hiddenSids = []
         nextItem = null; nextSubst = ""; nextRunResult = false
-        closeSpy.clear(); substSpy.clear(); confirmSpy.clear()
+        closeSpy.clear(); launchCloseSpy.clear(); substSpy.clear(); confirmSpy.clear()
     }
 
     QtObject {
         id: appsModelStub
         function get(i) { return ({ storageId: "sid-" + i }) }
-        function launch(i) { testCase.launchedIdx.push(i) }
-        function launchByStorageId(sid) { testCase.launchedSids.push(sid) }
         function hideByStorageId(sid) { testCase.hiddenSids.push(sid) }
     }
     QtObject {
@@ -44,9 +42,13 @@ TestCase {
     }
     QtObject {
         id: bridgeStub
-        function notifyAppLaunched(sid) { testCase.notified.push(sid) }
-        function runnerSubstitutionText(i) { return testCase.nextSubst }
-        function runRunnerResult(i) { return testCase.nextRunResult }
+        readonly property var launchService: ({
+            launch: function(sid) { testCase.launchedSids.push(sid); return sid !== "gone" }
+        })
+        readonly property var runner: ({
+            substitutionText: function(i) { return testCase.nextSubst },
+            run: function(i) { return testCase.nextRunResult }
+        })
     }
 
     LaunchCoordinator {
@@ -57,16 +59,19 @@ TestCase {
     }
 
     SignalSpy { id: closeSpy; target: coord; signalName: "closeRequested" }
+    // App launches close through launchCloseRequested, so the standalone window
+    // can hold focus until the launched app raises itself (#237).
+    SignalSpy { id: launchCloseSpy; target: coord; signalName: "launchCloseRequested" }
     SignalSpy { id: substSpy; target: coord; signalName: "substitutionRequested" }
     SignalSpy { id: confirmSpy; target: coord; signalName: "bulkLaunchConfirmRequested" }
 
-    // launchApp: broadcast the sid, launch by index, request close.
+    // launchApp: launch the row's storageId through the service, request close.
     function test_launchApp() {
         _reset()
         coord.launchApp(3)
-        compare(notified.join(","), "sid-3", "notified the storageId")
-        compare(launchedIdx.join(","), "3", "launched by index")
-        compare(closeSpy.count, 1, "closed once")
+        compare(launchedSids.join(","), "sid-3", "launched the storageId")
+        compare(launchCloseSpy.count, 1, "closed once, as a launch")
+        compare(closeSpy.count, 0, "not through the plain close")
     }
 
     // launchApp guards against a negative index (keyboard Enter with no
@@ -74,27 +79,46 @@ TestCase {
     function test_launchAppIgnoresNegativeIndex() {
         _reset()
         coord.launchApp(-1)
-        compare(notified.length, 0)
-        compare(launchedIdx.length, 0)
+        compare(launchedSids.length, 0)
         compare(closeSpy.count, 0)
+        compare(launchCloseSpy.count, 0)
     }
 
-    // launchAppByStorageId: broadcast + launch by sid, then close.
+    // launchAppByStorageId: launch by sid, then close.
     function test_launchAppByStorageId() {
         _reset()
         coord.launchAppByStorageId("alpha")
-        compare(notified.join(","), "alpha")
         compare(launchedSids.join(","), "alpha")
-        compare(closeSpy.count, 1)
+        compare(launchCloseSpy.count, 1)
+        compare(closeSpy.count, 0)
     }
 
-    // A search result of type "app" routes to the index launch path.
+    // An id that resolves to nothing (app removed) keeps the launcher open.
+    function test_aLaunchOfNothingDoesNotClose() {
+        _reset()
+        coord.launchAppByStorageId("gone")
+        compare(launchedSids.join(","), "gone")
+        compare(launchCloseSpy.count, 0)
+    }
+
+    // A runner row that is an installed app launches as the app - recorded
+    // like one - not through the runner (B2-DS).
+    function test_aRunnerAppRowLaunchesAsTheApp() {
+        _reset()
+        testCase.nextItem = ({ resultType: "runner", sourceIndex: 2, storageId: "org.kde.kate.desktop" })
+        coord.launchSearchResult(0)
+        compare(launchedSids.join(","), "org.kde.kate.desktop")
+        compare(launchCloseSpy.count, 1)
+    }
+
+    // A search result of type "app" launches the app at its source row.
     function test_launchSearchResultApp() {
         _reset()
         testCase.nextItem = ({ resultType: "app", sourceIndex: 5 })
         coord.launchSearchResult(0)
-        compare(launchedIdx.join(","), "5", "launched the app's source index")
-        compare(closeSpy.count, 1)
+        compare(launchedSids.join(","), "sid-5", "launched the app's storageId")
+        compare(launchCloseSpy.count, 1)
+        compare(closeSpy.count, 0)
     }
 
     // A runner result with a substitution (calculator) pastes back into the
@@ -107,7 +131,7 @@ TestCase {
         compare(substSpy.count, 1, "substitution emitted")
         compare(substSpy.signalArguments[0][0], "1234", "with the substitution text")
         compare(closeSpy.count, 0, "did not close")
-        compare(launchedIdx.length, 0)
+        compare(launchedSids.length, 0)
     }
 
     // A runner result that runs (no substitution) closes the launcher.
@@ -118,16 +142,17 @@ TestCase {
         testCase.nextRunResult = true
         coord.launchSearchResult(0)
         compare(closeSpy.count, 1, "closed after the runner ran")
+        compare(launchCloseSpy.count, 0, "a runner is not an app launch")
     }
 
     // Below the confirm threshold (4), requestBulkLaunch fires immediately:
-    // one broadcast + one launch per sid, one close.
+    // one launch per sid, one close.
     function test_requestBulkLaunchBelowThreshold() {
         _reset()
         coord.requestBulkLaunch(["a", "b", "c"])
-        compare(notified.join(","), "a,b,c")
         compare(launchedSids.join(","), "a,b,c")
-        compare(closeSpy.count, 1, "closed once for the whole batch")
+        compare(launchCloseSpy.count, 1, "closed once for the whole batch")
+        compare(closeSpy.count, 0)
         compare(confirmSpy.count, 0, "no confirm prompt below threshold")
     }
 
@@ -137,6 +162,9 @@ TestCase {
         _reset()
         coord.requestBulkLaunch(["a", "b", "c", "d"]) // 4 == threshold
         compare(confirmSpy.count, 1, "confirm requested")
+        compare(confirmSpy.signalArguments[0][1], false, "a selection")
+        coord.requestBulkLaunch(["a", "b", "c", "d"], true)
+        compare(confirmSpy.signalArguments[1][1], true, "a folder's apps")
         compare(launchedSids.length, 0, "nothing launched yet")
         compare(closeSpy.count, 0)
     }

@@ -4,8 +4,10 @@ on:
   push:
     tags: ["v*"]
 
+# Read by default; only the job that creates the release writes (review
+# 2026-12-13, G13-DS, G3-MI).
 permissions:
-  contents: write
+  contents: read
 
 env:
   BUILD_TYPE: Release
@@ -28,7 +30,7 @@ jobs:
       pkg_version: ${{ steps.version.outputs.pkg_version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Determine version
         id: version
@@ -60,7 +62,7 @@ jobs:
             plasma-workspace appstream-qt
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Mark workspace as safe (container uid mismatch)
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -86,7 +88,12 @@ jobs:
       channel: ${{ contains(needs.version.outputs.version, '-') && 'rc' || 'stable' }}
       version: ${{ needs.version.outputs.version }}
       pkg_version: ${{ needs.version.outputs.pkg_version }}
-    secrets: inherit
+    # Only the secrets the publish jobs use, not every one of the repository
+    # (review 2026-12-13, G13-DS).
+    secrets:
+      COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+      LAUNCHPAD_GPG_KEY: ${{ secrets.LAUNCHPAD_GPG_KEY }}
+      AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
 
   universal:
     name: Universal package (${{ matrix.arch }})
@@ -107,52 +114,22 @@ jobs:
       APP_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Build and package
-        # Fedora 42 = oldest mainstream stable shipping Plasma libs at
-        # SONAME 7 (KDE bumped from 6 around Plasma 6.4). Built here so the
-        # tarball loads on KDE Linux / Kinoite / Bazzite / Aurora / Kalpa /
-        # SteamOS / Arch / Tumbleweed. Excludes Plasma <= 6.3 users.
+        # One recipe for CI and release: packaging/universal/ci-build.sh
+        # (Fedora 44 - the oldest Qt Plasma 6.8 allows; see the script).
         run: |
           docker run --rm --platform ${{ matrix.platform }} \
             -v ${{ github.workspace }}:/workspace \
             -e APP_VERSION="${APP_VERSION}" \
             -e BUILD_TYPE="${BUILD_TYPE}" \
             -e ARCH="${{ matrix.arch }}" \
-            fedora:42 bash -c '
-              set -e
-              dnf clean all
-              dnf makecache --refresh
-              dnf install -y \
-                cmake extra-cmake-modules gcc-c++ make \
-                qt6-qtbase-devel qt6-qtdeclarative-devel \
-                libplasma-devel kf6-kpackage-devel kf6-kio-devel \
-                kf6-kconfig-devel kf6-kservice-devel kf6-ki18n-devel kf6-kcoreaddons-devel \
-                kf6-kiconthemes-devel kf6-ksvg-devel \
-                kf6-kwindowsystem-devel kf6-kglobalaccel-devel kf6-krunner-devel layer-shell-qt-devel \
-                plasma-activities-devel plasma-activities-stats-devel \
-                plasma-workspace-devel \
-                appstream-qt-devel \
-                gettext
-              test -f /usr/lib64/cmake/Qt6/Qt6Config.cmake \
-                || { echo "ERROR: qt6-qtbase-devel install incomplete"; rpm -V qt6-qtbase-devel; exit 1; }
-              cd /workspace
-              # Pin plugin path + explicit Qt6_DIR (see build.yml note).
-              cmake -B build -DCMAKE_BUILD_TYPE=$BUILD_TYPE \
-                  -DAPPGRID_UNIVERSAL_BUILD=ON \
-                  -DQt6_DIR=/usr/lib64/cmake/Qt6 \
-                  -DCMAKE_PREFIX_PATH=/usr/lib64/cmake \
-                  -DKDE_INSTALL_QTPLUGINDIR=lib/qt6/plugins \
-                  -DAPPGRID_VERSION_OVERRIDE="$APP_VERSION"
-              cmake --build build -j$(nproc)
-              mkdir -p out
-              bash packaging/universal/build-package.sh \
-                "$APP_VERSION" "$ARCH" build out
-            '
+            -e SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
+            fedora:44 bash /workspace/packaging/universal/ci-build.sh
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: universal-package-${{ matrix.arch }}
           path: out/*
@@ -161,9 +138,11 @@ jobs:
     name: Create Release
     needs: [version, universal]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           path: artifacts
           merge-multiple: true
@@ -172,7 +151,7 @@ jobs:
         run: find artifacts -type f | sort
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           generate_release_notes: true
           # Mark as pre-release when the tag is an rc / beta / alpha. The

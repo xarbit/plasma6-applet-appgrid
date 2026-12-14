@@ -11,152 +11,44 @@
 */
 
 #include "appgridconfig.h"
-#include "appgridconstants.h"
+
+#include "appgrid_debug.h"
 #include "appgridcontroller.h"
 #include "appgridstandalone.h"
+#include "configautosave.h"
+#include "qmltypes.h"
+#include "residentquitguard.h"
+#include "settingswindow.h"
+#include "sharedsettings.h"
+#include "standaloneoptions.h"
+#include "windowconfigurator.h"
 
 #include <KAboutData>
-#include <KConfigSkeleton>
-#include <KLocalizedContext>
+#include <KLocalizedQmlContext>
 #include <KLocalizedString>
-#include <PlasmaQuick/SharedQmlEngine>
+#include <KSignalHandler>
+#include <PlasmaQuick/PlasmaQuick>
 
 #include <QApplication>
-#include <QEvent>
+#include <QCommandLineParser>
 #include <QEventLoop>
 #include <QIcon>
-#include <QMetaMethod>
-#include <QMetaProperty>
-#include <QQmlApplicationEngine>
-#include <QQmlContext>
+#include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickWindow>
 #include <QThread>
 #include <QTimer>
 
-namespace
-{
-/**
- * Keeps the daemon resident like KRunner. When the launcher's layer-shell window
- * hides as the last window, the Wayland platform posts a QEvent::Quit to
- * terminate the app — a path setQuitOnLastWindowClosed(false) does not cover, so
- * the daemon would die and the next launch would cold-start. This filter
- * swallows that stray Quit; only the explicit D-Bus Quit (an upgrade asking us
- * to step aside) sets @c allowQuit and lets the process exit.
- */
-class ResidentQuitGuard : public QObject
-{
-public:
-    bool allowQuit = false;
+#include <csignal>
 
-    // QObject::eventFilter is public; keep the same visibility so the override
-    // doesn't narrow it (clang-tidy misc-override-with-different-visibility).
-    bool eventFilter(QObject *watched, QEvent *event) override
-    {
-        if (event->type() == QEvent::Quit && !allowQuit) {
-            return true;
-        }
-        return QObject::eventFilter(watched, event);
-    }
-};
-
-/**
- * The daemon's settings window. It runs in its OWN QQmlApplicationEngine using
- * the desktop colour platform (unlike the launcher's Plasma theme), created on
- * first show() and destroyed the moment it closes — never left hidden, because a
- * lingering qqc2-desktop-style window crashes when a later launcher hide
- * re-lays-out its stale style items. Recreated fresh on the next open
- * (ConfigWindow re-syncs from live on show), so nothing is lost.
- */
-class SettingsWindow
-{
-public:
-    SettingsWindow(AppGridConfig *config, AppGridConfig *buffer, AppGridController *controller)
-        : m_config(config)
-        , m_buffer(buffer)
-        , m_controller(controller)
-    {
-    }
-
-    ~SettingsWindow()
-    {
-        // Declared after the QApplication in main(), so destroyed before it while
-        // the QQC2 style is still alive — a clean window teardown. Null first: the
-        // delete hides the window, re-entering destroy() via visibleChanged.
-        QQmlApplicationEngine *engine = m_engine;
-        m_engine = nullptr;
-        delete engine;
-    }
-
-    SettingsWindow(const SettingsWindow &) = delete;
-    SettingsWindow &operator=(const SettingsWindow &) = delete;
-
-    void show()
-    {
-        if (!m_engine) {
-            load();
-        }
-        if (QQuickWindow *w = window()) {
-            w->show();
-            w->raise();
-            w->requestActivate();
-        }
-    }
-
-private:
-    [[nodiscard]] QQuickWindow *window() const
-    {
-        if (!m_engine) {
-            return nullptr;
-        }
-        const QList<QObject *> roots = m_engine->rootObjects();
-        return roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(roots.first());
-    }
-
-    void load()
-    {
-        m_engine = new QQmlApplicationEngine;
-        m_engine->rootContext()->setContextObject(new KLocalizedContext(m_engine));
-        // Fail-loud contract: ConfigWindow.qml declares these `required`, so a
-        // missing injection errors at load instead of silently undefined (#6).
-        m_engine->setInitialProperties({
-            {QStringLiteral("appGridConfig"), QVariant::fromValue(m_config)},
-            {QStringLiteral("appGridConfigBuffer"), QVariant::fromValue(m_buffer)},
-            {QStringLiteral("appGridController"), QVariant::fromValue(m_controller)},
-            {QStringLiteral("aboutData"), QVariant::fromValue(KAboutData::applicationData())},
-        });
-        m_engine->load(QUrl(QStringLiteral("qrc:/qt/qml/appgrid/ConfigWindow.qml")));
-        if (const QQuickWindow *w = window()) {
-            QObject::connect(w, &QWindow::visibleChanged, m_engine, [this](bool visible) {
-                if (!visible) {
-                    destroy();
-                }
-            });
-        }
-    }
-
-    void destroy()
-    {
-        if (!m_engine) {
-            return;
-        }
-        m_engine->deleteLater();
-        m_engine = nullptr;
-    }
-
-    AppGridConfig *const m_config;
-    AppGridConfig *const m_buffer;
-    AppGridController *const m_controller;
-    QQmlApplicationEngine *m_engine = nullptr;
-};
-}
+#include <memory>
 
 int main(int argc, char *argv[])
 {
     // Match KRunner exactly: it forces no QtQuick style, no platform theme and
     // no palette. In a KDE session (XDG_CURRENT_DESKTOP=KDE) Qt auto-loads the
     // KDE platform theme and the org.kde.desktop Controls style, and the Plasma
-    // theme + colours come from PlasmaWindow + SharedQmlEngine. Forcing any of
+    // theme + colours come from PlasmaWindow + the engine setup below. Forcing any of
     // those here only fights that setup. QApplication (not QGui) so the KDE
     // platform style/palette apply.
     // Use the fractional device-pixel ratio as-is, the same as plasmashell and
@@ -203,37 +95,25 @@ int main(int argc, char *argv[])
     ResidentQuitGuard quitGuard;
     app.installEventFilter(&quitGuard);
 
-    const QStringList appArgs = app.arguments();
-    // --daemon: started by D-Bus/systemd activation, not an explicit user trigger.
-    // Stay hidden and let the activating method call (queued by D-Bus until the
-    // service name is up) drive the window — instead of auto-showing on start.
-    const bool daemonMode = appArgs.contains(AppGrid::Standalone::FlagDaemon);
-    // --configure: open the settings window straight away and skip auto-showing
-    // the launcher (the plasmoid's "Configure Launcher…" when we were not yet
-    // running). The launcher window is still created, ready for a later toggle.
-    const bool openConfigOnStart = appArgs.contains(AppGrid::Standalone::FlagConfigure);
-    // --compact: open collapsed to the search bar (the secondary "Open in Compact
-    // Mode" shortcut fired while we were not yet running).
-    const bool startCompact = appArgs.contains(AppGrid::Standalone::FlagCompact);
-    // --replace: take over from a running (stale) daemon the plasmoid is quitting
-    // after an upgrade — poll for the bus name to free instead of forwarding to it.
-    const bool replaceRunning = appArgs.contains(AppGrid::Standalone::FlagReplace);
-    // --plasmoid-id=<id>: the center plasmoid that opened the settings, so the
-    // daemon edits that instance's panel button. Empty when launched directly
-    // (terminal / autostart), which clears any button-edit binding.
-    QString plasmoidId;
-    for (const QString &arg : appArgs) {
-        if (arg.startsWith(AppGrid::Standalone::FlagPlasmoidId)) {
-            plasmoidId = arg.mid(AppGrid::Standalone::FlagPlasmoidId.size());
-            break;
-        }
-    }
+    // --help, --version and an unknown option end here, before any D-Bus
+    // traffic: "appgrid --help" toggled the launcher (review 2026-12-13,
+    // D10-DS).
+    QCommandLineParser parser;
+    about.setupCommandLine(&parser);
+    parser.addOptions(StandaloneOptions::commandLineOptions());
+    parser.process(app);
+    about.processCommandLine(&parser);
+    const StandaloneOptions options = StandaloneOptions::fromParser(parser);
+    const QString &plasmoidId = options.plasmoidId;
 
     // Single instance: a second launch toggles the running window and exits, so
     // the binary behaves like KRunner (one daemon, toggled on demand).
     AppGridStandalone standalone;
+    // D-Bus activation delivers the activating call as soon as the name is
+    // ours, while the QML that acts on it is built further down: keep it.
+    standalone.holdRequests();
     if (!standalone.registerService()) {
-        if (replaceRunning) {
+        if (options.replace) {
             // The old daemon was just asked to Quit; wait for it to release the
             // name (it exits in its own process), then register as the new owner.
             constexpr int kReplaceRetries = 40;
@@ -252,40 +132,61 @@ int main(int argc, char *argv[])
             // shortcut re-launches `appgrid --compact`), else a plain toggle. The
             // origin plasmoid id (empty for a terminal / shortcut launch) rides
             // along so the binding clears or retargets to match.
-            if (openConfigOnStart) {
+            switch (options.forwardToRunningInstance()) {
+            case StandaloneOptions::Forward::Nothing:
+                break;
+            case StandaloneOptions::Forward::Configure:
                 AppGridStandalone::callConfigureOnRunningInstance(plasmoidId);
-            } else if (startCompact) {
+                break;
+            case StandaloneOptions::Forward::ToggleCompact:
                 AppGridStandalone::callToggleCompactOnRunningInstance(plasmoidId);
-            } else {
+                break;
+            case StandaloneOptions::Forward::Toggle:
                 AppGridStandalone::callToggleOnRunningInstance(plasmoidId);
+                break;
             }
             return 0;
         }
     }
-    // The only sanctioned exit: an upgrade's D-Bus Quit. Lift the guard, then quit.
-    QObject::connect(&standalone, &AppGridStandalone::quitRequested, &app, [&app, &quitGuard]() {
+    // The sanctioned exits: an upgrade's D-Bus Quit, and SIGTERM (systemd at
+    // logout, the unit stopping) or SIGINT (a terminal). Lift the guard, then
+    // quit through the event loop, so aboutToQuit and the destructors flush
+    // the settings and launch state a debounce still holds (review
+    // 2026-12-13, D5-GLM): a signal's default action dropped them.
+    const auto quitCleanly = [&app, &quitGuard]() {
         quitGuard.allowQuit = true;
         app.quit();
-    });
+    };
+    QObject::connect(&standalone, &AppGridStandalone::quitRequested, &app, quitCleanly);
+    KSignalHandler::self()->watchSignal(SIGTERM);
+    KSignalHandler::self()->watchSignal(SIGINT);
+    QObject::connect(KSignalHandler::self(), &KSignalHandler::signalReceived, &app, quitCleanly);
 
-    // Alpha buffer is required for the transparent overlay + blur region. The
-    // controller also sets this, but do it here too in case any QML window is
-    // created before the controller's constructor runs.
+    // Alpha buffer is required for the transparent overlay + blur region, set
+    // before any window exists. Only here: the controller is also built inside
+    // plasmashell (the panel widget), where this process-wide default would
+    // change every other widget's windows (review 2026-12-13, D3-DS).
     QQuickWindow::setDefaultAlphaBuffer(true);
 
     AppGridController controller;
-    // A scope KWin does NOT special-case → scopeToType() falls through to
-    // WindowType::Normal, so the window open/close effect animates it. (The
-    // plasmoid keeps the "appgrid"/"utility"-style overlay scope.)
-    controller.setLayerScope(QStringLiteral("appgrid-standalone"));
+    // The shared QML names the C++ enums; register them before it loads.
+    AppGridQml::registerTypes();
+    // The launcher window's layer-shell setup and placement. A scope KWin does
+    // NOT special-case → scopeToType() falls through to WindowType::Normal, so
+    // the window open/close effect animates it.
+    WindowConfigurator windowConfigurator(QStringLiteral("appgrid-standalone"));
 
     // The plasmoid that opened this launcher session owns it: its Toggle/Configure
     // carry its id, so the settings window edits that instance's panel button.
     // Empty (terminal/autostart) → no owner, no button rows. Seed it from this
     // launch and update it whenever a (different) plasmoid toggles/configures us.
-    controller.setButtonTargetId(plasmoidId);
-    const auto setOwner = [&controller](const QString &id) {
-        controller.setButtonTargetId(id);
+    controller.plasmoidClient()->setButtonTargetId(plasmoidId);
+    windowConfigurator.setOriginPlasmoid(plasmoidId);
+    // The same owner places the window: "open on the panel's screen" means the
+    // screen of the panel whose icon was clicked.
+    const auto setOwner = [&controller, &windowConfigurator](const QString &id) {
+        controller.plasmoidClient()->setButtonTargetId(id);
+        windowConfigurator.setOriginPlasmoid(id);
     };
     QObject::connect(&standalone, &AppGridStandalone::toggleRequested, &controller, setOwner);
     QObject::connect(&standalone, &AppGridStandalone::toggleCompactRequested, &controller, setOwner);
@@ -299,81 +200,49 @@ int main(int argc, char *argv[])
     // open/Reset, and compares the two for its dirty state.
     AppGridConfig configBuffer;
 
-    // KConfigXT setters mutate in-memory items but don't persist. The launcher
-    // writes settings live (hide an app, favourite toggles, recents, launch
-    // counts), so flush them to the file with a debounced save plus a final one
-    // at quit.
-    //
-    // The save trigger is every property's NOTIFY signal, NOT the skeleton's
-    // configChanged(): the generated setters emit their per-property *Changed()
-    // signal on set, but configChanged() only fires around save() itself — so a
-    // configChanged()-driven timer would never start from a live write and the
-    // change would be lost on a hard kill. Connecting each NOTIFY covers every
-    // writable key and stays correct as the schema grows.
-    // Debounce window for coalescing bursts of live config writes into one save.
-    constexpr int kConfigSaveDebounceMs = 500;
-    auto *saveTimer = new QTimer(&app);
-    saveTimer->setSingleShot(true);
-    saveTimer->setInterval(kConfigSaveDebounceMs);
-    QObject::connect(saveTimer, &QTimer::timeout, &config, [&config]() {
-        config.save();
-    });
-    const QMetaObject *configMeta = config.metaObject();
-    const QMetaMethod startTimer = saveTimer->metaObject()->method(saveTimer->metaObject()->indexOfMethod("start()"));
-    for (int i = configMeta->propertyOffset(); i < configMeta->propertyCount(); ++i) {
-        const QMetaProperty prop = configMeta->property(i);
-        if (prop.hasNotifySignal()) {
-            QObject::connect(&config, prop.notifySignal(), saveTimer, startTimer);
-        }
-    }
-    QObject::connect(&app, &QGuiApplication::aboutToQuit, &config, [&config]() {
-        config.save();
+    // The launcher changes settings live; keep the file in step.
+    const QTimer *pendingSave = ConfigAutosave::install(&config);
+    // And follow the file when another process writes it (the panel applet's
+    // 1.9 hand-over, a hand edit), except while a save of ours is pending.
+    SharedSettings::follow(&config, &app, [pendingSave]() {
+        return !pendingSave->isActive();
     });
 
-    // The app model defers its .desktop scan to the first event-loop pass (so it
-    // never blocks plasmashell at startup). The plasmoid is created long before
-    // its window opens, so the scan is always done by then; the standalone loads
-    // its QML immediately, so pump the loop here to let the scan finish first —
-    // otherwise the window's syncModelFromConfig() runs against an empty model
-    // and the category bar / hidden-apps filter start blank until the next reset.
+    // The app model defers its .desktop scan to the first event-loop pass. The
+    // daemon loads its QML right below, before that pass, so let the loop run
+    // once here (it returns as soon as nothing is pending, the budget is only
+    // the bound): otherwise the window's syncModelFromConfig() runs against an
+    // empty model and the category bar / hidden-apps filter start blank until
+    // the next reset.
     constexpr int kModelScanBudgetMs = 500;
     QCoreApplication::processEvents(QEventLoop::AllEvents, kModelScanBudgetMs);
 
-    // Load the QML through PlasmaQuick::SharedQmlEngine — the same engine
-    // KRunner uses. Unlike a bare QQmlApplicationEngine it wires up everything a
-    // plasmoid normally gets from the shell: the KLocalizedContext for i18n, the
-    // Plasma theme + color scheme, and the Kirigami platform. Without it the
-    // reused plasmoid QML renders unthemed and half-broken. rootContext() is a
-    // child context, so our context properties don't leak into the shared engine.
-    PlasmaQuick::SharedQmlEngine engine;
-    engine.setTranslationDomain(QStringLiteral(APPGRID_APP_ID));
-    engine.setInitializationDelayed(true);
-    // Make Kirigami.Theme source its colours from Plasma::Theme (the active
-    // Plasma Style), so text follows the Plasma desktop theme like the plasmoid
-    // and KRunner — not the kdeglobals colour scheme (which may be a light scheme
-    // and renders dark-on-dark over the dark Plasma background). Kirigami reads
-    // this engine property to choose its colour platform plugin
-    // (PlatformTheme::qmlAttachedProperties → findPlugin), and "Plasma" matches
-    // the KirigamiPlasmaStyle plugin. This is what the Plasma QML stack sets up
-    // for in-shell QML; a standalone binary must set it itself.
-    engine.engine()->setProperty("_kirigamiTheme", QStringLiteral("Plasma"));
+    // Load the QML in Plasma's shared QML engine, the one KRunner uses since
+    // Plasma 6.8. Plasma::setupPlasmaStyle() has already pointed Kirigami.Theme
+    // at the Plasma Style (text follows the Plasma desktop theme, not the
+    // kdeglobals colour scheme) and set the Plasma tooltip style, so the reused
+    // plasmoid QML renders like it does in the shell. Add the localized context
+    // for i18n on top.
+    const std::shared_ptr<QQmlEngine> engine = PlasmaQuick::globalEngine();
+    KLocalization::setupLocalizedContext(engine.get());
     // Inject the C++ dependencies as the entry root's *initial properties* (not
     // loose context properties): Main.qml declares each one `required`, so a
     // forgotten or renamed injection fails loudly at QML load instead of
     // silently resolving to undefined and half-breaking the launcher (#6).
-    const QVariantHash entryProperties{
+    const QVariantMap entryProperties{
         {QStringLiteral("appGridController"), QVariant::fromValue(&controller)},
         {QStringLiteral("appGridConfig"), QVariant::fromValue(&config)},
         {QStringLiteral("appGridStandalone"), QVariant::fromValue(&standalone)},
-        {QStringLiteral("appGridAutoShow"), !daemonMode && !openConfigOnStart},
-        {QStringLiteral("appGridStartCompact"), startCompact},
+        {QStringLiteral("appGridWindow"), QVariant::fromValue(&windowConfigurator)},
+        {QStringLiteral("appGridAutoShow"), !options.daemon && !options.configure},
+        {QStringLiteral("appGridStartCompact"), options.compact},
     };
     // Bundled at this qrc path by qt_add_resources (see CMakeLists). The root is
     // a PlasmaCore.Window (PlasmaWindow) hosting GridPanel as its mainItem.
-    engine.setSource(QUrl(QStringLiteral("qrc:/qt/qml/appgrid/Main.qml")));
-    engine.completeInitialization(entryProperties);
-    if (!engine.rootObject()) {
-        qWarning("AppGrid: failed to load standalone entry QML");
+    QQmlComponent component(engine.get(), QUrl(QStringLiteral("qrc:/qt/qml/appgrid/Main.qml")));
+    const std::unique_ptr<QObject> rootObject(component.createWithInitialProperties(entryProperties));
+    if (!rootObject) {
+        qCWarning(APPGRID) << "failed to load standalone entry QML:" << component.errorString();
         return 1;
     }
 
@@ -384,7 +253,7 @@ int main(int argc, char *argv[])
     // Configure (from a plasmoid's "Configure Launcher", or a terminal --configure)
     // retargets the button-edit owner to that plasmoid (empty clears it).
     QObject::connect(&standalone, &AppGridStandalone::configureRequested, &app, [&](const QString &targetId) {
-        controller.setButtonTargetId(targetId);
+        controller.plasmoidClient()->setButtonTargetId(targetId);
         settings.show();
     });
     // The launcher's own Settings action: open the window keeping the owner set
@@ -392,12 +261,17 @@ int main(int argc, char *argv[])
     QObject::connect(&standalone, &AppGridStandalone::openSettingsRequested, &app, [&settings]() {
         settings.show();
     });
+    // Only now play the calls that arrived while starting: everything that
+    // answers them is connected. Released before these connects, a cold-start
+    // "Configure AppGrid…" (the call that activated the daemon) was emitted
+    // to no one and the settings never opened (review 2026-12-13, D1-DS).
+    standalone.releaseRequests();
 
     // Launched as "appgrid --configure" (plasmoid, daemon not yet running): open
     // the settings window now. The launcher itself stayed hidden (appGridAutoShow).
     // plasmoidId targets that center plasmoid's button (empty for a terminal launch).
-    if (openConfigOnStart) {
-        standalone.Configure(plasmoidId);
+    if (options.configure) {
+        standalone.ConfigureFor(plasmoidId);
     }
 
     return app.exec();

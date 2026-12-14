@@ -3,161 +3,129 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Scrollable grid view that groups applications by category.
-    Each category has a label header, a Flow of app icons, and a separator.
-    Supports keyboard navigation across all categories via a flat index.
+    Each category has a label header and rows of app icons, separated by a
+    divider. The rows come from CategoryRowsModel, so the ListView creates
+    (and reuses) only the rows on screen. Supports keyboard navigation across
+    all categories via a flat index.
 */
+
+pragma ComponentBehavior: Bound
 
 import QtQuick
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
 import "../widgets"
-import "../js/gridnav.js" as GridNav
 import "../js/gridmetrics.js" as GridMetrics
-import "../js/categoryflatten.js" as CategoryFlatten
 import "../js/constants.js" as Const
 
-Flickable {
+ListView {
     id: categoryGrid
+
+    // A list of the categories' apps for a screen reader (Z10-DS).
+    Accessible.role: Accessible.List
+    Accessible.name: i18nd("dev.xarbit.appgrid", "Applications by category")
 
     clip: true
 
     WheelScroller { target: categoryGrid }
 
-    property var appsModel: null
-    property var groupedApps: []
-    property real cellWidth: 100
-    property real cellHeight: 100
-    property real iconSize: Kirigami.Units.iconSizes.huge
-    // Label font scale, following the size preset (Scale.textScale).
-    property real fontScale: 1.0
-    // Icon delegate config, injected from the boundary's ConfigCache.
-    required property int hoverAnimation
-    required property bool shadowEnabled
-    property bool hoverHighlight: true
+    // The panel this grid lives in (GridHost): the models and objects it reads,
+    // and where its launches and menus go.
+    required property GridHost host
+    readonly property var appsModel: categoryGrid.host.appsModel
+    // CategoryRowsModel from the controller: the apps grouped by category, as
+    // rows. null leaves the view empty (e.g. tests without the C++ plugin).
+    property var rowsModel: null
+    // Columns of app cells per row; the cells take the view's width.
+    property int columns: categoryGrid.host.columns
+    readonly property real cellWidth: Math.floor(width / columns)
+    readonly property real cellHeight: GridMetrics.labelledCellHeight(cellStyle.iconSize,
+        Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing, cellStyle.fontScale)
+    // How the cells draw (CellStyle).
+    readonly property CellStyle cellStyle: categoryGrid.host.cellStyle
+    PlasmaComponents.ScrollBar.vertical: OverlayScrollBar { showScrollbars: categoryGrid.cellStyle.showScrollbars }
     property bool showRecents: false
-    property bool showDividers: true
-    property bool showTooltips: true
-    property bool showNewAppBadge: true
-    property Item searchField: null
+    readonly property Item searchField: categoryGrid.host.searchField
     // Shared with AppGridView so drag-out targets work from this view too.
-    property DragSource dragSource: null
+    readonly property DragSource dragSource: categoryGrid.host.dragSource
 
-    signal launched(int proxyIndex)
-    signal recentLaunched(string storageId)
-
-    // Fired when Enter is pressed with more than one item selected —
-    // GridPanel routes through the same threshold + confirm dialog as
-    // the context-menu "Launch" action.
-    signal bulkLaunchRequested(var sids)
-    signal contextMenuRequested(int proxyIndex, string storageId, string desktopFile)
-    signal categoryNavRequested(int direction)
     signal shakeAllIcons()
 
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight
+    model: rowsModel
+    reuseItems: true
     boundsBehavior: Flickable.StopAtBounds
+    maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+    flickDeceleration: Const.FLICK_DECELERATION
     focus: true
+
+    // The model groups only while the view is shown, and lays the rows out
+    // for the column count.
+    Binding {
+        target: categoryGrid.rowsModel
+        property: "active"
+        value: categoryGrid.visible
+        when: categoryGrid.rowsModel !== null
+    }
+    Binding {
+        target: categoryGrid.rowsModel
+        property: "columns"
+        value: categoryGrid.itemsPerRow
+        when: categoryGrid.rowsModel !== null
+    }
 
     // -- Keyboard navigation --
 
-    // Flat list of all apps across categories for index-based navigation, and
-    // the per-section start offsets (prefix sums) for O(1) flat-index lookup
-    // from a section delegate. Both are recomputed once per groupedApps change
-    // (_rebuildFlatApps) rather than re-flattened on every read / re-summed
-    // O(S²) per section delegate.
-    property var flatApps: []
-    property var sectionStartIndices: []
+    // Navigation runs on a flat app index across all categories in order;
+    // the model maps it to an app and a row.
+    readonly property int appCount: rowsModel ? rowsModel.appCount : 0
 
-    function _rebuildFlatApps() {
-        var r = CategoryFlatten.flatten(groupedApps)
-        flatApps = r.flatApps
-        sectionStartIndices = r.sectionStartIndices
-    }
-
-    property int currentIndex: -1
+    property int appIndex: -1
     property int recentIndex: -1
     readonly property int itemsPerRow: GridMetrics.columnsForWidth(width, cellWidth, 1)
-    readonly property int recentCount: showRecents && appsModel ? appsModel.recentApps.length : 0
+    // The recents the cursor and selection reach: what the row shows (#216).
+    readonly property int recentCount: showRecents && headerItem ? (headerItem as RecentAppsHeader).reachableCount : 0
 
     // -- Multi-select --
     // Always active in this view (no favorites/non-favorites split): the
     // user can select any visible app and drag it out, or drag a multi-
-    // selection onto the Favorites tab to batch-add. See AppGridView for
-    // the analogous favorites-aware variant.
-    // SelectionState operates in a unified index space that spans the
-    // recents row (0 .. recentCount-1) and the flat category grid
-    // (recentCount .. end) so Shift+Arrow extends a range across the
-    // boundary just like it does within either section.
-    SelectionState {
-        id: selection
-        sidAt: function(idx) { return categoryGrid._unifiedSidAt(idx) }
-        gridCount: categoryGrid.recentCount + categoryGrid.flatApps.length
+    // selection onto the Favorites tab to batch-add. Spans the recents row
+    // and the flat category grid (see GridSelection).
+    readonly property bool multiSelectActive: appCount > 0
+    GridSelection {
+        id: gridSelection
+        active: categoryGrid.multiSelectActive
+        appsModel: categoryGrid.appsModel
+        recentApps: categoryGrid.host.recentApps
+        recentCount: categoryGrid.recentCount
+        itemCount: categoryGrid.appCount
+        recentIndex: categoryGrid.recentIndex
+        currentIndex: categoryGrid.appIndex
+        gridSidAt: function(index) { return categoryGrid.rowsModel ? categoryGrid.rowsModel.storageIdAt(index) : "" }
     }
-    readonly property int virtualIndex:
-        recentIndex >= 0 ? recentIndex
-        : currentIndex >= 0 ? recentCount + currentIndex
-        : -1
+    readonly property alias selection: gridSelection
 
-    function _unifiedSidAt(virtualIdx) {
-        if (virtualIdx < 0) return ""
-        if (virtualIdx < recentCount)
-            return appsModel ? (appsModel.recentApps[virtualIdx] || "") : ""
-        const gridIdx = virtualIdx - recentCount
-        if (gridIdx >= flatApps.length) return ""
-        return flatApps[gridIdx].storageId || ""
-    }
-    readonly property bool multiSelectActive: flatApps.length > 0
-
-    property alias selectedSids: selection.selectionSids
-    property alias selectionAnchor: selection.anchor
-    readonly property alias selectionCount: selection.selectionCount
-
-    function selectionContainsSid(sid) { return selection.contains(sid) }
-    function selectedSidList() { return selection.sidList() }
-
-    // Public accessors take a flat-grid index; selection runs in the
-    // unified (recents + grid) space, so translate at the boundary.
-    function toggleSelectionAt(gridIdx) {
-        if (multiSelectActive) selection.toggleAt(recentCount + gridIdx)
-    }
-    function toggleSelectionBySid(sid) {
-        if (multiSelectActive) selection.toggleSid(sid, -1)
-    }
-    function rangeSelectTo(gridIdx) {
-        if (multiSelectActive) selection.rangeTo(recentCount + gridIdx)
-    }
-    function applyClickModifiers(mouse, gridIdx) {
-        return multiSelectActive
-            ? selection.applyModClick(mouse, recentCount + gridIdx) : false
-    }
-    // Recents already sit at virtual indices 0 .. recentCount-1, no offset.
-    function applyRecentClickModifiers(mouse, recentIdx) {
-        return multiSelectActive
-            ? selection.applyModClick(mouse, recentIdx) : false
-    }
-    function selectAllVisible() {
-        if (multiSelectActive) selection.selectAll(virtualIndex)
-    }
-    function clearSelection() { selection.clear() }
     // Reset to a clean, unselected, scrolled-to-top state. Used after
     // search/filter changes and before re-showing the panel.
     function resetView() {
-        contentY = 0
-        clearSelection()
-        currentIndex = -1
+        positionViewAtBeginning()
+        selection.clear()
+        appIndex = -1
         recentIndex = -1
     }
-    function selectedDesktopFileUrls() { return selection.desktopFileUrls(appsModel) }
-    function selectedIconNames() { return selection.iconNames(appsModel) }
+    // At the top, the list stays there when the recents row above it comes
+    // or goes (a cold start fills it after the first layout).
+    StayAtTop {
+        view: categoryGrid
+    }
 
     // Clear selection whenever the grouped model is rebuilt (search, category
     // pick) so the user doesn't carry ghost selections across filter changes.
-    onGroupedAppsChanged: {
-        _rebuildFlatApps()
-        clearSelection()
+    Connections {
+        target: categoryGrid.rowsModel
+        function onSectionsChanged() { categoryGrid.selection.clear() }
     }
-    Component.onCompleted: _rebuildFlatApps()
 
     // Bumped on newAppsChanged so each cell's isNew binding re-evaluates
     // without a Connections object per delegate.
@@ -167,150 +135,99 @@ Flickable {
         function onNewAppsChanged() { categoryGrid._newAppsRevision++ }
     }
 
-    function _arrowMoveWithSelection(event, moveFn) {
-        GridNav.arrowMoveWithSelection(selection, multiSelectActive,
-                                        event, moveFn,
-                                        function() { return virtualIndex })
-    }
-
     Shortcut {
         sequence: StandardKey.SelectAll
         enabled: categoryGrid.multiSelectActive && categoryGrid.activeFocus
-                 && categoryGrid.flatApps.length > 0
-        onActivated: categoryGrid.selectAllVisible()
+                 && categoryGrid.appCount > 0
+        onActivated: categoryGrid.selection.selectAllVisible()
     }
 
     function selectFirst() {
         if (showRecents && recentCount > 0) {
             recentIndex = 0
-            currentIndex = -1
+            appIndex = -1
         } else {
-            currentIndex = flatApps.length > 0 ? 0 : -1
+            appIndex = appCount > 0 ? 0 : -1
             recentIndex = -1
         }
-        contentY = 0
+        positionViewAtBeginning()
     }
 
     function ensureVisible() {
-        // Resolve the current flat index to its section via the prefix sums,
-        // then scroll the live section delegate into view.
-        if (currentIndex < 0) return
-        var i = CategoryFlatten.sectionForFlatIndex(currentIndex, sectionStartIndices)
-        if (i < 0) return
-        var section = sectionRepeater.itemAt(i)
-        if (!section) return
-        var localIdx = currentIndex - sectionStartIndices[i]
-        var row = Math.floor(localIdx / itemsPerRow)
-        var itemY = section.y + section.children[0].height + row * cellHeight
-        if (itemY < contentY)
-            contentY = itemY
-        else if (itemY + cellHeight > contentY + height)
-            contentY = itemY + cellHeight - height
+        if (appIndex < 0 || !rowsModel) return
+        var row = rowsModel.rowForFlatIndex(appIndex)
+        if (row >= 0)
+            positionViewAtIndex(row, ListView.Contain)
     }
 
-    // Direction movers — encode the cursor-transition rules between
-    // the recents row and the flat category grid. Wrapped by the
-    // shift-extender so Shift+Arrow at a recents/grid boundary extends
-    // the selection through the destination cell.
-    function _moveLeft() {
-        if (recentIndex > 0) recentIndex--
-        else if (recentIndex < 0 && currentIndex > 0) {
-            currentIndex--
-            ensureVisible()
-        }
+    // The category bar picked @p name: scroll to its section, or back to the
+    // top for All ("").
+    function showCategory(name) {
+        if (name !== "")
+            Qt.callLater(function() { categoryGrid.scrollToCategory(name) })
+        else
+            resetView()
     }
-    function _moveRight() {
-        if (recentIndex >= 0 && recentIndex < recentCount - 1) recentIndex++
-        else if (recentIndex < 0 && currentIndex < flatApps.length - 1) {
-            currentIndex++
+
+    // Enter the grid from the search field (Down / Tab): focus it, keeping
+    // the cursor where it was if it has one.
+    function enterFromSearch() {
+        forceActiveFocus()
+        if (appIndex < 0)
+            selectFirst()
+        else
             ensureVisible()
-        }
     }
-    function _moveUp() {
-        if (recentIndex >= 0) {
-            recentIndex -= itemsPerRow
-        } else if (currentIndex >= itemsPerRow) {
-            currentIndex -= itemsPerRow
-            ensureVisible()
-        } else if (currentIndex >= 0 && showRecents && recentCount > 0) {
-            recentIndex = GridNav.recentsLandingFromGrid(currentIndex, recentCount, itemsPerRow)
-            currentIndex = -1
-            contentY = 0
-        }
-    }
-    function _moveDown() {
-        if (recentIndex >= 0) {
-            var newIdx = recentIndex + itemsPerRow
-            if (newIdx < recentCount) {
-                recentIndex = newIdx
-            } else {
-                currentIndex = GridNav.gridLandingFromRecents(recentIndex, itemsPerRow, flatApps.length)
-                recentIndex = -1
-                ensureVisible()
-            }
-        } else if (currentIndex + itemsPerRow < flatApps.length) {
-            currentIndex += itemsPerRow
-            ensureVisible()
-        }
-    }
+
     function _exitToSearchField() {
         recentIndex = -1
-        currentIndex = -1
+        appIndex = -1
         if (searchField) searchField.forceActiveFocus()
     }
 
     GridKeyboardNav {
         id: keyNav
         searchField: categoryGrid.searchField
-        onCategoryNavRequested: direction => categoryGrid.categoryNavRequested(direction)
-    }
-    Keys.onLeftPressed: function(event) {
-        if (keyNav.handleAltArrow(event, -1)) return
-        _arrowMoveWithSelection(event, _moveLeft)
-    }
-    Keys.onRightPressed: function(event) {
-        if (keyNav.handleAltArrow(event, 1)) return
-        _arrowMoveWithSelection(event, _moveRight)
-    }
-    Keys.onUpPressed: function(event) {
-        // Leaving the grid is a focus transfer, not a cursor move, so it
-        // bypasses the shift-extender. Top row of recents exits straight
-        // to the search field; first row of the category grid exits when
-        // recents is hidden.
-        const exitingRecentsTop = recentIndex >= 0 && recentIndex < itemsPerRow
-        const exitingGridTopWithoutRecents =
-            recentIndex < 0 && currentIndex >= 0
-            && currentIndex < itemsPerRow
-            && (!showRecents || recentCount === 0)
-        if (exitingRecentsTop || exitingGridTopWithoutRecents) {
-            _exitToSearchField()
-            return
+        recentIndex: categoryGrid.recentIndex
+        gridIndex: categoryGrid.appIndex
+        recentCount: categoryGrid.recentCount
+        recentFirst: categoryGrid.headerItem ? (categoryGrid.headerItem as RecentAppsHeader).firstVisibleIndex : 0
+        gridCount: categoryGrid.appCount
+        columns: categoryGrid.itemsPerRow
+        mirrored: categoryGrid.effectiveLayoutDirection === Qt.RightToLeft
+        // Each category starts a new row: move by the real rows.
+        verticalTarget: (index, down) => categoryGrid.rowsModel ? categoryGrid.rowsModel.verticalTarget(index, down) : -1
+        selection: categoryGrid.selection
+        selectionActive: categoryGrid.multiSelectActive
+        onCategoryNavRequested: direction => categoryGrid.host.categoryNavRequested(direction)
+        onCursorRequested: (recent, grid) => {
+            categoryGrid.recentIndex = recent
+            categoryGrid.appIndex = grid
+            if (grid >= 0)
+                categoryGrid.ensureVisible()
+            else
+                categoryGrid.positionViewAtBeginning()
         }
-        _arrowMoveWithSelection(event, _moveUp)
+        onExitRequested: categoryGrid._exitToSearchField()
     }
-    Keys.onDownPressed: function(event) {
-        if (recentIndex < 0 && currentIndex < 0) {
-            // No focus yet — claim it (selectFirst handles recents-first preference).
-            selectFirst()
-            return
-        }
-        _arrowMoveWithSelection(event, _moveDown)
-    }
+    Keys.onUpPressed: event => keyNav.handleArrow(event)
+    Keys.onDownPressed: event => keyNav.handleArrow(event)
+    Keys.onLeftPressed: event => keyNav.handleArrow(event)
+    Keys.onRightPressed: event => keyNav.handleArrow(event)
     function _launchCurrent() {
+        // Only a cursor that is shown: a category picked in the bar moves it
+        // (for Down from the search field) with focus left in the field, and
+        // Enter there launched an app nothing marked (review 2026-12-13,
+        // F1-02). The All grid has no cursor until it is entered.
+        if (!activeFocus)
+            return
         if (recentIndex >= 0 && recentIndex < recentCount && appsModel)
-            recentLaunched(appsModel.recentApps[recentIndex])
-        else if (currentIndex >= 0 && currentIndex < flatApps.length)
-            launched(flatApps[currentIndex].proxyIndex)
-        clearSelection()
+            categoryGrid.host.launchRequested(categoryGrid.host.recentApps.storageIdAt(recentIndex))
+        else if (appIndex >= 0 && appIndex < appCount)
+            categoryGrid.host.launchAppRequested(rowsModel.proxyIndexAt(appIndex))
     }
     function activateCurrent() {
-        const sids = selectedSidList()
-        if (sids.length > 1) {
-            bulkLaunchRequested(sids)
-            clearSelection()
-        } else {
-            _launchCurrent()
-        }
+        selection.activate(sids => categoryGrid.host.bulkLaunchRequested(sids), _launchCurrent)
     }
     Keys.onReturnPressed: activateCurrent()
     Keys.onEnterPressed: activateCurrent()
@@ -326,178 +243,165 @@ Flickable {
         // here ahead of the search-bar typing redirect that would otherwise
         // swallow the printable " ".
         if (event.key === Qt.Key_Space && multiSelectActive
-                && currentIndex >= 0 && recentIndex < 0) {
-            toggleSelectionAt(currentIndex)
+                && appIndex >= 0 && recentIndex < 0) {
+            selection.toggleSelectionAt(appIndex)
             event.accepted = true
             return
         }
         if (keyNav.forwardTyping(event)) {
-            currentIndex = -1
+            appIndex = -1
             recentIndex = -1
         }
     }
 
     function scrollToCategory(name) {
-        for (var i = 0; i < sectionRepeater.count; i++) {
-            var section = sectionRepeater.itemAt(i)
-            if (section && groupedApps[i] && groupedApps[i].category === name) {
-                contentY = section.y
-                currentIndex = sectionStartIndices[i]
-                recentIndex = -1
-                return
-            }
-        }
+        if (!rowsModel) return
+        var row = rowsModel.rowForCategory(name)
+        if (row < 0) return
+        positionViewAtIndex(row, ListView.Beginning)
+        appIndex = rowsModel.flatIndexOfCategory(name)
+        recentIndex = -1
     }
+
 
     // -- Content --
 
-    Column {
-        id: contentColumn
-        width: parent.width
+    // Recently used section at the top
+    header: RecentAppsHeader {
+        id: catRecentHeader
+        width: categoryGrid.width
+        height: categoryGrid.showRecents ? implicitHeight : 0
+        visible: categoryGrid.showRecents
+        appsModel: categoryGrid.appsModel
+        recentApps: categoryGrid.host.recentApps
+        cellWidth: categoryGrid.cellWidth
+        cellHeight: categoryGrid.cellHeight
+        cellStyle: categoryGrid.cellStyle
+        chosenCount: categoryGrid.host.recentAppsCount
+        currentRecentIndex: categoryGrid.recentIndex
+        gridHasFocus: categoryGrid.activeFocus
+        favoritesActive: false
+        hideBottomLabel: true
+        dragSource: categoryGrid.dragSource
+        multiSelectActive: categoryGrid.multiSelectActive
+        selectionSids: categoryGrid.selection.selectionSids
+        multiSelectionSids: categoryGrid.selection.selectedSids
+        multiSelectionUrls: categoryGrid.selection.selectedDesktopFileUrls()
+        multiSelectionIcons: categoryGrid.selection.selectedIconNames()
+        onRecentLaunched: function(storageId) { categoryGrid.host.launchRequested(storageId) }
+        onContextMenuRequested: function(storageId, desktopFile) {
+            categoryGrid.host.appMenuRequested(storageId, desktopFile, categoryGrid.selection.sidList())
+        }
+        tryModifierClick: function(recentIdx, mouse) {
+            if (!categoryGrid.selection.applyRecentClickModifiers(mouse, recentIdx)) return false
+            categoryGrid.recentIndex = recentIdx
+            categoryGrid.appIndex = -1
+            categoryGrid.forceActiveFocus()
+            return true
+        }
 
-        // Recently used section at the top
-        RecentAppsHeader {
-            id: catRecentHeader
-            width: contentColumn.width
-            height: categoryGrid.showRecents ? implicitHeight : 0
-            visible: categoryGrid.showRecents
-            appsModel: categoryGrid.appsModel
-            cellWidth: categoryGrid.cellWidth
-            cellHeight: categoryGrid.cellHeight
-            iconSize: categoryGrid.iconSize
-            hoverAnimation: categoryGrid.hoverAnimation
-            shadowEnabled: categoryGrid.shadowEnabled
-            hoverHighlight: categoryGrid.hoverHighlight
-            currentRecentIndex: categoryGrid.recentIndex
-            gridHasFocus: categoryGrid.activeFocus
-            favoritesActive: false
-            hideBottomLabel: true
-            showDividers: categoryGrid.showDividers
-            showTooltips: categoryGrid.showTooltips
-            dragSource: categoryGrid.dragSource
-            multiSelectActive: categoryGrid.multiSelectActive
-            selectionSids: categoryGrid.selectedSids
-            multiSelectionUrls: categoryGrid.selectedDesktopFileUrls()
-            multiSelectionIcons: categoryGrid.selectedIconNames()
-            onRecentLaunched: function(storageId) { categoryGrid.recentLaunched(storageId) }
-            onContextMenuRequested: function(storageId, desktopFile) {
-                categoryGrid.contextMenuRequested(-1, storageId, desktopFile)
-            }
-            tryModifierClick: function(recentIdx, mouse) {
-                if (!categoryGrid.applyRecentClickModifiers(mouse, recentIdx)) return false
-                categoryGrid.recentIndex = recentIdx
-                categoryGrid.currentIndex = -1
-                categoryGrid.forceActiveFocus()
-                return true
-            }
+        Connections {
+            target: categoryGrid
+            function onShakeAllIcons() { catRecentHeader.shakeAll() }
+        }
+    }
 
-            Connections {
-                target: categoryGrid
-                function onShakeAllIcons() { catRecentHeader.shakeAll() }
+    // One row: a category header (with the divider closing the previous
+    // category) or up to itemsPerRow app cells.
+    delegate: Item {
+        id: rowItem
+
+        required property bool isHeader
+        required property string category
+        required property int section
+        required property int firstIndex
+        required property var apps
+
+        width: ListView.view.width
+        height: isHeader ? headerColumn.implicitHeight : categoryGrid.cellHeight
+
+        Column {
+            id: headerColumn
+            width: parent.width
+            visible: rowItem.isHeader
+
+            Item {
+                width: 1
+                height: Kirigami.Units.smallSpacing
+                visible: rowItem.section > 0
+            }
+            HorizontalDivider {
+                width: parent.width
+                visible: rowItem.section > 0
+                opacity: categoryGrid.cellStyle.showDividers ? 1 : 0
+            }
+            SectionLabel {
+                leftPadding: Kirigami.Units.largeSpacing
+                topPadding: (rowItem.section > 0 || categoryGrid.showRecents) ? Kirigami.Units.largeSpacing : 0
+                bottomPadding: Kirigami.Units.smallSpacing
+                text: rowItem.category
             }
         }
 
-        Repeater {
-            id: sectionRepeater
-            model: categoryGrid.groupedApps
+        Row {
+            visible: !rowItem.isHeader
 
-            delegate: Column {
-                id: sectionColumn
-                width: contentColumn.width
-                spacing: Kirigami.Units.smallSpacing
+            Repeater {
+                model: rowItem.isHeader ? 0 : categoryGrid.itemsPerRow
 
-                // Flat-index offset of this section, from the precomputed
-                // prefix-sum array (O(1) instead of re-summing prior sections).
-                readonly property int globalStartIndex: categoryGrid.sectionStartIndices[index] || 0
+                delegate: Item {
+                    id: cell
 
-                SectionLabel {
-                    leftPadding: Kirigami.Units.largeSpacing
-                    topPadding: (index > 0 || categoryGrid.showRecents) ? Kirigami.Units.largeSpacing : 0
-                    text: modelData.category
-                }
+                    required property int index
+                    // The app in this cell; a short last row leaves the rest empty.
+                    readonly property var app: rowItem.apps[cell.index]
+                    readonly property var appData: app || ({})
+                    readonly property int flatIndex: rowItem.firstIndex + cell.index
 
-                Flow {
-                    width: parent.width
+                    width: categoryGrid.cellWidth
+                    height: categoryGrid.cellHeight
+                    visible: app !== undefined
 
-                    Repeater {
-                        model: modelData.apps
+                    GridHighlight {
+                        cellWidth: categoryGrid.cellWidth
+                        cellHeight: categoryGrid.cellHeight
+                        visible: categoryGrid.activeFocus && categoryGrid.appIndex === cell.flatIndex
+                    }
 
-                        delegate: Item {
-                            width: categoryGrid.cellWidth
-                            height: categoryGrid.cellHeight
+                    AppCell {
+                        id: catIconDelegate
+                        anchors.fill: parent
+                        view: categoryGrid
+                        cellIndex: cell.flatIndex
+                        appName: cell.appData.name || ""
+                        appIcon: cell.appData.iconName || Const.DEFAULT_ICON
+                        appComment: cell.appData.comment || ""
+                        installSource: cell.appData.installSource || ""
+                        storageId: cell.appData.storageId || ""
+                        desktopFile: cell.appData.desktopFile || ""
 
-                            readonly property int flatIndex: sectionColumn.globalStartIndex + index
-
-                            GridHighlight {
-                                cellWidth: categoryGrid.cellWidth
-                                cellHeight: categoryGrid.cellHeight
-                                visible: categoryGrid.activeFocus && categoryGrid.currentIndex === flatIndex
+                        onClicked: function(mouse) {
+                            const sid = cell.appData.storageId || ""
+                            if (mouse.button === Qt.RightButton) {
+                                // Selection persists — menu shows
+                                // "Add to selection" / "Remove from
+                                // selection" based on popup item.
+                                categoryGrid.host.appMenuRequested(sid, cell.appData.desktopFile || "", categoryGrid.selection.sidList())
+                                return
                             }
-
-                            AppIconDelegate {
-                                id: catIconDelegate
-                                anchors.fill: parent
-                                appName: modelData.name || ""
-                                appIcon: modelData.iconName || Const.DEFAULT_ICON
-                                iconGeneration: categoryGrid.appsModel ? categoryGrid.appsModel.iconGeneration : 0
-                                appComment: modelData.comment || ""
-                                installSource: modelData.installSource || ""
-                                showTooltip: categoryGrid.showTooltips
-                                iconSize: categoryGrid.iconSize
-                                fontScale: categoryGrid.fontScale
-                                hoverAnimation: categoryGrid.hoverAnimation
-                                shadowEnabled: categoryGrid.shadowEnabled
-                                hoverHighlight: categoryGrid.hoverHighlight
-                                isCurrentItem: categoryGrid.currentIndex === parent.flatIndex && categoryGrid.activeFocus
-                                isNew: {
-                                    categoryGrid._newAppsRevision // re-eval when used apps change
-                                    return categoryGrid.showNewAppBadge && categoryGrid.appsModel
-                                        ? categoryGrid.appsModel.isNewApp(modelData.storageId || "") : false
-                                }
-                                storageId: modelData.storageId || ""
-                                desktopFile: modelData.desktopFile || ""
-                                dragSource: categoryGrid.dragSource
-
-                                selected: categoryGrid.multiSelectActive
-                                          && !!categoryGrid.selectedSids[modelData.storageId || ""]
-                                selectionAnchor: categoryGrid.multiSelectActive
-                                                 && categoryGrid.selectionAnchor === parent.flatIndex
-                                                 && categoryGrid.selectionCount > 0
-                                multiSelectionSids: selected ? categoryGrid.selectedSidList() : []
-                                multiSelectionUrls: selected ? categoryGrid.selectedDesktopFileUrls() : []
-                                multiSelectionIcons: selected ? categoryGrid.selectedIconNames() : []
-
-                                onClicked: function(mouse) {
-                                    const sid = modelData.storageId || ""
-                                    if (mouse.button === Qt.RightButton) {
-                                        // Selection persists — menu shows
-                                        // "Add to selection" / "Remove from
-                                        // selection" based on popup item.
-                                        categoryGrid.contextMenuRequested(modelData.proxyIndex, sid, modelData.desktopFile || "")
-                                        return
-                                    }
-                                    if (categoryGrid.multiSelectActive) {
-                                        categoryGrid.currentIndex = parent.flatIndex
-                                        if (categoryGrid.applyClickModifiers(mouse, parent.flatIndex)) return
-                                    }
-                                    categoryGrid.clearSelection()
-                                    categoryGrid.launched(modelData.proxyIndex)
-                                }
-
+                            if (categoryGrid.multiSelectActive) {
+                                categoryGrid.appIndex = cell.flatIndex
+                                if (categoryGrid.selection.applyClickModifiers(mouse, cell.flatIndex)) return
                             }
-
-                            Connections {
-                                target: categoryGrid
-                                function onShakeAllIcons() { catIconDelegate.shake() }
-                            }
+                            categoryGrid.selection.clear()
+                            categoryGrid.host.launchAppRequested(cell.appData.proxyIndex)
                         }
                     }
-                }
 
-                HorizontalDivider {
-                    width: parent.width
-                    visible: index < categoryGrid.groupedApps.length - 1
-                    opacity: categoryGrid.showDividers ? 1 : 0
+                    Connections {
+                        target: categoryGrid
+                        function onShakeAllIcons() { catIconDelegate.shake() }
+                    }
                 }
             }
         }

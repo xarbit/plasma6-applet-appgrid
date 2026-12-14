@@ -31,16 +31,6 @@ QtObject {
     property bool _canGoBack: false
     property string _prevPath: ""
 
-    // Enter the grid from the search field: select the first item + focus, so a
-    // single Down lands on item 0 (matches the flat grid's navigateToResults).
-    function focusGrid() {
-        if (!grid)
-            return
-        if (grid.count > 0)
-            grid.currentIndex = 0
-        grid.forceActiveFocus()
-    }
-
     function goBack() {
         if (model && model.canGoBack)
             model.goBack()
@@ -65,6 +55,11 @@ QtObject {
             const newPath = m ? m.currentPath : ""
             const canGoBack = !!m && m.canGoBack
             if (nav.active && nav.grid) {
+                // A selection is of the level it was made on: kept, Enter in
+                // the folder launched apps of the level left (review
+                // 2026-12-13, F1-01).
+                if (nav.grid.selection)
+                    nav.grid.selection.clear()
                 if (nav.grid.activeFocus) {
                     // Keyboard nav: going back (shorter prefix path) re-selects the
                     // folder just left; going deeper selects the first entry. Snap

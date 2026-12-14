@@ -3,35 +3,39 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
+import dev.xarbit.appgrid.models
 
 import "../js/constants.js" as Const
+import "../js/gridnav.js" as GridNav
 
 ColumnLayout {
     id: hiddenView
 
-    required property var appsModel
+    // The controller's LaunchStateStore. The list follows it live, also when
+    // another launcher hides or unhides an app.
+    required property var launchState
+    // The search field, where typing and Up at the top go back to.
+    property Item searchField: null
 
-    // Persistence is handled by GridPanel listening to
-    // AppFilterModel.hiddenAppsChanged — mutate the model and walk away.
-    //
-    // appsModel is a `var`, so a plain `appsModel.hiddenApps` binding does not
-    // reliably re-fire on the QStringList property's NOTIFY (e.g. a cross-process
-    // hide synced into the model). Re-read explicitly on the signal so the list
-    // tracks live changes from the other variant, not just the grid's row churn.
-    property var hiddenApps: []
-    function _refreshHidden() {
-        hiddenApps = appsModel ? appsModel.hiddenApps : []
+    // The keyboard's way in (review 2026-12-13, F1-05): the list, on its
+    // first app; Return unhides the current one.
+    function focusList() {
+        if (hiddenApps.empty)
+            return
+        if (hiddenList.currentIndex < 0)
+            hiddenList.currentIndex = 0
+        hiddenList.forceActiveFocus()
     }
-    Component.onCompleted: _refreshHidden()
-    Connections {
-        target: hiddenView.appsModel
-        function onHiddenAppsChanged() {
-            hiddenView._refreshHidden()
-        }
+
+    HiddenAppsModel {
+        id: hiddenApps
+        launchState: hiddenView.launchState
     }
 
     anchors.fill: parent
@@ -50,16 +54,16 @@ ColumnLayout {
         }
 
         PlasmaComponents.Button {
-            visible: hiddenView.hiddenApps.length > 0
+            visible: !hiddenApps.empty
             icon.name: "edit-undo"
             text: i18nd("dev.xarbit.appgrid", "Unhide All")
-            onClicked: hiddenView.appsModel.hiddenApps = []
+            onClicked: hiddenApps.unhideAll()
         }
     }
 
     // Empty state
     Item {
-        visible: hiddenView.hiddenApps.length === 0
+        visible: hiddenApps.empty
         Layout.fillWidth: true
         Layout.fillHeight: true
 
@@ -94,21 +98,48 @@ ColumnLayout {
     PlasmaComponents.ScrollView {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        visible: hiddenView.hiddenApps.length > 0
+        visible: !hiddenApps.empty
         PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff
 
         ListView {
             id: hiddenList
+            objectName: "hiddenList"
+            // Touch flick tuning shared with the app grids (#234).
+            maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+            flickDeceleration: Const.FLICK_DECELERATION
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: hiddenView.hiddenApps
+            model: hiddenApps
+            keyNavigationEnabled: true
+            Keys.onReturnPressed: _unhideCurrent()
+            Keys.onEnterPressed: _unhideCurrent()
+            Keys.onUpPressed: function(event) {
+                if (currentIndex <= 0 && hiddenView.searchField)
+                    hiddenView.searchField.forceActiveFocus()
+                else
+                    decrementCurrentIndex()
+            }
+            Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, hiddenView.searchField)
+            function _unhideCurrent() {
+                if (currentItem)
+                    hiddenApps.unhide(currentItem.storageId)
+            }
 
             delegate: PlasmaComponents.ItemDelegate {
                 id: hiddenDelegate
+                highlighted: ListView.isCurrentItem && hiddenList.activeFocus
                 width: hiddenList.width
                 height: Kirigami.Units.iconSizes.medium + Kirigami.Units.smallSpacing * 2
+                required property string storageId
+                required property string name
+                required property string iconName
+                required property string genericName
 
-                property var appInfo: hiddenView.appsModel ? hiddenView.appsModel.getByStorageId(modelData) : ({})
+                // The row's text is in Labels: name it for a screen reader
+                // (review 2026-12-13, F1-06).
+                Accessible.name: hiddenDelegate.name
+                Accessible.description: hiddenDelegate.genericName
+                Accessible.role: Accessible.ListItem
 
                 contentItem: RowLayout {
                     spacing: Kirigami.Units.largeSpacing
@@ -116,7 +147,7 @@ ColumnLayout {
                     Kirigami.Icon {
                         implicitWidth: Kirigami.Units.iconSizes.medium
                         implicitHeight: Kirigami.Units.iconSizes.medium
-                        source: hiddenDelegate.appInfo.iconName || Const.DEFAULT_ICON
+                        source: hiddenDelegate.iconName || Const.DEFAULT_ICON
                     }
 
                     ColumnLayout {
@@ -125,14 +156,16 @@ ColumnLayout {
 
                         PlasmaComponents.Label {
                             Layout.fillWidth: true
-                            text: hiddenDelegate.appInfo.name || modelData
+                            textFormat: Text.PlainText
+                            text: hiddenDelegate.name
                             elide: Text.ElideRight
                         }
 
                         PlasmaComponents.Label {
                             Layout.fillWidth: true
                             visible: text.length > 0
-                            text: hiddenDelegate.appInfo.genericName || ""
+                            textFormat: Text.PlainText
+                            text: hiddenDelegate.genericName
                             font: Kirigami.Theme.smallFont
                             opacity: 0.5
                             elide: Text.ElideRight
@@ -142,9 +175,10 @@ ColumnLayout {
                     PlasmaComponents.ToolButton {
                         icon.name: "view-visible"
                         PlasmaComponents.ToolTip.text: i18nd("dev.xarbit.appgrid", "Unhide")
+                        Accessible.name: PlasmaComponents.ToolTip.text
                         PlasmaComponents.ToolTip.visible: hovered
                         PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
-                        onClicked: hiddenView.appsModel.unhideApp(modelData)
+                        onClicked: hiddenApps.unhide(hiddenDelegate.storageId)
                     }
                 }
             }
@@ -154,8 +188,8 @@ ColumnLayout {
     PlasmaComponents.Label {
         Layout.fillWidth: true
         Layout.topMargin: Kirigami.Units.largeSpacing
-        visible: hiddenView.hiddenApps.length > 0
-        text: i18nd("dev.xarbit.appgrid", "%1 hidden application(s)", hiddenView.hiddenApps.length)
+        visible: !hiddenApps.empty
+        text: i18ndp("dev.xarbit.appgrid", "%1 hidden application", "%1 hidden applications", hiddenApps.count)
         font: Kirigami.Theme.smallFont
         opacity: 0.35
         horizontalAlignment: Text.AlignHCenter

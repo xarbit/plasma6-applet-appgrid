@@ -25,8 +25,10 @@ class ResultModel;
  * Opt-in: idle until setEnabled(true) — there is no KAStats traffic and the
  * map stays empty for users who have not turned the search frecency bias on.
  * Read-only with respect to KActivities; AppGrid's launch broadcasts already
- * feed the database (see #95 close-out / Plugin::notifyAppLaunched).
+ * feed the database (see #95 close-out / LaunchService::launch).
  */
+class QTimer;
+
 class FrecencyProvider : public QObject
 {
     Q_OBJECT
@@ -55,5 +57,8 @@ private:
 
     bool m_enabled = false;
     KActivities::Stats::ResultModel *m_model = nullptr;
+    // A burst of model signals (one launch moves, inserts and changes rows)
+    // rebuilds once (review 2026-12-13, B4-MI).
+    QTimer *m_rebuildTimer = nullptr;
     QHash<QString, int> m_scores;
 };

@@ -10,9 +10,10 @@
 
 import QtQuick
 import QtTest
-import "scrolleasing.js" as ScrollEasing
+import "../../package/contents/ui/js/scrolleasing.js" as ScrollEasing
 
 TestCase {
+    id: testCase
     name: "ScrollEasing"
 
     readonly property real edge: 40
@@ -92,7 +93,7 @@ TestCase {
         // delta must be >= the previous (strictly > except for ties
         // at saturation).
         var last = -1
-        for (var step = 0; step <= 10; ++step) {
+        for (let step = 0; step <= 10; ++step) {
             const y = edge - (edge * step / 10)
             const d = ScrollEasing.deltaPerTick(true, y, edge, viewH,
                                                  minPx, maxPx)
@@ -100,5 +101,32 @@ TestCase {
                    "delta dropped at step " + step + ": " + d + " < " + last)
             last = d
         }
+    }
+
+    // A view with an 80 px header: originY -80, so the range is shifted.
+    function test_contentYRangeFollowsOriginY() {
+        compare(ScrollEasing.contentYRange(0, 1000, 300), { min: 0, max: 700 })
+        compare(ScrollEasing.contentYRange(-80, 1080, 300), { min: -80, max: 700 })
+        compare(ScrollEasing.contentYRange(0, 200, 300), { min: 0, max: 0 }) // fits
+    }
+
+    // A real GridView with a header: the range matches where the view can go.
+    Component {
+        id: headerGrid
+        GridView {
+            width: 300; height: 300; cellWidth: 100; cellHeight: 100
+            model: 30
+            header: Item { width: 300; height: 80 }
+            delegate: Item { width: 100; height: 100 }
+        }
+    }
+
+    function test_contentYRangeMatchesAGridViewWithHeader() {
+        var g = createTemporaryObject(headerGrid, testCase)
+        waitForRendering(g)
+        var r = ScrollEasing.contentYRange(g.originY, g.contentHeight, g.height)
+        compare(r.min, g.originY)
+        g.positionViewAtEnd()
+        compare(r.max, g.contentY, "the last position the view itself scrolls to")
     }
 }

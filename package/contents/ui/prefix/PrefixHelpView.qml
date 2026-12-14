@@ -3,6 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -36,20 +38,22 @@ ScrollableColumn {
         ]
 
         delegate: Item {
+            id: helpEntry
+            required property var modelData
             Layout.fillWidth: true
-            implicitHeight: modelData.section
+            implicitHeight: helpEntry.modelData.section
                 ? sectionLabel.implicitHeight + Kirigami.Units.largeSpacing * 2
                 : commandRow.implicitHeight + Kirigami.Units.largeSpacing * 2
 
             PlasmaComponents.Label {
                 id: sectionLabel
-                visible: !!modelData.section
+                visible: !!helpEntry.modelData.section
                 anchors {
                     left: parent.left
                     bottom: parent.bottom
                     bottomMargin: Kirigami.Units.smallSpacing
                 }
-                text: modelData.section || ""
+                text: helpEntry.modelData.section || ""
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                 font.bold: true
                 opacity: 0.4
@@ -58,7 +62,7 @@ ScrollableColumn {
 
             RowLayout {
                 id: commandRow
-                visible: !modelData.section
+                visible: !helpEntry.modelData.section
                 anchors {
                     left: parent.left
                     right: parent.right
@@ -69,7 +73,7 @@ ScrollableColumn {
                 Kirigami.Icon {
                     implicitWidth: Kirigami.Units.iconSizes.smallMedium
                     implicitHeight: Kirigami.Units.iconSizes.smallMedium
-                    source: modelData.icon || ""
+                    source: helpEntry.modelData.icon || ""
                     opacity: 0.6
                 }
 
@@ -83,20 +87,20 @@ ScrollableColumn {
                     PlasmaComponents.Label {
                         id: prefixText
                         anchors.centerIn: parent
-                        text: modelData.prefix || ""
+                        text: helpEntry.modelData.prefix || ""
                         font.family: Kirigami.Theme.fixedWidthFont.family
                         font.bold: true
                     }
                 }
 
                 PlasmaComponents.Label {
-                    text: modelData.title || ""
+                    text: helpEntry.modelData.title || ""
                     Layout.fillWidth: true
                 }
 
                 PlasmaComponents.Label {
-                    visible: (modelData.example || "").length > 0
-                    text: modelData.example || ""
+                    visible: (helpEntry.modelData.example || "").length > 0
+                    text: helpEntry.modelData.example || ""
                     font.family: Kirigami.Theme.fixedWidthFont.family
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                     opacity: 0.4
@@ -104,7 +108,7 @@ ScrollableColumn {
             }
 
             HorizontalDivider {
-                visible: !modelData.section
+                visible: !helpEntry.modelData.section
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right

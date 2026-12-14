@@ -1,0 +1,234 @@
+# SPDX-FileCopyrightText: 2026 AppGrid Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Tests for the universal installer and uninstaller (packaging/universal).
+
+Each test runs against a throwaway HOME and XDG_CONFIG_HOME: the scripts
+compute their paths at import, so they are loaded fresh after the
+environment is set. Nothing outside the temporary tree is touched.
+"""
+
+import importlib.util
+import os
+import re
+import stat
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parents[2] / "packaging" / "universal"
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(f"appgrid_{name}", SCRIPTS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class InstallerTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = Path(self.tmp.name)
+        self.saved = {k: os.environ.get(k) for k in ("HOME", "XDG_CONFIG_HOME", "PATH")}
+        os.environ["HOME"] = str(self.home)
+        os.environ["XDG_CONFIG_HOME"] = str(self.home / "cfg")
+        self.install = load("install")
+        self.uninstall = load("uninstall")
+
+    def tearDown(self):
+        for key, value in self.saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        self.tmp.cleanup()
+
+    # --- the allowlists a tampered MANIFEST must not get past ---
+
+    def test_safe_rel_rejects_escape(self):
+        self.assertEqual(self.install.safe_rel("share/appgrid/MANIFEST"),
+                         (self.home / ".local/share/appgrid/MANIFEST").resolve())
+        with self.assertRaises(SystemExit):
+            self.install.safe_rel("../../etc/passwd")
+
+    def test_safe_extra_takes_only_our_files(self):
+        for module in (self.install, self.uninstall):
+            env = self.home / "cfg/plasma-workspace/env/appgrid-user-local.sh"
+            autostart = self.home / "cfg/autostart/dev.xarbit.appgrid.autostart.desktop"
+            self.assertEqual(module.safe_extra(str(env)), env.resolve())
+            self.assertEqual(module.safe_extra(str(autostart)), autostart.resolve())
+            with self.assertRaises(SystemExit):
+                module.safe_extra("/etc/passwd")
+            with self.assertRaises(SystemExit):
+                module.safe_extra(str(self.home / "cfg/autostart/other.desktop"))
+
+    # --- the env script: a change asks for a new session ---
+
+    def test_env_script_change_is_reported(self):
+        path, changed = self.install.write_plasma_env()
+        self.assertTrue(changed, "first install")
+        self.assertIn(".local/bin", path.read_text())
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        _, changed = self.install.write_plasma_env()
+        self.assertFalse(changed, "same script again")
+        path.write_text("#!/bin/sh\nexport QT_PLUGIN_PATH=$HOME/.local/lib/qt6/plugins\n")
+        _, changed = self.install.write_plasma_env()
+        self.assertTrue(changed, "an older script without PATH")
+
+    # --- autostart: installed, and left off once the user turned it off ---
+
+    def test_autostart_respects_hidden(self):
+        payload = self.home / "payload"
+        (payload / "share/appgrid").mkdir(parents=True)
+        entry = payload / "share/appgrid/dev.xarbit.appgrid.autostart.desktop"
+        entry.write_text("[Desktop Entry]\nType=Application\nExec=appgrid --daemon\n")
+        self.install.AUTOSTART_PAYLOAD = entry
+        target = self.install.write_autostart()
+        self.assertEqual(target.read_text(), entry.read_text())
+        target.write_text(target.read_text() + "Hidden=true\n")
+        self.install.write_autostart()
+        self.assertIn("Hidden=true", target.read_text())
+
+    # --- ldd: what counts as unresolved ---
+
+    def test_ldd_failures_and_old_versions_are_unresolved(self):
+        bindir = self.home / "fakebin"
+        bindir.mkdir()
+        fake = bindir / "ldd"
+        fake.write_text(textwrap.dedent("""\
+            #!/bin/sh
+            case "$1" in
+              *missing.so) echo "        libGone.so.1 => not found" ;;
+              *old.so) echo "/x/old.so: /usr/lib/libQt6Core.so.6: version \\`Qt_6.12' not found (required by /x/old.so)" >&2
+                       echo "        libQt6Core.so.6 => /usr/lib/libQt6Core.so.6" ;;
+              *unreadable.so) echo "ldd: error: no read permission" >&2; exit 1 ;;
+              *) echo "        libc.so.6 => /usr/lib/libc.so.6" ;;
+            esac
+            """))
+        fake.chmod(0o755)
+        os.environ["PATH"] = f"{bindir}:{os.environ['PATH']}"
+        self.install.TRUSTED_LOADERS = ()  # no system loader: falls back to ldd
+        payload = self.home / "files"
+        (payload / "lib").mkdir(parents=True)
+        for name in ("fine.so", "missing.so", "old.so", "unreadable.so"):
+            (payload / "lib" / name).write_text("x")
+        self.install.PAYLOAD_DIR = payload
+        missing = self.install.unresolved_dependencies()
+        self.assertIn("libGone.so.1", missing)
+        self.assertIn("libQt6Core.so.6 (needs Qt_6.12)", missing)
+        self.assertTrue(any(m.startswith("unreadable.so (ldd failed") for m in missing), missing)
+        self.assertFalse(any("fine" in m for m in missing))
+
+    def test_the_system_loader_lists_not_ldd(self):
+        # ldd may run the interpreter a file names; the system loader with
+        # --list does not. It is used whenever one exists.
+        bindir = self.home / "fakeloader"
+        bindir.mkdir()
+        loader = bindir / "ld.so"
+        loader.write_text(textwrap.dedent("""\
+            #!/bin/sh
+            [ "$1" = "--list" ] || exit 9
+            echo "        libGone.so.1 => not found"
+            """))
+        loader.chmod(0o755)
+        self.install.TRUSTED_LOADERS = (str(loader),)
+        payload = self.home / "files"
+        (payload / "lib").mkdir(parents=True)
+        (payload / "lib" / "a.so").write_text("x")
+        self.install.PAYLOAD_DIR = payload
+        self.assertEqual(self.install.dependency_lister(), [str(loader), "--list"])
+        self.assertEqual(self.install.unresolved_dependencies(), ["libGone.so.1"])
+
+    # --- what the payload may carry in ---
+
+    def test_installed_modes_come_from_the_installer(self):
+        payload = self.home / "files"
+        (payload / "bin").mkdir(parents=True)
+        (payload / "share").mkdir()
+        tool = payload / "bin" / "appgrid"
+        tool.write_text("#!/bin/sh\n")
+        tool.chmod(0o4777)  # setuid, world-writable
+        data = payload / "share" / "x.txt"
+        data.write_text("x")
+        data.chmod(0o666)
+        self.install.PAYLOAD_DIR = payload
+        self.install.install_payload(dry_run=False)
+        prefix = self.home / ".local"
+        self.assertEqual(stat.S_IMODE((prefix / "bin/appgrid").stat().st_mode), 0o755)
+        self.assertEqual(stat.S_IMODE((prefix / "share/x.txt").stat().st_mode), 0o644)
+
+    def test_size_cap_applies_while_hashing(self):
+        import hashlib
+        pkg = self.home / "pkg"
+        (pkg / "files").mkdir(parents=True)
+        big = pkg / "files" / "big.bin"
+        big.write_bytes(b"\0" * 4096)
+        (pkg / "SHA256SUMS").write_text(f"{hashlib.sha256(big.read_bytes()).hexdigest()}  files/big.bin\n")
+        self.install.SCRIPT_DIR = pkg
+        self.install.PAYLOAD_DIR = pkg / "files"
+        self.install.SHA256SUMS_FILE = pkg / "SHA256SUMS"
+        self.install.MAX_PAYLOAD_BYTES = 1024
+        with self.assertRaises(SystemExit):
+            self.install.verify_sha256sums()
+        self.install.MAX_PAYLOAD_BYTES = 1024 * 1024
+        self.install.verify_sha256sums()  # under the cap: fine
+
+    # --- versions ---
+
+    # The Plasma check reads the running Plasma, and refuses one older than
+    # the package was built for, rather than suggest packages that cannot
+    # help (review 2026-12-13, G2-DS).
+    def test_plasma_version_is_read_and_compared(self):
+        bin_dir = self.home / "bin"
+        bin_dir.mkdir()
+        shell = bin_dir / "plasmashell"
+        shell.write_text("#!/bin/sh\necho plasmashell 6.4.5\n")
+        shell.chmod(0o755)
+        os.environ["PATH"] = f"{bin_dir}:{os.environ.get('PATH', '')}"
+        self.assertEqual(self.install.plasma_version(), (6, 4, 5))
+        self.assertLess(self.install.plasma_version(), self.install.MIN_PLASMA)
+        shell.write_text("#!/bin/sh\necho plasmashell 6.8.4\n")
+        self.assertGreaterEqual(self.install.plasma_version(), self.install.MIN_PLASMA)
+        shell.write_text("#!/bin/sh\necho nothing useful\n")
+        self.assertIsNone(self.install.plasma_version())
+
+    def test_min_plasma_matches_the_build(self):
+        cmake = (Path(__file__).resolve().parents[2] / "CMakeLists.txt").read_text()
+        floor = re.search(r"set\(PLASMA_MIN_VERSION ([0-9.]+)\)", cmake).group(1)
+        self.assertEqual(self.install.MIN_PLASMA, tuple(int(part) for part in floor.split(".")))
+
+    # The QML check knows every module the interface imports, and finds a
+    # module by its qmldir in the import path (review 2026-12-13, G6-MI).
+    def test_required_qml_modules_are_the_imports(self):
+        root = Path(__file__).resolve().parents[2] / "package"
+        imported = set()
+        for qml in root.rglob("*.qml"):
+            for line in qml.read_text(errors="replace").splitlines():
+                match = re.match(r"\s*import\s+((?:QtQuick|org\.kde)[\w.]*)", line)
+                if match:
+                    imported.add(match.group(1))
+        self.assertEqual(set(self.install.REQUIRED_QML_MODULES), imported)
+
+    def test_missing_qml_modules_are_found(self):
+        qml = self.home / "qml"
+        for module in self.install.REQUIRED_QML_MODULES:
+            if module != "org.kde.ksvg":
+                d = qml / module.replace(".", "/")
+                d.mkdir(parents=True)
+                (d / "qmldir").write_text("module " + module + "\n")
+        self.install.qml_import_dirs = lambda: [qml]
+        self.assertEqual(self.install.missing_qml_modules(), ["org.kde.ksvg"])
+        self.install.qml_import_dirs = lambda: []
+        self.assertEqual(self.install.missing_qml_modules(), [], "no QML dir: no verdict")
+
+    def test_version_transitions(self):
+        self.assertEqual(self.install.describe_transition("1.9.7", "1.9.8"), "1.9.7 -> 1.9.8")
+        self.assertEqual(self.install.describe_transition("1.9.8", "1.9.8"), "1.9.8 -> 1.9.8 (reinstall)")
+        self.assertEqual(self.install.describe_transition("2.0.0", "1.9.8"), "2.0.0 -> 1.9.8 (downgrade)")
+        self.assertEqual(self.install.describe_transition("1.9.10", "1.9.9"), "1.9.10 -> 1.9.9 (downgrade)")
+
+
+if __name__ == "__main__":
+    unittest.main()

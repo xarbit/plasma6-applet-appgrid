@@ -32,6 +32,8 @@
     through it so combo/spin internal state stays honest after a multi-key change.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -51,12 +53,13 @@ Kirigami.ApplicationWindow {
     // undefined (#6).
     //   appGridConfig       — the live AppGridConfig (read on open, written on Apply)
     //   appGridConfigBuffer — the staging AppGridConfig the pages edit
-    //   appGridController   — exposes availableShells() / isUniversalBuild / appsModel
+    //   appGridController   — exposes systemActions / isUniversalBuild / appsModel
     required property var appGridConfig
     required property var appGridConfigBuffer
     required property var appGridController
     //   aboutData           — KAboutData for the About page
     required property var aboutData
+    //   editableKeys        — the settings buffered for Apply/Cancel (below)
 
     title: i18nd("dev.xarbit.appgrid", "AppGrid Settings")
     width: Kirigami.Units.gridUnit * 44
@@ -69,30 +72,12 @@ Kirigami.ApplicationWindow {
     // appGridConfig after a bulk restore / load-defaults.
     property int revision: 0
 
-    // Keys we buffer for Reset/Cancel (every key the pages can edit).
-    readonly property var _editableKeys: [
-        // General (icon / customButtonImage / menuLabel are the panel button's,
-        // configured in the Plasma applet config, not here)
-        "gridColumns", "gridRows", "iconSize", "sortMode", "categoryBarDisplay",
-        "showCategoryBar", "startWithFavorites", "sortFavoritesAlphabetically",
-        "showRecentApps", "useSystemCategories", "categoryFoldersEnabled",
-        "hideEmptyCategories",
-        "openCategoryOnHover", "openOnActiveScreen", "verticalOffset",
-        "terminalShell", "checkForUpdates",
-        // Appearance / Animations
-        "showDividers", "showScrollbars", "showTooltips", "showNewAppBadge",
-        "iconShadow", "hoverHighlight", "independentTextSize", "reduceGridSpacing",
-        "hideLabelsOnFavorites", "favoriteFoldersEnabled", "enableActivities",
-        "hideGridWhenEmpty", "hoverAnimation", "shakeOnOpen",
-        // Search
-        "searchAll", "useExtraRunners", "searchUsesFrecency", "searchShowsHidden",
-        "searchInlineCompletion", "showSearchShortcuts",
-        // Header Actions
-        "headerActions", "customHeaderActions", "menuButtonIcon", "showActionLabels", "hideMenuButtonLabel"
-        // (Hidden apps are not buffered here — they live in the shared
-        // LaunchStateStore and the Hidden Apps page edits it live, like the
-        // grid's right-click "Hide".)
-    ]
+    // Keys we buffer for Reset/Cancel: every setting of the schema but the
+    // panel button's, read from the generated config. (Hidden apps are not
+    // config — they live in the shared LaunchStateStore and the Hidden Apps
+    // page edits it live, like the grid's right-click "Hide".)
+    required property var editableKeys
+    readonly property var _editableKeys: editableKeys
 
     // The live config as this window last saw it (captured on every sync/apply).
     // _apply writes back only the keys the user actually changed against this
@@ -102,12 +87,12 @@ Kirigami.ApplicationWindow {
 
     // -- Panel button appearance (icon + text label) ---------------------------
     // Edited here only when a center plasmoid is in the panel to apply them; the
-    // values round-trip to it over D-Bus (controller.plasmoidButtonAppearance /
-    // setPlasmoidButtonAppearance). Buffered like the rest so Apply/Cancel work (#191).
+    // values round-trip to it over D-Bus (the controller's plasmoidClient).
+    // Buffered like the rest so Apply/Cancel work (#191).
     readonly property var _buttonKeys: ["icon", "customButtonImage", "useCustomButtonImage", "menuLabel"]
     readonly property bool canConfigureButton: {
         void win.revision
-        return appGridController.canConfigureButton()
+        return win.appGridController.plasmoidClient.canConfigureButton()
     }
     property var _buttonBaseline: ({})
     QtObject {
@@ -118,51 +103,52 @@ Kirigami.ApplicationWindow {
         property string menuLabel
     }
     function _fillButtonBuffer() {
-        var live = appGridController.plasmoidButtonAppearance()
-        for (var i = 0; i < _buttonKeys.length; ++i) {
-            var k = _buttonKeys[i]
+        var live = win.appGridController.plasmoidClient.buttonAppearance()
+        for (let i = 0; i < _buttonKeys.length; ++i) {
+            const k = _buttonKeys[i]
             if (live[k] !== undefined)
                 buttonBuffer[k] = live[k]
         }
         win._buttonBaseline = ConfigBuffer.snapshot(buttonBuffer, _buttonKeys)
     }
     function _syncButtonFromPlasmoid() {
-        if (!appGridController.canConfigureButton())
+        if (!win.appGridController.plasmoidClient.canConfigureButton())
             return
-        // Async: request a refresh (filled in on plasmoidButtonAppearanceChanged)
-        // and seed from the last known value now. Never blocks the UI.
-        appGridController.requestPlasmoidButtonAppearance()
+        // Async: request a refresh (filled in on buttonAppearanceChanged) and
+        // seed from the last known value now. Never blocks the UI.
+        win.appGridController.plasmoidClient.requestButtonAppearance()
         _fillButtonBuffer()
     }
     function _applyButtonToPlasmoid() {
-        if (!appGridController.canConfigureButton())
+        if (!win.appGridController.plasmoidClient.canConfigureButton())
             return
         if (!ConfigBuffer.isDirty(buttonBuffer, win._buttonBaseline, _buttonKeys))
             return
         var values = ({})
-        for (var i = 0; i < _buttonKeys.length; ++i)
+        for (let i = 0; i < _buttonKeys.length; ++i)
             values[_buttonKeys[i]] = buttonBuffer[_buttonKeys[i]]
-        appGridController.setPlasmoidButtonAppearance(values)
+        win.appGridController.plasmoidClient.setButtonAppearance(values)
     }
 
     // True when the buffer differs from the live config in any editable key.
     // Reads both sides + revision so it re-evaluates on any change.
     readonly property bool dirty: {
         void win.revision   // re-check after a bulk copy
-        return ConfigBuffer.isDirty(appGridConfigBuffer, appGridConfig, _editableKeys)
+        return hiddenAppsPage.unhiddenHere.length > 0
+            || ConfigBuffer.isDirty(win.appGridConfigBuffer, win.appGridConfig, _editableKeys)
             || (canConfigureButton && ConfigBuffer.isDirty(buttonBuffer, win._buttonBaseline, _buttonKeys))
     }
 
     // True when the buffer already holds every key's default (Defaults disables).
     readonly property bool atDefaults: {
         void win.revision
-        return ConfigBuffer.atDefaults(appGridConfigBuffer, _editableKeys, _emptyDefaults)
+        return ConfigBuffer.atDefaults(win.appGridConfigBuffer, _editableKeys, _emptyDefaults)
     }
 
     // Copy live -> buffer: the pages start from what is actually saved.
     // Called on open and on Reset (discard staged edits).
     function _syncFromLive() {
-        win._liveBaseline = ConfigBuffer.syncFromLive(appGridConfigBuffer, appGridConfig, _editableKeys)
+        win._liveBaseline = ConfigBuffer.syncFromLive(win.appGridConfigBuffer, win.appGridConfig, _editableKeys)
         _syncButtonFromPlasmoid()
         win.revision++
     }
@@ -171,13 +157,15 @@ Kirigami.ApplicationWindow {
     // public defaultXValue Q_PROPERTY for them (only a private _helper), so read
     // them from this table instead. Values mirror config/main.xml.
     readonly property var _emptyDefaults: ({
-        "terminalShell": ""
+        "terminalShell": "",
+        // An item of its own (AppGridConfigBase), not from main.xml.
+        "customHeaderActions": []
     })
 
     // Stage each property's default value in the buffer (Defaults). Not applied
     // to the launcher / persisted until Apply / OK, matching System Settings.
     function _loadDefaults() {
-        ConfigBuffer.loadDefaults(appGridConfigBuffer, _editableKeys, _emptyDefaults)
+        ConfigBuffer.loadDefaults(win.appGridConfigBuffer, _editableKeys, _emptyDefaults)
         win.revision++
     }
 
@@ -192,24 +180,32 @@ Kirigami.ApplicationWindow {
     // Then re-sync from the now-authoritative live config so the pages and
     // `dirty` reflect both the applied edits and any concurrent change.
     function _apply() {
-        ConfigBuffer.applyChanged(appGridConfigBuffer, appGridConfig, win._liveBaseline, _editableKeys)
-        appGridConfig.save()
+        ConfigBuffer.applyChanged(win.appGridConfigBuffer, win.appGridConfig, win._liveBaseline, _editableKeys)
+        win.appGridConfig.save()
         _applyButtonToPlasmoid()
+        hiddenAppsPage.commitUnhidden()
         _syncFromLive()   // re-baseline + refresh `dirty` (now false)
     }
 
     Component.onCompleted: _syncFromLive()
-    // Re-sync when the window is (re-)shown — the same window instance is reused
-    // across opens (main.cpp caches the engine), and the launcher may have
-    // mutated the live config in between (e.g. right-click "Hide Application").
-    onVisibleChanged: if (visible) _syncFromLive()
+    // Re-sync when the window is shown: SettingsWindow builds it afresh on each
+    // open, and the launcher may have mutated the live config in between (e.g.
+    // right-click "Hide Application").
+    // Closed without OK (Cancel, the title bar): hide again what the Hidden
+    // Apps page unhid.
+    onVisibleChanged: {
+        if (visible)
+            _syncFromLive()
+        else
+            hiddenAppsPage.restoreUnhidden()
+    }
 
     // The button-edit target switched to another plasmoid (Configure opened from
     // a different instance while this window was already up) — re-read its button.
     Connections {
-        target: appGridController
+        target: win.appGridController.plasmoidClient
         function onButtonTargetChanged() { win._syncFromLive() }
-        function onPlasmoidButtonAppearanceChanged() {
+        function onButtonAppearanceChanged() {
             win._fillButtonBuffer()
             win.revision++
         }
@@ -233,7 +229,10 @@ Kirigami.ApplicationWindow {
                     text: i18ndc("dev.xarbit.appgrid", "@action:button discard unsaved changes", "Reset")
                     icon.name: "edit-undo"
                     enabled: win.dirty
-                    onClicked: win._syncFromLive()
+                    onClicked: {
+                        hiddenAppsPage.restoreUnhidden()
+                        win._syncFromLive()
+                    }
                 }
                 QQC2.Button {
                     text: i18ndc("dev.xarbit.appgrid", "@action:button reset all settings to their defaults", "Defaults")
@@ -279,23 +278,28 @@ Kirigami.ApplicationWindow {
                     anchors.topMargin: Kirigami.Units.smallSpacing
                     currentIndex: 0
                     keyNavigationEnabled: true
-                    model: ListModel {
-                        ListElement { label: "General";        iconName: "preferences-desktop-plasma" }
-                        ListElement { label: "Appearance";     iconName: "preferences-desktop-theme-applications" }
-                        ListElement { label: "Search";         iconName: "system-search" }
-                        ListElement { label: "Header Actions"; iconName: "configure-toolbars" }
-                        ListElement { label: "Hidden Apps";    iconName: "view-hidden" }
-                        ListElement { label: "About";          iconName: "help-about" }
-                    }
+                    // A JS array, not a ListModel: a ListElement cannot hold
+                    // i18n calls, and a name looked up at runtime never reaches
+                    // the translation template (review 2026-12-13, D4-DS).
+                    model: [
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "General"), iconName: "preferences-desktop-plasma" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Appearance"), iconName: "preferences-desktop-theme-applications" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Search"), iconName: "system-search" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Header Actions"), iconName: "configure-toolbars" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Hidden Apps"), iconName: "view-hidden" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "About"), iconName: "help-about" }
+                    ]
                     // Mirrors Plasma's plasmoid-config sidebar (ConfigCategoryDelegate):
                     // a medium icon over a centered, wrapping label, the style's own
                     // ItemDelegate highlight (no custom background) on the current row.
                     delegate: QQC2.ItemDelegate {
                         id: catDelegate
+                        required property int index
+                        required property var modelData
                         width: ListView.view.width
                         hoverEnabled: true
                         highlighted: ListView.isCurrentItem
-                        onClicked: sidebar.currentIndex = index
+                        onClicked: sidebar.currentIndex = catDelegate.index
 
                         contentItem: ColumnLayout {
                             spacing: Kirigami.Units.smallSpacing
@@ -303,14 +307,14 @@ Kirigami.ApplicationWindow {
                                 Layout.alignment: Qt.AlignHCenter
                                 implicitWidth: Kirigami.Units.iconSizes.medium
                                 implicitHeight: Kirigami.Units.iconSizes.medium
-                                source: model.iconName
+                                source: catDelegate.modelData.iconName
                                 selected: Window.active && (catDelegate.highlighted || catDelegate.pressed)
                             }
                             QQC2.Label {
                                 Layout.fillWidth: true
                                 Layout.leftMargin: Kirigami.Units.smallSpacing
                                 Layout.rightMargin: Kirigami.Units.smallSpacing
-                                text: i18nd("dev.xarbit.appgrid", model.label)
+                                text: catDelegate.modelData.label
                                 textFormat: Text.PlainText
                                 wrapMode: Text.Wrap
                                 horizontalAlignment: Text.AlignHCenter
@@ -338,7 +342,7 @@ Kirigami.ApplicationWindow {
                     Layout.bottomMargin: Kirigami.Units.smallSpacing
                     level: 1
                     text: sidebar.currentIndex >= 0
-                        ? i18nd("dev.xarbit.appgrid", sidebar.model.get(sidebar.currentIndex).label)
+                        ? sidebar.model[sidebar.currentIndex].label
                         : ""
                     textFormat: Text.PlainText
                 }
@@ -357,8 +361,7 @@ Kirigami.ApplicationWindow {
                             ConfigGeneralContent {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
-                                configuration: appGridConfigBuffer
-                                isPanel: false
+                                configuration: win.appGridConfigBuffer
                                 // The panel button's icon + text label belong to the
                                 // center plasmoid; show + edit them here only when one
                                 // is present, round-tripping over D-Bus via buttonBuffer.
@@ -366,8 +369,9 @@ Kirigami.ApplicationWindow {
                                 buttonConfiguration: buttonBuffer
                                 formFactor: 0
                                 location: 0
-                                availableShells: appGridController.availableShells()
-                                isUniversalBuild: appGridController.isUniversalBuild
+                                availableShells: win.appGridController.systemActions.availableShells()
+                                categoriesFor: systemMode => win.appGridController.categoriesFor(systemMode)
+                                isUniversalBuild: win.appGridController.isUniversalBuild
                                 defaultIcon: "dev.xarbit.appgrid"
                                 revision: win.revision
                             }
@@ -382,8 +386,7 @@ Kirigami.ApplicationWindow {
                             ConfigAppearanceContent {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
-                                configuration: appGridConfigBuffer
-                                isPanel: false
+                                configuration: win.appGridConfigBuffer
                                 revision: win.revision
                             }
                         }
@@ -397,7 +400,7 @@ Kirigami.ApplicationWindow {
                             ConfigSearchContent {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
-                                configuration: appGridConfigBuffer
+                                configuration: win.appGridConfigBuffer
                                 revision: win.revision
                             }
                         }
@@ -411,8 +414,8 @@ Kirigami.ApplicationWindow {
                             ConfigHeaderActionsContent {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
-                                configuration: appGridConfigBuffer
-                                isUniversalBuild: appGridController.isUniversalBuild
+                                configuration: win.appGridConfigBuffer
+                                isUniversalBuild: win.appGridController.isUniversalBuild
                                 revision: win.revision
                             }
                         }
@@ -423,13 +426,13 @@ Kirigami.ApplicationWindow {
                     // (no outer ScrollView — it manages its own list view).
                     Item {
                         ConfigHiddenAppsContent {
+                            id: hiddenAppsPage
                             anchors.fill: parent
                             anchors.margins: Kirigami.Units.largeSpacing
-                            // The live model the launcher reads; edits persist to
-                            // the shared LaunchStateStore (appgridrc) via the
-                            // controller, live like the grid's right-click "Hide".
-                            appsModel: appGridController.appsModel
-                            revision: win.revision
+                            // The shared store (appgridrc) the launcher reads:
+                            // edits apply live, like the grid's right-click "Hide";
+                            // Cancel / Reset hide again what was unhidden here.
+                            launchState: win.appGridController.launchState
                         }
                     }
 

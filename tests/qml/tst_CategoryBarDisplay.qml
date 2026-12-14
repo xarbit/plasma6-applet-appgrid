@@ -10,7 +10,7 @@
 
 import QtQuick
 import QtTest
-import "categorybardisplay.js" as Display
+import "../../package/contents/ui/js/categorybardisplay.js" as Display
 
 TestCase {
     name: "CategoryBarDisplay"
@@ -27,7 +27,7 @@ TestCase {
     function test_anchorsAlwaysIconOnly() {
         var modes = [Display.MODE_DEFAULT, Display.MODE_TEXT,
                      Display.MODE_ICON_TEXT, Display.MODE_ICON]
-        for (var i = 0; i < modes.length; i++) {
+        for (let i = 0; i < modes.length; i++) {
             verify(Display.showsIcon(modes[i], true), "anchor icon, mode " + modes[i])
             verify(!Display.showsText(modes[i], true), "anchor no text, mode " + modes[i])
         }

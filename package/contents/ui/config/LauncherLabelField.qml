@@ -27,12 +27,17 @@ Kirigami.ActionTextField {
     Layout.fillWidth: true
     Layout.minimumWidth: Kirigami.Units.gridUnit * 14
     placeholderText: i18nd("dev.xarbit.appgrid", "Type here to add a text label")
-    text: (field.revision, field.configuration.menuLabel)
+    text: { void field.revision; return field.configuration.menuLabel }
     onTextChanged: field.configuration.menuLabel = text
     enabled: field.formFactor !== PlasmaCore.Types.Vertical
     rightActions: Kirigami.Action {
         icon.name: "edit-clear"
         visible: field.text.length > 0
-        onTriggered: field.configuration.menuLabel = ""
+        // Clear the field itself, with clear(): the stored value need not notify
+        // (the host re-reads via revision), so setting only it left the old text
+        // shown. clear() edits the text like typing does, so onTextChanged saves
+        // "" and the binding stays - assigning text would break it, and a later
+        // revert or load-defaults would no longer reach the field.
+        onTriggered: field.clear()
     }
 }

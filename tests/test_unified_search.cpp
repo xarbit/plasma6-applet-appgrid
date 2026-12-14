@@ -8,6 +8,8 @@
     SourceIndex).
 */
 
+#include <QAbstractItemModelTester>
+#include <QSignalSpy>
 #include <QStringListModel>
 #include <QTest>
 
@@ -67,13 +69,16 @@ private:
     QVector<Row> m_rows;
 };
 
-class TestUnifiedSearch : public QObject {
+class TestUnifiedSearch : public QObject
+{
     Q_OBJECT
 
 private Q_SLOTS:
     void init();
     void emptyHasZeroRowCount();
     void appOnlyMaps1to1();
+    void aResultReadRightAfterASearchIsTheNewOne();
+    void appDescribedByGenericNameOptIn();
     void runnerOnlyMapsToDisplayRole();
     void appBeforeRunnerInRowOrder();
     void sectionBoundaryOnlyOnFirstRunnerRow();
@@ -87,8 +92,16 @@ private Q_SLOTS:
     void runnerActionsEmptyForAppRow();
     void runnerActionsEmptyForOutOfRangeRow();
     void runnerActionsUnwrapsAndSkipsEmpty();
+    void rowCountChangesOnlyWithReset();
+    void inPlaceRunnerUpdateIsAnnounced();
 
 private:
+    // Source changes reach the unified model as one queued reset; run it.
+    static void settle()
+    {
+        QCoreApplication::processEvents();
+    }
+
     StubAppModel m_appSource;
     AppFilterModel m_appFilter;
     QStringListModel m_runnerSource;
@@ -117,46 +130,104 @@ void TestUnifiedSearch::emptyHasZeroRowCount()
 void TestUnifiedSearch::appOnlyMaps1to1()
 {
     m_appSource.setApps({
-        {QStringLiteral("Firefox"), QStringLiteral("firefox-icon"),
-         QStringLiteral("/x/firefox.desktop"), {QStringLiteral("Internet")},
-         QStringLiteral("Web Browser"), QStringLiteral("firefox"),
-         {}, QStringLiteral("Browse the web"), QStringLiteral("Flatpak")},
+        {QStringLiteral("Firefox"),
+         QStringLiteral("firefox-icon"),
+         QStringLiteral("/x/firefox.desktop"),
+         {QStringLiteral("Internet")},
+         QStringLiteral("Web Browser"),
+         QStringLiteral("firefox"),
+         {},
+         QStringLiteral("Browse the web"),
+         QStringLiteral("Flatpak")},
     });
+    settle();
     QCOMPARE(m_unified.rowCount(), 1);
 
     const auto idx = m_unified.index(0, 0);
-    QCOMPARE(idx.data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("app"));
-    QCOMPARE(idx.data(UnifiedSearchModel::NameRole).toString(),
-             QStringLiteral("Firefox"));
-    QCOMPARE(idx.data(UnifiedSearchModel::IconRole).toString(),
-             QStringLiteral("firefox-icon"));
-    // Subtext falls back to GenericName when Comment is empty;
-    // here Comment "Browse the web" is set so it wins.
-    QCOMPARE(idx.data(UnifiedSearchModel::SubtextRole).toString(),
-             QStringLiteral("Browse the web"));
-    QCOMPARE(idx.data(UnifiedSearchModel::StorageIdRole).toString(),
-             QStringLiteral("firefox"));
-    QCOMPARE(idx.data(UnifiedSearchModel::DesktopFileRole).toString(),
-             QStringLiteral("/x/firefox.desktop"));
-    QCOMPARE(idx.data(UnifiedSearchModel::InstallSourceRole).toString(),
-             QStringLiteral("Flatpak"));
+    QCOMPARE(idx.data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("app"));
+    QCOMPARE(idx.data(UnifiedSearchModel::NameRole).toString(), QStringLiteral("Firefox"));
+    QCOMPARE(idx.data(UnifiedSearchModel::IconRole).toString(), QStringLiteral("firefox-icon"));
+    // The Comment by default ("Describe apps by their generic name" is
+    // opt-in, appDescribedByGenericNameOptIn).
+    QCOMPARE(idx.data(UnifiedSearchModel::SubtextRole).toString(), QStringLiteral("Browse the web"));
+    QCOMPARE(idx.data(UnifiedSearchModel::StorageIdRole).toString(), QStringLiteral("firefox"));
+    QCOMPARE(idx.data(UnifiedSearchModel::DesktopFileRole).toString(), QStringLiteral("/x/firefox.desktop"));
+    QCOMPARE(idx.data(UnifiedSearchModel::InstallSourceRole).toString(), QStringLiteral("Flatpak"));
+}
+
+// Opt-in (#210): the GenericName describes an app; the Comment stands in
+// where there is none or it only repeats the name - and the other way round
+// by default.
+void TestUnifiedSearch::appDescribedByGenericNameOptIn()
+{
+    const auto app = [](const QString &name, const QString &genericName, const QString &comment) {
+        return StubApp{name, {}, {}, {}, genericName, name.toLower(), {}, comment, {}};
+    };
+    m_appSource.setApps({
+        app(QStringLiteral("Firefox"), QStringLiteral("Web Browser"), QStringLiteral("Browse the web")),
+        app(QStringLiteral("Resolve"), QString(), QStringLiteral("Edit video")),
+        app(QStringLiteral("Kate"), QStringLiteral("Kate"), QStringLiteral("Advanced text editor")),
+        app(QStringLiteral("Tool"), QStringLiteral("Utility"), QString()),
+    });
+    settle();
+    const auto subtexts = [this]() {
+        QStringList out;
+        for (int row = 0; row < m_unified.rowCount(); ++row) {
+            out << m_unified.index(row, 0).data(UnifiedSearchModel::SubtextRole).toString();
+        }
+        out.sort();
+        return out;
+    };
+    QCOMPARE(subtexts(),
+             (QStringList{QStringLiteral("Advanced text editor"), QStringLiteral("Browse the web"), QStringLiteral("Edit video"), QStringLiteral("Utility")}));
+
+    QSignalSpy changed(&m_unified, &QAbstractItemModel::dataChanged);
+    m_unified.setDescribeByGenericName(true);
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(subtexts(),
+             (QStringList{QStringLiteral("Advanced text editor"), QStringLiteral("Edit video"), QStringLiteral("Utility"), QStringLiteral("Web Browser")}));
+    m_unified.setDescribeByGenericName(true);
+    QCOMPARE(changed.count(), 1); // no change, no signal
+    m_unified.setDescribeByGenericName(false);
+}
+
+// Enter right after typing reads the top result before the queued reset has
+// run: the rows must be the new search's, not the previous count over new
+// data (review 2026-12-13, B1-DS).
+void TestUnifiedSearch::aResultReadRightAfterASearchIsTheNewOne()
+{
+    m_appSource.setApps({
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate"), {}, {}, {}},
+    });
+    m_appFilter.setSearchText(QStringLiteral("firefox"));
+    settle();
+    QCOMPARE(m_unified.appResultCount(), 1);
+    // The next keystrokes: now nothing matches - read at once, as Enter does.
+    m_appFilter.setSearchText(QStringLiteral("firefoxz"));
+    m_unified.sync();
+    QCOMPARE(m_unified.rowCount(), 0);
+    QVERIFY(m_unified.get(0).isEmpty());
+    // And a search that matches another app reads that one.
+    m_appFilter.setSearchText(QStringLiteral("kate"));
+    m_unified.sync();
+    QCOMPARE(m_unified.get(0).value(QStringLiteral("storageId")).toString(), QStringLiteral("kate"));
+    m_appFilter.setSearchText(QString()); // the fixture is shared
+    settle();
 }
 
 void TestUnifiedSearch::runnerOnlyMapsToDisplayRole()
 {
     m_runnerSource.setStringList({QStringLiteral("Calculator")});
+    settle();
     QCOMPARE(m_unified.rowCount(), 1);
 
     const auto idx = m_unified.index(0, 0);
-    QCOMPARE(idx.data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("runner"));
-    QCOMPARE(idx.data(UnifiedSearchModel::NameRole).toString(),
-             QStringLiteral("Calculator"));
+    QCOMPARE(idx.data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("runner"));
+    QCOMPARE(idx.data(UnifiedSearchModel::NameRole).toString(), QStringLiteral("Calculator"));
     // Subtext/category come from dynamic KRunner roles that
     // QStringListModel doesn't expose — read as empty.
-    QVERIFY(!idx.data(UnifiedSearchModel::SubtextRole).isValid()
-            || idx.data(UnifiedSearchModel::SubtextRole).toString().isEmpty());
+    QVERIFY(!idx.data(UnifiedSearchModel::SubtextRole).isValid() || idx.data(UnifiedSearchModel::SubtextRole).toString().isEmpty());
 }
 
 void TestUnifiedSearch::appBeforeRunnerInRowOrder()
@@ -165,15 +236,14 @@ void TestUnifiedSearch::appBeforeRunnerInRowOrder()
         {QStringLiteral("App1"), {}, {}, {}, {}, QStringLiteral("a1"), {}, {}, {}},
         {QStringLiteral("App2"), {}, {}, {}, {}, QStringLiteral("a2"), {}, {}, {}},
     });
+    settle();
     m_runnerSource.setStringList({QStringLiteral("Runner1")});
+    settle();
 
     QCOMPARE(m_unified.rowCount(), 3);
-    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("app"));
-    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("app"));
-    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("runner"));
+    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("app"));
+    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("app"));
+    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("runner"));
 }
 
 void TestUnifiedSearch::sectionBoundaryOnlyOnFirstRunnerRow()
@@ -181,14 +251,13 @@ void TestUnifiedSearch::sectionBoundaryOnlyOnFirstRunnerRow()
     m_appSource.setApps({
         {QStringLiteral("App1"), {}, {}, {}, {}, QStringLiteral("a1"), {}, {}, {}},
     });
+    settle();
     m_runnerSource.setStringList({QStringLiteral("Runner1"), QStringLiteral("Runner2")});
+    settle();
 
-    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(),
-             false);
-    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(),
-             true);
-    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(),
-             false);
+    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), false);
+    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), true);
+    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), false);
 }
 
 void TestUnifiedSearch::sectionBoundaryFalseWhenAppsEmpty()
@@ -196,26 +265,24 @@ void TestUnifiedSearch::sectionBoundaryFalseWhenAppsEmpty()
     // No apps: the first runner row is row 0, not a boundary — there's
     // no app section above it to separate from.
     m_runnerSource.setStringList({QStringLiteral("Runner1")});
-    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(),
-             false);
+    settle();
+    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), false);
 }
 
 void TestUnifiedSearch::shortcutNumberCapsAtNine()
 {
     QVector<StubApp> apps;
     for (int i = 0; i < 12; ++i) {
-        apps.append({QStringLiteral("App%1").arg(i), {}, {}, {}, {},
-                     QStringLiteral("a%1").arg(i), {}, {}, {}});
+        apps.append({QStringLiteral("App%1").arg(i), {}, {}, {}, {}, QStringLiteral("a%1").arg(i), {}, {}, {}});
     }
     m_appSource.setApps(apps);
+    settle();
 
     for (int row = 0; row < 9; ++row) {
-        QCOMPARE(m_unified.index(row, 0).data(UnifiedSearchModel::ShortcutNumberRole).toInt(),
-                 row + 1);
+        QCOMPARE(m_unified.index(row, 0).data(UnifiedSearchModel::ShortcutNumberRole).toInt(), row + 1);
     }
     for (int row = 9; row < 12; ++row) {
-        QCOMPARE(m_unified.index(row, 0).data(UnifiedSearchModel::ShortcutNumberRole).toInt(),
-                 0);
+        QCOMPARE(m_unified.index(row, 0).data(UnifiedSearchModel::ShortcutNumberRole).toInt(), 0);
     }
 }
 
@@ -225,7 +292,9 @@ void TestUnifiedSearch::sourceIndexRelativeToEachSide()
         {QStringLiteral("App1"), {}, {}, {}, {}, QStringLiteral("a1"), {}, {}, {}},
         {QStringLiteral("App2"), {}, {}, {}, {}, QStringLiteral("a2"), {}, {}, {}},
     });
+    settle();
     m_runnerSource.setStringList({QStringLiteral("Runner1"), QStringLiteral("Runner2")});
+    settle();
 
     // App rows: sourceIndex == row.
     QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::SourceIndexRole).toInt(), 0);
@@ -240,21 +309,20 @@ void TestUnifiedSearch::resultTypeReflectsRowSide()
     m_appSource.setApps({
         {QStringLiteral("App1"), {}, {}, {}, {}, QStringLiteral("a1"), {}, {}, {}},
     });
+    settle();
     m_runnerSource.setStringList({QStringLiteral("Runner1")});
+    settle();
 
-    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("app"));
-    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::ResultTypeRole).toString(),
-             QStringLiteral("runner"));
+    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("app"));
+    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("runner"));
 }
 
 void TestUnifiedSearch::getReturnsAllRolesForRow()
 {
     m_appSource.setApps({
-        {QStringLiteral("Kate"), QStringLiteral("kate-icon"),
-         QStringLiteral("/x/kate.desktop"), {}, {}, QStringLiteral("kate"),
-         {}, {}, {}},
+        {QStringLiteral("Kate"), QStringLiteral("kate-icon"), QStringLiteral("/x/kate.desktop"), {}, {}, QStringLiteral("kate"), {}, {}, {}},
     });
+    settle();
     const auto map = m_unified.get(0);
     QCOMPARE(map.value(QStringLiteral("name")).toString(), QStringLiteral("Kate"));
     QCOMPARE(map.value(QStringLiteral("iconName")).toString(), QStringLiteral("kate-icon"));
@@ -267,9 +335,9 @@ void TestUnifiedSearch::dataReturnsEmptyForInvalidIndex()
     m_appSource.setApps({
         {QStringLiteral("A"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
     });
+    settle();
     QVERIFY(!m_unified.index(-1, 0).isValid());
-    QVERIFY(m_unified.data(m_unified.index(99, 0),
-                            UnifiedSearchModel::NameRole).toString().isEmpty());
+    QVERIFY(m_unified.data(m_unified.index(99, 0), UnifiedSearchModel::NameRole).toString().isEmpty());
 }
 
 void TestUnifiedSearch::roleNamesContainsAllPublicRoles()
@@ -290,7 +358,9 @@ void TestUnifiedSearch::runnerActionsEmptyForAppRow()
     app.desktopFile = QStringLiteral("a.desktop");
     app.storageId = QStringLiteral("a.desktop");
     m_appSource.setApps({app});
+    settle();
     m_runnerSource.setStringList({QStringLiteral("calc")});
+    settle();
     QCOMPARE(m_unified.runnerActions(0), QVariantList());
 }
 
@@ -306,12 +376,13 @@ void TestUnifiedSearch::runnerActionsUnwrapsAndSkipsEmpty()
     const KRunner::Action valid(QStringLiteral("act1"), QStringLiteral("icon1"), QStringLiteral("Do Thing"));
     const KRunner::Action empty; // id + text empty → dropped by the unwrap filter
     rich.setRows({
-        {QStringLiteral("calc"), {QVariant::fromValue(valid), QVariant::fromValue(empty)}},
+        {QStringLiteral("calc"), {QVariant::fromValue(empty), QVariant::fromValue(valid)}},
     });
     m_runnerFilter.setSourceModel(&rich);
     // Re-resolve the actions role: setRunnerModel cached it against the empty
     // QStringListModel from init(), which had no "actions" role.
     m_unified.setRunnerModel(&m_runnerFilter);
+    settle();
 
     // Row 0 is the runner row (no apps). The empty action is skipped; the valid
     // one is unwrapped into {id, icon, text}.
@@ -321,10 +392,64 @@ void TestUnifiedSearch::runnerActionsUnwrapsAndSkipsEmpty()
     QCOMPARE(map.value(QStringLiteral("id")).toString(), QStringLiteral("act1"));
     QCOMPARE(map.value(QStringLiteral("icon")).toString(), QStringLiteral("icon1"));
     QCOMPARE(map.value(QStringLiteral("text")).toString(), QStringLiteral("Do Thing"));
+    // Its index is KRunner's - in the list with the empty one - which is what
+    // runAction() takes; the shown position (0) would run the empty one
+    // (review 2026-12-13, B1-GLM).
+    QCOMPARE(map.value(QStringLiteral("index")).toInt(), 1);
 
     // The count role mirrors the unwrap, also skipping the empty action.
-    QCOMPARE(m_unified.data(m_unified.index(0, 0),
-                            UnifiedSearchModel::RunnerActionsCountRole).toInt(), 1);
+    QCOMPARE(m_unified.data(m_unified.index(0, 0), UnifiedSearchModel::RunnerActionsCountRole).toInt(), 1);
+}
+
+// rowCount() must only change together with a reset the view is told about:
+// between a source change and the queued reset it keeps the old count, then
+// the reset brings the new one.
+void TestUnifiedSearch::rowCountChangesOnlyWithReset()
+{
+    QAbstractItemModelTester tester(&m_unified, QAbstractItemModelTester::FailureReportingMode::QtTest);
+    QSignalSpy resets(&m_unified, &QAbstractItemModel::modelReset);
+    QCOMPARE(m_unified.rowCount(), 0);
+
+    m_runnerSource.setStringList({QStringLiteral("Runner1"), QStringLiteral("Runner2")});
+    QCOMPARE(m_unified.rowCount(), 0);
+    QCOMPARE(m_unified.runnerResultCount(), 0);
+    QCOMPARE(resets.count(), 0);
+
+    settle();
+    QCOMPARE(resets.count(), 1);
+    QCOMPARE(m_unified.rowCount(), 2);
+    QCOMPARE(m_unified.runnerResultCount(), 2);
+
+    // Rows the source dropped before the reset arrives read as empty.
+    m_runnerSource.setStringList({});
+    QCOMPARE(m_unified.rowCount(), 2);
+    QVERIFY(!m_unified.index(1, 0).data(UnifiedSearchModel::NameRole).isValid());
+    settle();
+    QCOMPARE(m_unified.rowCount(), 0);
+}
+
+// KRunner replaces a category's matches in place (dataChanged, no reset)
+// when a runner re-delivers the same number of results. The list must be
+// told, or it keeps showing the old text while the row already launches the
+// new match.
+void TestUnifiedSearch::inPlaceRunnerUpdateIsAnnounced()
+{
+    m_appSource.setApps({
+        {QStringLiteral("App1"), {}, {}, {}, {}, QStringLiteral("a1"), {}, {}, {}},
+        {QStringLiteral("App2"), {}, {}, {}, {}, QStringLiteral("a2"), {}, {}, {}},
+    });
+    m_runnerSource.setStringList({QStringLiteral("Old result")});
+    QCoreApplication::processEvents(); // the queued reset
+
+    QSignalSpy changed(&m_unified, &QAbstractItemModel::dataChanged);
+    QVERIFY(m_runnerSource.setData(m_runnerSource.index(0), QStringLiteral("New result")));
+
+    QVERIFY(changed.count() >= 1);
+    const auto args = changed.constLast();
+    const int first = args.at(0).value<QModelIndex>().row();
+    const int last = args.at(1).value<QModelIndex>().row();
+    QVERIFY2(first <= 2 && last >= 2, "covers the runner row after the two apps");
+    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::NameRole).toString(), QStringLiteral("New result"));
 }
 
 QTEST_MAIN(TestUnifiedSearch)

@@ -6,9 +6,10 @@
 #include "appgridstandalone.h"
 
 #include "appgridconstants.h"
+#include "standaloneadaptor.h"
+#include "standaloneinterface.h"
 
 #include <QDBusConnection>
-#include <QDBusMessage>
 
 AppGridStandalone::AppGridStandalone(QObject *parent)
     : QObject(parent)
@@ -25,71 +26,100 @@ QString AppGridStandalone::objectPath()
     return AppGrid::Dbus::Path;
 }
 
-QString AppGridStandalone::interfaceName()
-{
-    return AppGrid::Dbus::Interface;
-}
-
 bool AppGridStandalone::registerService()
 {
     auto bus = QDBusConnection::sessionBus();
-    // Export the scriptable Show/Hide/Toggle slots before claiming the name, so
-    // a client that races in right after the name lands finds the object live.
-    if (!bus.registerObject(objectPath(), this, QDBusConnection::ExportScriptableSlots)) {
-        return false;
+    // Export the interface before claiming the name, so a client that races in
+    // right after the name lands finds the object live. Once: --replace calls
+    // this again while the old daemon lets the name go, and a second
+    // registerObject() on the same path fails before the name is ever tried.
+    if (!m_exported) {
+        new StandaloneAdaptor(this);
+        if (!bus.registerObject(objectPath(), this, QDBusConnection::ExportAdaptors)) {
+            return false;
+        }
+        m_exported = true;
     }
     return bus.registerService(serviceName());
 }
 
-bool AppGridStandalone::callToggleOnRunningInstance(const QString &plasmoidId)
+// These run in a second appgrid process that exits straight after, so they
+// send without waiting for a reply (so there is no result to report). The origin plasmoid id (empty for a
+// terminal launch) tells the running daemon whose button its settings edit.
+void AppGridStandalone::callToggleOnRunningInstance(const QString &plasmoidId)
 {
-    auto msg = QDBusMessage::createMethodCall(serviceName(), objectPath(), interfaceName(), QStringLiteral("Toggle"));
-    // Carry the origin plasmoid id (empty for a terminal launch) so the running
-    // daemon's settings edit that instance's button — or none.
-    msg.setArguments({plasmoidId});
-    // Fire-and-forget: we exit straight after, so no reply is awaited.
-    return QDBusConnection::sessionBus().send(msg);
+    StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
+    daemon.ToggleFor(plasmoidId);
 }
 
-bool AppGridStandalone::callToggleCompactOnRunningInstance(const QString &plasmoidId)
+void AppGridStandalone::callToggleCompactOnRunningInstance(const QString &plasmoidId)
 {
-    auto msg = QDBusMessage::createMethodCall(serviceName(), objectPath(), interfaceName(), QStringLiteral("ToggleCompact"));
-    msg.setArguments({plasmoidId});
-    return QDBusConnection::sessionBus().send(msg);
+    StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
+    daemon.ToggleCompactFor(plasmoidId);
 }
 
-bool AppGridStandalone::callConfigureOnRunningInstance(const QString &plasmoidId)
+void AppGridStandalone::callConfigureOnRunningInstance(const QString &plasmoidId)
 {
-    auto msg = QDBusMessage::createMethodCall(serviceName(), objectPath(), interfaceName(), QStringLiteral("Configure"));
-    // Carry the origin plasmoid id (empty when launched from a terminal) so the
-    // running daemon retargets — or clears — the button-edit binding to match.
-    msg.setArguments({plasmoidId});
-    return QDBusConnection::sessionBus().send(msg);
+    StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
+    daemon.ConfigureFor(plasmoidId);
+}
+
+void AppGridStandalone::holdRequests()
+{
+    m_holding = true;
+}
+
+void AppGridStandalone::releaseRequests()
+{
+    m_holding = false;
+    const auto held = std::exchange(m_held, {});
+    for (const auto &emitIt : held) {
+        emitIt();
+    }
+}
+
+void AppGridStandalone::request(std::function<void()> emitIt)
+{
+    if (m_holding) {
+        m_held.append(std::move(emitIt));
+    } else {
+        emitIt();
+    }
 }
 
 void AppGridStandalone::Show()
 {
-    Q_EMIT showRequested();
+    request([this] {
+        Q_EMIT showRequested();
+    });
 }
 
 void AppGridStandalone::Hide()
 {
-    Q_EMIT hideRequested();
+    request([this] {
+        Q_EMIT hideRequested();
+    });
 }
 
-void AppGridStandalone::Toggle(const QString &plasmoidId)
+void AppGridStandalone::ToggleFor(const QString &plasmoidId)
 {
-    Q_EMIT toggleRequested(plasmoidId);
+    request([this, plasmoidId] {
+        Q_EMIT toggleRequested(plasmoidId);
+    });
 }
 
-void AppGridStandalone::ToggleCompact(const QString &plasmoidId)
+void AppGridStandalone::ToggleCompactFor(const QString &plasmoidId)
 {
-    Q_EMIT toggleCompactRequested(plasmoidId);
+    request([this, plasmoidId] {
+        Q_EMIT toggleCompactRequested(plasmoidId);
+    });
 }
 
-void AppGridStandalone::Configure(const QString &plasmoidId)
+void AppGridStandalone::ConfigureFor(const QString &plasmoidId)
 {
-    Q_EMIT configureRequested(plasmoidId);
+    request([this, plasmoidId] {
+        Q_EMIT configureRequested(plasmoidId);
+    });
 }
 
 void AppGridStandalone::openSettings()

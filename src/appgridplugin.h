@@ -9,41 +9,10 @@
 #include <QVariantMap>
 
 #include "appgridcontroller.h"
+#include "standaloneclient.h"
 
-class AppGridPlugin;
-
-/**
- * Minimal session-bus surface the center plasmoid exports so the standalone
- * daemon (which has no live applet/corona) can ask it to do things that need
- * one: pin to the Task Manager (Kicker, in-process) and report which screen the
- * panel icon is on (the "open on the panel's screen" option). Separate from
- * AppGridPlugin so only these reach the bus — not the applet's whole surface.
- */
-class AppGridPlasmoidService : public QObject
-{
-    Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", APPGRID_APP_ID ".Plasmoid")
-
-public:
-    explicit AppGridPlasmoidService(AppGridPlugin *plugin, QObject *parent = nullptr);
-
-public Q_SLOTS:
-    Q_SCRIPTABLE void requestAddToTaskManager(const QString &desktopFile);
-    /** Name of the screen the panel icon sits on (empty if unknown). */
-    Q_SCRIPTABLE QString panelScreenName() const;
-    /** The panel button's appearance (read live from the plugin), for the daemon
-     *  settings window to show. */
-    Q_SCRIPTABLE QVariantMap buttonAppearance() const;
-    /** Apply a new button appearance — forwarded to QML which writes the config. */
-    Q_SCRIPTABLE void setButtonAppearance(const QVariantMap &values);
-
-Q_SIGNALS:
-    void addToTaskManagerRequested(const QString &desktopFile);
-    void setButtonAppearanceRequested(const QVariantMap &values);
-
-private:
-    AppGridPlugin *const m_plugin;
-};
+class AppGridPlasmoidService;
+class SharedSettings;
 
 /**
  * @brief Main Plasma applet plugin for the AppGrid application launcher.
@@ -64,14 +33,23 @@ class AppGridPlugin : public Plasma::Applet
 {
     Q_OBJECT
     Q_PROPERTY(AppGridController *controller READ controller CONSTANT)
+    Q_PROPERTY(QObject *launcherConfig READ launcherConfig CONSTANT)
 
 public:
     AppGridPlugin(QObject *parent, const KPluginMetaData &data, const QVariantList &args);
     ~AppGridPlugin() override;
 
-    /** The launcher controller QML drives (models + every Q_INVOKABLE). The applet
-     *  pins the Task Manager in-process, so it marks the controller on construction. */
+    /** The launcher controller QML drives (models + every Q_INVOKABLE), created
+     *  on first use. Only the panel variant hosts the launcher and so reads it;
+     *  the center variant never does, which keeps the app scan, KRunner, KAStats
+     *  and the launch-state store out of plasmashell for it. The applet pins the
+     *  Task Manager in-process, so it marks the controller when creating it. */
     [[nodiscard]] AppGridController *controller();
+
+    /** The launcher's settings, shared with the daemon (appgridrc, followed
+     *  live), created on first use: the panel variant's launcher reads them so
+     *  both launchers look the same; the daemon's settings window edits them. */
+    [[nodiscard]] QObject *launcherConfig();
 
     /** Name of the screen this applet's containment (the panel) is on — the
      *  daemon's "open on the panel's screen" target. Empty if unknown. */
@@ -90,18 +68,11 @@ public:
      *  if it is not running). Wired to the panel icon's "Configure AppGrid…". */
     Q_INVOKABLE void configureStandaloneWindow();
 
-    /** One-shot: copy this applet's settings into the standalone daemon's own
-     *  config (appgridrc) the first time only, so a user upgrading from the
-     *  in-process center variant keeps their settings. After this the daemon owns
-     *  appgridrc; the applet config is no longer read. Idempotent (flagged). */
+    /** One-shot, the first time any applet runs 2.0: move this applet's 1.9
+     *  config out - the settings and hidden apps into appgridrc, the recents
+     *  and launch counts into the state file (AppletMigration). After this the
+     *  shared files are what counts; the applet config is no longer read. */
     Q_INVOKABLE void migrateConfigToStandalone();
-
-    /** One-shot: seed the shared launch-state store (appgridrc) from this applet's
-     *  old per-applet hidden/recent/launch-count lists, so a panel applet
-     *  upgrading to the shared store keeps them. Only fills lists the store does
-     *  not already have, so it never clobbers the daemon's or another applet's.
-     *  Idempotent. */
-    Q_INVOKABLE void migrateLaunchState();
 
     /** Push the current panel-button appearance (icon/customButtonImage/
      *  useCustomButtonImage/menuLabel) into the D-Bus helper so the daemon's
@@ -117,6 +88,11 @@ Q_SIGNALS:
      *  appearance; the center variant QML writes it into Plasmoid.configuration. */
     void setButtonAppearanceRequested(const QVariantMap &values);
 
+    /** Pin @p desktopFile to the Task Manager, which needs this live applet's
+     *  corona: requested by the daemon over D-Bus, or by the panel variant's own
+     *  context menu (through the controller). TaskManagerPinner runs it. */
+    void addToTaskManagerRequested(const QString &desktopFile);
+
 protected:
     bool m_useNativeActivation = false;
 
@@ -125,17 +101,10 @@ private:
     // daemon can delegate the in-process Task Manager pin to it.
     void registerPlasmoidService();
 
-    // Shared trigger for the standalone daemon: call @p dbusMethod on the running
-    // instance, or launch the executable with @p launchArgs if it is not running.
-    void triggerStandalone(const QString &dbusMethod, const QStringList &launchArgs, const QVariantList &dbusArgs = {});
-    /** triggerStandalone() tagged with this applet's id, so the daemon knows which
-     *  center plasmoid owns the launcher session / settings it opens (#191). */
-    void triggerStandaloneAsOwner(const QString &dbusMethod, const QStringList &extraFlags = {});
-
-    AppGridController m_controller;
+    AppGridController *m_controller = nullptr; // see controller()
+    SharedSettings *m_sharedSettings = nullptr; // see launcherConfig()
     AppGridPlasmoidService *m_plasmoidService = nullptr;
     QVariantMap m_buttonAppearance;
-    // Cached result of the running daemon's version probe (see triggerStandalone).
-    bool m_daemonVersionChecked = false;
-    bool m_daemonStale = false;
+    // Reaches the standalone daemon (center variant).
+    StandaloneClient m_standalone;
 };

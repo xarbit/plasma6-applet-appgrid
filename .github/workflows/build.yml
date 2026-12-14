@@ -7,12 +7,14 @@ on:
       - 'maintenance/*'
       - 'hotfix-*'
       - 'patch-*'
+    # Only what no step reads. The metainfo is validated, the installer
+    # tested and the universal package built here, so a change to them runs
+    # CI too (review 2026-12-13, G5-GLM, G8-DS).
     paths-ignore:
       - "**.md"
       - "LICENSE"
       - "screenshots/**"
       - ".gitignore"
-      - "dev.xarbit.appgrid.metainfo.xml"
       - "packaging/extras/**"
   pull_request:
     branches:
@@ -23,9 +25,7 @@ on:
       - "LICENSE"
       - "screenshots/**"
       - ".gitignore"
-      - "dev.xarbit.appgrid.metainfo.xml"
-      - "PKGBUILD"
-      - "packaging/**"
+      - "packaging/extras/**"
   workflow_dispatch:
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
       pkg_version: ${{ steps.version.outputs.pkg_version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Determine version
         id: version
@@ -76,7 +76,7 @@ jobs:
           python3 -m pip install --break-system-packages codespell reuse
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Mark workspace as safe (container uid mismatch)
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -126,8 +126,8 @@ jobs:
             src/ package/contents/ package/variants/ tests/ README.md
 
       - name: REUSE compliance
-        run: reuse lint || echo "::warning::REUSE lint failed — non-blocking"
-        continue-on-error: true
+        # Blocking: every tracked file carries copyright and licence info.
+        run: reuse lint
 
       - name: Build (with tests)
         env:
@@ -138,6 +138,9 @@ jobs:
             -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DAPPGRID_STRICT_WARNINGS=ON
           cmake --build build -j$(nproc)
+          # The QML suite is optional in CMake (Qt6QuickTest); here it must be
+          # there, not skipped with a warning nobody reads.
+          test -x build/bin/tst_qml
 
       - name: clang-tidy
         run: |
@@ -154,7 +157,8 @@ jobs:
 
       - name: clang-format
         run: |
-          git ls-files 'src/*.cpp' 'src/*.h' \
+          # The tests too (review 2026-12-13, G15-GLM).
+          git ls-files 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' \
             | xargs clang-format --dry-run -Werror
 
       - name: Run tests
@@ -189,21 +193,56 @@ jobs:
             echo "no .po files to check"
           fi
 
+      - name: Translation template up to date
+        # A string added to the code but not to po/*.pot reaches no
+        # translator. Compares the message ids only, not dates or line
+        # numbers: regenerate with scripts/Messages.sh when it fails.
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          podir="$tmp" bash scripts/Messages.sh
+          python3 - po/dev.xarbit.appgrid.pot "$tmp/dev.xarbit.appgrid.pot" <<"PYEOF"
+          import re, sys
+          def ids(path):
+              text = open(path, encoding="utf-8").read()
+              return set(re.findall(r"^msgid \"(.*)\"$", text, re.M)) - {""}
+          committed, current = ids(sys.argv[1]), ids(sys.argv[2])
+          missing, stale = sorted(current - committed), sorted(committed - current)
+          for m in missing:
+              print("::error::not in po/dev.xarbit.appgrid.pot: " + m)
+          for m in stale:
+              print("::error::no longer in the code, still in the template: " + m)
+          sys.exit(1 if missing or stale else 0)
+          PYEOF
+
       - name: Lint QML
         # The QML is compiled into the .so (no on-disk package). Stage each
         # variant's runtime qrc layout — main.qml at the root with contents/ui/*
         # beside it — so qmllint resolves the relative imports exactly as Plasma
         # does from the embedded resource.
         run: |
-          qmllint="/usr/lib/qt6/bin/qmllint -I /usr/lib/qt6/qml"
+          # build/qml: the core's dev.xarbit.appgrid.models module (its
+          # generated qmltypes), so the C++ models' types are known.
+          qmllint="/usr/lib/qt6/bin/qmllint -I /usr/lib/qt6/qml -I build/qml"
+          # Every QML file, not the entry points alone: qmllint checks the files
+          # it is given, not the components they load. .qmllint.ini sets
+          # MaxWarnings=0, so any warning fails the build.
           for v in center panel; do
             d="build/lint-$v"
             rm -rf "$d"
             cp -r package/contents/ui "$d"
-            cp package/variants/"$v"/main.qml \
-               package/variants/"$v"/CompactRepresentation.qml "$d"/
-            $qmllint "$d"/main.qml "$d"/iconanims/*.qml "$d"/prefix/*.qml
+            cp package/variants/"$v"/main.qml "$d"/
+            find "$d" -name "*.qml" -print0 | xargs -0 $qmllint
           done
+          # The daemon's window and settings window, staged the same way
+          # (its qrc puts them beside contents/ui/*).
+          d="build/lint-standalone"
+          rm -rf "$d"
+          cp -r package/contents/ui "$d"
+          cp package/standalone/*.qml "$d"/
+          find "$d" -name "*.qml" -print0 | xargs -0 $qmllint
+          # The QML tests too, in place: they import the sources by path.
+          (cd tests/qml && $qmllint -I ../../build/qml *.qml)
 
       - name: Lint PKGBUILD
         run: namcap PKGBUILD
@@ -227,50 +266,22 @@ jobs:
       APP_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Build and package
-        # Fedora 42 = oldest mainstream stable shipping Plasma libs at
-        # SONAME 7 (KDE bumped from 6 around Plasma 6.4). Built here so the
-        # tarball loads on KDE Linux / Kinoite / Bazzite / Aurora / Kalpa /
-        # SteamOS / Arch / Tumbleweed. Excludes Plasma <= 6.3 users.
+        # One recipe for CI and release: packaging/universal/ci-build.sh
+        # (Fedora 44 - the oldest Qt Plasma 6.8 allows; see the script).
         run: |
           docker run --rm --platform ${{ matrix.platform }} \
             -v ${{ github.workspace }}:/workspace \
             -e APP_VERSION="${APP_VERSION}" \
             -e BUILD_TYPE="${BUILD_TYPE}" \
             -e ARCH="${{ matrix.arch }}" \
-            fedora:42 bash -c '
-              set -e
-              dnf install -y \
-                cmake extra-cmake-modules gcc-c++ make \
-                qt6-qtbase-devel qt6-qtdeclarative-devel \
-                libplasma-devel kf6-kpackage-devel kf6-kio-devel \
-                kf6-kconfig-devel kf6-kservice-devel kf6-ki18n-devel kf6-kcoreaddons-devel \
-                kf6-kiconthemes-devel kf6-ksvg-devel \
-                kf6-kwindowsystem-devel kf6-kglobalaccel-devel kf6-krunner-devel layer-shell-qt-devel \
-                plasma-activities-devel plasma-activities-stats-devel \
-                plasma-workspace-devel \
-                appstream-qt-devel \
-                gettext
-              cd /workspace
-              # Pin plugin install path to lib/qt6/plugins (Fedora ECM
-              # defaults to lib64/qt6/plugins, but the universal payload
-              # script wires QT_PLUGIN_PATH to ~/.local/lib/qt6/plugins
-              # only). NO APOSTROPHES in any comment inside this bash -c
-              # block — single quote here closes the outer string.
-              cmake -B build -DCMAKE_BUILD_TYPE=$BUILD_TYPE \
-                  -DAPPGRID_UNIVERSAL_BUILD=ON \
-                  -DKDE_INSTALL_QTPLUGINDIR=lib/qt6/plugins \
-                  -DAPPGRID_VERSION_OVERRIDE="$APP_VERSION"
-              cmake --build build -j$(nproc)
-              mkdir -p out
-              bash packaging/universal/build-package.sh \
-                "$APP_VERSION" "$ARCH" build out
-            '
+            -e SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
+            fedora:44 bash /workspace/packaging/universal/ci-build.sh
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: universal-package-${{ matrix.arch }}
           path: out/*
@@ -287,4 +298,9 @@ jobs:
       channel: dev
       version: ${{ needs.version.outputs.version }}
       pkg_version: ${{ needs.version.outputs.pkg_version }}
-    secrets: inherit
+    # Only the secrets the publish jobs use, not every one of the repository
+    # (review 2026-12-13, G13-DS).
+    secrets:
+      COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+      LAUNCHPAD_GPG_KEY: ${{ secrets.LAUNCHPAD_GPG_KEY }}
+      AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}

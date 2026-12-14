@@ -20,6 +20,8 @@
                         (vs. an external drag like a .desktop from Dolphin).
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import org.kde.kirigami as Kirigami
 
@@ -28,12 +30,13 @@ import "../js/constants.js" as Const
 Item {
     id: source
 
-    // The delegate Item currently being dragged. AppGridView's reorder
-    // DropArea reads this via isOwnDrag(drag) and then inspects
-    // `sourceItem.gridRow` to drive the reorder. The reference can become
-    // null mid-drag (delegate recycling when the model swaps tabs), so the
-    // identity bits are cached separately below.
-    property Item sourceItem: null
+    // The delegate Item currently being dragged; AppGridView's reorder
+    // DropArea tells its own drag by it (isOwnDrag). The row being moved
+    // comes from the grouped model (dragRow()), not from here. The reference
+    // can become null mid-drag (delegate recycling when the model swaps
+    // tabs), so the identity bits are cached separately below.
+    // var, not Item: an AppIconDelegate or a FolderCell, which share no type.
+    property var sourceItem: null
 
     // Cached at beginDrag() so the drop handler can still identify what was
     // being dragged after the source delegate is gone.
@@ -107,12 +110,13 @@ Item {
         Repeater {
             model: Math.min(stackComposite.icons.length, 3)
             delegate: Kirigami.Icon {
+                id: stackIcon
                 required property int index
                 x: index * 8
                 y: index * 8
                 width: 48
                 height: 48
-                source: stackComposite.icons[index] || Const.DEFAULT_ICON
+                source: stackComposite.icons[stackIcon.index] || Const.DEFAULT_ICON
             }
         }
 

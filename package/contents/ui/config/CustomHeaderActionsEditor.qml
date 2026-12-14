@@ -5,13 +5,15 @@
     Editor for user-defined custom header actions (#196). One row per action:
     icon picker, label, command, "run in terminal" toggle, Bar/Menu/Off placement,
     and delete. A "+" button appends a blank terminal action. Emits `edited` with
-    the new StringList (one JSON object per entry) on any change.
+    the new list of action records on any change.
 
     The model is (re)seeded from `entries` only on load / `reloadToken` change so
     typing into a field doesn't round-trip back through config and clear the row
     mid-edit. Empty-command rows are kept in the model for editing but dropped on
     serialize, so a half-typed action never persists or shows in the header.
 */
+
+pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
@@ -23,7 +25,7 @@ import "../js/customheaderactions.js" as CustomHeaderActions
 ColumnLayout {
     id: root
 
-    // Raw config StringList (one JSON object per entry).
+    // The config's list of action records (one KConfig group each on disk).
     property var entries: []
     // Bump to force a reload from `entries` (after revert / load-defaults).
     property int reloadToken: 0
@@ -35,14 +37,14 @@ ColumnLayout {
 
     function _ids() {
         var ids = []
-        for (var i = 0; i < actionModel.count; ++i)
+        for (let i = 0; i < actionModel.count; ++i)
             ids.push(actionModel.get(i).actionId)
         return ids
     }
     function _rebuild() {
         actionModel.clear()
         var parsed = CustomHeaderActions.parse(root.entries)
-        for (var i = 0; i < parsed.length; ++i) {
+        for (let i = 0; i < parsed.length; ++i) {
             actionModel.append({
                 actionId: parsed[i].id,
                 label: parsed[i].label,
@@ -55,8 +57,8 @@ ColumnLayout {
     }
     function _emit() {
         var arr = []
-        for (var i = 0; i < actionModel.count; ++i) {
-            var e = actionModel.get(i)
+        for (let i = 0; i < actionModel.count; ++i) {
+            const e = actionModel.get(i)
             arr.push({
                 id: e.actionId,
                 label: e.label,
@@ -124,6 +126,7 @@ ColumnLayout {
                             Layout.fillWidth: true
                             text: actionRow.label
                             placeholderText: i18nd("dev.xarbit.appgrid", "Label")
+                            Accessible.name: placeholderText // a placeholder is no label
                             onTextEdited: root._set(actionRow.index, "label", text)
                         }
                         QQC2.ToolButton {
@@ -131,6 +134,7 @@ ColumnLayout {
                             display: QQC2.AbstractButton.IconOnly
                             onClicked: root._remove(actionRow.index)
                             QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Remove action")
+                            Accessible.name: QQC2.ToolTip.text
                             QQC2.ToolTip.visible: hovered
                             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         }
@@ -144,6 +148,7 @@ ColumnLayout {
                             Layout.fillWidth: true
                             text: actionRow.command
                             placeholderText: i18nd("dev.xarbit.appgrid", "Command, e.g. systemctl --user restart plasma-plasmashell")
+                            Accessible.name: i18nd("dev.xarbit.appgrid", "Command") // a placeholder is no label
                             onTextEdited: root._set(actionRow.index, "command", text)
                         }
                         QQC2.CheckBox {

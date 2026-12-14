@@ -5,11 +5,15 @@
 
 #include "usedappsprovider.h"
 
-#include "pluginhelpers.h"
+#include "appactionid.h"
+#include "appurl.h"
+#include "frecencyscoring.h"
 
 #include <PlasmaActivities/Stats/Query>
 #include <PlasmaActivities/Stats/ResultModel>
 #include <PlasmaActivities/Stats/Terms>
+
+#include <utility>
 
 namespace KAStats = KActivities::Stats;
 namespace KASTerms = KActivities::Stats::Terms;
@@ -21,11 +25,19 @@ namespace
 constexpr int kUsedAppsLimit = 1000;
 }
 
+void UsedApps::setUsed(QSet<QString> used)
+{
+    if (used != m_used) {
+        m_used = std::move(used);
+        Q_EMIT usedAppsChanged();
+    }
+}
+
 UsedAppsProvider::UsedAppsProvider(QObject *parent)
-    : QObject(parent)
+    : UsedApps(parent)
 {
     const auto query = KAStats::Query(KASTerms::UsedResources) | KASTerms::Agent::any() | KASTerms::Type::any() | KASTerms::Activity::any()
-        | KASTerms::Url::startsWith(PluginHelpers::ApplicationsUrlPrefix) | KASTerms::Limit(kUsedAppsLimit);
+        | KASTerms::Url::startsWith(AppUrl::Scheme) | KASTerms::Limit(kUsedAppsLimit);
 
     m_model = new KAStats::ResultModel(query, this);
     connect(m_model, &QAbstractItemModel::modelReset, this, &UsedAppsProvider::rebuild);
@@ -42,18 +54,14 @@ void UsedAppsProvider::rebuild()
     const int rows = m_model->rowCount();
     next.reserve(rows);
     for (int r = 0; r < rows; ++r) {
-        QString resource = PluginHelpers::stripApplicationsPrefix(m_model->index(r, 0).data(KAStats::ResultModel::ResourceRole).toString());
         // An action launch (foo.desktop?action=x) still counts the base app as used.
-        const int query = resource.indexOf(QLatin1Char('?'));
-        if (query >= 0) {
-            resource = resource.left(query);
+        const QString sid = AppActionId::parse(m_model->index(r, 0).data(KAStats::ResultModel::ResourceRole).toString()).storageId;
+        if (sid.isEmpty()) {
+            continue;
         }
-        if (!resource.isEmpty()) {
-            next.insert(resource);
-        }
+        next.insert(sid);
+        // Same app, two common .desktop id shapes, as the scores index them.
+        next.insert(FrecencyScoring::otherKdeSpelling(sid));
     }
-    if (next != m_used) {
-        m_used = next;
-        Q_EMIT usedAppsChanged();
-    }
+    setUsed(std::move(next));
 }

@@ -11,14 +11,399 @@ All notable changes to AppGrid are documented here.
 ### Added
 
 - *(header)* Add Hibernate to the header actions (#186)
+- Standalone launcher daemon for the center variant
+- *(header)* Add a Settings action to open the launcher config (#191)
+- *(standalone)* Plasmoid-style settings sidebar
+- *(standalone)* Match the settings window to Plasma conventions
+- *(standalone)* Add an About page to the settings window
+- *(config)* Explain the moved settings in the center plasmoid config
+- *(standalone)* Edit the panel button's icon + label from the settings window (#191)
+- *(standalone)* D-Bus/systemd activation for the daemon (opt-in)
+- *(shortcut)* Plasmoid-independent global launcher shortcut (#195)
+- *(config)* Grey out unavailable power actions in the settings (#194)
+- *(favorites)* Drag a favorite out to remove it (#193)
+- *(favorites)* Favorite app-backed search results, incl. KCMs (#64)
+- *(favorites)* Virtual folders for favourites (#18)
+- *(header)* Custom user-defined header actions (#196)
+- *(standalone)* Pre-warm the launcher daemon at login
+- *(header)* Custom icon for the overflow menu button (#190)
+- *(favorites)* Own the KActivities favourites model, drop private-kicker
+- *(favorites)* Favourite jump-list actions from search (#64)
+- *(favorites)* Spring-loaded fold on dwell with a confirm pop (#200)
+- *(search)* Group results by source, not one lump (#189)
+- *(search)* Label result sources — Applications vs Plasma Plugins (#189)
+- *(grid)* Use Plasma's standard "New" badge, gated (#200)
+- *(favorites)* Per-activity favorites via a Show in Favorites menu (#18)
+- *(favorites)* Per-activity folders (#18)
+- *(favorites)* Opt-in per-activity scoping toggle
+- *(favorites)* Opt-in per-activity scoping with global folders (#18)
+- *(favorites)* Opt-in per-activity scoping with global folders (#18)
+- *(search)* Add an inline favourite star to search result rows (#200)
+- Implement kmenueditor folders (#201)
+- *(menu)* Open and launch a menu folder from its context menu
+- *(settings)* The panel widget shares the launcher's settings
+- *(recents)* The row shows what fits, or a chosen number that scrolls (#216)
+- *(folders)* Folder tiles move as app tiles do
+- *(menus)* Native Plasma context menus (#209)
+- *(categories)* By Category follows the menu editor's app order (#223)
+- *(window)* Open on the primary screen, as an option (#236)
+- *(search)* Describe apps by their generic name, as an option (#210)
+- *(search)* The search field's text, as the user sets it (#212)
+- *(grid)* Open on a chosen tab - All, Favorites or a category (#222)
+- *(recents)* Leave the favourites out of recently used, as an option (#233)
+- *(daemon)* --help and --version, and refuse an unknown option
+- *(a11y)* Reach the header actions from the keyboard
+- *(a11y)* H:, i: and ? take the keyboard, like the file browser
+- *(a11y)* Favourite a search result, or open its menu, from the keyboard
+- *(a11y)* The grids are named lists for a screen reader
+- *(categories)* Alt+letter mnemonics in every cased script
 
 ### Fixed
 
 - *(categories)* Reserve scroll-arrow space via anchor (#172)margins, not a layout slot
+- *(standalone)* Preserve concurrent launcher writes on settings Apply
+- *(config)* Align the General-page button rows (#191)
+- Package the standalone daemon binary and desktop file
+- *(layershell)* Guard setScreen for older LayerShellQt (Ubuntu 25.10)
+- *(config)* Address #191 settings-window feedback
+- *(standalone)* Keep the daemon resident and tidy the settings window
+- *(config)* Notify other processes of launch-state writes
+- *(hidden)* Live-update the h: view on cross-variant changes
+- *(dbus)* Bound blocking session-bus calls with a short timeout
+- *(qml)* Silence i18n and NativeMethodBehavior warnings
+- *(menu)* Content-size all menus via a shared AppGridMenu (#200)
+- *(favorites)* Refresh the grid live when a favourite is removed (#64)
+- *(search)* Wrap multiLine results like KRunner, fixed height (#189)
+- *(favorites)* Ctrl+D toggles favourite in any view (#193)
+- *(favorites)* Fold on the first drag, not swap (#200)
+- *(sysinfo)* Make info values selectable
+- *(favorites)* Loading state while KActivities starts
+- *(config)* Stop resetting panel + clobbering launch state (#200)
+- *(favorites)* Hide folder context actions when grouping is disabled
+- *(grid)* Reset visible UI state on close, not open
+- *(menu)* Collapse hidden menu rows via a shared AppGridMenuItem
+- *(plasmoid)* One launcher adapter, drop the applet forwarders (#200)
+- *(favorites)* Propagate unfavourite across launcher variants
+- *(folders)* Esc closes the folder, not the launcher, and refocuses its tile (#200)
+- *(favorites)* Stop drag-reorder from freezing the panel (#200)
+- *(search)* Use the rating star for the favourite toggle so themes like Qogir render it (#200)
+- *(panel)* Size the grid body to rows*cell so visible-rows is honoured (#205)
+- *(standalone)* Use KLocalizedQmlContext on KI18n >= 6.8 (#215)
+- *(panel)* Replace Applet::globalConfig() removed in Plasma 6.8 (#229)
+- *(standalone)* Drop PlasmaQuick::SharedQmlEngine, removed in Plasma 6.8 (#229)
+- *(rpm)* BuildRequire systemd-rpm-macros for the user unit
+- *(rpm)* Package the autostart entry
+- *(panel)* Focus the search field once the popup is active (#213)
+- *(launch)* Give app launch jobs a UI delegate, resolve by menu id (#226)
+- *(menu)* Launch app actions by name, not by menu row index
+- *(config)* Save "Enable activities" in the panel settings dialog
+- *(folders)* Report "Launch All" launches to KActivities
+- *(favorites)* Move the dragged favourite when rows differ from the layout
+- *(search)* Change the unified row count only together with a reset
+- *(search)* Make result ranking a consistent order, favourites first
+- *(favorites)* Treat every stored spelling of a favourite as one
+- *(search)* List a result's actions after its favourite row
+- *(favorites)* Reorder with Ctrl+Shift+Arrow again, never reorder sorted favourites
+- *(launch)* Record every launch the same way, wherever it starts
+- *(menu)* Read an app's or folder's state each time its menu opens
+- *(categories)* Tell a category from the All and Favorites tabs by id
+- *(search)* Read every mimeapps.list the XDG spec lists
+- *(apps)* Tell Flatpak and Snap apps by their keys and export dirs
+- *(search)* Count a jump-list action's launches for its app
+- *(search)* Don't shadow AppSearch::haystack() with a parameter
+- *(state)* Save pending launch state when the store goes away
+- *(favorites)* Don't shadow FavoriteOrder::list() with a parameter
+- *(sort)* Don't shadow AppRanking::favorites() with a parameter
+- *(search)* An Enter pressed right after typing launches the top result
+- *(discover)* Give the AppStream lookup's heap back to the system
+- *(favorites)* Show and launch favourites the menu doesn't list (#224)
+- *(apps)* Don't take the X-Flatpak key alone as a Flatpak
+- *(center)* Keep an auto-hide panel hidden on Meta (#238) (#240)
+- *(panel)* Keep the daemon window size while searching
+- *(launch)* Hold focus until the launched app raises itself (#237)
+- *(grid)* Flick faster on touch swipes (#234)
+- *(model)* Emit countChanged when a search or sort changes the rows
+- *(search)* Keep the chosen result when runner results arrive
+- *(search)* Query the runners again after leaving a prefix mode
+- *(release)* Keep pre-releases out of the metainfo release list
+- *(universal)* Find distro installs and the env dir on every distro
+- *(files)* List directories without blocking the GUI thread
+- *(universal)* Uninstall the env script wherever it was installed
+- *(categories)* No empty tab for a favourite the menu doesn't list
+- *(prefix)* T: commands ending in & ; or a comment reach the prompt
+- *(panel)* Bare t:/: stay open, compact gates, Escape clears selection
+- *(grid)* Delete is no text; Shift and keypad keys type
+- *(files)* Encode file names in file URLs
+- *(categories)* Apply "Hide empty categories" at once
+- *(categories)* Arrow keys follow the By Category rows
+- *(touch)* Flick the whole launcher at the same speed
+- *(security)* Show names and runner text as text, not markup
+- *(categories)* Escape names in the Alt mnemonic; ß underline
+- *(apps)* A multi-category app keeps the same category chip
+- *(scroll)* Drag auto-scroll stays inside a view with a header
+- *(search)* No inline completion for right-to-left text
+- *(recents)* One list for the row, its keyboard cursor and launches
+- *(universal)* Ship and start the launcher daemon from ~/.local
+- *(menu)* The app context menu lists its entries in order
+- *(universal)* Build on Fedora 44 so the package loads on Qt 6.11
+- *(search)* Keep runner results that only share an app's name
+- *(search)* A runner result updated in place is redrawn
+- *(panel)* Do not write the popup size into plasmashellrc at logout
+- *(search)* A resting cursor does not take the highlight from the best match
+- *(panel)* Clicking the icon closes an open launcher
+- *(grid)* Shuffled icons do not move to other apps
+- *(favorites)* A dropped .desktop file is stored under its real id
+- *(categories)* The category bar learns of a newly installed category
+- *(favorites)* A malformed URL in a drop no longer aborts it
+- *(security)* Show outside text in menus and labels as text
+- *(daemon)* A second appgrid --daemon no longer opens the launcher
+- *(daemon)* --replace takes the bus name once the old daemon lets go
+- *(daemon)* The call that activates the daemon is no longer lost
+- *(plasmoid)* The bus name goes with the last center applet
+- *(migration)* The settings copy no longer overwrites launch state
+- *(state)* A save keeps the other launcher's concurrent change
+- *(folders)* Unfavouriting an app inside an open folder takes it out
+- *(discover)* Resolve the AppStream id without blocking
+- *(search)* A trailing space or two words no longer empty the apps
+- *(search)* A default app is the first match per MIME type
+- *(config)* A dropped launcher image with a space in its path shows
+- *(apps)* List D-Bus activatable apps that have no Exec
+- *(keyboard)* Escape leaves an open folder with the search field focused
+- *(search)* Rank a row by what the filter matched it on
+- *(apps)* A first-seen date in the future does not keep an app new
+- *(search)* A launch during a search reorders the results
+- *(prefix)* Typing an uppercase letter in the f: file list works
+- *(folders)* Dragging a selection out of a folder moves all of it
+- *(desktop)* Add to Desktop does not delete a launcher already there
+- *(window)* Open on the screen of the panel whose icon was clicked
+- *(universal)* An unreadable payload is not installed as healthy
+- *(i18n)* The settings tab names are translated
+- *(models)* Count announces a change only when it changes
+- *(menu)* An app install no longer throws the menu view to the top
+- *(launch)* A launch via a vanished jump-list action counts for the app
+- *(ui)* The label clear button clears the field; recents highlight needs focus
+- *(favorites)* A favourite added at a position lands there
+- *(favorites)* A renamed activity shows its new name in the menu
+- *(config)* The label clear button keeps the field bound
+- *(a11y)* Folder tiles open their menu on long press; name the rename field
+- *(a11y)* Settings controls say what they are
+- *(release)* The release's changelog section carries its version
+- *(search)* The .desktop file, not the name, marks a runner duplicate
+- *(qml)* Down with no row below keeps the cursor; RTL past U+FFFF
+- *(dbus)* The plasmoid pins only an existing .desktop file
+- *(update)* Open only the project's own release pages
+- *(qml)* PanelMenus guards the bridge like its host
+- *(favorites)* A favourite added without a position goes last; test the model
+- *(files)* The / file browser shows its list again
+- *(launch)* The launcher vanishes at once; an invisible holder keeps focus
+- *(apps)* A file favourite is not read as a desktop entry
+- *(dbus)* One name per daemon method
+- *(favorites)* Check the live move against a rebuild in every build
+- *(search)* Setting a source model replaces its connections
+- *(keyboard)* Typing from the grid inserts at the field's caret
+- *(categories)* One owner for the category order, by the user's locale
+- *(menu)* Folder navigation stays below the category's floor
+- *(plasmoid)* Never wait on the daemon in plasmashell
+- *(a11y)* The icon shuffle follows Plasma's animation speed
+- *(settings)* Cancel and Reset undo unhiding apps in the daemon's settings
+- *(favorites)* A drag saves the order it ends with, not every step
+- *(universal)* The installer sets modes, caps hashing, never runs ldd on the payload
+- *(metainfo)* Screenshots point at a fixed commit
+- *(categories)* System mode keeps the menu's order
+- *(favorites)* An app placed between folders keeps its place after a restart
+- *(qml)* Register the models module imperatively again; plasmashell crashed
+- *(migration)* One hand-over from 1.9 for both variants, tested end to end
+- *(update)* One update cache for every process
+- *(tidy)* The two clang-tidy errors CI found
+- *(favorites)* Reachable without the category bar (#206)
+- *(icons)* Keep icons sharp under the shadow at fractional scales
+- *(icons)* The Grow hover draws the icon larger instead of stretching it (#227)
+- *(cppcheck)* No parameter named after the model's layout() accessor
+- *(daemon)* Every start goes through the unit, in the session's slice
+- *(grid)* The recently used row shows on the first open, too
+- *(touch)* A swipe scrolls the grid, a long press picks an icon up
+- *(favorites)* No Recently Used row inside a folder
+- *(menus)* The cells keep their hover under the menus' pointer watch
+- *(grid)* A left click opens an app again
+- *(grid)* A long press with a mouse or touchpad opens an app's menu again
+- *(recents)* An app-list reload no longer cuts the recents history
+- *(favorites)* Removing every favourite empties the folders too
+- *(folders)* Per-activity folders start from the arrangement made before
+- *(search)* A runner's action menu runs the action chosen
+- *(daemon)* "Configure AppGrid…" opens the settings when it starts the daemon
+- *(daemon)* The daemon follows appgridrc when another process writes it
+- *(favorites)* A preferred://<role> favourite is the role's default app
+- *(search)* A runner's category title shows as text
+- *(prefix)* F: opens a file through KIO
+- *(icons)* The icon animations follow Plasma's animation speed
+- *(favorites)* A document favourite no longer touches its file on the GUI thread
+- *(search)* The install source is no longer search text
+- *(security)* An Icon= URL is never fetched
+- *(a11y)* The panel button opens by keyboard and to a screen reader
+- *(grid)* The keyboard cursor is drawn once
+- *(search)* Enter right after typing reads this search's results
+- *(universal)* The installer stops on a Plasma older than 6.8, and says why
+- *(folders)* Write no folders while the activity is not known yet
+- *(launch)* Stay open when the clicked app launches nothing
+- *(migration)* The 1.9 hand-over keeps what the daemon already holds
+- *(launch)* An app whose .desktop name holds a colon launches again
+- *(migration)* The panel button's settings stay with the widget
+- *(recents)* Leaving out the favourites leaves out their actions too
+- *(plasmoid)* Stop changing every plasmashell window's surface format
+- *(i18n)* Translate the section names of the daemon's settings window
+- *(update)* Open the release page through KIO, like every other open
+- *(update)* A "Check for updates" press always answers
+- *(menu)* Offer "Add to Desktop" only where it would add something
+- *(dbus)* Check what the session bus hands the button and the target
+- *(files)* ~user is that user's home; tests and a comment set straight
+- *(update)* A version string with a trailing newline is not valid
+- *(settings)* Drop the button target when its widget is gone
+- *(daemon)* Flush pending saves when the session stops it
+- *(search)* The runner rows follow the setting, not the next keystroke
+- *(selection)* The range anchor stays on its app when the recents row changes
+- *(menu)* A tab in a .desktop action's name is no shortcut column
+- *(selection)* A Shift range shrinks again when walked back
+- *(folders)* Opening a folder ends the selection of the level left
+- *(categories)* Enter launches only from a cursor that is shown
+- *(a11y)* Escape clears the menu-folder selection; name the prefix rows
+- *(settings)* Small settings and sizing slips the review found
+- *(settings)* "Start with" keeps its category when the rows change
+- *(files)* The file browser shows clean paths
+- *(grid)* A context menu from the keyboard; the search text clears the X
+- *(menu, a11y)* The favourite row does what it said; tiles speak whole sentences
+- *(folders, a11y)* Named new folders, RTL category keys, folder tooltips
+- *(menu)* No pin or desktop row for an app without a .desktop file
+- *(universal)* The installer checks the QML modules the interface needs
+- *(settings)* The start category survives a change of language
+- *(panel)* Log a daemon that fails to start; set two comments straight
+- *(hidden)* "no hidden apps" follows the store, not the filtered rows
+- *(categories)* The menu-root apps' category is translated in KDE menu mode
+- *(i18n)* An app's install source is shown translated
+- *(source)* AppImage means a .AppImage file; find PackageKit via XDG
+- *(menu)* A menu folder's launch row says how many apps it starts
+- *(search)* An app found by a KRunner plugin counts as a launch
+- *(search)* A KRunner app row's id is its desktop file ID, not its basename
+- *(search)* A lone space is no search
+- *(sort)* Names sort without regard to case, in every locale
+
+### Performance
+
+- *(model)* Resolve default apps on change, not on every open (#200)
+- *(open)* Lazy-load prefix views and defer system info (#200)
+- *(grid)* Recycle delegates on scroll (reuseItems) (#200)
+- *(grid)* Async shadow + larger cacheBuffer for smoother scroll
+- *(favorites)* Keep reorder up with fast drags (#200)
+- *(search)* Keep the field responsive, speed up KRunner results
+- *(discover)* Load the AppStream pool on click, not on menu-open
+- *(discover)* Resolve AppStream in a transient pool, never resident
+- *(plasmoid)* Create the launcher controller only when it is used
+- *(grid)* Build a folder tile only for folder rows
+- *(grid)* Create drag, selection and fold cues on demand
+- *(search)* Filter once when a search starts or ends
+- *(search)* Switch views once the search filter is applied
+- *(window)* Cap the screen lookups on the launcher-open path at 250 ms
+- *(category)* Build the By Category view from reusable rows
+- *(prefix)* Build the system-info view only for i:
+- *(favorites)* One KActivities query for a favourite's activities
+- *(search)* One regex, one frecency rebuild per burst
+
+### Reverted
+
+- *(grid)* Drop reuseItems, delegate not reuse-safe (#200)
+
+### Build
+
+- Require Plasma 6.8 and KF6 6.30
+
+### Config
+
+- Take the settings window's keys from the schema
 
 ### I18n
 
 - Complete the maintainer-owned translations for recent strings
+- Regenerate the translation template
+- Regenerate the translation template
+
+### Qml
+
+- Name the C++ enums instead of using their numbers
+- One panel icon for both variants
+- Inject the controller into GridPanel once
+- One view state for the tab, category and search
+- Move the launcher's dialogs out of GridPanel
+- Move the search pipeline out of GridPanel
+- Move the favourites drag-out removal out of GridPanel
+- One app cell for both grids
+- One selection for both grids
+- Move the category tab and scroll arrow out of CategoryBar
+- Move the folder and search-result menus out of AppContextMenu
+- Declare block-scoped variables with let / const
+- Clear the remaining qmllint warnings in our files
+
+### Refactor
+
+- Remove X11 support
+
+
+## [1.9.7] - 2026-12-12
+
+### Fixed
+
+- *(center)* Keep an auto-hide panel hidden on Meta (#238) (#240)
+- *(launch)* Hold focus until the launched app raises itself (#237) (#239)
+- *(launch)* Don't hold focus when the launched app already has it
+
+
+## [1.9.6] - 2026-10-18
+
+### Fixed
+
+- *(menu)* Launch app actions by name, not by menu row index
+- *(favorites)* Show and launch favourites the menu doesn't list (#224)
+- *(favorites)* Reorder only on a grid that shows the stored order
+- *(grid)* Honour the configured column count under pixel-snapping
+- *(apps)* Tell Flatpak and Snap apps by whole path segments
+- *(update)* Compare pre-release versions by SemVer precedence
+- *(panel)* Keep the configured visible rows with the category bar off (#205)
+- *(panel)* Keep the panel size while searching
+- *(recents)* Drop an uninstalled app from the recents row
+
+
+## [1.9.5] - 2026-10-17
+
+### Added
+
+- *(universal)* Ship Plasma 6.4-6.7 and 6.8+ builds in one tarball (#217)
+
+### Fixed
+
+- *(search)* Themed compact install-source pill that survives the Kirigami union style (#203)
+- Replace Kirigami.PlaceholderMessage with a plain empty state (#218)
+- *(panel)* Focus the search field once the popup is active (#213)
+- *(launch)* Give app launch jobs a UI delegate, resolve by menu id (#226)
+
+
+## [1.9.4] - 2026-10-17
+
+### Fixed
+
+- *(panel)* Replace Applet::globalConfig() removed in Plasma 6.8 (#229)
+
+
+## [1.9.3] - 2026-06-28
+
+### Fixed
+
+- *(sort)* Copy RowScore in lessThan to dodge QHash rehash crash (#202)
+
+
+## [1.9.2] - 2026-06-20
+
+### Fixed
+
+- *(center)* Align the theme-background blur to the panel under fractional scaling (#188)
+- *(qml)* Render QIcon-valued result icons instead of erroring to blank
 
 
 ## [1.9.1] - 2026-06-15

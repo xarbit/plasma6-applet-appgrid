@@ -4,8 +4,11 @@
 */
 
 #include "menuscanner.h"
+#include "iconname.h"
 
-#include <KService>
+#include "categorymapping.h"
+#include "installsource.h"
+
 #include <KServiceGroup>
 
 #include <QString>
@@ -14,6 +17,42 @@
 
 namespace MenuScanner
 {
+
+std::optional<AppEntry> entryFor(const KService::Ptr &service, bool systemMode, const QString &topCategory, const QString &relPath)
+{
+    if (!service || !service->isApplication() || service->noDisplay()) {
+        return std::nullopt;
+    }
+    // Exec is optional for a D-Bus activatable entry (Desktop Entry Spec); the
+    // launcher (KIO::ApplicationLauncherJob) activates it over D-Bus.
+    if (service->exec().isEmpty() && !service->property<bool>(QStringLiteral("DBusActivatable"))) {
+        return std::nullopt;
+    }
+    const QString storageId = service->storageId();
+    if (storageId.isEmpty()) {
+        return std::nullopt;
+    }
+
+    AppEntry appEntry;
+    appEntry.name = service->name();
+    appEntry.icon = IconName::safe(service->icon());
+    appEntry.desktopFile = service->entryPath();
+    appEntry.genericName = service->genericName();
+    appEntry.storageId = storageId;
+    appEntry.keywords = service->keywords();
+    appEntry.comment = service->comment();
+    appEntry.installSource = InstallSource::of(service);
+    appEntry.folderRelPath = relPath;
+    if (systemMode) {
+        // An app at the menu's root: the "Other" bucket, translated as in
+        // AppGrid's own categories - not a hard-coded English word (review
+        // 2026-12-13, A10-DS).
+        appEntry.categories.append(topCategory.isEmpty() ? bucketLabel(QStringLiteral("Other")) : topCategory);
+    } else {
+        appEntry.categories = AppModel::mapCategories(service->categories());
+    }
+    return appEntry;
+}
 
 RawScan scan(bool systemMode)
 {
@@ -28,7 +67,11 @@ RawScan scan(bool systemMode)
         if (!group || !group->isValid()) {
             return;
         }
-        const auto entries = group->entries(true /* sorted */, true /* excludeNoDisplay */, false /* allowSeparators */, true /* sortByGenericName */);
+        // sorted = the menu's own order: KServiceGroup applies its <Layout>
+        // (what kmenuedit writes), alphabetical only where none is given -
+        // by the name the grid shows, not the GenericName (#223). Unsorted
+        // would be the order the .menu files define the groups in.
+        const auto entries = group->entries(true /* sorted */, true /* excludeNoDisplay */, false /* allowSeparators */, false /* sortByGenericName */);
         for (const auto &entry : entries) {
             if (entry->isType(KST_KServiceGroup)) {
                 const auto subGroup = KServiceGroup::Ptr(static_cast<KServiceGroup *>(entry.data()));
@@ -41,7 +84,7 @@ RawScan scan(bool systemMode)
                 MenuTree::RawFolder folder;
                 folder.relPath = subGroup->relPath();
                 folder.name = caption;
-                folder.icon = subGroup->icon();
+                folder.icon = IconName::safe(subGroup->icon());
                 out.folders.append(folder);
 
                 // The top-level caption is the category descendants inherit; once
@@ -54,33 +97,9 @@ RawScan scan(bool systemMode)
             if (!entry->isType(KST_KService)) {
                 continue;
             }
-            const auto service = KService::Ptr(static_cast<KService *>(entry.data()));
-            if (!service->isApplication() || service->noDisplay() || service->exec().isEmpty()) {
-                continue;
+            if (auto appEntry = entryFor(KService::Ptr(static_cast<KService *>(entry.data())), systemMode, topCategory, relPath)) {
+                out.occurrences.append(*appEntry);
             }
-            const QString storageId = service->storageId();
-            if (storageId.isEmpty()) {
-                continue;
-            }
-
-            AppEntry appEntry;
-            appEntry.name = service->name();
-            appEntry.icon = service->icon();
-            appEntry.desktopFile = service->entryPath();
-            appEntry.genericName = service->genericName();
-            appEntry.storageId = storageId;
-            appEntry.keywords = service->keywords();
-            appEntry.comment = service->comment();
-            // entryPath() is the resolved absolute .desktop path (KService applies
-            // XDG precedence), so no extra stat is needed to detect the source.
-            appEntry.installSource = AppModel::detectInstallSource(service->exec(), service->entryPath());
-            appEntry.folderRelPath = relPath;
-            if (systemMode) {
-                appEntry.categories.append(topCategory.isEmpty() ? QStringLiteral("Other") : topCategory);
-            } else {
-                appEntry.categories = AppModel::mapCategories(service->categories());
-            }
-            out.occurrences.append(appEntry);
         }
     };
 

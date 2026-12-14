@@ -1,0 +1,69 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    The header actions take the keyboard: focusFirst() (Shift+Tab from the
+    search field) lands on the first button, Tab / arrows walk them, and
+    Escape or Tab past the end hand focus back (review 2026-12-13, F1-03).
+*/
+
+import QtQuick
+import QtTest
+
+TestCase {
+    id: testCase
+    name: "HeaderActionStrip"
+    when: windowShown
+    width: 400
+    height: 100
+
+    QtObject {
+        id: session
+        property bool canSuspend: false
+        property bool canHibernate: false
+        property bool canReboot: false
+        property bool canShutdown: false
+        property bool canLock: true
+        property bool canLogout: false
+        property bool canSwitchUser: false
+    }
+
+    SignalSpy { id: leaveSpy; signalName: "leaveRequested" }
+
+    function make() {
+        const c = Qt.createComponent("../../package/contents/ui/widgets/HeaderActionStrip.qml")
+        verify(c.status === Component.Ready, c.errorString())
+        const s = createTemporaryObject(c, testCase.parent, {
+            showActionLabels: false, headerActions: ["lock:bar", "settings:bar"],
+            updateChecker: null, sessionActions: session
+        })
+        verify(s)
+        leaveSpy.target = s
+        leaveSpy.clear()
+        return s
+    }
+
+    function focused(s) {
+        const buttons = s._keyButtons()
+        for (let i = 0; i < buttons.length; ++i)
+            if (buttons[i].activeFocus)
+                return i
+        return -1
+    }
+
+    function test_theKeyboardWalksTheButtons() {
+        const s = make()
+        compare(s._keyButtons().length, 2)
+        verify(s.focusFirst())
+        compare(focused(s), 0)
+        keyClick(Qt.Key_Tab)
+        compare(focused(s), 1)
+        keyClick(Qt.Key_Left)
+        compare(focused(s), 0)
+        keyClick(Qt.Key_Backtab)
+        compare(leaveSpy.count, 1, "past the start: back to the field")
+        verify(s.focusFirst())
+        keyClick(Qt.Key_Escape)
+        compare(leaveSpy.count, 2)
+    }
+}

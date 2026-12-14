@@ -4,12 +4,21 @@ Documentation=https://appgrid.xarbit.dev
 
 [Path]
 # Watch both install locations (~/.local for the universal package, /usr for
-# distro packages) and both variants. Paths that don't exist are simply never
-# triggered, so it is safe to list all four regardless of how you installed.
+# distro packages) and both variants. Distro packages put Qt plugins under
+# /usr/lib (Arch), /usr/lib64 (Fedora, openSUSE) or /usr/lib/<triplet>
+# (Debian, Ubuntu); PathChanged= does not glob, so each is listed. Paths that
+# don't exist are simply never triggered, so it is safe to list them all
+# regardless of how you installed.
 PathChanged=%h/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
 PathChanged=%h/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
 PathChanged=/usr/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
 PathChanged=/usr/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
+PathChanged=/usr/lib64/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
+PathChanged=/usr/lib64/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
+PathChanged=/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
+PathChanged=/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
+PathChanged=/usr/lib/aarch64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
+PathChanged=/usr/lib/aarch64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
 Unit=appgrid-restart-plasma.service
 
 [Install]

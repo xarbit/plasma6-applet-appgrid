@@ -1,222 +1,153 @@
 # SPDX-FileCopyrightText: 2026 AppGrid Contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-find_package(Qt6 REQUIRED COMPONENTS Test)
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Test)
+include(ECMAddTests)
 
-set(TEST_COMMON_SOURCES
-    ${CMAKE_SOURCE_DIR}/src/appactionid.cpp
-    ${CMAKE_SOURCE_DIR}/src/appmodel.cpp
-    ${CMAKE_SOURCE_DIR}/src/menuscanner.cpp
-    ${CMAKE_SOURCE_DIR}/src/appmodelassembly.cpp
-    ${CMAKE_SOURCE_DIR}/src/appfiltermodel.cpp
-    ${CMAKE_SOURCE_DIR}/src/defaultappsresolver.cpp
-    ${CMAKE_SOURCE_DIR}/src/categorymapping.cpp
-    ${CMAKE_SOURCE_DIR}/src/categoryqueries.cpp
-    ${CMAKE_SOURCE_DIR}/src/runnerfiltermodel.cpp
-    ${CMAKE_SOURCE_DIR}/src/unifiedsearchmodel.cpp
-    ${CMAKE_SOURCE_DIR}/src/pluginhelpers.cpp
-    ${CMAKE_SOURCE_DIR}/src/searchranking.cpp
-    ${CMAKE_SOURCE_DIR}/src/launchbookkeeping.cpp
-)
+# StubAppModel, the fake app list the model tests filter, sort and group.
+add_library(appgrid_teststubs STATIC stubappmodel.h)
+target_link_libraries(appgrid_teststubs PUBLIC appgrid_core)
 
-set(TEST_COMMON_LIBS
-    Qt6::Test
-    Qt6::Gui
-    KF6::Service
-    KF6::I18n
-    KF6::CoreAddons
-    KF6::KIOGui
-    KF6::IconThemes
-    KF6::Runner
-)
-
-include_directories(${CMAKE_SOURCE_DIR}/src)
-
-# Helper: defines a Qt test executable and registers it with CTest.
-# Pass extra headers (e.g. Q_OBJECT-containing helpers) as ARGN so AUTOMOC
-# generates moc files for them.
-function(appgrid_add_test name)
-    add_executable(${name} ${name}.cpp ${TEST_COMMON_SOURCES} ${ARGN})
-    target_link_libraries(${name} PRIVATE ${TEST_COMMON_LIBS})
-    add_test(NAME ${name} COMMAND ${name})
-endfunction()
-
-appgrid_add_test(test_appfiltermodel ${CMAKE_CURRENT_SOURCE_DIR}/stubappmodel.h)
-appgrid_add_test(test_search_ranking ${CMAKE_CURRENT_SOURCE_DIR}/stubappmodel.h)
-appgrid_add_test(test_filter ${CMAKE_CURRENT_SOURCE_DIR}/stubappmodel.h)
-appgrid_add_test(test_sort ${CMAKE_CURRENT_SOURCE_DIR}/stubappmodel.h)
-appgrid_add_test(test_runner_filter ${CMAKE_CURRENT_SOURCE_DIR}/stubappmodel.h
-    ${CMAKE_SOURCE_DIR}/src/runnerfiltermodel.h)
-appgrid_add_test(test_unified_search ${CMAKE_CURRENT_SOURCE_DIR}/stubappmodel.h
-    ${CMAKE_SOURCE_DIR}/src/runnerfiltermodel.h
-    ${CMAKE_SOURCE_DIR}/src/unifiedsearchmodel.h)
-appgrid_add_test(test_appmodel_helpers)
-appgrid_add_test(test_category_mapping
-    ${CMAKE_SOURCE_DIR}/src/categorymapping.h)
-# CategoryQueries — pure category grouping over a stub source model.
-appgrid_add_test(test_categoryqueries ${CMAKE_CURRENT_SOURCE_DIR}/stubappmodel.h)
-# Jump-list action favourite id parsing (#64). appactionid.cpp is in
-# TEST_COMMON_SOURCES, so no extra source needed here.
-appgrid_add_test(test_appactionid)
-# FavoriteId::normalized — the store-id rule that keeps jump-list action ids
-# verbatim while canonicalising plain apps (#64). Pure: a fake menu-id resolver,
-# no KActivities.
-appgrid_add_test(test_favoriteid ${CMAKE_SOURCE_DIR}/src/favoriteid.cpp)
-# Regression test for issues #86 (icon file change on disk) and #103
-# (system theme switch). Both flow through KIconLoader::iconChanged.
-appgrid_add_test(test_appmodel)
-
-# Pure helpers extracted from AppGridPlugin — no Plasma deps, so a light
-# standalone target instead of the model-heavy appgrid_add_test().
-add_executable(test_pluginhelpers
-    test_pluginhelpers.cpp
-    ${CMAKE_SOURCE_DIR}/src/pluginhelpers.cpp
-    ${CMAKE_SOURCE_DIR}/src/pluginhelpers.h
-)
-target_link_libraries(test_pluginhelpers PRIVATE Qt6::Test Qt6::Core KF6::ConfigCore)
-add_test(NAME test_pluginhelpers COMMAND test_pluginhelpers)
-
-# LaunchStateStore depends only on KConfig (KSharedConfig + KConfigWatcher), so
-# a light standalone target like test_pluginhelpers.
-add_executable(test_launchstatestore
-    test_launchstatestore.cpp
-    ${CMAKE_SOURCE_DIR}/src/launchstatestore.cpp
-    ${CMAKE_SOURCE_DIR}/src/launchstatestore.h
-    ${CMAKE_SOURCE_DIR}/src/favoritesfolderlogic.cpp
-    ${CMAKE_SOURCE_DIR}/src/favoritesfolderlogic.h
-)
-target_link_libraries(test_launchstatestore PRIVATE Qt6::Test Qt6::Core KF6::ConfigCore)
-add_test(NAME test_launchstatestore COMMAND test_launchstatestore)
-
-# NewAppsTracker — Kickoff-style new-app baseline. KActivities usage is injected
-# null in the test, but usedappsprovider.{cpp,h} is compiled for its moc + the
-# isUsed/signal symbols the tracker references.
-add_executable(test_newappstracker
-    test_newappstracker.cpp
-    ${CMAKE_SOURCE_DIR}/src/newappstracker.cpp
-    ${CMAKE_SOURCE_DIR}/src/newappstracker.h
-    ${CMAKE_SOURCE_DIR}/src/usedappsprovider.cpp
-    ${CMAKE_SOURCE_DIR}/src/usedappsprovider.h
-    ${CMAKE_SOURCE_DIR}/src/pluginhelpers.cpp
-    ${CMAKE_SOURCE_DIR}/src/pluginhelpers.h
-)
-target_link_libraries(test_newappstracker PRIVATE Qt6::Test Qt6::Core KF6::ConfigCore Plasma::ActivitiesStats)
-add_test(NAME test_newappstracker COMMAND test_newappstracker)
-
-# FavoritesFolderLogic — pure folder/layout transforms, QtCore only (issue #18).
-add_executable(test_favoritesfolderlogic
-    test_favoritesfolderlogic.cpp
-    ${CMAKE_SOURCE_DIR}/src/favoritesfolderlogic.cpp
-    ${CMAKE_SOURCE_DIR}/src/favoritesfolderlogic.h
-)
-target_link_libraries(test_favoritesfolderlogic PRIVATE Qt6::Test Qt6::Core)
-add_test(NAME test_favoritesfolderlogic COMMAND test_favoritesfolderlogic)
-
-# FavoritesGroupedModel — editable grouped model (QtCore item model, no Kicker).
-add_executable(test_favoritesgroupedmodel
-    test_favoritesgroupedmodel.cpp
-    ${CMAKE_SOURCE_DIR}/src/abstractgroupedmodel.cpp
-    ${CMAKE_SOURCE_DIR}/src/abstractgroupedmodel.h
-    ${CMAKE_SOURCE_DIR}/src/favoritesgroupedmodel.cpp
-    ${CMAKE_SOURCE_DIR}/src/favoritesgroupedmodel.h
-    ${CMAKE_SOURCE_DIR}/src/favoritesfolderlogic.cpp
-    ${CMAKE_SOURCE_DIR}/src/favoritesfolderlogic.h
-)
-target_link_libraries(test_favoritesgroupedmodel PRIVATE Qt6::Test Qt6::Core)
-add_test(NAME test_favoritesgroupedmodel COMMAND test_favoritesgroupedmodel)
-
-# MenuTreeModel — read-only, multi-level category folders over the app-menu tree
-# (#201). Pure builder + the navigable cursor; no KSycoca, fed a synthetic tree.
-add_executable(test_menutree
-    test_menutree.cpp
-    ${CMAKE_SOURCE_DIR}/src/abstractgroupedmodel.cpp
-    ${CMAKE_SOURCE_DIR}/src/abstractgroupedmodel.h
-    ${CMAKE_SOURCE_DIR}/src/menutree.cpp
-    ${CMAKE_SOURCE_DIR}/src/menutree.h
-    ${CMAKE_SOURCE_DIR}/src/menutreemodel.cpp
-    ${CMAKE_SOURCE_DIR}/src/menutreemodel.h
-)
-target_link_libraries(test_menutree PRIVATE Qt6::Test Qt6::Core)
-add_test(NAME test_menutree COMMAND test_menutree)
-
-# LaunchBookkeeping is a plain value type (QtCore only) — light standalone
-# target like test_pluginhelpers.
-add_executable(test_launchbookkeeping
-    test_launchbookkeeping.cpp
-    ${CMAKE_SOURCE_DIR}/src/launchbookkeeping.cpp
-    ${CMAKE_SOURCE_DIR}/src/launchbookkeeping.h
-)
-target_link_libraries(test_launchbookkeeping PRIVATE Qt6::Test Qt6::Core)
-add_test(NAME test_launchbookkeeping COMMAND test_launchbookkeeping)
-
-# FrecencyScoring — pure rank-scoring extracted from FrecencyProvider, free of
-# KActivities so it tests with QtCore only (like the helpers above).
-add_executable(test_frecency_scoring
-    test_frecency_scoring.cpp
-    ${CMAKE_SOURCE_DIR}/src/frecencyscoring.cpp
-    ${CMAKE_SOURCE_DIR}/src/frecencyscoring.h
-)
-target_link_libraries(test_frecency_scoring PRIVATE Qt6::Test Qt6::Core)
-add_test(NAME test_frecency_scoring COMMAND test_frecency_scoring)
-
-# AppModelAssembly — pure dedup/merge/sort extracted from AppModel, free of
-# KService so it tests with QtCore only.
-add_executable(test_appmodel_assembly
+# Each test is one source file linked against the launcher core.
+ecm_add_tests(
+    test_activityscope.cpp
+    test_appactionid.cpp
+    test_appfiltermodel.cpp
+    test_appidsmodels.cpp
+    test_appresolver.cpp
+    test_appletmigration.cpp
+    test_appmodel.cpp
+    test_appranking.cpp
+    test_appurl.cpp
+    test_appsearch.cpp
+    test_appstreamresolver.cpp
     test_appmodel_assembly.cpp
-    ${CMAKE_SOURCE_DIR}/src/appmodelassembly.cpp
-    ${CMAKE_SOURCE_DIR}/src/appmodelassembly.h
-)
-target_link_libraries(test_appmodel_assembly PRIVATE Qt6::Test Qt6::Core)
-add_test(NAME test_appmodel_assembly COMMAND test_appmodel_assembly)
-
-# PopupSizePolicy — pure panel popup-size save/restore decisions, QtCore only.
-add_executable(test_popup_size_policy
-    test_popup_size_policy.cpp
-    ${CMAKE_SOURCE_DIR}/src/popupsizepolicy.cpp
-    ${CMAKE_SOURCE_DIR}/src/popupsizepolicy.h
-)
-target_link_libraries(test_popup_size_policy PRIVATE Qt6::Test Qt6::Core)
-add_test(NAME test_popup_size_policy COMMAND test_popup_size_policy)
-
-# AppGridStandalone — the daemon's D-Bus method→signal surface (QtDBus).
-add_executable(test_standalone
-    test_standalone.cpp
-    ${CMAKE_SOURCE_DIR}/src/standalone/appgridstandalone.cpp
-    ${CMAKE_SOURCE_DIR}/src/standalone/appgridstandalone.h
-)
-target_compile_definitions(test_standalone PRIVATE
-    "APPGRID_APP_ID=\"${APPGRID_APP_ID}\""
-    "APPGRID_VERSION=\"${APPGRID_VERSION_STRING}\"")
-target_include_directories(test_standalone PRIVATE ${CMAKE_SOURCE_DIR}/src/standalone)
-target_link_libraries(test_standalone PRIVATE Qt6::Test Qt6::Core Qt6::DBus)
-add_test(NAME test_standalone COMMAND test_standalone)
-
-# DiscoverBackends — Plasma-free string/filesystem mapping (QtCore only).
-add_executable(test_discoverbackends
+    test_appmodel_helpers.cpp
+    test_category_mapping.cpp
+    test_categoryrefresh.cpp
+    test_categoryqueries.cpp
+    test_categoryrows.cpp
+    test_configkeys.cpp
     test_discoverbackends.cpp
-    ${CMAKE_SOURCE_DIR}/src/discoverbackends.cpp
-    ${CMAKE_SOURCE_DIR}/src/discoverbackends.h
+    test_favoriteid.cpp
+    test_favoritesfolderlogic.cpp
+    test_favoritesgroupedmodel.cpp
+    test_filter.cpp
+    test_frecency_scoring.cpp
+    test_launchbookkeeping.cpp
+    test_launchstatestore.cpp
+    test_menutree.cpp
+    test_menuscanner.cpp
+    test_menuwalk.cpp
+    test_sharedsettings.cpp
+    test_newappstracker.cpp
+    test_installsource.cpp
+    test_configcleanup.cpp
+    test_defaultappsresolver.cpp
+    test_launchservice.cpp
+    test_localsystem.cpp
+    test_plasmoidclient.cpp
+    test_plasmoidbus.cpp
+    test_runner_filter.cpp
+    test_runnerresults.cpp
+    test_search_ranking.cpp
+    test_sort.cpp
+    test_systemactions.cpp
+    test_unified_search.cpp
+    LINK_LIBRARIES appgrid_teststubs appgrid_core Qt6::Test
 )
-target_link_libraries(test_discoverbackends PRIVATE Qt6::Test Qt6::Core)
-add_test(NAME test_discoverbackends COMMAND test_discoverbackends)
+# Settings key parity reads the QML sources directly.
+target_compile_definitions(test_configkeys PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
-# UpdateChecker only exists in universal builds; gate the test to match so
-# distro-package CI runs (which don't compile updatechecker.cpp) don't try
-# to link against missing symbols.
+# The update checker is only built into universal packages, but tested (and
+# so compiled, linted and warned on) in every build: CI builds the distro
+# configuration (review 2026-12-13, D3-GLM). Its own sources, as the core
+# holds them only in a universal build.
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Network)
 if(APPGRID_UNIVERSAL_BUILD)
-    find_package(Qt6 REQUIRED COMPONENTS Network)
-    add_executable(test_updatechecker
-        test_updatechecker.cpp
-        ${CMAKE_SOURCE_DIR}/src/updatechecker.cpp
-        ${CMAKE_SOURCE_DIR}/src/updatechecker.h
-    )
-    target_link_libraries(test_updatechecker PRIVATE
-        Qt6::Test Qt6::Core Qt6::Gui Qt6::Network)
-    target_compile_definitions(test_updatechecker PRIVATE
-        APPGRID_UNIVERSAL_BUILD
-        "APPGRID_VERSION=\"${APPGRID_VERSION_STRING}\"")
-    add_test(NAME test_updatechecker COMMAND test_updatechecker)
+    ecm_add_test(test_updatechecker.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
+else()
+    ecm_add_test(test_updatechecker.cpp ${CMAKE_SOURCE_DIR}/src/updatechecker.cpp ${CMAKE_SOURCE_DIR}/src/updatechecker.h
+        TEST_NAME test_updatechecker
+        LINK_LIBRARIES appgrid_core Qt6::Network Qt6::Test)
 endif()
+
+# PopupSizePolicy belongs to the panel applet, not the core.
+ecm_add_test(test_popup_size_policy.cpp ${CMAKE_SOURCE_DIR}/src/popupsizepolicy.cpp
+    TEST_NAME test_popup_size_policy
+    LINK_LIBRARIES Qt6::Test Qt6::Core)
+target_include_directories(test_popup_size_policy PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
+# AppGridStandalone belongs to the daemon. Its D-Bus surface is called
+# through the adaptor generated from the interface XML.
+set(TEST_STANDALONE_SOURCES test_standalone.cpp ${CMAKE_SOURCE_DIR}/src/standalone/appgridstandalone.cpp)
+qt_add_dbus_adaptor(TEST_STANDALONE_SOURCES ${APPGRID_DBUS_STANDALONE_XML} standalone/appgridstandalone.h AppGridStandalone standaloneadaptor StandaloneAdaptor)
+ecm_add_test(${TEST_STANDALONE_SOURCES}
+    TEST_NAME test_standalone
+    LINK_LIBRARIES appgrid_core Qt6::Test)
+target_include_directories(test_standalone PRIVATE ${CMAKE_SOURCE_DIR}/src/standalone ${CMAKE_CURRENT_BINARY_DIR})
+# Its bus test claims the daemon's service name: on a private bus, never the
+# user's session bus (where it would compete with a running launcher).
+find_program(DBUS_RUN_SESSION dbus-run-session)
+if(DBUS_RUN_SESSION)
+    # Through run-with-activities.sh: a throwaway XDG home too, and every
+    # service the bus activated (kactivitymanagerd on the user's real
+    # favourites database, otherwise) is stopped afterwards.
+    add_test(NAME test_standalone_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standalone>)
+    add_test(NAME test_plasmoidbus_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_plasmoidbus>)
+endif()
+
+# The plasmoid's way to the daemon must never wait on it (D2): a fake daemon
+# on a private bus.
+ecm_add_test(test_standaloneclient.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
+if(APPGRID_DBUS_ACTIVATION)
+    target_compile_definitions(test_standaloneclient PRIVATE APPGRID_DBUS_ACTIVATION)
+endif()
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_standaloneclient_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standaloneclient>)
+endif()
+
+# The scope settling and the cross-launcher reload need a session bus (and
+# the scope kactivitymanagerd): the plain runs skip those cases.
+if(DBUS_RUN_SESSION)
+    foreach(_t test_activityscope test_launchstatestore test_plasmoidclient)
+        add_test(NAME ${_t}_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:${_t}>)
+        set_tests_properties(${_t}_privatebus PROPERTIES TIMEOUT 120)
+    endforeach()
+endif()
+
+# A favourites reorder through the real controller reaches appgridrc.
+ecm_add_test(test_controllerpersist.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_controllerpersist_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_controllerpersist>)
+    set_tests_properties(test_controllerpersist_privatebus PROPERTIES TIMEOUT 120)
+endif()
+
+ecm_add_test(test_appgridconfigbase.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
+
+# The upgrades from 1.9.x and from a 2.0 pre-release, end to end, against a
+# real controller on a private bus.
+ecm_add_test(test_upgrade.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_upgrade_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_upgrade>)
+    set_tests_properties(test_upgrade_privatebus PROPERTIES TIMEOUT 120)
+endif()
+
+# The favourites model against a real kactivitymanagerd: the wrapper gives it
+# a private bus and a throwaway XDG home (the plain run skips).
+ecm_add_test(test_favoritesmodel.cpp LINK_LIBRARIES appgrid_core Plasma::Activities Plasma::ActivitiesStats Qt6::Test)
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_favoritesmodel_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_favoritesmodel>)
+    set_tests_properties(test_favoritesmodel_privatebus PROPERTIES TIMEOUT 120)
+endif()
+
+# The daemon's command line and settings autosave, also daemon-only.
+ecm_add_test(test_standaloneoptions.cpp
+    ${CMAKE_SOURCE_DIR}/src/standalone/standaloneoptions.cpp
+    ${CMAKE_SOURCE_DIR}/src/standalone/configautosave.cpp
+    TEST_NAME test_standaloneoptions
+    LINK_LIBRARIES appgrid_core Qt6::Test)
+target_include_directories(test_standaloneoptions PRIVATE ${CMAKE_SOURCE_DIR}/src/standalone)
 
 # --- clang-format check ---
 # Mirrors the CI clang-format step so `ctest --preset ci` fails locally
@@ -226,166 +157,75 @@ find_program(CLANG_FORMAT_EXECUTABLE NAMES clang-format)
 if(CLANG_FORMAT_EXECUTABLE)
     add_test(
         NAME format_check
+        # Outside a git checkout (a release tarball) git lists nothing, which
+        # passed without checking a file: fall back to the tree itself.
         COMMAND bash -c
-            "cd '${CMAKE_SOURCE_DIR}' && git ls-files 'src/*.cpp' 'src/*.h' \
-             | xargs '${CLANG_FORMAT_EXECUTABLE}' --dry-run -Werror"
+            "cd '${CMAKE_SOURCE_DIR}' && { git ls-files 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' 2>/dev/null | grep . \
+             || find src tests \\( -name '*.cpp' -o -name '*.h' \\) -not -path '*/build*'; } \
+             | xargs -r '${CLANG_FORMAT_EXECUTABLE}' --dry-run -Werror"
     )
+endif()
+
+# Both applets load into one plasmashell: neither may register a QML module
+# from a static initializer (the second registration aborts plasmashell).
+find_program(NM_EXECUTABLE nm)
+if(NM_EXECUTABLE AND TARGET dev.xarbit.appgrid AND TARGET dev.xarbit.appgrid.panel)
+    add_test(NAME applets_register_no_static_qml_module
+        COMMAND sh -c "! ${NM_EXECUTABLE} -CD \"$1\" \"$2\" | grep -q QQmlModuleRegistration" sh
+                $<TARGET_FILE:dev.xarbit.appgrid> $<TARGET_FILE:dev.xarbit.appgrid.panel>)
+endif()
+
+# --- Universal installer (packaging/universal, Python) ---
+find_package(Python3 3.11 COMPONENTS Interpreter)
+if(Python3_FOUND)
+    add_test(NAME test_universal_installer
+        COMMAND ${Python3_EXECUTABLE} -m unittest -v tests/universal/test_installer.py
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endif()
 
 # --- QML tests (QtQuickTest) ---
 
-find_package(Qt6 OPTIONAL_COMPONENTS QuickTest Quick Qml)
+find_package(Qt6 ${QT_MIN_VERSION} OPTIONAL_COMPONENTS QuickTest Quick Qml Widgets)
 
 if(Qt6QuickTest_FOUND)
-    # Copy QML components next to the tests so they can be loaded relatively.
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/controllers/PrefixDetector.qml
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/PrefixDetector.qml
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/controllers/LaunchCoordinator.qml
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/LaunchCoordinator.qml
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/controllers/MnemonicResolver.qml
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/MnemonicResolver.qml
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/controllers/WheelGraceGate.qml
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/WheelGraceGate.qml
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/controllers/HoverGate.qml
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/HoverGate.qml
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/controllers/HoverActivation.qml
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/HoverActivation.qml
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/favoriteid.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/favoriteid.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/controllers/SelectionState.qml
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/SelectionState.qml
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/controllers/VisibilityState.qml
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/VisibilityState.qml
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/controllers/SearchSessionManager.qml
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/SearchSessionManager.qml
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/scrolleasing.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/scrolleasing.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/favoritesmigration.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/favoritesmigration.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/headeractions.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/headeractions.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/customheaderactions.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/customheaderactions.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/searchresultnav.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/searchresultnav.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/constants.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/constants.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/configbuffer.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/configbuffer.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/gridmetrics.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/gridmetrics.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/gridnav.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/gridnav.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/favoritetoggle.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/favoritetoggle.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/prefixmodes.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/prefixmodes.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/themecolors.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/themecolors.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/categoryscroll.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/categoryscroll.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/categorybardisplay.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/categorybardisplay.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/scale.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/scale.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/categoryflatten.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/categoryflatten.js
-        COPYONLY
-    )
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/sysinfoformat.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/qml/sysinfoformat.js
-        COPYONLY
-    )
-    # PrefixDetector imports "../js/prefixmodes.js"; stage it at the matching
-    # relative path (tests/js/) so the copied component resolves it.
-    configure_file(
-        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/prefixmodes.js
-        ${CMAKE_CURRENT_SOURCE_DIR}/js/prefixmodes.js
-        COPYONLY
-    )
-
+    # The tests load the components and JS libraries straight from package/
+    # by relative path, so they always run against the shipped files.
     add_executable(tst_qml qml/main.cpp)
-    target_link_libraries(tst_qml PRIVATE Qt6::QuickTest Qt6::Quick Qt6::Qml Qt6::Core)
+    target_link_libraries(tst_qml PRIVATE appgrid_core Qt6::QuickTest Qt6::Quick Qt6::Qml Qt6::Widgets Qt6::Core KF6::I18n KF6::I18nQml)
     target_compile_definitions(tst_qml PRIVATE
         QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
     add_test(NAME tst_qml COMMAND tst_qml)
+    # Headless wherever ctest runs (review 2026-12-13, E10-GLM); the language
+    # is pinned for every test below.
+    set_tests_properties(tst_qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # A cell's gestures under real window input (QTest through the window
+    # system), which the QML TestCase's mouse helpers do not reproduce.
+    ecm_add_test(test_cellgestures.cpp LINK_LIBRARIES Qt6::Quick Qt6::Qml Qt6::Test)
+    target_compile_definitions(test_cellgestures PRIVATE
+        APPGRID_UI_DIR="${CMAKE_SOURCE_DIR}/package/contents/ui")
 else()
-    message(STATUS "Qt6QuickTest not found — skipping QML tests")
+    # Loud: the whole QML suite is gone (CI checks tst_qml is built; review
+    # 2026-12-13, G18-DS).
+    message(WARNING "Qt6QuickTest not found - the QML tests are not built")
 endif()
+
+# These tests switch QStandardPaths into test mode, so they share one home
+# (~/.qttest: its applications directory and KSycoca cache). Run in parallel,
+# one deleted or rewrote what another had just written, and they failed at
+# random (review 2026-12-13, A15). One lock runs them one at a time; the rest
+# stay parallel.
+set_tests_properties(
+    test_appidsmodels test_appmodel test_categoryrefresh test_launchstatestore test_menuwalk
+    test_newappstracker test_sharedsettings test_systemactions
+    PROPERTIES RESOURCE_LOCK qttest-home)
+if(TEST test_updatechecker)
+    set_tests_properties(test_updatechecker PROPERTIES RESOURCE_LOCK qttest-home)
+endif()
+
+# Every test in English whatever the machine's language: tests that compare a
+# text compare the source string, not an installed translation (review
+# 2026-12-13, E1). Modified, not set, so a test's own environment stays
+# (CMake 3.22+; an older CMake ignores the property).
+get_property(_appgrid_tests DIRECTORY PROPERTY TESTS)
+set_property(TEST ${_appgrid_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION "LANGUAGE=set:en_US")

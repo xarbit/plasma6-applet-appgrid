@@ -1,0 +1,160 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    Coverage for js/menuentries.js: the rows of every context menu (#209),
+    their order, their state and what a row's id and arg say.
+*/
+
+import QtQuick
+import QtTest
+
+import "../../package/contents/ui/js/menuentries.js" as MenuEntries
+
+TestCase {
+    id: testCase
+    name: "MenuEntries"
+
+    readonly property var t: ({
+        i18nd: (domain, text, ...args) => args.reduce((s, a, i) => s.replace("%" + (i + 1), a), text),
+        i18ndp: (domain, one, many, n) => (n === 1 ? one : many).replace("%1", n)
+    })
+
+    // "id" per action, "---" per separator, "[text: …]" per submenu.
+    function shape(rows) {
+        return rows.map(r => r.type === "separator" ? "---"
+                        : r.subActions ? "[" + r.text + ": " + shape(r.subActions) + "]"
+                        : r.id).join(" ")
+    }
+
+    function app(extra) {
+        return Object.assign({
+            jumpActions: [], isFavorite: false, favoritesLocked: false, inFolder: false,
+            canSelect: false, isSelected: false, canPin: false, canAddToDesktop: false,
+            canDiscover: false, isHidden: false, canAddToFolder: false, folders: [],
+            currentFolderId: "", activities: [], linkedActivities: []
+        }, extra || {})
+    }
+
+    // A tab or newline in a .desktop action's name is no shortcut column.
+    function test_controlCharactersAreFolded() {
+        const rows = MenuEntries.appMenu(app({ jumpActions: [{ name: "x", text: "Open\tCtrl+Alt+Del\nNow", icon: "" }] }), t)
+        compare(rows[0].text, "Open Ctrl+Alt+Del Now")
+    }
+
+    function test_appMenuShortest() {
+        compare(shape(MenuEntries.appMenu(app(), t)), "favorite edit --- hide")
+    }
+
+    function test_appMenuEverything() {
+        const rows = MenuEntries.appMenu(app({
+            jumpActions: [{ name: "new", text: "New Window", icon: "" }],
+            inFolder: true, canSelect: true, canPin: true, canAddToDesktop: true, canDiscover: true,
+            canAddToFolder: true, folders: [{ id: "f1", name: "Games" }],
+            activities: [{ id: "a1", name: "Work" }, { id: "a2", name: "Home" }]
+        }), t)
+        compare(shape(rows), "jumpAction favorite removeFromFolder selection --- pin addToDesktop edit discover"
+                + " [Add to Folder: addToFolder --- newFolder]"
+                + " [Show in Favorites: allActivities --- activity activity] --- hide")
+        compare(rows[0].arg, "new", "a jump action says which")
+        compare(rows[0].text, "New Window")
+    }
+
+    // One activity: nothing to choose between.
+    function test_noActivityMenuForOne() {
+        verify(shape(MenuEntries.appMenu(app({ activities: [{ id: "a1", name: "Work" }] }), t)).indexOf("Show in") < 0)
+    }
+
+    function test_appMenuStates() {
+        const rows = MenuEntries.appMenu(app({ isFavorite: true, favoritesLocked: true, isHidden: true,
+                                                canSelect: true, isSelected: true }), t)
+        compare(rows[0].text, "Remove from Favorites")
+        verify(!rows[0].enabled, "locked while a drag is in flight")
+        compare(rows[1].text, "Remove from Selection")
+        compare(rows[rows.length - 1].text, "Unhide Application")
+    }
+
+    // The folder the app is in is disabled; names show as typed.
+    function test_folderTarget() {
+        const sub = MenuEntries.appMenu(app({
+            canAddToFolder: true, currentFolderId: "f1",
+            folders: [{ id: "f1", name: "Tom & Jerry" }, { id: "f2", name: "" }]
+        }), t).find(r => r.subActions).subActions
+        compare(sub[0].text, "Tom && Jerry", "& is not a shortcut")
+        verify(!sub[0].enabled, "the app's own folder")
+        compare(sub[1].text, "Folder", "an unnamed one")
+        verify(sub[1].enabled)
+        compare(sub[1].arg, "f2")
+        compare(shape(MenuEntries.appMenu(app({ canAddToFolder: true }), t).find(r => r.subActions).subActions),
+                "newFolder", "no folders yet: no separator")
+    }
+
+    function test_activityChecks() {
+        const acts = [{ id: "a1", name: "Work" }, { id: "a2", name: "Home" }]
+        const checked = s => MenuEntries.activityTarget(s, t).subActions
+            .filter(r => r.checkable).map(r => r.checked ? 1 : 0).join("")
+        compare(checked({ activities: acts, linkedActivities: [], isFavorite: true }), "100", "all activities")
+        compare(checked({ activities: acts, linkedActivities: ["a2"], isFavorite: true }), "001")
+        compare(checked({ activities: acts, linkedActivities: [], isFavorite: false }), "000", "not a favourite")
+    }
+
+    function test_toggledActivities() {
+        compare(MenuEntries.toggledActivities([], true, "a1").join(), "a1", "from all, narrows")
+        compare(MenuEntries.toggledActivities([], false, "a1").join(), "a1", "a non-favourite")
+        compare(MenuEntries.toggledActivities(["a1"], true, "a2").join(), "a1,a2")
+        compare(MenuEntries.toggledActivities(["a1", "a2"], true, "a1").join(), "a2")
+        compare(MenuEntries.toggledActivities(["a1"], true, "a1").length, 0, "the last one: all again")
+    }
+
+    function test_selectionMenu() {
+        const base = { count: 3, favoriteCount: 1, favoritesLocked: false, canPin: true, canAddToDesktop: false,
+                       canAddToFolder: true, folders: [] }
+        const rows = MenuEntries.selectionMenu(base, t)
+        compare(shape(rows), "addFavorites removeFavorites pin launch [Add to Folder: newFolder]"
+                + " --- copyPaths hide --- selection")
+        compare(rows[0].text, "Add 2 to Favorites")
+        compare(rows[1].text, "Remove 1 from Favorites")
+        compare(rows[3].text, "Launch 3 applications")
+        compare(shape(MenuEntries.selectionMenu(Object.assign({}, base, { favoriteCount: 3, canPin: false, canAddToFolder: false }), t)),
+                "removeFavorites launch --- copyPaths hide --- selection")
+    }
+
+    function test_folderMenus() {
+        compare(shape(MenuEntries.favoritesFolderMenu({ memberCount: 2, enableActivities: false, isGlobal: false }, t)),
+                "openFolder launchAll renameFolder --- ungroupFolder")
+        const rows = MenuEntries.favoritesFolderMenu({ memberCount: 0, enableActivities: true, isGlobal: true }, t)
+        compare(shape(rows), "openFolder launchAll renameFolder folderGlobal --- ungroupFolder")
+        verify(!rows[1].enabled, "an empty folder launches nothing")
+        verify(rows[3].checked)
+        compare(shape(MenuEntries.menuFolderMenu({ appCount: 1 }, t)), "openFolder launchAll editMenu")
+        verify(!MenuEntries.menuFolderMenu({ appCount: 0 }, t)[1].enabled)
+        // It says how many it launches: the folder's own apps, not the
+        // subtree its tile counts (A7-DS).
+        compare(MenuEntries.menuFolderMenu({ appCount: 3 }, t)[1].text, "Launch 3 Apps")
+        compare(shape(MenuEntries.emptyAreaMenu(t)), "createFolder")
+    }
+
+    function test_runnerMenu() {
+        // KRunner's indices: an empty action sat between them.
+        const actions = [{ text: "Copy", icon: "edit-copy", index: 0 }, { text: "Open", icon: "", index: 2 }]
+        const rows = MenuEntries.runnerMenu({ canFavorite: true, isFavorite: false, actions: actions }, t)
+        compare(shape(rows), "favorite --- runnerAction runnerAction")
+        compare(rows[3].arg, 2, "KRunner's index, not the shown position")
+        compare(shape(MenuEntries.runnerMenu({ canFavorite: true, isFavorite: true, actions: [] }, t)), "favorite")
+        compare(shape(MenuEntries.runnerMenu({ canFavorite: false, isFavorite: false, actions: actions }, t)),
+                "runnerAction runnerAction")
+        compare(MenuEntries.runnerMenu({ canFavorite: false, isFavorite: false, actions: [] }, t).length, 0)
+    }
+
+    function test_categoryAndHeaderMenus() {
+        const cat = MenuEntries.categoryMenu({ categoryName: "R&D" }, t)
+        compare(cat[0].text, "Edit \"R&&D\" in Menu Editor…")
+        compare(shape(cat), "editCategory editMenu")
+        const header = MenuEntries.headerMenu({ builtIn: [{ id: "lock", text: "Lock", icon: "lock" }],
+                                                custom: [{ text: "A&B", icon: "" }] })
+        compare(shape(header), "builtIn custom")
+        compare(header[0].arg, "lock")
+        compare(header[1].arg, 0)
+        compare(header[1].text, "A&&B")
+    }
+}

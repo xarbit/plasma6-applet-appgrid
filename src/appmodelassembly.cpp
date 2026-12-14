@@ -5,6 +5,8 @@
 
 #include "appmodelassembly.h"
 
+#include "categoryqueries.h"
+
 #include <QCollator>
 #include <QHash>
 #include <QSet>
@@ -18,6 +20,8 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
     // entry" on a repeat occurrence (avoids a linear scan per duplicate on
     // large, heavily-categorised installs).
     QHash<QString, int> seenIndex;
+    // Categories in the order first met: the menu order in system mode.
+    QStringList categoryOrder;
     QSet<QString> categorySet;
     QVector<AppEntry> apps;
     apps.reserve(occurrences.size());
@@ -34,7 +38,10 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
                     for (const auto &cat : occ.categories) {
                         if (!existing.categories.contains(cat)) {
                             existing.categories.append(cat);
-                            categorySet.insert(cat);
+                            if (!categorySet.contains(cat)) {
+                                categorySet.insert(cat);
+                                categoryOrder.append(cat);
+                            }
                         }
                     }
                 }
@@ -50,9 +57,15 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
 
         seenIndex.insert(occ.storageId, apps.size());
         for (const auto &cat : occ.categories) {
-            categorySet.insert(cat);
+            if (!categorySet.contains(cat)) {
+                categorySet.insert(cat);
+                categoryOrder.append(cat);
+            }
         }
         apps.append(occ);
+        if (systemMode) {
+            apps.last().menuPosition = int(apps.size()) - 1;
+        }
     }
 
     QCollator collator;
@@ -63,7 +76,10 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
 
     Result result;
     result.apps = std::move(apps);
-    result.categories = categorySet.values();
-    result.categories.sort();
+    result.categories = std::move(categoryOrder);
+    // The flat buckets read best alphabetically; system mode keeps the menu's.
+    if (!systemMode) {
+        CategoryQueries::sortForDisplay(result.categories);
+    }
     return result;
 }

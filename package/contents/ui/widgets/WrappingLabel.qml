@@ -16,6 +16,9 @@ import org.kde.plasma.components as PlasmaComponents
 PlasmaComponents.Label {
     property int lines: 1
 
+    // It shows text from outside (runner results, app names): never markup.
+    textFormat: Text.PlainText
+
     Layout.fillWidth: true
     Layout.preferredHeight: implicitHeight
     wrapMode: Text.WordWrap

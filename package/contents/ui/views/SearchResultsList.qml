@@ -8,6 +8,8 @@
     list shows a centered icon + label when a search returns nothing.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -16,22 +18,23 @@ import org.kde.plasma.extras as PlasmaExtras
 
 import "../controllers"
 import "../widgets"
+import "../js/richtext.js" as RichText
 import "../js/themecolors.js" as ThemeColors
 import "../js/constants.js" as Const
 import "../js/favoriteid.js" as FavoriteId
 
 ListView {
     id: listView
+    // Touch flick tuning shared with the app grids (#234).
+    maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+    flickDeceleration: Const.FLICK_DECELERATION
 
     property PlasmaComponents.TextField searchField: null
-    property real iconSize: Kirigami.Units.iconSizes.huge
-    // Caller-supplied font multiplier for the result name Label so it
-    // stays proportional with the user's icon-size preference. Subtext
-    // sticks to Kirigami.Theme.smallFont (unaffected — it's secondary
-    // info and shrinks too far below 1.0).
-    property real fontScale: 1.0
-    property bool showDividers: true
-    property bool shadowEnabled: false
+    // How the rows draw (CellStyle). Its label scale applies to the result
+    // name only: the subtext sticks to Kirigami.Theme.smallFont, which would
+    // shrink too far below it.
+    required property CellStyle cellStyle
+    PlasmaComponents.ScrollBar.vertical: OverlayScrollBar { showScrollbars: listView.cellStyle.showScrollbars }
     // Show the Alt+N launch-shortcut badge on each row. The shortcut still
     // works when hidden — this only drops the visual label (#165).
     property bool showShortcuts: true
@@ -57,16 +60,17 @@ ListView {
     clip: true
     reuseItems: true
 
-    currentIndex: count > 0 ? 0 : -1
+    // Set imperatively (onCountChanged below owns the rule; a binding here
+    // died at the first assignment and only misled).
+    currentIndex: -1
 
-    property bool animateHighlight: true
     // Keyboard nav animates the highlight; hover-driven selects snap so the
     // highlight tracks the cursor crisply across rows.
     property bool _suppressHighlightAnim: false
     readonly property var _clearSuppressHighlightAnim: function() {
         _suppressHighlightAnim = false
     }
-    highlightMoveDuration: (animateHighlight && !_suppressHighlightAnim)
+    highlightMoveDuration: (cellStyle.animateHighlight && !_suppressHighlightAnim)
         ? Kirigami.Units.shortDuration : 0
     highlightResizeDuration: 0
     // One themed renderer per row, so hover and keyboard-focus never
@@ -86,9 +90,32 @@ ListView {
         onWheel: hoverGate.markWheel()
     }
 
+    // Snap only when the query changed: runner results for the same query
+    // arrive later and reset the model, and snapping then would move the
+    // highlight away from the row the user just picked (Enter would launch
+    // another result). App rows come first and do not move when runner rows
+    // arrive, so the index stays right; clamp it if the list shrank.
+    property string _snappedQuery: ""
     onCountChanged: {
-        if (count > 0 && searchField && searchField.text.length > 0)
+        const query = searchField ? searchField.text : ""
+        if (query.length === 0) {
+            _snappedQuery = ""
+            hoverGate.reset()
+            return
+        }
+        if (count <= 0) {
+            currentIndex = -1
+            return
+        }
+        if (query !== _snappedQuery) {
+            _snappedQuery = query
             currentIndex = 0
+            // New results under a resting cursor: its first pointChanged
+            // anchors the gate instead of claiming the highlight.
+            hoverGate.reset()
+        } else if (currentIndex >= count) {
+            currentIndex = count - 1
+        }
     }
 
     function _tryHoverSelect(row, pointerY, idx, scenePos) {
@@ -112,6 +139,23 @@ ListView {
     // loses a result; if the bottom fits fully, step past it. PgUp goes
     // the symmetric distance back from the current top, so a PgDn/PgUp
     // pair returns to the previous viewport.
+    // The current result's two row actions, for the keyboard (review
+    // 2026-12-13, F1-04: the star and the menu button were pointer-only).
+    function toggleCurrentFavorite() {
+        const row = currentItem
+        if (row && row.favoritable && favoritesManager)
+            favoritesManager.toggleFavorite(row.favoriteId)
+    }
+    function openCurrentMenu() {
+        const row = currentItem
+        if (!row)
+            return
+        if (row.actsLikeApp)
+            contextMenuRequested(row.model.index, row.model.storageId || "", row.model.desktopFile || "")
+        else
+            runnerContextMenuRequested(row.model.index)
+    }
+
     function pageDown() {
         if (count === 0) return
         const { top, bottom } = _viewportEdges()
@@ -132,6 +176,11 @@ ListView {
         if (count === 0) return
         currentIndex = 0
         positionViewAtBeginning()
+    }
+    // Back to the just-opened state: the top, the first result current.
+    function resetView() {
+        contentY = originY
+        currentIndex = count > 0 ? 0 : -1
     }
     function goEnd() {
         if (count === 0) return
@@ -171,7 +220,10 @@ ListView {
     function _sectionLabel(section) {
         if (section === _appSection)
             return i18nd("dev.xarbit.appgrid", "Applications")
-        const cat = section.substring(_plasmaPrefix.length)
+        // The runner's own category: shown as text. The section header is a
+        // Kirigami heading with no text format, which would read markup in it
+        // - and fetch an <img> (review 2026-12-13, B4-DS).
+        const cat = RichText.neutralize(section.substring(_plasmaPrefix.length))
         return cat.length > 0
             ? i18nd("dev.xarbit.appgrid", "Plasma Plugins (%1)", cat)
             : i18nd("dev.xarbit.appgrid", "Plasma Plugins")
@@ -180,6 +232,7 @@ ListView {
     section.property: "category"
     section.criteria: ViewSection.FullString
     section.delegate: Kirigami.ListSectionHeader {
+        required property string section
         width: listView.width
         text: listView._sectionLabel(section)
     }
@@ -200,6 +253,7 @@ ListView {
 
         PlasmaComponents.Label {
             id: chipLabel
+            textFormat: Text.PlainText // a runner's category / install source
             anchors.centerIn: parent
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.7
@@ -209,7 +263,8 @@ ListView {
 
     component ShortcutBadge: Rectangle {
         property int number: 0
-        visible: number > 0 && listView.showShortcuts
+        property bool shown: true
+        visible: number > 0 && shown
         implicitWidth: badgeLabel.implicitWidth + Kirigami.Units.smallSpacing * 2
         implicitHeight: Kirigami.Units.gridUnit * 1.5
         radius: Kirigami.Units.cornerRadius
@@ -221,7 +276,7 @@ ListView {
         PlasmaComponents.Label {
             id: badgeLabel
             anchors.centerIn: parent
-            text: "Alt+" + parent.number
+            text: i18ndc("dev.xarbit.appgrid", "@label keyboard shortcut; %1 is a digit", "Alt+%1", parent.number)
             font.bold: true
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.7
@@ -231,20 +286,21 @@ ListView {
     EmptyStateMessage {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
-        visible: listView.count === 0 && searchField && searchField.text.length > 0
+        visible: listView.count === 0 && listView.searchField && listView.searchField.text.length > 0
         iconSource: "system-search-symbolic"
-        text: searchField && searchField.text.length > 0
-              ? i18nd("dev.xarbit.appgrid", "No results for \"%1\"", searchField.text)
+        text: listView.searchField && listView.searchField.text.length > 0
+              ? i18nd("dev.xarbit.appgrid", "No results for \"%1\"", listView.searchField.text)
               : ""
     }
 
     delegate: PlasmaComponents.ItemDelegate {
         id: resultDelegate
+        required property var model
         width: listView.width
-        height: Math.max(listView.iconSize, contentItem.implicitHeight) + Kirigami.Units.smallSpacing * 2
+        height: Math.max(listView.cellStyle.iconSize, contentItem.implicitHeight) + Kirigami.Units.smallSpacing * 2
         leftPadding: Kirigami.Units.largeSpacing
         rightPadding: Kirigami.Units.largeSpacing
-        highlighted: listView.currentIndex === model.index
+        highlighted: listView.currentIndex === resultDelegate.model.index
         // PlasmaExtras.Highlight on the ListView draws all row backgrounds.
         background: null
         // text stays at textColor on selection (the
@@ -254,13 +310,15 @@ ListView {
             ? Kirigami.Theme.highlightedTextColor
             : Kirigami.Theme.textColor
 
-        Accessible.name: (model.shortcutNumber > 0 ? "Alt+" + model.shortcutNumber + ": " : "") + (model.name || "")
+        Accessible.name: (resultDelegate.model.shortcutNumber > 0
+                          ? i18ndc("dev.xarbit.appgrid", "@label keyboard shortcut; %1 is a digit", "Alt+%1", resultDelegate.model.shortcutNumber) + ": "
+                          : "") + (resultDelegate.model.name || "")
                          + (resultDelegate.itemHidden ? ", " + i18nd("dev.xarbit.appgrid", "hidden") : "")
         Accessible.role: Accessible.Button
-        Accessible.description: model.subtext || ""
+        Accessible.description: resultDelegate.model.subtext || ""
         Accessible.focusable: true
 
-        onClicked: listView.launched(model.index)
+        onClicked: listView.launched(resultDelegate.model.index)
 
         // Runner rows that resolve to a .desktop file (KRunner's services
         // runner returns installed apps as runner rows) get the same
@@ -268,13 +326,13 @@ ListView {
         // surfaced through a different model lane.
         // A jump-list action row resolves the parent app's storage id, but it must
         // route to the runner menu so the ACTION (not the plain app) is favourited.
-        readonly property bool actsLikeApp: (model.resultType === "app"
-                                             || (model.storageId || "").length > 0)
-                                            && model.isRunnerAction !== true
+        readonly property bool actsLikeApp: (resultDelegate.model.resultType === "app"
+                                             || (resultDelegate.model.storageId || "").length > 0)
+                                            && resultDelegate.model.isRunnerAction !== true
 
         // Hidden apps surface in results only with "show hidden in search" on;
         // flag them so the row dims and shows the hidden indicator below.
-        readonly property bool itemHidden: model.isHidden === true
+        readonly property bool itemHidden: resultDelegate.model.isHidden === true
 
         // Favourite id for the star button. App-like rows favourite by storage id
         // (same as showForApp); other runner rows ask the bridge (same as
@@ -282,12 +340,12 @@ ListView {
         // render, so the bridge lookup runs for a handful of rows, not the list.
         readonly property string favoriteId: {
             if (actsLikeApp)
-                return (model.storageId || "").length > 0 ? FavoriteId.toPrefixed(model.storageId) : ""
-            return listView.plasmoidBridge ? listView.plasmoidBridge.runnerResultFavoriteId(model.sourceIndex) : ""
+                return (resultDelegate.model.storageId || "").length > 0 ? FavoriteId.toPrefixed(resultDelegate.model.storageId) : ""
+            return listView.plasmoidBridge ? listView.plasmoidBridge.runner.favoriteId(resultDelegate.model.sourceIndex) : ""
         }
         readonly property bool favoritable: favoriteId.length > 0
         readonly property bool isFavorite: {
-            listView._favRevision  // re-evaluate when favourites change
+            void listView._favRevision // re-evaluate when favourites change
             return favoritable && listView.favoritesManager
                    && listView.favoritesManager.isFavorite(favoriteId)
         }
@@ -296,11 +354,11 @@ ListView {
             acceptedButtons: Qt.RightButton
             onTapped: {
                 if (resultDelegate.actsLikeApp) {
-                    listView.contextMenuRequested(model.index,
-                                                  model.storageId || "",
-                                                  model.desktopFile || "")
+                    listView.contextMenuRequested(resultDelegate.model.index,
+                                                  resultDelegate.model.storageId || "",
+                                                  resultDelegate.model.desktopFile || "")
                 } else {
-                    listView.runnerContextMenuRequested(model.index)
+                    listView.runnerContextMenuRequested(resultDelegate.model.index)
                 }
             }
         }
@@ -313,20 +371,23 @@ ListView {
             // hoveredChanged alone wouldn't re-fire in that case.
             onPointChanged: if (hovered)
                 listView._tryHoverSelect(resultDelegate, point.position.y,
-                                         model.index, point.scenePosition)
+                                         resultDelegate.model.index, point.scenePosition)
         }
 
         contentItem: RowLayout {
             spacing: Kirigami.Units.largeSpacing
             opacity: resultDelegate.itemHidden ? Const.HIDDEN_RESULT_OPACITY : 1.0
 
-            ShortcutBadge { number: model.shortcutNumber }
+            ShortcutBadge {
+                number: resultDelegate.model.shortcutNumber
+                shown: listView.showShortcuts
+            }
 
             ShadowedIcon {
-                implicitWidth: listView.iconSize
-                implicitHeight: listView.iconSize
-                source: model.iconName || Const.DEFAULT_ICON
-                shadowEnabled: listView.shadowEnabled
+                implicitWidth: listView.cellStyle.iconSize
+                implicitHeight: listView.cellStyle.iconSize
+                source: resultDelegate.model.iconName || Const.DEFAULT_ICON
+                shadowEnabled: listView.cellStyle.shadowEnabled
             }
 
             ColumnLayout {
@@ -341,10 +402,12 @@ ListView {
                     // it doesn't change on selection, so selecting a row never
                     // shifts the others (no jitter, no skipped rows) (#189).
                     WrappingLabel {
-                        text: model.name || ""
-                        lines: model.multiLine ? 8 : 1
+                        // Runner results: a web page or bookmark chooses them, never markup.
+                        textFormat: Text.PlainText
+                        text: resultDelegate.model.name || ""
+                        lines: resultDelegate.model.multiLine ? 8 : 1
                         color: resultDelegate.labelColor
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize * listView.fontScale
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize * listView.cellStyle.fontScale
                     }
                     // Top-aligned so the indicator and pills stay beside the first
                     // line when a long result name wraps to several lines (#183),
@@ -362,10 +425,13 @@ ListView {
                     // pill was dropped (#189): redundant with the section header,
                     // and it stole width from long result text.
                     InfoChip {
-                        visible: model.installSource !== undefined
-                                 && model.installSource.length > 0
-                                 && model.installSource !== "System"
-                        text: model.installSource || ""
+                        visible: resultDelegate.model.installSource !== undefined
+                                 && resultDelegate.model.installSource.length > 0
+                                 && resultDelegate.model.installSource !== "System"
+                        // A key; "Web App" shown translated (A5-DS).
+                        text: resultDelegate.model.installSource === "Web App"
+                              ? i18ndc("dev.xarbit.appgrid", "@info where an app was installed from", "Web App")
+                              : resultDelegate.model.installSource || ""
                         Layout.alignment: Qt.AlignTop
                     }
                 }
@@ -373,8 +439,9 @@ ListView {
                 // Secondary line — some runners carry the detail here instead of
                 // the name; wraps with the name when the result is multiLine.
                 WrappingLabel {
-                    text: model.subtext || ""
-                    lines: model.multiLine ? 8 : 1
+                    textFormat: Text.PlainText
+                    text: resultDelegate.model.subtext || ""
+                    lines: resultDelegate.model.multiLine ? 8 : 1
                     font: Kirigami.Theme.smallFont
                     opacity: 0.6
                     visible: text.length > 0
@@ -402,6 +469,7 @@ ListView {
                     PlasmaComponents.ToolTip.text: resultDelegate.isFavorite
                         ? i18nd("dev.xarbit.appgrid", "Remove from Favorites")
                         : i18nd("dev.xarbit.appgrid", "Add to Favorites")
+                    Accessible.name: PlasmaComponents.ToolTip.text
                     PlasmaComponents.ToolTip.visible: hovered
                     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
                     onClicked: {
@@ -420,19 +488,20 @@ ListView {
                     // most other runners no — empty menu otherwise).
                     visible: resultDelegate.actsLikeApp
                              || resultDelegate.favoritable
-                             || model.isRunnerAction === true
-                             || (model.runnerActionsCount || 0) > 0
+                             || resultDelegate.model.isRunnerAction === true
+                             || (resultDelegate.model.runnerActionsCount || 0) > 0
                     icon.name: "overflow-menu"
                     PlasmaComponents.ToolTip.text: i18nd("dev.xarbit.appgrid", "More options")
+                    Accessible.name: PlasmaComponents.ToolTip.text
                     PlasmaComponents.ToolTip.visible: hovered
                     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
                     onClicked: {
                         if (resultDelegate.actsLikeApp) {
-                            listView.contextMenuRequested(model.index,
-                                                          model.storageId || "",
-                                                          model.desktopFile || "")
+                            listView.contextMenuRequested(resultDelegate.model.index,
+                                                          resultDelegate.model.storageId || "",
+                                                          resultDelegate.model.desktopFile || "")
                         } else {
-                            listView.runnerContextMenuRequested(model.index)
+                            listView.runnerContextMenuRequested(resultDelegate.model.index)
                         }
                     }
                 }

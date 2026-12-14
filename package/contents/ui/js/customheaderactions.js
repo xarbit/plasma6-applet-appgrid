@@ -6,26 +6,26 @@
     a user command — optionally in the configured terminal — and is configurable
     in the Header Actions settings page (label, icon, command, placement).
 
-    Stored as a StringList in config: one JSON object per entry, with the fields
-    { id, label, icon, command, runInTerminal, placement }. These live in their
-    own config key (customHeaderActions) and carry their own placement, so the
-    built-in headeractions.js model stays untouched; the header strip simply
-    appends the custom bar/menu items after the built-in ones.
+    The config's customHeaderActions is a list of objects with the fields
+    { id, label, icon, command, runInTerminal, placement } (on disk each is a
+    group of its own, see AppGridConfigBase). They carry their own placement,
+    so the built-in headeractions.js model stays untouched; the header strip
+    simply appends the custom bar/menu items after the built-in ones.
 
     No QML/Plasma deps so the logic is unit-testable in isolation.
 */
 .pragma library
+.import "headeractions.js" as HeaderActions
 
 var DEFAULT_ICON = "utilities-terminal-symbolic";
-var PLACEMENTS = ["bar", "menu", "off"];
+var PLACEMENTS = HeaderActions.PLACEMENTS;
 
 function _normalizePlacement(p) {
     return PLACEMENTS.indexOf(p) >= 0 ? p : "menu";
 }
 
-// Parse the config StringList into normalized entry objects. Each element is a
-// JSON object string; malformed elements and ones without a usable id are
-// dropped. Fields are normalized (default icon, valid placement, boolean
+// Normalize the config list into entry objects. Anything that is not an
+// object, or has no usable id, is dropped. Fields are normalized (default icon, valid placement, boolean
 // runInTerminal, trimmed strings) but empty-command entries are KEPT so the
 // editor can render a half-typed row. Use runnable()/renderLayout() for the
 // strip, which require a command.
@@ -34,12 +34,7 @@ function parse(configList) {
     var list = configList || [];
     var seen = {};
     for (var i = 0; i < list.length; ++i) {
-        var entry = null;
-        try {
-            entry = JSON.parse(String(list[i]));
-        } catch (e) {
-            continue;
-        }
+        var entry = list[i];
         if (!entry || typeof entry !== "object")
             continue;
         var id = entry.id ? String(entry.id) : "";
@@ -58,7 +53,7 @@ function parse(configList) {
     return out;
 }
 
-// Serialize editor entries back to the config StringList (one JSON string each).
+// The editor's entries as the config list stores them.
 // Empty-command rows are dropped so a half-finished entry never persists or
 // shows in the header; the icon falls back to the terminal default.
 function serialize(entries) {
@@ -69,23 +64,25 @@ function serialize(entries) {
         var command = e.command ? String(e.command).trim() : "";
         if (!command)
             continue;
-        out.push(JSON.stringify({
-            id: e.id ? String(e.id) : makeId(_idsOf(out)),
+        out.push({
+            // Clear of the ids already out and of every explicit one still to
+            // come: "custom-1" minted here and given later would collide, and
+            // parse() keeps the first (review 2026-12-13, E11-GLM).
+            id: e.id ? String(e.id) : makeId(_idsOf(out).concat(_idsOf(list).filter(Boolean))),
             label: e.label ? String(e.label).trim() : "",
             icon: e.icon ? String(e.icon).trim() : DEFAULT_ICON,
             command: command,
             runInTerminal: e.runInTerminal === true,
             placement: _normalizePlacement(e.placement)
-        }));
+        });
     }
     return out;
 }
 
-function _idsOf(jsonList) {
+function _idsOf(entries) {
     var ids = [];
-    for (var i = 0; i < jsonList.length; ++i) {
-        try { ids.push(JSON.parse(jsonList[i]).id); } catch (e) { /* skip */ }
-    }
+    for (var i = 0; i < entries.length; ++i)
+        ids.push(entries[i].id);
     return ids;
 }
 

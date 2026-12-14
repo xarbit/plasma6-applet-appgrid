@@ -4,98 +4,34 @@
 */
 
 #include "appgridcontroller.h"
+#include "appgridfiles.h"
+#include "configsync.h"
 
 #include "appgridconstants.h"
-#include "appgridfavoritesmodel.h"
-#include "appstreamresolver.h"
-#include "discoverbackends.h"
+#include "appmodelassembly.h"
+#include "configcleanup.h"
+#include "menuscanner.h"
 #include "menutreesource.h"
-#include "pluginhelpers.h"
 
 #include <KConfigGroup>
-#include <KDesktopFile>
-
-#include <KIO/ApplicationLauncherJob>
-#include <KIO/CommandLauncherJob>
-#include <KIO/OpenUrlJob>
-#include <KRunner/AbstractRunner>
-#include <KRunner/QueryMatch>
 #include <KRunner/ResultsModel>
-#include <KService>
-#include <KTerminalLauncherJob>
-#include <KWindowSystem>
-#include <PlasmaActivities/Consumer>
-
-#include <PlasmaActivities/ResourceInstance>
+#include <QWindow>
 
 #ifdef APPGRID_UNIVERSAL_BUILD
 #include "updatechecker.h"
 #endif
-#include <QDBusConnection>
-#include <QDBusConnectionInterface>
-#include <QDBusMessage>
-#include <QDBusPendingCallWatcher>
-#include <QDBusPendingReply>
-#include <QDir>
-#include <QFile>
-#include <QFileInfo>
-#include <QGuiApplication>
-#include <QProcess>
-#include <QQuickWindow>
-#include <QStandardPaths>
-#include <QUrl>
-#include <QWindow>
-#include <kcoreaddons_version.h>
-#include <plasma_version.h>
-
-#include <mutex>
-
-namespace
-{
-// The Discover backend (PackageKit / Flatpak / Snap) owning the installed copy
-// of @p service, or empty if unknown. The installed .desktop path — not the
-// AppStream id — identifies the source, since one component can ship from
-// several backends.
-QString discoverBackendFor(const KService::Ptr &service)
-{
-    const auto resolvedPath = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, service->entryPath());
-    return DiscoverBackends::forInstallSource(AppModel::detectInstallSource(service->exec(), resolvedPath));
-}
-
-// The AppStream component id the pool resolves for @p service (keyed by its
-// .desktop id), or empty when AppStream doesn't know the component.
-QString appStreamIdFor(const KService::Ptr &service)
-{
-    return AppStreamResolver::resolve(service->desktopEntryName() + QLatin1String(".desktop"));
-}
-}
 
 AppGridController::AppGridController(QObject *parent)
     : QObject(parent)
     , m_newAppsTracker(&m_usedApps)
 {
-    // Make the favourites model importable from QML (SharedFavoritesProvider).
-    // Once per process — every variant and the daemon construct a controller.
-    static std::once_flag favoritesTypeOnce;
-    std::call_once(favoritesTypeOnce, &AppGridFavoritesModel::registerQmlType);
-
     m_filterModel.setSourceModel(&m_appModel);
-    m_runnerModel = new KRunner::ResultsModel(this);
-    m_runnerFilterModel.setSourceModel(m_runnerModel);
-    m_runnerFilterModel.setAppModel(&m_filterModel);
+    // Every app launch, wherever it came from, counts towards recents and the
+    // launch counts.
+    connect(&m_launchService, &LaunchService::appLaunched, &m_filterModel, &AppFilterModel::recordRecentLaunch);
+    m_runner.setAppModel(&m_filterModel);
     m_searchModel.setAppModel(&m_filterModel);
-    m_searchModel.setRunnerModel(&m_runnerFilterModel);
-
-    // Order runner results by the user's configured plugin arrangement
-    // (krunnerrc [Plugins][Favorites]), the same way KRunner/Kickoff do, and
-    // keep it in sync when that config changes (#180). The watcher reparses the
-    // shared config before emitting, so re-reading it picks up the change.
-    m_krunnerConfig = KSharedConfig::openConfig(QStringLiteral("krunnerrc"));
-    applyRunnerFavorites();
-    m_krunnerWatcher = KConfigWatcher::create(m_krunnerConfig);
-    connect(m_krunnerWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &, const QByteArrayList &) {
-        applyRunnerFavorites();
-    });
+    m_searchModel.setRunnerModel(m_runner.filterModel());
 
     // The FrecencyProvider stays dormant until QML opts in (the search-bias
     // toggle). When active, every refresh of the KAStats ranking forwards
@@ -103,14 +39,25 @@ AppGridController::AppGridController(QObject *parent)
     connect(&m_frecencyProvider, &FrecencyProvider::scoresChanged, this, [this]() {
         m_filterModel.setFrecencyScores(m_frecencyProvider.scores());
     });
-    QQuickWindow::setDefaultAlphaBuffer(true);
-
+    // The default apps rank search results; the provider resolves them shortly
+    // after startup and again whenever they change.
+    connect(&m_defaultApps, &DefaultAppsProvider::changed, this, [this]() {
+        const QSet<QString> defaults = m_defaultApps.defaults();
+        m_filterModel.setDefaultApps(QStringList(defaults.cbegin(), defaults.cend()));
+        m_filterModel.setPreferredApps(m_defaultApps.preferred());
+    });
     wireLaunchState();
 
     // One-time tidy of stale appgridrc keys older versions left behind (same
     // shared instance LaunchStateStore uses).
-    KConfigGroup appgridGeneral = KSharedConfig::openConfig(QStringLiteral("appgridrc"))->group(QStringLiteral("General"));
-    PluginHelpers::pruneObsoleteKeys(appgridGeneral);
+    const KSharedConfig::Ptr appgridrc = KSharedConfig::openConfig(AppGridFiles::config());
+    KConfigGroup appgridGeneral = appgridrc->group(QStringLiteral("General"));
+    ConfigCleanup::pruneObsoleteKeys(appgridGeneral);
+    // A 2.0 pre-release kept the new-app baseline here too; it is state now.
+    if (appgridrc->hasGroup(QStringLiteral("NewApps"))) {
+        appgridrc->deleteGroup(QStringLiteral("NewApps"));
+        ConfigSync::now(*appgridrc);
+    }
 
     // The AppStream pool is NOT warmed here. Its metadata catalogs are large
     // (~25 MB, dominated by the Flatpak remote catalog the distro lookup leans on
@@ -120,26 +67,10 @@ AppGridController::AppGridController(QObject *parent)
 
 void AppGridController::wireLaunchState()
 {
-    // The store is the single source of truth (appgridrc, shared by every
-    // variant + the daemon). Mirror it into the model on load and whenever
-    // another process/instance changes the file; mirror the model's own launch
-    // bookkeeping (hide, launch counts, recents) back. The equality guards in
-    // both the model's LaunchBookkeeping and the store's setters break the loop.
-    const auto pull = [this]() {
-        m_filterModel.setHiddenApps(m_launchState.hiddenApps());
-        m_filterModel.setRecentApps(m_launchState.recentApps());
-        m_filterModel.setLaunchCountsMap(m_launchState.launchCounts());
-    };
-    pull();
-    connect(&m_launchState, &LaunchStateStore::hiddenAppsChanged, &m_filterModel, [this]() {
-        m_filterModel.setHiddenApps(m_launchState.hiddenApps());
-    });
-    connect(&m_launchState, &LaunchStateStore::recentAppsChanged, &m_filterModel, [this]() {
-        m_filterModel.setRecentApps(m_launchState.recentApps());
-    });
-    connect(&m_launchState, &LaunchStateStore::launchCountsChanged, &m_filterModel, [this]() {
-        m_filterModel.setLaunchCountsMap(m_launchState.launchCounts());
-    });
+    // The store is the one owner of the hidden apps, recents and launch counts
+    // (appgridrc, shared by every variant + the daemon, re-read when another
+    // process changes it). The model reads and changes them there.
+    m_filterModel.setLaunchState(&m_launchState);
 
     // New-app badge: NewAppsTracker diffs the installed set against its persisted
     // baseline (Kickoff's model) and pushes the badge set to the filter. Re-run
@@ -148,10 +79,6 @@ void AppGridController::wireLaunchState()
     const auto onAppListChanged = [this]() {
         const QStringList installed = m_appModel.storageIds();
         m_newAppsTracker.refresh(installed);
-        // The favourites-folder grid hides a member whose app was uninstalled
-        // (it would otherwise linger as a dead tile / preview icon); the installed
-        // set is its "still here" test.
-        m_favoritesGrouped.setKnownApps(installed);
     };
     onAppListChanged();
     connect(&m_appModel, &QAbstractItemModel::modelReset, this, onAppListChanged);
@@ -164,68 +91,51 @@ void AppGridController::wireLaunchState()
         m_filterModel.setNewApps(m_newAppsTracker.newApps());
     });
 
-    connect(&m_filterModel, &AppFilterModel::hiddenAppsChanged, &m_launchState, [this]() {
-        m_launchState.setHiddenApps(m_filterModel.hiddenApps());
+    // Per-activity folders: the store scopes them to the activity ActivityScope
+    // reports (none while per-activity favourites are off) and drops the layouts
+    // of activities removed in Plasma. It re-reads that activity's layout and
+    // emits the folders/layout-changed signals the grouped-model wiring below
+    // handles.
+    connect(&m_activityScope, &ActivityScope::activityChanged, &m_launchState, [this](const QString &activity) {
+        m_launchState.setScope(activity, m_activityScope.isSettled());
     });
-    connect(&m_filterModel, &AppFilterModel::recentAppsChanged, &m_launchState, [this]() {
-        m_launchState.setRecentApps(m_filterModel.recentApps());
+    connect(&m_activityScope, &ActivityScope::activitiesChanged, &m_launchState, &LaunchStateStore::pruneActivities);
+
+    // The By Category view groups the filtered apps itself, while it is shown.
+    m_categoryRows.setSourceModel(&m_filterModel);
+
+    // Favourites folders (issue #18): the store holds the arrangement, the
+    // grouped model shows it. Store -> model is a plain read (a load, another
+    // launcher's save); model -> store happens only on layoutEdited, a user edit
+    // here, folders and order together. An incoming change is never echoed back.
+    m_favoritesGrouped.setStoredLayout(m_launchState.favoriteArrangement());
+    connect(&m_launchState, &LaunchStateStore::favoriteArrangementChanged, &m_favoritesGrouped, [this]() {
+        m_favoritesGrouped.setStoredLayout(m_launchState.favoriteArrangement());
     });
-    connect(&m_filterModel, &AppFilterModel::launchCountsChanged, &m_launchState, [this]() {
-        m_launchState.setLaunchCounts(m_filterModel.launchCountsMap());
+    connect(&m_favoritesGrouped, &FavoritesGroupedModel::layoutEdited, &m_launchState, [this]() {
+        m_launchState.setFavoriteArrangement(m_favoritesGrouped.layout());
     });
 
-    // Per-activity folders: feed the current activity to the store before the
-    // initial push below, and re-scope on every switch. The store re-reads that
-    // activity's layout (or the shared one until it diverges) and emits the
-    // folders/layout-changed signals the grouped-model wiring below already handles.
-    m_activities = new KActivities::Consumer(this);
-    // A just-constructed Consumer has NOT synced with the activity manager yet:
-    // activities()/currentActivity() return bootstrap values (empty or the null
-    // UUID), not the real state. Acting on those would prune the current
-    // activity's [Folders] group (wiping its favourites order) and scope to the
-    // wrong activity. So apply the initial state only once the service is Running;
-    // the *Changed signals then carry real data on every later switch.
-    const auto applyActivityState = [this]() {
-        m_launchState.setActivity(m_activityScoping ? m_activities->currentActivity() : QString());
-        // Drop per-activity folder layouts for activities removed in Plasma.
-        m_launchState.pruneActivities(m_activities->activities());
-    };
-    if (m_activities->serviceStatus() == KActivities::Consumer::Running) {
-        applyActivityState();
-    }
-    connect(m_activities, &KActivities::Consumer::serviceStatusChanged, &m_launchState, [applyActivityState](KActivities::Consumer::ServiceStatus status) {
-        if (status == KActivities::Consumer::Running) {
-            applyActivityState();
+    // The favourites list is held in three places: the KActivities model (the
+    // source of truth), the filter model (favourites-only view, search ranking)
+    // and the folder layout. Push it on every change, synchronously, so a
+    // folder edit right after an unfavourite already sees the shorter list.
+    const auto syncFavorites = [this]() {
+        const QStringList ids = m_favorites.favoriteIds();
+        m_filterModel.setFavoriteApps(ids);
+        // Only once KActivities answers: before, an empty list says nothing,
+        // and the folder layout shows as stored.
+        if (m_favorites.enabled()) {
+            m_favoritesGrouped.setFavorites(ids);
         }
-    });
-    connect(m_activities, &KActivities::Consumer::currentActivityChanged, &m_launchState, [this](const QString &id) {
-        m_launchState.setActivity(m_activityScoping ? id : QString());
-    });
-    connect(m_activities, &KActivities::Consumer::activitiesChanged, &m_launchState, [this](const QStringList &activities) {
-        m_launchState.pruneActivities(activities);
-    });
-
-    // Favourites folders (issue #18): the store owns the persisted definitions +
-    // layout, the grouped model owns the live reconciled view. Store → model is a
-    // plain read (incoming external changes update the view). Model → store writes
-    // ONLY on the model's persist signals, which fire for local user actions — not
-    // when the model reconciled an incoming change. That stops a process that's
-    // merely reading another instance's update from echoing it back and clobbering
-    // a member another instance just added.
-    m_favoritesGrouped.setFavoriteFolders(m_launchState.favoriteFolders());
-    m_favoritesGrouped.setFavoriteLayout(m_launchState.favoriteLayout());
-    connect(&m_launchState, &LaunchStateStore::favoriteFoldersChanged, &m_favoritesGrouped, [this]() {
-        m_favoritesGrouped.setFavoriteFolders(m_launchState.favoriteFolders());
-    });
-    connect(&m_launchState, &LaunchStateStore::favoriteLayoutChanged, &m_favoritesGrouped, [this]() {
-        m_favoritesGrouped.setFavoriteLayout(m_launchState.favoriteLayout());
-    });
-    connect(&m_favoritesGrouped, &FavoritesGroupedModel::foldersPersistRequested, &m_launchState, [this]() {
-        m_launchState.setFavoriteFolders(m_favoritesGrouped.favoriteFolders());
-    });
-    connect(&m_favoritesGrouped, &FavoritesGroupedModel::layoutPersistRequested, &m_launchState, [this]() {
-        m_launchState.setFavoriteLayout(m_favoritesGrouped.favoriteLayout());
-    });
+    };
+    connect(&m_favorites, &AppGridFavoritesModel::enabledChanged, this, syncFavorites);
+    connect(&m_favorites, &QAbstractItemModel::rowsInserted, this, syncFavorites);
+    connect(&m_favorites, &QAbstractItemModel::rowsRemoved, this, syncFavorites);
+    connect(&m_favorites, &QAbstractItemModel::rowsMoved, this, syncFavorites);
+    connect(&m_favorites, &QAbstractItemModel::modelReset, this, syncFavorites);
+    connect(&m_favorites, &QAbstractItemModel::layoutChanged, this, syncFavorites);
+    m_favorites.initForClient(QString(AppGrid::FavoritesClientId));
 }
 
 LaunchStateStore *AppGridController::launchState() const
@@ -233,29 +143,24 @@ LaunchStateStore *AppGridController::launchState() const
     return const_cast<LaunchStateStore *>(&m_launchState);
 }
 
-void AppGridController::setLayerScope(const QString &scope)
-{
-    m_window.setLayerScope(scope);
-}
-
-void AppGridController::configurePanelWindow(QWindow *window)
-{
-    m_window.configurePanelWindow(window);
-}
-
-void AppGridController::positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, bool useActiveScreen)
-{
-    m_window.positionPanelWindow(window, panelFullHeight, verticalOffsetPercent, useActiveScreen);
-}
-
 AppFilterModel *AppGridController::appsModel() const
 {
     return const_cast<AppFilterModel *>(&m_filterModel);
 }
 
+AppGridFavoritesModel *AppGridController::favoritesModel() const
+{
+    return const_cast<AppGridFavoritesModel *>(&m_favorites);
+}
+
 FavoritesGroupedModel *AppGridController::favoritesGroupedModel() const
 {
     return const_cast<FavoritesGroupedModel *>(&m_favoritesGrouped);
+}
+
+CategoryRowsModel *AppGridController::categoryRowsModel() const
+{
+    return const_cast<CategoryRowsModel *>(&m_categoryRows);
 }
 
 MenuTreeModel *AppGridController::menuTreeModel() const
@@ -279,29 +184,37 @@ MenuTreeModel *AppGridController::menuTreeModel() const
 
 QAbstractItemModel *AppGridController::runnerModel() const
 {
-    return const_cast<RunnerFilterModel *>(&m_runnerFilterModel);
+    return const_cast<RunnerService &>(m_runner).filterModel();
 }
 
 QObject *AppGridController::runnerSourceModel() const
 {
-    return m_runnerModel;
+    return m_runner.resultsModel();
 }
 
-void AppGridController::applyRunnerFavorites()
+RunnerService *AppGridController::runner() const
 {
-    if (m_runnerModel) {
-        m_runnerModel->setFavoriteIds(PluginHelpers::readRunnerFavorites(m_krunnerConfig));
-    }
+    return const_cast<RunnerService *>(&m_runner);
+}
+
+PlasmoidClient *AppGridController::plasmoidClient() const
+{
+    return const_cast<PlasmoidClient *>(&m_plasmoidClient);
+}
+
+LaunchService *AppGridController::launchService() const
+{
+    return const_cast<LaunchService *>(&m_launchService);
+}
+
+SystemActions *AppGridController::systemActions() const
+{
+    return const_cast<SystemActions *>(&m_systemActions);
 }
 
 UnifiedSearchModel *AppGridController::searchModel() const
 {
     return const_cast<UnifiedSearchModel *>(&m_searchModel);
-}
-
-bool AppGridController::isWayland() const
-{
-    return KWindowSystem::isPlatformWayland();
 }
 
 bool AppGridController::isUniversalBuild() const
@@ -324,221 +237,6 @@ UpdateChecker *AppGridController::updateChecker() const
 }
 #endif
 
-QModelIndex AppGridController::runnerSourceIndex(int proxyIndex) const
-{
-    if (!m_runnerModel || proxyIndex < 0 || proxyIndex >= m_runnerFilterModel.rowCount()) {
-        return {};
-    }
-    return m_runnerFilterModel.mapToSource(m_runnerFilterModel.index(proxyIndex, 0));
-}
-
-bool AppGridController::runRunnerResult(int index)
-{
-    const auto sourceIdx = runnerSourceIndex(index);
-    return sourceIdx.isValid() && m_runnerModel->run(sourceIdx);
-}
-
-bool AppGridController::runRunnerAction(int index, int actionIndex)
-{
-    const auto sourceIdx = runnerSourceIndex(index);
-    return sourceIdx.isValid() && m_runnerModel->runAction(sourceIdx, actionIndex);
-}
-
-QString AppGridController::runnerSubstitutionText(int index)
-{
-    const auto sourceIdx = runnerSourceIndex(index);
-    if (!sourceIdx.isValid()) {
-        return {};
-    }
-    // calculator is the only KRunner plugin where "keep iterating the
-    // expression" beats "run and close". Extend the list as other in-place
-    // runners earn their place.
-    const auto match = m_runnerModel->getQueryMatch(sourceIdx);
-    if (!match.runner() || match.runner()->id() != QLatin1String("calculator")) {
-        return {};
-    }
-    return match.text();
-}
-
-QString AppGridController::runnerResultFavoriteId(int index) const
-{
-    const auto sourceIdx = runnerSourceIndex(index);
-    if (!sourceIdx.isValid()) {
-        return {};
-    }
-    const auto match = m_runnerModel->getQueryMatch(sourceIdx);
-
-    // The services runner puts the canonical id in data(): "applications:<id>" for
-    // an app, "applications:<id>?action=<name>" for a jump-list action. Favourite
-    // it directly — for an action the query rides along, and the model stores it
-    // verbatim instead of collapsing it to the bare app the way Kicker does (#64).
-    const QUrl dataUrl = match.data().toUrl();
-    if (dataUrl.scheme() == QLatin1String("applications")) {
-        return dataUrl.toString();
-    }
-
-    // Other runners: a local file/image result (baloo, places). A .desktop URL is
-    // an app (the data() path above, or the app model), not a document; remote
-    // URLs aren't wired through the UI.
-    for (const QUrl &url : match.urls()) {
-        if (url.isLocalFile() && !url.path().endsWith(QLatin1String(".desktop"))) {
-            return url.toString();
-        }
-    }
-    return {};
-}
-
-void AppGridController::notifyAppLaunched(const QString &storageId)
-{
-    if (storageId.isEmpty()) {
-        return;
-    }
-    // Standard convention used by Kicker, Kickoff and friends: the resource
-    // URL is "applications:<storage-id>", tagged with our agent so other
-    // tools can attribute the launch to AppGrid.
-    KActivities::ResourceInstance::notifyAccessed(QUrl(PluginHelpers::ApplicationsUrlPrefix + storageId), QString(AppGrid::ApplicationId));
-}
-
-void AppGridController::setInProcessTaskManagerPin(bool inProcess)
-{
-    m_inProcessTaskManagerPin = inProcess;
-}
-
-void AppGridController::addToTaskManager(const QString &desktopFile)
-{
-    if (desktopFile.isEmpty()) {
-        return;
-    }
-    // Pinning (with activities) is what Kicker does in-process via the corona +
-    // libtaskmanager. A live applet hosts us: hand it back to QML to run the real
-    // ContainmentInterface. The standalone daemon has no corona, so it delegates
-    // to the center plasmoid's D-Bus helper instead.
-    if (m_inProcessTaskManagerPin) {
-        Q_EMIT addToTaskManagerRequested(desktopFile);
-        return;
-    }
-    auto msg = QDBusMessage::createMethodCall(AppGrid::PlasmoidDbus::Service,
-                                              AppGrid::PlasmoidDbus::Path,
-                                              AppGrid::PlasmoidDbus::Interface,
-                                              AppGrid::PlasmoidDbus::AddToTaskManager);
-    msg << desktopFile;
-    QDBusConnection::sessionBus().asyncCall(msg);
-}
-
-void AppGridController::addToDesktop(const QString &desktopFile)
-{
-    if (desktopFile.isEmpty()) {
-        return;
-    }
-    // The default Plasma desktop is Folder View, which shows the XDG Desktop
-    // directory: drop a copy of the .desktop there (what Folder View does on an
-    // app drag), marked executable so Plasma trusts it as a launcher. (Kicker
-    // adds an org.kde.plasma.icon widget instead, but that resolves its .desktop
-    // asynchronously and can't be driven reliably from out of process.)
-    const QString desktopDir = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
-    if (desktopDir.isEmpty()) {
-        return;
-    }
-    QDir().mkpath(desktopDir);
-    const QString dest = desktopDir + QLatin1Char('/') + QFileInfo(desktopFile).fileName();
-    QFile::remove(dest);
-    if (!QFile::copy(desktopFile, dest)) {
-        return;
-    }
-    QFile::setPermissions(dest,
-                          QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner | QFileDevice::ReadGroup | QFileDevice::ExeGroup
-                              | QFileDevice::ReadOther | QFileDevice::ExeOther);
-}
-
-bool AppGridController::plasmoidServicePresent() const
-{
-    auto bus = QDBusConnection::sessionBus();
-    return bus.interface() && bus.interface()->isServiceRegistered(AppGrid::PlasmoidDbus::Service);
-}
-
-bool AppGridController::canPinToTaskManager() const
-{
-    // In-process (applet host) can always pin; the daemon needs the center
-    // plasmoid's D-Bus helper up.
-    return m_inProcessTaskManagerPin || plasmoidServicePresent();
-}
-
-bool AppGridController::canConfigureButton() const
-{
-    // Only when the settings window was opened from a specific center plasmoid's
-    // "Configure Launcher" (an explicit target was set) AND that plasmoid is on
-    // the bus. A launcher started from a terminal / autostart / the in-launcher
-    // settings action has no origin plasmoid, so it edits no button.
-    return !m_buttonTargetPath.isEmpty() && plasmoidServicePresent();
-}
-
-void AppGridController::setButtonTargetId(const QString &plasmoidId)
-{
-    // The settings window edits this specific center plasmoid's button. Empty id
-    // (no origin plasmoid — terminal / autostart / the launcher's own settings
-    // action) → no target, so the button rows stay hidden.
-    const QString path = plasmoidId.isEmpty() ? QString() : AppGrid::PlasmoidDbus::pathFor(plasmoidId);
-    if (m_buttonTargetPath == path) {
-        return;
-    }
-    m_buttonTargetPath = path;
-    Q_EMIT buttonTargetChanged();
-}
-
-QVariantMap AppGridController::plasmoidButtonAppearance() const
-{
-    return m_lastButtonAppearance;
-}
-
-void AppGridController::requestPlasmoidButtonAppearance()
-{
-    if (m_buttonTargetPath.isEmpty()) {
-        return;
-    }
-    // Asynchronous: a blocking call here would spin a nested event loop inside
-    // the settings window's QML construction (deadlock-prone, can crash). Fetch
-    // and notify when the reply lands instead.
-    auto msg = QDBusMessage::createMethodCall(AppGrid::PlasmoidDbus::Service,
-                                              m_buttonTargetPath,
-                                              AppGrid::PlasmoidDbus::Interface,
-                                              AppGrid::PlasmoidDbus::ButtonAppearance);
-    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *call) {
-        const QDBusPendingReply<QVariantMap> reply = *call;
-        if (reply.isValid()) {
-            m_lastButtonAppearance = reply.value();
-            Q_EMIT plasmoidButtonAppearanceChanged();
-        }
-        call->deleteLater();
-    });
-}
-
-void AppGridController::setPlasmoidButtonAppearance(const QVariantMap &values)
-{
-    auto msg = QDBusMessage::createMethodCall(AppGrid::PlasmoidDbus::Service,
-                                              m_buttonTargetPath,
-                                              AppGrid::PlasmoidDbus::Interface,
-                                              AppGrid::PlasmoidDbus::SetButtonAppearance);
-    msg.setArguments({values});
-    QDBusConnection::sessionBus().call(msg, QDBus::NoBlock);
-}
-
-bool AppGridController::canAddToDesktop() const
-{
-    // A Folder View desktop is the only containment that shows the XDG Desktop
-    // directory we drop into. Read the shell layout for one (live changes are
-    // rare; the menu re-checks on each open).
-    const KSharedConfig::Ptr cfg = KSharedConfig::openConfig(AppGrid::ShellLayout::AppletsConfig);
-    const KConfigGroup containments = cfg->group(AppGrid::ShellLayout::ContainmentsGroup);
-    const auto ids = containments.groupList();
-    for (const QString &id : ids) {
-        if (containments.group(id).readEntry(AppGrid::ShellLayout::PluginKey) == AppGrid::ShellLayout::FolderViewPlugin) {
-            return true;
-        }
-    }
-    return false;
-}
-
 void AppGridController::setSearchUsesFrecency(bool enabled)
 {
     // Order matters: flip the filter model's usage flag first, then drive the
@@ -555,234 +253,37 @@ void AppGridController::setSearchShowsHidden(bool enabled)
     m_filterModel.setSearchShowsHidden(enabled);
 }
 
+void AppGridController::setSearchDescribesByGenericName(bool enabled)
+{
+    m_searchModel.setDescribeByGenericName(enabled);
+}
+
+QVariantList AppGridController::categoriesFor(bool systemMode) const
+{
+    // "key": what the start-category setting stores - not the translated
+    // name (review 2026-12-13, Z1-DS).
+    const auto entry = [](const QString &name, const QString &icon, const QString &key) {
+        return QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("icon"), icon}, {QStringLiteral("key"), key.isEmpty() ? name : key}};
+    };
+    QVariantList out;
+    if (systemMode == m_appModel.useSystemCategories()) {
+        for (const QString &name : m_appModel.categories()) {
+            out.append(entry(name, m_appModel.categoryIcon(name), m_appModel.categoryKey(name)));
+        }
+        return out;
+    }
+    const MenuScanner::RawScan scan = MenuScanner::scan(systemMode);
+    const QHash<QString, QString> icons = AppModel::categoryIcons(systemMode, scan.folders);
+    const QHash<QString, QString> keys = AppModel::categoryKeys(systemMode, scan.folders);
+    const QStringList categories = AppModelAssembly::assemble(scan.occurrences, systemMode).categories;
+    for (const QString &name : categories) {
+        const QString icon = icons.value(name);
+        out.append(entry(name, icon.isEmpty() ? QStringLiteral("applications-other-symbolic") : icon, keys.value(name)));
+    }
+    return out;
+}
+
 void AppGridController::setActivityScopingEnabled(bool enabled)
 {
-    if (m_activityScoping == enabled) {
-        return;
-    }
-    m_activityScoping = enabled;
-    // Re-scope the store: the current activity when on, empty (global) when off.
-    m_launchState.setActivity(enabled ? m_activities->currentActivity() : QString());
-}
-
-// --- Prefix mode commands ---
-
-// Validate that the given shell path is listed in /etc/shells.
-// Falls back to /bin/sh if empty or not found.
-static QString validatedShell(const QString &shell)
-{
-    if (shell.isEmpty()) {
-        return QStringLiteral("/bin/sh");
-    }
-
-    QFile file(QStringLiteral("/etc/shells"));
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        const QString contents = QString::fromUtf8(file.readAll());
-        if (PluginHelpers::parseShells(contents).contains(shell)) {
-            return shell;
-        }
-    }
-
-    qWarning() << "AppGrid: shell not in /etc/shells, falling back to /bin/sh:" << shell;
-    return QStringLiteral("/bin/sh");
-}
-
-void AppGridController::runInTerminal(const QString &command, const QString &shell)
-{
-    if (command.trimmed().isEmpty()) {
-        return;
-    }
-
-    const QString sh = validatedShell(shell);
-
-    // Wrap command so the terminal stays open after it finishes.
-    const QString wrapped = QStringLiteral("%1 -c '%2; echo; echo \"[Press Enter to close]\"; read _'")
-                                .arg(sh, QString(command).replace(QLatin1Char('\''), QStringLiteral("'\"'\"'")));
-
-    auto *job = new KTerminalLauncherJob(wrapped);
-    job->start();
-}
-
-void AppGridController::runCommand(const QString &command, const QString &shell)
-{
-    if (command.trimmed().isEmpty()) {
-        return;
-    }
-
-    const QString sh = validatedShell(shell);
-    QProcess::startDetached(sh, {QStringLiteral("-c"), command});
-}
-
-QStringList AppGridController::availableShells()
-{
-    QFile file(QStringLiteral("/etc/shells"));
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        return {};
-    }
-    const QString contents = QString::fromUtf8(file.readAll());
-
-    QStringList shells;
-    const auto candidates = PluginHelpers::parseShells(contents);
-    for (const QString &shell : candidates) {
-        if (QFile::exists(shell)) {
-            shells.append(shell);
-        }
-    }
-    return shells;
-}
-
-QVariantList AppGridController::appActions(const QString &storageId)
-{
-    QVariantList result;
-    auto service = KService::serviceByStorageId(storageId);
-    if (!service) {
-        return result;
-    }
-
-    const auto actions = service->actions();
-    for (const auto &action : actions) {
-        if (action.text().isEmpty()) {
-            continue;
-        }
-        QVariantMap map;
-        map[QStringLiteral("text")] = action.text();
-        map[QStringLiteral("icon")] = action.icon();
-        map[QStringLiteral("name")] = action.name();
-        result.append(map);
-    }
-    return result;
-}
-
-void AppGridController::launchAppAction(const QString &storageId, int actionIndex)
-{
-    auto service = KService::serviceByStorageId(storageId);
-    if (!service) {
-        return;
-    }
-
-    const auto actions = service->actions();
-    if (actionIndex < 0 || actionIndex >= actions.size()) {
-        return;
-    }
-
-    auto *job = new KIO::ApplicationLauncherJob(actions.at(actionIndex));
-    job->start();
-}
-
-bool AppGridController::isDiscoverAvailable() const
-{
-    return static_cast<bool>(KService::serviceByDesktopName(QStringLiteral("org.kde.discover")));
-}
-
-bool AppGridController::canManageInDiscover(const QString &storageId) const
-{
-    if (storageId.isEmpty() || !isDiscoverAvailable()) {
-        return false;
-    }
-    auto service = KService::serviceByStorageId(storageId);
-    if (!service) {
-        return false;
-    }
-
-    // Gate on the Discover backend owning the installed copy (PackageKit / Flatpak
-    // / Snap) — a cheap, pool-free check off the installed .desktop path, which
-    // pins the source better than the AppStream id (one component can ship from
-    // several backends). The AppStream pool is NOT touched here: the id is resolved
-    // only when the user actually clicks the action (openInDiscover), the way
-    // Kickoff defers its pool load. So a right-click never maps the metadata.
-    const QString backend = discoverBackendFor(service);
-    return !backend.isEmpty() && DiscoverBackends::isBackendInstalled(backend);
-}
-
-void AppGridController::openInDiscover(const QString &storageId)
-{
-    if (storageId.isEmpty() || !isDiscoverAvailable()) {
-        return;
-    }
-    auto service = KService::serviceByStorageId(storageId);
-    if (!service) {
-        return;
-    }
-
-    // X-AppStream-Component wins if the .desktop declares one; otherwise ask the
-    // AppStream pool for the canonical id. resolve() loads the pool synchronously
-    // on this first call (kept off every session that never opens Discover), so the
-    // click resolves the exact component first try — no async race.
-    KDesktopFile desktopFile(service->entryPath());
-    QString appId = desktopFile.desktopGroup().readEntry("X-AppStream-Component", QString());
-    if (appId.isEmpty()) {
-        appId = appStreamIdFor(service);
-    }
-
-    // AppStream genuinely doesn't know this app — open Discover searching its name
-    // so the action is never dead.
-    if (appId.isEmpty()) {
-        auto *job = new KIO::CommandLauncherJob(QStringLiteral("plasma-discover"), {QStringLiteral("--search"), service->name()});
-        job->start();
-        return;
-    }
-
-    const QString backend = discoverBackendFor(service);
-
-    // Target the backend that owns the installed copy so a multi-source app
-    // (e.g. Flatpak + distro) opens the right version instead of Discover's
-    // first match. CommandLauncherJob is KDE's launcher wrapper — carries the
-    // desktop activation token + startup notification. Fall back to the bare
-    // URL when the backend is unknown.
-    if (!backend.isEmpty()) {
-        // Discover's --backends identifies a backend by its plugin name, which
-        // carries the -backend suffix (see `plasma-discover --listbackends`).
-        const QString discoverBackend = backend + QStringLiteral("-backend");
-        auto *job = new KIO::CommandLauncherJob(
-            QStringLiteral("plasma-discover"),
-            {QStringLiteral("--backends"), discoverBackend, QStringLiteral("--application"), QStringLiteral("appstream://") + appId});
-        job->start();
-    } else {
-        auto *job = new KIO::OpenUrlJob(QUrl(QStringLiteral("appstream://") + appId));
-        job->start();
-    }
-}
-
-QVariantList AppGridController::listDirectory(const QString &path)
-{
-    return PluginHelpers::listDirectoryAt(path);
-}
-
-// --- System info ---
-
-QVariantMap AppGridController::systemInfo(const QString &variant)
-{
-    QVariantMap info;
-    // APPGRID_VERSION carries the dev-suffix on local builds; metadata.json's
-    // version doesn't, so prefer the bake-in to reflect the running binary.
-    info[QStringLiteral("appgridVersion")] = QString::fromUtf8(APPGRID_VERSION);
-    info[QStringLiteral("plasmaVersion")] = QStringLiteral(PLASMA_VERSION_STRING);
-    info[QStringLiteral("kfVersion")] = QStringLiteral(KCOREADDONS_VERSION_STRING);
-    info[QStringLiteral("qtVersion")] = QString::fromLatin1(qVersion());
-    info[QStringLiteral("sessionType")] = KWindowSystem::isPlatformWayland() ? QStringLiteral("Wayland") : QStringLiteral("X11");
-    info[QStringLiteral("variant")] = variant;
-    // isUniversalBuild() is a compile-time #ifdef constant, so it reads as a
-    // known condition per build — expected, not a dead branch.
-    // cppcheck-suppress knownConditionTrueFalse
-    info[QStringLiteral("installType")] = isUniversalBuild() ? QStringLiteral("Universal package") : QStringLiteral("Distribution package");
-
-    // OS info from /etc/os-release
-    QFile osRelease(QStringLiteral("/etc/os-release"));
-    if (osRelease.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        const QString pretty = PluginHelpers::parseOsPrettyName(QString::fromUtf8(osRelease.readAll()));
-        if (!pretty.isEmpty()) {
-            info[QStringLiteral("os")] = pretty;
-        }
-    }
-
-    // Screen info
-    const auto screens = QGuiApplication::screens();
-    QStringList screenList;
-    for (auto *screen : screens) {
-        auto geo = screen->geometry();
-        screenList.append(QStringLiteral("%1 (%2x%3 @ %4x)").arg(screen->name()).arg(geo.width()).arg(geo.height()).arg(screen->devicePixelRatio()));
-    }
-    info[QStringLiteral("screens")] = screenList.join(QStringLiteral(", "));
-
-    return info;
+    m_activityScope.setEnabled(enabled);
 }

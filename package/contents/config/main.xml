@@ -26,9 +26,11 @@
       <label>Text label shown next to the panel icon.</label>
       <default></default>
     </entry>
-    <entry name="openOnActiveScreen" type="Bool">
-      <label>Whether to open on the screen with mouse focus (true) or the screen with the panel (false).</label>
-      <default>true</default>
+    <entry name="openOnScreen" type="Int">
+      <label>The screen the launcher opens on (0=the active screen, 1=the panel's screen, 2=the primary screen).</label>
+      <default>0</default>
+      <min>0</min>
+      <max>2</max>
     </entry>
     <entry name="showDividers" type="Bool">
       <label>Whether to show divider lines between UI sections.</label>
@@ -37,10 +39,6 @@
     <entry name="headerActions" type="StringList">
       <label>Header actions in display order as "id:placement" (placement = bar, menu, or off). Empty falls back to the built-in default; missing known ids are appended at their default placement.</label>
       <default>updateCheck:bar,sleep:bar,restart:bar,shutdown:bar,lock:menu,logout:menu,switchuser:menu</default>
-    </entry>
-    <entry name="customHeaderActions" type="StringList">
-      <label>User-defined header actions (#196), one JSON object per entry: { id, label, icon, command, runInTerminal, placement }. Each runs a user command, optionally in the configured terminal, and carries its own placement (bar, menu, or off). Appended after the built-in header actions.</label>
-      <default></default>
     </entry>
     <entry name="menuButtonIcon" type="String">
       <label>Freedesktop icon name for the header overflow (⋮) menu button (#190). Empty uses the default "overflow-menu" icon.</label>
@@ -106,9 +104,15 @@
       <label>Compact mode: hide the app grid and category bar until the user types something.</label>
       <default>false</default>
     </entry>
-    <entry name="startWithFavorites" type="Bool">
-      <label>Whether to show the favorites tab by default when opening the launcher.</label>
-      <default>false</default>
+    <entry name="startTab" type="Int">
+      <label>The tab the launcher opens on (#222): 0=all applications, 1=the favorites (also placed first, with the recently used row), 2=the category in startCategory.</label>
+      <default>0</default>
+      <min>0</min>
+      <max>2</max>
+    </entry>
+    <entry name="startCategory" type="String">
+      <label>The category the launcher opens on with startTab 2, with the category bar shown: its key, the same in every language (AppGrid's category token, or the KDE menu folder); a name stored by an older version still works. A category the current mode does not have: all applications.</label>
+      <default></default>
     </entry>
     <entry name="hoverAnimation" type="Int">
       <label>Icon hover animation (0=None, 1=Shake, 2=Grow, 3=Bounce, 4=Spin, 5=Shuffle).</label>
@@ -134,6 +138,14 @@
       <label>Surface hidden applications in search results so a deliberately hidden tool stays findable by name. Off (default) → hidden apps drop out of search the same way they drop out of the grid.</label>
       <default>false</default>
     </entry>
+    <entry name="searchPlaceholder" type="String">
+      <label>The text the empty search field shows. Empty shows the default ("Search apps or type ? for commands").</label>
+      <default></default>
+    </entry>
+    <entry name="searchDescribesByGenericName" type="Bool">
+      <label>Describe apps in search results by their generic name (e.g. "Web Browser") instead of their comment, as Kickoff does. Off (default) shows the comment.</label>
+      <default>false</default>
+    </entry>
     <entry name="searchInlineCompletion" type="Bool">
       <label>Show a greyed inline completion of the best matching term in the search field, accepted with Tab.</label>
       <default>true</default>
@@ -154,6 +166,16 @@
       <label>Whether to show recently used applications at the top of the grid.</label>
       <default>true</default>
     </entry>
+    <entry name="recentAppsCount" type="Int">
+      <label>How many recently used applications the row shows (#216): 0 shows as many as fit its width; a number shows that many, the row scrolling sideways when they do not fit.</label>
+      <default>0</default>
+      <min>0</min>
+      <max>30</max>
+    </entry>
+    <entry name="hideFavoritesFromRecents" type="Bool">
+      <label>Leave the favourites out of the recently used row, so an app does not show twice (#233).</label>
+      <default>false</default>
+    </entry>
     <entry name="iconSize" type="Int">
       <label>Icon size preset (0=Small, 1=Medium, 2=Large).</label>
       <default>2</default>
@@ -167,7 +189,7 @@
       <default>false</default>
     </entry>
     <entry name="sortMode" type="Int">
-      <label>Sort mode (0=Alphabetical, 1=Most Used).</label>
+      <label>Sort mode (0=Alphabetical, 1=Most Used, 2=By Category).</label>
       <default>1</default>
     </entry>
     <entry name="showCategoryBar" type="Bool">

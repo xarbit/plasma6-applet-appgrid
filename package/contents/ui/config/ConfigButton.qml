@@ -2,7 +2,7 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Center variant's only Plasma applet config page: the panel button's icon and
+    The only Plasma applet config page (both variants): the panel button's icon and
     text label, plus a button to open the launcher's own settings window (the
     daemon). Every other setting moved to that window (grid, appearance, search,
     header actions, hidden apps), so the applet config carries just the button
@@ -72,7 +72,7 @@ KCM.SimpleKCM {
             visible: true
             type: Kirigami.MessageType.Information
             text: i18nd("dev.xarbit.appgrid",
-                "The AppGrid launcher center variant now runs as its own application (like KRunner), so it can use the desktop's window effects and theming. Because of that, its settings — grid layout, appearance, search and hidden applications — have moved into the launcher's own window.\n\nThis page configures only the panel button shown here: its icon and text label. To change the launcher's settings, open it with the button above, or use the Settings action in the launcher's header.")
+                "The launcher's settings — grid layout, appearance, search and hidden applications — are shared by every AppGrid launcher and live in the launcher's own settings window.\n\nThis page configures only the panel button shown here: its icon and text label. To change the launcher's settings, open it with the button above, or use the Settings action in the launcher's header.")
         }
     }
 }

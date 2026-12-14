@@ -61,9 +61,20 @@ Item {
         PlasmaComponents.Label {
             Layout.fillWidth: true
             text: bar.model ? bar.model.currentFolderName : ""
+            textFormat: Text.PlainText // a menu folder's caption
             font.bold: true
             elide: Text.ElideRight
         }
+    }
+
+    // Every app the drag carries: a multi-selection moves as a whole, as on
+    // FavoriteRemoveArea; a single drag is its one source.
+    function _draggedSids() {
+        const src = bar.dragSource
+        if (!src)
+            return []
+        return src.sourceStorageIds && src.sourceStorageIds.length > 0 ? src.sourceStorageIds
+             : (src.sourceStorageId ? [src.sourceStorageId] : [])
     }
 
     Timer {
@@ -77,8 +88,10 @@ Item {
             // item) and go up, keeping the drag alive. The parent grid's live
             // reorder then reflows/animates it under the cursor and fold-into-
             // another-folder works, just like any favourite drag. #18
-            if (bar.editable && bar.dragSource && bar.dragSource.sourceStorageId && bar.model.currentPath)
-                bar.removeMemberRequested(bar.dragSource.sourceStorageId)
+            if (bar.editable && bar.model.currentPath) {
+                for (const sid of bar._draggedSids())
+                    bar.removeMemberRequested(sid)
+            }
             bar.model.goBack()
         }
     }
@@ -88,7 +101,11 @@ Item {
     DropArea {
         anchors.fill: parent
         enabled: bar.dragSource !== null
-        onEntered: {
+        onEntered: drag => {
+            // Only our own drags spring out of the folder; a file dragged in
+            // from another program would otherwise leave the folder too.
+            if (!bar.dragSource.isOwnDrag(drag))
+                return
             bar._springArmed = true
             dwellTimer.restart()
         }
@@ -102,8 +119,7 @@ Item {
             // A direct drop (no dwell) takes the member out of the folder.
             if (!bar.editable || !bar.dragSource || !bar.dragSource.isOwnDrag(drag))
                 return
-            const sid = bar.dragSource.sourceStorageId
-            if (sid)
+            for (const sid of bar._draggedSids())
                 bar.removeMemberRequested(sid)
         }
     }

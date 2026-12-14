@@ -46,15 +46,20 @@ jobs:
         run: dnf install -y --setopt=install_weak_deps=False copr-cli rpm-build git-core tar gettext
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Mark workspace safe (container uid mismatch)
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Configure copr-cli
+        # The secret reaches the script as an environment variable, not
+        # spliced into its text (a quote in it would end the string).
+        env:
+          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
         run: |
           mkdir -p ~/.config
-          printf '%s' "${{ secrets.COPR_CONFIG }}" > ~/.config/copr
+          # Readable by the owner only: it holds the COPR token (G4-MI).
+          (umask 077 && printf '%s' "$COPR_CONFIG" > ~/.config/copr)
 
       - name: Build SRPM
         env:
@@ -82,10 +87,21 @@ jobs:
             dev)    PROJECT=scujas/plasma-applet-appgrid-dev ;;
             *) echo "::error::unknown channel ${{ inputs.channel }}"; exit 1 ;;
           esac
-          copr-cli build --nowait "$PROJECT" ./*.src.rpm
+          # 2.0 requires Plasma 6.8. Until a stable Fedora ships it, dev builds
+          # target rawhide only; add a release back here once it has 6.8.
+          CHROOTS=""
+          if [ "${{ inputs.channel }}" = dev ]; then
+            CHROOTS="--chroot fedora-rawhide-x86_64 --chroot fedora-rawhide-aarch64"
+          fi
+          copr-cli build --nowait $CHROOTS "$PROJECT" ./*.src.rpm
 
   launchpad:
     name: Launchpad ${{ matrix.series.codename }} (${{ inputs.channel }})
+    # 2.0 requires Plasma 6.8, and no Ubuntu series ships it yet (checked
+    # 2026-12-12: 25.10 has 6.4.5, 26.04 6.6.7, 26.10 6.7.5), so every
+    # upload - stable, rc or dev - would fail to build on Launchpad. Paused;
+    # re-enable with the first series that has Plasma 6.8 (1.9.x keeps its PPA).
+    if: false
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -104,11 +120,13 @@ jobs:
             devscripts dput dpkg-dev debhelper libdistro-info-perl
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Import signing key
+        env:
+          LAUNCHPAD_GPG_KEY: ${{ secrets.LAUNCHPAD_GPG_KEY }}
         run: |
-          printf '%s' "${{ secrets.LAUNCHPAD_GPG_KEY }}" | gpg --batch --import
+          printf '%s' "$LAUNCHPAD_GPG_KEY" | gpg --batch --import
           if ! gpg --list-secret-keys --with-colons | grep -q '^sec:'; then
             echo "::error::LAUNCHPAD_GPG_KEY holds no secret key — re-export it with 'gpg --armor --export-secret-keys <KEYID>' and update the secret"
             exit 1
@@ -150,7 +168,7 @@ jobs:
         run: pacman -Syu --noconfirm --needed git openssh sudo gettext curl
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           # Full history — the dev (-git) channel derives its version
           # from `git rev-list --count`.
@@ -158,22 +176,38 @@ jobs:
 
       - name: Render PKGBUILD and .SRCINFO
         run: |
-          set -e
+          set -euo pipefail
           REPO="https://github.com/xarbit/plasma6-applet-appgrid"
+          # The release tarball's SHA-256, from a file, never from a failed
+          # download: piped, a curl error left sha256sum the empty input and
+          # the empty string's hash went to the AUR. The tag was pushed
+          # seconds ago, so retry while the archive is not served yet.
+          tarball_sha256() {
+            curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors -o release.tar.gz "$1"
+            local sum
+            sum="$(sha256sum release.tar.gz | cut -d" " -f1)"
+            if [ ! -s release.tar.gz ] || [ "$sum" = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" ]; then
+              echo "::error::empty release tarball from $1" >&2
+              return 1
+            fi
+            echo "$sum"
+          }
           # Channel -> AUR package: stable + rc track a release tag; dev is
           # the -git VCS package (static recipe, version resolved on build).
           case "${{ inputs.channel }}" in
             stable)
               echo "aur_pkg=plasma6-applets-appgrid" >> "$GITHUB_ENV"
               export PKGVER="${{ inputs.version }}"
-              export SHA256="$(curl -fsSL "$REPO/archive/refs/tags/v${PKGVER}.tar.gz" | sha256sum | cut -d' ' -f1)"
+              SHA256="$(tarball_sha256 "$REPO/archive/refs/tags/v${PKGVER}.tar.gz")"
+              export SHA256
               envsubst '$PKGVER $SHA256' < packaging/aur/PKGBUILD.in > PKGBUILD
               ;;
             rc)
               echo "aur_pkg=plasma6-applets-appgrid-rc" >> "$GITHUB_ENV"
               export TAG="v${{ inputs.version }}"
               export PKGVER="$(echo '${{ inputs.version }}' | sed 's/-/_/g; s/+.*//')"
-              export SHA256="$(curl -fsSL "$REPO/archive/refs/tags/${TAG}.tar.gz" | sha256sum | cut -d' ' -f1)"
+              SHA256="$(tarball_sha256 "$REPO/archive/refs/tags/${TAG}.tar.gz")"
+              export SHA256
               envsubst '$PKGVER $TAG $SHA256' < packaging/aur/PKGBUILD-rc.in > PKGBUILD
               ;;
             dev)

@@ -2,8 +2,8 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Plasmoid-free body of the General settings page. Hosts (the plasmoid's
-    thin ConfigGeneral.qml wrapper and the daemon's ConfigWindow) inject the
+    Plasmoid-free body of the General settings page. The host (the daemon's
+    ConfigWindow) injects the
     configuration object and the bits of context the page needs, then place
     this FormLayout inside their own scrollable page.
 
@@ -12,22 +12,26 @@
     useDefaults() may not emit per-property NOTIFY signals.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.core as PlasmaCore
+import dev.xarbit.appgrid.models
 
 Kirigami.FormLayout {
     id: root
 
     // -- Injected context --------------------------------------------------
     property var configuration
-    property bool isPanel: false
     property int formFactor: 0          // PlasmaCore.Types.FormFactor
     property int location: 0            // PlasmaCore.Types.Location (icon preview frame)
     property var availableShells: []    // string list of shell paths
+    // (systemMode) -> the categories of that mode, in order, for the start
+    // category; null: none offered (#222).
+    property var categoriesFor: null
     property bool isUniversalBuild: false
     property string defaultIcon: "dev.xarbit.appgrid"
     // The launcher button's icon + text label belong to the panel plasmoid. The
@@ -67,25 +71,23 @@ Kirigami.FormLayout {
 
     QQC2.SpinBox {
         id: gridColumns
-        visible: !root.isPanel
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icons per row:")
         from: 3; to: 10
-        value: (root.revision, root.configuration.gridColumns)
+        value: { void root.revision; return root.configuration.gridColumns }
         onValueModified: root.configuration.gridColumns = value
     }
     QQC2.SpinBox {
         id: gridRows
-        visible: !root.isPanel
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Visible rows:")
         from: 2; to: 10
-        value: (root.revision, root.configuration.gridRows)
+        value: { void root.revision; return root.configuration.gridRows }
         onValueModified: root.configuration.gridRows = value
     }
     QQC2.ComboBox {
         id: iconSize
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Size:")
         model: [i18nd("dev.xarbit.appgrid", "Small"), i18nd("dev.xarbit.appgrid", "Medium"), i18nd("dev.xarbit.appgrid", "Large")]
-        currentIndex: (root.revision, root.configuration.iconSize)
+        currentIndex: { void root.revision; return root.configuration.iconSize }
         onActivated: root.configuration.iconSize = currentIndex
     }
     QQC2.Label {
@@ -101,7 +103,7 @@ Kirigami.FormLayout {
         id: sortMode
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Sort order:")
         model: [i18nd("dev.xarbit.appgrid", "Alphabetical"), i18nd("dev.xarbit.appgrid", "Most Used"), i18nd("dev.xarbit.appgrid", "By Category")]
-        currentIndex: (root.revision, root.configuration.sortMode)
+        currentIndex: { void root.revision; return root.configuration.sortMode }
         onActivated: root.configuration.sortMode = currentIndex
     }
     QQC2.ComboBox {
@@ -125,7 +127,8 @@ Kirigami.FormLayout {
         // sticks at the fallback). Falls back to Default (0) for a value not
         // in the model — e.g. the dropped legacy "Text only" (1).
         Component.onCompleted: currentIndex = Qt.binding(function() {
-            return Math.max(0, indexOfValue((root.revision, root.configuration.categoryBarDisplay)))
+            void root.revision
+            return Math.max(0, indexOfValue(root.configuration.categoryBarDisplay))
         })
     }
 
@@ -135,26 +138,91 @@ Kirigami.FormLayout {
         id: showCategoryBar
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Behavior:")
         text: i18nd("dev.xarbit.appgrid", "Show category bar")
-        checked: (root.revision, root.configuration.showCategoryBar)
+        checked: { void root.revision; return root.configuration.showCategoryBar }
         onToggled: root.configuration.showCategoryBar = checked
     }
-    QQC2.CheckBox {
-        id: startWithFavorites
-        text: i18nd("dev.xarbit.appgrid", "Start with favorites tab")
-        enabled: showCategoryBar.checked
-        checked: (root.revision, root.configuration.startWithFavorites)
-        onToggled: root.configuration.startWithFavorites = checked
+    // The tab the launcher opens on (#222): All, the favourites, or one of the
+    // categories of the mode chosen below - KDE's menu or AppGrid's own - as
+    // they are now; a category only with the bar, the way back out of it.
+    // Stored as startTab (0 All, 1 Favorites, 2 a category) and the category.
+    // A category the mode does not have opens on All, and the box shows All.
+    QQC2.ComboBox {
+        id: startTab
+        objectName: "startTab"
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Start with:")
+        // An id no category name can take (as CategoryBar's tabs).
+        readonly property string favoritesValue: "\u0001favorites"
+        readonly property bool favorites: currentValue === favoritesValue
+        textRole: "text"
+        valueRole: "value"
+        // The tabs with the icons the category bar gives them.
+        model: [{ value: "", text: i18nd("dev.xarbit.appgrid", "All applications"), icon: "applications-all-symbolic" },
+                { value: favoritesValue, text: i18nd("dev.xarbit.appgrid", "Favorites"), icon: "bookmarks-symbolic" }].concat(
+            (showCategoryBar.checked && root.categoriesFor ? root.categoriesFor(useSystemCategories.checked) : [])
+                // The key, not the shown name: a translated name lapsed when
+                // the language changed (review 2026-12-13, Z1-DS).
+                .map(category => ({ value: category.key || category.name, text: category.name, icon: category.icon })))
+        // The two fixed tabs, then a line, then the categories.
+        readonly property int firstCategoryRow: 2
+        delegate: QQC2.ItemDelegate {
+            id: startRow
+            required property var modelData
+            required property int index
+            readonly property bool firstCategory: startRow.index === startTab.firstCategoryRow
+            width: ListView.view ? ListView.view.width : implicitWidth
+            text: startRow.modelData.text
+            icon.name: startRow.modelData.icon
+            highlighted: startTab.highlightedIndex === startRow.index
+            topPadding: startRow.firstCategory ? separator.height + Kirigami.Units.smallSpacing * 2 : undefined
+            Kirigami.Separator {
+                id: separator
+                visible: startRow.firstCategory
+                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: Kirigami.Units.smallSpacing }
+            }
+        }
+        // The choice is read before writing: each write re-runs the
+        // currentIndex binding below, which moves currentValue (and
+        // favorites) back to what is stored until both are written - the
+        // second write then wrote that old choice, and a category picked
+        // after Favorites came out as All.
+        onActivated: {
+            const value = currentValue
+            const tab = value === favoritesValue ? 1 : value === "" ? 0 : 2
+            root.configuration.startCategory = tab === 2 ? value : ""
+            root.configuration.startTab = tab
+        }
+        // The row of a stored category: by its key, or by its name for a
+        // value stored before keys (it then still names the category).
+        function _rowOf(stored) {
+            const byKey = indexOfValue(stored)
+            if (byKey >= 0)
+                return byKey
+            for (let i = firstCategoryRow; i < model.length; ++i)
+                if (model[i].text === stored)
+                    return i
+            return -1
+        }
+        // Bound once the model is there, as categoryBarDisplay below.
+        Component.onCompleted: currentIndex = Qt.binding(function() {
+            void root.revision
+            // The rows change with the bar and the category mode: follow
+            // them, not only the stored choice (review 2026-12-13, F12-GLM).
+            void model
+            const tab = root.configuration.startTab
+            return tab === 1 ? 1
+                : tab === 2 ? Math.max(0, _rowOf(root.configuration.startCategory)) : 0
+        })
     }
     QQC2.CheckBox {
         id: sortFavoritesAlphabetically
         text: i18nd("dev.xarbit.appgrid", "Sort favorites alphabetically")
-        checked: (root.revision, root.configuration.sortFavoritesAlphabetically)
+        checked: { void root.revision; return root.configuration.sortFavoritesAlphabetically }
         onToggled: root.configuration.sortFavoritesAlphabetically = checked
     }
     QQC2.CheckBox {
         id: enableActivities
         text: i18nd("dev.xarbit.appgrid", "Scope favorites and folders per activity")
-        checked: (root.revision, root.configuration.enableActivities)
+        checked: { void root.revision; return root.configuration.enableActivities }
         onToggled: root.configuration.enableActivities = checked
     }
     QQC2.Label {
@@ -169,15 +237,36 @@ Kirigami.FormLayout {
     QQC2.CheckBox {
         id: showRecentApps
         text: i18nd("dev.xarbit.appgrid", "Show recently used applications")
-        enabled: sortMode.currentIndex !== 1 || startWithFavorites.checked
-        checked: (root.revision, root.configuration.showRecentApps)
+        enabled: sortMode.currentIndex !== AppFilterModel.MostUsed || startTab.favorites
+        checked: { void root.revision; return root.configuration.showRecentApps }
         onToggled: root.configuration.showRecentApps = checked
+    }
+    // 0 = as many as fit the row; more than fit and the row scrolls (#216).
+    QQC2.SpinBox {
+        id: recentAppsCount
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Recently used shown:")
+        enabled: showRecentApps.checked && showRecentApps.enabled
+        from: 0; to: 30
+        textFromValue: (value, locale) => value === 0
+                       ? i18ndc("dev.xarbit.appgrid", "@item:inrange as many recent apps as fit the row", "Automatic")
+                       : Number(value).toLocaleString(locale, "f", 0)
+        valueFromText: (text, locale) => text === i18ndc("dev.xarbit.appgrid", "@item:inrange as many recent apps as fit the row", "Automatic")
+                       ? 0 : Number.fromLocaleString(locale, text)
+        value: { void root.revision; return root.configuration.recentAppsCount }
+        onValueModified: root.configuration.recentAppsCount = value
+    }
+    QQC2.CheckBox {
+        id: hideFavoritesFromRecents
+        text: i18nd("dev.xarbit.appgrid", "Leave favorites out of recently used")
+        enabled: showRecentApps.checked && showRecentApps.enabled
+        checked: { void root.revision; return root.configuration.hideFavoritesFromRecents }
+        onToggled: root.configuration.hideFavoritesFromRecents = checked
     }
     QQC2.CheckBox {
         id: useSystemCategories
         text: i18nd("dev.xarbit.appgrid", "Use system categories (supports KDE Menu Editor)")
         enabled: showCategoryBar.checked
-        checked: (root.revision, root.configuration.useSystemCategories)
+        checked: { void root.revision; return root.configuration.useSystemCategories }
         onToggled: root.configuration.useSystemCategories = checked
     }
     QQC2.CheckBox {
@@ -185,46 +274,59 @@ Kirigami.FormLayout {
         text: i18nd("dev.xarbit.appgrid", "Group categories into folders")
         // Needs the kmenuedit hierarchy, which only exists in system categories.
         enabled: showCategoryBar.checked && useSystemCategories.checked
-        checked: (root.revision, root.configuration.categoryFoldersEnabled)
+        checked: { void root.revision; return root.configuration.categoryFoldersEnabled }
         onToggled: root.configuration.categoryFoldersEnabled = checked
     }
     QQC2.CheckBox {
         id: hideEmptyCategories
         text: i18nd("dev.xarbit.appgrid", "Hide empty categories")
         enabled: showCategoryBar.checked
-        checked: (root.revision, root.configuration.hideEmptyCategories)
+        checked: { void root.revision; return root.configuration.hideEmptyCategories }
         onToggled: root.configuration.hideEmptyCategories = checked
     }
     QQC2.CheckBox {
         id: openCategoryOnHover
         text: i18nd("dev.xarbit.appgrid", "Open categories on hover")
         enabled: showCategoryBar.checked
-        checked: (root.revision, root.configuration.openCategoryOnHover)
+        checked: { void root.revision; return root.configuration.openCategoryOnHover }
         onToggled: root.configuration.openCategoryOnHover = checked
     }
-    QQC2.CheckBox {
-        id: openOnActiveScreen
-        visible: !root.isPanel
-        text: i18nd("dev.xarbit.appgrid", "Open on screen with mouse focus (otherwise on panel screen)")
-        checked: (root.revision, root.configuration.openOnActiveScreen)
-        onToggled: root.configuration.openOnActiveScreen = checked
+    QQC2.ComboBox {
+        id: openOnScreen
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Open on:")
+        // The rows in the order of the setting's values (#236).
+        model: [
+            i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Active screen"),
+            i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Screen with the panel"),
+            i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Primary screen")
+        ]
+        currentIndex: { void root.revision; return root.configuration.openOnScreen }
+        onActivated: root.configuration.openOnScreen = currentIndex
     }
 
     Item {
-        visible: !root.isPanel
         Kirigami.FormData.isSection: true
     }
 
     QQC2.Slider {
         id: verticalOffset
-        visible: !root.isPanel
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Vertical position:")
         from: -100; to: 100; stepSize: 25
         snapMode: QQC2.Slider.SnapAlways
         Layout.fillWidth: true
         Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-        value: (root.revision, root.configuration.verticalOffset)
+        value: { void root.revision; return root.configuration.verticalOffset }
         onMoved: root.configuration.verticalOffset = value
+    }
+    // One settings window serves every variant; these two place the launcher
+    // window only (review 2026-12-13, F13-MI).
+    QQC2.Label {
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+        text: i18nd("dev.xarbit.appgrid", "The screen and the position apply to the launcher window; the Panel widget's popup opens at its panel.")
+        wrapMode: Text.Wrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
     }
 
     Item { Kirigami.FormData.isSection: true }
@@ -239,7 +341,7 @@ Kirigami.FormLayout {
             return [i18nd("dev.xarbit.appgrid", "Default (/bin/sh)")].concat(shells)
         }
         currentIndex: {
-            root.revision // re-read trigger
+            void root.revision // re-read trigger
             if (!root.configuration.terminalShell) return 0
             var shells = root.availableShells || []
             var idx = shells.indexOf(root.configuration.terminalShell)
@@ -249,7 +351,7 @@ Kirigami.FormLayout {
             if (index === 0) {
                 root.configuration.terminalShell = ""
             } else {
-                var shells = root.availableShells || []
+                const shells = root.availableShells || []
                 root.configuration.terminalShell = shells[index - 1] || ""
             }
         }
@@ -265,7 +367,7 @@ Kirigami.FormLayout {
         visible: root.isUniversalBuild === true
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Updates:")
         text: i18nd("dev.xarbit.appgrid", "Check the AppGrid website for new releases")
-        checked: (root.revision, root.configuration.checkForUpdates)
+        checked: { void root.revision; return root.configuration.checkForUpdates }
         onToggled: root.configuration.checkForUpdates = checked
         QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Anonymous request once per day to %1. Shows an indicator near the session buttons when a new version is available; no automatic install.", "https://appgrid.xarbit.dev/api/latest.json")
         QQC2.ToolTip.visible: hovered

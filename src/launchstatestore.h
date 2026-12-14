@@ -5,11 +5,13 @@
 
 #pragma once
 
+#include "favoritesfolderlogic.h"
+#include "launchbookkeeping.h"
+
 #include <KConfigWatcher>
 #include <KSharedConfig>
 #include <QObject>
 #include <QStringList>
-#include <QVariantList>
 #include <QVariantMap>
 
 class QTimer;
@@ -23,11 +25,15 @@ class QTimer;
  * own config (every panel applet in its own desktop-appletsrc entry, the daemon
  * in appgridrc), so the panel and center variants drifted apart.
  *
- * This store keeps them in one file — appgridrc, the [General] group, the same
- * keys the daemon already wrote — so every variant and the daemon read and write
- * the same list. A KConfigWatcher re-reads the file when another process or
- * applet instance changes it, so a hide in one launcher shows up live in the
- * rest. Writes are coalesced into a debounced save.
+ * This store keeps them in two shared files, every variant and the daemon
+ * reading and writing the same ones, split the KDE way:
+ *  - configuration, what the user set up: the hidden apps and the favourites
+ *    folders, in appgridrc (~/.config);
+ *  - state, what use accumulates: the recents and the launch counts, in
+ *    appgridstaterc (~/.local/state, KSharedConfig::openStateConfig).
+ * A KConfigWatcher on each re-reads it when another process or applet
+ * instance changes it, so a hide in one launcher shows up live in the rest.
+ * Writes are coalesced into a debounced save.
  *
  * Favourites are NOT here: they already live in the system-wide KActivities
  * stats database (KAStatsFavoritesModel), which is global by construction.
@@ -36,57 +42,87 @@ class LaunchStateStore : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QStringList hiddenApps READ hiddenApps WRITE setHiddenApps NOTIFY hiddenAppsChanged)
-    Q_PROPERTY(QStringList recentApps READ recentApps WRITE setRecentApps NOTIFY recentAppsChanged)
-    Q_PROPERTY(QVariantMap launchCounts READ launchCounts WRITE setLaunchCounts NOTIFY launchCountsChanged)
-    // Favourites folders (issue #18): an AppGrid-only grouping over the shared
-    // KAStats favourites. The favourites themselves stay in KAStats; only the
-    // folder definitions + top-level order live here, shared across variants.
-    Q_PROPERTY(QVariantList favoriteFolders READ favoriteFolders WRITE setFavoriteFolders NOTIFY favoriteFoldersChanged)
-    Q_PROPERTY(QStringList favoriteLayout READ favoriteLayout WRITE setFavoriteLayout NOTIFY favoriteLayoutChanged)
+    // Read-only to QML: only the owner records launches; a client writing a
+    // stale copy back would drop the launches made since (review 2026-12-13,
+    // C17-DS).
+    Q_PROPERTY(QStringList recentApps READ recentApps NOTIFY recentAppsChanged)
+    Q_PROPERTY(QVariantMap launchCounts READ launchCounts NOTIFY launchCountsChanged)
 
 public:
-    /** @p config defaults to appgridrc; injectable so tests can point at a
-     *  scratch file. */
-    explicit LaunchStateStore(const KSharedConfig::Ptr &config = {}, QObject *parent = nullptr);
+    /** @p config defaults to appgridrc and @p state to appgridstaterc; both are
+     *  injectable for tests. A @p config given without a @p state holds the
+     *  state too, so a scratch config keeps everything scratch. */
+    explicit LaunchStateStore(const KSharedConfig::Ptr &config = {}, const KSharedConfig::Ptr &state = {}, QObject *parent = nullptr);
+    /** Writes what is still waiting for the debounced save. */
+    ~LaunchStateStore() override;
 
     [[nodiscard]] QStringList hiddenApps() const;
     [[nodiscard]] QStringList recentApps() const;
     [[nodiscard]] QVariantMap launchCounts() const;
-    [[nodiscard]] QVariantList favoriteFolders() const;
-    [[nodiscard]] QStringList favoriteLayout() const;
+    /** The favourites arrangement (issue #18): the folders and the top-level
+     *  order, an AppGrid-only grouping over the shared KActivities favourites,
+     *  for the current activity. */
+    [[nodiscard]] FavoritesFolderLogic::Layout favoriteArrangement() const
+    {
+        return m_arrangement;
+    }
 
     void setHiddenApps(const QStringList &list);
     void setRecentApps(const QStringList &list);
     void setLaunchCounts(const QVariantMap &counts);
-    void setFavoriteFolders(const QVariantList &folders);
-    void setFavoriteLayout(const QStringList &layout);
+
+    /** The hidden / recent / launch-count state with its fast lookups, for
+     *  the filter and sort hot paths. */
+    [[nodiscard]] const LaunchBookkeeping &book() const
+    {
+        return m_book;
+    }
+    /** Hide @p storageId; no-op if empty or already hidden. */
+    void hide(const QString &storageId);
+    void unhide(const QString &storageId);
+    /** @p key (an app, or one of its actions) was launched: it goes to the
+     *  front of the recents and its count goes up. The recents keep the last
+     *  RecentHistoryLength launches, whatever a view shows of them. */
+    void recordLaunch(const QString &key);
+
+    /** How many recent launches are kept: the most any view can show. */
+    static constexpr int RecentHistoryLength = 30;
+    /** The arrangement the user edited: stored and saved together, so no half
+     *  of it is ever written alone. */
+    void setFavoriteArrangement(const FavoritesFolderLogic::Layout &arrangement);
 
     /** Scope folders/layout to @p activityId (per-activity folders). Flushes the
      *  outgoing activity's pending edits, then loads the new activity's layout,
-     *  falling back to the shared legacy layout until that activity diverges. The
+     *  starting from the global order until that activity's first edit. The
      *  id is fed from the controller's KActivities consumer, so this class stays
      *  KConfig-only. */
     void setActivity(const QString &activityId);
+
+    /** As setActivity(), from ActivityScope: @p known false means the scope is
+     *  per-activity but which activity is not known yet. Folder edits are then
+     *  not written - the shared layout is not the activity's - and when the
+     *  activity arrives its own layout replaces them (they were made on a view
+     *  without its folders). */
+    void setScope(const QString &activityId, bool known);
 
     /** Drop [Folders][<id>] groups for activities no longer in @p activityIds
      *  (deleted in Plasma), so stale per-activity layouts don't accumulate. A
      *  no-op when @p activityIds is empty (KActivities not ready yet). */
     void pruneActivities(const QStringList &activityIds);
 
-    /** Seed any empty key from a variant's old per-applet config (panel upgrade).
-     *  @p counts is the on-disk "storageId=count" StringList. Writes only the
-     *  keys still absent from the file, so the first launcher to migrate wins and
-     *  later ones don't clobber the shared list. Returns true if anything moved. */
-    bool migrateFrom(const QStringList &hidden, const QStringList &recent, const QStringList &counts);
-
 Q_SIGNALS:
     void hiddenAppsChanged();
     void recentAppsChanged();
     void launchCountsChanged();
-    void favoriteFoldersChanged();
-    void favoriteLayoutChanged();
+    // The stored arrangement changed: loaded for another activity, or saved by
+    // another launcher (not for setFavoriteArrangement() itself).
+    void favoriteArrangementChanged();
 
 private:
+    // One-time moves of an older layout: the recents and launch counts out of
+    // appgridrc into the state file, the folders out of JSON strings into
+    // their own groups.
+    void migrate();
     void load();
     // Read folders + layout for the current activity: global defs from [General]
     // plus this activity's local defs/order. Split out so setActivity() reuses it.
@@ -99,23 +135,30 @@ private:
     // Re-read after an external change and emit only the keys that moved.
     void reloadFromExternalChange();
 
-    // launchCounts persists as a "storageId=count" StringList (the on-disk form
-    // the daemon already used); convert at the file boundary.
+    // The pre-release form of the launch counts, a "storageId=count" list.
     [[nodiscard]] static QVariantMap countsFromList(const QStringList &list);
-    [[nodiscard]] static QStringList countsToList(const QVariantMap &map);
 
     KSharedConfig::Ptr m_config;
+    KSharedConfig::Ptr m_state;
     KConfigWatcher::Ptr m_watcher;
+    KConfigWatcher::Ptr m_stateWatcher;
     QTimer *m_saveTimer = nullptr;
     // Coalesces the per-group configChanged burst into a single reparse+reload.
     QTimer *m_reloadTimer = nullptr;
 
-    QStringList m_hidden;
-    QStringList m_recent;
-    QVariantMap m_launchCounts;
-    QVariantList m_favoriteFolders;
-    QStringList m_favoriteLayout;
+    LaunchBookkeeping m_book;
+    FavoritesFolderLogic::Layout m_arrangement;
     // Current activity id; folders/layout are scoped to it. Empty = the shared
     // legacy layout (the only state single-activity users ever see).
     QString m_activity;
+    bool m_scopeKnown = true;
+
+    // What this process last read from or wrote to the file, per key. save()
+    // writes only the keys that differ from it: the other launcher shares the
+    // file, and rewriting an unchanged key would put back its old value over
+    // the other process's change.
+    QStringList m_savedHidden;
+    QStringList m_savedRecent;
+    QHash<QString, int> m_savedCounts;
+    FavoritesFolderLogic::Layout m_savedArrangement;
 };

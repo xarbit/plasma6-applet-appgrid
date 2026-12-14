@@ -5,8 +5,10 @@
 
 #include "updatechecker.h"
 
+#include "appgrid_debug.h"
+#include "applauncher.h"
+
 #include <QAuthenticator>
-#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -20,9 +22,12 @@
 #include <QNetworkRequest>
 #include <QRandomGenerator>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QSslConfiguration>
 #include <QStandardPaths>
 #include <QUrl>
+
+#include <utility>
 
 namespace
 {
@@ -78,18 +83,64 @@ public:
     }
 };
 
+// Compare two dot-separated pre-release tags by SemVer precedence (§11):
+// identifier by identifier, numeric ones as numbers and below alphanumeric
+// ones, and a tag that is a prefix of the other ranks lower. Alphanumeric
+// identifiers that share a prefix and end in a number ("rc9" / "rc10", the
+// dot-less tags older releases used) compare that number numerically too.
+// Returns <0, 0 or >0.
+int comparePrerelease(const QString &a, const QString &b)
+{
+    static const QRegularExpression trailingNumber(QStringLiteral("^(\\D*)(\\d+)$"));
+    const QStringList ia = a.split(QLatin1Char('.'));
+    const QStringList ib = b.split(QLatin1Char('.'));
+    for (int i = 0; i < qMin(ia.size(), ib.size()); ++i) {
+        bool aNumeric = false;
+        bool bNumeric = false;
+        const qulonglong na = ia.at(i).toULongLong(&aNumeric);
+        const qulonglong nb = ib.at(i).toULongLong(&bNumeric);
+        if (aNumeric && bNumeric) {
+            if (na != nb) {
+                return na < nb ? -1 : 1;
+            }
+            continue;
+        }
+        if (aNumeric != bNumeric) {
+            return aNumeric ? -1 : 1;
+        }
+        const auto ma = trailingNumber.match(ia.at(i));
+        const auto mb = trailingNumber.match(ib.at(i));
+        if (ma.hasMatch() && mb.hasMatch() && ma.captured(1) == mb.captured(1)) {
+            const qulonglong ta = ma.captured(2).toULongLong();
+            const qulonglong tb = mb.captured(2).toULongLong();
+            if (ta != tb) {
+                return ta < tb ? -1 : 1;
+            }
+            continue;
+        }
+        if (const int c = QString::compare(ia.at(i), ib.at(i)); c != 0) {
+            return c;
+        }
+    }
+    return ia.size() == ib.size() ? 0 : (ia.size() < ib.size() ? -1 : 1);
+}
 } // namespace
 
-// http / https only — treat the release URL as untrusted on every code
-// path so a compromised endpoint can never dispatch QDesktopServices into
-// file://, mailto:, javascript:, etc.
-bool UpdateChecker::isAllowedReleaseScheme(const QUrl &url)
+// The release URL comes from the network: treat it as untrusted on every
+// code path. https only, so the opener is never sent to file://,
+// mailto:, javascript:, ..., and only the project's own pages - its GitHub
+// repository or its site - so a compromised endpoint cannot open a lookalike
+// page in the user's browser.
+bool UpdateChecker::isAllowedReleaseUrl(const QUrl &url)
 {
-    if (!url.isValid() || url.host().isEmpty()) {
+    if (!url.isValid() || url.scheme().toLower() != QLatin1String("https") || !url.userInfo().isEmpty() || url.port(443) != 443) {
         return false;
     }
-    const QString scheme = url.scheme().toLower();
-    return scheme == QLatin1String("http") || scheme == QLatin1String("https");
+    const QString host = url.host().toLower();
+    if (host == QLatin1String("appgrid.xarbit.dev")) {
+        return true;
+    }
+    return host == QLatin1String("github.com") && url.path().startsWith(QLatin1String("/xarbit/plasma6-applet-appgrid/"));
 }
 
 // Semver-ish: optional v prefix, 1-4 numeric segments, optional
@@ -99,16 +150,20 @@ bool UpdateChecker::isValidVersionString(const QString &v)
     if (v.isEmpty() || v.size() > 64) {
         return false;
     }
-    static const QRegularExpression re(QStringLiteral("^v?\\d+(\\.\\d+){0,3}(-[0-9A-Za-z.\\-]+)?(\\+[0-9A-Za-z.\\-]+)?$"));
+    // Anchored over the whole string: a plain "$" also matches before a
+    // final newline (review 2026-12-13, D5-MI).
+    static const QRegularExpression re(QRegularExpression::anchoredPattern(QStringLiteral("v?\\d+(\\.\\d+){0,3}(-[0-9A-Za-z.\\-]+)?(\\+[0-9A-Za-z.\\-]+)?")));
     return re.match(v).hasMatch();
 }
 
-// Both plasmoid variants (center + panel) share this one cache file —
-// a check by either satisfies both via runCheck()'s freshen window.
+// Every process that checks - the applets in plasmashell, the appgrid daemon
+// - shares this one cache file: a check by any satisfies the rest via
+// runCheck()'s freshen window. Hence the generic cache directory: the
+// per-application one (CacheLocation) is ~/.cache/<process name>, a file
+// of its own for each process.
 static QString stateFilePath()
 {
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
-    return dir + QStringLiteral("/dev.xarbit.appgrid.update-checker.json");
+    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/appgrid/update-checker.json");
 }
 
 static int nextPeriodicInterval()
@@ -159,11 +214,13 @@ void UpdateChecker::openReleasePage()
         return;
     }
     const QUrl url(m_releaseUrl);
-    if (!isAllowedReleaseScheme(url)) {
-        qWarning("AppGrid update check: refusing release URL with scheme %s", qPrintable(url.scheme()));
+    if (!isAllowedReleaseUrl(url)) {
+        qCWarning(APPGRID, "update check: refusing release URL %s", qPrintable(url.toDisplayString()));
         return;
     }
-    QDesktopServices::openUrl(url);
+    // Through KIO like every other open: its error dialog, the activation
+    // token, the startup notification (review 2026-12-13, D11-DS).
+    AppLauncher::open(url);
 }
 
 void UpdateChecker::runCheck(bool force)
@@ -197,6 +254,7 @@ void UpdateChecker::runCheck(bool force)
             if (m_hasUpdate != wasAvailable) {
                 Q_EMIT hasUpdateChanged();
             }
+            Q_EMIT checkFinished(true);
             return;
         }
     }
@@ -241,19 +299,20 @@ void UpdateChecker::runCheck(bool force)
     connect(reply, &QNetworkReply::metaDataChanged, this, [reply]() {
         const auto cl = reply->header(QNetworkRequest::ContentLengthHeader);
         if (cl.isValid() && cl.toLongLong() > kMaxResponseBytes) {
-            qWarning("AppGrid update check: Content-Length %lld exceeds cap, aborting", cl.toLongLong());
+            qCWarning(APPGRID, "update check: Content-Length %lld exceeds cap, aborting", cl.toLongLong());
             reply->abort();
         }
     });
     connect(reply, &QNetworkReply::downloadProgress, this, [reply](qint64 bytesReceived, qint64 /*bytesTotal*/) {
         if (bytesReceived > kMaxResponseBytes) {
-            qWarning("AppGrid update check: response exceeded %lld bytes, aborting", static_cast<long long>(kMaxResponseBytes));
+            qCWarning(APPGRID, "update check: response exceeded %lld bytes, aborting", static_cast<long long>(kMaxResponseBytes));
             reply->abort();
         }
     });
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        handleReply(reply);
+        const bool ok = handleReply(reply);
         m_replyInFlight = false;
+        Q_EMIT checkFinished(ok);
     });
 }
 
@@ -277,7 +336,7 @@ UpdateChecker::ManifestResult UpdateChecker::parseManifest(const QByteArray &byt
     QJsonParseError err{};
     const auto doc = QJsonDocument::fromJson(bytes, &err);
     if (err.error != QJsonParseError::NoError || !doc.isObject()) {
-        qWarning("AppGrid update check: malformed JSON");
+        qCWarning(APPGRID, "update check: malformed JSON");
         return result;
     }
 
@@ -289,11 +348,11 @@ UpdateChecker::ManifestResult UpdateChecker::parseManifest(const QByteArray &byt
     const auto stableUrl = obj.value(QStringLiteral("release_notes_url")).toString();
 
     if (!isValidVersionString(stableVersion)) {
-        qWarning("AppGrid update check: rejecting malformed version string");
+        qCWarning(APPGRID, "update check: rejecting malformed version string");
         return result;
     }
-    if (!stableUrl.isEmpty() && !isAllowedReleaseScheme(QUrl(stableUrl))) {
-        qWarning("AppGrid update check: rejecting release URL with disallowed scheme");
+    if (!stableUrl.isEmpty() && !isAllowedReleaseUrl(QUrl(stableUrl))) {
+        qCWarning(APPGRID, "update check: rejecting release URL with disallowed scheme");
         return result;
     }
 
@@ -310,24 +369,24 @@ UpdateChecker::ManifestResult UpdateChecker::parseManifest(const QByteArray &byt
         QString preVersion = pre.value(QStringLiteral("version")).toString();
         QString preUrl = pre.value(QStringLiteral("release_notes_url")).toString();
         if (!preVersion.isEmpty() && !isValidVersionString(preVersion)) {
-            qWarning("AppGrid update check: rejecting malformed prerelease version");
+            qCWarning(APPGRID, "update check: rejecting malformed prerelease version");
             preVersion.clear();
             preUrl.clear();
         }
-        if (!preUrl.isEmpty() && !isAllowedReleaseScheme(QUrl(preUrl))) {
-            qWarning("AppGrid update check: rejecting prerelease URL with disallowed scheme");
+        if (!preUrl.isEmpty() && !isAllowedReleaseUrl(QUrl(preUrl))) {
+            qCWarning(APPGRID, "update check: rejecting prerelease URL with disallowed scheme");
             preVersion.clear();
             preUrl.clear();
         }
-        result.prereleaseVersion = preVersion;
-        result.prereleaseUrl = preUrl;
+        result.prereleaseVersion = std::move(preVersion);
+        result.prereleaseUrl = std::move(preUrl);
     }
 
     result.valid = true;
     return result;
 }
 
-void UpdateChecker::handleReply(QNetworkReply *reply)
+bool UpdateChecker::handleReply(QNetworkReply *reply)
 {
     reply->deleteLater();
     m_lastCheck = QDateTime::currentDateTimeUtc();
@@ -342,19 +401,19 @@ void UpdateChecker::handleReply(QNetworkReply *reply)
 
     if (status == kHttpNotModified) {
         saveState();
-        return;
+        return true;
     }
 
     if (reply->error() != QNetworkReply::NoError || status != kHttpOk) {
-        qWarning("AppGrid update check: %s (HTTP %d)", qPrintable(reply->errorString()), status);
+        qCWarning(APPGRID, "update check: %s (HTTP %d)", qPrintable(reply->errorString()), status);
         saveState();
-        return;
+        return false;
     }
 
     const auto manifest = parseManifest(reply->readAll());
     if (!manifest.valid) {
         saveState();
-        return;
+        return false;
     }
 
     // Pick which advertised version to surface to the user (see chooseRelease).
@@ -379,6 +438,7 @@ void UpdateChecker::handleReply(QNetworkReply *reply)
     }
 
     saveState();
+    return true;
 }
 
 void UpdateChecker::loadState()
@@ -401,7 +461,7 @@ void UpdateChecker::loadState()
     }
 
     const QString rel = obj.value(QStringLiteral("releaseUrl")).toString();
-    if (!rel.isEmpty() && isAllowedReleaseScheme(QUrl(rel))) {
+    if (!rel.isEmpty() && isAllowedReleaseUrl(QUrl(rel))) {
         m_releaseUrl = rel;
     }
 
@@ -439,15 +499,14 @@ void UpdateChecker::saveState()
         m_etagAge = 0;
     }
 
-    const QString finalPath = stateFilePath();
-    const QString tmpPath = finalPath + QStringLiteral(".tmp");
-
-    QFile f(tmpPath);
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        QDir().mkpath(QFileInfo(f).absolutePath());
-        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            return;
-        }
+    // QSaveFile writes a temporary file and renames it over the old one, so a
+    // reader never sees a half-written file when both plasmoid variants race a
+    // save.
+    const QString path = stateFilePath();
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) {
+        return;
     }
     QJsonObject obj{
         {QStringLiteral("schema"), kCacheSchema},
@@ -458,18 +517,8 @@ void UpdateChecker::saveState()
         {QStringLiteral("etagAge"), m_etagAge},
     };
     f.write(QJsonDocument(obj).toJson(QJsonDocument::Compact));
-    f.close();
     f.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
-
-    // Atomic replace so a reader never sees a half-written file when both
-    // plasmoid variants race a save. On POSIX rename() atomically overwrites
-    // the destination; Windows rename fails if it exists, so remove first there.
-#ifdef Q_OS_WIN
-    QFile::remove(finalPath);
-#endif
-    if (!QFile::rename(tmpPath, finalPath)) {
-        QFile::remove(tmpPath);
-    }
+    f.commit();
 }
 
 bool UpdateChecker::isNewer(const QString &candidate, const QString &current)
@@ -509,5 +558,5 @@ bool UpdateChecker::isNewer(const QString &candidate, const QString &current)
     if (!aPre.isEmpty() && bPre.isEmpty()) {
         return false;
     }
-    return QString::compare(aPre, bPre) > 0;
+    return comparePrerelease(aPre, bPre) > 0;
 }

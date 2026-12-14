@@ -11,18 +11,23 @@
       Ctrl+Shift+Arrow  — reorder the highlighted favorite by one cell
 
     Usage:
-        KeyboardShortcuts { gridView: gridView }
+        KeyboardShortcuts { grid: gridView }
 */
+
+pragma ComponentBehavior: Bound
 
 import QtQuick
 
 Item {
     id: shortcuts
 
-    // The owning GridView whose KAStats model the reorder shortcuts mutate.
-    // We read its currentIndex, count, effectiveColumns, model,
-    // sharedFavoritesModel, and favoritesActive.
-    required property GridView gridView
+    // The owning AppGridView. The reorder shortcuts move the highlighted entry
+    // in its grouped favourites model (the stored order, folders included);
+    // we read currentIndex, count, effectiveColumns, model, groupedModel,
+    // groupEditable and favoritesActive.
+    // The AppGridView the shortcuts drive. var, not the type: views imports
+    // controllers, so naming AppGridView here would make the imports circular.
+    required property var grid
 
     required property bool sortFavoritesAlphabetically
 
@@ -31,69 +36,71 @@ Item {
     // Reactive so the Shortcut `enabled` bindings below re-evaluate when any
     // dependency changes — an imperative function call wouldn't track these
     // inside a binding.
-    readonly property bool _canReorder: gridView.favoritesActive
-               && gridView.sharedFavoritesModel
-               && gridView.model === gridView.sharedFavoritesModel
+    readonly property bool _canReorder: shortcuts.grid.favoritesActive
+               && shortcuts.grid.groupEditable
+               && !!shortcuts.grid.groupedModel
+               && shortcuts.grid.model === shortcuts.grid.groupedModel
                && !sortFavoritesAlphabetically
-               && gridView.currentIndex >= 0
+               && shortcuts.grid.currentIndex >= 0
 
     function reorderTo(target) {
         if (!shortcuts._canReorder) return false
-        if (target < 0 || target >= gridView.count
-                || target === gridView.currentIndex) return false
-        gridView.sharedFavoritesModel.moveRow(gridView.currentIndex, target)
-        gridView.currentIndex = target
+        if (target < 0 || target >= shortcuts.grid.count
+                || target === shortcuts.grid.currentIndex) return false
+        if (!shortcuts.grid.groupedModel.moveEntry(shortcuts.grid.currentIndex, target))
+            return false
+        shortcuts.grid.currentIndex = target
         return true
     }
 
     Shortcut {
         sequence: "Ctrl+Shift+Right"
-        enabled: shortcuts._canReorder && gridView.currentIndex < gridView.count - 1
-        onActivated: shortcuts.reorderTo(gridView.currentIndex + 1)
+        enabled: shortcuts._canReorder && shortcuts.grid.currentIndex < shortcuts.grid.count - 1
+        onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex + 1)
     }
     Shortcut {
         sequence: "Ctrl+Shift+Left"
-        enabled: shortcuts._canReorder && gridView.currentIndex > 0
-        onActivated: shortcuts.reorderTo(gridView.currentIndex - 1)
+        enabled: shortcuts._canReorder && shortcuts.grid.currentIndex > 0
+        onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex - 1)
     }
     Shortcut {
         sequence: "Ctrl+Shift+Down"
         enabled: shortcuts._canReorder
-                 && gridView.currentIndex + gridView.effectiveColumns < gridView.count
-        onActivated: shortcuts.reorderTo(gridView.currentIndex + gridView.effectiveColumns)
+                 && shortcuts.grid.currentIndex + shortcuts.grid.effectiveColumns < shortcuts.grid.count
+        onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex + shortcuts.grid.effectiveColumns)
     }
     Shortcut {
         sequence: "Ctrl+Shift+Up"
         enabled: shortcuts._canReorder
-                 && gridView.currentIndex - gridView.effectiveColumns >= 0
-        onActivated: shortcuts.reorderTo(gridView.currentIndex - gridView.effectiveColumns)
+                 && shortcuts.grid.currentIndex - shortcuts.grid.effectiveColumns >= 0
+        onActivated: shortcuts.reorderTo(shortcuts.grid.currentIndex - shortcuts.grid.effectiveColumns)
     }
 
     // --- Multi-select (Favorites only) ---
 
     Shortcut {
         sequence: StandardKey.SelectAll
-        enabled: gridView.multiSelectActive && gridView.activeFocus
-                 && gridView.count > 0
-        onActivated: gridView.selectAllVisible()
+        enabled: shortcuts.grid.multiSelectActive && shortcuts.grid.activeFocus
+                 && shortcuts.grid.count > 0
+        onActivated: shortcuts.grid.selection.selectAllVisible()
     }
     // Delete removes the selected favorites, gated to the favorites view — the
     // All / category views have nothing to remove (apps are listed, not owned),
     // and silently doing nothing there reads as broken, so it stays unbound.
     Shortcut {
         sequence: "Delete"
-        enabled: gridView.favoritesActive && gridView.multiSelectActive
-                 && gridView.activeFocus && gridView.selectionCount > 0
-        onActivated: gridView.removeSelectedFromFavorites()
+        enabled: shortcuts.grid.favoritesActive && shortcuts.grid.multiSelectActive
+                 && shortcuts.grid.activeFocus && shortcuts.grid.selection.selectionCount > 0
+        onActivated: shortcuts.grid.removeSelectedFromFavorites()
     }
     // Ctrl+D toggles the favourite state of the highlighted app, or the whole
     // selection — browser-style bookmark, in any view (#193). Gated on grid
     // focus so it never fires while typing in the search field; needs either a
-    // selection or a highlighted row (virtualIndex covers recents + grid).
+    // selection or a highlighted row (the selection's virtualIndex covers recents + grid).
     Shortcut {
         sequence: "Ctrl+D"
-        enabled: gridView.activeFocus
-                 && (gridView.selectionCount > 0 || gridView.virtualIndex >= 0)
-        onActivated: gridView.toggleFavoritesForSelectionOrCurrent()
+        enabled: shortcuts.grid.activeFocus
+                 && (shortcuts.grid.selection.selectionCount > 0 || shortcuts.grid.selection.virtualIndex >= 0)
+        onActivated: shortcuts.grid.toggleFavoritesForSelectionOrCurrent()
     }
 }

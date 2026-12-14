@@ -3,18 +3,27 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
+import "../js/constants.js" as Const
+import "../js/gridnav.js" as GridNav
 
 PlasmaComponents.ScrollView {
     id: fileBrowser
 
     property string path: ""
-    property Item searchField: null
-    // listDirectory(path) -> list of { name, path, icon, isDir }, injected.
-    required property var listDirectory
+    property PlasmaComponents.TextField searchField: null
+    // The files service (SystemActions), injected: lists directories
+    // asynchronously - requestDirectoryListing(path), and the answer as signal
+    // directoryListed(path, entries) with entries of { name, path, icon,
+    // isDir } - and opens a file with openFile(path), through KIO.
+    required property var files
+    // Typing a path fires a request per keystroke; wait for a pause.
+    property int listingDelay: 150
 
     signal fileOpened()
     signal directoryNavigated(string path)
@@ -24,9 +33,30 @@ PlasmaComponents.ScrollView {
 
     PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff
 
+    // A path typed while the browser is hidden (another prefix mode) is not
+    // listed; it is when the browser shows.
+    onVisibleChanged: if (visible) listingDebounce.restart()
+
     ListView {
         id: fileList
+        // Touch flick tuning shared with the app grids (#234).
+        maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
+        flickDeceleration: Const.FLICK_DECELERATION
+        objectName: "fileList"
         clip: true
+
+        // Inside the ListView, not beside it: the ListView must be the
+        // ScrollView's only child to become its content; with a sibling the
+        // ScrollView wraps it in a Flickable of its own and the list gets
+        // no size - the browser shows nothing.
+        Timer {
+            id: listingDebounce
+            interval: fileBrowser.listingDelay
+            onTriggered: {
+                if (fileBrowser.visible && fileBrowser.files)
+                    fileBrowser.files.requestDirectoryListing(fileBrowser.path)
+            }
+        }
         currentIndex: 0
         boundsBehavior: Flickable.StopAtBounds
         highlightMoveDuration: 0
@@ -38,27 +68,18 @@ PlasmaComponents.ScrollView {
 
         model: ListModel { id: fileModel }
 
-        function refresh() {
-            var items = fileBrowser.listDirectory(fileBrowser.path)
+        function show(items) {
             fileModel.clear()
-            for (var i = 0; i < items.length; i++)
+            for (let i = 0; i < items.length; i++)
                 fileModel.append(items[i])
             currentIndex = fileModel.count > 0 ? 0 : -1
         }
 
         Keys.onReturnPressed: activateCurrent()
         Keys.onEnterPressed: activateCurrent()
-        Keys.onPressed: function(event) {
-            if (event.key === Qt.Key_Backspace && fileBrowser.searchField) {
-                fileBrowser.searchField.forceActiveFocus()
-                fileBrowser.searchField.text = fileBrowser.searchField.text.slice(0, -1)
-                event.accepted = true
-            } else if (event.text.length > 0 && !event.modifiers && fileBrowser.searchField) {
-                fileBrowser.searchField.forceActiveFocus()
-                fileBrowser.searchField.text += event.text
-                event.accepted = true
-            }
-        }
+        // Typing goes back to the field (Shift types too: "F" narrows the
+        // list like "f").
+        Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, fileBrowser.searchField)
 
         function activateCurrent() {
             if (currentIndex < 0 || currentIndex >= fileModel.count)
@@ -67,16 +88,22 @@ PlasmaComponents.ScrollView {
             if (item.isDir) {
                 fileBrowser.directoryNavigated(item.path + "/")
             } else {
-                Qt.openUrlExternally("file://" + item.path)
+                fileBrowser.files.openFile(item.path)
                 fileBrowser.fileOpened()
             }
         }
 
         delegate: PlasmaComponents.ItemDelegate {
+            required property var model
             id: fileDelegate
             width: fileList.width
             height: Kirigami.Units.iconSizes.medium + Kirigami.Units.smallSpacing * 2
-            highlighted: fileList.currentIndex === model.index
+            highlighted: fileList.currentIndex === fileDelegate.model.index
+            // The row's text is in Labels: name it for a screen reader
+            // (review 2026-12-13, F1-06).
+            Accessible.name: fileDelegate.model.name || ""
+            Accessible.description: fileDelegate.model.isDir ? i18nd("dev.xarbit.appgrid", "Folder") : ""
+            Accessible.role: Accessible.ListItem
 
             contentItem: RowLayout {
                 spacing: Kirigami.Units.largeSpacing
@@ -84,12 +111,13 @@ PlasmaComponents.ScrollView {
                 Kirigami.Icon {
                     implicitWidth: Kirigami.Units.iconSizes.medium
                     implicitHeight: Kirigami.Units.iconSizes.medium
-                    source: model.icon || "application-x-generic"
+                    source: fileDelegate.model.icon || "application-x-generic"
                 }
 
                 PlasmaComponents.Label {
                     Layout.fillWidth: true
-                    text: model.name || ""
+                    textFormat: Text.PlainText
+                    text: fileDelegate.model.name || ""
                     elide: Text.ElideRight
                     color: fileDelegate.highlighted
                            ? Kirigami.Theme.highlightedTextColor
@@ -97,7 +125,7 @@ PlasmaComponents.ScrollView {
                 }
 
                 PlasmaComponents.Label {
-                    visible: model.isDir
+                    visible: fileDelegate.model.isDir
                     text: ">"
                     opacity: 0.4
                 }
@@ -107,14 +135,24 @@ PlasmaComponents.ScrollView {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onEntered: fileList.currentIndex = model.index
+                onEntered: fileList.currentIndex = fileDelegate.model.index
                 onClicked: fileList.activateCurrent()
             }
         }
 
         Connections {
             target: fileBrowser
-            function onPathChanged() { fileList.refresh() }
+            function onPathChanged() { listingDebounce.restart() }
+        }
+
+        Connections {
+            target: fileBrowser.files
+            ignoreUnknownSignals: true
+            // Answers for a path the user has typed past are dropped.
+            function onDirectoryListed(path, entries) {
+                if (path === fileBrowser.path)
+                    fileList.show(entries)
+            }
         }
     }
 }

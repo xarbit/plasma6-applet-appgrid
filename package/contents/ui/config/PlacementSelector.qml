@@ -7,9 +7,12 @@
     (CustomHeaderActionsEditor) so the placement vocabulary lives in one place.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
+import "../js/headeractions.js" as HeaderActions
 
 RowLayout {
     id: root
@@ -20,7 +23,7 @@ RowLayout {
 
     spacing: 0
 
-    readonly property var _order: ["bar", "menu", "off"]
+    readonly property var _order: HeaderActions.PLACEMENTS
     readonly property var _label: ({
         "bar": i18nd("dev.xarbit.appgrid", "Bar"),
         "menu": i18nd("dev.xarbit.appgrid", "Menu"),
@@ -34,6 +37,10 @@ RowLayout {
             text: root._label[modelData]
             flat: root.current !== modelData
             highlighted: root.current === modelData
+            // One of three, shown only by look: say so to assistive tech.
+            Accessible.role: Accessible.RadioButton
+            Accessible.checkable: true
+            Accessible.checked: root.current === modelData
             onClicked: root.placementChosen(modelData)
         }
     }

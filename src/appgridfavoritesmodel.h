@@ -5,21 +5,20 @@
 
 #pragma once
 
-#include <KService>
-#include <KServiceAction>
+#include <memory>
+#include <vector>
 
-#include <QMimeDatabase>
+#include "filterproxymodel.h"
+
 #include <QSet>
-#include <QSortFilterProxyModel>
 #include <QUrl>
-
-#include <optional>
 
 class QTimer;
 
 namespace KActivities
 {
 class Consumer;
+class Info;
 namespace Stats
 {
 class ResultModel;
@@ -51,7 +50,7 @@ class ResultWatcher;
  * same way Kicker hides it. The KActivities link is left in place — the favourite
  * comes back if the app is reinstalled — so this is non-destructive.
  */
-class AppGridFavoritesModel : public QSortFilterProxyModel
+class AppGridFavoritesModel : public FilterProxyModel
 {
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
@@ -68,10 +67,6 @@ public:
     explicit AppGridFavoritesModel(QObject *parent = nullptr);
     ~AppGridFavoritesModel() override;
 
-    /** Register the type for QML instantiation (SharedFavoritesProvider.qml).
-     *  Idempotent; safe to call from every controller instance. */
-    static void registerQmlType();
-
     [[nodiscard]] int count() const;
     /** True once kactivitymanagerd is running and the store is readable. */
     [[nodiscard]] bool enabled() const;
@@ -85,6 +80,10 @@ public:
     /** Build (or rebuild) the backing query for @p clientId — the ordering
      *  scope shared across AppGrid variants. */
     Q_INVOKABLE void initForClient(const QString &clientId);
+
+    /** The shown favourites as the app models key them (FavoriteId::plainIds),
+     *  in order. */
+    [[nodiscard]] QStringList favoriteIds() const;
 
     [[nodiscard]] Q_INVOKABLE bool isFavorite(const QString &id) const;
     /** Row of the favourite matching @p storageId (bare or "applications:"-
@@ -106,13 +105,6 @@ public:
     [[nodiscard]] Q_INVOKABLE QStringList linkedActivitiesFor(const QString &id) const;
     /** Pin @p id to exactly @p activityIds; an empty list means all activities. */
     Q_INVOKABLE void setLinkedActivities(const QString &id, const QStringList &activityIds);
-    Q_INVOKABLE void moveRow(int from, int to);
-    /** Launch the favourite at @p row — an app (with its jump-list action when
-     *  the id carried one), or a document opened with its default app. The grid's
-     *  fallback for rows it can't resolve through the app model (KCMs, files).
-     *  @p actionId / @p argument exist for Kicker-model call compatibility and are
-     *  unused — what to launch comes from the favourite id itself. */
-    Q_INVOKABLE bool trigger(int row, const QString &actionId, const QVariant &argument);
 
     [[nodiscard]] QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
@@ -126,32 +118,16 @@ protected:
     [[nodiscard]] bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
 
 private:
-    // A favourite resolved to what it displays and launches as. Either an
-    // application (service, plus the jump-list action when the id carried one)
-    // or a document (a file/URL opened with its default app). @c valid is false
-    // for a favourite whose target is gone (uninstalled app, deleted file).
-    struct ResolvedFavorite {
-        bool valid = false;
-        QString name;
-        QString icon;
-        KService::Ptr service;
-        std::optional<KServiceAction> action;
-        QUrl documentUrl;
-    };
-
-    // Re-run the filter across Qt versions (6.13 replaced invalidateFilter()).
-    void invalidateFilterCompat();
     [[nodiscard]] QString resourceAt(const QModelIndex &index) const;
     [[nodiscard]] QString resourceForSourceRow(int sourceRow, const QModelIndex &sourceParent) const;
-    [[nodiscard]] ResolvedFavorite resolve(const QString &favoriteId) const;
     // Stored form of @p id: action ids verbatim, plain apps canonicalised.
     [[nodiscard]] QString storeId(const QString &id) const;
-    // Whether @p resource is currently linked under @p agent in @p activity.
-    [[nodiscard]] static bool isLinkedTo(const QString &resource, const QString &agent, const QString &activity);
+    // Every stored form of the favourite @p id (see FavoriteId::variantsOf),
+    // across all source rows, including the ones filtered out of view.
+    [[nodiscard]] QStringList storedVariants(const QString &id) const;
     // Optimistically show/hide @p resource ahead of the async KActivities change
     // the ResultModel doesn't reliably reflect. Re-filters only on a real change.
     void setResourceHidden(const QString &resource, bool hidden);
-    [[nodiscard]] static KService::Ptr serviceFor(const QString &storageId);
 
     KActivities::Consumer *const m_consumer;
     KActivities::Stats::ResultModel *m_results = nullptr;
@@ -162,9 +138,6 @@ private:
     // Coalesces the watcher's reload signals into one rebuild.
     QTimer *m_reloadTimer = nullptr;
     QString m_clientId;
-    // Reused across data()/resolve() calls — constructing one per row on every
-    // view refresh is wasteful (its methods are const, so resolve() stays const).
-    QMimeDatabase m_mimeDb;
     // Resources hidden the instant removeFavorite() runs. KActivities' ResultModel
     // does not reliably drop a linked row when it is unlinked (Kicker rolled its
     // own model for the same reason), so the view would otherwise only refresh on
@@ -176,5 +149,6 @@ private:
     // per-resource linked-activities lookup is cleared whenever links change.
     mutable QVariantList m_activitiesCache;
     mutable bool m_activitiesCacheValid = false;
-    mutable QHash<QString, QStringList> m_linkedActivitiesCache;
+    // One Info per listed activity, kept so a rename drops the cache.
+    mutable std::vector<std::unique_ptr<KActivities::Info>> m_activityInfos;
 };

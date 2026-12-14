@@ -51,6 +51,11 @@ public:
     void setAppModel(AppFilterModel *model);
     void setRunnerModel(RunnerFilterModel *model);
 
+    /** Describe an app result by its GenericName ("Web Browser") rather than
+     *  its Comment, as Kickoff does; opt-in (#210). Either falls back to the
+     *  other where it is empty or only repeats the name. */
+    void setDescribeByGenericName(bool enabled);
+
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
@@ -60,13 +65,21 @@ public:
 
     [[nodiscard]] Q_INVOKABLE QVariantMap get(int row) const;
 
+    /** Take in a source change now, not on the next event-loop pass: rows and
+     *  counts are the sources' as they are. The search calls it before Enter
+     *  reads the top result - after the last keystroke the reset was still
+     *  queued, and the old count read over the new rows (review 2026-12-13,
+     *  B1-DS). */
+    Q_INVOKABLE void sync();
+
     // Single icon-name read for a row — avoids building the full get() map just
     // to show the selected result's icon in the search field (per keystroke).
     [[nodiscard]] Q_INVOKABLE QString iconNameAt(int row) const;
 
     // Secondary actions for a KRunner row (e.g. calculator "Copy result").
     // Empty list for app rows or when the runner provides no actions.
-    // Each entry is {id, icon, text} so QML can populate a menu directly.
+    // Each entry is {id, icon, text, index}: index is KRunner's, the one
+    // runAction() takes (empty actions are left out of this list).
     [[nodiscard]] Q_INVOKABLE QVariantList runnerActions(int row) const;
 
 Q_SIGNALS:
@@ -100,4 +113,10 @@ private:
     int m_runnerActionsRole = -1;
     int m_runnerMultiLineRole = -1;
     bool m_resetPending = false;
+    bool m_describeByGenericName = false;
+    // Row counts of both sources as of the last reset. rowCount() and the row
+    // split use these, not the live source counts, so the row count only
+    // changes together with a reset the view is told about.
+    int m_appCount = 0;
+    int m_runnerCount = 0;
 };

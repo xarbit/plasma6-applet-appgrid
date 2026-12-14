@@ -83,8 +83,12 @@ sed -i -E "s/^pkgrel=.*/pkgrel=1/"          PKGBUILD
 echo "  PKGBUILD          -> pkgver=$CMAKE_VER pkgrel=1"
 
 # --- 3. AppStream metainfo: insert new <release> at top of <releases> ---
+# Stable versions only: rc / beta tags stay out of the AppStream release list,
+# or Discover shows them as releases (155046f dropped them by hand once).
 TODAY="$(date -u +%Y-%m-%d)"
-if grep -q "<release version=\"$VER\"" dev.xarbit.appgrid.metainfo.xml; then
+if [[ "$VER" == *-* ]]; then
+    echo "  metainfo          -> pre-release $VER: skipped"
+elif grep -q "<release version=\"$VER\"" dev.xarbit.appgrid.metainfo.xml; then
     echo "  metainfo          -> release entry already exists, skipping"
 else
     python3 - "$VER" "$TODAY" <<'PY'
@@ -107,7 +111,7 @@ PY
 fi
 
 # --- 4. Regenerate CHANGELOG.md ---
-./scripts/changelog.sh >/dev/null
+./scripts/changelog.sh "$TAG" >/dev/null # its section named $TAG, not [Unreleased]
 echo "  CHANGELOG.md      -> regenerated"
 
 # --- 5. Review gate ---

@@ -20,9 +20,22 @@ from pathlib import Path
 USER_PREFIX = Path.home() / ".local"
 USER_MANIFEST = USER_PREFIX / "share" / "appgrid" / "MANIFEST"
 
-PLASMA_ENV_FILE = (Path.home() / ".config" / "plasma-workspace" / "env"
-                   / "appgrid-user-local.sh")
-ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE})
+# Where install.py writes the plasma-workspace env script: under
+# $XDG_CONFIG_HOME when it is set (absolute), else ~/.config — the place
+# before 1.9.8 too, so it stays allowed.
+def _config_home() -> Path:
+    xdg = os.environ.get("XDG_CONFIG_HOME", "")
+    return Path(xdg) if os.path.isabs(xdg) else Path.home() / ".config"
+
+
+PLASMA_ENV_NAME = "appgrid-user-local.sh"
+PLASMA_ENV_FILE = _config_home() / "plasma-workspace" / "env" / "appgrid-user-local.sh"
+LEGACY_PLASMA_ENV_FILE = (Path.home() / ".config" / "plasma-workspace" / "env"
+                          / "appgrid-user-local.sh")
+# The daemon's autostart entry (install.py: write_autostart).
+AUTOSTART_NAME = "dev.xarbit.appgrid.autostart.desktop"
+AUTOSTART_FILE = _config_home() / "autostart" / AUTOSTART_NAME
+ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE, LEGACY_PLASMA_ENV_FILE, AUTOSTART_FILE})
 
 # Dirs pruned (only if empty) after removing files. Hardcoded so we never
 # recurse the whole ~/.local tree. The applet plugins live in the shared
@@ -44,7 +57,11 @@ def info(msg: str = "") -> None:
 def confirm(prompt: str, *, assume_yes: bool) -> bool:
     if assume_yes:
         return True
-    reply = input(f"{prompt} [y/N] ").strip().lower()
+    try:
+        reply = input(f"{prompt} [y/N] ").strip().lower()
+    except EOFError:  # no terminal (stdin closed): treat as "no"
+        info()
+        return False
     return reply in ("y", "yes")
 
 
@@ -75,9 +92,17 @@ def safe_rel(rel: str) -> Path:
 
 
 def safe_extra(abs_path: str) -> Path:
-    """Reject absolute paths not in ALLOWED_ABS_EXTRAS."""
+    """Reject absolute paths that are not one of ours: the plasma-workspace
+    env script, wherever $XDG_CONFIG_HOME put it when it was installed
+    (an uninstall may run without that variable set). A tampered MANIFEST
+    can name nothing else."""
     candidate = Path(abs_path).resolve()
-    if candidate not in {p.resolve() for p in ALLOWED_ABS_EXTRAS}:
+    allowed = {p.resolve() for p in ALLOWED_ABS_EXTRAS}
+    is_env_script = (candidate.name == PLASMA_ENV_NAME
+                     and candidate.parent.parts[-2:] == ("plasma-workspace", "env"))
+    is_autostart = (candidate.name == AUTOSTART_NAME
+                    and candidate.parent.name == "autostart")
+    if candidate not in allowed and not is_env_script and not is_autostart:
         die(f"refusing to remove path outside the allowlist: {abs_path}")
     return candidate
 

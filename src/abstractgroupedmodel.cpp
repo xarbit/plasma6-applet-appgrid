@@ -5,9 +5,44 @@
 
 #include "abstractgroupedmodel.h"
 
+#include "documentinfo.h"
+
+#include "appurl.h"
+
+#include <KSycoca>
+
+namespace
+{
+// The folder preview shows a 2x2 grid of member icons.
+constexpr int kPreviewIcons = 4;
+}
+
 AbstractGroupedModel::AbstractGroupedModel(QObject *parent)
     : QAbstractListModel(parent)
 {
+    connect(KSycoca::self(), &KSycoca::databaseChanged, this, &AbstractGroupedModel::dropResolved);
+    // A document favourite's file, learnt or changed (DocumentInfo).
+    connect(DocumentInfo::instance(), &DocumentInfo::changed, this, &AbstractGroupedModel::dropResolved);
+}
+
+QStringList AbstractGroupedModel::memberIcons(const QStringList &members) const
+{
+    QStringList icons;
+    for (const QString &sid : members) {
+        if (icons.size() == kPreviewIcons) {
+            break;
+        }
+        icons.append(m_resolved.fields(AppUrl::toFavoriteId(sid)).icon);
+    }
+    return icons;
+}
+
+void AbstractGroupedModel::dropResolved()
+{
+    m_resolved.clear();
+    if (!m_rows.isEmpty()) {
+        Q_EMIT dataChanged(index(0), index(int(m_rows.size()) - 1));
+    }
 }
 
 int AbstractGroupedModel::rowCount(const QModelIndex &parent) const
@@ -34,6 +69,29 @@ QVariant AbstractGroupedModel::data(const QModelIndex &index, int role) const
         return row.members.size();
     case Qt::DisplayRole:
         return row.name;
+    case MemberIconsRole:
+        return row.type == Folder ? memberIcons(row.members) : QStringList();
+    case StorageIdRole:
+        return row.type == App ? AppUrl::stripScheme(row.favoriteId) : QString();
+    default:
+        break;
+    }
+    if (row.type != App) {
+        return {};
+    }
+    switch (role) {
+    case NameRole:
+        return m_resolved.fields(row.favoriteId).name;
+    case IconNameRole:
+        return m_resolved.fields(row.favoriteId).icon;
+    case GenericNameRole:
+        return m_resolved.fields(row.favoriteId).genericName;
+    case CommentRole:
+        return m_resolved.fields(row.favoriteId).comment;
+    case DesktopFileRole:
+        return m_resolved.fields(row.favoriteId).desktopFile;
+    case InstallSourceRole:
+        return m_resolved.fields(row.favoriteId).installSource;
     default:
         return {};
     }
@@ -48,6 +106,14 @@ QHash<int, QByteArray> AbstractGroupedModel::roleNames() const
         {FolderMembersRole, "folderMembers"},
         {MemberCountRole, "memberCount"},
         {Qt::DisplayRole, "display"},
+        {NameRole, "name"},
+        {IconNameRole, "iconName"},
+        {GenericNameRole, "genericName"},
+        {CommentRole, "comment"},
+        {DesktopFileRole, "desktopFile"},
+        {StorageIdRole, "storageId"},
+        {InstallSourceRole, "installSource"},
+        {MemberIconsRole, "memberIcons"},
     };
 }
 

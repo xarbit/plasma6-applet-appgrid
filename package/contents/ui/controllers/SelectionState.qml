@@ -21,6 +21,7 @@
 */
 
 import QtQuick
+import "../js/fileurl.js" as FileUrl
 
 Item {
     id: selection
@@ -39,6 +40,19 @@ Item {
     // Index of the last toggle (Ctrl+click / Space) — pivot for Shift+click
     // and Shift+Arrow range selection. -1 = no anchor.
     property int anchor: -1
+    // The app at the anchor: what a cell compares itself with to show the
+    // pivot, whatever index space the cell counts in (review 2026-12-13,
+    // E4-DS: the grid's cells compared their own index with the anchor's,
+    // which counts the recents first).
+    readonly property string anchorSid: anchor >= 0 ? sidAt(anchor) : ""
+    // The selection as it was when the anchor was set: a Shift range is this
+    // plus anchor..target, so walking back toward the anchor shrinks it again,
+    // as in Dolphin (review 2026-12-13, E4-GLM).
+    property var _rangeBase: ({})
+    function _setAnchor(index) {
+        anchor = index
+        _rangeBase = selectionSids
+    }
 
     // Cached count maintained by the mutation helpers below. Previously a
     // derived property that ran `for...in selectionSids` on every read —
@@ -51,10 +65,18 @@ Item {
         return sid && selectionSids[sid] === true
     }
 
-    function sidList() {
-        var arr = []
-        for (var k in selectionSids) if (selectionSids[k]) arr.push(k)
+    // The selected storage ids, worked out once per selection change (a
+    // binding caches; every selected cell and the recents row read this
+    // rather than walking selectionSids themselves - k cells x k entries per
+    // click, before).
+    readonly property var selectedSids: {
+        const arr = []
+        for (const k in selectionSids) if (selectionSids[k]) arr.push(k)
         return arr
+    }
+
+    function sidList() {
+        return selectedSids.slice()
     }
 
     // Direct sid toggle — used when the caller already has a storageId
@@ -73,7 +95,7 @@ Item {
         }
         selectionSids = copy
         if (anchorIdx !== undefined && anchorIdx >= 0)
-            anchor = anchorIdx
+            _setAnchor(anchorIdx)
     }
 
     function toggleAt(idx) {
@@ -88,23 +110,20 @@ Item {
         }
         const lo = Math.min(anchor, idx)
         const hi = Math.max(anchor, idx)
-        var copy = Object.assign({}, selectionSids)
-        var added = 0
-        for (var i = lo; i <= hi; ++i) {
+        var copy = Object.assign({}, _rangeBase)
+        for (let i = lo; i <= hi; ++i) {
             const sid = sidAt(i)
-            if (sid && !copy[sid]) {
+            if (sid)
                 copy[sid] = true
-                ++added
-            }
         }
         selectionSids = copy
-        selectionCount += added
+        selectionCount = Object.keys(copy).length
     }
 
     function selectAll(currentIdx) {
         var copy = {}
         var n = 0
-        for (var i = 0; i < gridCount; ++i) {
+        for (let i = 0; i < gridCount; ++i) {
             const sid = sidAt(i)
             if (sid && !copy[sid]) {
                 copy[sid] = true
@@ -113,7 +132,7 @@ Item {
         }
         selectionSids = copy
         selectionCount = n
-        if (anchor < 0) anchor = currentIdx >= 0 ? currentIdx : 0
+        if (anchor < 0) _setAnchor(currentIdx >= 0 ? currentIdx : 0)
     }
 
     function clear() {
@@ -121,6 +140,7 @@ Item {
         selectionSids = ({})
         selectionCount = 0
         anchor = -1
+        _rangeBase = ({})
     }
 
     // Esc clears any pending selection. Returns true if the key was
@@ -145,8 +165,8 @@ Item {
     // Drive an arrow-key navigation step that may double as a Shift-extend
     // of the selection. With Shift held: anchor is fixed (set lazily from
     // the pre-move cursor), the caller's `moveFn` advances the cursor, and
-    // the new cursor index extends the range. Without Shift: selection
-    // collapses and the cursor moves. Callers stay terse:
+    // the new cursor index extends the range. Without Shift: the cursor
+    // moves and the selection stays. Callers stay terse:
     //
     //     selection.extendOrMove(event,
     //         function() { moveCurrentIndexDown() },
@@ -154,7 +174,7 @@ Item {
     function extendOrMove(event, moveFn, currentIdxFn) {
         const shift = (event.modifiers & Qt.ShiftModifier) !== 0
         if (shift) {
-            if (anchor < 0) anchor = currentIdxFn()
+            if (anchor < 0) _setAnchor(currentIdxFn())
             moveFn()
             rangeTo(currentIdxFn())
         } else {
@@ -174,9 +194,13 @@ Item {
         var urls = []
         if (!appsModel) return urls
         const sids = sidList()
-        for (var i = 0; i < sids.length; ++i) {
+        for (let i = 0; i < sids.length; ++i) {
             const a = appsModel.getByStorageId(sids[i])
-            if (a && a.desktopFile) urls.push("file://" + a.desktopFile)
+            // Percent-encode each segment: "#", "?" and "%" in a file name
+            // (Wine and Steam entries carry program titles) would otherwise
+            // start a fragment or query and name another file.
+            if (a && a.desktopFile)
+                urls.push(FileUrl.toFileUrl(a.desktopFile))
         }
         return urls
     }
@@ -187,7 +211,7 @@ Item {
         var icons = []
         if (!appsModel) return icons
         const sids = sidList()
-        for (var i = 0; i < sids.length; ++i) {
+        for (let i = 0; i < sids.length; ++i) {
             const a = appsModel.getByStorageId(sids[i])
             if (a && a.iconName) icons.push(a.iconName)
         }

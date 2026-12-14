@@ -18,6 +18,10 @@ private Q_SLOTS:
     void appDataMapExposesSharedFields();
     void groupByCategorySectionsSortedWithProxyIndex();
     void groupByCategoryNullModelIsEmpty();
+    void nonEmptyCategoriesSkipHiddenApps();
+    void displayOrderFollowsTheLocale();
+    void orderLikeFollowsTheModelOrder();
+    void nonEmptyCategoriesSkipAppsOutsideTheMenu();
 };
 
 void TestCategoryQueries::appDataMapExposesSharedFields()
@@ -70,9 +74,60 @@ void TestCategoryQueries::groupByCategorySectionsSortedWithProxyIndex()
     QCOMPARE(netApps.size(), 2); // B (multi-category) and C
 }
 
+void TestCategoryQueries::nonEmptyCategoriesSkipHiddenApps()
+{
+    StubAppModel model;
+    model.setApps({
+        {QStringLiteral("A"), {}, {}, {QStringLiteral("X"), QStringLiteral("Y")}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("B"), {}, {}, {QStringLiteral("Z")}, {}, QStringLiteral("b"), {}, {}, {}},
+    });
+    QStringList categories = CategoryQueries::nonEmptyCategories(&model, [](const QString &sid) {
+        return sid == QLatin1String("b");
+    });
+    categories.sort();
+    QCOMPARE(categories, QStringList({QStringLiteral("X"), QStringLiteral("Y")}));
+    QVERIFY(CategoryQueries::nonEmptyCategories(nullptr, [](const QString &) {
+                return false;
+            }).isEmpty());
+}
+
+// A favourite the menu does not list (#224) stays out of the grid, so its
+// bucket must not offer a category tab whose grid is empty.
+void TestCategoryQueries::nonEmptyCategoriesSkipAppsOutsideTheMenu()
+{
+    StubAppModel model;
+    model.setApps({
+        {QStringLiteral("Kate"), {}, {}, {QStringLiteral("Dev")}, {}, QStringLiteral("kate"), {}, {}, {}},
+        {QStringLiteral("Web App"), {}, {}, {QStringLiteral("Other")}, {}, QStringLiteral("webapp"), {}, {}, {}, true},
+    });
+    const QStringList categories = CategoryQueries::nonEmptyCategories(&model, [](const QString &) {
+        return false;
+    });
+    QCOMPARE(categories, QStringList({QStringLiteral("Dev")}));
+}
+
 void TestCategoryQueries::groupByCategoryNullModelIsEmpty()
 {
     QVERIFY(CategoryQueries::groupByCategory(nullptr).isEmpty());
+}
+
+// Locale-aware and case-insensitive, unlike the code-unit sort the bar
+// used to apply in JavaScript ("Z" < "a" < "Ä").
+void TestCategoryQueries::displayOrderFollowsTheLocale()
+{
+    QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
+    QStringList categories{QStringLiteral("Zubehör"), QStringLiteral("Ärzte"), QStringLiteral("büro"), QStringLiteral("Arbeit")};
+    CategoryQueries::sortForDisplay(categories);
+    QCOMPARE(categories, (QStringList{QStringLiteral("Arbeit"), QStringLiteral("Ärzte"), QStringLiteral("büro"), QStringLiteral("Zubehör")}));
+    QLocale::setDefault(QLocale::c());
+}
+
+// The model's order first (the menu's in system mode), the rest after it.
+void TestCategoryQueries::orderLikeFollowsTheModelOrder()
+{
+    QStringList categories{QStringLiteral("Alpha"), QStringLiteral("Extra"), QStringLiteral("Zeta"), QStringLiteral("Office")};
+    CategoryQueries::orderLike(categories, {QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")});
+    QCOMPARE(categories, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha"), QStringLiteral("Extra")}));
 }
 
 QTEST_GUILESS_MAIN(TestCategoryQueries)

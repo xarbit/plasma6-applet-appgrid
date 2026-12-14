@@ -34,7 +34,7 @@
             <li>Background blur, opacity, and corner radius customization</li>
             <li>Alt+1 through Alt+9 shortcuts for instant search result launching</li>
             <li>New app detection and most-used sorting</li>
-            <li>29 European language translations</li>
+            <li>31 language translations</li>
         </ul>
     </description>
 
@@ -45,22 +45,26 @@
         <name>Jason Scurtu</name>
     </developer>
 
+    <!-- Pinned to a commit of the website repository, not its main branch:
+         software centres fetch these at display time, so a moved or replaced
+         file must not change what an installed release shows. Update the
+         commit id when the screenshots change. -->
     <screenshots>
         <screenshot type="default">
             <caption>Centered application grid overlay</caption>
-            <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/refs/heads/main/src/assets/screenshots/launcher-center-default.png</image>
+            <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/76cb318d935eaf466455dca3fea1c3e1b4d043c2/src/assets/screenshots/launcher-center-default.png</image>
         </screenshot>
         <screenshot>
             <caption>Panel popup variant</caption>
-            <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/refs/heads/main/src/assets/screenshots/launcher-native-popup.png</image>
+            <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/76cb318d935eaf466455dca3fea1c3e1b4d043c2/src/assets/screenshots/launcher-native-popup.png</image>
         </screenshot>
         <screenshot>
             <caption>Application context menu</caption>
-            <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/refs/heads/main/src/assets/screenshots/launcher-context-menu.png</image>
+            <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/76cb318d935eaf466455dca3fea1c3e1b4d043c2/src/assets/screenshots/launcher-context-menu.png</image>
         </screenshot>
         <screenshot>
             <caption>Hidden applications settings</caption>
-            <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/refs/heads/main/src/assets/screenshots/hidden-apps.png</image>
+            <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/76cb318d935eaf466455dca3fea1c3e1b4d043c2/src/assets/screenshots/hidden-apps.png</image>
         </screenshot>
     </screenshots>
 
@@ -102,7 +106,7 @@
     </categories>
 
     <requires>
-        <id version="6.0" compare="ge">org.kde.plasmashell</id>
+        <id version="6.8" compare="ge">org.kde.plasmashell</id>
     </requires>
 
     <content_rating type="oars-1.1"/>

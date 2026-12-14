@@ -10,7 +10,13 @@ PartOf=graphical-session.target
 ExecStart=@KDE_INSTALL_FULL_BINDIR@/appgrid --daemon
 Type=dbus
 BusName=@APPGRID_APP_ID@
-Slice=background.slice
+# The session's slice, beside plasmashell and KWin (their units do the same),
+# not background.slice: the launcher is the shell's, opened with Meta and
+# expected at once, and background.slice weighs a third of the apps' share
+# (CPUWeight 30). Under full load from apps it keeps its share and opens
+# without stutter. Every start goes through this unit: the plasmoid's D-Bus
+# call, the autostart entry, the replacement of a stale daemon.
+Slice=session.slice
 TimeoutSec=5sec
 # D-Bus re-activates the daemon on demand, so restarting it on exit is pointless.
 Restart=no

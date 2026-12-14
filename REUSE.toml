@@ -20,7 +20,7 @@ SPDX-License-Identifier = "CC0-1.0"
 
 # Project documentation.
 [[annotations]]
-path = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "docs/**", "packaging/nix/README.md", "packaging/universal/INSTALL.TXT", "packaging/extras/README.md"]
+path = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "docs/**", "packaging/nix/README.md", "packaging/universal/INSTALL.TXT", "packaging/extras/README.md", "packaging/deb/README.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 AppGrid Contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
@@ -52,3 +52,12 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 AppGrid Contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# The daemon's desktop entries, D-Bus/systemd units and kconfig_compiler
+# input: small data files installed as they are.
+[[annotations]]
+path = ["dev.xarbit.appgrid.desktop", "dev.xarbit.appgrid.autostart.desktop.in", "dev.xarbit.appgrid.kglobalaccel.desktop", "appgrid.service.in", "dev.xarbit.appgrid.service.in", "src/standalone/appgridconfig.kcfgc"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 AppGrid Contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+

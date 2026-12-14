@@ -21,8 +21,11 @@ cmake --preset release      # see CMakePresets.json for other presets
 cmake --build build
 ```
 
-Install via `makepkg -si` from the bundled `PKGBUILD`, or to a user prefix
-(no system paths touched) with `cmake --install build --prefix ~/.local`. The
+Install via `makepkg -si` from the bundled `PKGBUILD`, or to a user prefix:
+configure with it, `cmake --preset release -DCMAKE_INSTALL_PREFIX=$HOME/.local`,
+then `cmake --install build`. (A `--prefix` given only at install time moves
+the relative paths but not the absolute ones a /usr configure fixes, such as
+the autostart entry's `/etc/xdg/autostart`.) The
 QML is compiled into the applet `.so` (no loose plasmoid package on disk), so a
 rebuild is needed to pick up QML changes. Then in Plasma: *Add Widgets → AppGrid*.
 
@@ -43,8 +46,10 @@ controllers under `tests/qml/`. New behaviour should land with coverage.
 - C++: `clang-format -i` and `clang-tidy` are enforced by CI; the
   config files live at the repo root. Running `clang-format -i
   src/<file>` before pushing saves a CI round-trip.
-- QML: `qmllint -I /usr/lib/qt6/qml package/contents/ui/<file>.qml`.
-  The config sits at `.qmllint.ini`.
+- QML: `/usr/lib/qt6/bin/qmllint -I /usr/lib/qt6/qml package/contents/ui/<file>.qml`
+  (the Qt 6 checker CI runs; a bare `qmllint` on PATH may be Qt 5's
+  syntax-only one, which reports nothing). The config sits at
+  `.qmllint.ini`.
 - Comments: try to explain the *why* — the hidden constraint, the bug
   fix, the invariant — and skip restating *what* the code already
   says. Short over long; multi-paragraph docstrings on internal
@@ -125,8 +130,9 @@ other patch:
   CI round-trip:
   ```sh
   cmake --preset ci && cmake --build --preset ci
-  # clang-tidy: strip the gcc-only flag clang doesn't grok, then run
-  sed -i 's/-mno-direct-extern-access//g' build-ci/compile_commands.json
+  # clang-tidy: strip the gcc-only flags clang doesn't grok (a gcc
+  # build adds both; CI builds with clang), then run
+  sed -i -e 's/-mno-direct-extern-access//g' -e 's/-Wlogical-op//g' build-ci/compile_commands.json
   run-clang-tidy -p build-ci -quiet -warnings-as-errors='*' 'src/.*\.cpp'
   ctest --preset ci
   ```

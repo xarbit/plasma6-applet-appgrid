@@ -5,8 +5,11 @@
 
 #pragma once
 
+#include <QList>
 #include <QObject>
+
 #include <QString>
+#include <functional>
 
 /**
  * @brief Single-instance D-Bus surface for the standalone `appgrid` executable.
@@ -21,49 +24,67 @@
 class AppGridStandalone : public QObject
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "dev.xarbit.appgrid.Standalone")
 
 public:
     explicit AppGridStandalone(QObject *parent = nullptr);
 
     static QString serviceName();
     static QString objectPath();
-    static QString interfaceName();
 
     /** True if registration succeeded (we are the primary instance). */
     bool registerService();
 
+    /** Hold the window requests (Show, Hide, Toggle, ToggleCompact, Configure)
+     *  that arrive before the QML that acts on them exists: D-Bus activation
+     *  delivers the activating call as soon as the name is taken.
+     *  releaseRequests() sends them, in order; from then on they go at once. */
+    void holdRequests();
+    void releaseRequests();
+
     /** Ask an already-running primary instance to toggle its window. @p plasmoidId
      *  is the center plasmoid that opened the launcher (empty for a terminal
      *  launch), which becomes the owner the settings button rows edit. */
-    static bool callToggleOnRunningInstance(const QString &plasmoidId = QString());
+    static void callToggleOnRunningInstance(const QString &plasmoidId = QString());
 
     /** Ask an already-running primary instance to toggle in compact mode (the
      *  global "Open in Compact Mode" shortcut re-launching `appgrid --compact`). */
-    static bool callToggleCompactOnRunningInstance(const QString &plasmoidId = QString());
+    static void callToggleCompactOnRunningInstance(const QString &plasmoidId = QString());
 
     /** Ask an already-running primary instance to open its config window. */
-    static bool callConfigureOnRunningInstance(const QString &plasmoidId = QString());
+    static void callConfigureOnRunningInstance(const QString &plasmoidId = QString());
 
     /** Open the daemon's own settings window in-process (the launcher's Settings
      *  action), keeping the current owner plasmoid — not a D-Bus entry point. */
     Q_INVOKABLE void openSettings();
 
-public Q_SLOTS:
-    Q_SCRIPTABLE void Show();
-    Q_SCRIPTABLE void Hide();
+    // dev.xarbit.appgrid.Standalone (src/dbus), exported through StandaloneAdaptor.
+    void Show();
+    void Hide();
     /** @p plasmoidId — the center plasmoid that owns this launcher session
      *  (empty for a terminal launch), so the settings button rows edit it. */
-    Q_SCRIPTABLE void Toggle(const QString &plasmoidId = QString());
-    Q_SCRIPTABLE void ToggleCompact(const QString &plasmoidId = QString());
+    void ToggleFor(const QString &plasmoidId);
+    void ToggleCompactFor(const QString &plasmoidId);
     /** Open the settings window from a specific center plasmoid's "Configure
      *  Launcher" (@p plasmoidId; empty clears the owner). */
-    Q_SCRIPTABLE void Configure(const QString &plasmoidId = QString());
+    void ConfigureFor(const QString &plasmoidId);
+    // The same without an owner plasmoid (scripts, a terminal).
+    void Toggle()
+    {
+        ToggleFor(QString());
+    }
+    void ToggleCompact()
+    {
+        ToggleCompactFor(QString());
+    }
+    void Configure()
+    {
+        ConfigureFor(QString());
+    }
     /** Build version of this daemon — the plasmoid compares it against the
      *  installed build to detect a stale daemon left over from an upgrade. */
-    Q_SCRIPTABLE QString Version() const;
+    [[nodiscard]] QString Version() const;
     /** Quit the daemon (so a freshly-installed build can take its place). */
-    Q_SCRIPTABLE void Quit();
+    void Quit();
 
 Q_SIGNALS:
     void showRequested();
@@ -74,4 +95,12 @@ Q_SIGNALS:
     /** The launcher's own Settings action — open the window, keep the owner. */
     void openSettingsRequested();
     void quitRequested();
+
+private:
+    // The D-Bus object is exported (registerService() retries).
+    bool m_exported = false;
+    bool m_holding = false;
+    QList<std::function<void()>> m_held;
+    // Emit now, or keep it for releaseRequests().
+    void request(std::function<void()> emitIt);
 };

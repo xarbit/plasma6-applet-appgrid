@@ -2,12 +2,12 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Tests for RunnerFilterModel: dedup of KRunner results whose display
-    name matches a visible app result. Verifies cache rebuild on source
-    changes and case-insensitive matching.
+    Tests for RunnerFilterModel: dedup of KRunner results whose .desktop
+    file is a visible app result. Verifies cache rebuild on source changes
+    and that the file, not the name, decides.
 */
 
-#include <QStringListModel>
+#include <QSignalSpy>
 #include <QTest>
 #include <QUrl>
 
@@ -63,74 +63,94 @@ private:
     QVector<Row> m_rows;
 };
 
-class TestRunnerFilter : public QObject {
+class TestRunnerFilter : public QObject
+{
     Q_OBJECT
 
 private Q_SLOTS:
     void init();
-    void hidesRunnerRowMatchingAppName();
-    void matchIsCaseInsensitive();
+    void hidesRunnerRowOfVisibleApp();
+    void desktopFileDecidesNotName();
     void keepsRunnerRowWhenNoAppMatches();
     void rebuildsCacheOnAppSourceReset();
     void rebuildsCacheOnAppRowsInserted();
     void hidesHiddenRunnerRowByDesktopId();
     void keepsHiddenRunnerRowWhenSearchShowsHidden();
+    void keepsNonAppRowNamedLikeAnApp();
+    void swappingTheAppModelLeavesTheOldOne();
 
 private:
     StubAppModel m_appSource;
     AppFilterModel m_appFilter;
-    QStringListModel m_runnerSource;
+    RunnerStubModel m_runnerSource;
     RunnerFilterModel m_runnerFilter;
+
+    // Rows as the services runner returns apps: the name, and the .desktop
+    // file in urls.
+    void setRunnerApps(const QStringList &names)
+    {
+        QVector<RunnerStubModel::Row> rows;
+        for (const auto &name : names) {
+            rows.append({name, {QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/") + name.toLower() + QStringLiteral(".desktop"))}});
+        }
+        m_runnerSource.setRows(rows);
+    }
 };
 
 void TestRunnerFilter::init()
 {
+    m_appFilter.setHiddenApps({});
     m_appSource.setApps({});
     m_appFilter.setSourceModel(&m_appSource);
-    m_runnerSource.setStringList({});
+    m_runnerSource.setRows({});
     m_runnerFilter.setSourceModel(&m_runnerSource);
     m_runnerFilter.setAppModel(&m_appFilter);
 }
 
-void TestRunnerFilter::hidesRunnerRowMatchingAppName()
+void TestRunnerFilter::hidesRunnerRowOfVisibleApp()
 {
     m_appSource.setApps({
-        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
     });
-    m_runnerSource.setStringList({QStringLiteral("Firefox"), QStringLiteral("Calculator")});
+    setRunnerApps({QStringLiteral("Firefox"), QStringLiteral("Calculator")});
 
     QCOMPARE(m_runnerFilter.rowCount(), 1);
-    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(),
-             QStringLiteral("Calculator"));
+    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(), QStringLiteral("Calculator"));
 }
 
-void TestRunnerFilter::matchIsCaseInsensitive()
+void TestRunnerFilter::desktopFileDecidesNotName()
 {
     m_appSource.setApps({
-        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
     });
-    m_runnerSource.setStringList({QStringLiteral("FIREFOX"), QStringLiteral("firefox")});
+    m_runnerSource.setRows({
+        // The visible app, under another title: a duplicate.
+        {QStringLiteral("Firefox Web Browser"), {QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/firefox.desktop"))}},
+        // Another app with the same name (the Flatpak): not a duplicate.
+        {QStringLiteral("Firefox"), {QUrl::fromLocalFile(QStringLiteral("/var/lib/flatpak/exports/share/applications/org.mozilla.firefox.desktop"))}},
+    });
 
-    QCOMPARE(m_runnerFilter.rowCount(), 0);
+    QCOMPARE(m_runnerFilter.rowCount(), 1);
+    QCOMPARE(m_runnerFilter.index(0, 0).data(RunnerStubModel::UrlsRole).value<QList<QUrl>>().first().fileName(), QStringLiteral("org.mozilla.firefox.desktop"));
 }
 
 void TestRunnerFilter::keepsRunnerRowWhenNoAppMatches()
 {
     m_appSource.setApps({
-        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate"), {}, {}, {}},
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate.desktop"), {}, {}, {}},
     });
-    m_runnerSource.setStringList({QStringLiteral("Calculator"), QStringLiteral("Disks")});
+    setRunnerApps({QStringLiteral("Calculator"), QStringLiteral("Disks")});
 
     QCOMPARE(m_runnerFilter.rowCount(), 2);
 }
 
 void TestRunnerFilter::rebuildsCacheOnAppSourceReset()
 {
-    m_runnerSource.setStringList({QStringLiteral("Kate")});
+    setRunnerApps({QStringLiteral("Kate")});
     QCOMPARE(m_runnerFilter.rowCount(), 1);
 
     m_appSource.setApps({
-        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate"), {}, {}, {}},
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate.desktop"), {}, {}, {}},
     });
     QCOMPARE(m_runnerFilter.rowCount(), 0);
 
@@ -140,15 +160,14 @@ void TestRunnerFilter::rebuildsCacheOnAppSourceReset()
 
 void TestRunnerFilter::rebuildsCacheOnAppRowsInserted()
 {
-    m_runnerSource.setStringList({QStringLiteral("Kate"), QStringLiteral("Firefox")});
+    setRunnerApps({QStringLiteral("Kate"), QStringLiteral("Firefox")});
     QCOMPARE(m_runnerFilter.rowCount(), 2);
 
     m_appSource.setApps({
-        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox"), {}, {}, {}},
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
     });
     QCOMPARE(m_runnerFilter.rowCount(), 1);
-    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(),
-             QStringLiteral("Kate"));
+    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(), QStringLiteral("Kate"));
 }
 
 // A KRunner row for a hidden app (resolved via its urls -> .desktop id) drops
@@ -166,8 +185,7 @@ void TestRunnerFilter::hidesHiddenRunnerRowByDesktopId()
 
     // searchShowsHidden defaults off → the hidden row drops, the other stays.
     QCOMPARE(m_runnerFilter.rowCount(), 1);
-    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(),
-             QStringLiteral("Calculator"));
+    QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(), QStringLiteral("Calculator"));
 }
 
 void TestRunnerFilter::keepsHiddenRunnerRowWhenSearchShowsHidden()
@@ -182,6 +200,50 @@ void TestRunnerFilter::keepsHiddenRunnerRowWhenSearchShowsHidden()
 
     // Knob on → the hidden gate is skipped, the row survives.
     QCOMPARE(m_runnerFilter.rowCount(), 1);
+}
+
+// Only the services runner's copy of an app is a duplicate. A row that is
+// not an app - an open window titled "Steam" (windows runner), a file
+// named "Steam" - is a different result and stays.
+void TestRunnerFilter::keepsNonAppRowNamedLikeAnApp()
+{
+    m_appSource.setApps({
+        {QStringLiteral("Steam"), {}, {}, {}, {}, QStringLiteral("steam.desktop"), {}, {}, {}},
+    });
+    m_runnerSource.setRows({
+        {QStringLiteral("Steam"), {QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/steam.desktop"))}},
+        {QStringLiteral("Steam"), {}},
+        {QStringLiteral("Steam"), {QUrl::fromLocalFile(QStringLiteral("/home/u/Games/Steam"))}},
+    });
+
+    QCOMPARE(m_runnerFilter.rowCount(), 2);
+}
+
+// A new app model replaces the old one: the dedup follows the new model,
+// and a change in the old one no longer reaches the filter.
+void TestRunnerFilter::swappingTheAppModelLeavesTheOldOne()
+{
+    m_appSource.setApps({
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
+    });
+    setRunnerApps({QStringLiteral("Firefox")});
+    QCOMPARE(m_runnerFilter.rowCount(), 0);
+
+    StubAppModel otherSource;
+    AppFilterModel other;
+    other.setSourceModel(&otherSource);
+    m_runnerFilter.setAppModel(&other);
+    QCOMPARE(m_runnerFilter.rowCount(), 1); // nothing visible in the new one
+
+    QSignalSpy refiltered(&m_runnerFilter, &QAbstractItemModel::rowsRemoved);
+    m_appSource.setApps({
+        {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate.desktop"), {}, {}, {}},
+    });
+    QCOMPARE(m_runnerFilter.rowCount(), 1);
+    QCOMPARE(refiltered.count(), 0);
+
+    m_runnerFilter.setAppModel(&m_appFilter); // back, for the next test
 }
 
 QTEST_MAIN(TestRunnerFilter)

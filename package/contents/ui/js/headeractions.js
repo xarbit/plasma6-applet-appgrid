@@ -16,6 +16,11 @@
 // preview so the two never drift.
 var MENU_BUTTON_DEFAULT_ICON = "overflow-menu";
 
+// Where a header action goes - the one spelling of the config's values, for
+// the built-in actions, the custom ones and the placement selector (review
+// 2026-12-13, F1-10).
+var PLACEMENTS = ["bar", "menu", "off"];
+
 // Catalogue of arrangeable header actions, in default order + placement.
 // Used to validate ids, seed ids missing from saved config (forward-compat
 // when a later version adds an action), and drive the config UI.
@@ -134,7 +139,7 @@ function entriesEqual(a, b) {
 function entries(configList, universalBuild) {
     var out = [];
     var seen = _walkConfig(configList, universalBuild, function (id, placement) {
-        if (placement !== "bar" && placement !== "menu" && placement !== "off")
+        if (PLACEMENTS.indexOf(placement) < 0)
             placement = _defaultPlacement(id);
         out.push({ id: id, placement: placement });
     });

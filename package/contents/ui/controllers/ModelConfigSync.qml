@@ -2,8 +2,10 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Pushes the persisted *settings* (sort, categories, recents cap, search
-    toggles) into the AppFilterModel on open and on every reset.
+    Pushes the persisted sort and category settings into the AppFilterModel
+    when the panel opens and resets (GridPanel.syncModelFromConfig()). The
+    search toggles go through PlasmoidConfigSync, on start and on every change;
+    the recents cap reaches its row directly (GridHost).
 
     The per-user launch state — hidden apps, recents, launch counts —
     is NOT bridged here anymore: it lives in the shared LaunchStateStore
@@ -22,20 +24,14 @@ QtObject {
     property var appsModel: null
     property var cfg: null // read surface (ConfigCache)
 
-    // Push config -> model. Favorites are loaded separately from
-    // KAStatsFavoritesModel after migration (see FavoritesManager.qml); the
-    // launch state comes from the controller's LaunchStateStore, not here.
+    // Push config -> model. The controller feeds the favourites (from its
+    // KActivities model) and the launch state (from its LaunchStateStore)
+    // into the model itself, not here.
     function sync() {
         if (!appsModel || !cfg)
             return
-        appsModel.maxRecentApps = cfg.gridColumns
         appsModel.sortMode = cfg.sortMode
         appsModel.useSystemCategories = cfg.useSystemCategories
         appsModel.sortFavoritesAlphabetically = cfg.sortFavoritesAlphabetically
-        appsModel.searchShowsHidden = cfg.searchShowsHidden
     }
-
-    // Keep the recents cap in step with the column count as it changes.
-    readonly property int columns: cfg ? cfg.gridColumns : 0
-    onColumnsChanged: if (appsModel) appsModel.maxRecentApps = columns
 }

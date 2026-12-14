@@ -38,7 +38,8 @@ cd "$(dirname "$0")/.."
 #   -ki18ndc:2c,3   -> i18ndc("domain", "context", "string")
 XGETTEXT_FLAGS="--from-code=UTF-8 -kde -ci18n -ki18n:1 -ki18nc:1c,2 -ki18np:1,2 \
     -ki18ncp:1c,2,3 -ktr2i18n:1 -kI18N_NOOP:1 -kI18N_NOOP2:1c,2 \
-    -kaliasLocale -kki18n:1 -kki18nc:1c,2 -kki18np:1,2 -kki18ncp:1c,2,3"
+    -kaliasLocale -kki18n:1 -kki18nc:1c,2 -kki18np:1,2 -kki18ncp:1c,2,3 \
+    -kkli18n:1 -kkli18nc:1c,2 -kkli18np:1,2 -kkli18ncp:1c,2,3"
 
 # Output directory for .pot and temp files (defaults to "po")
 PODIR="${podir:-po}"
@@ -47,7 +48,10 @@ PODIR="${podir:-po}"
 BUGADDR="https://github.com/xarbit/plasma6-applet-appgrid/issues"
 
 # Collect all translatable source files (QML + C++) into a temp list
-{ find package/contents/ui -name '*.qml'; find src -name '*.cpp'; } | sort > "${PODIR}/sourcefiles.list"
+# All QML (and the JS libraries that translate, js/menuentries.js) under
+# package/: the shared UI, the settings sidebars (contents/config)
+# and the standalone daemon's settings window.
+{ find package -name '*.qml' -o -name '*.js'; find src -name '*.cpp'; } | sort > "${PODIR}/sourcefiles.list"
 
 # Run xgettext to extract strings into the .pot template.
 # Additional -k flags for domain-aware i18nd/i18ndc variants used in this project.

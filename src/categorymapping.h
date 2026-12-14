@@ -25,19 +25,21 @@
 [[nodiscard]] const QHash<QString, QString> &categoryMap();
 
 /**
- * Maps an AppGrid display bucket (the English token, e.g. "Games",
- * "Utilities", "Other") to the standard freedesktop icon name KDE
- * ships for that menu category (e.g. "applications-games"). Returns
- * "applications-other" for an unknown bucket.
- *
- * Keyed on the untranslated bucket so the lookup is locale-independent;
- * the bar resolves the icon via AppModel, never from the translated
- * label shown to the user. System-categories mode uses the menu group's
- * own .directory icon instead (KServiceGroup::icon()).
+ * The AppGrid display buckets - the English tokens categoryMap() produces
+ * plus the "Other" fallback - in one table with their label and icon, so a
+ * new bucket is one line. In table order.
  */
-[[nodiscard]] QString bucketIcon(const QString &bucket);
+[[nodiscard]] QStringList bucketNames();
+
+/** The translated label of @p bucket (the English token); @p bucket itself
+ *  when it is not a bucket. */
+[[nodiscard]] QString bucketLabel(const QString &bucket);
 
 /**
- * Direct read access to the bucket → icon table for unit tests.
+ * The freedesktop menu-category icon of @p bucket (e.g. "Games" ->
+ * "applications-games-symbolic"); the "Other" icon for an unknown bucket.
+ * Keyed on the untranslated bucket so the lookup is locale-independent.
+ * System-categories mode uses the menu group's own .directory icon instead
+ * (KServiceGroup::icon()).
  */
-[[nodiscard]] const QHash<QString, QString> &bucketIconMap();
+[[nodiscard]] QString bucketIcon(const QString &bucket);

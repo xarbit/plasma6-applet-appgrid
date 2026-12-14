@@ -17,7 +17,6 @@ import QtQuick
 import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
 import "../widgets"
@@ -28,42 +27,38 @@ Item {
     // MenuTreeModel: AbstractGroupedModel rows for the current path, plus
     // enterFolder / goBack / canGoBack / currentFolderName.
     property var menuModel: null
-    property var appsModel: null
-    property var sharedFavoritesModel: null
-    property var favoritesManager: null
-    property int favoriteIdRole: -1
-    property var dragSource: null
-    property var searchField: null
-
-    property int columns: 5
-    property real cellWidth: 100
-    property real cellHeight: 100
-    property real iconSize: Kirigami.Units.iconSizes.large
-    property real fontScale: 1.0
-    property bool reduceGridSpacing: false
-    property bool shadowEnabled: false
-    property int hoverAnimation: 0
-    property bool hoverHighlight: true
-    property bool showScrollbars: true
+    // The panel this view lives in (GridHost), handed to its grid.
+    required property GridHost host
     // Drop folders with no app anywhere in their subtree ("hide empty categories").
     property bool hideEmpty: false
 
-    signal launched(string sid)
-    signal categoryNavRequested(int direction)
     // Right-click on a folder → edit it in the menu editor (menuPath = kmenuedit
     // relPath, trailing slash stripped).
     signal folderContextRequested(string menuPath)
-    // Right-click on an app → the shared app context menu (host owns it).
-    signal appContextRequested(string sid, string desktopFile, var selectedSids)
-    signal bulkLaunchRequested(var sids)
 
     // Drill selection + the canGoBack mirror, shared with the favourites grid.
     readonly property alias canGoBack: nav.canGoBack
-    function focusGrid() { nav.focusGrid() }
-    function resetToRoot() { if (menuModel) menuModel.resetToRoot() }
-    // Full reset for close: clears the grid scroll/selection + nav memory (the
-    // model floor is reset separately via setRootPath).
-    function reset() { nav.reset() }
+    // The grid, for the panel's selection handling (Escape, the bulk dialogs).
+    readonly property alias grid: menuGrid
+    // The category bar picked @p name: root the tree at its menu folder, or at
+    // all categories for All ("").
+    function showCategory(name) {
+        if (!menuModel)
+            return
+        const appsModel = host.appsModel
+        menuModel.setRootPath(name !== "" && appsModel ? appsModel.categoryMenuPath(name) : "")
+    }
+    function enterFromSearch() { menuGrid.enterFromSearch() }
+    function activateCurrent() { menuGrid.activateCurrent() }
+    // Back to the just-opened state: the tree at all categories, and the
+    // navigation's memory cleared so the last folder doesn't flash on open.
+    function reset() {
+        showCategory("")
+        nav.reset()
+    }
+
+    // Climb out one folder level (the window's Escape, from anywhere).
+    function goBack() { nav.goBack() }
 
     DrillNavigator {
         id: nav
@@ -94,7 +89,6 @@ Item {
             id: menuGrid
             Layout.fillWidth: true
             Layout.fillHeight: true
-            PlasmaComponents.ScrollBar.vertical: OverlayScrollBar { showScrollbars: root.showScrollbars }
 
             model: root.menuModel
             groupedModel: root.menuModel
@@ -103,22 +97,8 @@ Item {
             showRecentApps: false
             hideLabelsOnFavorites: false
 
-            appsModel: root.appsModel
-            sharedFavoritesModel: root.sharedFavoritesModel
-            favoritesManager: root.favoritesManager
-            favoriteIdRole: root.favoriteIdRole
-            dragSource: root.dragSource
-            searchField: root.searchField
-
-            columns: root.columns
+            host: root.host
             adaptiveColumns: true
-            iconSize: root.iconSize
-            fontScale: root.fontScale
-            reduceGridSpacing: root.reduceGridSpacing
-            hoverAnimation: root.hoverAnimation
-            shadowEnabled: root.shadowEnabled
-            hoverHighlight: root.hoverHighlight
-            animateHighlight: root.hoverAnimation > 0
             sortFavoritesAlphabetically: false
 
             // Esc with no selection to clear → climb out one folder level. At the
@@ -130,12 +110,6 @@ Item {
                     root.menuModel.enterFolder(folderId)
             }
             onFolderContextMenuRequested: folderId => root.folderContextRequested(folderId.replace(/\/$/, ""))
-            // App rows launch via launchFavorite → recentLaunched (sid in hand).
-            onRecentLaunched: sid => root.launched(sid)
-            onCategoryNavRequested: direction => root.categoryNavRequested(direction)
-            onBulkLaunchRequested: sids => root.bulkLaunchRequested(sids)
-            onContextMenuRequested: (index, sid, desktopFile) =>
-                root.appContextRequested(sid, desktopFile, menuGrid.selectedSidList())
         }
     }
 }

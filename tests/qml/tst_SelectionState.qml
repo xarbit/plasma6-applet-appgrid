@@ -17,7 +17,7 @@ TestCase {
     // Build a SelectionState with a deterministic sid mapping
     // (index N → "appN.desktop") and the given grid size.
     function makeSelection(count) {
-        var c = Qt.createComponent("SelectionState.qml")
+        var c = Qt.createComponent("../../package/contents/ui/controllers/SelectionState.qml")
         verify(c.status === Component.Ready, "component error: " + c.errorString())
         return c.createObject(null, {
             gridCount: count,
@@ -56,6 +56,21 @@ TestCase {
         var list = s.sidList()
         list.sort()
         compare(list, ["app1.desktop", "app3.desktop"])
+    }
+
+    // selectedSids follows every change, and sidList() is a copy a caller
+    // may change without touching it.
+    function test_selectedSidsFollowsTheSelection() {
+        var s = makeSelection(4)
+        compare(s.selectedSids.length, 0)
+        s.toggleAt(1)
+        compare(s.selectedSids, ["app1.desktop"])
+        s.toggleAt(3)
+        compare(s.selectedSids.length, 2)
+        s.sidList().push("x.desktop")
+        compare(s.selectedSids.length, 2)
+        s.toggleAt(1)
+        compare(s.selectedSids, ["app3.desktop"])
     }
 
     // Direct sid toggle with anchorIdx -1 adds the sid but leaves the anchor
@@ -101,6 +116,19 @@ TestCase {
         compare(s.selectionCount, 4)
         // Anchor stays put — rangeTo never moves it.
         compare(s.anchor, 5)
+    }
+
+    // Walking back toward the anchor shrinks the range again; what was
+    // selected before the anchor was set stays (review 2026-12-13, E4-GLM).
+    function test_rangeToShrinksBackTowardTheAnchor() {
+        var s = makeSelection(10)
+        s.toggleAt(0)               // selected before the anchor below
+        s.toggleAt(2)               // the anchor
+        s.rangeTo(5)
+        compare(s.selectionCount, 5)
+        s.rangeTo(3)
+        compare(s.sidList().sort().join(","), "app0.desktop,app2.desktop,app3.desktop")
+        compare(s.selectionCount, 3)
     }
 
     function test_rangeToFallsBackToToggleWhenNoAnchor() {
@@ -216,7 +244,7 @@ TestCase {
         s.toggleAt(2)                  // anchor = 2
         var cursor = 2
         // Walk three steps forward with Shift held.
-        for (var i = 0; i < 3; ++i) {
+        for (let i = 0; i < 3; ++i) {
             s.extendOrMove({ modifiers: Qt.ShiftModifier },
                            function() { cursor++ },
                            function() { return cursor })
@@ -262,7 +290,7 @@ TestCase {
     // (or vice versa) extends the selection through both sides.
 
     function test_rangeAcrossUnifiedDomainSelectsBothSides() {
-        var c = Qt.createComponent("SelectionState.qml")
+        var c = Qt.createComponent("../../package/contents/ui/controllers/SelectionState.qml")
         verify(c.status === Component.Ready, "component error: " + c.errorString())
         // 0..2 are recents, 3..7 are grid.
         var s = c.createObject(null, {
@@ -288,5 +316,17 @@ TestCase {
         s.toggleAt(0)
         compare(s.desktopFileUrls(null), [])
         compare(s.iconNames(null), [])
+    }
+
+    // A "#", "?" or "%" in a .desktop file name must survive as part of the
+    // path, not start a fragment or query.
+    function test_desktopFileUrlsEncodeSpecialCharacters() {
+        var s = makeSelection(1)
+        var model = { getByStorageId: function(sid) {
+            return { desktopFile: "/apps/wine/C# Tool?v=100%.desktop" } } }
+        s.toggleAt(0)
+        var urls = s.desktopFileUrls(model)
+        compare(urls.length, 1)
+        compare(urls[0], "file:///apps/wine/C%23%20Tool%3Fv%3D100%25.desktop")
     }
 }

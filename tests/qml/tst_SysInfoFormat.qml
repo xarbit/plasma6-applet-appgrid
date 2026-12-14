@@ -3,13 +3,12 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Coverage for sysinfoformat.js — the "Copy to Clipboard" system-info block.
-    Pins line order, the migrated/not-migrated favorites line, and the
-    empty-field fallback (this is a bug-report payload, so its shape matters).
+    Pins line order and the empty-field fallback (this is a bug-report payload, so its shape matters).
 */
 
 import QtQuick
 import QtTest
-import "sysinfoformat.js" as SysInfoFormat
+import "../../package/contents/ui/js/sysinfoformat.js" as SysInfoFormat
 
 TestCase {
     name: "SysInfoFormat"

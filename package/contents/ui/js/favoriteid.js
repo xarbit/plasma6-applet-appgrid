@@ -16,7 +16,7 @@ const SCHEME = "applications:"
 // Returns `id` with the scheme prepended if it isn't already a complete id.
 // An id that carries a scheme (preferred://) or is a local path (a file
 // favourite, stored bare) is returned unchanged. `null` / `undefined` / empty
-// become the bare scheme. Mirror of C++ PluginHelpers::toFavoriteId — keep the
+// become the bare scheme. Mirror of C++ AppUrl::toFavoriteId (src/appurl.h) — keep the
 // "already complete" rule identical in both.
 function toPrefixed(id) {
     if (!id) return SCHEME
@@ -32,3 +32,28 @@ function stripPrefix(id) {
 function hasPrefix(id) {
     return typeof id === "string" && id.startsWith(SCHEME)
 }
+
+// The storage id of a dropped .desktop file (a file:// URL or a path), the
+// way KService names it: the path below an applications directory with "/"
+// turned into "-" (applications/kde/foo.desktop -> kde-foo.desktop). Empty
+// for a file outside every applications directory: no installed app has
+// that id, so a favourite made from its base name would be a ghost, or
+// another app with the same file name.
+function storageIdFromDesktopUrl(url) {
+    let path = String(url === undefined || url === null ? "" : url)
+    if (path.startsWith("file://")) {
+        try {
+            path = decodeURIComponent(path.substring(7))
+        } catch (e) {
+            return "" // a malformed escape: no installed app's path
+        }
+    }
+    if (!path.endsWith(".desktop"))
+        return ""
+    const marker = "/applications/"
+    const at = path.lastIndexOf(marker)
+    if (at < 0)
+        return ""
+    return path.substring(at + marker.length).split("/").join("-")
+}
+

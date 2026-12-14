@@ -27,7 +27,7 @@ BuildRequires:  gcc-c++
 BuildRequires:  gettext
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtdeclarative-devel
-BuildRequires:  libplasma-devel
+BuildRequires:  libplasma-devel >= 6.8
 BuildRequires:  kf6-kpackage-devel
 BuildRequires:  kf6-kio-devel
 BuildRequires:  kf6-kservice-devel
@@ -44,8 +44,10 @@ BuildRequires:  plasma-activities-devel
 BuildRequires:  plasma-activities-stats-devel
 BuildRequires:  plasma-workspace-devel
 BuildRequires:  appstream-qt-devel
+# Provides the _userunitdir macro used for the systemd user unit below.
+BuildRequires:  systemd-rpm-macros
 
-Requires:       plasma-workspace
+Requires:       plasma-workspace >= 6.8
 Requires:       plasma-desktop
 Requires:       kf6-kiconthemes
 Requires:       kf6-ksvg
@@ -73,8 +75,7 @@ presentation.
 if [ $1 -ge 2 ]; then
 cat <<'MSG'
 AppGrid was updated. Restart Plasma to load the new version:
-  Wayland:  systemctl --user restart plasma-plasmashell.service
-  X11:      kquitapp6 plasmashell && kstart plasmashell
+  systemctl --user restart plasma-plasmashell.service
 MSG
 fi
 
@@ -88,8 +89,10 @@ fi
 %{_userunitdir}/appgrid.service
 %{_datadir}/applications/dev.xarbit.appgrid.desktop
 %{_datadir}/kglobalaccel/dev.xarbit.appgrid.launcher.desktop
+%config(noreplace) %{_sysconfdir}/xdg/autostart/dev.xarbit.appgrid.autostart.desktop
 %{_metainfodir}/dev.xarbit.appgrid.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/dev.xarbit.appgrid.svg
+%{_datadir}/qlogging-categories6/appgrid.categories
 
 %changelog
 * ${CHANGELOG_DATE} AppGrid CI <code@xarbit.dev> - ${PKG_VERSION}-1

@@ -5,12 +5,12 @@
 
 #include "appmodel.h"
 
+#include "favoriteid.h"
+
 #include "appmodelassembly.h"
 #include "categorymapping.h"
 #include "menuscanner.h"
 
-#include <KIO/ApplicationLauncherJob>
-#include <KJob>
 #include <KLocalizedString>
 #include <KService>
 #include <KSycoca>
@@ -66,6 +66,10 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
         return app.comment;
     case InstallSourceRole:
         return app.installSource;
+    case OutsideMenuRole:
+        return app.outsideMenu;
+    case MenuPositionRole:
+        return app.menuPosition;
     default:
         return {};
     }
@@ -84,43 +88,9 @@ QHash<int, QByteArray> AppModel::roleNames() const
         {KeywordsRole, "keywords"},
         {CommentRole, "comment"},
         {InstallSourceRole, "installSource"},
+        {OutsideMenuRole, "outsideMenu"},
+        {MenuPositionRole, "menuPosition"},
     };
-}
-
-static QString translateCategory(const QString &name)
-{
-    // Each string must appear literally for xgettext extraction
-    if (name == QLatin1String("Utilities")) {
-        return i18n("Utilities");
-    }
-    if (name == QLatin1String("Development")) {
-        return i18n("Development");
-    }
-    if (name == QLatin1String("Graphics")) {
-        return i18n("Graphics");
-    }
-    if (name == QLatin1String("Internet")) {
-        return i18n("Internet");
-    }
-    if (name == QLatin1String("Multimedia")) {
-        return i18n("Multimedia");
-    }
-    if (name == QLatin1String("Office")) {
-        return i18n("Office");
-    }
-    if (name == QLatin1String("Games")) {
-        return i18n("Games");
-    }
-    if (name == QLatin1String("Education")) {
-        return i18n("Education");
-    }
-    if (name == QLatin1String("System")) {
-        return i18n("System");
-    }
-    if (name == QLatin1String("Other")) {
-        return i18n("Other");
-    }
-    return name;
 }
 
 QStringList AppModel::mapCategories(const QStringList &categories)
@@ -129,30 +99,18 @@ QStringList AppModel::mapCategories(const QStringList &categories)
     for (const auto &cat : categories) {
         const auto bucket = mapCategoryToken(cat);
         if (!bucket.isEmpty()) {
-            result.insert(translateCategory(bucket));
+            result.insert(bucketLabel(bucket));
         }
     }
     if (result.isEmpty()) {
-        result.insert(translateCategory(QStringLiteral("Other")));
+        result.insert(bucketLabel(QStringLiteral("Other")));
     }
-    return result.values();
-}
-
-QString AppModel::detectInstallSource(const QString &exec, const QString &resolvedPath)
-{
-    if (exec.contains(QLatin1String("--app=")) || exec.contains(QLatin1String("--app-id="))) {
-        return QStringLiteral("Web App");
-    }
-    if (exec.contains(QLatin1String("flatpak")) || resolvedPath.contains(QLatin1String("flatpak"))) {
-        return QStringLiteral("Flatpak");
-    }
-    if (exec.contains(QLatin1String("/snap/")) || resolvedPath.contains(QLatin1String("snap"))) {
-        return QStringLiteral("Snap");
-    }
-    if (exec.contains(QLatin1String("appimage"), Qt::CaseInsensitive)) {
-        return QStringLiteral("AppImage");
-    }
-    return QStringLiteral("System");
+    // Sorted: the first bucket is the app's CategoryRole (the chip in search
+    // results, the By Category sort key), and QSet's order follows the
+    // per-process hash seed, so it changed between plasmashell runs.
+    QStringList buckets = result.values();
+    buckets.sort();
+    return buckets;
 }
 
 bool AppModel::useSystemCategories() const
@@ -187,11 +145,27 @@ void AppModel::loadApplications()
     auto assembled = AppModelAssembly::assemble(m_occurrences, systemMode);
     m_apps = std::move(assembled.apps);
     m_categories = std::move(assembled.categories);
+    for (const AppEntry &app : std::as_const(m_apps)) {
+        m_placed.insert(app.storageId);
+    }
+
+    // Favourites the menu leaves out: listed after the menu's apps, and kept
+    // out of m_categories and the occurrences, so no category or folder shows
+    // for an app the grid hides.
+    m_outsideMenu = favoritesOutsideMenu();
+    for (const QString &storageId : std::as_const(m_outsideMenu)) {
+        if (auto appEntry = MenuScanner::entryFor(KService::serviceByStorageId(storageId), systemMode, QString(), QString())) {
+            appEntry->outsideMenu = true;
+            m_apps.append(*appEntry);
+        }
+    }
+    m_loaded = true;
 
     if (systemMode) {
-        // The category label is a top-level group's caption; its menu path and
-        // .directory icon come straight from that folder. Top-level folders are
-        // the ones one segment deep ("Education/", not "Education/Science/").
+        // The category label is a top-level group's caption; its menu path
+        // comes straight from that folder (its icon too: categoryIcons()).
+        // Top-level folders are the ones one segment deep ("Education/", not
+        // "Education/Science/").
         for (const auto &folder : std::as_const(m_menuFolders)) {
             QString relPath = folder.relPath;
             if (relPath.endsWith(QLatin1Char('/'))) {
@@ -201,41 +175,72 @@ void AppModel::loadApplications()
                 continue; // not top level
             }
             m_categoryMenuPaths[folder.name] = relPath;
-            m_categoryIcons[folder.name] = folder.icon;
+        }
+    }
+    m_categoryIcons = categoryIcons(systemMode, m_menuFolders);
+}
+
+QHash<QString, QString> AppModel::categoryKeys(bool systemMode, const QList<MenuTree::RawFolder> &folders)
+{
+    QHash<QString, QString> keys;
+    if (systemMode) {
+        for (const auto &folder : folders) {
+            QString relPath = folder.relPath;
+            if (relPath.endsWith(QLatin1Char('/'))) {
+                relPath.chop(1);
+            }
+            if (!relPath.isEmpty() && !relPath.contains(QLatin1Char('/'))) {
+                keys.insert(folder.name, relPath);
+            }
+        }
+        // The menu-root apps' category (MenuScanner): keyed like the bucket.
+        keys.insert(bucketLabel(QStringLiteral("Other")), QStringLiteral("Other"));
+    } else {
+        for (const QString &bucket : bucketNames()) {
+            keys.insert(bucketLabel(bucket), bucket);
+        }
+    }
+    return keys;
+}
+
+QString AppModel::categoryKey(const QString &category) const
+{
+    return categoryKeys(m_useSystemCategories, m_menuFolders).value(category);
+}
+
+QString AppModel::categoryForKey(const QString &key) const
+{
+    if (key.isEmpty()) {
+        return {};
+    }
+    const QHash<QString, QString> keys = categoryKeys(m_useSystemCategories, m_menuFolders);
+    for (auto it = keys.cbegin(); it != keys.cend(); ++it) {
+        if (it.value() == key && categories().contains(it.key())) {
+            return it.key();
+        }
+    }
+    return {};
+}
+
+QHash<QString, QString> AppModel::categoryIcons(bool systemMode, const QList<MenuTree::RawFolder> &folders)
+{
+    QHash<QString, QString> icons;
+    if (systemMode) {
+        // Top-level folders are one segment deep ("Education/", not
+        // "Education/Science/").
+        for (const auto &folder : folders) {
+            if (folder.relPath.count(QLatin1Char('/')) <= 1) {
+                icons.insert(folder.name, folder.icon);
+            }
         }
     } else {
         // Simple mode: the bar shows translated bucket names, so key the icon
         // lookup by the same translated label.
-        const auto &iconMap = bucketIconMap();
-        for (auto it = iconMap.cbegin(); it != iconMap.cend(); ++it) {
-            m_categoryIcons.insert(translateCategory(it.key()), it.value());
+        for (const QString &bucket : bucketNames()) {
+            icons.insert(bucketLabel(bucket), bucketIcon(bucket));
         }
     }
-}
-
-void AppModel::launch(int index)
-{
-    if (index < 0 || index >= m_apps.size()) {
-        return;
-    }
-
-    const auto &app = m_apps[index];
-    auto service = KService::serviceByDesktopPath(app.desktopFile);
-    if (!service) {
-        service = KService::serviceByDesktopName(app.desktopFile);
-    }
-    if (!service) {
-        return;
-    }
-
-    auto *job = new KIO::ApplicationLauncherJob(service);
-    job->setAutoDelete(true);
-    connect(job, &KJob::finished, this, [](KJob *j) {
-        if (j->error()) {
-            qWarning() << "AppGrid: failed to launch application:" << j->errorString();
-        }
-    });
-    job->start();
+    return icons;
 }
 
 QStringList AppModel::categories() const
@@ -252,6 +257,7 @@ void AppModel::reload()
     m_categories.clear();
     m_categoryMenuPaths.clear();
     m_categoryIcons.clear();
+    m_placed.clear();
     loadApplications();
     endResetModel();
 }
@@ -261,7 +267,39 @@ QStringList AppModel::storageIds() const
     QStringList ids;
     ids.reserve(m_apps.size());
     for (const AppEntry &app : m_apps) {
-        ids.append(app.storageId);
+        if (!app.outsideMenu) {
+            ids.append(app.storageId);
+        }
+    }
+    return ids;
+}
+
+void AppModel::setFavoriteApps(const QStringList &favorites)
+{
+    if (m_favoriteApps == favorites) {
+        return;
+    }
+    m_favoriteApps = favorites;
+    // Nearly every favourite is a menu app already listed; reload only when
+    // the favourites the menu leaves out change. Before the first load there
+    // is nothing to update: that load reads the list.
+    if (m_loaded && favoritesOutsideMenu() != m_outsideMenu) {
+        reload();
+    }
+}
+
+QStringList AppModel::favoritesOutsideMenu() const
+{
+    QStringList ids;
+    for (const QString &storageId : m_favoriteApps) {
+        // A file favourite is no app; KService would read the file itself as a
+        // desktop entry (a PDF, parsed line by line, on every favourites change).
+        if (FavoriteId::isDocument(storageId)) {
+            continue;
+        }
+        if (!m_placed.contains(storageId) && !ids.contains(storageId) && KService::serviceByStorageId(storageId)) {
+            ids.append(storageId);
+        }
     }
     return ids;
 }

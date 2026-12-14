@@ -11,7 +11,8 @@
 #include "appfiltermodel.h"
 #include "stubappmodel.h"
 
-class TestFilter : public QObject {
+class TestFilter : public QObject
+{
     Q_OBJECT
 private Q_SLOTS:
     void initTestCase();
@@ -23,6 +24,7 @@ private Q_SLOTS:
     void emptyCategoryAcceptsAll();
     void favoritesOnlyExcludesNonFavorites();
     void favoritesOnlyRejectsEmptyStorageId();
+    void aFavoriteOutsideTheMenuShowsOnlyAmongFavorites();
     void recentsHiddenFromAllViewInAlphabetical();
     void recentsVisibleInMostUsed();
     void recentsShownWhenCategoryActive();
@@ -55,8 +57,9 @@ void TestFilter::init()
 QStringList TestFilter::visibleStorageIds() const
 {
     QStringList ids;
-    for (int i = 0; i < m_filter.count(); ++i)
+    for (int i = 0; i < m_filter.count(); ++i) {
         ids << m_filter.index(i, 0).data(AppModel::StorageIdRole).toString();
+    }
     ids.sort();
     return ids;
 }
@@ -76,7 +79,7 @@ void TestFilter::hiddenAppsStayHiddenInSearchByDefault()
 {
     m_source.setApps({
         {QStringLiteral("Konsole"), {}, {}, {}, {}, QStringLiteral("konsole.desktop"), {}, {}, {}},
-        {QStringLiteral("Krita"),   {}, {}, {}, {}, QStringLiteral("krita.desktop"),   {}, {}, {}},
+        {QStringLiteral("Krita"), {}, {}, {}, {}, QStringLiteral("krita.desktop"), {}, {}, {}},
     });
     m_filter.setHiddenApps({QStringLiteral("krita.desktop")});
     // Empty query → hidden app excluded from the grid (existing).
@@ -90,7 +93,7 @@ void TestFilter::hiddenAppsSurfaceInSearchWhenToggleOn()
 {
     m_source.setApps({
         {QStringLiteral("Konsole"), {}, {}, {}, {}, QStringLiteral("konsole.desktop"), {}, {}, {}},
-        {QStringLiteral("Krita"),   {}, {}, {}, {}, QStringLiteral("krita.desktop"),   {}, {}, {}},
+        {QStringLiteral("Krita"), {}, {}, {}, {}, QStringLiteral("krita.desktop"), {}, {}, {}},
     });
     m_filter.setHiddenApps({QStringLiteral("krita.desktop")});
     m_filter.setSearchShowsHidden(true);
@@ -131,6 +134,23 @@ void TestFilter::favoritesOnlyExcludesNonFavorites()
     m_filter.setFavoriteApps({QStringLiteral("c"), QStringLiteral("a")});
     m_filter.setShowFavoritesOnly(true);
     QCOMPARE(visibleStorageIds(), (QStringList{QStringLiteral("a"), QStringLiteral("c")}));
+}
+
+// A favourite the menu does not list (a System Settings module): only among
+// the favourites, not while browsing (#224; review 2026-12-13, B10-DS).
+void TestFilter::aFavoriteOutsideTheMenuShowsOnlyAmongFavorites()
+{
+    StubApp kcm{QStringLiteral("Mouse"), {}, {}, {}, {}, QStringLiteral("kcm_mouse.desktop"), {}, {}, {}};
+    kcm.outsideMenu = true;
+    m_source.setApps({
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate.desktop"), {}, {}, {}},
+        kcm,
+    });
+    m_filter.setFavoriteApps({QStringLiteral("kcm_mouse.desktop")});
+    m_filter.setShowFavoritesOnly(false);
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kate.desktop")});
+    m_filter.setShowFavoritesOnly(true);
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kcm_mouse.desktop")});
 }
 
 void TestFilter::favoritesOnlyRejectsEmptyStorageId()

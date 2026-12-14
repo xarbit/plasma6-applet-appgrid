@@ -11,6 +11,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../js/themecolors.js" as ThemeColors
+import "../js/richtext.js" as RichText
 
 RowLayout {
     id: searchBar
@@ -29,14 +30,22 @@ RowLayout {
     // "t" → "erminal" greyed). Tab fills it in. Caller derives it from the
     // best matching search term; empty means no suggestion.
     property string completion: ""
+    // The text the empty field shows, as the user set it (#212); empty: the
+    // default.
+    property string placeholder: ""
 
     // Dimmed text colour shared by the placeholder and the completion ghost.
     readonly property color _dimTextColor: ThemeColors.tint(Kirigami.Theme.textColor, 0.4)
 
     // Append the ghosted suffix to the field and drop the suggestion. Returns
     // false when there's nothing to accept so Tab can fall through.
+    // The ghost is placed for text that grows to the right; for right-to-left
+    // text it landed on the wrong side, reading as suffix-then-prefix. Offer
+    // no completion there.
+    readonly property bool _rightToLeft: RichText.isRightToLeft(textField.text)
+
     function acceptCompletion() {
-        if (completion.length === 0)
+        if (completion.length === 0 || _rightToLeft)
             return false
         textField.text = textField.text + completion
         textField.cursorPosition = textField.text.length
@@ -47,6 +56,11 @@ RowLayout {
     signal moveDown()
     signal moveUp()
     signal tabPressed()
+    // Shift+Tab: into the header actions (the owner routes it).
+    signal backtabPressed()
+    // Ctrl+D and the menu key (or Shift+F10): the current result's actions.
+    signal favoriteKeyPressed()
+    signal menuKeyPressed()
     signal pageUp()
     signal pageDown()
     signal home()
@@ -74,9 +88,12 @@ RowLayout {
     PlasmaComponents.TextField {
         id: textField
         Layout.fillWidth: true
-        placeholderText: i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
+        placeholderText: searchBar.placeholder || i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * searchBar.fontScale
         background: Item {}
+        // Room for the clear button while it shows, so the text and the ghost
+        // completion stop before it (review 2026-12-13, F22-DS).
+        rightPadding: clearButton.visible ? clearButton.width + Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing
         color: Kirigami.Theme.textColor
         placeholderTextColor: searchBar._dimTextColor
 
@@ -88,6 +105,8 @@ RowLayout {
             if (!searchBar.acceptCompletion())
                 searchBar.tabPressed()
         }
+        Keys.onBacktabPressed: searchBar.backtabPressed()
+        Keys.onMenuPressed: searchBar.menuKeyPressed()
 
         // Width of the already-typed text, so the ghost suffix starts exactly
         // where the real text ends.
@@ -107,7 +126,7 @@ RowLayout {
             // text renderer snaps it differently each frame.
             x: Math.round(textField.leftPadding + typedMetrics.advanceWidth)
             width: Math.max(0, textField.width - textField.rightPadding - x)
-            visible: searchBar.completion.length > 0
+            visible: searchBar.completion.length > 0 && !searchBar._rightToLeft
                      && textField.cursorPosition === textField.text.length
             text: searchBar.completion
             font: textField.font
@@ -129,12 +148,28 @@ RowLayout {
                     event.accepted = true
                 return
             }
+            // Ctrl+D and Shift+F10: the current result's favourite toggle and
+            // context menu (the menu key itself is onMenuPressed).
+            if (event.key === Qt.Key_D && event.modifiers === Qt.ControlModifier) {
+                searchBar.favoriteKeyPressed()
+                event.accepted = true
+                return
+            }
+            if (event.key === Qt.Key_F10 && event.modifiers === Qt.ShiftModifier) {
+                searchBar.menuKeyPressed()
+                event.accepted = true
+                return
+            }
             if (event.modifiers & Qt.AltModifier) {
-                var num = event.key - Qt.Key_0
+                const num = event.key - Qt.Key_0
                 if (num >= 1 && num <= 9) {
                     searchBar.altNumberPressed(num)
                     event.accepted = true
-                } else if (event.key >= Qt.Key_A && event.key <= Qt.Key_Z) {
+                } else if (event.key > 0x40 && event.key < 0x01000000
+                           && String.fromCharCode(event.key) !== String.fromCharCode(event.key).toLowerCase()) {
+                    // A letter key of any cased script (Z8-GLM) - by its code,
+                    // as the text can be empty with Alt held; the bar decides
+                    // whether it is a mnemonic.
                     searchBar.altLetterPressed(event.key)
                     event.accepted = true
                 }
@@ -146,6 +181,7 @@ RowLayout {
         Accessible.searchEdit: true
 
         PlasmaComponents.ToolButton {
+            id: clearButton
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: textField.text.length > 0 && searchBar.clearButtonEnabled

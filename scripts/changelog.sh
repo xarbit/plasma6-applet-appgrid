@@ -30,6 +30,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# Optional: the tag about to be made (release.sh passes it). The current
+# branch's unreleased commits then render under that version instead of
+# [Unreleased] - the changelog is written before the tag exists.
+NEXT_TAG="${1:-}"
+
 ROOT=$(git rev-list --max-parents=0 HEAD | tail -1)
 
 # Range 1: everything reachable from the current branch — its own line plus
@@ -102,7 +107,7 @@ sections=$(
         # release passes must keep their shared-history commits, which carry the
         # same hashes that appear in the skip list.
         if [ "$range" = "$HEAD_RANGE" ]; then
-            git cliff --offline --strip all ${skip_args[@]+"${skip_args[@]}"} "$range"
+            git cliff --offline --strip all ${NEXT_TAG:+--tag "$NEXT_TAG"} ${skip_args[@]+"${skip_args[@]}"} "$range"
         else
             git cliff --offline --strip all "$range"
         fi

@@ -11,9 +11,9 @@ distro where you prefer a user-local install.
  Requirements
 ----------------------------------------------------------------
 
-  - Plasma 6.4 or newer
-  - KDE Frameworks 6.x (SONAME 6 for KF6 libs)
-  - Qt 6.6 or newer (SONAME 6 for Qt6 libs)
+  - Plasma 6.8 or newer; AppGrid 2.0 runs on Wayland sessions only
+  - KDE Frameworks 6.30 or newer (SONAME 6 for KF6 libs)
+  - Qt 6.11 or newer (SONAME 6 for Qt6 libs)
   - Python 3.11 or newer (uses stdlib `tomllib`)
   - The runtime libraries AppGrid links against:
         Qt 6:   libQt6Core libQt6Gui libQt6Quick libQt6Qml
@@ -22,34 +22,32 @@ distro where you prefer a user-local install.
                 libKF6I18n libKF6CoreAddons libKF6WindowSystem
                 libKF6Runner KirigamiPlatform
         Plasma: libPlasma libPlasmaActivities libPlasmaQuick
-                (all at SONAME 7 — current Plasma 6.4+)
+                (libPlasma/libPlasmaQuick at SONAME 8 — Plasma 6.8+)
         Other:  libLayerShellQtInterface (SONAME 6)
 
 If `plasmashell` is not on PATH, the installer refuses to
 proceed. If any of the libraries above are missing or have an
-older SONAME, install.sh detects it with `ldd` and prints the
+older SONAME, install.sh detects it with the system's dynamic loader and prints the
 exact install command for your distro before aborting.
 
 ----------------------------------------------------------------
  SONAME and distro compatibility
 ----------------------------------------------------------------
 
-KDE bumped the Plasma library SONAME from 6 to 7 around Plasma
-6.4. This tarball is built against SONAME 7, so it works on:
+Plasma 6.8 bumped libPlasma / libPlasmaQuick from SONAME 7 to
+8, and a plugin links exactly one of them. AppGrid 2.x is built
+against SONAME 8, so it works on any distro shipping Plasma 6.8
+or newer — e.g. Arch and Arch-based distros, KDE Linux and
+Fedora rawhide today; Fedora, openSUSE, the Fedora-based
+immutables and others as soon as they update to Plasma 6.8.
 
-  Arch / Manjaro / EndeavourOS / CachyOS / Garuda      ✓
-  KDE Linux                                            ✓
-  Fedora 42 and newer                                  ✓
-  Kinoite / Bazzite / Aurora (Fedora 42+ base)         ✓
-  openSUSE Tumbleweed                                  ✓
-  openSUSE Kalpa                                       ✓
-  SteamOS (Steam Deck Desktop Mode)                    ✓
-  Debian 13 / Ubuntu 24.10+ (if shipping Plasma 6.4+)  ✓
-  Older Debian/Ubuntu with Plasma 6.1–6.3              ✗
-
-Users on older Plasma should wait for their distro to update,
-or install AppGrid via their native package (Arch PKGBUILD,
-Fedora RPM, Debian DEB available on the GitHub release page).
+On Plasma 6.6.1 - 6.7 (SONAME 7; the bump came in the 6.6.1
+bugfix release), use the AppGrid 1.9.x universal package
+instead: it carries builds for SONAME 7 and 8. Plasma
+6.0 - 6.6.0 is SONAME 6, which no universal package covers; use your
+distro's native AppGrid package there. Check which one your
+system has with:
+    ls /usr/lib*/libPlasma.so.*
 
 ----------------------------------------------------------------
  Install
@@ -63,25 +61,35 @@ The installer will:
 
   1. Detect your distro from /etc/os-release.
   2. Verify SHA256SUMS over the payload.
-  3. Run `ldd` over the bundled .so files. If any library is
-     unresolved, it prints the per-distro install command and
-     exits without touching anything.
+  3. List what the bundled .so files and the launcher need with the
+     system's dynamic loader (`ld-linux… --list`; `ldd` only where no
+     loader is found - ldd may run an interpreter the file names).
+     If any library is unresolved, it prints the per-distro
+     install command and exits without touching anything.
   4. Show a summary (file count, target prefix) and ask to
      confirm. Pass `-y` to skip the prompt.
   5. Copy files/ into ~/.local/.
   6. Drop a small plasma-workspace env script at
      ~/.config/plasma-workspace/env/appgrid-user-local.sh
-     so Qt's plugin loader finds the .so under ~/.local/.
-  7. Refresh KDE's service cache (kbuildsycoca6).
-  8. Write a manifest at ~/.local/share/appgrid/MANIFEST.
+     so Qt's plugin loader finds the .so under ~/.local/ and
+     the session finds the `appgrid` launcher in ~/.local/bin
+     (not every distro puts that directory on PATH).
+  7. Put the launcher's autostart entry (it starts `appgrid
+     --daemon` at login, so the first open is instant) in
+     ~/.config/autostart/. If you turned it off in System
+     Settings > Autostart, an upgrade leaves it off.
+  8. Refresh KDE's service cache (kbuildsycoca6).
+  9. Write a manifest at ~/.local/share/appgrid/MANIFEST.
 
 After the FIRST install, log out and log back in. A plain
 plasmashell restart does NOT reload the session environment,
-so the env script's QT_PLUGIN_PATH update only takes effect on
-the next fresh session.
+so the env script's QT_PLUGIN_PATH and PATH updates only take
+effect on the next fresh session. The installer says so
+whenever the env script is new or changed (an upgrade from
+1.9.x, which did not set PATH, is one of those).
 
-After a subsequent upgrade or reinstall, no logout is needed —
-the session already has QT_PLUGIN_PATH set from the previous
+After any other upgrade or reinstall, no logout is needed —
+the session already has the environment from the previous
 install. Plasmashell still has to restart so it drops the old
 .so from memory and loads the new one. The installer offers
 to do this for you (default: no on interactive runs, since it
@@ -102,8 +110,10 @@ the prior manifest, detects the transition (upgrade / reinstall
 / downgrade), removes any files the previous version shipped
 that this version no longer ships, then writes the new payload.
 
-Your AppGrid settings live in ~/.config/plasmashell-appletsrc
-and are not touched by install or uninstall.
+Your AppGrid settings live in ~/.config/appgridrc (the launcher,
+and with it the Center widget) and ~/.config/plasma-org.kde.
+plasma.desktop-appletsrc (the Panel widget), and are not touched
+by install or uninstall.
 
 ----------------------------------------------------------------
  Uninstall
@@ -113,10 +123,11 @@ and are not touched by install or uninstall.
 
 Reads ~/.local/share/appgrid/MANIFEST and removes only the files
 listed there. Prunes empty AppGrid-specific directories. The
-plasma-workspace env script is removed too. Your plasmoid
-configuration in plasmashell-appletsrc is left alone — remove
-the AppGrid widget from your panel/desktop first if you want a
-fully clean state.
+plasma-workspace env script and the autostart entry are
+removed too. Your settings (~/.config/appgridrc, and the widget
+in plasma-org.kde.plasma.desktop-appletsrc) are left alone —
+remove the AppGrid widget from your panel/desktop first, and
+delete appgridrc, if you want a fully clean state.
 
 ----------------------------------------------------------------
  Flags
@@ -154,24 +165,27 @@ Quick reference:
       Did you log out and back in? The env script only takes
       effect on a fresh session. Check that
       ~/.config/plasma-workspace/env/appgrid-user-local.sh
-      exists and is executable, then start a new session.
+      exists (Plasma sources it; it need not be executable),
+      then start a new session.
 
   AppGrid was working, now broken after distro upgrade
       A library it linked against may have changed SONAME.
-      Re-run ./install.sh with the matching tarball, or
-      rebuild from source.
+      Re-run ./install.sh with the tarball matching your
+      Plasma (2.x for 6.8+, 1.9.x for 6.6.1 - 6.7), or rebuild
+      from source.
 
   "cannot open shared object file: libPlasma.so.X"
-      Your distro ships an older (X=6) or newer SONAME than
-      the tarball expects (currently 7). Check yours with:
+      Your distro ships an older SONAME than the tarball
+      expects (8, Plasma 6.8+). Check yours with:
           ls /usr/lib*/libPlasma.so.*
-      If you only see libPlasma.so.6, your Plasma is < 6.4
-      and not yet supported by this universal package. Use
-      your distro's native AppGrid package instead.
+      With libPlasma.so.7 (Plasma 6.6.1 - 6.7), use the AppGrid
+      1.9.x universal package. With libPlasma.so.6, your
+      Plasma is 6.6.0 or older and not covered by any universal
+      package; use your distro's native AppGrid package.
 
   Update indicator never updates / always shows
       Cache lives at
-          ~/.cache/plasmashell/dev.xarbit.appgrid.update-checker.json
+          ~/.cache/appgrid/update-checker.json
       Delete it to force a fresh check on next plasmashell
       restart. The setting must be enabled in AppGrid's
       config ("Check the AppGrid website for new releases").
@@ -180,11 +194,20 @@ Quick reference:
  What lands where
 ----------------------------------------------------------------
 
+  ~/.local/bin/appgrid                   (the launcher daemon)
   ~/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
   ~/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
+  ~/.local/share/applications/dev.xarbit.appgrid.desktop
+  ~/.local/share/kglobalaccel/dev.xarbit.appgrid.launcher.desktop
+                                         (global shortcut)
   ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.svg
   ~/.local/share/locale/*/LC_MESSAGES/dev.xarbit.appgrid.mo
+  ~/.local/share/metainfo/dev.xarbit.appgrid.metainfo.xml
+  ~/.local/share/qlogging-categories6/appgrid.categories
   ~/.local/share/appgrid/MANIFEST        (installer bookkeeping)
+  ~/.local/share/appgrid/dev.xarbit.appgrid.autostart.desktop
+                                         (source of the entry below)
+  ~/.config/autostart/dev.xarbit.appgrid.autostart.desktop
   ~/.config/plasma-workspace/env/appgrid-user-local.sh
 
 Everything else under ~/.local/ is left untouched.
