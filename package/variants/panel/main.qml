@@ -43,9 +43,6 @@ PlasmoidItem {
     // "Pin to Task Manager" runs in-process via Kicker (needs this applet/corona).
     TaskManagerPinner { applet: appgrid; source: Plasmoid }
 
-    // The panel button's icon + label, shown and edited in the daemon's
-    // settings window, as for the center variant (#191).
-    ButtonAppearanceSync { applet: Plasmoid; configuration: Plasmoid.configuration }
 
     Component.onCompleted: {
         // One-shot: hand this applet's 1.9 settings and launch lists to the

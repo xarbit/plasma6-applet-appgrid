@@ -32,9 +32,6 @@ PlasmoidItem {
 
     Plasmoid.icon: cfg.useCustomButtonImage ? cfg.customButtonImage : cfg.icon
 
-    // The panel button's icon + label, shown and edited in the daemon's
-    // settings window (#191).
-    ButtonAppearanceSync { applet: Plasmoid; configuration: Plasmoid.configuration }
 
     Component.onCompleted: {
         // One-shot: hand the user's existing settings to the daemon's appgridrc.

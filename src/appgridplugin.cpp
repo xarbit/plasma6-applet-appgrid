@@ -17,6 +17,7 @@
 
 #include <KConfig>
 #include <KConfigGroup>
+#include <KConfigLoader>
 #include <QAction>
 #include <QKeySequence>
 #include <QQuickWindow>
@@ -65,16 +66,53 @@ AppGridPlugin::~AppGridPlugin()
     }
 }
 
-void AppGridPlugin::updateButtonAppearanceCache(const QVariantMap &values)
-{
-    // Stored on the plugin (not the helper), so a QML push before the helper is
-    // created in the deferred init still lands and the daemon reads live values.
-    m_widgetSettings = values;
-}
-
 QVariantMap AppGridPlugin::buttonAppearance() const
 {
-    return m_widgetSettings;
+    // Read where QML's Plasmoid.configuration keeps it: the applet's schema.
+    QVariantMap appearance;
+    const KConfigLoader *scheme = configScheme();
+    if (!scheme) {
+        return appearance;
+    }
+    for (const QString &key : AppGridFiles::buttonKeys()) {
+        if (const KConfigSkeletonItem *item = scheme->findItemByName(key)) {
+            const QVariant value = item->property();
+            // A url has no D-Bus type: a raw QUrl breaks the a{sv} map.
+            appearance.insert(key, value.userType() == QMetaType::QUrl ? QVariant(value.toUrl().toString()) : value);
+        }
+    }
+    return appearance;
+}
+
+void AppGridPlugin::applyWidgetSettings(const QVariantMap &values)
+{
+    // Both halves here, in one place (review 2026-12-14, E6-DS: the button
+    // was applied in QML, the shortcut in C++). The map is accepted already
+    // (AppGridFiles::acceptedWidgetSettings).
+    KConfigLoader *scheme = configScheme();
+    bool buttonChanged = false;
+    for (const QString &key : AppGridFiles::buttonKeys()) {
+        const auto value = values.constFind(key);
+        KConfigSkeletonItem *item = scheme ? scheme->findItemByName(key) : nullptr;
+        if (value == values.cend() || !item) {
+            continue;
+        }
+        const QVariant next = item->property().userType() == QMetaType::QUrl ? QVariant(QUrl(value->toString())) : *value;
+        if (item->property() != next) {
+            item->setProperty(next);
+            buttonChanged = true;
+        }
+    }
+    // Saving emits configChanged, which Plasmoid.configuration reloads on:
+    // the button follows at once.
+    if (buttonChanged) {
+        scheme->save();
+    }
+    // The shortcut is the applet's own, not a config key.
+    const auto shortcut = values.constFind(AppGridFiles::shortcutKey());
+    if (shortcut != values.cend()) {
+        setGlobalShortcut(QKeySequence::fromString(shortcut->toString(), QKeySequence::PortableText));
+    }
 }
 
 void AppGridPlugin::registerPlasmoidService()
@@ -87,14 +125,7 @@ void AppGridPlugin::registerPlasmoidService()
             Q_EMIT addToTaskManagerRequested(desktopFile);
         }
     });
-    connect(m_plasmoidService, &AppGridPlasmoidService::setWidgetSettingsRequested, this, &AppGridPlugin::setWidgetSettingsRequested);
-    // The shortcut is the applet's own, not a config key the QML writes.
-    connect(m_plasmoidService, &AppGridPlasmoidService::setWidgetSettingsRequested, this, [this](const QVariantMap &values) {
-        const auto shortcut = values.constFind(AppGridFiles::shortcutKey());
-        if (shortcut != values.cend()) {
-            setGlobalShortcut(QKeySequence::fromString(shortcut->toString(), QKeySequence::PortableText));
-        }
-    });
+    connect(m_plasmoidService, &AppGridPlasmoidService::setWidgetSettingsRequested, this, &AppGridPlugin::applyWidgetSettings);
 
     new PlasmoidAdaptor(m_plasmoidService);
     // Its own path addresses THIS plasmoid's button (#191); the shared path and

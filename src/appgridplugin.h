@@ -88,19 +88,15 @@ public:
      *  shared files are what counts; the applet config is no longer read. */
     Q_INVOKABLE void migrateConfigToStandalone();
 
-    /** Push the current panel-button appearance (icon/customButtonImage/
-     *  useCustomButtonImage/menuLabel) into the D-Bus helper so the daemon's
-     *  settings window reads live values. Called by the center variant QML on
-     *  config change. No-op without the helper (panel variant). */
-    Q_INVOKABLE void updateButtonAppearanceCache(const QVariantMap &values);
-    /** The cached panel-button appearance, read by the D-Bus helper. Held here
-     *  (not the helper) so the QML push lands even before the helper exists. */
+    /** The panel button (icon, customButtonImage, useCustomButtonImage,
+     *  menuLabel) as the applet's config holds it, for the daemon's settings
+     *  window (over D-Bus). */
     [[nodiscard]] QVariantMap buttonAppearance() const;
+    /** Apply what the daemon's settings window changed: the button, into the
+     *  applet's config (Plasmoid.configuration follows), and the shortcut. */
+    void applyWidgetSettings(const QVariantMap &values);
 
 Q_SIGNALS:
-    /** The daemon's settings window asked to change the panel button's
-     *  appearance; the center variant QML writes it into Plasmoid.configuration. */
-    void setWidgetSettingsRequested(const QVariantMap &values);
 
     /** Pin @p desktopFile to the Task Manager, which needs this live applet's
      *  corona: requested by the daemon over D-Bus, or by the panel variant's own
@@ -119,7 +115,6 @@ private:
     AppGridController *m_controller = nullptr; // see controller()
     SharedSettings *m_sharedSettings = nullptr; // see launcherConfig()
     AppGridPlasmoidService *m_plasmoidService = nullptr;
-    QVariantMap m_widgetSettings;
     // Reaches the standalone daemon (center variant).
     StandaloneClient m_standalone;
 };
