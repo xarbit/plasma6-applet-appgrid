@@ -6,12 +6,22 @@
     Opens near the panel icon, like Kickoff.
 */
 
+// Its two Components (the compact and the full representation) live only in
+// this file's context and reach `appgrid` from it.
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import org.kde.plasma.plasmoid
 
 import "controllers"
 import "widgets"
 import "views" as Views
+
+// This file talks to the applet's own C++ type (AppGridPlugin: controller,
+// launcherConfig, systemInfo, ...) and its config map, whose keys exist only
+// at run time: qmllint sees Plasma::Applet and an empty map, so it cannot
+// check members here. The rest of the package is checked.
+// qmllint disable missing-property
 
 PlasmoidItem {
     id: appgrid

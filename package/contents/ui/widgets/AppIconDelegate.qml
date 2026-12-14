@@ -14,7 +14,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-import "../controllers"
 import "../js/constants.js" as Const
 import "../js/fileurl.js" as FileUrl
 import "../js/richtext.js" as RichText

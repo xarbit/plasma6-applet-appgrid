@@ -31,7 +31,8 @@ KCM.SimpleKCM {
             Layout.alignment: Qt.AlignHCenter
             text: i18ndc("dev.xarbit.appgrid", "@action:button open the standalone launcher settings window", "Open AppGrid Settings…")
             icon.name: "configure"
-            onClicked: Plasmoid.configureStandaloneWindow()
+            // AppGridPlugin's method; qmllint sees only Plasma::Applet.
+            onClicked: Plasmoid.configureStandaloneWindow() // qmllint disable missing-property
         }
     }
 }

@@ -35,7 +35,8 @@ PlasmoidItem {
 
     Component.onCompleted: {
         // One-shot: hand the user's existing settings to the daemon's appgridrc.
-        Plasmoid.migrateConfigToStandalone()
+        // AppGridPlugin's method; qmllint sees only Plasma::Applet.
+        Plasmoid.migrateConfigToStandalone() // qmllint disable missing-property
     }
 
     Component {
@@ -45,13 +46,15 @@ PlasmoidItem {
             title: Plasmoid.title
             configuration: Plasmoid.configuration
             preloadOnHover: true
-            onActivated: Plasmoid.toggleStandaloneWindow()
+            // AppGridPlugin's method; qmllint sees only Plasma::Applet.
+            onActivated: Plasmoid.toggleStandaloneWindow() // qmllint disable missing-property
         }
     }
 
     Connections {
         target: Plasmoid
-        function onActivated() { Plasmoid.toggleStandaloneWindow() }
+        // AppGridPlugin's method; qmllint sees only Plasma::Applet.
+        function onActivated() { Plasmoid.toggleStandaloneWindow() } // qmllint disable missing-property
     }
 
     // Runs the daemon's "Pin to Task Manager" in this applet's process (it has the

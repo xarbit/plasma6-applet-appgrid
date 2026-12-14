@@ -105,8 +105,8 @@ ColumnLayout {
             // Taken along by a swipe back, fading and shrinking a little.
             transform: [
                 Scale {
-                    origin.x: width / 2
-                    origin.y: height / 2
+                    origin.x: appGrid.width / 2
+                    origin.y: appGrid.height / 2
                     xScale: 1 - 0.08 * folderSwipe.progress
                     yScale: xScale
                 },

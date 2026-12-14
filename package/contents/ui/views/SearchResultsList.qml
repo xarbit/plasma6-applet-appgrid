@@ -149,6 +149,9 @@ ListView {
     // pair returns to the previous viewport.
     // The current result's two row actions, for the keyboard (review
     // 2026-12-13, F1-04: the star and the menu button were pointer-only).
+    // The delegate is an inline component with no type name to cast to:
+    // its members are read untyped.
+    // qmllint disable missing-property
     function toggleCurrentFavorite() {
         const row = currentItem
         if (row && row.favoritable && favoritesManager)
@@ -163,6 +166,7 @@ ListView {
         else
             runnerContextMenuRequested(row.model.index)
     }
+    // qmllint enable missing-property
 
     function pageDown() {
         if (count === 0) return

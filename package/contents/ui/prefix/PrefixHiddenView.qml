@@ -124,8 +124,8 @@ ColumnLayout {
             }
             Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, hiddenView.searchField)
             function _unhideCurrent() {
-                if (currentItem)
-                    hiddenApps.unhide(currentItem.storageId)
+                if (currentIndex >= 0)
+                    hiddenApps.unhide(hiddenApps.storageIdAt(currentIndex))
             }
 
             delegate: PlasmaComponents.ItemDelegate {

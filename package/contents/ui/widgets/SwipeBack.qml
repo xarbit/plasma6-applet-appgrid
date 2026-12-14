@@ -27,7 +27,8 @@ Item {
     // There is a level to go back to.
     property bool active: false
     // A right-to-left layout: "back" is the other way.
-    property bool mirrored: Qt.application.layoutDirection === Qt.RightToLeft
+    // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
+    property bool mirrored: Qt.application.layoutDirection === Qt.RightToLeft // qmllint disable missing-property
 
     // How far the content has followed, in pixels, toward "back" - or,
     // after going back, from where the level above comes in.

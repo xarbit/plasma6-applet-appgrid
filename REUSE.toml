@@ -44,6 +44,7 @@ path = [
     ".gitignore",
     ".clang-tidy",
     ".qmllint.ini",
+    "tests/qml/.qmllint.ini",
     ".github/workflows/*.yml",
     ".github/ISSUE_TEMPLATE/*.yml",
     "packaging/extras/*.path",

@@ -36,6 +36,9 @@ Item {
         id: sessionLoader
         source: Qt.resolvedUrl("../controllers/SessionActions.qml")
     }
+    // Untyped on purpose: naming SessionActions would load the sessions
+    // module with this page, which the Loader keeps apart.
+    // qmllint disable missing-property
     readonly property var actionAvailability: {
         const sa = sessionLoader.status === Loader.Ready ? sessionLoader.item : null
         return sa ? ({
@@ -48,6 +51,7 @@ Item {
             "switchuser": sa.canSwitchUser
         }) : ({})
     }
+    // qmllint enable missing-property
 
     // Centered, capped-width column; content inside it stays left-aligned. The
     // header-action rows are denser than a plain settings form (name + three

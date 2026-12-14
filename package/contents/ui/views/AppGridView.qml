@@ -272,7 +272,8 @@ GridView {
     function toggleFavoritesForSelectionOrCurrent() {
         if (!favoritesManager) return
         const sids = selection.selectionCount > 0 ? selection.sidList()
-                                                  : [selection.sidAt(selection.virtualIndex)]
+                                                  // sidAt is SelectionState's function property; qmllint does not see it.
+                                                  : [selection.sidAt(selection.virtualIndex)] // qmllint disable missing-property
         const entries = sids.map(s => ({ sid: s, isFavorite: favoritesManager.isFavorite(s) }))
         const plan = FavoriteToggle.plan(entries)
         for (const s of plan.add)
@@ -423,8 +424,8 @@ GridView {
         // The menu key or Shift+F10: the current cell's context menu, as a
         // right-click opens it (review 2026-12-13, F26-DS).
         if ((event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && event.modifiers === Qt.ShiftModifier))
-                && currentIndex >= 0 && recentIndex < 0 && currentItem && currentItem.openContextMenu) {
-            currentItem.openContextMenu()
+                && currentIndex >= 0 && recentIndex < 0 && currentItem instanceof AppGridCell) {
+            (currentItem as AppGridCell).openContextMenu()
             event.accepted = true
             return
         }

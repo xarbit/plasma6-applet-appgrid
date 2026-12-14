@@ -604,7 +604,8 @@ Item {
                 event.accepted = true
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
             // Reading order: mirrored right to left (F24-GLM).
-            const forward = (event.key === Qt.Key_Right) !== (Qt.application.layoutDirection === Qt.RightToLeft)
+            // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
+            const forward = (event.key === Qt.Key_Right) !== (Qt.application.layoutDirection === Qt.RightToLeft) // qmllint disable missing-property
             navigateCategory(forward ? 1 : -1)
             event.accepted = true
         }

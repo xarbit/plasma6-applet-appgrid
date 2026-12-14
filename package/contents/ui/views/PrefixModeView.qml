@@ -37,18 +37,19 @@ Item {
     // is built only for its prefix (f19b6b0 left this on a removed id, and
     // Enter opened nothing).
     function activateFileCurrent() {
-        if (fileLoader.item)
-            fileLoader.item.activateCurrent()
+        const browser = fileLoader.item as Prefix.PrefixFileBrowser
+        if (browser)
+            browser.activateCurrent()
     }
     // Down (or Enter) from the search field into the shown mode's content:
     // the file list, the hidden-apps list, the info page's copy button, the
     // help page (review 2026-12-13, F1-05). False when the mode has none.
     function focusContent() {
         switch (prefixView.mode) {
-        case PrefixModes.FILES: if (fileLoader.item) fileLoader.item.focusList(); return true
-        case PrefixModes.HIDDEN: if (hiddenLoader.item) hiddenLoader.item.focusList(); return true
-        case PrefixModes.INFO: if (infoLoader.item) infoLoader.item.focusFirst(); return true
-        case PrefixModes.HELP: if (helpLoader.item) helpLoader.item.forceActiveFocus(); return true
+        case PrefixModes.FILES: (fileLoader.item as Prefix.PrefixFileBrowser)?.focusList(); return true
+        case PrefixModes.HIDDEN: (hiddenLoader.item as Prefix.PrefixHiddenView)?.focusList(); return true
+        case PrefixModes.INFO: (infoLoader.item as Prefix.PrefixInfoView)?.focusFirst(); return true
+        case PrefixModes.HELP: (helpLoader.item as Prefix.PrefixHelpView)?.forceActiveFocus(); return true
         }
         return false
     }
