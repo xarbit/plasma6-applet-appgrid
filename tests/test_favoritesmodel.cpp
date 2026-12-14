@@ -24,6 +24,7 @@
 #include <QDir>
 #include <QFile>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QTest>
 
 namespace KAStats = KActivities::Stats;
@@ -100,6 +101,25 @@ private Q_SLOTS:
         KActivities::Consumer consumer;
         QTRY_COMPARE_WITH_TIMEOUT(consumer.serviceStatus(), KActivities::Consumer::Running, 15000);
         QTRY_VERIFY(!consumer.currentActivity().isEmpty());
+    }
+
+    // A document favourite's stored form comes from its path alone: no stat,
+    // no realpath on the GUI thread (a dead mount froze plasmashell). A
+    // symlink is kept as it is - resolving it is what touched the file
+    // (review 2026-12-14, C1-DS).
+    void aDocumentKeyNeverTouchesTheFile()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString target = dir.filePath(QStringLiteral("real.txt"));
+        QFile file(target);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        const QString link = dir.filePath(QStringLiteral("link.txt"));
+        QVERIFY(QFile::link(target, link));
+        QCOMPARE(AppGridFavoritesModel::storeId(link), link);
+        QCOMPARE(AppGridFavoritesModel::storeId(dir.path() + QStringLiteral("/sub/../link.txt")), link);
+        QCOMPARE(AppGridFavoritesModel::storeId(QStringLiteral("/no/such/dir/a.pdf")), QStringLiteral("/no/such/dir/a.pdf"));
     }
 
     void init()

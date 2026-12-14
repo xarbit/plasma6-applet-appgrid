@@ -109,6 +109,11 @@ public:
     [[nodiscard]] QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
 
+    /** The stored form of @p id: action ids verbatim, plain apps by their
+     *  menu id, a local document by its cleaned absolute path. Never touches
+     *  the file: it runs on the GUI thread, per row and per delegate. */
+    [[nodiscard]] static QString storeId(const QString &id);
+
 Q_SIGNALS:
     void countChanged();
     void enabledChanged();
@@ -120,8 +125,6 @@ protected:
 private:
     [[nodiscard]] QString resourceAt(const QModelIndex &index) const;
     [[nodiscard]] QString resourceForSourceRow(int sourceRow, const QModelIndex &sourceParent) const;
-    // Stored form of @p id: action ids verbatim, plain apps canonicalised.
-    [[nodiscard]] QString storeId(const QString &id) const;
     // Every stored form of the favourite @p id (see FavoriteId::variantsOf),
     // across all source rows, including the ones filtered out of view.
     [[nodiscard]] QStringList storedVariants(const QString &id) const;

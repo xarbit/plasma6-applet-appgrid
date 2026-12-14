@@ -21,7 +21,7 @@
 #include <PlasmaActivities/Stats/ResultWatcher>
 #include <PlasmaActivities/Stats/Terms>
 
-#include <QFileInfo>
+#include <QDir>
 #include <QTimer>
 
 #include <algorithm>
@@ -232,16 +232,19 @@ QString AppGridFavoritesModel::resourceAt(const QModelIndex &index) const
     return QSortFilterProxyModel::data(index, KAStats::ResultModel::ResourceRole).toString();
 }
 
-QString AppGridFavoritesModel::storeId(const QString &id) const
+QString AppGridFavoritesModel::storeId(const QString &id)
 {
     if (FavoriteId::isDocument(id)) {
         const QUrl url = urlForId(id);
-        // KActivities stores a local file as a bare canonical path (not a file://
-        // URL), so key on that — otherwise isFavorite/removeFavorite never match
-        // the stored row. Canonicalising also dedupes two paths to the same file.
+        // KActivities stores a local file as a bare path (not a file:// URL),
+        // so key on that - otherwise isFavorite/removeFavorite never match the
+        // stored row. Cleaned, not canonicalised: resolving it stat()ed the
+        // file on the GUI thread, per row and per delegate, and a document on
+        // a dead mount froze the launcher - in the Panel widget, plasmashell
+        // (review 2026-12-14, C1-DS). Two paths to one file through a symlink
+        // are two favourites now.
         if (url.isLocalFile()) {
-            const QFileInfo file(url.toLocalFile());
-            return file.exists() ? file.canonicalFilePath() : url.toLocalFile();
+            return QDir::cleanPath(url.toLocalFile());
         }
         return url.toString();
     }
@@ -303,7 +306,7 @@ QStringList AppGridFavoritesModel::storedVariants(const QString &id) const
             stored.append(resourceForSourceRow(row, {}));
         }
     }
-    return FavoriteId::variantsOf(stored, id, [this](const QString &entry) {
+    return FavoriteId::variantsOf(stored, id, [](const QString &entry) {
         return storeId(entry);
     });
 }
