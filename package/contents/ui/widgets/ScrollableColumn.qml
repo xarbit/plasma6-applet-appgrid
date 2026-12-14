@@ -12,7 +12,6 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
-import "../controllers"
 import "../js/constants.js" as Const
 import "../js/gridnav.js" as GridNav
 
