@@ -80,6 +80,19 @@ private Q_SLOTS:
         // state these tests check was never written (CI, 2026-12-14).
         const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
         QVERIFY(QDir().mkpath(applications));
+        // And a menu that lists them: the app list is the menu's, and a CI
+        // container has no applications.menu either - Plasma's is
+        // plasma-applications.menu, found through XDG_MENU_PREFIX, which no
+        // session sets there. Both names, so the prefix does not matter.
+        const QString menus = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/menus");
+        QVERIFY(QDir().mkpath(menus));
+        for (const char *name : {"applications.menu", "plasma-applications.menu"}) {
+            QFile menu(menus + QLatin1Char('/') + QLatin1String(name));
+            QVERIFY(menu.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            menu.write(
+                "<!DOCTYPE Menu PUBLIC \"-//freedesktop//DTD Menu 1.0//EN\" \"http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd\">\n"
+                "<Menu><Name>Applications</Name><DefaultAppDirs/><DefaultDirectoryDirs/><Include><All/></Include></Menu>\n");
+        }
         for (const char *id : {"upgrade-a.desktop", "upgrade-b.desktop"}) {
             QFile file(applications + QLatin1Char('/') + QLatin1String(id));
             QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
