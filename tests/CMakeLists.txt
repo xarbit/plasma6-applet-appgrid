@@ -170,10 +170,21 @@ endif()
 # from a static initializer (the second registration aborts plasmashell).
 find_program(NM_EXECUTABLE nm)
 if(NM_EXECUTABLE AND TARGET dev.xarbit.appgrid AND TARGET dev.xarbit.appgrid.panel)
+    # The shared core too: since it is a library of its own, a registration
+    # in it would no longer show in the applets.
     add_test(NAME applets_register_no_static_qml_module
-        COMMAND sh -c "! ${NM_EXECUTABLE} -CD \"$1\" \"$2\" | grep -q QQmlModuleRegistration" sh
-                $<TARGET_FILE:dev.xarbit.appgrid> $<TARGET_FILE:dev.xarbit.appgrid.panel>)
+        COMMAND sh -c "! ${NM_EXECUTABLE} -CD \"$1\" \"$2\" \"$3\" | grep -q QQmlModuleRegistration" sh
+                $<TARGET_FILE:dev.xarbit.appgrid> $<TARGET_FILE:dev.xarbit.appgrid.panel> $<TARGET_FILE:appgrid_core>)
 endif()
+
+# X-Plasma-API-Minimum-Version is the plasmoid API (6.0 for all of Plasma 6),
+# not the Plasma release: Plasma's widget explorer greys out an applet asking
+# for a newer API ("Unsupported Widget"). The Plasma 6.8 floor lives in the
+# build, the packages and the AppStream <requires>.
+add_test(NAME applets_declare_the_plasma6_api
+    COMMAND ${CMAKE_COMMAND}
+        -DFILES=${CMAKE_SOURCE_DIR}/metadata.json.in|${CMAKE_SOURCE_DIR}/metadata-panel.json.in
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/check_plasma_api.cmake)
 
 # --- Universal installer (packaging/universal, Python) ---
 find_package(Python3 3.11 COMPONENTS Interpreter)
