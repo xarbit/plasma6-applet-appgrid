@@ -41,15 +41,21 @@ KSharedConfig::Ptr openState()
     const QString old = QStandardPaths::locate(QStandardPaths::GenericConfigLocation, name);
     if (!old.isEmpty()) {
         KConfigGroup to = state->group(kGroup);
-        if (!to.hasKey(kInstalledKey)) {
+        bool moved = to.hasKey(kInstalledKey);
+        if (!moved) {
             const KConfig from(old, KConfig::SimpleConfig);
             const QMap<QString, QString> entries = from.group(kGroup).entryMap();
             for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
                 to.writeEntry(it.key(), it.value());
             }
-            ConfigSync::now(*state);
+            moved = ConfigSync::now(*state);
         }
-        QFile::remove(old);
+        // Only once the state file holds the baseline: deleted before a
+        // failed write, it was gone, and apps installed meanwhile never
+        // flagged (review 2026-12-14 second round, Z4-DS).
+        if (moved) {
+            QFile::remove(old);
+        }
     }
     return state;
 }

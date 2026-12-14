@@ -15,6 +15,8 @@
 #include <QStandardPaths>
 #include <QTest>
 
+#include <unistd.h>
+
 #include <KConfigGroup>
 #include <KSharedConfig>
 
@@ -36,6 +38,7 @@ private Q_SLOTS:
     void unchangedRefreshDoesNotReemit();
     void launchedAppIsNoLongerNew();
     void baselineMovesToTheStateFile();
+    void anUnwrittenMoveKeepsTheOldBaseline();
     void legacyFirstSeenListBecomesTheGroup();
     void twoTrackersKeepEachOthersNewApps();
 
@@ -200,6 +203,36 @@ void TestNewAppsTracker::baselineMovesToTheStateFile()
     const KConfig state(stateDir + QLatin1Char('/') + name, KConfig::SimpleConfig);
     QCOMPARE(state.group(QStringLiteral("NewApps")).readEntry("installedApps", QStringList()).size(), 3);
     QFile::remove(stateDir + QLatin1Char('/') + name);
+}
+
+// Review 2026-12-14 (second round), Z4-DS: the old file goes only once the
+// state file holds its baseline. Moved into a state file that cannot be
+// written, the old one stays for the next start.
+void TestNewAppsTracker::anUnwrittenMoveKeepsTheOldBaseline()
+{
+    if (::geteuid() == 0) {
+        QSKIP("root writes into a read-only directory");
+    }
+    const QString name = QStringLiteral("appgridstaterc");
+    const QString configDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    const QString stateDir = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
+    QVERIFY(QDir().mkpath(configDir) && QDir().mkpath(stateDir));
+    QFile::remove(stateDir + QLatin1Char('/') + name);
+    KSharedConfig::openStateConfig(name)->reparseConfiguration();
+    const QString oldPath = configDir + QLatin1Char('/') + name;
+    {
+        KConfig old(oldPath, KConfig::SimpleConfig);
+        old.group(QStringLiteral("NewApps")).writeEntry("installedApps", QStringList{QStringLiteral("a")});
+        QVERIFY(ConfigSync::now(old));
+    }
+    QVERIFY(QFile::setPermissions(stateDir, QFile::ReadOwner | QFile::ExeOwner));
+    {
+        NewAppsTracker tracker(nullptr);
+    }
+    QFile::setPermissions(stateDir, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+    QVERIFY2(QFile::exists(oldPath), "the old baseline was deleted, the new one never written");
+    QFile::remove(oldPath);
+    KSharedConfig::openStateConfig(name)->reparseConfiguration();
 }
 
 // The dates of a 2.0 pre-release - one "id=date" list - still count, and the
