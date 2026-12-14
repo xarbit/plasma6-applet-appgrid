@@ -124,6 +124,13 @@ void TestAppFilterModel::readsAndChangesTheGivenStore()
     filter.recordRecentLaunch(QStringLiteral("b"));
     QCOMPARE(store.recentApps(), QStringList{QStringLiteral("b")});
     QCOMPARE(store.book().launchCount(QStringLiteral("b")), 1);
+
+    // A launch during a search changes the counts and the recents: one
+    // re-sort, not one per change (review 2026-12-14, B6-GLM).
+    filter.setSearchText(QStringLiteral("a"));
+    QSignalSpy passes(&filter, &QAbstractItemModel::layoutAboutToBeChanged);
+    store.recordLaunch(QStringLiteral("a"));
+    QCOMPARE(passes.count(), 1);
 }
 
 void TestAppFilterModel::init()

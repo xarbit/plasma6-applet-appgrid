@@ -161,6 +161,7 @@ void LaunchStateStore::setRecentApps(const QStringList &list)
     }
     scheduleSave();
     Q_EMIT recentAppsChanged();
+    Q_EMIT usageChanged(true, false);
 }
 
 void LaunchStateStore::setLaunchCounts(const QVariantMap &counts)
@@ -170,6 +171,7 @@ void LaunchStateStore::setLaunchCounts(const QVariantMap &counts)
     }
     scheduleSave();
     Q_EMIT launchCountsChanged();
+    Q_EMIT usageChanged(false, true);
 }
 
 void LaunchStateStore::hide(const QString &storageId)
@@ -202,6 +204,7 @@ void LaunchStateStore::recordLaunch(const QString &key)
     scheduleSave();
     Q_EMIT launchCountsChanged();
     Q_EMIT recentAppsChanged();
+    Q_EMIT usageChanged(true, true);
 }
 
 void LaunchStateStore::setFavoriteArrangement(const FavoritesFolderLogic::Layout &arrangement)
@@ -471,11 +474,16 @@ void LaunchStateStore::reloadFromExternalChange()
     if (m_book.hidden() != hidden) {
         Q_EMIT hiddenAppsChanged();
     }
-    if (m_book.recent() != recent) {
+    const bool recentsChanged = m_book.recent() != recent;
+    const bool countsChanged = m_book.launchCounts() != counts;
+    if (recentsChanged) {
         Q_EMIT recentAppsChanged();
     }
-    if (m_book.launchCounts() != counts) {
+    if (countsChanged) {
         Q_EMIT launchCountsChanged();
+    }
+    if (recentsChanged || countsChanged) {
+        Q_EMIT usageChanged(recentsChanged, countsChanged);
     }
     if (m_arrangement != arrangement) {
         Q_EMIT favoriteArrangementChanged();

@@ -115,6 +115,12 @@ Q_SIGNALS:
     void hiddenAppsChanged();
     void recentAppsChanged();
     void launchCountsChanged();
+    // The recents and/or the launch counts changed, once per event: a launch
+    // changes both, a save from another process either or both. What the
+    // views react to - recentAppsChanged and launchCountsChanged stay the
+    // properties' notifiers - so one event is one re-filter, not two (review
+    // 2026-12-14, B6-GLM).
+    void usageChanged(bool recents, bool counts);
     // The stored arrangement changed: loaded for another activity, or saved by
     // another launcher (not for setFavoriteArrangement() itself).
     void favoriteArrangementChanged();

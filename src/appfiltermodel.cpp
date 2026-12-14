@@ -93,19 +93,24 @@ void AppFilterModel::setLaunchState(LaunchStateStore *state)
         refilter();
         Q_EMIT hiddenAppsChanged();
     });
-    connect(state, &LaunchStateStore::recentAppsChanged, this, [this]() {
-        // Recents leave the All grid (see filterAcceptsRow).
-        invalidate();
-        Q_EMIT recentAppsChanged();
-    });
-    connect(state, &LaunchStateStore::launchCountsChanged, this, [this]() {
-        m_ranking.invalidate(); // cached launchCount changed
-        // Launch counts order the Most Used grid and break ties in search
-        // results; re-sort now rather than on the next keystroke.
-        if (m_sortMode == MostUsed || !m_query.isEmpty()) {
+    // One pass per event: a launch changes the counts and the recents, and
+    // each re-filtered and re-sorted every row on its own (review
+    // 2026-12-14, B6-GLM).
+    connect(state, &LaunchStateStore::usageChanged, this, [this](bool recents, bool counts) {
+        if (counts) {
+            m_ranking.invalidate(); // cached launchCount changed
+        }
+        // Recents leave the All grid (see filterAcceptsRow); launch counts
+        // order the Most Used grid and break ties in search results.
+        if (recents || (counts && (m_sortMode == MostUsed || !m_query.isEmpty()))) {
             invalidate();
         }
-        Q_EMIT launchCountsChanged();
+        if (counts) {
+            Q_EMIT launchCountsChanged();
+        }
+        if (recents) {
+            Q_EMIT recentAppsChanged();
+        }
     });
     m_ranking.invalidate();
     invalidate();

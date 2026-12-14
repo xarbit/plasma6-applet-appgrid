@@ -23,7 +23,11 @@ void RecentAppsModel::setLaunchState(LaunchStateStore *state)
     }
     m_state = state;
     if (m_state) {
-        connect(m_state, &LaunchStateStore::recentAppsChanged, this, &RecentAppsModel::refresh);
+        connect(m_state, &LaunchStateStore::usageChanged, this, [this](bool recents) {
+            if (recents) {
+                refresh();
+            }
+        });
         connect(m_state, &LaunchStateStore::hiddenAppsChanged, this, &RecentAppsModel::refresh);
     }
     refresh();
