@@ -4,6 +4,7 @@
 */
 
 #include "appgridcontroller.h"
+#include "appgridconfig.h"
 #include "appgridfiles.h"
 #include "configsync.h"
 
@@ -236,6 +237,35 @@ UpdateChecker *AppGridController::updateChecker() const
     return m_updateChecker;
 }
 #endif
+
+void AppGridController::setConfig(AppGridConfig *config)
+{
+    if (m_config) {
+        disconnect(m_config, nullptr, this, nullptr);
+    }
+    m_config = config;
+    if (!config) {
+        return;
+    }
+    const auto apply = [this]() {
+#ifdef APPGRID_UNIVERSAL_BUILD
+        // Built only when wanted: an off checker need not exist.
+        if (m_config->checkForUpdates() || m_updateChecker) {
+            updateChecker()->setEnabled(m_config->checkForUpdates());
+        }
+#endif
+        setSearchUsesFrecency(m_config->searchUsesFrecency());
+        setSearchShowsHidden(m_config->searchShowsHidden());
+        setSearchDescribesByGenericName(m_config->searchDescribesByGenericName());
+        setActivityScopingEnabled(m_config->enableActivities());
+    };
+    apply();
+    connect(config, &AppGridConfig::checkForUpdatesChanged, this, apply);
+    connect(config, &AppGridConfig::searchUsesFrecencyChanged, this, apply);
+    connect(config, &AppGridConfig::searchShowsHiddenChanged, this, apply);
+    connect(config, &AppGridConfig::searchDescribesByGenericNameChanged, this, apply);
+    connect(config, &AppGridConfig::enableActivitiesChanged, this, apply);
+}
 
 void AppGridController::setSearchUsesFrecency(bool enabled)
 {

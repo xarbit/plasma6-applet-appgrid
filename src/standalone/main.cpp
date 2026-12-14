@@ -192,6 +192,7 @@ int main(int argc, char *argv[])
     QObject::connect(&standalone, &AppGridStandalone::toggleCompactRequested, &controller, setOwner);
 
     AppGridConfig config;
+    controller.setConfig(&config);
 
     // A second, never-saved AppGridConfig the settings window edits in isolation.
     // The launcher reads `config`, so editing a separate buffer keeps changes out

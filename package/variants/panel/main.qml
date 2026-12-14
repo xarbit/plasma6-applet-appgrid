@@ -36,12 +36,9 @@ PlasmoidItem {
     // forwarder to drift out of sync (that lost the runner favourite id once, #200).
     // The launcher's settings are the daemon's (appgridrc), shared and followed
     // live: both launchers look the same, and the daemon's settings window edits
-    // them. This applet's own config keeps only its panel button.
-    PlasmoidConfigSync {
-        configuration: Plasmoid.launcherConfig
-        updateChecker: Plasmoid.controller.updateChecker
-        bridge: Plasmoid.controller
-    }
+    // them. This applet's own config keeps only its panel button. The
+    // controller follows them itself (setConfig), so nothing here builds it
+    // before the first open.
 
     // "Pin to Task Manager" runs in-process via Kicker (needs this applet/corona).
     TaskManagerPinner { applet: appgrid; source: Plasmoid }

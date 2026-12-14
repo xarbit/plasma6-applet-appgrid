@@ -101,14 +101,6 @@ PlasmaCore.Window {
         DragSource {}
     }
 
-    // Push the config-driven C++ toggles (search frecency/hidden, update check)
-    // on init and on change — the same controller the plasmoid variants use.
-    PlasmoidConfigSync {
-        configuration: win.appGridConfig
-        updateChecker: win.appGridController.isUniversalBuild ? win.appGridController.updateChecker : null
-        bridge: win.appGridController
-    }
-
     // -- Lifecycle ---------------------------------------------------------
 
     // compact=true opens collapsed to the search bar (the "Open in Compact Mode"

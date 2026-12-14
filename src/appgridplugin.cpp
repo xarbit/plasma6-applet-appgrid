@@ -106,6 +106,8 @@ AppGridController *AppGridPlugin::controller()
 {
     if (!m_controller) {
         m_controller = new AppGridController(this);
+        // The launcher settings, followed by the controller itself.
+        m_controller->setConfig(qobject_cast<AppGridConfig *>(launcherConfig()));
         // A live applet hosts the controller, so the Task Manager pin runs
         // in-process (Kicker's ContainmentInterface needs a corona): the
         // controller emits a request this applet forwards to its QML. The

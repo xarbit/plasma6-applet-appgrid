@@ -7,6 +7,8 @@
     them. Runs through run-with-activities.sh (private bus, throwaway home).
 */
 
+#include "appfiltermodel.h"
+#include "appgridconfig.h"
 #include "appgridcontroller.h"
 #include "configsync.h"
 #include "favoritesgroupedmodel.h"
@@ -37,6 +39,20 @@ private Q_SLOTS:
         general.writeEntry("favoriteLayout", QStringList{QStringLiteral("folder:f1"), QStringLiteral("folder:f2"), QStringLiteral("app:a.desktop")});
         general.writeEntry("launchCounts", QStringList{QStringLiteral("a.desktop=4")});
         QVERIFY(ConfigSync::now(rc));
+    }
+
+    // The controller follows the launcher settings it is given: the Panel
+    // widget's QML no longer pushes them, which built the controller at
+    // login (review 2026-12-14, D2-DS).
+    void followsItsConfig()
+    {
+        AppGridController controller;
+        AppGridConfig config;
+        config.setSearchShowsHidden(true);
+        controller.setConfig(&config);
+        QVERIFY(controller.appsModel()->searchShowsHidden());
+        config.setSearchShowsHidden(false);
+        QVERIFY(!controller.appsModel()->searchShowsHidden());
     }
 
     void reorderReachesTheFile()

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <QRect>
 
 #include "activityscope.h"
@@ -46,6 +47,8 @@ class QWindow;
  * The few pieces that genuinely need the applet — the compact global shortcut
  * and the activation-inversion — stay in AppGridPlugin.
  */
+class AppGridConfig;
+
 class AppGridController : public QObject
 {
     Q_OBJECT
@@ -99,16 +102,23 @@ public:
     [[nodiscard]] UpdateChecker *updateChecker() const;
 #endif
 
+    /** The launcher settings this controller follows: the update check,
+     *  the search toggles and activity scoping, applied now and on every
+     *  change. Its owner sets it once it has the settings; nothing in QML
+     *  has to touch the controller for it (review 2026-12-14, D2-DS: the
+     *  Panel widget's QML did, and built the controller at login). */
+    void setConfig(AppGridConfig *config);
+
     /** Enable/disable the search-time frecency bias (on by default; the
      *  user's choice in ConfigSearch). */
-    Q_INVOKABLE void setSearchUsesFrecency(bool enabled);
+    void setSearchUsesFrecency(bool enabled);
 
     /** Surface hidden apps in search results when @p enabled is true. */
-    Q_INVOKABLE void setSearchShowsHidden(bool enabled);
+    void setSearchShowsHidden(bool enabled);
 
     /** Describe app results by their GenericName instead of their Comment
      *  when @p enabled is true (#210). */
-    Q_INVOKABLE void setSearchDescribesByGenericName(bool enabled);
+    void setSearchDescribesByGenericName(bool enabled);
 
     /** The categories the launcher shows with the KDE menu's (@p systemMode)
      *  or its own, in their order, each as {name, icon} - for the settings'
@@ -119,7 +129,7 @@ public:
 
     /** Opt-in per-activity scoping (favorites menus + folders). Off (default)
      *  feeds the store an empty activity so folders stay global. */
-    Q_INVOKABLE void setActivityScopingEnabled(bool enabled);
+    void setActivityScopingEnabled(bool enabled);
 
 private:
     // Push the store's lists into the model on load + external change, and the
@@ -153,4 +163,5 @@ private:
 #ifdef APPGRID_UNIVERSAL_BUILD
     mutable UpdateChecker *m_updateChecker = nullptr;
 #endif
+    QPointer<AppGridConfig> m_config;
 };

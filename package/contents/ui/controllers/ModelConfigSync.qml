@@ -4,7 +4,7 @@
 
     Pushes the persisted sort and category settings into the AppFilterModel
     when the panel opens and resets (GridPanel.syncModelFromConfig()). The
-    search toggles go through PlasmoidConfigSync, on start and on every change;
+    search toggles the controller follows itself (AppGridController::setConfig);
     the recents cap reaches its row directly (GridHost).
 
     The per-user launch state — hidden apps, recents, launch counts —
