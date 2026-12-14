@@ -37,6 +37,12 @@ Item {
                && !sortFavoritesAlphabetically
                && gridView.currentIndex >= 0
 
+    // The reorder keys act on the grid only while it holds the focus, as the
+    // other shortcuts here do: they are window shortcuts, handled before the
+    // focused item, and Ctrl+Shift+Left/Right select a word in the search field
+    // (port of main 682d017).
+    readonly property bool _keysReorder: _canReorder && gridView.activeFocus
+
     function reorderTo(target) {
         if (!shortcuts._canReorder) return false
         if (target < 0 || target >= gridView.count
@@ -47,24 +53,28 @@ Item {
     }
 
     Shortcut {
+        objectName: "reorderRight"
         sequence: "Ctrl+Shift+Right"
-        enabled: shortcuts._canReorder && gridView.currentIndex < gridView.count - 1
+        enabled: shortcuts._keysReorder && gridView.currentIndex < gridView.count - 1
         onActivated: shortcuts.reorderTo(gridView.currentIndex + 1)
     }
     Shortcut {
+        objectName: "reorderLeft"
         sequence: "Ctrl+Shift+Left"
-        enabled: shortcuts._canReorder && gridView.currentIndex > 0
+        enabled: shortcuts._keysReorder && gridView.currentIndex > 0
         onActivated: shortcuts.reorderTo(gridView.currentIndex - 1)
     }
     Shortcut {
+        objectName: "reorderDown"
         sequence: "Ctrl+Shift+Down"
-        enabled: shortcuts._canReorder
+        enabled: shortcuts._keysReorder
                  && gridView.currentIndex + gridView.effectiveColumns < gridView.count
         onActivated: shortcuts.reorderTo(gridView.currentIndex + gridView.effectiveColumns)
     }
     Shortcut {
+        objectName: "reorderUp"
         sequence: "Ctrl+Shift+Up"
-        enabled: shortcuts._canReorder
+        enabled: shortcuts._keysReorder
                  && gridView.currentIndex - gridView.effectiveColumns >= 0
         onActivated: shortcuts.reorderTo(gridView.currentIndex - gridView.effectiveColumns)
     }
