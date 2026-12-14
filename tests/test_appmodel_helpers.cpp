@@ -102,6 +102,10 @@ void TestAppModelHelpers::categoryKeysAreStable()
     QVERIFY(!system.contains(QStringLiteral("Arcade"))); // not top level
     // The menu-root apps' category, translated, keyed like the bucket (A10-DS).
     QCOMPARE(system.value(bucketLabel(QStringLiteral("Other"))), QStringLiteral("Other"));
+    // A real folder with that caption keeps its own key (review 2026-12-14,
+    // A12-DS).
+    const QList<MenuTree::RawFolder> withOther{{QStringLiteral("Misc/"), bucketLabel(QStringLiteral("Other")), QString()}};
+    QCOMPARE(AppModel::categoryKeys(true, withOther).value(bucketLabel(QStringLiteral("Other"))), QStringLiteral("Misc"));
 }
 
 QTEST_MAIN(TestAppModelHelpers)

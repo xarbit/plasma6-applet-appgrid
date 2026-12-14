@@ -199,8 +199,14 @@ QHash<QString, QString> AppModel::categoryKeys(bool systemMode, const QList<Menu
                 keys.insert(folder.name, relPath);
             }
         }
-        // The menu-root apps' category (MenuScanner): keyed like the bucket.
-        keys.insert(bucketLabel(QStringLiteral("Other")), QStringLiteral("Other"));
+        // The menu-root apps' category (MenuScanner): keyed like the bucket -
+        // unless a real top-level folder has that caption (KDE's German menu
+        // has "Sonstiges"): the folder keeps its key, and the root apps share
+        // its tab (review 2026-12-14, A12-DS).
+        const QString other = bucketLabel(QStringLiteral("Other"));
+        if (!keys.contains(other)) {
+            keys.insert(other, QStringLiteral("Other"));
+        }
     } else {
         for (const QString &bucket : bucketNames()) {
             keys.insert(bucketLabel(bucket), bucket);
