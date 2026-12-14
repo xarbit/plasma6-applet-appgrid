@@ -40,6 +40,8 @@ Item {
     readonly property alias canGoBack: nav.canGoBack
     // The grid, for the panel's selection handling (Escape, the bulk dialogs).
     readonly property alias grid: menuGrid
+    // The swipe up a folder level, for the panel's edges (QA8).
+    readonly property alias swipe: folderSwipe
     // The category bar picked @p name: root the tree at its menu folder, at
     // all categories for All (""), or - a category with no folder of its own,
     // the menu-root apps' "Other" - show just those apps.

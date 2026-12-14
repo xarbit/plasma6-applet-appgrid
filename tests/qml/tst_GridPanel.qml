@@ -161,6 +161,19 @@ TestCase {
         function iconNameAt(i) { return get(i).iconName }
     }
 
+    // The favourites, for the folder tests: the real grouped model from
+    // main.cpp, and the KActivities side stubbed.
+    QtObject {
+        id: favoritesStub
+        property bool enabled: true
+        property int count: 4
+        function isFavorite(id) { return true }
+        function rowOfFavoriteId(id) { return -1 }
+        function addFavorite(id) {}
+        function removeFavorite(id) {}
+    }
+    property bool withFavorites: false
+
     function make(searchModel) {
         var c = Qt.createComponent("../../package/contents/ui/views/GridPanel.qml")
         verify(c.status === Component.Ready, "GridPanel load error: " + c.errorString())
@@ -187,6 +200,8 @@ TestCase {
             searchModel: searchModel || searchModelStub,
             runnerSourceModel: runnerStub,
             menuTreeModel: menuTreeStub,
+            favoritesModel: testCase.withFavorites ? favoritesStub : null,
+            favoritesGroupedModel: testCase.withFavorites ? testFavoritesGrouped : null,
             isUniversalBuild: false
         })
         var obj = c.createObject(null, {
@@ -499,6 +514,71 @@ TestCase {
         verify(grid.keyboardDriven, "Escape is a key")
         p.destroy()
         win.destroy()
+    }
+
+    // The panel on its Favorites tab, with the real grouped model, in a
+    // window (input needs one).
+    function makeFavorites() {
+        testCase.withFavorites = true
+        configStub.startTab = 1
+        var win = Qt.createQmlObject("import QtQuick; Window { width: 600; height: 800; visible: true }", testCase)
+        var p = make()
+        p.parent = win.contentItem
+        p.resetState()
+        waitForRendering(p)
+        return { win: win, panel: p, grid: findChild(p, "appGrid") }
+    }
+    function dropFavorites(s) {
+        testFavoritesGrouped.resetToRoot()
+        s.panel.destroy()
+        s.win.destroy()
+        testCase.withFavorites = false
+        configStub.startTab = 0
+    }
+
+    SignalSpy { id: emptyAreaSpy; signalName: "emptyAreaContextMenuRequested" }
+
+    // QA 2026-12-14, QA10: a right click on empty space opens the folder
+    // menu - in the gap between two tiles too, which belongs to a cell's
+    // rectangle but not to its tile. On a tile, the tile's own menu.
+    function test_aRightClickOnEmptySpaceOpensTheFolderMenu() {
+        var s = makeFavorites()
+        verify(s.grid && s.grid.model === testFavoritesGrouped, "the favourites grid")
+        tryVerify(() => s.grid.itemAtIndex(1) !== null)
+        emptyAreaSpy.target = s.grid
+        emptyAreaSpy.clear()
+        var cell = s.grid.itemAtIndex(1)
+        // The gap at the cell's right edge.
+        var gap = cell.mapToItem(s.grid, cell.width - 1, cell.height / 2)
+        mouseClick(s.grid, gap.x, gap.y, Qt.RightButton)
+        compare(emptyAreaSpy.count, 1, "the gap between tiles is empty space")
+        // Below the last row.
+        mouseClick(s.grid, s.grid.width / 2, s.grid.height - 5, Qt.RightButton)
+        compare(emptyAreaSpy.count, 2, "past the last cell")
+        // The tile itself: its own menu, not this one.
+        var tile = cell.mapToItem(s.grid, cell.width / 2, cell.height / 2)
+        mouseClick(s.grid, tile.x, tile.y, Qt.RightButton)
+        compare(emptyAreaSpy.count, 2, "a tile is no empty space")
+        keyClick(Qt.Key_Escape) // the tile's menu
+        dropFavorites(s)
+    }
+
+    // QA 2026-12-14, QA8: in an open folder a sideways touchpad scroll swipes
+    // back out wherever the pointer is - here over the drill bar, outside
+    // the grid.
+    function test_aSidewaysScrollOutsideTheGridSwipesOut() {
+        var s = makeFavorites()
+        testFavoritesGrouped.enterFolder("f1")
+        tryVerify(() => s.panel.favFolderOpen)
+        waitForRendering(s.panel)
+        var top = s.grid.mapToItem(s.panel, 0, 0)
+        verify(top.y > 6, "room above the grid")
+        for (let i = 0; i < 10; ++i) {
+            mouseWheel(s.panel, s.panel.width / 2, top.y - 4, 40, 0)
+            wait(10)
+        }
+        tryVerify(() => !testFavoritesGrouped.canGoBack, 2000, "swiped out of the folder")
+        dropFavorites(s)
     }
 
     // Opening and closing put the panel back to its just-opened state: the

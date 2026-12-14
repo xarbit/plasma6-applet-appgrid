@@ -29,6 +29,8 @@ ColumnLayout {
     property bool favoritesActive: false
 
     readonly property alias grid: appGrid
+    // The swipe out of the open folder, for the panel's edges (QA8).
+    readonly property alias swipe: folderSwipe
     // Inside a favourites folder: Esc climbs out rather than closing.
     readonly property bool folderOpen: favoritesActive && nav.canGoBack
     // Climb out of the open folder (the window's Escape, from anywhere): a

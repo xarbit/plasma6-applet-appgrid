@@ -59,9 +59,12 @@ GridView {
     signal folderContextMenuRequested(string folderId)
     signal emptyAreaContextMenuRequested()
 
-    // Right-click on empty space in the folder grid → create-folder menu. Gated
-    // on there being no cell under the cursor, so right-clicking an icon or
-    // folder (which raise their own menus) doesn't also fire this (#18).
+    // Right-click on empty space in the folder grid → create-folder menu
+    // (#18). A cell's pointer area takes the clicks on its tile (and raises
+    // its own menu), so what reaches this is empty space: past the last
+    // cell, and the gaps between tiles. Those gaps belong to the cells'
+    // rectangles, and "no cell here" sent nothing there - neither menu
+    // (QA 2026-12-14, QA10).
     TapHandler {
         acceptedButtons: Qt.RightButton
         // A finger has no buttons: without this a tap on the empty area was
@@ -73,13 +76,14 @@ GridView {
             if (!gridView._groupedGrid || !gridView.groupEditable
                     || gridView.groupedModel.canGoBack)
                 return
-            // Map the scene point into the content item and ask what's there —
-            // a delegate under the cursor (icon/folder) raises its own menu, so
-            // only a hit on bare content opens the create-folder menu.
-            const p = gridView.contentItem.mapFromItem(null,
-                eventPoint.scenePosition.x, eventPoint.scenePosition.y)
-            if (!gridView.contentItem.childAt(p.x, p.y))
-                gridView.emptyAreaContextMenuRequested()
+            // The recents row above has its own tiles and is not the grid.
+            const header = gridView.headerItem
+            if (header && header.visible) {
+                const h = header.mapFromItem(null, eventPoint.scenePosition.x, eventPoint.scenePosition.y)
+                if (header.contains(h))
+                    return
+            }
+            gridView.emptyAreaContextMenuRequested()
         }
     }
 

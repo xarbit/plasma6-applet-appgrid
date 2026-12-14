@@ -450,6 +450,22 @@ Item {
     // Inside a favourites folder (#18): feeds the variants' Escape Shortcut,
     // which yields so Esc climbs out of the folder.
     readonly property bool favFolderOpen: appGridPane.folderOpen
+
+    // A sideways touchpad scroll swipes out of an open folder wherever the
+    // pointer is: over the grid its wheel handler takes it, and this one
+    // everywhere else - the margins, the drill bar, the window's edges
+    // (QA 2026-12-14, QA8: near an edge the swipe did nothing).
+    readonly property SwipeBack _openFolderSwipe: favFolderOpen ? appGridPane.swipe
+        : menuFolderCanGoBack ? menuFolderView.swipe : null
+    WheelHandler {
+        target: null
+        // Sideways scrolls only (the default is up and down).
+        orientation: Qt.Horizontal
+        onWheel: event => {
+            const swipe = panel._openFolderSwipe
+            event.accepted = !!swipe && swipe.takeWheel(event.pixelDelta, event.angleDelta)
+        }
+    }
     Connections {
         target: panel.favoritesGroupedModel
         ignoreUnknownSignals: true

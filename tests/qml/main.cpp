@@ -3,6 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+#include "favoritesfolderlogic.h"
+#include "favoritesgroupedmodel.h"
 #include "launchstatestore.h"
 #include "qmltypes.h"
 #include "systemactions.h"
@@ -101,6 +103,16 @@ public Q_SLOTS:
         KLocalization::setupLocalizedContext(engine);
         engine->rootContext()->setContextProperty(QStringLiteral("realSystemActions"), new SystemActions(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("rebuildingModel"), new ResettingListModel(engine));
+        // A real favourites grid model, for the panel's folder tests: a
+        // folder of two apps, then two apps.
+        auto *grouped = new FavoritesGroupedModel(engine);
+        FavoritesFolderLogic::Folder folder;
+        folder.id = QStringLiteral("f1");
+        folder.name = QStringLiteral("Folder");
+        folder.members = {QStringLiteral("a.desktop"), QStringLiteral("b.desktop")};
+        grouped->setStoredLayout({{folder}, {QStringLiteral("folder:f1"), QStringLiteral("app:c.desktop"), QStringLiteral("app:d.desktop")}});
+        grouped->setFavorites({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
+        engine->rootContext()->setContextProperty(QStringLiteral("testFavoritesGrouped"), grouped);
         // A real launch state store, in memory (an empty name with SimpleConfig
         // writes no file).
         engine->rootContext()->setContextProperty(QStringLiteral("memoryLaunchState"),
