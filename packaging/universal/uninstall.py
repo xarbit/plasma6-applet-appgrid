@@ -102,9 +102,14 @@ def safe_extra(abs_path: str) -> Path:
     can name nothing else."""
     candidate = Path(abs_path).resolve()
     allowed = {p.resolve() for p in ALLOWED_ABS_EXTRAS}
-    is_env_script = (candidate.name == PLASMA_ENV_NAME
+    # By shape only inside the home: the config dir may have moved since
+    # the install, but a tampered MANIFEST must not reach a file of our
+    # name elsewhere - /etc/xdg's, another user's (review 2026-12-14,
+    # G3-GLM).
+    in_home = candidate.is_relative_to(Path.home().resolve())
+    is_env_script = (in_home and candidate.name == PLASMA_ENV_NAME
                      and candidate.parent.parts[-2:] == ("plasma-workspace", "env"))
-    is_autostart = (candidate.name == AUTOSTART_NAME
+    is_autostart = (in_home and candidate.name == AUTOSTART_NAME
                     and candidate.parent.name == "autostart")
     if candidate not in allowed and not is_env_script and not is_autostart:
         die(f"refusing to remove path outside the allowlist: {abs_path}")

@@ -87,6 +87,11 @@ class InstallerTest(unittest.TestCase):
                 module.safe_extra("/etc/passwd")
             with self.assertRaises(SystemExit):
                 module.safe_extra(str(self.home / "cfg/autostart/other.desktop"))
+            # Our names, outside the home: not ours (G3-GLM).
+            with self.assertRaises(SystemExit):
+                module.safe_extra("/etc/xdg/plasma-workspace/env/appgrid-user-local.sh")
+            with self.assertRaises(SystemExit):
+                module.safe_extra("/etc/xdg/autostart/dev.xarbit.appgrid.autostart.desktop")
 
     # --- the env script: a change asks for a new session ---
 
