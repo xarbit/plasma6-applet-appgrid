@@ -67,6 +67,18 @@ TestCase {
         return createTemporaryObject(headerComponent, stage, props || {})
     }
 
+    // A recent that is the range anchor draws the ring the grid's cells draw
+    // (review 2026-12-14, F24-DS).
+    function test_theAnchorRecentDrawsItsRing() {
+        const header = make({ chosenCount: 4, recentApps: four, multiSelectActive: true,
+                              anchorSid: "app-2.desktop" })
+        const row = findChild(header, "recentRow")
+        tryVerify(() => row.itemAtIndex(2) !== null)
+        const icon = d => d.children.find(c => c.hasOwnProperty("selectionAnchor"))
+        verify(icon(row.itemAtIndex(2)).selectionAnchor)
+        verify(!icon(row.itemAtIndex(1)).selectionAnchor)
+    }
+
     function test_automaticShowsWhatFitsAndDoesNotScroll() {
         const header = make({ chosenCount: 0 })
         compare(header.fitCount, 5)

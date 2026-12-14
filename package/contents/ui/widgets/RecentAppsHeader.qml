@@ -68,6 +68,9 @@ Column {
     // The selected storage ids as a list (SelectionState.selectedSids).
     property var multiSelectionSids: []
     property bool multiSelectActive: false
+    // The range anchor's app (empty: none, or no selection): a recent can be
+    // it, and draws the ring the grid cells draw (review 2026-12-14, F24-DS).
+    property string anchorSid: ""
 
     // Parallel URL / icon lists for the current selection, used by the
     // drag handler so dropping a recent that's part of a multi-selection
@@ -164,6 +167,8 @@ Column {
                     dragSource: recentHeader.dragSource
                     selected: recentHeader.multiSelectActive
                               && !!recentHeader.selectionSids[recentDelegate.storageId]
+                    selectionAnchor: recentHeader.multiSelectActive && recentHeader.anchorSid !== ""
+                                     && recentHeader.anchorSid === recentDelegate.storageId
                     multiSelectionSids: selected ? recentHeader.multiSelectionSids : []
                     multiSelectionUrls: selected ? recentHeader.multiSelectionUrls : []
                     multiSelectionIcons: selected ? recentHeader.multiSelectionIcons : []
