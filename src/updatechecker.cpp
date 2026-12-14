@@ -20,6 +20,7 @@
 #include <QNetworkRequest>
 #include <QRandomGenerator>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QSslConfiguration>
 #include <QStandardPaths>
 #include <QSysInfo>
@@ -389,15 +390,17 @@ void UpdateChecker::handleReply(QNetworkReply *reply)
         return;
     }
 
+    // A failed check leaves the cache as it was: saving it freshened the
+    // file, and the sibling de-dup answered the next "Check for updates"
+    // within a minute from it - "up to date", without asking (port of main
+    // 1ed831f; it shows here now that the cache is written again).
     if (reply->error() != QNetworkReply::NoError || status != 200) {
         qWarning("AppGrid update check: %s (HTTP %d)", qPrintable(reply->errorString()), status);
-        saveState();
         return;
     }
 
     const auto manifest = parseManifest(reply->readAll());
     if (!manifest.valid) {
-        saveState();
         return;
     }
 
@@ -483,15 +486,16 @@ void UpdateChecker::saveState()
         m_etagAge = 0;
     }
 
-    const QString finalPath = stateFilePath();
-    const QString tmpPath = finalPath + QStringLiteral(".tmp");
-
-    QFile f(tmpPath);
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        QDir().mkpath(QFileInfo(f).absolutePath());
-        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            return;
-        }
+    // QSaveFile writes a temporary file and renames it over the old one, so a
+    // reader never sees a half-written file when both plasmoid variants race a
+    // save. QFile::rename() never overwrites: the cache was written once and
+    // never again, and a later start showed the first check's release (as
+    // main does since its QSaveFile).
+    const QString path = stateFilePath();
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) {
+        return;
     }
     QJsonObject obj{
         {QStringLiteral("schema"), kCacheSchema},
@@ -502,18 +506,8 @@ void UpdateChecker::saveState()
         {QStringLiteral("etagAge"), m_etagAge},
     };
     f.write(QJsonDocument(obj).toJson(QJsonDocument::Compact));
-    f.close();
     f.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
-
-    // Atomic replace so a reader never sees a half-written file when both
-    // plasmoid variants race a save. On POSIX rename() atomically overwrites
-    // the destination; Windows rename fails if it exists, so remove first there.
-#ifdef Q_OS_WIN
-    QFile::remove(finalPath);
-#endif
-    if (!QFile::rename(tmpPath, finalPath)) {
-        QFile::remove(tmpPath);
-    }
+    f.commit();
 }
 
 bool UpdateChecker::isNewer(const QString &candidate, const QString &current)

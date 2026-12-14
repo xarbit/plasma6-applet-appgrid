@@ -13,11 +13,34 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QNetworkReply>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
+
+// A reply that failed, as a dropped network or an HTTP error gives it.
+class FailedReply : public QNetworkReply
+{
+public:
+    FailedReply()
+    {
+        setError(QNetworkReply::HostNotFoundError, QStringLiteral("no network"));
+        setAttribute(QNetworkRequest::HttpStatusCodeAttribute, 0);
+        open(QIODevice::ReadOnly);
+        setFinished(true);
+    }
+    void abort() override
+    {
+    }
+
+protected:
+    qint64 readData(char *, qint64) override
+    {
+        return -1;
+    }
+};
 
 class TestUpdateChecker : public QObject
 {
@@ -45,56 +68,40 @@ private Q_SLOTS:
         QTest::addColumn<QString>("current");
         QTest::addColumn<bool>("expected");
 
-        QTest::newRow("strict newer")          << "1.9.0" << "1.8.0" << true;
-        QTest::newRow("equal")                 << "1.8.0" << "1.8.0" << false;
-        QTest::newRow("older")                 << "1.7.9" << "1.8.0" << false;
-        QTest::newRow("numeric ordering")      << "1.10.0" << "1.9.9" << true;
+        QTest::newRow("strict newer") << "1.9.0" << "1.8.0" << true;
+        QTest::newRow("equal") << "1.8.0" << "1.8.0" << false;
+        QTest::newRow("older") << "1.7.9" << "1.8.0" << false;
+        QTest::newRow("numeric ordering") << "1.10.0" << "1.9.9" << true;
         QTest::newRow("v prefix on candidate") << "v2.0.0" << "1.9.0" << true;
-        QTest::newRow("v prefix on current")   << "2.0.0" << "v1.9.0" << true;
-        QTest::newRow("v on both")             << "v2.0.0" << "v1.9.0" << true;
-        QTest::newRow("patch increment")       << "1.8.1" << "1.8.0" << true;
-        QTest::newRow("minor increment")       << "1.9.0" << "1.8.99" << true;
-        QTest::newRow("major increment")       << "2.0.0" << "1.99.99" << true;
+        QTest::newRow("v prefix on current") << "2.0.0" << "v1.9.0" << true;
+        QTest::newRow("v on both") << "v2.0.0" << "v1.9.0" << true;
+        QTest::newRow("patch increment") << "1.8.1" << "1.8.0" << true;
+        QTest::newRow("minor increment") << "1.9.0" << "1.8.99" << true;
+        QTest::newRow("major increment") << "2.0.0" << "1.99.99" << true;
         QTest::newRow("trailing zero ignored") << "1.8.0" << "1.8" << false;
-        QTest::newRow("longer is newer")       << "1.8.0.1" << "1.8.0" << true;
-        QTest::newRow("pre-release older")     << "1.8.0-rc1" << "1.8.0" << false;
+        QTest::newRow("longer is newer") << "1.8.0.1" << "1.8.0" << true;
+        QTest::newRow("pre-release older") << "1.8.0-rc1" << "1.8.0" << false;
 
         // --- Dev-build cases (CMake adds -dev.N+g<sha> when not on a tag) ---
-        QTest::newRow("release > dev")
-            << "1.8.0" << "1.8.0-dev.42" << true;
-        QTest::newRow("release > dev with build")
-            << "1.8.0" << "1.8.0-dev.42+g1a2b3c4" << true;
-        QTest::newRow("dev higher rev count")
-            << "1.8.0-dev.42" << "1.8.0-dev.41" << true;
-        QTest::newRow("dev build metadata ignored")
-            << "1.8.0-dev.42+gabcdefg" << "1.8.0-dev.42+gzzzzzzz" << false;
-        QTest::newRow("build metadata ignored for release")
-            << "1.8.0+build.99" << "1.8.0" << false;
-        QTest::newRow("build metadata ignored both")
-            << "1.8.0+build.99" << "1.8.0+build.1" << false;
-        QTest::newRow("rc1 < rc2")
-            << "1.8.0-rc2" << "1.8.0-rc1" << true;
-        QTest::newRow("git-describe style")
-            << "1.8.1" << "1.8.0-5-g1a2b3c4" << true;
+        QTest::newRow("release > dev") << "1.8.0" << "1.8.0-dev.42" << true;
+        QTest::newRow("release > dev with build") << "1.8.0" << "1.8.0-dev.42+g1a2b3c4" << true;
+        QTest::newRow("dev higher rev count") << "1.8.0-dev.42" << "1.8.0-dev.41" << true;
+        QTest::newRow("dev build metadata ignored") << "1.8.0-dev.42+gabcdefg" << "1.8.0-dev.42+gzzzzzzz" << false;
+        QTest::newRow("build metadata ignored for release") << "1.8.0+build.99" << "1.8.0" << false;
+        QTest::newRow("build metadata ignored both") << "1.8.0+build.99" << "1.8.0+build.1" << false;
+        QTest::newRow("rc1 < rc2") << "1.8.0-rc2" << "1.8.0-rc1" << true;
+        QTest::newRow("git-describe style") << "1.8.1" << "1.8.0-5-g1a2b3c4" << true;
 
         // --- Pre-release identifiers compare per SemVer: numeric parts as
         //     numbers, not text ("rc.10" used to rank below "rc.9") ---
-        QTest::newRow("rc.10 > rc.9")
-            << "2.0.0-rc.10" << "2.0.0-rc.9" << true;
-        QTest::newRow("rc.9 < rc.10")
-            << "2.0.0-rc.9" << "2.0.0-rc.10" << false;
-        QTest::newRow("dev.100 > dev.99")
-            << "2.0.0-dev.100+g1a2b3c4" << "2.0.0-dev.99+gabcdefg" << true;
-        QTest::newRow("rc10 > rc9 (no dot)")
-            << "2.0.0-rc10" << "2.0.0-rc9" << true;
-        QTest::newRow("rc > beta > alpha")
-            << "2.0.0-rc.1" << "2.0.0-beta.5" << true;
-        QTest::newRow("numeric < alphanumeric")
-            << "2.0.0-alpha" << "2.0.0-1" << true;
-        QTest::newRow("more identifiers is newer")
-            << "2.0.0-rc.1.1" << "2.0.0-rc.1" << true;
-        QTest::newRow("equal pre-release")
-            << "2.0.0-rc.3" << "2.0.0-rc.3" << false;
+        QTest::newRow("rc.10 > rc.9") << "2.0.0-rc.10" << "2.0.0-rc.9" << true;
+        QTest::newRow("rc.9 < rc.10") << "2.0.0-rc.9" << "2.0.0-rc.10" << false;
+        QTest::newRow("dev.100 > dev.99") << "2.0.0-dev.100+g1a2b3c4" << "2.0.0-dev.99+gabcdefg" << true;
+        QTest::newRow("rc10 > rc9 (no dot)") << "2.0.0-rc10" << "2.0.0-rc9" << true;
+        QTest::newRow("rc > beta > alpha") << "2.0.0-rc.1" << "2.0.0-beta.5" << true;
+        QTest::newRow("numeric < alphanumeric") << "2.0.0-alpha" << "2.0.0-1" << true;
+        QTest::newRow("more identifiers is newer") << "2.0.0-rc.1.1" << "2.0.0-rc.1" << true;
+        QTest::newRow("equal pre-release") << "2.0.0-rc.3" << "2.0.0-rc.3" << false;
     }
 
     void isNewer()
@@ -112,25 +119,25 @@ private Q_SLOTS:
         QTest::addColumn<QString>("url");
         QTest::addColumn<bool>("allowed");
 
-        QTest::newRow("release page")     << "https://github.com/xarbit/plasma6-applet-appgrid/releases/tag/v1.9.7" << true;
-        QTest::newRow("site")             << "https://appgrid.xarbit.dev/changelog" << true;
-        QTest::newRow("HTTPS uppercase")  << "HTTPS://GitHub.com/xarbit/plasma6-applet-appgrid/releases" << true;
-        QTest::newRow("other host")       << "https://example.com/r"        << false;
-        QTest::newRow("other repo")       << "https://github.com/evil/plasma6-applet-appgrid/releases" << false;
+        QTest::newRow("release page") << "https://github.com/xarbit/plasma6-applet-appgrid/releases/tag/v1.9.7" << true;
+        QTest::newRow("site") << "https://appgrid.xarbit.dev/changelog" << true;
+        QTest::newRow("HTTPS uppercase") << "HTTPS://GitHub.com/xarbit/plasma6-applet-appgrid/releases" << true;
+        QTest::newRow("other host") << "https://example.com/r" << false;
+        QTest::newRow("other repo") << "https://github.com/evil/plasma6-applet-appgrid/releases" << false;
         QTest::newRow("repo name prefix") << "https://github.com/xarbit/plasma6-applet-appgrid-evil/r" << false;
-        QTest::newRow("lookalike host")   << "https://appgrid.xarbit.dev.evil.com/r" << false;
-        QTest::newRow("userinfo")         << "https://appgrid.xarbit.dev@evil.com/r" << false;
-        QTest::newRow("other port")       << "https://appgrid.xarbit.dev:8443/r" << false;
-        QTest::newRow("http")             << "http://appgrid.xarbit.dev/r"  << false;
-        QTest::newRow("file scheme")      << "file:///etc/passwd"           << false;
-        QTest::newRow("javascript")       << "javascript:alert(1)"          << false;
-        QTest::newRow("mailto")           << "mailto:x@example.com"         << false;
-        QTest::newRow("data url")         << "data:text/html,<h1>x</h1>"    << false;
-        QTest::newRow("ftp")              << "ftp://example.com/r"          << false;
-        QTest::newRow("ssh")              << "ssh://example.com/r"          << false;
-        QTest::newRow("empty url")        << ""                             << false;
-        QTest::newRow("garbage")          << "not a url at all"             << false;
-        QTest::newRow("scheme only")      << "https:"                       << false;
+        QTest::newRow("lookalike host") << "https://appgrid.xarbit.dev.evil.com/r" << false;
+        QTest::newRow("userinfo") << "https://appgrid.xarbit.dev@evil.com/r" << false;
+        QTest::newRow("other port") << "https://appgrid.xarbit.dev:8443/r" << false;
+        QTest::newRow("http") << "http://appgrid.xarbit.dev/r" << false;
+        QTest::newRow("file scheme") << "file:///etc/passwd" << false;
+        QTest::newRow("javascript") << "javascript:alert(1)" << false;
+        QTest::newRow("mailto") << "mailto:x@example.com" << false;
+        QTest::newRow("data url") << "data:text/html,<h1>x</h1>" << false;
+        QTest::newRow("ftp") << "ftp://example.com/r" << false;
+        QTest::newRow("ssh") << "ssh://example.com/r" << false;
+        QTest::newRow("empty url") << "" << false;
+        QTest::newRow("garbage") << "not a url at all" << false;
+        QTest::newRow("scheme only") << "https:" << false;
     }
 
     void scheme()
@@ -147,29 +154,29 @@ private Q_SLOTS:
         QTest::addColumn<QString>("version");
         QTest::addColumn<bool>("valid");
 
-        QTest::newRow("plain semver")       << "1.8.0"               << true;
-        QTest::newRow("with v prefix")      << "v1.8.0"              << true;
-        QTest::newRow("two segments")       << "1.8"                 << true;
-        QTest::newRow("four segments")      << "1.8.0.1"             << true;
-        QTest::newRow("prerelease")         << "1.8.0-rc1"           << true;
-        QTest::newRow("build metadata")     << "1.8.0+build.42"      << true;
-        QTest::newRow("dotted prerelease")  << "1.8.0-rc.1"          << true;
+        QTest::newRow("plain semver") << "1.8.0" << true;
+        QTest::newRow("with v prefix") << "v1.8.0" << true;
+        QTest::newRow("two segments") << "1.8" << true;
+        QTest::newRow("four segments") << "1.8.0.1" << true;
+        QTest::newRow("prerelease") << "1.8.0-rc1" << true;
+        QTest::newRow("build metadata") << "1.8.0+build.42" << true;
+        QTest::newRow("dotted prerelease") << "1.8.0-rc.1" << true;
         QTest::newRow("dev with sha build") << "1.8.0-dev.42+g1a2b3c4" << true;
-        QTest::newRow("git-describe style") << "1.8.0-5-g1a2b3c4"    << true;
-        QTest::newRow("build metadata only")<< "1.8.0+build.42"      << true;
-        QTest::newRow("rc + build")         << "1.8.0-rc1+build.42"  << true;
+        QTest::newRow("git-describe style") << "1.8.0-5-g1a2b3c4" << true;
+        QTest::newRow("build metadata only") << "1.8.0+build.42" << true;
+        QTest::newRow("rc + build") << "1.8.0-rc1+build.42" << true;
 
-        QTest::newRow("empty")              << ""                    << false;
-        QTest::newRow("garbage")            << "not.a.version"       << false;
-        QTest::newRow("trailing junk")      << "1.8.0; rm -rf /"     << false;
-        QTest::newRow("format string bait") << "1.8.0%s%n"           << false;
-        QTest::newRow("newline injection")  << "1.8.0\nMallory"      << false;
-        QTest::newRow("trailing newline")   << "1.8.0\n"             << false;
-        QTest::newRow("oversize")           << QString(200, QLatin1Char('1')) << false;
-        QTest::newRow("five segments")      << "1.2.3.4.5"           << false;
-        QTest::newRow("negative")           << "-1.0.0"              << false;
-        QTest::newRow("leading dot")        << ".1.0.0"              << false;
-        QTest::newRow("double v")           << "vv1.0.0"             << false;
+        QTest::newRow("empty") << "" << false;
+        QTest::newRow("garbage") << "not.a.version" << false;
+        QTest::newRow("trailing junk") << "1.8.0; rm -rf /" << false;
+        QTest::newRow("format string bait") << "1.8.0%s%n" << false;
+        QTest::newRow("newline injection") << "1.8.0\nMallory" << false;
+        QTest::newRow("trailing newline") << "1.8.0\n" << false;
+        QTest::newRow("oversize") << QString(200, QLatin1Char('1')) << false;
+        QTest::newRow("five segments") << "1.2.3.4.5" << false;
+        QTest::newRow("negative") << "-1.0.0" << false;
+        QTest::newRow("leading dot") << ".1.0.0" << false;
+        QTest::newRow("double v") << "vv1.0.0" << false;
     }
 
     void version()
@@ -203,7 +210,7 @@ private Q_SLOTS:
         // Re-construct so loadState runs against the file we just wrote.
         UpdateChecker uc(QStringLiteral("1.0.0"));
         QCOMPARE(uc.latestVersion(), QStringLiteral("1.8.0"));
-        QCOMPARE(uc.releaseUrl(),    QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r"));
+        QCOMPARE(uc.releaseUrl(), QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r"));
         // 1.8.0 > 1.0.0, hasUpdate should be true coming straight from cache.
         QVERIFY(uc.hasUpdate());
     }
@@ -212,8 +219,8 @@ private Q_SLOTS:
     {
         writeCacheFile(QJsonObject{
             {QStringLiteral("latestVersion"), QStringLiteral("1.8.0")},
-            {QStringLiteral("releaseUrl"),    QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
-            {QStringLiteral("etag"),          QStringLiteral("abc")},
+            {QStringLiteral("releaseUrl"), QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
+            {QStringLiteral("etag"), QStringLiteral("abc")},
             // Far future — should be ignored; no way to verify this directly
             // through the API, but the resulting checker should still behave
             // (the load just silently discards the lastCheck field).
@@ -230,9 +237,9 @@ private Q_SLOTS:
     {
         writeCacheFile(QJsonObject{
             {QStringLiteral("latestVersion"), QStringLiteral("1.8.0")},
-            {QStringLiteral("releaseUrl"),    QStringLiteral("javascript:alert(1)")},
-            {QStringLiteral("etag"),          QString()},
-            {QStringLiteral("lastCheck"),     QStringLiteral("2026-01-01T00:00:00Z")},
+            {QStringLiteral("releaseUrl"), QStringLiteral("javascript:alert(1)")},
+            {QStringLiteral("etag"), QString()},
+            {QStringLiteral("lastCheck"), QStringLiteral("2026-01-01T00:00:00Z")},
         });
         UpdateChecker uc(QStringLiteral("1.0.0"));
         // Bad URL must NOT survive into m_releaseUrl. The checker should
@@ -244,9 +251,9 @@ private Q_SLOTS:
     {
         writeCacheFile(QJsonObject{
             {QStringLiteral("latestVersion"), QStringLiteral("1.8.0; rm -rf /")},
-            {QStringLiteral("releaseUrl"),    QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
-            {QStringLiteral("etag"),          QString()},
-            {QStringLiteral("lastCheck"),     QStringLiteral("2026-01-01T00:00:00Z")},
+            {QStringLiteral("releaseUrl"), QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
+            {QStringLiteral("etag"), QString()},
+            {QStringLiteral("lastCheck"), QStringLiteral("2026-01-01T00:00:00Z")},
         });
         UpdateChecker uc(QStringLiteral("1.0.0"));
         // Malformed version must not land in state — no update should appear.
@@ -261,9 +268,9 @@ private Q_SLOTS:
         // to interpret the truncated tail and bail out cleanly.
         QJsonObject obj{
             {QStringLiteral("latestVersion"), QStringLiteral("1.8.0")},
-            {QStringLiteral("releaseUrl"),    QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
-            {QStringLiteral("padding"),       QString(20 * 1024, QLatin1Char('x'))},
-            {QStringLiteral("lastCheck"),     QStringLiteral("2026-01-01T00:00:00Z")},
+            {QStringLiteral("releaseUrl"), QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
+            {QStringLiteral("padding"), QString(20 * 1024, QLatin1Char('x'))},
+            {QStringLiteral("lastCheck"), QStringLiteral("2026-01-01T00:00:00Z")},
         };
         writeCacheFile(obj);
         UpdateChecker uc(QStringLiteral("1.0.0"));
@@ -285,47 +292,37 @@ private Q_SLOTS:
         QTest::addColumn<QString>("stableUrl");
         QTest::addColumn<QString>("prereleaseVersion");
 
-        QTest::newRow("stable only")
-            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\"}")
-            << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "";
+        QTest::newRow("stable only") << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\"}")
+                                     << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "";
 
-        QTest::newRow("with prerelease")
-            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\","
-                          "\"prerelease\":{\"version\":\"1.9.0-rc.1\","
-                          "\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/p\"}}")
-            << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "1.9.0-rc.1";
+        QTest::newRow("with prerelease") << QByteArray(
+            "{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\","
+            "\"prerelease\":{\"version\":\"1.9.0-rc.1\","
+            "\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/p\"}}")
+                                         << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "1.9.0-rc.1";
 
-        QTest::newRow("missing version")
-            << QByteArray("{\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\"}")
-            << false << "" << "" << "";
+        QTest::newRow("missing version") << QByteArray("{\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\"}") << false << "" << ""
+                                         << "";
 
-        QTest::newRow("malformed version")
-            << QByteArray("{\"version\":\"1.8.0; rm -rf /\"}")
-            << false << "" << "" << "";
+        QTest::newRow("malformed version") << QByteArray("{\"version\":\"1.8.0; rm -rf /\"}") << false << "" << "" << "";
 
-        QTest::newRow("bad url scheme")
-            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"javascript:alert(1)\"}")
-            << false << "" << "" << "";
+        QTest::newRow("bad url scheme") << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"javascript:alert(1)\"}") << false << "" << "" << "";
 
-        QTest::newRow("prerelease bad version drops only that side")
-            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\","
-                          "\"prerelease\":{\"version\":\"not.a.version\","
-                          "\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/p\"}}")
-            << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "";
+        QTest::newRow("prerelease bad version drops only that side") << QByteArray(
+            "{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\","
+            "\"prerelease\":{\"version\":\"not.a.version\","
+            "\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/p\"}}")
+                                                                     << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "";
 
-        QTest::newRow("prerelease bad url drops only that side")
-            << QByteArray("{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\","
-                          "\"prerelease\":{\"version\":\"1.9.0-rc.1\","
-                          "\"release_notes_url\":\"javascript:alert(1)\"}}")
-            << true << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "";
+        QTest::newRow("prerelease bad url drops only that side") << QByteArray(
+            "{\"version\":\"1.8.0\",\"release_notes_url\":\"https://github.com/xarbit/plasma6-applet-appgrid/r\","
+            "\"prerelease\":{\"version\":\"1.9.0-rc.1\","
+            "\"release_notes_url\":\"javascript:alert(1)\"}}") << true
+                                                                 << "1.8.0" << "https://github.com/xarbit/plasma6-applet-appgrid/r" << "";
 
-        QTest::newRow("garbage json")
-            << QByteArray("not json at all")
-            << false << "" << "" << "";
+        QTest::newRow("garbage json") << QByteArray("not json at all") << false << "" << "" << "";
 
-        QTest::newRow("not an object")
-            << QByteArray("[1, 2, 3]")
-            << false << "" << "" << "";
+        QTest::newRow("not an object") << QByteArray("[1, 2, 3]") << false << "" << "" << "";
     }
 
     void parseManifest()
@@ -352,14 +349,10 @@ private Q_SLOTS:
         QTest::addColumn<QString>("preV");
         QTest::addColumn<QString>("expectedV");
 
-        QTest::newRow("stable user ignores prerelease")
-            << "1.8.0" << "1.8.0" << "1.9.0-rc.1" << "1.8.0";
-        QTest::newRow("prerelease user takes newer prerelease")
-            << "1.8.0-rc.5" << "1.8.0" << "1.9.0-rc.1" << "1.9.0-rc.1";
-        QTest::newRow("prerelease user keeps stable when prerelease older")
-            << "1.9.0-rc.1" << "1.9.0" << "1.8.0-rc.1" << "1.9.0";
-        QTest::newRow("prerelease user, no prerelease offered")
-            << "1.8.0-rc.1" << "1.8.0" << "" << "1.8.0";
+        QTest::newRow("stable user ignores prerelease") << "1.8.0" << "1.8.0" << "1.9.0-rc.1" << "1.8.0";
+        QTest::newRow("prerelease user takes newer prerelease") << "1.8.0-rc.5" << "1.8.0" << "1.9.0-rc.1" << "1.9.0-rc.1";
+        QTest::newRow("prerelease user keeps stable when prerelease older") << "1.9.0-rc.1" << "1.9.0" << "1.8.0-rc.1" << "1.9.0";
+        QTest::newRow("prerelease user, no prerelease offered") << "1.8.0-rc.1" << "1.8.0" << "" << "1.8.0";
     }
 
     void chooseRelease()
@@ -380,8 +373,7 @@ private Q_SLOTS:
         QCOMPARE(chosen.version, expectedV);
         // The URL travels with the chosen version.
         QCOMPARE(chosen.url,
-                 expectedV == preV ? QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/pre")
-                                   : QStringLiteral("https://example.com/stable"));
+                 expectedV == preV ? QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/pre") : QStringLiteral("https://example.com/stable"));
     }
 
     // (Removed cacheFilePermissions: saveState() is private and only reachable
@@ -389,11 +381,44 @@ private Q_SLOTS:
     // the real permission-tightening — the old test only asserted the perms it
     // set itself. The hardening needs a networked/integration test.)
 
+    // A save replaces the cache: it was written once and never again
+    // (QFile::rename() does not overwrite).
+    void aSaveReplacesTheCache()
+    {
+        writeCacheFile(QJsonObject{
+            {QStringLiteral("latestVersion"), QStringLiteral("1.0.0")},
+            {QStringLiteral("lastCheck"), QStringLiteral("2026-01-01T00:00:00Z")},
+        });
+        UpdateChecker uc(QStringLiteral("1.0.0"));
+        uc.m_latestVersion = QStringLiteral("9.9.9");
+        uc.saveState();
+        QFile f(stateFile());
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QVERIFY(f.readAll().contains("9.9.9"));
+    }
+
+    // A failed check leaves the cache as it was (port of main 1ed831f).
+    void aFailedCheckDoesNotFreshenTheCache()
+    {
+        writeCacheFile(QJsonObject{
+            {QStringLiteral("latestVersion"), QStringLiteral("1.0.0")},
+            {QStringLiteral("lastCheck"), QStringLiteral("2026-01-01T00:00:00Z")},
+        });
+        const QDateTime old = QDateTime::currentDateTime().addSecs(-3600);
+        {
+            QFile f(stateFile());
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            QVERIFY(f.setFileTime(old, QFileDevice::FileModificationTime));
+        }
+        UpdateChecker uc(QStringLiteral("1.0.0"));
+        uc.handleReply(new FailedReply);
+        QCOMPARE(QFileInfo(stateFile()).lastModified().toSecsSinceEpoch(), old.toSecsSinceEpoch());
+    }
+
 private:
     static QString stateFile()
     {
-        return QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
-               + QStringLiteral("/dev.xarbit.appgrid.update-checker.json");
+        return QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/dev.xarbit.appgrid.update-checker.json");
     }
 
     static void writeCacheFile(const QJsonObject &obj)
@@ -401,8 +426,7 @@ private:
         const QString path = stateFile();
         QFileInfo(path).absoluteDir().mkpath(QStringLiteral("."));
         QFile f(path);
-        QVERIFY2(f.open(QIODevice::WriteOnly | QIODevice::Truncate),
-                 "could not open test cache file for writing");
+        QVERIFY2(f.open(QIODevice::WriteOnly | QIODevice::Truncate), "could not open test cache file for writing");
         f.write(QJsonDocument(obj).toJson(QJsonDocument::Compact));
     }
 };

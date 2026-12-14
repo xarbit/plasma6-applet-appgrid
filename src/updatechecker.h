@@ -85,6 +85,7 @@ Q_SIGNALS:
     void enabledChanged();
 
 private:
+    friend class TestUpdateChecker; // saves and feeds a failed reply
     void runCheck(bool force);
     void handleReply(class QNetworkReply *reply);
     void loadState();
