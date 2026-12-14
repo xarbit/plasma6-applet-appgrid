@@ -1,0 +1,206 @@
+# SPDX-FileCopyrightText: 2026 AppGrid Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# AppGrid's dependencies, one entry per component, with its name in each
+# recipe (review 2026-12-14, R2-DS (G)):
+#
+#   arch       PKGBUILD depends=()         (the local PKGBUILD and the three
+#   arch-make  PKGBUILD makedepends=()      packaging/aur/*.in, kept alike)
+#   rpm        appgrid.spec.in BuildRequires:
+#   rpm-run    appgrid.spec.in Requires:
+#   deb        debian/control Build-Depends:
+#   deb-run    debian/control Depends:
+#
+# The recipes stay plain text a packager reads; scripts/check_deps.py (ctest
+# deps_check) fails when one lists a package this table does not give it, or
+# lacks one it does. A component a recipe does not name has no key for it:
+# that gap is visible here, not spread over seven files.
+#
+# "drift:" marks a difference between the recipes found when this table was
+# written - kept as it was, for a decision with a distro build to check it.
+
+# --- Build tools ---------------------------------------------------------
+
+[cmake]
+arch-make = "cmake"
+rpm = "cmake"
+deb = "cmake"
+
+[ecm]
+arch-make = "extra-cmake-modules"
+rpm = "extra-cmake-modules"
+deb = "extra-cmake-modules"
+
+[gettext]
+arch-make = "gettext"
+rpm = "gettext"
+deb = "gettext"
+
+[compiler]
+# Arch: base-devel provides it.
+rpm = "gcc-c++"
+deb = "g++"
+
+[debhelper]
+deb = "debhelper-compat (= 13)"
+
+[systemd-macros]
+# The _userunitdir macro for the systemd user unit.
+rpm = "systemd-rpm-macros"
+
+# --- Qt ------------------------------------------------------------------
+
+[qt-base]
+arch = "qt6-base"
+rpm = "qt6-qtbase-devel"
+deb = "qt6-base-dev"
+
+[qt-declarative]
+arch = "qt6-declarative"
+rpm = "qt6-qtdeclarative-devel"
+deb = "qt6-declarative-dev"
+
+# --- Plasma --------------------------------------------------------------
+
+[plasma-workspace]
+arch = "plasma-workspace>=6.8"
+rpm = "plasma-workspace-devel"
+rpm-run = "plasma-workspace >= 6.8"
+deb = "plasma-workspace-dev"
+deb-run = "plasma-workspace (>= 6.8)"
+
+[plasma-desktop]
+# drift: required by RPM and Debian, not by Arch.
+rpm-run = "plasma-desktop"
+deb-run = "plasma-desktop"
+
+[libplasma]
+arch = "libplasma>=6.8"
+rpm = "libplasma-devel >= 6.8"
+deb = "libplasma-dev (>= 6.8)"
+
+[layer-shell-qt]
+arch = "layer-shell-qt"
+rpm = "layer-shell-qt-devel"
+deb = "liblayershellqtinterface-dev"
+
+[plasma-activities]
+arch = "plasma-activities"
+rpm = "plasma-activities-devel"
+deb = "libplasmaactivities-dev"
+
+[plasma-activities-stats]
+arch = "plasma-activities-stats"
+rpm = "plasma-activities-stats-devel"
+deb = "libplasmaactivitiesstats-dev"
+
+# --- KDE Frameworks: found by CMake --------------------------------------
+
+[kconfig]
+arch = "kconfig"
+rpm = "kf6-kconfig-devel"
+deb = "libkf6config-dev"
+
+[kcoreaddons]
+arch = "kcoreaddons"
+rpm = "kf6-kcoreaddons-devel"
+deb = "libkf6coreaddons-dev"
+
+[ki18n]
+arch = "ki18n"
+rpm = "kf6-ki18n-devel"
+deb = "libkf6i18n-dev"
+
+[kiconthemes]
+arch = "kiconthemes"
+rpm = "kf6-kiconthemes-devel"
+rpm-run = "kf6-kiconthemes"
+deb = "libkf6iconthemes-dev"
+
+[kio]
+arch = "kio"
+rpm = "kf6-kio-devel"
+deb = "libkf6kio-dev"
+
+[krunner]
+arch = "krunner"
+rpm = "kf6-krunner-devel"
+deb = "libkf6runner-dev"
+
+[kservice]
+arch = "kservice"
+rpm = "kf6-kservice-devel"
+deb = "libkf6service-dev"
+
+[kwindowsystem]
+arch = "kwindowsystem"
+rpm = "kf6-kwindowsystem-devel"
+deb = "libkf6windowsystem-dev"
+
+# --- KDE Frameworks: not found by CMake ----------------------------------
+
+[kpackage]
+# drift: a build dependency for RPM and Debian, absent from Arch; CMake
+# does not look for it (libplasma's own config may pull it in).
+rpm = "kf6-kpackage-devel"
+deb = "libkf6package-dev"
+
+[kcolorscheme]
+# drift: CMake does not look for it.
+arch = "kcolorscheme"
+rpm = "kf6-kcolorscheme-devel"
+deb = "libkf6colorscheme-dev"
+
+[ksvg]
+# QML: org.kde.ksvg.
+arch = "ksvg"
+rpm = "kf6-ksvg-devel"
+rpm-run = "kf6-ksvg"
+deb = "libkf6svg-dev"
+
+[kirigami]
+# QML: org.kde.kirigami. drift: a runtime dependency for Arch only.
+arch = "kirigami"
+
+[kdeclarative]
+# drift: Arch only.
+arch = "kdeclarative"
+
+[kcmutils]
+# QML: org.kde.kcmutils. drift: Arch only.
+arch = "kcmutils"
+
+[kcompletion]
+# drift: Arch only.
+arch = "kcompletion"
+
+[kjobwidgets]
+# drift: Arch only.
+arch = "kjobwidgets"
+
+[kwidgetsaddons]
+# drift: Arch only.
+arch = "kwidgetsaddons"
+
+[appstream-qt]
+arch = "appstream-qt"
+rpm = "appstream-qt-devel"
+deb = "libappstreamqt-dev"
+
+# --- System libraries (Arch names them, the others resolve them) ----------
+
+[libx11]
+# drift: 2.0 has no X11 session support; namcap may still see the link.
+arch = "libx11"
+
+[libglvnd]
+arch = "libglvnd"
+
+[glibc]
+arch = "glibc"
+
+[libgcc]
+arch = "libgcc"
+
+[libstdcxx]
+arch = "libstdc++"

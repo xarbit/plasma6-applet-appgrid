@@ -5,13 +5,11 @@ source, the patch workflow, and the bits of style we care about.
 
 ## Build
 
-Build deps (Arch names; see `packaging/*` for other distros):
+Build deps: `packaging/deps.toml` lists every one, with its name for Arch,
+Fedora and Debian. On Arch:
 
-```
-plasma-workspace plasma-activities plasma-activities-stats
-kservice ki18n kiconthemes kcoreaddons kwindowsystem kio krunner
-libplasma kpackage qt6-base qt6-declarative layer-shell-qt
-appstream-qt extra-cmake-modules cmake gettext
+```sh
+sudo pacman -S --needed $(python3 -c "import re, tomllib; t = tomllib.load(open('packaging/deps.toml', 'rb')); print(' '.join(re.split('[<>=]', c[k])[0] for c in t.values() for k in ('arch', 'arch-make') if k in c))")
 ```
 
 Configure + build the plasmoid:

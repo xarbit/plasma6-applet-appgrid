@@ -181,6 +181,13 @@ if(CLANG_FORMAT_EXECUTABLE)
     )
 endif()
 
+# The packaging recipes list what packaging/deps.toml gives each (review
+# 2026-12-14, R2-DS (G)).
+find_program(PYTHON3_EXECUTABLE NAMES python3)
+if(PYTHON3_EXECUTABLE)
+    add_test(NAME deps_check COMMAND ${PYTHON3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check_deps.py ${CMAKE_SOURCE_DIR})
+endif()
+
 # Both applets load into one plasmashell: neither may register a QML module
 # from a static initializer (the second registration aborts plasmashell).
 find_program(NM_EXECUTABLE nm)
