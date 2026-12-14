@@ -35,9 +35,22 @@ void RunnerFilterModel::setAppModel(AppFilterModel *model)
     // App-model changes only mark the sid cache dirty + re-filter; the
     // O(app-count) rebuild is deferred to the next filter pass that needs it
     // (ensureAppSidCache), coalescing the burst of signals one keystroke emits.
+    // Queued: one keystroke's burst of app-model signals refilters once, on
+    // the next pass - each one refiltered every runner row at once, and the
+    // first row rebuilt the O(app) id set every time (review 2026-12-14,
+    // B8-DS).
     const auto markDirty = [this]() {
         m_appSidCacheDirty = true;
-        refilter();
+        if (!m_refilterPending) {
+            m_refilterPending = true;
+            QMetaObject::invokeMethod(
+                this,
+                [this]() {
+                    m_refilterPending = false;
+                    refilter();
+                },
+                Qt::QueuedConnection);
+        }
     };
     connect(m_appModel, &QAbstractItemModel::modelReset, this, markDirty);
     connect(m_appModel, &QAbstractItemModel::layoutChanged, this, markDirty);

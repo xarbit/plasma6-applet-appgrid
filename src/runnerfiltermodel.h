@@ -46,6 +46,7 @@ private:
     // Mutable + dirty-flagged so the rebuild is lazy (see ensureAppSidCache).
     mutable QSet<QString> m_appSidCache;
     mutable bool m_appSidCacheDirty = true;
+    bool m_refilterPending = false;
     // Role index of KRunner ResultsModel's "urls" role — captured on
     // setSourceModel so storageIdFromRow doesn't loop roleNames() per
     // call. -1 until a source is attached.

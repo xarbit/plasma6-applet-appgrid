@@ -7,6 +7,7 @@
     and that the file, not the name, decides.
 */
 
+#include <QCoreApplication>
 #include <QSignalSpy>
 #include <QTest>
 #include <QUrl>
@@ -152,9 +153,14 @@ void TestRunnerFilter::rebuildsCacheOnAppSourceReset()
     m_appSource.setApps({
         {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate.desktop"), {}, {}, {}},
     });
+    // A burst of app-model signals refilters once, on the next event-loop
+    // pass (review 2026-12-14, B8-DS).
+    QCOMPARE(m_runnerFilter.rowCount(), 1);
+    QCoreApplication::processEvents();
     QCOMPARE(m_runnerFilter.rowCount(), 0);
 
     m_appSource.setApps({});
+    QCoreApplication::processEvents();
     QCOMPARE(m_runnerFilter.rowCount(), 1);
 }
 
@@ -166,6 +172,7 @@ void TestRunnerFilter::rebuildsCacheOnAppRowsInserted()
     m_appSource.setApps({
         {QStringLiteral("Firefox"), {}, {}, {}, {}, QStringLiteral("firefox.desktop"), {}, {}, {}},
     });
+    QCoreApplication::processEvents();
     QCOMPARE(m_runnerFilter.rowCount(), 1);
     QCOMPARE(m_runnerFilter.index(0, 0).data(Qt::DisplayRole).toString(), QStringLiteral("Kate"));
 }
