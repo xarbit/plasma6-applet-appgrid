@@ -42,7 +42,7 @@ PlasmaComponents.ToolButton {
     onHoveredChanged: hovered ? root.bar.hover.enter(root.bar.favoritesTab)
                               : root.bar.hover.leave(root.bar.favoritesTab)
 
-    PlasmaComponents.ToolTip.text: i18nd("dev.xarbit.appgrid", "Favorites")
+    PlasmaComponents.ToolTip.text: root.bar.anchorToolTip(root.bar.favoritesTab)
     PlasmaComponents.ToolTip.visible: hovered
     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 

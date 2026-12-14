@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-14 14:03+0100\n"
+"POT-Creation-Date: 2026-12-14 14:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -237,14 +237,13 @@ msgid "Start with:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:188
-#: package/contents/ui/widgets/CategoryBar.qml:322
+#: package/contents/ui/widgets/CategoryBar.qml:330
 msgid "All applications"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:189
 #: package/contents/ui/views/AppGridView.qml:29
 #: package/contents/ui/widgets/CategoryBar.qml:129
-#: package/contents/ui/widgets/FavoritesTabButton.qml:45
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
 #: package/contents/ui/widgets/RecentAppsHeader.qml:228
 msgid "Favorites"
@@ -968,7 +967,7 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:505
+#: package/contents/ui/views/AppGridView.qml:508
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
@@ -1038,23 +1037,28 @@ msgstr ""
 msgid "Source: %1"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:290
+#: package/contents/ui/widgets/AppIconDelegate.qml:264
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new, selected"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:291
+#: package/contents/ui/widgets/AppIconDelegate.qml:265
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:292
+#: package/contents/ui/widgets/AppIconDelegate.qml:266
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, selected"
 msgstr ""
 
 #: package/contents/ui/widgets/CategoryBar.qml:128
 msgid "All"
+msgstr ""
+
+#: package/contents/ui/widgets/CategoryBar.qml:153
+msgctxt "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut"
+msgid "%1 (Alt+%2)"
 msgstr ""
 
 #: package/contents/ui/widgets/CategoryTabStrip.qml:237

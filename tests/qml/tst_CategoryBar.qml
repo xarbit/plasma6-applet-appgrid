@@ -113,6 +113,9 @@ TestCase {
         verify(bar.selectByMnemonic(Qt.Key_L))
         compare(categorySpy.signalArguments[1][0], "All", "Alt+L is the category")
         compare(bar.mnemonicRichText("All"), "A<u>l</u>l")
+        // The All tab shows only its icon: its tooltip names the letter
+        // (review 2026-12-14, F27-GLM).
+        compare(bar.anchorToolTip(bar.allTab), "All (Alt+A)")
     }
 
     // The tab strip scrolls a picked tab into view and back to the start.

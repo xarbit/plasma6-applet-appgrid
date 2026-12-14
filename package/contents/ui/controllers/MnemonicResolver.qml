@@ -80,6 +80,15 @@ QtObject {
             + _escape(label.substring(idx + 1))
     }
 
+    // The letter assigned to `name`, or "".
+    function letterFor(name) {
+        for (let letter in map) {
+            if (map[letter] === name)
+                return letter
+        }
+        return ""
+    }
+
     // Resolves a letter key's code (Qt's code is the upper-case letter's
     // code point, Qt.Key_A or U+0421 alike) to the assigned name, or "".
     function nameForKey(key) {

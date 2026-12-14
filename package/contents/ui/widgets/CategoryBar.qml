@@ -145,6 +145,14 @@ RowLayout {
     }
 
     function mnemonicRichText(name) { return mnemonicResolver.richTextFor(name) }
+    // An icon-only anchor (All, Favorites) shows no letter: its tooltip names
+    // its Alt shortcut instead (review 2026-12-14, F27-GLM).
+    function anchorToolTip(name) {
+        const letter = mnemonicResolver.letterFor(name)
+        return letter.length > 0
+            ? i18ndc("dev.xarbit.appgrid", "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut", "%1 (Alt+%2)", tabLabel(name), letter)
+            : tabLabel(name)
+    }
 
     // Selectable tab ids in visual (left-to-right) order — the single source
     // of truth for what Alt+Left/Right steps through.
@@ -315,7 +323,7 @@ RowLayout {
                                   : categoryBar.hover.leave(categoryBar.allTab)
 
         // Always icon-only, so it needs a tooltip like Favorites.
-        PlasmaComponents.ToolTip.text: categoryBar.allLabel
+        PlasmaComponents.ToolTip.text: categoryBar.anchorToolTip(categoryBar.allTab)
         PlasmaComponents.ToolTip.visible: hovered
         PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
