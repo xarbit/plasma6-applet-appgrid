@@ -62,6 +62,16 @@ TestCase {
         compare(s.viewState.applied, ["kate"])
     }
 
+    // flush() brings the results up to date too, so Enter reads this
+    // search's top result (review 2026-12-14, E9-GLM: no stub had sync()).
+    function test_flushSyncsTheResults() {
+        var synced = 0
+        var s = build({ searchModel: ({ sync: function() { synced++ } }) })
+        s.setText("kate")
+        s.flush()
+        compare(synced, 1)
+    }
+
     function test_runnerLeadingEdgeThenDebounce() {
         var s = build({ useExtraRunners: true, runnerDebounceMs: 30 })
         s.setText("f")

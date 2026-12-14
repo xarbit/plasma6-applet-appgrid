@@ -19,6 +19,7 @@ TestCase {
     // launchService.launch spy.
     property var launchedSids: []
     property var listedPaths: []
+    property var ranCommands: []
 
     // Stub configuration — mirrors the ConfigCache `source` surface so
     // GridPanel's single ConfigCache resolves every setting it reads.
@@ -175,8 +176,8 @@ TestCase {
                 favoriteId: function(idx) { return "" }
             }),
             systemActions: ({
-                runInTerminal: function(cmd, shell) {},
-                runCommand: function(cmd, shell) {},
+                runInTerminal: function(cmd, shell) { testCase.ranCommands.push("t " + cmd) },
+                runCommand: function(cmd, shell) { testCase.ranCommands.push(": " + cmd) },
                 canManageInDiscover: function(sid) { return false },
                 openInDiscover: function(sid) {},
                 requestDirectoryListing: function(path) { testCase.listedPaths.push(path) }
@@ -488,6 +489,30 @@ TestCase {
         bar.text = "fi"
         p.resetState()
         compare(bar.text, "")
+        p.destroy()
+    }
+
+    // A bare "t:" or ":" runs nothing and leaves the launcher open; with a
+    // command, it runs and closes (review 2026-12-14, E8-GLM).
+    SignalSpy { id: panelCloseSpy; signalName: "closeRequested" }
+    function test_aBarePrefixRunsNothing() {
+        testCase.ranCommands = []
+        var p = make()
+        panelCloseSpy.target = p
+        panelCloseSpy.clear()
+        var bar = findChild(p, "searchBar")
+        for (const bare of ["t:", "t:  ", ":"]) {
+            bar.text = bare
+            tryCompare(p, "isPrefixMode", true)
+            bar.accepted()
+        }
+        compare(testCase.ranCommands.length, 0, "ran: " + JSON.stringify(testCase.ranCommands))
+        compare(panelCloseSpy.count, 0)
+        bar.text = "t:ls -a"
+        tryCompare(p, "prefixArgument", "ls -a")
+        bar.accepted()
+        compare(testCase.ranCommands, ["t ls -a"])
+        compare(panelCloseSpy.count, 1)
         p.destroy()
     }
 
