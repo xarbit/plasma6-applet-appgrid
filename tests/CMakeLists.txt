@@ -141,6 +141,12 @@ endif()
 
 # The favourites model against a real kactivitymanagerd: the wrapper gives it
 # a private bus and a throwaway XDG home (the plain run skips).
+# The usage views (used apps, frecency) against a real kactivitymanagerd.
+ecm_add_test(test_usageproviders.cpp LINK_LIBRARIES appgrid_core Plasma::Activities Plasma::ActivitiesStats Qt6::Test)
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_usageproviders_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_usageproviders>)
+    set_tests_properties(test_usageproviders_privatebus PROPERTIES TIMEOUT 120)
+endif()
 ecm_add_test(test_favoritesmodel.cpp LINK_LIBRARIES appgrid_core Plasma::Activities Plasma::ActivitiesStats Qt6::Test)
 if(DBUS_RUN_SESSION)
     add_test(NAME test_favoritesmodel_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_favoritesmodel>)
