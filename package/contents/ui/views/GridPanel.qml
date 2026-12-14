@@ -1164,9 +1164,13 @@ Kirigami.ShadowedRectangle {
         if (!appsModel) return
         // launchAppByStorageId closes per call; the bulk path calls the
         // inner step directly so the close runs once at the end.
-        for (var i = 0; i < sids.length; ++i)
-            _launchOneBySid(sids[i])
-        launchCloseRequested()
+        // Close only when something started, as a single launch does (port
+        // of main 6165a28).
+        let launched = false
+        for (let i = 0; i < sids.length; ++i)
+            launched = _launchOneBySid(sids[i]) || launched
+        if (launched)
+            launchCloseRequested()
     }
 
     function _runBulkHide(sids) {

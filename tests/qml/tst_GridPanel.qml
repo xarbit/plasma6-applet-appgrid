@@ -301,6 +301,16 @@ TestCase {
         p.destroy()
     }
 
+    // A batch that started nothing stays open (port of main 6165a28).
+    function test_aBulkLaunchOfNothingDoesNotClose() {
+        var p = make()
+        var closes = 0
+        p.launchCloseRequested.connect(function() { closes++ })
+        p._runBulkLaunch(["gone", "gone"])
+        compare(closes, 0)
+        p.destroy()
+    }
+
     // The confirm gate: at/above the threshold (4) _requestBulkLaunch must
     // prompt and launch NOTHING — the guard against opening dozens of apps by
     // accident. This is the riskiest path; without the gate it would fire all.
