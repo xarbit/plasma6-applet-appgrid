@@ -40,11 +40,14 @@ private Q_SLOTS:
                                  QStringLiteral("Dialup"),
                                  QStringLiteral("HamRadio"),
                                  QStringLiteral("TelephonyTools"),
-                                 QStringLiteral("PDA")};
+                                 QStringLiteral("PDA"),
+                                 // Review 2026-12-14 (second round), A3-GLM.
+                                 QStringLiteral("Amusement")};
         for (const QString &token : tokens) {
             QVERIFY2(!mapCategoryToken(token).isEmpty(), qPrintable(token));
         }
         QCOMPARE(mapCategoryToken(QStringLiteral("Shooter")), QStringLiteral("Games"));
+        QCOMPARE(mapCategoryToken(QStringLiteral("Amusement")), QStringLiteral("Games"));
         QCOMPARE(mapCategoryToken(QStringLiteral("DesktopSettings")), QStringLiteral("System"));
     }
 

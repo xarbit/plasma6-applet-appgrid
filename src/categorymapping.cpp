@@ -125,6 +125,9 @@ const QHash<QString, QString> &categoryMap()
         {QStringLiteral("RolePlaying"), QStringLiteral("Games")},
         {QStringLiteral("Emulator"), QStringLiteral("Games")},
         {QStringLiteral("KidsGame"), QStringLiteral("Games")},
+        // "A simple amusement", registered beside the games (review
+        // 2026-12-14 second round, A3-GLM).
+        {QStringLiteral("Amusement"), QStringLiteral("Games")},
         // Education & Science
         {QStringLiteral("Education"), QStringLiteral("Education")},
         {QStringLiteral("Science"), QStringLiteral("Education")},
