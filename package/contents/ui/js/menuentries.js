@@ -88,7 +88,7 @@ function toggledActivities(linkedActivities, isFavorite, activityId) {
 
 // One app.
 // @p s: { jumpActions: [{ name, text, icon }], isFavorite, favoritesLocked,
-//         inFolder, canSelect, isSelected, canPin, canAddToDesktop,
+//         inFolder, canSelect, isSelected, canPin, canAddToDesktop, canEdit,
 //         canDiscover, isHidden, canAddToFolder, folders, currentFolderId,
 //         activities (shown when more than one), linkedActivities }
 function appMenu(s, t) {
@@ -111,7 +111,10 @@ function appMenu(s, t) {
         rows.push(action("pin", i18nd(domain, "Pin to Task Manager"), "pin"))
     if (s.canAddToDesktop)
         rows.push(action("addToDesktop", i18nd(domain, "Add to Desktop"), "desktop"))
-    rows.push(action("edit", i18nd(domain, "Edit Application"), "document-edit"))
+    // Not for a document favourite: kmenuedit got its path (review 2026-12-14
+    // second round, F26-GLM).
+    if (s.canEdit)
+        rows.push(action("edit", i18nd(domain, "Edit Application"), "document-edit"))
     if (s.canDiscover)
         rows.push(action("discover", i18nd(domain, "Manage in Discover…"), "plasmadiscover"))
     if (s.canAddToFolder)

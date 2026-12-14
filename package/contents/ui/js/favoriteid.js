@@ -53,3 +53,9 @@ function storageIdFromDesktopUrl(url) {
     return path.substring(at + marker.length).split("/").join("-")
 }
 
+// Whether @p id is a document favourite - a dropped file: a path or a URL -
+// and not an app.
+function isDocument(id) {
+    const plain = stripPrefix(id || "")
+    return plain.startsWith("/") || plain.indexOf("://") >= 0
+}

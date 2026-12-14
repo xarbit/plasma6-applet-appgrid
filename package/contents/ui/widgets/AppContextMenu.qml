@@ -126,6 +126,7 @@ Item {
             canPin: launcherActions.canPinToTaskManager() && !!desktopFile,
             canAddToDesktop: launcherActions.canAddToDesktop() && !!desktopFile && !launcherActions.isOnDesktop(desktopFile),
             canDiscover: systemActions.canManageInDiscover(storageId),
+            canEdit: !FavoriteId.isDocument(storageId),
             isHidden: isHidden,
             canAddToFolder: _canCreateFolder,
             folders: _folders(),

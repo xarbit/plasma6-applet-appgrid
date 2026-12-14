@@ -103,4 +103,15 @@ TestCase {
     function test_storageIdFromDesktopUrl(data) {
         compare(FavoriteId.storageIdFromDesktopUrl(data.url), data.id)
     }
+
+    // A dropped file is a document favourite; an app id is not, its jump
+    // actions neither (review 2026-12-14 second round, F26-GLM).
+    function test_isDocument() {
+        verify(FavoriteId.isDocument("/home/u/notes.pdf"))
+        verify(FavoriteId.isDocument("file:///home/u/notes.pdf"))
+        verify(!FavoriteId.isDocument("kate.desktop"))
+        verify(!FavoriteId.isDocument("applications:kate.desktop"))
+        verify(!FavoriteId.isDocument("kate.desktop?action=new"))
+        verify(!FavoriteId.isDocument(""))
+    }
 }

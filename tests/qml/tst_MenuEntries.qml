@@ -31,7 +31,7 @@ TestCase {
     function app(extra) {
         return Object.assign({
             jumpActions: [], isFavorite: false, favoritesLocked: false, inFolder: false,
-            canSelect: false, isSelected: false, canPin: false, canAddToDesktop: false,
+            canSelect: false, isSelected: false, canPin: false, canAddToDesktop: false, canEdit: true,
             canDiscover: false, isHidden: false, canAddToFolder: false, folders: [],
             currentFolderId: "", activities: [], linkedActivities: []
         }, extra || {})
@@ -41,6 +41,12 @@ TestCase {
     function test_controlCharactersAreFolded() {
         const rows = MenuEntries.appMenu(app({ jumpActions: [{ name: "x", text: "Open\tCtrl+Alt+Del\nNow", icon: "" }] }), t)
         compare(rows[0].text, "Open Ctrl+Alt+Del Now")
+    }
+
+    // A document favourite has no menu entry to edit (review 2026-12-14
+    // second round, F26-GLM: "Edit Application" handed kmenuedit a path).
+    function test_aDocumentHasNoEditEntry() {
+        compare(shape(MenuEntries.appMenu(app({ canEdit: false }), t)), "favorite --- hide")
     }
 
     function test_appMenuShortest() {
