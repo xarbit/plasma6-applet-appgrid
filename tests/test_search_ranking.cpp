@@ -490,6 +490,12 @@ void TestSearchRanking::relevance_classifiesEachTier()
     QCOMPARE(relevance(QStringLiteral("Foo"), {}, QStringLiteral("A music player"), {}, {}, QStringLiteral("music")), TierGeneric);
     QCOMPARE(relevance(QStringLiteral("Kate"), {}, {}, {QStringLiteral("ide")}, {}, QStringLiteral("ide")), TierKeyword);
     QCOMPARE(relevance(QStringLiteral("ghostwriter"), {}, {}, {}, {}, QStringLiteral("ter")), TierNameMidword);
+    // What the filter accepts ranks: a Comment hit beside a GenericName stays
+    // below the generic name (#210) but is no "no match", nor is a mid-word
+    // hit in either (review 2026-12-14, B1-DS).
+    QCOMPARE(relevance(QStringLiteral("Kate"), QStringLiteral("Text Editor"), QStringLiteral("Advanced text editor"), {}, {}, QStringLiteral("advanced")),
+             TierNameMidword);
+    QCOMPARE(relevance(QStringLiteral("Kate"), QStringLiteral("Texteditor"), {}, {}, {}, QStringLiteral("editor")), TierNameMidword);
     QCOMPARE(relevance(QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("zzz")), TierNoMatch);
     QCOMPARE(relevance(QStringLiteral("Kate"), {}, {}, {}, {}, QString()), TierNoMatch);
 }

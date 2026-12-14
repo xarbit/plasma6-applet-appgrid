@@ -21,8 +21,8 @@ inline constexpr int TierNamePrefix = 0; // name starts with query
 inline constexpr int TierNameWordBoundary = 1; // word-boundary substring in name
 inline constexpr int TierGeneric = 2; // word-boundary in generic name / Comment fallback
 inline constexpr int TierKeyword = 3; // keyword or category contains query
-inline constexpr int TierNameMidword = 4; // mid-word substring fallback
-inline constexpr int TierNoMatch = 5; // filtered out
+inline constexpr int TierNameMidword = 4; // mid-word in name; any other generic name / Comment hit
+inline constexpr int TierNoMatch = 5; // matches no field (the filter drops it)
 
 /** Naive plural strip: "games" → "game", or empty when not applicable.
  *  Capped at queries of 4+ chars so short tokens like "es"/"is"/"os" don't

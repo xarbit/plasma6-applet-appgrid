@@ -104,7 +104,7 @@ row ranks by its weakest word. The tiers, in order:
 | 1    | word-boundary substring in name                | VLC Media **Player** for "media" |
 | 2    | word-boundary substring in generic name (or in `Comment` if `GenericName` is empty) | **Terminal** Emulator |
 | 3    | keyword contains query, **or** any category contains it (e.g. `Game`, `ArcadeGame`, `OfficeApp`) | `terminal` keyword on Ghostty; `Game` category for an unnamed strategy app |
-| 4    | mid-word substring in name (deep fallback)     | ghostwri**ter**, boos**ter**    |
+| 4    | mid-word substring in name, or any other hit in generic name or `Comment` (a `Comment` hit beside a `GenericName`, a mid-word one) | ghostwri**ter**, boos**ter**; Kate for "advanced" (`Comment=Advanced text editor`) |
 | 5    | no match (filtered out)                        | —                                |
 
 "Word boundary" = position 0, or just after a non-alphanumeric character
