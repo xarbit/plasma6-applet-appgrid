@@ -89,7 +89,7 @@ Item {
     // pass is deferred (see SearchPipeline), and switching early showed the
     // search list on the unfiltered apps, or rebuilt the grid from the stale
     // search results before the restored filter landed.
-    readonly property bool _searchApplied: current.searchText.length > 0
+    readonly property bool _searchApplied: current.searchText.trim().length > 0
     readonly property bool isFavoritesActive: current.favorites
 
     // The selected tab and the applied search; the apps model's filter

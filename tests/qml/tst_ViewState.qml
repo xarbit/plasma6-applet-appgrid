@@ -108,6 +108,20 @@ TestCase {
         compare(f.model.searchText, "")
     }
 
+    // A lone space is no search: the Favorites tab keeps its filter and the
+    // category its own (review 2026-12-14, B2-DS).
+    function test_aLoneSpaceKeepsTheTabsFilter() {
+        var f = build()
+        f.state.selectFavorites(true)
+        f.state.setSearchText(" ")
+        verify(!f.state.searching)
+        compare(f.model.showFavoritesOnly, true)
+        var g = build()
+        g.state.selectCategory("Development")
+        g.state.setSearchText("  ")
+        compare(g.model.filterCategory, "Development")
+    }
+
     function test_searchAllKeepsTheFavoritesTab() {
         var f = build()
         f.state.selectFavorites(true)

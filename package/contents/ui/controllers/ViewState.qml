@@ -45,7 +45,10 @@ QtObject {
     property string category: ""
     property string searchText: ""
 
-    readonly property bool searching: searchText.length > 0 && !isPrefixMode
+    // Trimmed, like every other "is there a search": a lone space is none - it
+    // dropped the Favorites tab's filter and showed every app (review
+    // 2026-12-14, B2-DS).
+    readonly property bool searching: searchText.trim().length > 0 && !isPrefixMode
 
     // A category (empty: All) was chosen or started on.
     signal categoryShown(string name)
