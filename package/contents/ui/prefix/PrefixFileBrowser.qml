@@ -132,11 +132,18 @@ PlasmaComponents.ScrollView {
             }
 
             MouseArea {
+                objectName: "rowMouse"
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onEntered: fileList.currentIndex = fileDelegate.model.index
-                onClicked: fileList.activateCurrent()
+                // The row clicked or tapped, not the one last hovered: a touch
+                // has no hover, and opened whichever row was current (review
+                // 2026-12-14, F13-DS).
+                onClicked: {
+                    fileList.currentIndex = fileDelegate.model.index
+                    fileList.activateCurrent()
+                }
             }
         }
 

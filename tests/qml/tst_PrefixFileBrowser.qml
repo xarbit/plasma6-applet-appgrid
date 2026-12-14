@@ -83,6 +83,26 @@ TestCase {
         lister.requests = []
     }
 
+    // A tap opens the row tapped, not the one that was current: a touch has
+    // no hover to move the current row first (review 2026-12-14, F13-DS).
+    function test_aTapOpensTheRowTapped() {
+        var b = make()
+        var list = findChild(b, "fileList")
+        lister.opened = []
+        b.path = "/d/"
+        tryCompare(lister, "requests", ["/d/"])
+        lister.directoryListed("/d/", [entry("first.txt"), entry("second.txt")])
+        tryVerify(() => list.itemAtIndex(1) !== null)
+        list.currentIndex = 0
+        const row = list.itemAtIndex(1)
+        const mouse = findChild(row, "rowMouse")
+        verify(mouse, "the row's mouse area")
+        mouse.clicked(null)
+        compare(lister.opened, ["/d/second.txt"])
+        b.destroy()
+        lister.requests = []
+    }
+
     // Each row names itself for a screen reader (review 2026-12-13, F1-06).
     function test_rowsHaveAccessibleNames() {
         var b = make()
