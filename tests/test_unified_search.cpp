@@ -10,6 +10,7 @@
 
 #include <QAbstractItemModelTester>
 #include <QSignalSpy>
+#include <QStandardItemModel>
 #include <QStringListModel>
 #include <QTest>
 
@@ -94,6 +95,7 @@ private Q_SLOTS:
     void runnerActionsUnwrapsAndSkipsEmpty();
     void rowCountChangesOnlyWithReset();
     void inPlaceRunnerUpdateIsAnnounced();
+    void aRunnerIconIsNeverAUrl();
 
 private:
     // Source changes reach the unified model as one queued reset; run it.
@@ -450,6 +452,28 @@ void TestUnifiedSearch::inPlaceRunnerUpdateIsAnnounced()
     const int last = args.at(1).value<QModelIndex>().row();
     QVERIFY2(first <= 2 && last >= 2, "covers the runner row after the two apps");
     QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::NameRole).toString(), QStringLiteral("New result"));
+}
+
+// A runner names its own icon (any app can ship a D-Bus runner): a URL is
+// dropped, as Kirigami.Icon would fetch it; a name is kept (review
+// 2026-12-14, F13-MI).
+void TestUnifiedSearch::aRunnerIconIsNeverAUrl()
+{
+    QStandardItemModel source;
+    auto *remote = new QStandardItem(QStringLiteral("Remote"));
+    remote->setData(QStringLiteral("https://example.org/icon.png"), Qt::DecorationRole);
+    auto *named = new QStandardItem(QStringLiteral("Named"));
+    named->setData(QStringLiteral("firefox"), Qt::DecorationRole);
+    source.appendRow(remote);
+    source.appendRow(named);
+    m_runnerFilter.setSourceModel(&source);
+    m_unified.setRunnerModel(&m_runnerFilter);
+    settle();
+    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IconRole).toString(), QString());
+    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::IconRole).toString(), QStringLiteral("firefox"));
+    m_runnerFilter.setSourceModel(&m_runnerSource); // the fixture is shared
+    m_unified.setRunnerModel(&m_runnerFilter);
+    settle();
 }
 
 QTEST_MAIN(TestUnifiedSearch)

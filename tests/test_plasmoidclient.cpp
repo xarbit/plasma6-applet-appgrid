@@ -150,6 +150,14 @@ private Q_SLOTS:
         });
         QCOMPARE(accepted.keys(), (QStringList{QStringLiteral("globalShortcut"), QStringLiteral("menuLabel"), QStringLiteral("useCustomButtonImage")}));
         QVERIFY(AppGridFiles::acceptedWidgetSettings({{QStringLiteral("globalShortcut"), 5}}).isEmpty());
+        // No URL for the button's icon or image: Kirigami.Icon would fetch it
+        // (review 2026-12-14, Z1-MI). Names and local files pass.
+        const QVariantMap images = AppGridFiles::acceptedWidgetSettings({
+            {QStringLiteral("icon"), QStringLiteral("https://example.org/i.png")},
+            {QStringLiteral("customButtonImage"), QStringLiteral("file:///home/u/i.png")},
+        });
+        QCOMPARE(images.keys(), QStringList{QStringLiteral("customButtonImage")});
+        QCOMPARE(AppGridFiles::acceptedWidgetSettings({{QStringLiteral("icon"), QStringLiteral("start-here-kde")}}).size(), 1);
     }
 
     // The widget's shortcut goes as portable text, whatever the language:
