@@ -167,6 +167,9 @@ private Q_SLOTS:
             QVERIFY(ConfigSync::now(config));
             KConfig oldState(configFile(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
             oldState.group(QStringLiteral("NewApps")).writeEntry("installedApps", QStringList{QStringLiteral("x.desktop")});
+            // The new-app dates of a pre-release: one "id=date" list.
+            oldState.group(QStringLiteral("NewApps"))
+                .writeEntry("firstSeen", QStringList{QStringLiteral("x.desktop=") + QDate::currentDate().toString(Qt::ISODate)});
             QVERIFY(ConfigSync::now(oldState));
         }
         KSharedConfig::openConfig(QStringLiteral("appgridrc"))->reparseConfiguration();
@@ -206,6 +209,14 @@ private Q_SLOTS:
         QVERIFY(!general(state).hasKey("launchCounts"));
         QCOMPARE(state.group(QStringLiteral("NewApps")).readEntry("installedApps", QStringList()).isEmpty(), false);
         QVERIFY(!QFile::exists(configFile(QStringLiteral("appgridstaterc"))));
+        // Once the app list is in, the dates' list is [NewApps][FirstSeen]
+        // (review 2026-12-14, A3-DS). x.desktop is not installed here, so
+        // it drops out; the apps the baseline lacks come in as new.
+        QTRY_VERIFY(!KConfig(staterc(), KConfig::SimpleConfig).group(QStringLiteral("NewApps")).hasKey("firstSeen"));
+        const KConfig migrated(staterc(), KConfig::SimpleConfig);
+        const KConfigGroup dates = migrated.group(QStringLiteral("NewApps")).group(QStringLiteral("FirstSeen"));
+        QVERIFY(!dates.keyList().isEmpty());
+        QVERIFY(!dates.hasKey("x.desktop"));
     }
 
     void from20()
@@ -276,6 +287,9 @@ private Q_SLOTS:
         QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("r.desktop", 0), 5);
         QVERIFY(!general(state).hasKey("launchCounts"));
         QVERIFY(!general(state).hasKey("hiddenApps"));
+        // The new-app dates stay in their group: no list comes back.
+        QVERIFY(!state.group(QStringLiteral("NewApps")).hasKey("firstSeen"));
+        QVERIFY(!state.group(QStringLiteral("NewApps")).readEntry("installedApps", QStringList()).isEmpty());
     }
 };
 

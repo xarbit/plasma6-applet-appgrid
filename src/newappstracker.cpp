@@ -25,7 +25,11 @@ constexpr int kNewAppDays = 3;
 
 constexpr QLatin1String kGroup{"NewApps"};
 constexpr QLatin1String kInstalledKey{"installedApps"};
-constexpr QLatin1String kFirstSeenKey{"firstSeen"};
+// [NewApps][FirstSeen], one entry per app (<storageId>=yyyy-MM-dd), as
+// [LaunchCounts] stores the counts. Before, a "storageId=date" list in one
+// key of [NewApps] (review 2026-12-14, A3-DS).
+constexpr QLatin1String kFirstSeenGroup{"FirstSeen"};
+constexpr QLatin1String kLegacyFirstSeenKey{"firstSeen"};
 
 // The state file, ~/.local/state/appgridstaterc.
 KSharedConfig::Ptr openState()
@@ -60,23 +64,26 @@ bool withinWindow(const QDate &firstSeen, const QDate &today)
     return age >= 0 && age < kNewAppDays;
 }
 
-// firstSeen persists as a "storageId=yyyy-MM-dd" StringList (KeyValueList's
-// form); convert at the file boundary.
-QHash<QString, QDate> firstSeenFromList(const QStringList &list)
+// The dates as stored: the group, or - before it was written - the legacy
+// list, converted by the next refresh.
+QHash<QString, QDate> readFirstSeen(const KConfigGroup &group)
 {
-    return KeyValueList::fromList<QHash<QString, QDate>>(list, [](const QString &value) -> std::optional<QDate> {
+    const auto toDate = [](const QString &value) -> std::optional<QDate> {
         const QDate date = QDate::fromString(value, Qt::ISODate);
         return date.isValid() ? std::optional(date) : std::nullopt;
-    });
-}
-
-QStringList firstSeenToList(const QHash<QString, QDate> &map)
-{
-    QStringList list = KeyValueList::toList(map, [](const QDate &date) {
-        return date.toString(Qt::ISODate);
-    });
-    list.sort(); // stable on-disk order, so an unchanged set never rewrites
-    return list;
+    };
+    const KConfigGroup dates = group.group(kFirstSeenGroup);
+    if (!dates.exists() && group.hasKey(kLegacyFirstSeenKey)) {
+        return KeyValueList::fromList<QHash<QString, QDate>>(group.readEntry(kLegacyFirstSeenKey, QStringList()), toDate);
+    }
+    QHash<QString, QDate> map;
+    const QMap<QString, QString> entries = dates.entryMap();
+    for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
+        if (const auto date = toDate(it.value())) {
+            map.insert(it.key(), *date);
+        }
+    }
+    return map;
 }
 }
 
@@ -87,7 +94,7 @@ NewAppsTracker::NewAppsTracker(UsedApps *usedApps, const KSharedConfig::Ptr &con
     // Notify, so its syncs never wake the launch-state watchers.
     , m_config(config ? config : openState())
 {
-    m_firstSeen = firstSeenFromList(m_config->group(kGroup).readEntry(kFirstSeenKey, QStringList()));
+    m_firstSeen = readFirstSeen(m_config->group(kGroup));
     if (m_usedApps) {
         connect(m_usedApps, &UsedApps::usedAppsChanged, this, &NewAppsTracker::recompute);
     }
@@ -103,7 +110,12 @@ void NewAppsTracker::refresh(const QStringList &installedIds)
         return;
     }
 
+    // From the file, not from memory: the daemon and a Panel widget each
+    // keep a tracker on this file, and each wrote back the dates it read at
+    // start - one erased the other's new apps (review 2026-12-14, A2-DS).
+    m_config->reparseConfiguration();
     KConfigGroup group = m_config->group(kGroup);
+    const QHash<QString, QDate> storedFirstSeen = readFirstSeen(group);
     const QStringList storedList = group.readEntry(kInstalledKey, QStringList());
     const QSet<QString> stored(storedList.cbegin(), storedList.cend());
     const QDate today = QDate::currentDate();
@@ -115,7 +127,7 @@ void NewAppsTracker::refresh(const QStringList &installedIds)
         if (stored.isEmpty() || stored.contains(id)) {
             // Baseline seed (empty store) or an already-known app: keep its date,
             // but drop it once the window has lapsed so firstSeen stays small.
-            firstSeen = m_firstSeen.value(id);
+            firstSeen = storedFirstSeen.value(id);
             if (!withinWindow(firstSeen, today)) {
                 firstSeen = QDate();
             }
@@ -133,9 +145,21 @@ void NewAppsTracker::refresh(const QStringList &installedIds)
     if (storedList != installedIds) {
         group.writeEntry(kInstalledKey, installedIds);
     }
-    const QStringList nextList = firstSeenToList(next);
-    if (group.readEntry(kFirstSeenKey, QStringList()) != nextList) {
-        group.writeEntry(kFirstSeenKey, nextList);
+    KConfigGroup dates = group.group(kFirstSeenGroup);
+    const QStringList storedIds = dates.keyList();
+    for (const QString &id : storedIds) {
+        if (!next.contains(id)) {
+            dates.deleteEntry(id);
+        }
+    }
+    for (auto it = next.cbegin(); it != next.cend(); ++it) {
+        const QString date = it.value().toString(Qt::ISODate);
+        if (dates.readEntry(it.key(), QString()) != date) {
+            dates.writeEntry(it.key(), date);
+        }
+    }
+    if (group.hasKey(kLegacyFirstSeenKey)) {
+        group.deleteEntry(kLegacyFirstSeenKey);
     }
     if (group.config()->isDirty()) {
         ConfigSync::now(group);

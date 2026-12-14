@@ -36,6 +36,8 @@ private Q_SLOTS:
     void unchangedRefreshDoesNotReemit();
     void launchedAppIsNoLongerNew();
     void baselineMovesToTheStateFile();
+    void legacyFirstSeenListBecomesTheGroup();
+    void twoTrackersKeepEachOthersNewApps();
 
 private:
     KSharedConfig::Ptr freshConfig();
@@ -88,8 +90,7 @@ void TestNewAppsTracker::uninstallPrunesFirstSeen()
     QCOMPARE(tracker.newApps(), QSet<QString>{QStringLiteral("d")});
     tracker.refresh({QStringLiteral("a")}); // d uninstalled → gone, not new
     QVERIFY(tracker.newApps().isEmpty());
-    const QStringList firstSeen = cfg->group(QStringLiteral("NewApps")).readEntry("firstSeen", QStringList());
-    QVERIFY(firstSeen.isEmpty());
+    QVERIFY(cfg->group(QStringLiteral("NewApps")).group(QStringLiteral("FirstSeen")).keyList().isEmpty());
 }
 
 void TestNewAppsTracker::expiredFirstSeenIsNotNew()
@@ -98,7 +99,7 @@ void TestNewAppsTracker::expiredFirstSeenIsNotNew()
     // An app first seen well outside the 3-day window is no longer new.
     KConfigGroup g = cfg->group(QStringLiteral("NewApps"));
     g.writeEntry("installedApps", QStringList{QStringLiteral("a")});
-    g.writeEntry("firstSeen", QStringList{QStringLiteral("a=") + QDate::currentDate().addDays(-5).toString(Qt::ISODate)});
+    g.group(QStringLiteral("FirstSeen")).writeEntry("a", QDate::currentDate().addDays(-5).toString(Qt::ISODate));
     ConfigSync::now(*cfg);
 
     NewAppsTracker tracker(nullptr, cfg);
@@ -113,7 +114,7 @@ void TestNewAppsTracker::futureFirstSeenIsNotNew()
     auto cfg = freshConfig();
     KConfigGroup g = cfg->group(QStringLiteral("NewApps"));
     g.writeEntry("installedApps", QStringList{QStringLiteral("a")});
-    g.writeEntry("firstSeen", QStringList{QStringLiteral("a=") + QDate::currentDate().addDays(30).toString(Qt::ISODate)});
+    g.group(QStringLiteral("FirstSeen")).writeEntry("a", QDate::currentDate().addDays(30).toString(Qt::ISODate));
     ConfigSync::now(*cfg);
 
     NewAppsTracker tracker(nullptr, cfg);
@@ -125,7 +126,7 @@ void TestNewAppsTracker::freshFirstSeenIsNew()
     auto cfg = freshConfig();
     KConfigGroup g = cfg->group(QStringLiteral("NewApps"));
     g.writeEntry("installedApps", QStringList{QStringLiteral("a")});
-    g.writeEntry("firstSeen", QStringList{QStringLiteral("a=") + QDate::currentDate().toString(Qt::ISODate)});
+    g.group(QStringLiteral("FirstSeen")).writeEntry("a", QDate::currentDate().toString(Qt::ISODate));
     ConfigSync::now(*cfg);
 
     NewAppsTracker tracker(nullptr, cfg);
@@ -199,6 +200,49 @@ void TestNewAppsTracker::baselineMovesToTheStateFile()
     const KConfig state(stateDir + QLatin1Char('/') + name, KConfig::SimpleConfig);
     QCOMPARE(state.group(QStringLiteral("NewApps")).readEntry("installedApps", QStringList()).size(), 3);
     QFile::remove(stateDir + QLatin1Char('/') + name);
+}
+
+// The dates of a 2.0 pre-release - one "id=date" list - still count, and the
+// next refresh writes them as [NewApps][FirstSeen] (review 2026-12-14, A3-DS).
+void TestNewAppsTracker::legacyFirstSeenListBecomesTheGroup()
+{
+    auto cfg = freshConfig();
+    const QString today = QDate::currentDate().toString(Qt::ISODate);
+    KConfigGroup g = cfg->group(QStringLiteral("NewApps"));
+    g.writeEntry("installedApps", QStringList{QStringLiteral("a"), QStringLiteral("b")});
+    g.writeEntry("firstSeen", QStringList{QStringLiteral("a=") + today});
+    ConfigSync::now(*cfg);
+
+    NewAppsTracker tracker(nullptr, cfg);
+    QCOMPARE(tracker.newApps(), QSet<QString>{QStringLiteral("a")});
+    tracker.refresh({QStringLiteral("a"), QStringLiteral("b")});
+    QCOMPARE(tracker.newApps(), QSet<QString>{QStringLiteral("a")});
+    QVERIFY(!g.hasKey("firstSeen"));
+    QCOMPARE(g.group(QStringLiteral("FirstSeen")).readEntry("a", QString()), today);
+    QCOMPARE(g.group(QStringLiteral("FirstSeen")).keyList(), QStringList{QStringLiteral("a")});
+}
+
+// The daemon and a Panel widget each keep a tracker on the same file: one's
+// refresh must not erase the app the other found new (review 2026-12-14,
+// A2-DS).
+void TestNewAppsTracker::twoTrackersKeepEachOthersNewApps()
+{
+    auto cfg = freshConfig();
+    NewAppsTracker daemon(nullptr, cfg);
+    daemon.refresh({QStringLiteral("a")}); // baseline
+    // The widget's own handle on the file, as another process has.
+    auto other = KSharedConfig::openConfig(cfg->name(), KConfig::SimpleConfig);
+    NewAppsTracker widget(nullptr, other);
+
+    daemon.refresh({QStringLiteral("a"), QStringLiteral("d")});
+    QCOMPARE(daemon.newApps(), QSet<QString>{QStringLiteral("d")});
+    // The widget's file is re-read meanwhile (the launch state re-reads it
+    // on every change another process makes): d is in its baseline now.
+    other->reparseConfiguration();
+    widget.refresh({QStringLiteral("a"), QStringLiteral("d")});
+    QCOMPARE(widget.newApps(), QSet<QString>{QStringLiteral("d")});
+    cfg->reparseConfiguration();
+    QCOMPARE(cfg->group(QStringLiteral("NewApps")).group(QStringLiteral("FirstSeen")).keyList(), QStringList{QStringLiteral("d")});
 }
 
 QTEST_GUILESS_MAIN(TestNewAppsTracker)
