@@ -41,11 +41,24 @@ void MenuTreeModel::setRootPath(const QString &relPath)
             floor.clear();
         }
     }
-    if (floor == m_rootPath && floor == m_path) {
+    if (floor == m_rootPath && floor == m_path && !m_rootAppsOnly) {
         return;
     }
+    m_rootAppsOnly = false;
     m_rootPath = floor;
     m_path = std::move(floor);
+    rebuildRows();
+    Q_EMIT pathChanged();
+}
+
+void MenuTreeModel::showRootApps()
+{
+    // A category tab with no menu folder of its own - the root apps' "Other" -
+    // rooted the view at "" and showed the whole menu (review 2026-12-14,
+    // A1-DS).
+    m_rootAppsOnly = true;
+    m_rootPath.clear();
+    m_path.clear();
     rebuildRows();
     Q_EMIT pathChanged();
 }
@@ -130,6 +143,9 @@ void MenuTreeModel::rebuildRows()
     rows.reserve(static_cast<int>(node->folders.size() + node->apps.size()));
 
     for (const MenuTree::Node &folder : node->folders) {
+        if (m_rootAppsOnly) {
+            break;
+        }
         // previewMembers gathers the whole subtree, so an empty list means the
         // folder has no app anywhere under it — drop it when hiding empties.
         const QStringList members = MenuTree::previewMembers(folder, kPreviewMembers);

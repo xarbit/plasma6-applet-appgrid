@@ -62,6 +62,7 @@ private Q_SLOTS:
     void model_folderAppIds_lists_direct_apps();
     void model_hideEmpty_drops_empty_folders();
     void model_is_not_editable();
+    void model_showRootApps_lists_only_the_root_apps();
     void model_rebuild_keeps_the_open_folder();
 };
 
@@ -306,6 +307,20 @@ void TestMenuTree::model_rebuild_keeps_the_open_folder()
     model.enterFolder(QStringLiteral("Education/Science/"));
     model.setTree(Node{});
     QCOMPARE(model.currentPath(), QString());
+}
+
+// A category tab with no folder of its own (the menu-root apps' "Other")
+// shows those apps, not the whole menu (review 2026-12-14, A1-DS).
+void TestMenuTree::model_showRootApps_lists_only_the_root_apps()
+{
+    MenuTreeModel model;
+    model.setTree(sampleTree());
+    QCOMPARE(model.rowCount(), 2); // Education + rootapp
+    model.showRootApps();
+    QCOMPARE(model.rowCount(), 1);
+    QCOMPARE(model.data(model.index(0, 0), MenuTreeModel::FavoriteIdRole).toString(), QStringLiteral("applications:rootapp.desktop"));
+    model.setRootPath(QString()); // All again: the folders are back
+    QCOMPARE(model.rowCount(), 2);
 }
 
 QTEST_MAIN(TestMenuTree)

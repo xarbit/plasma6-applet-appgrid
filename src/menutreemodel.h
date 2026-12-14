@@ -57,6 +57,9 @@ public:
      *  with its subfolders, and going back lands at the category, not all
      *  categories (#201). Tolerates a missing trailing slash. */
     Q_INVOKABLE void setRootPath(const QString &relPath);
+    /** The apps at the menu's root and nothing else: the category of those
+     *  apps ("Other") has no folder of its own to root at. */
+    Q_INVOKABLE void showRootApps();
 
     /** Descend into the folder at @p relPath. Tolerates a missing trailing slash
      *  (the category bar's menu path is stored without it). No-op if absent. */
@@ -92,6 +95,8 @@ private:
     QString m_path; // current node relPath; empty = root
     QString m_rootPath; // navigation floor; Back never climbs above it
     bool m_hideEmpty = false;
+    // showRootApps(): the root level without its folders.
+    bool m_rootAppsOnly = false;
 
     // 2x2 folder preview.
     static constexpr int kPreviewMembers = 4;

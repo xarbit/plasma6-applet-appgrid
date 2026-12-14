@@ -40,13 +40,18 @@ Item {
     readonly property alias canGoBack: nav.canGoBack
     // The grid, for the panel's selection handling (Escape, the bulk dialogs).
     readonly property alias grid: menuGrid
-    // The category bar picked @p name: root the tree at its menu folder, or at
-    // all categories for All ("").
+    // The category bar picked @p name: root the tree at its menu folder, at
+    // all categories for All (""), or - a category with no folder of its own,
+    // the menu-root apps' "Other" - show just those apps.
     function showCategory(name) {
         if (!menuModel)
             return
         const appsModel = host.appsModel
-        menuModel.setRootPath(name !== "" && appsModel ? appsModel.categoryMenuPath(name) : "")
+        const path = name !== "" && appsModel ? appsModel.categoryMenuPath(name) : ""
+        if (name !== "" && path === "")
+            menuModel.showRootApps()
+        else
+            menuModel.setRootPath(path)
     }
     function enterFromSearch() { menuGrid.enterFromSearch() }
     function activateCurrent() { menuGrid.activateCurrent() }
