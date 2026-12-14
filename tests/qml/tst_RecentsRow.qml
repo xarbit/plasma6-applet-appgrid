@@ -46,4 +46,14 @@ TestCase {
         verify(!RecentsRow.shown(rowState({ enabled: false })))
         verify(!RecentsRow.shown(rowState({ recentCount: 0 })))
     }
+
+    // Blank is no search: one space kept the row hidden (review 2026-12-14
+    // second round, Z1-DS).
+    function test_blankIsNoSearch() {
+        verify(!RecentsRow.isSearch(""))
+        verify(!RecentsRow.isSearch(" "))
+        verify(!RecentsRow.isSearch("\t "))
+        verify(!RecentsRow.isSearch(undefined))
+        verify(RecentsRow.isSearch(" k"))
+    }
 }

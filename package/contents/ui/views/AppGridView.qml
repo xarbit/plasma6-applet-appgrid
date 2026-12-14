@@ -207,7 +207,7 @@ GridView {
     // inside a folder.
     readonly property bool showRecents: RecentsRow.shown({
         enabled: showRecentApps && !!appsModel,
-        searching: !!appsModel && !!appsModel.searchText,
+        searching: !!appsModel && RecentsRow.isSearch(appsModel.searchText),
         filtered: !!appsModel && !!appsModel.filterCategory,
         recentCount: host.recentApps.count,
         insideFolder: _groupedGrid && groupedModel.canGoBack,
