@@ -18,6 +18,7 @@
 #include <KSharedConfig>
 #include <KSycoca>
 
+#include <QAbstractItemModelTester>
 #include <QDir>
 #include <QFile>
 #include <QSignalSpy>
@@ -74,6 +75,8 @@ private Q_SLOTS:
     {
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         HiddenAppsModel model;
+        // The model contract, checked on every change (review 2026-12-14, A6-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         QVERIFY(model.isEmpty());
         model.setLaunchState(&store);
         store.hide(QStringLiteral("appgrid-test-a.desktop"));
@@ -95,6 +98,8 @@ private Q_SLOTS:
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         store.setHiddenApps({QStringLiteral("appgrid-test-kate.desktop"), QStringLiteral("appgrid-test-gimp.desktop")});
         HiddenAppsModel model;
+        // The model contract, checked on every change (review 2026-12-14, A6-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setLaunchState(&store);
         QSignalSpy count(&model, &HiddenAppsModel::countChanged);
         model.setFilter(QStringLiteral("GIMP"));
@@ -121,6 +126,8 @@ private Q_SLOTS:
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         store.setHiddenApps({QStringLiteral("a.desktop"), QStringLiteral("b.desktop")});
         HiddenAppsModel model;
+        // The model contract, checked on every change (review 2026-12-14, A6-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setLaunchState(&store);
         QSignalSpy count(&model, &AppIdsModel::countChanged);
         model.setFilter(QStringLiteral("desktop")); // both still match
@@ -135,6 +142,8 @@ private Q_SLOTS:
         const QString other = QStringLiteral("appgrid-test-other.desktop");
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         RecentAppsModel model;
+        // The model contract, checked on every change (review 2026-12-14, A6-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setLaunchState(&store);
         QCOMPARE(model.rowCount(), 0);
         store.recordLaunch(recent);
@@ -158,6 +167,8 @@ private Q_SLOTS:
         const QString other = QStringLiteral("appgrid-test-other.desktop");
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         RecentAppsModel model;
+        // The model contract, checked on every change (review 2026-12-14, A6-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setLaunchState(&store);
         store.recordLaunch(recent);
         store.recordLaunch(other);
@@ -176,6 +187,8 @@ private Q_SLOTS:
         const QString other = QStringLiteral("appgrid-test-other.desktop");
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         RecentAppsModel model;
+        // The model contract, checked on every change (review 2026-12-14, A6-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setLaunchState(&store);
         store.recordLaunch(recent);
         store.recordLaunch(other);
@@ -194,6 +207,8 @@ private Q_SLOTS:
         const QString action = QStringLiteral("appgrid-test-recent.desktop?action=new");
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         RecentAppsModel model;
+        // The model contract, checked on every change (review 2026-12-14, A6-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setLaunchState(&store);
         store.recordLaunch(action);
         QCOMPARE(ids(model), QStringList({action}));
@@ -210,6 +225,8 @@ private Q_SLOTS:
         const QString id = QStringLiteral("appgrid-test-recent.desktop");
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
         RecentAppsModel model;
+        // The model contract, checked on every change (review 2026-12-14, A6-DS).
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setLaunchState(&store);
         store.recordLaunch(id);
         QCOMPARE(model.data(model.index(0), AppIdsModel::NameRole).toString(), QStringLiteral("AppGrid Test Recent"));

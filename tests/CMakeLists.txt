@@ -89,6 +89,12 @@ target_include_directories(test_standalone PRIVATE ${CMAKE_SOURCE_DIR}/src/stand
 # Its bus test claims the daemon's service name: on a private bus, never the
 # user's session bus (where it would compete with a running launcher).
 find_program(DBUS_RUN_SESSION dbus-run-session)
+# Without it the tests on a private bus - the favourites write path, the
+# daemon client, the upgrades - are not added at all: say so (review
+# 2026-12-14, C7-DS).
+if(NOT DBUS_RUN_SESSION)
+    message(WARNING "dbus-run-session not found: the private-bus tests (favourites, standalone client, upgrades) are skipped")
+endif()
 if(DBUS_RUN_SESSION)
     # Through run-with-activities.sh: a throwaway XDG home too, and every
     # service the bus activated (kactivitymanagerd on the user's real
