@@ -514,6 +514,10 @@ void TestSearchRanking::relevance_classifiesEachTier()
              TierNameMidword);
     // A word inside a name in a script without spaces (port of main 8067e60).
     QCOMPARE(relevance(QStringLiteral("网易云音乐"), {}, {}, {}, {}, QStringLiteral("音乐")), TierNameWordBoundary);
+    // Korean spaces its words (eojeol): inside one, a hit is mid-word (port
+    // of main bde7a3a).
+    QCOMPARE(relevance(QStringLiteral("그림"), {}, {}, {}, {}, QStringLiteral("림")), TierNameMidword);
+    QCOMPARE(relevance(QStringLiteral("사진 그림"), {}, {}, {}, {}, QStringLiteral("그림")), TierNameWordBoundary);
     // Comment is the tier-2 source only when GenericName is empty.
     QCOMPARE(relevance(QStringLiteral("Foo"), {}, QStringLiteral("A music player"), {}, {}, QStringLiteral("music")), TierGeneric);
     QCOMPARE(relevance(QStringLiteral("Kate"), {}, {}, {QStringLiteral("ide")}, {}, QStringLiteral("ide")), TierKeyword);

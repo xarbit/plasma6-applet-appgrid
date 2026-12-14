@@ -18,13 +18,13 @@ QString singularize(const QString &query)
 namespace
 {
 // Scripts written without spaces between words: every character can start one.
+// Not Hangul: Korean spaces its words (port of main bde7a3a).
 bool unspacedScript(QChar c)
 {
     switch (c.script()) {
     case QChar::Script_Han:
     case QChar::Script_Hiragana:
     case QChar::Script_Katakana:
-    case QChar::Script_Hangul:
     case QChar::Script_Thai:
     case QChar::Script_Lao:
     case QChar::Script_Khmer:
