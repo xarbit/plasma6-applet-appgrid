@@ -9,6 +9,7 @@
 #include <QObject>
 
 #include <QString>
+#include <QStringList>
 #include <functional>
 
 /**
@@ -39,6 +40,20 @@ public:
      *  delivers the activating call as soon as the name is taken.
      *  releaseRequests() sends them, in order; from then on they go at once. */
     void holdRequests();
+
+    /**
+     * Whether this daemon is stale: a package upgrade replaced its binary
+     * (it runs on the deleted file) and installed another build. A daemon
+     * run from a build tree is not, whatever is installed: its binary is
+     * still there.
+     */
+    [[nodiscard]] static bool isStale(bool binaryReplaced, const QString &ownBuild, const QString &installedBuild);
+    /** Whether the binary a process runs (its /proc/<pid>/exe link, @p
+     *  exeLink) was replaced or removed since it started. */
+    [[nodiscard]] static bool executableReplaced(const QString &exeLink = QStringLiteral("/proc/self/exe"));
+    /** For tests: what tells this daemon it is stale, and what starts the
+     *  installed build with the launch flags. */
+    void setHandOver(std::function<bool()> stale, std::function<void(const QStringList &)> launch);
     void releaseRequests();
 
     /** Ask an already-running primary instance to toggle its window. @p plasmoidId
@@ -105,4 +120,11 @@ private:
     QList<std::function<void()>> m_held;
     // Emit now, or keep it for releaseRequests().
     void request(std::function<void()> emitIt);
+    // Stale (an upgrade replaced it): the request goes to the installed
+    // build, started with --replace and @p flags, and this one quits. Before,
+    // a stale daemon stayed until plasmashell - itself still the old build -
+    // noticed, which it could not (QA 2026-12-14, QA4).
+    bool handedOver(const QStringList &flags);
+    std::function<bool()> m_stale;
+    std::function<void(const QStringList &)> m_launch;
 };

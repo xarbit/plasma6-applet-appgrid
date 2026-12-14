@@ -8,10 +8,14 @@
 #include "appgridbuildid.h"
 
 #include "appgridconstants.h"
+#include "applauncher.h"
 #include "standaloneadaptor.h"
+#include "standaloneclient.h"
 #include "standaloneinterface.h"
 
+#include <KIO/CommandLauncherJob>
 #include <QDBusConnection>
+#include <QFile>
 
 AppGridStandalone::AppGridStandalone(QObject *parent)
     : QObject(parent)
@@ -103,8 +107,47 @@ void AppGridStandalone::Hide()
     });
 }
 
+bool AppGridStandalone::isStale(bool binaryReplaced, const QString &ownBuild, const QString &installedBuild)
+{
+    return binaryReplaced && !installedBuild.isEmpty() && installedBuild != ownBuild;
+}
+
+bool AppGridStandalone::executableReplaced(const QString &exeLink)
+{
+    // The kernel marks the link of a process whose binary was unlinked - a
+    // package upgrade replaces the file - with " (deleted)".
+    return QFile::symLinkTarget(exeLink).endsWith(QLatin1String(" (deleted)"));
+}
+
+void AppGridStandalone::setHandOver(std::function<bool()> stale, std::function<void(const QStringList &)> launch)
+{
+    m_stale = std::move(stale);
+    m_launch = std::move(launch);
+}
+
+bool AppGridStandalone::handedOver(const QStringList &flags)
+{
+    const bool stale = m_stale ? m_stale() : isStale(executableReplaced(), QStringLiteral(APPGRID_BUILD_ID), StandaloneClient::installedBuildId());
+    if (!stale) {
+        return false;
+    }
+    QStringList args = flags;
+    args << AppGrid::Standalone::FlagReplace;
+    if (m_launch) {
+        m_launch(args);
+    } else {
+        AppLauncher::start(new KIO::CommandLauncherJob(AppGrid::Standalone::Executable, args));
+    }
+    // The new one polls for the name; this one lets go of it by quitting.
+    Q_EMIT quitRequested();
+    return true;
+}
+
 void AppGridStandalone::ToggleFor(const QString &plasmoidId)
 {
+    if (handedOver(StandaloneClient::ownerLaunchArgs(plasmoidId, {}))) {
+        return;
+    }
     request([this, plasmoidId] {
         Q_EMIT toggleRequested(plasmoidId);
     });
@@ -112,6 +155,9 @@ void AppGridStandalone::ToggleFor(const QString &plasmoidId)
 
 void AppGridStandalone::ToggleCompactFor(const QString &plasmoidId)
 {
+    if (handedOver(StandaloneClient::ownerLaunchArgs(plasmoidId, {AppGrid::Standalone::FlagCompact}))) {
+        return;
+    }
     request([this, plasmoidId] {
         Q_EMIT toggleCompactRequested(plasmoidId);
     });
@@ -119,6 +165,9 @@ void AppGridStandalone::ToggleCompactFor(const QString &plasmoidId)
 
 void AppGridStandalone::ConfigureFor(const QString &plasmoidId)
 {
+    if (handedOver(StandaloneClient::ownerLaunchArgs(plasmoidId, {AppGrid::Standalone::FlagConfigure}))) {
+        return;
+    }
     request([this, plasmoidId] {
         Q_EMIT configureRequested(plasmoidId);
     });

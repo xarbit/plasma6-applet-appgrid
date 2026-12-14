@@ -96,7 +96,7 @@ set(TEST_STANDALONE_SOURCES test_standalone.cpp ${CMAKE_SOURCE_DIR}/src/standalo
 qt_add_dbus_adaptor(TEST_STANDALONE_SOURCES ${APPGRID_DBUS_STANDALONE_XML} standalone/appgridstandalone.h AppGridStandalone standaloneadaptor StandaloneAdaptor)
 ecm_add_test(${TEST_STANDALONE_SOURCES}
     TEST_NAME test_standalone
-    LINK_LIBRARIES appgrid_core Qt6::Test)
+    LINK_LIBRARIES appgrid_core KF6::KIOGui Qt6::Test)
 target_include_directories(test_standalone PRIVATE ${CMAKE_SOURCE_DIR}/src/standalone ${CMAKE_CURRENT_BINARY_DIR})
 # Its bus test claims the daemon's service name: on a private bus, never the
 # user's session bus (where it would compete with a running launcher).

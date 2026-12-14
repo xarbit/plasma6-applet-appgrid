@@ -12,10 +12,14 @@
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#include <QFile>
+#include <QProcess>
 #include <QRegularExpression>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 
+#include "appgridbuildid.h"
 #include "appgridstandalone.h"
 #include "standaloneadaptor.h"
 
@@ -30,7 +34,97 @@ private Q_SLOTS:
     void versionIsBuildVersion();
     void methodNamesAreUnique();
     void forVariantsCarryThePlasmoidId();
+    void buildIdIsTheBuild();
+    void staleOnlyWhenReplacedByAnotherBuild_data();
+    void staleOnlyWhenReplacedByAnotherBuild();
+    void aReplacedBinaryIsSeen();
+    void aStaleDaemonHandsTheRequestOver();
 };
+
+void TestAppGridStandalone::buildIdIsTheBuild()
+{
+    AppGridStandalone standalone;
+    auto *adaptor = new StandaloneAdaptor(&standalone);
+    QCOMPARE(adaptor->BuildId(), QStringLiteral(APPGRID_BUILD_ID));
+}
+
+// QA 2026-12-14, QA4: a daemon is stale when an upgrade replaced its binary
+// and installed another build. Run from a build tree its binary is still
+// there: not stale, whatever is installed.
+void TestAppGridStandalone::staleOnlyWhenReplacedByAnotherBuild_data()
+{
+    QTest::addColumn<bool>("replaced");
+    QTest::addColumn<QString>("installed");
+    QTest::addColumn<bool>("stale");
+    QTest::newRow("upgraded") << true << QStringLiteral("new") << true;
+    QTest::newRow("reinstalled, same build") << true << QStringLiteral("own") << false;
+    QTest::newRow("uninstalled") << true << QString() << false;
+    QTest::newRow("a build tree's daemon") << false << QStringLiteral("new") << false;
+}
+
+void TestAppGridStandalone::staleOnlyWhenReplacedByAnotherBuild()
+{
+    QFETCH(bool, replaced);
+    QFETCH(QString, installed);
+    QFETCH(bool, stale);
+    QCOMPARE(AppGridStandalone::isStale(replaced, QStringLiteral("own"), installed), stale);
+}
+
+// The kernel's own mark, on a real process: its binary removed under it, as
+// a package upgrade does.
+void TestAppGridStandalone::aReplacedBinaryIsSeen()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString binary = dir.filePath(QStringLiteral("sleeper"));
+    QVERIFY(QFile::copy(QStringLiteral("/usr/bin/sleep"), binary));
+    QVERIFY(QFile::setPermissions(binary, QFile::ReadOwner | QFile::ExeOwner));
+    QProcess sleeper;
+    sleeper.start(binary, {QStringLiteral("30")});
+    QVERIFY(sleeper.waitForStarted());
+    const QString link = QStringLiteral("/proc/%1/exe").arg(sleeper.processId());
+    QVERIFY(!AppGridStandalone::executableReplaced(link));
+    QVERIFY(QFile::remove(binary));
+    QVERIFY(AppGridStandalone::executableReplaced(link));
+    QVERIFY(!AppGridStandalone::executableReplaced()); // this test runs on its own file
+    sleeper.kill();
+    sleeper.waitForFinished();
+}
+
+// Stale: the request starts the installed build with its flags and
+// --replace, and this daemon quits instead of acting on it. Current: it acts.
+void TestAppGridStandalone::aStaleDaemonHandsTheRequestOver()
+{
+    AppGridStandalone standalone;
+    bool stale = true;
+    QList<QStringList> launched;
+    standalone.setHandOver(
+        [&stale]() {
+            return stale;
+        },
+        [&launched](const QStringList &args) {
+            launched.append(args);
+        });
+    QSignalSpy quit(&standalone, &AppGridStandalone::quitRequested);
+    QSignalSpy toggle(&standalone, &AppGridStandalone::toggleRequested);
+
+    standalone.ToggleFor(QStringLiteral("7"));
+    QCOMPARE(launched.size(), 1);
+    QCOMPARE(launched.last(), (QStringList{QStringLiteral("--plasmoid-id=7"), QStringLiteral("--replace")}));
+    QCOMPARE(quit.count(), 1);
+    QCOMPARE(toggle.count(), 0);
+
+    standalone.ToggleCompactFor(QString());
+    QCOMPARE(launched.last(), (QStringList{QStringLiteral("--compact"), QStringLiteral("--plasmoid-id="), QStringLiteral("--replace")}));
+    standalone.ConfigureFor(QStringLiteral("3"));
+    QCOMPARE(launched.last(), (QStringList{QStringLiteral("--configure"), QStringLiteral("--plasmoid-id=3"), QStringLiteral("--replace")}));
+
+    stale = false;
+    standalone.ToggleFor(QStringLiteral("8"));
+    QCOMPARE(launched.size(), 3);
+    QCOMPARE(toggle.count(), 1);
+    QCOMPARE(quit.count(), 3);
+}
 
 void TestAppGridStandalone::methodsEmitSignals_data()
 {
