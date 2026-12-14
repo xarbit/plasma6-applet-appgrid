@@ -70,6 +70,15 @@ void TestSort::alphabeticalSortCaseInsensitive()
     });
     m_filter.setSortMode(AppFilterModel::Alphabetical);
     QCOMPARE(nameOrder(), (QStringList{QStringLiteral("apple"), QStringLiteral("Banana"), QStringLiteral("cherry")}));
+
+    // Numbers by their value, not digit by digit: "App 2" before "App 10"
+    // (review 2026-12-14, B5-GLM).
+    m_source.setApps({
+        {QStringLiteral("App 10"), {}, {}, {}, {}, QStringLiteral("x10"), {}, {}, {}},
+        {QStringLiteral("App 2"), {}, {}, {}, {}, QStringLiteral("x2"), {}, {}, {}},
+        {QStringLiteral("App 1"), {}, {}, {}, {}, QStringLiteral("x1"), {}, {}, {}},
+    });
+    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("App 1"), QStringLiteral("App 2"), QStringLiteral("App 10")}));
 }
 
 void TestSort::mostUsedSortsByLaunchCount()
