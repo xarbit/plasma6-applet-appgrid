@@ -20,7 +20,7 @@ dnf install -y \
     libplasma-devel kf6-kpackage-devel kf6-kio-devel \
     kf6-kconfig-devel kf6-kservice-devel kf6-ki18n-devel kf6-kcoreaddons-devel \
     kf6-kiconthemes-devel kf6-ksvg-devel \
-    kf6-kwindowsystem-devel kf6-kglobalaccel-devel kf6-krunner-devel layer-shell-qt-devel \
+    kf6-kwindowsystem-devel kf6-krunner-devel layer-shell-qt-devel \
     plasma-activities-devel plasma-activities-stats-devel \
     plasma-workspace-devel \
     appstream-qt-devel \

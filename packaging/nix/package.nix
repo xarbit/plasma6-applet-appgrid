@@ -54,7 +54,6 @@ stdenv.mkDerivation (finalAttrs: {
     ki18n
     kconfig
     kcoreaddons
-    kcolorscheme
     kwindowsystem
     kiconthemes
     ksvg

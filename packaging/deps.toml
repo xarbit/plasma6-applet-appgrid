@@ -16,8 +16,9 @@
 # lacks one it does. A component a recipe does not name has no key for it:
 # that gap is visible here, not spread over seven files.
 #
-# "drift:" marks a difference between the recipes found when this table was
-# written - kept as it was, for a decision with a distro build to check it.
+# Where the recipes differ, the reason is noted. Checked 2026-12-14 against
+# what the built files link (readelf NEEDED), what the QML imports, and what
+# Plasma's own CMake config asks for.
 
 # --- Build tools ---------------------------------------------------------
 
@@ -70,7 +71,9 @@ deb = "plasma-workspace-dev"
 deb-run = "plasma-workspace (>= 6.8)"
 
 [plasma-desktop]
-# drift: required by RPM and Debian, not by Arch.
+# Fedora and Debian: the one runtime package that brings every QML module the
+# interface imports (Kirigami, KSvg, KCMUtils, KDeclarative's). Arch names
+# those modules one by one instead (kirigami, ksvg, kcmutils, kdeclarative).
 rpm-run = "plasma-desktop"
 deb-run = "plasma-desktop"
 
@@ -140,16 +143,10 @@ deb = "libkf6windowsystem-dev"
 # --- KDE Frameworks: not found by CMake ----------------------------------
 
 [kpackage]
-# drift: a build dependency for RPM and Debian, absent from Arch; CMake
-# does not look for it (libplasma's own config may pull it in).
+# Building only: Plasma's CMake config asks for it (find_dependency
+# KF6Package). Arch's libplasma depends on it, so Arch need not say it.
 rpm = "kf6-kpackage-devel"
 deb = "libkf6package-dev"
-
-[kcolorscheme]
-# drift: CMake does not look for it.
-arch = "kcolorscheme"
-rpm = "kf6-kcolorscheme-devel"
-deb = "libkf6colorscheme-dev"
 
 [ksvg]
 # QML: org.kde.ksvg.
@@ -159,28 +156,34 @@ rpm-run = "kf6-ksvg"
 deb = "libkf6svg-dev"
 
 [kirigami]
-# QML: org.kde.kirigami. drift: a runtime dependency for Arch only.
+# QML: org.kde.kirigami (Fedora, Debian: through plasma-desktop).
 arch = "kirigami"
 
 [kdeclarative]
-# drift: Arch only.
+# QML: org.kde.draganddrop, org.kde.kquickcontrols (Fedora, Debian: through
+# plasma-desktop).
 arch = "kdeclarative"
 
 [kcmutils]
-# QML: org.kde.kcmutils. drift: Arch only.
+# QML: org.kde.kcmutils (Fedora, Debian: through plasma-desktop).
 arch = "kcmutils"
 
 [kcompletion]
-# drift: Arch only.
+# Linked by the daemon (through KIOWidgets). Arch lists linked libraries;
+# Fedora and Debian derive them from the binaries.
 arch = "kcompletion"
 
 [kjobwidgets]
-# drift: Arch only.
+# Linked by the daemon (through KIOWidgets), as kcompletion.
 arch = "kjobwidgets"
 
 [kwidgetsaddons]
-# drift: Arch only.
+# Linked by the daemon (through KIOWidgets), as kcompletion.
 arch = "kwidgetsaddons"
+
+[hicolor-icon-theme]
+# AppGrid's icon goes into the hicolor theme, which Arch asks to depend on.
+arch = "hicolor-icon-theme"
 
 [appstream-qt]
 arch = "appstream-qt"
@@ -190,7 +193,8 @@ deb = "libappstreamqt-dev"
 # --- System libraries (Arch names them, the others resolve them) ----------
 
 [libx11]
-# drift: 2.0 has no X11 session support; namcap may still see the link.
+# Linked by the daemon through Qt (libX11, as libGLX and libOpenGL below),
+# Wayland-only as 2.0 is.
 arch = "libx11"
 
 [libglvnd]
