@@ -42,11 +42,18 @@ inline QString shortcutKey()
     return QStringLiteral("globalShortcut");
 }
 
+/** Which variant the widget is ("panel" or "center"), reported with its
+ *  button for the settings window; read-only, never accepted back. */
+inline QString variantKey()
+{
+    return QStringLiteral("variant");
+}
+
 /** What of @p values may become a panel button: the button keys and the
  *  shortcut only, each of its type (a flag for useCustomButtonImage, text for
  *  the rest). The map comes over the session bus from any process of the
  *  user, and goes into plasmashell's config (review 2026-12-13, D14-DS). */
-inline QVariantMap acceptedButtonAppearance(const QVariantMap &values)
+inline QVariantMap acceptedWidgetSettings(const QVariantMap &values)
 {
     QVariantMap accepted;
     const QStringList keys = buttonKeys() << shortcutKey();

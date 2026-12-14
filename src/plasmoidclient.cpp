@@ -6,10 +6,8 @@
 #include "plasmoidclient.h"
 
 #include "appgridconstants.h"
+#include "appgridfiles.h"
 #include "plasmoidinterface.h"
-
-#include <KConfig>
-#include <KConfigGroup>
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -55,85 +53,70 @@ bool PlasmoidClient::canPinToTaskManager() const
     return m_inProcessPin || plasmoidPresent();
 }
 
-void PlasmoidClient::setButtonTargetId(const QString &plasmoidId)
+void PlasmoidClient::setTargetWidget(const QString &plasmoidId)
 {
     // A launcher started from a terminal / autostart / its own settings action
-    // has no origin plasmoid, so it edits no button. An applet id is a number;
+    // has no origin widget, so it edits none. An applet id is a number;
     // anything else (it comes over the bus and the command line) would make
     // an invalid object path (review 2026-12-13, D14-DS).
     static const QRegularExpression appletId(QStringLiteral("^[0-9]+$"));
     const QString path = appletId.match(plasmoidId).hasMatch() ? AppGrid::PlasmoidDbus::pathFor(plasmoidId) : QString();
-    if (m_buttonTargetPath == path) {
+    if (m_targetPath == path) {
         return;
     }
-    m_buttonTargetPath = path;
-    m_buttonTargetId = path.isEmpty() ? QString() : plasmoidId;
-    // The last target's appearance is not this one's; the next request fills
-    // it in.
-    m_buttonAppearance.clear();
-    // Which variant it is comes from the shell layout, which names every
-    // applet's plugin (nothing to ask over the bus first). Read fresh, not the shared cache: a widget added since the
-    // daemon started is in the file, not in a cached copy.
-    m_buttonTargetIsPanel =
-        !path.isEmpty() && appletPlugin(KConfig(AppGrid::ShellLayout::AppletsConfig, KConfig::SimpleConfig), plasmoidId) == AppGrid::ShellLayout::PanelPlugin;
-    Q_EMIT buttonTargetChanged();
+    m_targetPath = path;
+    m_targetId = path.isEmpty() ? QString() : plasmoidId;
+    // The last target's appearance and variant are not this one's; the next
+    // request fills them in.
+    m_widgetSettings.clear();
+    m_targetIsPanel = false;
+    Q_EMIT targetWidgetChanged();
+    Q_EMIT widgetSettingsChanged();
 }
 
-bool PlasmoidClient::canConfigureButton() const
+bool PlasmoidClient::hasTargetWidget() const
 {
-    return !m_buttonTargetPath.isEmpty() && plasmoidPresent();
+    return !m_targetPath.isEmpty() && plasmoidPresent();
 }
 
-bool PlasmoidClient::buttonTargetIsPanel() const
+bool PlasmoidClient::targetWidgetIsPanel() const
 {
-    return m_buttonTargetIsPanel;
+    return m_targetIsPanel;
 }
 
-QString PlasmoidClient::buttonTargetId() const
+QString PlasmoidClient::targetWidgetId() const
 {
-    return m_buttonTargetId;
+    return m_targetId;
 }
 
-QString PlasmoidClient::appletPlugin(const KConfig &appletsrc, const QString &appletId)
+QVariantMap PlasmoidClient::widgetSettings() const
 {
-    // [Containments][<c>][Applets][<id>] plugin=... ; applet ids are unique
-    // across containments.
-    const KConfigGroup containments = appletsrc.group(AppGrid::ShellLayout::ContainmentsGroup);
-    const auto ids = containments.groupList();
-    for (const QString &id : ids) {
-        const KConfigGroup applets = containments.group(id).group(AppGrid::ShellLayout::AppletsGroup);
-        if (applets.hasGroup(appletId)) {
-            return applets.group(appletId).readEntry(AppGrid::ShellLayout::PluginKey);
-        }
-    }
-    return {};
+    return m_widgetSettings;
 }
 
-QVariantMap PlasmoidClient::buttonAppearance() const
+void PlasmoidClient::requestWidgetSettings()
 {
-    return m_buttonAppearance;
-}
-
-void PlasmoidClient::requestButtonAppearance()
-{
-    if (m_buttonTargetPath.isEmpty()) {
+    if (m_targetPath.isEmpty()) {
         return;
     }
     // Asynchronous: a blocking call here would spin a nested event loop inside
     // the settings window's QML construction (deadlock-prone, can crash). Fetch
     // and notify when the reply lands instead.
-    PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, m_buttonTargetPath, QDBusConnection::sessionBus());
+    PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, m_targetPath, QDBusConnection::sessionBus());
     auto *watcher = new QDBusPendingCallWatcher(plasmoid.buttonAppearance(), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *call) {
         const QDBusPendingReply<QVariantMap> reply = *call;
         if (reply.isValid()) {
-            m_buttonAppearance = reply.value();
-            Q_EMIT buttonAppearanceChanged();
+            m_widgetSettings = reply.value();
+            // The widget says which variant it is (an older one says nothing:
+            // center, everything shown).
+            m_targetIsPanel = m_widgetSettings.value(AppGridFiles::variantKey()).toString() == QLatin1String("panel");
+            Q_EMIT widgetSettingsChanged();
         } else if (reply.error().type() == QDBusError::UnknownObject) {
             // The target widget is gone (removed from its panel) while another
-            // one keeps the service name: no button to edit (review
+            // one keeps the service name: no widget to edit (review
             // 2026-12-13, D4-MI).
-            setButtonTargetId(QString());
+            setTargetWidget(QString());
         }
         call->deleteLater();
     });
@@ -144,12 +127,12 @@ QString PlasmoidClient::shortcutText(const QKeySequence &shortcut)
     return shortcut.toString(QKeySequence::PortableText);
 }
 
-void PlasmoidClient::setButtonAppearance(const QVariantMap &values)
+void PlasmoidClient::setWidgetSettings(const QVariantMap &values)
 {
     // No target, no call: an empty object path is not one (D15-DS).
-    if (m_buttonTargetPath.isEmpty()) {
+    if (m_targetPath.isEmpty()) {
         return;
     }
-    PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, m_buttonTargetPath, QDBusConnection::sessionBus());
+    PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, m_targetPath, QDBusConnection::sessionBus());
     plasmoid.setButtonAppearance(values);
 }

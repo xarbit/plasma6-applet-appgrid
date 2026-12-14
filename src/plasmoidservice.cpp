@@ -40,6 +40,7 @@ QVariantMap AppGridPlasmoidService::buttonAppearance() const
     }
     QVariantMap appearance = m_plugin->buttonAppearance();
     appearance.insert(AppGridFiles::shortcutKey(), m_plugin->globalShortcut().toString(QKeySequence::PortableText));
+    appearance.insert(AppGridFiles::variantKey(), m_plugin->isPanelVariant() ? QStringLiteral("panel") : QStringLiteral("center"));
     return appearance;
 }
 
@@ -47,8 +48,8 @@ void AppGridPlasmoidService::setButtonAppearance(const QVariantMap &values)
 {
     // Like requestAddToTaskManager(): any process of the user can call this,
     // and the map is written to plasmashell's config - take only the button.
-    const QVariantMap accepted = AppGridFiles::acceptedButtonAppearance(values);
+    const QVariantMap accepted = AppGridFiles::acceptedWidgetSettings(values);
     if (!accepted.isEmpty()) {
-        Q_EMIT setButtonAppearanceRequested(accepted);
+        Q_EMIT setWidgetSettingsRequested(accepted);
     }
 }

@@ -49,7 +49,7 @@ TestCase {
         id: pageComponent
         ConfigGeneralContent {
             configuration: configStub
-            showButtonAppearance: false
+            showWidgetSettings: false
             // KDE's menu has one category more, ahead of the others.
             categoriesFor: systemMode => (systemMode ? [{ name: "Development", icon: "applications-development" }] : [])
                 .concat([{ name: "Games", icon: "applications-games" },
@@ -62,7 +62,7 @@ TestCase {
         id: keyedPageComponent
         ConfigGeneralContent {
             configuration: configStub
-            showButtonAppearance: false
+            showWidgetSettings: false
             categoriesFor: systemMode => [{ name: "Spiele", icon: "applications-games", key: "Games" },
                                           { name: "Büro", icon: "applications-office", key: "Office" }]
         }

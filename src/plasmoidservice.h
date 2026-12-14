@@ -37,7 +37,7 @@ public:
 
 Q_SIGNALS:
     void addToTaskManagerRequested(const QString &desktopFile);
-    void setButtonAppearanceRequested(const QVariantMap &values);
+    void setWidgetSettingsRequested(const QVariantMap &values);
 
 private:
     AppGridPlugin *const m_plugin;

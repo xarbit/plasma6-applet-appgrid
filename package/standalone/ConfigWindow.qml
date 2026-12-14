@@ -64,11 +64,11 @@ Kirigami.ApplicationWindow {
     // Which widget's button and shortcut this edits, when a widget opened it.
     title: {
         const client = win.appGridController.plasmoidClient
-        if (!client.buttonTargetId)
+        if (!client.targetWidgetId)
             return i18nd("dev.xarbit.appgrid", "AppGrid Settings")
-        return client.buttonTargetIsPanel
-            ? i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Panel widget %1", client.buttonTargetId)
-            : i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Center widget %1", client.buttonTargetId)
+        return client.targetWidgetIsPanel
+            ? i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Panel widget %1", client.targetWidgetId)
+            : i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Center widget %1", client.targetWidgetId)
     }
     width: Kirigami.Units.gridUnit * 44
     height: Kirigami.Units.gridUnit * 34
@@ -93,22 +93,23 @@ Kirigami.ApplicationWindow {
     // value math lives in configbuffer.js (unit-tested in tst_ConfigBuffer.qml).
     property var _liveBaseline: ({})
 
-    // -- Panel button appearance (icon + text label) ---------------------------
-    // Edited here only when opened from a plasmoid in the panel to apply them; the
-    // values round-trip to it over D-Bus (the controller's plasmoidClient).
-    // Buffered like the rest so Apply/Cancel work (#191).
-    readonly property var _buttonKeys: ["icon", "customButtonImage", "useCustomButtonImage", "menuLabel", "globalShortcut"]
-    readonly property bool canConfigureButton: {
+    // -- The target widget's settings ---------------------------------------
+    // Its panel button (icon, text label, #191) and activation shortcut: edited
+    // here only when a widget opened the window; the values round-trip to it
+    // over D-Bus (the controller's plasmoidClient). Buffered like the rest so
+    // Apply/Cancel work.
+    readonly property var _widgetKeys: ["icon", "customButtonImage", "useCustomButtonImage", "menuLabel", "globalShortcut"]
+    readonly property bool hasTargetWidget: {
         void win.revision
-        return win.appGridController.plasmoidClient.canConfigureButton()
+        return win.appGridController.plasmoidClient.hasTargetWidget()
     }
     // Opened from a Panel widget: its popup ignores the launcher window's
     // columns, rows, screen, vertical position and compact mode, so those are
     // not offered.
-    readonly property bool openedFromPanel: win.appGridController.plasmoidClient.buttonTargetIsPanel
-    property var _buttonBaseline: ({})
+    readonly property bool openedFromPanel: win.appGridController.plasmoidClient.targetWidgetIsPanel
+    property var _widgetBaseline: ({})
     QtObject {
-        id: buttonBuffer
+        id: widgetBuffer
         property string icon
         property string customButtonImage
         property bool useCustomButtonImage
@@ -116,32 +117,32 @@ Kirigami.ApplicationWindow {
         // The widget's activation shortcut, portable text ("Meta+Alt+A").
         property string globalShortcut
     }
-    function _fillButtonBuffer() {
-        var live = win.appGridController.plasmoidClient.buttonAppearance()
-        for (let i = 0; i < _buttonKeys.length; ++i) {
-            const k = _buttonKeys[i]
+    function _fillWidgetBuffer() {
+        var live = win.appGridController.plasmoidClient.widgetSettings()
+        for (let i = 0; i < _widgetKeys.length; ++i) {
+            const k = _widgetKeys[i]
             if (live[k] !== undefined)
-                buttonBuffer[k] = live[k]
+                widgetBuffer[k] = live[k]
         }
-        win._buttonBaseline = ConfigBuffer.snapshot(buttonBuffer, _buttonKeys)
+        win._widgetBaseline = ConfigBuffer.snapshot(widgetBuffer, _widgetKeys)
     }
-    function _syncButtonFromPlasmoid() {
-        if (!win.appGridController.plasmoidClient.canConfigureButton())
+    function _syncWidgetFromPlasmoid() {
+        if (!win.appGridController.plasmoidClient.hasTargetWidget())
             return
-        // Async: request a refresh (filled in on buttonAppearanceChanged) and
+        // Async: request a refresh (filled in on widgetSettingsChanged) and
         // seed from the last known value now. Never blocks the UI.
-        win.appGridController.plasmoidClient.requestButtonAppearance()
-        _fillButtonBuffer()
+        win.appGridController.plasmoidClient.requestWidgetSettings()
+        _fillWidgetBuffer()
     }
-    function _applyButtonToPlasmoid() {
-        if (!win.appGridController.plasmoidClient.canConfigureButton())
+    function _applyWidgetToPlasmoid() {
+        if (!win.appGridController.plasmoidClient.hasTargetWidget())
             return
-        if (!ConfigBuffer.isDirty(buttonBuffer, win._buttonBaseline, _buttonKeys))
+        if (!ConfigBuffer.isDirty(widgetBuffer, win._widgetBaseline, _widgetKeys))
             return
         var values = ({})
-        for (let i = 0; i < _buttonKeys.length; ++i)
-            values[_buttonKeys[i]] = buttonBuffer[_buttonKeys[i]]
-        win.appGridController.plasmoidClient.setButtonAppearance(values)
+        for (let i = 0; i < _widgetKeys.length; ++i)
+            values[_widgetKeys[i]] = widgetBuffer[_widgetKeys[i]]
+        win.appGridController.plasmoidClient.setWidgetSettings(values)
     }
 
     // True when the buffer differs from the live config in any editable key.
@@ -150,7 +151,7 @@ Kirigami.ApplicationWindow {
         void win.revision   // re-check after a bulk copy
         return hiddenAppsPage.unhiddenHere.length > 0
             || ConfigBuffer.isDirty(win.appGridConfigBuffer, win.appGridConfig, _editableKeys)
-            || (canConfigureButton && ConfigBuffer.isDirty(buttonBuffer, win._buttonBaseline, _buttonKeys))
+            || (hasTargetWidget && ConfigBuffer.isDirty(widgetBuffer, win._widgetBaseline, _widgetKeys))
     }
 
     // True when the buffer already holds every key's default (Defaults disables).
@@ -163,7 +164,7 @@ Kirigami.ApplicationWindow {
     // Called on open and on Reset (discard staged edits).
     function _syncFromLive() {
         win._liveBaseline = ConfigBuffer.syncFromLive(win.appGridConfigBuffer, win.appGridConfig, _editableKeys)
-        _syncButtonFromPlasmoid()
+        _syncWidgetFromPlasmoid()
         win.revision++
     }
 
@@ -196,7 +197,7 @@ Kirigami.ApplicationWindow {
     function _apply() {
         ConfigBuffer.applyChanged(win.appGridConfigBuffer, win.appGridConfig, win._liveBaseline, _editableKeys)
         win.appGridConfig.save()
-        _applyButtonToPlasmoid()
+        _applyWidgetToPlasmoid()
         hiddenAppsPage.commitUnhidden()
         _syncFromLive()   // re-baseline + refresh `dirty` (now false)
     }
@@ -214,13 +215,13 @@ Kirigami.ApplicationWindow {
             hiddenAppsPage.restoreUnhidden()
     }
 
-    // The button-edit target switched to another plasmoid (Configure opened from
-    // a different instance while this window was already up) — re-read its button.
+    // The target widget switched (Configure opened from another widget while
+    // this window was already up) — re-read its settings.
     Connections {
         target: win.appGridController.plasmoidClient
-        function onButtonTargetChanged() { win._syncFromLive() }
-        function onButtonAppearanceChanged() {
-            win._fillButtonBuffer()
+        function onTargetWidgetChanged() { win._syncFromLive() }
+        function onWidgetSettingsChanged() {
+            win._fillWidgetBuffer()
             win.revision++
         }
     }
@@ -376,11 +377,11 @@ Kirigami.ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
                                 configuration: win.appGridConfigBuffer
-                                // The panel button's icon + text label belong to the
-                                // plasmoid that opened the settings; show + edit them
-                                // here only then, round-tripping over D-Bus via buttonBuffer.
-                                showButtonAppearance: win.canConfigureButton
-                                buttonConfiguration: buttonBuffer
+                                // The target widget's button and shortcut: shown and
+                                // edited only when a widget opened the settings,
+                                // round-tripping over D-Bus via widgetBuffer.
+                                showWidgetSettings: win.hasTargetWidget
+                                widgetConfiguration: widgetBuffer
                                 shortcutText: sequence => win.appGridController.plasmoidClient.shortcutText(sequence)
                                 formFactor: 0
                                 location: 0

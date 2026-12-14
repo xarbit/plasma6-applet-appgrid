@@ -11,48 +11,77 @@
 #include "appgridfiles.h"
 #include "plasmoidclient.h"
 
-#include <KConfig>
-
 #include <QDBusConnection>
-#include <QFile>
 #include <QSignalSpy>
-#include <QTemporaryDir>
 #include <QTest>
+
+// A widget on the bus, as the daemon sees it: it answers with its settings.
+class FakeWidget : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "dev.xarbit.appgrid.Plasmoid")
+
+public:
+    explicit FakeWidget(const QString &variant)
+        : m_variant(variant)
+    {
+    }
+
+public Q_SLOTS:
+    Q_SCRIPTABLE QVariantMap buttonAppearance() const
+    {
+        QVariantMap settings{{QStringLiteral("icon"), QStringLiteral("start-here-kde")}};
+        if (!m_variant.isEmpty()) {
+            settings.insert(AppGridFiles::variantKey(), m_variant);
+        }
+        return settings;
+    }
+
+private:
+    const QString m_variant;
+};
 
 class TestPlasmoidClient : public QObject
 {
     Q_OBJECT
 
 private Q_SLOTS:
-    // The settings window learns from the shell layout whether a Panel widget
-    // opened it: that variant registers no D-Bus object to ask.
-    void buttonTargetKnowsAPanelWidget()
+    // The target widget says which variant it is, with its settings: the
+    // window hides the launcher-window-only settings for a Panel widget, and
+    // names the widget in its title.
+    void theTargetWidgetSaysItsVariant()
     {
-        QTemporaryDir home;
-        QVERIFY(home.isValid());
-        qputenv("XDG_CONFIG_HOME", home.path().toUtf8());
-        QFile layout(home.path() + QStringLiteral("/") + QString(AppGrid::ShellLayout::AppletsConfig));
-        QVERIFY(layout.open(QIODevice::WriteOnly));
-        layout.write(
-            "[Containments][2]\nplugin=org.kde.panel\n\n"
-            "[Containments][2][Applets][41]\nplugin=dev.xarbit.appgrid.panel\n\n"
-            "[Containments][7][Applets][42]\nplugin=dev.xarbit.appgrid.center\n");
-        layout.close();
-
-        QCOMPARE(PlasmoidClient::appletPlugin(KConfig(layout.fileName(), KConfig::SimpleConfig), QStringLiteral("41")),
-                 QStringLiteral("dev.xarbit.appgrid.panel"));
-        QVERIFY(PlasmoidClient::appletPlugin(KConfig(layout.fileName(), KConfig::SimpleConfig), QStringLiteral("99")).isEmpty());
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
+        }
+        auto other = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("panel-widget"));
+        QVERIFY(other.registerService(AppGrid::PlasmoidDbus::Service));
+        FakeWidget panel(QStringLiteral("panel"));
+        FakeWidget old{QString()}; // a widget from before the variant was reported
+        QVERIFY(other.registerObject(AppGrid::PlasmoidDbus::pathFor(QStringLiteral("41")), &panel, QDBusConnection::ExportScriptableSlots));
+        QVERIFY(other.registerObject(AppGrid::PlasmoidDbus::pathFor(QStringLiteral("42")), &old, QDBusConnection::ExportScriptableSlots));
 
         PlasmoidClient client;
-        client.setButtonTargetId(QStringLiteral("41"));
-        QVERIFY(client.buttonTargetIsPanel());
-        QCOMPARE(client.buttonTargetId(), QStringLiteral("41")); // the window title names it
-        client.setButtonTargetId(QStringLiteral("42"));
-        QVERIFY(!client.buttonTargetIsPanel());
-        client.setButtonTargetId(QString()); // a terminal --configure
-        QVERIFY(!client.buttonTargetIsPanel());
-        QVERIFY(client.buttonTargetId().isEmpty());
-        qunsetenv("XDG_CONFIG_HOME");
+        QSignalSpy settings(&client, &PlasmoidClient::widgetSettingsChanged);
+        client.setTargetWidget(QStringLiteral("41"));
+        QCOMPARE(client.targetWidgetId(), QStringLiteral("41"));
+        QVERIFY(!client.targetWidgetIsPanel()); // not known before the reply
+        settings.clear();
+        client.requestWidgetSettings();
+        QTRY_COMPARE(settings.count(), 1);
+        QVERIFY(client.targetWidgetIsPanel());
+
+        client.setTargetWidget(QStringLiteral("42"));
+        QVERIFY(!client.targetWidgetIsPanel()); // the last widget's variant is gone
+        settings.clear();
+        client.requestWidgetSettings();
+        QTRY_COMPARE(settings.count(), 1);
+        QVERIFY(!client.targetWidgetIsPanel());
+
+        client.setTargetWidget(QString()); // a terminal --configure
+        QVERIFY(client.targetWidgetId().isEmpty());
+        other.unregisterService(AppGrid::PlasmoidDbus::Service);
+        QDBusConnection::disconnectFromBus(QStringLiteral("panel-widget"));
     }
 
     void inProcessPinEmitsRequest()
@@ -73,36 +102,36 @@ private Q_SLOTS:
     void buttonTargetFollowsOrigin()
     {
         PlasmoidClient client;
-        QSignalSpy changed(&client, &PlasmoidClient::buttonTargetChanged);
+        QSignalSpy changed(&client, &PlasmoidClient::targetWidgetChanged);
         // Launched from a terminal: no plasmoid, no button to edit.
-        QVERIFY(!client.canConfigureButton());
+        QVERIFY(!client.hasTargetWidget());
 
-        client.setButtonTargetId(QStringLiteral("42"));
+        client.setTargetWidget(QStringLiteral("42"));
         QCOMPARE(changed.count(), 1);
-        client.setButtonTargetId(QStringLiteral("42"));
+        client.setTargetWidget(QStringLiteral("42"));
         QCOMPARE(changed.count(), 1);
 
-        client.setButtonTargetId(QString());
+        client.setTargetWidget(QString());
         QCOMPARE(changed.count(), 2);
-        QVERIFY(!client.canConfigureButton());
+        QVERIFY(!client.hasTargetWidget());
     }
 
     // An id that is not an applet's number targets nothing (D14-DS).
     void aBadIdTargetsNothing()
     {
         PlasmoidClient client;
-        QSignalSpy changed(&client, &PlasmoidClient::buttonTargetChanged);
-        client.setButtonTargetId(QStringLiteral("not a path"));
-        client.setButtonTargetId(QStringLiteral("../42"));
+        QSignalSpy changed(&client, &PlasmoidClient::targetWidgetChanged);
+        client.setTargetWidget(QStringLiteral("not a path"));
+        client.setTargetWidget(QStringLiteral("../42"));
         QCOMPARE(changed.count(), 0);
-        QVERIFY(!client.canConfigureButton());
-        client.setButtonAppearance({{QStringLiteral("menuLabel"), QStringLiteral("x")}}); // no target: no call
+        QVERIFY(!client.hasTargetWidget());
+        client.setWidgetSettings({{QStringLiteral("menuLabel"), QStringLiteral("x")}}); // no target: no call
     }
 
     // Only the button's keys, each of its type, reach plasmashell (D14-DS).
     void onlyTheButtonIsAccepted()
     {
-        const QVariantMap accepted = AppGridFiles::acceptedButtonAppearance({
+        const QVariantMap accepted = AppGridFiles::acceptedWidgetSettings({
             {QStringLiteral("menuLabel"), QStringLiteral("Apps")},
             {QStringLiteral("useCustomButtonImage"), true},
             {QStringLiteral("icon"), 7},
@@ -110,7 +139,7 @@ private Q_SLOTS:
             {QStringLiteral("globalShortcut"), QStringLiteral("Meta+Alt+A")},
         });
         QCOMPARE(accepted.keys(), (QStringList{QStringLiteral("globalShortcut"), QStringLiteral("menuLabel"), QStringLiteral("useCustomButtonImage")}));
-        QVERIFY(AppGridFiles::acceptedButtonAppearance({{QStringLiteral("globalShortcut"), 5}}).isEmpty());
+        QVERIFY(AppGridFiles::acceptedWidgetSettings({{QStringLiteral("globalShortcut"), 5}}).isEmpty());
     }
 
     // The widget's shortcut goes as portable text, whatever the language:
@@ -131,12 +160,12 @@ private Q_SLOTS:
         auto other = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("other-widget"));
         QVERIFY(other.registerService(AppGrid::PlasmoidDbus::Service));
         PlasmoidClient client;
-        client.setButtonTargetId(QStringLiteral("99"));
-        QVERIFY(client.canConfigureButton());
-        QSignalSpy changed(&client, &PlasmoidClient::buttonTargetChanged);
-        client.requestButtonAppearance();
+        client.setTargetWidget(QStringLiteral("99"));
+        QVERIFY(client.hasTargetWidget());
+        QSignalSpy changed(&client, &PlasmoidClient::targetWidgetChanged);
+        client.requestWidgetSettings();
         QTRY_COMPARE(changed.count(), 1);
-        QVERIFY(!client.canConfigureButton());
+        QVERIFY(!client.hasTargetWidget());
         other.unregisterService(AppGrid::PlasmoidDbus::Service);
         QDBusConnection::disconnectFromBus(QStringLiteral("other-widget"));
     }
@@ -144,9 +173,9 @@ private Q_SLOTS:
     void noTargetFetchesNothing()
     {
         PlasmoidClient client;
-        QSignalSpy changed(&client, &PlasmoidClient::buttonAppearanceChanged);
-        client.requestButtonAppearance();
-        QVERIFY(client.buttonAppearance().isEmpty());
+        QSignalSpy changed(&client, &PlasmoidClient::widgetSettingsChanged);
+        client.requestWidgetSettings();
+        QVERIFY(client.widgetSettings().isEmpty());
         QCOMPARE(changed.count(), 0);
     }
 };

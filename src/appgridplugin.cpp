@@ -66,12 +66,12 @@ void AppGridPlugin::updateButtonAppearanceCache(const QVariantMap &values)
 {
     // Stored on the plugin (not the helper), so a QML push before the helper is
     // created in the deferred init still lands and the daemon reads live values.
-    m_buttonAppearance = values;
+    m_widgetSettings = values;
 }
 
 QVariantMap AppGridPlugin::buttonAppearance() const
 {
-    return m_buttonAppearance;
+    return m_widgetSettings;
 }
 
 void AppGridPlugin::registerPlasmoidService()
@@ -84,9 +84,9 @@ void AppGridPlugin::registerPlasmoidService()
             Q_EMIT addToTaskManagerRequested(desktopFile);
         }
     });
-    connect(m_plasmoidService, &AppGridPlasmoidService::setButtonAppearanceRequested, this, &AppGridPlugin::setButtonAppearanceRequested);
+    connect(m_plasmoidService, &AppGridPlasmoidService::setWidgetSettingsRequested, this, &AppGridPlugin::setWidgetSettingsRequested);
     // The shortcut is the applet's own, not a config key the QML writes.
-    connect(m_plasmoidService, &AppGridPlasmoidService::setButtonAppearanceRequested, this, [this](const QVariantMap &values) {
+    connect(m_plasmoidService, &AppGridPlasmoidService::setWidgetSettingsRequested, this, [this](const QVariantMap &values) {
         const auto shortcut = values.constFind(AppGridFiles::shortcutKey());
         if (shortcut != values.cend()) {
             setGlobalShortcut(QKeySequence::fromString(shortcut->toString(), QKeySequence::PortableText));

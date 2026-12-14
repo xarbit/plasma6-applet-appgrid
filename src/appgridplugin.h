@@ -57,6 +57,12 @@ public:
 
     /** System info for the i: view, tagged with this variant (Panel/Center). */
     Q_INVOKABLE QVariantMap systemInfo();
+    /** The Panel widget (Plasma's popup), not the center one (the daemon's
+     *  window). */
+    [[nodiscard]] bool isPanelVariant() const
+    {
+        return m_useNativeActivation;
+    }
 
     /** Toggle the standalone `appgrid` daemon's window, launching the daemon if
      *  it is not yet running. The center variant routes its activation here so
@@ -86,7 +92,7 @@ public:
 Q_SIGNALS:
     /** The daemon's settings window asked to change the panel button's
      *  appearance; the center variant QML writes it into Plasmoid.configuration. */
-    void setButtonAppearanceRequested(const QVariantMap &values);
+    void setWidgetSettingsRequested(const QVariantMap &values);
 
     /** Pin @p desktopFile to the Task Manager, which needs this live applet's
      *  corona: requested by the daemon over D-Bus, or by the panel variant's own
@@ -106,7 +112,7 @@ private:
     AppGridController *m_controller = nullptr; // see controller()
     SharedSettings *m_sharedSettings = nullptr; // see launcherConfig()
     AppGridPlasmoidService *m_plasmoidService = nullptr;
-    QVariantMap m_buttonAppearance;
+    QVariantMap m_widgetSettings;
     // Reaches the standalone daemon (center variant).
     StandaloneClient m_standalone;
 };

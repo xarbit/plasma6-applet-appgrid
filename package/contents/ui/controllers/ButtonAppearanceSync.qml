@@ -5,7 +5,7 @@
     The panel button's icon and text label, for the daemon's settings window
     to show and edit (#191), in both plasmoid variants: the applet keeps a
     copy the daemon reads over D-Bus, and the window's edits come back as
-    setButtonAppearanceRequested, written into the applet's own config.
+    setWidgetSettingsRequested, written into the applet's own config.
 */
 
 import QtQuick
@@ -31,7 +31,7 @@ QtObject {
 
     property Connections _edits: Connections {
         target: sync.applet
-        function onSetButtonAppearanceRequested(values) {
+        function onSetWidgetSettingsRequested(values) {
             if (values.icon !== undefined)
                 sync.configuration.icon = values.icon
             if (values.customButtonImage !== undefined)

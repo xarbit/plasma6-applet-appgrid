@@ -180,12 +180,12 @@ int main(int argc, char *argv[])
     // carry its id, so the settings window edits that instance's panel button.
     // Empty (terminal/autostart) → no owner, no button rows. Seed it from this
     // launch and update it whenever a (different) plasmoid toggles/configures us.
-    controller.plasmoidClient()->setButtonTargetId(plasmoidId);
+    controller.plasmoidClient()->setTargetWidget(plasmoidId);
     windowConfigurator.setOriginPlasmoid(plasmoidId);
     // The same owner places the window: "open on the panel's screen" means the
     // screen of the panel whose icon was clicked.
     const auto setOwner = [&controller, &windowConfigurator](const QString &id) {
-        controller.plasmoidClient()->setButtonTargetId(id);
+        controller.plasmoidClient()->setTargetWidget(id);
         windowConfigurator.setOriginPlasmoid(id);
     };
     QObject::connect(&standalone, &AppGridStandalone::toggleRequested, &controller, setOwner);
@@ -253,7 +253,7 @@ int main(int argc, char *argv[])
     // Configure (from a plasmoid's "Configure Launcher", or a terminal --configure)
     // retargets the button-edit owner to that plasmoid (empty clears it).
     QObject::connect(&standalone, &AppGridStandalone::configureRequested, &app, [&](const QString &targetId) {
-        controller.plasmoidClient()->setButtonTargetId(targetId);
+        controller.plasmoidClient()->setTargetWidget(targetId);
         settings.show();
     });
     // The launcher's own Settings action: open the window keeping the owner set

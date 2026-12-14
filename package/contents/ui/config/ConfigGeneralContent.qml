@@ -35,13 +35,12 @@ Kirigami.FormLayout {
     property var categoriesFor: null
     property bool isUniversalBuild: false
     property string defaultIcon: "dev.xarbit.appgrid"
-    // The launcher button's icon + text label belong to the panel plasmoid. The
-    // Plasma applet config edits them in `configuration` directly; the daemon's
+    // The target widget's own settings - its panel button's icon and text label
+    // (#191), its shortcut - live in that widget, not in `configuration`: the
     // settings window edits them on a separate object that round-trips to the
-    // plasmoid over D-Bus, so they read/write `buttonConfiguration` (defaults to
-    // `configuration` for the applet KCM). Shown only when a button exists (#191).
-    property bool showButtonAppearance: true
-    property var buttonConfiguration: configuration
+    // widget over D-Bus. Shown only when a widget opened the settings.
+    property bool showWidgetSettings: true
+    property var widgetConfiguration: configuration
     // (keySequence) -> its portable text, for the widget's shortcut; null: no
     // shortcut row.
     property var shortcutText: null
@@ -56,18 +55,18 @@ Kirigami.FormLayout {
     // Icon: / Text label: rows share the page's label column and wide/wrap mode
     // with everything below them (#191).
     IconPickerButton {
-        visible: root.showButtonAppearance
+        visible: root.showWidgetSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icon:")
-        configuration: root.buttonConfiguration
+        configuration: root.widgetConfiguration
         location: root.location
         defaultIcon: root.defaultIcon
         revision: root.revision
     }
 
     LauncherLabelField {
-        visible: root.showButtonAppearance
+        visible: root.showWidgetSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Text label:")
-        configuration: root.buttonConfiguration
+        configuration: root.widgetConfiguration
         formFactor: root.formFactor
         revision: root.revision
     }
@@ -77,13 +76,13 @@ Kirigami.FormLayout {
     KQuickControls.KeySequenceItem {
         id: widgetShortcut
         objectName: "widgetShortcut"
-        visible: root.showButtonAppearance && root.shortcutText !== null
+        visible: root.showWidgetSettings && root.shortcutText !== null
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Shortcut:")
         patterns: KQuickControls.ShortcutPattern.Modifier | KQuickControls.ShortcutPattern.ModifierAndKey
-        onKeySequenceModified: root.buttonConfiguration.globalShortcut = root.shortcutText(keySequence)
+        onKeySequenceModified: root.widgetConfiguration.globalShortcut = root.shortcutText(keySequence)
         // Set, not bound: its clear button assigns keySequence, which would
         // end a binding - a Reset or Cancel after that would show nothing.
-        function load() { keySequence = root.buttonConfiguration.globalShortcut || "" }
+        function load() { keySequence = root.widgetConfiguration.globalShortcut || "" }
         Component.onCompleted: load()
         Connections {
             target: root
@@ -92,7 +91,7 @@ Kirigami.FormLayout {
     }
 
     Item {
-        visible: root.showButtonAppearance
+        visible: root.showWidgetSettings
         Kirigami.FormData.isSection: true
     }
 

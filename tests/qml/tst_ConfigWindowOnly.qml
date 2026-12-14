@@ -62,7 +62,7 @@ TestCase {
         id: generalComponent
         ConfigGeneralContent {
             configuration: configStub
-            showButtonAppearance: false
+            showWidgetSettings: false
             categoriesFor: systemMode => []
         }
     }

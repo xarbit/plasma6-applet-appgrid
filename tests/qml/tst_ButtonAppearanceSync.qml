@@ -27,7 +27,7 @@ TestCase {
     QtObject {
         id: appletStub
         property var cached: ({})
-        signal setButtonAppearanceRequested(var values)
+        signal setWidgetSettingsRequested(var values)
         function updateButtonAppearanceCache(values) { cached = values }
     }
 
@@ -42,7 +42,7 @@ TestCase {
         compare(appletStub.cached.icon, "start-here-kde", "a copy from the start")
         configStub.menuLabel = "Apps"
         compare(appletStub.cached.menuLabel, "Apps", "the copy follows the config")
-        appletStub.setButtonAppearanceRequested({ icon: "kde", menuLabel: "Start" })
+        appletStub.setWidgetSettingsRequested({ icon: "kde", menuLabel: "Start" })
         compare(configStub.icon, "kde")
         compare(configStub.menuLabel, "Start")
         compare(configStub.useCustomButtonImage, false, "a key not sent stays")

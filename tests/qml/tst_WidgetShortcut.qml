@@ -57,7 +57,7 @@ TestCase {
         id: pageComponent
         ConfigGeneralContent {
             configuration: configStub
-            buttonConfiguration: buttonStub
+            widgetConfiguration: buttonStub
             categoriesFor: systemMode => []
             shortcutText: sequence => "text:" + sequence
         }
@@ -65,7 +65,7 @@ TestCase {
 
     function test_theShortcutRow() {
         buttonStub.globalShortcut = "Meta+Alt+A"
-        const page = createTemporaryObject(pageComponent, testCase.parent, { showButtonAppearance: true })
+        const page = createTemporaryObject(pageComponent, testCase.parent, { showWidgetSettings: true })
         const field = findChild(page, "widgetShortcut")
         verify(field.visible)
         compare(field.keySequence.toString(), "Meta+Alt+A")
@@ -79,7 +79,7 @@ TestCase {
         page.revision++
         compare(field.keySequence.toString(), "Meta+Alt+A")
 
-        page.showButtonAppearance = false
+        page.showWidgetSettings = false
         verify(!field.visible, "no button, no shortcut")
     }
 }
