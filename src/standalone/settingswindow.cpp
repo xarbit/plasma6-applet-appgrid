@@ -82,13 +82,21 @@ void SettingsWindow::load()
         {QStringLiteral("editableKeys"), editableKeys()},
     });
     m_engine->load(QUrl(QStringLiteral("qrc:/qt/qml/appgrid/ConfigWindow.qml")));
-    if (const QQuickWindow *w = window()) {
-        QObject::connect(w, &QWindow::visibleChanged, m_engine, [this](bool visible) {
-            if (!visible) {
-                destroy();
-            }
-        });
+    const QQuickWindow *w = window();
+    if (!w) {
+        // A QML error: the engine printed it. Say what it broke, and drop the
+        // engine, so the next "Configure" tries again instead of showing
+        // nothing for the rest of the session (review 2026-12-14, D1-MI).
+        qWarning("AppGrid: the settings window failed to load (see the QML errors above)");
+        delete m_engine;
+        m_engine = nullptr;
+        return;
     }
+    QObject::connect(w, &QWindow::visibleChanged, m_engine, [this](bool visible) {
+        if (!visible) {
+            destroy();
+        }
+    });
 }
 
 void SettingsWindow::destroy()
