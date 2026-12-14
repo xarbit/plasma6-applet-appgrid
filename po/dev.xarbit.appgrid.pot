@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-14 13:54+0100\n"
+"POT-Creation-Date: 2026-12-14 14:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -681,13 +681,13 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:200
-#: package/contents/ui/views/SearchResultsList.qml:479
+#: package/contents/ui/views/SearchResultsList.qml:485
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:200
-#: package/contents/ui/views/SearchResultsList.qml:480
+#: package/contents/ui/views/SearchResultsList.qml:486
 msgid "Add to Favorites"
 msgstr ""
 
@@ -984,7 +984,6 @@ msgid "Plasma Plugins"
 msgstr ""
 
 #: package/contents/ui/views/SearchResultsList.qml:284
-#: package/contents/ui/views/SearchResultsList.qml:323
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr ""
@@ -993,17 +992,24 @@ msgstr ""
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:325
-msgid "hidden"
+#: package/contents/ui/views/SearchResultsList.qml:326
+msgctxt "@info:accessible %1 is a search result that is a hidden app"
+msgid "%1 (hidden)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:442
+#: package/contents/ui/views/SearchResultsList.qml:329
+msgctxt ""
+"@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
+msgid "Alt+%1: %2"
+msgstr ""
+
+#: package/contents/ui/views/SearchResultsList.qml:448
 #: package/contents/ui/widgets/AppIconDelegate.qml:236
 msgctxt "@info where an app was installed from"
 msgid "Web App"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:503
+#: package/contents/ui/views/SearchResultsList.qml:509
 msgid "More options"
 msgstr ""
 

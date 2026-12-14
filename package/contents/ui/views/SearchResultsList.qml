@@ -319,10 +319,16 @@ ListView {
             ? Kirigami.Theme.highlightedTextColor
             : Kirigami.Theme.textColor
 
-        Accessible.name: (resultDelegate.model.shortcutNumber > 0
-                          ? i18ndc("dev.xarbit.appgrid", "@label keyboard shortcut; %1 is a digit", "Alt+%1", resultDelegate.model.shortcutNumber) + ": "
-                          : "") + (resultDelegate.model.name || "")
-                         + (resultDelegate.itemHidden ? ", " + i18nd("dev.xarbit.appgrid", "hidden") : "")
+        // Whole messages, each with its placeholders, so a translation can
+        // order them; no fragments glued with ": " and ", " (review
+        // 2026-12-14, F16-DS).
+        readonly property string _a11yName: resultDelegate.itemHidden
+            ? i18ndc("dev.xarbit.appgrid", "@info:accessible %1 is a search result that is a hidden app", "%1 (hidden)", resultDelegate.model.name || "")
+            : (resultDelegate.model.name || "")
+        Accessible.name: resultDelegate.model.shortcutNumber > 0
+            ? i18ndc("dev.xarbit.appgrid", "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result", "Alt+%1: %2",
+                     resultDelegate.model.shortcutNumber, resultDelegate._a11yName)
+            : resultDelegate._a11yName
         Accessible.role: Accessible.Button
         Accessible.description: resultDelegate.model.subtext || ""
         Accessible.focusable: true

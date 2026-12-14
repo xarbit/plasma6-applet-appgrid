@@ -83,6 +83,19 @@ TestCase {
 
     // A runner's category is a section title shown as written: markup in it
     // is not read (review 2026-12-13, B4-DS).
+    // A screen reader hears one message per result, not glued fragments
+    // (review 2026-12-14, F16-DS).
+    function test_aResultsAccessibleNameIsOneMessage() {
+        var list = make()
+        var r = row("Kate")
+        r.isHidden = true
+        r.shortcutNumber = 3
+        results.append(r)
+        settle(list)
+        compare(list.itemAtIndex(0).Accessible.name, "Alt+3: Kate (hidden)")
+        list.destroy()
+    }
+
     function test_aRunnerCategoryIsText() {
         var list = make()
         const label = list._sectionLabel("plasma:<img src=\"http://x\"/>Calc")
