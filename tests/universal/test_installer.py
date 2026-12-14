@@ -46,6 +46,17 @@ class InstallerTest(unittest.TestCase):
 
     # --- the allowlists a tampered MANIFEST must not get past ---
 
+    # An upgrade cut short must leave a MANIFEST naming the old and the new
+    # files, so uninstall finds them all (port of main 680a5fd).
+    def test_manifest_names_old_and_new_before_the_copy(self):
+        existing = ("1.0", {"bin/old-tool"}, {str(self.install.PLASMA_ENV_FILE)})
+        self.install.write_manifest_before_copy(
+            existing, {"lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so"},
+            {str(self.install.PLASMA_ENV_FILE)}, "1.9.9")
+        _, rel, extras = self.install.read_existing_manifest()
+        self.assertEqual(rel, {"bin/old-tool", "lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so"})
+        self.assertEqual(extras, {str(self.install.PLASMA_ENV_FILE)})
+
     def test_safe_rel_rejects_escape(self):
         self.assertEqual(self.install.safe_rel("share/appgrid/MANIFEST"),
                          (self.home / ".local/share/appgrid/MANIFEST").resolve())
