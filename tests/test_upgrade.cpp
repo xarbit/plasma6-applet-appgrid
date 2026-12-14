@@ -20,6 +20,7 @@
 #include <KConfig>
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <KSycoca>
 #include <PlasmaActivities/Consumer>
 #include <QDir>
 #include <QFile>
@@ -73,6 +74,18 @@ private Q_SLOTS:
             QSKIP("talks to kactivitymanagerd: run through run-with-activities.sh");
         }
         QVERIFY(QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation)));
+        // Apps of its own, in the throwaway home: the new-apps tracker
+        // ignores an empty app list (an app list still loading), and a CI
+        // container may have no app installed at all - there the [NewApps]
+        // state these tests check was never written (CI, 2026-12-14).
+        const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
+        QVERIFY(QDir().mkpath(applications));
+        for (const char *id : {"upgrade-a.desktop", "upgrade-b.desktop"}) {
+            QFile file(applications + QLatin1Char('/') + QLatin1String(id));
+            QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            file.write(QByteArray("[Desktop Entry]\nType=Application\nName=") + id + "\nExec=true\n");
+        }
+        KSycoca::self()->ensureCacheValid();
     }
 
     // Every test starts from a machine AppGrid never ran on.
