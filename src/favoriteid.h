@@ -18,8 +18,15 @@
  */
 namespace FavoriteId
 {
+/** Looks up an app's menu id by its storage id; empty for none. */
+using MenuIdResolver = std::function<QString(const QString &)>;
+
 /**
- * Normalise @p id to its stored form:
+ * Normalise @p id to its stored form - the one rule for it (review
+ * 2026-12-14, R1-DS (C)):
+ *  - a document is keyed as KActivities stores it: a local file as its
+ *    cleaned path (not a file:// URL), never resolved - resolving stat()ed
+ *    the file on the GUI thread (C1-DS) - and any other URL as it is;
  *  - a jump-list action id ("…?action=…") is kept VERBATIM, so the action
  *    survives the round-trip — the whole reason AppGrid owns its favourites
  *    model rather than going through Kicker, which drops it here;
@@ -27,7 +34,7 @@ namespace FavoriteId
  *    @p menuIdResolver (called with the bare storage id; an empty return
  *    leaves @p id untouched, e.g. preferred:// or an unknown service).
  */
-[[nodiscard]] QString normalized(const QString &id, const std::function<QString(const QString &)> &menuIdResolver);
+[[nodiscard]] QString normalized(const QString &id, const MenuIdResolver &menuIdResolver);
 
 /**
  * True when @p id is a document/file favourite — a local path or a URL whose
@@ -37,14 +44,14 @@ namespace FavoriteId
 [[nodiscard]] bool isDocument(const QString &id);
 
 /**
- * The entries of @p stored that are the same favourite as @p id: those that
- * @p normalize maps to the same stored form. Older AppGrid versions stored an
+ * The entries of @p stored that are the same favourite as @p id: those with
+ * the same normalized() form. Older AppGrid versions stored an
  * app both bare ("foo.desktop") and prefixed ("applications:foo.desktop"), so
  * one favourite can have several stored variants; finding, adding and
  * removing a favourite must treat them as one. A jump-list action stays part
  * of the identity (normalized() keeps it verbatim).
  */
-[[nodiscard]] QStringList variantsOf(const QStringList &stored, const QString &id, const std::function<QString(const QString &)> &normalize);
+[[nodiscard]] QStringList variantsOf(const QStringList &stored, const QString &id, const MenuIdResolver &menuIdResolver);
 
 /**
  * The storage ids the app models key favourites on: each stored id of

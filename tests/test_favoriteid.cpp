@@ -47,9 +47,16 @@ private Q_SLOTS:
             seen = storageId;
             return QStringLiteral("org.kde.dolphin.desktop");
         };
-        const QString result = FavoriteId::normalized(QStringLiteral("/usr/share/applications/org.kde.dolphin.desktop"), resolver);
-        QCOMPARE(seen, QStringLiteral("/usr/share/applications/org.kde.dolphin.desktop"));
+        const QString result = FavoriteId::normalized(QStringLiteral("dolphin.desktop"), resolver);
+        QCOMPARE(seen, QStringLiteral("dolphin.desktop"));
         QCOMPARE(result, QStringLiteral("applications:org.kde.dolphin.desktop"));
+        // A path, even to a .desktop file, is a document - as the model has
+        // always stored it; only this function resolved it until it became
+        // the one rule (review 2026-12-14, R1-DS (C)).
+        seen.clear();
+        QCOMPARE(FavoriteId::normalized(QStringLiteral("/usr/share/applications/org.kde.dolphin.desktop"), resolver),
+                 QStringLiteral("/usr/share/applications/org.kde.dolphin.desktop"));
+        QVERIFY(seen.isEmpty());
     }
 
     void alreadyPrefixedPlainAppIsStable()
@@ -106,15 +113,26 @@ private Q_SLOTS:
         QCOMPARE(FavoriteId::isDocument(id), isDocument);
     }
 
+    // A document is keyed as KActivities stores it - a local file as its
+    // cleaned path - without touching the file (review 2026-12-14, C1-DS and
+    // R1-DS (C)).
+    void aDocumentIsItsCleanedPath()
+    {
+        const auto resolver = [](const QString &) -> QString {
+            return QStringLiteral("must-not-be-asked");
+        };
+        QCOMPARE(FavoriteId::normalized(QStringLiteral("/home/u/docs/../notes.pdf"), resolver), QStringLiteral("/home/u/notes.pdf"));
+        QCOMPARE(FavoriteId::normalized(QStringLiteral("file:///home/u/./notes.pdf"), resolver), QStringLiteral("/home/u/notes.pdf"));
+        QCOMPARE(FavoriteId::normalized(QStringLiteral("/no/such/dir/a.pdf"), resolver), QStringLiteral("/no/such/dir/a.pdf"));
+        QCOMPARE(FavoriteId::normalized(QStringLiteral("https://kde.org/page"), resolver), QStringLiteral("https://kde.org/page"));
+    }
+
     // An app favourited by an older version can be stored bare and prefixed at
     // once; both are the same favourite, so removing it must find both.
     void variantsOfFindsLegacyAndPrefixedEntries()
     {
         const auto resolver = [](const QString &storageId) -> QString {
             return storageId.endsWith(QLatin1String(".desktop")) ? storageId : QString();
-        };
-        const auto normalize = [&](const QString &id) {
-            return FavoriteId::normalized(id, resolver);
         };
         const QStringList stored{
             QStringLiteral("claude-desktop.desktop"),
@@ -125,16 +143,16 @@ private Q_SLOTS:
         };
         const QStringList both{QStringLiteral("claude-desktop.desktop"), QStringLiteral("applications:claude-desktop.desktop")};
         // Found from either spelling of the id.
-        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("claude-desktop.desktop"), normalize), both);
-        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("applications:claude-desktop.desktop"), normalize), both);
+        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("claude-desktop.desktop"), resolver), both);
+        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("applications:claude-desktop.desktop"), resolver), both);
         // A jump-list action is its own favourite.
-        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("applications:claude-desktop.desktop?action=new-window"), normalize),
+        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("applications:claude-desktop.desktop?action=new-window"), resolver),
                  QStringList{QStringLiteral("applications:claude-desktop.desktop?action=new-window")});
         // Unrelated and unknown ids.
-        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("org.kde.kate.desktop"), normalize),
+        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("org.kde.kate.desktop"), resolver),
                  QStringList{QStringLiteral("applications:org.kde.kate.desktop")});
-        QVERIFY(FavoriteId::variantsOf(stored, QStringLiteral("gone.desktop"), normalize).isEmpty());
-        QVERIFY(FavoriteId::variantsOf(stored, QString(), normalize).isEmpty());
+        QVERIFY(FavoriteId::variantsOf(stored, QStringLiteral("gone.desktop"), resolver).isEmpty());
+        QVERIFY(FavoriteId::variantsOf(stored, QString(), resolver).isEmpty());
     }
 
     // The app models key favourites on bare storage ids: the scheme goes,

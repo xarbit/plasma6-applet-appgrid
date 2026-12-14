@@ -8,12 +8,19 @@
 #include "appactionid.h"
 #include "appurl.h"
 
+#include <QDir>
 #include <QUrl>
 
-QString FavoriteId::normalized(const QString &id, const std::function<QString(const QString &)> &menuIdResolver)
+QString FavoriteId::normalized(const QString &id, const MenuIdResolver &menuIdResolver)
 {
     if (id.isEmpty()) {
         return {};
+    }
+    if (isDocument(id)) {
+        // Two paths to one file through a symlink are two favourites: telling
+        // them apart would need the file system.
+        const QUrl url = id.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(id) : QUrl(id);
+        return url.isLocalFile() ? QDir::cleanPath(url.toLocalFile()) : url.toString();
     }
     if (AppActionId::hasAction(id)) {
         return id;
@@ -44,8 +51,11 @@ bool FavoriteId::isDocument(const QString &id)
     return id.contains(QLatin1String("//")) || !AppActionId::parse(id).storageId.endsWith(QLatin1String(".desktop"));
 }
 
-QStringList FavoriteId::variantsOf(const QStringList &stored, const QString &id, const std::function<QString(const QString &)> &normalize)
+QStringList FavoriteId::variantsOf(const QStringList &stored, const QString &id, const MenuIdResolver &menuIdResolver)
 {
+    const auto normalize = [&menuIdResolver](const QString &entry) {
+        return normalized(entry, menuIdResolver);
+    };
     const QString target = normalize(id);
     if (target.isEmpty()) {
         return {};

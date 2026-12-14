@@ -232,26 +232,19 @@ QString AppGridFavoritesModel::resourceAt(const QModelIndex &index) const
     return QSortFilterProxyModel::data(index, KAStats::ResultModel::ResourceRole).toString();
 }
 
+namespace
+{
+// The menu id KService gives an app, for FavoriteId's stored form.
+QString menuIdOf(const QString &storageId)
+{
+    const KService::Ptr service = AppResolver::resolve(storageId).service;
+    return service ? service->menuId() : QString();
+}
+}
+
 QString AppGridFavoritesModel::storeId(const QString &id)
 {
-    if (FavoriteId::isDocument(id)) {
-        const QUrl url = urlForId(id);
-        // KActivities stores a local file as a bare path (not a file:// URL),
-        // so key on that - otherwise isFavorite/removeFavorite never match the
-        // stored row. Cleaned, not canonicalised: resolving it stat()ed the
-        // file on the GUI thread, per row and per delegate, and a document on
-        // a dead mount froze the launcher - in the Panel widget, plasmashell
-        // (review 2026-12-14, C1-DS). Two paths to one file through a symlink
-        // are two favourites now.
-        if (url.isLocalFile()) {
-            return QDir::cleanPath(url.toLocalFile());
-        }
-        return url.toString();
-    }
-    return FavoriteId::normalized(id, [](const QString &storageId) -> QString {
-        const KService::Ptr service = AppResolver::resolve(storageId).service;
-        return service ? service->menuId() : QString();
-    });
+    return FavoriteId::normalized(id, menuIdOf);
 }
 
 QVariant AppGridFavoritesModel::data(const QModelIndex &index, int role) const
@@ -306,9 +299,7 @@ QStringList AppGridFavoritesModel::storedVariants(const QString &id) const
             stored.append(resourceForSourceRow(row, {}));
         }
     }
-    return FavoriteId::variantsOf(stored, id, [](const QString &entry) {
-        return storeId(entry);
-    });
+    return FavoriteId::variantsOf(stored, id, menuIdOf);
 }
 
 int AppGridFavoritesModel::rowOfFavoriteId(const QString &storageId) const
