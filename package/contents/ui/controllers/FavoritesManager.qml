@@ -11,6 +11,7 @@
 import QtQuick
 
 import "../js/favoriteid.js" as FavoriteId
+import "../js/favoritetoggle.js" as FavoriteToggle
 
 Item {
     id: manager
@@ -72,6 +73,20 @@ Item {
         } else {
             addFavorite(sid)
         }
+    }
+
+    // Ctrl+D on @p sids (a selection, or the highlighted app): add them all,
+    // or remove them all when every one is a favourite (FavoriteToggle). One
+    // rule for every grid (review 2026-12-14 second round, F15-GLM: the By
+    // Category view had no Ctrl+D). Returns the ids it changed.
+    function toggleAll(sids) {
+        const entries = sids.filter(s => !!s).map(s => ({ sid: s, isFavorite: isFavorite(s) }))
+        const plan = FavoriteToggle.plan(entries)
+        for (const s of plan.add)
+            addFavorite(s)
+        for (const s of plan.remove)
+            removeFavorite(s)
+        return plan.add.concat(plan.remove)
     }
 
     // Favourite @p sid only if it isn't already — adding any app to a folder

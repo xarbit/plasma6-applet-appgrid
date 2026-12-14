@@ -16,7 +16,6 @@ import dev.xarbit.appgrid.models
 import "../controllers"
 import "../widgets"
 import "../js/favoriteid.js" as FavoriteId
-import "../js/favoritetoggle.js" as FavoriteToggle
 import "../js/gridmetrics.js" as GridMetrics
 import "../js/recentsrow.js" as RecentsRow
 import "../js/constants.js" as Const
@@ -280,13 +279,7 @@ GridView {
         const sids = selection.selectionCount > 0 ? selection.sidList()
                                                   // sidAt is SelectionState's function property; qmllint does not see it.
                                                   : [selection.sidAt(selection.virtualIndex)] // qmllint disable missing-property
-        const entries = sids.map(s => ({ sid: s, isFavorite: favoritesManager.isFavorite(s) }))
-        const plan = FavoriteToggle.plan(entries)
-        for (const s of plan.add)
-            favoritesManager.addFavorite(s)
-        for (const s of plan.remove)
-            favoritesManager.removeFavorite(s)
-        _bounceSids(plan.add.concat(plan.remove))
+        _bounceSids(favoritesManager.toggleAll(sids))
         selection.clear()
     }
 

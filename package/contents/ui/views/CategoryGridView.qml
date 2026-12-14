@@ -135,6 +135,21 @@ ListView {
         function onNewAppsChanged() { categoryGrid._newAppsRevision++ }
     }
 
+    // Ctrl+D: the highlighted app's favourite, or the selection's, as in the
+    // app grid (review 2026-12-14 second round, F15-GLM).
+    Shortcut {
+        sequence: "Ctrl+D"
+        enabled: categoryGrid.activeFocus && !!categoryGrid.host.favoritesManager
+                 && (categoryGrid.selection.selectionCount > 0 || categoryGrid.selection.virtualIndex >= 0)
+        onActivated: {
+            const s = categoryGrid.selection
+            // sidAt is SelectionState's function property; qmllint does not see it.
+            const sids = s.selectionCount > 0 ? s.sidList() : [s.sidAt(s.virtualIndex)] // qmllint disable missing-property
+            categoryGrid.host.favoritesManager.toggleAll(sids)
+            s.clear()
+        }
+    }
+
     Shortcut {
         sequence: StandardKey.SelectAll
         enabled: categoryGrid.multiSelectActive && categoryGrid.activeFocus
@@ -245,9 +260,14 @@ ListView {
         // Space toggles selection on focused item (see AppGridView). Caught
         // here ahead of the search-bar typing redirect that would otherwise
         // swallow the printable " ".
-        if (event.key === Qt.Key_Space && multiSelectActive
-                && appIndex >= 0 && recentIndex < 0) {
-            selection.toggleSelectionAt(appIndex)
+        // A highlighted recent too, as AppGridView does since 60d9b44: it
+        // typed a space into the search (review 2026-12-14 second round,
+        // F11-GLM).
+        if (event.key === Qt.Key_Space && multiSelectActive && (recentIndex >= 0 || appIndex >= 0)) {
+            if (recentIndex >= 0)
+                selection.toggleRecentAt(recentIndex)
+            else
+                selection.toggleSelectionAt(appIndex)
             event.accepted = true
             return
         }

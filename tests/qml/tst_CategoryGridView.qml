@@ -32,6 +32,15 @@ TestCase {
         property int columns: 0
         signal sectionsChanged()
         function proxyIndexAt(i) { return 40 + i }
+        function storageIdAt(i) { return "app" + i + ".desktop" }
+    }
+
+    // A favourites manager that records the toggles.
+    QtObject {
+        id: favorites
+        property var toggled: []
+        function isFavorite(sid) { return false }
+        function toggleAll(sids) { toggled = toggled.concat(sids); return sids }
     }
 
     SignalSpy { id: launched; target: host; signalName: "launchAppRequested" }
@@ -59,5 +68,35 @@ TestCase {
         const v = createTemporaryObject(c, testCase, { host: host, rowsModel: rows, model: 0 })
         compare(v.Accessible.role, Accessible.List)
         verify(v.Accessible.name.length > 0)
+    }
+
+    // Review 2026-12-14 (second round), F11-GLM: Space on a highlighted
+    // recent toggles it into the selection, as in the app grid - it typed a
+    // space into the search field.
+    function test_spaceOnARecentTypesNothing() {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        host.searchField = field
+        field.text = ""
+        const v = createTemporaryObject(c, testCase, { host: host, rowsModel: rows, model: 0, width: 400, height: 400 })
+        v.forceActiveFocus()
+        v.recentIndex = 0
+        v.appIndex = -1
+        keyClick(Qt.Key_Space)
+        compare(field.text, "", "no space typed into the search")
+        host.searchField = null
+    }
+
+    // Review 2026-12-14 (second round), F15-GLM: Ctrl+D toggles the
+    // highlighted app's favourite here too.
+    function test_ctrlDTogglesTheFavourite() {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        host.favoritesManager = favorites
+        favorites.toggled = []
+        const v = createTemporaryObject(c, testCase, { host: host, rowsModel: rows, model: 0, width: 400, height: 400 })
+        v.forceActiveFocus()
+        v.appIndex = 1
+        keyClick(Qt.Key_D, Qt.ControlModifier)
+        compare(favorites.toggled, ["app1.desktop"])
+        host.favoritesManager = null
     }
 }
