@@ -117,11 +117,13 @@ void UnifiedSearchModel::sync()
 void UnifiedSearchModel::doReset()
 {
     m_resetPending = false;
+    Q_EMIT aboutToRebuild();
     beginResetModel();
     m_appCount = m_appModel ? m_appModel->rowCount() : 0;
     m_runnerCount = m_runnerModel ? m_runnerModel->rowCount() : 0;
     endResetModel();
     Q_EMIT resultCountsChanged();
+    Q_EMIT rebuilt();
 }
 
 int UnifiedSearchModel::appResultCount() const

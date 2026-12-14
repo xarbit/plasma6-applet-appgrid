@@ -87,6 +87,14 @@ Q_SIGNALS:
     // re-evaluate; the model resets (modelReset) rather than emitting
     // layoutChanged, so the count properties need their own notify.
     void resultCountsChanged();
+    /**
+     * Around each rebuild from the sources (a re-rank, late runner results):
+     * aboutToRebuild() before the reset, rebuilt() after it. A row index then
+     * may name another result - starring one re-ranks it - so the list keeps
+     * its selection on the result, not the index (QA 2026-12-14, QA2).
+     */
+    void aboutToRebuild();
+    void rebuilt();
 
 private Q_SLOTS:
     void onSourceChanged();

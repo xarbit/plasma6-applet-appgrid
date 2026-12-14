@@ -21,20 +21,22 @@ TestCase {
     PlasmaComponents.TextField { id: field }
 
     ListModel { id: results }
+    // Rebuilt like the search model: a real reset (QA2). From main.cpp.
+    readonly property var rebuilding: rebuildingModel
 
     function row(name) {
         return { name: name, subtext: "", iconName: "", resultType: "app",
                  sourceIndex: 0, category: "", installSource: "" }
     }
 
-    function make() {
+    function make(model) {
         var c = Qt.createComponent("../../package/contents/ui/views/SearchResultsList.qml")
         verify(c.status === Component.Ready, "SearchResultsList load error: " + c.errorString())
         var cs = Qt.createComponent("../../package/contents/ui/controllers/CellStyle.qml")
         verify(cs.status === Component.Ready, "CellStyle load error: " + cs.errorString())
         var style = cs.createObject(testCase)
         var obj = c.createObject(testCase, { width: 400, height: 600, searchField: field,
-                                             model: results, cellStyle: style })
+                                             model: model || results, cellStyle: style })
         verify(obj !== null)
         return obj
     }
@@ -47,6 +49,7 @@ TestCase {
     }
 
     function cleanup() {
+        rebuilding.rebuild([])
         results.clear()
         field.text = ""
     }
@@ -143,6 +146,56 @@ TestCase {
         results.append(row("firefox bookmark"))   // a runner result arrives
         settle(list)
         compare(list.currentIndex, 2, "the chosen row stays chosen")
+        list.destroy()
+    }
+
+    // QA 2026-12-14, QA2: starring a result re-ranks it, and the model
+    // rebuilds from scratch. The selection stays on the result, not on the
+    // row index (the next star or Enter hit the result moved into it).
+    function test_aRebuildKeepsTheSelectedResult() {
+        var list = make(rebuilding)
+        field.text = "browser"
+        var db = row("DB Browser"); db.storageId = "sqlitebrowser.desktop"
+        var eco = row("Ecosia Browser"); eco.storageId = "ecosia.desktop"
+        rebuilding.rebuild([db, eco])
+        settle(list)
+        list.currentIndex = 1 // Ecosia, then starred: it ranks first
+        rebuilding.rebuild([eco, db])
+        settle(list)
+        compare(list.currentIndex, 0, "still Ecosia")
+        compare(rebuilding.get(list.currentIndex).storageId, "ecosia.desktop")
+        list.destroy()
+    }
+
+    // A runner result has no storage id: its name and category say which.
+    function test_aRebuildKeepsTheSelectedRunnerResult() {
+        var list = make(rebuilding)
+        field.text = "2+2"
+        var calc = row("4"); calc.category = "Calculator"
+        var file = row("2+2.txt"); file.category = "Files"
+        rebuilding.rebuild([file, calc])
+        settle(list)
+        list.currentIndex = 1
+        rebuilding.rebuild([calc, file])
+        settle(list)
+        compare(list.currentIndex, 0)
+        list.destroy()
+    }
+
+    // The selected result is gone after the rebuild: the list's own rule
+    // holds, and no other result is picked for the user.
+    function test_aRebuildWithoutTheResultKeepsTheIndex() {
+        var list = make(rebuilding)
+        field.text = "browser"
+        var a = row("A"); a.storageId = "a.desktop"
+        var b = row("B"); b.storageId = "b.desktop"
+        var c = row("C"); c.storageId = "c.desktop"
+        rebuilding.rebuild([a, b])
+        settle(list)
+        list.currentIndex = 1
+        rebuilding.rebuild([c, a])
+        settle(list)
+        compare(list.currentIndex, 1)
         list.destroy()
     }
 

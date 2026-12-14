@@ -410,6 +410,18 @@ void TestUnifiedSearch::rowCountChangesOnlyWithReset()
 {
     QAbstractItemModelTester tester(&m_unified, QAbstractItemModelTester::FailureReportingMode::QtTest);
     QSignalSpy resets(&m_unified, &QAbstractItemModel::modelReset);
+    // The rebuild is bracketed: before the reset, and after it (QA2).
+    QStringList order;
+    QObject scope; // the connections end with this test
+    connect(&m_unified, &UnifiedSearchModel::aboutToRebuild, &scope, [&order]() {
+        order.append(QStringLiteral("about"));
+    });
+    connect(&m_unified, &QAbstractItemModel::modelReset, &scope, [&order]() {
+        order.append(QStringLiteral("reset"));
+    });
+    connect(&m_unified, &UnifiedSearchModel::rebuilt, &scope, [&order]() {
+        order.append(QStringLiteral("rebuilt"));
+    });
     QCOMPARE(m_unified.rowCount(), 0);
 
     m_runnerSource.setStringList({QStringLiteral("Runner1"), QStringLiteral("Runner2")});
@@ -419,6 +431,7 @@ void TestUnifiedSearch::rowCountChangesOnlyWithReset()
 
     settle();
     QCOMPARE(resets.count(), 1);
+    QCOMPARE(order, (QStringList{QStringLiteral("about"), QStringLiteral("reset"), QStringLiteral("rebuilt")}));
     QCOMPARE(m_unified.rowCount(), 2);
     QCOMPARE(m_unified.runnerResultCount(), 2);
 

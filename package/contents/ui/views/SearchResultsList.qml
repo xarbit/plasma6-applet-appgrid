@@ -126,6 +126,59 @@ ListView {
         }
     }
 
+    // The selection follows the result, not the row index. Starring a
+    // result re-ranks it (favourites first): the rebuilt list put another
+    // result under the same index, and the next star or Enter hit that one
+    // (QA 2026-12-14, QA2). The key is taken whenever the selection moves,
+    // never during a rebuild - the sources already hold the new order then.
+    property string _currentKey: ""
+    property string _currentKeyQuery: ""
+    property bool _rebuilding: false
+    // The model's own count: the view's follows only on its next polish.
+    function _rows() {
+        return model ? model.rowCount() : 0
+    }
+    function _keyAt(row) {
+        const r = row >= 0 && row < _rows() ? model.get(row) : null
+        if (!r)
+            return ""
+        return r.storageId ? "app:" + r.storageId
+                           : "run:" + (r.category || "") + "\n" + (r.name || "") + "\n" + (r.subtext || "")
+    }
+    onCurrentIndexChanged: {
+        if (_rebuilding)
+            return
+        _currentKey = _keyAt(currentIndex)
+        _currentKeyQuery = searchField ? searchField.text : ""
+    }
+    Connections {
+        target: listView.model
+        ignoreUnknownSignals: true
+        function onAboutToRebuild() { listView._rebuilding = true }
+        function onRebuilt() {
+            listView._rebuilding = false
+            listView._followCurrentKey()
+        }
+    }
+    function _followCurrentKey() {
+        const query = searchField ? searchField.text : ""
+        if (_currentKey.length > 0 && query === _currentKeyQuery) {
+            for (let row = 0, rows = _rows(); row < rows; ++row) {
+                if (_keyAt(row) === _currentKey) {
+                    if (currentIndex !== row) {
+                        _suppressHighlightAnim = true
+                        currentIndex = row
+                        Qt.callLater(_clearSuppressHighlightAnim)
+                    }
+                    return
+                }
+            }
+        }
+        // Gone, or another query: whatever the list selects now is it.
+        _currentKey = _keyAt(currentIndex)
+        _currentKeyQuery = query
+    }
+
     function _tryHoverSelect(row, pointerY, idx, scenePos) {
         if (!hoverGate.allows(scenePos))
             return

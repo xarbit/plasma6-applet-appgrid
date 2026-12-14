@@ -14,9 +14,68 @@
 #include <QQmlContext>
 #include <QQmlEngine>
 
+#include <QAbstractListModel>
 #include <QApplication>
 #include <QObject>
 #include <QtQuickTest>
+
+// Rows rebuilt the way UnifiedSearchModel rebuilds them: a real model reset,
+// bracketed by aboutToRebuild()/rebuilt(). A ListModel's clear() and
+// append() are removals and inserts, which a ListView follows row by row -
+// not what the search list meets (QA 2026-12-14, QA2).
+class ResettingListModel : public QAbstractListModel
+{
+    Q_OBJECT
+
+public:
+    using QAbstractListModel::QAbstractListModel;
+
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override
+    {
+        return parent.isValid() ? 0 : int(m_rows.size());
+    }
+    QVariant data(const QModelIndex &index, int role) const override
+    {
+        if (!index.isValid() || index.row() >= m_rows.size()) {
+            return {};
+        }
+        return m_rows.at(index.row()).toMap().value(QString::fromLatin1(roleNames().value(role)));
+    }
+    QHash<int, QByteArray> roleNames() const override
+    {
+        static const QHash<int, QByteArray> names{
+            {Qt::UserRole + 1, "name"},
+            {Qt::UserRole + 2, "subtext"},
+            {Qt::UserRole + 3, "iconName"},
+            {Qt::UserRole + 4, "resultType"},
+            {Qt::UserRole + 5, "sourceIndex"},
+            {Qt::UserRole + 6, "category"},
+            {Qt::UserRole + 7, "installSource"},
+            {Qt::UserRole + 8, "storageId"},
+            {Qt::UserRole + 9, "desktopFile"},
+        };
+        return names;
+    }
+    Q_INVOKABLE QVariantMap get(int row) const
+    {
+        return row >= 0 && row < m_rows.size() ? m_rows.at(row).toMap() : QVariantMap();
+    }
+    Q_INVOKABLE void rebuild(const QVariantList &rows)
+    {
+        Q_EMIT aboutToRebuild();
+        beginResetModel();
+        m_rows = rows;
+        endResetModel();
+        Q_EMIT rebuilt();
+    }
+
+Q_SIGNALS:
+    void aboutToRebuild();
+    void rebuilt();
+
+private:
+    QVariantList m_rows;
+};
 
 // The shared QML imports dev.xarbit.appgrid.models for the C++ enums, which
 // the applets and the daemon register at startup; do the same here.
@@ -41,6 +100,7 @@ public Q_SLOTS:
         KLocalizedString::setLanguages({QStringLiteral("en_US")});
         KLocalization::setupLocalizedContext(engine);
         engine->rootContext()->setContextProperty(QStringLiteral("realSystemActions"), new SystemActions(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("rebuildingModel"), new ResettingListModel(engine));
         // A real launch state store, in memory (an empty name with SimpleConfig
         // writes no file).
         engine->rootContext()->setContextProperty(QStringLiteral("memoryLaunchState"),
