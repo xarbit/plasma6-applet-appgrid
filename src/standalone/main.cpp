@@ -112,6 +112,26 @@ int main(int argc, char *argv[])
     // D-Bus activation delivers the activating call as soon as the name is
     // ours, while the QML that acts on it is built further down: keep it.
     standalone.holdRequests();
+    // A second launch forwards its intent to the running daemon: open settings
+    // for --configure, toggle compact for --compact (the global shortcut
+    // re-launches `appgrid --compact`), else a plain toggle. The origin
+    // plasmoid id (empty for a terminal / shortcut launch) rides along so the
+    // binding clears or retargets to match.
+    const auto forwardToRunningInstance = [&options, &plasmoidId]() {
+        switch (options.forwardToRunningInstance()) {
+        case StandaloneOptions::Forward::Nothing:
+            break;
+        case StandaloneOptions::Forward::Configure:
+            AppGridStandalone::callConfigureOnRunningInstance(plasmoidId);
+            break;
+        case StandaloneOptions::Forward::ToggleCompact:
+            AppGridStandalone::callToggleCompactOnRunningInstance(plasmoidId);
+            break;
+        case StandaloneOptions::Forward::Toggle:
+            AppGridStandalone::callToggleOnRunningInstance(plasmoidId);
+            break;
+        }
+    };
     if (!standalone.registerService()) {
         if (options.replace) {
             // The old daemon was just asked to Quit; wait for it to release the
@@ -123,28 +143,14 @@ int main(int argc, char *argv[])
                 QThread::msleep(kReplaceWaitMs);
             }
             if (!registered) {
-                AppGridStandalone::callToggleOnRunningInstance(plasmoidId);
+                // It did not let go: hand it what this launch was for - it
+                // forwarded Toggle whatever the flags, so --configure opened
+                // the launcher (review 2026-12-14 second round, D3-DS).
+                forwardToRunningInstance();
                 return 0;
             }
         } else {
-            // A second launch forwards its intent to the running daemon: open
-            // settings for --configure, toggle compact for --compact (the global
-            // shortcut re-launches `appgrid --compact`), else a plain toggle. The
-            // origin plasmoid id (empty for a terminal / shortcut launch) rides
-            // along so the binding clears or retargets to match.
-            switch (options.forwardToRunningInstance()) {
-            case StandaloneOptions::Forward::Nothing:
-                break;
-            case StandaloneOptions::Forward::Configure:
-                AppGridStandalone::callConfigureOnRunningInstance(plasmoidId);
-                break;
-            case StandaloneOptions::Forward::ToggleCompact:
-                AppGridStandalone::callToggleCompactOnRunningInstance(plasmoidId);
-                break;
-            case StandaloneOptions::Forward::Toggle:
-                AppGridStandalone::callToggleOnRunningInstance(plasmoidId);
-                break;
-            }
+            forwardToRunningInstance();
             return 0;
         }
     }

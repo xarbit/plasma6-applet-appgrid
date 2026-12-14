@@ -126,6 +126,10 @@ if(APPGRID_DBUS_ACTIVATION)
 endif()
 if(DBUS_RUN_SESSION)
     add_test(NAME test_standaloneclient_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standaloneclient>)
+    # The daemon itself, replacing one that does not let go of its name.
+    add_test(NAME daemon_replace_forwards COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-replace-forwards.sh
+                                                  $<TARGET_FILE:appgrid> $<TARGET_FILE:test_standaloneclient>)
+    set_tests_properties(daemon_replace_forwards PROPERTIES TIMEOUT 60)
 endif()
 
 # The scope settling and the cross-launcher reload need a session bus (and
