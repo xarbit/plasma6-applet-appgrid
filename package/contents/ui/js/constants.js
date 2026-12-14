@@ -24,6 +24,20 @@ function animationScale(longDuration) {
     return longDuration / 200
 }
 
+// An icon's moment - a shake, a pop, a bounce, a spin, the shuffle's
+// flight - follows Plasma's speed within bounds: half to twice the default.
+// Unbounded, Plasma's fastest settings made a shake a few milliseconds
+// nobody saw, and its slowest a crawl; with animations off it is none (QA
+// 2026-12-14, QA9). The moves that explain where things go - the swipe out
+// of a folder - keep animationScale.
+var ICON_SPEED_MIN = 0.5
+var ICON_SPEED_MAX = 2
+function iconAnimationScale(longDuration) {
+    if (longDuration <= 0)
+        return 0
+    return Math.min(ICON_SPEED_MAX, Math.max(ICON_SPEED_MIN, animationScale(longDuration)))
+}
+
 // How long a drag must rest over something before it acts on it - a folder
 // it would fold into, the drill bar's way back, the Favorites tab - so a
 // quick pass-over does nothing (review 2026-12-14, R3-DS (F2): three

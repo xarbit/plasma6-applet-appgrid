@@ -88,8 +88,9 @@ Item {
         property real toY: 0
         readonly property real midY: Math.min(fromY, toY) - overlay.iconSize * 0.6
         // 350 ms at Plasma's default animation speed: slower or faster with
-        // the user's setting, and instant with animations off.
-        readonly property int flight: Math.round(350 * Const.animationScale(Kirigami.Units.longDuration))
+        // the user's setting, within bounds (QA9), and instant with
+        // animations off.
+        readonly property int flight: Math.round(350 * Const.iconAnimationScale(Kirigami.Units.longDuration))
 
         // Icon A flies to B's position via arc
         SequentialAnimation {

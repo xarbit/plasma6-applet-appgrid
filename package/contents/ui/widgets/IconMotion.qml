@@ -34,9 +34,10 @@ import "../js/constants.js" as Const
 Item {
     id: root
 
-    // Plasma's animation speed: every duration below is its length at the
-    // default speed, times this (review 2026-12-13, F22-GLM).
-    readonly property real speed: Const.animationScale(Kirigami.Units.longDuration)
+    // Plasma's animation speed, within bounds (QA9): every duration below is
+    // its length at the default speed, times this (review 2026-12-13,
+    // F22-GLM).
+    readonly property real speed: Const.iconAnimationScale(Kirigami.Units.longDuration)
 
     // What the moments that pass move (scale, rotation).
     required property Item target
