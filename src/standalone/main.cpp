@@ -77,6 +77,9 @@ int main(int argc, char *argv[])
                      i18n("A modern centered application grid launcher for KDE Plasma"),
                      KAboutLicense::GPL_V2,
                      QStringLiteral("© 2026 AppGrid Contributors"));
+    // GPL-2.0-or-later, as every source file says: the key alone is
+    // GPL-2.0 only (review 2026-12-14 second round, D5-DS).
+    about.setLicense(KAboutLicense::GPL_V2, KAboutLicense::OrLaterVersions);
     about.addAuthor(QStringLiteral("Jason Scurtu"));
     about.setHomepage(QStringLiteral("https://appgrid.xarbit.dev"));
     about.setBugAddress(QByteArrayLiteral("https://github.com/xarbit/plasma6-applet-appgrid/issues"));
