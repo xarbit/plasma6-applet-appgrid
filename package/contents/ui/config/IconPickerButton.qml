@@ -29,6 +29,15 @@ QQC2.Button {
     property int location: 0            // PlasmaCore.Types.Location (preview frame)
     property string defaultIcon: "dev.xarbit.appgrid"
     property int revision: 0
+
+    // Whether a dropped @p url is an image file the button takes: a local
+    // .png, .xpm, .svg or .svgz, the extension in any case - ".PNG" was
+    // refused (review 2026-12-14 second round, F13-MI).
+    function acceptsDrop(url) {
+        const urlString = url.toString().toLowerCase()
+        return urlString.startsWith("file:///")
+            && [".png", ".xpm", ".svg", ".svgz"].some(ext => urlString.endsWith(ext))
+    }
     // The configured icon: its theme name, or the dropped image's path.
     readonly property string _iconText: {
         void iconButton.revision
@@ -61,10 +70,7 @@ QQC2.Button {
         anchors.fill: parent
 
         onDragEnter: event => {
-            const urlString = event.mimeData.url.toString();
-            const extensions = [".png", ".xpm", ".svg", ".svgz"];
-            containsAcceptableDrag = urlString.startsWith("file:///")
-                && extensions.some(ext => urlString.endsWith(ext));
+            containsAcceptableDrag = iconButton.acceptsDrop(event.mimeData.url);
             if (!containsAcceptableDrag) event.ignore();
         }
         onDragLeave: containsAcceptableDrag = false
