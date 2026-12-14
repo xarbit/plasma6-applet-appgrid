@@ -111,7 +111,10 @@ GridView {
 
     clip: true
 
-    WheelScroller { target: gridView }
+    // Kirigami's WheelHandler event-filters the view: it replaces a bare
+    // Flickable's slow built-in wheel step, and touchpads stay smooth. The
+    // other views use it the same way.
+    Kirigami.WheelHandler { target: gridView }
 
     // Cache buffer: a viewport of delegates kept alive off-screen. Builds the
     // next rows ahead of the scroll so they aren't constructed on-frame (the main

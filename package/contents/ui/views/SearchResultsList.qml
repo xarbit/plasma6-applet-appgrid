@@ -90,7 +90,7 @@ ListView {
 
     HoverGate { id: hoverGate }
 
-    WheelScroller {
+    Kirigami.WheelHandler {
         target: listView
         onWheel: hoverGate.markWheel()
     }

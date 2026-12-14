@@ -29,7 +29,7 @@ ListView {
 
     clip: true
 
-    WheelScroller { target: categoryGrid }
+    Kirigami.WheelHandler { target: categoryGrid }
 
     // The panel this grid lives in (GridHost): the models and objects it reads,
     // and where its launches and menus go.
