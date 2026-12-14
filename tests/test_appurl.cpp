@@ -33,9 +33,10 @@ private Q_SLOTS:
         QCOMPARE(toFavoriteId(QStringLiteral("/home/u/pic.png")), QStringLiteral("/home/u/pic.png"));
     }
 
-    // What the plasmoid's D-Bus pin method accepts: an existing .desktop file
-    // by absolute path, nothing else a caller might send.
-    void isDesktopFile_onlyExistingAbsoluteDesktopFiles()
+    // What the plasmoid's D-Bus pin method accepts: the shape of a .desktop
+    // file by absolute path, nothing else a caller might send - and without
+    // touching the file (plasmashell's GUI thread; review 2026-12-14, D8-DS).
+    void isDesktopFile_onlyAbsoluteDesktopFiles()
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
@@ -50,7 +51,10 @@ private Q_SLOTS:
 
         QVERIFY(isDesktopFile(app));
         QVERIFY(!isDesktopFile(other));
-        QVERIFY(!isDesktopFile(dir.filePath(QStringLiteral("gone.desktop"))));
+        // Not stat()ed: a missing file has the shape (the Task Manager
+        // resolves it), and so does one on a dead mount, without a hang.
+        QVERIFY(isDesktopFile(dir.filePath(QStringLiteral("gone.desktop"))));
+        QVERIFY(!isDesktopFile(dir.path() + QStringLiteral("/a/../b.desktop")));
         QVERIFY(!isDesktopFile(QStringLiteral("app.desktop")));
         QVERIFY(!isDesktopFile(QStringLiteral("applications:app.desktop")));
         QVERIFY(!isDesktopFile(dir.path() + QStringLiteral("/sub.desktop/..")));

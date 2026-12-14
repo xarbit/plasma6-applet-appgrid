@@ -34,12 +34,15 @@ inline constexpr QLatin1String Scheme{"applications:"};
 {
     return resource.startsWith(Scheme) ? resource.mid(Scheme.size()) : resource;
 }
-/** Whether @p path names an existing .desktop file by absolute path - all
- *  a launcher hands on as an app's file (KService::entryPath). Guards what
- *  arrives over D-Bus before it reaches a launcher list. */
+/** Whether @p path has the shape of a .desktop file by absolute path - all a
+ *  launcher hands on as an app's file (KService::entryPath). Guards what
+ *  arrives over D-Bus before it reaches a launcher list. The shape only: it
+ *  runs on plasmashell's GUI thread, where a stat() of a path on a dead mount
+ *  hangs the desktop; the Task Manager resolves the file itself (review
+ *  2026-12-14, D8-DS). */
 [[nodiscard]] inline bool isDesktopFile(const QString &path)
 {
     const QFileInfo info(path);
-    return info.isAbsolute() && info.suffix() == QLatin1String("desktop") && info.isFile();
+    return info.isAbsolute() && info.suffix() == QLatin1String("desktop") && !path.contains(QLatin1String("/../"));
 }
 }
