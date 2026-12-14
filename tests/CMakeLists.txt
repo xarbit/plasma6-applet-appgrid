@@ -197,6 +197,11 @@ if(CLANG_FORMAT_EXECUTABLE)
     )
 endif()
 
+# Both script checks below run on python3. Found before the first of them:
+# found after it, a fresh configure (CI's) registered no qml_names_check,
+# only a second one did (review 2026-12-14 second round, G1-DS = G1-GLM).
+find_program(PYTHON3_EXECUTABLE NAMES python3)
+
 # No QML name may resolve to nothing - a removed id, a typo - with only the
 # i18n globals qmllint does not know let through (review 2026-12-14).
 find_program(QMLLINT_EXECUTABLE NAMES qmllint qmllint6 HINTS "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS}" /usr/lib/qt6/bin)
@@ -209,7 +214,6 @@ endif()
 
 # The packaging recipes list what packaging/deps.toml gives each (review
 # 2026-12-14, R2-DS (G)).
-find_program(PYTHON3_EXECUTABLE NAMES python3)
 if(PYTHON3_EXECUTABLE)
     add_test(NAME deps_check COMMAND ${PYTHON3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check_deps.py ${CMAKE_SOURCE_DIR})
 endif()
