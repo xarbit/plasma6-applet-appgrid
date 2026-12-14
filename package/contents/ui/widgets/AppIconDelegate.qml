@@ -207,22 +207,10 @@ Item {
 
         }
 
-        PlasmaComponents.Label {
-            Layout.fillWidth: true
-            // Always reserve two lines so every delegate is the same height
-            // and icons stay row-aligned whether a name is one or two lines
-            // (Kickoff KickoffGridDelegate).
-            Layout.preferredHeight: lineCount === 1 ? implicitHeight * 2 : implicitHeight
+        CellLabel {
+            cellStyle: root.cellStyle
             visible: !root.hideLabel
-            verticalAlignment: Text.AlignTop
-            // The name comes from a desktop entry any app can install: never markup.
-            textFormat: Text.PlainText
             text: root.appName
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize * root.cellStyle.fontScale
-            elide: Text.ElideRight
-            maximumLineCount: 2
-            wrapMode: Text.Wrap
-            horizontalAlignment: Text.AlignHCenter
         }
     }
 
