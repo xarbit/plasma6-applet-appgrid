@@ -40,34 +40,41 @@ Item {
     // help page (review 2026-12-13, F1-05). False when the mode has none.
     function focusContent() {
         switch (prefixView.mode) {
-        case PrefixModes.FILES: fileBrowser.focusList(); return true
-        case PrefixModes.HIDDEN: hiddenView.focusList(); return true
+        case PrefixModes.FILES: if (fileLoader.item) fileLoader.item.focusList(); return true
+        case PrefixModes.HIDDEN: if (hiddenLoader.item) hiddenLoader.item.focusList(); return true
         case PrefixModes.INFO: if (infoLoader.item) infoLoader.item.focusFirst(); return true
-        case PrefixModes.HELP: helpView.forceActiveFocus(); return true
+        case PrefixModes.HELP: if (helpLoader.item) helpLoader.item.forceActiveFocus(); return true
         }
         return false
     }
 
+    // Each page is built only while its prefix is on: all five were built on
+    // every prefix entry, four of them hidden (review 2026-12-14, F17-DS).
+
     // -- Help --
-    Prefix.PrefixHelpView {
-        id: helpView
+    Loader {
+        id: helpLoader
         anchors.fill: parent
-        returnFocusTo: prefixView.searchField
-        visible: prefixView.mode === PrefixModes.HELP
-        showScrollbars: prefixView.showScrollbars
+        active: prefixView.mode === PrefixModes.HELP
+        sourceComponent: Prefix.PrefixHelpView {
+            returnFocusTo: prefixView.searchField
+            showScrollbars: prefixView.showScrollbars
+        }
     }
 
     // -- Terminal / Command --
-    Prefix.PrefixCommandView {
-        mode: prefixView.mode
-        argument: prefixView.argument
-        visible: prefixView.mode === PrefixModes.TERMINAL || prefixView.mode === PrefixModes.COMMAND
+    Loader {
+        anchors.fill: parent
+        active: prefixView.mode === PrefixModes.TERMINAL || prefixView.mode === PrefixModes.COMMAND
+        sourceComponent: Prefix.PrefixCommandView {
+            mode: prefixView.mode
+            argument: prefixView.argument
+        }
     }
 
     // -- System info --
-    // Built only for i:, as PrefixInfoView expects: it reads /proc and
-    // os-release once when built, which must stay off the other prefixes and
-    // the launcher's open path (#200).
+    // PrefixInfoView reads /proc and os-release once when built, which must
+    // stay off the other prefixes and the launcher's open path (#200).
     Loader {
         id: infoLoader
         anchors.fill: parent
@@ -81,23 +88,27 @@ Item {
     }
 
     // -- Hidden apps --
-    Prefix.PrefixHiddenView {
-        id: hiddenView
+    Loader {
+        id: hiddenLoader
         anchors.fill: parent
-        searchField: prefixView.searchField
-        visible: prefixView.mode === PrefixModes.HIDDEN
-        launchState: prefixView.launchState
+        active: prefixView.mode === PrefixModes.HIDDEN
+        sourceComponent: Prefix.PrefixHiddenView {
+            searchField: prefixView.searchField
+            launchState: prefixView.launchState
+        }
     }
 
     // -- File browser --
-    Prefix.PrefixFileBrowser {
-        id: fileBrowser
+    Loader {
+        id: fileLoader
         anchors.fill: parent
-        visible: prefixView.mode === PrefixModes.FILES
-        path: prefixView.argument
-        searchField: prefixView.searchField
-        files: prefixView.files
-        onFileOpened: prefixView.fileOpened()
-        onDirectoryNavigated: function(path) { prefixView.directoryNavigated(path) }
+        active: prefixView.mode === PrefixModes.FILES
+        sourceComponent: Prefix.PrefixFileBrowser {
+            path: prefixView.argument
+            searchField: prefixView.searchField
+            files: prefixView.files
+            onFileOpened: prefixView.fileOpened()
+            onDirectoryNavigated: function(path) { prefixView.directoryNavigated(path) }
+        }
     }
 }

@@ -36,6 +36,9 @@ PlasmaComponents.ScrollView {
     // A path typed while the browser is hidden (another prefix mode) is not
     // listed; it is when the browser shows.
     onVisibleChanged: if (visible) listingDebounce.restart()
+    // Built on demand (PrefixModeView's Loader): visible from the start, so
+    // no change fires; list the first path here.
+    Component.onCompleted: listingDebounce.restart()
 
     ListView {
         id: fileList

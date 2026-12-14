@@ -39,16 +39,34 @@ TestCase {
         return v
     }
 
+    // The built pages: each sits in its own Loader.
+    function pages(v) {
+        var out = []
+        for (let i = 0; i < v.children.length; ++i) {
+            if (v.children[i].item)
+                out.push(v.children[i].item)
+        }
+        return out
+    }
+
     function test_loadsAndShowsTheFileBrowser() {
         var v = make("files", "/")
-        var browser = null
-        for (let i = 0; i < v.children.length; ++i) {
-            if (v.children[i].hasOwnProperty("files"))
-                browser = v.children[i]
-        }
-        verify(browser !== null, "no file browser")
+        var built = pages(v)
+        compare(built.length, 1, "only the file browser is built")
+        var browser = built[0]
+        verify(browser.hasOwnProperty("files"), "no file browser")
         verify(browser.visible)
         compare(browser.path, "/")
+        v.destroy()
+    }
+
+    // One page per prefix, not all five (review 2026-12-14, F17-DS).
+    function test_onlyThePrefixPageIsBuilt() {
+        var v = make("help", "")
+        compare(pages(v).length, 1)
+        v.mode = "hidden"
+        compare(pages(v).length, 1)
+        verify(pages(v)[0].hasOwnProperty("launchState"))
         v.destroy()
     }
 
