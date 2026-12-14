@@ -75,9 +75,18 @@ else()
         execute_process(
             COMMAND ${GIT_EXECUTABLE} describe --tags --exact-match HEAD
             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-            OUTPUT_QUIET ERROR_QUIET
+            OUTPUT_VARIABLE _appgrid_exact_tag
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            ERROR_QUIET
             RESULT_VARIABLE _appgrid_on_tag
         )
+        # Exactly at a tag of this version: the tag says it, pre-release
+        # suffix included (v2.0.0-rc.1 -> 2.0.0-rc.1); the project version
+        # alone dropped the -rc (review 2026-12-14, G9-GLM).
+        string(REPLACE "." "\\." _appgrid_version_re "${CMAKE_PROJECT_VERSION}")
+        if(_appgrid_on_tag EQUAL 0 AND _appgrid_exact_tag MATCHES "^v?(${_appgrid_version_re}(-.+)?)$")
+            set(APPGRID_VERSION_STRING "${CMAKE_MATCH_1}")
+        endif()
         if(NOT _appgrid_on_tag EQUAL 0)
             execute_process(
                 COMMAND ${GIT_EXECUTABLE} describe --tags --abbrev=0
