@@ -110,6 +110,14 @@ void AppGridController::wireLaunchState()
     // launcher's save); model -> store happens only on layoutEdited, a user edit
     // here, folders and order together. An incoming change is never echoed back.
     m_favoritesGrouped.setStoredLayout(m_launchState.favoriteArrangement());
+    // Hidden apps leave the grouped views too, not only the flat ones (QA11).
+    const auto syncHidden = [this]() {
+        const QStringList hidden = m_launchState.hiddenApps();
+        m_favoritesGrouped.setHiddenApps(hidden);
+        m_menuTreeModel.setHiddenApps(hidden);
+    };
+    syncHidden();
+    connect(&m_launchState, &LaunchStateStore::hiddenAppsChanged, this, syncHidden);
     connect(&m_launchState, &LaunchStateStore::favoriteArrangementChanged, &m_favoritesGrouped, [this]() {
         m_favoritesGrouped.setStoredLayout(m_launchState.favoriteArrangement());
     });

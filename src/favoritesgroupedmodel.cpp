@@ -7,6 +7,7 @@
 
 #include <numeric>
 
+#include "appactionid.h"
 #include "appurl.h"
 
 #include <utility>
@@ -121,6 +122,17 @@ void FavoritesGroupedModel::setGroupingEnabled(bool enabled)
     }
     rebuildRows();
     Q_EMIT groupingEnabledChanged();
+}
+
+void FavoritesGroupedModel::setHiddenApps(const QStringList &storageIds)
+{
+    QSet<QString> hidden(storageIds.cbegin(), storageIds.cend());
+    if (hidden == m_hidden) {
+        return;
+    }
+    m_hidden = std::move(hidden);
+    // The layout is untouched: only which of its apps show changes.
+    rebuildRows();
 }
 
 // --- User edits ---
@@ -346,6 +358,9 @@ bool FavoritesGroupedModel::isShown(const QString &sid) const
 {
     if (m_session.active && m_session.isNew && sid == m_session.sid) {
         return true;
+    }
+    if (!m_hidden.isEmpty() && m_hidden.contains(AppActionId::parse(sid).storageId)) {
+        return false;
     }
     return !m_favoritesKnown || m_favoriteSet.contains(sid) || m_pending.contains(sid);
 }

@@ -91,7 +91,7 @@ Node build(const QList<RawFolder> &folders, const QList<RawApp> &apps)
     return root;
 }
 
-QStringList previewMembers(const Node &node, int max)
+QStringList previewMembers(const Node &node, int max, const std::function<bool(const QString &)> &skip)
 {
     QStringList out;
     if (max <= 0) {
@@ -103,13 +103,15 @@ QStringList previewMembers(const Node &node, int max)
         if (out.size() >= max) {
             return out;
         }
-        out.append(leaf.storageId);
+        if (!skip || !skip(leaf.storageId)) {
+            out.append(leaf.storageId);
+        }
     }
     for (const Node &child : node.folders) {
         if (out.size() >= max) {
             return out;
         }
-        out.append(previewMembers(child, max - out.size()));
+        out.append(previewMembers(child, max - out.size(), skip));
     }
     return out;
 }

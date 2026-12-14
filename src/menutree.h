@@ -9,6 +9,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <functional>
+
 #include <vector>
 
 /**
@@ -68,8 +70,9 @@ struct RawApp {
 [[nodiscard]] Node build(const QList<RawFolder> &folders, const QList<RawApp> &apps);
 
 /** Up to @p max representative leaf storage ids from @p node's subtree (its own
- *  apps first, then descendants depth-first) for the 2x2 folder preview. */
-[[nodiscard]] QStringList previewMembers(const Node &node, int max);
+ *  apps first, then descendants depth-first) for the 2x2 folder preview,
+ *  leaving out those @p skip names (hidden apps). */
+[[nodiscard]] QStringList previewMembers(const Node &node, int max, const std::function<bool(const QString &)> &skip = {});
 
 /** The node at exact @p relPath (empty returns @p root), or nullptr if absent. */
 [[nodiscard]] const Node *findNode(const Node &root, const QString &relPath);

@@ -81,6 +81,7 @@ private Q_SLOTS:
     void folderOfMemberReadsTheLayout();
     void aMemberThatIsNoFavouriteIsInNoFolder();
     void aNewFolderFromInsideAFolderShowsAtTheTop();
+    void aHiddenFavouriteDoesNotShowButKeepsItsPlace();
     void favoriteFoldersPropertyFollowsTheGrid();
     void modelContractHolds();
 };
@@ -438,6 +439,29 @@ void TestFavoritesGroupedModel::aNewFolderFromInsideAFolderShowsAtTheTop()
     path.clear();
     m.createFolderFromMembers({sid("a")}, sid("Other"));
     QCOMPARE(path.count(), 0);
+}
+
+void TestFavoritesGroupedModel::aHiddenFavouriteDoesNotShowButKeepsItsPlace()
+{
+    // QA 2026-12-14, QA11: "Hide Application" on a favourite left it in the
+    // favourites. Hidden, it does not show - in a folder or at the top, nor
+    // a jump action of it - and is in no folder; the layout is not touched,
+    // so unhidden it is back in its place.
+    FavoritesGroupedModel m;
+    QSignalSpy edited(&m, &FavoritesGroupedModel::layoutEdited);
+    m.setStoredLayout({{folder("f1", {sid("a"), sid("b")})}, {fold("f1"), app("c"), app("c.desktop?action=new"), app("d")}});
+    m.setFavorites({sid("a"), sid("b"), sid("c"), sid("c.desktop?action=new"), sid("d")});
+    m.setHiddenApps({sid("b"), sid("c"), sid("c.desktop")});
+    QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("d")}));
+    QCOMPARE(m.folderOfMember(sid("b")), QString());
+    m.enterFolder(sid("f1"));
+    QCOMPARE(rows(m), QStringList{sid("a")});
+    m.goBack();
+
+    m.setHiddenApps({});
+    QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("c"), sid("c.desktop?action=new"), sid("d")}));
+    QCOMPARE(m.folderOfMember(sid("b")), sid("f1"));
+    QCOMPARE(edited.count(), 0);
 }
 
 void TestFavoritesGroupedModel::favoriteFoldersPropertyFollowsTheGrid()

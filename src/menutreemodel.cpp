@@ -105,9 +105,21 @@ QStringList MenuTreeModel::folderAppIds(const QString &relPath) const
     QStringList ids;
     ids.reserve(int(node->apps.size()));
     for (const MenuTree::AppLeaf &app : node->apps) {
-        ids.append(app.storageId);
+        if (!isHidden(app.storageId)) {
+            ids.append(app.storageId);
+        }
     }
     return ids;
+}
+
+void MenuTreeModel::setHiddenApps(const QStringList &storageIds)
+{
+    QSet<QString> hidden(storageIds.cbegin(), storageIds.cend());
+    if (hidden == m_hidden) {
+        return;
+    }
+    m_hidden = std::move(hidden);
+    rebuildRows();
 }
 
 void MenuTreeModel::goBack()
@@ -148,7 +160,9 @@ void MenuTreeModel::rebuildRows()
         }
         // previewMembers gathers the whole subtree, so an empty list means the
         // folder has no app anywhere under it — drop it when hiding empties.
-        const QStringList members = MenuTree::previewMembers(folder, kPreviewMembers);
+        const QStringList members = MenuTree::previewMembers(folder, kPreviewMembers, [this](const QString &sid) {
+            return isHidden(sid);
+        });
         if (m_hideEmpty && members.isEmpty()) {
             continue;
         }
@@ -160,6 +174,9 @@ void MenuTreeModel::rebuildRows()
         rows.append(row);
     }
     for (const MenuTree::AppLeaf &app : node->apps) {
+        if (isHidden(app.storageId)) {
+            continue;
+        }
         Row row;
         row.type = App;
         row.favoriteId = AppUrl::toFavoriteId(app.storageId);

@@ -64,6 +64,7 @@ private Q_SLOTS:
     void model_is_not_editable();
     void model_showRootApps_lists_only_the_root_apps();
     void model_rebuild_keeps_the_open_folder();
+    void model_hidden_apps_leave_rows_previews_and_launches();
 };
 
 void TestMenuTree::parentPath_strips_one_level()
@@ -277,6 +278,36 @@ void TestMenuTree::model_hideEmpty_drops_empty_folders()
 
     model.setHideEmpty(false);
     QCOMPARE(model.rowCount(), 2);
+}
+
+// QA 2026-12-14, QA11: an app the user hid is not in the menu folders - no
+// row, no preview icon, not launched with its folder - and a folder of
+// hidden apps only is empty. Unhidden, all of it is back.
+void TestMenuTree::model_hidden_apps_leave_rows_previews_and_launches()
+{
+    MenuTreeModel model;
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
+    model.setTree(sampleTree());
+    model.setHideEmpty(true);
+    model.setHiddenApps({QStringLiteral("rootapp.desktop"), QStringLiteral("edu.desktop"), QStringLiteral("sci1.desktop")});
+
+    // The root: the Education folder only; its preview without the hidden.
+    QCOMPARE(model.rowCount(), 1);
+    QCOMPARE(model.data(model.index(0), AbstractGroupedModel::FolderMembersRole).toStringList(), QStringList{QStringLiteral("sci2.desktop")});
+    model.enterFolder(QStringLiteral("Education/Science/"));
+    QCOMPARE(model.rowCount(), 1);
+    QCOMPARE(model.data(model.index(0), AbstractGroupedModel::FavoriteIdRole).toString(), QStringLiteral("applications:sci2.desktop"));
+    QCOMPARE(model.folderAppIds(QStringLiteral("Education/Science/")), QStringList{QStringLiteral("sci2.desktop")});
+
+    // The last one hidden: Science is empty, and so is Education above it.
+    model.setHiddenApps({QStringLiteral("rootapp.desktop"), QStringLiteral("edu.desktop"), QStringLiteral("sci1.desktop"), QStringLiteral("sci2.desktop")});
+    QCOMPARE(model.rowCount(), 0);
+    model.goBack();
+    model.goBack();
+    QCOMPARE(model.rowCount(), 0);
+
+    model.setHiddenApps({});
+    QCOMPARE(model.rowCount(), 2); // Education and rootapp
 }
 
 void TestMenuTree::model_is_not_editable()

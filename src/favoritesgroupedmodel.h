@@ -103,6 +103,11 @@ public:
         return m_groupingEnabled;
     }
     void setGroupingEnabled(bool enabled);
+    /** The apps the user hid. A hidden favourite does not show (nor a jump
+     *  action of a hidden app) and is in no folder, but keeps its place and
+     *  its favourite link: unhidden, it is back where it was (QA 2026-12-14,
+     *  QA11). */
+    void setHiddenApps(const QStringList &storageIds);
     [[nodiscard]] bool sortAlphabetically() const;
     void setSortAlphabetically(bool enabled);
 
@@ -205,6 +210,7 @@ private:
     QSet<QString> m_favoriteSet;
     // Added through AppGrid, not yet listed by KActivities.
     QSet<QString> m_pending;
+    QSet<QString> m_hidden;
     QString m_openFolder;
     bool m_groupingEnabled = true;
     bool m_sortAlphabetically = false;

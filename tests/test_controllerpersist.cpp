@@ -79,6 +79,20 @@ private Q_SLOTS:
         QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("a.desktop", 0), 4);
     }
 
+    // QA 2026-12-14, QA11: hiding an app reaches the folder view through the
+    // controller, and unhiding brings it back.
+    void hidingReachesTheGroupedViews()
+    {
+        AppGridController controller;
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        grouped->setFavorites({QStringLiteral("a.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
+        QCOMPARE(grouped->folderOfMember(QStringLiteral("c.desktop")), QStringLiteral("f1"));
+        controller.launchState()->hide(QStringLiteral("c.desktop"));
+        QCOMPARE(grouped->folderOfMember(QStringLiteral("c.desktop")), QString());
+        controller.launchState()->unhide(QStringLiteral("c.desktop"));
+        QCOMPARE(grouped->folderOfMember(QStringLiteral("c.desktop")), QStringLiteral("f1"));
+    }
+
     // QA 2026-12-14, QA1: unfavouriting through the favourites model - from
     // any caller, the drag preview's too - takes the app out of its folder.
     // Before, only the QML manager did, and a folder kept a member that was

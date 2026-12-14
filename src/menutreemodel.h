@@ -8,6 +8,7 @@
 #include "abstractgroupedmodel.h"
 #include "menutree.h"
 
+#include <QSet>
 #include <QString>
 
 /**
@@ -50,6 +51,11 @@ public:
         return m_hideEmpty;
     }
     void setHideEmpty(bool enabled);
+
+    /** The apps the user hid: no row, no preview icon, not launched with
+     *  the folder; a folder of hidden apps only is empty (QA 2026-12-14,
+     *  QA11). */
+    void setHiddenApps(const QStringList &storageIds);
 
     /** Set the navigation floor and show it: the listing roots at @p relPath
      *  (empty = all categories) and Back never climbs above it. The category bar
@@ -95,6 +101,11 @@ private:
     QString m_path; // current node relPath; empty = root
     QString m_rootPath; // navigation floor; Back never climbs above it
     bool m_hideEmpty = false;
+    QSet<QString> m_hidden;
+    [[nodiscard]] bool isHidden(const QString &storageId) const
+    {
+        return m_hidden.contains(storageId);
+    }
     // showRootApps(): the root level without its folders.
     bool m_rootAppsOnly = false;
 
