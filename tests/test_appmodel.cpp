@@ -23,6 +23,7 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QRegularExpression>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -51,6 +52,7 @@ private Q_SLOTS:
     void favouriteTheMenuLeavesOutIsServed();
     /// ...and the filter model shows it among the favourites only.
     void favouriteOutsideTheMenuShowsOnlyInFavourites();
+    void reorderingFavouritesDoesNotReload();
     /// A file favourite is not an app: it is never read as a desktop entry
     /// (KService parsed a favourite PDF as one on every favourites change).
     void fileFavouriteIsNotReadAsADesktopEntry();
@@ -192,6 +194,20 @@ void AppModelTest::sourceDoesNotCallSetThemeName()
              "global override that blocks subsequent system icon-theme "
              "changes from propagating to this process (issue #103). "
              "Subscribe to KIconLoader::iconChanged instead.");
+}
+
+// A reorder of the favourites changes nothing the app model shows: no reload
+// of the whole menu (review 2026-12-14, A3-GLM).
+void AppModelTest::reorderingFavouritesDoesNotReload()
+{
+    AppModel model;
+    QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
+    model.setFavoriteApps({kUncategorisedId, kCategorisedId});
+    QSignalSpy resets(&model, &QAbstractItemModel::modelReset);
+    model.setFavoriteApps({kCategorisedId, kUncategorisedId});
+    QCOMPARE(resets.count(), 0);
+    model.setFavoriteApps({kCategorisedId});
+    QCOMPARE(resets.count(), 1);
 }
 
 // Custom main because QTEST_MAIN selects QApplication when QtWidgets is

@@ -295,8 +295,14 @@ void AppModel::setFavoriteApps(const QStringList &favorites)
     // Nearly every favourite is a menu app already listed; reload only when
     // the favourites the menu leaves out change. Before the first load there
     // is nothing to update: that load reads the list.
-    if (m_loaded && favoritesOutsideMenu() != m_outsideMenu) {
-        reload();
+    // As sets: a reorder of the favourites (a drag in the Favorites tab)
+    // changes no row here, and reloaded the whole menu (review 2026-12-14,
+    // A3-GLM).
+    if (m_loaded) {
+        const QStringList outside = favoritesOutsideMenu();
+        if (QSet<QString>(outside.cbegin(), outside.cend()) != QSet<QString>(m_outsideMenu.cbegin(), m_outsideMenu.cend())) {
+            reload();
+        }
     }
 }
 
