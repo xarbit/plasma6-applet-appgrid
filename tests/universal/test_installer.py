@@ -69,6 +69,9 @@ class InstallerTest(unittest.TestCase):
             self.assertEqual(module.safe_extra(str(env)), env.resolve())
             with self.assertRaises(SystemExit):
                 module.safe_extra("/etc/passwd")
+            # Our name, outside the home: not ours.
+            with self.assertRaises(SystemExit):
+                module.safe_extra("/etc/xdg/plasma-workspace/env/appgrid-user-local.sh")
             with self.assertRaises(SystemExit):
                 module.safe_extra(str(self.home / "cfg/autostart/other.desktop"))
 

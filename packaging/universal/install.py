@@ -170,7 +170,11 @@ def safe_extra(abs_path: str) -> Path:
     can name nothing else."""
     candidate = Path(abs_path).resolve()
     allowed = {p.resolve() for p in ALLOWED_ABS_EXTRAS}
-    is_env_script = (candidate.name == PLASMA_ENV_NAME
+    # By shape only inside the home: the config dir may have moved since
+    # the install, but a tampered MANIFEST must not reach a file of our
+    # name elsewhere - /etc/xdg's, another user's.
+    in_home = candidate.is_relative_to(Path.home().resolve())
+    is_env_script = (in_home and candidate.name == PLASMA_ENV_NAME
                      and candidate.parent.parts[-2:] == ("plasma-workspace", "env"))
     if candidate not in allowed and not is_env_script:
         die(f"refusing to handle absolute path outside the allowlist: "
@@ -731,7 +735,9 @@ def main() -> int:
         if orphans:
             info(f"  orphans: {len(orphans)} files from the prior install will be removed")
         info()
-        if not confirm("Proceed?", assume_yes=args.yes):
+        # A dry run changes nothing: it shows what would happen without
+        # asking first.
+        if not args.dry_run and not confirm("Proceed?", assume_yes=args.yes):
             info("Aborted.")
             return 0
     else:
@@ -740,7 +746,9 @@ def main() -> int:
         info(f"  source:  {PAYLOAD_DIR}")
         info(f"  target:  {USER_PREFIX}")
         info()
-        if not confirm("Proceed?", assume_yes=args.yes):
+        # A dry run changes nothing: it shows what would happen without
+        # asking first.
+        if not args.dry_run and not confirm("Proceed?", assume_yes=args.yes):
             info("Aborted.")
             return 0
 
