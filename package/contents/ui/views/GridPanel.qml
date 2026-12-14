@@ -762,6 +762,7 @@ Item {
                 model: panel._searchApplied ? panel.searchModel : null
                 cellStyle: look
                 showShortcuts: config.showSearchShortcuts
+                runnersBusy: !!panel.runnerSourceModel && !!panel.runnerSourceModel.querying
                 searchField: searchBar.field
                 favoritesManager: favorites
                 plasmoidBridge: panel.plasmoidBridge

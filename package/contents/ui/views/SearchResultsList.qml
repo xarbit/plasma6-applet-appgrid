@@ -38,6 +38,8 @@ ListView {
     // Show the Alt+N launch-shortcut badge on each row. The shortcut still
     // works when hidden — this only drops the visual label (#165).
     property bool showShortcuts: true
+    // KRunner is still matching the query: "No results" waits for it.
+    property bool runnersBusy: false
 
     // Favourite toggle on the highlighted row (#200). The manager owns the
     // mutation + folder cleanup; the bridge resolves a runner row's favourite id
@@ -284,9 +286,13 @@ ListView {
     }
 
     EmptyStateMessage {
+        objectName: "noResults"
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
-        visible: listView.count === 0 && listView.searchField && listView.searchField.text.length > 0
+        // Not while the runners still match: a slow runner's results came in
+        // under a "No results" already shown (review 2026-12-14, F11-GLM).
+        visible: listView.count === 0 && !listView.runnersBusy
+                 && listView.searchField && listView.searchField.text.length > 0
         iconSource: "system-search-symbolic"
         text: listView.searchField && listView.searchField.text.length > 0
               ? i18nd("dev.xarbit.appgrid", "No results for \"%1\"", listView.searchField.text)

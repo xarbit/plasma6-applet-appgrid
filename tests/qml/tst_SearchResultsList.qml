@@ -171,6 +171,21 @@ TestCase {
     }
 
     // No results, no current row; results again, the first is current.
+    // "No results" waits until the runners are done: a slow one's results
+    // would come in under it (review 2026-12-14, F11-GLM).
+    function test_noResultsWaitsForTheRunners() {
+        results.clear()
+        var list = make()
+        list.parent = testCase.parent // shown, so `visible` is the item's own
+        settle(list)
+        field.text = "zz"
+        list.runnersBusy = true
+        verify(!findChild(list, "noResults").visible, "not while the runners match")
+        list.runnersBusy = false
+        verify(findChild(list, "noResults").visible)
+        field.text = ""
+    }
+
     function test_emptyResultsHaveNoCurrentRow() {
         var list = make()
         field.text = "fire"
