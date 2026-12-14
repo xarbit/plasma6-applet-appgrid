@@ -90,7 +90,9 @@ Item {
         menuMenu.close()
     }
 
-    readonly property var _t: ({ i18nd: i18nd, i18ndp: i18ndp })
+    // i18ndc too: a word alone in a menu needs its context (review
+    // 2026-12-14, F17-GLM).
+    readonly property var _t: ({ i18nd: i18nd, i18ndc: i18ndc, i18ndp: i18ndp })
     property var _menuContext: ({})
 
     function _runMenu(id) {

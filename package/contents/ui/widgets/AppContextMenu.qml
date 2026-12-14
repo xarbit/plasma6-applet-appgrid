@@ -75,7 +75,9 @@ Item {
     // don't clobber the KActivities state mid-move.
     readonly property bool _favsLocked: !!appletInterface && appletInterface.isDragInFlight
 
-    readonly property var _t: ({ i18nd: i18nd, i18ndp: i18ndp })
+    // i18ndc too: a word alone in a menu needs its context (review
+    // 2026-12-14, F17-GLM).
+    readonly property var _t: ({ i18nd: i18nd, i18ndc: i18ndc, i18ndp: i18ndp })
 
     function _folders() {
         return _canCreateFolder ? favoritesGroupedModel.favoriteFolders.map(f => ({ id: f.id, name: f.name })) : []

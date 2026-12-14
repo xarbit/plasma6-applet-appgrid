@@ -19,7 +19,7 @@
     Text from outside - an app's or a folder's name, an activity's, a
     runner's action - goes through plain(): in a QMenu "&" marks a shortcut.
 
-    The translation functions come in as `t` ({ i18nd, i18ndp }) - a
+    The translation functions come in as `t` ({ i18nd, i18ndc, i18ndp }) - a
     .pragma library has no i18n of its own - and are called by those names,
     so scripts/Messages.sh extracts the strings from here.
 */
@@ -49,7 +49,7 @@ function separator() {
 // @p s: { folders: [{ id, name }], currentFolderId }
 function folderTarget(s, t) {
     const i18nd = t.i18nd
-    const rows = s.folders.map(f => action("addToFolder", f.name ? plain(f.name) : i18nd(domain, "Folder"), "folder",
+    const rows = s.folders.map(f => action("addToFolder", f.name ? plain(f.name) : t.i18ndc(domain, "@item:inmenu a favourites folder that has no name", "Folder"), "folder",
                                            { arg: f.id, enabled: f.id !== s.currentFolderId }))
     if (rows.length > 0)
         rows.push(separator())
@@ -66,7 +66,7 @@ function activityTarget(s, t) {
     const rows = [action("allActivities", i18nd(domain, "On All Activities"), "", { checkable: true, checked: global }),
                   separator()]
     for (const a of s.activities) {
-        rows.push(action("activity", a.name ? plain(a.name) : i18nd(domain, "Activity"), "",
+        rows.push(action("activity", a.name ? plain(a.name) : t.i18ndc(domain, "@item:inmenu a Plasma activity that has no name", "Activity"), "",
                          { arg: a.id, checkable: true, checked: !global && s.linkedActivities.indexOf(a.id) >= 0 }))
     }
     return { text: i18nd(domain, "Show in Favorites"), icon: "activities", subActions: rows }

@@ -17,6 +17,7 @@ TestCase {
 
     readonly property var t: ({
         i18nd: (domain, text, ...args) => args.reduce((s, a, i) => s.replace("%" + (i + 1), a), text),
+        i18ndc: (domain, context, text, ...args) => args.reduce((s, a, i) => s.replace("%" + (i + 1), a), text),
         i18ndp: (domain, one, many, n) => (n === 1 ? one : many).replace("%1", n)
     })
 
@@ -152,6 +153,17 @@ TestCase {
         compare(shape(MenuEntries.runnerMenu({ canFavorite: false, isFavorite: false, actions: actions }, t)),
                 "runnerAction runnerAction")
         compare(MenuEntries.runnerMenu({ canFavorite: false, isFavorite: false, actions: [] }, t).length, 0)
+    }
+
+    // The unnamed folder's and activity's fallback words carry a context
+    // (review 2026-12-14, F17-GLM).
+    function test_fallbackNamesHaveAContext() {
+        const tc = ({ i18nd: t.i18nd, i18ndp: t.i18ndp,
+                      i18ndc: (domain, context, text) => context.length > 0 ? "[" + text + "]" : text })
+        const folders = MenuEntries.folderTarget({ folders: [{ id: "f", name: "" }], currentFolderId: "" }, tc)
+        compare(folders.subActions[0].text, "[Folder]")
+        const acts = MenuEntries.activityTarget({ activities: [{ id: "a", name: "" }], linkedActivities: [], isFavorite: true }, tc)
+        compare(acts.subActions[2].text, "[Activity]")
     }
 
     function test_categoryAndHeaderMenus() {

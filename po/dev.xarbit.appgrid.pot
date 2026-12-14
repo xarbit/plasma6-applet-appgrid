@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-14 14:01+0100\n"
+"POT-Creation-Date: 2026-12-14 14:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -655,7 +655,7 @@ msgid "Off"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:52
-#: package/contents/ui/prefix/PrefixFileBrowser.qml:111
+msgctxt "@item:inmenu a favourites folder that has no name"
 msgid "Folder"
 msgstr ""
 
@@ -672,6 +672,7 @@ msgid "On All Activities"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:69
+msgctxt "@item:inmenu a Plasma activity that has no name"
 msgid "Activity"
 msgstr ""
 
@@ -832,6 +833,10 @@ msgstr ""
 
 #: package/contents/ui/prefix/PrefixFileBrowser.qml:51
 msgid "Files"
+msgstr ""
+
+#: package/contents/ui/prefix/PrefixFileBrowser.qml:111
+msgid "Folder"
 msgstr ""
 
 #: package/contents/ui/prefix/PrefixHelpView.qml:18
@@ -1018,8 +1023,8 @@ msgid ""
 "The Answer to the Ultimate Question of Life, the Universe, and Everything"
 msgstr ""
 
-#: package/contents/ui/widgets/AppContextMenu.qml:219
-#: package/contents/ui/widgets/AppContextMenu.qml:235
+#: package/contents/ui/widgets/AppContextMenu.qml:221
+#: package/contents/ui/widgets/AppContextMenu.qml:237
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:309
 msgid "New Folder"
 msgstr ""
