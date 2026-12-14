@@ -130,6 +130,8 @@ private:
     [[nodiscard]] QStringList storedVariants(const QString &id) const;
     // Optimistically show/hide @p resource ahead of the async KActivities change
     // the ResultModel doesn't reliably reflect. Re-filters only on a real change.
+    // Every link of @p resource gone (the global one, each activity's).
+    void unlinkEverywhere(const QString &resource);
     void setResourceHidden(const QString &resource, bool hidden);
 
     KActivities::Consumer *const m_consumer;

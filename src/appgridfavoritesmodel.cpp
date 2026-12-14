@@ -43,7 +43,6 @@ const QString kAgentDocuments = QStringLiteral("org.kde.plasma.favorites.documen
 // Activity selectors for link/unlink: a favourite is global (shows in every
 // activity); removing clears it from any activity it was linked to.
 const QString kActivityGlobal = QStringLiteral(":global");
-const QString kActivityAny = QStringLiteral(":any");
 
 // Favourites are a small, hand-curated set; the cap only guards against a
 // runaway store. Well above any real favourites list.
@@ -467,12 +466,11 @@ void AppGridFavoritesModel::setLinkedActivities(const QString &id, const QString
     const QStringList variants = storedVariants(id);
     for (const QString &variant : variants) {
         if (variant != resource) {
-            m_results->unlinkFromActivity(urlForId(variant), KASTerms::Activity(kActivityAny), KASTerms::Agent({agentForResource(variant)}));
-            m_results->unlinkFromActivity(urlForId(variant), KASTerms::Activity(kActivityGlobal), KASTerms::Agent({agentForResource(variant)}));
+            unlinkEverywhere(variant);
             setResourceHidden(variant, true);
         }
     }
-    m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityAny), agent);
+    unlinkEverywhere(resource);
     if (activityIds.isEmpty()) {
         m_results->linkToActivity(url, KASTerms::Activity(kActivityGlobal), agent);
     } else {
@@ -502,21 +500,23 @@ void AppGridFavoritesModel::removeFavorite(const QString &id)
     if (!variants.contains(resource)) {
         variants.append(resource);
     }
-    const auto currentActivities = m_consumer->activities();
     for (const QString &variant : std::as_const(variants)) {
-        // Unlink from the global link and every activity it could be pinned
-        // to, each by name, so kactivitymanagerd broadcasts every unlink the
-        // other launcher picks up. (":any" removes the global link too -
-        // setLinkedActivities relies on it, and test_favoritesmodel's
-        // pinToAnotherActivityAndBack proves it: an older comment here said
-        // the opposite - review 2026-12-14, C4-DS.)
-        const QUrl url = urlForId(variant);
-        const auto agent = KASTerms::Agent(agentForResource(variant));
-        m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityGlobal), agent);
-        for (const QString &activity : currentActivities) {
-            m_results->unlinkFromActivity(url, KASTerms::Activity(activity), agent);
-        }
+        unlinkEverywhere(variant);
         // Hide it now; the ResultModel doesn't drop the row synchronously.
         setResourceHidden(variant, true);
+    }
+}
+
+void AppGridFavoritesModel::unlinkEverywhere(const QString &resource)
+{
+    // The global link and every activity's, each by name, so
+    // kactivitymanagerd broadcasts every unlink the other launchers pick up.
+    // The one spelling of "unlink" here (review 2026-12-14, R2-GLM (C):
+    // setLinkedActivities said ":any", removeFavorite this).
+    const QUrl url = urlForId(resource);
+    const auto agent = KASTerms::Agent(agentForResource(resource));
+    m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityGlobal), agent);
+    for (const QString &activity : m_consumer->activities()) {
+        m_results->unlinkFromActivity(url, KASTerms::Activity(activity), agent);
     }
 }
