@@ -224,6 +224,9 @@ Quick reference:
   ~/.local/share/locale/*/LC_MESSAGES/dev.xarbit.appgrid.mo
   ~/.local/share/metainfo/dev.xarbit.appgrid.metainfo.xml
   ~/.local/share/qlogging-categories6/appgrid.categories
+  ~/.local/share/dev.xarbit.appgrid/build-id
+                                         (the installed build, which a
+                                          running daemon is held to)
   ~/.local/share/appgrid/MANIFEST        (installer bookkeeping)
   ~/.local/share/appgrid/dev.xarbit.appgrid.autostart.desktop
                                          (source of the entry below)

@@ -80,9 +80,11 @@ public:
     {
         ConfigureFor(QString());
     }
-    /** Build version of this daemon — the plasmoid compares it against the
-     *  installed build to detect a stale daemon left over from an upgrade. */
+    /** Version of this daemon, for people and scripts. */
     [[nodiscard]] QString Version() const;
+    /** This daemon's build: version and build time. The plasmoid holds it to
+     *  the installed build's and replaces a daemon that differs. */
+    [[nodiscard]] QString BuildId() const;
     /** Quit the daemon (so a freshly-installed build can take its place). */
     void Quit();
 

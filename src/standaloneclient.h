@@ -19,10 +19,13 @@
  * it keeps its share of the CPU under load. Elsewhere (the universal build)
  * the binary is launched with the matching command-line flags.
  *
- * A running daemon left over from an upgrade (a different build, missing our
- * methods) is asked to quit and replaced by ours: by activation once its bus
- * name is free, or - if it does not let go in time, or there are no units -
- * by launching ours with --replace.
+ * A running daemon that is not the installed build (left over from an
+ * upgrade) is asked to quit and replaced by the installed one: by activation
+ * once its bus name is free, or - if it does not let go in time, or there are
+ * no units - by launching it with --replace. The daemon is held to the
+ * installed build, not to this client's: after an upgrade plasmashell keeps
+ * the old core loaded, so the client may be the stale one, and a daemon as
+ * old as it is still stale (QA 2026-12-14, QA4).
  */
 class StandaloneClient
 {
@@ -37,6 +40,10 @@ public:
     /** The launch flags for triggerAsOwner(): @p extraFlags and the owner's id. */
     [[nodiscard]] static QStringList ownerLaunchArgs(const QString &plasmoidId, const QStringList &extraFlags);
 
+    /** The installed build's id (the file the build installs), or this
+     *  client's own when there is none (a run from the build tree). */
+    [[nodiscard]] static QString installedBuildId();
+
 private:
     struct Request {
         QString dbusMethod;
@@ -47,8 +54,9 @@ private:
     static void call(const Request &request);
     // Start the daemon (activation, or a launch) with @p request.
     void start(const Request &request);
-    // Replace the stale daemon and deliver the queue to the new one.
-    void replace();
+    // Replace the stale daemon by @p installedBuild and deliver the queue to
+    // the new one.
+    void replace(const QString &installedBuild);
 
     // Where the client is with the running daemon (review 2026-12-14,
     // R2-DS (D): five flags and two lists encoded this):
@@ -61,9 +69,10 @@ private:
     Phase m_phase = Phase::Unchecked;
     // Requests not delivered yet, in order: while probing or replacing.
     QList<Request> m_queue;
-    // A stale daemon was replaced: the one now running is the installed
-    // build, never replaced again for its version.
-    bool m_replaced = false;
+    // The installed build a stale daemon was last replaced for: a daemon that
+    // still differs from it is not replaced again (no loop), until another
+    // build is installed.
+    QString m_replacedFor;
     // Context of the probe's reply handler: it dies with this client.
     QObject m_context;
 };

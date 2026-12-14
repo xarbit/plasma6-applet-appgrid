@@ -4,8 +4,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     The standalone appgrid daemon at /Standalone. The plasmoid toggles it, a
-    second appgrid process forwards to it, and the plasmoid checks its Version
-    to replace a stale daemon after an upgrade. plasmoidId is the center
+    second appgrid process forwards to it, and the plasmoid checks its BuildId
+    against the installed build's to replace a stale daemon after an upgrade. plasmoidId is the center
     plasmoid that opened the launcher (empty when run from a terminal). Method
     names are unique, as the introspection format requires (gdbus, busctl and
     Python key methods by name): Toggle, ToggleCompact and Configure take no
@@ -29,6 +29,9 @@
       <arg name="plasmoidId" type="s" direction="in"/>
     </method>
     <method name="Version">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="BuildId">
       <arg type="s" direction="out"/>
     </method>
     <method name="Quit"/>

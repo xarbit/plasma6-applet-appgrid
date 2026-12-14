@@ -11,6 +11,7 @@
     only through run-with-activities.sh (a private bus).
 */
 
+#include "appgridbuildid.h"
 #include "appgridconstants.h"
 #include "standaloneclient.h"
 
@@ -34,18 +35,18 @@ class FakeDaemon : public QObject
 public:
     QStringList calls;
     int versionDelayMs = 500;
-    QString version = QString::fromLatin1(APPGRID_VERSION);
+    QString buildId = QString::fromLatin1(APPGRID_BUILD_ID);
     // The connection it is registered on (for delayed replies and Quit).
     QString connection = QStringLiteral("fake-daemon");
     // Where an activated daemon reports what it was called with.
     QString callsFile;
 
 public Q_SLOTS:
-    QString Version(const QDBusMessage &message)
+    QString BuildId(const QDBusMessage &message)
     {
         // Answer late, as a busy or hung daemon does.
         message.setDelayedReply(true);
-        const QDBusMessage reply = message.createReply(version);
+        const QDBusMessage reply = message.createReply(buildId);
         const QString name = connection;
         QTimer::singleShot(versionDelayMs, this, [reply, name] {
             QDBusConnection(name).send(reply);
@@ -81,6 +82,32 @@ private:
     }
 };
 
+// A daemon from before BuildId: Version only.
+class OldDaemon : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "dev.xarbit.appgrid.Standalone")
+
+public:
+    bool quit = false;
+
+public Q_SLOTS:
+    QString Version()
+    {
+        return QStringLiteral("1.9.0");
+    }
+    void ToggleFor(const QString &)
+    {
+    }
+    void Quit()
+    {
+        quit = true;
+        QDBusConnection bus(QStringLiteral("pre-buildid-daemon"));
+        bus.unregisterObject(AppGrid::Dbus::Path);
+        bus.unregisterService(AppGrid::Dbus::Service);
+    }
+};
+
 class TestStandaloneClient : public QObject
 {
     Q_OBJECT
@@ -91,6 +118,8 @@ private Q_SLOTS:
         if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
             QSKIP("claims the daemon's bus name: run through run-with-activities.sh (private bus)");
         }
+        // The installed build is this one, unless a test says otherwise.
+        setInstalledBuild(QStringLiteral(APPGRID_BUILD_ID));
     }
 
     void triggerNeverWaitsOnTheDaemon()
@@ -173,7 +202,7 @@ private Q_SLOTS:
 
         // The stale daemon, answering at once with another version.
         FakeDaemon stale;
-        stale.version = QStringLiteral("0.0.0-stale");
+        stale.buildId = QStringLiteral("0.0.0-stale");
         stale.versionDelayMs = 0;
         stale.connection = QStringLiteral("stale-daemon");
         auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, stale.connection);
@@ -204,7 +233,7 @@ private Q_SLOTS:
         const QString callsFile = writeActivationFile(QStringLiteral("9.9.9-installed"));
 
         FakeDaemon stale;
-        stale.version = QStringLiteral("0.0.0-stale");
+        stale.buildId = QStringLiteral("0.0.0-stale");
         stale.versionDelayMs = 0;
         stale.connection = QStringLiteral("stale-daemon-2");
         auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, stale.connection);
@@ -218,12 +247,103 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 8"), 5000);
         QVERIFY2(!calledWith(callsFile, "Quit"), "the replacement was asked to quit");
     }
+
+    // QA 2026-12-14, QA4: after an upgrade plasmashell keeps the old core, so
+    // this client is as old as a daemon that was not restarted. The daemon
+    // is held to the installed build, not to the client: it is replaced.
+    void aDaemonAsOldAsThisClientIsReplaced()
+    {
+        quitTheDaemon();
+        setInstalledBuild(QStringLiteral("9.9.9@new"));
+        const QString callsFile = writeActivationFile(QStringLiteral("9.9.9@new"));
+
+        FakeDaemon old; // reports this client's own build id
+        old.versionDelayMs = 0;
+        old.connection = QStringLiteral("old-daemon");
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, old.connection);
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &old, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("4"), AppGrid::Dbus::MethodToggle);
+        QTRY_VERIFY_WITH_TIMEOUT(old.calls.contains(QStringLiteral("Quit")), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 4"), 5000);
+        QVERIFY(!old.calls.contains(QStringLiteral("ToggleFor 4")));
+        quitTheDaemon();
+        setInstalledBuild(QStringLiteral(APPGRID_BUILD_ID));
+    }
+
+    // The other way round: the daemon is the installed build, this client
+    // (plasmashell) the old one. The daemon is kept, every time.
+    void anOldClientKeepsTheInstalledDaemon()
+    {
+        quitTheDaemon();
+        setInstalledBuild(QStringLiteral("9.9.9@new"));
+        FakeDaemon current;
+        current.buildId = QStringLiteral("9.9.9@new");
+        current.versionDelayMs = 0;
+        current.connection = QStringLiteral("current-daemon");
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, current.connection);
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &current, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("5"), AppGrid::Dbus::MethodToggle);
+        client.triggerAsOwner(QStringLiteral("6"), AppGrid::Dbus::MethodToggle);
+        QTRY_COMPARE_WITH_TIMEOUT(current.calls, (QStringList{QStringLiteral("ToggleFor 5"), QStringLiteral("ToggleFor 6")}), 5000);
+        bus.unregisterObject(AppGrid::Dbus::Path);
+        bus.unregisterService(AppGrid::Dbus::Service);
+        QTRY_VERIFY(!QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::Dbus::Service));
+        setInstalledBuild(QStringLiteral(APPGRID_BUILD_ID));
+    }
+
+    // A daemon from before BuildId answers "unknown method": stale.
+    void aDaemonWithoutABuildIdIsReplaced()
+    {
+        quitTheDaemon();
+        const QString callsFile = writeActivationFile();
+        OldDaemon old;
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("pre-buildid-daemon"));
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &old, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("3"), AppGrid::Dbus::MethodToggle);
+        QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 3"), 5000);
+        QVERIFY(old.quit);
+        quitTheDaemon();
+    }
 #endif
 
 private:
+    // The build id "installed": the file the build installs, in the test's
+    // own data home (ahead of the system's in the lookup).
+    static void setInstalledBuild(const QString &buildId)
+    {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/" APPGRID_APP_ID);
+        QDir().mkpath(dir);
+        QFile file(dir + QStringLiteral("/build-id"));
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(buildId.toUtf8() + '\n');
+    }
+
+    // Let the daemon a test left on the bus go.
+    static void quitTheDaemon()
+    {
+        auto session = QDBusConnection::sessionBus();
+        if (!session.interface()->isServiceRegistered(AppGrid::Dbus::Service).value()) {
+            return;
+        }
+        session.call(QDBusMessage::createMethodCall(AppGrid::Dbus::Service,
+                                                    AppGrid::Dbus::Path,
+                                                    QStringLiteral("dev.xarbit.appgrid.Standalone"),
+                                                    QStringLiteral("Quit")));
+        QTRY_VERIFY_WITH_TIMEOUT(!session.interface()->isServiceRegistered(AppGrid::Dbus::Service).value(), 5000);
+    }
+
     // What the bus starts for the name: this binary, as the daemon. Returns
     // the file it reports its calls to (fresh).
-    static QString writeActivationFile(const QString &version = QString())
+    static QString writeActivationFile(const QString &buildId = QString())
     {
         const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/dbus-1/services");
         QDir().mkpath(dir);
@@ -232,7 +352,7 @@ private:
         QFile service(dir + QLatin1Char('/') + AppGrid::Dbus::Service + QStringLiteral(".service"));
         if (service.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
             service.write(QStringLiteral("[D-BUS Service]\nName=%1\nExec=%2 --fake-daemon %3 %4\n")
-                              .arg(AppGrid::Dbus::Service, QCoreApplication::applicationFilePath(), callsFile, version)
+                              .arg(AppGrid::Dbus::Service, QCoreApplication::applicationFilePath(), callsFile, buildId)
                               .toUtf8());
         }
         service.close();
@@ -249,7 +369,7 @@ private:
     FakeDaemon m_daemon;
 };
 
-// Run with --fake-daemon <calls file> [version]: the daemon the bus activates
+// Run with --fake-daemon <calls file> [build id]: the daemon the bus activates
 // in the stale-daemon tests, reporting its calls to the file.
 int main(int argc, char **argv)
 {
@@ -260,7 +380,7 @@ int main(int argc, char **argv)
         daemon.versionDelayMs = 0;
         daemon.callsFile = args.at(2);
         if (args.size() >= 4) {
-            daemon.version = args.at(3);
+            daemon.buildId = args.at(3);
         }
         daemon.connection = QStringLiteral("activated");
         auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, daemon.connection);

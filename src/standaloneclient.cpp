@@ -6,6 +6,7 @@
 #include "standaloneclient.h"
 
 #include "appgrid_debug.h"
+#include "appgridbuildid.h"
 #include "appgridconstants.h"
 #include "applauncher.h"
 #include "standaloneinterface.h"
@@ -16,6 +17,8 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDBusServiceWatcher>
+#include <QFile>
+#include <QStandardPaths>
 #include <QTimer>
 
 #include <utility>
@@ -51,27 +54,31 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     if (m_phase == Phase::Probing) {
         return; // the probe running delivers it
     }
-    // Detect a stale daemon left over from an upgrade - its build differs
-    // from ours, so it lacks our D-Bus methods. Checked once and kept;
-    // checked again after a replace (so the fresh instance is validated).
-    // Asynchronous: this runs in plasmashell, which must never wait on the
-    // daemon. On timeout the reply is invalid -> not stale -> we just call it.
+    // Detect a stale daemon left over from an upgrade: not the installed
+    // build. Checked once and kept; checked again after a replace (so the
+    // fresh instance is validated). Asynchronous: this runs in plasmashell,
+    // which must never wait on the daemon. On a timeout it is taken as it is.
     m_phase = Phase::Probing;
     StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus);
     daemon.setTimeout(AppGrid::Dbus::CallTimeoutMs);
-    auto *watcher = new QDBusPendingCallWatcher(daemon.Version(), &m_context);
+    auto *watcher = new QDBusPendingCallWatcher(daemon.BuildId(), &m_context);
     QObject::connect(watcher, &QDBusPendingCallWatcher::finished, &m_context, [this](QDBusPendingCallWatcher *finished) {
         finished->deleteLater();
-        const QDBusPendingReply<QString> version = *finished;
-        // The daemon we replaced a stale one with runs the build installed
-        // now: take it whatever its version. After an upgrade plasmashell
-        // still holds the old core (the shared library stays loaded), so
-        // "different from ours" would replace the new daemon with itself on
-        // every trigger (review 2026-12-14, D1-GLM).
-        const bool stale = version.isValid() && version.value() != QLatin1String(APPGRID_VERSION) && !m_replaced;
-        if (stale) {
-            replace();
+        const QDBusPendingReply<QString> buildId = *finished;
+        const QString installed = installedBuildId();
+        // A daemon without BuildId predates it: stale. One that answers is
+        // stale when it is not the installed build - whatever this client is
+        // (QA4). Replaced once per installed build: a replacement that still
+        // differs (a broken install) is taken, not replaced on every trigger
+        // (review 2026-12-14, D1-GLM).
+        const bool unknownMethod = buildId.isError() && buildId.error().type() == QDBusError::UnknownMethod;
+        const bool stale = unknownMethod || (buildId.isValid() && buildId.value() != installed);
+        if (stale && m_replacedFor != installed) {
+            replace(installed);
             return;
+        }
+        if (stale) {
+            qCWarning(APPGRID) << "the AppGrid daemon is not the installed build after a restart:" << buildId.value() << "!=" << installed;
         }
         m_phase = Phase::Current;
         for (const Request &queued : std::exchange(m_queue, {})) {
@@ -112,14 +119,21 @@ void StandaloneClient::start(const Request &request)
 #endif
 }
 
-void StandaloneClient::replace()
+QString StandaloneClient::installedBuildId()
+{
+    QFile file(QStandardPaths::locate(QStandardPaths::GenericDataLocation, QLatin1String(APPGRID_APP_ID "/build-id")));
+    const QString installed = file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()).trimmed() : QString();
+    return installed.isEmpty() ? QStringLiteral(APPGRID_BUILD_ID) : installed;
+}
+
+void StandaloneClient::replace(const QString &installedBuild)
 {
     auto bus = QDBusConnection::sessionBus();
     StandaloneInterface(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus).Quit();
     // Requests made meanwhile join the queue; all of it goes to the new
     // daemon. The new one is checked again on the next request.
     m_phase = Phase::Replacing;
-    m_replaced = true;
+    m_replacedFor = installedBuild;
 
     // Ours launched over the old one: the first request's launch flags start
     // it, the rest go to it once it holds the name (they were dropped:

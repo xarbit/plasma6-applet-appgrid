@@ -5,6 +5,8 @@
 
 #include "appgridstandalone.h"
 
+#include "appgridbuildid.h"
+
 #include "appgridconstants.h"
 #include "standaloneadaptor.h"
 #include "standaloneinterface.h"
@@ -130,6 +132,11 @@ void AppGridStandalone::openSettings()
 QString AppGridStandalone::Version() const
 {
     return QStringLiteral(APPGRID_VERSION);
+}
+
+QString AppGridStandalone::BuildId() const
+{
+    return QStringLiteral(APPGRID_BUILD_ID);
 }
 
 void AppGridStandalone::Quit()
