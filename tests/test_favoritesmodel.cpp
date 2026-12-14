@@ -194,6 +194,37 @@ private Q_SLOTS:
         QCOMPARE(recents.rowCount(), 3);
     }
 
+    // A favourite jump-list action leaves the recents too: the favourite is
+    // stored prefixed, the recents hold the bare id, and the two spellings
+    // were not taken for one (review 2026-12-14 second round, C4-DS; #233).
+    void recentsLeaveOutAFavouriteAction()
+    {
+        QTest::qWait(1100); // KSycoca compares directory times to the second
+        QFile file(m_applications + QStringLiteral("/fav-act.desktop"));
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write("[Desktop Entry]\nType=Application\nName=Act\nExec=true\nActions=win;\n\n[Desktop Action win]\nName=Window\nExec=true\n");
+        file.close();
+        QTRY_VERIFY(installed(QStringLiteral("fav-act.desktop")));
+
+        const QString action = QStringLiteral("fav-act.desktop?action=win");
+        auto favorites = makeModel();
+        QTRY_VERIFY(favorites->enabled());
+        favorites->addFavorite(QStringLiteral("applications:") + action);
+        QTRY_VERIFY(favorites->isFavorite(QStringLiteral("applications:") + action));
+
+        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        store.recordLaunch(action);
+        RecentAppsModel recents;
+        recents.setLaunchState(&store);
+        recents.setFavorites(favorites.get());
+        recents.setHideFavorites(true);
+        QCOMPARE(recents.rowCount(), 0);
+        // Added again in the other spelling: still one favourite.
+        favorites->addFavorite(action);
+        QTest::qWait(300);
+        QCOMPARE(storedLinks(), QStringList{QStringLiteral("applications:") + action});
+    }
+
     // Review 2026-12-14 (second round), C1-DS: when kactivitymanagerd
     // (re)starts, the model says "enabled" only with its favourites in:
     // said before its query was rebuilt, the folder view took "known, none"

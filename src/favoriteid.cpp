@@ -22,8 +22,11 @@ QString FavoriteId::normalized(const QString &id, const MenuIdResolver &menuIdRe
         const QUrl url = id.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(id) : QUrl(id);
         return url.isLocalFile() ? QDir::cleanPath(url.toLocalFile()) : url.toString();
     }
+    // A jump-list action keeps its action, as stored (#64) - only the scheme
+    // is added, so the bare and the prefixed spelling are one favourite
+    // (review 2026-12-14 second round, C4-DS).
     if (AppActionId::hasAction(id)) {
-        return id;
+        return id.startsWith(AppUrl::Scheme) ? id : AppUrl::Scheme + id;
     }
     const QString menuId = menuIdResolver(AppActionId::parse(id).storageId);
     if (!menuId.isEmpty()) {

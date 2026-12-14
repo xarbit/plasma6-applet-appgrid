@@ -29,13 +29,19 @@ private Q_SLOTS:
         QCOMPARE(FavoriteId::normalized(id, resolver), id);
     }
 
-    void bareActionIdKeptVerbatim()
+    // A bare action id keeps its action and gets the scheme, so it is the
+    // same favourite as the prefixed one: the recents row (bare ids) did
+    // not find a favourite action (stored prefixed), and one action could
+    // be stored in both spellings (review 2026-12-14 second round, C4-DS).
+    void bareActionIdGetsTheScheme()
     {
         const auto resolver = [](const QString &) {
-            return QStringLiteral("org.kde.spectacle.desktop");
+            return QStringLiteral("should.not.be.used.desktop");
         };
         const QString id = QStringLiteral("org.kde.spectacle.desktop?action=RecordScreen");
-        QCOMPARE(FavoriteId::normalized(id, resolver), id);
+        QCOMPARE(FavoriteId::normalized(id, resolver), QStringLiteral("applications:") + id);
+        QCOMPARE(FavoriteId::variantsOf({QStringLiteral("applications:") + id}, id, resolver), QStringList{QStringLiteral("applications:") + id});
+        QCOMPARE(FavoriteId::variantsOf({id}, QStringLiteral("applications:") + id, resolver), QStringList{id});
     }
 
     // A plain app is canonicalised to applications:<menuId>, whatever id form
