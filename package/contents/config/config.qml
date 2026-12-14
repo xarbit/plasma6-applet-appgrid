@@ -5,7 +5,8 @@
     The applet config model of both variants. "Configure AppGrid…" opens the
     launcher's settings window instead (AppGridPlugin::openSettingsFromConfigure),
     which edits the panel button and the widget's shortcut too. This model
-    stays: without one Plasma disables that action.
+    stays: without one Plasma disables that action (ConfigOpenSettings.qml
+    only points to the window).
 */
 
 import QtQuick
@@ -15,6 +16,6 @@ ConfigModel {
     ConfigCategory {
         name: i18ndc("dev.xarbit.appgrid", "@title:group", "General")
         icon: "preferences-desktop-plasma"
-        source: "config/ConfigButton.qml"
+        source: "config/ConfigOpenSettings.qml"
     }
 }

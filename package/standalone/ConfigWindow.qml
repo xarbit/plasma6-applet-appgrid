@@ -105,7 +105,10 @@ Kirigami.ApplicationWindow {
     }
     // Opened from a Panel widget: its popup ignores the launcher window's
     // columns, rows, screen, vertical position and compact mode, so those are
-    // not offered.
+    // not offered. Decided by who opened the window, not by what is in use:
+    // with a Panel widget and the launcher window (its global shortcut) both
+    // in use, those settings are reached through the launcher's own Settings
+    // action (owner's decision, 2026-12-14).
     readonly property bool openedFromPanel: win.appGridController.plasmoidClient.targetWidgetIsPanel
     property var _widgetBaseline: ({})
     QtObject {

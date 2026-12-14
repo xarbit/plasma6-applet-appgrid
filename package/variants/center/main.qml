@@ -25,9 +25,8 @@ PlasmoidItem {
     activationTogglesExpanded: false
 
     // The launcher's settings live in its own window (the daemon): opened from
-    // the gear in the launcher header, or the "Configure Launcher…" button on the
-    // General tab of this plasmoid's Plasma config (ConfigButton.qml). No separate
-    // context-menu entry — Plasma's own "Configure AppGrid…" covers the applet.
+    // the gear in the launcher header, or the widget's "Configure AppGrid…",
+    // which AppGridPlugin points at that window.
 
     ConfigCache { id: cfg; source: Plasmoid.configuration }
 
