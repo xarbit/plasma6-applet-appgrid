@@ -42,6 +42,7 @@ private Q_SLOTS:
     void switchingActivitySavesTheOutgoingEdit();
     void aHideInOneLauncherReachesTheOther();
     void aLaunchInOneLauncherReachesTheOther();
+    void aPruneInOneLauncherReachesTheOther();
     void saveKeepsTheOtherProcesssChange();
     void launchesInTwoProcessesBothCount();
     void stateGoesToTheStateFile();
@@ -390,6 +391,34 @@ void TestLaunchStateStore::aLaunchInOneLauncherReachesTheOther()
     LaunchStateStore daemon(freshConfig(), daemonState);
     panel.recordLaunch(QStringLiteral("a.desktop"));
     QTRY_COMPARE_WITH_TIMEOUT(daemon.recentApps(), QStringList{QStringLiteral("a.desktop")}, 5000);
+}
+
+// A removed activity's folders, dropped by one launcher, are dropped in the
+// other too: the delete notifies, as every other write does (review
+// 2026-12-14 second round, C11-DS). Both open the file by name, as the
+// daemon and the Panel widget do, so the other hears of it through the
+// notification alone.
+void TestLaunchStateStore::aPruneInOneLauncherReachesTheOther()
+{
+    if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+        QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
+    }
+    auto byName = freshConfig();
+    byName->group(QStringLiteral("Folders"))
+        .group(QStringLiteral("act-A"))
+        .writeEntry(QStringLiteral("favoriteLayout"), QStringList{QStringLiteral("app:x.desktop")});
+    byName->group(QStringLiteral("Folders"))
+        .group(QStringLiteral("act-B"))
+        .writeEntry(QStringLiteral("favoriteLayout"), QStringList{QStringLiteral("app:y.desktop")});
+    QVERIFY(ConfigSync::now(*byName));
+    // The same file by the same name, a second object, as in a second process.
+    auto second = KSharedConfig::openConfig(byName->name(), KConfig::NoGlobals);
+    QVERIFY(second.data() != byName.data());
+    LaunchStateStore other(byName);
+    LaunchStateStore pruning(second);
+    pruning.pruneActivities({QStringLiteral("act-A")});
+    QTRY_VERIFY_WITH_TIMEOUT(!byName->group(QStringLiteral("Folders")).hasGroup(QStringLiteral("act-B")), 5000);
+    QVERIFY(byName->group(QStringLiteral("Folders")).hasGroup(QStringLiteral("act-A")));
 }
 
 void TestLaunchStateStore::pruneDropsUnknownActivityGroups()

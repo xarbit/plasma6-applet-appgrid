@@ -322,7 +322,9 @@ void LaunchStateStore::pruneActivities(const QStringList &activityIds)
     const QStringList subGroups = folders.groupList();
     for (const QString &sub : subGroups) {
         if (!activityIds.contains(sub)) {
-            folders.group(sub).deleteGroup();
+            // Notify, as every write here: the other launcher drops it too
+            // (review 2026-12-14 second round, C11-DS).
+            folders.group(sub).deleteGroup(kWriteFlags);
             removed = true;
         }
     }
