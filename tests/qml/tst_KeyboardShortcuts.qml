@@ -41,7 +41,18 @@ TestCase {
         property var groupedModel: groupedStub
         property int effectiveColumns: 3
         property bool multiSelectActive: false
-        property var selection: ({ selectionCount: 0, virtualIndex: -1 })
+        property var selection: selectionStub
+        property var calls: []
+        function removeSelectedFromFavorites() { calls = calls.concat(["remove"]) }
+        function toggleFavoritesForSelectionOrCurrent() { calls = calls.concat(["toggle"]) }
+    }
+
+    QtObject {
+        id: selectionStub
+        property int selectionCount: 0
+        property int virtualIndex: -1
+        property int selectAllCalls: 0
+        function selectAllVisible() { selectAllCalls++ }
     }
 
     TextInput { id: field }
@@ -66,7 +77,51 @@ TestCase {
             verify(findChild(s, name).enabled, name + " on while the grid has focus")
     }
 
+    // Up and Down too, and each only where a row lies that way (review
+    // 2026-12-14 second round, E4-DS: two of the four were tested).
+    function test_upAndDownNeedARowThatWay() {
+        var s = make(false)
+        grid.forceActiveFocus()
+        grid.currentIndex = 1
+        verify(!findChild(s, "reorderUp").enabled, "no row above the first")
+        verify(!findChild(s, "reorderDown").enabled, "no row below a three-wide grid of three")
+        field.forceActiveFocus()
+        verify(!findChild(s, "reorderUp").enabled && !findChild(s, "reorderDown").enabled)
+    }
+
+    // Ctrl+A selects all, Delete removes the selected favourites, Ctrl+D
+    // toggles the favourite - with the grid focused, and only then (E4-DS:
+    // untested).
+    function test_selectionKeys() {
+        make(false)
+        grid.multiSelectActive = true
+        field.forceActiveFocus()
+        keyClick(Qt.Key_A, Qt.ControlModifier)
+        compare(selectionStub.selectAllCalls, 0, "not from the search field")
+        grid.forceActiveFocus()
+        keyClick(Qt.Key_A, Qt.ControlModifier)
+        compare(selectionStub.selectAllCalls, 1)
+
+        keyClick(Qt.Key_Delete)
+        compare(grid.calls, [], "Delete needs a selection")
+        selectionStub.selectionCount = 2
+        keyClick(Qt.Key_Delete)
+        compare(grid.calls, ["remove"])
+
+        selectionStub.selectionCount = 0
+        keyClick(Qt.Key_D, Qt.ControlModifier)
+        compare(grid.calls, ["remove"], "Ctrl+D needs a selection or a highlighted app")
+        selectionStub.virtualIndex = 0
+        keyClick(Qt.Key_D, Qt.ControlModifier)
+        compare(grid.calls, ["remove", "toggle"])
+    }
+
     function init() {
+        grid.calls = []
+        grid.multiSelectActive = false
+        selectionStub.selectionCount = 0
+        selectionStub.virtualIndex = -1
+        selectionStub.selectAllCalls = 0
         groupedStub.moves = []
         grid.favoritesActive = true
         grid.groupEditable = true
