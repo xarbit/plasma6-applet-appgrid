@@ -23,7 +23,9 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
 
@@ -40,6 +42,8 @@ public:
     QString connection = QStringLiteral("fake-daemon");
     // Where an activated daemon reports what it was called with.
     QString callsFile;
+    // A hung daemon: takes Quit and keeps its name.
+    bool ignoreQuit = false;
 
 public Q_SLOTS:
     QString BuildId(const QDBusMessage &message)
@@ -64,6 +68,9 @@ public Q_SLOTS:
     void Quit()
     {
         record(QStringLiteral("Quit"));
+        if (ignoreQuit) {
+            return;
+        }
         QDBusConnection bus(connection);
         bus.unregisterObject(AppGrid::Dbus::Path);
         bus.unregisterService(AppGrid::Dbus::Service);
@@ -235,6 +242,49 @@ private Q_SLOTS:
         // The activated daemon got the call.
         QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 7"), 5000);
         QVERIFY(!stale.calls.contains(QStringLiteral("ToggleFor 7")));
+    }
+
+    // A stale daemon that does not quit: after the timeout ours is launched
+    // over it with --replace, carrying what was asked (review 2026-12-14
+    // second round, D6-DS: only the path where the old one quits was
+    // tested). An "appgrid" on PATH stands in for the binary and records
+    // its arguments.
+    void aHungStaleDaemonIsReplacedByLaunch()
+    {
+        QTemporaryDir bin;
+        QVERIFY(bin.isValid());
+        const QString argsFile = bin.filePath(QStringLiteral("args"));
+        {
+            QFile script(bin.filePath(QStringLiteral("appgrid")));
+            QVERIFY(script.open(QIODevice::WriteOnly));
+            script.write(QStringLiteral("#!/bin/sh\necho \"$@\" >> '%1'\n").arg(argsFile).toUtf8());
+            script.close();
+            QVERIFY(script.setPermissions(script.permissions() | QFileDevice::ExeOwner));
+        }
+        const QByteArray path = qgetenv("PATH");
+        qputenv("PATH", QByteArray(bin.path().toUtf8() + ':' + path));
+
+        quitTheDaemon(); // the one an earlier test activated
+        FakeDaemon stale;
+        stale.buildId = QStringLiteral("0.0.0-stale");
+        stale.versionDelayMs = 0;
+        stale.ignoreQuit = true;
+        stale.connection = QStringLiteral("hung-daemon");
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, stale.connection);
+        // It ignores Quit: let go of the name and PATH however this test ends,
+        // or the next tests find the name taken.
+        const auto cleanup = qScopeGuard([&bus, &path] {
+            qputenv("PATH", path);
+            bus.unregisterObject(AppGrid::Dbus::Path);
+            bus.unregisterService(AppGrid::Dbus::Service);
+        });
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &stale, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("7"), AppGrid::Dbus::MethodToggle);
+        QTRY_VERIFY_WITH_TIMEOUT(stale.calls.contains(QStringLiteral("Quit")), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(calledWith(argsFile, "--plasmoid-id=7 --replace"), 8000);
     }
 
     // After an upgrade plasmashell still holds the old core, so the daemon
