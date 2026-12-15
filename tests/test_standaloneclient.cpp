@@ -152,6 +152,26 @@ private Q_SLOTS:
         QTRY_VERIFY(!QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::Dbus::Service));
     }
 
+    // A call the daemon refuses (here a method it lacks) is logged, not
+    // dropped unseen (review 2026-12-14 second round, D7-DS).
+    void aRefusedCallIsLogged()
+    {
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("fake-daemon"));
+        QVERIFY(bus.isConnected());
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &m_daemon, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+        QTRY_VERIFY(QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::Dbus::Service));
+
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("the AppGrid daemon refused NoSuchCall")));
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("7"), QStringLiteral("NoSuchCall"));
+        QTest::qWait(1500);
+
+        bus.unregisterObject(AppGrid::Dbus::Path);
+        bus.unregisterService(AppGrid::Dbus::Service);
+        QTRY_VERIFY(!QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::Dbus::Service));
+    }
+
 #ifdef APPGRID_DBUS_ACTIVATION
     // No daemon running: the call itself starts it, by activation - through
     // the unit, in the session's slice - and is delivered to it.

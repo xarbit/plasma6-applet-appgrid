@@ -12,6 +12,7 @@
 #include "standaloneinterface.h"
 
 #include <KIO/CommandLauncherJob>
+#include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusPendingCallWatcher>
@@ -133,7 +134,19 @@ void StandaloneClient::followPresence()
 void StandaloneClient::call(const Request &request)
 {
     StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
-    daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs);
+    // A refused or lost call is logged, not dropped unseen (review
+    // 2026-12-14 second round, D7-DS). The watcher deletes itself when it
+    // answers; the application owns it until then (set after construction,
+    // where the static analyzer sees it).
+    auto *answer = new QDBusPendingCallWatcher(daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs));
+    answer->setParent(QCoreApplication::instance());
+    const QString method = request.dbusMethod;
+    QObject::connect(answer, &QDBusPendingCallWatcher::finished, answer, [method](QDBusPendingCallWatcher *finished) {
+        finished->deleteLater();
+        if (finished->isError()) {
+            qCWarning(APPGRID).noquote() << "the AppGrid daemon refused" << method << ":" << finished->error().message();
+        }
+    });
 }
 
 void StandaloneClient::start(const Request &request)
