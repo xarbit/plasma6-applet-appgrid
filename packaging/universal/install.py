@@ -98,6 +98,8 @@ PLASMA_ENV_CONTENT = """\
 # at session start so plasmashell can discover the .so under ~/.local/,
 # and the session (panel, global shortcut, autostart) can start the
 # `appgrid` launcher in ~/.local/bin, which not every distro puts on PATH.
+# With XDG_DATA_HOME set elsewhere, it also adds ~/.local/share to
+# XDG_DATA_DIRS, so the desktop entry and the global shortcut are found.
 # Safe to remove if you uninstall AppGrid.
 
 _appgrid_path="$HOME/.local/lib/qt6/plugins"
@@ -110,6 +112,13 @@ case ":${PATH:-}:" in
     *":$_appgrid_path:"*) ;;
     *) export PATH="$_appgrid_path${PATH:+:$PATH}" ;;
 esac
+_appgrid_path="$HOME/.local/share"
+if [ "${XDG_DATA_HOME:-$_appgrid_path}" != "$_appgrid_path" ]; then
+    case ":${XDG_DATA_DIRS:=/usr/local/share:/usr/share}:" in
+        *":$_appgrid_path:"*) ;;
+        *) export XDG_DATA_DIRS="$XDG_DATA_DIRS:$_appgrid_path" ;;
+    esac
+fi
 unset _appgrid_path
 """
 

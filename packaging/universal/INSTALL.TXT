@@ -79,7 +79,10 @@ The installer will, in this order:
      ~/.config/plasma-workspace/env/appgrid-user-local.sh
      so Qt's plugin loader finds the .so under ~/.local/ and
      the session finds the `appgrid` launcher in ~/.local/bin
-     (not every distro puts that directory on PATH).
+     (not every distro puts that directory on PATH). If you set
+     XDG_DATA_HOME to somewhere else, it also adds ~/.local/share
+     to XDG_DATA_DIRS, so the application entry and the global
+     shortcut are found.
  11. Put the launcher's autostart entry (it starts `appgrid
      --daemon` at login, so the first open is instant) in
      ~/.config/autostart/. If you turned it off in System

@@ -143,6 +143,27 @@ class InstallerTest(unittest.TestCase):
                                     cwd=self.home, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 
+    # With XDG_DATA_HOME elsewhere, the session still finds the data in
+    # ~/.local/share (the desktop entry, the global shortcut's entry): the
+    # env script adds it to XDG_DATA_DIRS, last, and keeps the defaults
+    # when the list was unset (review 2026-12-14 second round, G4-DS).
+    def test_the_env_script_adds_the_data_dir_when_needed(self):
+        import subprocess
+        script = self.home / "env.sh"
+        script.write_text(self.install.PLASMA_ENV_CONTENT)
+        local = str(self.home / ".local/share")
+
+        def data_dirs(**env):
+            base = {"HOME": str(self.home), "PATH": os.environ.get("PATH", "")}
+            out = subprocess.run(["sh", "-c", ". \"$1\"; printf %s \"${XDG_DATA_DIRS-unset}\"", "sh", str(script)],
+                                 env={**base, **env}, capture_output=True, text=True, check=True)
+            return out.stdout
+        self.assertEqual(data_dirs(), "unset")
+        self.assertEqual(data_dirs(XDG_DATA_HOME=local), "unset")
+        self.assertEqual(data_dirs(XDG_DATA_HOME="/data"), "/usr/local/share:/usr/share:" + local)
+        self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share"), "/opt/share:" + local)
+        self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share:" + local), "/opt/share:" + local)
+
     def test_safe_extra_takes_only_our_files(self):
         for module in (self.install, self.uninstall):
             env = self.home / "cfg/plasma-workspace/env/appgrid-user-local.sh"
