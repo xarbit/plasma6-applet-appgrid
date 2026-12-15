@@ -17,6 +17,7 @@ import org.kde.plasma.plasmoid
 
 import "../js/constants.js" as Const
 import "../js/fileurl.js" as FileUrl
+import "../js/shellchoices.js" as ShellChoices
 
 KCM.SimpleKCM {
     id: page
@@ -270,23 +271,13 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Terminal shell:")
             Layout.fillWidth: true
             Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-            model: {
-                var shells = Plasmoid.availableShells ? Plasmoid.availableShells() : []
-                return [i18nd("dev.xarbit.appgrid", "Default (/bin/sh)")].concat(shells)
-            }
-            currentIndex: {
-                if (!page.cfg_terminalShell) return 0
-                var shells = Plasmoid.availableShells ? Plasmoid.availableShells() : []
-                var idx = shells.indexOf(page.cfg_terminalShell)
-                return idx >= 0 ? idx + 1 : 0
-            }
+            // The installed shells, and the stored one if they lack it.
+            readonly property var shells: ShellChoices.choices(Plasmoid.availableShells ? Plasmoid.availableShells() : [],
+                                                               page.cfg_terminalShell)
+            model: [i18nd("dev.xarbit.appgrid", "Default (/bin/sh)")].concat(shells)
+            currentIndex: shells.indexOf(page.cfg_terminalShell) + 1
             onActivated: function(index) {
-                if (index === 0) {
-                    page.cfg_terminalShell = ""
-                } else {
-                    var shells = Plasmoid.availableShells ? Plasmoid.availableShells() : []
-                    page.cfg_terminalShell = shells[index - 1] || ""
-                }
+                page.cfg_terminalShell = index === 0 ? "" : shells[index - 1] || ""
             }
         }
 

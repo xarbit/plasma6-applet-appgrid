@@ -197,6 +197,11 @@ if(Qt6QuickTest_FOUND)
         COPYONLY
     )
     configure_file(
+        ${CMAKE_SOURCE_DIR}/package/contents/ui/js/shellchoices.js
+        ${CMAKE_CURRENT_SOURCE_DIR}/qml/shellchoices.js
+        COPYONLY
+    )
+    configure_file(
         ${CMAKE_SOURCE_DIR}/package/contents/ui/js/favoriteid.js
         ${CMAKE_CURRENT_SOURCE_DIR}/qml/favoriteid.js
         COPYONLY
