@@ -157,6 +157,6 @@ packages = [
     "qt6-base", "qt6-declarative",
     "plasma", "kpackage", "kio", "kservice", "ki18n",
     "kconfig", "kcoreaddons", "kwindowsystem", "kglobalaccel", "krunner", "kirigami",
-    "layer-shell-qt", "plasma-activities", "plasma-workspace",
+    "layer-shell-qt", "plasma-activities", "plasma-activities-stats", "plasma-workspace",
     "appstream-qt",
 ]
