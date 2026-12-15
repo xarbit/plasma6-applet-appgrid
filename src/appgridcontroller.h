@@ -148,6 +148,11 @@ private:
     MenuTreeModel m_menuTreeModel;
     // Built on first menuTreeModel() read (folders feature in use), not at startup.
     mutable bool m_menuTreeBuilt = false;
+    // categoriesFor() of the mode not in use, walked once until the installed
+    // apps or the menu change: the settings asked again on every toggle, a
+    // whole menu walk each time (review 2026-12-14 second round, A1-DS).
+    mutable QVariantList m_otherModeCategories;
+    mutable int m_otherModeCategoriesMode = -1;
     // The activity the store scopes the folders to (none unless per-activity
     // favourites are on); the store itself stays KConfig-only.
     ActivityScope m_activityScope;

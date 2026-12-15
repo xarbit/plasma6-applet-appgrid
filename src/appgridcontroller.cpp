@@ -16,6 +16,7 @@
 
 #include <KConfigGroup>
 #include <KRunner/ResultsModel>
+#include <KSycoca>
 #include <QWindow>
 
 #ifdef APPGRID_UNIVERSAL_BUILD
@@ -48,6 +49,12 @@ AppGridController::AppGridController(QObject *parent)
         m_filterModel.setPreferredApps(m_defaultApps.preferred());
     });
     wireLaunchState();
+
+    // The other mode's categories (categoriesFor) walk the menu again once
+    // the apps or the menu change.
+    connect(KSycoca::self(), &KSycoca::databaseChanged, this, [this]() {
+        m_otherModeCategoriesMode = -1;
+    });
 
     // One-time tidy of stale appgridrc keys older versions left behind (same
     // shared instance LaunchStateStore uses).
@@ -318,6 +325,9 @@ QVariantList AppGridController::categoriesFor(bool systemMode) const
         }
         return out;
     }
+    if (m_otherModeCategoriesMode == int(systemMode)) {
+        return m_otherModeCategories;
+    }
     const MenuScanner::RawScan scan = MenuScanner::scan(systemMode);
     const QHash<QString, QString> icons = AppModel::categoryIcons(systemMode, scan.folders);
     const QHash<QString, QString> keys = AppModel::categoryKeys(systemMode, scan.folders);
@@ -326,6 +336,8 @@ QVariantList AppGridController::categoriesFor(bool systemMode) const
         const QString icon = icons.value(name);
         out.append(entry(name, icon.isEmpty() ? QStringLiteral("applications-other-symbolic") : icon, keys.value(name)));
     }
+    m_otherModeCategories = out;
+    m_otherModeCategoriesMode = int(systemMode);
     return out;
 }
 

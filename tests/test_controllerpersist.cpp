@@ -17,6 +17,9 @@
 
 #include <KConfig>
 #include <KConfigGroup>
+#include <KSycoca>
+#include <QDir>
+#include <QFile>
 #include <QStandardPaths>
 #include <QTest>
 
@@ -54,6 +57,59 @@ private Q_SLOTS:
         QVERIFY(controller.appsModel()->searchShowsHidden());
         config.setSearchShowsHidden(false);
         QVERIFY(!controller.appsModel()->searchShowsHidden());
+    }
+
+    // The settings' category list of the mode not in use is walked once,
+    // and again once the installed apps change (review 2026-12-14 second
+    // round, A1-DS): a menu group a new app fills is in it.
+    void theOtherModesCategoriesFollowAnInstall()
+    {
+        const QString menus = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/menus");
+        const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
+        QVERIFY(QDir().mkpath(menus));
+        QVERIFY(QDir().mkpath(applications));
+        const auto writeMenu = [&menus](const QByteArray &groups) {
+            for (const char *name : {"applications.menu", "plasma-applications.menu"}) {
+                QFile menu(menus + QLatin1Char('/') + QLatin1String(name));
+                QVERIFY(menu.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                menu.write(
+                    "<!DOCTYPE Menu PUBLIC \"-//freedesktop//DTD Menu 1.0//EN\" \"http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd\">\n"
+                    "<Menu><Name>Applications</Name><DefaultAppDirs/><DefaultDirectoryDirs/>"
+                    + groups + "</Menu>\n");
+            }
+        };
+        const auto install = [&applications](const char *id, const char *category) {
+            QFile app(applications + QLatin1Char('/') + QLatin1String(id));
+            QVERIFY(app.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            app.write(QByteArray("[Desktop Entry]\nType=Application\nName=") + id + "\nExec=true\nCategories=" + category + ";\n");
+        };
+        // Two groups; the second is empty, so not shown, until an app for it
+        // is installed.
+        writeMenu(
+            "<Menu><Name>AppGridTestOne</Name><Include><Category>X-AppGridTestOne</Category></Include></Menu>"
+            "<Menu><Name>AppGridTestTwo</Name><Include><Category>X-AppGridTestTwo</Category></Include></Menu>");
+        install("appgrid-test-one.desktop", "X-AppGridTestOne");
+        KSycoca::self()->ensureCacheValid();
+
+        AppGridController controller; // AppGrid's own categories in use
+        const auto names = [&controller] {
+            QStringList out;
+            for (const QVariant &entry : controller.categoriesFor(true)) {
+                out.append(entry.toMap().value(QStringLiteral("name")).toString());
+            }
+            return out;
+        };
+        QTRY_VERIFY(names().contains(QStringLiteral("AppGridTestOne")));
+        QVERIFY(!names().contains(QStringLiteral("AppGridTestTwo")));
+
+        QTest::qSleep(1100); // KSycoca compares directory times to the second
+        install("appgrid-test-two.desktop", "X-AppGridTestTwo");
+        KSycoca::self()->ensureCacheValid();
+        QTRY_VERIFY(names().contains(QStringLiteral("AppGridTestTwo")));
+
+        QFile::remove(applications + QStringLiteral("/appgrid-test-one.desktop"));
+        QFile::remove(applications + QStringLiteral("/appgrid-test-two.desktop"));
+        writeMenu("<Include><All/></Include>");
     }
 
     void reorderReachesTheFile()
