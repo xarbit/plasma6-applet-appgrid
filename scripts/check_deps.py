@@ -37,6 +37,22 @@ def rpm_field(text, name):
     return {x.strip() for x in re.findall(r"^" + name + r":\s*(.+)$", text, re.M)}
 
 
+def dnf_install(text):
+    """The packages of the `dnf install` command, over its continuation lines."""
+    m = re.search(r"dnf install -y \\\n(.*?)(?<!\\)\n", text, re.S)
+    return {x for x in m.group(1).replace("\\", " ").split() if not x.startswith("-")} if m else set()
+
+
+def nix_list(text, name):
+    """The attributes of a Nix list `name = [ ... ];`, without comments or
+    the kdePackages. prefix."""
+    m = re.search(r"^\s*" + name + r"\s*=[^\[]*\[(.*?)\];", text, re.S | re.M)
+    if not m:
+        return set()
+    body = re.sub(r"#.*", "", m.group(1))
+    return {x.removeprefix("kdePackages.") for x in body.split()}
+
+
 checks = []
 for recipe in ["PKGBUILD", "packaging/aur/PKGBUILD.in", "packaging/aur/PKGBUILD-rc.in", "packaging/aur/PKGBUILD-git.in"]:
     text = (root / recipe).read_text()
@@ -51,6 +67,11 @@ checks.append(("appgrid.spec.in", "Requires", rpm_field(spec, "Requires"), wante
 control = (root / "packaging/deb/debian/control").read_text()
 checks.append(("debian/control", "Build-Depends", deb_field(control, "Build-Depends"), wanted("deb")))
 checks.append(("debian/control", "Depends", deb_field(control, "Depends"), wanted("deb-run")))
+ci = (root / "packaging/universal/ci-build.sh").read_text()
+checks.append(("ci-build.sh", "dnf install", dnf_install(ci), wanted("ci")))
+nix = (root / "packaging/nix/package.nix").read_text()
+checks.append(("package.nix", "buildInputs", nix_list(nix, "buildInputs"), wanted("nix")))
+checks.append(("package.nix", "nativeBuildInputs", nix_list(nix, "nativeBuildInputs"), wanted("nix-native")))
 
 failed = False
 for recipe, field, have, want in checks:

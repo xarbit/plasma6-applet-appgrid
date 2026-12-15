@@ -10,6 +10,14 @@
 #   rpm-run    appgrid.spec.in Requires:
 #   deb        debian/control Build-Depends:
 #   deb-run    debian/control Depends:
+#   ci         packaging/universal/ci-build.sh dnf install (the Fedora
+#              container that builds the universal package)
+#   nix        packaging/nix/package.nix buildInputs
+#   nix-native packaging/nix/package.nix nativeBuildInputs
+#
+# Not here: packaging/universal/distros.toml. Its names are the runtime
+# packages the installer suggests for a user's distro, not what a recipe
+# builds with.
 #
 # The recipes stay plain text a packager reads; scripts/check_deps.py (ctest
 # deps_check) fails when one lists a package this table does not give it, or
@@ -26,21 +34,36 @@
 arch-make = "cmake"
 rpm = "cmake"
 deb = "cmake"
+ci = "cmake"
+nix-native = "cmake"
 
 [ecm]
 arch-make = "extra-cmake-modules"
 rpm = "extra-cmake-modules"
 deb = "extra-cmake-modules"
+ci = "extra-cmake-modules"
+nix-native = "extra-cmake-modules"
 
 [gettext]
 arch-make = "gettext"
 rpm = "gettext"
 deb = "gettext"
+ci = "gettext"
+nix-native = "gettext"
 
 [compiler]
 # Arch: base-devel provides it.
 rpm = "gcc-c++"
 deb = "g++"
+ci = "gcc-c++"
+
+[make]
+# Arch: base-devel; the RPM and deb builds bring their own.
+ci = "make"
+
+[wrap-qt-apps-hook]
+# Nix: wraps the binary with the Qt plugin and QML paths.
+nix-native = "wrapQtAppsHook"
 
 [debhelper]
 deb = "debhelper-compat (= 13)"
@@ -55,11 +78,15 @@ rpm = "systemd-rpm-macros"
 arch = "qt6-base"
 rpm = "qt6-qtbase-devel"
 deb = "qt6-base-dev"
+ci = "qt6-qtbase-devel"
+nix = "qtbase"
 
 [qt-declarative]
 arch = "qt6-declarative"
 rpm = "qt6-qtdeclarative-devel"
 deb = "qt6-declarative-dev"
+ci = "qt6-qtdeclarative-devel"
+nix = "qtdeclarative"
 
 # --- Plasma --------------------------------------------------------------
 
@@ -69,6 +96,8 @@ rpm = "plasma-workspace-devel"
 rpm-run = "plasma-workspace >= 6.8"
 deb = "plasma-workspace-dev"
 deb-run = "plasma-workspace (>= 6.8)"
+ci = "plasma-workspace-devel"
+nix = "plasma-workspace"
 
 [plasma-desktop]
 # Fedora and Debian: the one runtime package that brings every QML module the
@@ -81,21 +110,29 @@ deb-run = "plasma-desktop"
 arch = "libplasma>=6.8"
 rpm = "libplasma-devel >= 6.8"
 deb = "libplasma-dev (>= 6.8)"
+ci = "libplasma-devel"
+nix = "libplasma"
 
 [layer-shell-qt]
 arch = "layer-shell-qt"
 rpm = "layer-shell-qt-devel"
 deb = "liblayershellqtinterface-dev"
+ci = "layer-shell-qt-devel"
+nix = "layer-shell-qt"
 
 [plasma-activities]
 arch = "plasma-activities"
 rpm = "plasma-activities-devel"
 deb = "libplasmaactivities-dev"
+ci = "plasma-activities-devel"
+nix = "plasma-activities"
 
 [plasma-activities-stats]
 arch = "plasma-activities-stats"
 rpm = "plasma-activities-stats-devel"
 deb = "libplasmaactivitiesstats-dev"
+ci = "plasma-activities-stats-devel"
+nix = "plasma-activities-stats"
 
 # --- KDE Frameworks: found by CMake --------------------------------------
 
@@ -103,42 +140,58 @@ deb = "libplasmaactivitiesstats-dev"
 arch = "kconfig"
 rpm = "kf6-kconfig-devel"
 deb = "libkf6config-dev"
+ci = "kf6-kconfig-devel"
+nix = "kconfig"
 
 [kcoreaddons]
 arch = "kcoreaddons"
 rpm = "kf6-kcoreaddons-devel"
 deb = "libkf6coreaddons-dev"
+ci = "kf6-kcoreaddons-devel"
+nix = "kcoreaddons"
 
 [ki18n]
 arch = "ki18n"
 rpm = "kf6-ki18n-devel"
 deb = "libkf6i18n-dev"
+ci = "kf6-ki18n-devel"
+nix = "ki18n"
 
 [kiconthemes]
 arch = "kiconthemes"
 rpm = "kf6-kiconthemes-devel"
 rpm-run = "kf6-kiconthemes"
 deb = "libkf6iconthemes-dev"
+ci = "kf6-kiconthemes-devel"
+nix = "kiconthemes"
 
 [kio]
 arch = "kio"
 rpm = "kf6-kio-devel"
 deb = "libkf6kio-dev"
+ci = "kf6-kio-devel"
+nix = "kio"
 
 [krunner]
 arch = "krunner"
 rpm = "kf6-krunner-devel"
 deb = "libkf6runner-dev"
+ci = "kf6-krunner-devel"
+nix = "krunner"
 
 [kservice]
 arch = "kservice"
 rpm = "kf6-kservice-devel"
 deb = "libkf6service-dev"
+ci = "kf6-kservice-devel"
+nix = "kservice"
 
 [kwindowsystem]
 arch = "kwindowsystem"
 rpm = "kf6-kwindowsystem-devel"
 deb = "libkf6windowsystem-dev"
+ci = "kf6-kwindowsystem-devel"
+nix = "kwindowsystem"
 
 # --- KDE Frameworks: not found by CMake ----------------------------------
 
@@ -147,6 +200,9 @@ deb = "libkf6windowsystem-dev"
 # KF6Package). Arch's libplasma depends on it, so Arch need not say it.
 rpm = "kf6-kpackage-devel"
 deb = "libkf6package-dev"
+ci = "kf6-kpackage-devel"
+nix-native = "kpackage"
+nix = "kpackage"
 
 [ksvg]
 # QML: org.kde.ksvg.
@@ -154,10 +210,13 @@ arch = "ksvg"
 rpm = "kf6-ksvg-devel"
 rpm-run = "kf6-ksvg"
 deb = "libkf6svg-dev"
+ci = "kf6-ksvg-devel"
+nix = "ksvg"
 
 [kirigami]
 # QML: org.kde.kirigami (Fedora, Debian: through plasma-desktop).
 arch = "kirigami"
+nix = "kirigami"
 
 [kdeclarative]
 # QML: org.kde.draganddrop, org.kde.kquickcontrols (Fedora, Debian: through
@@ -176,6 +235,8 @@ arch = "hicolor-icon-theme"
 arch = "appstream-qt"
 rpm = "appstream-qt-devel"
 deb = "libappstreamqt-dev"
+ci = "appstream-qt-devel"
+nix = "appstream-qt"
 
 # --- System libraries (Arch names them, the others resolve them) ----------
 # Only those the files link themselves: the C library and the C++ runtime.
