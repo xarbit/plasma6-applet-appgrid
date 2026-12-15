@@ -108,6 +108,10 @@ Column {
     ListView {
         id: recentRow
         objectName: "recentRow"
+        // A list with a name, as every other list (review 2026-12-14 second
+        // round, F21-MI).
+        Accessible.role: Accessible.List
+        Accessible.name: i18nd("dev.xarbit.appgrid", "Recently Used")
         anchors.fill: parent
         orientation: ListView.Horizontal
         clip: true

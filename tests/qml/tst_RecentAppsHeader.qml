@@ -119,4 +119,14 @@ TestCase {
         header.currentRecentIndex = 0
         tryCompare(header, "firstVisibleIndex", 0)
     }
+
+    // A list with a name for a screen reader, as every other list (review
+    // 2026-12-14 second round, F21-MI).
+    function test_theRowIsANamedList() {
+        const header = make()
+        const row = findChild(header, "recentRow")
+        verify(row)
+        compare(row.Accessible.role, Accessible.List)
+        compare(row.Accessible.name, "Recently Used")
+    }
 }
