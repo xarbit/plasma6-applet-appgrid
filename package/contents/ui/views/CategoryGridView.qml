@@ -123,6 +123,7 @@ ListView {
     // or goes (a cold start fills it after the first layout).
     StayAtTop {
         view: categoryGrid
+        header: categoryGrid.headerItem
     }
 
     // Clear selection whenever the grouped model is rebuilt (search, category

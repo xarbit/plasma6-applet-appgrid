@@ -3,10 +3,12 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+#include "categoryrowsmodel.h"
 #include "favoritesfolderlogic.h"
 #include "favoritesgroupedmodel.h"
 #include "launchstatestore.h"
 #include "qmltypes.h"
+#include "stubappmodel.h"
 #include "systemactions.h"
 
 #include <KLocalizedQmlContext>
@@ -179,6 +181,21 @@ public Q_SLOTS:
         grouped->setStoredLayout({{folder}, {QStringLiteral("folder:f1"), QStringLiteral("app:c.desktop"), QStringLiteral("app:d.desktop")}});
         grouped->setFavorites({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
         engine->rootContext()->setContextProperty(QStringLiteral("testFavoritesGrouped"), grouped);
+        // The real category rows over many apps in twelve categories of
+        // different sizes, for the sections' scrolling: as the panel has it.
+        auto *rowsSource = new StubAppModel(engine);
+        QVector<StubApp> apps;
+        const QList<int> sizes{3, 9, 1, 14, 5, 22, 2, 7, 30, 4, 11, 16};
+        for (int category = 0; category < sizes.size(); ++category) {
+            for (int i = 0; i < sizes.at(category); ++i) {
+                const QString id = QStringLiteral("c%1-%2.desktop").arg(category).arg(i);
+                apps.append({id, QStringLiteral("app"), {}, {QStringLiteral("C%1").arg(category)}, {}, id, {}, {}, {}});
+            }
+        }
+        rowsSource->setApps(apps);
+        auto *rows = new CategoryRowsModel(engine);
+        rows->setSourceModel(rowsSource);
+        engine->rootContext()->setContextProperty(QStringLiteral("testCategoryRows"), rows);
         // A real launch state store, in memory (an empty name with SimpleConfig
         // writes no file).
         engine->rootContext()->setContextProperty(QStringLiteral("memoryLaunchState"),

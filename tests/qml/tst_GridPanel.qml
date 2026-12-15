@@ -116,6 +116,8 @@ TestCase {
         function removeFavorite(id) {}
     }
     property bool withFavorites: false
+    // The real category rows (main.cpp): twelve categories C0..C11.
+    property bool withRows: false
 
     function make(searchModel) {
         var c = Qt.createComponent("../../package/contents/ui/views/GridPanel.qml")
@@ -143,6 +145,7 @@ TestCase {
             searchModel: searchModel || searchModelStub,
             runnerSourceModel: runnerStub,
             menuTreeModel: menuTreeStub,
+            categoryRowsModel: testCase.withRows ? testCategoryRows : null,
             favoritesModel: testCase.withFavorites ? favoritesStub : null,
             favoritesGroupedModel: testCase.withFavorites ? testFavoritesGrouped : null,
             isUniversalBuild: false
@@ -429,6 +432,47 @@ TestCase {
         configStub.startCategory = ""
         configStub.categoryView = 0
         configStub.showCategoryBar = false
+    }
+
+    // With the category titles, a tab picked in the bar takes the sections
+    // to its category - from the top too, not only from below (QA
+    // 2026-12-15).
+    function test_aTabTakesTheSectionsToItsCategory() {
+        testCase.withRows = true
+        configStub.categoryView = 1
+        configStub.showCategoryBar = true
+        const keys = []
+        for (let i = 0; i < 12; ++i)
+            keys.push("C" + i)
+        appsModelStub.categoryList = keys
+        var p = make()
+        try {
+            p.parent = testCase.parent
+            p.resetState()
+            const sections = findChild(p, "categoryGridView")
+            verify(sections)
+            tryVerify(() => sections.visible && sections.count > 0)
+            waitForRendering(sections)
+            const bar = findChild(p, "categoryBar")
+            for (const key of ["C3", "C5", "C8", "C11"]) {
+                bar.categorySelected(key)
+                wait(150)
+                // At its header - or, near the end, as far down as the list
+                // goes with the header in view.
+                const row = testCategoryRows.rowForCategory(key)
+                const header = sections.itemAtIndex(row)
+                verify(header, key + ": its header is laid out")
+                verify(header.y >= sections.contentY - 1 && header.y < sections.contentY + sections.height,
+                       key + ": its header in view, not the top (y " + sections.contentY + ")")
+                verify(sections.indexAt(10, sections.contentY + 5) > 0, key + ": not back at the top")
+            }
+        } finally {
+            p.destroy()
+            appsModelStub.categoryList = []
+            configStub.showCategoryBar = false
+            configStub.categoryView = 0
+            testCase.withRows = false
+        }
     }
 
     // QA 2026-12-14, QA6: the grid knows whether its last input was a key -

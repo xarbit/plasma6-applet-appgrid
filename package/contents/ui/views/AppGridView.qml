@@ -108,6 +108,7 @@ GridView {
     // or goes (a cold start fills it after the first layout).
     StayAtTop {
         view: gridView
+        header: gridView.headerItem
     }
 
     readonly property string defaultIcon: Const.DEFAULT_ICON

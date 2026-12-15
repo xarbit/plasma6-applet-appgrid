@@ -43,6 +43,7 @@ TestCase {
             header: Item { width: grid.width; height: grid.headerHeight }
             StayAtTop {
                 view: grid
+                header: grid.headerItem
                 Component.onCompleted: if (!grid.keepTop) view = null
             }
         }

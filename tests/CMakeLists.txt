@@ -270,7 +270,9 @@ if(Qt6QuickTest_FOUND)
     # The tests load the components and JS libraries straight from package/
     # by relative path, so they always run against the shipped files.
     add_executable(tst_qml qml/main.cpp)
-    target_link_libraries(tst_qml PRIVATE appgrid_core Qt6::QuickTest Qt6::Quick Qt6::Qml Qt6::Widgets Qt6::Core KF6::I18n KF6::I18nQml)
+    # appgrid_teststubs: StubAppModel, the apps under the real category rows.
+    target_link_libraries(tst_qml PRIVATE appgrid_teststubs appgrid_core Qt6::QuickTest Qt6::Quick Qt6::Qml Qt6::Widgets Qt6::Core KF6::I18n KF6::I18nQml)
+    target_include_directories(tst_qml PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_compile_definitions(tst_qml PRIVATE
         QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
     # The daemon's window bundle, as the daemon loads it (tst_StandaloneWindow).
