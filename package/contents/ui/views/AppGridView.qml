@@ -18,6 +18,7 @@ import "../widgets"
 import "../js/favoriteid.js" as FavoriteId
 import "../js/gridmetrics.js" as GridMetrics
 import "../js/recentsrow.js" as RecentsRow
+import "../js/searchtext.js" as SearchText
 import "../js/constants.js" as Const
 
 GridView {
@@ -206,7 +207,7 @@ GridView {
     // inside a folder.
     readonly property bool showRecents: RecentsRow.shown({
         enabled: showRecentApps && !!appsModel,
-        searching: !!appsModel && RecentsRow.isSearch(appsModel.searchText),
+        searching: !!appsModel && SearchText.isSearch(appsModel.searchText),
         filtered: !!appsModel && !!appsModel.filterCategory,
         recentCount: host.recentApps.count,
         insideFolder: _groupedGrid && groupedModel.canGoBack,

@@ -18,6 +18,7 @@ import dev.xarbit.appgrid.models
 import "../controllers"
 import "../widgets"
 import "../js/recentsrow.js" as RecentsRow
+import "../js/searchtext.js" as SearchText
 import "../js/constants.js" as Const
 import "../js/prefixmodes.js" as PrefixModes
 import "../js/gridmetrics.js" as GridMetrics
@@ -92,13 +93,13 @@ Item {
     // included: it hides the grid and category chrome until the user types,
     // or pops the grid open (gridRevealed) with Down or the wheel.
     // Blank is not a search (B2-GLM): as the filter and the ranker read it.
-    readonly property bool isSearching: searchBar.text.trim().length > 0
+    readonly property bool isSearching: SearchText.isSearch(searchBar.text)
     // The views switch between grid and search list on the search the model
     // has actually been filtered with, not the live field text: the filter
     // pass is deferred (see SearchPipeline), and switching early showed the
     // search list on the unfiltered apps, or rebuilt the grid from the stale
     // search results before the restored filter landed.
-    readonly property bool _searchApplied: current.searchText.trim().length > 0
+    readonly property bool _searchApplied: SearchText.isSearch(current.searchText)
     readonly property bool isFavoritesActive: current.favorites
 
     // The selected tab and the applied search; the apps model's filter

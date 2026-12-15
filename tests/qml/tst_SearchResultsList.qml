@@ -321,6 +321,12 @@ TestCase {
         verify(!findChild(list, "noResults").visible, "not while the runners match")
         list.runnersBusy = false
         verify(findChild(list, "noResults").visible)
+        // The one search rule (SearchText): blank is no search, and the
+        // message quotes the text without its outer spaces (R1-DS (Z)).
+        field.text = "  zz "
+        compare(findChild(list, "noResults").text, "No results for \"zz\"")
+        field.text = "   "
+        verify(!findChild(list, "noResults").visible, "blank is no search")
         field.text = ""
     }
 

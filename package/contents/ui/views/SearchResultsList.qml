@@ -22,6 +22,7 @@ import "../js/richtext.js" as RichText
 import "../js/themecolors.js" as ThemeColors
 import "../js/constants.js" as Const
 import "../js/favoriteid.js" as FavoriteId
+import "../js/searchtext.js" as SearchText
 import "../js/installsource.js" as InstallSource
 
 ListView {
@@ -382,12 +383,10 @@ ListView {
         width: parent.width - Kirigami.Units.gridUnit * 4
         // Not while the runners still match: a slow runner's results came in
         // under a "No results" already shown (review 2026-12-14, F11-GLM).
-        visible: listView.count === 0 && !listView.runnersBusy
-                 && listView.searchField && listView.searchField.text.length > 0
+        readonly property string query: listView.searchField ? SearchText.normalized(listView.searchField.text) : ""
+        visible: listView.count === 0 && !listView.runnersBusy && query.length > 0
         iconSource: "system-search-symbolic"
-        text: listView.searchField && listView.searchField.text.length > 0
-              ? i18nd("dev.xarbit.appgrid", "No results for \"%1\"", listView.searchField.text)
-              : ""
+        text: query.length > 0 ? i18nd("dev.xarbit.appgrid", "No results for \"%1\"", query) : ""
     }
 
     delegate: PlasmaComponents.ItemDelegate {
