@@ -18,6 +18,9 @@ import unittest
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "packaging" / "universal"
+# The scripts import their shared rules (appgridrules.py) from their own
+# directory, which a script run puts on sys.path; loaded from here, add it.
+sys.path.insert(0, str(SCRIPTS))
 
 
 def load(name: str):
@@ -76,6 +79,22 @@ class InstallerTest(unittest.TestCase):
                          (self.home / ".local/share/appgrid/MANIFEST").resolve())
         with self.assertRaises(SystemExit):
             self.install.safe_rel("../../etc/passwd")
+        # One rule for both scripts (appgridrules, R1-DS (G)): the stricter
+        # spelling - an absolute path is refused before it is resolved, in
+        # the installer too.
+        for module in (self.install, self.uninstall):
+            with self.assertRaises(SystemExit):
+                module.safe_rel("/etc/passwd")
+            with self.assertRaises(SystemExit):
+                module.safe_rel("share/../../../etc/passwd")
+
+    # Each script finds its shared rules beside it, run from anywhere.
+    def test_the_scripts_run_on_their_own(self):
+        import subprocess
+        for name in ("install.py", "uninstall.py"):
+            result = subprocess.run([sys.executable, str(SCRIPTS / name), "--help"],
+                                    cwd=self.home, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_safe_extra_takes_only_our_files(self):
         for module in (self.install, self.uninstall):

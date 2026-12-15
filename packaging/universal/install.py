@@ -25,14 +25,19 @@ import sys
 import tomllib
 from pathlib import Path
 
+import appgridrules as rules
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 PAYLOAD_DIR = SCRIPT_DIR / "files"
 SHA256SUMS_FILE = SCRIPT_DIR / "SHA256SUMS"
 DISTROS_TOML = SCRIPT_DIR / "distros.toml"
 VERSION_FILE = SCRIPT_DIR / "VERSION"
 
-USER_PREFIX = Path.home() / ".local"
-USER_MANIFEST = USER_PREFIX / "share" / "appgrid" / "MANIFEST"
+# The shared rules (appgridrules.py, review 2026-12-14 second round,
+# R1-DS (G)); the names this script and its tests read stay.
+_PATHS = rules.paths()
+USER_PREFIX = _PATHS.user_prefix
+USER_MANIFEST = _PATHS.user_manifest
 
 MAX_PAYLOAD_FILES = 5000
 MAX_PAYLOAD_BYTES = 100 * 1024 * 1024
@@ -40,33 +45,21 @@ SHA256SUMS_RE = re.compile(r"^([0-9a-f]{64})\s+(\S.*)$")
 VERSION_RE = re.compile(r"^v?\d+(\.\d+){0,3}(-[0-9A-Za-z.\-]+)?(\+[0-9A-Za-z.\-]+)?$")
 
 # Qt's plugin search path is baked at build time to /usr/lib/qt6/plugins
-# and doesn't look under ~/.local/. plasma-workspace sources every *.sh
-# in <GenericConfigLocation>/plasma-workspace/env at session start, so we
-# drop a tiny script there. GenericConfigLocation is $XDG_CONFIG_HOME when it
-# is set (an absolute path, per the XDG spec), else ~/.config.
-def _config_home() -> Path:
-    xdg = os.environ.get("XDG_CONFIG_HOME", "")
-    return Path(xdg) if os.path.isabs(xdg) else Path.home() / ".config"
-
-
-PLASMA_ENV_DIR = _config_home() / "plasma-workspace" / "env"
-PLASMA_ENV_NAME = "appgrid-user-local.sh"
-PLASMA_ENV_FILE = PLASMA_ENV_DIR / "appgrid-user-local.sh"
-# Where releases before 1.9.8 always wrote it; an upgrade's old MANIFEST
-# may still name it, and it must be removable.
-LEGACY_PLASMA_ENV_FILE = (Path.home() / ".config" / "plasma-workspace" / "env"
-                          / "appgrid-user-local.sh")
+# and doesn't look under ~/.local/: plasma-workspace sources every *.sh in
+# <GenericConfigLocation>/plasma-workspace/env at session start, so we drop a
+# tiny script there (appgridrules.paths()).
+PLASMA_ENV_NAME = rules.PLASMA_ENV_NAME
+PLASMA_ENV_FILE = _PATHS.plasma_env_file
+PLASMA_ENV_DIR = PLASMA_ENV_FILE.parent
+LEGACY_PLASMA_ENV_FILE = _PATHS.legacy_plasma_env_file
 
 # The XDG autostart entry that pre-warms the daemon at login. The payload
-# carries it in share/appgrid/ (build-package.sh); a user-level autostart
-# entry lives in <GenericConfigLocation>/autostart.
-AUTOSTART_NAME = "dev.xarbit.appgrid.autostart.desktop"
+# carries it in share/appgrid/ (build-package.sh).
+AUTOSTART_NAME = rules.AUTOSTART_NAME
 AUTOSTART_PAYLOAD = PAYLOAD_DIR / "share" / "appgrid" / AUTOSTART_NAME
-AUTOSTART_FILE = _config_home() / "autostart" / AUTOSTART_NAME
+AUTOSTART_FILE = _PATHS.autostart_file
 
-# Allowlist of absolute paths uninstall is permitted to touch. Tampered
-# MANIFEST entries pointing anywhere else are rejected.
-ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE, LEGACY_PLASMA_ENV_FILE, AUTOSTART_FILE})
+ALLOWED_ABS_EXTRAS = _PATHS.allowed_abs_extras
 
 # System-wide locations that an existing distro-packaged AppGrid lands
 # in. Plasma scans both system and user applet plugin dirs; if it finds the
@@ -121,73 +114,25 @@ unset _appgrid_path
 """
 
 
-def die(msg: str, code: int = 1) -> None:
-    print(f"error: {msg}", file=sys.stderr)
-    sys.exit(code)
-
-
-def info(msg: str = "") -> None:
-    print(msg)
-
-
-def confirm(prompt: str, *, assume_yes: bool) -> bool:
-    if assume_yes:
-        return True
-    try:
-        reply = input(f"{prompt} [y/N] ").strip().lower()
-    except EOFError:  # no terminal (stdin closed): treat as "no"
-        info()
-        return False
-    return reply in ("y", "yes")
+die = rules.die
+info = rules.info
+confirm = rules.confirm
 
 
 def refuse_if_root() -> None:
-    if hasattr(os, "geteuid") and os.geteuid() == 0:
-        die("refusing to install as root — the universal package goes into "
-            "the invoking user's ~/.local/. Run as your normal user; sudo "
-            "is never needed.")
+    rules.refuse_if_root("install")
 
 
 def validate_home() -> None:
-    home = Path.home()
-    if not home.is_absolute() or home == Path("/") or str(home) == "":
-        die(f"refusing to install: $HOME ({home}) is not a sane user "
-            f"directory.")
+    rules.validate_home("install")
 
 
 def safe_rel(rel: str) -> Path:
-    """Reject `..` traversal and resolve under USER_PREFIX."""
-    candidate = (USER_PREFIX / rel).resolve()
-    base = USER_PREFIX.resolve()
-    try:
-        candidate.relative_to(base)
-    except ValueError:
-        die(f"payload path escapes USER_PREFIX: {rel!r} -> {candidate}")
-    if any(part == ".." for part in Path(rel).parts):
-        die(f"payload path contains '..': {rel!r}")
-    return candidate
+    return rules.safe_rel(rel, USER_PREFIX, "payload path")
 
 
 def safe_extra(abs_path: str) -> Path:
-    """Reject absolute paths that are not one of ours: the plasma-workspace
-    env script, wherever $XDG_CONFIG_HOME put it when it was installed
-    (an uninstall may run without that variable set). A tampered MANIFEST
-    can name nothing else."""
-    candidate = Path(abs_path).resolve()
-    allowed = {p.resolve() for p in ALLOWED_ABS_EXTRAS}
-    # By shape only inside the home: the config dir may have moved since
-    # the install, but a tampered MANIFEST must not reach a file of our
-    # name elsewhere - /etc/xdg's, another user's (review 2026-12-14,
-    # G3-GLM).
-    in_home = candidate.is_relative_to(Path.home().resolve())
-    is_env_script = (in_home and candidate.name == PLASMA_ENV_NAME
-                     and candidate.parent.parts[-2:] == ("plasma-workspace", "env"))
-    is_autostart = (in_home and candidate.name == AUTOSTART_NAME
-                    and candidate.parent.name == "autostart")
-    if candidate not in allowed and not is_env_script and not is_autostart:
-        die(f"refusing to handle absolute path outside the allowlist: "
-            f"{abs_path}")
-    return candidate
+    return rules.safe_extra(abs_path, ALLOWED_ABS_EXTRAS)
 
 
 # -- Distro detection ------------------------------------------------------

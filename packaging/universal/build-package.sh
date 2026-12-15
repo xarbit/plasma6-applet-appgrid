@@ -68,6 +68,7 @@ cp "$PROJECT_ROOT/packaging/universal/install.sh"   "$PKG_ROOT/"
 cp "$PROJECT_ROOT/packaging/universal/install.py"   "$PKG_ROOT/"
 cp "$PROJECT_ROOT/packaging/universal/uninstall.sh" "$PKG_ROOT/"
 cp "$PROJECT_ROOT/packaging/universal/uninstall.py" "$PKG_ROOT/"
+cp "$PROJECT_ROOT/packaging/universal/appgridrules.py" "$PKG_ROOT/"
 cp "$PROJECT_ROOT/packaging/universal/distros.toml" "$PKG_ROOT/"
 cp "$PROJECT_ROOT/packaging/universal/INSTALL.TXT"  "$PKG_ROOT/"
 # The licences of what it carries: the code (GPL-2.0-or-later) and the icons
@@ -120,6 +121,7 @@ removes only the files it placed there.
 - \`files/\` — the install payload (mirrors \`~/.local/\` layout)
 - \`install.sh\` / \`uninstall.sh\` — Python-version-gated wrappers
 - \`install.py\` / \`uninstall.py\` — the actual installer / uninstaller
+- \`appgridrules.py\` — the paths and safety rules both share
 - \`distros.toml\` — per-distro dependency declarations
 - \`INSTALL.TXT\` — full installation guide (steps, upgrade,
   troubleshooting)

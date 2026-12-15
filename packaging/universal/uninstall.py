@@ -17,103 +17,40 @@ import subprocess
 import sys
 from pathlib import Path
 
-USER_PREFIX = Path.home() / ".local"
-USER_MANIFEST = USER_PREFIX / "share" / "appgrid" / "MANIFEST"
+import appgridrules as rules
 
-# Where install.py writes the plasma-workspace env script: under
-# $XDG_CONFIG_HOME when it is set (absolute), else ~/.config — the place
-# before 1.9.8 too, so it stays allowed.
-def _config_home() -> Path:
-    xdg = os.environ.get("XDG_CONFIG_HOME", "")
-    return Path(xdg) if os.path.isabs(xdg) else Path.home() / ".config"
+# The shared rules (appgridrules.py, review 2026-12-14 second round,
+# R1-DS (G)); the names this script and its tests read stay.
+_PATHS = rules.paths()
+USER_PREFIX = _PATHS.user_prefix
+USER_MANIFEST = _PATHS.user_manifest
+PLASMA_ENV_NAME = rules.PLASMA_ENV_NAME
+PLASMA_ENV_FILE = _PATHS.plasma_env_file
+LEGACY_PLASMA_ENV_FILE = _PATHS.legacy_plasma_env_file
+AUTOSTART_NAME = rules.AUTOSTART_NAME
+AUTOSTART_FILE = _PATHS.autostart_file
+ALLOWED_ABS_EXTRAS = _PATHS.allowed_abs_extras
+PRUNE_CANDIDATES = _PATHS.prune_candidates
 
-
-PLASMA_ENV_NAME = "appgrid-user-local.sh"
-PLASMA_ENV_FILE = _config_home() / "plasma-workspace" / "env" / "appgrid-user-local.sh"
-LEGACY_PLASMA_ENV_FILE = (Path.home() / ".config" / "plasma-workspace" / "env"
-                          / "appgrid-user-local.sh")
-# The daemon's autostart entry (install.py: write_autostart).
-AUTOSTART_NAME = "dev.xarbit.appgrid.autostart.desktop"
-AUTOSTART_FILE = _config_home() / "autostart" / AUTOSTART_NAME
-ALLOWED_ABS_EXTRAS = frozenset({PLASMA_ENV_FILE, LEGACY_PLASMA_ENV_FILE, AUTOSTART_FILE})
-
-# Dirs pruned (only if empty) after removing files. Hardcoded so we never
-# recurse the whole ~/.local tree. The applet plugins live in the shared
-# plasma/applets dir (not pruned); ours to drop are the bookkeeping dir and
-# the core library's private dir (lib, or lib64 for a payload built on a
-# lib64 distro) - review 2026-12-14, G6-MI.
-PRUNE_CANDIDATES = (
-    USER_PREFIX / "share" / "appgrid",
-    USER_PREFIX / "lib" / "appgrid",
-    USER_PREFIX / "lib64" / "appgrid",
-)
-
-
-def die(msg: str, code: int = 1) -> None:
-    print(f"error: {msg}", file=sys.stderr)
-    sys.exit(code)
-
-
-def info(msg: str = "") -> None:
-    print(msg)
-
-
-def confirm(prompt: str, *, assume_yes: bool) -> bool:
-    if assume_yes:
-        return True
-    try:
-        reply = input(f"{prompt} [y/N] ").strip().lower()
-    except EOFError:  # no terminal (stdin closed): treat as "no"
-        info()
-        return False
-    return reply in ("y", "yes")
+die = rules.die
+info = rules.info
+confirm = rules.confirm
 
 
 def refuse_if_root() -> None:
-    if hasattr(os, "geteuid") and os.geteuid() == 0:
-        die("refusing to uninstall as root — the universal package lives "
-            "under the invoking user's ~/.local/. Run as your normal user.")
+    rules.refuse_if_root("uninstall")
 
 
 def validate_home() -> None:
-    home = Path.home()
-    if not home.is_absolute() or home == Path("/") or str(home) == "":
-        die(f"refusing to uninstall: $HOME ({home}) is not a sane user "
-            f"directory.")
+    rules.validate_home("uninstall")
 
 
 def safe_rel(rel: str) -> Path:
-    """Reject `..` traversal and resolve under USER_PREFIX."""
-    if any(part == ".." for part in Path(rel).parts) or Path(rel).is_absolute():
-        die(f"MANIFEST entry has an unsafe relative path: {rel!r}")
-    candidate = (USER_PREFIX / rel).resolve()
-    base = USER_PREFIX.resolve()
-    try:
-        candidate.relative_to(base)
-    except ValueError:
-        die(f"MANIFEST entry escapes USER_PREFIX: {rel!r} -> {candidate}")
-    return candidate
+    return rules.safe_rel(rel, USER_PREFIX, "MANIFEST entry")
 
 
 def safe_extra(abs_path: str) -> Path:
-    """Reject absolute paths that are not one of ours: the plasma-workspace
-    env script, wherever $XDG_CONFIG_HOME put it when it was installed
-    (an uninstall may run without that variable set). A tampered MANIFEST
-    can name nothing else."""
-    candidate = Path(abs_path).resolve()
-    allowed = {p.resolve() for p in ALLOWED_ABS_EXTRAS}
-    # By shape only inside the home: the config dir may have moved since
-    # the install, but a tampered MANIFEST must not reach a file of our
-    # name elsewhere - /etc/xdg's, another user's (review 2026-12-14,
-    # G3-GLM).
-    in_home = candidate.is_relative_to(Path.home().resolve())
-    is_env_script = (in_home and candidate.name == PLASMA_ENV_NAME
-                     and candidate.parent.parts[-2:] == ("plasma-workspace", "env"))
-    is_autostart = (in_home and candidate.name == AUTOSTART_NAME
-                    and candidate.parent.name == "autostart")
-    if candidate not in allowed and not is_env_script and not is_autostart:
-        die(f"refusing to remove path outside the allowlist: {abs_path}")
-    return candidate
+    return rules.safe_extra(abs_path, ALLOWED_ABS_EXTRAS)
 
 
 def prune_empty_dirs() -> None:
