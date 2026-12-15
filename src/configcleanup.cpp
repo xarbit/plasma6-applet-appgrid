@@ -65,6 +65,9 @@ void pruneObsoleteKeys(KConfigGroup &group)
             removed = true;
         }
     }
+    // No Notify needed: another process follows the settings by watching the
+    // file (SharedSettings::follow), which this sync rewrites (review
+    // 2026-12-14 second round, C2-GLM).
     if (removed) {
         ConfigSync::now(group);
     }
