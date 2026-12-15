@@ -291,6 +291,8 @@ void AppFilterModel::setFavoriteApps(const QStringList &list)
 
 namespace
 {
+// How many launches the recents history keeps: more than any row shows.
+constexpr int kRecentHistoryLength = 30;
 // The run of digits or of other characters starting at @p from.
 qsizetype runEnd(const QString &s, qsizetype from)
 {
@@ -365,6 +367,9 @@ QStringList AppFilterModel::shownRecentApps() const
     ensureStorageIdCache();
     QStringList shown;
     for (const auto &sid : m_book.recent()) {
+        if (shown.size() >= m_maxRecentApps) {
+            break;
+        }
         if (m_storageIdToSourceRow.contains(sid) && !m_book.isHidden(sid)) {
             shown.append(sid);
         }
@@ -393,6 +398,8 @@ void AppFilterModel::setMaxRecentApps(int max)
     }
     m_maxRecentApps = max;
     Q_EMIT maxRecentAppsChanged();
+    // The row is cut at it.
+    Q_EMIT shownRecentAppsChanged();
 }
 
 bool AppFilterModel::isRecent(const QString &storageId) const
@@ -1051,7 +1058,10 @@ void AppFilterModel::recordRecentLaunch(const QString &storageId)
     if (storageId.isEmpty()) {
         return;
     }
-    m_book.recordRecent(storageId, m_maxRecentApps);
+    // The history keeps more than the row shows (maxRecentApps): some of it
+    // is not shown - hidden, uninstalled - and capped at the row it left the
+    // row short (port of main f06fcbc).
+    m_book.recordRecent(storageId, kRecentHistoryLength);
     // Bump the launch count before re-sorting so Most Used reflects this launch
     // on the first click, not the next. recordLaunch clears the row-score cache
     // but does not itself re-sort; the invalidate() below does, now reading the

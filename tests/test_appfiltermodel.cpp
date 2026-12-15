@@ -50,6 +50,7 @@ private Q_SLOTS:
     void unhideAppRemovesFromList();
     void isRecentReflectsList();
     void shownRecentsSkipUninstalledAndHiddenApps();
+    void aHiddenRecentLeavesTheRowFull();
     void setRecentAppsSkipsWorkWhenUnchanged();
     void hiddenAppsChangedTriggersGroupedSignal();
     void groupedTilesMapToTheirOwnRowAfterReorder_data();
@@ -475,6 +476,28 @@ void TestAppFilterModel::countSignalEmitsWhenSearchChangesRowCount()
     QVERIFY(spy.count() >= 1);
 }
 
+// The history keeps more than the row shows: a hidden (or uninstalled)
+// launch does not leave the row short while older launches it could show are
+// already dropped (port of main f06fcbc). The row shows maxRecentApps.
+void TestAppFilterModel::aHiddenRecentLeavesTheRowFull()
+{
+    m_source.setApps({
+        {QStringLiteral("Alpha"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Beta"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+        {QStringLiteral("Gamma"), {}, {}, {}, {}, QStringLiteral("c"), {}, {}, {}},
+    });
+    m_filter.setRecentApps({});
+    m_filter.setMaxRecentApps(2);
+    m_filter.recordRecentLaunch(QStringLiteral("a"));
+    m_filter.recordRecentLaunch(QStringLiteral("b"));
+    m_filter.recordRecentLaunch(QStringLiteral("c"));
+    QCOMPARE(m_filter.shownRecentApps(), QStringList({QStringLiteral("c"), QStringLiteral("b")}));
+    m_filter.setHiddenApps({QStringLiteral("c")});
+    QCOMPARE(m_filter.shownRecentApps(), QStringList({QStringLiteral("b"), QStringLiteral("a")}));
+    m_filter.setHiddenApps({});
+    m_filter.setMaxRecentApps(6);
+}
+
 // The Recently Used row and its keyboard index space use shownRecentApps:
 // the stored list without apps that no longer resolve (uninstalled) or are
 // hidden. The stored list itself is kept.
@@ -518,15 +541,23 @@ void TestAppFilterModel::recordRecentLaunchPrependsAndBumpsCount()
     QCOMPARE(m_filter.getLaunchCount(QStringLiteral("a")), 2);
 }
 
+// The row stops at maxRecentApps; the history behind it keeps more (port of
+// main f06fcbc: it was cut at the row, so an unshown launch left it short).
 void TestAppFilterModel::recordRecentLaunchCapsAtMaxRecentApps()
 {
+    m_source.setApps({
+        {QStringLiteral("A"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("B"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
+        {QStringLiteral("C"), {}, {}, {}, {}, QStringLiteral("c"), {}, {}, {}},
+        {QStringLiteral("D"), {}, {}, {}, {}, QStringLiteral("d"), {}, {}, {}},
+    });
     m_filter.setMaxRecentApps(3);
     m_filter.recordRecentLaunch(QStringLiteral("a"));
     m_filter.recordRecentLaunch(QStringLiteral("b"));
     m_filter.recordRecentLaunch(QStringLiteral("c"));
     m_filter.recordRecentLaunch(QStringLiteral("d"));
-    QCOMPARE(m_filter.recentApps().size(), 3);
-    QCOMPARE(m_filter.recentApps(), (QStringList{QStringLiteral("d"), QStringLiteral("c"), QStringLiteral("b")}));
+    QCOMPARE(m_filter.shownRecentApps(), (QStringList{QStringLiteral("d"), QStringLiteral("c"), QStringLiteral("b")}));
+    QCOMPARE(m_filter.recentApps().size(), 4);
 }
 
 void TestAppFilterModel::recordRecentLaunchDeduplicatesPriorEntry()
