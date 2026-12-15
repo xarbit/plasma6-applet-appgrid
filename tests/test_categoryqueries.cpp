@@ -16,8 +16,6 @@ class TestCategoryQueries : public QObject
     Q_OBJECT
 private Q_SLOTS:
     void appDataMapExposesSharedFields();
-    void groupByCategorySectionsWithProxyIndex();
-    void groupByCategoryNullModelIsEmpty();
     void nonEmptyCategoriesSkipHiddenApps();
     void theMenusOrderHolds();
     void nonEmptyCategoriesSkipAppsOutsideTheMenu();
@@ -47,31 +45,6 @@ void TestCategoryQueries::appDataMapExposesSharedFields()
     // One vocabulary (AppFields): the generic name is part of it, no
     // caller's extra (review 2026-12-14 second round, R1-A).
     QCOMPARE(map.value(QStringLiteral("genericName")).toString(), QStringLiteral("Editor"));
-}
-
-void TestCategoryQueries::groupByCategorySectionsWithProxyIndex()
-{
-    StubAppModel model;
-    model.setApps({
-        {QStringLiteral("A"), {}, {}, {QStringLiteral("Development")}, {}, QStringLiteral("a"), {}, {}, {}},
-        {QStringLiteral("B"), {}, {}, {QStringLiteral("Development"), QStringLiteral("Network")}, {}, QStringLiteral("b"), {}, {}, {}},
-        {QStringLiteral("C"), {}, {}, {QStringLiteral("Network")}, {}, QStringLiteral("c"), {}, {}, {}},
-    });
-
-    const QVariantList sections = CategoryQueries::groupByCategory(&model);
-    QCOMPARE(sections.size(), 2);
-    // With no category list, as first met: Development before Network.
-    QCOMPARE(sections.at(0).toMap().value(QStringLiteral("category")).toString(), QStringLiteral("Development"));
-    QCOMPARE(sections.at(1).toMap().value(QStringLiteral("category")).toString(), QStringLiteral("Network"));
-
-    const QVariantList devApps = sections.at(0).toMap().value(QStringLiteral("apps")).toList();
-    QCOMPARE(devApps.size(), 2); // A and B
-    QCOMPARE(devApps.at(0).toMap().value(QStringLiteral("storageId")).toString(), QStringLiteral("a"));
-    QCOMPARE(devApps.at(0).toMap().value(QStringLiteral("proxyIndex")).toInt(), 0);
-    QCOMPARE(devApps.at(1).toMap().value(QStringLiteral("proxyIndex")).toInt(), 1);
-
-    const QVariantList netApps = sections.at(1).toMap().value(QStringLiteral("apps")).toList();
-    QCOMPARE(netApps.size(), 2); // B (multi-category) and C
 }
 
 void TestCategoryQueries::nonEmptyCategoriesSkipHiddenApps()
@@ -106,11 +79,6 @@ void TestCategoryQueries::nonEmptyCategoriesSkipAppsOutsideTheMenu()
     QCOMPARE(categories, QStringList({QStringLiteral("Dev")}));
 }
 
-void TestCategoryQueries::groupByCategoryNullModelIsEmpty()
-{
-    QVERIFY(CategoryQueries::groupByCategory(nullptr).isEmpty());
-}
-
 // The categories come in the menu's order (the model's list), only those
 // with an app; with no list, as first met - never re-sorted.
 void TestCategoryQueries::theMenusOrderHolds()
@@ -125,10 +93,6 @@ void TestCategoryQueries::theMenusOrderHolds()
         return false;
     };
     QCOMPARE(CategoryQueries::nonEmptyCategories(&model, order, none), (QStringList{QStringLiteral("Zeta"), QStringLiteral("Alpha")}));
-    const QVariantList sections = CategoryQueries::groupByCategory(&model, order);
-    QCOMPARE(sections.size(), 2);
-    QCOMPARE(sections.at(0).toMap().value(QStringLiteral("category")).toString(), QStringLiteral("Zeta"));
-    QCOMPARE(sections.at(1).toMap().value(QStringLiteral("category")).toString(), QStringLiteral("Alpha"));
     QCOMPARE(CategoryQueries::nonEmptyCategories(&model, {}, none), (QStringList{QStringLiteral("Alpha"), QStringLiteral("Zeta")}));
 }
 

@@ -8,7 +8,6 @@
 #include "appmodel.h"
 
 #include <QAbstractItemModel>
-#include <QHash>
 #include <QSet>
 
 namespace CategoryQueries
@@ -56,38 +55,5 @@ QStringList nonEmptyCategories(const QAbstractItemModel *model, const QStringLis
         }
     }
     return shown;
-}
-
-QVariantList groupByCategory(const QAbstractItemModel *model, const QStringList &order)
-{
-    if (!model) {
-        return {};
-    }
-
-    QHash<QString, QVariantList> byCategory;
-    QStringList firstMet;
-    for (int row = 0; row < model->rowCount(); ++row) {
-        const QModelIndex idx = model->index(row, 0);
-        QVariantMap app = appDataMap(idx);
-        app[QStringLiteral("proxyIndex")] = row;
-        const auto categories = idx.data(AppModel::CategoriesRole).toStringList();
-        for (const QString &category : categories) {
-            if (!byCategory.contains(category)) {
-                firstMet.append(category);
-            }
-            byCategory[category].append(app);
-        }
-    }
-
-    QVariantList sections;
-    for (const QString &category : order.isEmpty() ? firstMet : order) {
-        if (const auto it = byCategory.constFind(category); it != byCategory.cend()) {
-            sections.append(QVariantMap{
-                {QStringLiteral("category"), category},
-                {QStringLiteral("apps"), *it},
-            });
-        }
-    }
-    return sections;
 }
 }

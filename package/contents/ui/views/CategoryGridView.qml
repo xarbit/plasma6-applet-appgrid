@@ -79,7 +79,7 @@ ListView {
 
     // Navigation runs on a flat app index across all categories in order;
     // the model maps it to an app and a row.
-    readonly property int appCount: rowsModel ? rowsModel.appCount : 0
+    readonly property int itemCount: rowsModel ? rowsModel.itemCount : 0
 
     property int appIndex: -1
     property int recentIndex: -1
@@ -92,14 +92,14 @@ ListView {
     // user can select any visible app and drag it out, or drag a multi-
     // selection onto the Favorites tab to batch-add. Spans the recents row
     // and the flat category grid (see GridSelection).
-    readonly property bool multiSelectActive: appCount > 0
+    readonly property bool multiSelectActive: itemCount > 0
     GridSelection {
         id: gridSelection
         active: categoryGrid.multiSelectActive
         appsModel: categoryGrid.appsModel
         recentApps: categoryGrid.host.recentApps
         recentCount: categoryGrid.recentCount
-        itemCount: categoryGrid.appCount
+        itemCount: categoryGrid.itemCount
         recentIndex: categoryGrid.recentIndex
         currentIndex: categoryGrid.appIndex
         gridSidAt: function(index) { return categoryGrid.rowsModel ? categoryGrid.rowsModel.storageIdAt(index) : "" }
@@ -154,7 +154,7 @@ ListView {
     Shortcut {
         sequence: StandardKey.SelectAll
         enabled: categoryGrid.multiSelectActive && categoryGrid.activeFocus
-                 && categoryGrid.appCount > 0
+                 && categoryGrid.itemCount > 0
         onActivated: categoryGrid.selection.selectAllVisible()
     }
 
@@ -163,7 +163,7 @@ ListView {
             recentIndex = 0
             appIndex = -1
         } else {
-            appIndex = appCount > 0 ? 0 : -1
+            appIndex = itemCount > 0 ? 0 : -1
             recentIndex = -1
         }
         positionViewAtBeginning()
@@ -208,7 +208,7 @@ ListView {
         gridIndex: categoryGrid.appIndex
         recentCount: categoryGrid.recentCount
         recentFirst: categoryGrid.headerItem ? (categoryGrid.headerItem as RecentAppsHeader).firstVisibleIndex : 0
-        gridCount: categoryGrid.appCount
+        gridCount: categoryGrid.itemCount
         columns: categoryGrid.itemsPerRow
         mirrored: categoryGrid.effectiveLayoutDirection === Qt.RightToLeft
         pageRows: Math.max(1, Math.floor(categoryGrid.height / Math.max(1, categoryGrid.cellHeight)))
@@ -240,7 +240,7 @@ ListView {
             return
         if (recentIndex >= 0 && recentIndex < recentCount && appsModel)
             categoryGrid.host.launchRequested(categoryGrid.host.recentApps.storageIdAt(recentIndex))
-        else if (appIndex >= 0 && appIndex < appCount)
+        else if (appIndex >= 0 && appIndex < itemCount)
             categoryGrid.host.launchAppRequested(rowsModel.proxyIndexAt(appIndex))
     }
     function activateCurrent() {
@@ -339,7 +339,7 @@ ListView {
         required property string category
         required property int section
         required property int firstIndex
-        required property var apps
+        required property var items
 
         width: ListView.view.width
         height: isHeader ? headerColumn.implicitHeight : categoryGrid.cellHeight
@@ -378,7 +378,7 @@ ListView {
 
                     required property int index
                     // The app in this cell; a short last row leaves the rest empty.
-                    readonly property var app: rowItem.apps[cell.index]
+                    readonly property var app: rowItem.items[cell.index]
                     readonly property var appData: app || ({})
                     readonly property int flatIndex: rowItem.firstIndex + cell.index
 

@@ -103,8 +103,12 @@ void AppGridController::wireLaunchState()
     });
     connect(&m_activityScope, &ActivityScope::activitiesChanged, &m_launchState, &LaunchStateStore::pruneActivities);
 
-    // The By Category view groups the filtered apps itself, while it is shown.
+    // The By Category view groups the filtered apps itself, while it is shown,
+    // naming and placing the subfolders after the menu's folders.
     m_categoryRows.setSourceModel(&m_filterModel);
+    connect(&m_appModel, &QAbstractItemModel::modelReset, &m_categoryRows, [this]() {
+        m_categoryRows.setMenuFolders(m_appModel.menuFolders());
+    });
 
     // Favourites folders (issue #18): the store holds the arrangement, the
     // grouped model shows it. Store -> model is a plain read (a load, another

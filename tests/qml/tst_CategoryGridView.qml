@@ -27,7 +27,7 @@ TestCase {
         id: rows
         function rowForCategory(name) { return name === "Games" ? 0 : -1 }
         function flatIndexOfCategory(name) { return name === "Games" ? 0 : -1 }
-        property int appCount: 3
+        property int itemCount: 3
         property bool active: false
         property int columns: 0
         signal sectionsChanged()
@@ -65,7 +65,7 @@ TestCase {
     // The rows carry a category's key; its header shows the name.
     ListModel {
         id: keyedRows
-        ListElement { isHeader: true; category: "Games"; section: 0; firstIndex: 0; apps: [] }
+        ListElement { isHeader: true; category: "Games"; section: 0; firstIndex: 0; items: [] }
     }
     GridHost {
         id: namingHost

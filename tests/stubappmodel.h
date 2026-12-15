@@ -28,7 +28,7 @@ struct StubApp {
     // Its place in the menu (#223); -1 outside it.
     int menuPosition = -1;
     // The menu folders it sits in (AppEntry::folders).
-    QStringList folders;
+    QStringList folders = {};
 };
 
 class StubAppModel : public QAbstractListModel

@@ -37,7 +37,6 @@ private Q_SLOTS:
     void completionForEmptyQueryReturnsEmpty();
     void getReturnsEmptyForInvalidRow();
     void nonEmptyCategoriesSkipsHiddenApps();
-    void appsByCategoryGroupsMultiCategoryApp();
     void hideByStorageIdAddsToList();
     void searchStateIsOnePass();
     void benchmarkSearchStartAndEnd_data();
@@ -279,24 +278,6 @@ void TestAppFilterModel::nonEmptyCategoriesSkipsHiddenApps()
     cats = m_filter.nonEmptyCategories();
     cats.sort();
     QCOMPARE(cats, QStringList{QStringLiteral("X")});
-}
-
-void TestAppFilterModel::appsByCategoryGroupsMultiCategoryApp()
-{
-    m_source.setApps({
-        {QStringLiteral("Multi"), {}, {}, {QStringLiteral("Dev"), QStringLiteral("Util")}, {}, QStringLiteral("m"), {}, {}, {}},
-        {QStringLiteral("Single"), {}, {}, {QStringLiteral("Dev")}, {}, QStringLiteral("s"), {}, {}, {}},
-    });
-    const auto groups = CategoryQueries::groupByCategory(&m_filter);
-    QCOMPARE(groups.size(), 2);
-
-    QHash<QString, int> appsPerCategory;
-    for (const auto &g : groups) {
-        const auto map = g.toMap();
-        appsPerCategory[map.value(QStringLiteral("category")).toString()] = map.value(QStringLiteral("apps")).toList().size();
-    }
-    QCOMPARE(appsPerCategory.value(QStringLiteral("Dev")), 2);
-    QCOMPARE(appsPerCategory.value(QStringLiteral("Util")), 1);
 }
 
 void TestAppFilterModel::hideByStorageIdAddsToList()

@@ -2,11 +2,13 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    CategoryRows / CategoryRowsModel — the By Category view's header and app
-    rows over a source app model, and the flat-index and category lookups the
-    view navigates with.
+    CategoryRows / CategoryRowsModel — the By Category view's header,
+    sub-header and item rows over a source app model, and the flat-index and
+    category lookups the view navigates with.
 */
 
+#include "appfiltermodel.h"
+#include "categorylayout.h"
 #include "categoryrowsmodel.h"
 #include "stubappmodel.h"
 
@@ -15,14 +17,27 @@
 #include <QTest>
 #include <QVariantMap>
 
+using CategoryRows::GroupShape;
 using CategoryRows::Kind;
 using CategoryRows::Row;
 
 namespace
 {
-StubApp app(const QString &id, const QStringList &categories)
+StubApp app(const QString &id, const QStringList &categories, const QStringList &folders = {})
 {
-    return {id, {}, {}, categories, {}, id, {}, {}, {}};
+    StubApp stub{id, {}, {}, categories, {}, id, {}, {}, {}};
+    stub.folders = folders;
+    return stub;
+}
+
+// Sections of untitled groups of these sizes, as the flat layout gives them.
+QList<QList<GroupShape>> flat(const QList<int> &sizes)
+{
+    QList<QList<GroupShape>> sections;
+    for (const int size : sizes) {
+        sections.append(size > 0 ? QList<GroupShape>{GroupShape{size, false}} : QList<GroupShape>{});
+    }
+    return sections;
 }
 
 // Category "A" holds a0..a4, "C" holds c0 and c1.
@@ -75,28 +90,51 @@ private Q_SLOTS:
         QFETCH(int, from);
         QFETCH(bool, down);
         QFETCH(int, to);
-        QCOMPARE(CategoryRows::verticalTarget(CategoryRows::build({2, 2, 8}, 6), from, down), to);
+        QCOMPARE(CategoryRows::verticalTarget(CategoryRows::build(flat({2, 2, 8}), 6), from, down), to);
     }
 
     void buildSplitsSectionsIntoRows()
     {
-        const QList<Row> rows = CategoryRows::build({5, 0, 2}, 2);
+        const QList<Row> rows = CategoryRows::build(flat({5, 0, 2}), 2);
         const QList<Row> expected{
-            {Kind::Header, 0, 0, 0, 0},
-            {Kind::Apps, 0, 0, 2, 0},
-            {Kind::Apps, 0, 2, 2, 2},
-            {Kind::Apps, 0, 4, 1, 4},
-            {Kind::Header, 1, 0, 0, 5},
-            {Kind::Header, 2, 0, 0, 5},
-            {Kind::Apps, 2, 0, 2, 5},
+            {Kind::Header, 0, 0, 0, 0, 0},
+            {Kind::Items, 0, 0, 0, 2, 0},
+            {Kind::Items, 0, 0, 2, 2, 2},
+            {Kind::Items, 0, 0, 4, 1, 4},
+            {Kind::Header, 1, 0, 0, 0, 5},
+            {Kind::Header, 2, 0, 0, 0, 5},
+            {Kind::Items, 2, 0, 0, 2, 5},
         };
         QCOMPARE(rows, expected);
     }
 
+    // A titled group (a subfolder) gets its sub-header row; the untitled one
+    // (the category's own apps) none. Groups count on in one flat index.
+    void buildGivesTitledGroupsASubheader()
+    {
+        const QList<Row> rows = CategoryRows::build({{GroupShape{1, false}, GroupShape{3, true}}}, 2);
+        const QList<Row> expected{
+            {Kind::Header, 0, 0, 0, 0, 0},
+            {Kind::Items, 0, 0, 0, 1, 0},
+            {Kind::Subheader, 0, 1, 0, 0, 1},
+            {Kind::Items, 0, 1, 0, 2, 1},
+            {Kind::Items, 0, 1, 2, 1, 3},
+        };
+        QCOMPARE(rows, expected);
+    }
+
+    // Up/Down pass a sub-header as they pass a header.
+    void verticalTargetSkipsSubheaders()
+    {
+        const QList<Row> rows = CategoryRows::build({{GroupShape{1, false}, GroupShape{3, true}}}, 2);
+        QCOMPARE(CategoryRows::verticalTarget(rows, 0, true), 1);
+        QCOMPARE(CategoryRows::verticalTarget(rows, 2, false), 0);
+    }
+
     void buildClampsColumns()
     {
-        QCOMPARE(CategoryRows::build({2}, 0), CategoryRows::build({2}, 1));
-        QCOMPARE(CategoryRows::build({2}, 1).size(), 3);
+        QCOMPARE(CategoryRows::build(flat({2}), 0), CategoryRows::build(flat({2}), 1));
+        QCOMPARE(CategoryRows::build(flat({2}), 1).size(), 3);
         QVERIFY(CategoryRows::build({}, 4).isEmpty());
     }
 
@@ -109,7 +147,7 @@ private Q_SLOTS:
         QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setSourceModel(&source);
         QCOMPARE(model.rowCount(), 0);
-        QCOMPARE(model.appCount(), 0);
+        QCOMPARE(model.itemCount(), 0);
 
         model.setActive(true);
         QCOMPARE(model.rowCount(), 2 + 5 + 2); // grouped at once, not a turn later
@@ -151,11 +189,11 @@ private Q_SLOTS:
         const QModelIndex lastOfA = model.index(3, 0);
         QVERIFY(!lastOfA.data(CategoryRowsModel::IsHeaderRole).toBool());
         QCOMPARE(lastOfA.data(CategoryRowsModel::FirstIndexRole).toInt(), 4);
-        QCOMPARE(idsOf(lastOfA.data(CategoryRowsModel::AppsRole).toList()), QStringList{QStringLiteral("a4")});
+        QCOMPARE(idsOf(lastOfA.data(CategoryRowsModel::ItemsRole).toList()), QStringList{QStringLiteral("a4")});
 
         const QModelIndex rowOfC = model.index(5, 0);
         QCOMPARE(rowOfC.data(CategoryRowsModel::SectionRole).toInt(), 1);
-        QCOMPARE(idsOf(rowOfC.data(CategoryRowsModel::AppsRole).toList()), (QStringList{QStringLiteral("c0"), QStringLiteral("c1")}));
+        QCOMPARE(idsOf(rowOfC.data(CategoryRowsModel::ItemsRole).toList()), (QStringList{QStringLiteral("c0"), QStringLiteral("c1")}));
     }
 
     void columnsChangeRelayouts()
@@ -197,7 +235,7 @@ private Q_SLOTS:
         source.setApps({app(QStringLiteral("b0"), {QStringLiteral("B")}), app(QStringLiteral("b1"), {QStringLiteral("B")})});
         QCOMPARE(sections.count(), 0); // coalesced to the next turn
         QTRY_COMPARE(sections.count(), 1);
-        QCOMPARE(model.appCount(), 2);
+        QCOMPARE(model.itemCount(), 2);
         QCOMPARE(model.storageIdAt(1), QStringLiteral("b1"));
     }
 
@@ -212,7 +250,7 @@ private Q_SLOTS:
         model.setSourceModel(&source);
         model.setActive(true);
 
-        QCOMPARE(model.appCount(), 7);
+        QCOMPARE(model.itemCount(), 7);
         QCOMPARE(model.storageIdAt(0), QStringLiteral("a0"));
         QCOMPARE(model.storageIdAt(5), QStringLiteral("c0"));
         QCOMPARE(model.storageIdAt(7), QString());
@@ -230,6 +268,90 @@ private Q_SLOTS:
         QCOMPARE(model.rowForCategory(QStringLiteral("missing")), -1);
         QCOMPARE(model.flatIndexOfCategory(QStringLiteral("C")), 5);
         QCOMPARE(model.flatIndexOfCategory(QStringLiteral("missing")), -1);
+    }
+
+    // With titles: a sub-header row per subfolder, named by the menu.
+    void titledRowsNameTheirSubfolders()
+    {
+        StubAppModel source;
+        source.setApps({
+            app(QStringLiteral("own"), {QStringLiteral("Edu")}, {QStringLiteral("Edu/")}),
+            app(QStringLiteral("math"), {QStringLiteral("Edu")}, {QStringLiteral("Edu/Math/")}),
+        });
+        CategoryRowsModel model;
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
+        model.setMenuFolders({{QStringLiteral("Edu/"), QStringLiteral("Bildung"), QString()},
+                              {QStringLiteral("Edu/Math/"), QStringLiteral("Mathematik"), QStringLiteral("math-icon")}});
+        model.setSubfolders(int(CategoryLayout::Subfolders::Titled));
+        model.setColumns(2);
+        model.setSourceModel(&source);
+        model.setActive(true);
+        QCOMPARE(model.rowCount(), 4); // header, own, sub-header, math
+        const QModelIndex subheader = model.index(2, 0);
+        QVERIFY(subheader.data(CategoryRowsModel::IsSubheaderRole).toBool());
+        QVERIFY(!subheader.data(CategoryRowsModel::IsHeaderRole).toBool());
+        QCOMPARE(subheader.data(CategoryRowsModel::TitleRole).toString(), QStringLiteral("Mathematik"));
+        QCOMPARE(subheader.data(CategoryRowsModel::FolderRole).toString(), QStringLiteral("Edu/Math/"));
+        QCOMPARE(idsOf(model.index(3, 0).data(CategoryRowsModel::ItemsRole).toList()), QStringList{QStringLiteral("math")});
+        QCOMPARE(model.storageIdAt(1), QStringLiteral("math"));
+
+        // Back to flat: one group, no sub-header: header and one row of two.
+        model.setSubfolders(int(CategoryLayout::Subfolders::Flat));
+        QCOMPARE(model.rowCount(), 2);
+    }
+
+    // As folders: a tile per subfolder - its path, name, icon, how many apps
+    // and the first four's icons - that launches nothing.
+    void folderTilesCarryWhatTheyShow()
+    {
+        StubAppModel source;
+        QVector<StubApp> apps{app(QStringLiteral("own"), {QStringLiteral("Edu")}, {QStringLiteral("Edu/")})};
+        for (int i = 0; i < 5; ++i) {
+            StubApp member = app(QStringLiteral("m%1").arg(i), {QStringLiteral("Edu")}, {QStringLiteral("Edu/Math/")});
+            member.icon = QStringLiteral("icon%1").arg(i);
+            apps.append(member);
+        }
+        source.setApps(apps);
+        CategoryRowsModel model;
+        model.setMenuFolders({{QStringLiteral("Edu/Math/"), QStringLiteral("Mathematik"), QStringLiteral("math-icon")}});
+        model.setSubfolders(int(CategoryLayout::Subfolders::Folders));
+        model.setColumns(6);
+        model.setSourceModel(&source);
+        model.setActive(true);
+        QCOMPARE(model.itemCount(), 2); // own, the tile
+        const QVariantMap tile = model.index(1, 0).data(CategoryRowsModel::ItemsRole).toList().at(1).toMap();
+        QVERIFY(tile.value(QStringLiteral("isFolder")).toBool());
+        QCOMPARE(tile.value(QStringLiteral("folder")).toString(), QStringLiteral("Edu/Math/"));
+        QCOMPARE(tile.value(QStringLiteral("name")).toString(), QStringLiteral("Mathematik"));
+        QCOMPARE(tile.value(QStringLiteral("iconName")).toString(), QStringLiteral("math-icon"));
+        QCOMPARE(tile.value(QStringLiteral("count")).toInt(), 5);
+        QCOMPARE(tile.value(QStringLiteral("preview")).toStringList(),
+                 (QStringList{QStringLiteral("icon0"), QStringLiteral("icon1"), QStringLiteral("icon2"), QStringLiteral("icon3")}));
+        QCOMPARE(model.folderAt(1), QStringLiteral("Edu/Math/"));
+        QCOMPARE(model.folderAt(0), QString());
+        QCOMPARE(model.proxyIndexAt(1), -1);
+        QCOMPARE(model.storageIdAt(1), QString());
+    }
+
+    // A category tab shows that category alone: the sections follow the
+    // filter model's category.
+    void aCategoryTabShowsItsCategoryAlone()
+    {
+        // "ac" is in both: filtered on C, it must not bring A's section along.
+        StubAppModel source;
+        QVector<StubApp> apps = sampleApps();
+        apps.append(app(QStringLiteral("ac"), {QStringLiteral("A"), QStringLiteral("C")}));
+        source.setApps(apps);
+        AppFilterModel filter;
+        filter.setSourceModel(&source);
+        CategoryRowsModel model;
+        model.setSourceModel(&filter);
+        model.setActive(true);
+        QCOMPARE(model.itemCount(), 6 + 3);
+        filter.setFilterCategory(QStringLiteral("C"));
+        QTRY_COMPARE(model.itemCount(), 3);
+        QCOMPARE(model.rowForCategory(QStringLiteral("A")), -1);
+        QCOMPARE(model.rowForCategory(QStringLiteral("C")), 0);
     }
 };
 

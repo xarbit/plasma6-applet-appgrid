@@ -8,7 +8,6 @@
 #include <functional>
 
 #include <QStringList>
-#include <QVariantList>
 #include <QVariantMap>
 
 class QAbstractItemModel;
@@ -30,9 +29,4 @@ namespace CategoryQueries
  *  first met in @p model) with at least one app of @p model shown: one
  *  @p isHidden(storageId) keeps out, or one outside the menu, shows in none. */
 [[nodiscard]] QStringList nonEmptyCategories(const QAbstractItemModel *model, const QStringList &order, const std::function<bool(const QString &)> &isHidden);
-
-/** Group @p model's rows into [{category, apps:[appDataMap + proxyIndex]}]:
- *  a section per category of @p order (the model's, in the menu's order;
- *  empty: as first met) that has an app. */
-[[nodiscard]] QVariantList groupByCategory(const QAbstractItemModel *model, const QStringList &order = {});
 }

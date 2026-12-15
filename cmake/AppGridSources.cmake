@@ -57,6 +57,8 @@ set(APPGRID_COMMON_SOURCES
     src/defaultappsresolver.cpp
     src/defaultappsresolver.h
     src/appfiltermodel.h
+    src/categorylayout.cpp
+    src/categorylayout.h
     src/categoryqueries.cpp
     src/categoryqueries.h
     src/categoryrowsmodel.cpp
