@@ -130,10 +130,11 @@ GridView {
     // other views use it the same way.
     Kirigami.WheelHandler {
         target: gridView
-        // A sideways scroll inside a folder goes back (SwipeBack) instead.
+        // A sideways scroll pages instead (PageSwipe): out of a folder, or to
+        // the tab before or after.
         onWheel: wheel => {
             gridView._byPointer()
-            wheel.accepted = !!gridView.swipeBack && gridView.swipeBack.takeWheel(wheel.pixelDelta, wheel.angleDelta)
+            wheel.accepted = !!gridView.pageSwipe && gridView.pageSwipe.takeWheel(wheel.pixelDelta, wheel.angleDelta)
         }
     }
 
@@ -190,9 +191,9 @@ GridView {
     // (#201). Both expose the AbstractGroupedModel row API, so the delegate and
     // selection treat them identically; only mutation differs (groupEditable).
     property var groupedModel: null
-    // The SwipeBack under this grid in a folder view, fed its sideways
-    // scrolls; null elsewhere.
-    property var swipeBack: null
+    // The PageSwipe under this grid, fed its sideways scrolls; null where
+    // there is none (the recents row's, the tests').
+    property var pageSwipe: null
     // Favourites grouping is editable (reorder, drag-to-folder, create folder);
     // the menu tree is read-only. Gates those mutations.
     property bool groupEditable: true

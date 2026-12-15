@@ -211,13 +211,24 @@ RowLayout {
         return true
     }
 
+    // The tab @p step (-1, +1) away from the current one, or "" at the
+    // end: Alt+arrow and a sideways swipe go there, and the swipe only
+    // moves where there is one. Where Favorites sits, whether there is an
+    // All tab and which categories show all come from orderedTabs.
+    function adjacentTab(step) {
+        const tabs = orderedTabs
+        const cur = tabs.indexOf(currentTab)
+        const next = cur < 0 ? (step > 0 ? 0 : tabs.length - 1) : cur + step
+        return next >= 0 && next < tabs.length && next !== cur ? tabs[next] : ""
+    }
+    readonly property string previousTab: adjacentTab(-1)
+    readonly property string nextTab: adjacentTab(1)
+
     // Step the selection one tab left (-1) or right (+1).
     function selectAdjacentCategory(step) {
-        var tabs = orderedTabs
-        var cur = tabs.indexOf(currentTab)
-        var next = cur < 0 ? (step > 0 ? 0 : tabs.length - 1) : cur + step
-        if (next >= 0 && next < tabs.length && next !== cur)
-            selectByName(tabs[next])
+        const tab = step < 0 ? previousTab : nextTab
+        if (tab !== "")
+            selectByName(tab)
     }
 
     // -- Category action helpers --

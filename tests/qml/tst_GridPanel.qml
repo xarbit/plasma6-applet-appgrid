@@ -583,6 +583,99 @@ TestCase {
         configStub.startTab = 0
     }
 
+    // A sideways swipe in the grid pages the tabs, as Alt+Left/Right do:
+    // across the Favorites tab too, wherever it sits (first with "Start
+    // with favorites", else last), and only where there is a tab that way
+    // (QA 2026-12-15). Touchpad swipes: sideways scrolls over the grid.
+    function pageSwipe(p, step) {
+        const pane = p.shownSwipe
+        verify(pane, "a grid that pages")
+        // Back is left to right: a scroll with a positive x.
+        let moved = 0
+        for (let i = 0; i < 10; ++i) {
+            mouseWheel(pane, pane.width / 2, pane.height / 2, -step * 40, 0)
+            moved = Math.max(moved, Math.abs(pane.offset))
+            wait(10)
+        }
+        wait(700)
+        // How far the grid followed.
+        return moved
+    }
+    function tabOf(p) {
+        return findChild(p, "categoryBar").currentTab
+    }
+    function test_aSwipeInTheGridPagesTheTabs_data() {
+        return [
+            { tag: "favorites first", favoritesFirst: true },
+            { tag: "favorites last", favoritesFirst: false },
+        ]
+    }
+    function test_aSwipeInTheGridPagesTheTabs(data) {
+        testCase.withFavorites = true
+        configStub.showCategoryBar = true
+        configStub.startTab = data.favoritesFirst ? 1 : 0
+        appsModelStub.categoryList = ["Games", "Office"]
+        const win = Qt.createQmlObject("import QtQuick; Window { width: 600; height: 800; visible: true }", testCase)
+        const p = make()
+        p.parent = win.contentItem
+        p.resetState()
+        waitForRendering(p)
+        const bar = findChild(p, "categoryBar")
+        const tabs = bar.orderedTabs
+        compare(tabs.length, 4, JSON.stringify(tabs))
+        compare(tabOf(p), tabs[0], "starts at the first tab")
+        compare(pageSwipe(p, -1), 0, "nothing before the first: the grid stays")
+        compare(tabOf(p), tabs[0])
+        for (let i = 1; i < tabs.length; ++i) {
+            pageSwipe(p, 1)
+            compare(tabOf(p), tabs[i], "forward to tab " + i)
+            compare(p.isFavoritesActive, tabs[i] === bar.favoritesTab)
+        }
+        compare(pageSwipe(p, 1), 0, "nothing after the last: the grid stays")
+        compare(tabOf(p), tabs[tabs.length - 1])
+        pageSwipe(p, -1)
+        compare(tabOf(p), tabs[tabs.length - 2], "and back")
+        p.destroy()
+        win.destroy()
+        appsModelStub.categoryList = []
+        testCase.withFavorites = false
+        configStub.startTab = 0
+        configStub.showCategoryBar = false
+    }
+
+    // In the category folders the favourites and the categories are two
+    // views: a swipe from one to the other brings the other in sliding.
+    function test_aSwipeFromTheFavoritesSlidesTheFoldersIn() {
+        testCase.withFavorites = true
+        configStub.showCategoryBar = true
+        configStub.categoryView = 2
+        configStub.startTab = 1
+        appsModelStub.categoryList = ["Games", "Office"]
+        menuTreeStub.rootPaths = []
+        const win = Qt.createQmlObject("import QtQuick; Window { width: 600; height: 800; visible: true }", testCase)
+        const p = make()
+        p.parent = win.contentItem
+        p.resetState()
+        waitForRendering(p)
+        const favorites = p.shownSwipe
+        verify(p.isFavoritesActive)
+        for (let i = 0; i < 10; ++i) {
+            mouseWheel(favorites, favorites.width / 2, favorites.height / 2, -40, 0)
+            wait(10)
+        }
+        tryVerify(() => !p.isFavoritesActive, 2000, "paged to the categories")
+        verify(p.shownSwipe !== favorites, "the folder view shows")
+        verify(p.shownSwipe.offset > 0, "and comes in from the right: " + p.shownSwipe.offset)
+        tryCompare(p.shownSwipe, "offset", 0, 2000)
+        p.destroy()
+        win.destroy()
+        appsModelStub.categoryList = []
+        testCase.withFavorites = false
+        configStub.categoryView = 0
+        configStub.startTab = 0
+        configStub.showCategoryBar = false
+    }
+
     SignalSpy { id: emptyAreaSpy; signalName: "emptyAreaContextMenuRequested" }
 
     // QA 2026-12-14, QA10: a right click on empty space opens the folder

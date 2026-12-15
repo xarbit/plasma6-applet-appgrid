@@ -32,6 +32,12 @@ Item {
     // Drop folders with no app anywhere in their subtree ("hide empty categories").
     property bool hideEmpty: false
 
+    // A tab before / after the shown one: a sideways swipe at the top level
+    // pages there (pageRequested: -1 back, +1 forward). The panel knows the
+    // tabs; inside a folder the swipe goes back out instead.
+    property bool canPageBack: false
+    property bool canPageForward: false
+    signal pageRequested(int step)
     // Right-click on a folder → edit it in the menu editor (menuPath = kmenuedit
     // relPath, trailing slash stripped).
     signal folderContextRequested(string menuPath)
@@ -86,15 +92,21 @@ Item {
     }
 
     // Swipe or two-finger scroll left to right: up a folder level, the grid
-    // sliding along.
-    SwipeBack {
+    // sliding along; at the top level, to the tab before or after.
+    PageSwipe {
         id: folderSwipe
         anchors.fill: parent
-        active: nav.canGoBack
+        canGoBack: nav.canGoBack || root.canPageBack
+        canGoForward: !nav.canGoBack && root.canPageForward
         onBackRequested: {
+            if (!nav.canGoBack) {
+                root.pageRequested(-1)
+                return
+            }
             menuGrid._byPointer()
             nav.goBack()
         }
+        onForwardRequested: root.pageRequested(1)
     }
 
     ColumnLayout {
@@ -115,7 +127,7 @@ Item {
 
             model: root.menuModel
             groupedModel: root.menuModel
-            swipeBack: folderSwipe
+            pageSwipe: folderSwipe
             bottomMargin: folderHint.room
             // Taken along by a swipe back, fading and shrinking a little.
             transform: [
@@ -152,6 +164,7 @@ Item {
     SwipeBackHint {
         id: folderHint
         swipe: folderSwipe
+        folderOpen: nav.canGoBack
         launchState: root.host.launchState
     }
 }

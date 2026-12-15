@@ -2,10 +2,12 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Swipe back out of a folder: a finger or a touchpad moving left to right
-    takes the grid along and, past a fifth of the width or fast enough, goes
-    back; short of that it springs back. Up-and-down swipes still scroll the grid, and
-    nothing happens at the top level.
+    A sideways swipe between pages: a finger or a touchpad moving left to
+    right takes the grid along and, past a fifth of the width or fast
+    enough, goes back (out of a folder, to the tab before); right to left
+    goes forward (the tab after). Short of that it springs back, and where
+    there is nowhere to go the grid does not move. Up-and-down swipes still
+    scroll the grid.
 */
 
 import QtQuick
@@ -17,7 +19,7 @@ import "../../package/contents/ui/widgets"
 
 TestCase {
     id: testCase
-    name: "SwipeBack"
+    name: "PageSwipe"
     when: windowShown
 
     Window {
@@ -38,11 +40,13 @@ TestCase {
             property alias swipe: swipe
             property alias grid: grid
             property int backs: 0
-            SwipeBack {
+            property int forwards: 0
+            PageSwipe {
                 id: swipe
                 anchors.fill: parent
-                active: true
+                canGoBack: true
                 onBackRequested: scene.backs++
+                onForwardRequested: scene.forwards++
             }
             GridView {
                 id: grid
@@ -127,13 +131,61 @@ TestCase {
         compare(scene.backs, 0)
     }
 
-    function test_notAtTheTop() {
+    function test_nowhereToGoBack() {
         const scene = make()
-        scene.swipe.active = false
+        scene.swipe.canGoBack = false
         const seq = drag(scene, 50, 200, 300, 200, 10, 20)
         compare(scene.swipe.offset, 0)
         seq.release(0, scene, 300, 200).commit()
         wait(400)
+        compare(scene.backs, 0)
+    }
+
+    // At the top level, the tab after: right to left pages forward, and the
+    // new page comes in from the right (QA 2026-12-15).
+    function test_theOtherWayPagesForward() {
+        const scene = make()
+        scene.swipe.canGoBack = false
+        scene.swipe.canGoForward = true
+        const seq = drag(scene, 300, 200, 100, 200, 10, 20)
+        verify(scene.swipe.offset < -150, "follows leftward: " + scene.swipe.offset)
+        seq.release(0, scene, 100, 200).commit()
+        tryCompare(scene, "forwards", 1, 2000)
+        compare(scene.backs, 0)
+        verify(scene.swipe.offset >= 0, "comes in from the right: " + scene.swipe.offset)
+        tryCompare(scene.swipe, "offset", 0, 2000)
+        // Nothing the other way.
+        const back = drag(scene, 50, 200, 300, 200, 10, 20)
+        compare(scene.swipe.offset, 0)
+        back.release(0, scene, 300, 200).commit()
+        wait(400)
+        compare(scene.backs, 0)
+    }
+
+    // Both ways open: each goes its own.
+    function test_bothWays() {
+        const scene = make()
+        scene.swipe.canGoForward = true
+        let seq = drag(scene, 50, 200, 250, 200, 10, 20)
+        seq.release(0, scene, 250, 200).commit()
+        tryCompare(scene, "backs", 1, 2000)
+        tryCompare(scene.swipe, "offset", 0, 2000)
+        seq = drag(scene, 300, 200, 100, 200, 10, 20)
+        seq.release(0, scene, 100, 200).commit()
+        tryCompare(scene, "forwards", 1, 2000)
+        compare(scene.backs, 1)
+    }
+
+    // A touchpad's scroll the other way pages forward.
+    function test_aSidewaysScrollTheOtherWayPagesForward() {
+        const scene = make()
+        scene.swipe.canGoForward = true
+        for (let i = 0; i < 10; ++i) {
+            mouseWheel(scene, 200, 200, -40, 0)
+            wait(10)
+        }
+        verify(scene.swipe.offset < -150, "follows the scroll: " + scene.swipe.offset)
+        tryCompare(scene, "forwards", 1, 2000)
         compare(scene.backs, 0)
     }
 

@@ -465,7 +465,7 @@ Item {
     // (QA 2026-12-14, QA8: near an edge the swipe did nothing).
     // The host's window may reach past the panel (the daemon's frame
     // padding): it feeds the same swipe there (openFolderSwipe).
-    readonly property SwipeBack openFolderSwipe: favFolderOpen ? appGridPane.swipe
+    readonly property PageSwipe openFolderSwipe: favFolderOpen ? appGridPane.swipe
         : menuFolderCanGoBack ? menuFolderView.swipe : null
     SidewaysSwipeCatcher {
         anchors.fill: parent
@@ -625,6 +625,24 @@ Item {
     function navigateCategory(direction) {
         if (categoryBar.visible)
             categoryBar.selectAdjacentCategory(direction)
+    }
+
+    // A sideways swipe in a grid pages the tabs as Alt+Left/Right does,
+    // only where there is a tab that way (QA 2026-12-15). Inside the
+    // grid only: the catcher around it (openFolderSwipe) is for folders.
+    readonly property bool canPageBack: categoryBar.visible && categoryBar.previousTab !== ""
+    readonly property bool canPageForward: categoryBar.visible && categoryBar.nextTab !== ""
+    // The swipe of the grid shown now: favourites and the flat apps share
+    // one, the category folders have their own, the sections none.
+    readonly property PageSwipe shownSwipe: appGridPane.visible ? appGridPane.swipe
+        : menuFolderView.visible ? menuFolderView.swipe : null
+    function pageBySwipe(step) {
+        const before = shownSwipe
+        navigateCategory(step)
+        // Another view took over (the favourites and the category folders):
+        // its grid comes in as the swiped one would have.
+        if (shownSwipe && shownSwipe !== before)
+            shownSwipe.enterAfter(step < 0)
     }
 
     // Category bar keyboard navigation: Alt+letter mnemonics, Alt+Left/Right.
@@ -866,6 +884,9 @@ Item {
                 menuModel: panel.categoryFolders && panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
                 host: gridHost
                 hideEmpty: config.hideEmptyCategories
+                canPageBack: panel.canPageBack
+                canPageForward: panel.canPageForward
+                onPageRequested: step => panel.pageBySwipe(step)
                 onFolderContextRequested: function(menuPath) { menus.showForMenuFolder(menuPath) }
             }
 
@@ -878,6 +899,9 @@ Item {
                 host: gridHost
                 model: panel._searchApplied ? null : panel.gridModel
                 favoritesActive: panel.isFavoritesActive
+                canPageBack: panel.canPageBack
+                canPageForward: panel.canPageForward
+                onPageRequested: step => panel.pageBySwipe(step)
                 onFolderContextMenuRequested: folderId => menus.showForFolder(folderId)
                 onEmptyAreaContextMenuRequested: menus.showForEmptyArea()
             }

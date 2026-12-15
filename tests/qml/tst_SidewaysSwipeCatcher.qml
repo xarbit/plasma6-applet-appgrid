@@ -40,10 +40,10 @@ TestCase {
             id: panel
             implicitWidth: 352
             implicitHeight: 252
-            SwipeBack {
+            PageSwipe {
                 id: folderSwipe
                 anchors.fill: parent
-                active: true
+                canGoBack: true
                 onBackRequested: testCase.backs++
             }
         }
@@ -51,7 +51,7 @@ TestCase {
 
     function init() {
         backs = 0
-        folderSwipe.active = true
+        folderSwipe.canGoBack = true
         catcher.swipe = folderSwipe
         waitForRendering(win.contentItem)
     }

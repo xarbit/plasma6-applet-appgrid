@@ -146,6 +146,24 @@ TestCase {
         compare(favoritesSpy.count, 1)
     }
 
+    // A sideways swipe pages to the neighbouring tabs: there must be one
+    // that way, wherever Favorites sits (QA 2026-12-15).
+    function test_theNeighboursFollowWhereFavoritesSits() {
+        var bar = make()
+        for (const first of [false, true]) {
+            bar.favoritesFirst = first
+            const tabs = bar.orderedTabs
+            compare(tabs[first ? 0 : tabs.length - 1], bar.favoritesTab)
+            bar.favoritesActive = true
+            compare(bar.currentTab, bar.favoritesTab)
+            compare(first ? bar.previousTab : bar.nextTab, "", "Favorites at the " + (first ? "start" : "end"))
+            compare(first ? bar.nextTab : bar.previousTab, tabs[first ? 1 : tabs.length - 2])
+            bar.favoritesActive = false
+            bar.selectedCategory = tabs[first ? tabs.length - 1 : 1]
+            compare(first ? bar.nextTab : bar.previousTab, first ? "" : bar.allTab, "the other end")
+        }
+    }
+
     function test_steppingVisitsEveryTab() {
         var bar = make()
         bar.selectedCategory = ""

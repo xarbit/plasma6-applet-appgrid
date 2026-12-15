@@ -3,9 +3,10 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     In an open folder, until the user has gone back by a swipe once: how to
-    go back without the back button - swipe toward the start edge, or Esc
-    (QA 2026-12-15, QA14). A swipe back, or the close button, puts it away
-    for good, in every launcher (LaunchStateStore.swipeBackLearned).
+    go back without the back button - swipe right (left in a right-to-left
+    layout), or Esc (QA 2026-12-15, QA14). A swipe back out of the folder,
+    or the close button, puts it away for good, in every launcher
+    (LaunchStateStore.swipeBackLearned); paging between tabs does not.
 
     Placed over the bottom of the folder's grid; the grid keeps room below
     its last row for it (bottomMargin: the hint's room).
@@ -17,8 +18,10 @@ import org.kde.kirigami as Kirigami
 Kirigami.InlineMessage {
     id: hint
 
-    // The folder's SwipeBack: shown while it has a level to go back to.
-    required property SwipeBack swipe
+    // The folder's PageSwipe, for its direction and its going back.
+    required property PageSwipe swipe
+    // A folder is open: there is a level to go back to.
+    required property bool folderOpen
     // The controller's LaunchStateStore.
     required property var launchState
     // What the grid keeps free below its last row.
@@ -51,7 +54,7 @@ Kirigami.InlineMessage {
         text: hint.text
     }
 
-    visible: swipe.active && !!launchState && !launchState.swipeBackLearned
+    visible: folderOpen && !!launchState && !launchState.swipeBackLearned
     type: Kirigami.MessageType.Information
     // ponytail: one icon, pointing right; a right-to-left layout gets the
     // right words but the same arrow - add a mirrored -rtl icon if asked.
@@ -63,14 +66,15 @@ Kirigami.InlineMessage {
     onVisibleChanged: {
         // The close button only hides it: put it away for good. Not when
         // what holds it is hidden (another tab): visible follows that too.
-        if (!visible && parent && parent.visible && swipe.active && launchState && !launchState.swipeBackLearned)
+        if (!visible && parent && parent.visible && folderOpen && launchState && !launchState.swipeBackLearned)
             launchState.learnSwipeBack()
     }
 
     Connections {
         target: hint.swipe
+        // Out of a folder: learned. Paging between tabs is no folder's.
         function onBackRequested() {
-            if (hint.launchState)
+            if (hint.folderOpen && hint.launchState)
                 hint.launchState.learnSwipeBack()
         }
     }

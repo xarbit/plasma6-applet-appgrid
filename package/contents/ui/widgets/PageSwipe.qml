@@ -2,12 +2,15 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Swipe back out of a folder: a finger on the touchscreen, or two on the
-    touchpad (a sideways scroll), moving toward the reading direction's
-    start edge - left to right, right to left in a right-to-left language -
-    takes the content along (bind it: `transform: Translate { x: swipe.offset }`)
-    and, let go past commitFraction of the width (a fifth) or with a flick,
-    slides it out and goes back a level; short of that it springs back.
+    A sideways swipe between pages: a finger on the touchscreen, or two on
+    the touchpad (a sideways scroll). Toward the reading direction's end
+    edge - left to right, right to left in a right-to-left language - goes
+    back (out of a folder, or to the tab before); the other way forward (the
+    tab after). Either way only where there is somewhere to go (canGoBack,
+    canGoForward): the content follows (bind it: `transform: Translate { x:
+    swipe.offset }`) and, let go past commitFraction of the width (a fifth)
+    or with a flick, slides out and the page changes; short of that, or
+    with nowhere to go, it springs back.
 
     Placed under the content, over the same area: the grid scrolls up and
     down and keeps its vertical swipes and taps; only a sideways movement
@@ -24,14 +27,17 @@ import "../js/constants.js" as Const
 Item {
     id: swipe
 
-    // There is a level to go back to.
-    property bool active: false
+    // There is a page to go back to (a folder level, the tab before), or
+    // forward to (the tab after).
+    property bool canGoBack: false
+    property bool canGoForward: false
+    readonly property bool active: canGoBack || canGoForward
     // A right-to-left layout: "back" is the other way.
     // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
     property bool mirrored: Qt.application.layoutDirection === Qt.RightToLeft // qmllint disable missing-property
 
-    // How far the content has followed, in pixels, toward "back" - or,
-    // after going back, from where the level above comes in.
+    // How far the content has followed, in pixels, positive toward "back" -
+    // or, after the page changed, from where the new one comes in.
     readonly property real offset: _offset
     // The same as a share of the width, 0..1: for the content's fade and
     // shrink, so the swipe reads as the page being taken away.
@@ -43,6 +49,7 @@ Item {
     property real flickVelocity: 600
 
     signal backRequested()
+    signal forwardRequested()
 
     property real _offset: 0
     readonly property int _dir: mirrored ? -1 : 1
@@ -50,22 +57,34 @@ Item {
     property real _wheelSum: 0
 
     // Follow @p dx (positive: toward "back" in a left-to-right layout), only
-    // that way, never past the width.
+    // a way there is a page, never past the width.
     function _follow(dx) {
         if (!active || _settle.running || _enter.running)
             return
-        _offset = _dir * Math.max(0, Math.min(width, dx * _dir))
+        const toBack = dx * _dir
+        _offset = _dir * Math.max(canGoForward ? -width : 0, Math.min(canGoBack ? width : 0, toBack))
     }
 
-    // The gesture ended: go back, or spring back.
+    // The gesture ended: change the page, or spring back.
     function _finish(velocity) {
         if (_offset === 0)
             return
+        // +1: toward back, -1: toward forward.
+        const way = _offset * _dir > 0 ? 1 : -1
         const far = Math.abs(_offset) > width * commitFraction
-        const fast = velocity * _dir > flickVelocity
-        _settle.to = far || fast ? _dir * width : 0
+        const fast = velocity * _dir * way > flickVelocity
         _settle.commit = far || fast
+        _settle.to = _settle.commit ? way * _dir * width : 0
         _settle.restart()
+    }
+
+    // The new page comes in from the side the gesture came from, the way
+    // the one left went out: @p back true after going back. The panel
+    // calls it on a page that another view shows.
+    function enterAfter(back) {
+        _settle.stop()
+        _offset = (back ? -1 : 1) * _dir * width * 0.3
+        _enter.restart()
     }
 
     NumberAnimation {
@@ -77,11 +96,12 @@ Item {
         easing.type: Easing.OutCubic
         onFinished: {
             if (commit) {
-                swipe.backRequested()
-                // The level above comes in from the start edge, the way the
-                // one left went out.
-                swipe._offset = -swipe._dir * swipe.width * 0.3
-                _enter.restart()
+                const back = swipe._offset * swipe._dir > 0
+                if (back)
+                    swipe.backRequested()
+                else
+                    swipe.forwardRequested()
+                swipe.enterAfter(back)
             }
         }
     }

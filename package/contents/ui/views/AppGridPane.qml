@@ -40,6 +40,12 @@ ColumnLayout {
         nav.goBack()
     }
 
+    // A tab before / after the shown one: a sideways swipe at the top level
+    // pages there (pageRequested: -1 back, +1 forward). The panel knows the
+    // tabs; inside a folder the swipe goes back out instead.
+    property bool canPageBack: false
+    property bool canPageForward: false
+    signal pageRequested(int step)
     signal folderContextMenuRequested(string folderId)
     signal emptyAreaContextMenuRequested()
 
@@ -82,15 +88,21 @@ ColumnLayout {
         Layout.fillHeight: true
 
         // Swipe or two-finger scroll left to right: out of the folder, the
-        // grid sliding along.
-        SwipeBack {
+        // grid sliding along; at the top level, to the tab before or after.
+        PageSwipe {
             id: folderSwipe
             anchors.fill: parent
-            active: pane.folderOpen
+            canGoBack: pane.folderOpen || pane.canPageBack
+            canGoForward: !pane.folderOpen && pane.canPageForward
             onBackRequested: {
+                if (!pane.folderOpen) {
+                    pane.pageRequested(-1)
+                    return
+                }
                 appGrid._byPointer()
                 nav.goBack()
             }
+            onForwardRequested: pane.pageRequested(1)
         }
 
         // Favourites come from KActivities, which may still be starting on a
@@ -111,7 +123,7 @@ ColumnLayout {
             model: pane.model
             // Editable here (unlike the read-only menu tree).
             groupedModel: pane.favoritesGroupedModel
-            swipeBack: folderSwipe
+            pageSwipe: folderSwipe
             bottomMargin: folderHint.room
             // Taken along by a swipe back, fading and shrinking a little.
             transform: [
@@ -147,6 +159,7 @@ ColumnLayout {
         SwipeBackHint {
             id: folderHint
             swipe: folderSwipe
+            folderOpen: pane.folderOpen
             launchState: pane.host.launchState
         }
 

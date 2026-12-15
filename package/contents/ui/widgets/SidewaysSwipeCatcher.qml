@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Takes a sideways touchpad scroll where nothing else does and hands it to
-    the open folder's swipe back (SwipeBack.takeWheel). Up-and-down scrolls
+    the open folder's swipe back (PageSwipe.takeWheel). Up-and-down scrolls
     pass by. Put it over the area to cover, under the content: the panel has
     one, and the daemon's window one more over its frame's padding, where
     the panel ends - a swipe near the window's edge did nothing there (QA
@@ -16,7 +16,7 @@ Item {
     id: catcher
 
     // The swipe to feed (null: no folder open, nothing taken).
-    property SwipeBack swipe: null
+    property PageSwipe swipe: null
 
     // A MouseArea that takes no button, for its wheel: a WheelHandler let a
     // touchpad's scroll - pixel deltas in phases, a begin without a delta -

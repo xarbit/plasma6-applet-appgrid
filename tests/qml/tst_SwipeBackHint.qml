@@ -50,13 +50,14 @@ TestCase {
             property alias swipe: folderSwipe
             property alias hint: hint
             required property var store
-            SwipeBack {
+            PageSwipe {
                 id: folderSwipe
                 anchors.fill: parent
             }
             SwipeBackHint {
                 id: hint
                 swipe: folderSwipe
+                folderOpen: folderSwipe.canGoBack
                 launchState: store
             }
         }
@@ -82,7 +83,7 @@ TestCase {
     function test_shownInAFolderOnly() {
         const s = makeScene(false)
         verify(!s.hint.visible, "not at the top level")
-        s.swipe.active = true
+        s.swipe.canGoBack = true
         verify(s.hint.visible, "in a folder")
         verify(s.hint.text.indexOf("Esc") >= 0, s.hint.text)
         verify(s.hint.room > 0, "the grid keeps room for it")
@@ -92,7 +93,7 @@ TestCase {
         metrics.text = s.hint.text
         verify(s.hint.width > metrics.advanceWidth, s.hint.width + " for a text of " + metrics.advanceWidth)
         verify(s.hint.background && s.hint.background.border.width > 0, "framed")
-        s.swipe.active = false
+        s.swipe.canGoBack = false
         verify(!s.hint.visible)
         compare(s.store.learnCalls, 0, "leaving the folder is no learning")
         compare(s.hint.room, 0)
@@ -100,21 +101,30 @@ TestCase {
 
     function test_learnedIsNotShown() {
         const s = makeScene(true)
-        s.swipe.active = true
+        s.swipe.canGoBack = true
         verify(!s.hint.visible)
     }
 
     function test_aSwipeBackLearnsIt() {
         const s = makeScene(false)
-        s.swipe.active = true
+        s.swipe.canGoBack = true
         s.swipe.backRequested()
         verify(s.store.swipeBackLearned)
         verify(!s.hint.visible)
     }
 
+    // Paging back to the tab before is no folder's: nothing learned.
+    function test_pagingTabsDoesNotLearnIt() {
+        const s = makeScene(false)
+        s.hint.folderOpen = false
+        s.swipe.canGoBack = true
+        s.swipe.backRequested()
+        compare(s.store.learnCalls, 0)
+    }
+
     function test_theCloseButtonLearnsIt() {
         const s = makeScene(false)
-        s.swipe.active = true
+        s.swipe.canGoBack = true
         waitForRendering(s.hint)
         const close = findCloseButton(s.hint)
         verify(close, "the close button")
@@ -128,7 +138,7 @@ TestCase {
     // the hint is not closed: still to learn.
     function test_hiddenWithItsParentIsNotLearned() {
         const s = makeScene(false)
-        s.swipe.active = true
+        s.swipe.canGoBack = true
         verify(s.hint.visible)
         s.scene.visible = false
         compare(s.store.learnCalls, 0)
@@ -139,7 +149,7 @@ TestCase {
     function test_aRightToLeftLayoutSaysLeft() {
         const s = makeScene(false)
         s.swipe.mirrored = true
-        s.swipe.active = true
+        s.swipe.canGoBack = true
         verify(s.hint.text.indexOf("left") >= 0, s.hint.text)
     }
 }
