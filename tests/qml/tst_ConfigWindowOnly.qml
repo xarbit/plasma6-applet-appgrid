@@ -25,7 +25,6 @@ TestCase {
         property int startTab: 0
         property string startCategory: ""
         property bool showCategoryBar: true
-        property bool useSystemCategories: false
         property bool categoryFoldersEnabled: false
         property bool hideEmptyCategories: true
         property bool openCategoryOnHover: false
@@ -64,7 +63,7 @@ TestCase {
         ConfigGeneralContent {
             configuration: configStub
             showWidgetSettings: false
-            categoriesFor: systemMode => []
+            categoryList: () => []
         }
     }
     Component {

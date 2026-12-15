@@ -41,7 +41,6 @@ class AppFilterModel : public FilterProxyModel
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY searchTextChanged)
     Q_PROPERTY(int sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
     Q_PROPERTY(bool sortFavoritesAlphabetically READ sortFavoritesAlphabetically WRITE setSortFavoritesAlphabetically NOTIFY sortFavoritesAlphabeticallyChanged)
-    Q_PROPERTY(bool useSystemCategories READ useSystemCategories WRITE setUseSystemCategories NOTIFY useSystemCategoriesChanged)
     // Opt-in: surface hidden apps in search results so a deliberately
     // hidden tool can still be found by name. Default false — hidden
     // means hidden, including from search; on → search bypasses the
@@ -114,9 +113,6 @@ public:
     [[nodiscard]] bool showFavoritesOnly() const;
     void setShowFavoritesOnly(bool enabled);
 
-    [[nodiscard]] bool useSystemCategories() const;
-    void setUseSystemCategories(bool enabled);
-
     // A launch happened (LaunchService::appLaunched): prepend to recents
     // (capped) and bump the launch count.
     void recordRecentLaunch(const QString &storageId);
@@ -177,7 +173,6 @@ Q_SIGNALS:
     void searchShowsHiddenChanged();
     void showFavoritesOnlyChanged();
     void sortFavoritesAlphabeticallyChanged();
-    void useSystemCategoriesChanged();
     void categoriesChanged();
 
 protected:
@@ -188,10 +183,8 @@ private:
     // Emit categoriesChanged when a source reload changed the category list:
     // the category bar rebuilds its tabs only on that signal.
     void announceCategoriesIfChanged();
-    // The list the bar was last told about, and whether
-    // setUseSystemCategories() is announcing a change itself.
+    // The list the bar was last told about.
     QStringList m_announcedCategories;
-    bool m_switchingCategoryMode = false;
 
     // Store @p text and its folded forms, and drop the cached relevance.
     void applySearchText(const QString &text);

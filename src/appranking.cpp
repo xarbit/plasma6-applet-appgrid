@@ -195,7 +195,7 @@ bool AppRanking::lessThan(const QModelIndex &left, const QModelIndex &right, con
             return cmp < 0;
         }
         // Within a category, the menu editor's order where the menu gives one
-        // (system mode, #223). An app in two menu categories keeps its first
+        // (#223). An app in two menu categories keeps its first
         // place in both - a known approximation; per-category positions if
         // that ever shows.
         if (l.menuPosition >= 0 && r.menuPosition >= 0 && l.menuPosition != r.menuPosition) {

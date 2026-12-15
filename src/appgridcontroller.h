@@ -120,12 +120,9 @@ public:
      *  when @p enabled is true (#210). */
     void setSearchDescribesByGenericName(bool enabled);
 
-    /** The categories the launcher shows with the KDE menu's (@p systemMode)
-     *  or its own, in their order, each as {name, icon} - for the settings'
-     *  start tab (#222), which follows the mode chosen there before it is
-     *  applied. The model's where the mode is the current one; else a walk of
-     *  the menu. */
-    [[nodiscard]] Q_INVOKABLE QVariantList categoriesFor(bool systemMode) const;
+    /** The categories the launcher shows, in the menu's order, each as
+     *  {name, icon, key} - for the settings' start tab (#222). */
+    [[nodiscard]] Q_INVOKABLE QVariantList categoryList() const;
 
     /** Opt-in per-activity scoping (favorites menus + folders). Off (default)
      *  feeds the store an empty activity so folders stay global. */
@@ -148,11 +145,6 @@ private:
     MenuTreeModel m_menuTreeModel;
     // Built on first menuTreeModel() read (folders feature in use), not at startup.
     mutable bool m_menuTreeBuilt = false;
-    // categoriesFor() of the mode not in use, walked once until the installed
-    // apps or the menu change: the settings asked again on every toggle, a
-    // whole menu walk each time (review 2026-12-14 second round, A1-DS).
-    mutable QVariantList m_otherModeCategories;
-    mutable int m_otherModeCategoriesMode = -1;
     // The activity the store scopes the folders to (none unless per-activity
     // favourites are on); the store itself stays KConfig-only.
     ActivityScope m_activityScope;

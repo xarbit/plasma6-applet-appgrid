@@ -21,7 +21,6 @@ TestCase {
 
     QtObject {
         id: appsStub
-        property bool useSystemCategories: false
         signal categoriesChanged()
         signal hiddenAppsChanged()
         function categories() { return ["All", "Favorites", "Games"] }
@@ -113,7 +112,6 @@ TestCase {
 
     QtObject {
         id: manyStub
-        property bool useSystemCategories: false
         signal categoriesChanged()
         signal hiddenAppsChanged()
         function categories() { const out = []; for (let i = 0; i < 12; ++i) out.push("Cat" + i); return out }
@@ -188,7 +186,6 @@ TestCase {
     // only fires when the category source changes, #200).
     QtObject {
         id: emptyAwareStub
-        property bool useSystemCategories: false
         signal categoriesChanged()
         signal hiddenAppsChanged()
         function categories() { return ["Games", "Office"] }

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-15 09:57+0100\n"
+"POT-Creation-Date: 2026-12-15 11:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -282,67 +282,63 @@ msgid "Leave favorites out of recently used"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:296
-msgid "Use system categories (supports KDE Menu Editor)"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:303
 msgid "Group categories into folders"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:311
+#: package/contents/ui/config/ConfigGeneralContent.qml:303
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:318
+#: package/contents/ui/config/ConfigGeneralContent.qml:310
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:327
+#: package/contents/ui/config/ConfigGeneralContent.qml:319
 msgid "Open on:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:330
+#: package/contents/ui/config/ConfigGeneralContent.qml:322
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Active screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:331
+#: package/contents/ui/config/ConfigGeneralContent.qml:323
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Screen with the panel"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:332
+#: package/contents/ui/config/ConfigGeneralContent.qml:324
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Primary screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:347
+#: package/contents/ui/config/ConfigGeneralContent.qml:339
 msgid "Vertical position:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:362
+#: package/contents/ui/config/ConfigGeneralContent.qml:354
 msgid ""
 "The screen and the position apply to the launcher window; the Panel widget's "
 "popup opens at its panel."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:373
+#: package/contents/ui/config/ConfigGeneralContent.qml:365
 msgid "Terminal shell:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:384
+#: package/contents/ui/config/ConfigGeneralContent.qml:376
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:402
+#: package/contents/ui/config/ConfigGeneralContent.qml:394
 msgid "Updates:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:403
+#: package/contents/ui/config/ConfigGeneralContent.qml:395
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:406
+#: package/contents/ui/config/ConfigGeneralContent.qml:398
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
@@ -709,13 +705,13 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:203
-#: package/contents/ui/views/SearchResultsList.qml:555
+#: package/contents/ui/views/SearchResultsList.qml:470
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
 #: package/contents/ui/js/menuentries.js:203
-#: package/contents/ui/views/SearchResultsList.qml:556
+#: package/contents/ui/views/SearchResultsList.qml:471
 msgid "Add to Favorites"
 msgstr ""
 
@@ -1002,31 +998,31 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:33
+#: package/contents/ui/views/SearchResultsList.qml:34
 msgid "Search results"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:357
+#: package/contents/ui/views/SearchResultsList.qml:272
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:373
+#: package/contents/ui/views/SearchResultsList.qml:288
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:397
+#: package/contents/ui/views/SearchResultsList.qml:312
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:400
+#: package/contents/ui/views/SearchResultsList.qml:315
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:579
+#: package/contents/ui/views/SearchResultsList.qml:494
 msgid "More options"
 msgstr ""
 
@@ -1234,43 +1230,7 @@ msgctxt "@title:group"
 msgid "About"
 msgstr ""
 
-#: src/categorymapping.cpp:190
-msgid "Utilities"
-msgstr ""
-
-#: src/categorymapping.cpp:191
-msgid "Development"
-msgstr ""
-
-#: src/categorymapping.cpp:192
-msgid "Graphics"
-msgstr ""
-
-#: src/categorymapping.cpp:193
-msgid "Internet"
-msgstr ""
-
-#: src/categorymapping.cpp:194
-msgid "Multimedia"
-msgstr ""
-
-#: src/categorymapping.cpp:195
-msgid "Office"
-msgstr ""
-
-#: src/categorymapping.cpp:196
-msgid "Games"
-msgstr ""
-
-#: src/categorymapping.cpp:197
-msgid "Education"
-msgstr ""
-
-#: src/categorymapping.cpp:198
-msgid "System"
-msgstr ""
-
-#: src/categorymapping.cpp:199
+#: src/menuscanner.cpp:26
 msgid "Other"
 msgstr ""
 

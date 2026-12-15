@@ -43,7 +43,6 @@ TestCase {
         property bool searchDescribesByGenericName: false
         property string searchPlaceholder: ""
         property int sortMode: 0
-        property bool useSystemCategories: false
         property string filterCategory: ""
 
         // Emitted by the production model when the category set changes;
@@ -56,7 +55,7 @@ TestCase {
         property var categoryList: []
         function categories() { return categoryList }
         function nonEmptyCategories() { return categoryList }
-        // category -> its menu path, in system mode.
+        // category -> its menu path.
         property var menuPaths: ({})
         function categoryMenuPath(name) { return menuPaths[name] || "" }
         function categoryIcon(name) { return "" }
@@ -201,15 +200,14 @@ TestCase {
 
     function test_typedSlashListsTheRoot_data() {
         return [
-            { tag: "defaults", favorites: false, system: false, recents: false },
-            { tag: "favourites, system categories, recents", favorites: true, system: true, recents: true },
+            { tag: "defaults", favorites: false, recents: false },
+            { tag: "favourites, recents", favorites: true, recents: true },
         ]
     }
 
     // A typed "/" (a key event through the field, not an assignment).
     function test_typedSlashListsTheRoot(data) {
         configStub.startTab = data.favorites ? 1 : 0
-        configStub.useSystemCategories = data.system
         configStub.showRecentApps = data.recents
         var p = make()
         p.parent = testCase.parent
@@ -231,7 +229,6 @@ TestCase {
         tryCompare(bar, "text", "/u")
         p.destroy()
         configStub.startTab = 0
-        configStub.useSystemCategories = false
         configStub.showRecentApps = false
     }
 
@@ -389,7 +386,6 @@ TestCase {
     // folder tree, on open and again after a close (#222).
     function test_startCategoryRootsTheFolderTree() {
         configStub.showCategoryBar = true
-        configStub.useSystemCategories = true
         configStub.categoryFoldersEnabled = true
         configStub.startTab = 2
         configStub.startCategory = "Games"
@@ -406,7 +402,6 @@ TestCase {
         appsModelStub.menuPaths = {}
         configStub.startCategory = ""
         configStub.categoryFoldersEnabled = false
-        configStub.useSystemCategories = false
         configStub.showCategoryBar = false
     }
 
@@ -414,7 +409,6 @@ TestCase {
     // selection first, before it climbs out (review 2026-12-13, F1-07).
     function test_menuFolderSelectionIsTheActiveOne() {
         configStub.showCategoryBar = true
-        configStub.useSystemCategories = true
         configStub.categoryFoldersEnabled = true
         configStub.startTab = 2
         configStub.startCategory = "Games"
@@ -432,7 +426,6 @@ TestCase {
         appsModelStub.menuPaths = {}
         configStub.startCategory = ""
         configStub.categoryFoldersEnabled = false
-        configStub.useSystemCategories = false
         configStub.showCategoryBar = false
     }
 

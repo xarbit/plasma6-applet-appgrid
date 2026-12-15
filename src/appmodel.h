@@ -30,8 +30,8 @@ struct AppEntry {
     // A favourite the XDG menu doesn't list (#224): served for the favourites
     // view only, never in the grid.
     bool outsideMenu = false;
-    // Where the menu lists the app, in system mode (#223): its first place in
-    // the walk, which follows the menu editor's order. -1 elsewhere.
+    // Where the menu lists the app (#223): its first place in the walk, which
+    // follows the menu editor's order. -1 for an app outside the menu.
     int menuPosition = -1;
 };
 
@@ -44,7 +44,6 @@ struct AppEntry {
 class AppModel : public QAbstractListModel
 {
     Q_OBJECT
-    Q_PROPERTY(bool useSystemCategories READ useSystemCategories WRITE setUseSystemCategories NOTIFY useSystemCategoriesChanged)
 
 public:
     // The app roles, one vocabulary for every model that shows apps
@@ -73,13 +72,11 @@ public:
     [[nodiscard]] Q_INVOKABLE QStringList categories() const;
     [[nodiscard]] Q_INVOKABLE QString categoryMenuPath(const QString &category) const;
     [[nodiscard]] Q_INVOKABLE QString categoryIcon(const QString &category) const;
-    /** A category's identity, the same in every language: the bucket token
-     *  ("Games") in AppGrid's own categories, the top-level menu folder in
-     *  KDE's menu. What a setting stores (review 2026-12-13, Z1-DS: the
+    /** A category's identity, the same in every language: its top-level menu
+     *  folder ("Games"). What a setting stores (review 2026-12-13, Z1-DS: the
      *  translated name lapsed with the language). Empty for an unknown one. */
     [[nodiscard]] Q_INVOKABLE QString categoryKey(const QString &category) const;
-    /** The category named now for @p key, empty when the current mode has
-     *  none. */
+    /** The category named now for @p key, empty when there is none. */
     [[nodiscard]] Q_INVOKABLE QString categoryForKey(const QString &key) const;
 
     /** Storage ids of every app the menu lists, in model order. The new-app
@@ -99,26 +96,19 @@ public:
         return m_occurrences;
     }
 
-    // Pure helpers — testable without constructing the model.
-    [[nodiscard]] static QStringList mapCategories(const QStringList &categories);
-
     /** What a category is besides its name: the key the start-category
      *  setting stores (not following the language), its icon (empty where a
-     *  menu folder carries none: categoryIcon() falls back) and, in system
-     *  mode, its top-level menu folder. */
+     *  menu folder carries none: categoryIcon() falls back) and its top-level
+     *  menu folder. */
     struct CategoryInfo {
         QString key;
         QString icon;
         QString menuPath;
     };
-    /** Every category of either mode, by its name (the shown caption): in
-     *  system mode the top-level folders of @p folders and the menu-root
-     *  apps' "Other", else the built-in buckets. Built in one place (review
-     *  2026-12-14 second round, R3-A: three tables, three loops). */
-    [[nodiscard]] static QHash<QString, CategoryInfo> categoryInfo(bool systemMode, const QList<MenuTree::RawFolder> &folders);
-
-    [[nodiscard]] bool useSystemCategories() const;
-    void setUseSystemCategories(bool enabled);
+    /** Every category by its name (the shown caption): the top-level folders
+     *  of @p folders and the menu-root apps' "Other". Built in one place
+     *  (review 2026-12-14 second round, R3-A: three tables, three loops). */
+    [[nodiscard]] static QHash<QString, CategoryInfo> categoryInfo(const QList<MenuTree::RawFolder> &folders);
 
     /** The favourite storage ids. A favourite the menu doesn't list (an app
      *  with no categories under a menu file without a catch-all, or one the
@@ -128,7 +118,6 @@ public:
     void setFavoriteApps(const QStringList &favorites);
 
 Q_SIGNALS:
-    void useSystemCategoriesChanged();
 
 private Q_SLOTS:
     void reload();
@@ -147,7 +136,6 @@ private:
     // these so the KServiceGroup walk runs once, not once per view.
     QList<MenuTree::RawFolder> m_menuFolders;
     QVector<AppEntry> m_occurrences;
-    bool m_useSystemCategories = false;
     // Set once the first load ran; setFavoriteApps() only reloads after that.
     bool m_loaded = false;
     QStringList m_favoriteApps;

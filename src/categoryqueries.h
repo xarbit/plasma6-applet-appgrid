@@ -27,7 +27,7 @@ namespace CategoryQueries
 void sortForDisplay(QStringList &categories);
 
 /** Order @p categories like @p order (the model's category list: the menu's
- *  order in system mode); any not in it follow, sortForDisplay'd. */
+ *  order); any not in it follow, sortForDisplay'd. */
 void orderLike(QStringList &categories, const QStringList &order);
 
 /** The app fields a row exposes to QML (name, iconName, desktopFile, storageId,
@@ -41,6 +41,6 @@ void orderLike(QStringList &categories, const QStringList &order);
 
 /** Group @p model's rows into [{category, apps:[appDataMap + proxyIndex]}],
  *  one section per category an app declares, in @p order (the model's
- *  category order; the menu's in system mode). */
+ *  category order; the menu's). */
 [[nodiscard]] QVariantList groupByCategory(const QAbstractItemModel *model, const QStringList &order = {});
 }

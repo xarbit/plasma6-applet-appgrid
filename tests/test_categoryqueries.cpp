@@ -123,7 +123,7 @@ void TestCategoryQueries::displayOrderFollowsTheLocale()
     QLocale::setDefault(QLocale::c());
 }
 
-// The model's order first (the menu's in system mode), the rest after it.
+// The model's order first (the menu's), the rest after it.
 void TestCategoryQueries::orderLikeFollowsTheModelOrder()
 {
     QStringList categories{QStringLiteral("Alpha"), QStringLiteral("Extra"), QStringLiteral("Zeta"), QStringLiteral("Office")};

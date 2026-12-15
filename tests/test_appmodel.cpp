@@ -53,7 +53,6 @@ private Q_SLOTS:
     /// ...and the filter model shows it among the favourites only.
     void favouriteOutsideTheMenuShowsOnlyInFavourites();
     void reorderingFavouritesDoesNotReload();
-    void categoryKeysFollowTheMode();
     /// A file favourite is not an app: it is never read as a desktop entry
     /// (KService parsed a favourite PDF as one on every favourites change).
     void fileFavouriteIsNotReadAsADesktopEntry();
@@ -209,20 +208,6 @@ void AppModelTest::reorderingFavouritesDoesNotReload()
     QCOMPARE(resets.count(), 0);
     model.setFavoriteApps({kCategorisedId});
     QCOMPARE(resets.count(), 1);
-}
-
-// The category keys are built with each load, not per call (review
-// 2026-12-14 second round, A7-MI): they follow a mode switch. AppGrid's own
-// categories key by their bucket; the system menu's (none here) by folder.
-void AppModelTest::categoryKeysFollowTheMode()
-{
-    AppModel model;
-    QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
-    QCOMPARE(model.categoryKey(QStringLiteral("Games")), QStringLiteral("Games"));
-    model.setUseSystemCategories(true);
-    QVERIFY(model.categoryKey(QStringLiteral("Games")).isEmpty());
-    model.setUseSystemCategories(false);
-    QCOMPARE(model.categoryKey(QStringLiteral("Games")), QStringLiteral("Games"));
 }
 
 // Custom main because QTEST_MAIN selects QApplication when QtWidgets is

@@ -410,7 +410,7 @@ Kirigami.ApplicationWindow {
                                 formFactor: win.appGridController.plasmoidClient.targetWidgetFormFactor
                                 location: 0
                                 availableShells: win.appGridController.systemActions.availableShells()
-                                categoriesFor: systemMode => win.appGridController.categoriesFor(systemMode)
+                                categoryList: () => win.appGridController.categoryList()
                                 isUniversalBuild: win.appGridController.isUniversalBuild
                                 defaultIcon: "dev.xarbit.appgrid"
                                 launcherWindowSettings: !win.openedFromPanel

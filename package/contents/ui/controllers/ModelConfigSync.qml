@@ -2,7 +2,7 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Pushes the persisted sort and category settings into the AppFilterModel
+    Pushes the persisted sort settings into the AppFilterModel
     when the panel opens and resets (GridPanel.syncModelFromConfig()). The
     search toggles the controller follows itself (AppGridController::setConfig);
     the recents cap reaches its row directly (GridHost).
@@ -32,7 +32,6 @@ QtObject {
         if (!appsModel || !cfg)
             return
         appsModel.sortMode = cfg.sortMode
-        appsModel.useSystemCategories = cfg.useSystemCategories
         appsModel.sortFavoritesAlphabetically = cfg.sortFavoritesAlphabetically
     }
 }

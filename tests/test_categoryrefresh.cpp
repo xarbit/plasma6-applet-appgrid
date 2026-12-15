@@ -44,8 +44,8 @@ private:
 private Q_SLOTS:
     void initTestCase()
     {
-        // Only this test's apps: no system data dirs, a menu that takes every
-        // app, all before anything opens KSycoca.
+        // Only this test's apps: no system data dirs, a menu with two groups,
+        // all before anything opens KSycoca.
         QStandardPaths::setTestModeEnabled(true);
         qputenv("XDG_DATA_DIRS", m_dataDirs.path().toUtf8());
         qputenv("XDG_MENU_PREFIX", "appgrid-category-test-");
@@ -57,7 +57,11 @@ private Q_SLOTS:
             "<!DOCTYPE Menu PUBLIC \"-//freedesktop//DTD Menu 1.0//EN\" "
             "\"http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd\">\n"
             "<Menu><Name>Applications</Name><DefaultAppDirs/><DefaultDirectoryDirs/>"
-            "<Include><All/></Include></Menu>\n");
+            // The categories are the menu's groups (an empty one is not
+            // shown): Games has no app until the test installs one.
+            "<Menu><Name>Utilities</Name><Include><Category>Utility</Category></Include></Menu>"
+            "<Menu><Name>Games</Name><Include><Category>Game</Category></Include></Menu>"
+            "</Menu>\n");
         menu.close();
         m_applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
         QVERIFY(QDir().mkpath(m_applications));

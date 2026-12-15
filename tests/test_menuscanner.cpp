@@ -39,19 +39,28 @@ private Q_SLOTS:
     {
         const auto service = serviceFrom(QStringLiteral("dbus-only.desktop"), "DBusActivatable=true\n");
         QVERIFY(service && service->exec().isEmpty());
-        QVERIFY(MenuScanner::entryFor(service, false, QString(), QString()).has_value());
+        QVERIFY(MenuScanner::entryFor(service, QString(), QString()).has_value());
     }
 
     void noExecAndNotActivatableIsNotListed()
     {
         const auto service = serviceFrom(QStringLiteral("no-exec.desktop"), QByteArray());
-        QVERIFY(!MenuScanner::entryFor(service, false, QString(), QString()).has_value());
+        QVERIFY(!MenuScanner::entryFor(service, QString(), QString()).has_value());
+    }
+
+    // An app's category is its top-level group; at the menu's root, "Other"
+    // (translated) - the KDE menu's categories are the only ones.
+    void theCategoryIsTheTopLevelGroup()
+    {
+        const auto service = serviceFrom(QStringLiteral("grouped.desktop"), "Exec=true\n");
+        QCOMPARE(MenuScanner::entryFor(service, QStringLiteral("Spiele"), QStringLiteral("Games/"))->categories, QStringList{QStringLiteral("Spiele")});
+        QCOMPARE(MenuScanner::entryFor(service, QString(), QString())->categories, QStringList{MenuScanner::rootCategoryLabel()});
     }
 
     void plainAppIsListedAndNoDisplayIsNot()
     {
-        QVERIFY(MenuScanner::entryFor(serviceFrom(QStringLiteral("plain.desktop"), "Exec=true\n"), false, QString(), QString()).has_value());
-        QVERIFY(!MenuScanner::entryFor(serviceFrom(QStringLiteral("hidden.desktop"), "Exec=true\nNoDisplay=true\n"), false, QString(), QString()).has_value());
+        QVERIFY(MenuScanner::entryFor(serviceFrom(QStringLiteral("plain.desktop"), "Exec=true\n"), QString(), QString()).has_value());
+        QVERIFY(!MenuScanner::entryFor(serviceFrom(QStringLiteral("hidden.desktop"), "Exec=true\nNoDisplay=true\n"), QString(), QString()).has_value());
     }
 };
 

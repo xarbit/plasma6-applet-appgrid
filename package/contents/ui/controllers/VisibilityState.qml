@@ -24,7 +24,7 @@ QtObject {
     property bool isPrefixMode: false
     property bool isFavoritesActive: false
     property bool isSortByCategory: false
-    // System categories + the folders toggle: a category is shown as the kmenuedit
+    // The folders toggle: a category is shown as the kmenuedit
     // folder tree instead of flat sections / a flat filtered grid (issue #201).
     property bool categoryFolders: false
     // A specific category tab is selected (not All / favourites).

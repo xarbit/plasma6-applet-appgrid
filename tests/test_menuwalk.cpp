@@ -96,7 +96,7 @@ private Q_SLOTS:
 
     void foldersForEveryLevel()
     {
-        const auto scan = MenuScanner::scan(true);
+        const auto scan = MenuScanner::scan();
         QStringList paths;
         for (const auto &folder : scan.folders) {
             paths << folder.relPath;
@@ -107,7 +107,7 @@ private Q_SLOTS:
 
     void appsSitInTheFolderTheyAreReachedThrough()
     {
-        const auto scan = MenuScanner::scan(true);
+        const auto scan = MenuScanner::scan();
         QVERIFY(find(scan, QStringLiteral("appgrid-menuwalk-writer.desktop"), QStringLiteral("Office/Writing/")));
         QVERIFY(find(scan, QStringLiteral("appgrid-menuwalk-sheet.desktop"), QStringLiteral("Office/")));
         QVERIFY(find(scan, QStringLiteral("appgrid-menuwalk-tool.desktop"), QString()));
@@ -115,18 +115,18 @@ private Q_SLOTS:
 
     void nestedAppsInheritTheTopLevelCaption()
     {
-        // System mode: the first-level group is the category, at any depth.
-        const auto scan = MenuScanner::scan(true);
+        // The first-level group is the category, at any depth.
+        const auto scan = MenuScanner::scan();
         const AppEntry *writer = find(scan, QStringLiteral("appgrid-menuwalk-writer.desktop"), QStringLiteral("Office/Writing/"));
         QVERIFY(writer);
         QCOMPARE(writer->categories, QStringList{QStringLiteral("Office")});
     }
 
-    // System mode follows the menu as authored (its <Layout>), not the
+    // The walk follows the menu as authored (its <Layout>), not the
     // alphabet: the folders and the category list (#223).
-    void systemModeKeepsTheMenuOrder()
+    void keepsTheMenuOrder()
     {
-        const auto scan = MenuScanner::scan(true);
+        const auto scan = MenuScanner::scan();
         QStringList topLevel;
         for (const auto &folder : scan.folders) {
             if (folder.relPath.count(QLatin1Char('/')) == 1) {
@@ -134,7 +134,7 @@ private Q_SLOTS:
             }
         }
         QCOMPARE(topLevel, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")}));
-        const auto assembled = AppModelAssembly::assemble(scan.occurrences, true);
+        const auto assembled = AppModelAssembly::assemble(scan.occurrences);
         QCOMPARE(assembled.categories.mid(0, 3), (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")}));
     }
 
@@ -142,7 +142,7 @@ private Q_SLOTS:
     // the name shown - not by GenericName (#223).
     void appsKeepTheMenuOrder()
     {
-        const auto scan = MenuScanner::scan(true);
+        const auto scan = MenuScanner::scan();
         QStringList order;
         for (const auto &entry : scan.occurrences) {
             order << entry.storageId;
@@ -152,7 +152,7 @@ private Q_SLOTS:
         };
         QVERIFY2(before("appgrid-menuwalk-game.desktop", "appgrid-menuwalk-arcade.desktop"), qPrintable(order.join(u',')));
         QVERIFY2(before("appgrid-menuwalk-learn.desktop", "appgrid-menuwalk-quiz.desktop"), qPrintable(order.join(u',')));
-        const auto assembled = AppModelAssembly::assemble(scan.occurrences, true);
+        const auto assembled = AppModelAssembly::assemble(scan.occurrences);
         int game = -1;
         int arcade = -1;
         for (const auto &app : assembled.apps) {
@@ -167,7 +167,7 @@ private Q_SLOTS:
 
     void aUrlIconIsDropped()
     {
-        const auto scan = MenuScanner::scan(true);
+        const auto scan = MenuScanner::scan();
         const AppEntry *app = find(scan, QStringLiteral("appgrid-menuwalk-remote-icon.desktop"), QString());
         QVERIFY(app);
         QVERIFY2(app->icon.isEmpty(), qPrintable(app->icon));
@@ -175,11 +175,9 @@ private Q_SLOTS:
 
     void hiddenAppsNeverComeOut()
     {
-        for (const bool systemMode : {true, false}) {
-            const auto scan = MenuScanner::scan(systemMode);
-            for (const auto &entry : scan.occurrences) {
-                QVERIFY(entry.storageId != QLatin1String("appgrid-menuwalk-hidden.desktop"));
-            }
+        const auto scan = MenuScanner::scan();
+        for (const auto &entry : scan.occurrences) {
+            QVERIFY(entry.storageId != QLatin1String("appgrid-menuwalk-hidden.desktop"));
         }
     }
 };

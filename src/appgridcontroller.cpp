@@ -50,12 +50,6 @@ AppGridController::AppGridController(QObject *parent)
     });
     wireLaunchState();
 
-    // The other mode's categories (categoriesFor) walk the menu again once
-    // the apps or the menu change.
-    connect(KSycoca::self(), &KSycoca::databaseChanged, this, [this]() {
-        m_otherModeCategoriesMode = -1;
-    });
-
     // One-time tidy of stale appgridrc keys older versions left behind (same
     // shared instance LaunchStateStore uses).
     const KSharedConfig::Ptr appgridrc = KSharedConfig::openConfig(AppGridFiles::config());
@@ -311,32 +305,16 @@ void AppGridController::setSearchDescribesByGenericName(bool enabled)
     m_searchModel.setDescribeByGenericName(enabled);
 }
 
-QVariantList AppGridController::categoriesFor(bool systemMode) const
+QVariantList AppGridController::categoryList() const
 {
     // "key": what the start-category setting stores - not the translated
     // name (review 2026-12-13, Z1-DS).
-    const auto entry = [](const QString &name, const QString &icon, const QString &key) {
-        return QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("icon"), icon}, {QStringLiteral("key"), key.isEmpty() ? name : key}};
-    };
     QVariantList out;
-    if (systemMode == m_appModel.useSystemCategories()) {
-        for (const QString &name : m_appModel.categories()) {
-            out.append(entry(name, m_appModel.categoryIcon(name), m_appModel.categoryKey(name)));
-        }
-        return out;
+    for (const QString &name : m_appModel.categories()) {
+        out.append(QVariantMap{{QStringLiteral("name"), name},
+                               {QStringLiteral("icon"), m_appModel.categoryIcon(name)},
+                               {QStringLiteral("key"), m_appModel.categoryKey(name)}});
     }
-    if (m_otherModeCategoriesMode == int(systemMode)) {
-        return m_otherModeCategories;
-    }
-    const MenuScanner::RawScan scan = MenuScanner::scan(systemMode);
-    const QHash<QString, AppModel::CategoryInfo> info = AppModel::categoryInfo(systemMode, scan.folders);
-    const QStringList categories = AppModelAssembly::assemble(scan.occurrences, systemMode).categories;
-    for (const QString &name : categories) {
-        const AppModel::CategoryInfo category = info.value(name);
-        out.append(entry(name, category.icon.isEmpty() ? QStringLiteral("applications-other-symbolic") : category.icon, category.key));
-    }
-    m_otherModeCategories = out;
-    m_otherModeCategoriesMode = int(systemMode);
     return out;
 }
 

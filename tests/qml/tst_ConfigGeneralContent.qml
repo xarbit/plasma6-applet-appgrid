@@ -24,7 +24,6 @@ TestCase {
         property int startTab: 0
         property string startCategory: ""
         property bool showCategoryBar: true
-        property bool useSystemCategories: false
         property bool categoryFoldersEnabled: false
         property bool hideEmptyCategories: true
         property bool openCategoryOnHover: false
@@ -45,15 +44,20 @@ TestCase {
         property string menuLabel: ""
     }
 
+    // The menu's categories, which change as apps come and go.
+    QtObject {
+        id: menuCategories
+        readonly property var base: [{ name: "Games", icon: "applications-games", key: "Games" },
+                                     { name: "Office", icon: "applications-office", key: "Office" }]
+        property var list: base
+    }
+
     Component {
         id: pageComponent
         ConfigGeneralContent {
             configuration: configStub
             showWidgetSettings: false
-            // KDE's menu has one category more, ahead of the others.
-            categoriesFor: systemMode => (systemMode ? [{ name: "Development", icon: "applications-development" }] : [])
-                .concat([{ name: "Games", icon: "applications-games" },
-                         { name: "Office", icon: "applications-office" }])
+            categoryList: () => menuCategories.list
         }
     }
 
@@ -63,8 +67,8 @@ TestCase {
         ConfigGeneralContent {
             configuration: configStub
             showWidgetSettings: false
-            categoriesFor: systemMode => [{ name: "Spiele", icon: "applications-games", key: "Games" },
-                                          { name: "Büro", icon: "applications-office", key: "Office" }]
+            categoryList: () => [{ name: "Spiele", icon: "applications-games", key: "Games" },
+                                 { name: "Büro", icon: "applications-office", key: "Office" }]
         }
     }
 
@@ -113,18 +117,18 @@ TestCase {
         compare(box.currentText, "All applications")
     }
 
-    // The rows change under a stored category (the other category mode):
-    // the box still shows that category (review 2026-12-13, F12-GLM).
+    // The rows change under a stored category (a category the menu gained
+    // ahead of it): the box still shows that category (review 2026-12-13,
+    // F12-GLM).
     function test_theBoxFollowsItsRowsChanging() {
-        configStub.useSystemCategories = false
         configStub.startTab = 2
         configStub.startCategory = "Office"
         const page = createTemporaryObject(pageComponent, testCase)
         const box = startBox(page)
         compare(box.currentValue, "Office")
-        configStub.useSystemCategories = true
+        menuCategories.list = [{ name: "Development", icon: "applications-development", key: "Development" }].concat(menuCategories.base)
         compare(box.currentValue, "Office", "the same category, on its new row")
-        configStub.useSystemCategories = false
+        menuCategories.list = menuCategories.base
         configStub.startTab = 0
         configStub.startCategory = ""
     }

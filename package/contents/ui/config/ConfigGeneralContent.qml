@@ -30,9 +30,9 @@ Kirigami.FormLayout {
     property int formFactor: 0          // PlasmaCore.Types.FormFactor
     property int location: 0            // PlasmaCore.Types.Location (icon preview frame)
     property var availableShells: []    // string list of shell paths
-    // (systemMode) -> the categories of that mode, in order, for the start
-    // category; null: none offered (#222).
-    property var categoriesFor: null
+    // () -> the categories, in order, as {name, icon, key}, for the start
+    // category (AppGridController.categoryList); null: none offered (#222).
+    property var categoryList: null
     property bool isUniversalBuild: false
     property string defaultIcon: "dev.xarbit.appgrid"
     // The target widget's own settings - its panel button's icon and text label
@@ -187,7 +187,7 @@ Kirigami.FormLayout {
         // The tabs with the icons the category bar gives them.
         model: [{ value: "", text: i18nd("dev.xarbit.appgrid", "All applications"), icon: "applications-all-symbolic" },
                 { value: favoritesValue, text: i18nd("dev.xarbit.appgrid", "Favorites"), icon: "bookmarks-symbolic" }].concat(
-            (showCategoryBar.checked && root.categoriesFor ? root.categoriesFor(useSystemCategories.checked) : [])
+            (showCategoryBar.checked && root.categoryList ? root.categoryList() : [])
                 // The key, not the shown name: a translated name lapsed when
                 // the language changed (review 2026-12-13, Z1-DS).
                 .map(category => ({ value: category.key || category.name, text: category.name, icon: category.icon })))
@@ -292,17 +292,9 @@ Kirigami.FormLayout {
         onToggled: root.configuration.hideFavoritesFromRecents = checked
     }
     QQC2.CheckBox {
-        id: useSystemCategories
-        text: i18nd("dev.xarbit.appgrid", "Use system categories (supports KDE Menu Editor)")
-        enabled: showCategoryBar.checked
-        checked: { void root.revision; return root.configuration.useSystemCategories }
-        onToggled: root.configuration.useSystemCategories = checked
-    }
-    QQC2.CheckBox {
         id: categoryFoldersEnabled
         text: i18nd("dev.xarbit.appgrid", "Group categories into folders")
-        // Needs the kmenuedit hierarchy, which only exists in system categories.
-        enabled: showCategoryBar.checked && useSystemCategories.checked
+        enabled: showCategoryBar.checked
         checked: { void root.revision; return root.configuration.categoryFoldersEnabled }
         onToggled: root.configuration.categoryFoldersEnabled = checked
     }

@@ -93,7 +93,7 @@ RowLayout {
 
     signal favoritesToggled(bool active)
     signal categorySelected(string name)
-    // A category tab's menu (system categories mode only).
+    // A category tab's menu (its menu folder, for the menu editor).
     signal categoryMenuRequested(string name)
 
     // The selected tab, bound by the host from its view state: the bar only shows

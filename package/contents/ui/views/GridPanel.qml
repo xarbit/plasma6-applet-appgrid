@@ -126,9 +126,7 @@ Item {
         categoryFiltered: current.category.length > 0
     }
 
-    // Folder tree needs the kmenuedit hierarchy, which only exists in system
-    // categories mode (#201).
-    readonly property bool categoryFolders: config.useSystemCategories && config.categoryFoldersEnabled
+    readonly property bool categoryFolders: config.categoryFoldersEnabled
 
     readonly property alias showAppGrid: visibility.appGridVisible
 

@@ -52,7 +52,7 @@ private Q_SLOTS:
         QVERIFY(before(ranking, 1, 0, byCategory)); // Games < Office
     }
 
-    // In system mode the menu editor's order holds within a category (#223);
+    // The menu editor's order holds within a category (#223);
     // without a menu place, the name.
     void byCategoryKeepsTheMenuOrder()
     {

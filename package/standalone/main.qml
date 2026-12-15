@@ -271,14 +271,13 @@ PlasmaCore.Window {
     }
 
     // The settings window edits the shared appGridConfig from its own process-
-    // local engine; re-push the model-driven settings (hidden filter, sort,
-    // categories) when they change. Reactive bindings (blur, grid) self-update.
+    // local engine; re-push the model-driven settings (hidden filter, sort)
+    // when they change. Reactive bindings (blur, grid) self-update.
     property Connections _settingsConn: Connections {
         target: win.appGridConfig
         // Hidden-apps changes flow straight into the model via the shared
         // LaunchStateStore (AppGridController), so they are not re-synced here.
         function onSortModeChanged() { panel.syncModelFromConfig() }
-        function onUseSystemCategoriesChanged() { panel.syncModelFromConfig() }
         function onSortFavoritesAlphabeticallyChanged() { panel.syncModelFromConfig() }
         function onSearchShowsHiddenChanged() { panel.syncModelFromConfig() }
         function onShowRecentAppsChanged() { panel.syncModelFromConfig() }

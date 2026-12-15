@@ -17,6 +17,7 @@
 
 #include <KConfig>
 #include <KConfigGroup>
+#include <KService>
 #include <KSycoca>
 #include <QDir>
 #include <QFile>
@@ -59,10 +60,10 @@ private Q_SLOTS:
         QVERIFY(!controller.appsModel()->searchShowsHidden());
     }
 
-    // The settings' category list of the mode not in use is walked once,
-    // and again once the installed apps change (review 2026-12-14 second
-    // round, A1-DS): a menu group a new app fills is in it.
-    void theOtherModesCategoriesFollowAnInstall()
+    // The settings' category list is the menu's, and follows the installed
+    // apps: a menu group a new app fills is in it (the KDE menu's categories
+    // are the only ones, owner's decision 2026-12-15).
+    void theCategoryListFollowsAnInstall()
     {
         const QString menus = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/menus");
         const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
@@ -91,10 +92,10 @@ private Q_SLOTS:
         install("appgrid-test-one.desktop", "X-AppGridTestOne");
         KSycoca::self()->ensureCacheValid();
 
-        AppGridController controller; // AppGrid's own categories in use
+        AppGridController controller;
         const auto names = [&controller] {
             QStringList out;
-            for (const QVariant &entry : controller.categoriesFor(true)) {
+            for (const QVariant &entry : controller.categoryList()) {
                 out.append(entry.toMap().value(QStringLiteral("name")).toString());
             }
             return out;
@@ -104,8 +105,9 @@ private Q_SLOTS:
 
         QTest::qSleep(1100); // KSycoca compares directory times to the second
         install("appgrid-test-two.desktop", "X-AppGridTestTwo");
-        KSycoca::self()->ensureCacheValid();
-        QTRY_VERIFY(names().contains(QStringLiteral("AppGridTestTwo")));
+        // Until KSycoca has rebuilt: its databaseChanged reloads the model.
+        QTRY_VERIFY((KSycoca::self()->ensureCacheValid(), KService::serviceByStorageId(QStringLiteral("appgrid-test-two.desktop"))));
+        QTRY_VERIFY2(names().contains(QStringLiteral("AppGridTestTwo")), qPrintable(names().join(u',')));
 
         QFile::remove(applications + QStringLiteral("/appgrid-test-one.desktop"));
         QFile::remove(applications + QStringLiteral("/appgrid-test-two.desktop"));

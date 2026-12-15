@@ -25,7 +25,7 @@ struct StubApp {
     QString installSource;
     // A favourite the XDG menu does not list (#224).
     bool outsideMenu = false;
-    // Its place in the menu, in system mode (#223); -1 elsewhere.
+    // Its place in the menu (#223); -1 outside it.
     int menuPosition = -1;
 };
 

@@ -209,7 +209,7 @@ int CategoryRowsModel::flatIndexOfCategory(const QString &category) const
 void CategoryRowsModel::refresh()
 {
     m_refreshTimer.stop();
-    // Sections in the launcher's category order (the menu's in system mode).
+    // Sections in the launcher's category order (the menu's).
     const auto *filter = qobject_cast<const AppFilterModel *>(m_source.data());
     const QStringList order = filter ? filter->categories() : QStringList();
     setSections(m_active && m_source ? CategoryQueries::groupByCategory(m_source, order) : QVariantList());

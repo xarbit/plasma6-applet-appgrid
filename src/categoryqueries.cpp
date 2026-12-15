@@ -97,7 +97,7 @@ QVariantList groupByCategory(const QAbstractItemModel *model, const QStringList 
         }
     }
 
-    // Sections in the model's category order (the menu's in system mode).
+    // Sections in the model's category order (the menu's).
     QStringList categories = byCategory.keys();
     orderLike(categories, order);
     QVariantList sections;

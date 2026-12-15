@@ -39,18 +39,21 @@ struct RawScan {
 };
 
 /**
- * Walk the menu once. @p systemMode picks the category source per occurrence:
- * the top-level group caption (kmenuedit structure) vs. the desktop @c Categories
- * field mapped to clean buckets — matching AppModel's two modes exactly.
+ * Walk the menu once. An app's category is the top-level group it sits under
+ * (the KDE menu's structure, kmenuedit's); an app at the menu's root falls in
+ * rootCategoryLabel().
  */
-[[nodiscard]] RawScan scan(bool systemMode);
+[[nodiscard]] RawScan scan();
+
+/** The category of the apps at the menu's root: "Other", translated. */
+[[nodiscard]] QString rootCategoryLabel();
 
 /**
  * The AppEntry for @p service, or nothing when it isn't a displayable
  * application (no-display, not an application, no Exec, no storage id). The
  * walk uses it for every menu entry; AppModel for the favourites the menu
- * doesn't list. @p topCategory is the system-mode category ("Other" if empty),
- * @p relPath the folder the entry sits in.
+ * doesn't list. @p topCategory is its top-level group's caption
+ * (rootCategoryLabel() if empty), @p relPath the folder the entry sits in.
  */
-[[nodiscard]] std::optional<AppEntry> entryFor(const KService::Ptr &service, bool systemMode, const QString &topCategory, const QString &relPath);
+[[nodiscard]] std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &topCategory, const QString &relPath);
 }

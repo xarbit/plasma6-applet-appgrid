@@ -8,7 +8,6 @@
 #include "favoriteid.h"
 
 #include "appmodelassembly.h"
-#include "categorymapping.h"
 #include "menuscanner.h"
 
 #include <KLocalizedString>
@@ -80,63 +79,19 @@ QHash<int, QByteArray> AppModel::roleNames() const
     return AppFields::roleNames();
 }
 
-QStringList AppModel::mapCategories(const QStringList &categories)
-{
-    QSet<QString> keys;
-    for (const auto &cat : categories) {
-        const auto bucket = mapCategoryToken(cat);
-        if (!bucket.isEmpty()) {
-            keys.insert(bucket);
-        }
-    }
-    if (keys.isEmpty()) {
-        keys.insert(QStringLiteral("Other"));
-    }
-    // Sorted: the first bucket is the app's CategoryRole (the chip in search
-    // results, the By Category sort key), and QSet's order follows the
-    // per-process hash seed, so it changed between plasmashell runs. By the
-    // English key, not the translated label: by the label, an app's category
-    // changed with the UI language (review 2026-12-14, A4-DS).
-    QStringList sorted = keys.values();
-    sorted.sort();
-    QStringList buckets;
-    for (const QString &key : std::as_const(sorted)) {
-        buckets.append(bucketLabel(key));
-    }
-    return buckets;
-}
-
-bool AppModel::useSystemCategories() const
-{
-    return m_useSystemCategories;
-}
-
-void AppModel::setUseSystemCategories(bool enabled)
-{
-    if (m_useSystemCategories == enabled) {
-        return;
-    }
-    m_useSystemCategories = enabled;
-    Q_EMIT useSystemCategoriesChanged();
-    reload();
-}
-
 void AppModel::loadApplications()
 {
     // One menu walk feeds both the flat list and the folder tree — see
     // MenuScanner. It returns an AppEntry per service occurrence (dedup/merge/
     // sort is pure, AppModelAssembly::assemble) plus every subgroup as a
-    // RawFolder (the tree reads m_menuFolders, never re-walks).
-    // In system mode: top-level group captions define categories (respects kmenuedit).
-    // In simple mode: the hardcoded mapping table maps desktop categories to clean groups.
-    const bool systemMode = m_useSystemCategories;
-
-    MenuScanner::RawScan scan = MenuScanner::scan(systemMode);
+    // RawFolder (the tree reads m_menuFolders, never re-walks). The top-level
+    // groups are the categories, as kmenuedit arranges them.
+    MenuScanner::RawScan scan = MenuScanner::scan();
     m_menuFolders = std::move(scan.folders);
     m_occurrences = std::move(scan.occurrences);
-    m_categoryInfo = categoryInfo(systemMode, m_menuFolders);
+    m_categoryInfo = categoryInfo(m_menuFolders);
 
-    auto assembled = AppModelAssembly::assemble(m_occurrences, systemMode);
+    auto assembled = AppModelAssembly::assemble(m_occurrences);
     m_apps = std::move(assembled.apps);
     m_categories = std::move(assembled.categories);
     for (const AppEntry &app : std::as_const(m_apps)) {
@@ -148,7 +103,7 @@ void AppModel::loadApplications()
     // for an app the grid hides.
     m_outsideMenu = favoritesOutsideMenu();
     for (const QString &storageId : std::as_const(m_outsideMenu)) {
-        if (auto appEntry = MenuScanner::entryFor(KService::serviceByStorageId(storageId), systemMode, QString(), QString())) {
+        if (auto appEntry = MenuScanner::entryFor(KService::serviceByStorageId(storageId), QString(), QString())) {
             appEntry->outsideMenu = true;
             m_apps.append(*appEntry);
         }
@@ -156,35 +111,28 @@ void AppModel::loadApplications()
     m_loaded = true;
 }
 
-QHash<QString, AppModel::CategoryInfo> AppModel::categoryInfo(bool systemMode, const QList<MenuTree::RawFolder> &folders)
+QHash<QString, AppModel::CategoryInfo> AppModel::categoryInfo(const QList<MenuTree::RawFolder> &folders)
 {
     QHash<QString, CategoryInfo> info;
-    if (systemMode) {
-        // A category is a top-level group: its caption is the name, its
-        // folder ("Education", not "Education/Science") the key and the menu
-        // path, and its .directory icon the icon.
-        for (const auto &folder : folders) {
-            QString relPath = folder.relPath;
-            if (relPath.endsWith(QLatin1Char('/'))) {
-                relPath.chop(1);
-            }
-            if (!relPath.isEmpty() && !relPath.contains(QLatin1Char('/'))) {
-                info.insert(folder.name, {relPath, folder.icon, relPath});
-            }
+    // A category is a top-level group: its caption is the name, its folder
+    // ("Education", not "Education/Science") the key and the menu path, and
+    // its .directory icon the icon.
+    for (const auto &folder : folders) {
+        QString relPath = folder.relPath;
+        if (relPath.endsWith(QLatin1Char('/'))) {
+            relPath.chop(1);
         }
-        // The menu-root apps' category (MenuScanner): keyed like the bucket -
-        // unless a real top-level folder has that caption (KDE's German menu
-        // has "Sonstiges"): the folder keeps its key, and the root apps share
-        // its tab (review 2026-12-14, A12-DS).
-        const QString other = bucketLabel(QStringLiteral("Other"));
-        if (!info.contains(other)) {
-            info.insert(other, {QStringLiteral("Other"), QString(), QString()});
+        if (!relPath.isEmpty() && !relPath.contains(QLatin1Char('/'))) {
+            info.insert(folder.name, {relPath, folder.icon, relPath});
         }
-    } else {
-        // The bar shows translated bucket names: keyed by the same label.
-        for (const QString &bucket : bucketNames()) {
-            info.insert(bucketLabel(bucket), {bucket, bucketIcon(bucket), QString()});
-        }
+    }
+    // The menu-root apps' category (MenuScanner): keyed "Other" - unless a
+    // real top-level folder has that caption (KDE's German menu has
+    // "Sonstiges"): the folder keeps its key, and the root apps share its tab
+    // (review 2026-12-14, A12-DS).
+    const QString other = MenuScanner::rootCategoryLabel();
+    if (!info.contains(other)) {
+        info.insert(other, {QStringLiteral("Other"), QString(), QString()});
     }
     return info;
 }

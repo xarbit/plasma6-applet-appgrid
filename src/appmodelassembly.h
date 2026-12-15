@@ -26,13 +26,12 @@ struct Result {
 /**
  * Deduplicate occurrences by storageId and finalise ordering.
  *
- * First occurrence of a storageId wins its fields. In @p systemMode a repeat
- * occurrence merges its categories into the existing entry (an app in several
- * menu groups accumulates all of them); in simple mode the repeat is dropped
- * (the first occurrence already carries the app's full category set). Empty
+ * First occurrence of a storageId wins its fields; a repeat occurrence merges
+ * its categories into the existing entry (an app in several menu groups
+ * accumulates all of them). The categories keep the menu's order. Empty
  * storageIds are skipped; an empty *name* still claims the storageId (so a
  * later, named occurrence of the same id is suppressed — mirrors the original
  * walk). The result is sorted by name with a case-insensitive QCollator.
  */
-[[nodiscard]] Result assemble(const QVector<AppEntry> &occurrences, bool systemMode);
+[[nodiscard]] Result assemble(const QVector<AppEntry> &occurrences);
 }

@@ -23,7 +23,6 @@ ecm_add_tests(
     test_appstreamresolver.cpp
     test_appmodel_assembly.cpp
     test_appmodel_helpers.cpp
-    test_category_mapping.cpp
     test_categoryrefresh.cpp
     test_categoryqueries.cpp
     test_categoryrows.cpp

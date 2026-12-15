@@ -3,8 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     One category tab of the category bar (the delegate over its categories):
-    selects the category, asks for the category's menu on a right-click in
-    system categories mode, and arms open-on-hover.
+    selects the category, asks for the category's menu on a right-click, and
+    arms open-on-hover.
 */
 
 pragma ComponentBehavior: Bound
@@ -58,14 +58,11 @@ PlasmaComponents.ToolButton {
     PlasmaComponents.ToolTip.visible: hovered && root.bar.tabsIconOnly
     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
-    // The category's menu (system categories only).
+    // The category's menu (its menu folder, for the menu editor).
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
-        onClicked: function(mouse) {
-            if (root.bar.appsModel && root.bar.appsModel.useSystemCategories)
-                root.contextMenuRequested(root.modelData)
-        }
+        onClicked: root.contextMenuRequested(root.modelData)
     }
 
     Accessible.name: modelData

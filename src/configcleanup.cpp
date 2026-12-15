@@ -34,6 +34,9 @@ void pruneObsoleteKeys(KConfigGroup &group)
         // Old new-app seen-set: replaced by NewAppsTracker's baseline in its own
         // appgridstaterc (installed-apps list + per-app FirstSeen), so this is dead.
         QStringLiteral("knownApps"),
+        // AppGrid's own categories went: the KDE menu's are the only ones
+        // (owner's decision, 2026-12-15).
+        QStringLiteral("useSystemCategories"),
     };
     bool removed = false;
     // "Open on the screen with mouse focus" (a bool) became the screen to open

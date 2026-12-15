@@ -6,9 +6,9 @@
 #include "menuscanner.h"
 #include "iconname.h"
 
-#include "categorymapping.h"
 #include "installsource.h"
 
+#include <KLocalizedString>
 #include <KServiceGroup>
 
 #include <QString>
@@ -18,7 +18,15 @@
 namespace MenuScanner
 {
 
-std::optional<AppEntry> entryFor(const KService::Ptr &service, bool systemMode, const QString &topCategory, const QString &relPath)
+QString rootCategoryLabel()
+{
+    // Translated - not a hard-coded English word (review 2026-12-13,
+    // A10-DS); the msgid the built-in categories had, so it keeps its
+    // translations.
+    return i18n("Other");
+}
+
+std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &topCategory, const QString &relPath)
 {
     if (!service || !service->isApplication() || service->noDisplay()) {
         return std::nullopt;
@@ -43,24 +51,17 @@ std::optional<AppEntry> entryFor(const KService::Ptr &service, bool systemMode, 
     appEntry.comment = service->comment();
     appEntry.installSource = InstallSource::of(service);
     appEntry.folderRelPath = relPath;
-    if (systemMode) {
-        // An app at the menu's root: the "Other" bucket, translated as in
-        // AppGrid's own categories - not a hard-coded English word (review
-        // 2026-12-13, A10-DS).
-        appEntry.categories.append(topCategory.isEmpty() ? bucketLabel(QStringLiteral("Other")) : topCategory);
-    } else {
-        appEntry.categories = AppModel::mapCategories(service->categories());
-    }
+    appEntry.categories.append(topCategory.isEmpty() ? rootCategoryLabel() : topCategory);
     return appEntry;
 }
 
-RawScan scan(bool systemMode)
+RawScan scan()
 {
     RawScan out;
 
     // Recurse the XDG menu. Two contexts thread down the tree:
-    //   topCategory — the first-level group's caption, the system-mode category
-    //                 every descendant app inherits (set once, never overwritten).
+    //   topCategory — the first-level group's caption, the category every
+    //                 descendant app inherits (set once, never overwritten).
     //   relPath     — the current folder's menu path, the folder an app sits in.
     std::function<void(const KServiceGroup::Ptr &, const QString &, const QString &)> walk;
     walk = [&](const KServiceGroup::Ptr &group, const QString &topCategory, const QString &relPath) {
@@ -97,7 +98,7 @@ RawScan scan(bool systemMode)
             if (!entry->isType(KST_KService)) {
                 continue;
             }
-            if (auto appEntry = entryFor(KService::Ptr(static_cast<KService *>(entry.data())), systemMode, topCategory, relPath)) {
+            if (auto appEntry = entryFor(KService::Ptr(static_cast<KService *>(entry.data())), topCategory, relPath)) {
                 out.occurrences.append(*appEntry);
             }
         }
