@@ -5,6 +5,9 @@
 
 #include "systemactions.h"
 
+#include <QClipboard>
+#include <QGuiApplication>
+
 #include "appgrid_debug.h"
 
 #include "appgridconstants.h"
@@ -99,6 +102,11 @@ QString validatedShell(const QString &shell)
 SystemActions::SystemActions(QObject *parent)
     : QObject(parent)
 {
+}
+
+void SystemActions::copyText(const QString &text)
+{
+    QGuiApplication::clipboard()->setText(text);
 }
 
 void SystemActions::addToDesktop(const QString &desktopFile)

@@ -10,9 +10,11 @@
 #include "appgridconstants.h"
 #include "systemactions.h"
 
+#include <QClipboard>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -23,6 +25,14 @@ class TestSystemActions : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    // Text goes to the clipboard (review 2026-12-14 second round, Z4-GLM).
+    void copyTextReachesTheClipboard()
+    {
+        SystemActions actions;
+        actions.copyText(QStringLiteral("/usr/share/applications/kate.desktop"));
+        QCOMPARE(QGuiApplication::clipboard()->text(), QStringLiteral("/usr/share/applications/kate.desktop"));
+    }
+
     void availableShellsExist()
     {
         SystemActions actions;

@@ -31,6 +31,8 @@ ScrollableColumn {
     required property var sysInfoProvider
     readonly property var sysInfo: infoView.sysInfoProvider ? infoView.sysInfoProvider() : ({})
     required property var updateChecker
+    // Puts text on the clipboard: copyText(text) (SystemActions).
+    property var clipboard: null
 
     // A heading, said as one to a screen reader; the Plasma theme's own
     // (review 2026-12-14 second round, F18-DS: a bold, enlarged label).
@@ -158,14 +160,15 @@ ScrollableColumn {
         Keys.onEnterPressed: clicked()
         Keys.onUpPressed: if (infoView.returnFocusTo) infoView.returnFocusTo.forceActiveFocus()
         Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, infoView.returnFocusTo)
+        objectName: "copyButton"
         icon.name: copyTimer.running ? "dialog-ok-apply" : "edit-copy"
         text: copyTimer.running
             ? i18nd("dev.xarbit.appgrid", "Copied!")
             : i18nd("dev.xarbit.appgrid", "Copy to Clipboard")
         onClicked: {
-            infoClipboard.text = SysInfoFormat.clipboardText(infoView.sysInfo)
-            infoClipboard.selectAll()
-            infoClipboard.copy()
+            if (!infoView.clipboard)
+                return
+            infoView.clipboard.copyText(SysInfoFormat.clipboardText(infoView.sysInfo))
             copyTimer.start()
         }
 
@@ -174,10 +177,6 @@ ScrollableColumn {
             interval: 2000
         }
 
-        TextEdit {
-            id: infoClipboard
-            visible: false
-        }
     }
 
     PlasmaComponents.Label {

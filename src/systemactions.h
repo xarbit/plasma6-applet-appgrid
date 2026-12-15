@@ -34,6 +34,9 @@ public:
 
     /** Run @p command in the user's terminal emulator with @p shell (one of
      *  /etc/shells, else /bin/sh); the terminal stays open afterwards. */
+    /** Put @p text on the clipboard - the framework's, not a hidden text
+     *  field's select-and-copy (review 2026-12-14 second round, Z4-GLM). */
+    Q_INVOKABLE void copyText(const QString &text);
     Q_INVOKABLE void runInTerminal(const QString &command, const QString &shell = QString());
     /** Run @p command with @p shell, without a terminal. */
     Q_INVOKABLE void runCommand(const QString &command, const QString &shell = QString());

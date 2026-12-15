@@ -166,7 +166,8 @@ TestCase {
                 appActions: sid => sid === "j" ? [{ name: "new", text: "New Window", icon: "" }] : [],
                 launchAction: (sid, name) => testCase.calls.push("jump " + sid + " " + name)
             })
-            systemActions: ({ canManageInDiscover: sid => true, openInDiscover: sid => testCase.calls.push("discover " + sid) })
+            systemActions: ({ canManageInDiscover: sid => true, openInDiscover: sid => testCase.calls.push("discover " + sid),
+                              copyText: text => testCase.calls.push("copy " + text) })
             runner: ({ runAction: (row, action) => false })
         }
     }
@@ -234,6 +235,17 @@ TestCase {
         tryVerify(() => !menu.reopenGuarded, 2000)
         menu.showForEmptyArea()
         tryVerify(() => menu.opened, 1000, "later it opens")
+        menu.close()
+    }
+
+    // "Copy path" goes to the clipboard through SystemActions, not a hidden
+    // text field (review 2026-12-14 second round, Z4-GLM).
+    function test_copyPathsUsesTheClipboard() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        calls = []
+        menu.showForApp("j", "/x/j.desktop", [])
+        menu.run("copyPaths", undefined)
+        compare(calls.join("; "), "copy /x/j.desktop")
         menu.close()
     }
 }

@@ -90,6 +90,7 @@ Item {
             showScrollbars: prefixView.showScrollbars
             sysInfoProvider: prefixView.sysInfoProvider
             updateChecker: prefixView.updateChecker
+            clipboard: prefixView.files
         }
     }
 

@@ -85,4 +85,22 @@ TestCase {
         compare(button.text, "Check for updates")
         v.destroy()
     }
+
+    // The copy button puts the report on the clipboard through SystemActions
+    // (review 2026-12-14 second round, Z4-GLM: a hidden text field did).
+    QtObject {
+        id: clipboardStub
+        property string copied: ""
+        function copyText(text) { copied = text }
+    }
+    function test_copyGoesToTheClipboard() {
+        const v = make()
+        v.clipboard = clipboardStub
+        clipboardStub.copied = ""
+        const button = findChild(v, "copyButton")
+        verify(button)
+        button.clicked()
+        verify(clipboardStub.copied.indexOf("2.0.0") >= 0, clipboardStub.copied)
+        v.destroy()
+    }
 }

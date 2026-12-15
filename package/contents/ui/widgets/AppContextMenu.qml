@@ -292,14 +292,8 @@ Item {
     }
 
     function _copyText(text) {
-        clipboard.text = text
-        clipboard.selectAll()
-        clipboard.copy()
+        systemActions.copyText(text)
     }
-
-    // Hidden TextEdit as the clipboard sink — same pattern as PrefixInfoView,
-    // sidesteps the QtQuick.Dialogs / Clipboard plugin imports.
-    TextEdit { id: clipboard; visible: false }
 
     readonly property bool reopenGuarded: menu.reopenGuarded
     readonly property bool opened: menu.opened
