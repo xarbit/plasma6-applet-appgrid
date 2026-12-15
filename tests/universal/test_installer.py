@@ -92,24 +92,12 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(self.install.USER_MANIFEST.read_text(), before)
 
     # An uninstall after a MANIFEST write cut short takes the staged copy
-    # too, and with it the bookkeeping dir (G6-DS (a)).
+    # too, and with it the bookkeeping dir (G6-DS (a)). In-process: the
+    # script refuses root, which a CI container is.
     def test_uninstall_takes_a_staged_manifest(self):
-        import subprocess
-        tool = self.install.USER_PREFIX / "bin" / "appgrid"
-        tool.parent.mkdir(parents=True)
-        tool.write_text("")
         self.install.write_manifest([Path("bin/appgrid")], [], "2.0.0")
-        staged = self.install.USER_MANIFEST.with_name("MANIFEST.new")
-        staged.write_text("# version: 2.0.0\n")
-        empty = self.home / "nopath"
-        empty.mkdir()
-        env = dict(os.environ, HOME=str(self.home), PATH=str(empty),
-                   XDG_CONFIG_HOME=str(self.home / "cfg"), XDG_DATA_HOME=str(self.home / ".local/share"),
-                   XDG_CACHE_HOME=str(self.home / "cache"), XDG_STATE_HOME=str(self.home / "state"))
-        result = subprocess.run([sys.executable, str(SCRIPTS / "uninstall.py"), "--yes"],
-                                cwd=self.home, env=env, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-        self.assertFalse(tool.exists())
+        self.install.USER_MANIFEST.with_name("MANIFEST.new").write_text("# version: 2.0.0\n")
+        self.uninstall.remove_bookkeeping()
         self.assertFalse(self.install.USER_MANIFEST.parent.exists())
 
     # The core library's private dir and the build-id's dir go with the last
