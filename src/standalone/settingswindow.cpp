@@ -4,6 +4,7 @@
 */
 
 #include "settingswindow.h"
+#include "appgrid_debug.h"
 #include "appgridfiles.h"
 
 #include "appgridconfig.h"
@@ -88,7 +89,9 @@ void SettingsWindow::load()
         // A QML error: the engine printed it. Say what it broke, and drop the
         // engine, so the next "Configure" tries again instead of showing
         // nothing for the rest of the session (review 2026-12-14, D1-MI).
-        qWarning("AppGrid: the settings window failed to load (see the QML errors above)");
+        // In the app's category, as every other warning (review 2026-12-14
+        // second round, D7-GLM).
+        qCWarning(APPGRID) << "the settings window failed to load (see the QML errors above)";
         delete m_engine;
         m_engine = nullptr;
         return;
