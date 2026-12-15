@@ -102,6 +102,27 @@ class InstallerTest(unittest.TestCase):
         self.assertFalse(plugin.exists())
         self.assertFalse(self.install.USER_MANIFEST.parent.exists())
 
+    # With XDG_DATA_HOME elsewhere, the session still finds the data in
+    # ~/.local/share (the applet's icon, the metainfo): the env script adds
+    # it to XDG_DATA_DIRS, last, and keeps the defaults when the list was
+    # unset (port of main ecd3e08).
+    def test_the_env_script_adds_the_data_dir_when_needed(self):
+        import subprocess
+        script = self.home / "env.sh"
+        script.write_text(self.install.PLASMA_ENV_CONTENT)
+        local = str(self.home / ".local/share")
+
+        def data_dirs(**env):
+            base = {"HOME": str(self.home), "PATH": os.environ.get("PATH", "")}
+            out = subprocess.run(["sh", "-c", ". \"$1\"; printf %s \"${XDG_DATA_DIRS-unset}\"", "sh", str(script)],
+                                 env={**base, **env}, capture_output=True, text=True, check=True)
+            return out.stdout
+        self.assertEqual(data_dirs(), "unset")
+        self.assertEqual(data_dirs(XDG_DATA_HOME=local), "unset")
+        self.assertEqual(data_dirs(XDG_DATA_HOME="/data"), "/usr/local/share:/usr/share:" + local)
+        self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share"), "/opt/share:" + local)
+        self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share:" + local), "/opt/share:" + local)
+
     def test_safe_rel_rejects_escape(self):
         self.assertEqual(self.install.safe_rel("share/appgrid/MANIFEST"),
                          (self.home / ".local/share/appgrid/MANIFEST").resolve())

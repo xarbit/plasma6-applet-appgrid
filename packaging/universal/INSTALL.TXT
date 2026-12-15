@@ -85,7 +85,9 @@ The installer will:
   5. Copy the selected payload into ~/.local/.
   6. Drop a small plasma-workspace env script at
      ~/.config/plasma-workspace/env/appgrid-user-local.sh
-     so Qt's plugin loader finds the .so under ~/.local/.
+     so Qt's plugin loader finds the .so under ~/.local/. If you
+     set XDG_DATA_HOME to somewhere else, it also adds
+     ~/.local/share to XDG_DATA_DIRS, so the applet's icon is found.
   7. Refresh KDE's service cache (kbuildsycoca6).
   8. Write a manifest at ~/.local/share/appgrid/MANIFEST.
 
