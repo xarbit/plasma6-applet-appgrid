@@ -315,6 +315,24 @@ class InstallerTest(unittest.TestCase):
         floor = re.search(r"set\(PLASMA_MIN_VERSION ([0-9.]+)\)", cmake).group(1)
         self.assertEqual(self.install.MIN_PLASMA, tuple(int(part) for part in floor.split(".")))
 
+    # The Plasma floor is one fact in many syntaxes: Discover reads the
+    # metainfo's, the package managers the recipes' (review 2026-12-14
+    # second round, G12-DS). Each must say what CMake builds against.
+    def test_every_recipe_states_the_build_floor(self):
+        root = Path(__file__).resolve().parents[2]
+        floor = re.search(r"set\(PLASMA_MIN_VERSION ([0-9.]+)\)", (root / "CMakeLists.txt").read_text()).group(1)
+        places = {
+            "dev.xarbit.appgrid.metainfo.xml": r'<id version="([0-9.]+)" compare="ge">org\.kde\.plasmashell</id>',
+            "PKGBUILD": r"'(?:plasma-workspace|libplasma)>=([0-9.]+)'",
+            "packaging/aur/PKGBUILD.in": r"'(?:plasma-workspace|libplasma)>=([0-9.]+)'",
+            "packaging/rpm/appgrid.spec.in": r"(?:libplasma-devel|plasma-workspace) >= ([0-9.]+)",
+            "packaging/deb/debian/control": r"(?:libplasma-dev|plasma-workspace) \(>= ([0-9.]+)\)",
+        }
+        for name, pattern in places.items():
+            found = re.findall(pattern, (root / name).read_text())
+            self.assertTrue(found, f"no Plasma floor in {name}")
+            self.assertEqual(set(found), {floor}, name)
+
     # The QML check knows every module the interface imports, and finds a
     # module by its qmldir in the import path (review 2026-12-13, G6-MI).
     def test_required_qml_modules_are_the_imports(self):
