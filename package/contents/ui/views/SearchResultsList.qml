@@ -545,7 +545,7 @@ ListView {
                     text: resultDelegate.model.subtext || ""
                     lines: resultDelegate.model.multiLine ? 8 : 1
                     font: Kirigami.Theme.smallFont
-                    opacity: 0.6
+                    opacity: Const.SECONDARY_TEXT_OPACITY
                     visible: text.length > 0
                     color: resultDelegate.labelColor
                 }

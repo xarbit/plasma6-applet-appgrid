@@ -45,6 +45,11 @@ function iconAnimationScale(longDuration) {
 // animations off that would be no pause at all.
 var DRAG_DWELL_MS = 500
 
+// Dimmed secondary text: the lowest opacity that keeps it readable (WCAG AA on
+// the Breeze themes; review 2026-12-14, Z5-DS and second round, F15-DS).
+// scripts/check_text_contrast.py holds every label to it.
+var SECONDARY_TEXT_OPACITY = 0.7
+
 // Row opacity for a hidden app shown in search results (when "show hidden in
 // search" is on): dimmed enough to read as hidden, legible enough to still pick.
 var HIDDEN_RESULT_OPACITY = 0.55

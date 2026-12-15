@@ -11,6 +11,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../widgets"
+import "../js/constants.js" as Const
 import "../js/sysinfoformat.js" as SysInfoFormat
 import "../js/richtext.js" as RichText
 import "../js/gridnav.js" as GridNav
@@ -68,7 +69,7 @@ ScrollableColumn {
                 PlasmaComponents.Label {
                     text: infoEntry.modelData.label
                     font.bold: true
-                    opacity: 0.6
+                    opacity: Const.SECONDARY_TEXT_OPACITY
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 5
                 }
 
@@ -180,7 +181,7 @@ ScrollableColumn {
         Layout.topMargin: Kirigami.Units.smallSpacing
         text: i18nd("dev.xarbit.appgrid", "Include this info when reporting issues on GitHub")
         font: Kirigami.Theme.smallFont
-        opacity: 0.7 // dimmed, still readable (WCAG AA; review 2026-12-14, Z5-DS)
+        opacity: Const.SECONDARY_TEXT_OPACITY
         horizontalAlignment: Text.AlignHCenter
     }
 }

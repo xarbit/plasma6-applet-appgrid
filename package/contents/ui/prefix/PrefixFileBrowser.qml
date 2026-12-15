@@ -133,7 +133,7 @@ PlasmaComponents.ScrollView {
                 PlasmaComponents.Label {
                     visible: fileDelegate.model.isDir
                     text: ">"
-                    opacity: 0.4
+                    opacity: 0.4 // contrast-ok: a separator glyph between path parts, not text to read
                 }
             }
 

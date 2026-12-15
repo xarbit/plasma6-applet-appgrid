@@ -161,7 +161,7 @@ ColumnLayout {
                             text: hiddenDelegate.storageId
                             textFormat: Text.PlainText
                             font: Kirigami.Theme.smallFont
-                            opacity: 0.7 // dimmed, still readable (WCAG AA; review 2026-12-14, Z5-DS)
+                            opacity: Const.SECONDARY_TEXT_OPACITY
                             elide: Text.ElideRight
                         }
                     }

@@ -82,14 +82,14 @@ ColumnLayout {
             PlasmaComponents.Label {
                 Layout.alignment: Qt.AlignHCenter
                 text: i18nd("dev.xarbit.appgrid", "No hidden applications")
-                opacity: 0.5
+                opacity: Const.SECONDARY_TEXT_OPACITY
             }
 
             PlasmaComponents.Label {
                 Layout.alignment: Qt.AlignHCenter
                 text: i18nd("dev.xarbit.appgrid", "Right-click any app in the grid to hide it")
                 font: Kirigami.Theme.smallFont
-                opacity: 0.7 // dimmed, still readable (WCAG AA; review 2026-12-14, Z5-DS)
+                opacity: Const.SECONDARY_TEXT_OPACITY
             }
         }
     }
@@ -170,7 +170,7 @@ ColumnLayout {
                             textFormat: Text.PlainText
                             text: hiddenDelegate.genericName
                             font: Kirigami.Theme.smallFont
-                            opacity: 0.5
+                            opacity: Const.SECONDARY_TEXT_OPACITY
                             elide: Text.ElideRight
                         }
                     }
@@ -197,7 +197,7 @@ ColumnLayout {
         visible: !hiddenApps.empty
         text: i18ndp("dev.xarbit.appgrid", "%1 hidden application", "%1 hidden applications", hiddenApps.count)
         font: Kirigami.Theme.smallFont
-        opacity: 0.7 // dimmed, still readable (WCAG AA; review 2026-12-14, Z5-DS)
+        opacity: Const.SECONDARY_TEXT_OPACITY
         horizontalAlignment: Text.AlignHCenter
     }
 }

@@ -223,6 +223,9 @@ endif()
 # 2026-12-14, R2-DS (G)).
 if(PYTHON3_EXECUTABLE)
     add_test(NAME deps_check COMMAND ${PYTHON3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check_deps.py ${CMAKE_SOURCE_DIR})
+    # No text dimmed below the contrast floor (review 2026-12-14 second
+    # round, F15-DS).
+    add_test(NAME text_contrast_check COMMAND ${PYTHON3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check_text_contrast.py ${CMAKE_SOURCE_DIR})
 endif()
 
 # Both applets load into one plasmashell: neither may register a QML module
