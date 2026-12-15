@@ -49,7 +49,9 @@ int compareNumbers(QStringView a, QStringView b)
 // the plain compare only orders names that differ by case alone. Numbers by
 // their value: "App 2" before "App 10" (review 2026-12-14, B5-GLM) - by hand,
 // as QCollator's numeric mode is not there under every locale (C, in CI).
-int compareNames(const QString &l, const QString &r)
+}
+
+int AppRanking::compareNames(const QString &l, const QString &r)
 {
     const QString a = l.toCaseFolded();
     const QString b = r.toCaseFolded();
@@ -71,7 +73,6 @@ int compareNames(const QString &l, const QString &r)
         return i < a.size() ? 1 : -1;
     }
     return QString::localeAwareCompare(l, r);
-}
 }
 
 bool AppRanking::setFavorites(const QStringList &sids)

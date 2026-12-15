@@ -28,6 +28,11 @@ class LaunchBookkeeping;
 class AppRanking
 {
 public:
+    /** The name order of every list sorted by name: case-folded, in the
+     *  user's locale, numbers by their value ("App 2" before "App 10").
+     *  Negative, zero or positive, as QString::compare(). */
+    [[nodiscard]] static int compareNames(const QString &l, const QString &r);
+
     enum SortMode {
         Alphabetical = 0,
         MostUsed = 1,

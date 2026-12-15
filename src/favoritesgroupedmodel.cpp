@@ -5,6 +5,8 @@
 
 #include "favoritesgroupedmodel.h"
 
+#include "appranking.h"
+
 #include <numeric>
 
 #include "appactionid.h"
@@ -474,13 +476,16 @@ void FavoritesGroupedModel::rebuildRows(int movedFrom, int movedTo)
         // there (review 2026-12-14, A1-GLM).
         QList<int> order(rows.size());
         std::iota(order.begin(), order.end(), 0);
-        const auto nameOf = [this, &rows](int i) {
-            const Row &row = rows.at(i);
+        // Each name resolved once, not per compare; ordered as the app grid
+        // orders names (review 2026-12-14 second round, C3-DS).
+        QStringList names;
+        names.reserve(rows.size());
+        for (const Row &row : std::as_const(rows)) {
             const QString name = row.type == Folder ? row.name : appName(row.favoriteId);
-            return name.isEmpty() ? row.favoriteId : name;
-        };
-        std::stable_sort(order.begin(), order.end(), [&nameOf](int a, int b) {
-            return QString::localeAwareCompare(nameOf(a).toCaseFolded(), nameOf(b).toCaseFolded()) < 0;
+            names.append(name.isEmpty() ? row.favoriteId : name);
+        }
+        std::stable_sort(order.begin(), order.end(), [&names](int a, int b) {
+            return AppRanking::compareNames(names.at(a), names.at(b)) < 0;
         });
         QList<Row> sortedRows;
         QList<RowSource> sortedSources;

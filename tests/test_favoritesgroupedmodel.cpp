@@ -59,6 +59,7 @@ class TestFavoritesGroupedModel : public QObject
 private Q_SLOTS:
     void favouritesShowInLayoutOrderNewOnesAfter();
     void sortedAlphabeticallyKeepsEveryFavourite();
+    void sortedAlphabeticallyAsTheAppGridSorts();
     void unknownFavouritesShowEverything();
     void noFavouritesLeftShowsNone();
     void favouritesInBatchesNeverMoveAnything();
@@ -537,6 +538,19 @@ void TestFavoritesGroupedModel::sortedAlphabeticallyKeepsEveryFavourite()
     QVERIFY(!m.moveEntry(0, 1));
     m.setSortAlphabetically(false);
     QVERIFY(m.moveEntry(0, 1));
+}
+
+// The favourites sorted by name follow the app grid's name order - numbers
+// by their value, case never first - not a second, plainer one (review
+// 2026-12-14 second round, C3-DS).
+void TestFavoritesGroupedModel::sortedAlphabeticallyAsTheAppGridSorts()
+{
+    FavoritesGroupedModel m;
+    m.setStoredLayout(
+        {{folder("f1", {sid("a")}, "App 10"), folder("f2", {sid("b")}, "App 2"), folder("f3", {sid("c")}, "app 3")}, {fold("f1"), fold("f2"), fold("f3")}});
+    m.setFavorites({sid("a"), sid("b"), sid("c")});
+    m.setSortAlphabetically(true);
+    QCOMPARE(rows(m), (QStringList{sid("[f2]"), sid("[f3]"), sid("[f1]")}));
 }
 
 QTEST_GUILESS_MAIN(TestFavoritesGroupedModel)
