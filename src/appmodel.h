@@ -26,7 +26,10 @@ struct AppEntry {
     QStringList keywords;
     QString comment;
     QString installSource;
-    QString folderRelPath; ///< menu path of the group this occurrence sits in (#201)
+    /// Every menu folder the app sits in (its relPath, "" for the menu's root),
+    /// in the menu's order: one for an occurrence, all of them once merged
+    /// (#201; each category's subfolder for the sections).
+    QStringList folders;
     // A favourite the XDG menu doesn't list (#224): served for the favourites
     // view only, never in the grid.
     bool outsideMenu = false;
@@ -62,6 +65,7 @@ public:
         OutsideMenuRole = AppFields::OutsideMenu,
         MenuPositionRole = AppFields::MenuPosition,
         CategoryNamesRole = AppFields::CategoryNames,
+        FoldersRole = AppFields::Folders,
     };
 
     explicit AppModel(QObject *parent = nullptr);
@@ -89,7 +93,7 @@ public:
     [[nodiscard]] QStringList storageIds() const;
 
     /** The cached menu scan behind this model — every subgroup and every app
-     *  *occurrence* (pre-dedup, each with its folderRelPath). The folder tree
+     *  *occurrence* (pre-dedup, each in its one folder). The folder tree
      *  (#201) is built from this, so the menu is walked once for both views.
      *  Refreshed on each reload(); read after the model's first load. */
     [[nodiscard]] const QList<MenuTree::RawFolder> &menuFolders() const

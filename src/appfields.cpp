@@ -21,6 +21,7 @@ QHash<int, QByteArray> AppFields::roleNames()
         {OutsideMenu, "outsideMenu"},
         {MenuPosition, "menuPosition"},
         {CategoryNames, "categoryNames"},
+        {Folders, "folders"},
     };
 }
 

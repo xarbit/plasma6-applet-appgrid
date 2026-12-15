@@ -56,7 +56,7 @@ std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &re
     appEntry.keywords = service->keywords();
     appEntry.comment = service->comment();
     appEntry.installSource = InstallSource::of(service);
-    appEntry.folderRelPath = relPath;
+    appEntry.folders = {relPath};
     appEntry.categories.append(categoryOf(relPath));
     return appEntry;
 }
@@ -69,7 +69,7 @@ void shareRootCategory(RawScan &raw)
             continue;
         }
         for (AppEntry &app : raw.occurrences) {
-            if (app.folderRelPath.isEmpty()) {
+            if (app.folders.value(0).isEmpty()) {
                 app.categories = {key};
             }
         }

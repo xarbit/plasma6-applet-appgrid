@@ -27,7 +27,7 @@ struct Result {
  * Deduplicate occurrences by storageId and finalise ordering.
  *
  * First occurrence of a storageId wins its fields; a repeat occurrence merges
- * its categories into the existing entry (an app in several menu groups
+ * its folders and categories into the existing entry (an app in several menu groups
  * accumulates all of them). The categories keep the menu's order. Empty
  * storageIds are skipped; an empty *name* still claims the storageId (so a
  * later, named occurrence of the same id is suppressed — mirrors the original

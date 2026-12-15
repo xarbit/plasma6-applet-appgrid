@@ -10,6 +10,7 @@
 #include <QTest>
 
 #include "appmodelassembly.h"
+#include "menuscanner.h"
 
 namespace
 {
@@ -39,6 +40,7 @@ private Q_SLOTS:
     void sortsCaseInsensitiveByName();
     void firstOccurrenceWinsFields();
     void mergesCategoriesOfDuplicates();
+    void mergesTheFoldersOfDuplicates();
     void keepsEachAppsMenuPosition();
     void collectsCategoriesInMenuOrder();
     void skipsEmptyStorageId();
@@ -83,6 +85,24 @@ void TestAppModelAssembly::mergesCategoriesOfDuplicates()
     });
     QCOMPARE(r.apps.size(), 1);
     QCOMPARE(r.apps.first().categories, (QStringList{QStringLiteral("Development"), QStringLiteral("Utilities")}));
+}
+
+// Every menu folder an app sits in, in the menu's order, once each: each of
+// its categories knows its subfolder from them (the sections' sub-headers).
+void TestAppModelAssembly::mergesTheFoldersOfDuplicates()
+{
+    const auto placed = [](const QString &folder) {
+        AppEntry e = occ(QStringLiteral("Kate"), QStringLiteral("kate"), {MenuScanner::categoryOf(folder)});
+        e.folders = {folder};
+        return e;
+    };
+    const auto r = AppModelAssembly::assemble({
+        placed(QStringLiteral("Development/Editors/")),
+        placed(QStringLiteral("Utilities/")),
+        placed(QStringLiteral("Development/Editors/")), // already present
+    });
+    QCOMPARE(r.apps.size(), 1);
+    QCOMPARE(r.apps.first().folders, (QStringList{QStringLiteral("Development/Editors/"), QStringLiteral("Utilities/")}));
 }
 
 // The apps come out sorted by name, each keeping where the menu listed it

@@ -32,6 +32,11 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
             const int existingIdx = seenIndex.value(occ.storageId, -1);
             if (existingIdx >= 0) {
                 auto &existing = apps[existingIdx];
+                for (const QString &folder : occ.folders) {
+                    if (!existing.folders.contains(folder)) {
+                        existing.folders.append(folder);
+                    }
+                }
                 for (const auto &cat : occ.categories) {
                     if (!existing.categories.contains(cat)) {
                         existing.categories.append(cat);

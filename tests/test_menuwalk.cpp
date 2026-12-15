@@ -39,7 +39,7 @@ private:
     static const AppEntry *find(const MenuScanner::RawScan &scan, const QString &id, const QString &relPath)
     {
         for (const auto &entry : scan.occurrences) {
-            if (entry.storageId == id && entry.folderRelPath == relPath) {
+            if (entry.storageId == id && entry.folders == QStringList{relPath}) {
                 return &entry;
             }
         }
@@ -158,6 +158,7 @@ private Q_SLOTS:
             if (index.data(AppModel::StorageIdRole).toString() == QLatin1String("appgrid-menuwalk-learn.desktop")) {
                 QCOMPARE(index.data(AppModel::CategoriesRole).toStringList(), QStringList{QStringLiteral("Alpha")});
                 QCOMPARE(index.data(AppModel::CategoryNamesRole).toStringList(), QStringList{QStringLiteral("Lernen")});
+                QCOMPARE(index.data(AppModel::FoldersRole).toStringList(), QStringList{QStringLiteral("Alpha/")});
                 return;
             }
         }

@@ -55,6 +55,8 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
         return app.categories.isEmpty() ? QString() : app.categories.first();
     case CategoriesRole:
         return app.categories;
+    case FoldersRole:
+        return app.folders;
     case CategoryNamesRole: {
         QStringList names;
         names.reserve(app.categories.size());

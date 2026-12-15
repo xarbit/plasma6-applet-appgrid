@@ -34,6 +34,7 @@ enum Role : int {
     OutsideMenu,
     MenuPosition,
     CategoryNames, ///< the categories' shown names, for the search
+    Folders, ///< every menu folder the app sits in (AppEntry::folders)
     NextRole,
 };
 

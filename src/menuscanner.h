@@ -24,7 +24,7 @@
  * One pass emits:
  *   - one AppEntry per service *occurrence* (an app reachable from several menu
  *     groups yields several), with its category key (categoryOf())
- *     and the @c folderRelPath of the group it was reached through; and
+ *     and the folder it was reached through (@c folders, one); and
  *   - one RawFolder per menu subgroup (every level), for the folder tree.
  *
  * AppModelAssembly::assemble() dedups the occurrences into the flat list;

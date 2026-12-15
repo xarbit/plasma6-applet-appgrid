@@ -27,6 +27,8 @@ struct StubApp {
     bool outsideMenu = false;
     // Its place in the menu (#223); -1 outside it.
     int menuPosition = -1;
+    // The menu folders it sits in (AppEntry::folders).
+    QStringList folders;
 };
 
 class StubAppModel : public QAbstractListModel
@@ -69,6 +71,8 @@ public:
             return app.categories;
         case AppModel::CategoryNamesRole: // no menu here: a key is its name
             return app.categories;
+        case AppModel::FoldersRole:
+            return app.folders;
         case AppModel::GenericNameRole:
             return app.genericName;
         case AppModel::StorageIdRole:

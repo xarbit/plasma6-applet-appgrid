@@ -66,9 +66,10 @@ private Q_SLOTS:
     void rootAppsJoinTheirNamesakeFolder()
     {
         AppEntry root;
+        root.folders = {QString()};
         root.categories = {QStringLiteral("Other")};
         AppEntry nested;
-        nested.folderRelPath = QStringLiteral("Games/");
+        nested.folders = {QStringLiteral("Games/")};
         nested.categories = {QStringLiteral("Games")};
         MenuScanner::RawScan scan;
         scan.folders = {{QStringLiteral("Games/"), QStringLiteral("Games"), QString()},

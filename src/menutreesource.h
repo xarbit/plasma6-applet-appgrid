@@ -23,7 +23,7 @@ namespace MenuTreeSource
 {
 
 /** Assemble the navigable tree from the scanned @p folders and app
- *  @p occurrences (each carrying its folderRelPath). */
+ *  @p occurrences (each in its one folder). */
 [[nodiscard]] MenuTree::Node fromScan(const QList<MenuTree::RawFolder> &folders, const QVector<AppEntry> &occurrences);
 
 } // namespace MenuTreeSource
