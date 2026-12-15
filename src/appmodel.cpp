@@ -147,6 +147,7 @@ void AppModel::loadApplications()
     MenuScanner::RawScan scan = MenuScanner::scan(systemMode);
     m_menuFolders = std::move(scan.folders);
     m_occurrences = std::move(scan.occurrences);
+    m_categoryKeys = categoryKeys(systemMode, m_menuFolders);
 
     auto assembled = AppModelAssembly::assemble(m_occurrences, systemMode);
     m_apps = std::move(assembled.apps);
@@ -217,7 +218,7 @@ QHash<QString, QString> AppModel::categoryKeys(bool systemMode, const QList<Menu
 
 QString AppModel::categoryKey(const QString &category) const
 {
-    return categoryKeys(m_useSystemCategories, m_menuFolders).value(category);
+    return m_categoryKeys.value(category);
 }
 
 QString AppModel::categoryForKey(const QString &key) const
@@ -225,8 +226,7 @@ QString AppModel::categoryForKey(const QString &key) const
     if (key.isEmpty()) {
         return {};
     }
-    const QHash<QString, QString> keys = categoryKeys(m_useSystemCategories, m_menuFolders);
-    for (auto it = keys.cbegin(); it != keys.cend(); ++it) {
+    for (auto it = m_categoryKeys.cbegin(); it != m_categoryKeys.cend(); ++it) {
         if (it.value() == key && categories().contains(it.key())) {
             return it.key();
         }

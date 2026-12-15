@@ -130,6 +130,10 @@ private:
     QStringList m_categories;
     QHash<QString, QString> m_categoryMenuPaths;
     QHash<QString, QString> m_categoryIcons;
+    // Category name -> key, built with each load: categoryForKey() runs on
+    // every launcher open and rebuilt it per call (review 2026-12-14 second
+    // round, A7-MI).
+    QHash<QString, QString> m_categoryKeys;
     // Cached menu scan (see menuFolders()/occurrences()): the folder tree reads
     // these so the KServiceGroup walk runs once, not once per view.
     QList<MenuTree::RawFolder> m_menuFolders;
