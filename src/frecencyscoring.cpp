@@ -55,3 +55,18 @@ QHash<QString, int> FrecencyScoring::scoresFromResources(const QStringList &orde
     }
     return scores;
 }
+
+QSet<QString> FrecencyScoring::usedFromResources(const QStringList &resources)
+{
+    QSet<QString> used;
+    used.reserve(resources.size() * 2);
+    for (const QString &resource : resources) {
+        const QString sid = AppActionId::parse(resource).storageId;
+        if (sid.isEmpty()) {
+            continue;
+        }
+        used.insert(sid);
+        used.insert(otherKdeSpelling(sid));
+    }
+    return used;
+}

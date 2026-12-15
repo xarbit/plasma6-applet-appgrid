@@ -29,6 +29,24 @@ private Q_SLOTS:
     void skipsNonApplicationResources();
     void actionCountsForItsApp();
     void emptyInputYieldsEmptyMap();
+
+    // What the used-apps set is made of, as a pure function beside the scores
+    // (review 2026-12-14 second round, B8-DS): each app under both its
+    // spellings, an action as its app.
+    void usedFromResourcesTakesAppsAndActions()
+    {
+        const QSet<QString> used = FrecencyScoring::usedFromResources({
+            QStringLiteral("applications:kate.desktop"),
+            QStringLiteral("applications:foo.desktop?action=new"),
+            QStringLiteral("applications:"),
+        });
+        QCOMPARE(used,
+                 (QSet<QString>{QStringLiteral("kate.desktop"),
+                                QStringLiteral("org.kde.kate.desktop"),
+                                QStringLiteral("foo.desktop"),
+                                QStringLiteral("org.kde.foo.desktop")}));
+        QVERIFY(FrecencyScoring::usedFromResources({}).isEmpty());
+    }
 };
 
 void TestFrecencyScoring::rankScoreTopRowHighest()

@@ -11,9 +11,7 @@
 #include "frecencyscoring.h"
 
 #include <PlasmaActivities/Stats/Query>
-#include <PlasmaActivities/Stats/ResultModel>
 #include <PlasmaActivities/Stats/Terms>
-#include <QTimer>
 
 #include <algorithm>
 
@@ -29,11 +27,8 @@ constexpr int kFrecencyLimit = 200;
 
 FrecencyProvider::FrecencyProvider(QObject *parent)
     : QObject(parent)
-    , m_rebuildTimer(new QTimer(this))
 {
-    m_rebuildTimer->setSingleShot(true);
-    m_rebuildTimer->setInterval(0);
-    connect(m_rebuildTimer, &QTimer::timeout, this, &FrecencyProvider::rebuildScores);
+    connect(&m_usage, &KAStatsResources::changed, this, &FrecencyProvider::rescore);
 }
 
 FrecencyProvider::~FrecencyProvider() = default;
@@ -45,63 +40,29 @@ void FrecencyProvider::setEnabled(bool enabled)
     }
     m_enabled = enabled;
     if (!enabled) {
-        teardownModel();
+        m_usage.stop();
         return;
     }
-
-    // Seed the chain with an explicit Query — the `Select | Order` overload
+    // Seed the chain with an explicit Query - the `Select | Order` overload
     // is not provided, so we cannot start the chain with two bare enums.
-    const auto query = KAStats::Query(KASTerms::UsedResources) | KASTerms::HighScoredFirst | KASTerms::Agent::any() | KASTerms::Type::any()
-        | KASTerms::Activity::any() | KASTerms::Url::startsWith(AppUrl::Scheme) | KASTerms::Limit(kFrecencyLimit);
-
-    m_model = new KAStats::ResultModel(query, this);
-    const auto schedule = [this]() {
-        m_rebuildTimer->start();
-    };
-    connect(m_model, &QAbstractItemModel::modelReset, this, schedule);
-    connect(m_model, &QAbstractItemModel::rowsInserted, this, schedule);
-    connect(m_model, &QAbstractItemModel::rowsRemoved, this, schedule);
-    connect(m_model, &QAbstractItemModel::dataChanged, this, schedule);
-    rebuildScores();
+    m_usage.start(KAStats::Query(KASTerms::UsedResources) | KASTerms::HighScoredFirst | KASTerms::Agent::any() | KASTerms::Type::any()
+                  | KASTerms::Activity::any() | KASTerms::Url::startsWith(AppUrl::Scheme) | KASTerms::Limit(kFrecencyLimit));
 }
 
-void FrecencyProvider::teardownModel()
+void FrecencyProvider::rescore()
 {
-    if (m_model) {
-        m_model->deleteLater();
-        m_model = nullptr;
-    }
-    if (!m_scores.isEmpty()) {
-        m_scores.clear();
-        Q_EMIT scoresChanged();
-    }
-}
-
-void FrecencyProvider::rebuildScores()
-{
-    if (!m_model) {
+    const QHash<QString, int> next = FrecencyScoring::scoresFromResources(m_usage.resources());
+    if (next == m_scores) {
         return;
     }
-
-    const int rows = m_model->rowCount();
-    QStringList resources;
-    resources.reserve(rows);
-    for (int r = 0; r < rows; ++r) {
-        const QModelIndex idx = m_model->index(r, 0);
-        resources.push_back(idx.data(KAStats::ResultModel::ResourceRole).toString());
-    }
-    const QHash<QString, int> next = FrecencyScoring::scoresFromResources(resources);
-
-    if (next != m_scores) {
-        m_scores = next;
-        if (APPGRID_FRECENCY().isDebugEnabled()) {
-            QStringList sample = m_scores.keys();
-            std::sort(sample.begin(), sample.end());
-            if (sample.size() > 10) {
-                sample = sample.mid(0, 10);
-            }
-            qCDebug(APPGRID_FRECENCY) << "scores populated:" << m_scores.size() << "keys; sample:" << sample;
+    m_scores = next;
+    if (APPGRID_FRECENCY().isDebugEnabled()) {
+        QStringList sample = m_scores.keys();
+        std::sort(sample.begin(), sample.end());
+        if (sample.size() > 10) {
+            sample = sample.mid(0, 10);
         }
-        Q_EMIT scoresChanged();
+        qCDebug(APPGRID_FRECENCY) << "scores populated:" << m_scores.size() << "keys; sample:" << sample;
     }
+    Q_EMIT scoresChanged();
 }

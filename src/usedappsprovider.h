@@ -5,18 +5,11 @@
 
 #pragma once
 
+#include "kastatsresources.h"
+
 #include <QObject>
 #include <QSet>
 #include <QString>
-#include <QTimer>
-
-namespace KActivities
-{
-namespace Stats
-{
-class ResultModel;
-}
-}
 
 /**
  * Which applications have been used: what NewAppsTracker reads to clear the
@@ -62,10 +55,5 @@ public:
     ~UsedAppsProvider() override;
 
 private:
-    void rebuild();
-
-    KActivities::Stats::ResultModel *m_model = nullptr;
-    // One rebuild per burst of KActivities signals (a launch inserts a row,
-    // a "Launch All" several), as FrecencyProvider does.
-    QTimer *m_rebuildTimer = nullptr;
+    KAStatsResources m_usage;
 };

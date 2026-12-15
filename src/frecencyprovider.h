@@ -5,17 +5,11 @@
 
 #pragma once
 
+#include "kastatsresources.h"
+
 #include <QHash>
 #include <QObject>
 #include <QString>
-
-namespace KActivities
-{
-namespace Stats
-{
-class ResultModel;
-}
-}
 
 /**
  * Pulls a frecency-ranked (frequency + recency) list of recently-launched apps
@@ -28,7 +22,6 @@ class ResultModel;
  * Read-only with respect to KActivities; AppGrid's launch broadcasts already
  * feed the database (see #95 close-out / LaunchService::launch).
  */
-class QTimer;
 
 class FrecencyProvider : public QObject
 {
@@ -53,13 +46,9 @@ Q_SIGNALS:
     void scoresChanged();
 
 private:
-    void rebuildScores();
-    void teardownModel();
+    void rescore();
 
     bool m_enabled = false;
-    KActivities::Stats::ResultModel *m_model = nullptr;
-    // A burst of model signals (one launch moves, inserts and changes rows)
-    // rebuilds once (review 2026-12-13, B4-MI).
-    QTimer *m_rebuildTimer = nullptr;
+    KAStatsResources m_usage;
     QHash<QString, int> m_scores;
 };

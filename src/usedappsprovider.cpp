@@ -5,12 +5,10 @@
 
 #include "usedappsprovider.h"
 
-#include "appactionid.h"
 #include "appurl.h"
 #include "frecencyscoring.h"
 
 #include <PlasmaActivities/Stats/Query>
-#include <PlasmaActivities/Stats/ResultModel>
 #include <PlasmaActivities/Stats/Terms>
 
 #include <utility>
@@ -36,42 +34,11 @@ void UsedApps::setUsed(QSet<QString> used)
 UsedAppsProvider::UsedAppsProvider(QObject *parent)
     : UsedApps(parent)
 {
-    const auto query = KAStats::Query(KASTerms::UsedResources) | KASTerms::Agent::any() | KASTerms::Type::any() | KASTerms::Activity::any()
-        | KASTerms::Url::startsWith(AppUrl::Scheme) | KASTerms::Limit(kUsedAppsLimit);
-
-    m_model = new KAStats::ResultModel(query, this);
-    // Coalesced: each signal walked up to kUsedAppsLimit rows, uncoalesced,
-    // on the thread that also runs plasmashell's UI (review 2026-12-14,
-    // B7-DS).
-    m_rebuildTimer = new QTimer(this);
-    m_rebuildTimer->setSingleShot(true);
-    m_rebuildTimer->setInterval(0);
-    connect(m_rebuildTimer, &QTimer::timeout, this, &UsedAppsProvider::rebuild);
-    const auto schedule = [this]() {
-        m_rebuildTimer->start();
-    };
-    connect(m_model, &QAbstractItemModel::modelReset, this, schedule);
-    connect(m_model, &QAbstractItemModel::rowsInserted, this, schedule);
-    connect(m_model, &QAbstractItemModel::rowsRemoved, this, schedule);
-    rebuild();
+    connect(&m_usage, &KAStatsResources::changed, this, [this]() {
+        setUsed(FrecencyScoring::usedFromResources(m_usage.resources()));
+    });
+    m_usage.start(KAStats::Query(KASTerms::UsedResources) | KASTerms::Agent::any() | KASTerms::Type::any() | KASTerms::Activity::any()
+                  | KASTerms::Url::startsWith(AppUrl::Scheme) | KASTerms::Limit(kUsedAppsLimit));
 }
 
 UsedAppsProvider::~UsedAppsProvider() = default;
-
-void UsedAppsProvider::rebuild()
-{
-    QSet<QString> next;
-    const int rows = m_model->rowCount();
-    next.reserve(rows);
-    for (int r = 0; r < rows; ++r) {
-        // An action launch (foo.desktop?action=x) still counts the base app as used.
-        const QString sid = AppActionId::parse(m_model->index(r, 0).data(KAStats::ResultModel::ResourceRole).toString()).storageId;
-        if (sid.isEmpty()) {
-            continue;
-        }
-        next.insert(sid);
-        // Same app, two common .desktop id shapes, as the scores index them.
-        next.insert(FrecencyScoring::otherKdeSpelling(sid));
-    }
-    setUsed(std::move(next));
-}

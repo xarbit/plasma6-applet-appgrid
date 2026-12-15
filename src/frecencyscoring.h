@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QHash>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -31,4 +32,8 @@ namespace FrecencyScoring
  *  hits whichever AppModel reports. One rule for the frecency scores and the
  *  used-apps set (review 2026-12-13, B11-DS). */
 [[nodiscard]] QString otherKdeSpelling(const QString &storageId);
+
+/** The apps of @p resources that have been used: each under both its
+ *  spellings, an action launch (foo.desktop?action=x) as its app. */
+[[nodiscard]] QSet<QString> usedFromResources(const QStringList &resources);
 }

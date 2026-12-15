@@ -46,6 +46,17 @@ private Q_SLOTS:
 
         QTRY_VERIFY_WITH_TIMEOUT(used.isUsed(id), 10000);
         QTRY_VERIFY_WITH_TIMEOUT(frecency.scores().value(id) > 0, 10000);
+
+        // Off, the frecency query stops and its scores go, announced; on
+        // again, they come back from the database (the shared KAStats reader,
+        // review 2026-12-14 second round, B8-DS).
+        QSignalSpy changed(&frecency, &FrecencyProvider::scoresChanged);
+        frecency.setEnabled(false);
+        QVERIFY(frecency.scores().isEmpty());
+        QCOMPARE(changed.count(), 1);
+        frecency.setEnabled(true);
+        QTRY_VERIFY_WITH_TIMEOUT(frecency.scores().value(id) > 0, 10000);
+        QVERIFY(used.isUsed(id));
     }
 };
 

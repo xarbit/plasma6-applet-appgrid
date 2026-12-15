@@ -330,6 +330,8 @@ set(APPGRID_COMMON_SOURCES
     src/unifiedsearchmodel.h
     src/frecencyprovider.cpp
     src/frecencyprovider.h
+    src/kastatsresources.cpp
+    src/kastatsresources.h
     src/usedappsprovider.cpp
     src/usedappsprovider.h
     src/newappstracker.cpp
