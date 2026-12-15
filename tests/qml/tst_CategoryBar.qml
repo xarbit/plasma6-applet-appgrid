@@ -206,4 +206,39 @@ TestCase {
         bar.hideEmptyCategories = false
         compare(bar.categoryList, ["Games", "Office"])
     }
+
+    // The arrows page the strip a viewport at a time, never past its ends,
+    // and back again (review 2026-12-14 second round, F30-DS: the paging
+    // rule had a test, the strip using it none).
+    function test_pagingStaysWithinTheStrip() {
+        const bar = createTemporaryObject(narrowBarComponent, testCase)
+        bar.refreshCategories()
+        const strip = findChild(bar, "categoryTabStrip")
+        const flick = findChild(strip, "categoryFlick")
+        verify(flick)
+        waitForRendering(bar)
+        verify(flick.contentWidth > flick.width, "more tabs than fit")
+        const start = flick.contentX
+        const end = flick.originX + flick.contentWidth - flick.width
+        strip.pageRight()
+        tryVerify(() => flick.contentX > start, 2000, "a page right")
+        // The last page leaves room for the arrow (clampToReserve): it ends
+        // where another page moves nothing, never past the content.
+        let previous = -1
+        for (let i = 0; i < 20 && Math.abs(flick.contentX - previous) >= 1; ++i) {
+            previous = flick.contentX
+            strip.pageRight()
+            wait(400)
+        }
+        const last = flick.contentX
+        verify(last <= end + 1, "never past the content")
+        strip.pageRight()
+        wait(400)
+        compare(Math.round(flick.contentX), Math.round(last), "stops at the end")
+        for (let i = 0; i < 20 && flick.contentX > start + 1; ++i) {
+            strip.pageLeft()
+            wait(400)
+        }
+        tryVerify(() => Math.abs(flick.contentX - start) < 1, 3000, "back at the start")
+    }
 }

@@ -55,11 +55,13 @@ Item {
         spacing: Kirigami.Units.smallSpacing
 
         PlasmaComponents.ToolButton {
+            objectName: "drillBack"
             icon.name: "go-previous-symbolic"
             text: i18nd("dev.xarbit.appgrid", "Back")
             onClicked: if (bar.model) bar.model.goBack()
         }
         PlasmaComponents.Label {
+            objectName: "drillName"
             Layout.fillWidth: true
             text: bar.model ? bar.model.currentFolderName : ""
             textFormat: Text.PlainText // a menu folder's caption

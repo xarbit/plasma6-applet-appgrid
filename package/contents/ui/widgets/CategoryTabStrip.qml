@@ -147,6 +147,7 @@ Item {
 
         Flickable {
             id: catFlick
+            objectName: "categoryFlick"
             // Touch flick tuning shared with the app grids (#234).
             maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
             flickDeceleration: Const.FLICK_DECELERATION
