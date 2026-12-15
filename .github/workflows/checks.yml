@@ -1,0 +1,219 @@
+name: Checks
+
+# The tests and every lint gate, in one place: build.yml runs them on each
+# push, release.yml before it publishes anything - a tag shipped without
+# them (review 2026-12-14 second round, G7-GLM: release.yml ran ctest only,
+# while the metainfo it had just edited went out unvalidated).
+on:
+  workflow_call:
+    inputs:
+      universal:
+        description: Build with the universal package's code (the update checker)
+        type: boolean
+        default: false
+      version:
+        description: The exact version to build as (a tag's); empty for the tree's own
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  BUILD_TYPE: Release
+
+jobs:
+  checks:
+    name: Tests & Lint
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed \
+            base-devel git cmake extra-cmake-modules \
+            qt6-base qt6-declarative \
+            libplasma kpackage kio kservice ki18n kiconthemes ksvg \
+            kconfig kcoreaddons kwindowsystem kglobalaccel krunner layer-shell-qt \
+            plasma-activities plasma-activities-stats \
+            plasma-workspace appstream appstream-qt namcap \
+            python-pip clang cppcheck
+          python3 -m pip install --break-system-packages codespell reuse
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Mark workspace as safe (container uid mismatch)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      # REUSE-IgnoreStart
+      - name: Check SPDX license headers
+        run: |
+          set -e
+          files=$(git ls-files '*.cpp' '*.h' '*.qml')
+          if [ -z "$files" ]; then
+            echo "::error::git ls-files returned no files — repo state broken"
+            exit 1
+          fi
+          missing=$(echo "$files" | while read f; do
+            grep -L "SPDX-License-Identifier" "$f" || true
+          done)
+          if [ -n "$missing" ]; then
+            echo "::error::Files missing SPDX-License-Identifier:"
+            echo "$missing"
+            exit 1
+          fi
+          echo "all tracked source files carry SPDX-License-Identifier ($(echo "$files" | wc -l) files)"
+      # REUSE-IgnoreEnd
+
+      - name: Check trailing whitespace
+        run: |
+          set -e
+          files=$(git ls-files '*.cpp' '*.h' '*.qml' '*.xml' '*.json' '*.md' 'CMakeLists.txt')
+          if [ -z "$files" ]; then
+            echo "::error::git ls-files returned no files — repo state broken"
+            exit 1
+          fi
+          bad=$(echo "$files" | xargs grep -nP '[ \t]+$' 2>/dev/null || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Files with trailing whitespace:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "no trailing whitespace found"
+
+      - name: Spellcheck (codespell)
+        run: |
+          codespell \
+            --skip='build*,*.po,*.pot,po,*.svg' \
+            --ignore-words-list='growin,te' \
+            --quiet-level=2 \
+            src/ package/contents/ package/variants/ tests/ README.md
+
+      - name: REUSE compliance
+        # Blocking: every tracked file carries copyright and licence info.
+        run: reuse lint
+
+      - name: Build (with tests)
+        env:
+          CC: clang
+          CXX: clang++
+          # A release checks what it ships: the universal build's code too,
+          # under the exact tag's version.
+          UNIVERSAL: ${{ inputs.universal && 'ON' || 'OFF' }}
+          APP_VERSION: ${{ inputs.version }}
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DCMAKE_INSTALL_PREFIX=/usr \
+            -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DAPPGRID_STRICT_WARNINGS=ON \
+            -DAPPGRID_UNIVERSAL_BUILD="$UNIVERSAL" -DAPPGRID_VERSION_OVERRIDE="$APP_VERSION"
+          cmake --build build -j$(nproc)
+          # The QML suite is optional in CMake (Qt6QuickTest); here it must be
+          # there, not skipped with a warning nobody reads.
+          test -x build/bin/tst_qml
+
+      - name: clang-tidy
+        run: |
+          # Strip gcc-only flags that clang-tidy (clang-based) doesn't recognize
+          sed -i 's/-mno-direct-extern-access//g' build/compile_commands.json
+          run-clang-tidy -p build -quiet -warnings-as-errors='*' 'src/.*\.cpp'
+
+      - name: cppcheck
+        run: |
+          cppcheck --enable=warning,style,performance,portability --library=qt \
+            --inline-suppr --std=c++20 --language=c++ --quiet --error-exitcode=1 \
+            --suppress=returnByReference --suppress=useStlAlgorithm \
+            -I src $(git ls-files 'src/*.cpp')
+
+      - name: clang-format
+        run: |
+          # The tests too (review 2026-12-13, G15-GLM).
+          git ls-files 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' \
+            | xargs clang-format --dry-run -Werror
+
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Validate AppStream metadata
+        run: appstreamcli validate --no-net dev.xarbit.appgrid.metainfo.xml
+
+      - name: Validate embedded applet metadata
+        # The QML is compiled in (no loose package to kpackagetool6-validate), so
+        # check the metadata CMake embeds into each .so: valid JSON, declared as a
+        # Plasma/Applet, and Id-free (the pluginId derives from the filename — an
+        # explicit Id makes KCoreAddons warn, #173).
+        run: |
+          set -e
+          for m in build/embed/*/*.json; do
+            echo "checking $m"
+            python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d.get('KPackageStructure')=='Plasma/Applet','bad KPackageStructure'; assert 'KPlugin' in d,'missing KPlugin'; assert 'Id' not in d['KPlugin'],'KPlugin.Id must be absent for a compiled applet (#173)'; print('  ok: Plasma/Applet, Id-free')" "$m"
+          done
+
+      - name: Validate translation files
+        run: |
+          set -e
+          found=0
+          while IFS= read -r f; do
+            found=1
+            msgfmt --check --output-file=/dev/null "$f"
+          done < <(find po -name "*.po" -type f)
+          if [ "$found" = "0" ]; then
+            echo "no .po files to check"
+          fi
+
+      - name: Translation template up to date
+        # A string added to the code but not to po/*.pot reaches no
+        # translator. Compares the message ids only, not dates or line
+        # numbers: regenerate with scripts/Messages.sh when it fails.
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          podir="$tmp" bash scripts/Messages.sh
+          python3 - po/dev.xarbit.appgrid.pot "$tmp/dev.xarbit.appgrid.pot" <<"PYEOF"
+          import re, sys
+          def ids(path):
+              text = open(path, encoding="utf-8").read()
+              return set(re.findall(r"^msgid \"(.*)\"$", text, re.M)) - {""}
+          committed, current = ids(sys.argv[1]), ids(sys.argv[2])
+          missing, stale = sorted(current - committed), sorted(committed - current)
+          for m in missing:
+              print("::error::not in po/dev.xarbit.appgrid.pot: " + m)
+          for m in stale:
+              print("::error::no longer in the code, still in the template: " + m)
+          sys.exit(1 if missing or stale else 0)
+          PYEOF
+
+      - name: Lint QML
+        # The QML is compiled into the .so (no on-disk package). Stage each
+        # variant's runtime qrc layout — main.qml at the root with contents/ui/*
+        # beside it — so qmllint resolves the relative imports exactly as Plasma
+        # does from the embedded resource.
+        run: |
+          # build/qml: the core's dev.xarbit.appgrid.models module (its
+          # generated qmltypes), so the C++ models' types are known.
+          qmllint="/usr/lib/qt6/bin/qmllint -I /usr/lib/qt6/qml -I build/qml"
+          # Every QML file, not the entry points alone: qmllint checks the files
+          # it is given, not the components they load. .qmllint.ini sets
+          # MaxWarnings=0, so any warning fails the build.
+          for v in center panel; do
+            d="build/lint-$v"
+            rm -rf "$d"
+            cp -r package/contents/ui "$d"
+            cp package/variants/"$v"/main.qml "$d"/
+            find "$d" -name "*.qml" -print0 | xargs -0 $qmllint
+          done
+          # The daemon's window and settings window, staged the same way
+          # (its qrc puts them beside contents/ui/*).
+          d="build/lint-standalone"
+          rm -rf "$d"
+          cp -r package/contents/ui "$d"
+          cp package/standalone/*.qml "$d"/
+          find "$d" -name "*.qml" -print0 | xargs -0 $qmllint
+          # The QML tests too, in place: they import the sources by path.
+          (cd tests/qml && $qmllint -I ../../build/qml *.qml)
+
+      - name: Lint PKGBUILD
+        run: namcap PKGBUILD

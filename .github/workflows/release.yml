@@ -41,41 +41,16 @@ jobs:
           echo "pkg_version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
           echo "Resolved: tag=v${VERSION}  rpm/deb pkg_version=${PKG_VERSION}"
 
+  # Every gate build.yml runs on a push, before anything is published:
+  # the release commit (version bump, changelog, metainfo) is new on the
+  # push that tags it (review 2026-12-14 second round, G7-GLM).
   tests:
-    name: Tests
+    name: Tests & Lint
     needs: version
-    runs-on: ubuntu-latest
-    container: archlinux:latest
-    env:
-      APP_VERSION: ${{ needs.version.outputs.version }}
-      QT_QPA_PLATFORM: offscreen
-    steps:
-      - name: Install dependencies
-        run: |
-          pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed \
-            base-devel git cmake extra-cmake-modules \
-            qt6-base qt6-declarative \
-            libplasma kpackage kio kservice ki18n kiconthemes ksvg \
-            kconfig kcoreaddons kwindowsystem krunner layer-shell-qt \
-            plasma-activities plasma-activities-stats \
-            plasma-workspace appstream-qt
-
-      - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-
-      - name: Mark workspace as safe (container uid mismatch)
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
-      - name: Build with tests + universal flag
-        run: |
-          cmake -B build -DCMAKE_BUILD_TYPE=$BUILD_TYPE \
-            -DBUILD_TESTING=ON -DAPPGRID_UNIVERSAL_BUILD=ON \
-            -DAPPGRID_VERSION_OVERRIDE="$APP_VERSION"
-          cmake --build build -j$(nproc)
-
-      - name: Run tests
-        run: ctest --test-dir build --output-on-failure
+    uses: ./.github/workflows/checks.yml
+    with:
+      universal: true
+      version: ${{ needs.version.outputs.version }}
 
   # Ubuntu + Fedora are published to the Launchpad PPA and Fedora COPR;
   # those services build the binaries for every series and architecture.
