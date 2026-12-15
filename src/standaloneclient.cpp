@@ -41,13 +41,15 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
         m_queue.append(request);
         return;
     }
-    followPresence();
-    if (m_presence == Presence::Unknown) {
+    // Whether the daemon holds its name, known without waiting on the bus
+    // (BusPresence): before its first answer, the request waits for it.
+    const BusPresence &daemonPresence = presence();
+    if (!daemonPresence.answered()) {
         m_awaitingPresence.append(request);
         return;
     }
     auto bus = QDBusConnection::sessionBus();
-    if (m_presence == Presence::Absent) {
+    if (!daemonPresence.present()) {
         start(request);
         return;
     }
@@ -64,13 +66,19 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     // fresh instance is validated). Asynchronous: this runs in plasmashell,
     // which must never wait on the daemon. On a timeout it is taken as it is.
     m_phase = Phase::Probing;
-    StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus);
+    // Asked of the daemon holding the name now, by its unique name: a stale
+    // one is told to quit by the same, not whoever holds the name by then -
+    // another client's replace may have started the fresh one meanwhile
+    // (review 2026-12-14 second round, D3-GLM). A reply does not say who
+    // sent it.
+    const QString probed = daemonPresence.owner();
+    StandaloneInterface daemon(probed.isEmpty() ? QString(AppGrid::Dbus::Service) : probed, AppGrid::Dbus::Path, bus);
     daemon.setTimeout(AppGrid::Dbus::CallTimeoutMs);
     // Owned by m_context (set after construction, where the static analyzer
     // sees it), deleted when it answers.
     auto *watcher = new QDBusPendingCallWatcher(daemon.BuildId());
     watcher->setParent(&m_context);
-    QObject::connect(watcher, &QDBusPendingCallWatcher::finished, &m_context, [this](QDBusPendingCallWatcher *finished) {
+    QObject::connect(watcher, &QDBusPendingCallWatcher::finished, &m_context, [this, probed](QDBusPendingCallWatcher *finished) {
         finished->deleteLater();
         const QDBusPendingReply<QString> buildId = *finished;
         const QString installed = installedBuildId();
@@ -82,7 +90,7 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
         const bool unknownMethod = buildId.isError() && buildId.error().type() == QDBusError::UnknownMethod;
         const bool stale = unknownMethod || (buildId.isValid() && buildId.value() != installed);
         if (stale && m_replacedFor != installed) {
-            replace(installed);
+            replace(installed, probed);
             return;
         }
         if (stale) {
@@ -95,40 +103,18 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     });
 }
 
-void StandaloneClient::followPresence()
+BusPresence &StandaloneClient::presence()
 {
-    if (m_presenceAsked) {
-        return;
+    if (!m_presence) {
+        m_presence = std::make_unique<BusPresence>(AppGrid::Dbus::Service);
+        // Requests made before the bus answered go now, in order.
+        QObject::connect(m_presence.get(), &BusPresence::answeredChanged, &m_context, [this] {
+            for (const Request &request : std::exchange(m_awaitingPresence, {})) {
+                trigger(request.dbusMethod, request.launchArgs, request.dbusArgs);
+            }
+        });
     }
-    m_presenceAsked = true;
-    auto bus = QDBusConnection::sessionBus();
-    m_presenceWatcher.setConnection(bus);
-    m_presenceWatcher.setWatchMode(QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration);
-    m_presenceWatcher.addWatchedService(AppGrid::Dbus::Service);
-    QObject::connect(&m_presenceWatcher, &QDBusServiceWatcher::serviceRegistered, &m_context, [this] {
-        m_presence = Presence::Running;
-    });
-    QObject::connect(&m_presenceWatcher, &QDBusServiceWatcher::serviceUnregistered, &m_context, [this] {
-        m_presence = Presence::Absent;
-    });
-    const QDBusMessage ask = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.DBus"),
-                                                            QStringLiteral("/org/freedesktop/DBus"),
-                                                            QStringLiteral("org.freedesktop.DBus"),
-                                                            QStringLiteral("NameHasOwner"))
-        << QString(AppGrid::Dbus::Service);
-    m_presenceAnswer = std::make_unique<QDBusPendingCallWatcher>(bus.asyncCall(ask, AppGrid::Dbus::CallTimeoutMs));
-    QObject::connect(m_presenceAnswer.get(), &QDBusPendingCallWatcher::finished, &m_context, [this](QDBusPendingCallWatcher *finished) {
-        const QDBusPendingReply<bool> owned = *finished;
-        // The watcher may have answered first; the bus's word does not undo it.
-        // No answer (a hung bus): take it as absent - starting goes through
-        // activation, which finds a running daemon itself.
-        if (m_presence == Presence::Unknown) {
-            m_presence = owned.isValid() && owned.value() ? Presence::Running : Presence::Absent;
-        }
-        for (const Request &request : std::exchange(m_awaitingPresence, {})) {
-            trigger(request.dbusMethod, request.launchArgs, request.dbusArgs);
-        }
-    });
+    return *m_presence;
 }
 
 void StandaloneClient::call(const Request &request)
@@ -184,10 +170,10 @@ QString StandaloneClient::installedBuildId()
     return installed.isEmpty() ? QStringLiteral(APPGRID_BUILD_ID) : installed;
 }
 
-void StandaloneClient::replace(const QString &installedBuild)
+void StandaloneClient::replace(const QString &installedBuild, const QString &staleOwner)
 {
-    auto bus = QDBusConnection::sessionBus();
-    StandaloneInterface(AppGrid::Dbus::Service, AppGrid::Dbus::Path, bus).Quit();
+    // To the stale daemon itself, by its unique name (D3-GLM, see trigger()).
+    StandaloneInterface(staleOwner.isEmpty() ? QString(AppGrid::Dbus::Service) : staleOwner, AppGrid::Dbus::Path, QDBusConnection::sessionBus()).Quit();
     // Requests made meanwhile join the queue; all of it goes to the new
     // daemon. The new one is checked again on the next request.
     m_phase = Phase::Replacing;
@@ -208,41 +194,38 @@ void StandaloneClient::replace(const QString &installedBuild)
         if (pending.isEmpty()) {
             return;
         }
-        auto *owner = new QDBusServiceWatcher(AppGrid::Dbus::Service, QDBusConnection::sessionBus(), QDBusServiceWatcher::WatchForOwnerChange, &m_context);
-        QObject::connect(owner,
-                         &QDBusServiceWatcher::serviceOwnerChanged,
-                         &m_context,
-                         [owner, pending](const QString &, const QString &, const QString &newOwner) {
-                             if (newOwner.isEmpty()) {
-                                 return;
-                             }
-                             QObject::disconnect(owner, &QDBusServiceWatcher::serviceOwnerChanged, nullptr, nullptr);
-                             owner->deleteLater();
-                             for (const Request &request : pending) {
-                                 call(request);
-                             }
-                         });
+        // The rest go once ours holds the name.
+        auto delivered = std::make_shared<QMetaObject::Connection>();
+        *delivered = QObject::connect(&presence(), &BusPresence::ownerChanged, &m_context, [delivered, pending](const QString &owner) {
+            if (owner.isEmpty()) {
+                return;
+            }
+            QObject::disconnect(*delivered);
+            for (const Request &request : pending) {
+                call(request);
+            }
+        });
     };
 #ifdef APPGRID_DBUS_ACTIVATION
     // Once the old daemon has let go of the name, a call to it starts ours
     // through the activation unit - in the session's slice, like any other
     // start - and is delivered to it.
-    auto *watcher = new QDBusServiceWatcher(AppGrid::Dbus::Service, bus, QDBusServiceWatcher::WatchForUnregistration, &m_context);
     auto *timeout = new QTimer(&m_context);
     timeout->setSingleShot(true);
+    auto released = std::make_shared<QMetaObject::Connection>();
     // Whichever path comes first ends the other: deleteLater() alone left
     // the timer running, and its launch() could follow the delivery below
     // (review 2026-12-14, D4-DS).
-    const auto finish = [watcher, timeout]() {
+    const auto finish = [released, timeout]() {
         timeout->stop();
-        // Only our own signals: a wildcard disconnect also cuts the watcher's
-        // destroyed(), which QtDBus uses to drop it from its watch list.
-        QObject::disconnect(watcher, &QDBusServiceWatcher::serviceUnregistered, nullptr, nullptr);
+        QObject::disconnect(*released);
         QObject::disconnect(timeout, &QTimer::timeout, nullptr, nullptr);
-        watcher->deleteLater();
         timeout->deleteLater();
     };
-    QObject::connect(watcher, &QDBusServiceWatcher::serviceUnregistered, &m_context, [this, finish]() {
+    *released = QObject::connect(&presence(), &BusPresence::ownerChanged, &m_context, [this, finish](const QString &owner) {
+        if (!owner.isEmpty()) {
+            return;
+        }
         finish();
         m_phase = Phase::Unchecked;
         for (const Request &request : std::exchange(m_queue, {})) {

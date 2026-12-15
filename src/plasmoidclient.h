@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "buspresence.h"
+
 #include <QKeySequence>
 #include <QObject>
 #include <QVariantMap>
@@ -80,7 +82,15 @@ Q_SIGNALS:
     void widgetSettingsChanged();
 
 private:
-    [[nodiscard]] static bool plasmoidPresent();
+    // Whether a plasmoid holds the helper name, as the bus last said - asked
+    // without waiting (BusPresence): a blocking isServiceRegistered() ran on
+    // every context menu and every settings re-bind (review 2026-12-14
+    // second round, R1-DS (D)).
+    [[nodiscard]] bool plasmoidPresent() const
+    {
+        return m_plasmoid.present();
+    }
+    BusPresence m_plasmoid;
 
     bool m_inProcessPin = false;
 

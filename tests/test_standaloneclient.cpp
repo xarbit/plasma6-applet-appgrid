@@ -244,6 +244,43 @@ private Q_SLOTS:
         QVERIFY(!stale.calls.contains(QStringLiteral("ToggleFor 7")));
     }
 
+    // The Quit goes to the daemon found stale - by its unique name - not to
+    // whoever holds the well-known name by then: another client's replace
+    // may already have started the fresh one (review 2026-12-14 second
+    // round, D3-GLM). Here the name changes hands while the build check is
+    // on its way.
+    void theQuitReachesTheDaemonFoundStale()
+    {
+        quitTheDaemon();
+        FakeDaemon stale;
+        stale.buildId = QStringLiteral("0.0.0-stale");
+        stale.versionDelayMs = 400;
+        stale.connection = QStringLiteral("stale-a");
+        auto busA = QDBusConnection::connectToBus(QDBusConnection::SessionBus, stale.connection);
+        FakeDaemon fresh;
+        fresh.connection = QStringLiteral("fresh-b");
+        auto busB = QDBusConnection::connectToBus(QDBusConnection::SessionBus, fresh.connection);
+        const auto cleanup = qScopeGuard([&busA, &busB] {
+            busA.unregisterObject(AppGrid::Dbus::Path);
+            busA.unregisterService(AppGrid::Dbus::Service);
+            busB.unregisterObject(AppGrid::Dbus::Path);
+            busB.unregisterService(AppGrid::Dbus::Service);
+        });
+        QVERIFY(busA.registerObject(AppGrid::Dbus::Path, &stale, QDBusConnection::ExportAllSlots));
+        QVERIFY(busA.registerService(AppGrid::Dbus::Service));
+        QVERIFY(busB.registerObject(AppGrid::Dbus::Path, &fresh, QDBusConnection::ExportAllSlots));
+
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("7"), AppGrid::Dbus::MethodToggle);
+        // The build check is asked of A; before it answers, B takes the name.
+        QTest::qWait(150);
+        QVERIFY(busA.unregisterService(AppGrid::Dbus::Service));
+        QVERIFY(busB.registerService(AppGrid::Dbus::Service));
+        QTRY_VERIFY_WITH_TIMEOUT(stale.calls.contains(QStringLiteral("Quit")), 5000);
+        QTest::qWait(200);
+        QVERIFY2(!fresh.calls.contains(QStringLiteral("Quit")), "the fresh daemon was told to quit");
+    }
+
     // A stale daemon that does not quit: after the timeout ours is launched
     // over it with --replace, carrying what was asked (review 2026-12-14
     // second round, D6-DS: only the path where the old one quits was

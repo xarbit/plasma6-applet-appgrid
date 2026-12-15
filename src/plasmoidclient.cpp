@@ -10,25 +10,25 @@
 #include "plasmoidinterface.h"
 
 #include <QDBusConnection>
-#include <QDBusConnectionInterface>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QRegularExpression>
 
 PlasmoidClient::PlasmoidClient(QObject *parent)
     : QObject(parent)
+    , m_plasmoid(AppGrid::PlasmoidDbus::Service)
 {
+    // hasTargetWidget() follows the helper's presence.
+    connect(&m_plasmoid, &BusPresence::ownerChanged, this, [this]() {
+        if (!m_target.path.isEmpty()) {
+            Q_EMIT targetWidgetChanged();
+        }
+    });
 }
 
 void PlasmoidClient::setInProcessPin(bool inProcess)
 {
     m_inProcessPin = inProcess;
-}
-
-bool PlasmoidClient::plasmoidPresent()
-{
-    auto bus = QDBusConnection::sessionBus();
-    return bus.interface() && bus.interface()->isServiceRegistered(AppGrid::PlasmoidDbus::Service);
 }
 
 void PlasmoidClient::addToTaskManager(const QString &desktopFile)

@@ -184,13 +184,38 @@ private Q_SLOTS:
         QVERIFY(other.registerService(AppGrid::PlasmoidDbus::Service));
         PlasmoidClient client;
         client.setTargetWidget(QStringLiteral("99"));
-        QVERIFY(client.hasTargetWidget());
+        // Known once the bus has answered, without waiting on it (R1-DS (D)).
+        QTRY_VERIFY(client.hasTargetWidget());
         QSignalSpy changed(&client, &PlasmoidClient::targetWidgetChanged);
         client.requestWidgetSettings();
         QTRY_COMPARE(changed.count(), 1);
         QVERIFY(!client.hasTargetWidget());
         other.unregisterService(AppGrid::PlasmoidDbus::Service);
         QDBusConnection::disconnectFromBus(QStringLiteral("other-widget"));
+    }
+
+    // The helper's presence is followed, never asked on the spot: a plasmoid
+    // coming up later turns pinning and the widget's settings on, and says
+    // so (review 2026-12-14 second round, R1-DS (D)).
+    void theHelperIsFollowed()
+    {
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
+        }
+        PlasmoidClient client;
+        client.setTargetWidget(QStringLiteral("7"));
+        QTest::qWait(200); // the bus answered: nobody holds the name
+        QVERIFY(!client.canPinToTaskManager());
+        QVERIFY(!client.hasTargetWidget());
+        QSignalSpy changed(&client, &PlasmoidClient::targetWidgetChanged);
+        auto helper = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("late-widget"));
+        QVERIFY(helper.registerService(AppGrid::PlasmoidDbus::Service));
+        QTRY_VERIFY(client.canPinToTaskManager());
+        QVERIFY(client.hasTargetWidget());
+        QVERIFY(changed.count() >= 1);
+        helper.unregisterService(AppGrid::PlasmoidDbus::Service);
+        QTRY_VERIFY(!client.canPinToTaskManager());
+        QDBusConnection::disconnectFromBus(QStringLiteral("late-widget"));
     }
 
     void noTargetFetchesNothing()

@@ -48,6 +48,7 @@ ecm_add_tests(
     test_localsystem.cpp
     test_plasmoidclient.cpp
     test_plasmoidbus.cpp
+    test_buspresence.cpp
     test_runner_filter.cpp
     test_runnerresults.cpp
     test_runnerservice.cpp
@@ -135,7 +136,7 @@ endif()
 # The scope settling and the cross-launcher reload need a session bus (and
 # the scope kactivitymanagerd): the plain runs skip those cases.
 if(DBUS_RUN_SESSION)
-    foreach(_t test_activityscope test_launchstatestore test_plasmoidclient)
+    foreach(_t test_activityscope test_launchstatestore test_plasmoidclient test_buspresence)
         add_test(NAME ${_t}_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:${_t}>)
         set_tests_properties(${_t}_privatebus PROPERTIES TIMEOUT 120)
     endforeach()

@@ -5,8 +5,8 @@
 
 #pragma once
 
-#include <QDBusPendingCallWatcher>
-#include <QDBusServiceWatcher>
+#include "buspresence.h"
+
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -58,9 +58,9 @@ private:
     static void call(const Request &request);
     // Start the daemon (activation, or a launch) with @p request.
     void start(const Request &request);
-    // Replace the stale daemon by @p installedBuild and deliver the queue to
-    // the new one.
-    void replace(const QString &installedBuild);
+    // Replace the stale daemon - @p staleOwner, its unique bus name - by
+    // @p installedBuild and deliver the queue to the new one.
+    void replace(const QString &installedBuild, const QString &staleOwner);
 
     // Where the client is with the running daemon (review 2026-12-14,
     // R2-DS (D): five flags and two lists encoded this):
@@ -77,23 +77,15 @@ private:
     // still differs from it is not replaced again (no loop), until another
     // build is installed.
     QString m_replacedFor;
-    // Whether the daemon holds its bus name, as the bus last said. Asked once,
-    // asynchronously, then followed by a QDBusServiceWatcher: asking on every
-    // press (isServiceRegistered) blocked plasmashell's GUI thread for up to
-    // the bus's 25 s timeout (review 2026-12-14 second round, D1-DS).
-    enum class Presence {
-        Unknown,
-        Running,
-        Absent,
-    };
-    Presence m_presence = Presence::Unknown;
-    bool m_presenceAsked = false;
-    QDBusServiceWatcher m_presenceWatcher;
-    std::unique_ptr<QDBusPendingCallWatcher> m_presenceAnswer;
+    // Whether the daemon holds its bus name, as the bus last said: asked
+    // once, asynchronously, on the first trigger, then followed - asking on
+    // every press (isServiceRegistered) blocked plasmashell's GUI thread for
+    // up to the bus's 25 s timeout (review 2026-12-14 second round, D1-DS;
+    // one owner for it, R1-DS (D)).
+    std::unique_ptr<BusPresence> m_presence;
+    BusPresence &presence();
     // Requests made before the bus answered: delivered once it has.
     QList<Request> m_awaitingPresence;
-    // Ask the bus once and follow the name from then on.
-    void followPresence();
     // Context of the probe's reply handler: it dies with this client.
     QObject m_context;
 };
