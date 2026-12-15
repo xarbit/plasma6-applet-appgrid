@@ -267,6 +267,8 @@ if(Qt6QuickTest_FOUND)
     target_link_libraries(tst_qml PRIVATE appgrid_core Qt6::QuickTest Qt6::Quick Qt6::Qml Qt6::Widgets Qt6::Core KF6::I18n KF6::I18nQml)
     target_compile_definitions(tst_qml PRIVATE
         QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
+    # The daemon's window bundle, as the daemon loads it (tst_StandaloneWindow).
+    appgrid_add_standalone_qml(tst_qml)
     add_test(NAME tst_qml COMMAND tst_qml)
     # Headless wherever ctest runs (review 2026-12-13, E10-GLM); the language
     # is pinned for every test below.

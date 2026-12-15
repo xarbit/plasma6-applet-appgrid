@@ -71,7 +71,7 @@ SelectionState {
     onRecentCountChanged: _reanchor()
     onItemCountChanged: _reanchor()
     property Connections _gridChange: Connections {
-        target: gridSelection.gridModel
+        target: gridSelection.gridModel || null
         ignoreUnknownSignals: true
         function onModelReset() { gridSelection._reanchor() }
         function onLayoutChanged() { gridSelection._reanchor() }

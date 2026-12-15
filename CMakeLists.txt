@@ -628,23 +628,27 @@ appgrid_strict_warnings(appgrid)
 # the executable loads from. main.qml sits as a sibling of views/, controllers/,
 # js/ so its relative imports ("controllers", "../js/x.js", GridPanel, …)
 # resolve identically to the applet.
-set(_appgrid_qml_prefix "/qt/qml/appgrid")
-set(_appgrid_qml_files)
-set(_appgrid_entry ${CMAKE_CURRENT_SOURCE_DIR}/package/standalone/main.qml)
-set_source_files_properties(${_appgrid_entry} PROPERTIES QT_RESOURCE_ALIAS Main.qml)
-list(APPEND _appgrid_qml_files ${_appgrid_entry})
-set(_appgrid_cfgwin ${CMAKE_CURRENT_SOURCE_DIR}/package/standalone/ConfigWindow.qml)
-set_source_files_properties(${_appgrid_cfgwin} PROPERTIES QT_RESOURCE_ALIAS ConfigWindow.qml)
-list(APPEND _appgrid_qml_files ${_appgrid_cfgwin})
-file(GLOB_RECURSE _appgrid_ui CONFIGURE_DEPENDS
-    ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/ui/*.qml
-    ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/ui/*.js)
-foreach(_s ${_appgrid_ui})
-    file(RELATIVE_PATH _alias ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/ui ${_s})
-    set_source_files_properties(${_s} PROPERTIES QT_RESOURCE_ALIAS ${_alias})
-    list(APPEND _appgrid_qml_files ${_s})
-endforeach()
-qt_add_resources(appgrid "appgrid_standalone_qml" PREFIX ${_appgrid_qml_prefix} FILES ${_appgrid_qml_files})
+# A function, so the QML tests load the very bundle the daemon does (tst_qml,
+# review 2026-12-14 second round, D4-GLM).
+function(appgrid_add_standalone_qml target)
+    set(_files)
+    set(_entry ${PROJECT_SOURCE_DIR}/package/standalone/main.qml)
+    set_source_files_properties(${_entry} TARGET_DIRECTORY ${target} PROPERTIES QT_RESOURCE_ALIAS Main.qml)
+    list(APPEND _files ${_entry})
+    set(_cfgwin ${PROJECT_SOURCE_DIR}/package/standalone/ConfigWindow.qml)
+    set_source_files_properties(${_cfgwin} TARGET_DIRECTORY ${target} PROPERTIES QT_RESOURCE_ALIAS ConfigWindow.qml)
+    list(APPEND _files ${_cfgwin})
+    file(GLOB_RECURSE _ui CONFIGURE_DEPENDS
+        ${PROJECT_SOURCE_DIR}/package/contents/ui/*.qml
+        ${PROJECT_SOURCE_DIR}/package/contents/ui/*.js)
+    foreach(_s ${_ui})
+        file(RELATIVE_PATH _alias ${PROJECT_SOURCE_DIR}/package/contents/ui ${_s})
+        set_source_files_properties(${_s} TARGET_DIRECTORY ${target} PROPERTIES QT_RESOURCE_ALIAS ${_alias})
+        list(APPEND _files ${_s})
+    endforeach()
+    qt_add_resources(${target} "${target}_standalone_qml" PREFIX "/qt/qml/appgrid" FILES ${_files})
+endfunction()
+appgrid_add_standalone_qml(appgrid)
 
 install(TARGETS appgrid DESTINATION ${KDE_INSTALL_BINDIR})
 appgrid_find_core(appgrid "${KDE_INSTALL_BINDIR}")

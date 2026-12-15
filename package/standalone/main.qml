@@ -236,6 +236,7 @@ PlasmaCore.Window {
     }
 
     Shortcut {
+        objectName: "escapeShortcut"
         sequence: "Escape"
         // Esc clears a selection, climbs out of an open folder (consumeEscape),
         // and closes the window once nothing is left to leave - wherever the
