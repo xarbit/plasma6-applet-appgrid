@@ -42,15 +42,15 @@ Item {
     readonly property alias grid: menuGrid
     // The swipe up a folder level, for the panel's edges (QA8).
     readonly property alias swipe: folderSwipe
-    // The category bar picked @p name: root the tree at its menu folder, at
+    // The category bar picked @p key: root the tree at its menu folder, at
     // all categories for All (""), or - a category with no folder of its own,
     // the menu-root apps' "Other" - show just those apps.
-    function showCategory(name) {
+    function showCategory(key) {
         if (!menuModel)
             return
         const appsModel = host.appsModel
-        const path = name !== "" && appsModel ? appsModel.categoryMenuPath(name) : ""
-        if (name !== "" && path === "")
+        const path = key !== "" && appsModel ? appsModel.categoryMenuPath(key) : ""
+        if (key !== "" && path === "")
             menuModel.showRootApps()
         else
             menuModel.setRootPath(path)

@@ -39,28 +39,53 @@ private Q_SLOTS:
     {
         const auto service = serviceFrom(QStringLiteral("dbus-only.desktop"), "DBusActivatable=true\n");
         QVERIFY(service && service->exec().isEmpty());
-        QVERIFY(MenuScanner::entryFor(service, QString(), QString()).has_value());
+        QVERIFY(MenuScanner::entryFor(service, QString()).has_value());
     }
 
     void noExecAndNotActivatableIsNotListed()
     {
         const auto service = serviceFrom(QStringLiteral("no-exec.desktop"), QByteArray());
-        QVERIFY(!MenuScanner::entryFor(service, QString(), QString()).has_value());
+        QVERIFY(!MenuScanner::entryFor(service, QString()).has_value());
     }
 
-    // An app's category is its top-level group; at the menu's root, "Other"
-    // (translated) - the KDE menu's categories are the only ones.
-    void theCategoryIsTheTopLevelGroup()
+    // An app's category is its top-level group's key, at any depth; at the
+    // menu's root, "Other" (the KDE menu's categories are the only ones).
+    void theCategoryIsTheTopLevelFolder()
     {
+        QCOMPARE(MenuScanner::categoryOf(QStringLiteral("Games/")), QStringLiteral("Games"));
+        QCOMPARE(MenuScanner::categoryOf(QStringLiteral("Games/Arcade/")), QStringLiteral("Games"));
+        QCOMPARE(MenuScanner::categoryOf(QString()), QStringLiteral("Other"));
         const auto service = serviceFrom(QStringLiteral("grouped.desktop"), "Exec=true\n");
-        QCOMPARE(MenuScanner::entryFor(service, QStringLiteral("Spiele"), QStringLiteral("Games/"))->categories, QStringList{QStringLiteral("Spiele")});
-        QCOMPARE(MenuScanner::entryFor(service, QString(), QString())->categories, QStringList{MenuScanner::rootCategoryLabel()});
+        QCOMPARE(MenuScanner::entryFor(service, QStringLiteral("Games/Arcade/"))->categories, QStringList{QStringLiteral("Games")});
+        QCOMPARE(MenuScanner::entryFor(service, QString())->categories, QStringList{QStringLiteral("Other")});
+    }
+
+    // The root apps join a top-level folder captioned like their category,
+    // rather than show a second tab of the same name (A12-DS); with none,
+    // they keep "Other".
+    void rootAppsJoinTheirNamesakeFolder()
+    {
+        AppEntry root;
+        root.categories = {QStringLiteral("Other")};
+        AppEntry nested;
+        nested.folderRelPath = QStringLiteral("Games/");
+        nested.categories = {QStringLiteral("Games")};
+        MenuScanner::RawScan scan;
+        scan.folders = {{QStringLiteral("Games/"), QStringLiteral("Games"), QString()},
+                        {QStringLiteral("Games/Misc/"), MenuScanner::rootCategoryLabel(), QString()}};
+        scan.occurrences = {root, nested};
+        MenuScanner::shareRootCategory(scan);
+        QCOMPARE(scan.occurrences.at(0).categories, QStringList{QStringLiteral("Other")}); // a subfolder is no category
+        scan.folders.append({QStringLiteral("Misc/"), MenuScanner::rootCategoryLabel(), QString()});
+        MenuScanner::shareRootCategory(scan);
+        QCOMPARE(scan.occurrences.at(0).categories, QStringList{QStringLiteral("Misc")});
+        QCOMPARE(scan.occurrences.at(1).categories, QStringList{QStringLiteral("Games")});
     }
 
     void plainAppIsListedAndNoDisplayIsNot()
     {
-        QVERIFY(MenuScanner::entryFor(serviceFrom(QStringLiteral("plain.desktop"), "Exec=true\n"), QString(), QString()).has_value());
-        QVERIFY(!MenuScanner::entryFor(serviceFrom(QStringLiteral("hidden.desktop"), "Exec=true\nNoDisplay=true\n"), QString(), QString()).has_value());
+        QVERIFY(MenuScanner::entryFor(serviceFrom(QStringLiteral("plain.desktop"), "Exec=true\n"), QString()).has_value());
+        QVERIFY(!MenuScanner::entryFor(serviceFrom(QStringLiteral("hidden.desktop"), "Exec=true\nNoDisplay=true\n"), QString()).has_value());
     }
 };
 

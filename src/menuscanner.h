@@ -23,7 +23,7 @@
  *
  * One pass emits:
  *   - one AppEntry per service *occurrence* (an app reachable from several menu
- *     groups yields several), with its categories resolved for the active mode
+ *     groups yields several), with its category key (categoryOf())
  *     and the @c folderRelPath of the group it was reached through; and
  *   - one RawFolder per menu subgroup (every level), for the folder tree.
  *
@@ -39,21 +39,29 @@ struct RawScan {
 };
 
 /**
- * Walk the menu once. An app's category is the top-level group it sits under
- * (the KDE menu's structure, kmenuedit's); an app at the menu's root falls in
- * rootCategoryLabel().
+ * Walk the menu once. An app's category is the key of the top-level group it
+ * sits under (categoryOf(), the KDE menu's structure, kmenuedit's); an app at
+ * the menu's root falls in "Other".
  */
 [[nodiscard]] RawScan scan();
 
-/** The category of the apps at the menu's root: "Other", translated. */
+/** A top-level folder captioned like the root apps' category (KDE's German
+ *  menu has "Sonstiges"): the root apps of @p raw join it, rather than show
+ *  a second tab of the same name (review 2026-12-14, A12-DS). */
+void shareRootCategory(RawScan &raw);
+
+/** A category's key for an app in menu folder @p relPath: its top-level
+ *  folder ("Games" for "Games/Arcade/"), the same in every language; "Other"
+ *  at the menu's root. */
+[[nodiscard]] QString categoryOf(const QString &relPath);
+
+/** The shown name of the root apps' category: "Other", translated. */
 [[nodiscard]] QString rootCategoryLabel();
 
 /**
  * The AppEntry for @p service, or nothing when it isn't a displayable
- * application (no-display, not an application, no Exec, no storage id). The
- * walk uses it for every menu entry; AppModel for the favourites the menu
- * doesn't list. @p topCategory is its top-level group's caption
- * (rootCategoryLabel() if empty), @p relPath the folder the entry sits in.
+ * application. Shared by the walk and by favourites the menu doesn't list.
+ * @p relPath is the folder the entry sits in, empty for none.
  */
-[[nodiscard]] std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &topCategory, const QString &relPath);
+[[nodiscard]] std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &relPath);
 }

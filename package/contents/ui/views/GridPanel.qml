@@ -539,11 +539,11 @@ Item {
     // Category scrolls to its section.
     Connections {
         target: current
-        function onCategoryShown(name) {
+        function onCategoryShown(key) {
             if (panel.categoryFolders)
-                menuFolderView.showCategory(name)
+                menuFolderView.showCategory(key)
             else if (panel.isSortByCategory)
-                categoryGridView.showCategory(name)
+                categoryGridView.showCategory(key)
         }
     }
 
@@ -741,8 +741,8 @@ Item {
             }
             // One feature across all sorts: the view state's categoryShown
             // takes every view there (onCategoryShown above).
-            onCategorySelected: function(name) {
-                current.selectCategory(name)
+            onCategorySelected: function(key) {
+                current.selectCategory(key)
                 searchBar.field.forceActiveFocus()
             }
         }

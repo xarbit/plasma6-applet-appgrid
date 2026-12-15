@@ -62,6 +62,33 @@ TestCase {
         compare(launched.signalArguments[0][0], 40)
     }
 
+    // The rows carry a category's key; its header shows the name.
+    ListModel {
+        id: keyedRows
+        ListElement { isHeader: true; category: "Games"; section: 0; firstIndex: 0; apps: [] }
+    }
+    GridHost {
+        id: namingHost
+        appsModel: ({ categoryName: key => key === "Games" ? "Spiele" : key })
+    }
+
+    function test_aHeaderShowsTheCategorysName() {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        const v = createTemporaryObject(c, testCase, { host: namingHost, rowsModel: rows, model: keyedRows, width: 400, height: 400 })
+        verify(v)
+        tryVerify(() => {
+            const queue = [v.contentItem]
+            while (queue.length > 0) {
+                const it = queue.shift()
+                if (it.text === "Spiele")
+                    return true
+                for (let i = 0; i < it.children.length; ++i)
+                    queue.push(it.children[i])
+            }
+            return false
+        }, 2000, "a header named Spiele")
+    }
+
     // A list with a name for a screen reader (review 2026-12-13, Z10-DS).
     function test_theViewIsANamedList() {
         const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")

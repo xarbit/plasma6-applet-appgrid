@@ -20,7 +20,7 @@ struct AppEntry {
     QString name;
     QString icon;
     QString desktopFile;
-    QStringList categories;
+    QStringList categories; ///< keys (MenuScanner::categoryOf), menu order
     QString genericName;
     QString storageId;
     QStringList keywords;
@@ -61,6 +61,7 @@ public:
         InstallSourceRole = AppFields::InstallSource,
         OutsideMenuRole = AppFields::OutsideMenu,
         MenuPositionRole = AppFields::MenuPosition,
+        CategoryNamesRole = AppFields::CategoryNames,
     };
 
     explicit AppModel(QObject *parent = nullptr);
@@ -69,15 +70,19 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
+    /** The categories by key, in the menu's order. A key is a category's
+     *  identity, the same in every language: its top-level menu folder
+     *  ("Games"), "Other" for the menu-root apps. What a setting stores and
+     *  what the views select (review 2026-12-13, Z1-DS: the translated name
+     *  lapsed with the language). */
     [[nodiscard]] Q_INVOKABLE QStringList categories() const;
-    [[nodiscard]] Q_INVOKABLE QString categoryMenuPath(const QString &category) const;
-    [[nodiscard]] Q_INVOKABLE QString categoryIcon(const QString &category) const;
-    /** A category's identity, the same in every language: its top-level menu
-     *  folder ("Games"). What a setting stores (review 2026-12-13, Z1-DS: the
-     *  translated name lapsed with the language). Empty for an unknown one. */
-    [[nodiscard]] Q_INVOKABLE QString categoryKey(const QString &category) const;
-    /** The category named now for @p key, empty when there is none. */
-    [[nodiscard]] Q_INVOKABLE QString categoryForKey(const QString &key) const;
+    /** The shown name of category @p key (its menu folder's caption); the
+     *  key itself for an unknown one. */
+    [[nodiscard]] Q_INVOKABLE QString categoryName(const QString &key) const;
+    /** The menu folder of category @p key, for the menu editor; empty for the
+     *  menu-root apps' "Other". */
+    [[nodiscard]] Q_INVOKABLE QString categoryMenuPath(const QString &key) const;
+    [[nodiscard]] Q_INVOKABLE QString categoryIcon(const QString &key) const;
 
     /** Storage ids of every app the menu lists, in model order. The new-app
      *  tracker diffs this against its stored baseline. */
@@ -96,18 +101,17 @@ public:
         return m_occurrences;
     }
 
-    /** What a category is besides its name: the key the start-category
-     *  setting stores (not following the language), its icon (empty where a
-     *  menu folder carries none: categoryIcon() falls back) and its top-level
+    /** What a category is besides its key: its shown name, its icon (empty
+     *  where a menu folder carries none: categoryIcon() falls back) and its
      *  menu folder. */
     struct CategoryInfo {
-        QString key;
+        QString name;
         QString icon;
         QString menuPath;
     };
-    /** Every category by its name (the shown caption): the top-level folders
-     *  of @p folders and the menu-root apps' "Other". Built in one place
-     *  (review 2026-12-14 second round, R3-A: three tables, three loops). */
+    /** Every category by its key: the top-level folders of @p folders and the
+     *  menu-root apps' "Other". Built in one place (review 2026-12-14 second
+     *  round, R3-A: three tables, three loops). */
     [[nodiscard]] static QHash<QString, CategoryInfo> categoryInfo(const QList<MenuTree::RawFolder> &folders);
 
     /** The favourite storage ids. A favourite the menu doesn't list (an app
@@ -128,9 +132,8 @@ private:
 
     QVector<AppEntry> m_apps;
     QStringList m_categories;
-    // Each category's key, icon and menu folder, built with each load:
-    // categoryForKey() runs on every launcher open and rebuilt the keys per
-    // call (review 2026-12-14 second round, A7-MI; one table, R3-A).
+    // Each category's name, icon and menu folder by key, built with each load
+    // (review 2026-12-14 second round, A7-MI; one table, R3-A).
     QHash<QString, CategoryInfo> m_categoryInfo;
     // Cached menu scan (see menuFolders()/occurrences()): the folder tree reads
     // these so the KServiceGroup walk runs once, not once per view.

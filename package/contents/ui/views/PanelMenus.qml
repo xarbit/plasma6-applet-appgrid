@@ -78,10 +78,10 @@ Item {
         menuMenu.popup(MenuEntries.menuFolderMenu({ appCount: _menuContext.appIds.length }, _t), "menuFolder:" + menuPath)
     }
 
-    // A category tab: edit it, or the whole menu, in kmenuedit.
-    function showForCategory(name) {
-        _menuContext = { kind: "category", name: name }
-        menuMenu.popup(MenuEntries.categoryMenu({ categoryName: name }, _t), "category:" + name)
+    // A category tab, by key: edit it, or the whole menu, in kmenuedit.
+    function showForCategory(key) {
+        _menuContext = { kind: "category", key: key }
+        menuMenu.popup(MenuEntries.categoryMenu({ categoryName: appsModel ? appsModel.categoryName(key) : key }, _t), "category:" + key)
     }
 
     function close() {
@@ -100,13 +100,14 @@ Item {
         case "openFolder": if (_menuModel) _menuModel.enterFolder(c.path); break
         case "launchAll": bulkLaunchRequested(c.appIds, true); break
         case "editMenu": launcherActions.editMenuItem(c.kind === "menuFolder" ? c.path : ""); break
-        case "editCategory": launcherActions.editMenuItem(appsModel ? appsModel.categoryMenuPath(c.name) : ""); break
+        case "editCategory": launcherActions.editMenuItem(appsModel ? appsModel.categoryMenuPath(c.key) : ""); break
         }
     }
 
     // The menu tree's and the category bar's menus.
     ActionMenu {
         id: menuMenu
+        objectName: "menuMenu"
         anchorItem: menus
         anchorPoint: menus._pointer
         onTriggered: id => menus._runMenu(id)

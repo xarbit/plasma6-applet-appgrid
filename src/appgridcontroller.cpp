@@ -310,10 +310,10 @@ QVariantList AppGridController::categoryList() const
     // "key": what the start-category setting stores - not the translated
     // name (review 2026-12-13, Z1-DS).
     QVariantList out;
-    for (const QString &name : m_appModel.categories()) {
-        out.append(QVariantMap{{QStringLiteral("name"), name},
-                               {QStringLiteral("icon"), m_appModel.categoryIcon(name)},
-                               {QStringLiteral("key"), m_appModel.categoryKey(name)}});
+    for (const QString &key : m_appModel.categories()) {
+        out.append(QVariantMap{{QStringLiteral("name"), m_appModel.categoryName(key)},
+                               {QStringLiteral("icon"), m_appModel.categoryIcon(key)},
+                               {QStringLiteral("key"), key}});
     }
     return out;
 }

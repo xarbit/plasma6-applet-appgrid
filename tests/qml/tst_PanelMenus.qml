@@ -76,9 +76,14 @@ TestCase {
     function test_categoryAndMenuFolderMenus() {
         editedPaths = []
         var menus = createTemporaryObject(menusComponent, testCase,
-                                          { appsModel: { categoryMenuPath: name => "/" + name + "/" } })
+                                          { appsModel: { categoryMenuPath: key => "/" + key + "/",
+                                                         categoryName: key => key === "Games" ? "Spiele" : key } })
         menus.showForCategory("Games")
         compare(menus._menuContext.kind, "category")
+        compare(menus._menuContext.key, "Games")
+        const menuMenu = findChild(menus, "menuMenu")
+        verify(menuMenu)
+        verify(menuMenu.entries[0].text.indexOf("Spiele") >= 0, "the menu names the category: " + menuMenu.entries[0].text)
         menus._runMenu("editCategory")
         menus._runMenu("editMenu")
         menus.showForMenuFolder("Office/")

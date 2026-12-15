@@ -60,7 +60,7 @@ QString haystack(const QModelIndex &index)
         index.data(AppModel::NameRole).toString(),
         index.data(AppModel::GenericNameRole).toString(),
         index.data(AppModel::KeywordsRole).toStringList().join(QLatin1Char('\n')),
-        index.data(AppModel::CategoriesRole).toStringList().join(QLatin1Char('\n')),
+        index.data(AppModel::CategoryNamesRole).toStringList().join(QLatin1Char('\n')),
         index.data(AppModel::CommentRole).toString(),
         // Not the install source: "System" is on nearly every app, so "sys"
         // matched all of them, and relevance() - which reads exactly these
@@ -76,7 +76,7 @@ int relevance(const QModelIndex &index, const Query &query)
     const QString genericName = index.data(AppModel::GenericNameRole).toString();
     const QString comment = index.data(AppModel::CommentRole).toString();
     const QStringList keywords = index.data(AppModel::KeywordsRole).toStringList();
-    const QStringList categories = index.data(AppModel::CategoriesRole).toStringList();
+    const QStringList categories = index.data(AppModel::CategoryNamesRole).toStringList();
     // The tier of @p q, or of its singular when that ranks better: the filter
     // accepts a plural query by its singular ("games" for "Game Center"). The
     // singular is a guess at a category's word, so it ranks no higher than a

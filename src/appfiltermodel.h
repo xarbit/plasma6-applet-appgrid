@@ -136,10 +136,11 @@ public:
     // and by QML's context menu to toggle the Hide / Unhide label.
     [[nodiscard]] Q_INVOKABLE bool isHidden(const QString &storageId) const;
 
+    // Categories by key, as AppModel serves them.
     [[nodiscard]] Q_INVOKABLE QStringList categories() const;
-    [[nodiscard]] Q_INVOKABLE QString categoryMenuPath(const QString &category) const;
-    [[nodiscard]] Q_INVOKABLE QString categoryIcon(const QString &category) const;
-    [[nodiscard]] Q_INVOKABLE QString categoryForKey(const QString &key) const;
+    [[nodiscard]] Q_INVOKABLE QString categoryName(const QString &key) const;
+    [[nodiscard]] Q_INVOKABLE QString categoryMenuPath(const QString &key) const;
+    [[nodiscard]] Q_INVOKABLE QString categoryIcon(const QString &key) const;
     [[nodiscard]] Q_INVOKABLE QVariantMap get(int proxyRow) const;
     // Hide by storageId — needed for bulk hide where the proxy index of
     // earlier sids in the batch would shift as each hide invalidates the
@@ -183,7 +184,7 @@ private:
     // Emit categoriesChanged when a source reload changed the category list:
     // the category bar rebuilds its tabs only on that signal.
     void announceCategoriesIfChanged();
-    // The list the bar was last told about.
+    // The categories the bar was last told about, each as key, name, icon.
     QStringList m_announcedCategories;
 
     // Store @p text and its folded forms, and drop the cached relevance.

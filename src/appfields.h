@@ -28,11 +28,12 @@ enum Role : int {
     DesktopFile,
     StorageId,
     InstallSource,
-    Category,
-    Categories,
+    Category, ///< the first category's key
+    Categories, ///< the categories' keys (MenuScanner::categoryOf)
     Keywords,
     OutsideMenu,
     MenuPosition,
+    CategoryNames, ///< the categories' shown names, for the search
     NextRole,
 };
 

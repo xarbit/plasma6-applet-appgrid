@@ -31,14 +31,17 @@ PlasmaComponents.ToolButton {
     // that the row overflows and scrolls.
     Layout.minimumWidth: root.bar.tabsIconOnly ? root.bar.tabMinWidth : 0
     required property int index
+    // The category's key.
     required property string modelData
+    readonly property string label: root.bar.tabLabel(root.modelData)
     Kirigami.MnemonicData.enabled: false
     leftPadding: root.bar.tabHPadding
     rightPadding: root.bar.tabHPadding
     text: ""
     contentItem: CategoryTabContent {
         bar: root.bar
-        label: root.modelData
+        tabId: root.modelData
+        label: root.label
         iconSource: root.bar.appsModel
             ? root.bar.appsModel.categoryIcon(root.modelData) : ""
     }
@@ -54,7 +57,7 @@ PlasmaComponents.ToolButton {
 
     // Icon-only hides the label, so surface the category name
     // on hover; redundant when the label is already shown.
-    PlasmaComponents.ToolTip.text: RichText.plainAsRich(modelData)
+    PlasmaComponents.ToolTip.text: RichText.plainAsRich(root.label)
     PlasmaComponents.ToolTip.visible: hovered && root.bar.tabsIconOnly
     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
@@ -65,6 +68,6 @@ PlasmaComponents.ToolButton {
         onClicked: root.contextMenuRequested(root.modelData)
     }
 
-    Accessible.name: modelData
+    Accessible.name: root.label
     Accessible.role: Accessible.Button
 }

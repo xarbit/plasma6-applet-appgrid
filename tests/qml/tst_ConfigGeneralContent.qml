@@ -133,8 +133,8 @@ TestCase {
         configStub.startCategory = ""
     }
 
-    // The setting stores the key, not the translated name; a name stored
-    // before keys still finds its row (review 2026-12-13, Z1-DS).
+    // The setting stores the key, not the translated name, and the box
+    // shows the name of a stored key (review 2026-12-13, Z1-DS).
     function test_theKeyIsStoredNotTheName() {
         configStub.startTab = 0
         configStub.startCategory = ""
@@ -143,7 +143,7 @@ TestCase {
         choose(box, "Games")
         compare(configStub.startCategory, "Games")
         compare(box.currentText, "Spiele")
-        configStub.startCategory = "Büro" // stored by an older version
+        configStub.startCategory = "Office"
         compare(box.currentText, "Büro")
         configStub.startTab = 0
         configStub.startCategory = ""

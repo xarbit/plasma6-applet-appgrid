@@ -176,11 +176,11 @@ ListView {
             positionViewAtIndex(row, ListView.Contain)
     }
 
-    // The category bar picked @p name: scroll to its section, or back to the
+    // The category bar picked @p key: scroll to its section, or back to the
     // top for All ("").
-    function showCategory(name) {
-        if (name !== "")
-            Qt.callLater(function() { categoryGrid.scrollToCategory(name) })
+    function showCategory(key) {
+        if (key !== "")
+            Qt.callLater(function() { categoryGrid.scrollToCategory(key) })
         else
             resetView()
     }
@@ -278,12 +278,12 @@ ListView {
         }
     }
 
-    function scrollToCategory(name) {
+    function scrollToCategory(key) {
         if (!rowsModel) return
-        var row = rowsModel.rowForCategory(name)
+        var row = rowsModel.rowForCategory(key)
         if (row < 0) return
         positionViewAtIndex(row, ListView.Beginning)
-        appIndex = rowsModel.flatIndexOfCategory(name)
+        appIndex = rowsModel.flatIndexOfCategory(key)
         recentIndex = -1
     }
 
@@ -363,7 +363,7 @@ ListView {
                 leftPadding: Kirigami.Units.largeSpacing
                 topPadding: (rowItem.section > 0 || categoryGrid.showRecents) ? Kirigami.Units.largeSpacing : 0
                 bottomPadding: Kirigami.Units.smallSpacing
-                text: rowItem.category
+                text: categoryGrid.appsModel ? categoryGrid.appsModel.categoryName(rowItem.category) : rowItem.category
             }
         }
 

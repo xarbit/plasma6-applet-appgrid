@@ -26,7 +26,13 @@ QString rootCategoryLabel()
     return i18n("Other");
 }
 
-std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &topCategory, const QString &relPath)
+QString categoryOf(const QString &relPath)
+{
+    const QString top = relPath.section(QLatin1Char('/'), 0, 0);
+    return top.isEmpty() ? QStringLiteral("Other") : top;
+}
+
+std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &relPath)
 {
     if (!service || !service->isApplication() || service->noDisplay()) {
         return std::nullopt;
@@ -51,20 +57,34 @@ std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &to
     appEntry.comment = service->comment();
     appEntry.installSource = InstallSource::of(service);
     appEntry.folderRelPath = relPath;
-    appEntry.categories.append(topCategory.isEmpty() ? rootCategoryLabel() : topCategory);
+    appEntry.categories.append(categoryOf(relPath));
     return appEntry;
+}
+
+void shareRootCategory(RawScan &raw)
+{
+    for (const MenuTree::RawFolder &folder : std::as_const(raw.folders)) {
+        const QString key = categoryOf(folder.relPath);
+        if (folder.relPath != key + QLatin1Char('/') || folder.name != rootCategoryLabel()) {
+            continue;
+        }
+        for (AppEntry &app : raw.occurrences) {
+            if (app.folderRelPath.isEmpty()) {
+                app.categories = {key};
+            }
+        }
+        return;
+    }
 }
 
 RawScan scan()
 {
     RawScan out;
 
-    // Recurse the XDG menu. Two contexts thread down the tree:
-    //   topCategory — the first-level group's caption, the category every
-    //                 descendant app inherits (set once, never overwritten).
-    //   relPath     — the current folder's menu path, the folder an app sits in.
-    std::function<void(const KServiceGroup::Ptr &, const QString &, const QString &)> walk;
-    walk = [&](const KServiceGroup::Ptr &group, const QString &topCategory, const QString &relPath) {
+    // Recurse the XDG menu; relPath is the current folder's menu path, the
+    // folder an app sits in (its first segment the app's category).
+    std::function<void(const KServiceGroup::Ptr &, const QString &)> walk;
+    walk = [&](const KServiceGroup::Ptr &group, const QString &relPath) {
         if (!group || !group->isValid()) {
             return;
         }
@@ -88,23 +108,21 @@ RawScan scan()
                 folder.icon = IconName::safe(subGroup->icon());
                 out.folders.append(folder);
 
-                // The top-level caption is the category descendants inherit; once
-                // set (we're below the root) it sticks for the whole subtree.
-                const QString childTop = topCategory.isEmpty() ? caption : topCategory;
-                walk(subGroup, childTop, subGroup->relPath());
+                walk(subGroup, subGroup->relPath());
                 continue;
             }
 
             if (!entry->isType(KST_KService)) {
                 continue;
             }
-            if (auto appEntry = entryFor(KService::Ptr(static_cast<KService *>(entry.data())), topCategory, relPath)) {
+            if (auto appEntry = entryFor(KService::Ptr(static_cast<KService *>(entry.data())), relPath)) {
                 out.occurrences.append(*appEntry);
             }
         }
     };
 
-    walk(KServiceGroup::root(), QString(), QString());
+    walk(KServiceGroup::root(), QString());
+    shareRootCategory(out);
     return out;
 }
 

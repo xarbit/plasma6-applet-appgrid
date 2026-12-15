@@ -9,6 +9,7 @@
     and that hidden apps never come out.
 */
 
+#include "appmodel.h"
 #include "appmodelassembly.h"
 #include "menuscanner.h"
 
@@ -26,6 +27,7 @@ class TestMenuWalk : public QObject
 private:
     QTemporaryDir m_dataDirs;
     QString m_applications;
+    QString m_directories;
 
     void writeApp(const QString &id, const QByteArray &extra)
     {
@@ -62,7 +64,10 @@ private Q_SLOTS:
             "<Menu><Name>Office</Name><Include><Category>Office</Category></Include>"
             "<Menu><Name>Writing</Name><Include><Category>WordProcessor</Category></Include></Menu>"
             "</Menu>"
-            "<Menu><Name>Alpha</Name><Include><Category>Education</Category></Include></Menu>"
+            // Captioned by its .directory: the caption is the shown name, the
+            // folder the category's key.
+            "<Menu><Name>Alpha</Name><Directory>appgrid-menuwalk-alpha.directory</Directory>"
+            "<Include><Category>Education</Category></Include></Menu>"
             "<Menu><Name>Zeta</Name><Include><Category>Game</Category></Include>"
             // Apps as kmenuedit orders them: not alphabetical either.
             "<Layout><Filename>appgrid-menuwalk-game.desktop</Filename>"
@@ -75,6 +80,12 @@ private Q_SLOTS:
         menu.close();
         m_applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
         QVERIFY(QDir().mkpath(m_applications));
+        m_directories = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/desktop-directories");
+        QVERIFY(QDir().mkpath(m_directories));
+        QFile directory(m_directories + QStringLiteral("/appgrid-menuwalk-alpha.directory"));
+        QVERIFY(directory.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        directory.write("[Desktop Entry]\nType=Directory\nName=Lernen\n");
+        directory.close();
         writeApp(QStringLiteral("appgrid-menuwalk-writer.desktop"), "Categories=WordProcessor;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-sheet.desktop"), "Categories=Office;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-tool.desktop"), "Categories=Utility;\n");
@@ -92,6 +103,7 @@ private Q_SLOTS:
     void cleanupTestCase()
     {
         QDir(m_applications).removeRecursively();
+        QDir(m_directories).removeRecursively();
     }
 
     void foldersForEveryLevel()
@@ -113,13 +125,43 @@ private Q_SLOTS:
         QVERIFY(find(scan, QStringLiteral("appgrid-menuwalk-tool.desktop"), QString()));
     }
 
-    void nestedAppsInheritTheTopLevelCaption()
+    void nestedAppsInheritTheTopLevelFolder()
     {
-        // The first-level group is the category, at any depth.
+        // The first-level group is the category, at any depth, keyed by its
+        // folder; the root apps are "Other".
         const auto scan = MenuScanner::scan();
         const AppEntry *writer = find(scan, QStringLiteral("appgrid-menuwalk-writer.desktop"), QStringLiteral("Office/Writing/"));
         QVERIFY(writer);
         QCOMPARE(writer->categories, QStringList{QStringLiteral("Office")});
+        const AppEntry *learn = find(scan, QStringLiteral("appgrid-menuwalk-learn.desktop"), QStringLiteral("Alpha/"));
+        QVERIFY(learn);
+        QCOMPARE(learn->categories, QStringList{QStringLiteral("Alpha")}); // not "Lernen"
+        const AppEntry *tool = find(scan, QStringLiteral("appgrid-menuwalk-tool.desktop"), QString());
+        QVERIFY(tool);
+        QCOMPARE(tool->categories, QStringList{QStringLiteral("Other")});
+    }
+
+    // The model serves the categories by key and names them by caption: the
+    // search matches the name, the views select by key.
+    void theModelKeysAndNamesItsCategories()
+    {
+        AppModel apps;
+        QVERIFY(QMetaObject::invokeMethod(&apps, "reload"));
+        QVERIFY2(apps.categories().contains(QStringLiteral("Alpha")), qPrintable(apps.categories().join(u',')));
+        QVERIFY(!apps.categories().contains(QStringLiteral("Lernen")));
+        QCOMPARE(apps.categoryName(QStringLiteral("Alpha")), QStringLiteral("Lernen"));
+        QCOMPARE(apps.categoryMenuPath(QStringLiteral("Alpha")), QStringLiteral("Alpha"));
+        QCOMPARE(apps.categoryName(QStringLiteral("Other")), MenuScanner::rootCategoryLabel());
+        QVERIFY(apps.categoryMenuPath(QStringLiteral("Other")).isEmpty());
+        for (int row = 0; row < apps.rowCount(); ++row) {
+            const QModelIndex index = apps.index(row, 0);
+            if (index.data(AppModel::StorageIdRole).toString() == QLatin1String("appgrid-menuwalk-learn.desktop")) {
+                QCOMPARE(index.data(AppModel::CategoriesRole).toStringList(), QStringList{QStringLiteral("Alpha")});
+                QCOMPARE(index.data(AppModel::CategoryNamesRole).toStringList(), QStringList{QStringLiteral("Lernen")});
+                return;
+            }
+        }
+        QFAIL("the app is not in the model");
     }
 
     // The walk follows the menu as authored (its <Layout>), not the
@@ -133,7 +175,7 @@ private Q_SLOTS:
                 topLevel << folder.name;
             }
         }
-        QCOMPARE(topLevel, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")}));
+        QCOMPARE(topLevel, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Lernen")}));
         const auto assembled = AppModelAssembly::assemble(scan.occurrences);
         QCOMPARE(assembled.categories.mid(0, 3), (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")}));
     }

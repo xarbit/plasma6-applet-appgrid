@@ -67,6 +67,8 @@ public:
             return app.categories.value(0);
         case AppModel::CategoriesRole:
             return app.categories;
+        case AppModel::CategoryNamesRole: // no menu here: a key is its name
+            return app.categories;
         case AppModel::GenericNameRole:
             return app.genericName;
         case AppModel::StorageIdRole:

@@ -55,6 +55,14 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
         return app.categories.isEmpty() ? QString() : app.categories.first();
     case CategoriesRole:
         return app.categories;
+    case CategoryNamesRole: {
+        QStringList names;
+        names.reserve(app.categories.size());
+        for (const QString &key : app.categories) {
+            names.append(categoryName(key));
+        }
+        return names;
+    }
     case GenericNameRole:
         return app.genericName;
     case StorageIdRole:
@@ -103,7 +111,7 @@ void AppModel::loadApplications()
     // for an app the grid hides.
     m_outsideMenu = favoritesOutsideMenu();
     for (const QString &storageId : std::as_const(m_outsideMenu)) {
-        if (auto appEntry = MenuScanner::entryFor(KService::serviceByStorageId(storageId), QString(), QString())) {
+        if (auto appEntry = MenuScanner::entryFor(KService::serviceByStorageId(storageId), QString())) {
             appEntry->outsideMenu = true;
             m_apps.append(*appEntry);
         }
@@ -114,45 +122,21 @@ void AppModel::loadApplications()
 QHash<QString, AppModel::CategoryInfo> AppModel::categoryInfo(const QList<MenuTree::RawFolder> &folders)
 {
     QHash<QString, CategoryInfo> info;
-    // A category is a top-level group: its caption is the name, its folder
-    // ("Education", not "Education/Science") the key and the menu path, and
+    // A category is a top-level group: its folder ("Education", not
+    // "Education/Science") the key and the menu path, its caption the name,
     // its .directory icon the icon.
     for (const auto &folder : folders) {
-        QString relPath = folder.relPath;
-        if (relPath.endsWith(QLatin1Char('/'))) {
-            relPath.chop(1);
-        }
-        if (!relPath.isEmpty() && !relPath.contains(QLatin1Char('/'))) {
-            info.insert(folder.name, {relPath, folder.icon, relPath});
+        const QString key = MenuScanner::categoryOf(folder.relPath);
+        if (folder.relPath == key + QLatin1Char('/')) {
+            info.insert(key, {folder.name, folder.icon, key});
         }
     }
-    // The menu-root apps' category (MenuScanner): keyed "Other" - unless a
-    // real top-level folder has that caption (KDE's German menu has
-    // "Sonstiges"): the folder keeps its key, and the root apps share its tab
-    // (review 2026-12-14, A12-DS).
-    const QString other = MenuScanner::rootCategoryLabel();
+    // The menu-root apps' category (MenuScanner), unless a folder has the key.
+    const QString other = QStringLiteral("Other");
     if (!info.contains(other)) {
-        info.insert(other, {QStringLiteral("Other"), QString(), QString()});
+        info.insert(other, {MenuScanner::rootCategoryLabel(), QString(), QString()});
     }
     return info;
-}
-
-QString AppModel::categoryKey(const QString &category) const
-{
-    return m_categoryInfo.value(category).key;
-}
-
-QString AppModel::categoryForKey(const QString &key) const
-{
-    if (key.isEmpty()) {
-        return {};
-    }
-    for (auto it = m_categoryInfo.cbegin(); it != m_categoryInfo.cend(); ++it) {
-        if (it->key == key && categories().contains(it.key())) {
-            return it.key();
-        }
-    }
-    return {};
 }
 
 QStringList AppModel::categories() const
@@ -221,16 +205,22 @@ QStringList AppModel::favoritesOutsideMenu() const
     return ids;
 }
 
-QString AppModel::categoryMenuPath(const QString &category) const
+QString AppModel::categoryName(const QString &key) const
 {
-    return m_categoryInfo.value(category).menuPath;
+    const auto it = m_categoryInfo.constFind(key);
+    return it != m_categoryInfo.cend() ? it->name : key;
 }
 
-QString AppModel::categoryIcon(const QString &category) const
+QString AppModel::categoryMenuPath(const QString &key) const
+{
+    return m_categoryInfo.value(key).menuPath;
+}
+
+QString AppModel::categoryIcon(const QString &key) const
 {
     // A menu group may carry no .directory icon, so guard the empty value too
     // (QHash::value's default only covers an absent key).
-    const QString icon = m_categoryInfo.value(category).icon;
+    const QString icon = m_categoryInfo.value(key).icon;
     return icon.isEmpty() ? QStringLiteral("applications-other-symbolic") : icon;
 }
 

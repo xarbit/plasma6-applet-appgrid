@@ -27,6 +27,7 @@ TestCase {
         function nonEmptyCategories() { return categories() }
         function categoryIcon(name) { return "" }
         function categoryMenuPath(name) { return "" }
+        function categoryName(key) { return key }
     }
 
     Component {
@@ -118,6 +119,7 @@ TestCase {
         function nonEmptyCategories() { return categories() }
         function categoryIcon(name) { return "" }
         function categoryMenuPath(name) { return "" }
+        function categoryName(key) { return key }
     }
     Component {
         id: narrowBarComponent
@@ -192,6 +194,7 @@ TestCase {
         function nonEmptyCategories() { return ["Games"] }
         function categoryIcon(name) { return "" }
         function categoryMenuPath(name) { return "" }
+        function categoryName(key) { return key }
     }
 
     function test_hideEmptyCategoriesAppliesAtOnce() {
@@ -237,5 +240,48 @@ TestCase {
             wait(400)
         }
         tryVerify(() => Math.abs(flick.contentX - start) < 1, 3000, "back at the start")
+    }
+
+    // A German menu: the tabs are its categories' keys, named by caption.
+    QtObject {
+        id: keyedStub
+        signal categoriesChanged()
+        signal hiddenAppsChanged()
+        readonly property var names: ({ Games: "Spiele", Office: "Büro" })
+        function categories() { return ["Games", "Office"] }
+        function nonEmptyCategories() { return categories() }
+        function categoryIcon(key) { return "" }
+        function categoryMenuPath(key) { return key }
+        function categoryName(key) { return names[key] || key }
+    }
+
+    // A tab is its category's key - what the bar selects, what a setting
+    // stores - and shows the category's name, its Alt letter taken from the
+    // name (Alt+S for "Spiele", not the key's G).
+    function test_aTabIsItsKeyAndShowsItsName() {
+        const bar = createTemporaryObject(barComponent, testCase, { appsModel: keyedStub })
+        verify(bar)
+        categorySpy.target = bar
+        categorySpy.clear()
+        compare(bar.categoryList, ["Games", "Office"])
+        let tab = null
+        const queue = [findChild(bar, "categoryTabStrip")]
+        while (queue.length > 0 && !tab) {
+            const it = queue.shift()
+            if (it.hasOwnProperty("modelData") && it.hasOwnProperty("bar") && it.modelData === "Games")
+                tab = it
+            for (let i = 0; i < it.children.length; ++i)
+                queue.push(it.children[i])
+        }
+        verify(tab, "the Games tab")
+        compare(tab.label, "Spiele")
+        compare(tab.Accessible.name, "Spiele")
+        tab.clicked()
+        compare(categorySpy.count, 1)
+        compare(categorySpy.signalArguments[0][0], "Games")
+        categorySpy.clear()
+        verify(bar.selectByMnemonic(Qt.Key_S))
+        compare(categorySpy.count, 1)
+        compare(categorySpy.signalArguments[0][0], "Games")
     }
 }

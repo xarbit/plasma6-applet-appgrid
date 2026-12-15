@@ -20,6 +20,7 @@ QHash<int, QByteArray> AppFields::roleNames()
         {Keywords, "keywords"},
         {OutsideMenu, "outsideMenu"},
         {MenuPosition, "menuPosition"},
+        {CategoryNames, "categoryNames"},
     };
 }
 

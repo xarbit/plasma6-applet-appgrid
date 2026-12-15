@@ -25,6 +25,8 @@ Item {
 
     required property var bar
     property string label: ""
+    // The tab's id in the bar (a category's key), for its mnemonic.
+    property string tabId: label
     property string iconSource: ""
     // Anchor tabs (Favorites, All) are always icon-only regardless of mode.
     property bool isAnchor: false
@@ -58,7 +60,7 @@ Item {
             readonly property bool rich: root.mnemonic && root.bar.altHeld
             visible: root.showsText
             Layout.alignment: Qt.AlignVCenter
-            text: rich ? root.bar.mnemonicRichText(root.label) : root.label
+            text: rich ? root.bar.mnemonicRichText(root.tabId) : root.label
             textFormat: rich ? Text.RichText : Text.PlainText
             font.pointSize: root.bar.buttonFontPointSize
             horizontalAlignment: Text.AlignHCenter

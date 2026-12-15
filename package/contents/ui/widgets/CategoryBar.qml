@@ -92,7 +92,7 @@ RowLayout {
     property var categoryList: []
 
     signal favoritesToggled(bool active)
-    signal categorySelected(string name)
+    signal categorySelected(string key)
     // A category tab's menu (its menu folder, for the menu editor).
     signal categoryMenuRequested(string name)
 
@@ -126,14 +126,15 @@ RowLayout {
     readonly property string allLabel: i18nd("dev.xarbit.appgrid", "All")
     readonly property string favoritesLabel: i18nd("dev.xarbit.appgrid", "Favorites")
 
-    // Tabs are named by id: a category's id is its name, the two anchors use
-    // ids no category name can take. Matching on the shown label instead sent
-    // a category named like an anchor (a menu folder "Favorites", a category
+    // Tabs are named by id: a category's id is its key, the two anchors use
+    // ids no key can take. Matching on the shown label instead sent a
+    // category named like an anchor (a menu folder "Favorites", a category
     // whose translation reads "All") to the anchor.
     readonly property string allTab: "\u0001all"
     readonly property string favoritesTab: "\u0001favorites"
     function tabLabel(id) {
-        return id === allTab ? allLabel : id === favoritesTab ? favoritesLabel : id
+        return id === allTab ? allLabel : id === favoritesTab ? favoritesLabel
+            : appsModel ? appsModel.categoryName(id) : id
     }
 
     MnemonicResolver {

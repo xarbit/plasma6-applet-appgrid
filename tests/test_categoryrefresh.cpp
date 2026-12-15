@@ -15,6 +15,7 @@
 #include <KSycoca>
 #include <QDir>
 #include <QFile>
+#include <QSaveFile>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -27,12 +28,42 @@ class TestCategoryRefresh : public QObject
 private:
     QTemporaryDir m_dataDirs;
     QString m_applications;
+    QString m_directories;
+    QString m_menu;
 
     void writeApp(const QString &id, const QByteArray &categories)
     {
         QFile file(m_applications + QLatin1Char('/') + id);
         QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
         file.write("[Desktop Entry]\nType=Application\nName=" + id.toUtf8() + "\nExec=true\nCategories=" + categories + "\n");
+    }
+
+    void writeMenu()
+    {
+        QSaveFile menu(m_menu);
+        QVERIFY(menu.open(QIODevice::WriteOnly));
+        menu.write(
+            "<!DOCTYPE Menu PUBLIC \"-//freedesktop//DTD Menu 1.0//EN\" "
+            "\"http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd\">\n"
+            "<Menu><Name>Applications</Name><DefaultAppDirs/><DefaultDirectoryDirs/>"
+            // The categories are the menu's groups (an empty one is not
+            // shown): Games has no app until the test installs one.
+            "<Menu><Name>Utilities</Name><Include><Category>Utility</Category></Include></Menu>"
+            "<Menu><Name>Games</Name><Directory>appgrid-category-games.directory</Directory>"
+            "<Include><Category>Game</Category></Include></Menu>"
+            "</Menu>\n");
+        QVERIFY(menu.commit());
+    }
+
+    // The Games folder's caption, written as the menu editor saves it: a new
+    // file renamed over the old, and its menu file saved with it (which is
+    // what KSycoca watches).
+    void nameGames(const QByteArray &name)
+    {
+        QSaveFile file(m_directories + QStringLiteral("/appgrid-category-games.directory"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("[Desktop Entry]\nType=Directory\nName=" + name + "\n");
+        QVERIFY(file.commit());
     }
 
     static bool installed(const QString &id)
@@ -51,20 +82,13 @@ private Q_SLOTS:
         qputenv("XDG_MENU_PREFIX", "appgrid-category-test-");
         const QString menus = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/menus");
         QVERIFY(QDir().mkpath(menus));
-        QFile menu(menus + QStringLiteral("/appgrid-category-test-applications.menu"));
-        QVERIFY(menu.open(QIODevice::WriteOnly | QIODevice::Truncate));
-        menu.write(
-            "<!DOCTYPE Menu PUBLIC \"-//freedesktop//DTD Menu 1.0//EN\" "
-            "\"http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd\">\n"
-            "<Menu><Name>Applications</Name><DefaultAppDirs/><DefaultDirectoryDirs/>"
-            // The categories are the menu's groups (an empty one is not
-            // shown): Games has no app until the test installs one.
-            "<Menu><Name>Utilities</Name><Include><Category>Utility</Category></Include></Menu>"
-            "<Menu><Name>Games</Name><Include><Category>Game</Category></Include></Menu>"
-            "</Menu>\n");
-        menu.close();
+        m_menu = menus + QStringLiteral("/appgrid-category-test-applications.menu");
+        writeMenu();
         m_applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
         QVERIFY(QDir().mkpath(m_applications));
+        m_directories = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/desktop-directories");
+        QVERIFY(QDir().mkpath(m_directories));
+        nameGames("Games");
         writeApp(QStringLiteral("appgrid-category-tool.desktop"), "Utility;");
         KSycoca::self()->ensureCacheValid();
     }
@@ -72,6 +96,7 @@ private Q_SLOTS:
     void cleanupTestCase()
     {
         QDir(m_applications).removeRecursively();
+        QDir(m_directories).removeRecursively();
     }
 
     void aNewCategoryIsAnnounced()
@@ -97,6 +122,15 @@ private Q_SLOTS:
         QTRY_VERIFY(installed(QStringLiteral("appgrid-category-game.desktop")));
         QTRY_VERIFY(filter.categories().contains(QStringLiteral("Games")));
         QCOMPARE(announced.count(), 1);
+
+        // The folder renamed in the menu editor: the same key, a new name -
+        // the bar must learn of it too, or its tab keeps the old one.
+        QTest::qSleep(1100);
+        nameGames("Spiele");
+        writeMenu();
+        QTRY_COMPARE((KSycoca::self()->ensureCacheValid(), filter.categoryName(QStringLiteral("Games"))), QStringLiteral("Spiele"));
+        QVERIFY(filter.categories().contains(QStringLiteral("Games")));
+        QCOMPARE(announced.count(), 2);
     }
 };
 

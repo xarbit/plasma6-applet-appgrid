@@ -59,6 +59,7 @@ TestCase {
         property var menuPaths: ({})
         function categoryMenuPath(name) { return menuPaths[name] || "" }
         function categoryIcon(name) { return "" }
+        function categoryName(key) { return key }
         function isNewApp(sid) { return false }
         function hideApp(i) {}
         function hideByStorageId(sid) {}

@@ -43,7 +43,7 @@ QtObject {
     // --- State ---
 
     property bool favorites: false
-    // Empty = All.
+    // The category's key (AppModel::categories); empty = All.
     property string category: ""
     property string searchText: ""
 
@@ -52,7 +52,7 @@ QtObject {
     readonly property bool searching: SearchText.isSearch(searchText) && !isPrefixMode
 
     // A category (empty: All) was chosen or started on.
-    signal categoryShown(string name)
+    signal categoryShown(string key)
 
     // --- Changes ---
 
@@ -64,12 +64,12 @@ QtObject {
         _push()
     }
 
-    // A category tab, or All for an empty @p name; leaves favourites.
-    function selectCategory(name) {
+    // A category tab by key, or All for an empty @p key; leaves favourites.
+    function selectCategory(key) {
         favorites = false
-        category = name
+        category = key
         _push()
-        categoryShown(name)
+        categoryShown(key)
     }
 
     // The search the model filters with (deferred by the caller).
@@ -81,11 +81,8 @@ QtObject {
     // Back to the start tab with no search: the favourites, or @p startCategory
     // where the apps model has it, else All.
     function reset(startWithFavorites, startCategory) {
-        // A stored key (review 2026-12-13, Z1-DS), or a name stored before
-        // keys: either names a category the current mode has, or none.
-        const stored = startCategory || ""
-        const byKey = stored !== "" && !!appsModel && appsModel.categoryForKey ? appsModel.categoryForKey(stored) : ""
-        const start = byKey || stored
+        // A category's key (review 2026-12-13, Z1-DS), if the menu has it.
+        const start = startCategory || ""
         const known = start !== "" && !!appsModel && appsModel.categories().indexOf(start) >= 0
         favorites = startWithFavorites
         category = !startWithFavorites && known ? start : ""

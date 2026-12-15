@@ -348,7 +348,12 @@ void AppFilterModel::setShowFavoritesOnly(bool enabled)
 
 void AppFilterModel::announceCategoriesIfChanged()
 {
-    const QStringList current = categories();
+    // Each category with its name and icon: a folder renamed or given a new
+    // icon in the menu editor keeps its key, and its tab must still follow.
+    QStringList current;
+    for (const QString &key : categories()) {
+        current << key << categoryName(key) << categoryIcon(key);
+    }
     if (current == m_announcedCategories) {
         return;
     }
@@ -458,22 +463,22 @@ QStringList AppFilterModel::categories() const
     return model ? model->categories() : QStringList();
 }
 
-QString AppFilterModel::categoryMenuPath(const QString &category) const
+QString AppFilterModel::categoryName(const QString &key) const
 {
     auto *model = qobject_cast<AppModel *>(sourceModel());
-    return model ? model->categoryMenuPath(category) : QString();
+    return model ? model->categoryName(key) : key;
 }
 
-QString AppFilterModel::categoryIcon(const QString &category) const
+QString AppFilterModel::categoryMenuPath(const QString &key) const
 {
     auto *model = qobject_cast<AppModel *>(sourceModel());
-    return model ? model->categoryIcon(category) : QString();
+    return model ? model->categoryMenuPath(key) : QString();
 }
 
-QString AppFilterModel::categoryForKey(const QString &key) const
+QString AppFilterModel::categoryIcon(const QString &key) const
 {
     auto *model = qobject_cast<AppModel *>(sourceModel());
-    return model ? model->categoryForKey(key) : QString();
+    return model ? model->categoryIcon(key) : QString();
 }
 
 QVariantMap AppFilterModel::getByStorageId(const QString &storageId) const
