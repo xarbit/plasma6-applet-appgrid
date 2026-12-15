@@ -556,13 +556,18 @@ def write_autostart() -> Path | None:
 
 def write_manifest(installed: list[Path], extras: list[Path], version: str) -> None:
     """Write MANIFEST. Format: `# version: X.Y.Z` header, then relative
-    payload paths, then `@` + absolute path for each extra outside USER_PREFIX."""
+    payload paths, then `@` + absolute path for each extra outside USER_PREFIX.
+    Written beside it and renamed over it: a write cut short leaves the old
+    one, never a short one naming part of the install (review 2026-12-14
+    second round, G6-DS)."""
     USER_MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"# version: {version}"]
     lines.extend(str(p) for p in sorted(installed))
     for extra in extras:
         lines.append(f"@{extra}")
-    USER_MANIFEST.write_text("\n".join(lines) + "\n")
+    staged = USER_MANIFEST.with_name(USER_MANIFEST.name + ".new")
+    staged.write_text("\n".join(lines) + "\n")
+    os.replace(staged, USER_MANIFEST)
 
 
 def write_manifest_before_copy(existing, new_rel: set[str], new_abs: set[str],
@@ -572,10 +577,11 @@ def write_manifest_before_copy(existing, new_rel: set[str], new_abs: set[str],
     short (Ctrl-C, a full disk, a power loss) then still has a MANIFEST that
     names each of them, and uninstall removes them all; written last, it
     named only the old files (review 2026-12-14, G6-DS). The final MANIFEST
-    replaces it once the copy is done."""
-    old_rel, old_abs = (existing[1], existing[2]) if existing else (set(), set())
+    replaces it once the copy is done; until then it says the old version,
+    which is what is on disk (second round, G6-DS)."""
+    old_version, old_rel, old_abs = existing if existing else (version, set(), set())
     write_manifest([Path(p) for p in old_rel | new_rel],
-                   extras=[Path(p) for p in sorted(old_abs | new_abs)], version=version)
+                   extras=[Path(p) for p in sorted(old_abs | new_abs)], version=old_version)
 
 
 def remove_orphans(existing_rel: set[str], existing_abs: set[str],

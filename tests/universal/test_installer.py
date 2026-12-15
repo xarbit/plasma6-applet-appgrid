@@ -65,11 +65,58 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(rel, {"bin/old-tool", "bin/appgrid", "lib/appgrid/libappgridcore.so"})
         self.assertEqual(extras, {str(self.install.PLASMA_ENV_FILE)})
 
-    # The core library's private dir goes with the last file in it
-    # (review 2026-12-14, G6-MI).
+    # Until the upgrade's copy is done the old files are what is on disk:
+    # the MANIFEST says the old version (review 2026-12-14 second round,
+    # G6-DS (b)).
+    def test_the_manifest_before_the_copy_says_the_old_version(self):
+        self.install.write_manifest_before_copy(("1.9.8", {"bin/appgrid"}, set()), {"bin/appgrid"}, set(), "2.0.0")
+        self.assertEqual(self.install.USER_MANIFEST.read_text().splitlines()[0], "# version: 1.9.8")
+        self.install.write_manifest_before_copy(None, {"bin/appgrid"}, set(), "2.0.0")
+        self.assertEqual(self.install.USER_MANIFEST.read_text().splitlines()[0], "# version: 2.0.0")
+
+    # A write cut short leaves the MANIFEST as it was, never a short one
+    # that names only part of what is installed (G6-DS (a)).
+    def test_a_failed_manifest_write_keeps_the_old_one(self):
+        self.install.write_manifest([Path("bin/appgrid"), Path("lib/appgrid/libappgridcore.so")], [], "1.9.8")
+        before = self.install.USER_MANIFEST.read_text()
+        real_replace = self.install.os.replace
+
+        def fail(*_args):
+            raise OSError("disk full")
+        self.install.os.replace = fail
+        try:
+            with self.assertRaises(OSError):
+                self.install.write_manifest([Path("bin/appgrid")], [], "2.0.0")
+        finally:
+            self.install.os.replace = real_replace
+        self.assertEqual(self.install.USER_MANIFEST.read_text(), before)
+
+    # An uninstall after a MANIFEST write cut short takes the staged copy
+    # too, and with it the bookkeeping dir (G6-DS (a)).
+    def test_uninstall_takes_a_staged_manifest(self):
+        import subprocess
+        tool = self.install.USER_PREFIX / "bin" / "appgrid"
+        tool.parent.mkdir(parents=True)
+        tool.write_text("")
+        self.install.write_manifest([Path("bin/appgrid")], [], "2.0.0")
+        staged = self.install.USER_MANIFEST.with_name("MANIFEST.new")
+        staged.write_text("# version: 2.0.0\n")
+        empty = self.home / "nopath"
+        empty.mkdir()
+        env = dict(os.environ, HOME=str(self.home), PATH=str(empty),
+                   XDG_CONFIG_HOME=str(self.home / "cfg"), XDG_DATA_HOME=str(self.home / ".local/share"),
+                   XDG_CACHE_HOME=str(self.home / "cache"), XDG_STATE_HOME=str(self.home / "state"))
+        result = subprocess.run([sys.executable, str(SCRIPTS / "uninstall.py"), "--yes"],
+                                cwd=self.home, env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertFalse(tool.exists())
+        self.assertFalse(self.install.USER_MANIFEST.parent.exists())
+
+    # The core library's private dir and the build-id's dir go with the last
+    # file in them (review 2026-12-14, G6-MI; second round, G6-DS (c)).
     def test_uninstall_prunes_the_core_library_dir(self):
-        for lib in ("lib", "lib64"):
-            d = self.uninstall.USER_PREFIX / lib / "appgrid"
+        for rel in ("lib/appgrid", "lib64/appgrid", "share/dev.xarbit.appgrid"):
+            d = self.uninstall.USER_PREFIX / rel
             d.mkdir(parents=True)
             self.uninstall.prune_empty_dirs()
             self.assertFalse(d.exists(), d)

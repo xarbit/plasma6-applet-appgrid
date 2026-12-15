@@ -50,11 +50,13 @@ def paths() -> SimpleNamespace:
         # anywhere else is refused.
         allowed_abs_extras=frozenset({plasma_env_file, legacy_plasma_env_file, autostart_file}),
         # Dirs pruned (only if empty) after an uninstall. Listed, so the whole
-        # ~/.local tree is never walked: the bookkeeping dir and the core
-        # library's private dir (lib, or lib64 for a payload built on a lib64
-        # distro) - review 2026-12-14, G6-MI.
+        # ~/.local tree is never walked: the bookkeeping dir, the build-id's
+        # dir and the core library's private dir (lib, or lib64 for a payload
+        # built on a lib64 distro) - review 2026-12-14, G6-MI; second round,
+        # G6-DS.
         prune_candidates=(
             user_prefix / "share" / "appgrid",
+            user_prefix / "share" / "dev.xarbit.appgrid",
             user_prefix / "lib" / "appgrid",
             user_prefix / "lib64" / "appgrid",
         ),
