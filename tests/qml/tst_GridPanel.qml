@@ -66,9 +66,6 @@ TestCase {
         property bool hideFavoritesFromRecents: false
         property bool sortFavoritesAlphabetically: false
         property bool hideLabelsOnFavorites: false
-        property var hiddenApps: []
-        property var recentApps: []
-        property var launchCounts: []
         property bool searchAll: false
         property bool useExtraRunners: false
         property bool searchUsesFrecency: false
