@@ -245,7 +245,7 @@ namespace
 // The menu id KService gives an app, for FavoriteId's stored form.
 QString menuIdOf(const QString &storageId)
 {
-    const KService::Ptr service = AppResolver::resolve(storageId).service;
+    const KService::Ptr service = AppResolver::serviceOf(storageId);
     return service ? service->menuId() : QString();
 }
 }

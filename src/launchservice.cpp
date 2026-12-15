@@ -71,7 +71,7 @@ bool LaunchService::launchAction(const QString &storageId, const QString &action
 QVariantList LaunchService::appActions(const QString &storageId) const
 {
     QVariantList result;
-    const auto actions = AppResolver::actions(AppResolver::resolve(AppActionId::parse(storageId).storageId).service);
+    const auto actions = AppResolver::actions(AppResolver::serviceOf(storageId));
     for (const KServiceAction &action : actions) {
         result.append(QVariantMap{
             {QStringLiteral("text"), action.text()},

@@ -62,6 +62,31 @@ private Q_SLOTS:
         }
     }
 
+    // The app an id stands for, for what only an app has (Discover): never a
+    // document - KService made a "service" of any existing file, so a PDF
+    // favourite offered "Manage in Discover" (QA 2026-12-15, QA16) -, the
+    // role's default for preferred://, the app of a jump-list action.
+    void serviceOfIsAnAppOrNothing()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("paper.pdf"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("%PDF-1.4");
+        file.close();
+        QVERIFY(!AppResolver::serviceOf(path));
+        QVERIFY(!AppResolver::serviceOf(QUrl::fromLocalFile(path).toString()));
+        QVERIFY(!AppResolver::serviceOf(QString()));
+        QVERIFY(!AppResolver::serviceOf(QStringLiteral("preferred://nonsense")));
+        const QString browser = DefaultAppsResolver::roleDefault(QStringLiteral("browser"));
+        if (browser.isEmpty()) {
+            QSKIP("no default browser here");
+        }
+        QCOMPARE(AppResolver::serviceOf(QStringLiteral("preferred://browser"))->storageId(), browser);
+        QCOMPARE(AppResolver::serviceOf(browser + QStringLiteral("?action=new-window"))->storageId(), browser);
+        QCOMPARE(AppResolver::serviceOf(QStringLiteral("applications:") + browser)->storageId(), browser);
+    }
+
     // A file KIO finds gone is a dead favourite: shown by its name until
     // KIO answers, then dropped - with no stat() of its own.
     void aGoneFileDropsOnceKioAnswers()

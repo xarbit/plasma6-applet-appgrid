@@ -43,6 +43,13 @@ struct Target {
 /** Resolve @p id. An uninstalled app or a deleted local file is invalid. */
 [[nodiscard]] Target resolve(const QString &id);
 
+/** The installed app @p id stands for: the role's default for preferred://,
+ *  the app of a jump-list action; null for a document or an unknown id. The
+ *  one way from an id to its app's service - KService::serviceByStorageId()
+ *  makes a "service" of any existing file, so a document must never reach
+ *  it (QA 2026-12-15, QA16: a PDF offered "Manage in Discover"). */
+[[nodiscard]] KService::Ptr serviceOf(const QString &id);
+
 /** The jump-list actions of @p service that have a label. */
 [[nodiscard]] QList<KServiceAction> actions(const KService::Ptr &service);
 

@@ -12,6 +12,7 @@
 
 #include "appgridconstants.h"
 #include "applauncher.h"
+#include "appresolver.h"
 #include "appstreamresolver.h"
 #include "discoverbackends.h"
 #include "installsource.h"
@@ -217,7 +218,7 @@ bool SystemActions::canManageInDiscover(const QString &storageId) const
     if (storageId.isEmpty() || !isDiscoverAvailable()) {
         return false;
     }
-    auto service = KService::serviceByStorageId(storageId);
+    const KService::Ptr service = AppResolver::serviceOf(storageId);
     if (!service) {
         return false;
     }
@@ -237,7 +238,7 @@ void SystemActions::openInDiscover(const QString &storageId)
     if (storageId.isEmpty() || !isDiscoverAvailable()) {
         return;
     }
-    auto service = KService::serviceByStorageId(storageId);
+    const KService::Ptr service = AppResolver::serviceOf(storageId);
     if (!service) {
         return;
     }

@@ -20,6 +20,22 @@ namespace AppResolver
 {
 namespace
 {
+// preferred://<role> - Kickoff's spelling of "the user's browser" (and mail,
+// file manager, terminal) - stands for that role's default app, whichever it
+// is now (review 2026-12-13, A2-DS).
+const QLatin1String kPreferred("preferred://");
+
+bool isPreferred(const QString &id)
+{
+    return id.startsWith(kPreferred);
+}
+
+// The storage id of the default app of @p id's role; empty for none.
+QString preferredStorageId(const QString &id)
+{
+    return DefaultAppsResolver::roleDefault(id.mid(kPreferred.size()));
+}
+
 Target resolveDocument(const QString &id)
 {
     // A bare local path is a file; anything else is taken as a URL.
@@ -49,6 +65,19 @@ Target resolveDocument(const QString &id)
 }
 }
 
+KService::Ptr serviceOf(const QString &id)
+{
+    if (id.isEmpty() || FavoriteId::isDocument(id)) {
+        return {};
+    }
+    if (isPreferred(id)) {
+        const QString storageId = preferredStorageId(id);
+        return storageId.isEmpty() ? KService::Ptr() : serviceOf(storageId);
+    }
+    // Tries the menu id, then the desktop path, the file and the desktop name.
+    return KService::serviceByStorageId(AppActionId::parse(id).storageId);
+}
+
 Target resolve(const QString &id)
 {
     if (id.isEmpty()) {
@@ -57,19 +86,14 @@ Target resolve(const QString &id)
     if (FavoriteId::isDocument(id)) {
         return resolveDocument(id);
     }
-    // preferred://<role> - Kickoff's spelling of "the user's browser" (and
-    // mail, file manager, terminal) - stands for that role's default app,
-    // whichever it is now (review 2026-12-13, A2-DS).
-    static const QLatin1String kPreferred("preferred://");
-    if (id.startsWith(kPreferred)) {
-        const QString storageId = DefaultAppsResolver::roleDefault(id.mid(kPreferred.size()));
+    if (isPreferred(id)) {
+        const QString storageId = preferredStorageId(id);
         return storageId.isEmpty() ? Target{} : resolve(storageId);
     }
 
     const AppActionId::Parsed parsed = AppActionId::parse(id);
     Target target;
-    // Tries the menu id, then the desktop path, the file and the desktop name.
-    target.service = KService::serviceByStorageId(parsed.storageId);
+    target.service = serviceOf(id);
     if (!target.service) {
         return {};
     }
