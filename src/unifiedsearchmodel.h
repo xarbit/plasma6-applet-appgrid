@@ -31,7 +31,10 @@ public:
         SubtextRole,
         // Section grouping: empty for app rows (one "Applications" section), the
         // runner's own category for runner rows (Files, Calculator, …).
+        // A runner result's own category, as KRunner gives it; empty for an app.
         CategoryRole,
+        // The section the row is listed under, labelled for display.
+        SectionRole,
         StorageIdRole,
         DesktopFileRole,
         IsNewRole,
@@ -67,6 +70,11 @@ public:
      *  and the storage id, or "run:" and the category, name and subtext; ""
      *  out of range. Three role reads, not get()'s map of every role. */
     [[nodiscard]] Q_INVOKABLE QString resultKeyAt(int row) const;
+    /** The section label of an app row (@p isApp) or of a runner row of
+     *  @p runnerCategory: "Applications", "Plasma Plugins (<category>)" or
+     *  "Plasma Plugins". The category is text: a "<" cannot open a tag in
+     *  the section header (which reads markup). */
+    [[nodiscard]] static QString sectionLabel(bool isApp, const QString &runnerCategory);
 
     /** Take in a source change now, not on the next event-loop pass: rows and
      *  counts are the sources' as they are. The search calls it before Enter

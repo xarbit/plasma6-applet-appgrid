@@ -4,11 +4,13 @@
 */
 
 #include "unifiedsearchmodel.h"
+
 #include "iconname.h"
 
 #include "appmodel.h"
 #include "runnerresults.h"
 
+#include <KLocalizedString>
 #include <KRunner/Action>
 
 #include <QUrl>
@@ -192,10 +194,9 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
             return first.isEmpty() ? (m_describeByGenericName ? comment : genericName) : first;
         }
         case CategoryRole:
-            // Our app rows share one section. A non-empty sentinel (QML labels it
-            // "Applications") — empty would make ListView draw no header at all,
-            // and it stays distinct from KRunner's own "Applications" category.
-            return QStringLiteral("applications");
+            return QString();
+        case SectionRole:
+            return sectionLabel(true, QString());
         case StorageIdRole:
             return srcIdx.data(AppModel::StorageIdRole);
         case DesktopFileRole:
@@ -224,13 +225,10 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
         }
         case SubtextRole:
             return m_runnerSubtextRole >= 0 ? srcIdx.data(m_runnerSubtextRole) : QVariant();
-        case CategoryRole: {
-            // Prefix every runner section so it can never share a section with our
-            // own apps, whatever KRunner's category string is (its services runner
-            // uses "Applications" too). QML strips "plasma:" for the label.
-            const QString cat = m_runnerCategoryRole >= 0 ? srcIdx.data(m_runnerCategoryRole).toString() : QString();
-            return QString(QStringLiteral("plasma:") + cat);
-        }
+        case CategoryRole:
+            return m_runnerCategoryRole >= 0 ? srcIdx.data(m_runnerCategoryRole).toString() : QString();
+        case SectionRole:
+            return sectionLabel(false, m_runnerCategoryRole >= 0 ? srcIdx.data(m_runnerCategoryRole).toString() : QString());
         case StorageIdRole:
         case DesktopFileRole: {
             if (m_runnerUrlsRole < 0) {
@@ -262,6 +260,7 @@ QHash<int, QByteArray> UnifiedSearchModel::roleNames() const
         {IconRole, "iconName"},
         {SubtextRole, "subtext"},
         {CategoryRole, "category"},
+        {SectionRole, "section"},
         {StorageIdRole, "storageId"},
         {DesktopFileRole, "desktopFile"},
         {IsNewRole, "isNew"},
@@ -339,6 +338,23 @@ QVariantMap UnifiedSearchModel::get(int row) const
         map[QString::fromLatin1(it.value())] = data(idx, it.key());
     }
     return map;
+}
+
+QString UnifiedSearchModel::sectionLabel(bool isApp, const QString &runnerCategory)
+{
+    if (isApp) {
+        return i18n("Applications");
+    }
+    if (runnerCategory.isEmpty()) {
+        return i18n("Plasma Plugins");
+    }
+    // A word joiner (U+2060) after every "<": the header reads markup, and a
+    // runner's category is a D-Bus plugin's text - shown as typed, an <img>
+    // never fetched (review 2026-12-13, B4-DS; RichText.neutralize in QML).
+    // No context on these: they keep the translations they had in QML.
+    QString text = runnerCategory;
+    text.replace(QLatin1Char('<'), QStringLiteral("<\u2060"));
+    return i18n("Plasma Plugins (%1)", text);
 }
 
 QString UnifiedSearchModel::resultKeyAt(int row) const

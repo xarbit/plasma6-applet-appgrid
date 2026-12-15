@@ -18,7 +18,6 @@ import org.kde.plasma.extras as PlasmaExtras
 
 import "../controllers"
 import "../widgets"
-import "../js/richtext.js" as RichText
 import "../js/themecolors.js" as ThemeColors
 import "../js/constants.js" as Const
 import "../js/favoriteid.js" as FavoriteId
@@ -305,30 +304,15 @@ ListView {
         positionViewAtIndex(idx, ListView.Beginning)
     }
 
-    // Section-key sentinels, shared with UnifiedSearchModel::data (CategoryRole):
-    // our app rows carry _appSection, KRunner rows are _plasmaPrefix + their
-    // category. Labels: "Applications" for ours; "Plasma Plugins (Files)" per
-    // runner, or just "Plasma Plugins" when the runner gives no category.
-    readonly property string _appSection: "applications"
-    readonly property string _plasmaPrefix: "plasma:"
-    function _sectionLabel(section) {
-        if (section === _appSection)
-            return i18nd("dev.xarbit.appgrid", "Applications")
-        // The runner's own category: shown as text. The section header is a
-        // Kirigami heading with no text format, which would read markup in it
-        // - and fetch an <img> (review 2026-12-13, B4-DS).
-        const cat = RichText.neutralize(section.substring(_plasmaPrefix.length))
-        return cat.length > 0
-            ? i18nd("dev.xarbit.appgrid", "Plasma Plugins (%1)", cat)
-            : i18nd("dev.xarbit.appgrid", "Plasma Plugins")
-    }
-
-    section.property: "category"
+    // The model names each row's section, labelled and safe to show
+    // (UnifiedSearchModel::sectionLabel; review 2026-12-14 second round,
+    // F17-DS: a private string protocol with it lived here).
+    section.property: "section"
     section.criteria: ViewSection.FullString
     section.delegate: Kirigami.ListSectionHeader {
         required property string section
         width: listView.width
-        text: listView._sectionLabel(section)
+        text: section
     }
 
     // A small install-source tag (Flatpak/Snap/…). A plain themed pill, not

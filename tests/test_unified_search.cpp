@@ -87,6 +87,7 @@ private Q_SLOTS:
     void resultTypeReflectsRowSide();
     void getReturnsAllRolesForRow();
     void resultKeyNamesTheResult();
+    void sectionsAreLabelledByTheModel();
     void dataReturnsEmptyForInvalidIndex();
     void roleNamesContainsAllPublicRoles();
     void runnerActionsEmptyForAppRow();
@@ -320,9 +321,34 @@ void TestUnifiedSearch::resultKeyNamesTheResult()
     m_runnerSource.setStringList({QStringLiteral("Calculator")});
     settle();
     QCOMPARE(m_unified.resultKeyAt(0), QStringLiteral("app:kate"));
-    QCOMPARE(m_unified.resultKeyAt(1), QStringLiteral("run:plasma:\nCalculator\n")); // the category role's own prefix
+    QCOMPARE(m_unified.resultKeyAt(1), QStringLiteral("run:\nCalculator\n"));
     QVERIFY(m_unified.resultKeyAt(2).isEmpty());
     QVERIFY(m_unified.resultKeyAt(-1).isEmpty());
+}
+
+// The section a row is listed under: the model names it, ready to show - the
+// view kept a private string protocol with it ("applications", "plasma:"
+// + the runner's category) and made the label itself (review 2026-12-14
+// second round, F17-DS). A runner's category is text: markup in it cannot
+// open a tag (review 2026-12-13, B4-DS).
+void TestUnifiedSearch::sectionsAreLabelledByTheModel()
+{
+    QCOMPARE(UnifiedSearchModel::sectionLabel(true, QString()), QStringLiteral("Applications"));
+    QCOMPARE(UnifiedSearchModel::sectionLabel(false, QStringLiteral("Calculator")), QStringLiteral("Plasma Plugins (Calculator)"));
+    QCOMPARE(UnifiedSearchModel::sectionLabel(false, QString()), QStringLiteral("Plasma Plugins"));
+    // KRunner's own services runner says "Applications" too: never our section.
+    QVERIFY(UnifiedSearchModel::sectionLabel(false, QStringLiteral("Applications")) != UnifiedSearchModel::sectionLabel(true, QString()));
+    const QString markup = UnifiedSearchModel::sectionLabel(false, QStringLiteral("<img src=\"http://x\"/>Calc"));
+    QVERIFY2(!markup.contains(QLatin1String("<img")), qPrintable(markup));
+    QVERIFY(markup.contains(QLatin1String("Calc")));
+
+    m_appSource.setApps({{QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate"), {}, {}, {}}});
+    settle();
+    m_runnerSource.setStringList({QStringLiteral("Calc")});
+    settle();
+    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::SectionRole).toString(), QStringLiteral("Applications"));
+    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::SectionRole).toString(), QStringLiteral("Plasma Plugins"));
+    QVERIFY(m_unified.index(0, 0).data(UnifiedSearchModel::CategoryRole).toString().isEmpty());
 }
 
 void TestUnifiedSearch::dataReturnsEmptyForInvalidIndex()
