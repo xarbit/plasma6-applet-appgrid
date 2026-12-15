@@ -525,9 +525,14 @@ GridView {
         // Caught here rather than in Keys.onSpacePressed because there's no
         // dedicated handler for it; Space's printable " " would otherwise
         // fall through to the search-bar redirect below.
-        if (event.key === Qt.Key_Space && multiSelectActive
-                && currentIndex >= 0 && recentIndex < 0) {
-            toggleSelectionAt(currentIndex)
+        // A highlighted recent too, at its own place in the shared index -
+        // it typed a space into the search field (port of main 60d9b44 and
+        // 50796d6).
+        if (event.key === Qt.Key_Space && multiSelectActive && (recentIndex >= 0 || currentIndex >= 0)) {
+            if (recentIndex >= 0)
+                selection.toggleAt(recentIndex)
+            else
+                toggleSelectionAt(currentIndex)
             event.accepted = true
             return
         }

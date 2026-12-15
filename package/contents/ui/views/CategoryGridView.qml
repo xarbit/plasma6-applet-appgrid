@@ -343,9 +343,14 @@ Flickable {
         // Space toggles selection on focused item (see AppGridView). Caught
         // here ahead of the search-bar typing redirect that would otherwise
         // swallow the printable " ".
-        if (event.key === Qt.Key_Space && multiSelectActive
-                && currentIndex >= 0 && recentIndex < 0) {
-            toggleSelectionAt(currentIndex)
+        // A highlighted recent too, at its own place in the shared index -
+        // it typed a space into the search field (port of main 60d9b44 and
+        // 50796d6).
+        if (event.key === Qt.Key_Space && multiSelectActive && (recentIndex >= 0 || currentIndex >= 0)) {
+            if (recentIndex >= 0)
+                selection.toggleAt(recentIndex)
+            else
+                toggleSelectionAt(currentIndex)
             event.accepted = true
             return
         }

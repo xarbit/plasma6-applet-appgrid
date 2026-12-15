@@ -37,4 +37,23 @@ TestCase {
         compare(launched.count, 1)
         compare(launched.signalArguments[0][0], 7)
     }
+
+    // Space on a highlighted recent selects it, as on a grid app - it typed a
+    // space into the search field (port of main 50796d6).
+    function test_spaceOnARecentSelectsIt() {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        verify(c.status === Component.Ready, c.errorString())
+        const apps = { shownRecentApps: ["r.desktop"],
+                       getByStorageId: sid => ({ name: "R", iconName: "", genericName: "", comment: "", installSource: "", desktopFile: "" }) }
+        const v = createTemporaryObject(c, testCase.parent, { hoverAnimation: 0, shadowEnabled: false, width: 400, height: 400,
+                                                             appsModel: apps, showRecents: true, searchField: field })
+        v.flatApps = [{ proxyIndex: 0, storageId: "a.desktop" }]
+        field.text = ""
+        v.forceActiveFocus()
+        v.recentIndex = 0
+        v.currentIndex = -1
+        keyClick(Qt.Key_Space)
+        compare(field.text, "", "no space in the search")
+        compare(v.selectedSidList(), ["r.desktop"])
+    }
 }
