@@ -124,6 +124,18 @@ TestCase {
         verify(s.store.swipeBackLearned)
     }
 
+    // Hidden with what holds it - another tab, the favourites put away -
+    // the hint is not closed: still to learn.
+    function test_hiddenWithItsParentIsNotLearned() {
+        const s = makeScene(false)
+        s.swipe.active = true
+        verify(s.hint.visible)
+        s.scene.visible = false
+        compare(s.store.learnCalls, 0)
+        s.scene.visible = true
+        verify(s.hint.visible, "back with its parent")
+    }
+
     function test_aRightToLeftLayoutSaysLeft() {
         const s = makeScene(false)
         s.swipe.mirrored = true

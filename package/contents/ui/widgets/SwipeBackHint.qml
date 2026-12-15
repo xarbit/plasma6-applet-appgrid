@@ -61,8 +61,9 @@ Kirigami.InlineMessage {
         : i18nd("dev.xarbit.appgrid", "Swipe right or press Esc to go back")
     showCloseButton: true
     onVisibleChanged: {
-        // The close button only hides it: put it away for good.
-        if (!visible && swipe.active && launchState && !launchState.swipeBackLearned)
+        // The close button only hides it: put it away for good. Not when
+        // what holds it is hidden (another tab): visible follows that too.
+        if (!visible && parent && parent.visible && swipe.active && launchState && !launchState.swipeBackLearned)
             launchState.learnSwipeBack()
     }
 
