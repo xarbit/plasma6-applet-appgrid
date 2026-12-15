@@ -30,6 +30,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QUrl>
 
 #include <csignal>
 
@@ -39,13 +40,15 @@ namespace KASTerms = KActivities::Stats::Terms;
 namespace
 {
 const QString kAgent = QStringLiteral("org.kde.plasma.favorites.applications");
+// Documents are linked under their own agent, as Kickoff links them.
+const QString kDocumentsAgent = QStringLiteral("org.kde.plasma.favorites.documents");
 
 // Every resource linked under the applications agent, in any activity or
 // globally: what kactivitymanagerd actually stores, independent of the model.
 QStringList storedLinks()
 {
     QStringList links;
-    const auto results = KAStats::ResultSet(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({kAgent}) | KASTerms::Activity::any()
+    const auto results = KAStats::ResultSet(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({kAgent, kDocumentsAgent}) | KASTerms::Activity::any()
                                             | KASTerms::Type::any() | KASTerms::Limit(100));
     for (const auto &result : results) {
         links.append(result.resource());
@@ -160,6 +163,31 @@ private Q_SLOTS:
         QTRY_VERIFY(other->enabled());
         QTest::qWait(200);
         QCOMPARE(other->count(), 0);
+    }
+
+    // A dropped document: stored by its clean local path, whichever spelling
+    // came in, found by either, and unlinked again (review 2026-12-14 second
+    // round, C10-DS: the write path had no test).
+    void aDocumentFavouriteIsStoredByItsPath()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("notes.txt"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("notes\n");
+        file.close();
+
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        model->addFavorite(QUrl::fromLocalFile(dir.path() + QStringLiteral("/./notes.txt")).toString());
+        QTRY_COMPARE(storedLinks(), QStringList{path});
+        QTRY_VERIFY(model->isFavorite(path));
+        QVERIFY(model->isFavorite(QUrl::fromLocalFile(path).toString()));
+
+        model->removeFavorite(QUrl::fromLocalFile(path).toString());
+        QTRY_VERIFY(storedLinks().isEmpty());
+        QVERIFY(!model->isFavorite(path));
     }
 
     // The recents row can leave out the favourites (#233): on its option
