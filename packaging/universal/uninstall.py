@@ -117,6 +117,14 @@ def prune_empty_dirs() -> None:
             root.rmdir()
 
 
+def remove_bookkeeping() -> None:
+    """After the files: the MANIFEST, a staged copy a write cut short left
+    behind, and the bookkeeping dir left empty."""
+    USER_MANIFEST.unlink(missing_ok=True)
+    USER_MANIFEST.with_name(USER_MANIFEST.name + ".new").unlink(missing_ok=True)
+    prune_empty_dirs()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("-y", "--yes", action="store_true",
@@ -181,10 +189,7 @@ def main() -> int:
             target.unlink()
 
     if not args.dry_run:
-        USER_MANIFEST.unlink(missing_ok=True)
-        # A MANIFEST write cut short leaves its staged copy.
-        USER_MANIFEST.with_name(USER_MANIFEST.name + ".new").unlink(missing_ok=True)
-        prune_empty_dirs()
+        remove_bookkeeping()
         if shutil.which("kbuildsycoca6"):
             subprocess.run(["kbuildsycoca6"], stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL, check=False)

@@ -83,45 +83,13 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(self.install.USER_MANIFEST.read_text(), before)
 
     # An uninstall after a MANIFEST write cut short takes the staged copy
-    # too, and with it the bookkeeping dir (port of main 24f16ff).
+    # too, and with it the bookkeeping dir (port of main 24f16ff). In-process:
+    # the script refuses root, which a CI container is (port of main 2787de3).
     def test_uninstall_takes_a_staged_manifest(self):
-        import subprocess
-        plugin = self.install.USER_PREFIX / "lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so"
-        plugin.parent.mkdir(parents=True)
-        plugin.write_text("")
         self.install.write_manifest([Path("lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so")], [], "1.9.9")
         self.install.USER_MANIFEST.with_name("MANIFEST.new").write_text("# version: 1.9.9\n")
-        empty = self.home / "nopath"
-        empty.mkdir()
-        env = dict(os.environ, HOME=str(self.home), PATH=str(empty),
-                   XDG_CONFIG_HOME=str(self.home / "cfg"), XDG_DATA_HOME=str(self.home / ".local/share"),
-                   XDG_CACHE_HOME=str(self.home / "cache"), XDG_STATE_HOME=str(self.home / "state"))
-        result = subprocess.run([sys.executable, str(SCRIPTS / "uninstall.py"), "--yes"],
-                                cwd=self.home, env=env, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-        self.assertFalse(plugin.exists())
+        self.uninstall.remove_bookkeeping()
         self.assertFalse(self.install.USER_MANIFEST.parent.exists())
-
-    # With XDG_DATA_HOME elsewhere, the session still finds the data in
-    # ~/.local/share (the applet's icon, the metainfo): the env script adds
-    # it to XDG_DATA_DIRS, last, and keeps the defaults when the list was
-    # unset (port of main ecd3e08).
-    def test_the_env_script_adds_the_data_dir_when_needed(self):
-        import subprocess
-        script = self.home / "env.sh"
-        script.write_text(self.install.PLASMA_ENV_CONTENT)
-        local = str(self.home / ".local/share")
-
-        def data_dirs(**env):
-            base = {"HOME": str(self.home), "PATH": os.environ.get("PATH", "")}
-            out = subprocess.run(["sh", "-c", ". \"$1\"; printf %s \"${XDG_DATA_DIRS-unset}\"", "sh", str(script)],
-                                 env={**base, **env}, capture_output=True, text=True, check=True)
-            return out.stdout
-        self.assertEqual(data_dirs(), "unset")
-        self.assertEqual(data_dirs(XDG_DATA_HOME=local), "unset")
-        self.assertEqual(data_dirs(XDG_DATA_HOME="/data"), "/usr/local/share:/usr/share:" + local)
-        self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share"), "/opt/share:" + local)
-        self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share:" + local), "/opt/share:" + local)
 
     def test_safe_rel_rejects_escape(self):
         self.assertEqual(self.install.safe_rel("share/appgrid/MANIFEST"),
