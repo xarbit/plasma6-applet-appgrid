@@ -139,16 +139,12 @@ AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const 
     RowScore s;
     s.sid = sourceIndex.data(AppModel::StorageIdRole).toString();
     s.name = sourceIndex.data(AppModel::NameRole).toString();
-    // A model without the role (no menu place) reads as none, not as 0.
-    if (const QVariant position = sourceIndex.data(AppModel::MenuPositionRole); position.isValid()) {
-        s.menuPosition = position.toInt();
-    }
     s.launchCount = book.launchCount(s.sid);
     s.isDefault = m_defaultSet.contains(s.sid);
     s.isPreferred = m_preferred.contains(s.sid);
     s.isFavorite = m_favorites.contains(s.sid);
     // Relevance only matters while searching; skip its role reads + case-folds
-    // in the alphabetical / most-used / menu-order sort modes.
+    // in the alphabetical / most-used sort modes.
     if (!query.isEmpty()) {
         s.relevance = AppSearch::relevance(sourceIndex, query);
     }
@@ -187,18 +183,6 @@ bool AppRanking::lessThan(const QModelIndex &left, const QModelIndex &right, con
     } else if (order.sortMode == MostUsed) {
         if (l.launchCount != r.launchCount) {
             return l.launchCount > r.launchCount;
-        }
-    } else if (order.sortMode == MenuOrder) {
-        // The menu editor's order (#223); an app the menu does not place
-        // after every placed one. An app in two menu folders keeps its first
-        // place in both - a known approximation.
-        const bool lPlaced = l.menuPosition >= 0;
-        const bool rPlaced = r.menuPosition >= 0;
-        if (lPlaced != rPlaced) {
-            return lPlaced;
-        }
-        if (lPlaced && l.menuPosition != r.menuPosition) {
-            return l.menuPosition < r.menuPosition;
         }
     }
 

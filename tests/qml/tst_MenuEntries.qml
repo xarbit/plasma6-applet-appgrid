@@ -146,6 +146,8 @@ TestCase {
         // It says how many it launches: the folder's own apps, not the
         // subtree its tile counts (A7-DS).
         compare(MenuEntries.menuFolderMenu({ appCount: 3 }, t)[1].text, "Launch 3 Apps")
+        // A sub-header of the sections: nothing to open into.
+        compare(shape(MenuEntries.menuFolderMenu({ appCount: 1, canOpen: false }, t)), "launchAll editMenu")
         compare(shape(MenuEntries.emptyAreaMenu(t)), "createFolder")
     }
 

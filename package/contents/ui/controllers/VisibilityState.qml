@@ -23,12 +23,11 @@ QtObject {
     property bool isSearching: false
     property bool isPrefixMode: false
     property bool isFavoritesActive: false
-    property bool groupByCategory: false
-    // The folders toggle: a category is shown as the kmenuedit
-    // folder tree instead of flat sections / a flat filtered grid (issue #201).
+    // A section per category (the categoryView setting).
+    property bool categorySections: false
+    // The categories as folders (the categoryView setting): the kmenuedit
+    // folder tree (issue #201).
     property bool categoryFolders: false
-    // A specific category tab is selected (not All / favourites).
-    property bool categoryFiltered: false
 
     // Mutable: lets the user pop the compact-mode grid open without
     // typing (Down arrow from the search bar, wheel-down). Falls back
@@ -57,14 +56,12 @@ QtObject {
                                           && !isPrefixMode
                                           && !emptyHidden
 
-    // The kmenuedit folder tree: with folders on, it covers By Category (rooted at
-    // all categories) AND any selected category tab in any sort — except All in a
-    // non-category sort, which stays a flat grid (#201).
+    // The kmenuedit folder tree: the categories as folders, All at the
+    // top, a tab rooted at its category (#201).
     readonly property bool menuFolderVisible: _gridShowable && categoryFolders
-                                              && (groupByCategory || categoryFiltered)
 
-    // Flat category sections: By Category sort with folders off.
-    readonly property bool categorySectionsVisible: _gridShowable && groupByCategory && !categoryFolders
+    // The category sections.
+    readonly property bool categorySectionsVisible: _gridShowable && categorySections && !categoryFolders
 
     readonly property bool appGridVisible: !isSearching
                                            && !isPrefixMode

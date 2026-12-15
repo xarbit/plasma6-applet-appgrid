@@ -25,7 +25,7 @@ freedesktop / XDG specs. Reflects the code in `src/appmodel.cpp`,
 
 | Thing | Why |
 |------|-----|
-| [XDG Menu](https://specifications.freedesktop.org/menu-spec/latest/) tree (`<Include>` / `<Exclude>` hierarchy from `.menu` files) | AppGrid walks `KServiceGroup::root()` to enumerate apps (the spec-standard way to discover them). The top-level menu groups are the categories; with *Group categories into folders* (Settings → General) their sub-menus render as folders at any depth (`MenuTreeSource` / `MenuTreeModel`, `MenuFolderView.qml`), following the user's kmenuedit layout. |
+| [XDG Menu](https://specifications.freedesktop.org/menu-spec/latest/) tree (`<Include>` / `<Exclude>` hierarchy from `.menu` files) | AppGrid walks `KServiceGroup::root()` to enumerate apps (the spec-standard way to discover them). The top-level menu groups are the categories. Settings → General → *Show apps*: *Flat* (one grid, a category tab filters it), *With Category Titles* (a section per category, its first-level sub-menus under sub-headers - deeper ones fold into them; `CategoryLayout`) or *In Category Folders* (the categories as folders, sub-menus at any depth: `MenuTreeSource` / `MenuTreeModel`, `MenuFolderView.qml`). Both category views follow the user's kmenuedit layout and order; the sort (A–Z, Most Used) is the flat grid's. |
 | Per-app `MimeType=` association management | Not a launcher's responsibility — left to `xdg-mime` / the system's mime-handler picker. AppGrid only *reads* defaults, never writes them. |
 | Custom `.desktop` fields | None. Anything AppGrid needs to know about an app is either in the standard fields or in AppGrid's own config — keeps `.desktop` files portable to every other launcher. |
 

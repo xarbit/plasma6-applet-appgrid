@@ -178,22 +178,6 @@ void CategoryRowsModel::setColumns(int count)
     Q_EMIT columnsChanged();
 }
 
-int CategoryRowsModel::subfolders() const
-{
-    return m_subfolders;
-}
-
-void CategoryRowsModel::setSubfolders(int mode)
-{
-    mode = std::clamp(mode, int(CategoryLayout::Subfolders::Flat), int(CategoryLayout::Subfolders::Folders));
-    if (mode == m_subfolders) {
-        return;
-    }
-    m_subfolders = mode;
-    refresh();
-    Q_EMIT subfoldersChanged();
-}
-
 int CategoryRowsModel::itemCount() const
 {
     return m_itemCount;
@@ -207,11 +191,6 @@ QString CategoryRowsModel::storageIdAt(int flatIndex) const
 int CategoryRowsModel::proxyIndexAt(int flatIndex) const
 {
     return itemAt(flatIndex).value(QStringLiteral("proxyIndex"), -1).toInt();
-}
-
-QString CategoryRowsModel::folderAt(int flatIndex) const
-{
-    return itemAt(flatIndex).value(QStringLiteral("folder")).toString();
 }
 
 int CategoryRowsModel::verticalTarget(int flatIndex, bool down) const
@@ -271,7 +250,10 @@ void CategoryRowsModel::refresh()
     maps.reserve(count);
     for (int row = 0; row < count; ++row) {
         const QModelIndex index = m_source->index(row, 0);
-        apps.append({index.data(AppModel::CategoriesRole).toStringList(), index.data(AppModel::FoldersRole).toStringList()});
+        const QVariant position = index.data(AppModel::MenuPositionRole);
+        apps.append({index.data(AppModel::CategoriesRole).toStringList(),
+                     index.data(AppModel::FoldersRole).toStringList(),
+                     position.isValid() ? position.toInt() : -1});
         QVariantMap map = CategoryQueries::appDataMap(index);
         map[QStringLiteral("proxyIndex")] = row;
         maps.append(map);
@@ -279,15 +261,14 @@ void CategoryRowsModel::refresh()
 
     QStringList categories;
     QList<GroupData> groups;
-    const auto mode = CategoryLayout::Subfolders(m_subfolders);
-    const QList<CategoryLayout::Section> sections = CategoryLayout::sections(apps, order, m_menuFolders, mode);
+    const QList<CategoryLayout::Section> sections = CategoryLayout::sections(apps, order, m_menuFolders);
     for (int section = 0; section < sections.size(); ++section) {
         categories.append(sections.at(section).category);
         for (const CategoryLayout::Group &group : sections.at(section).groups) {
             QVariantList items;
-            items.reserve(group.items.size());
-            for (const CategoryLayout::Item &item : group.items) {
-                items.append(item.app >= 0 ? maps.at(item.app) : QVariant(folderTile(item.folder, item.members, maps)));
+            items.reserve(group.apps.size());
+            for (const int app : group.apps) {
+                items.append(maps.at(app));
             }
             const auto folder = std::find_if(m_menuFolders.cbegin(), m_menuFolders.cend(), [&group](const MenuTree::RawFolder &f) {
                 return f.relPath == group.folder;
@@ -296,31 +277,6 @@ void CategoryRowsModel::refresh()
         }
     }
     setGroups(std::move(categories), std::move(groups));
-}
-
-QVariantMap CategoryRowsModel::folderTile(const QString &folder, const QList<int> &members, const QVariantList &apps) const
-{
-    // What the tile shows: the folder's name and icon, how many apps it
-    // holds, and the first four's icons for its preview.
-    constexpr int kPreview = 4;
-    QStringList preview;
-    for (const int member : members) {
-        if (preview.size() == kPreview) {
-            break;
-        }
-        preview.append(apps.at(member).toMap().value(QStringLiteral("iconName")).toString());
-    }
-    const auto it = std::find_if(m_menuFolders.cbegin(), m_menuFolders.cend(), [&folder](const MenuTree::RawFolder &f) {
-        return f.relPath == folder;
-    });
-    return {
-        {QStringLiteral("isFolder"), true},
-        {QStringLiteral("folder"), folder},
-        {QStringLiteral("name"), it != m_menuFolders.cend() ? it->name : folder},
-        {QStringLiteral("iconName"), it != m_menuFolders.cend() && !it->icon.isEmpty() ? it->icon : QStringLiteral("folder")},
-        {QStringLiteral("count"), int(members.size())},
-        {QStringLiteral("preview"), preview},
-    };
 }
 
 void CategoryRowsModel::setGroups(QStringList categories, QList<GroupData> groups)

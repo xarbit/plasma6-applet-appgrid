@@ -56,7 +56,6 @@ public:
     enum SortMode {
         Alphabetical = AppRanking::Alphabetical,
         MostUsed = AppRanking::MostUsed,
-        MenuOrder = AppRanking::MenuOrder,
     };
     Q_ENUM(SortMode)
 

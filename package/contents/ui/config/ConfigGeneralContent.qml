@@ -129,20 +129,24 @@ Kirigami.FormLayout {
             "Drives icon size plus the surrounding content density: search field, category buttons, and search results scale together. Control buttons stay fixed.")
     }
     QQC2.ComboBox {
+        id: categoryView
+        objectName: "categoryView"
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Show apps:")
+        model: [i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "Flat"),
+                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "With Category Titles"),
+                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "In Category Folders")]
+        currentIndex: { void root.revision; return root.configuration.categoryView }
+        onActivated: root.configuration.categoryView = currentIndex
+    }
+    QQC2.ComboBox {
         id: sortMode
+        objectName: "sortMode"
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Sort order:")
-        // The menu editor's order is a sort; grouping by category is not,
-        // it is the checkbox below.
-        model: [i18nd("dev.xarbit.appgrid", "Alphabetical"), i18nd("dev.xarbit.appgrid", "Most Used"), i18nd("dev.xarbit.appgrid", "As in the Menu")]
+        // The flat grid's: the category views follow the menu editor's order.
+        enabled: categoryView.currentIndex === 0
+        model: [i18nd("dev.xarbit.appgrid", "Alphabetical"), i18nd("dev.xarbit.appgrid", "Most Used")]
         currentIndex: { void root.revision; return root.configuration.sortMode }
         onActivated: root.configuration.sortMode = currentIndex
-    }
-    QQC2.CheckBox {
-        id: groupByCategory
-        objectName: "groupByCategory"
-        text: i18nd("dev.xarbit.appgrid", "Group by category")
-        checked: { void root.revision; return root.configuration.groupByCategory }
-        onToggled: root.configuration.groupByCategory = checked
     }
     QQC2.ComboBox {
         id: categoryBarDisplay
@@ -288,13 +292,6 @@ Kirigami.FormLayout {
         enabled: showRecentApps.checked && showRecentApps.enabled
         checked: { void root.revision; return root.configuration.hideFavoritesFromRecents }
         onToggled: root.configuration.hideFavoritesFromRecents = checked
-    }
-    QQC2.CheckBox {
-        id: categoryFoldersEnabled
-        text: i18nd("dev.xarbit.appgrid", "Group categories into folders")
-        enabled: showCategoryBar.checked
-        checked: { void root.revision; return root.configuration.categoryFoldersEnabled }
-        onToggled: root.configuration.categoryFoldersEnabled = checked
     }
     QQC2.CheckBox {
         id: hideEmptyCategories

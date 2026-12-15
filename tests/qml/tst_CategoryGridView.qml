@@ -65,7 +65,8 @@ TestCase {
     // The rows carry a category's key; its header shows the name.
     ListModel {
         id: keyedRows
-        ListElement { isHeader: true; category: "Games"; section: 0; firstIndex: 0; items: [] }
+        ListElement { isHeader: true; isSubheader: false; category: "Games"; title: ""; folder: ""; section: 0; firstIndex: 0; items: [] }
+        ListElement { isHeader: false; isSubheader: true; category: "Games"; title: "Arcade"; folder: "Games/Arcade/"; section: 0; firstIndex: 0; items: [] }
     }
     GridHost {
         id: namingHost
@@ -87,6 +88,18 @@ TestCase {
             }
             return false
         }, 2000, "a header named Spiele")
+        // A subfolder's sub-header shows its name.
+        tryVerify(() => {
+            const queue = [v.contentItem]
+            while (queue.length > 0) {
+                const it = queue.shift()
+                if (it.text === "Arcade")
+                    return true
+                for (let i = 0; i < it.children.length; ++i)
+                    queue.push(it.children[i])
+            }
+            return false
+        }, 2000, "a sub-header named Arcade")
     }
 
     // A list with a name for a screen reader (review 2026-12-13, Z10-DS).

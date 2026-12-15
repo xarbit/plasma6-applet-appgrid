@@ -24,7 +24,6 @@ TestCase {
         property int startTab: 0
         property string startCategory: ""
         property bool showCategoryBar: true
-        property bool categoryFoldersEnabled: false
         property bool hideEmptyCategories: true
         property bool openCategoryOnHover: false
         property int categoryBarDisplay: 0
@@ -34,7 +33,7 @@ TestCase {
         property bool sortFavoritesAlphabetically: false
         property bool enableActivities: false
         property int sortMode: 0
-        property bool groupByCategory: false
+        property int categoryView: 0
         property int iconSize: 1
         property int gridColumns: 7
         property int gridRows: 4
@@ -150,18 +149,22 @@ TestCase {
         configStub.startCategory = ""
     }
 
-    // Grouping by category is its own setting, not a sort (owner's decision
-    // 2026-12-15): the box sorts, the checkbox groups.
-    function test_groupingIsNotASort() {
+    // One setting shows the apps flat, under category titles or in category
+    // folders; the sort is the flat grid's, so it waits while a category
+    // view shows (owner's decision 2026-12-15).
+    function test_theViewIsOneSettingAndTheSortIsTheFlatGrids() {
         const page = createTemporaryObject(pageComponent, testCase)
-        const box = findChild(page, "groupByCategory")
-        verify(box)
-        compare(box.checked, false)
-        box.toggle()
-        box.toggled()
-        compare(configStub.groupByCategory, true)
-        compare(configStub.sortMode, 0, "the sort stays")
-        configStub.groupByCategory = false
+        const view = findChild(page, "categoryView")
+        const sort = findChild(page, "sortMode")
+        verify(view && sort)
+        compare(view.count, 3)
+        verify(sort.enabled)
+        configStub.categoryView = 2
+        compare(view.currentIndex, 2)
+        verify(!sort.enabled, "the folders follow the menu")
+        configStub.categoryView = 0
+        verify(sort.enabled)
+        compare(sort.count, 2, "A-Z and Most Used")
     }
 
     // A stored shell the system does not list is shown, not "Default"

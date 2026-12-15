@@ -19,7 +19,6 @@ QtObject {
     property bool openCategoryOnHover: false
     property int categoryBarDisplay: 0
     property bool favoriteFoldersEnabled: true
-    property bool categoryFoldersEnabled: false
     property bool enableActivities: false
     property var customHeaderActions: []
     property string menuButtonIcon: ""
@@ -45,7 +44,7 @@ QtObject {
     property bool showCategoryBar: false
     property bool hideEmptyCategories: false
     property int sortMode: 0
-    property bool groupByCategory: false
+    property int categoryView: 0
     property bool showRecentApps: false
     property bool hideGridWhenEmpty: false
     property int startTab: 0

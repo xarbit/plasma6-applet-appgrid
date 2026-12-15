@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Read-only drill-down over the kmenuedit menu tree, for the By Category view
-    when "group categories into folders" is on (issue #201).
+    when the apps show in category folders (issue #201).
 
     This is a thin host: the grid itself is an AppGridView bound to the menu tree
     (a grouped model), so the icon delegate, selection, drag-and-drop and the app

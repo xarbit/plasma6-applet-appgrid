@@ -9,8 +9,10 @@
     and that hidden apps never come out.
 */
 
+#include "appfiltermodel.h"
 #include "appmodel.h"
 #include "appmodelassembly.h"
+#include "categoryrowsmodel.h"
 #include "menuscanner.h"
 
 #include <KSycoca>
@@ -163,6 +165,39 @@ private Q_SLOTS:
             }
         }
         QFAIL("the app is not in the model");
+    }
+
+    // The whole chain on a real menu: Office's section shows its own app,
+    // then its Writing subfolder under a sub-header named by the menu.
+    void theSectionsShowTheMenusSubfolders()
+    {
+        AppModel apps;
+        QVERIFY(QMetaObject::invokeMethod(&apps, "reload"));
+        AppFilterModel filter;
+        filter.setSourceModel(&apps);
+        CategoryRowsModel rows;
+        rows.setMenuFolders(apps.menuFolders());
+        rows.setSourceModel(&filter);
+        rows.setColumns(8);
+        rows.setActive(true);
+        const int office = rows.rowForCategory(QStringLiteral("Office"));
+        QVERIFY(office >= 0);
+        const auto ids = [](const QModelIndex &row) {
+            QStringList out;
+            for (const QVariant &item : row.data(CategoryRowsModel::ItemsRole).toList()) {
+                out << item.toMap().value(QStringLiteral("storageId")).toString();
+            }
+            return out;
+        };
+        QCOMPARE(ids(rows.index(office + 1, 0)), QStringList{QStringLiteral("appgrid-menuwalk-sheet.desktop")});
+        const QModelIndex subheader = rows.index(office + 2, 0);
+        QVERIFY(subheader.data(CategoryRowsModel::IsSubheaderRole).toBool());
+        QCOMPARE(subheader.data(CategoryRowsModel::TitleRole).toString(), QStringLiteral("Writing"));
+        QCOMPARE(ids(rows.index(office + 3, 0)), QStringList{QStringLiteral("appgrid-menuwalk-writer.desktop")});
+        // Zeta's apps in the menu editor's order, not the alphabet's (#223).
+        const int zeta = rows.rowForCategory(QStringLiteral("Zeta"));
+        QCOMPARE(ids(rows.index(zeta + 1, 0)),
+                 (QStringList{QStringLiteral("appgrid-menuwalk-game.desktop"), QStringLiteral("appgrid-menuwalk-arcade.desktop")}));
     }
 
     // The walk follows the menu as authored (its <Layout>), not the

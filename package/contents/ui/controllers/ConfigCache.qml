@@ -52,7 +52,7 @@ QtObject {
     readonly property bool openCategoryOnHover: source.openCategoryOnHover
     readonly property int categoryBarDisplay: source.categoryBarDisplay
     readonly property int sortMode: source.sortMode
-    readonly property bool groupByCategory: source.groupByCategory
+    readonly property int categoryView: source.categoryView
     readonly property bool showRecentApps: source.showRecentApps
     readonly property int recentAppsCount: source.recentAppsCount ?? 0
     readonly property bool hideFavoritesFromRecents: source.hideFavoritesFromRecents
@@ -68,7 +68,6 @@ QtObject {
     readonly property bool sortFavoritesAlphabetically: source.sortFavoritesAlphabetically
     readonly property bool hideLabelsOnFavorites: source.hideLabelsOnFavorites
     readonly property bool favoriteFoldersEnabled: source.favoriteFoldersEnabled
-    readonly property bool categoryFoldersEnabled: source.categoryFoldersEnabled
     readonly property bool enableActivities: source.enableActivities
 
     // Hidden / recent apps and launch counts are no longer here: that

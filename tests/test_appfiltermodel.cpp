@@ -164,7 +164,7 @@ void TestAppFilterModel::sortModeChangeEmitsSignal()
     QCOMPARE(spy.count(), 1);
     QCOMPARE(m_filter.sortMode(), int(AppFilterModel::MostUsed));
 
-    m_filter.setSortMode(AppFilterModel::MenuOrder);
+    m_filter.setSortMode(AppFilterModel::Alphabetical);
     QCOMPARE(spy.count(), 2);
 }
 

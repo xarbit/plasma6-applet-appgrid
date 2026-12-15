@@ -25,7 +25,6 @@ TestCase {
         property int startTab: 0
         property string startCategory: ""
         property bool showCategoryBar: true
-        property bool categoryFoldersEnabled: false
         property bool hideEmptyCategories: true
         property bool openCategoryOnHover: false
         property int categoryBarDisplay: 0
@@ -35,7 +34,7 @@ TestCase {
         property bool sortFavoritesAlphabetically: false
         property bool enableActivities: false
         property int sortMode: 0
-        property bool groupByCategory: false
+        property int categoryView: 0
         property int iconSize: 1
         property int gridColumns: 7
         property int gridRows: 4

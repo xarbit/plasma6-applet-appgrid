@@ -143,7 +143,7 @@ private:
     AppGridFavoritesModel m_favorites;
     CategoryRowsModel m_categoryRows;
     MenuTreeModel m_menuTreeModel;
-    // Built on first menuTreeModel() read (folders feature in use), not at startup.
+    // Built on first menuTreeModel() read (the category folders in use), not at startup.
     mutable bool m_menuTreeBuilt = false;
     // The activity the store scopes the folders to (none unless per-activity
     // favourites are on); the store itself stays KConfig-only.

@@ -186,8 +186,8 @@ CategoryRowsModel *AppGridController::categoryRowsModel() const
 MenuTreeModel *AppGridController::menuTreeModel() const
 {
     // Lazy: the menu tree (and its rebuild-on-KSycoca-reset subscription) only
-    // come to life the first time QML reads this — i.e. when the folders feature
-    // is actually used. The tree is assembled from AppModel's cached menu scan,
+    // come to life the first time QML reads this — i.e. when the category
+    // folders are actually used. The tree is assembled from AppModel's cached menu scan,
     // so it costs no extra KServiceGroup walk; for the default (folders off)
     // config the tree is simply never built.
     auto *self = const_cast<AppGridController *>(this);

@@ -22,6 +22,7 @@ import "../js/constants.js" as Const
 
 ListView {
     id: categoryGrid
+    objectName: "categoryGridView"
 
     // A list of the categories' apps for a screen reader (Z10-DS).
     Accessible.role: Accessible.List
@@ -59,6 +60,9 @@ ListView {
     maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
     flickDeceleration: Const.FLICK_DECELERATION
     focus: true
+
+    // A subfolder's menu, for the menu editor (@p path without its slash).
+    signal folderContextRequested(string path)
 
     // The model groups only while the view is shown, and lays the rows out
     // for the column count.
@@ -331,18 +335,23 @@ ListView {
     }
 
     // One row: a category header (with the divider closing the previous
-    // category) or up to itemsPerRow app cells.
+    // category), a subfolder's sub-header, or up to itemsPerRow app cells.
     delegate: Item {
         id: rowItem
 
         required property bool isHeader
+        required property bool isSubheader
         required property string category
+        required property string title
+        required property string folder
         required property int section
         required property int firstIndex
         required property var items
 
         width: ListView.view.width
-        height: isHeader ? headerColumn.implicitHeight : categoryGrid.cellHeight
+        height: isHeader ? headerColumn.implicitHeight
+              : isSubheader ? subheader.implicitHeight
+              : categoryGrid.cellHeight
 
         Column {
             id: headerColumn
@@ -367,11 +376,51 @@ ListView {
             }
         }
 
+        // A subfolder's menu, as a folder's in the folder view: right-click,
+        // or a long press on touch.
+        MouseArea {
+            anchors.fill: subheader
+            visible: rowItem.isSubheader
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: mouse => {
+                if (mouse.button === Qt.RightButton)
+                    categoryGrid.folderContextRequested(rowItem.folder.replace(/\/$/, ""))
+            }
+            onPressAndHold: categoryGrid.folderContextRequested(rowItem.folder.replace(/\/$/, ""))
+        }
+
+        // A subfolder's name, quieter than the category's, and a line.
         Row {
-            visible: !rowItem.isHeader
+            id: subheader
+            visible: rowItem.isSubheader
+            width: parent.width
+            leftPadding: Kirigami.Units.largeSpacing
+            rightPadding: Kirigami.Units.largeSpacing
+            topPadding: Kirigami.Units.smallSpacing
+            bottomPadding: Kirigami.Units.smallSpacing
+            spacing: Kirigami.Units.smallSpacing
+
+            PlasmaComponents.Label {
+                id: subheaderLabel
+                // Folder names come from menu files: never markup.
+                textFormat: Text.PlainText
+                text: rowItem.title
+                font: Kirigami.Theme.smallFont
+                opacity: Const.SECONDARY_TEXT_OPACITY
+                Accessible.role: Accessible.Heading
+            }
+            HorizontalDivider {
+                anchors.verticalCenter: subheaderLabel.verticalCenter
+                width: Math.max(0, subheader.width - subheaderLabel.width - subheader.spacing - subheader.leftPadding - subheader.rightPadding)
+                opacity: categoryGrid.cellStyle.showDividers ? 1 : 0
+            }
+        }
+
+        Row {
+            visible: !rowItem.isHeader && !rowItem.isSubheader
 
             Repeater {
-                model: rowItem.isHeader ? 0 : categoryGrid.itemsPerRow
+                model: rowItem.isHeader || rowItem.isSubheader ? 0 : categoryGrid.itemsPerRow
 
                 delegate: Item {
                     id: cell

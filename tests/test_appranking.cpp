@@ -49,24 +49,6 @@ private Q_SLOTS:
         QVERIFY(before(ranking, 1, 0, mostUsed));
     }
 
-    // Menu order is the menu editor's (#223), whatever the category: the
-    // grouping by category is the sections' own, no sort (owner's decision
-    // 2026-12-15). An app the menu does not place comes after, by name.
-    void menuOrderFollowsTheMenuEditor()
-    {
-        m_model.setApps({
-            {QStringLiteral("Alpha"), {}, {}, {QStringLiteral("Office")}, {}, QStringLiteral("a"), {}, {}, {}, false, 2},
-            {QStringLiteral("Zeta"), {}, {}, {QStringLiteral("Games")}, {}, QStringLiteral("z"), {}, {}, {}, false, 0},
-            {QStringLiteral("Beta"), {}, {}, {QStringLiteral("Games")}, {}, QStringLiteral("b"), {}, {}, {}},
-        });
-        AppRanking ranking;
-        AppRanking::Order menuOrder;
-        menuOrder.sortMode = AppRanking::MenuOrder;
-        QVERIFY(before(ranking, 1, 0, menuOrder)); // Zeta first in the menu, though Games < Office or not
-        QVERIFY(before(ranking, 0, 2, menuOrder)); // a menu place before none
-        QVERIFY(before(ranking, 0, 1, {})); // alphabetical stays alphabetical
-    }
-
     void favouritesKeepTheirOrder()
     {
         AppRanking ranking;

@@ -12,42 +12,28 @@
 #include <QStringList>
 
 /**
- * The apps grouped by category: a section per category, and within each the
- * category's subfolders - flat, under sub-headers, or as folder tiles. Pure
- * and unit-tested; CategoryRowsModel lays the result out in rows.
+ * The apps grouped by category: a section per category - its own apps, then a
+ * group per first-level subfolder, which the view shows under a sub-header -
+ * each group in the menu editor's order (#223). Pure and unit-tested;
+ * CategoryRowsModel lays the result out in rows.
  *
- * The grouping keeps the order the apps come in: the sort (AppRanking) is the
- * one place that orders them (owner's decision 2026-12-15: grouping is not a
- * sort).
+ * The category views follow the menu, as kmenuedit arranges it; the sort
+ * (A-Z, Most Used) is the flat grid's (owner's decision 2026-12-15).
  */
 namespace CategoryLayout
 {
-/** How a category shows its subfolders. The values are the setting's. */
-enum class Subfolders {
-    Flat = 0, ///< all its apps in one group
-    Titled = 1, ///< its own apps, then a group per subfolder under a sub-header
-    Folders = 2, ///< its own apps, then a tile per subfolder that opens it
-};
-
-/** One shown app, in the sort's order. */
+/** One app, as the model holds it. */
 struct App {
     QStringList categories; ///< keys (MenuScanner::categoryOf)
     QStringList folders; ///< every menu folder it sits in (AppEntry::folders)
+    int menuPosition = -1; ///< its place in the menu; -1 for none
 };
 
-/** An app (its index in the apps) or a subfolder's tile. */
-struct Item {
-    int app = -1;
-    QString folder; ///< a tile: the subfolder's menu path
-    QList<int> members; ///< a tile: its apps, in the sort's order
-
-    bool operator==(const Item &) const = default;
-};
-
-/** The category's own apps (folder empty), or one subfolder's. */
+/** The category's own apps (folder empty), or one first-level subfolder's -
+ *  a deeper folder's apps fold into it. Indexes into the apps. */
 struct Group {
     QString folder;
-    QList<Item> items;
+    QList<int> apps;
 
     bool operator==(const Group &) const = default;
 };
@@ -65,8 +51,9 @@ struct Section {
 [[nodiscard]] QString subfolderOf(const QString &folder, const QString &category);
 
 /** The sections of @p order's categories, in its order (empty: every
- *  category, as first met), each with the apps of @p apps that belong to it,
- *  grouped as @p mode says. A subfolder's place is its place in @p folders
- *  (the menu's order). A group or a section with no app is left out. */
-[[nodiscard]] QList<Section> sections(const QList<App> &apps, const QStringList &order, const QList<MenuTree::RawFolder> &folders, Subfolders mode);
+ *  category, as first met), each with the apps of @p apps that belong to it:
+ *  its own first, then a group per subfolder in the menu's order (its place
+ *  in @p folders); within a group the menu's order, an app it does not place
+ *  after, as it came. A group or a section with no app is left out. */
+[[nodiscard]] QList<Section> sections(const QList<App> &apps, const QStringList &order, const QList<MenuTree::RawFolder> &folders);
 }

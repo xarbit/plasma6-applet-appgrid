@@ -72,10 +72,12 @@ Item {
 
     // A menu-tree folder (#201): open it, launch the apps directly in it (not
     // its subfolders'), or edit it in kmenuedit, as the category bar offers.
-    function showForMenuFolder(menuPath) {
+    // @p canOpen false: shown where the folder cannot open (a sub-header of
+    // the category sections).
+    function showForMenuFolder(menuPath, canOpen = true) {
         _menuContext = { kind: "menuFolder", path: menuPath,
                          appIds: _menuModel ? _menuModel.folderAppIds(menuPath) : [] }
-        menuMenu.popup(MenuEntries.menuFolderMenu({ appCount: _menuContext.appIds.length }, _t), "menuFolder:" + menuPath)
+        menuMenu.popup(MenuEntries.menuFolderMenu({ appCount: _menuContext.appIds.length, canOpen: canOpen }, _t), "menuFolder:" + menuPath)
     }
 
     // A category tab, by key: edit it, or the whole menu, in kmenuedit.

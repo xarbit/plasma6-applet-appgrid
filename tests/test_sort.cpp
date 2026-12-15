@@ -20,7 +20,6 @@ private Q_SLOTS:
     void mostUsedSortsByLaunchCount();
     void mostUsedFallsBackToNameOnTie();
     void mostUsedRerankAfterSingleLaunch();
-    void menuOrderFollowsTheMenuEditor();
     void favoritesOnlyPreservesOrder();
     void favoritesOnlySortsAlphabeticallyWhenEnabled();
 
@@ -125,19 +124,6 @@ void TestSort::mostUsedRerankAfterSingleLaunch()
 
     m_filter.recordRecentLaunch(QStringLiteral("c")); // one launch
     QCOMPARE(nameOrder(), (QStringList{QStringLiteral("C"), QStringLiteral("A"), QStringLiteral("B")}));
-}
-
-void TestSort::menuOrderFollowsTheMenuEditor()
-{
-    m_source.setApps({
-        {QStringLiteral("Zen"), {}, {}, {QStringLiteral("Utility")}, {}, QStringLiteral("a"), {}, {}, {}, false, 0},
-        {QStringLiteral("Apex"), {}, {}, {QStringLiteral("Utility")}, {}, QStringLiteral("b"), {}, {}, {}, false, 2},
-        {QStringLiteral("Kate"), {}, {}, {QStringLiteral("Development")}, {}, QStringLiteral("c"), {}, {}, {}, false, 1},
-    });
-    m_filter.setSortMode(AppFilterModel::MenuOrder);
-    // The menu's order, not grouped by category: the grouping is the
-    // sections' own (owner's decision 2026-12-15).
-    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("Zen"), QStringLiteral("Kate"), QStringLiteral("Apex")}));
 }
 
 void TestSort::favoritesOnlyPreservesOrder()

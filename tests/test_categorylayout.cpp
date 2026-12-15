@@ -2,8 +2,8 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    CategoryLayout: the sorted apps grouped into a section per category, and
-    within each by subfolder - flat, under sub-headers, or as folder tiles.
+    CategoryLayout: the apps grouped into a section per category - its own
+    apps, then a group per subfolder - each in the menu editor's order.
 */
 
 #include "categorylayout.h"
@@ -12,9 +12,7 @@
 
 using CategoryLayout::App;
 using CategoryLayout::Group;
-using CategoryLayout::Item;
 using CategoryLayout::Section;
-using CategoryLayout::Subfolders;
 
 namespace
 {
@@ -28,7 +26,7 @@ const QList<MenuTree::RawFolder> kFolders{
     {QStringLiteral("Games/"), QStringLiteral("Spiele"), QString()},
 };
 
-App placed(const QStringList &folders)
+App placed(const QStringList &folders, int menuPosition)
 {
     App app;
     for (const QString &folder : folders) {
@@ -39,26 +37,24 @@ App placed(const QStringList &folders)
         }
     }
     app.folders = folders;
+    app.menuPosition = menuPosition;
     return app;
 }
 
-// In the sort's order: 0 GCompris (Education), 1 Parley (Languages),
-// 2 KBruch (Mathematics), 3 Kig (Algebra), 4 KTouch (Education and Games).
-// Languages is met first, the menu lists Mathematics first.
+// The apps as the model holds them (by name), each with its place in the
+// menu: 0 GCompris (Education, 4th), 1 Kig (Algebra, 3rd), 2 KTouch
+// (Education and Games, 1st), 3 Parley (Languages, 0th), 4 KBruch
+// (Mathematics, 2nd). Languages is met first, the menu lists Mathematics
+// first.
 QList<App> sample()
 {
     return {
-        placed({QStringLiteral("Education/")}),
-        placed({QStringLiteral("Education/Languages/")}),
-        placed({QStringLiteral("Education/Mathematics/")}),
-        placed({QStringLiteral("Education/Mathematics/Algebra/")}),
-        placed({QStringLiteral("Education/"), QStringLiteral("Games/")}),
+        placed({QStringLiteral("Education/")}, 4),
+        placed({QStringLiteral("Education/Mathematics/Algebra/")}, 3),
+        placed({QStringLiteral("Education/"), QStringLiteral("Games/")}, 1),
+        placed({QStringLiteral("Education/Languages/")}, 0),
+        placed({QStringLiteral("Education/Mathematics/")}, 2),
     };
-}
-
-Item app(int index)
-{
-    return Item{index, {}, {}};
 }
 
 const QStringList kOrder{QStringLiteral("Education"), QStringLiteral("Games")};
@@ -76,56 +72,40 @@ private Q_SLOTS:
         QCOMPARE(CategoryLayout::subfolderOf(QStringLiteral("Games/"), QStringLiteral("Education")), QString());
     }
 
-    // Flat: a section per category, its apps once each in the sort's order.
-    void flatKeepsTheSortsOrder()
+    // The category's own apps first, then a group per first-level subfolder
+    // in the menu's order (a deeper folder folds into its first-level one);
+    // within each group the menu editor's order (#223), not the model's.
+    void groupsBySubfolderInTheMenusOrder()
     {
-        const QList<Section> sections = CategoryLayout::sections(sample(), kOrder, kFolders, Subfolders::Flat);
-        const QList<Section> expected{
-            {QStringLiteral("Education"), {Group{QString(), {app(0), app(1), app(2), app(3), app(4)}}}},
-            {QStringLiteral("Games"), {Group{QString(), {app(4)}}}},
-        };
-        QCOMPARE(sections, expected);
-    }
-
-    // With titles: the category's own apps first, then a group per
-    // first-level subfolder in the menu's order; a deeper folder folds into
-    // its first-level one.
-    void titledGroupsBySubfolderInTheMenusOrder()
-    {
-        const QList<Section> sections = CategoryLayout::sections(sample(), kOrder, kFolders, Subfolders::Titled);
+        const QList<Section> sections = CategoryLayout::sections(sample(), kOrder, kFolders);
         QCOMPARE(sections.size(), 2);
-        const QList<Group> expected{
-            Group{QString(), {app(0), app(4)}},
-            Group{QStringLiteral("Education/Mathematics/"), {app(2), app(3)}},
-            Group{QStringLiteral("Education/Languages/"), {app(1)}},
+        const QList<Group> education{
+            Group{QString(), {2, 0}},
+            Group{QStringLiteral("Education/Mathematics/"), {4, 1}},
+            Group{QStringLiteral("Education/Languages/"), {3}},
         };
-        QCOMPARE(sections.at(0).groups, expected);
-        QCOMPARE(sections.at(1).groups, (QList<Group>{Group{QString(), {app(4)}}}));
+        QCOMPARE(sections.at(0).groups, education);
+        QCOMPARE(sections.at(1).groups, (QList<Group>{Group{QString(), {2}}}));
     }
 
-    // As folders: the category's own apps, then a tile per subfolder that
-    // holds a shown app, with its members in the sort's order.
-    void foldersMakeTilesWithTheirMembers()
+    // An app the menu does not place comes after the placed ones, in the
+    // order it came.
+    void anUnplacedAppComesLast()
     {
-        const QList<Section> sections = CategoryLayout::sections(sample(), kOrder, kFolders, Subfolders::Folders);
-        const QList<Item> expected{
-            app(0),
-            app(4),
-            Item{-1, QStringLiteral("Education/Mathematics/"), {2, 3}},
-            Item{-1, QStringLiteral("Education/Languages/"), {1}},
-        };
-        QCOMPARE(sections.at(0).groups, (QList<Group>{Group{QString(), expected}}));
+        const QList<App> apps{placed({QStringLiteral("Games/")}, -1), placed({QStringLiteral("Games/")}, 5)};
+        const QList<Section> sections = CategoryLayout::sections(apps, {QStringLiteral("Games")}, kFolders);
+        QCOMPARE(sections.at(0).groups, (QList<Group>{Group{QString(), {1, 0}}}));
     }
 
-    // A subfolder with no shown app has no header and no tile; a category
-    // with none has no section.
+    // A subfolder with no app has no group; a category with none, no
+    // section.
     void emptyGroupsAndSectionsAreLeftOut()
     {
-        const QList<App> apps{placed({QStringLiteral("Education/Languages/")})};
-        const QList<Section> titled = CategoryLayout::sections(apps, kOrder, kFolders, Subfolders::Titled);
-        QCOMPARE(titled.size(), 1);
-        QCOMPARE(titled.at(0).groups, (QList<Group>{Group{QStringLiteral("Education/Languages/"), {app(0)}}}));
-        QVERIFY(CategoryLayout::sections({}, kOrder, kFolders, Subfolders::Folders).isEmpty());
+        const QList<App> apps{placed({QStringLiteral("Education/Languages/")}, 0)};
+        const QList<Section> sections = CategoryLayout::sections(apps, kOrder, kFolders);
+        QCOMPARE(sections.size(), 1);
+        QCOMPARE(sections.at(0).groups, (QList<Group>{Group{QStringLiteral("Education/Languages/"), {0}}}));
+        QVERIFY(CategoryLayout::sections({}, kOrder, kFolders).isEmpty());
     }
 
     // An app the menu places in no folder of a category it belongs to (the
@@ -136,24 +116,21 @@ private Q_SLOTS:
         App rootApp;
         rootApp.categories = {QStringLiteral("Education")};
         rootApp.folders = {QString()};
-        const QList<Section> sections = CategoryLayout::sections({rootApp}, kOrder, kFolders, Subfolders::Titled);
-        QCOMPARE(sections.at(0).groups, (QList<Group>{Group{QString(), {app(0)}}}));
+        const QList<Section> sections = CategoryLayout::sections({rootApp}, kOrder, kFolders);
+        QCOMPARE(sections.at(0).groups, (QList<Group>{Group{QString(), {0}}}));
     }
 
     // The sections are the order's categories, in its order (the model's
-    // list, or one category for its tab); an empty order takes every
-    // category as first met (a source with no list).
+    // list); an empty order takes every category as first met (a source
+    // with no list).
     void sectionsFollowTheOrder()
     {
         const QStringList gamesFirst{QStringLiteral("Games"), QStringLiteral("Education")};
-        const QList<Section> sections = CategoryLayout::sections(sample(), gamesFirst, kFolders, Subfolders::Flat);
-        QCOMPARE(sections.at(0).category, QStringLiteral("Games"));
-        const QList<Section> unordered = CategoryLayout::sections(sample(), {}, kFolders, Subfolders::Flat);
+        QCOMPARE(CategoryLayout::sections(sample(), gamesFirst, kFolders).at(0).category, QStringLiteral("Games"));
+        const QList<Section> unordered = CategoryLayout::sections(sample(), {}, kFolders);
         QCOMPARE(unordered.size(), 2);
         QCOMPARE(unordered.at(0).category, QStringLiteral("Education"));
-        const QList<Section> one = CategoryLayout::sections(sample(), {QStringLiteral("Games")}, kFolders, Subfolders::Flat);
-        QCOMPARE(one.size(), 1);
-        QCOMPARE(one.at(0).category, QStringLiteral("Games"));
+        QCOMPARE(CategoryLayout::sections(sample(), {QStringLiteral("Games")}, kFolders).size(), 1);
     }
 };
 

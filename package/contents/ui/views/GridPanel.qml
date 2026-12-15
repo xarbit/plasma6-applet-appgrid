@@ -84,9 +84,11 @@ Item {
     property bool forceCompact: false
     readonly property bool effectiveHideGridWhenEmpty: config.hideGridWhenEmpty || forceCompact
 
-    // A section per category (a grouping, not a sort: the sort orders the
-    // apps within each).
-    readonly property bool groupByCategory: config.groupByCategory
+    // How the apps show (the categoryView setting): one flat grid, a section
+    // per category, or the categories as folders. The category views follow
+    // the menu editor's order; the sort is the flat grid's.
+    readonly property bool categorySections: config.categoryView === 1
+    readonly property bool categoryFolders: config.categoryView === 2
 
     // -- View state --
     // Which views show is VisibilityState's (`visibility`), compact mode
@@ -109,7 +111,9 @@ Item {
         appsModel: panel.appsModel
         searchAll: config.searchAll
         isPrefixMode: panel.isPrefixMode
-        categoryFilters: !panel.categoryFolders && !panel.groupByCategory
+        // Only the flat grid filters on a tab: the sections scroll to it,
+        // the folders open it.
+        categoryFilters: !panel.categoryFolders && !panel.categorySections
     }
 
     VisibilityState {
@@ -120,13 +124,10 @@ Item {
         isSearching: panel._searchApplied
         isPrefixMode: panel.isPrefixMode
         isFavoritesActive: panel.isFavoritesActive
-        groupByCategory: panel.groupByCategory
+        categorySections: panel.categorySections
         categoryFolders: panel.categoryFolders
-        // A specific category tab is selected → fold that category in any sort.
-        categoryFiltered: current.category.length > 0
     }
 
-    readonly property bool categoryFolders: config.categoryFoldersEnabled
 
     readonly property alias showAppGrid: visibility.appGridVisible
 
@@ -534,15 +535,15 @@ Item {
         categoryBar.scrollToSelected()
     }
 
-    // Where a chosen or start category takes the views (#222): a flat sort
-    // filters (the view state does that), the folder tree roots at it, By
-    // Category scrolls to its section.
+    // Where a chosen or start category takes the views (#222): the flat grid
+    // filters (the view state does that), the folder tree roots at it, the
+    // sections scroll to it.
     Connections {
         target: current
         function onCategoryShown(key) {
             if (panel.categoryFolders)
                 menuFolderView.showCategory(key)
-            else if (panel.groupByCategory)
+            else if (panel.categorySections)
                 categoryGridView.showCategory(key)
         }
     }
@@ -720,6 +721,7 @@ Item {
 
         CategoryBar {
             id: categoryBar
+            objectName: "categoryBar"
             visible: visibility.catBarVisible
             Layout.leftMargin: Kirigami.Units.smallSpacing
             appsModel: panel.appsModel
@@ -817,13 +819,14 @@ Item {
                 onRunnerContextMenuRequested: index => menus.showForRunnerResult(index)
             }
 
-            // Flat category sections (the By Category sort).
+            // The category sections (Show apps: With Category Titles).
             CategoryGridView {
                 id: categoryGridView
                 anchors.fill: parent
                 visible: visibility.categorySectionsVisible
                 host: gridHost
                 rowsModel: panel.plasmoidBridge ? panel.plasmoidBridge.categoryRowsModel : null
+                onFolderContextRequested: path => menus.showForMenuFolder(path, false)
                 // The one tested rule, as the app grid uses it (review
                 // 2026-12-13, F16-GLM, F17-MI); the sections never sort Most
                 // Used and have no folders.
@@ -839,7 +842,7 @@ Item {
                 })
             }
 
-            // -- Menu folder tree (By Category + group into folders, #201) --
+            // -- Menu folder tree (Show apps: In Category Folders, #201) --
             MenuFolderView {
                 id: menuFolderView
                 anchors.fill: parent

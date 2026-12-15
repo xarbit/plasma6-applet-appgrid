@@ -176,15 +176,16 @@ function favoritesFolderMenu(s, t) {
 }
 
 // A folder of the system menu (#201).
-// @p s: { appCount } - the apps directly in it, which "Launch" starts; its
-// tile counts its subfolders' too, so the row says how many it launches
-// (review 2026-12-13, A7-DS).
+// @p s: { appCount, canOpen } - the apps directly in it, which "Launch"
+// starts; its tile counts its subfolders' too, so the row says how many it
+// launches (review 2026-12-13, A7-DS). canOpen false (a sub-header of the
+// category sections, which have no folder to open into) leaves "Open" out.
 function menuFolderMenu(s, t) {
     const i18nd = t.i18nd
     const launch = s.appCount > 0 ? t.i18ndp(domain, "Launch %1 App", "Launch %1 Apps", s.appCount) : i18nd(domain, "Launch All")
-    return [action("openFolder", i18nd(domain, "Open Folder"), "folder-open"),
-            action("launchAll", launch, "system-run", { enabled: s.appCount > 0 }),
-            action("editMenu", i18nd(domain, "Edit in Menu Editor…"), "kmenuedit")]
+    const open = s.canOpen === false ? [] : [action("openFolder", i18nd(domain, "Open Folder"), "folder-open")]
+    return open.concat([action("launchAll", launch, "system-run", { enabled: s.appCount > 0 }),
+                        action("editMenu", i18nd(domain, "Edit in Menu Editor…"), "kmenuedit")])
 }
 
 // The empty space of the favourites (#18).

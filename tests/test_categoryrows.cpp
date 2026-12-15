@@ -8,7 +8,6 @@
 */
 
 #include "appfiltermodel.h"
-#include "categorylayout.h"
 #include "categoryrowsmodel.h"
 #include "stubappmodel.h"
 
@@ -270,7 +269,7 @@ private Q_SLOTS:
         QCOMPARE(model.flatIndexOfCategory(QStringLiteral("missing")), -1);
     }
 
-    // With titles: a sub-header row per subfolder, named by the menu.
+    // A sub-header row per subfolder, named by the menu.
     void titledRowsNameTheirSubfolders()
     {
         StubAppModel source;
@@ -282,7 +281,6 @@ private Q_SLOTS:
         QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
         model.setMenuFolders({{QStringLiteral("Edu/"), QStringLiteral("Bildung"), QString()},
                               {QStringLiteral("Edu/Math/"), QStringLiteral("Mathematik"), QStringLiteral("math-icon")}});
-        model.setSubfolders(int(CategoryLayout::Subfolders::Titled));
         model.setColumns(2);
         model.setSourceModel(&source);
         model.setActive(true);
@@ -294,43 +292,6 @@ private Q_SLOTS:
         QCOMPARE(subheader.data(CategoryRowsModel::FolderRole).toString(), QStringLiteral("Edu/Math/"));
         QCOMPARE(idsOf(model.index(3, 0).data(CategoryRowsModel::ItemsRole).toList()), QStringList{QStringLiteral("math")});
         QCOMPARE(model.storageIdAt(1), QStringLiteral("math"));
-
-        // Back to flat: one group, no sub-header: header and one row of two.
-        model.setSubfolders(int(CategoryLayout::Subfolders::Flat));
-        QCOMPARE(model.rowCount(), 2);
-    }
-
-    // As folders: a tile per subfolder - its path, name, icon, how many apps
-    // and the first four's icons - that launches nothing.
-    void folderTilesCarryWhatTheyShow()
-    {
-        StubAppModel source;
-        QVector<StubApp> apps{app(QStringLiteral("own"), {QStringLiteral("Edu")}, {QStringLiteral("Edu/")})};
-        for (int i = 0; i < 5; ++i) {
-            StubApp member = app(QStringLiteral("m%1").arg(i), {QStringLiteral("Edu")}, {QStringLiteral("Edu/Math/")});
-            member.icon = QStringLiteral("icon%1").arg(i);
-            apps.append(member);
-        }
-        source.setApps(apps);
-        CategoryRowsModel model;
-        model.setMenuFolders({{QStringLiteral("Edu/Math/"), QStringLiteral("Mathematik"), QStringLiteral("math-icon")}});
-        model.setSubfolders(int(CategoryLayout::Subfolders::Folders));
-        model.setColumns(6);
-        model.setSourceModel(&source);
-        model.setActive(true);
-        QCOMPARE(model.itemCount(), 2); // own, the tile
-        const QVariantMap tile = model.index(1, 0).data(CategoryRowsModel::ItemsRole).toList().at(1).toMap();
-        QVERIFY(tile.value(QStringLiteral("isFolder")).toBool());
-        QCOMPARE(tile.value(QStringLiteral("folder")).toString(), QStringLiteral("Edu/Math/"));
-        QCOMPARE(tile.value(QStringLiteral("name")).toString(), QStringLiteral("Mathematik"));
-        QCOMPARE(tile.value(QStringLiteral("iconName")).toString(), QStringLiteral("math-icon"));
-        QCOMPARE(tile.value(QStringLiteral("count")).toInt(), 5);
-        QCOMPARE(tile.value(QStringLiteral("preview")).toStringList(),
-                 (QStringList{QStringLiteral("icon0"), QStringLiteral("icon1"), QStringLiteral("icon2"), QStringLiteral("icon3")}));
-        QCOMPARE(model.folderAt(1), QStringLiteral("Edu/Math/"));
-        QCOMPARE(model.folderAt(0), QString());
-        QCOMPARE(model.proxyIndexAt(1), -1);
-        QCOMPARE(model.storageIdAt(1), QString());
     }
 
     // A category tab shows that category alone: the sections follow the

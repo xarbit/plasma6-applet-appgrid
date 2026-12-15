@@ -7,22 +7,15 @@
 
 #include <QHash>
 
+#include <algorithm>
+#include <limits>
+
 namespace CategoryLayout
 {
 namespace
 {
-QList<Item> appItems(const QList<int> &apps)
-{
-    QList<Item> items;
-    items.reserve(apps.size());
-    for (const int app : apps) {
-        items.append(Item{app, {}, {}});
-    }
-    return items;
-}
-
-// One category's apps: its own (no subfolder of it), and each subfolder's
-// in the order first met, every list in the apps' order.
+// A category's apps: its own (no subfolder of it), and each subfolder's in
+// the order first met.
 struct Placement {
     QList<int> own;
     QStringList subfolders;
@@ -82,6 +75,20 @@ QStringList inMenuOrder(const QStringList &subfolders, const QList<MenuTree::Raw
     }
     return ordered;
 }
+
+// A group's apps in the menu editor's order; one the menu does not place
+// after, as it came (the sort is stable).
+QList<int> byMenuPosition(QList<int> apps, const QList<App> &all)
+{
+    const auto rank = [&all](int app) {
+        const int position = all.at(app).menuPosition;
+        return position >= 0 ? position : std::numeric_limits<int>::max();
+    };
+    std::stable_sort(apps.begin(), apps.end(), [&rank](int l, int r) {
+        return rank(l) < rank(r);
+    });
+    return apps;
+}
 }
 
 QString subfolderOf(const QString &folder, const QString &category)
@@ -94,7 +101,7 @@ QString subfolderOf(const QString &folder, const QString &category)
     return first.isEmpty() ? QString() : prefix + first + QLatin1Char('/');
 }
 
-QList<Section> sections(const QList<App> &apps, const QStringList &order, const QList<MenuTree::RawFolder> &folders, Subfolders mode)
+QList<Section> sections(const QList<App> &apps, const QStringList &order, const QList<MenuTree::RawFolder> &folders)
 {
     QStringList categories = order;
     if (categories.isEmpty()) {
@@ -109,36 +116,13 @@ QList<Section> sections(const QList<App> &apps, const QStringList &order, const 
 
     QList<Section> out;
     for (const QString &category : std::as_const(categories)) {
+        const Placement placement = place(apps, category);
         Section section{category, {}};
-        if (mode == Subfolders::Flat) {
-            QList<int> all;
-            for (int index = 0; index < apps.size(); ++index) {
-                if (apps.at(index).categories.contains(category)) {
-                    all.append(index);
-                }
-            }
-            if (!all.isEmpty()) {
-                section.groups.append(Group{QString(), appItems(all)});
-            }
-        } else {
-            const Placement placement = place(apps, category);
-            const QStringList subfolders = inMenuOrder(placement.subfolders, folders);
-            if (mode == Subfolders::Titled) {
-                if (!placement.own.isEmpty()) {
-                    section.groups.append(Group{QString(), appItems(placement.own)});
-                }
-                for (const QString &subfolder : subfolders) {
-                    section.groups.append(Group{subfolder, appItems(placement.bySubfolder.value(subfolder))});
-                }
-            } else {
-                QList<Item> items = appItems(placement.own);
-                for (const QString &subfolder : subfolders) {
-                    items.append(Item{-1, subfolder, placement.bySubfolder.value(subfolder)});
-                }
-                if (!items.isEmpty()) {
-                    section.groups.append(Group{QString(), items});
-                }
-            }
+        if (!placement.own.isEmpty()) {
+            section.groups.append(Group{QString(), byMenuPosition(placement.own, apps)});
+        }
+        for (const QString &subfolder : inMenuOrder(placement.subfolders, folders)) {
+            section.groups.append(Group{subfolder, byMenuPosition(placement.bySubfolder.value(subfolder), apps)});
         }
         if (!section.groups.isEmpty()) {
             out.append(section);

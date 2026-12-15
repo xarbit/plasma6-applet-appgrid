@@ -66,13 +66,12 @@ struct GroupShape {
 /**
  * @brief The By Category view: the filtered apps grouped by category, as rows.
  *
- * Groups the source model (AppFilterModel, already sorted: the grouping keeps
- * its order) with CategoryLayout while active - all its categories, or the
- * one a category tab filters on - each category's subfolders as the
- * @c subfolders mode says, and lays them out as header, sub-header and item
- * rows of @c columns items. An item is an app or a subfolder's tile. The view
- * navigates by flat item index (all sections in order); the lookups below map
- * it to an app, a folder, a row or a category.
+ * Groups the source model (AppFilterModel) with CategoryLayout while active -
+ * all its categories, or the one a category tab filters on, each in the menu
+ * editor's order with its subfolders - and lays them out as header,
+ * sub-header and item rows of @c columns apps. The view navigates by flat
+ * item index (all sections in order); the lookups below map it to an app, a
+ * row or a category.
  */
 class CategoryRowsModel : public QAbstractListModel
 {
@@ -81,8 +80,6 @@ class CategoryRowsModel : public QAbstractListModel
     // hidden view holds no rows.
     Q_PROPERTY(bool active READ isActive WRITE setActive NOTIFY activeChanged)
     Q_PROPERTY(int columns READ columns WRITE setColumns NOTIFY columnsChanged)
-    // CategoryLayout::Subfolders, as the setting stores it.
-    Q_PROPERTY(int subfolders READ subfolders WRITE setSubfolders NOTIFY subfoldersChanged)
     Q_PROPERTY(int itemCount READ itemCount NOTIFY sectionsChanged)
 
 public:
@@ -116,17 +113,12 @@ public:
     void setActive(bool active);
     [[nodiscard]] int columns() const;
     void setColumns(int count);
-    [[nodiscard]] int subfolders() const;
-    void setSubfolders(int mode);
     [[nodiscard]] int itemCount() const;
 
-    /** The storage id of the app at @p flatIndex, or an empty string (a
-     *  folder tile too). */
+    /** The storage id of the app at @p flatIndex, or an empty string. */
     Q_INVOKABLE QString storageIdAt(int flatIndex) const;
-    /** The source row of the app at @p flatIndex, or -1 (a folder tile too). */
+    /** The source row of the app at @p flatIndex, or -1. */
     Q_INVOKABLE int proxyIndexAt(int flatIndex) const;
-    /** The menu path of the folder tile at @p flatIndex, or an empty string. */
-    Q_INVOKABLE QString folderAt(int flatIndex) const;
     /** The row holding the item at @p flatIndex, or -1. */
     Q_INVOKABLE int rowForFlatIndex(int flatIndex) const;
     /** The header row of @p category, or -1. */
@@ -139,7 +131,6 @@ public:
 Q_SIGNALS:
     void activeChanged();
     void columnsChanged();
-    void subfoldersChanged();
     /** The grouping changed (not just the column count). */
     void sectionsChanged();
 
@@ -158,13 +149,11 @@ private:
     void setGroups(QStringList categories, QList<GroupData> groups);
     void rebuildRows();
     [[nodiscard]] QVariantMap itemAt(int flatIndex) const;
-    [[nodiscard]] QVariantMap folderTile(const QString &folder, const QList<int> &members, const QVariantList &apps) const;
 
     QPointer<QAbstractItemModel> m_source;
     QTimer m_refreshTimer;
     bool m_active = false;
     int m_columns = 1;
-    int m_subfolders = 0;
     QList<MenuTree::RawFolder> m_menuFolders;
     QStringList m_categories;
     QList<GroupData> m_groups;

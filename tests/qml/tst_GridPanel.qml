@@ -43,7 +43,7 @@ TestCase {
         property bool searchDescribesByGenericName: false
         property string searchPlaceholder: ""
         property int sortMode: 0
-        property bool groupByCategory: false
+        property int categoryView: 0
         property string filterCategory: ""
 
         // Emitted by the production model when the category set changes;
@@ -388,7 +388,7 @@ TestCase {
     // folder tree, on open and again after a close (#222).
     function test_startCategoryRootsTheFolderTree() {
         configStub.showCategoryBar = true
-        configStub.categoryFoldersEnabled = true
+        configStub.categoryView = 2
         configStub.startTab = 2
         configStub.startCategory = "Games"
         appsModelStub.categoryList = ["Games", "Office"]
@@ -403,7 +403,7 @@ TestCase {
         appsModelStub.categoryList = []
         appsModelStub.menuPaths = {}
         configStub.startCategory = ""
-        configStub.categoryFoldersEnabled = false
+        configStub.categoryView = 0
         configStub.showCategoryBar = false
     }
 
@@ -411,7 +411,7 @@ TestCase {
     // selection first, before it climbs out (review 2026-12-13, F1-07).
     function test_menuFolderSelectionIsTheActiveOne() {
         configStub.showCategoryBar = true
-        configStub.categoryFoldersEnabled = true
+        configStub.categoryView = 2
         configStub.startTab = 2
         configStub.startCategory = "Games"
         appsModelStub.categoryList = ["Games", "Office"]
@@ -427,7 +427,7 @@ TestCase {
         appsModelStub.categoryList = []
         appsModelStub.menuPaths = {}
         configStub.startCategory = ""
-        configStub.categoryFoldersEnabled = false
+        configStub.categoryView = 0
         configStub.showCategoryBar = false
     }
 
