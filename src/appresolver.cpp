@@ -25,17 +25,6 @@ namespace
 // is now (review 2026-12-13, A2-DS).
 const QLatin1String kPreferred("preferred://");
 
-bool isPreferred(const QString &id)
-{
-    return id.startsWith(kPreferred);
-}
-
-// The storage id of the default app of @p id's role; empty for none.
-QString preferredStorageId(const QString &id)
-{
-    return DefaultAppsResolver::roleDefault(id.mid(kPreferred.size()));
-}
-
 Target resolveDocument(const QString &id)
 {
     // A bare local path is a file; anything else is taken as a URL.
@@ -70,8 +59,8 @@ KService::Ptr serviceOf(const QString &id)
     if (id.isEmpty() || FavoriteId::isDocument(id)) {
         return {};
     }
-    if (isPreferred(id)) {
-        const QString storageId = preferredStorageId(id);
+    if (id.startsWith(kPreferred)) {
+        const QString storageId = DefaultAppsResolver::roleDefault(id.mid(kPreferred.size()));
         return storageId.isEmpty() ? KService::Ptr() : serviceOf(storageId);
     }
     // Tries the menu id, then the desktop path, the file and the desktop name.
@@ -86,11 +75,6 @@ Target resolve(const QString &id)
     if (FavoriteId::isDocument(id)) {
         return resolveDocument(id);
     }
-    if (isPreferred(id)) {
-        const QString storageId = preferredStorageId(id);
-        return storageId.isEmpty() ? Target{} : resolve(storageId);
-    }
-
     const AppActionId::Parsed parsed = AppActionId::parse(id);
     Target target;
     target.service = serviceOf(id);
