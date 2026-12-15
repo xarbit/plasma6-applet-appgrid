@@ -11,6 +11,7 @@ import QtQuick
 import QtTest
 
 TestCase {
+    id: testCase
     name: "SearchPipeline"
 
     Component {
@@ -34,9 +35,11 @@ TestCase {
         var c = Qt.createComponent("../../package/contents/ui/controllers/SearchPipeline.qml")
         verify(c.status === Component.Ready, "load error: " + c.errorString())
         var p = props || {}
-        p.viewState = viewStateComponent.createObject(null)
-        p.runner = runnerComponent.createObject(null)
-        return c.createObject(null, p)
+        // Gone with the test: a deferred pass of one test fired in the next
+        // (review 2026-12-14 second round, E8-DS).
+        p.viewState = createTemporaryObject(viewStateComponent, testCase)
+        p.runner = createTemporaryObject(runnerComponent, testCase)
+        return createTemporaryObject(c, testCase, p)
     }
 
     function test_burstFiltersTheGridOnce() {
