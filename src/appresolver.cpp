@@ -11,6 +11,7 @@
 
 #include "appactionid.h"
 #include "favoriteid.h"
+#include "installsource.h"
 
 #include <QMimeDatabase>
 
@@ -112,7 +113,9 @@ QVariantMap actionData(const QString &id)
         {QStringLiteral("storageId"), id},
         {QStringLiteral("genericName"), target.service->genericName()},
         {QStringLiteral("comment"), target.service->comment()},
-        {QStringLiteral("installSource"), QString()},
+        // The app's, as AppFieldsCache gives a favourite (review 2026-12-14
+        // second round, A2-DS: it was left empty).
+        {QStringLiteral("installSource"), InstallSource::of(target.service)},
     };
 }
 }

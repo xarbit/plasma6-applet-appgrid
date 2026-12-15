@@ -10,7 +10,9 @@
     keeps them, so an app that comes back shows again.
 */
 
+#include "appresolver.h"
 #include "hiddenappsmodel.h"
+#include "installsource.h"
 #include "launchstatestore.h"
 #include "recentappsmodel.h"
 
@@ -198,6 +200,18 @@ private Q_SLOTS:
         QVERIFY(count.count() > 0);
         store.setHiddenApps({});
         QCOMPARE(ids(model), QStringList({other, recent}));
+    }
+
+    // A jump action's fields are its app's, the install source too, as the
+    // favourites grid's (AppFieldsCache) are: it was left empty (review
+    // 2026-12-14 second round, A2-DS).
+    void anActionCarriesItsAppsInstallSource()
+    {
+        const QVariantMap action = AppResolver::actionData(QStringLiteral("appgrid-test-recent.desktop?action=new"));
+        QCOMPARE(action.value(QStringLiteral("name")).toString(), QStringLiteral("New Window"));
+        QCOMPARE(action.value(QStringLiteral("installSource")).toString(),
+                 InstallSource::of(KService::serviceByStorageId(QStringLiteral("appgrid-test-recent.desktop"))));
+        QVERIFY(!action.value(QStringLiteral("installSource")).toString().isEmpty());
     }
 
     // Launches the row does not show (uninstalled here; hidden apps and
