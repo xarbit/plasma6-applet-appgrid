@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "appfields.h"
 #include "menutree.h"
 
 #include <QAbstractListModel>
@@ -13,8 +14,6 @@
 #include <QPointer>
 #include <QStringList>
 #include <QTimer>
-#include <QVariantList>
-#include <QVariantMap>
 
 /**
  * Pure row layout for the category sections: each category becomes a header
@@ -93,8 +92,10 @@ public:
         TitleRole,
         FolderRole,
         SectionRole,
+        // A row of apps: the flat index of its first, and how many it holds
+        // (appAt() gives each).
         FirstIndexRole,
-        ItemsRole,
+        CellsRole,
     };
 
     explicit CategoryRowsModel(QObject *parent = nullptr);
@@ -117,6 +118,8 @@ public:
     void setColumns(int count);
     [[nodiscard]] int itemCount() const;
 
+    /** The app at @p flatIndex, or an empty one (proxyIndex -1). */
+    Q_INVOKABLE AppFields::Item appAt(int flatIndex) const;
     /** The storage id of the app at @p flatIndex, or an empty string. */
     Q_INVOKABLE QString storageIdAt(int flatIndex) const;
     /** The source row of the app at @p flatIndex, or -1. */
@@ -144,7 +147,7 @@ private:
         int section = 0;
         QString folder;
         QString title;
-        QVariantList items;
+        QList<AppFields::Item> items;
 
         bool operator==(const GroupData &) const = default;
     };
@@ -152,7 +155,6 @@ private:
     void refresh();
     void setGroups(QStringList categories, QList<GroupData> groups);
     void rebuildRows();
-    [[nodiscard]] QVariantMap itemAt(int flatIndex) const;
 
     QPointer<QAbstractItemModel> m_source;
     QTimer m_refreshTimer;

@@ -373,7 +373,7 @@ ListView {
         required property string folder
         required property int section
         required property int firstIndex
-        required property var items
+        required property int cells
 
         width: ListView.view.width
         height: isHeader ? headerColumn.implicitHeight
@@ -453,8 +453,10 @@ ListView {
                     id: cell
 
                     required property int index
-                    // The app in this cell; a short last row leaves the rest empty.
-                    readonly property var app: rowItem.items[cell.index]
+                    // The app in this cell (AppFields::Item); a short last row
+                    // leaves the rest empty.
+                    readonly property var app: cell.index < rowItem.cells && categoryGrid.rowsModel
+                                               ? categoryGrid.rowsModel.appAt(cell.flatIndex) : undefined
                     readonly property var appData: app || ({})
                     readonly property int flatIndex: rowItem.firstIndex + cell.index
 

@@ -34,6 +34,7 @@ TestCase {
         signal sectionsChanged()
         function proxyIndexAt(i) { return 40 + i }
         function storageIdAt(i) { return "app" + i + ".desktop" }
+        function appAt(i) { return ({ storageId: "app" + i + ".desktop", name: "App " + i, proxyIndex: 40 + i }) }
     }
 
     // A favourites manager that records the toggles.
@@ -66,8 +67,8 @@ TestCase {
     // The rows carry a category's key; its header shows the name.
     ListModel {
         id: keyedRows
-        ListElement { isHeader: true; isSubheader: false; category: "Games"; title: ""; folder: ""; section: 0; firstIndex: 0; items: [] }
-        ListElement { isHeader: false; isSubheader: true; category: "Games"; title: "Arcade"; folder: "Games/Arcade/"; section: 0; firstIndex: 0; items: [] }
+        ListElement { isHeader: true; isSubheader: false; category: "Games"; title: ""; folder: ""; section: 0; firstIndex: 0; cells: 0 }
+        ListElement { isHeader: false; isSubheader: true; category: "Games"; title: "Arcade"; folder: "Games/Arcade/"; section: 0; firstIndex: 0; cells: 0 }
     }
     GridHost {
         id: namingHost

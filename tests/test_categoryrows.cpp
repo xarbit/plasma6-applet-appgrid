@@ -50,11 +50,15 @@ QVector<StubApp> sampleApps()
     return apps;
 }
 
-QStringList idsOf(const QVariantList &apps)
+// The storage ids of a row's apps: from its first flat index, as many as it
+// has cells.
+QStringList idsOf(const QModelIndex &row)
 {
+    const auto *model = qobject_cast<const CategoryRowsModel *>(row.model());
+    const int first = row.data(CategoryRowsModel::FirstIndexRole).toInt();
     QStringList ids;
-    for (const QVariant &entry : apps) {
-        ids.append(entry.toMap().value(QStringLiteral("storageId")).toString());
+    for (int i = 0; i < row.data(CategoryRowsModel::CellsRole).toInt(); ++i) {
+        ids.append(model->storageIdAt(first + i));
     }
     return ids;
 }
@@ -187,11 +191,11 @@ private Q_SLOTS:
         const QModelIndex lastOfA = model.index(3, 0);
         QVERIFY(!lastOfA.data(CategoryRowsModel::IsHeaderRole).toBool());
         QCOMPARE(lastOfA.data(CategoryRowsModel::FirstIndexRole).toInt(), 4);
-        QCOMPARE(idsOf(lastOfA.data(CategoryRowsModel::ItemsRole).toList()), QStringList{QStringLiteral("a4")});
+        QCOMPARE(idsOf(lastOfA), QStringList{QStringLiteral("a4")});
 
         const QModelIndex rowOfC = model.index(5, 0);
         QCOMPARE(rowOfC.data(CategoryRowsModel::SectionRole).toInt(), 1);
-        QCOMPARE(idsOf(rowOfC.data(CategoryRowsModel::ItemsRole).toList()), (QStringList{QStringLiteral("c0"), QStringLiteral("c1")}));
+        QCOMPARE(idsOf(rowOfC), (QStringList{QStringLiteral("c0"), QStringLiteral("c1")}));
     }
 
     void columnsChangeRelayouts()
@@ -290,8 +294,36 @@ private Q_SLOTS:
         QVERIFY(!subheader.data(CategoryRowsModel::IsHeaderRole).toBool());
         QCOMPARE(subheader.data(CategoryRowsModel::TitleRole).toString(), QStringLiteral("Mathematik"));
         QCOMPARE(subheader.data(CategoryRowsModel::FolderRole).toString(), QStringLiteral("Edu/Math/"));
-        QCOMPARE(idsOf(model.index(3, 0).data(CategoryRowsModel::ItemsRole).toList()), QStringList{QStringLiteral("math")});
+        QCOMPARE(idsOf(model.index(3, 0)), QStringList{QStringLiteral("math")});
         QCOMPARE(model.storageIdAt(1), QStringLiteral("math"));
+    }
+
+    // A cell's app is a value with its fields, its id and its row in the
+    // source - what the view shows and launches; out of range, an empty one.
+    void appAtGivesTheCellsApp()
+    {
+        StubAppModel source;
+        StubApp kate = app(QStringLiteral("kate"), {QStringLiteral("A")});
+        kate.name = QStringLiteral("Kate");
+        kate.icon = QStringLiteral("kate-icon");
+        kate.comment = QStringLiteral("Edit text");
+        kate.desktopFile = QStringLiteral("/x/kate.desktop");
+        kate.installSource = QStringLiteral("Flatpak");
+        source.setApps({app(QStringLiteral("other"), {QStringLiteral("B")}), kate});
+        CategoryRowsModel model;
+        model.setSourceModel(&source);
+        model.setMenu({QStringLiteral("A"), QStringLiteral("B")}, {});
+        model.setActive(true);
+        const AppFields::Item item = model.appAt(0);
+        QCOMPARE(item.storageId, QStringLiteral("kate"));
+        QCOMPARE(item.name(), QStringLiteral("Kate"));
+        QCOMPARE(item.iconName(), QStringLiteral("kate-icon"));
+        QCOMPARE(item.comment(), QStringLiteral("Edit text"));
+        QCOMPARE(item.desktopFile(), QStringLiteral("/x/kate.desktop"));
+        QCOMPARE(item.installSource(), QStringLiteral("Flatpak"));
+        QCOMPARE(item.proxyIndex, 1); // its row in the source
+        QCOMPARE(model.appAt(2).proxyIndex, -1);
+        QVERIFY(model.appAt(-1).storageId.isEmpty());
     }
 
     // The sections follow the menu's categories, in its order - not the

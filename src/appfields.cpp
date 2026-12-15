@@ -55,3 +55,20 @@ QVariantMap AppFields::toMap(const Fields &fields, const QString &storageId)
     }
     return map;
 }
+
+AppFields::Fields AppFields::fieldsAt(const QModelIndex &index)
+{
+    Fields fields;
+    fields.name = index.data(Name).toString();
+    fields.icon = index.data(IconName).toString();
+    fields.genericName = index.data(GenericName).toString();
+    fields.comment = index.data(Comment).toString();
+    fields.desktopFile = index.data(DesktopFile).toString();
+    fields.installSource = index.data(InstallSource).toString();
+    return fields;
+}
+
+AppFields::Item AppFields::Item::at(const QModelIndex &index)
+{
+    return Item{fieldsAt(index), index.data(StorageId).toString(), index.row()};
+}

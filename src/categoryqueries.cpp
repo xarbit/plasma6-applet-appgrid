@@ -16,14 +16,7 @@ QVariantMap appDataMap(const QModelIndex &index)
 {
     // Under the one vocabulary (AppFields, review 2026-12-14 second round,
     // R1-A).
-    AppFields::Fields fields;
-    fields.name = index.data(AppFields::Name).toString();
-    fields.icon = index.data(AppFields::IconName).toString();
-    fields.genericName = index.data(AppFields::GenericName).toString();
-    fields.comment = index.data(AppFields::Comment).toString();
-    fields.desktopFile = index.data(AppFields::DesktopFile).toString();
-    fields.installSource = index.data(AppFields::InstallSource).toString();
-    return AppFields::toMap(fields, index.data(AppFields::StorageId).toString());
+    return AppFields::toMap(AppFields::fieldsAt(index), index.data(AppFields::StorageId).toString());
 }
 
 QStringList nonEmptyCategories(const QAbstractItemModel *model, const QStringList &order, const std::function<bool(const QString &)> &isHidden)

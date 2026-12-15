@@ -182,10 +182,11 @@ private Q_SLOTS:
         rows.setActive(true);
         const int office = rows.rowForCategory(QStringLiteral("Office"));
         QVERIFY(office >= 0);
-        const auto ids = [](const QModelIndex &row) {
+        const auto ids = [&rows](const QModelIndex &row) {
             QStringList out;
-            for (const QVariant &item : row.data(CategoryRowsModel::ItemsRole).toList()) {
-                out << item.toMap().value(QStringLiteral("storageId")).toString();
+            const int first = row.data(CategoryRowsModel::FirstIndexRole).toInt();
+            for (int i = 0; i < row.data(CategoryRowsModel::CellsRole).toInt(); ++i) {
+                out << rows.storageIdAt(first + i);
             }
             return out;
         };

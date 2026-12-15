@@ -6,6 +6,8 @@
 #pragma once
 
 #include <QHash>
+#include <QModelIndex>
+#include <QObject>
 #include <QString>
 #include <QVariant>
 #include <QVariantMap>
@@ -48,6 +50,58 @@ struct Fields {
     QString comment;
     QString desktopFile;
     QString installSource;
+
+    bool operator==(const Fields &) const = default;
+};
+
+/** The fields of the app at @p index, read from its roles. */
+[[nodiscard]] Fields fieldsAt(const QModelIndex &index);
+
+/**
+ * An app as a grid cell shows it: its fields, its id and its row in the model
+ * it came from. A value QML reads by property (app.name, app.proxyIndex), in
+ * place of a map of strings.
+ */
+struct Item {
+    Q_GADGET
+    Q_PROPERTY(QString storageId MEMBER storageId)
+    Q_PROPERTY(int proxyIndex MEMBER proxyIndex)
+    Q_PROPERTY(QString name READ name)
+    Q_PROPERTY(QString iconName READ iconName)
+    Q_PROPERTY(QString comment READ comment)
+    Q_PROPERTY(QString desktopFile READ desktopFile)
+    Q_PROPERTY(QString installSource READ installSource)
+
+public:
+    Fields fields;
+    QString storageId;
+    int proxyIndex = -1;
+
+    [[nodiscard]] QString name() const
+    {
+        return fields.name;
+    }
+    [[nodiscard]] QString iconName() const
+    {
+        return fields.icon;
+    }
+    [[nodiscard]] QString comment() const
+    {
+        return fields.comment;
+    }
+    [[nodiscard]] QString desktopFile() const
+    {
+        return fields.desktopFile;
+    }
+    [[nodiscard]] QString installSource() const
+    {
+        return fields.installSource;
+    }
+
+    /** The app at @p index; its row is the proxyIndex. */
+    [[nodiscard]] static Item at(const QModelIndex &index);
+
+    bool operator==(const Item &) const = default;
 };
 
 /** The value of @p role for an app of @p fields and @p storageId; an empty

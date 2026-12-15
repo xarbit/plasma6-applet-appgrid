@@ -7,7 +7,6 @@
 
 #include "appmodel.h"
 #include "categorylayout.h"
-#include "categoryqueries.h"
 
 #include <algorithm>
 
@@ -97,8 +96,8 @@ QVariant CategoryRowsModel::data(const QModelIndex &index, int role) const
         return row.section;
     case FirstIndexRole:
         return row.flatIndex;
-    case ItemsRole:
-        return row.kind == CategoryRows::Kind::Items ? group->items.mid(row.first, row.count) : QVariantList();
+    case CellsRole:
+        return row.count;
     default:
         return {};
     }
@@ -114,7 +113,7 @@ QHash<int, QByteArray> CategoryRowsModel::roleNames() const
         {FolderRole, QByteArrayLiteral("folder")},
         {SectionRole, QByteArrayLiteral("section")},
         {FirstIndexRole, QByteArrayLiteral("firstIndex")},
-        {ItemsRole, QByteArrayLiteral("items")},
+        {CellsRole, QByteArrayLiteral("cells")},
     };
 }
 
@@ -187,14 +186,25 @@ int CategoryRowsModel::itemCount() const
     return m_itemCount;
 }
 
+AppFields::Item CategoryRowsModel::appAt(int flatIndex) const
+{
+    if (flatIndex < 0 || flatIndex >= m_itemCount) {
+        return {};
+    }
+    // The last group starting at or before flatIndex holds it.
+    const auto next = std::upper_bound(m_groupStarts.cbegin(), m_groupStarts.cend(), flatIndex);
+    const int group = int(std::distance(m_groupStarts.cbegin(), next)) - 1;
+    return m_groups.at(group).items.at(flatIndex - m_groupStarts.at(group));
+}
+
 QString CategoryRowsModel::storageIdAt(int flatIndex) const
 {
-    return itemAt(flatIndex).value(QStringLiteral("storageId")).toString();
+    return appAt(flatIndex).storageId;
 }
 
 int CategoryRowsModel::proxyIndexAt(int flatIndex) const
 {
-    return itemAt(flatIndex).value(QStringLiteral("proxyIndex"), -1).toInt();
+    return appAt(flatIndex).proxyIndex;
 }
 
 int CategoryRowsModel::verticalTarget(int flatIndex, bool down) const
@@ -247,19 +257,17 @@ void CategoryRowsModel::refresh()
     }
     // The source's rows, each with what the grouping reads.
     QList<CategoryLayout::App> apps;
-    QVariantList maps;
+    QList<AppFields::Item> items;
     const int count = m_source->rowCount();
     apps.reserve(count);
-    maps.reserve(count);
+    items.reserve(count);
     for (int row = 0; row < count; ++row) {
         const QModelIndex index = m_source->index(row, 0);
         const QVariant position = index.data(AppModel::MenuPositionRole);
         apps.append({index.data(AppModel::CategoriesRole).toStringList(),
                      index.data(AppModel::FoldersRole).toStringList(),
                      position.isValid() ? position.toInt() : -1});
-        QVariantMap map = CategoryQueries::appDataMap(index);
-        map[QStringLiteral("proxyIndex")] = row;
-        maps.append(map);
+        items.append(AppFields::Item::at(index));
     }
 
     QStringList categories;
@@ -268,12 +276,12 @@ void CategoryRowsModel::refresh()
     for (int section = 0; section < sections.size(); ++section) {
         categories.append(sections.at(section).category);
         for (const CategoryLayout::Group &group : sections.at(section).groups) {
-            QVariantList items;
-            items.reserve(group.apps.size());
+            QList<AppFields::Item> groupItems;
+            groupItems.reserve(group.apps.size());
             for (const int app : group.apps) {
-                items.append(maps.at(app));
+                groupItems.append(items.at(app));
             }
-            groups.append({section, group.folder, m_folderNames.value(group.folder), items});
+            groups.append({section, group.folder, m_folderNames.value(group.folder), groupItems});
         }
     }
     setGroups(std::move(categories), std::move(groups));
@@ -312,15 +320,4 @@ void CategoryRowsModel::rebuildRows()
     beginResetModel();
     m_rows = CategoryRows::build(sections, m_columns);
     endResetModel();
-}
-
-QVariantMap CategoryRowsModel::itemAt(int flatIndex) const
-{
-    if (flatIndex < 0 || flatIndex >= m_itemCount) {
-        return {};
-    }
-    // The last group starting at or before flatIndex holds it.
-    const auto next = std::upper_bound(m_groupStarts.cbegin(), m_groupStarts.cend(), flatIndex);
-    const int group = int(std::distance(m_groupStarts.cbegin(), next)) - 1;
-    return m_groups.at(group).items.at(flatIndex - m_groupStarts.at(group)).toMap();
 }

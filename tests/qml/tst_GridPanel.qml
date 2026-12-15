@@ -496,6 +496,22 @@ TestCase {
             tryVerify(() => sections.visible && sections.count > 0)
             waitForRendering(sections)
             verify(!bar.showAllTab, "no All tab in the sections")
+            // A cell's app is a typed value QML reads by property.
+            const first = testCategoryRows.appAt(0)
+            compare(first.storageId, "c0-0.desktop")
+            compare(first.name, "c0-0.desktop")
+            compare(first.proxyIndex, 0)
+            tryVerify(() => {
+                const queue = [sections.contentItem]
+                while (queue.length > 0) {
+                    const it = queue.shift()
+                    if (it.appName === "c0-1.desktop" && it.visible)
+                        return true
+                    for (let i = 0; i < it.children.length; ++i)
+                        queue.push(it.children[i])
+                }
+                return false
+            }, 2000, "a cell shows its app")
             compare(bar.currentTab, "C0", "the top: the first category")
 
             // Scrolled by hand to C5's header: C5 marked, the list stays.
