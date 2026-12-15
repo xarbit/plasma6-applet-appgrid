@@ -529,8 +529,9 @@ void FavoritesGroupedModel::setSortAlphabetically(bool enabled)
 
 FavoritesGroupedModel::Layout FavoritesGroupedModel::moved(const Layout &arrangement, int from, int to) const
 {
-    QList<RowSource> sources;
-    (void)buildRows(arrangement, sources);
+    // @p arrangement is the one shown: its rows' sources are the shown
+    // rows', no second build (review 2026-12-14 second round, C6-DS).
+    const QList<RowSource> &sources = m_rowSources;
     if (from < 0 || to < 0 || from >= sources.size() || to >= sources.size() || from == to) {
         return arrangement;
     }
