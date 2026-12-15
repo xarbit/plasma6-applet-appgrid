@@ -52,6 +52,7 @@ QtObject {
     readonly property bool openCategoryOnHover: source.openCategoryOnHover
     readonly property int categoryBarDisplay: source.categoryBarDisplay
     readonly property int sortMode: source.sortMode
+    readonly property bool groupByCategory: source.groupByCategory
     readonly property bool showRecentApps: source.showRecentApps
     readonly property int recentAppsCount: source.recentAppsCount ?? 0
     readonly property bool hideFavoritesFromRecents: source.hideFavoritesFromRecents

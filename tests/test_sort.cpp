@@ -20,7 +20,7 @@ private Q_SLOTS:
     void mostUsedSortsByLaunchCount();
     void mostUsedFallsBackToNameOnTie();
     void mostUsedRerankAfterSingleLaunch();
-    void byCategorySortsByCategoryThenName();
+    void menuOrderFollowsTheMenuEditor();
     void favoritesOnlyPreservesOrder();
     void favoritesOnlySortsAlphabeticallyWhenEnabled();
 
@@ -127,18 +127,17 @@ void TestSort::mostUsedRerankAfterSingleLaunch()
     QCOMPARE(nameOrder(), (QStringList{QStringLiteral("C"), QStringLiteral("A"), QStringLiteral("B")}));
 }
 
-void TestSort::byCategorySortsByCategoryThenName()
+void TestSort::menuOrderFollowsTheMenuEditor()
 {
     m_source.setApps({
-        {QStringLiteral("Zen"), {}, {}, {QStringLiteral("Utility")}, {}, QStringLiteral("a"), {}, {}, {}},
-        {QStringLiteral("Apex"), {}, {}, {QStringLiteral("Utility")}, {}, QStringLiteral("b"), {}, {}, {}},
-        {QStringLiteral("Kate"), {}, {}, {QStringLiteral("Development")}, {}, QStringLiteral("c"), {}, {}, {}},
+        {QStringLiteral("Zen"), {}, {}, {QStringLiteral("Utility")}, {}, QStringLiteral("a"), {}, {}, {}, false, 0},
+        {QStringLiteral("Apex"), {}, {}, {QStringLiteral("Utility")}, {}, QStringLiteral("b"), {}, {}, {}, false, 2},
+        {QStringLiteral("Kate"), {}, {}, {QStringLiteral("Development")}, {}, QStringLiteral("c"), {}, {}, {}, false, 1},
     });
-    m_filter.setSortMode(AppFilterModel::ByCategory);
-    QCOMPARE(nameOrder(),
-             (QStringList{QStringLiteral("Kate"), // Development first
-                          QStringLiteral("Apex"), // Utility, then alphabetical within category
-                          QStringLiteral("Zen")}));
+    m_filter.setSortMode(AppFilterModel::MenuOrder);
+    // The menu's order, not grouped by category: the grouping is the
+    // sections' own (owner's decision 2026-12-15).
+    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("Zen"), QStringLiteral("Kate"), QStringLiteral("Apex")}));
 }
 
 void TestSort::favoritesOnlyPreservesOrder()

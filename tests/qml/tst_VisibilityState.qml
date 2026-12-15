@@ -24,7 +24,7 @@ TestCase {
         var v = make()
         verify(!v.emptyHidden)
         verify(!v.catBarVisible)        // showCategoryBar input is false
-        verify(!v.categorySectionsVisible)  // isSortByCategory input is false
+        verify(!v.categorySectionsVisible)  // groupByCategory input is false
         verify(v.appGridVisible)
         verify(!v.searchResultsVisible)
     }
@@ -57,7 +57,7 @@ TestCase {
     // --- by-category sort swaps app grid for the category grid ---
 
     function test_categorySortShowsCategoryGrid() {
-        var v = make({ isSortByCategory: true })
+        var v = make({ groupByCategory: true })
         verify(v.categorySectionsVisible)
         verify(!v.appGridVisible)
     }
@@ -65,7 +65,7 @@ TestCase {
     function test_categorySortInFavoritesFallsBackToAppGrid() {
         // Favorites view always uses the flat app grid even under
         // by-category sort, so the user can drag-reorder freely.
-        var v = make({ isSortByCategory: true, isFavoritesActive: true })
+        var v = make({ groupByCategory: true, isFavoritesActive: true })
         verify(!v.categorySectionsVisible)
         verify(v.appGridVisible)
     }
@@ -73,7 +73,7 @@ TestCase {
     // --- folder tree (#201): folders on swaps sections for the menu tree ---
 
     function test_categoryFoldersSwapSectionsForTree() {
-        var v = make({ isSortByCategory: true, categoryFolders: true })
+        var v = make({ groupByCategory: true, categoryFolders: true })
         verify(v.menuFolderVisible)
         verify(!v.categorySectionsVisible)
         verify(!v.appGridVisible)
@@ -81,7 +81,7 @@ TestCase {
 
     function test_selectedCategoryFoldsInAnySort() {
         // Alpha/most-used sort, a specific category tab selected → folder tree.
-        var v = make({ isSortByCategory: false, categoryFolders: true, categoryFiltered: true })
+        var v = make({ groupByCategory: false, categoryFolders: true, categoryFiltered: true })
         verify(v.menuFolderVisible)
         verify(!v.appGridVisible)
     }
@@ -89,7 +89,7 @@ TestCase {
     function test_allTabStaysFlatOutsideCategorySort() {
         // The All tab (no category filter) in a non-category sort stays flat,
         // even with folders on.
-        var v = make({ isSortByCategory: false, categoryFolders: true, categoryFiltered: false })
+        var v = make({ groupByCategory: false, categoryFolders: true, categoryFiltered: false })
         verify(!v.menuFolderVisible)
         verify(v.appGridVisible)
     }
@@ -113,7 +113,7 @@ TestCase {
     function test_bodyShowsWithAnyView() {
         verify(make().bodyVisible, "the app grid")
         verify(make({ isSearching: true }).bodyVisible, "the results")
-        verify(make({ isSortByCategory: true }).bodyVisible, "the sections")
+        verify(make({ groupByCategory: true }).bodyVisible, "the sections")
         verify(make({ categoryFolders: true, categoryFiltered: true }).bodyVisible, "the menu folders")
     }
 

@@ -43,6 +43,7 @@ TestCase {
         property bool searchDescribesByGenericName: false
         property string searchPlaceholder: ""
         property int sortMode: 0
+        property bool groupByCategory: false
         property string filterCategory: ""
 
         // Emitted by the production model when the category set changes;

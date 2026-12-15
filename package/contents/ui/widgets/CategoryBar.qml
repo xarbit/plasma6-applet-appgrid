@@ -288,7 +288,7 @@ RowLayout {
         bar: categoryBar
     }
 
-    // -- "All" button (hidden in scrollOnly/ByCategory mode) --
+    // -- "All" button --
     PlasmaComponents.ToolButton {
         id: allButton
         // Shown in every view now, including By Category (#201).

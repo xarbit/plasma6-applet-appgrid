@@ -35,6 +35,7 @@ TestCase {
         property bool sortFavoritesAlphabetically: false
         property bool enableActivities: false
         property int sortMode: 0
+        property bool groupByCategory: false
         property int iconSize: 1
         property int gridColumns: 7
         property int gridRows: 4

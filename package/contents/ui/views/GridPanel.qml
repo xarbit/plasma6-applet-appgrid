@@ -13,7 +13,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import dev.xarbit.appgrid.models
 
 import "../controllers"
 import "../widgets"
@@ -85,8 +84,9 @@ Item {
     property bool forceCompact: false
     readonly property bool effectiveHideGridWhenEmpty: config.hideGridWhenEmpty || forceCompact
 
-    // -- Sort helpers --
-    readonly property bool isSortByCategory: config.sortMode === AppFilterModel.ByCategory
+    // A section per category (a grouping, not a sort: the sort orders the
+    // apps within each).
+    readonly property bool groupByCategory: config.groupByCategory
 
     // -- View state --
     // Which views show is VisibilityState's (`visibility`), compact mode
@@ -109,7 +109,7 @@ Item {
         appsModel: panel.appsModel
         searchAll: config.searchAll
         isPrefixMode: panel.isPrefixMode
-        categoryFilters: !panel.categoryFolders && !panel.isSortByCategory
+        categoryFilters: !panel.categoryFolders && !panel.groupByCategory
     }
 
     VisibilityState {
@@ -120,7 +120,7 @@ Item {
         isSearching: panel._searchApplied
         isPrefixMode: panel.isPrefixMode
         isFavoritesActive: panel.isFavoritesActive
-        isSortByCategory: panel.isSortByCategory
+        groupByCategory: panel.groupByCategory
         categoryFolders: panel.categoryFolders
         // A specific category tab is selected → fold that category in any sort.
         categoryFiltered: current.category.length > 0
@@ -542,7 +542,7 @@ Item {
         function onCategoryShown(key) {
             if (panel.categoryFolders)
                 menuFolderView.showCategory(key)
-            else if (panel.isSortByCategory)
+            else if (panel.groupByCategory)
                 categoryGridView.showCategory(key)
         }
     }

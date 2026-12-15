@@ -7,7 +7,7 @@
 
 /**
  * The C++ types whose enums the shared QML uses by name, under the
- * dev.xarbit.appgrid.models import (AppFilterModel.ByCategory,
+ * dev.xarbit.appgrid.models import (AppFilterModel.MostUsed,
  * AbstractGroupedModel.Folder, ...). Not creatable from QML: the controller
  * owns the instances.
  */

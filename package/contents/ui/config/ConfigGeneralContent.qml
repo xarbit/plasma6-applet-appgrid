@@ -131,9 +131,18 @@ Kirigami.FormLayout {
     QQC2.ComboBox {
         id: sortMode
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Sort order:")
-        model: [i18nd("dev.xarbit.appgrid", "Alphabetical"), i18nd("dev.xarbit.appgrid", "Most Used"), i18nd("dev.xarbit.appgrid", "By Category")]
+        // The menu editor's order is a sort; grouping by category is not,
+        // it is the checkbox below.
+        model: [i18nd("dev.xarbit.appgrid", "Alphabetical"), i18nd("dev.xarbit.appgrid", "Most Used"), i18nd("dev.xarbit.appgrid", "As in the Menu")]
         currentIndex: { void root.revision; return root.configuration.sortMode }
         onActivated: root.configuration.sortMode = currentIndex
+    }
+    QQC2.CheckBox {
+        id: groupByCategory
+        objectName: "groupByCategory"
+        text: i18nd("dev.xarbit.appgrid", "Group by category")
+        checked: { void root.revision; return root.configuration.groupByCategory }
+        onToggled: root.configuration.groupByCategory = checked
     }
     QQC2.ComboBox {
         id: categoryBarDisplay

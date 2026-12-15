@@ -20,7 +20,7 @@ class LaunchBookkeeping;
 /**
  * The order AppFilterModel sorts its rows in: the favourites in their own
  * order, search results by relevance (SearchRanking), otherwise by name,
- * launch count or category. Holds what ranks the apps besides the rows
+ * launch count or the menu's order. Holds what ranks the apps besides the rows
  * themselves (favourites, default and preferred apps, frecency) and a cache
  * of each row's sort inputs, so a re-sort per keystroke compares cached
  * integers and short strings instead of re-reading and re-folding roles.
@@ -36,7 +36,8 @@ public:
     enum SortMode {
         Alphabetical = 0,
         MostUsed = 1,
-        ByCategory = 2,
+        // The menu editor's order (#223).
+        MenuOrder = 2,
     };
 
     // What orders the rows now, from the model's view state.
@@ -75,7 +76,6 @@ private:
     struct RowScore {
         QString sid;
         QString name;
-        QString category;
         int menuPosition = -1;
         int relevance = SearchRanking::TierNoMatch;
         int launchCount = 0;

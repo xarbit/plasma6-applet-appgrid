@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-15 11:03+0100\n"
+"POT-Creation-Date: 2026-12-15 12:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -196,52 +196,56 @@ msgstr ""
 msgid "Sort order:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:134
+#: package/contents/ui/config/ConfigGeneralContent.qml:136
 msgid "Alphabetical"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:134
+#: package/contents/ui/config/ConfigGeneralContent.qml:136
 msgid "Most Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:134
-msgid "By Category"
+#: package/contents/ui/config/ConfigGeneralContent.qml:136
+msgid "As in the Menu"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:140
-msgid "Category tab style:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:148
-msgid "Default"
+#: package/contents/ui/config/ConfigGeneralContent.qml:143
+msgid "Group by category"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:149
+msgid "Category tab style:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:157
+msgid "Default"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:158
 msgid "Icon and text"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:150
+#: package/contents/ui/config/ConfigGeneralContent.qml:159
 msgid "Icon only"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:168
+#: package/contents/ui/config/ConfigGeneralContent.qml:177
 msgid "Behavior:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:169
+#: package/contents/ui/config/ConfigGeneralContent.qml:178
 msgid "Show category bar"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:181
+#: package/contents/ui/config/ConfigGeneralContent.qml:190
 msgid "Start with:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:188
-#: package/contents/ui/widgets/CategoryBar.qml:328
+#: package/contents/ui/config/ConfigGeneralContent.qml:197
+#: package/contents/ui/widgets/CategoryBar.qml:329
 msgid "All applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:189
+#: package/contents/ui/config/ConfigGeneralContent.qml:198
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:127
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
@@ -249,96 +253,96 @@ msgstr ""
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:247
+#: package/contents/ui/config/ConfigGeneralContent.qml:245
 msgid "Sort favorites alphabetically"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:253
+#: package/contents/ui/config/ConfigGeneralContent.qml:251
 msgid "Scope favorites and folders per activity"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:264
+#: package/contents/ui/config/ConfigGeneralContent.qml:262
 msgid ""
 "Off keeps favorites and folders global. Turning it off later does not delete "
 "per-activity data, it just hides it until enabled again."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:268
+#: package/contents/ui/config/ConfigGeneralContent.qml:266
 msgid "Show recently used applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:276
+#: package/contents/ui/config/ConfigGeneralContent.qml:274
 msgid "Recently used shown:"
 msgstr ""
 
+#: package/contents/ui/config/ConfigGeneralContent.qml:278
 #: package/contents/ui/config/ConfigGeneralContent.qml:280
-#: package/contents/ui/config/ConfigGeneralContent.qml:282
 msgctxt "@item:inrange as many recent apps as fit the row"
 msgid "Automatic"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:289
+#: package/contents/ui/config/ConfigGeneralContent.qml:287
 msgid "Leave favorites out of recently used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:296
+#: package/contents/ui/config/ConfigGeneralContent.qml:294
 msgid "Group categories into folders"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:303
+#: package/contents/ui/config/ConfigGeneralContent.qml:301
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:310
+#: package/contents/ui/config/ConfigGeneralContent.qml:308
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:319
+#: package/contents/ui/config/ConfigGeneralContent.qml:317
 msgid "Open on:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:322
+#: package/contents/ui/config/ConfigGeneralContent.qml:320
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Active screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:323
+#: package/contents/ui/config/ConfigGeneralContent.qml:321
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Screen with the panel"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:324
+#: package/contents/ui/config/ConfigGeneralContent.qml:322
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Primary screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:339
+#: package/contents/ui/config/ConfigGeneralContent.qml:337
 msgid "Vertical position:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:354
+#: package/contents/ui/config/ConfigGeneralContent.qml:352
 msgid ""
 "The screen and the position apply to the launcher window; the Panel widget's "
 "popup opens at its panel."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:365
+#: package/contents/ui/config/ConfigGeneralContent.qml:363
 msgid "Terminal shell:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:376
+#: package/contents/ui/config/ConfigGeneralContent.qml:374
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:394
+#: package/contents/ui/config/ConfigGeneralContent.qml:392
 msgid "Updates:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:395
+#: package/contents/ui/config/ConfigGeneralContent.qml:393
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:398
+#: package/contents/ui/config/ConfigGeneralContent.qml:396
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
@@ -1055,7 +1059,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryBar.qml:151
+#: package/contents/ui/widgets/CategoryBar.qml:152
 msgctxt "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut"
 msgid "%1 (Alt+%2)"
 msgstr ""

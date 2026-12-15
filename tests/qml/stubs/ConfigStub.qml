@@ -45,6 +45,7 @@ QtObject {
     property bool showCategoryBar: false
     property bool hideEmptyCategories: false
     property int sortMode: 0
+    property bool groupByCategory: false
     property bool showRecentApps: false
     property bool hideGridWhenEmpty: false
     property int startTab: 0

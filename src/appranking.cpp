@@ -139,7 +139,6 @@ AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const 
     RowScore s;
     s.sid = sourceIndex.data(AppModel::StorageIdRole).toString();
     s.name = sourceIndex.data(AppModel::NameRole).toString();
-    s.category = sourceIndex.data(AppModel::CategoryRole).toString();
     // A model without the role (no menu place) reads as none, not as 0.
     if (const QVariant position = sourceIndex.data(AppModel::MenuPositionRole); position.isValid()) {
         s.menuPosition = position.toInt();
@@ -149,7 +148,7 @@ AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const 
     s.isPreferred = m_preferred.contains(s.sid);
     s.isFavorite = m_favorites.contains(s.sid);
     // Relevance only matters while searching; skip its role reads + case-folds
-    // in the alphabetical / most-used / by-category sort modes.
+    // in the alphabetical / most-used / menu-order sort modes.
     if (!query.isEmpty()) {
         s.relevance = AppSearch::relevance(sourceIndex, query);
     }
@@ -189,16 +188,16 @@ bool AppRanking::lessThan(const QModelIndex &left, const QModelIndex &right, con
         if (l.launchCount != r.launchCount) {
             return l.launchCount > r.launchCount;
         }
-    } else if (order.sortMode == ByCategory) {
-        const int cmp = compareNames(l.category, r.category);
-        if (cmp != 0) {
-            return cmp < 0;
+    } else if (order.sortMode == MenuOrder) {
+        // The menu editor's order (#223); an app the menu does not place
+        // after every placed one. An app in two menu folders keeps its first
+        // place in both - a known approximation.
+        const bool lPlaced = l.menuPosition >= 0;
+        const bool rPlaced = r.menuPosition >= 0;
+        if (lPlaced != rPlaced) {
+            return lPlaced;
         }
-        // Within a category, the menu editor's order where the menu gives one
-        // (#223). An app in two menu categories keeps its first
-        // place in both - a known approximation; per-category positions if
-        // that ever shows.
-        if (l.menuPosition >= 0 && r.menuPosition >= 0 && l.menuPosition != r.menuPosition) {
+        if (lPlaced && l.menuPosition != r.menuPosition) {
             return l.menuPosition < r.menuPosition;
         }
     }

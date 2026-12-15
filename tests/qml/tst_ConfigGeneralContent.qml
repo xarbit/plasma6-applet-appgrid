@@ -34,6 +34,7 @@ TestCase {
         property bool sortFavoritesAlphabetically: false
         property bool enableActivities: false
         property int sortMode: 0
+        property bool groupByCategory: false
         property int iconSize: 1
         property int gridColumns: 7
         property int gridRows: 4
@@ -147,6 +148,20 @@ TestCase {
         compare(box.currentText, "Büro")
         configStub.startTab = 0
         configStub.startCategory = ""
+    }
+
+    // Grouping by category is its own setting, not a sort (owner's decision
+    // 2026-12-15): the box sorts, the checkbox groups.
+    function test_groupingIsNotASort() {
+        const page = createTemporaryObject(pageComponent, testCase)
+        const box = findChild(page, "groupByCategory")
+        verify(box)
+        compare(box.checked, false)
+        box.toggle()
+        box.toggled()
+        compare(configStub.groupByCategory, true)
+        compare(configStub.sortMode, 0, "the sort stays")
+        configStub.groupByCategory = false
     }
 
     // A stored shell the system does not list is shown, not "Default"
