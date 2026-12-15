@@ -75,7 +75,7 @@ TestCase {
         r.desktopFile = "/apps/kate.desktop"
         results.append(r)
         settle(list)
-        list.currentIndex = 0
+        list.choose(0)
         list.toggleCurrentFavorite()
         compare(favoritesStub.toggled, ["applications:org.kde.kate.desktop"])
         list.openCurrentMenu()
@@ -134,7 +134,7 @@ TestCase {
         settle(list)
         compare(list.currentIndex, 0, "a new query snaps to the top")
 
-        list.currentIndex = 2
+        list.choose(2)
         results.append(row("firefox bookmark"))   // a runner result arrives
         settle(list)
         compare(list.currentIndex, 2, "the chosen row stays chosen")
@@ -183,30 +183,6 @@ TestCase {
         list.destroy()
     }
 
-    // QA 2026-12-14, QA12: a row the list took by itself - here the view
-    // keeping an index - is no choice of the user's. The selection does not
-    // follow that app through the rebuilds (it jumped to one app, far down,
-    // whenever the first letter matched it).
-    function test_aRowTheListTookIsNotFollowed() {
-        var list = make(rebuilding)
-        var rows = ["A", "B", "C", "D"].map(n => { var r = row(n); r.storageId = n + ".desktop"; return r })
-        field.text = "t"
-        rebuilding.rebuild(rows)
-        settle(list)
-        list.currentIndex = 1 // not choose(): the view's own doing
-        rebuilding.rebuild([rows[2], rows[3], rows[0], rows[1]])
-        settle(list)
-        verify(list.currentIndex !== 3, "not following B down")
-        list.choose(1) // the user picks D
-        rebuilding.rebuild(rows)
-        settle(list)
-        compare(rebuilding.get(list.currentIndex).storageId, "D.desktop", "the user's pick is followed")
-        rebuilding.rebuild([rows[3], rows[0], rows[1], rows[2]])
-        settle(list)
-        compare(rebuilding.get(list.currentIndex).storageId, "D.desktop", "and again")
-        list.destroy()
-    }
-
     // A runner result has no storage id: its name and category say which.
     function test_aRebuildKeepsTheSelectedRunnerResult() {
         var list = make(rebuilding)
@@ -246,7 +222,7 @@ TestCase {
         settle(list)
         results.append(row("Firewall"))
         settle(list)
-        list.currentIndex = 1
+        list.choose(1)
 
         field.text = "firew"
         results.clear()
@@ -292,7 +268,7 @@ TestCase {
         settle(list)
         results.append(row("Firejail"))
         settle(list)
-        list.currentIndex = 2
+        list.choose(2)
         results.remove(2)
         settle(list)
         verify(list.currentIndex >= 0 && list.currentIndex < list.count,

@@ -66,10 +66,6 @@ public:
     [[nodiscard]] int runnerResultCount() const;
 
     [[nodiscard]] Q_INVOKABLE QVariantMap get(int row) const;
-    /** Which result row @p row is, to find it again after a rebuild: "app:"
-     *  and the storage id, or "run:" and the category, name and subtext; ""
-     *  out of range. Three role reads, not get()'s map of every role. */
-    [[nodiscard]] Q_INVOKABLE QString resultKeyAt(int row) const;
     /** The section label of an app row (@p isApp) or of a runner row of
      *  @p runnerCategory: "Applications", "Plasma Plugins (<category>)" or
      *  "Plasma Plugins". The category is text: a "<" cannot open a tag in

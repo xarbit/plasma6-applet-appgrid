@@ -342,6 +342,8 @@ set(APPGRID_COMMON_SOURCES
     src/runnerservice.h
     src/widgetsettings.cpp
     src/widgetsettings.h
+    src/searchselection.cpp
+    src/searchselection.h
     src/buspresence.cpp
     src/buspresence.h
     src/plasmoidclient.cpp
@@ -472,7 +474,7 @@ kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconf
 if(BUILD_TESTING)
 qt_policy(SET QTP0001 NEW)
 add_library(appgrid_qml_lint STATIC
-    src/abstractgroupedmodel.h src/appfiltermodel.h src/hiddenappsmodel.h src/recentappsmodel.h
+    src/abstractgroupedmodel.h src/appfiltermodel.h src/hiddenappsmodel.h src/recentappsmodel.h src/searchselection.h
     # Their bases and property types, so qmllint can follow them.
     src/appidsmodel.h src/filterproxymodel.h src/launchstatestore.h)
 set_target_properties(appgrid_qml_lint PROPERTIES AUTOMOC ON)

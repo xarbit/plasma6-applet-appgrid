@@ -357,20 +357,6 @@ QString UnifiedSearchModel::sectionLabel(bool isApp, const QString &runnerCatego
     return i18n("Plasma Plugins (%1)", text);
 }
 
-QString UnifiedSearchModel::resultKeyAt(int row) const
-{
-    if (row < 0 || row >= rowCount()) {
-        return {};
-    }
-    const auto idx = index(row, 0);
-    const QString storageId = data(idx, StorageIdRole).toString();
-    if (!storageId.isEmpty()) {
-        return QStringLiteral("app:") + storageId;
-    }
-    return QStringLiteral("run:") + data(idx, CategoryRole).toString() + QLatin1Char('\n') + data(idx, NameRole).toString() + QLatin1Char('\n')
-        + data(idx, SubtextRole).toString();
-}
-
 QString UnifiedSearchModel::iconNameAt(int row) const
 {
     if (row < 0 || row >= rowCount()) {

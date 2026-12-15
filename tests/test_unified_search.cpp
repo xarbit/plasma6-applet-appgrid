@@ -18,6 +18,7 @@
 
 #include "appfiltermodel.h"
 #include "runnerfiltermodel.h"
+#include "searchselection.h"
 #include "stubappmodel.h"
 #include "unifiedsearchmodel.h"
 
@@ -309,9 +310,10 @@ void TestUnifiedSearch::getReturnsAllRolesForRow()
     QCOMPARE(map.value(QStringLiteral("resultType")).toString(), QStringLiteral("app"));
 }
 
-// What the search list follows the selection by, read without a get() map
-// per row (review 2026-12-14 second round, B8-GLM): an app by its storage
-// id, a runner result by its category, name and subtext.
+// The search list's selection (SearchSelection) names a row by this model's
+// roles: an app by its storage id, a runner result by its category, name and
+// subtext (review 2026-12-14 second round, R1-DS (F1); B8-GLM read every role
+// per row for it).
 void TestUnifiedSearch::resultKeyNamesTheResult()
 {
     m_appSource.setApps({
@@ -320,10 +322,12 @@ void TestUnifiedSearch::resultKeyNamesTheResult()
     settle();
     m_runnerSource.setStringList({QStringLiteral("Calculator")});
     settle();
-    QCOMPARE(m_unified.resultKeyAt(0), QStringLiteral("app:kate"));
-    QCOMPARE(m_unified.resultKeyAt(1), QStringLiteral("run:\nCalculator\n"));
-    QVERIFY(m_unified.resultKeyAt(2).isEmpty());
-    QVERIFY(m_unified.resultKeyAt(-1).isEmpty());
+    SearchSelection selection;
+    selection.setModel(&m_unified);
+    QCOMPARE(selection.keyAt(0), QStringLiteral("app:kate"));
+    QCOMPARE(selection.keyAt(1), QStringLiteral("run:\nCalculator\n"));
+    QVERIFY(selection.keyAt(2).isEmpty());
+    QVERIFY(selection.keyAt(-1).isEmpty());
 }
 
 // The section a row is listed under: the model names it, ready to show - the

@@ -15,6 +15,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.extras as PlasmaExtras
+import dev.xarbit.appgrid.models
 
 import "../controllers"
 import "../widgets"
@@ -68,9 +69,22 @@ ListView {
     clip: true
     reuseItems: true
 
-    // Set imperatively (onCountChanged below owns the rule; a binding here
-    // died at the first assignment and only misled).
-    currentIndex: -1
+    // The selection is held in one place, SearchSelection: the list shows
+    // it and never moves it itself - its own key handling is off, and every
+    // move of the user goes through choose() (review 2026-12-14 second
+    // round, R1-DS (F1): the list worked the rules out from its count
+    // changes, polish order and the index it kept, QA2 and QA12).
+    currentIndex: selection.currentRow
+    keyNavigationEnabled: false
+    SearchSelection {
+        id: selection
+        model: listView.model
+        query: listView.searchField ? listView.searchField.text : ""
+        // New results under a resting cursor: its first pointChanged anchors
+        // the gate instead of claiming the highlight.
+        onRestarted: hoverGate.reset()
+        onQueryChanged: if (query.length === 0) hoverGate.reset()
+    }
 
     // Keyboard nav animates the highlight; hover-driven selects snap so the
     // highlight tracks the cursor crisply across rows.
@@ -98,109 +112,10 @@ ListView {
         onWheel: hoverGate.markWheel()
     }
 
-    // Snap only when the query changed: runner results for the same query
-    // arrive later and reset the model, and snapping then would move the
-    // highlight away from the row the user just picked (Enter would launch
-    // another result). App rows come first and do not move when runner rows
-    // arrive, so the index stays right; clamp it if the list shrank.
-    property string _snappedQuery: ""
-    onCountChanged: {
-        const query = searchField ? searchField.text : ""
-        if (query.length === 0) {
-            _snappedQuery = ""
-            hoverGate.reset()
-            return
-        }
-        if (count <= 0) {
-            currentIndex = -1
-            return
-        }
-        if (query !== _snappedQuery) {
-            _snappedQuery = query
-            currentIndex = 0
-            // New results under a resting cursor: its first pointChanged
-            // anchors the gate instead of claiming the highlight.
-            hoverGate.reset()
-        } else if (currentIndex >= count) {
-            currentIndex = count - 1
-        }
-    }
-
-    // The selection follows the result, not the row index. Starring a
-    // result re-ranks it (favourites first): the rebuilt list put another
-    // result under the same index, and the next star or Enter hit that one
-    // (QA 2026-12-14, QA2). The key is taken whenever the selection moves,
-    // never during a rebuild - the sources already hold the new order then.
-    // Only a result the user chose (choose()) is followed. A row the list
-    // took by itself - its top pick, the index the view kept when the model
-    // came back on the first letter - was followed too: the selection
-    // jumped to that app, far down, whenever it matched (QA 2026-12-14,
-    // QA12).
-    property string _currentKey: ""
-    property string _currentKeyQuery: ""
-    property bool _keyChosen: false
-    property bool _rebuilding: false
     // The user selects @p row (keys, pointer, star): the selection follows
     // that result as the list rebuilds.
     function choose(row) {
-        currentIndex = row
-        _currentKey = _keyAt(currentIndex)
-        _currentKeyQuery = searchField ? searchField.text : ""
-        _keyChosen = _currentKey.length > 0
-    }
-    // The model's own count: the view's follows only on its next polish.
-    function _rows() {
-        return model ? model.rowCount() : 0
-    }
-    function _keyAt(row) {
-        // The search model names a row without a map of every role (review
-        // 2026-12-14 second round, B8-GLM); a plain list model has no such
-        // call, and reads the row.
-        if (model && typeof model.resultKeyAt === "function")
-            return model.resultKeyAt(row)
-        const r = row >= 0 && row < _rows() ? model.get(row) : null
-        if (!r)
-            return ""
-        return r.storageId ? "app:" + r.storageId
-                           : "run:" + (r.category || "") + "\n" + (r.name || "") + "\n" + (r.subtext || "")
-    }
-    onCurrentIndexChanged: {
-        if (_rebuilding)
-            return
-        _currentKey = _keyAt(currentIndex)
-        _currentKeyQuery = searchField ? searchField.text : ""
-        _keyChosen = false
-    }
-    Connections {
-        target: listView.model
-        ignoreUnknownSignals: true
-        function onAboutToRebuild() { listView._rebuilding = true }
-        function onRebuilt() {
-            listView._rebuilding = false
-            listView._followCurrentKey()
-        }
-    }
-    function _followCurrentKey() {
-        const query = searchField ? searchField.text : ""
-        if (_keyChosen && _currentKey.length > 0 && query === _currentKeyQuery) {
-            for (let row = 0, rows = _rows(); row < rows; ++row) {
-                if (_keyAt(row) === _currentKey) {
-                    if (currentIndex !== row) {
-                        _suppressHighlightAnim = true
-                        currentIndex = row
-                        // Still the user's choice, on its new row.
-                        _keyChosen = true
-                        Qt.callLater(_clearSuppressHighlightAnim)
-                    }
-                    return
-                }
-            }
-        }
-        // Not chosen, gone, or another query: whatever the list selects now
-        // is it.
-        _currentKey = _keyAt(currentIndex)
-        _currentKeyQuery = query
-        _keyChosen = false
+        selection.choose(row)
     }
 
     function _tryHoverSelect(row, pointerY, idx, scenePos) {
@@ -273,7 +188,7 @@ ListView {
     // Back to the just-opened state: the top, the first result current.
     function resetView() {
         contentY = originY
-        currentIndex = count > 0 ? 0 : -1
+        selection.selectTop()
     }
     function goEnd() {
         if (count === 0) return

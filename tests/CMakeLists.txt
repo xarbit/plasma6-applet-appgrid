@@ -49,6 +49,7 @@ ecm_add_tests(
     test_plasmoidclient.cpp
     test_plasmoidbus.cpp
     test_buspresence.cpp
+    test_searchselection.cpp
     test_runner_filter.cpp
     test_runnerresults.cpp
     test_runnerservice.cpp

@@ -9,6 +9,7 @@
 #include "appfiltermodel.h"
 #include "hiddenappsmodel.h"
 #include "recentappsmodel.h"
+#include "searchselection.h"
 
 #include <QQmlEngine>
 
@@ -29,5 +30,6 @@ void AppGridQml::registerTypes()
         qmlRegisterUncreatableType<AbstractGroupedModel>(uri, 1, 0, "AbstractGroupedModel", reason);
         qmlRegisterType<HiddenAppsModel>(uri, 1, 0, "HiddenAppsModel");
         qmlRegisterType<RecentAppsModel>(uri, 1, 0, "RecentAppsModel");
+        qmlRegisterType<SearchSelection>(uri, 1, 0, "SearchSelection");
     });
 }
