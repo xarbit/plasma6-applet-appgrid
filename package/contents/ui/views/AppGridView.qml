@@ -52,9 +52,6 @@ GridView {
     // manual order while alphabetical sort is on). Injected from the boundary.
     required property bool sortFavoritesAlphabetically
 
-    // Emitted when a shake-all-icons trigger fires (e.g. on grid open).
-    signal shakeAllIcons()
-
     signal openFolderRequested(string folderId)
     signal folderContextMenuRequested(string folderId)
     signal emptyAreaContextMenuRequested()
@@ -92,18 +89,9 @@ GridView {
         emptyAreaContextMenuRequested()
     }
 
-    // The "Shuffle" hover animation's visual icon swaps; the pane sets the
-    // overlay the icons fly across.
-    readonly property alias shuffle: iconShuffle
-    IconShuffle {
-        id: iconShuffle
-        grid: gridView
-    }
-
     // Back to the just-opened state: top of the grid, nothing selected or
-    // current, no shuffles.
+    // current.
     function resetView() {
-        shuffle.clear()
         selection.clear()
         contentY = originY
         currentIndex = -1
@@ -167,12 +155,8 @@ GridView {
     }
 
     // Smooth transitions when items move during drag reorder
-    move: Transition {
-        NumberAnimation { properties: "x,y"; duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic }
-    }
-    moveDisplaced: Transition {
-        NumberAnimation { properties: "x,y"; duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic }
-    }
+    move: TileMove {}
+    moveDisplaced: TileMove {}
 
     // Search field to return focus to when typing text
     readonly property Item searchField: host.searchField
@@ -310,10 +294,7 @@ GridView {
     // model changes. Keeps state scoped to the active view and prevents
     // ghost selections from re-appearing after a tab toggle.
     onFavoritesActiveChanged: selection.clear()
-    onModelChanged: {
-        selection.clear()
-        shuffle.clear()
-    }
+    onModelChanged: selection.clear()
 
     function launchRecentByIndex(idx) {
         if (idx >= 0 && idx < recentCount)
@@ -500,11 +481,6 @@ GridView {
             gridView.currentIndex = -1
             gridView.forceActiveFocus()
             return true
-        }
-
-        Connections {
-            target: gridView
-            function onShakeAllIcons() { (gridView.headerItem as RecentAppsHeader).shakeAll() }
         }
     }
 

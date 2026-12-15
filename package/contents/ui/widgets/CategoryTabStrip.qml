@@ -210,12 +210,8 @@ Item {
                 }
             }
 
-            Behavior on contentX {
-                enabled: !catFlick._suppressContentXAnim && Kirigami.Units.longDuration > 0
-                NumberAnimation {
-                    duration: Kirigami.Units.longDuration
-                    easing.type: Easing.OutCubic
-                }
+            ScrollBehavior on contentX {
+                active: !catFlick._suppressContentXAnim
             }
 
             RowLayout {

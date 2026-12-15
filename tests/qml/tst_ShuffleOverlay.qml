@@ -21,16 +21,22 @@ TestCase {
 
     ShuffleOverlay { id: overlay; anchors.fill: parent }
 
+    // The cells swapped: IconShuffle's app cells, here plain objects.
+    QtObject { id: cellA }
+    QtObject { id: cellB }
+    QtObject { id: cellC }
+    QtObject { id: cellD }
+
     SignalSpy { id: swaps; target: overlay; signalName: "swapFinished" }
 
     function test_aSecondShuffleKeepsTheFirst() {
         swaps.clear()
-        overlay.startAnim(0, 0, 100, 0, "a", "b", 0, 1)
-        overlay.startAnim(0, 100, 100, 100, "c", "d", 2, 3)
+        overlay.startAnim(0, 0, 100, 0, "a", "b", cellA, cellB)
+        overlay.startAnim(0, 100, 100, 100, "c", "d", cellC, cellD)
         tryCompare(swaps, "count", 2, 5000)
-        compare(swaps.signalArguments[0][0], 0)
-        compare(swaps.signalArguments[0][1], 1)
-        compare(swaps.signalArguments[1][0], 2)
-        compare(swaps.signalArguments[1][1], 3)
+        compare(swaps.signalArguments[0][0], cellA)
+        compare(swaps.signalArguments[0][1], cellB)
+        compare(swaps.signalArguments[1][0], cellC)
+        compare(swaps.signalArguments[1][1], cellD)
     }
 }

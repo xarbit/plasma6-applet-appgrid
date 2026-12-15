@@ -60,9 +60,7 @@ PlasmaComponents.ToolButton {
     icon.width: root.bar.buttonIconSize
     icon.height: root.bar.buttonIconSize
 
-    Behavior on opacity {
-        NumberAnimation { duration: Kirigami.Units.shortDuration }
-    }
+    FadeBehavior on opacity {}
 
     // Tooltip mirrors the accessible name each instance sets (#171).
     PlasmaComponents.ToolTip.text: Accessible.name

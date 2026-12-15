@@ -3,9 +3,12 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     How the launcher's views draw their cells and lists: icon size, label
-    scale, hover effects, shadows, tooltips, badges, dividers, scroll bars.
-    The panel builds one from its settings and every view and cell reads it,
-    so a look setting is set in one place and passed as one object.
+    scale, hover effects, shadows, tooltips, badges, dividers, scroll bars -
+    and the icons' moments that reach every grid at once: the shake on open
+    (shakeAll) and the Shuffle hover (shuffle). The panel builds one from
+    its settings and every view and cell reads it, so a look setting is set
+    in one place and passed as one object, and every grid's icons move
+    alike (QA 2026-12-15, QA13).
 */
 
 import QtQuick
@@ -32,4 +35,10 @@ QtObject {
     // The narrower (pre-#177) cell width, for a tighter grid.
     property bool reduceGridSpacing: false
     property bool showScrollbars: true
+
+    // Every icon shown plays its animation once (the shake on open): the
+    // app and folder cells of every view listen here.
+    signal shakeAll()
+    // The one Shuffle for every grid: the app cells register with it.
+    readonly property IconShuffle shuffle: IconShuffle {}
 }

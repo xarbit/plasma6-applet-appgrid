@@ -13,6 +13,7 @@ import QtQuick
 import QtTest
 
 import "stubs"
+import "../../package/contents/ui/js/constants.js" as Const
 
 TestCase {
     id: testCase
@@ -674,6 +675,99 @@ TestCase {
         configStub.categoryView = 0
         configStub.startTab = 0
         configStub.showCategoryBar = false
+    }
+
+    // The icons' moving parts (IconMotion's loader) under @p item that show.
+    function shownMotions(item, found) {
+        found = found || []
+        if (item.objectName === "motion" && item.visible)
+            found.push(item)
+        for (let i = 0; i < item.children.length; ++i)
+            shownMotions(item.children[i], found)
+        if (item.contentItem && item.contentItem !== item && item.children.indexOf(item.contentItem) < 0)
+            shownMotions(item.contentItem, found)
+        return found
+    }
+
+    // QA 2026-12-15, QA13: the shake on open moves every icon shown, in
+    // whichever grid shows - app and folder tiles, the favourites, the
+    // category sections and their recents - from one signal (CellStyle).
+    function test_theShakeReachesEveryGrid_data() {
+        return [
+            { tag: "favourites, with a folder", favorites: true },
+            { tag: "category sections", favorites: false },
+        ]
+    }
+    function test_theShakeReachesEveryGrid(data) {
+        configStub.hoverAnimation = Const.HoverAnimation.Shake
+        let s
+        let p
+        if (data.favorites) {
+            s = makeFavorites()
+            p = s.panel
+        } else {
+            testCase.withRows = true
+            configStub.categoryView = 1
+            configStub.showCategoryBar = true
+            appsModelStub.categoryList = ["C0", "C1"]
+            p = make()
+            p.parent = testCase.parent
+            p.resetState()
+            tryVerify(() => findChild(p, "categoryGridView").count > 0)
+            waitForRendering(p)
+        }
+        try {
+            const motions = shownMotions(p)
+            verify(motions.length > 2, "icons shown: " + motions.length)
+            verify(motions.every(m => !m.active), "none moved yet")
+            p.shakeAllIcons()
+            const moved = motions.filter(m => m.active).length
+            compare(moved, motions.length, "every icon shown moves")
+        } finally {
+            configStub.hoverAnimation = 0
+            if (data.favorites) {
+                dropFavorites(s)
+            } else {
+                p.destroy()
+                appsModelStub.categoryList = []
+                configStub.showCategoryBar = false
+                configStub.categoryView = 0
+                testCase.withRows = false
+            }
+        }
+    }
+
+    // QA13: the Shuffle swaps icons in the category sections too, not only
+    // in the flat grid: within the section view's shown cells.
+    function test_theShuffleWorksInTheSections() {
+        configStub.hoverAnimation = Const.HoverAnimation.Shuffle
+        testCase.withRows = true
+        configStub.categoryView = 1
+        configStub.showCategoryBar = true
+        appsModelStub.categoryList = ["C0", "C1"]
+        const p = make()
+        try {
+            p.parent = testCase.parent
+            p.resetState()
+            const sections = findChild(p, "categoryGridView")
+            tryVerify(() => sections.count > 0)
+            waitForRendering(p)
+            // A shown app cell of the sections: one the Shuffle knows.
+            const look = sections.cellStyle
+            const cells = look.shuffle._cells.filter(c => c.visible && look.shuffle._scopeOf(c) === sections)
+            verify(cells.length > 1, "app cells in the sections: " + cells.length)
+            const cell = cells[0]
+            const before = cell.displayIcon
+            cell.shake()
+            tryVerify(() => cell.displayIcon !== before, 3000, "its icon swapped")
+        } finally {
+            p.destroy()
+            configStub.hoverAnimation = 0
+            appsModelStub.categoryList = []
+            configStub.showCategoryBar = false
+            configStub.categoryView = 0
+            testCase.withRows = false
+        }
     }
 
     SignalSpy { id: emptyAreaSpy; signalName: "emptyAreaContextMenuRequested" }

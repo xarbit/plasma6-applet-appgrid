@@ -137,8 +137,6 @@ ColumnLayout {
             ]
             opacity: 1 - 0.6 * folderSwipe.progress
             adaptiveColumns: true
-            // The shuffle animation's icons fly across the overlay.
-            shuffle.overlay: shuffleOverlay
             sortFavoritesAlphabetically: pane.cfg.sortFavoritesAlphabetically
             showRecentApps: pane.cfg.showRecentApps
             startWithFavorites: pane.cfg.startWithFavorites
@@ -161,13 +159,6 @@ ColumnLayout {
             swipe: folderSwipe
             folderOpen: pane.folderOpen
             launchState: pane.host.launchState
-        }
-
-        ShuffleOverlay {
-            id: shuffleOverlay
-            anchors.fill: parent
-            z: 10
-            iconSize: pane.host.cellStyle.iconSize
         }
     }
 }

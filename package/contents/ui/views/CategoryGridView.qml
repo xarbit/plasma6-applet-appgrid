@@ -52,8 +52,6 @@ ListView {
     // Shared with AppGridView so drag-out targets work from this view too.
     readonly property DragSource dragSource: categoryGrid.host.dragSource
 
-    signal shakeAllIcons()
-
     model: rowsModel
     reuseItems: true
     boundsBehavior: Flickable.StopAtBounds
@@ -354,11 +352,6 @@ ListView {
             categoryGrid.forceActiveFocus()
             return true
         }
-
-        Connections {
-            target: categoryGrid
-            function onShakeAllIcons() { catRecentHeader.shakeAll() }
-        }
     }
 
     // One row: a category header (with the divider closing the previous
@@ -498,11 +491,6 @@ ListView {
                             categoryGrid.selection.clear()
                             categoryGrid.host.launchAppRequested(cell.appData.proxyIndex)
                         }
-                    }
-
-                    Connections {
-                        target: categoryGrid
-                        function onShakeAllIcons() { catIconDelegate.shake() }
                     }
                 }
             }

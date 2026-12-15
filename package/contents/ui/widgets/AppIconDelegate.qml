@@ -12,7 +12,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import org.kde.kirigami as Kirigami
 
 import "../js/constants.js" as Const
 import "../js/fileurl.js" as FileUrl
@@ -52,11 +51,22 @@ GridCell {
     property list<string> multiSelectionIcons: []
     signal clicked(var mouse)
 
-    // Visual icon override for shuffle animation (set externally by the grid)
-    property string displayIcon: ""
-
-    // Emitted when shuffle animation wants to swap with another icon
-    signal shuffleRequested()
+    // The icon the Shuffle put here instead of the app's own (IconShuffle);
+    // dropped when the cell is given another app (a reused delegate, a
+    // changed row).
+    property var displayIcon: ""
+    onAppIconChanged: displayIcon = ""
+    onStorageIdChanged: displayIcon = ""
+    Component.onCompleted: root.cellStyle.shuffle.register(root)
+    Component.onDestruction: root.cellStyle.shuffle.unregister(root)
+    // The shake on open, for every grid at once.
+    Connections {
+        target: root.cellStyle
+        function onShakeAll() {
+            if (root.visible)
+                root.shake()
+        }
+    }
 
     label: root.appName
     dragEnabled: root.dragSource !== null && (root.storageId.length > 0 || root.desktopFile.length > 0)
@@ -82,27 +92,15 @@ GridCell {
     onPickedUpChanged: if (root.pickedUp) cellIcon.bounce()
     onDragChanged: handler => root._beginDrag(handler)
 
+    // The configured moment, once (the shake on open): IconMotion chooses.
     function shake() {
-        playAnimation()
-    }
-
-    function playAnimation() {
-        if (Kirigami.Units.longDuration === 0) return
-        if (root.cellStyle.hoverAnimation === Const.HoverAnimation.Shuffle) {
-            shuffleRequested()
-        } else {
-            cellIcon.play()
-        }
+        cellIcon.play()
     }
 
     // The pointer arrived: the hover animation (Grow follows the hover
-    // itself), or a shuffle.
+    // itself).
     function _hoverEntered() {
-        if (Kirigami.Units.longDuration === 0) return
-        if (root.cellStyle.hoverAnimation === Const.HoverAnimation.Shuffle)
-            shuffleRequested()
-        else
-            cellIcon.hoverEntered()
+        cellIcon.hoverEntered()
     }
 
     // One-shot bounce acknowledging a Ctrl+D favourite toggle (#193). Dedicated
@@ -191,6 +189,8 @@ GridCell {
         shadowEnabled: root.cellStyle.shadowEnabled
         hoverAnimation: root.cellStyle.hoverAnimation
         hovered: root.hovered
+        // The panel's one Shuffle swaps this cell's icon with another's.
+        onShuffleRequested: root.cellStyle.shuffle.shuffle(root)
         marker: root.foldTarget ? AppIcon.Marker.FoldTarget
               : root._showRemoveMarker ? AppIcon.Marker.Remove : AppIcon.Marker.None
     }

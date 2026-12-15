@@ -17,8 +17,8 @@
     scaled texture (#227); the moments that pass move the icon by scale and
     rotation and end where they began.
 
-    Shuffle is the grid's (IconShuffle): it swaps the icons cells show, so
-    here it is only a source.
+    Shuffle is the panel's (IconShuffle): it swaps the icons cells show, so
+    here it is only a source, and a request passed on (shuffleRequested).
 */
 
 pragma ComponentBehavior: Bound
@@ -51,6 +51,9 @@ Item {
     // How much the Grow hover enlarges the icon.
     readonly property real growFactor: motion.growFactor
 
+    // The Shuffle was chosen (IconMotion): the owner swaps the icons.
+    signal shuffleRequested()
+
     function play() {
         motion.play()
     }
@@ -68,6 +71,7 @@ Item {
         target: icon
         hoverAnimation: root.hoverAnimation
         hovered: root.hovered
+        onShuffleRequested: root.shuffleRequested()
     }
 
     ShadowedIcon {

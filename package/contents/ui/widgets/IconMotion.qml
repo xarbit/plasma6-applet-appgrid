@@ -20,8 +20,9 @@
     rotation, and each ends where it began. The animations are built on
     first use, not once per cell when a screenful opens.
 
-    Shuffle is the grid's (IconShuffle): it swaps app icons between cells,
-    so play() leaves it alone.
+    The Shuffle is chosen here too, and asked of the owner
+    (shuffleRequested): it swaps app icons between cells, which the panel's
+    IconShuffle does. A folder tile asks nobody.
 */
 
 pragma ComponentBehavior: Bound
@@ -30,6 +31,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 
 import "../js/constants.js" as Const
+import "../js/motion.js" as Motion
 
 Item {
     id: root
@@ -37,7 +39,7 @@ Item {
     // Plasma's animation speed, within bounds (QA9): every duration below is
     // its length at the default speed, times this (review 2026-12-13,
     // F22-GLM).
-    readonly property real speed: Const.iconAnimationScale(Kirigami.Units.longDuration)
+    readonly property real speed: Motion.iconScale(Kirigami.Units.longDuration)
 
     // What the moments that pass move (scale, rotation).
     required property Item target
@@ -51,18 +53,27 @@ Item {
     // animated between. Read it; it follows hovered.
     property real grow: _grown ? growFactor : 1.0
     Behavior on grow {
-        enabled: Kirigami.Units.longDuration > 0
+        enabled: Motion.on(Kirigami.Units.longDuration)
         // In quick with a little overshoot, out a touch slower.
         NumberAnimation {
-            duration: (root._grown ? 150 : 200) * root.speed
+            duration: (root._grown ? Motion.GROW_IN : Motion.GROW_OUT) * root.speed
             easing.type: root._grown ? Easing.OutBack : Easing.InOutQuad
         }
     }
 
+    // The Shuffle was chosen: it swaps icons between cells, which the owner's
+    // grid does (IconShuffle) - here it is only asked for.
+    signal shuffleRequested()
+
+    // The configured moment, once: on a hover, on open. The one place an
+    // icon's moments are chosen, the Shuffle too.
     function play() {
-        if (Kirigami.Units.longDuration === 0)
+        if (!Motion.on(Kirigami.Units.longDuration))
             return
         switch (hoverAnimation) {
+        case Const.HoverAnimation.Shuffle:
+            shuffleRequested()
+            break
         case Const.HoverAnimation.Shake:
             _motion().shake.restart()
             break
@@ -81,7 +92,7 @@ Item {
     }
 
     function bounce() {
-        if (Kirigami.Units.longDuration > 0)
+        if (Motion.on(Kirigami.Units.longDuration))
             _motion().toggleBounce.restart()
     }
 
@@ -95,11 +106,11 @@ Item {
     // The animations, built the first time one is needed.
     function _motion() {
         motionLoader.active = true
-        return motionLoader.item as Motion
+        return motionLoader.item as Moments
     }
 
     // The moments that pass. Each ends where it started (scale 1, rotation 0).
-    component Motion: QtObject {
+    component Moments: QtObject {
         readonly property SequentialAnimation shake: SequentialAnimation {
             NumberAnimation { target: root.target; property: "rotation"; from: 0; to: 8; duration: 50 * root.speed; easing.type: Easing.InOutQuad }
             NumberAnimation { target: root.target; property: "rotation"; to: -7; duration: 90 * root.speed; easing.type: Easing.InOutQuad }
@@ -132,6 +143,6 @@ Item {
         id: motionLoader
         objectName: "motion"
         active: false
-        sourceComponent: Motion {}
+        sourceComponent: Moments {}
     }
 }

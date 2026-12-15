@@ -2,121 +2,143 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Coverage for IconShuffle.qml: a shuffle swaps two visible icons, at once
-    without an overlay or once the overlay's flight lands, and clear() undoes
-    every swap. Swaps are keyed by grid index, so they drop when the grid's
-    rows change.
+    Coverage for IconShuffle.qml, the one Shuffle of every grid (QA
+    2026-12-15, QA13): a shuffle swaps an app cell's icon with another app
+    cell's shown in the same scrolling view - never one scrolled out of it,
+    hidden, or in another view - at once without an overlay or once the
+    overlay's flight lands. A cell given another app drops its swapped icon;
+    clear() undoes every swap.
 */
 
 import QtQuick
+import QtQuick.Window
 import QtTest
 
 import "../../package/contents/ui/controllers"
+import "../../package/contents/ui/widgets"
 
 TestCase {
     id: testCase
     name: "IconShuffle"
-    width: 200
-    height: 200
+    width: 600
+    height: 400
+    when: windowShown
 
-    Item { id: cellA; width: 50; height: 50 }
-    Item { id: cellB; x: 60; width: 50; height: 50 }
+    CellStyle { id: look }
 
-    QtObject {
-        id: gridStub
-        property int count: 2
-        property real contentX: 0
-        property real contentY: 0
-        property real width: 200
-        property real height: 200
-        property var cellStyle: ({ iconSize: 32 })
-        property var appsModel: ({ get: i => ({ iconName: i === 0 ? "kate" : "gimp" }) })
-        function indexAt(x, y) { return -1 }
-        function itemAtIndex(i) { return i === 0 ? cellA : i === 1 ? cellB : null }
+    Window {
+        width: 600
+        height: 400
+        visible: true
+        // One view: two cells shown, one scrolled out of it.
+        Flickable {
+            id: view
+            width: 300
+            height: 120
+            contentWidth: 800
+            contentHeight: 120
+            AppIconDelegate { id: kate; x: 0; width: 100; height: 100; cellStyle: look; appIcon: "kate"; storageId: "kate" }
+            AppIconDelegate { id: gimp; x: 120; width: 100; height: 100; cellStyle: look; appIcon: "gimp"; storageId: "gimp" }
+            AppIconDelegate { id: away; x: 500; width: 100; height: 100; cellStyle: look; appIcon: "away"; storageId: "away" }
+        }
+        // Another view, over the first: its cell lies in the first view's
+        // rect, yet is not in it.
+        Flickable {
+            y: 10
+            width: 300
+            height: 120
+            AppIconDelegate { id: other; width: 100; height: 100; cellStyle: look; appIcon: "other"; storageId: "other" }
+        }
     }
 
     Item {
         id: overlayStub
         property var flights: []
-        signal swapFinished(int fromIndex, int toIndex, string fromIcon, string toIcon)
-        function startAnim(fx, fy, tx, ty, fromIcon, toIcon, fromIndex, toIndex) {
-            flights.push([fromIndex, toIndex, fromIcon, toIcon])
+        signal swapFinished(var fromCell, var toCell, var fromIcon, var toIcon)
+        function startAnim(fx, fy, tx, ty, fromIcon, toIcon, fromCell, toCell) {
+            flights.push([fromCell, toCell, fromIcon, toIcon])
         }
     }
 
-    ListModel {
-        id: rows
-        ListElement { name: "A" }
-        ListElement { name: "B" }
-        ListElement { name: "C" }
-    }
-    QtObject {
-        id: rowsGridStub
-        property var model: rows
+    function init() {
+        look.shuffle.overlay = null
+        look.shuffle.clear()
+        gimp.visible = true
     }
 
-    Component {
-        id: shuffleComponent
-        IconShuffle { grid: gridStub }
+    function test_onlyTheCellsShownInTheSameView() {
+        compare(look.shuffle.candidatesFor(kate), [gimp])
+        compare(look.shuffle.candidatesFor(other), [], "alone in its view")
+        gimp.visible = false
+        compare(look.shuffle.candidatesFor(kate), [], "a hidden cell is not shown")
     }
 
     function test_swapsAtOnceWithoutAnOverlay() {
-        var s = createTemporaryObject(shuffleComponent, testCase)
-        s.shuffle(0)
-        compare(s.iconAt(0), "gimp")
-        compare(s.iconAt(1), "kate")
-        s.shuffle(0)
-        compare(s.iconAt(0), "kate", "a second shuffle swaps the shown icons back")
-        s.clear()
-        compare(s.iconAt(0), "")
-        compare(s.iconAt(1), "")
+        look.shuffle.shuffle(kate)
+        compare(kate.displayIcon, "gimp")
+        compare(gimp.displayIcon, "kate")
+        look.shuffle.shuffle(kate)
+        compare(kate.displayIcon, "kate", "a second shuffle swaps the shown icons back")
+        look.shuffle.shuffle(kate)
+        look.shuffle.clear()
+        compare(kate.displayIcon, "")
+        compare(gimp.displayIcon, "")
+    }
+
+    // A reused delegate, a changed row: the cell shows its new app's icon.
+    function test_anotherAppDropsTheSwappedIcon() {
+        look.shuffle.shuffle(kate)
+        compare(kate.displayIcon, "gimp")
+        kate.appIcon = "dolphin"
+        compare(kate.displayIcon, "")
+        kate.appIcon = "kate"
+        look.shuffle.shuffle(gimp)
+        gimp.storageId = "gimp2"
+        compare(gimp.displayIcon, "")
+        gimp.storageId = "gimp"
     }
 
     function test_overlayFlightLandsTheSwap() {
         overlayStub.flights = []
-        var s = createTemporaryObject(shuffleComponent, testCase, { overlay: overlayStub })
-        s.shuffle(1)
+        look.shuffle.overlay = overlayStub
+        look.shuffle.shuffle(gimp)
         compare(overlayStub.flights.length, 1)
-        compare(s.iconAt(1), "", "nothing swapped while flying")
+        compare(gimp.displayIcon, "", "nothing swapped while flying")
         const f = overlayStub.flights[0]
         overlayStub.swapFinished(f[0], f[1], f[2], f[3])
-        compare(s.iconAt(1), "kate")
-        compare(s.iconAt(0), "gimp")
+        compare(gimp.displayIcon, "kate")
+        compare(kate.displayIcon, "gimp")
     }
 
-    function test_nothingToSwapWith() {
-        gridStub.count = 1
-        var s = createTemporaryObject(shuffleComponent, testCase)
-        s.shuffle(0)
-        compare(s.iconAt(0), "")
-        gridStub.count = 2
+    // A cell gone with its view during the flight: no swap lands on it.
+    Component {
+        id: cellComponent
+        AppIconDelegate { width: 100; height: 100; cellStyle: look; appIcon: "brief"; storageId: "brief" }
+    }
+    function test_aCellGoneDuringTheFlightTakesNoSwap() {
+        overlayStub.flights = []
+        look.shuffle.overlay = overlayStub
+        const brief = cellComponent.createObject(view.contentItem, { x: 180 })
+        tryVerify(() => look.shuffle.candidatesFor(kate).indexOf(brief) >= 0)
+        brief.destroy()
+        wait(0)
+        overlayStub.swapFinished(kate, brief, "kate", "brief")
+        compare(kate.displayIcon, "", "no half swap")
     }
 
-    // Another category, tab or sort re-orders the rows: swaps kept by index
-    // would show on other apps.
-    function test_swapsDropWhenRowsChange() {
-        var s = createTemporaryObject(shuffleComponent, testCase, { grid: rowsGridStub })
-        s.swaps = { 0: "icon-b", 1: "icon-a" }
-        rows.remove(2)
-        compare(Object.keys(s.swaps).length, 0, "a removed row drops the swaps")
-
-        s.swaps = { 0: "icon-b", 1: "icon-a" }
-        rows.move(0, 1, 1)
-        compare(Object.keys(s.swaps).length, 0, "a reorder drops the swaps")
-    }
-
-    // The real overlay: a flight ends with the swap, its length follows
-    // Plasma's animation speed (Kirigami.Units.longDuration).
+    // The real overlay: a flight ends with the swap of the two cells.
     SignalSpy { id: landedSpy; signalName: "swapFinished" }
     function test_realOverlayLandsTheSwap() {
-        var c = Qt.createComponent("../../package/contents/ui/widgets/ShuffleOverlay.qml")
+        const c = Qt.createComponent("../../package/contents/ui/widgets/ShuffleOverlay.qml")
         verify(c.status === Component.Ready, c.errorString())
-        var o = createTemporaryObject(c, testCase, { width: 400, height: 400 })
+        const o = createTemporaryObject(c, testCase, { width: 400, height: 400 })
         landedSpy.target = o
         landedSpy.clear()
-        o.startAnim(0, 0, 200, 0, "kate", "dolphin", 1, 3)
+        look.shuffle.overlay = o
+        look.shuffle.shuffle(kate)
         landedSpy.wait(5000)
-        compare(landedSpy.signalArguments[0][0], 1)
-        compare(landedSpy.signalArguments[0][1], 3)
+        compare(landedSpy.signalArguments[0][0], kate)
+        compare(landedSpy.signalArguments[0][1], gimp)
+        compare(kate.displayIcon, "gimp")
     }
 }

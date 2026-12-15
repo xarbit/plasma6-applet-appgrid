@@ -22,7 +22,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-import "../js/constants.js" as Const
+import "../js/motion.js" as Motion
 
 Item {
     id: swipe
@@ -92,7 +92,7 @@ Item {
         property bool commit: false
         target: swipe
         property: "_offset"
-        duration: Math.round(250 * Const.animationScale(Kirigami.Units.longDuration))
+        duration: Motion.page(Motion.PAGE_SLIDE, Kirigami.Units.longDuration)
         easing.type: Easing.OutCubic
         onFinished: {
             if (commit) {
@@ -110,7 +110,7 @@ Item {
         target: swipe
         property: "_offset"
         to: 0
-        duration: Math.round(250 * Const.animationScale(Kirigami.Units.longDuration))
+        duration: Motion.page(Motion.PAGE_SLIDE, Kirigami.Units.longDuration)
         easing.type: Easing.OutCubic
     }
 

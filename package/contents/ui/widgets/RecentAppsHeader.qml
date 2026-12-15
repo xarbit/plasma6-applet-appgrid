@@ -53,7 +53,6 @@ Column {
 
     signal recentLaunched(string storageId)
     signal contextMenuRequested(string storageId, string desktopFile)
-    signal shakeAll()
 
     // Consumer-provided modifier-click handler. Returns true if the click
     // was consumed (Ctrl/Shift+click extending the grid selection); false
@@ -121,12 +120,8 @@ Column {
         interactive: recentHeader.scrollable
         boundsBehavior: Flickable.StopAtBounds
 
-        Behavior on contentX {
-            enabled: Kirigami.Units.longDuration > 0 && !recentRow.moving
-            NumberAnimation {
-                duration: Kirigami.Units.longDuration
-                easing.type: Easing.OutCubic
-            }
+        ScrollBehavior on contentX {
+            active: !recentRow.moving
         }
 
         // Only a sideways wheel (a touchpad, or Shift with a wheel) scrolls the
@@ -185,11 +180,6 @@ Column {
                             return
                         recentHeader.recentLaunched(recentDelegate.storageId)
                     }
-                }
-
-                Connections {
-                    target: recentHeader
-                    function onShakeAll() { recentIcon.shake() }
                 }
             }
     }

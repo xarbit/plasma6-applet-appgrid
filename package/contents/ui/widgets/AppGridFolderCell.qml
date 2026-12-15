@@ -35,9 +35,4 @@ AppGridCell {
         }
         onContextRequested: cell.openContextMenu()
     }
-
-    Connections {
-        target: cell.grid
-        function onShakeAllIcons() { tile.shake() }
-    }
 }

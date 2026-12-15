@@ -93,6 +93,28 @@ TestCase {
         tryVerify(function() { return drawn.scale === 1 }, 2000)
     }
 
+    // IconMotion is the one place a moment is chosen (QA 2026-12-15): the
+    // Shuffle is asked of the owner on a hover and on open, and nothing
+    // else moves; any other animation asks no Shuffle.
+    SignalSpy { id: shuffleSpy; signalName: "shuffleRequested" }
+    function test_theShuffleIsChosenHereAndAskedOfTheOwner_data() {
+        return [
+            { tag: "shuffle", anim: Const.HoverAnimation.Shuffle, asks: 2 },
+            { tag: "shake", anim: Const.HoverAnimation.Shake, asks: 0 },
+            { tag: "none", anim: Const.HoverAnimation.None, asks: 0 },
+        ]
+    }
+    function test_theShuffleIsChosenHereAndAskedOfTheOwner(data) {
+        var icon = make({ hoverAnimation: data.anim })
+        shuffleSpy.target = icon
+        shuffleSpy.clear()
+        icon.play()
+        icon.hoverEntered()
+        compare(shuffleSpy.count, data.asks)
+        if (data.asks > 0)
+            compare(findChild(icon, "motion").active, false, "the Shuffle moves nothing here")
+    }
+
     function test_noAnimationUntilOnePlays() {
         var icon = make({ hoverAnimation: Const.HoverAnimation.Shake })
         var motion = findChild(icon, "motion")

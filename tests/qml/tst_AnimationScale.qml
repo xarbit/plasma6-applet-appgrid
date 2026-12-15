@@ -2,7 +2,7 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    How animations follow Plasma's speed (Kirigami's longDuration: 200 ms at
+    How animations follow Plasma's speed (js/motion.js, the one place) (Kirigami's longDuration: 200 ms at
     the default, 0 with animations off). The moves keep Plasma's factor; an
     icon's moment keeps within half to twice the default, so the fastest
     settings do not make it invisible nor the slowest a crawl, and with
@@ -12,16 +12,16 @@
 import QtQuick
 import QtTest
 
-import "../../package/contents/ui/js/constants.js" as Const
+import "../../package/contents/ui/js/motion.js" as Motion
 
 TestCase {
     name: "AnimationScale"
 
     function test_movesFollowPlasmaFully() {
-        compare(Const.animationScale(200), 1)
-        compare(Const.animationScale(25), 0.125)
-        compare(Const.animationScale(1600), 8)
-        compare(Const.animationScale(0), 0)
+        compare(Motion.scale(200), 1)
+        compare(Motion.scale(25), 0.125)
+        compare(Motion.scale(1600), 8)
+        compare(Motion.scale(0), 0)
     }
 
     function test_iconMomentsStayWithinBounds_data() {
@@ -35,6 +35,17 @@ TestCase {
         ]
     }
     function test_iconMomentsStayWithinBounds(data) {
-        compare(Const.iconAnimationScale(data.longDuration), data.scale)
+        compare(Motion.iconScale(data.longDuration), data.scale)
+        compare(Motion.icon(100, data.longDuration), Math.round(100 * data.scale))
+    }
+
+    // A page's slide follows Plasma fully; with animations off nothing
+    // runs.
+    function test_pagesAndOff() {
+        compare(Motion.page(Motion.PAGE_SLIDE, 200), 250)
+        compare(Motion.page(Motion.PAGE_SLIDE, 400), 500)
+        compare(Motion.page(Motion.PAGE_SLIDE, 0), 0)
+        verify(Motion.on(200))
+        verify(!Motion.on(0))
     }
 }

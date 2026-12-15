@@ -67,9 +67,17 @@ GridCell {
         root.dragSource.beginDrag(root, tile, ({}), handler, [], [])
     }
 
-    // Shake-on-open: the configured animation, once.
+    // Shake-on-open: the configured animation, once - for every grid at
+    // once (CellStyle.shakeAll).
     function shake() {
         motion.play()
+    }
+    Connections {
+        target: root.cellStyle
+        function onShakeAll() {
+            if (root.visible)
+                root.shake()
+        }
     }
 
     // How the tile moves - the app tiles' animations (IconMotion): the hover

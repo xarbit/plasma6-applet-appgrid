@@ -34,7 +34,6 @@ TestCase {
         property int currentIndex: -1
         property var opened: []
         property var menus: []
-        signal shakeAllIcons()
         function openFolderRequested(id) { opened = opened.concat([id]) }
         function folderContextMenuRequested(id) { menus = menus.concat([id]) }
     }

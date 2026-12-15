@@ -10,7 +10,6 @@
 */
 
 import QtQuick
-import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 PlasmaComponents.ScrollBar {
@@ -20,7 +19,5 @@ PlasmaComponents.ScrollBar {
                            : PlasmaComponents.ScrollBar.AlwaysOff
 
     opacity: active || hovered ? 1.0 : 0.0
-    Behavior on opacity {
-        NumberAnimation { duration: Kirigami.Units.shortDuration }
-    }
+    FadeBehavior on opacity {}
 }

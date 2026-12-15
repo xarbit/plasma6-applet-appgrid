@@ -47,9 +47,9 @@ Item {
     property var appletInterface: null
     readonly property var dragSource: appletInterface ? appletInterface.dragSource : null
 
+    // The shake on open: every icon shown, in whichever grid shows.
     function shakeAllIcons() {
-        appGridPane.grid.shakeAllIcons()
-        categoryGridView.shakeAllIcons()
+        look.shakeAll()
     }
 
     // The launcher controller (AppGridController): its models and services.
@@ -275,6 +275,14 @@ Item {
         showDividers: config.showDividers
         reduceGridSpacing: config.reduceGridSpacing
         showScrollbars: config.showScrollbars
+        shuffle.overlay: shuffleOverlay
+    }
+    // The Shuffle's icons fly across it, over every grid.
+    ShuffleOverlay {
+        id: shuffleOverlay
+        anchors.fill: parent
+        z: 10
+        iconSize: look.iconSize
     }
 
     // The keys pressed in the search field, to the results, the shown grid
@@ -564,6 +572,7 @@ Item {
     function _resetGridUiState() {
         categoryBar.altHeld = false
         appGridPane.reset()
+        look.shuffle.clear()
         searchResultsList.resetView()
         categoryGridView.resetView()
         menuFolderView.reset()

@@ -44,9 +44,7 @@ Item {
         radius: Kirigami.Units.cornerRadius
         color: ThemeColors.tint(Kirigami.Theme.highlightColor, 0.25)
         opacity: bar._springArmed ? 1 : 0
-        Behavior on opacity {
-            NumberAnimation { duration: Kirigami.Units.shortDuration }
-        }
+        FadeBehavior on opacity {}
     }
 
     RowLayout {

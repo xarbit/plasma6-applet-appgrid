@@ -2,102 +2,108 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    The "Shuffle" hover animation of the app grid: hovering an icon swaps it
-    with a random other icon on screen. The swap is visual only (the apps stay
-    where they are) and is undone when the grid resets. With an overlay the
-    two icons fly to each other's place first; without one they swap at once.
+    The "Shuffle" hover animation, one for every grid of the panel (QA
+    2026-12-15, QA13): hovering an app icon swaps it with a random other app
+    icon shown in the same scrolling view - the flat grid, the favourites and
+    their folders, the menu folders, the category sections, the recents row.
+    The swap is visual only (the apps stay where they are). With an overlay
+    the two icons fly to each other's place first; without one they swap at
+    once.
+
+    It knows the cells, not the grids: an app cell registers here (its
+    CellStyle's shuffle) and shows the icon this puts in its displayIcon. A
+    cell given another app - a reused delegate, a changed row - drops its
+    swapped icon itself, so no grid's model is watched.
 */
 
 import QtQuick
 
-import "../js/constants.js" as Const
-
 QtObject {
     id: shuffle
 
-    // The AppGridView: count, indexAt(), itemAtIndex(), contentX/Y, the app
-    // model and the cell style.
-    property var grid: null
-    // The ShuffleOverlay the icons fly across. var, not the type: widgets
-    // imports controllers, so naming it here would make the imports circular.
+    // The ShuffleOverlay the icons fly across: over the whole panel. var,
+    // not the type: widgets imports controllers, so naming it here would
+    // make the imports circular.
     property var overlay: null
 
-    // Grid index -> the icon shown there instead of the app's own.
-    property var swaps: ({})
+    // The app cells there are (AppIconDelegate): displayIcon, appIcon.
+    // Assigned whole: a var property hands out a copy of its array, so a
+    // push() changed nothing.
+    property var _cells: []
 
-    // The icon shown at @p index instead of its own, or "".
-    function iconAt(index) {
-        return swaps[index] !== undefined ? swaps[index] : ""
+    function register(cell) {
+        if (_cells.indexOf(cell) < 0)
+            _cells = _cells.concat([cell])
+    }
+    function unregister(cell) {
+        _cells = _cells.filter(c => c !== cell)
     }
 
-    // Swap the icon at @p fromIndex with a random other visible one.
-    function shuffle(fromIndex) {
-        if (!grid || grid.count < 2)
-            return
-        let first = grid.indexAt(grid.contentX, grid.contentY)
-        let last = grid.indexAt(grid.contentX + grid.width - 1, grid.contentY + grid.height - 1)
-        if (first < 0) first = 0
-        if (last < 0) last = grid.count - 1
-        const candidates = []
-        for (let i = first; i <= last; ++i) {
-            if (i !== fromIndex && grid.itemAtIndex(i))
-                candidates.push(i)
-        }
+    // The icon @p cell shows now.
+    function _iconOf(cell) {
+        return cell.displayIcon || cell.appIcon
+    }
+
+    // The view @p item scrolls in: its nearest Flickable, or the top item.
+    function _scopeOf(item) {
+        let scope = item.parent
+        while (scope && scope.parent && scope.contentY === undefined)
+            scope = scope.parent
+        return scope
+    }
+
+    // Whether @p cell shows in @p scope, not scrolled out of it or hidden.
+    function _shownIn(cell, scope) {
+        if (!cell.visible || _scopeOf(cell) !== scope)
+            return false
+        const at = cell.mapToItem(scope, cell.width / 2, cell.height / 2)
+        return at.x >= 0 && at.y >= 0 && at.x < scope.width && at.y < scope.height
+    }
+
+    // The app cells @p cell can swap with: the others shown in its view.
+    function candidatesFor(cell) {
+        const scope = _scopeOf(cell)
+        return _cells.filter(other => other !== cell && _shownIn(other, scope))
+    }
+
+    // Swap the icon of @p cell with a random other one in its view.
+    function shuffle(cell) {
+        const candidates = candidatesFor(cell)
         if (candidates.length === 0)
             return
-        const otherIndex = candidates[Math.floor(Math.random() * candidates.length)]
-
-        const appsModel = grid.appsModel
-        const fromData = appsModel ? appsModel.get(fromIndex) : null
-        const otherData = appsModel ? appsModel.get(otherIndex) : null
-        if (!fromData || !otherData)
-            return
-        const fromIcon = iconAt(fromIndex) || fromData.iconName || Const.DEFAULT_ICON
-        const otherIcon = iconAt(otherIndex) || otherData.iconName || Const.DEFAULT_ICON
-
-        const fromItem = grid.itemAtIndex(fromIndex)
-        const otherItem = grid.itemAtIndex(otherIndex)
-        if (!fromItem || !otherItem || !overlay) {
-            apply(fromIndex, otherIndex, fromIcon, otherIcon)
+        const other = candidates[Math.floor(Math.random() * candidates.length)]
+        const fromIcon = _iconOf(cell)
+        const otherIcon = _iconOf(other)
+        if (!overlay) {
+            apply(cell, other, fromIcon, otherIcon)
             return
         }
-        const iconSize = grid.cellStyle.iconSize
-        const fromPos = fromItem.mapToItem(overlay, fromItem.width / 2 - iconSize / 2, 0)
-        const otherPos = otherItem.mapToItem(overlay, otherItem.width / 2 - iconSize / 2, 0)
-        overlay.startAnim(fromPos.x, fromPos.y, otherPos.x, otherPos.y,
-                          fromIcon, otherIcon, fromIndex, otherIndex)
+        const fromPos = cell.mapToItem(overlay, cell.iconRect.x, cell.iconRect.y)
+        const otherPos = other.mapToItem(overlay, other.iconRect.x, other.iconRect.y)
+        overlay.startAnim(fromPos.x, fromPos.y, otherPos.x, otherPos.y, fromIcon, otherIcon, cell, other)
     }
 
-    function apply(fromIndex, otherIndex, fromIcon, otherIcon) {
-        const next = Object.assign({}, swaps)
-        next[fromIndex] = otherIcon
-        next[otherIndex] = fromIcon
-        swaps = next
+    // Show @p otherIcon on @p cell and @p fromIcon on @p other - both still
+    // there: one may have gone with its view during the flight.
+    function apply(cell, other, fromIcon, otherIcon) {
+        if (_cells.indexOf(cell) < 0 || _cells.indexOf(other) < 0)
+            return
+        cell.displayIcon = otherIcon
+        other.displayIcon = fromIcon
     }
 
+    // Every cell its own icon again.
     function clear() {
-        swaps = {}
-    }
-
-    // Swaps are keyed by grid index: once the rows change (another category
-    // or tab, a sort, a launch reordering the proxy) they would show the
-    // swapped icons on other apps.
-    property Connections _rows: Connections {
-        target: shuffle.grid ? shuffle.grid.model : null
-        ignoreUnknownSignals: true
-        function onModelReset() { shuffle.clear() }
-        function onLayoutChanged() { shuffle.clear() }
-        function onRowsInserted() { shuffle.clear() }
-        function onRowsRemoved() { shuffle.clear() }
-        function onRowsMoved() { shuffle.clear() }
+        for (const cell of _cells)
+            cell.displayIcon = ""
     }
 
     // The overlay's flight landed: swap the icons for real.
     property Connections _overlayConnection: Connections {
         target: shuffle.overlay
         ignoreUnknownSignals: true
-        function onSwapFinished(fromIndex, toIndex, fromIcon, toIcon) {
-            shuffle.apply(fromIndex, toIndex, fromIcon, toIcon)
+        function onSwapFinished(fromCell, toCell, fromIcon, toIcon) {
+            shuffle.apply(fromCell, toCell, fromIcon, toIcon)
         }
     }
 }
