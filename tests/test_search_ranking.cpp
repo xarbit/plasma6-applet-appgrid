@@ -84,6 +84,9 @@ void TestSearchRanking::init()
     m_filter.setPreferredApps({});
     m_filter.setFrecencyScores({});
     m_filter.setSearchShowsHidden(false);
+    // Here, not at a test's end: a test that fails returns before its own
+    // reset (review 2026-12-14 second round, B9-DS).
+    m_filter.setSearchUsesFrecency(false);
 }
 
 QString TestSearchRanking::nameAt(int row) const
@@ -444,9 +447,6 @@ void TestSearchRanking::frecencyTiebreakReplacesLaunchCount()
     m_filter.setFrecencyScores(frec);
     m_filter.setSearchUsesFrecency(true);
     QCOMPARE(nameAt(0), QStringLiteral("Kate-B"));
-
-    m_filter.setSearchUsesFrecency(false);
-    m_filter.setFrecencyScores({});
 }
 
 void TestSearchRanking::frecencyFallsBackToLaunchCountWhenMapEmpty()
@@ -466,8 +466,6 @@ void TestSearchRanking::frecencyFallsBackToLaunchCountWhenMapEmpty()
     m_filter.setFrecencyScores({});
     m_filter.setSearchText(QStringLiteral("kate"));
     QCOMPARE(nameAt(0), QStringLiteral("Kate-A"));
-
-    m_filter.setSearchUsesFrecency(false);
 }
 
 void TestSearchRanking::categoryMatchLandsInTier3()
