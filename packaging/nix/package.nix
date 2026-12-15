@@ -59,6 +59,12 @@ stdenv.mkDerivation (finalAttrs: {
     ksvg
     krunner
     kirigami
+    # QML the settings pages import: org.kde.kcmutils, and
+    # org.kde.draganddrop and org.kde.kquickcontrols (kdeclarative). The
+    # wrapper gives the daemon only its inputs' QML paths (review 2026-12-14
+    # second round, G3-GLM).
+    kcmutils
+    kdeclarative
     layer-shell-qt
     # AppStream Qt6 bindings (kdePackages set, not the top-level attr).
     appstream-qt
