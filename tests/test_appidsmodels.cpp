@@ -200,6 +200,23 @@ private Q_SLOTS:
         QCOMPARE(ids(model), QStringList({other, recent}));
     }
 
+    // Launches the row does not show (uninstalled here; hidden apps and
+    // favourites alike) do not push a shown one out of the history: it keeps
+    // more than any row shows (review 2026-12-14 second round, C14-DS - at
+    // 30 a full row came out short).
+    void unshownLaunchesLeaveTheRowFull()
+    {
+        const QString recent = QStringLiteral("appgrid-test-recent.desktop");
+        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        RecentAppsModel model;
+        model.setLaunchState(&store);
+        store.recordLaunch(recent);
+        for (int i = 0; i < LaunchStateStore::RecentRowMax; ++i) {
+            store.recordLaunch(QStringLiteral("appgrid-test-gone-%1.desktop").arg(i));
+        }
+        QCOMPARE(ids(model), QStringList({recent}));
+    }
+
     // A hidden app's jump-list action is hidden too: the hidden list holds the
     // bare app id, the recent the action key (review 2026-12-14, C2-DS).
     void hiddenAppsActionLeavesTheRow()

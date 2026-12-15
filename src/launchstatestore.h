@@ -87,8 +87,13 @@ public:
      *  RecentHistoryLength launches, whatever a view shows of them. */
     void recordLaunch(const QString &key);
 
-    /** How many recent launches are kept: the most any view can show. */
-    static constexpr int RecentHistoryLength = 30;
+    /** The most recents a row shows (the setting's range ends there). */
+    static constexpr int RecentRowMax = 30;
+    /** How many recent launches are kept: more than a row shows, as some of
+     *  them are not shown (hidden, uninstalled, favourites left out) - at
+     *  the row's maximum a full row came out short (review 2026-12-14 second
+     *  round, C14-DS). */
+    static constexpr int RecentHistoryLength = 2 * RecentRowMax;
     /** The arrangement the user edited: stored and saved together, so no half
      *  of it is ever written alone. */
     void setFavoriteArrangement(const FavoritesFolderLogic::Layout &arrangement);
