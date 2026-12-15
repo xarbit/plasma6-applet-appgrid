@@ -548,6 +548,18 @@ Item {
         }
     }
 
+    // Scrolling the category sections: the bar marks the section at the top
+    // and keeps its tab in view.
+    Connections {
+        target: categoryGridView
+        function onTopCategoryChanged() {
+            if (!panel.categorySections || !categoryGridView.visible)
+                return
+            current.followCategory(categoryGridView.topCategory)
+            categoryBar.scrollToSelected()
+        }
+    }
+
     // Pure UI-state reset (scroll, selection, category view). Close-only: running
     // it on open would visibly jump the grid as the popup appears.
     function _resetGridUiState() {
@@ -737,6 +749,9 @@ Item {
             // the scroll/reset of the sections grid happens once there.
             favoritesActive: current.favorites
             selectedCategory: current.category
+            // The sections are all of the apps already: their tabs follow
+            // the scrolling instead.
+            showAllTab: !panel.categorySections
             onFavoritesToggled: function(active) {
                 current.selectFavorites(active)
                 searchBar.field.forceActiveFocus()

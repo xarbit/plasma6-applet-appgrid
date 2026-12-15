@@ -179,6 +179,21 @@ TestCase {
     // The start category where the model has it, else All; every start and
     // every choice - the same one again too - says where to go (#222). The
     // view state holds the key, whatever the category's name (Z1-DS).
+    // The sections scrolled: the tab follows, and nothing jumps or filters.
+    function test_followingTheScrollingMovesNothing() {
+        var f = build()
+        var shown = []
+        f.state.categoryShown.connect(name => shown.push(name))
+        const calls = f.model.stateCalls
+        f.state.followCategory("Games")
+        compare(f.state.category, "Games")
+        compare(shown.length, 0, "no jump")
+        compare(f.model.stateCalls, calls, "no filter")
+        f.state.selectFavorites(true)
+        f.state.followCategory("Development")
+        compare(f.state.category, "", "the favourites keep no category")
+    }
+
     function test_resetStartsOnAKnownCategory() {
         var f = build()
         var shown = []

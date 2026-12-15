@@ -72,6 +72,13 @@ QtObject {
         categoryShown(key)
     }
 
+    // The category sections scrolled to @p key: the tab follows, and nothing
+    // moves or filters (a picked tab is selectCategory()).
+    function followCategory(key) {
+        if (!favorites)
+            category = key
+    }
+
     // The search the model filters with (deferred by the caller).
     function setSearchText(text) {
         searchText = text

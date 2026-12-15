@@ -47,7 +47,7 @@ PlasmaComponents.ToolButton {
     }
     checked: !root.bar.hover.wheelScrolling
              && !root.bar.favoritesActive
-             && root.bar.selectedCategory === modelData
+             && root.bar.currentTab === modelData
     onClicked: {
         root.bar.selectCategory(modelData)
         root.bar.scrollToSelected()

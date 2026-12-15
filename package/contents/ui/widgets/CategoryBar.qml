@@ -103,6 +103,10 @@ RowLayout {
     // highlight, Alt+arrow stepping and scroll-into-view behave identically
     // regardless of sort. (#201)
     property string selectedCategory: ""
+    // The All tab. The category sections have none: the list is all of
+    // them, and the tabs follow its scrolling - the top-most section's tab
+    // is the selected one, the first category's at the top.
+    property bool showAllTab: true
 
     property bool hideEmptyCategories: true
 
@@ -139,7 +143,7 @@ RowLayout {
 
     MnemonicResolver {
         id: mnemonicResolver
-        names: [categoryBar.allTab].concat(categoryBar.categoryList).concat([categoryBar.favoritesTab])
+        names: (categoryBar.showAllTab ? [categoryBar.allTab] : []).concat(categoryBar.categoryList).concat([categoryBar.favoritesTab])
         labelOf: categoryBar.tabLabel
     }
 
@@ -158,9 +162,9 @@ RowLayout {
     readonly property var orderedTabs: {
         var tabs = []
         if (favoritesFirst) tabs.push(favoritesTab)
-        // All is a real tab in every view now — including the By Category grid,
-        // where it scrolls back to the top / clears the filter (#201).
-        tabs.push(allTab)
+        // All, where there is one: not in the category sections.
+        if (showAllTab)
+            tabs.push(allTab)
         tabs = tabs.concat(categoryList)
         if (!favoritesFirst) tabs.push(favoritesTab)
         return tabs
@@ -170,7 +174,10 @@ RowLayout {
     readonly property string currentTab: {
         if (favoritesActive) return favoritesTab
         var sel = selectedCategory
-        return sel === "" ? allTab : sel
+        if (sel !== "")
+            return sel
+        // Without All, the top of the list is the first category's.
+        return showAllTab || categoryList.length === 0 ? allTab : categoryList[0]
     }
 
     // Route a tab id to its action — the single dispatch shared by
@@ -291,8 +298,7 @@ RowLayout {
     // -- "All" button --
     PlasmaComponents.ToolButton {
         id: allButton
-        // Shown in every view now, including By Category (#201).
-        visible: true
+        visible: categoryBar.showAllTab
         // Keep focus on the search field so Alt+arrow nav survives a click (#174).
         focusPolicy: Qt.NoFocus
         Kirigami.MnemonicData.enabled: false
@@ -313,7 +319,7 @@ RowLayout {
         }
         checked: !categoryBar.hover.wheelScrolling
                  && !categoryBar.favoritesActive
-                 && categoryBar.selectedCategory === ""
+                 && categoryBar.currentTab === categoryBar.allTab
         onClicked: {
             categoryBar.selectAll()
             tabStrip.scrollToStart()

@@ -185,7 +185,8 @@ public Q_SLOTS:
         // different sizes, for the sections' scrolling: as the panel has it.
         auto *rowsSource = new StubAppModel(engine);
         QVector<StubApp> apps;
-        const QList<int> sizes{3, 9, 1, 14, 5, 22, 2, 7, 30, 4, 11, 16};
+        // The last two short: their headers never reach the top.
+        const QList<int> sizes{3, 9, 1, 14, 5, 22, 2, 7, 30, 4, 2, 1};
         for (int category = 0; category < sizes.size(); ++category) {
             for (int i = 0; i < sizes.at(category); ++i) {
                 const QString id = QStringLiteral("c%1-%2.desktop").arg(category).arg(i);

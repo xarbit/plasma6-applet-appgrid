@@ -64,6 +64,37 @@ ListView {
     // A subfolder's menu, for the menu editor (@p path without its slash).
     signal folderContextRequested(string path)
 
+    // The category of the section at the top, which the category bar marks
+    // as the list scrolls: the first one at the top (the recents above it),
+    // the last one at the end - a short last section never reaches the top.
+    // A category a tab jumped to stays it while its header is in view, also
+    // at the end of the list.
+    readonly property string topCategory: {
+        void contentY
+        void count
+        void height
+        if (!rowsModel || count === 0)
+            return ""
+        if (_jumpKey !== "" && _headerInView(_jumpKey))
+            return _jumpKey
+        if (atYEnd && contentY > originY)
+            return _categoryOfRow(count - 1)
+        const row = indexAt(width / 2, contentY + 1)
+        return _categoryOfRow(row >= 0 ? row : 0)
+    }
+    // The category a tab jumped to, until its header leaves the view.
+    property string _jumpKey: ""
+    function _categoryOfRow(row) {
+        const item = itemAtIndex(row)
+        return item ? (item as Item).category : "" // qmllint disable missing-property
+    }
+    function _headerInView(key) {
+        const row = rowsModel ? rowsModel.rowForCategory(key) : -1
+        const item = row >= 0 ? itemAtIndex(row) : null
+        return !!item && item.y + item.height > contentY && item.y < contentY + height
+    }
+    onContentYChanged: if (_jumpKey !== "" && !_headerInView(_jumpKey)) _jumpKey = ""
+
     // The model groups only while the view is shown, and lays the rows out
     // for the column count.
     Binding {
@@ -114,6 +145,7 @@ ListView {
     // Reset to a clean, unselected, scrolled-to-top state. Used after
     // search/filter changes and before re-showing the panel.
     function resetView() {
+        _jumpKey = ""
         positionViewAtBeginning()
         selection.clear()
         appIndex = -1
@@ -288,6 +320,7 @@ ListView {
         var row = rowsModel.rowForCategory(key)
         if (row < 0) return
         positionViewAtIndex(row, ListView.Beginning)
+        _jumpKey = key
         appIndex = rowsModel.flatIndexOfCategory(key)
         recentIndex = -1
     }

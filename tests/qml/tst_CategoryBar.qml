@@ -197,6 +197,22 @@ TestCase {
         function categoryName(key) { return key }
     }
 
+    // Without the All tab (the category sections): no All to step to, and
+    // the top of the list - no category picked - marks the first category.
+    function test_withoutAllTheFirstCategoryIsTheTop() {
+        var bar = make()
+        bar.appsModel = emptyAwareStub
+        bar.showAllTab = false
+        compare(bar.orderedTabs.indexOf(bar.allTab), -1)
+        bar.selectedCategory = ""
+        compare(bar.currentTab, "Games")
+        bar.selectedCategory = "Office"
+        compare(bar.currentTab, "Office")
+        bar.showAllTab = true
+        bar.selectedCategory = ""
+        compare(bar.currentTab, bar.allTab)
+    }
+
     function test_hideEmptyCategoriesAppliesAtOnce() {
         var bar = make()
         bar.appsModel = emptyAwareStub

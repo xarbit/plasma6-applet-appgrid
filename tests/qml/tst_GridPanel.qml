@@ -475,6 +475,56 @@ TestCase {
         }
     }
 
+    // In the sections the tabs follow the scrolling: no All tab, the section
+    // at the top marked, the first at the top - and following moves nothing.
+    // A tab picked near the end stays marked, though its short section
+    // never reaches the top (owner's idea, 2026-12-15).
+    function test_theTabsFollowTheSections() {
+        testCase.withRows = true
+        configStub.categoryView = 1
+        configStub.showCategoryBar = true
+        const keys = []
+        for (let i = 0; i < 12; ++i)
+            keys.push("C" + i)
+        appsModelStub.categoryList = keys
+        var p = make()
+        try {
+            p.parent = testCase.parent
+            p.resetState()
+            const sections = findChild(p, "categoryGridView")
+            const bar = findChild(p, "categoryBar")
+            tryVerify(() => sections.visible && sections.count > 0)
+            waitForRendering(sections)
+            verify(!bar.showAllTab, "no All tab in the sections")
+            compare(bar.currentTab, "C0", "the top: the first category")
+
+            // Scrolled by hand to C5's header: C5 marked, the list stays.
+            sections.positionViewAtIndex(testCategoryRows.rowForCategory("C5"), ListView.Beginning)
+            const y = sections.contentY
+            tryCompare(bar, "currentTab", "C5")
+            wait(50)
+            compare(sections.contentY, y, "following moved nothing")
+
+            // Picked near the end, where its short section never reaches the
+            // top: stays the marked one, not the last.
+            bar.categorySelected("C10")
+            wait(150)
+            verify(sections.atYEnd, "at the end of the list")
+            verify(sections.indexAt(10, sections.contentY + 1) < testCategoryRows.rowForCategory("C10"), "C10 below the top")
+            compare(bar.currentTab, "C10")
+        } finally {
+            p.destroy()
+            appsModelStub.categoryList = []
+            configStub.showCategoryBar = false
+            configStub.categoryView = 0
+            testCase.withRows = false
+        }
+        // Flat: the All tab is back.
+        var flat = make()
+        verify(findChild(flat, "categoryBar").showAllTab)
+        flat.destroy()
+    }
+
     // QA 2026-12-14, QA6: the grid knows whether its last input was a key -
     // the folder navigation selects a cell only then. A key says keyboard,
     // a scroll (the touchpad's swipe back comes as one) says pointer.
