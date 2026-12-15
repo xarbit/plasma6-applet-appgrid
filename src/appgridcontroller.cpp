@@ -329,12 +329,11 @@ QVariantList AppGridController::categoriesFor(bool systemMode) const
         return m_otherModeCategories;
     }
     const MenuScanner::RawScan scan = MenuScanner::scan(systemMode);
-    const QHash<QString, QString> icons = AppModel::categoryIcons(systemMode, scan.folders);
-    const QHash<QString, QString> keys = AppModel::categoryKeys(systemMode, scan.folders);
+    const QHash<QString, AppModel::CategoryInfo> info = AppModel::categoryInfo(systemMode, scan.folders);
     const QStringList categories = AppModelAssembly::assemble(scan.occurrences, systemMode).categories;
     for (const QString &name : categories) {
-        const QString icon = icons.value(name);
-        out.append(entry(name, icon.isEmpty() ? QStringLiteral("applications-other-symbolic") : icon, keys.value(name)));
+        const AppModel::CategoryInfo category = info.value(name);
+        out.append(entry(name, category.icon.isEmpty() ? QStringLiteral("applications-other-symbolic") : category.icon, category.key));
     }
     m_otherModeCategories = out;
     m_otherModeCategoriesMode = int(systemMode);

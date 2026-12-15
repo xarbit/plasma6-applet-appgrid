@@ -134,7 +134,7 @@ void AppModel::loadApplications()
     MenuScanner::RawScan scan = MenuScanner::scan(systemMode);
     m_menuFolders = std::move(scan.folders);
     m_occurrences = std::move(scan.occurrences);
-    m_categoryKeys = categoryKeys(systemMode, m_menuFolders);
+    m_categoryInfo = categoryInfo(systemMode, m_menuFolders);
 
     auto assembled = AppModelAssembly::assemble(m_occurrences, systemMode);
     m_apps = std::move(assembled.apps);
@@ -154,37 +154,22 @@ void AppModel::loadApplications()
         }
     }
     m_loaded = true;
-
-    if (systemMode) {
-        // The category label is a top-level group's caption; its menu path
-        // comes straight from that folder (its icon too: categoryIcons()).
-        // Top-level folders are the ones one segment deep ("Education/", not
-        // "Education/Science/").
-        for (const auto &folder : std::as_const(m_menuFolders)) {
-            QString relPath = folder.relPath;
-            if (relPath.endsWith(QLatin1Char('/'))) {
-                relPath.chop(1);
-            }
-            if (relPath.contains(QLatin1Char('/'))) {
-                continue; // not top level
-            }
-            m_categoryMenuPaths[folder.name] = relPath;
-        }
-    }
-    m_categoryIcons = categoryIcons(systemMode, m_menuFolders);
 }
 
-QHash<QString, QString> AppModel::categoryKeys(bool systemMode, const QList<MenuTree::RawFolder> &folders)
+QHash<QString, AppModel::CategoryInfo> AppModel::categoryInfo(bool systemMode, const QList<MenuTree::RawFolder> &folders)
 {
-    QHash<QString, QString> keys;
+    QHash<QString, CategoryInfo> info;
     if (systemMode) {
+        // A category is a top-level group: its caption is the name, its
+        // folder ("Education", not "Education/Science") the key and the menu
+        // path, and its .directory icon the icon.
         for (const auto &folder : folders) {
             QString relPath = folder.relPath;
             if (relPath.endsWith(QLatin1Char('/'))) {
                 relPath.chop(1);
             }
             if (!relPath.isEmpty() && !relPath.contains(QLatin1Char('/'))) {
-                keys.insert(folder.name, relPath);
+                info.insert(folder.name, {relPath, folder.icon, relPath});
             }
         }
         // The menu-root apps' category (MenuScanner): keyed like the bucket -
@@ -192,20 +177,21 @@ QHash<QString, QString> AppModel::categoryKeys(bool systemMode, const QList<Menu
         // has "Sonstiges"): the folder keeps its key, and the root apps share
         // its tab (review 2026-12-14, A12-DS).
         const QString other = bucketLabel(QStringLiteral("Other"));
-        if (!keys.contains(other)) {
-            keys.insert(other, QStringLiteral("Other"));
+        if (!info.contains(other)) {
+            info.insert(other, {QStringLiteral("Other"), QString(), QString()});
         }
     } else {
+        // The bar shows translated bucket names: keyed by the same label.
         for (const QString &bucket : bucketNames()) {
-            keys.insert(bucketLabel(bucket), bucket);
+            info.insert(bucketLabel(bucket), {bucket, bucketIcon(bucket), QString()});
         }
     }
-    return keys;
+    return info;
 }
 
 QString AppModel::categoryKey(const QString &category) const
 {
-    return m_categoryKeys.value(category);
+    return m_categoryInfo.value(category).key;
 }
 
 QString AppModel::categoryForKey(const QString &key) const
@@ -213,33 +199,12 @@ QString AppModel::categoryForKey(const QString &key) const
     if (key.isEmpty()) {
         return {};
     }
-    for (auto it = m_categoryKeys.cbegin(); it != m_categoryKeys.cend(); ++it) {
-        if (it.value() == key && categories().contains(it.key())) {
+    for (auto it = m_categoryInfo.cbegin(); it != m_categoryInfo.cend(); ++it) {
+        if (it->key == key && categories().contains(it.key())) {
             return it.key();
         }
     }
     return {};
-}
-
-QHash<QString, QString> AppModel::categoryIcons(bool systemMode, const QList<MenuTree::RawFolder> &folders)
-{
-    QHash<QString, QString> icons;
-    if (systemMode) {
-        // Top-level folders are one segment deep ("Education/", not
-        // "Education/Science/").
-        for (const auto &folder : folders) {
-            if (folder.relPath.count(QLatin1Char('/')) <= 1) {
-                icons.insert(folder.name, folder.icon);
-            }
-        }
-    } else {
-        // Simple mode: the bar shows translated bucket names, so key the icon
-        // lookup by the same translated label.
-        for (const QString &bucket : bucketNames()) {
-            icons.insert(bucketLabel(bucket), bucketIcon(bucket));
-        }
-    }
-    return icons;
 }
 
 QStringList AppModel::categories() const
@@ -254,8 +219,7 @@ void AppModel::reload()
     beginResetModel();
     m_apps.clear();
     m_categories.clear();
-    m_categoryMenuPaths.clear();
-    m_categoryIcons.clear();
+    m_categoryInfo.clear();
     m_placed.clear();
     loadApplications();
     endResetModel();
@@ -311,14 +275,14 @@ QStringList AppModel::favoritesOutsideMenu() const
 
 QString AppModel::categoryMenuPath(const QString &category) const
 {
-    return m_categoryMenuPaths.value(category);
+    return m_categoryInfo.value(category).menuPath;
 }
 
 QString AppModel::categoryIcon(const QString &category) const
 {
     // A menu group may carry no .directory icon, so guard the empty value too
     // (QHash::value's default only covers an absent key).
-    const QString icon = m_categoryIcons.value(category);
+    const QString icon = m_categoryInfo.value(category).icon;
     return icon.isEmpty() ? QStringLiteral("applications-other-symbolic") : icon;
 }
 

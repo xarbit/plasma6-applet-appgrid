@@ -102,13 +102,20 @@ public:
     // Pure helpers — testable without constructing the model.
     [[nodiscard]] static QStringList mapCategories(const QStringList &categories);
 
-    /** Each category's icon: in system mode a top-level menu folder's
-     *  .directory icon from @p folders (keyed by its caption), else the
-     *  built-in buckets' (keyed by their translated label). Empty where a
-     *  folder carries none: categoryIcon() falls back. */
-    [[nodiscard]] static QHash<QString, QString> categoryIcons(bool systemMode, const QList<MenuTree::RawFolder> &folders);
-    /** Category name -> key (see categoryKey()), for either mode. */
-    [[nodiscard]] static QHash<QString, QString> categoryKeys(bool systemMode, const QList<MenuTree::RawFolder> &folders);
+    /** What a category is besides its name: the key the start-category
+     *  setting stores (not following the language), its icon (empty where a
+     *  menu folder carries none: categoryIcon() falls back) and, in system
+     *  mode, its top-level menu folder. */
+    struct CategoryInfo {
+        QString key;
+        QString icon;
+        QString menuPath;
+    };
+    /** Every category of either mode, by its name (the shown caption): in
+     *  system mode the top-level folders of @p folders and the menu-root
+     *  apps' "Other", else the built-in buckets. Built in one place (review
+     *  2026-12-14 second round, R3-A: three tables, three loops). */
+    [[nodiscard]] static QHash<QString, CategoryInfo> categoryInfo(bool systemMode, const QList<MenuTree::RawFolder> &folders);
 
     [[nodiscard]] bool useSystemCategories() const;
     void setUseSystemCategories(bool enabled);
@@ -132,12 +139,10 @@ private:
 
     QVector<AppEntry> m_apps;
     QStringList m_categories;
-    QHash<QString, QString> m_categoryMenuPaths;
-    QHash<QString, QString> m_categoryIcons;
-    // Category name -> key, built with each load: categoryForKey() runs on
-    // every launcher open and rebuilt it per call (review 2026-12-14 second
-    // round, A7-MI).
-    QHash<QString, QString> m_categoryKeys;
+    // Each category's key, icon and menu folder, built with each load:
+    // categoryForKey() runs on every launcher open and rebuilt the keys per
+    // call (review 2026-12-14 second round, A7-MI; one table, R3-A).
+    QHash<QString, CategoryInfo> m_categoryInfo;
     // Cached menu scan (see menuFolders()/occurrences()): the folder tree reads
     // these so the KServiceGroup walk runs once, not once per view.
     QList<MenuTree::RawFolder> m_menuFolders;

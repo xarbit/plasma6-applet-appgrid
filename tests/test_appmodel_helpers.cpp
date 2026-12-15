@@ -88,24 +88,30 @@ void TestAppModelHelpers::mapCategoriesIsSorted()
 // mode, the top-level menu folder in KDE's menu (review 2026-12-13, Z1-DS).
 void TestAppModelHelpers::categoryKeysAreStable()
 {
-    const QHash<QString, QString> simple = AppModel::categoryKeys(false, {});
+    const QHash<QString, AppModel::CategoryInfo> simple = AppModel::categoryInfo(false, {});
     QVERIFY(simple.size() > 5);
     for (auto it = simple.cbegin(); it != simple.cend(); ++it) {
-        QVERIFY(!it.value().isEmpty());
+        QVERIFY(!it->key.isEmpty());
+        QVERIFY(!it->icon.isEmpty()); // every bucket has its icon
+        QVERIFY(it->menuPath.isEmpty()); // and no menu folder
     }
-    QCOMPARE(simple.key(QStringLiteral("Games")).isEmpty(), false);
+    QCOMPARE(simple.value(bucketLabel(QStringLiteral("Games"))).key, QStringLiteral("Games"));
 
-    const QList<MenuTree::RawFolder> folders{{QStringLiteral("Games/"), QStringLiteral("Spiele"), QString()},
+    const QList<MenuTree::RawFolder> folders{{QStringLiteral("Games/"), QStringLiteral("Spiele"), QStringLiteral("games-icon")},
                                              {QStringLiteral("Games/Arcade/"), QStringLiteral("Arcade"), QString()}};
-    const QHash<QString, QString> system = AppModel::categoryKeys(true, folders);
-    QCOMPARE(system.value(QStringLiteral("Spiele")), QStringLiteral("Games"));
+    const QHash<QString, AppModel::CategoryInfo> system = AppModel::categoryInfo(true, folders);
+    // One record per top-level folder: key, icon and menu folder together
+    // (review 2026-12-14 second round, R3-A).
+    QCOMPARE(system.value(QStringLiteral("Spiele")).key, QStringLiteral("Games"));
+    QCOMPARE(system.value(QStringLiteral("Spiele")).icon, QStringLiteral("games-icon"));
+    QCOMPARE(system.value(QStringLiteral("Spiele")).menuPath, QStringLiteral("Games"));
     QVERIFY(!system.contains(QStringLiteral("Arcade"))); // not top level
     // The menu-root apps' category, translated, keyed like the bucket (A10-DS).
-    QCOMPARE(system.value(bucketLabel(QStringLiteral("Other"))), QStringLiteral("Other"));
+    QCOMPARE(system.value(bucketLabel(QStringLiteral("Other"))).key, QStringLiteral("Other"));
     // A real folder with that caption keeps its own key (review 2026-12-14,
     // A12-DS).
     const QList<MenuTree::RawFolder> withOther{{QStringLiteral("Misc/"), bucketLabel(QStringLiteral("Other")), QString()}};
-    QCOMPARE(AppModel::categoryKeys(true, withOther).value(bucketLabel(QStringLiteral("Other"))), QStringLiteral("Misc"));
+    QCOMPARE(AppModel::categoryInfo(true, withOther).value(bucketLabel(QStringLiteral("Other"))).key, QStringLiteral("Misc"));
 }
 
 QTEST_MAIN(TestAppModelHelpers)
