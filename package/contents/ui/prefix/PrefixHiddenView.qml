@@ -176,9 +176,12 @@ ColumnLayout {
                     }
 
                     PlasmaComponents.ToolButton {
+                        objectName: "unhideButton"
                         icon.name: "view-visible"
                         PlasmaComponents.ToolTip.text: i18nd("dev.xarbit.appgrid", "Unhide")
-                        Accessible.name: PlasmaComponents.ToolTip.text
+                        // Which app: every row's button said only "Unhide"
+                        // (review 2026-12-14 second round, F14-DS).
+                        Accessible.name: i18ndc("dev.xarbit.appgrid", "@action:button %1 is an app's name", "Unhide %1", hiddenDelegate.name)
                         PlasmaComponents.ToolTip.visible: hovered
                         PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
                         onClicked: hiddenApps.unhide(hiddenDelegate.storageId)

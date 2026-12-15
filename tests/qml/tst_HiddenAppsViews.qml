@@ -24,6 +24,22 @@ TestCase {
         return view
     }
 
+    // Through the visual tree: a delegate's content item is not its child.
+    function findVisual(item, name) {
+        if (!item)
+            return null
+        if (item.objectName === name)
+            return item
+        // children is a list property, not an array: copy it.
+        const kids = Array.from(item.children || []).concat(item.contentItem ? [item.contentItem] : [])
+        for (let i = 0; i < kids.length; ++i) {
+            const hit = findVisual(kids[i], name)
+            if (hit)
+                return hit
+        }
+        return null
+    }
+
     function test_prefixView() {
         load("../../package/contents/ui/prefix/PrefixHiddenView.qml")
     }
@@ -81,6 +97,11 @@ TestCase {
         verify(list)
         if (list.count === 0)
             skip("the two apps are not installed here")
+        // Each unhide button says which app (review 2026-12-14 second
+        // round, F14-DS).
+        tryVerify(() => list.itemAtIndex(0) !== null)
+        const first = list.itemAtIndex(0)
+        compare(findVisual(first, "unhideButton").Accessible.name, "Unhide " + first.name)
         view.focusList()
         verify(list.activeFocus)
         compare(list.currentIndex, 0)

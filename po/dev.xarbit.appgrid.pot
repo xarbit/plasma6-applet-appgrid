@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-14 17:14+0100\n"
+"POT-Creation-Date: 2026-12-15 08:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -242,10 +242,10 @@ msgid "All applications"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:189
-#: package/contents/ui/views/AppGridView.qml:30
+#: package/contents/ui/views/AppGridView.qml:29
 #: package/contents/ui/widgets/CategoryBar.qml:129
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
-#: package/contents/ui/widgets/RecentAppsHeader.qml:233
+#: package/contents/ui/widgets/RecentAppsHeader.qml:237
 msgid "Favorites"
 msgstr ""
 
@@ -326,58 +326,58 @@ msgid ""
 "popup opens at its panel."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:372
+#: package/contents/ui/config/ConfigGeneralContent.qml:373
 msgid "Terminal shell:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:377
+#: package/contents/ui/config/ConfigGeneralContent.qml:384
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:404
+#: package/contents/ui/config/ConfigGeneralContent.qml:402
 msgid "Updates:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:405
+#: package/contents/ui/config/ConfigGeneralContent.qml:403
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:408
+#: package/contents/ui/config/ConfigGeneralContent.qml:406
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:77
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:81
 msgid ""
 "Bar actions appear directly in the launcher header; Menu actions go behind a "
 "single ⋮ button (hidden when empty); Off hides the action."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:84
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:88
 msgid "Custom actions"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:93
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:97
 msgid ""
 "Run your own command from the header — for example to restart the shell. "
 "Enable \"In terminal\" for commands that need a terminal window; it uses the "
 "launcher's configured shell."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:105
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:109
 msgid "Show labels on header buttons"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:113
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:117
 msgid "Hide label on the menu button"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:125
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:129
 msgid "Menu button icon:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:137
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:141
 msgid "Reset to default"
 msgstr ""
 
@@ -409,9 +409,15 @@ msgstr ""
 msgid "No matches"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:170
-#: package/contents/ui/prefix/PrefixHiddenView.qml:180
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:171
+#: package/contents/ui/prefix/PrefixHiddenView.qml:181
 msgid "Unhide"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:174
+#: package/contents/ui/prefix/PrefixHiddenView.qml:184
+msgctxt "@action:button %1 is an app's name"
+msgid "Unhide %1"
 msgstr ""
 
 #: package/contents/ui/config/ConfigOpenSettings.qml:28
@@ -539,19 +545,24 @@ msgstr ""
 msgid "Remove action"
 msgstr ""
 
-#: package/contents/ui/config/CustomHeaderActionsEditor.qml:150
+#: package/contents/ui/config/CustomHeaderActionsEditor.qml:138
+msgctxt "@action:button %1 is a header action's name"
+msgid "Remove %1"
+msgstr ""
+
+#: package/contents/ui/config/CustomHeaderActionsEditor.qml:152
 msgid "Command, e.g. systemctl --user restart plasma-plasmashell"
 msgstr ""
 
-#: package/contents/ui/config/CustomHeaderActionsEditor.qml:151
+#: package/contents/ui/config/CustomHeaderActionsEditor.qml:153
 msgid "Command"
 msgstr ""
 
-#: package/contents/ui/config/CustomHeaderActionsEditor.qml:155
+#: package/contents/ui/config/CustomHeaderActionsEditor.qml:157
 msgid "In terminal"
 msgstr ""
 
-#: package/contents/ui/config/CustomHeaderActionsEditor.qml:174
+#: package/contents/ui/config/CustomHeaderActionsEditor.qml:177
 msgid "Add custom action"
 msgstr ""
 
@@ -603,11 +614,11 @@ msgstr ""
 msgid "Not available on this system, so the launcher hides it automatically."
 msgstr ""
 
-#: package/contents/ui/config/HeaderActionsConfig.qml:129
+#: package/contents/ui/config/HeaderActionsConfig.qml:130
 msgid "Move up"
 msgstr ""
 
-#: package/contents/ui/config/HeaderActionsConfig.qml:139
+#: package/contents/ui/config/HeaderActionsConfig.qml:140
 msgid "Move down"
 msgstr ""
 
@@ -615,24 +626,24 @@ msgstr ""
 msgid "Choose icon (%1)"
 msgstr ""
 
-#: package/contents/ui/config/IconPickerButton.qml:48
+#: package/contents/ui/config/IconPickerButton.qml:57
 msgctxt "@action:button"
 msgid "Choose icon"
 msgstr ""
 
-#: package/contents/ui/config/IconPickerButton.qml:53
+#: package/contents/ui/config/IconPickerButton.qml:62
 msgctxt ""
 "@info:tooltip %1 is the icon-theme name or, if an image was dropped in, the "
 "file path of the configured launcher icon"
 msgid "Icon name is \"%1\""
 msgstr ""
 
-#: package/contents/ui/config/IconPickerButton.qml:109
+#: package/contents/ui/config/IconPickerButton.qml:115
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose…"
 msgstr ""
 
-#: package/contents/ui/config/IconPickerButton.qml:114
+#: package/contents/ui/config/IconPickerButton.qml:120
 msgctxt "@item:inmenu Reset icon to default"
 msgid "Clear Icon"
 msgstr ""
@@ -641,16 +652,23 @@ msgstr ""
 msgid "Type here to add a text label"
 msgstr ""
 
-#: package/contents/ui/config/PlacementSelector.qml:28
+#: package/contents/ui/config/PlacementSelector.qml:32
 msgid "Bar"
 msgstr ""
 
-#: package/contents/ui/config/PlacementSelector.qml:29
+#: package/contents/ui/config/PlacementSelector.qml:33
 msgid "Menu"
 msgstr ""
 
-#: package/contents/ui/config/PlacementSelector.qml:30
+#: package/contents/ui/config/PlacementSelector.qml:34
 msgid "Off"
+msgstr ""
+
+#: package/contents/ui/config/PlacementSelector.qml:47
+msgctxt ""
+"@action:button %1 is a header action's name, %2 where it is placed (Bar, "
+"Menu or Off)"
+msgid "%1: %2"
 msgstr ""
 
 #: package/contents/ui/js/installsource.js:29
@@ -690,14 +708,14 @@ msgid "Show in Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
-#: package/contents/ui/js/menuentries.js:200
-#: package/contents/ui/views/SearchResultsList.qml:487
+#: package/contents/ui/js/menuentries.js:203
+#: package/contents/ui/views/SearchResultsList.qml:572
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:101
-#: package/contents/ui/js/menuentries.js:200
-#: package/contents/ui/views/SearchResultsList.qml:488
+#: package/contents/ui/js/menuentries.js:203
+#: package/contents/ui/views/SearchResultsList.qml:573
 msgid "Add to Favorites"
 msgstr ""
 
@@ -706,7 +724,7 @@ msgid "Remove from Folder"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:106
-#: package/contents/ui/js/menuentries.js:157
+#: package/contents/ui/js/menuentries.js:160
 msgid "Remove from Selection"
 msgstr ""
 
@@ -722,105 +740,105 @@ msgstr ""
 msgid "Add to Desktop"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:114
+#: package/contents/ui/js/menuentries.js:117
 msgid "Edit Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:116
+#: package/contents/ui/js/menuentries.js:119
 msgid "Manage in Discover…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:122
+#: package/contents/ui/js/menuentries.js:125
 msgid "Unhide Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:122
+#: package/contents/ui/js/menuentries.js:125
 msgid "Hide Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:136
+#: package/contents/ui/js/menuentries.js:139
 msgid "Add %1 to Favorites"
 msgid_plural "Add %1 to Favorites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:139
+#: package/contents/ui/js/menuentries.js:142
 msgid "Remove %1 from Favorites"
 msgid_plural "Remove %1 from Favorites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:146
+#: package/contents/ui/js/menuentries.js:149
 msgid "Pin %1 to Task Manager"
 msgid_plural "Pin %1 to Task Manager"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:148
+#: package/contents/ui/js/menuentries.js:151
 msgid "Add %1 to Desktop"
 msgid_plural "Add %1 to Desktop"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:149
+#: package/contents/ui/js/menuentries.js:152
 msgid "Launch %1 application"
 msgid_plural "Launch %1 applications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:154
+#: package/contents/ui/js/menuentries.js:157
 msgid "Copy %1 path"
 msgid_plural "Copy %1 paths"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:155
+#: package/contents/ui/js/menuentries.js:158
 msgid "Hide %1 application"
 msgid_plural "Hide %1 applications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:165
-#: package/contents/ui/js/menuentries.js:182
+#: package/contents/ui/js/menuentries.js:168
+#: package/contents/ui/js/menuentries.js:185
 msgid "Open Folder"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:166
-#: package/contents/ui/js/menuentries.js:181
+#: package/contents/ui/js/menuentries.js:169
+#: package/contents/ui/js/menuentries.js:184
 msgid "Launch All"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:167
+#: package/contents/ui/js/menuentries.js:170
 msgid "Rename Folder…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:169
+#: package/contents/ui/js/menuentries.js:172
 msgid "Show in all activities"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:171
+#: package/contents/ui/js/menuentries.js:174
 msgid "Ungroup Folder"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:181
+#: package/contents/ui/js/menuentries.js:184
 msgid "Launch %1 App"
 msgid_plural "Launch %1 Apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:184
+#: package/contents/ui/js/menuentries.js:187
 msgid "Edit in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:190
+#: package/contents/ui/js/menuentries.js:193
 msgid "Create Folder…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:213
+#: package/contents/ui/js/menuentries.js:216
 msgid "Edit \"%1\" in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:214
+#: package/contents/ui/js/menuentries.js:217
 msgid "Open Menu Editor…"
 msgstr ""
 
@@ -904,7 +922,7 @@ msgstr ""
 msgid "Right-click any app in the grid to hide it"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHiddenView.qml:195
+#: package/contents/ui/prefix/PrefixHiddenView.qml:198
 msgid "%1 hidden application"
 msgid_plural "%1 hidden applications"
 msgstr[0] ""
@@ -972,12 +990,12 @@ msgstr ""
 msgid "Include this info when reporting issues on GitHub"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:31
-#: package/contents/ui/views/SearchResultsList.qml:230
+#: package/contents/ui/views/AppGridView.qml:30
+#: package/contents/ui/views/SearchResultsList.qml:315
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:527
+#: package/contents/ui/views/AppGridView.qml:538
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
@@ -989,35 +1007,35 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:236
+#: package/contents/ui/views/SearchResultsList.qml:321
 msgid "Plasma Plugins (%1)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:237
+#: package/contents/ui/views/SearchResultsList.qml:322
 msgid "Plasma Plugins"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:287
+#: package/contents/ui/views/SearchResultsList.qml:372
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:304
+#: package/contents/ui/views/SearchResultsList.qml:389
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:329
+#: package/contents/ui/views/SearchResultsList.qml:414
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:332
+#: package/contents/ui/views/SearchResultsList.qml:417
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:511
+#: package/contents/ui/views/SearchResultsList.qml:596
 msgid "More options"
 msgstr ""
 
@@ -1026,28 +1044,28 @@ msgid ""
 "The Answer to the Ultimate Question of Life, the Universe, and Everything"
 msgstr ""
 
-#: package/contents/ui/widgets/AppContextMenu.qml:235
-#: package/contents/ui/widgets/AppContextMenu.qml:251
-#: package/contents/ui/widgets/FavoritesReorderArea.qml:310
+#: package/contents/ui/widgets/AppContextMenu.qml:238
+#: package/contents/ui/widgets/AppContextMenu.qml:254
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:328
 msgid "New Folder"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:70
+#: package/contents/ui/widgets/AppIconDelegate.qml:69
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new, selected"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:71
+#: package/contents/ui/widgets/AppIconDelegate.qml:70
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:72
+#: package/contents/ui/widgets/AppIconDelegate.qml:71
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, selected"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:128
+#: package/contents/ui/widgets/AppIconDelegate.qml:127
 msgid "Source: %1"
 msgstr ""
 
@@ -1060,11 +1078,11 @@ msgctxt "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut"
 msgid "%1 (Alt+%2)"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryTabStrip.qml:237
+#: package/contents/ui/widgets/CategoryTabStrip.qml:257
 msgid "Scroll categories left"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryTabStrip.qml:246
+#: package/contents/ui/widgets/CategoryTabStrip.qml:266
 msgid "Scroll categories right"
 msgstr ""
 
@@ -1137,18 +1155,19 @@ msgid "New"
 msgstr ""
 
 #: package/contents/ui/widgets/RecentAppsHeader.qml:85
+#: package/contents/ui/widgets/RecentAppsHeader.qml:114
 msgid "Recently Used"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:202
+#: package/contents/ui/widgets/RecentAppsHeader.qml:206
 msgid "Scroll recently used left"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:216
+#: package/contents/ui/widgets/RecentAppsHeader.qml:220
 msgid "Scroll recently used right"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:234
+#: package/contents/ui/widgets/RecentAppsHeader.qml:238
 msgid "All Apps"
 msgstr ""
 
@@ -1229,43 +1248,43 @@ msgctxt "@title:group"
 msgid "About"
 msgstr ""
 
-#: src/categorymapping.cpp:187
+#: src/categorymapping.cpp:190
 msgid "Utilities"
 msgstr ""
 
-#: src/categorymapping.cpp:188
+#: src/categorymapping.cpp:191
 msgid "Development"
 msgstr ""
 
-#: src/categorymapping.cpp:189
+#: src/categorymapping.cpp:192
 msgid "Graphics"
 msgstr ""
 
-#: src/categorymapping.cpp:190
+#: src/categorymapping.cpp:193
 msgid "Internet"
 msgstr ""
 
-#: src/categorymapping.cpp:191
+#: src/categorymapping.cpp:194
 msgid "Multimedia"
 msgstr ""
 
-#: src/categorymapping.cpp:192
+#: src/categorymapping.cpp:195
 msgid "Office"
 msgstr ""
 
-#: src/categorymapping.cpp:193
+#: src/categorymapping.cpp:196
 msgid "Games"
 msgstr ""
 
-#: src/categorymapping.cpp:194
+#: src/categorymapping.cpp:197
 msgid "Education"
 msgstr ""
 
-#: src/categorymapping.cpp:195
+#: src/categorymapping.cpp:198
 msgid "System"
 msgstr ""
 
-#: src/categorymapping.cpp:196
+#: src/categorymapping.cpp:199
 msgid "Other"
 msgstr ""
 

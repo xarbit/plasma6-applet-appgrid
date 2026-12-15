@@ -117,6 +117,7 @@ ColumnLayout {
 
             PlacementSelector {
                 current: actionRow.shownPlacement
+                subject: root.labels[actionRow.actionId] || actionRow.actionId
                 enabled: actionRow.available
                 onPlacementChosen: placement => root._setPlacement(actionRow.index, placement)
             }

@@ -134,7 +134,9 @@ ColumnLayout {
                             display: QQC2.AbstractButton.IconOnly
                             onClicked: root._remove(actionRow.index)
                             QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Remove action")
-                            Accessible.name: QQC2.ToolTip.text
+                            Accessible.name: actionRow.label.length > 0
+                                ? i18ndc("dev.xarbit.appgrid", "@action:button %1 is a header action's name", "Remove %1", actionRow.label)
+                                : QQC2.ToolTip.text
                             QQC2.ToolTip.visible: hovered
                             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         }
@@ -158,6 +160,7 @@ ColumnLayout {
                         }
                         PlacementSelector {
                             current: actionRow.placement
+                            subject: actionRow.label || actionRow.command
                             onPlacementChosen: placement => root._set(actionRow.index, "placement", placement)
                         }
                     }

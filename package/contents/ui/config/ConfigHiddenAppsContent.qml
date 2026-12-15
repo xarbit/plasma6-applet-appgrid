@@ -166,9 +166,12 @@ ColumnLayout {
                         }
                     }
                     QQC2.ToolButton {
+                        objectName: "unhideButton"
                         icon.name: "view-visible"
                         QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Unhide")
-                        Accessible.name: QQC2.ToolTip.text
+                        // Which app: every row's button said only "Unhide"
+                        // (review 2026-12-14 second round, F14-DS).
+                        Accessible.name: i18ndc("dev.xarbit.appgrid", "@action:button %1 is an app's name", "Unhide %1", hiddenDelegate.name)
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         onClicked: root.unhide([hiddenDelegate.storageId])

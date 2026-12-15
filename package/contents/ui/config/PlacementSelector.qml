@@ -19,6 +19,10 @@ RowLayout {
 
     // The currently-selected placement ("bar" | "menu" | "off").
     property string current
+    // What is placed (the action's name), for assistive tech: each button
+    // said only "Bar", "Menu" or "Off", for every row (review 2026-12-14
+    // second round, F14-DS).
+    property string subject
     signal placementChosen(string placement)
 
     spacing: 0
@@ -39,6 +43,9 @@ RowLayout {
             highlighted: root.current === modelData
             // One of three, shown only by look: say so to assistive tech.
             Accessible.role: Accessible.RadioButton
+            Accessible.name: root.subject.length > 0
+                ? i18ndc("dev.xarbit.appgrid", "@action:button %1 is a header action's name, %2 where it is placed (Bar, Menu or Off)", "%1: %2", root.subject, text)
+                : text
             Accessible.checkable: true
             Accessible.checked: root.current === modelData
             onClicked: root.placementChosen(modelData)
