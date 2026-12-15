@@ -25,9 +25,14 @@ PlasmaComponents.ItemDelegate {
     // F25-GLM).
     property var systemActions: null
 
+    // The quote, as shown: intentionally left untranslated (not localizable
+    // copy, review 2026-12-14, F25-MI).
+    readonly property string quote: "The Answer to the Ultimate Question of Life, the Universe, and Everything"
+
     // A clickable row: named for a screen reader, its text being custom
-    // content (review 2026-12-13, F29-GLM).
-    Accessible.name: i18nd("dev.xarbit.appgrid", "The Answer to the Ultimate Question of Life, the Universe, and Everything")
+    // content (review 2026-12-13, F29-GLM) - what the screen shows, not a
+    // translation of it (review 2026-12-14 second round, F25-DS).
+    Accessible.name: "42, " + root.quote
 
     Layout.fillWidth: true
     leftPadding: Kirigami.Units.largeSpacing
@@ -60,8 +65,7 @@ PlasmaComponents.ItemDelegate {
             }
             PlasmaComponents.Label {
                 Layout.fillWidth: true
-                // Intentionally left untranslated (not localizable copy).
-                text: "The Answer to the Ultimate Question of Life, the Universe, and Everything"
+                text: root.quote
                 font: Kirigami.Theme.smallFont
                 opacity: 0.7
                 elide: Text.ElideRight
