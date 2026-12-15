@@ -80,6 +80,10 @@ Item {
         sourceComponent: MultiEffect {
             source: icon
             shadowEnabled: true
+            // Black, faint: KDE has no shadow colour role, and its own shadows
+            // are black at low opacity (KCMUtils' GridDelegate, Plasma's
+            // containment handles, KNewStuff) - review 2026-12-14 second
+            // round, F29-DS, no change needed.
             shadowColor: "#000000"
             shadowBlur: 0.45
             shadowVerticalOffset: 2
