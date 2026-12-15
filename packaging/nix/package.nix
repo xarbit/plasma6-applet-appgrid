@@ -82,7 +82,11 @@ stdenv.mkDerivation (finalAttrs: {
       which can also be bound to a global shortcut.
     '';
     homepage = "https://appgrid.xarbit.dev";
-    license = licenses.gpl2Plus;
+    # The code GPL-2.0+, the icons CC0 (REUSE.toml).
+    license = with licenses; [
+      gpl2Plus
+      cc0
+    ];
     platforms = platforms.linux;
     mainProgram = "appgrid";
   };
