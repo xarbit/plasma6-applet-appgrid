@@ -610,6 +610,40 @@ TestCase {
         dropFavorites(s)
     }
 
+    // A finger has no right button: a long press on empty space opens the
+    // same folder menu, a long press on a tile does not (QA 2026-12-15,
+    // QA15).
+    function longPress(target, x, y) {
+        const seq = touchEvent(target)
+        seq.press(0, target, x, y).commit()
+        wait(Qt.styleHints.mousePressAndHoldInterval + 200)
+        seq.release(0, target, x, y).commit()
+    }
+    function test_aLongPressOnEmptySpaceOpensTheFolderMenu() {
+        var s = makeFavorites()
+        tryVerify(() => s.grid.itemAtIndex(1) !== null)
+        emptyAreaSpy.target = s.grid
+        emptyAreaSpy.clear()
+        var cell = s.grid.itemAtIndex(1)
+        var gap = cell.mapToItem(s.grid, cell.width - 1, cell.height / 2)
+        longPress(s.grid, gap.x, gap.y)
+        compare(emptyAreaSpy.count, 1, "the gap between tiles is empty space")
+        longPress(s.grid, s.grid.width / 2, s.grid.height - 5)
+        compare(emptyAreaSpy.count, 2, "past the last cell")
+        // A plain tap on empty space opens nothing.
+        const seq = touchEvent(s.grid)
+        seq.press(0, s.grid, s.grid.width / 2, s.grid.height - 5).commit()
+        seq.release(0, s.grid, s.grid.width / 2, s.grid.height - 5).commit()
+        wait(50)
+        compare(emptyAreaSpy.count, 2, "a tap is no menu")
+        // A long press on a tile is the tile's (it picks it up), not this.
+        const tile = cell.mapToItem(s.grid, cell.width / 2, cell.height / 2)
+        longPress(s.grid, tile.x, tile.y)
+        compare(emptyAreaSpy.count, 2, "a tile is no empty space")
+        keyClick(Qt.Key_Escape)
+        dropFavorites(s)
+    }
+
     // QA 2026-12-14, QA8: in an open folder a sideways touchpad scroll swipes
     // back out wherever the pointer is - here over the drill bar, outside
     // the grid.

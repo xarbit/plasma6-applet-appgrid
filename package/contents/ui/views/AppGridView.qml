@@ -68,23 +68,28 @@ GridView {
     TapHandler {
         acceptedButtons: Qt.RightButton
         // A finger has no buttons: without this a tap on the empty area was
-        // a right click.
+        // a right click. A finger long-presses instead (below).
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
-        onTapped: eventPoint => {
-            // Create-folder on empty space: favourites-editable, and only at the
-            // top level — no nesting inside an open folder (#18).
-            if (!gridView._groupedGrid || !gridView.groupEditable
-                    || gridView.groupedModel.canGoBack)
-                return
-            // The recents row above has its own tiles and is not the grid.
-            const header = gridView.headerItem
-            if (header && header.visible) {
-                const h = header.mapFromItem(null, eventPoint.scenePosition.x, eventPoint.scenePosition.y)
-                if (header.contains(h))
-                    return
-            }
-            gridView.emptyAreaContextMenuRequested()
-        }
+        onTapped: eventPoint => gridView._emptyAreaMenuAt(eventPoint.scenePosition)
+    }
+    // The same menu on a touchscreen: a long press, as a tile's own menu
+    // (QA 2026-12-15, QA15).
+    TapHandler {
+        id: emptyAreaLongPress
+        acceptedDevices: PointerDevice.TouchScreen
+        onLongPressed: gridView._emptyAreaMenuAt(emptyAreaLongPress.point.scenePosition)
+    }
+    // The create-folder menu, for empty space at @p scenePosition:
+    // favourites-editable, and only at the top level - no nesting inside an
+    // open folder (#18) - and not over the recents row above, which has its
+    // own tiles and is not the grid.
+    function _emptyAreaMenuAt(scenePosition) {
+        if (!_groupedGrid || !groupEditable || groupedModel.canGoBack)
+            return
+        const header = headerItem
+        if (header && header.visible && header.contains(header.mapFromItem(null, scenePosition.x, scenePosition.y)))
+            return
+        emptyAreaContextMenuRequested()
     }
 
     // The "Shuffle" hover animation's visual icon swaps; the pane sets the
