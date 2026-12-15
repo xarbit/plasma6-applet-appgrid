@@ -73,6 +73,36 @@
                 <p>The launcher now runs as its own window, opened from the panel button. Favorites support jump-list actions and files. See CHANGELOG.md for the full list of changes.</p>
             </description>
         </release>
+        <release version="1.9.8" date="2026-12-13" type="stable">
+            <description>
+                <p>See CHANGELOG.md for the full list of changes.</p>
+            </description>
+        </release>
+        <release version="1.9.7" date="2026-12-12" type="stable">
+            <description>
+                <p>See CHANGELOG.md for the full list of changes.</p>
+            </description>
+        </release>
+        <release version="1.9.6" date="2026-10-18" type="stable">
+            <description>
+                <p>See CHANGELOG.md for the full list of changes.</p>
+            </description>
+        </release>
+        <release version="1.9.5" date="2026-10-17" type="stable">
+            <description>
+                <p>See CHANGELOG.md for the full list of changes.</p>
+            </description>
+        </release>
+        <release version="1.9.4" date="2026-10-17" type="stable">
+            <description>
+                <p>See CHANGELOG.md for the full list of changes.</p>
+            </description>
+        </release>
+        <release version="1.9.3" date="2026-06-28" type="stable">
+            <description>
+                <p>See CHANGELOG.md for the full list of changes.</p>
+            </description>
+        </release>
         <release version="1.9.2" date="2026-06-20" type="stable">
             <description>
                 <p>See CHANGELOG.md for the full list of changes.</p>

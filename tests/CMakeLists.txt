@@ -228,6 +228,9 @@ if(PYTHON3_EXECUTABLE)
     # No text dimmed below the contrast floor (review 2026-12-14 second
     # round, F15-DS).
     add_test(NAME text_contrast_check COMMAND ${PYTHON3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check_text_contrast.py ${CMAKE_SOURCE_DIR})
+    # Discover's release history: the metainfo lists the newest release
+    # (review 2026-12-14 second round, G13-DS).
+    add_test(NAME release_list_check COMMAND ${PYTHON3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check_release_list.py ${CMAKE_SOURCE_DIR})
 endif()
 
 # Both applets load into one plasmashell: neither may register a QML module
