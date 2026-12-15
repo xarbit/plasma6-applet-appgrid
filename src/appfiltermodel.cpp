@@ -449,12 +449,9 @@ bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right)
 
 QStringList AppFilterModel::nonEmptyCategories() const
 {
-    QStringList present = CategoryQueries::nonEmptyCategories(sourceModel(), [this](const QString &sid) {
+    return CategoryQueries::nonEmptyCategories(sourceModel(), categories(), [this](const QString &sid) {
         return book().isHidden(sid);
     });
-    // The model's order: the menu's.
-    CategoryQueries::orderLike(present, categories());
-    return present;
 }
 
 QStringList AppFilterModel::categories() const

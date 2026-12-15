@@ -16,11 +16,10 @@ class TestCategoryQueries : public QObject
     Q_OBJECT
 private Q_SLOTS:
     void appDataMapExposesSharedFields();
-    void groupByCategorySectionsSortedWithProxyIndex();
+    void groupByCategorySectionsWithProxyIndex();
     void groupByCategoryNullModelIsEmpty();
     void nonEmptyCategoriesSkipHiddenApps();
-    void displayOrderFollowsTheLocale();
-    void orderLikeFollowsTheModelOrder();
+    void theMenusOrderHolds();
     void nonEmptyCategoriesSkipAppsOutsideTheMenu();
 };
 
@@ -50,7 +49,7 @@ void TestCategoryQueries::appDataMapExposesSharedFields()
     QCOMPARE(map.value(QStringLiteral("genericName")).toString(), QStringLiteral("Editor"));
 }
 
-void TestCategoryQueries::groupByCategorySectionsSortedWithProxyIndex()
+void TestCategoryQueries::groupByCategorySectionsWithProxyIndex()
 {
     StubAppModel model;
     model.setApps({
@@ -61,7 +60,7 @@ void TestCategoryQueries::groupByCategorySectionsSortedWithProxyIndex()
 
     const QVariantList sections = CategoryQueries::groupByCategory(&model);
     QCOMPARE(sections.size(), 2);
-    // Sections come alphabetically: Development before Network.
+    // With no category list, as first met: Development before Network.
     QCOMPARE(sections.at(0).toMap().value(QStringLiteral("category")).toString(), QStringLiteral("Development"));
     QCOMPARE(sections.at(1).toMap().value(QStringLiteral("category")).toString(), QStringLiteral("Network"));
 
@@ -82,12 +81,12 @@ void TestCategoryQueries::nonEmptyCategoriesSkipHiddenApps()
         {QStringLiteral("A"), {}, {}, {QStringLiteral("X"), QStringLiteral("Y")}, {}, QStringLiteral("a"), {}, {}, {}},
         {QStringLiteral("B"), {}, {}, {QStringLiteral("Z")}, {}, QStringLiteral("b"), {}, {}, {}},
     });
-    QStringList categories = CategoryQueries::nonEmptyCategories(&model, [](const QString &sid) {
+    QStringList categories = CategoryQueries::nonEmptyCategories(&model, {}, [](const QString &sid) {
         return sid == QLatin1String("b");
     });
     categories.sort();
     QCOMPARE(categories, QStringList({QStringLiteral("X"), QStringLiteral("Y")}));
-    QVERIFY(CategoryQueries::nonEmptyCategories(nullptr, [](const QString &) {
+    QVERIFY(CategoryQueries::nonEmptyCategories(nullptr, {}, [](const QString &) {
                 return false;
             }).isEmpty());
 }
@@ -101,7 +100,7 @@ void TestCategoryQueries::nonEmptyCategoriesSkipAppsOutsideTheMenu()
         {QStringLiteral("Kate"), {}, {}, {QStringLiteral("Dev")}, {}, QStringLiteral("kate"), {}, {}, {}},
         {QStringLiteral("Web App"), {}, {}, {QStringLiteral("Other")}, {}, QStringLiteral("webapp"), {}, {}, {}, true},
     });
-    const QStringList categories = CategoryQueries::nonEmptyCategories(&model, [](const QString &) {
+    const QStringList categories = CategoryQueries::nonEmptyCategories(&model, {}, [](const QString &) {
         return false;
     });
     QCOMPARE(categories, QStringList({QStringLiteral("Dev")}));
@@ -112,23 +111,25 @@ void TestCategoryQueries::groupByCategoryNullModelIsEmpty()
     QVERIFY(CategoryQueries::groupByCategory(nullptr).isEmpty());
 }
 
-// Locale-aware and case-insensitive, unlike the code-unit sort the bar
-// used to apply in JavaScript ("Z" < "a" < "Ä").
-void TestCategoryQueries::displayOrderFollowsTheLocale()
+// The categories come in the menu's order (the model's list), only those
+// with an app; with no list, as first met - never re-sorted.
+void TestCategoryQueries::theMenusOrderHolds()
 {
-    QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
-    QStringList categories{QStringLiteral("Zubehör"), QStringLiteral("Ärzte"), QStringLiteral("büro"), QStringLiteral("Arbeit")};
-    CategoryQueries::sortForDisplay(categories);
-    QCOMPARE(categories, (QStringList{QStringLiteral("Arbeit"), QStringLiteral("Ärzte"), QStringLiteral("büro"), QStringLiteral("Zubehör")}));
-    QLocale::setDefault(QLocale::c());
-}
-
-// The model's order first (the menu's), the rest after it.
-void TestCategoryQueries::orderLikeFollowsTheModelOrder()
-{
-    QStringList categories{QStringLiteral("Alpha"), QStringLiteral("Extra"), QStringLiteral("Zeta"), QStringLiteral("Office")};
-    CategoryQueries::orderLike(categories, {QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")});
-    QCOMPARE(categories, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha"), QStringLiteral("Extra")}));
+    StubAppModel model;
+    model.setApps({
+        {QStringLiteral("A"), {}, {}, {QStringLiteral("Alpha")}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Z"), {}, {}, {QStringLiteral("Zeta")}, {}, QStringLiteral("z"), {}, {}, {}},
+    });
+    const QStringList order{QStringLiteral("Zeta"), QStringLiteral("Empty"), QStringLiteral("Alpha")};
+    const auto none = [](const QString &) {
+        return false;
+    };
+    QCOMPARE(CategoryQueries::nonEmptyCategories(&model, order, none), (QStringList{QStringLiteral("Zeta"), QStringLiteral("Alpha")}));
+    const QVariantList sections = CategoryQueries::groupByCategory(&model, order);
+    QCOMPARE(sections.size(), 2);
+    QCOMPARE(sections.at(0).toMap().value(QStringLiteral("category")).toString(), QStringLiteral("Zeta"));
+    QCOMPARE(sections.at(1).toMap().value(QStringLiteral("category")).toString(), QStringLiteral("Alpha"));
+    QCOMPARE(CategoryQueries::nonEmptyCategories(&model, {}, none), (QStringList{QStringLiteral("Alpha"), QStringLiteral("Zeta")}));
 }
 
 QTEST_GUILESS_MAIN(TestCategoryQueries)

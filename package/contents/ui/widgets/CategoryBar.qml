@@ -110,7 +110,7 @@ RowLayout {
     function refreshCategories() {
         var cats;
         if (hideEmptyCategories && categoryBar.appsModel)
-            cats = categoryBar.appsModel.nonEmptyCategories() // ordered in C++
+            cats = categoryBar.appsModel.nonEmptyCategories() // the menu's order
         else
             cats = categoryBar.appsModel ? categoryBar.appsModel.categories() : []
 
