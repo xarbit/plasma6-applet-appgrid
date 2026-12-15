@@ -12,6 +12,8 @@
 import QtQuick
 import QtTest
 
+import "stubs"
+
 TestCase {
     id: testCase
     name: "GridPanel"
@@ -21,65 +23,8 @@ TestCase {
     property var listedPaths: []
     property var ranCommands: []
 
-    // Stub configuration — mirrors the ConfigCache `source` surface so
-    // GridPanel's single ConfigCache resolves every setting it reads.
-    QtObject {
-        id: configStub
-        // Every key ConfigCache reads, at the schema's defaults (main.xml): a
-        // missing one reads undefined and lands on false/0, which hid that
-        // favourite folders ship on.
-        property bool reduceGridSpacing: false
-        property bool openCategoryOnHover: false
-        property int categoryBarDisplay: 0
-        property bool favoriteFoldersEnabled: true
-        property bool categoryFoldersEnabled: false
-        property bool enableActivities: false
-        property var customHeaderActions: []
-        property string menuButtonIcon: ""
-        property string icon: ""
-        property bool useCustomButtonImage: false
-        property url customButtonImage: ""
-        property string menuLabel: ""
-        property int openOnScreen: 0
-        property bool showDividers: true
-        property bool showScrollbars: true
-        property bool independentTextSize: false
-        property int verticalOffset: 0
-        property bool showTooltips: true
-        property bool hoverHighlight: true
-        property bool showNewAppBadge: true
-        property bool iconShadow: false
-        property int iconSize: 64
-        property int recentAppsCount: 0
-        property int hoverAnimation: 0
-        property bool shakeOnOpen: false
-        property int gridColumns: 6
-        property int gridRows: 4
-        property bool showCategoryBar: false
-        property bool hideEmptyCategories: false
-        property bool useSystemCategories: false
-        property int sortMode: 0
-        property bool showRecentApps: false
-        property bool hideGridWhenEmpty: false
-        property int startTab: 0
-        property string startCategory: ""
-        property bool hideFavoritesFromRecents: false
-        property bool sortFavoritesAlphabetically: false
-        property bool hideLabelsOnFavorites: false
-        property bool searchAll: false
-        property bool useExtraRunners: false
-        property bool searchUsesFrecency: false
-        property bool searchShowsHidden: false
-        property bool searchDescribesByGenericName: false
-        property string searchPlaceholder: ""
-        property bool searchInlineCompletion: false
-        property bool showSearchShortcuts: false
-        property bool hideMenuButtonLabel: false
-        property string terminalShell: ""
-        property var headerActions: []
-        property bool showActionLabels: false
-        property bool checkForUpdates: false
-    }
+    // The settings, as GridPanel's ConfigCache reads them.
+    ConfigStub { id: configStub }
 
     // Stub appsModel — the QML-visible surface of AppFilterModel/AppModel.
     QtObject {
