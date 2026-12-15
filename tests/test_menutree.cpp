@@ -293,7 +293,7 @@ void TestMenuTree::model_hidden_apps_leave_rows_previews_and_launches()
 
     // The root: the Education folder only; its preview without the hidden.
     QCOMPARE(model.rowCount(), 1);
-    QCOMPARE(model.data(model.index(0), AbstractGroupedModel::FolderMembersRole).toStringList(), QStringList{QStringLiteral("sci2.desktop")});
+    QCOMPARE(model.folderMembers(model.folderIdAt(0)), QStringList{QStringLiteral("sci2.desktop")});
     model.enterFolder(QStringLiteral("Education/Science/"));
     QCOMPARE(model.rowCount(), 1);
     QCOMPARE(model.data(model.index(0), AbstractGroupedModel::FavoriteIdRole).toString(), QStringLiteral("applications:sci2.desktop"));

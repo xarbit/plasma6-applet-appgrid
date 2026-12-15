@@ -96,8 +96,6 @@ RowLayout {
     // A category tab's menu (system categories mode only).
     signal categoryMenuRequested(string name)
 
-    // Set when sort mode is By Category
-    property bool isSortByCategory: false
     // The selected tab, bound by the host from its view state: the bar only shows
     // and navigates it, and asks for a change through favoritesToggled /
     // categorySelected. The host decides what selecting a category does (filter

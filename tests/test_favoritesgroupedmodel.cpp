@@ -117,7 +117,7 @@ void TestFavoritesGroupedModel::noFavouritesLeftShowsNone()
     m.setFavorites({});
     // The folder stays - an empty folder is the user's own - but empty.
     QCOMPARE(rows(m), QStringList{sid("[f1]")});
-    QCOMPARE(m.index(0, 0).data(AbstractGroupedModel::MemberCountRole).toInt(), 0);
+    QVERIFY(m.folderMembers(sid("f1")).isEmpty());
 }
 
 void TestFavoritesGroupedModel::favouritesInBatchesNeverMoveAnything()
@@ -392,9 +392,7 @@ void TestFavoritesGroupedModel::folderRowsListShownMembersOnly()
     FavoritesGroupedModel m;
     m.setStoredLayout({{folder("f1", {sid("a"), sid("gone")})}, {fold("f1")}});
     m.setFavorites({sid("a")});
-    const QModelIndex idx = m.index(0, 0);
-    QCOMPARE(idx.data(AbstractGroupedModel::FolderMembersRole).toStringList(), QStringList{sid("a")});
-    QCOMPARE(idx.data(AbstractGroupedModel::MemberCountRole).toInt(), 1);
+    QCOMPARE(m.folderMembers(sid("f1")), QStringList{sid("a")});
 }
 
 void TestFavoritesGroupedModel::folderOfMemberReadsTheLayout()

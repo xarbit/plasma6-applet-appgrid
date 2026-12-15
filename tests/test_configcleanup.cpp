@@ -21,18 +21,6 @@ class TestConfigCleanup : public QObject
 {
     Q_OBJECT
 
-private:
-    // Write @p contents to a file in @p dir and return its path.
-    static QString writeFile(const QTemporaryDir &dir, const QString &contents)
-    {
-        const QString path = dir.filePath(QStringLiteral("config"));
-        QFile file(path);
-        if (file.open(QIODevice::WriteOnly)) {
-            file.write(contents.toUtf8());
-        }
-        return path;
-    }
-
 private Q_SLOTS:
     void pruneObsoleteKeys_dropsDeadFieldsOnly()
     {

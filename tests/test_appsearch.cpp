@@ -102,7 +102,7 @@ private Q_SLOTS:
         QCOMPARE(index.rowOf(QStringLiteral("a.desktop")), -1);
         index.setModel(&model);
         QCOMPARE(index.rowOf(QStringLiteral("b.desktop")), 1);
-        QVERIFY(!index.contains(QStringLiteral("c.desktop")));
+        QCOMPARE(index.rowOf(QStringLiteral("c.desktop")), -1);
         QVERIFY(index.haystack(0).startsWith(QLatin1String("a\n")));
 
         model.setApps({{QStringLiteral("C"), {}, {}, {}, {}, QStringLiteral("c.desktop"), {}, {}, {}}});

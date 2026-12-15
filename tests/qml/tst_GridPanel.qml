@@ -157,7 +157,7 @@ TestCase {
     // A search result list with one app, for the Enter tests.
     ListModel {
         id: searchResultsStub
-        ListElement { resultType: "app"; sourceIndex: 0; name: "Kate"; iconName: "kate"; subtext: ""; category: ""; storageId: "stub-0"; desktopFile: ""; isNew: false; isHidden: false; shortcutNumber: 1; isSectionBoundary: false; installSource: ""; runnerActionsCount: 0; isRunnerAction: false; multiLine: false }
+        ListElement { resultType: "app"; sourceIndex: 0; name: "Kate"; iconName: "kate"; subtext: ""; category: ""; storageId: "stub-0"; desktopFile: ""; isNew: false; isHidden: false; shortcutNumber: 1; installSource: ""; runnerActionsCount: 0; isRunnerAction: false; multiLine: false }
         function iconNameAt(i) { return get(i).iconName }
     }
 

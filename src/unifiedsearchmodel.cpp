@@ -160,8 +160,6 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
     switch (role) {
     case ResultTypeRole:
         return isApp ? QStringLiteral("app") : QStringLiteral("runner");
-    case IsSectionBoundaryRole:
-        return !isApp && row == ac && ac > 0;
     case ShortcutNumberRole:
         return (row < kMaxShortcutNumber) ? row + 1 : 0;
     case SourceIndexRole:
@@ -269,7 +267,6 @@ QHash<int, QByteArray> UnifiedSearchModel::roleNames() const
         {IsNewRole, "isNew"},
         {IsHiddenRole, "isHidden"},
         {ShortcutNumberRole, "shortcutNumber"},
-        {IsSectionBoundaryRole, "isSectionBoundary"},
         {SourceIndexRole, "sourceIndex"},
         {InstallSourceRole, "installSource"},
         {RunnerActionsCountRole, "runnerActionsCount"},

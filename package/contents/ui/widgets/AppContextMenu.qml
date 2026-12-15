@@ -66,7 +66,6 @@ Item {
     property bool enableActivities: false
     // "Group favorites into folders"; off hides every folder row.
     property bool foldersEnabled: false
-    property bool favoritesActive: false
 
     // The services the rows call:
     //   launcherActions  pin to the task manager, add to the desktop, edit

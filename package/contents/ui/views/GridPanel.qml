@@ -727,7 +727,6 @@ Item {
             isFavorite: sid => favorites.isFavorite(sid)
             onCategoryMenuRequested: name => menus.showForCategory(name)
             favoritesFirst: config.startWithFavorites
-            isSortByCategory: panel.isSortByCategory
             fontScale: panel.densityScale
             displayMode: config.categoryBarDisplay
             hideEmptyCategories: config.hideEmptyCategories
@@ -888,7 +887,6 @@ Item {
         searchModel: panel.searchModel
         favoritesManager: favorites
         appletInterface: panel.appletInterface
-        favoritesActive: panel.isFavoritesActive
         selectionView: panel.activeMultiSelectView
         onBulkLaunchRequested: (sids, fromFolder) => launcher.requestBulkLaunch(sids, fromFolder)
         onBulkHideRequested: sids => dialogs.confirmBulkHide(sids)

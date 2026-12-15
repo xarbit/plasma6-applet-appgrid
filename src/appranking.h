@@ -56,10 +56,6 @@ public:
         return m_favorites;
     }
     bool setDefaultApps(const QStringList &apps);
-    [[nodiscard]] const QStringList &defaultApps() const
-    {
-        return m_defaultApps;
-    }
     bool setPreferredApps(const QSet<QString> &apps);
     bool setFrecencyScores(const QHash<QString, int> &scores);
     bool setUseFrecency(bool use);

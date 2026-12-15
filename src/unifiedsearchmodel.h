@@ -37,7 +37,6 @@ public:
         IsNewRole,
         IsHiddenRole,
         ShortcutNumberRole,
-        IsSectionBoundaryRole,
         SourceIndexRole,
         InstallSourceRole,
         RunnerActionsCountRole,

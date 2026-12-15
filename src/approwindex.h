@@ -28,10 +28,6 @@ public:
 
     /** The row of @p storageId, or -1. */
     [[nodiscard]] int rowOf(const QString &storageId) const;
-    [[nodiscard]] bool contains(const QString &storageId) const
-    {
-        return rowOf(storageId) >= 0;
-    }
     /** AppSearch::haystack() of @p row. */
     [[nodiscard]] QString haystack(int row) const;
 

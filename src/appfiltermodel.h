@@ -100,12 +100,17 @@ public:
     void setSortMode(int mode);
 
     [[nodiscard]] QVariantMap launchCountsMap() const;
+    // The tests' way in: the launcher's counts come from the launch state
+    // (setLaunchState). Kept on purpose (review 2026-12-14 second round,
+    // B2-DS).
     void setLaunchCountsMap(const QVariantMap &map);
 
     /** Storage ids currently shown with the "new" badge, computed by
      *  NewAppsTracker (recently installed and unused). */
     void setNewApps(const QSet<QString> &newApps);
 
+    // The tests' way in: the launcher sets the favourites filter with the
+    // search, in one step (setSearchState). Kept on purpose (B2-DS).
     [[nodiscard]] bool showFavoritesOnly() const;
     void setShowFavoritesOnly(bool enabled);
 

@@ -82,8 +82,6 @@ private Q_SLOTS:
     void appDescribedByGenericNameOptIn();
     void runnerOnlyMapsToDisplayRole();
     void appBeforeRunnerInRowOrder();
-    void sectionBoundaryOnlyOnFirstRunnerRow();
-    void sectionBoundaryFalseWhenAppsEmpty();
     void shortcutNumberCapsAtNine();
     void sourceIndexRelativeToEachSide();
     void resultTypeReflectsRowSide();
@@ -249,29 +247,6 @@ void TestUnifiedSearch::appBeforeRunnerInRowOrder()
     QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("runner"));
 }
 
-void TestUnifiedSearch::sectionBoundaryOnlyOnFirstRunnerRow()
-{
-    m_appSource.setApps({
-        {QStringLiteral("App1"), {}, {}, {}, {}, QStringLiteral("a1"), {}, {}, {}},
-    });
-    settle();
-    m_runnerSource.setStringList({QStringLiteral("Runner1"), QStringLiteral("Runner2")});
-    settle();
-
-    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), false);
-    QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), true);
-    QCOMPARE(m_unified.index(2, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), false);
-}
-
-void TestUnifiedSearch::sectionBoundaryFalseWhenAppsEmpty()
-{
-    // No apps: the first runner row is row 0, not a boundary — there's
-    // no app section above it to separate from.
-    m_runnerSource.setStringList({QStringLiteral("Runner1")});
-    settle();
-    QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IsSectionBoundaryRole).toBool(), false);
-}
-
 void TestUnifiedSearch::shortcutNumberCapsAtNine()
 {
     QVector<StubApp> apps;
@@ -367,7 +342,6 @@ void TestUnifiedSearch::roleNamesContainsAllPublicRoles()
     QVERIFY(names.values().contains(QByteArray("iconName")));
     QVERIFY(names.values().contains(QByteArray("resultType")));
     QVERIFY(names.values().contains(QByteArray("shortcutNumber")));
-    QVERIFY(names.values().contains(QByteArray("isSectionBoundary")));
     QVERIFY(names.values().contains(QByteArray("sourceIndex")));
 }
 

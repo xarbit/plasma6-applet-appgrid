@@ -30,7 +30,6 @@ Item {
     property var favoritesManager: null
     readonly property var _favoritesGroupedModel: favoritesManager ? favoritesManager.favoritesGroupedModel : null
     property var appletInterface: null
-    property bool favoritesActive: false
     // The grid whose multi-selection the app menu's selection items change,
     // or null where there is none (search results, recents).
     property var selectionView: null
@@ -123,7 +122,6 @@ Item {
         favoritesManager: menus.favoritesManager
         foldersEnabled: menus.cfg.favoriteFoldersEnabled
         enableActivities: menus.cfg.enableActivities
-        favoritesActive: menus.favoritesActive
         appletInterface: menus.appletInterface
         onOpenFolderRequested: folderId => { if (menus._favoritesGroupedModel) menus._favoritesGroupedModel.enterFolder(folderId) }
         onRenameFolderRequested: folderId => menus.renameFolderRequested(folderId)

@@ -80,8 +80,8 @@ SelectionState {
     property Connections _recentsChange: Connections {
         target: gridSelection.recentApps
         ignoreUnknownSignals: true
+        // A reorder of the recents is a reset too (AppIdsModel::setIds).
         function onModelReset() { gridSelection._reanchor() }
-        function onRecentAppsChanged() { gridSelection._reanchor() }
     }
     sidAt: function(index) {
         if (index < 0)

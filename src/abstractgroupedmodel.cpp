@@ -63,10 +63,6 @@ QVariant AbstractGroupedModel::data(const QModelIndex &index, int role) const
         return row.favoriteId;
     case FolderIdRole:
         return row.folderId;
-    case FolderMembersRole:
-        return row.members;
-    case MemberCountRole:
-        return row.members.size();
     case Qt::DisplayRole:
         return row.name;
     case MemberIconsRole:
@@ -103,8 +99,6 @@ QHash<int, QByteArray> AbstractGroupedModel::roleNames() const
         {EntryTypeRole, "entryType"},
         {FavoriteIdRole, "favoriteId"},
         {FolderIdRole, "folderId"},
-        {FolderMembersRole, "folderMembers"},
-        {MemberCountRole, "memberCount"},
         {Qt::DisplayRole, "display"},
         {NameRole, "name"},
         {IconNameRole, "iconName"},

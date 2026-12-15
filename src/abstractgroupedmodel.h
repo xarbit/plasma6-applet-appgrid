@@ -47,8 +47,6 @@ public:
         EntryTypeRole = Qt::UserRole + 1,
         FavoriteIdRole,
         FolderIdRole,
-        FolderMembersRole,
-        MemberCountRole,
         // An App row's fields, under the app model's role names.
         NameRole,
         IconNameRole,

@@ -36,18 +36,4 @@ template<typename Map, typename ParseValue>
     return map;
 }
 
-/** Format @p map back to a "key=value" StringList. @p formatValue turns one
- *  mapped value into its string form. Order follows the map; sort the result
- *  if a stable on-disk order matters. */
-template<typename Map, typename FormatValue>
-[[nodiscard]] QStringList toList(const Map &map, FormatValue formatValue)
-{
-    QStringList list;
-    list.reserve(map.size());
-    for (auto it = map.cbegin(); it != map.cend(); ++it) {
-        list << it.key() + QLatin1Char('=') + formatValue(it.value());
-    }
-    return list;
-}
-
 } // namespace KeyValueList

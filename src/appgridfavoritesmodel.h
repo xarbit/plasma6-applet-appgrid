@@ -53,7 +53,6 @@ class AppGridFavoritesModel : public FilterProxyModel
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
     Q_PROPERTY(bool enabled READ enabled NOTIFY enabledChanged)
-    Q_PROPERTY(int favoriteIdRole READ favoriteIdRole CONSTANT)
 
 public:
     enum Roles {
@@ -68,12 +67,6 @@ public:
     [[nodiscard]] int count() const;
     /** True once kactivitymanagerd is running and the store is readable. */
     [[nodiscard]] bool enabled() const;
-    // A Q_PROPERTY READ accessor: must stay a non-static member for moc/QML.
-    // cppcheck-suppress functionStatic
-    [[nodiscard]] int favoriteIdRole() const
-    {
-        return FavoriteIdRole;
-    }
 
     /** Build (or rebuild) the backing query for @p clientId — the ordering
      *  scope shared across AppGrid variants. */
