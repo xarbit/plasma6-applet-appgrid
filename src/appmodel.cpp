@@ -77,20 +77,7 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
 
 QHash<int, QByteArray> AppModel::roleNames() const
 {
-    return {
-        {NameRole, "name"},
-        {IconRole, "iconName"},
-        {DesktopFileRole, "desktopFile"},
-        {CategoryRole, "category"},
-        {CategoriesRole, "categories"},
-        {GenericNameRole, "genericName"},
-        {StorageIdRole, "storageId"},
-        {KeywordsRole, "keywords"},
-        {CommentRole, "comment"},
-        {InstallSourceRole, "installSource"},
-        {OutsideMenuRole, "outsideMenu"},
-        {MenuPositionRole, "menuPosition"},
-    };
+    return AppFields::roleNames();
 }
 
 QStringList AppModel::mapCategories(const QStringList &categories)

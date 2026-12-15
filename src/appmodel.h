@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "appfields.h"
+
 #include "menutree.h" // MenuTree::RawFolder
 
 #include <QAbstractListModel>
@@ -45,19 +47,21 @@ class AppModel : public QAbstractListModel
     Q_PROPERTY(bool useSystemCategories READ useSystemCategories WRITE setUseSystemCategories NOTIFY useSystemCategoriesChanged)
 
 public:
+    // The app roles, one vocabulary for every model that shows apps
+    // (AppFields; review 2026-12-14 second round, R1-A).
     enum Roles {
-        NameRole = Qt::UserRole + 1,
-        IconRole,
-        DesktopFileRole,
-        CategoryRole,
-        CategoriesRole,
-        GenericNameRole,
-        StorageIdRole,
-        KeywordsRole,
-        CommentRole,
-        InstallSourceRole,
-        OutsideMenuRole,
-        MenuPositionRole,
+        NameRole = AppFields::Name,
+        IconRole = AppFields::IconName,
+        DesktopFileRole = AppFields::DesktopFile,
+        CategoryRole = AppFields::Category,
+        CategoriesRole = AppFields::Categories,
+        GenericNameRole = AppFields::GenericName,
+        StorageIdRole = AppFields::StorageId,
+        KeywordsRole = AppFields::Keywords,
+        CommentRole = AppFields::Comment,
+        InstallSourceRole = AppFields::InstallSource,
+        OutsideMenuRole = AppFields::OutsideMenu,
+        MenuPositionRole = AppFields::MenuPosition,
     };
 
     explicit AppModel(QObject *parent = nullptr);

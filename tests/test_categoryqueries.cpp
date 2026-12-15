@@ -45,8 +45,9 @@ void TestCategoryQueries::appDataMapExposesSharedFields()
     QCOMPARE(map.value(QStringLiteral("storageId")).toString(), QStringLiteral("kate"));
     QCOMPARE(map.value(QStringLiteral("comment")).toString(), QStringLiteral("Text editor"));
     QCOMPARE(map.value(QStringLiteral("installSource")).toString(), QStringLiteral("System"));
-    // genericName is a caller-added extra, not part of the shared map.
-    QVERIFY(!map.contains(QStringLiteral("genericName")));
+    // One vocabulary (AppFields): the generic name is part of it, no
+    // caller's extra (review 2026-12-14 second round, R1-A).
+    QCOMPARE(map.value(QStringLiteral("genericName")).toString(), QStringLiteral("Editor"));
 }
 
 void TestCategoryQueries::groupByCategorySectionsSortedWithProxyIndex()

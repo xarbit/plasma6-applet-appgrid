@@ -19,14 +19,16 @@ namespace CategoryQueries
 {
 QVariantMap appDataMap(const QModelIndex &index)
 {
-    QVariantMap map;
-    map[QStringLiteral("name")] = index.data(AppModel::NameRole);
-    map[QStringLiteral("iconName")] = index.data(AppModel::IconRole);
-    map[QStringLiteral("desktopFile")] = index.data(AppModel::DesktopFileRole);
-    map[QStringLiteral("storageId")] = index.data(AppModel::StorageIdRole);
-    map[QStringLiteral("comment")] = index.data(AppModel::CommentRole);
-    map[QStringLiteral("installSource")] = index.data(AppModel::InstallSourceRole);
-    return map;
+    // Under the one vocabulary (AppFields, review 2026-12-14 second round,
+    // R1-A).
+    AppFields::Fields fields;
+    fields.name = index.data(AppFields::Name).toString();
+    fields.icon = index.data(AppFields::IconName).toString();
+    fields.genericName = index.data(AppFields::GenericName).toString();
+    fields.comment = index.data(AppFields::Comment).toString();
+    fields.desktopFile = index.data(AppFields::DesktopFile).toString();
+    fields.installSource = index.data(AppFields::InstallSource).toString();
+    return AppFields::toMap(fields, index.data(AppFields::StorageId).toString());
 }
 
 void sortForDisplay(QStringList &categories)

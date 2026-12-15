@@ -75,40 +75,23 @@ QVariant AbstractGroupedModel::data(const QModelIndex &index, int role) const
     if (row.type != App) {
         return {};
     }
-    switch (role) {
-    case NameRole:
-        return m_resolved.fields(row.favoriteId).name;
-    case IconNameRole:
-        return m_resolved.fields(row.favoriteId).icon;
-    case GenericNameRole:
-        return m_resolved.fields(row.favoriteId).genericName;
-    case CommentRole:
-        return m_resolved.fields(row.favoriteId).comment;
-    case DesktopFileRole:
-        return m_resolved.fields(row.favoriteId).desktopFile;
-    case InstallSourceRole:
-        return m_resolved.fields(row.favoriteId).installSource;
-    default:
-        return {};
-    }
+    return AppFields::value(m_resolved.fields(row.favoriteId), AppUrl::stripScheme(row.favoriteId), role);
 }
 
 QHash<int, QByteArray> AbstractGroupedModel::roleNames() const
 {
-    return {
+    const QHash<int, QByteArray> all = AppFields::roleNames();
+    QHash<int, QByteArray> roles{
         {EntryTypeRole, "entryType"},
         {FavoriteIdRole, "favoriteId"},
         {FolderIdRole, "folderId"},
         {Qt::DisplayRole, "display"},
-        {NameRole, "name"},
-        {IconNameRole, "iconName"},
-        {GenericNameRole, "genericName"},
-        {CommentRole, "comment"},
-        {DesktopFileRole, "desktopFile"},
-        {StorageIdRole, "storageId"},
-        {InstallSourceRole, "installSource"},
         {MemberIconsRole, "memberIcons"},
     };
+    for (const int role : {NameRole, IconNameRole, GenericNameRole, CommentRole, DesktopFileRole, StorageIdRole, InstallSourceRole}) {
+        roles.insert(role, all.value(role));
+    }
+    return roles;
 }
 
 QStringList AbstractGroupedModel::folderMembers(const QString &folderId) const

@@ -4,6 +4,7 @@
 */
 
 #include "appresolver.h"
+#include "appfields.h"
 #include "iconname.h"
 
 #include "defaultappsresolver.h"
@@ -106,16 +107,16 @@ QVariantMap actionData(const QString &id)
     if (!target.action) {
         return {};
     }
-    return {
-        {QStringLiteral("name"), target.name},
-        {QStringLiteral("iconName"), target.icon},
-        {QStringLiteral("desktopFile"), target.service->entryPath()},
-        {QStringLiteral("storageId"), id},
-        {QStringLiteral("genericName"), target.service->genericName()},
-        {QStringLiteral("comment"), target.service->comment()},
-        // The app's, as AppFieldsCache gives a favourite (review 2026-12-14
-        // second round, A2-DS: it was left empty).
-        {QStringLiteral("installSource"), InstallSource::of(target.service)},
-    };
+    // The action's fields, its app's install source (review 2026-12-14
+    // second round, A2-DS), under the one vocabulary (AppFields, R1-A); the
+    // storage id is the action's own, which callers look it up by.
+    AppFields::Fields fields;
+    fields.name = target.name;
+    fields.icon = target.icon;
+    fields.genericName = target.service->genericName();
+    fields.comment = target.service->comment();
+    fields.desktopFile = target.service->entryPath();
+    fields.installSource = InstallSource::of(target.service);
+    return AppFields::toMap(fields, id);
 }
 }

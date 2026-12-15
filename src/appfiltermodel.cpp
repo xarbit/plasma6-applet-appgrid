@@ -524,9 +524,7 @@ QVariantMap AppFilterModel::getByStorageId(const QString &storageId) const
         return map;
     }
     const auto idx = src->index(row, 0);
-    map = CategoryQueries::appDataMap(idx);
-    map[QStringLiteral("genericName")] = idx.data(AppModel::GenericNameRole);
-    return map;
+    return CategoryQueries::appDataMap(idx);
 }
 
 QVariantMap AppFilterModel::get(int proxyRow) const

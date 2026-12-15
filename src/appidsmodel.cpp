@@ -32,39 +32,17 @@ QVariant AppIdsModel::data(const QModelIndex &index, int role) const
         return {};
     }
     const QString &id = m_ids.at(index.row());
-    if (role == StorageIdRole) {
-        return id;
-    }
-    const AppFieldsCache::Fields f = m_fields.fields(id);
-    switch (role) {
-    case NameRole:
-        return f.name;
-    case IconNameRole:
-        return f.icon;
-    case GenericNameRole:
-        return f.genericName;
-    case CommentRole:
-        return f.comment;
-    case DesktopFileRole:
-        return f.desktopFile;
-    case InstallSourceRole:
-        return f.installSource;
-    default:
-        return {};
-    }
+    return role == StorageIdRole ? QVariant(id) : AppFields::value(m_fields.fields(id), id, role);
 }
 
 QHash<int, QByteArray> AppIdsModel::roleNames() const
 {
-    return {
-        {StorageIdRole, "storageId"},
-        {NameRole, "name"},
-        {IconNameRole, "iconName"},
-        {GenericNameRole, "genericName"},
-        {CommentRole, "comment"},
-        {DesktopFileRole, "desktopFile"},
-        {InstallSourceRole, "installSource"},
-    };
+    const QHash<int, QByteArray> all = AppFields::roleNames();
+    QHash<int, QByteArray> roles;
+    for (const int role : {StorageIdRole, NameRole, IconNameRole, GenericNameRole, CommentRole, DesktopFileRole, InstallSourceRole}) {
+        roles.insert(role, all.value(role));
+    }
+    return roles;
 }
 
 QString AppIdsModel::storageIdAt(int row) const

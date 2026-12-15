@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "appfields.h"
 #include "appfieldscache.h"
 
 #include <QAbstractListModel>
@@ -21,14 +22,15 @@ class AppIdsModel : public QAbstractListModel
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
 public:
+    // The app roles it serves, from the one vocabulary (AppFields).
     enum Roles {
-        StorageIdRole = Qt::UserRole + 1,
-        NameRole,
-        IconNameRole,
-        GenericNameRole,
-        CommentRole,
-        DesktopFileRole,
-        InstallSourceRole,
+        StorageIdRole = AppFields::StorageId,
+        NameRole = AppFields::Name,
+        IconNameRole = AppFields::IconName,
+        GenericNameRole = AppFields::GenericName,
+        CommentRole = AppFields::Comment,
+        DesktopFileRole = AppFields::DesktopFile,
+        InstallSourceRole = AppFields::InstallSource,
     };
 
     explicit AppIdsModel(QObject *parent = nullptr);

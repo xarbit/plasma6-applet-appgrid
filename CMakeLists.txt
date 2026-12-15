@@ -257,6 +257,8 @@ set(APPGRID_COMMON_SOURCES
     src/appmodel.h
     src/appmodelassembly.cpp
     src/appmodelassembly.h
+    src/appfields.cpp
+    src/appfields.h
     src/appfieldscache.cpp
     src/appidsmodel.cpp
     src/appidsmodel.h

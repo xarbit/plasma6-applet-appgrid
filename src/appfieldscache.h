@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "appfields.h"
+
 #include <QHash>
 #include <QString>
 
@@ -16,14 +18,7 @@
 class AppFieldsCache
 {
 public:
-    struct Fields {
-        QString name;
-        QString icon;
-        QString genericName;
-        QString comment;
-        QString desktopFile;
-        QString installSource;
-    };
+    using Fields = AppFields::Fields;
 
     /** The fields of @p id; empty ones when it resolves to nothing. */
     [[nodiscard]] Fields fields(const QString &id) const;

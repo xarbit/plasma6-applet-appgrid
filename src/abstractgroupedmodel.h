@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "appfields.h"
 #include "appfieldscache.h"
 #include <QtQmlIntegration/qqmlintegration.h>
 
@@ -44,17 +45,18 @@ public:
     Q_ENUM(EntryType)
 
     enum Roles {
-        EntryTypeRole = Qt::UserRole + 1,
+        // An App row's fields, under the one vocabulary (AppFields).
+        NameRole = AppFields::Name,
+        IconNameRole = AppFields::IconName,
+        GenericNameRole = AppFields::GenericName,
+        CommentRole = AppFields::Comment,
+        DesktopFileRole = AppFields::DesktopFile,
+        StorageIdRole = AppFields::StorageId,
+        InstallSourceRole = AppFields::InstallSource,
+        // The grouped model's own.
+        EntryTypeRole = AppFields::NextRole,
         FavoriteIdRole,
         FolderIdRole,
-        // An App row's fields, under the app model's role names.
-        NameRole,
-        IconNameRole,
-        GenericNameRole,
-        CommentRole,
-        DesktopFileRole,
-        StorageIdRole,
-        InstallSourceRole,
         // A Folder row: the icons of its first members, for the 2x2 preview.
         MemberIconsRole,
         // Qt::DisplayRole carries the app/folder name.
