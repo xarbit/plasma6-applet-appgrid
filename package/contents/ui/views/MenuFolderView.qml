@@ -116,6 +116,7 @@ Item {
             model: root.menuModel
             groupedModel: root.menuModel
             swipeBack: folderSwipe
+            bottomMargin: folderHint.room
             // Taken along by a swipe back, fading and shrinking a little.
             transform: [
                 Scale {
@@ -146,5 +147,11 @@ Item {
             }
             onFolderContextMenuRequested: folderId => root.folderContextRequested(folderId.replace(/\/$/, ""))
         }
+    }
+
+    SwipeBackHint {
+        id: folderHint
+        swipe: folderSwipe
+        launchState: root.host.launchState
     }
 }

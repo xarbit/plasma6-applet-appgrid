@@ -49,6 +49,9 @@ class LaunchStateStore : public QObject
     // C17-DS).
     Q_PROPERTY(QStringList recentApps READ recentApps NOTIFY recentAppsChanged)
     Q_PROPERTY(QVariantMap launchCounts READ launchCounts NOTIFY launchCountsChanged)
+    // The user has swiped out of a folder once, or closed the hint telling
+    // them they can: the hint is not shown again, in any launcher.
+    Q_PROPERTY(bool swipeBackLearned READ swipeBackLearned NOTIFY swipeBackLearnedChanged)
 
 public:
     /** @p config defaults to appgridrc and @p state to appgridstaterc; both are
@@ -61,6 +64,12 @@ public:
     [[nodiscard]] QStringList hiddenApps() const;
     [[nodiscard]] QStringList recentApps() const;
     [[nodiscard]] QVariantMap launchCounts() const;
+    [[nodiscard]] bool swipeBackLearned() const
+    {
+        return m_swipeBackLearned;
+    }
+    /** The swipe-back hint has done its job: stored at once, for good. */
+    Q_INVOKABLE void learnSwipeBack();
     /** The favourites arrangement (issue #18): the folders and the top-level
      *  order, an AppGrid-only grouping over the shared KActivities favourites,
      *  for the current activity. */
@@ -121,6 +130,7 @@ Q_SIGNALS:
     void hiddenAppsChanged();
     void recentAppsChanged();
     void launchCountsChanged();
+    void swipeBackLearnedChanged();
     // The recents and/or the launch counts changed, once per event: a launch
     // changes both, a save from another process either or both. What the
     // views react to - recentAppsChanged and launchCountsChanged stay the
@@ -164,6 +174,7 @@ private:
 
     LaunchBookkeeping m_book;
     FavoritesFolderLogic::Layout m_arrangement;
+    bool m_swipeBackLearned = false;
     // Current activity id; folders/layout are scoped to it. Empty = the shared
     // legacy layout (the only state single-activity users ever see).
     QString m_activity;

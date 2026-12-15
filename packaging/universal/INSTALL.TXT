@@ -220,6 +220,7 @@ Quick reference:
   ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.svg
   ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.applet.svg
   ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.panel.applet.svg
+  ~/.local/share/icons/hicolor/scalable/actions/dev.xarbit.appgrid.swipe-back-symbolic.svg
                                          (the widgets' pictures in the
                                           widget explorer)
   ~/.local/share/locale/*/LC_MESSAGES/dev.xarbit.appgrid.mo

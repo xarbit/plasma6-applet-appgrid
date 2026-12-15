@@ -29,6 +29,8 @@ const QString kRecentKey = AppGridFiles::recentAppsKey();
 const QString kCountsGroup = AppGridFiles::launchCountsGroup();
 const QString kLegacyCountsKey = AppGridFiles::legacyLaunchCountsKey();
 const QString kLayoutKey = QStringLiteral("favoriteLayout");
+// [General] in the state file: set once, never cleared.
+const QString kSwipeBackLearnedKey = QStringLiteral("SwipeBackLearned");
 
 // Folders, one group each, under [FavoriteFolders][<id>] (Name=, Members=).
 // Global folders (shown in every activity) and, with scoping off, all of
@@ -298,6 +300,7 @@ void LaunchStateStore::load()
     const KConfigGroup stateGroup = m_state->group(kGroup);
     m_book.setHidden(group.readEntry(kHiddenKey, QStringList()));
     m_book.setRecent(stateGroup.readEntry(kRecentKey, QStringList()));
+    m_swipeBackLearned = stateGroup.readEntry(kSwipeBackLearnedKey, false);
     QVariantMap counts;
     const QMap<QString, QString> entries = m_state->group(kCountsGroup).entryMap();
     for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
@@ -479,6 +482,7 @@ void LaunchStateStore::reloadFromExternalChange()
     const QStringList recent = m_book.recent();
     const QHash<QString, int> counts = m_book.launchCounts();
     const FavoritesFolderLogic::Layout arrangement = m_arrangement;
+    const bool swipeBackLearnedBefore = m_swipeBackLearned;
 
     // openConfig() shares one in-memory copy per file; reparse so the read below
     // sees the on-disk change the watcher just announced.
@@ -505,6 +509,22 @@ void LaunchStateStore::reloadFromExternalChange()
     if (m_arrangement != arrangement) {
         Q_EMIT favoriteArrangementChanged();
     }
+    if (m_swipeBackLearned != swipeBackLearnedBefore) {
+        Q_EMIT swipeBackLearnedChanged();
+    }
+}
+
+void LaunchStateStore::learnSwipeBack()
+{
+    if (m_swipeBackLearned) {
+        return;
+    }
+    m_swipeBackLearned = true;
+    // Only ever set, so no other launcher's write can be lost to it: written
+    // now, outside the diffing save().
+    m_state->group(kGroup).writeEntry(kSwipeBackLearnedKey, true, kWriteFlags);
+    ConfigSync::now(*m_state);
+    Q_EMIT swipeBackLearnedChanged();
 }
 
 QVariantMap LaunchStateStore::countsFromList(const QStringList &list)

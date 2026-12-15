@@ -48,6 +48,8 @@ private Q_SLOTS:
     void stateGoesToTheStateFile();
     void migrateMovesStateOutOfTheConfig();
     void migrateConvertsJsonFolders();
+    void theSwipeBackHintIsLearnedForGood();
+    void theSwipeBackHintIsLearnedInEveryLauncher();
 
 private:
     KSharedConfig::Ptr freshConfig();
@@ -568,6 +570,51 @@ void TestLaunchStateStore::launchesInTwoProcessesBothCount()
     const KConfig file(path, KConfig::SimpleConfig);
     QCOMPARE(file.group(QStringLiteral("LaunchCounts")).readEntry("a.desktop", 0), 1);
     QCOMPARE(file.group(QStringLiteral("LaunchCounts")).readEntry("b.desktop", 0), 1);
+}
+
+// QA 2026-12-15, QA14: the hint "swipe or Esc to go back" goes for good once
+// used, into the state file, at once.
+void TestLaunchStateStore::theSwipeBackHintIsLearnedForGood()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString configPath = dir.filePath(QStringLiteral("appgridrc"));
+    const QString statePath = dir.filePath(QStringLiteral("appgridstaterc"));
+    {
+        LaunchStateStore store(KSharedConfig::openConfig(configPath, KConfig::SimpleConfig), KSharedConfig::openConfig(statePath, KConfig::SimpleConfig));
+        QVERIFY(!store.swipeBackLearned());
+        QSignalSpy learned(&store, &LaunchStateStore::swipeBackLearnedChanged);
+        store.learnSwipeBack();
+        store.learnSwipeBack();
+        QVERIFY(store.swipeBackLearned());
+        QCOMPARE(learned.count(), 1);
+        // On disk before the store goes: not left to the debounced save.
+        const KConfig state(statePath, KConfig::SimpleConfig);
+        QVERIFY(state.group(QStringLiteral("General")).readEntry("SwipeBackLearned", false));
+    }
+    LaunchStateStore again(KSharedConfig::openConfig(configPath, KConfig::SimpleConfig), KSharedConfig::openConfig(statePath, KConfig::SimpleConfig));
+    QVERIFY(again.swipeBackLearned());
+}
+
+void TestLaunchStateStore::theSwipeBackHintIsLearnedInEveryLauncher()
+{
+    if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+        QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
+    }
+    const QString name = QStringLiteral("appgrid-test-state-%1rc").arg(++m_seq);
+    const QString stateDir = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
+    QVERIFY(QDir().mkpath(stateDir));
+    // An earlier run's file has it learned already.
+    QFile::remove(QDir(stateDir).filePath(name));
+    auto panelState = KSharedConfig::openStateConfig(name);
+    auto daemonState = KSharedConfig::openConfig(panelState->name(), KConfig::NoGlobals);
+    LaunchStateStore panel(freshConfig(), panelState);
+    LaunchStateStore daemon(freshConfig(), daemonState);
+    QVERIFY(!daemon.swipeBackLearned());
+    QSignalSpy learned(&daemon, &LaunchStateStore::swipeBackLearnedChanged);
+    panel.learnSwipeBack();
+    QTRY_VERIFY_WITH_TIMEOUT(daemon.swipeBackLearned(), 5000);
+    QCOMPARE(learned.count(), 1);
 }
 
 QTEST_MAIN(TestLaunchStateStore)

@@ -112,6 +112,7 @@ ColumnLayout {
             // Editable here (unlike the read-only menu tree).
             groupedModel: pane.favoritesGroupedModel
             swipeBack: folderSwipe
+            bottomMargin: folderHint.room
             // Taken along by a swipe back, fading and shrinking a little.
             transform: [
                 Scale {
@@ -141,6 +142,12 @@ ColumnLayout {
             onEscapePressed: nav.goBack()
             onFolderContextMenuRequested: folderId => pane.folderContextMenuRequested(folderId)
             onEmptyAreaContextMenuRequested: pane.emptyAreaContextMenuRequested()
+        }
+
+        SwipeBackHint {
+            id: folderHint
+            swipe: folderSwipe
+            launchState: pane.host.launchState
         }
 
         ShuffleOverlay {

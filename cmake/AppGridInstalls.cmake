@@ -22,6 +22,9 @@ install(FILES dev.xarbit.appgrid.svg
 # configured icon.
 install(FILES icons/dev.xarbit.appgrid.applet.svg icons/dev.xarbit.appgrid.panel.applet.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
+# The swipe-back hint's arrow: a theme icon, so -symbolic recolours it.
+install(FILES icons/dev.xarbit.appgrid.swipe-back-symbolic.svg
+        DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/actions)
 
 # Global launcher shortcut, plasmoid-independent (#195): kglobalacceld reads this
 # at session start so "Open AppGrid" / "Open in Compact Mode" appear in System
