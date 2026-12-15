@@ -55,7 +55,6 @@ public:
         NameRole = AppFields::Name,
         IconRole = AppFields::IconName,
         DesktopFileRole = AppFields::DesktopFile,
-        CategoryRole = AppFields::Category,
         CategoriesRole = AppFields::Categories,
         GenericNameRole = AppFields::GenericName,
         StorageIdRole = AppFields::StorageId,

@@ -51,8 +51,6 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
         return app.icon;
     case DesktopFileRole:
         return app.desktopFile;
-    case CategoryRole:
-        return app.categories.isEmpty() ? QString() : app.categories.first();
     case CategoriesRole:
         return app.categories;
     case FoldersRole:

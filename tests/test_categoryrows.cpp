@@ -2,12 +2,11 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    CategoryRows / CategoryRowsModel — the By Category view's header,
+    CategoryRows / CategoryRowsModel — the category sections' header,
     sub-header and item rows over a source app model, and the flat-index and
     category lookups the view navigates with.
 */
 
-#include "appfiltermodel.h"
 #include "categoryrowsmodel.h"
 #include "stubappmodel.h"
 
@@ -279,8 +278,9 @@ private Q_SLOTS:
         });
         CategoryRowsModel model;
         QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
-        model.setMenuFolders({{QStringLiteral("Edu/"), QStringLiteral("Bildung"), QString()},
-                              {QStringLiteral("Edu/Math/"), QStringLiteral("Mathematik"), QStringLiteral("math-icon")}});
+        model.setMenu({},
+                      {{QStringLiteral("Edu/"), QStringLiteral("Bildung"), QString()},
+                       {QStringLiteral("Edu/Math/"), QStringLiteral("Mathematik"), QStringLiteral("math-icon")}});
         model.setColumns(2);
         model.setSourceModel(&source);
         model.setActive(true);
@@ -294,25 +294,24 @@ private Q_SLOTS:
         QCOMPARE(model.storageIdAt(1), QStringLiteral("math"));
     }
 
-    // A category tab shows that category alone: the sections follow the
-    // filter model's category.
-    void aCategoryTabShowsItsCategoryAlone()
+    // The sections follow the menu's categories, in its order - not the
+    // order the apps come in; each row knows its category.
+    void theSectionsFollowTheMenusOrder()
     {
-        // "ac" is in both: filtered on C, it must not bring A's section along.
         StubAppModel source;
-        QVector<StubApp> apps = sampleApps();
-        apps.append(app(QStringLiteral("ac"), {QStringLiteral("A"), QStringLiteral("C")}));
-        source.setApps(apps);
-        AppFilterModel filter;
-        filter.setSourceModel(&source);
+        source.setApps(sampleApps());
         CategoryRowsModel model;
-        model.setSourceModel(&filter);
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
+        model.setColumns(8);
+        model.setSourceModel(&source);
         model.setActive(true);
-        QCOMPARE(model.itemCount(), 6 + 3);
-        filter.setFilterCategory(QStringLiteral("C"));
-        QTRY_COMPARE(model.itemCount(), 3);
-        QCOMPARE(model.rowForCategory(QStringLiteral("A")), -1);
+        QCOMPARE(model.rowForCategory(QStringLiteral("A")), 0); // as first met
+        model.setMenu({QStringLiteral("C"), QStringLiteral("A")}, {});
         QCOMPARE(model.rowForCategory(QStringLiteral("C")), 0);
+        QCOMPARE(model.rowForCategory(QStringLiteral("A")), 2);
+        QCOMPARE(model.categoryAt(1), QStringLiteral("C"));
+        QCOMPARE(model.categoryAt(3), QStringLiteral("A"));
+        QCOMPARE(model.categoryAt(4), QString());
     }
 };
 

@@ -106,7 +106,7 @@ void TestAppModelAssembly::mergesTheFoldersOfDuplicates()
 }
 
 // The apps come out sorted by name, each keeping where the menu listed it
-// first, so By Category can follow the menu editor (#223).
+// first, so the category sections can follow the menu editor (#223).
 void TestAppModelAssembly::keepsEachAppsMenuPosition()
 {
     const QVector<AppEntry> walk{

@@ -28,7 +28,6 @@ enum Role : int {
     DesktopFile,
     StorageId,
     InstallSource,
-    Category, ///< the first category's key
     Categories, ///< the categories' keys (MenuScanner::categoryOf)
     Keywords,
     OutsideMenu,

@@ -15,7 +15,6 @@ QHash<int, QByteArray> AppFields::roleNames()
         {DesktopFile, "desktopFile"},
         {StorageId, "storageId"},
         {InstallSource, "installSource"},
-        {Category, "category"},
         {Categories, "categories"},
         {Keywords, "keywords"},
         {OutsideMenu, "outsideMenu"},

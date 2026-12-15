@@ -176,7 +176,7 @@ private Q_SLOTS:
         AppFilterModel filter;
         filter.setSourceModel(&apps);
         CategoryRowsModel rows;
-        rows.setMenuFolders(apps.menuFolders());
+        rows.setMenu(apps.categories(), apps.menuFolders());
         rows.setSourceModel(&filter);
         rows.setColumns(8);
         rows.setActive(true);

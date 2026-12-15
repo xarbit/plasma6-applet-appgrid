@@ -103,11 +103,11 @@ void AppGridController::wireLaunchState()
     });
     connect(&m_activityScope, &ActivityScope::activitiesChanged, &m_launchState, &LaunchStateStore::pruneActivities);
 
-    // The By Category view groups the filtered apps itself, while it is shown,
-    // naming and placing the subfolders after the menu's folders.
+    // The category sections group the filtered apps themselves, while they
+    // are shown, after the menu: its categories and folders.
     m_categoryRows.setSourceModel(&m_filterModel);
     connect(&m_appModel, &QAbstractItemModel::modelReset, &m_categoryRows, [this]() {
-        m_categoryRows.setMenuFolders(m_appModel.menuFolders());
+        m_categoryRows.setMenu(m_appModel.categories(), m_appModel.menuFolders());
     });
 
     // Favourites folders (issue #18): the store holds the arrangement, the
@@ -187,9 +187,9 @@ MenuTreeModel *AppGridController::menuTreeModel() const
 {
     // Lazy: the menu tree (and its rebuild-on-KSycoca-reset subscription) only
     // come to life the first time QML reads this — i.e. when the category
-    // folders are actually used. The tree is assembled from AppModel's cached menu scan,
-    // so it costs no extra KServiceGroup walk; for the default (folders off)
-    // config the tree is simply never built.
+    // folders are actually used. The tree is assembled from AppModel's cached
+    // menu scan, so it costs no extra KServiceGroup walk; with the other views
+    // the tree is simply never built.
     auto *self = const_cast<AppGridController *>(this);
     if (!m_menuTreeBuilt) {
         m_menuTreeBuilt = true;

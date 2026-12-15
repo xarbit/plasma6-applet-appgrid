@@ -5,7 +5,6 @@
 
 #include "categoryrowsmodel.h"
 
-#include "appfiltermodel.h"
 #include "appmodel.h"
 #include "categorylayout.h"
 #include "categoryqueries.h"
@@ -140,9 +139,14 @@ void CategoryRowsModel::setSourceModel(QAbstractItemModel *source)
     refresh();
 }
 
-void CategoryRowsModel::setMenuFolders(const QList<MenuTree::RawFolder> &folders)
+void CategoryRowsModel::setMenu(const QStringList &categories, const QList<MenuTree::RawFolder> &folders)
 {
+    m_menuCategories = categories;
     m_menuFolders = folders;
+    m_folderNames.clear();
+    for (const MenuTree::RawFolder &folder : folders) {
+        m_folderNames.insert(folder.relPath, folder.name);
+    }
     refresh();
 }
 
@@ -223,6 +227,11 @@ int CategoryRowsModel::rowForCategory(const QString &category) const
     return -1;
 }
 
+QString CategoryRowsModel::categoryAt(int row) const
+{
+    return row >= 0 && row < m_rows.size() ? m_categories.at(m_rows.at(row).section) : QString();
+}
+
 int CategoryRowsModel::flatIndexOfCategory(const QString &category) const
 {
     const int section = m_categories.indexOf(category);
@@ -236,13 +245,7 @@ void CategoryRowsModel::refresh()
         setGroups({}, {});
         return;
     }
-    // The launcher's categories (the menu's order), or the one a category
-    // tab filters on.
-    QStringList order;
-    if (const auto *filter = qobject_cast<const AppFilterModel *>(m_source.data())) {
-        order = filter->filterCategory().isEmpty() ? filter->categories() : QStringList{filter->filterCategory()};
-    }
-    // The source's rows, in its (the sort's) order.
+    // The source's rows, each with what the grouping reads.
     QList<CategoryLayout::App> apps;
     QVariantList maps;
     const int count = m_source->rowCount();
@@ -261,7 +264,7 @@ void CategoryRowsModel::refresh()
 
     QStringList categories;
     QList<GroupData> groups;
-    const QList<CategoryLayout::Section> sections = CategoryLayout::sections(apps, order, m_menuFolders);
+    const QList<CategoryLayout::Section> sections = CategoryLayout::sections(apps, m_menuCategories, m_menuFolders);
     for (int section = 0; section < sections.size(); ++section) {
         categories.append(sections.at(section).category);
         for (const CategoryLayout::Group &group : sections.at(section).groups) {
@@ -270,10 +273,7 @@ void CategoryRowsModel::refresh()
             for (const int app : group.apps) {
                 items.append(maps.at(app));
             }
-            const auto folder = std::find_if(m_menuFolders.cbegin(), m_menuFolders.cend(), [&group](const MenuTree::RawFolder &f) {
-                return f.relPath == group.folder;
-            });
-            groups.append({section, group.folder, folder != m_menuFolders.cend() ? folder->name : QString(), items});
+            groups.append({section, group.folder, m_folderNames.value(group.folder), items});
         }
     }
     setGroups(std::move(categories), std::move(groups));
@@ -282,7 +282,7 @@ void CategoryRowsModel::refresh()
 void CategoryRowsModel::setGroups(QStringList categories, QList<GroupData> groups)
 {
     // The same grouping: nothing to reset. Every source dataChanged (an icon
-    // or a count of one app) regrouped and reset the whole By Category view
+    // or a count of one app) regrouped and reset the whole category sections
     // (review 2026-12-14, A6-MI).
     if (categories == m_categories && groups == m_groups) {
         return;

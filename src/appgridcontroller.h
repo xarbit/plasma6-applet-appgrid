@@ -83,9 +83,9 @@ public:
     [[nodiscard]] AppGridFavoritesModel *favoritesModel() const;
     /** The favourites folder grouping model (issue #18), shared by both variants. */
     [[nodiscard]] FavoritesGroupedModel *favoritesGroupedModel() const;
-    /** The read-only kmenuedit folder tree for the By Category view (issue #201). */
+    /** The read-only kmenuedit folder tree of the category folders (issue #201). */
     [[nodiscard]] MenuTreeModel *menuTreeModel() const;
-    /** The By Category view's header and app rows. */
+    /** The category sections' header, sub-header and app rows. */
     [[nodiscard]] CategoryRowsModel *categoryRowsModel() const;
     /** The shared launch-state store (appgridrc); the plasmoid uses it to seed
      *  the store from its old per-applet config on upgrade. */

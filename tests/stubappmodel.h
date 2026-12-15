@@ -65,8 +65,6 @@ public:
             return app.icon;
         case AppModel::DesktopFileRole:
             return app.desktopFile;
-        case AppModel::CategoryRole:
-            return app.categories.value(0);
         case AppModel::CategoriesRole:
             return app.categories;
         case AppModel::CategoryNamesRole: // no menu here: a key is its name

@@ -8,6 +8,7 @@
 #include "menutree.h"
 
 #include <QAbstractListModel>
+#include <QHash>
 #include <QList>
 #include <QPointer>
 #include <QStringList>
@@ -16,7 +17,7 @@
 #include <QVariantMap>
 
 /**
- * Pure row layout for the By Category view: each category becomes a header
+ * Pure row layout for the category sections: each category becomes a header
  * row, each of its titled groups (a subfolder, CategoryLayout) a sub-header
  * row, and the items follow in rows of at most @c columns. Rows instead of
  * one block per category let a ListView create (and reuse) only the rows on
@@ -64,14 +65,13 @@ struct GroupShape {
 }
 
 /**
- * @brief The By Category view: the filtered apps grouped by category, as rows.
+ * @brief The category sections: the filtered apps grouped by category, as rows.
  *
  * Groups the source model (AppFilterModel) with CategoryLayout while active -
- * all its categories, or the one a category tab filters on, each in the menu
- * editor's order with its subfolders - and lays them out as header,
- * sub-header and item rows of @c columns apps. The view navigates by flat
- * item index (all sections in order); the lookups below map it to an app, a
- * row or a category.
+ * the menu's categories in its order, each in the menu editor's order with
+ * its subfolders - and lays them out as header, sub-header and item rows of
+ * @c columns apps. The view navigates by flat item index (all sections in
+ * order); the lookups below map it to an app, a row or a category.
  */
 class CategoryRowsModel : public QAbstractListModel
 {
@@ -105,9 +105,11 @@ public:
 
     /** The apps to group; changes to it regroup on the next event-loop turn. */
     void setSourceModel(QAbstractItemModel *source);
-    /** The menu's folders, in its order: the subfolders' names, icons and
-     *  places (AppModel::menuFolders). */
-    void setMenuFolders(const QList<MenuTree::RawFolder> &folders);
+    /** The menu the sections follow: its categories in its order
+     *  (AppModel::categories) and its folders in its order, which name and
+     *  place the subfolders (AppModel::menuFolders). Without categories,
+     *  every category as first met. */
+    void setMenu(const QStringList &categories, const QList<MenuTree::RawFolder> &folders);
 
     [[nodiscard]] bool isActive() const;
     void setActive(bool active);
@@ -123,6 +125,8 @@ public:
     Q_INVOKABLE int rowForFlatIndex(int flatIndex) const;
     /** The header row of @p category, or -1. */
     Q_INVOKABLE int rowForCategory(const QString &category) const;
+    /** The category the row at @p row belongs to, or an empty string. */
+    Q_INVOKABLE QString categoryAt(int row) const;
     /** The flat index of the first item in @p category, or -1. */
     Q_INVOKABLE int flatIndexOfCategory(const QString &category) const;
     /** Up/Down from @p flatIndex by rows, see CategoryRows::verticalTarget. */
@@ -154,7 +158,10 @@ private:
     QTimer m_refreshTimer;
     bool m_active = false;
     int m_columns = 1;
+    QStringList m_menuCategories;
     QList<MenuTree::RawFolder> m_menuFolders;
+    // Each folder's name, by its menu path: the sub-headers' titles.
+    QHash<QString, QString> m_folderNames;
     QStringList m_categories;
     QList<GroupData> m_groups;
     // Per section, its first group in m_groups; per group, its first item.
