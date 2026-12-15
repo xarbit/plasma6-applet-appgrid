@@ -189,10 +189,11 @@ spirit; the grid is not.
 ## Layering / decoupling
 
 ```
-config searchUsesFrecency ──► PlasmoidConfigSync.qml
+config searchUsesFrecency ──► AppGridController (setConfig: follows
+                              AppGridConfig's searchUsesFrecencyChanged)
                                               │
                                               ▼
-                                   bridge.setSearchUsesFrecency(bool)
+                                   setSearchUsesFrecency(bool)
                                               │
                           ┌───────────────────┴───────────────────┐
                           ▼                                       ▼

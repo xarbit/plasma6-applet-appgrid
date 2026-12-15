@@ -46,7 +46,8 @@ struct Query {
 };
 
 /** The folded text a query is matched against: the name, generic name,
- *  keywords, categories, comment and install source of @p index. */
+ *  keywords, categories and comment of @p index (not the install source:
+ *  "sys" matched every app by "System"). */
 [[nodiscard]] QString haystack(const QModelIndex &index);
 
 /** SearchRanking::relevance() of the row @p index for @p query. The query

@@ -169,10 +169,12 @@ private:
     QString m_activity;
     bool m_scopeKnown = true;
 
-    // What this process last read from or wrote to the file, per key. save()
-    // writes only the keys that differ from it: the other launcher shares the
-    // file, and rewriting an unchanged key would put back its old value over
-    // the other process's change.
+    // What this process last read from or wrote to the file. save() writes
+    // only what differs from it - the hidden apps, the recents and each
+    // launch count per key; the folders as one set, rewritten whole when any
+    // of them changed: the other launcher shares the file, and rewriting an
+    // unchanged key would put back its old value over the other process's
+    // change.
     QStringList m_savedHidden;
     QStringList m_savedRecent;
     QHash<QString, int> m_savedCounts;

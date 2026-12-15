@@ -26,10 +26,7 @@ Item {
     // of its folder; left null disables folders (e.g. tests).
     property var favoritesGroupedModel: null
 
-    // --- Outputs (panel re-exposes these via aliases) ---
-
-
-    // No layout; pure controller.
+    // No layout; pure controller - an Item only to sit in the panel's tree.
     visible: false
 
     // --- Mutations ---
@@ -58,8 +55,9 @@ Item {
         sharedFavoritesModel.removeFavorite(FavoriteId.toPrefixed(sid))
     }
 
-    // Folder removal without unfavouriting — the "Remove from Folder" action and
-    // the unfavourite path above both route here (#18).
+    // Folder removal without unfavouriting: the "Remove from Folder" action
+    // (#18). Unfavouriting no longer comes here - the model's favoriteRemoved
+    // takes the app out of its folder (6074f61).
     function removeFromAnyFolder(sid) {
         if (!favoritesGroupedModel || !sid) return
         const fid = favoritesGroupedModel.folderOfMember(sid)

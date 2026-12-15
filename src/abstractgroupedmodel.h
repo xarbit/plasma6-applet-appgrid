@@ -20,8 +20,8 @@
  * @c Folder group (carrying a name + member storageIds for the 2x2 preview).
  *
  * Concrete subclasses own where the rows come from: FavoritesGroupedModel
- * (editable, KAStats-backed, issue #18) and, later, a read-only category model
- * over the app menu tree. The folder UI never learns which — it only reads this
+ * (editable, KAStats-backed, issue #18) and MenuTreeModel (read-only, the app
+ * menu's tree). The folder UI never learns which — it only reads this
  * contract and @c editable.
  *
  * An App row also serves the app's fields under the app model's role names

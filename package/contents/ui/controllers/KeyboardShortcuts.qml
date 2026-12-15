@@ -9,6 +9,10 @@
 
     Currently:
       Ctrl+Shift+Arrow  — reorder the highlighted favorite by one cell
+      Ctrl+A            — select every app shown (multi-select)
+      Delete            — remove the selected favourites
+      Ctrl+D            — toggle the favourite of the selection or the
+                          highlighted app
 
     Usage:
         KeyboardShortcuts { grid: gridView }

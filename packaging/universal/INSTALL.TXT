@@ -15,15 +15,9 @@ distro where you prefer a user-local install.
   - KDE Frameworks 6.30 or newer (SONAME 6 for KF6 libs)
   - Qt 6.11 or newer (SONAME 6 for Qt6 libs)
   - Python 3.11 or newer (uses stdlib `tomllib`)
-  - The runtime libraries AppGrid links against:
-        Qt 6:   libQt6Core libQt6Gui libQt6Quick libQt6Qml
-                libQt6Network libQt6DBus
-        KF6:    libKF6Package libKF6KIO* libKF6Service
-                libKF6I18n libKF6CoreAddons libKF6WindowSystem
-                libKF6Runner KirigamiPlatform
-        Plasma: libPlasma libPlasmaActivities libPlasmaQuick
-                (libPlasma/libPlasmaQuick at SONAME 8 — Plasma 6.8+)
-        Other:  libLayerShellQtInterface (SONAME 6)
+  - The Qt 6, KDE Frameworks 6 and Plasma libraries AppGrid's binaries
+    need, and LayerShellQt. A Plasma 6.8 desktop has them all; install.sh
+    asks the dynamic loader (ldd) for each binary's own list.
 
 If `plasmashell` is not on PATH, the installer refuses to
 proceed. If any of the libraries above are missing or have an

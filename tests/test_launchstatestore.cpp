@@ -460,7 +460,8 @@ void TestLaunchStateStore::saveKeepsTheOtherProcesssChange()
         LaunchStateStore daemon(daemonConfig);
         panel.setHiddenApps({QStringLiteral("hidden.desktop")});
         daemon.recordLaunch(QStringLiteral("launched.desktop"));
-        // Both save when they go: the panel first, then the daemon.
+        // Both save when they go: the daemon first (made last, destroyed
+        // first), then the panel.
     }
     panelConfig.reset();
     daemonConfig.reset();

@@ -6,8 +6,8 @@
     touchpad (a sideways scroll), moving toward the reading direction's
     start edge - left to right, right to left in a right-to-left language -
     takes the content along (bind it: `transform: Translate { x: swipe.offset }`)
-    and, let go past a third of the width or with a flick, slides it out and
-    goes back a level; short of that it springs back.
+    and, let go past commitFraction of the width (a fifth) or with a flick,
+    slides it out and goes back a level; short of that it springs back.
 
     Placed under the content, over the same area: the grid scrolls up and
     down and keeps its vertical swipes and taps; only a sideways movement

@@ -25,10 +25,6 @@
 #include <QWheelEvent>
 #include <QtQuickTest>
 
-// Rows rebuilt the way UnifiedSearchModel rebuilds them: a real model reset,
-// bracketed by aboutToRebuild()/rebuilt(). A ListModel's clear() and
-// append() are removals and inserts, which a ListView follows row by row -
-// not what the search list meets (QA 2026-12-14, QA2).
 // What a touchpad sends for a two-finger scroll, which the QML TestCase's
 // mouseWheel (a mouse's angle steps) does not: pixel deltas from a touchpad
 // device, in phases - begin (no delta), updates, end (no delta). Qt hands a
@@ -89,6 +85,10 @@ public:
     }
 };
 
+// Rows rebuilt the way UnifiedSearchModel rebuilds them: a real model reset,
+// bracketed by aboutToRebuild()/rebuilt(). A ListModel's clear() and
+// append() are removals and inserts, which a ListView follows row by row -
+// not what the search list meets (QA 2026-12-14, QA2).
 class ResettingListModel : public QAbstractListModel
 {
     Q_OBJECT
