@@ -97,6 +97,12 @@ void TestLaunchBookkeeping::launchCounts_mapRoundtripAndBump()
     const QVariantMap same = b.launchCountsMap();
     QVERIFY(!b.setLaunchCountsFromMap(same));
     QVERIFY(b.setLaunchCountsFromMap({{QStringLiteral("a.desktop"), 99}}));
+
+    // A count of nothing is no count, however it arrives - the file's load
+    // dropped it, the setter kept it (review 2026-12-14 second round,
+    // C17-DS).
+    b.setLaunchCountsFromMap({{QStringLiteral("a.desktop"), 0}, {QStringLiteral("b.desktop"), -2}, {QStringLiteral("c.desktop"), 5}});
+    QCOMPARE(b.launchCountsMap().keys(), QStringList{QStringLiteral("c.desktop")});
 }
 
 QTEST_GUILESS_MAIN(TestLaunchBookkeeping)

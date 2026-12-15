@@ -301,9 +301,7 @@ void LaunchStateStore::load()
     QVariantMap counts;
     const QMap<QString, QString> entries = m_state->group(kCountsGroup).entryMap();
     for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
-        if (const int n = it.value().toInt(); n > 0) {
-            counts.insert(it.key(), n);
-        }
+        counts.insert(it.key(), it.value().toInt());
     }
     m_book.setLaunchCountsFromMap(counts);
     m_savedHidden = m_book.hidden();

@@ -83,8 +83,12 @@ bool LaunchBookkeeping::setLaunchCountsFromMap(const QVariantMap &map)
 {
     QHash<QString, int> next;
     next.reserve(map.size());
+    // A count of nothing is no count: the one rule for a loaded file and a
+    // setter alike (review 2026-12-14 second round, C17-DS).
     for (auto it = map.cbegin(); it != map.cend(); ++it) {
-        next.insert(it.key(), it.value().toInt());
+        if (const int n = it.value().toInt(); n > 0) {
+            next.insert(it.key(), n);
+        }
     }
     if (next == m_launchCounts) {
         return false;
