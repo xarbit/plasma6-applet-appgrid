@@ -18,6 +18,10 @@ namespace AppLauncher
 {
 void start(KJob *job)
 {
+    // No parent window: the launcher closes as the app starts, so a dialog
+    // the job shows (open with, an untrusted program) would sit on a hidden
+    // window - on Wayland misplaced or not shown. Review 2026-12-14 second
+    // round, C8-DS: no change.
     job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
     QObject::connect(job, &KJob::finished, job, [](KJob *finished) {
         if (finished->error()) {
