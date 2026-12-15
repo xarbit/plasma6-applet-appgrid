@@ -22,3 +22,11 @@ function localPath(url) {
         return ""
     }
 }
+
+// Whether a dropped @p url is an image the launcher icon takes: a local .png,
+// .xpm, .svg or .svgz, the extension in any case - ".PNG" was refused (port
+// of main c78f4c0).
+function isIconImage(url) {
+    const s = String(url === undefined || url === null ? "" : url).toLowerCase()
+    return s.startsWith("file:///") && [".png", ".xpm", ".svg", ".svgz"].some(ext => s.endsWith(ext))
+}

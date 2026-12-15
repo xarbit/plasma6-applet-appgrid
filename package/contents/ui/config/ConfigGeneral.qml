@@ -72,10 +72,7 @@ KCM.SimpleKCM {
                 anchors.fill: parent
 
                 onDragEnter: event => {
-                    const urlString = event.mimeData.url.toString();
-                    const extensions = [".png", ".xpm", ".svg", ".svgz"];
-                    containsAcceptableDrag = urlString.startsWith("file:///")
-                        && extensions.some(ext => urlString.endsWith(ext));
+                    containsAcceptableDrag = FileUrl.isIconImage(event.mimeData.url);
                     if (!containsAcceptableDrag) event.ignore();
                 }
                 onDragLeave: containsAcceptableDrag = false

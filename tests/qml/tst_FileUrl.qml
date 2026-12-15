@@ -28,4 +28,19 @@ TestCase {
     function test_localPath(data) {
         compare(FileUrl.localPath(data.url), data.path)
     }
+
+    // A dropped launcher icon: a local .png, .xpm, .svg or .svgz, the
+    // extension in any case - ".PNG" was refused (port of main c78f4c0).
+    function test_isIconImage_data() {
+        return [
+            { tag: "png", url: "file:///home/u/a.png", taken: true },
+            { tag: "PNG", url: "file:///home/u/a.PNG", taken: true },
+            { tag: "Svgz", url: "file:///home/u/a.Svgz", taken: true },
+            { tag: "jpg", url: "file:///home/u/a.jpg", taken: false },
+            { tag: "remote", url: "https://example.org/a.png", taken: false },
+        ]
+    }
+    function test_isIconImage(data) {
+        compare(FileUrl.isIconImage(data.url), data.taken)
+    }
 }
