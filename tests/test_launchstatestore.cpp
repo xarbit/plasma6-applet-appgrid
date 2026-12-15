@@ -53,6 +53,9 @@ private Q_SLOTS:
 
 private:
     KSharedConfig::Ptr freshConfig();
+    // A state file of this run's own, empty, opened as the store opens
+    // appgridstaterc: by its absolute path (openStateConfig).
+    KSharedConfig::Ptr freshStateConfig();
     int m_seq = 0;
 };
 
@@ -65,10 +68,12 @@ void TestLaunchStateStore::initTestCase()
 void TestLaunchStateStore::cleanupTestCase()
 {
     // This run's files only (their names carry our process id).
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     const QString prefix = QStringLiteral("appgrid-test-%1-").arg(QCoreApplication::applicationPid());
-    for (const QString &name : QDir(dir).entryList({prefix + QStringLiteral("*")}, QDir::Files)) {
-        QFile::remove(dir + QLatin1Char('/') + name);
+    for (const QStandardPaths::StandardLocation location : {QStandardPaths::GenericConfigLocation, QStandardPaths::GenericStateLocation}) {
+        const QDir dir(QStandardPaths::writableLocation(location));
+        for (const QString &name : dir.entryList({prefix + QStringLiteral("*")}, QDir::Files)) {
+            QFile::remove(dir.filePath(name));
+        }
     }
 }
 
@@ -91,6 +96,17 @@ KSharedConfig::Ptr TestLaunchStateStore::freshConfig()
     }
     ConfigSync::now(*cfg);
     return cfg;
+}
+
+KSharedConfig::Ptr TestLaunchStateStore::freshStateConfig()
+{
+    const QString stateDir = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
+    if (!QDir().mkpath(stateDir)) {
+        return {};
+    }
+    const QString name = QStringLiteral("appgrid-test-%1-state-%2rc").arg(QCoreApplication::applicationPid()).arg(m_seq);
+    QFile::remove(QDir(stateDir).filePath(name));
+    return KSharedConfig::openStateConfig(name);
 }
 
 void TestLaunchStateStore::setters_emitAndDedup()
@@ -384,9 +400,8 @@ void TestLaunchStateStore::aLaunchInOneLauncherReachesTheOther()
     if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
         QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
     }
-    const QString name = QStringLiteral("appgrid-test-state-%1rc").arg(++m_seq);
-    QVERIFY(QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation)));
-    auto panelState = KSharedConfig::openStateConfig(name);
+    auto panelState = freshStateConfig();
+    QVERIFY(panelState);
     auto daemonState = KSharedConfig::openConfig(panelState->name(), KConfig::NoGlobals);
     QVERIFY(panelState.data() != daemonState.data());
     LaunchStateStore panel(freshConfig(), panelState);
@@ -601,12 +616,8 @@ void TestLaunchStateStore::theSwipeBackHintIsLearnedInEveryLauncher()
     if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
         QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
     }
-    const QString name = QStringLiteral("appgrid-test-state-%1rc").arg(++m_seq);
-    const QString stateDir = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
-    QVERIFY(QDir().mkpath(stateDir));
-    // An earlier run's file has it learned already.
-    QFile::remove(QDir(stateDir).filePath(name));
-    auto panelState = KSharedConfig::openStateConfig(name);
+    auto panelState = freshStateConfig();
+    QVERIFY(panelState);
     auto daemonState = KSharedConfig::openConfig(panelState->name(), KConfig::NoGlobals);
     LaunchStateStore panel(freshConfig(), panelState);
     LaunchStateStore daemon(freshConfig(), daemonState);
