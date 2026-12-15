@@ -9,6 +9,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.extras as PlasmaExtras
 
 import "../widgets"
 import "../js/constants.js" as Const
@@ -31,10 +32,13 @@ ScrollableColumn {
     readonly property var sysInfo: infoView.sysInfoProvider ? infoView.sysInfoProvider() : ({})
     required property var updateChecker
 
-    PlasmaComponents.Label {
+    // A heading, said as one to a screen reader; the Plasma theme's own
+    // (review 2026-12-14 second round, F18-DS: a bold, enlarged label).
+    PlasmaExtras.Heading {
+        objectName: "viewTitle"
+        level: 1
+        type: PlasmaExtras.Heading.Type.Primary
         text: i18nd("dev.xarbit.appgrid", "System Information")
-        font.bold: true
-        font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3
         Layout.bottomMargin: Kirigami.Units.largeSpacing * 2
     }
 
