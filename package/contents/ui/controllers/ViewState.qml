@@ -8,8 +8,8 @@
     per change:
 
     - the favourites tab shows only favourites, a category filters the flat
-      sorts (By Category scrolls to it and the folder tree roots at it
-      instead, so those leave the filter empty);
+      grid (the category sections scroll to it and the folder tree roots at
+      it instead, so those leave the filter empty);
     - with "Search across all apps" on, a search shows every app and the
       selection comes back when the search is cleared — the selection itself
       never changes while searching, so there is nothing to save and restore;
@@ -17,8 +17,8 @@
 
     categoryShown(name) says where to go each time a category is chosen or
     the launcher starts on one (#222) - also the same one again - so every
-    view follows the same event: the folder tree roots there, By Category
-    scrolls there. The start category is checked here: one the apps model
+    view follows the same event: the folder tree roots there, the category
+    sections scroll there. The start category is checked here: one the apps model
     does not have opens on All.
 */
 

@@ -22,6 +22,8 @@ import org.kde.kirigami as Kirigami
 import org.kde.kquickcontrols as KQuickControls
 import dev.xarbit.appgrid.models
 
+import "../js/constants.js" as Const
+
 Kirigami.FormLayout {
     id: root
 
@@ -143,7 +145,7 @@ Kirigami.FormLayout {
         objectName: "sortMode"
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Sort order:")
         // The flat grid's: the category views follow the menu editor's order.
-        enabled: categoryView.currentIndex === 0
+        enabled: categoryView.currentIndex === Const.CategoryView.Flat
         model: [i18nd("dev.xarbit.appgrid", "Alphabetical"), i18nd("dev.xarbit.appgrid", "Most Used")]
         currentIndex: { void root.revision; return root.configuration.sortMode }
         onActivated: root.configuration.sortMode = currentIndex

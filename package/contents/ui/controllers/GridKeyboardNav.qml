@@ -66,7 +66,7 @@ QtObject {
     }
 
     // Home/End: the first and last app; PageUp/PageDown: a page of rows,
-    // row by row through the same rule as the arrows, so By Category's
+    // row by row through the same rule as the arrows, so the category
     // sections count right (review 2026-12-14, F12-GLM). Returns true when
     // it took the key.
     function handleJump(event) {

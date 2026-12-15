@@ -87,8 +87,8 @@ Item {
     // How the apps show (the categoryView setting): one flat grid, a section
     // per category, or the categories as folders. The category views follow
     // the menu editor's order; the sort is the flat grid's.
-    readonly property bool categorySections: config.categoryView === 1
-    readonly property bool categoryFolders: config.categoryView === 2
+    readonly property bool categorySections: config.categoryView === Const.CategoryView.Titles
+    readonly property bool categoryFolders: config.categoryView === Const.CategoryView.Folders
 
     // -- View state --
     // Which views show is VisibilityState's (`visibility`), compact mode
@@ -127,7 +127,6 @@ Item {
         categorySections: panel.categorySections
         categoryFolders: panel.categoryFolders
     }
-
 
     readonly property alias showAppGrid: visibility.appGridVisible
 

@@ -56,6 +56,14 @@ var HIDDEN_RESULT_OPACITY = 0.55
 
 // hoverAnimation config values (config/main.xml + the Appearance page's combo
 // order). The sort modes are the C++ AppFilterModel.SortMode enum.
+// How the apps show (the categoryView setting): one flat grid, a section
+// per category, or the categories as folders.
+var CategoryView = {
+    Flat: 0,
+    Titles: 1,
+    Folders: 2,
+}
+
 var HoverAnimation = {
     None: 0,
     Shake: 1,

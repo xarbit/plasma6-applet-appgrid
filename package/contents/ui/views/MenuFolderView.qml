@@ -2,8 +2,8 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Read-only drill-down over the kmenuedit menu tree, for the By Category view
-    when the apps show in category folders (issue #201).
+    Read-only drill-down over the kmenuedit menu tree, when the apps show in
+    category folders (issue #201).
 
     This is a thin host: the grid itself is an AppGridView bound to the menu tree
     (a grouped model), so the icon delegate, selection, drag-and-drop and the app

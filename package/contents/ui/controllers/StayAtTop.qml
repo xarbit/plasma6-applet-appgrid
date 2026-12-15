@@ -24,8 +24,9 @@ QtObject {
     id: root
 
     required property Flickable view
-    // The view's header (its headerItem): its growth is what this follows.
-    property Item header: null
+    // The view's header (its headerItem, null for none): its growth is what
+    // this follows.
+    required property Item header
 
     // Whether the view shows its top, as of the last scroll.
     property bool atTop: true

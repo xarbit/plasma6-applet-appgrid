@@ -2,7 +2,7 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    The By Category view: a category picked in the bar moves its cursor (so
+    The category sections: a category picked in the bar moves its cursor (so
     Down from the search field lands on that category), but Enter launches
     only from a cursor that is shown - the grid holding focus, as in the All
     grid (review 2026-12-13, F1-02).
@@ -26,6 +26,7 @@ TestCase {
     QtObject {
         id: rows
         function rowForCategory(name) { return name === "Games" ? 0 : -1 }
+        function categoryAt(row) { return "Games" }
         function flatIndexOfCategory(name) { return name === "Games" ? 0 : -1 }
         property int itemCount: 3
         property bool active: false

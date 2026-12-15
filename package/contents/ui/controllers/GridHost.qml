@@ -2,7 +2,7 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    What the launcher's grids (the app grid, the By Category sections and the
+    What the launcher's grids (the app grid, the category sections and the
     menu folders) share with the panel that hosts them: the models and objects
     they read, and the requests they make of it. The panel builds one and
     handles each request once; a grid takes the host instead of having each

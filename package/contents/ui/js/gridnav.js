@@ -79,7 +79,7 @@ function moveCursor(cursor, key, geometry) {
         return result(-1, Math.max(0, Math.min(gridCount - 1, grid + step)))
     }
 
-    // A view whose rows are not one flat grid (By Category: each section
+    // A view whose rows are not one flat grid (the category sections: each section
     // starts a new row) supplies verticalTarget(grid, down) -> index, -1 when
     // Up leaves the grid's first row.
     const vertical = geometry.verticalTarget

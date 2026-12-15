@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     The multi-selection of an app grid with an optional recents row above
-    it (the app grid and the By Category view). SelectionState works in one
+    it (the app grid and the category sections). SelectionState works in one
     index space; here the recents take 0 .. recentCount-1 and the grid
     follows, so Shift+Arrow extends a range across the boundary just like
     within either part. The grid-index helpers translate at that boundary,

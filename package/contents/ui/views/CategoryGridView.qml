@@ -70,24 +70,17 @@ ListView {
     // A category a tab jumped to stays it while its header is in view, also
     // at the end of the list.
     readonly property string topCategory: {
-        void contentY
-        void count
-        void height
         if (!rowsModel || count === 0)
             return ""
         if (_jumpKey !== "" && _headerInView(_jumpKey))
             return _jumpKey
         if (atYEnd && contentY > originY)
-            return _categoryOfRow(count - 1)
-        const row = indexAt(width / 2, contentY + 1)
-        return _categoryOfRow(row >= 0 ? row : 0)
+            return rowsModel.categoryAt(count - 1)
+        // Above the first row (the recents): the first category.
+        return rowsModel.categoryAt(Math.max(0, indexAt(width / 2, contentY + 1)))
     }
     // The category a tab jumped to, until its header leaves the view.
     property string _jumpKey: ""
-    function _categoryOfRow(row) {
-        const item = itemAtIndex(row)
-        return item ? (item as Item).category : "" // qmllint disable missing-property
-    }
     function _headerInView(key) {
         const row = rowsModel ? rowsModel.rowForCategory(key) : -1
         const item = row >= 0 ? itemAtIndex(row) : null

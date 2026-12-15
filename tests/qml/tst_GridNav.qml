@@ -104,7 +104,7 @@ TestCase {
         compare(move(-1, 1, Qt.Key_Right, rtl), "-1/0")
     }
 
-    // A view with its own rows (By Category) moves Up/Down through
+    // A view with its own rows (the category sections) moves Up/Down through
     // verticalTarget; -1 on Up leaves the grid (to recents or out).
     function test_moveCursorUsesVerticalTarget() {
         const rows = function(grid, down) { return down ? grid + 2 : (grid >= 2 ? grid - 2 : -1) }
