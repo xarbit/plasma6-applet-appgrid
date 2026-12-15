@@ -861,8 +861,8 @@ Item {
                 id: menuFolderView
                 anchors.fill: parent
                 visible: visibility.menuFolderVisible
-                // Gated on the feature so the (lazy) menu tree is never built when
-                // folders are off — reading menuTreeModel is what triggers the walk.
+                // Only in the category folders: elsewhere the hidden view keeps
+                // no bindings on the tree.
                 menuModel: panel.categoryFolders && panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
                 host: gridHost
                 hideEmpty: config.hideEmptyCategories

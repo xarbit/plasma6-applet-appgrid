@@ -85,9 +85,6 @@ void AppGridController::wireLaunchState()
     onAppListChanged();
     connect(&m_appModel, &QAbstractItemModel::modelReset, this, onAppListChanged);
 
-    // The kmenuedit folder tree (issue #201) is built lazily — see menuTreeModel()
-    // — so the default config (folders off) never pays the KServiceGroup walk on
-    // every KSycoca reset.
     m_filterModel.setNewApps(m_newAppsTracker.newApps());
     connect(&m_newAppsTracker, &NewAppsTracker::newAppsChanged, &m_filterModel, [this]() {
         m_filterModel.setNewApps(m_newAppsTracker.newApps());
@@ -108,6 +105,11 @@ void AppGridController::wireLaunchState()
     m_categoryRows.setSourceModel(&m_filterModel);
     connect(&m_appModel, &QAbstractItemModel::modelReset, &m_categoryRows, [this]() {
         m_categoryRows.setMenu(m_appModel.categories(), m_appModel.menuFolders());
+    });
+    // The kmenuedit folder tree (#201), from the same cached menu scan: no
+    // second KServiceGroup walk, a few hundred small nodes.
+    connect(&m_appModel, &QAbstractItemModel::modelReset, &m_menuTreeModel, [this]() {
+        m_menuTreeModel.setTree(MenuTreeSource::fromScan(m_appModel.menuFolders(), m_appModel.occurrences()));
     });
 
     // Favourites folders (issue #18): the store holds the arrangement, the
@@ -158,83 +160,69 @@ void AppGridController::wireLaunchState()
     m_favorites.initForClient(QString(AppGrid::FavoritesClientId));
 }
 
-LaunchStateStore *AppGridController::launchState() const
+LaunchStateStore *AppGridController::launchState()
 {
-    return const_cast<LaunchStateStore *>(&m_launchState);
+    return &m_launchState;
 }
 
-AppFilterModel *AppGridController::appsModel() const
+AppFilterModel *AppGridController::appsModel()
 {
-    return const_cast<AppFilterModel *>(&m_filterModel);
+    return &m_filterModel;
 }
 
-AppGridFavoritesModel *AppGridController::favoritesModel() const
+AppGridFavoritesModel *AppGridController::favoritesModel()
 {
-    return const_cast<AppGridFavoritesModel *>(&m_favorites);
+    return &m_favorites;
 }
 
-FavoritesGroupedModel *AppGridController::favoritesGroupedModel() const
+FavoritesGroupedModel *AppGridController::favoritesGroupedModel()
 {
-    return const_cast<FavoritesGroupedModel *>(&m_favoritesGrouped);
+    return &m_favoritesGrouped;
 }
 
-CategoryRowsModel *AppGridController::categoryRowsModel() const
+CategoryRowsModel *AppGridController::categoryRowsModel()
 {
-    return const_cast<CategoryRowsModel *>(&m_categoryRows);
+    return &m_categoryRows;
 }
 
-MenuTreeModel *AppGridController::menuTreeModel() const
+MenuTreeModel *AppGridController::menuTreeModel()
 {
-    // Lazy: the menu tree (and its rebuild-on-KSycoca-reset subscription) only
-    // come to life the first time QML reads this — i.e. when the category
-    // folders are actually used. The tree is assembled from AppModel's cached
-    // menu scan, so it costs no extra KServiceGroup walk; with the other views
-    // the tree is simply never built.
-    auto *self = const_cast<AppGridController *>(this);
-    if (!m_menuTreeBuilt) {
-        m_menuTreeBuilt = true;
-        const auto rebuild = [self]() {
-            self->m_menuTreeModel.setTree(MenuTreeSource::fromScan(self->m_appModel.menuFolders(), self->m_appModel.occurrences()));
-        };
-        rebuild();
-        connect(&m_appModel, &QAbstractItemModel::modelReset, self, rebuild);
-    }
-    return &self->m_menuTreeModel;
+    return &m_menuTreeModel;
 }
 
-QAbstractItemModel *AppGridController::runnerModel() const
+QAbstractItemModel *AppGridController::runnerModel()
 {
-    return const_cast<RunnerService &>(m_runner).filterModel();
+    return m_runner.filterModel();
 }
 
-QObject *AppGridController::runnerSourceModel() const
+QObject *AppGridController::runnerSourceModel()
 {
     return m_runner.resultsModel();
 }
 
-RunnerService *AppGridController::runner() const
+RunnerService *AppGridController::runner()
 {
-    return const_cast<RunnerService *>(&m_runner);
+    return &m_runner;
 }
 
-PlasmoidClient *AppGridController::plasmoidClient() const
+PlasmoidClient *AppGridController::plasmoidClient()
 {
-    return const_cast<PlasmoidClient *>(&m_plasmoidClient);
+    return &m_plasmoidClient;
 }
 
-LaunchService *AppGridController::launchService() const
+LaunchService *AppGridController::launchService()
 {
-    return const_cast<LaunchService *>(&m_launchService);
+    return &m_launchService;
 }
 
-SystemActions *AppGridController::systemActions() const
+SystemActions *AppGridController::systemActions()
 {
-    return const_cast<SystemActions *>(&m_systemActions);
+    return &m_systemActions;
 }
 
-UnifiedSearchModel *AppGridController::searchModel() const
+UnifiedSearchModel *AppGridController::searchModel()
 {
-    return const_cast<UnifiedSearchModel *>(&m_searchModel);
+    return &m_searchModel;
 }
 
 bool AppGridController::isUniversalBuild() const
@@ -247,11 +235,11 @@ bool AppGridController::isUniversalBuild() const
 }
 
 #ifdef APPGRID_UNIVERSAL_BUILD
-UpdateChecker *AppGridController::updateChecker() const
+UpdateChecker *AppGridController::updateChecker()
 {
     if (!m_updateChecker) {
         const QString version = QString::fromUtf8(APPGRID_VERSION);
-        m_updateChecker = new UpdateChecker(version, const_cast<AppGridController *>(this));
+        m_updateChecker = new UpdateChecker(version, this);
     }
     return m_updateChecker;
 }

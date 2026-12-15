@@ -14,6 +14,7 @@
 #include "configsync.h"
 #include "favoritesgroupedmodel.h"
 #include "launchstatestore.h"
+#include "menutreemodel.h"
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -108,6 +109,15 @@ private Q_SLOTS:
         // Until KSycoca has rebuilt: its databaseChanged reloads the model.
         QTRY_VERIFY((KSycoca::self()->ensureCacheValid(), KService::serviceByStorageId(QStringLiteral("appgrid-test-two.desktop"))));
         QTRY_VERIFY2(names().contains(QStringLiteral("AppGridTestTwo")), qPrintable(names().join(u',')));
+
+        // The folder tree is built with the apps, read or not, and follows
+        // the install too: both groups are folders at its top.
+        MenuTreeModel *tree = controller.menuTreeModel();
+        QStringList folders;
+        for (int row = 0; row < tree->rowCount(); ++row) {
+            folders << tree->data(tree->index(row), Qt::DisplayRole).toString();
+        }
+        QVERIFY2(folders.contains(QStringLiteral("AppGridTestOne")) && folders.contains(QStringLiteral("AppGridTestTwo")), qPrintable(folders.join(u',')));
 
         QFile::remove(applications + QStringLiteral("/appgrid-test-one.desktop"));
         QFile::remove(applications + QStringLiteral("/appgrid-test-two.desktop"));

@@ -78,28 +78,28 @@ class AppGridController : public QObject
 public:
     explicit AppGridController(QObject *parent = nullptr);
 
-    [[nodiscard]] AppFilterModel *appsModel() const;
+    [[nodiscard]] AppFilterModel *appsModel();
     /** The KActivities favourites, shared with Kicker/Kickoff. */
-    [[nodiscard]] AppGridFavoritesModel *favoritesModel() const;
+    [[nodiscard]] AppGridFavoritesModel *favoritesModel();
     /** The favourites folder grouping model (issue #18), shared by both variants. */
-    [[nodiscard]] FavoritesGroupedModel *favoritesGroupedModel() const;
+    [[nodiscard]] FavoritesGroupedModel *favoritesGroupedModel();
     /** The read-only kmenuedit folder tree of the category folders (issue #201). */
-    [[nodiscard]] MenuTreeModel *menuTreeModel() const;
+    [[nodiscard]] MenuTreeModel *menuTreeModel();
     /** The category sections' header, sub-header and app rows. */
-    [[nodiscard]] CategoryRowsModel *categoryRowsModel() const;
+    [[nodiscard]] CategoryRowsModel *categoryRowsModel();
     /** The shared launch-state store (appgridrc); the plasmoid uses it to seed
      *  the store from its old per-applet config on upgrade. */
-    [[nodiscard]] LaunchStateStore *launchState() const;
-    [[nodiscard]] QAbstractItemModel *runnerModel() const;
-    [[nodiscard]] QObject *runnerSourceModel() const;
-    [[nodiscard]] UnifiedSearchModel *searchModel() const;
-    [[nodiscard]] RunnerService *runner() const;
-    [[nodiscard]] PlasmoidClient *plasmoidClient() const;
-    [[nodiscard]] SystemActions *systemActions() const;
-    [[nodiscard]] LaunchService *launchService() const;
+    [[nodiscard]] LaunchStateStore *launchState();
+    [[nodiscard]] QAbstractItemModel *runnerModel();
+    [[nodiscard]] QObject *runnerSourceModel();
+    [[nodiscard]] UnifiedSearchModel *searchModel();
+    [[nodiscard]] RunnerService *runner();
+    [[nodiscard]] PlasmoidClient *plasmoidClient();
+    [[nodiscard]] SystemActions *systemActions();
+    [[nodiscard]] LaunchService *launchService();
     [[nodiscard]] bool isUniversalBuild() const;
 #ifdef APPGRID_UNIVERSAL_BUILD
-    [[nodiscard]] UpdateChecker *updateChecker() const;
+    [[nodiscard]] UpdateChecker *updateChecker();
 #endif
 
     /** The launcher settings this controller follows: the update check,
@@ -143,8 +143,6 @@ private:
     AppGridFavoritesModel m_favorites;
     CategoryRowsModel m_categoryRows;
     MenuTreeModel m_menuTreeModel;
-    // Built on first menuTreeModel() read (the category folders in use), not at startup.
-    mutable bool m_menuTreeBuilt = false;
     // The activity the store scopes the folders to (none unless per-activity
     // favourites are on); the store itself stays KConfig-only.
     ActivityScope m_activityScope;
@@ -158,7 +156,7 @@ private:
     SystemActions m_systemActions;
     LaunchService m_launchService;
 #ifdef APPGRID_UNIVERSAL_BUILD
-    mutable UpdateChecker *m_updateChecker = nullptr;
+    UpdateChecker *m_updateChecker = nullptr;
 #endif
     QPointer<AppGridConfig> m_config;
 };
