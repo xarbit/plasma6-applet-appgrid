@@ -57,6 +57,51 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(rel, {"bin/old-tool", "lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so"})
         self.assertEqual(extras, {str(self.install.PLASMA_ENV_FILE)})
 
+    # Until the upgrade's copy is done the old files are what is on disk:
+    # the MANIFEST says the old version (port of main 24f16ff).
+    def test_the_manifest_before_the_copy_says_the_old_version(self):
+        self.install.write_manifest_before_copy(("1.9.7", {"bin/x"}, set()), {"bin/x"}, set(), "1.9.9")
+        self.assertEqual(self.install.USER_MANIFEST.read_text().splitlines()[0], "# version: 1.9.7")
+        self.install.write_manifest_before_copy(None, {"bin/x"}, set(), "1.9.9")
+        self.assertEqual(self.install.USER_MANIFEST.read_text().splitlines()[0], "# version: 1.9.9")
+
+    # A write cut short leaves the MANIFEST as it was, never a short one
+    # that names only part of what is installed (port of main 24f16ff).
+    def test_a_failed_manifest_write_keeps_the_old_one(self):
+        self.install.write_manifest([Path("bin/a"), Path("bin/b")], [], "1.9.7")
+        before = self.install.USER_MANIFEST.read_text()
+        real_replace = self.install.os.replace
+
+        def fail(*_args):
+            raise OSError("disk full")
+        self.install.os.replace = fail
+        try:
+            with self.assertRaises(OSError):
+                self.install.write_manifest([Path("bin/a")], [], "1.9.9")
+        finally:
+            self.install.os.replace = real_replace
+        self.assertEqual(self.install.USER_MANIFEST.read_text(), before)
+
+    # An uninstall after a MANIFEST write cut short takes the staged copy
+    # too, and with it the bookkeeping dir (port of main 24f16ff).
+    def test_uninstall_takes_a_staged_manifest(self):
+        import subprocess
+        plugin = self.install.USER_PREFIX / "lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so"
+        plugin.parent.mkdir(parents=True)
+        plugin.write_text("")
+        self.install.write_manifest([Path("lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so")], [], "1.9.9")
+        self.install.USER_MANIFEST.with_name("MANIFEST.new").write_text("# version: 1.9.9\n")
+        empty = self.home / "nopath"
+        empty.mkdir()
+        env = dict(os.environ, HOME=str(self.home), PATH=str(empty),
+                   XDG_CONFIG_HOME=str(self.home / "cfg"), XDG_DATA_HOME=str(self.home / ".local/share"),
+                   XDG_CACHE_HOME=str(self.home / "cache"), XDG_STATE_HOME=str(self.home / "state"))
+        result = subprocess.run([sys.executable, str(SCRIPTS / "uninstall.py"), "--yes"],
+                                cwd=self.home, env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertFalse(plugin.exists())
+        self.assertFalse(self.install.USER_MANIFEST.parent.exists())
+
     def test_safe_rel_rejects_escape(self):
         self.assertEqual(self.install.safe_rel("share/appgrid/MANIFEST"),
                          (self.home / ".local/share/appgrid/MANIFEST").resolve())
