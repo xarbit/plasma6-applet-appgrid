@@ -340,6 +340,8 @@ set(APPGRID_COMMON_SOURCES
     src/windowconfigurator.h
     src/runnerservice.cpp
     src/runnerservice.h
+    src/widgetsettings.cpp
+    src/widgetsettings.h
     src/buspresence.cpp
     src/buspresence.h
     src/plasmoidclient.cpp

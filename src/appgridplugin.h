@@ -29,6 +29,8 @@ class SharedSettings;
  * screen for "open on the panel's screen", the panel-button appearance helper,
  * and the one-shot config / launch-state migrations.
  */
+struct WidgetSettings;
+
 class AppGridPlugin : public Plasma::Applet
 {
     Q_OBJECT
@@ -94,7 +96,7 @@ public:
     [[nodiscard]] QVariantMap buttonAppearance() const;
     /** Apply what the daemon's settings window changed: the button, into the
      *  applet's config (Plasmoid.configuration follows), and the shortcut. */
-    void applyWidgetSettings(const QVariantMap &values);
+    void applyWidgetSettings(const WidgetSettings &settings);
 
 Q_SIGNALS:
 

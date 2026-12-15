@@ -6,6 +6,7 @@
 #include "appgridplugin.h"
 #include "appgridfiles.h"
 #include "plasmoidbus.h"
+#include "widgetsettings.h"
 
 #include "appgridconfig.h"
 #include "appgridconstants.h"
@@ -84,24 +85,33 @@ QVariantMap AppGridPlugin::buttonAppearance() const
     return appearance;
 }
 
-void AppGridPlugin::applyWidgetSettings(const QVariantMap &values)
+void AppGridPlugin::applyWidgetSettings(const WidgetSettings &settings)
 {
     // Both halves here, in one place (review 2026-12-14, E6-DS: the button
-    // was applied in QML, the shortcut in C++). The map is accepted already
-    // (AppGridFiles::acceptedWidgetSettings).
+    // was applied in QML, the shortcut in C++). The value is accepted already
+    // (WidgetSettings::fromBus); each field is written as its config entry's
+    // type - the image is a URL there (R2-DS (Z): this was guessed from the
+    // entry's type).
     KConfigLoader *scheme = configScheme();
     bool buttonChanged = false;
-    for (const QString &key : AppGridFiles::buttonKeys()) {
-        const auto value = values.constFind(key);
+    const auto write = [scheme, &buttonChanged](const QString &key, const QVariant &next) {
         KConfigSkeletonItem *item = scheme ? scheme->findItemByName(key) : nullptr;
-        if (value == values.cend() || !item) {
-            continue;
-        }
-        const QVariant next = item->property().userType() == QMetaType::QUrl ? QVariant(QUrl(value->toString())) : *value;
-        if (item->property() != next) {
+        if (item && item->property() != next) {
             item->setProperty(next);
             buttonChanged = true;
         }
+    };
+    if (settings.icon) {
+        write(QStringLiteral("icon"), *settings.icon);
+    }
+    if (settings.useCustomButtonImage) {
+        write(QStringLiteral("useCustomButtonImage"), *settings.useCustomButtonImage);
+    }
+    if (settings.customButtonImage) {
+        write(QStringLiteral("customButtonImage"), QUrl(*settings.customButtonImage));
+    }
+    if (settings.menuLabel) {
+        write(QStringLiteral("menuLabel"), *settings.menuLabel);
     }
     // Saving emits configChanged, which Plasmoid.configuration reloads on:
     // the button follows at once.
@@ -109,9 +119,8 @@ void AppGridPlugin::applyWidgetSettings(const QVariantMap &values)
         scheme->save();
     }
     // The shortcut is the applet's own, not a config key.
-    const auto shortcut = values.constFind(AppGridFiles::shortcutKey());
-    if (shortcut != values.cend()) {
-        setGlobalShortcut(QKeySequence::fromString(shortcut->toString(), QKeySequence::PortableText));
+    if (settings.shortcut) {
+        setGlobalShortcut(QKeySequence::fromString(*settings.shortcut, QKeySequence::PortableText));
     }
 }
 

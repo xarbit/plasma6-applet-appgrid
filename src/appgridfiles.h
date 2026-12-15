@@ -5,8 +5,6 @@
 
 #pragma once
 
-#include "iconname.h"
-
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
@@ -85,32 +83,5 @@ inline QString variantKey()
 inline QString formFactorKey()
 {
     return QStringLiteral("formFactor");
-}
-
-/** What of @p values may become a panel button: the button keys and the
- *  shortcut only, each of its type (a flag for useCustomButtonImage, text for
- *  the rest). The map comes over the session bus from any process of the
- *  user, and goes into plasmashell's config (review 2026-12-13, D14-DS). */
-inline QVariantMap acceptedWidgetSettings(const QVariantMap &values)
-{
-    QVariantMap accepted;
-    const QStringList keys = widgetKeys();
-    for (auto it = values.cbegin(); it != values.cend(); ++it) {
-        if (!keys.contains(it.key())) {
-            continue;
-        }
-        const int wanted = it.key() == QLatin1String("useCustomButtonImage") ? QMetaType::Bool : QMetaType::QString;
-        if (it.value().typeId() != wanted) {
-            continue;
-        }
-        // The button's icon and image are shown by Kirigami.Icon, which
-        // fetches a URL: a name or a local file only (review 2026-12-14, Z1-MI).
-        const bool image = it.key() == QLatin1String("icon") || it.key() == QLatin1String("customButtonImage");
-        if (image && IconName::safe(it.value().toString()) != it.value().toString()) {
-            continue;
-        }
-        accepted.insert(it.key(), it.value());
-    }
-    return accepted;
 }
 }

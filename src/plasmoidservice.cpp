@@ -5,6 +5,7 @@
 
 #include "plasmoidservice.h"
 #include "appgridfiles.h"
+#include "widgetsettings.h"
 
 #include "appgridplugin.h"
 #include "appurl.h"
@@ -49,7 +50,7 @@ void AppGridPlasmoidService::setButtonAppearance(const QVariantMap &values)
 {
     // Like requestAddToTaskManager(): any process of the user can call this,
     // and the map is written to plasmashell's config - take only the button.
-    const QVariantMap accepted = AppGridFiles::acceptedWidgetSettings(values);
+    const WidgetSettings accepted = WidgetSettings::fromBus(values);
     if (!accepted.isEmpty()) {
         Q_EMIT setWidgetSettingsRequested(accepted);
     }

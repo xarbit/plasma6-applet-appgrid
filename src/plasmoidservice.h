@@ -6,6 +6,8 @@
 #pragma once
 
 #include <QObject>
+
+struct WidgetSettings;
 #include <QVariantMap>
 
 class AppGridPlugin;
@@ -37,7 +39,7 @@ public:
 
 Q_SIGNALS:
     void addToTaskManagerRequested(const QString &desktopFile);
-    void setWidgetSettingsRequested(const QVariantMap &values);
+    void setWidgetSettingsRequested(const WidgetSettings &settings);
 
 private:
     AppGridPlugin *const m_plugin;

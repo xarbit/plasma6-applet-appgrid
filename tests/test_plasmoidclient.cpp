@@ -10,6 +10,7 @@
 #include "appgridconstants.h"
 #include "appgridfiles.h"
 #include "plasmoidclient.h"
+#include "widgetsettings.h"
 
 #include <QDBusConnection>
 #include <QSignalSpy>
@@ -143,26 +144,49 @@ private Q_SLOTS:
         client.setWidgetSettings({{QStringLiteral("menuLabel"), QStringLiteral("x")}}); // no target: no call
     }
 
-    // Only the button's keys, each of its type, reach plasmashell (D14-DS).
+    // Only the button's keys, each of its type, reach plasmashell (D14-DS),
+    // read into one typed value (review 2026-12-14 second round, R2-DS (Z)).
     void onlyTheButtonIsAccepted()
     {
-        const QVariantMap accepted = AppGridFiles::acceptedWidgetSettings({
+        const WidgetSettings accepted = WidgetSettings::fromBus({
             {QStringLiteral("menuLabel"), QStringLiteral("Apps")},
             {QStringLiteral("useCustomButtonImage"), true},
             {QStringLiteral("icon"), 7},
             {QStringLiteral("gridColumns"), QStringLiteral("9")},
             {QStringLiteral("globalShortcut"), QStringLiteral("Meta+Alt+A")},
         });
-        QCOMPARE(accepted.keys(), (QStringList{QStringLiteral("globalShortcut"), QStringLiteral("menuLabel"), QStringLiteral("useCustomButtonImage")}));
-        QVERIFY(AppGridFiles::acceptedWidgetSettings({{QStringLiteral("globalShortcut"), 5}}).isEmpty());
+        QCOMPARE(accepted.menuLabel, std::optional<QString>(QStringLiteral("Apps")));
+        QCOMPARE(accepted.useCustomButtonImage, std::optional<bool>(true));
+        QCOMPARE(accepted.shortcut, std::optional<QString>(QStringLiteral("Meta+Alt+A")));
+        QVERIFY(!accepted.icon);
+        QCOMPARE(accepted.toBus().keys(), (QStringList{QStringLiteral("globalShortcut"), QStringLiteral("menuLabel"), QStringLiteral("useCustomButtonImage")}));
+        QVERIFY(WidgetSettings::fromBus({{QStringLiteral("globalShortcut"), 5}}).isEmpty());
         // No URL for the button's icon or image: Kirigami.Icon would fetch it
         // (review 2026-12-14, Z1-MI). Names and local files pass.
-        const QVariantMap images = AppGridFiles::acceptedWidgetSettings({
+        const WidgetSettings images = WidgetSettings::fromBus({
             {QStringLiteral("icon"), QStringLiteral("https://example.org/i.png")},
             {QStringLiteral("customButtonImage"), QStringLiteral("file:///home/u/i.png")},
         });
-        QCOMPARE(images.keys(), QStringList{QStringLiteral("customButtonImage")});
-        QCOMPARE(AppGridFiles::acceptedWidgetSettings({{QStringLiteral("icon"), QStringLiteral("start-here-kde")}}).size(), 1);
+        QCOMPARE(images.toBus().keys(), QStringList{QStringLiteral("customButtonImage")});
+        QCOMPARE(WidgetSettings::fromBus({{QStringLiteral("icon"), QStringLiteral("start-here-kde")}}).toBus().size(), 1);
+    }
+
+    // The typed value has exactly the keys the settings window edits
+    // (AppGridFiles::widgetKeys()): a key added on one side only fails here.
+    void theTypedValueCoversTheWidgetKeys()
+    {
+        WidgetSettings all;
+        all.icon = QStringLiteral("a");
+        all.useCustomButtonImage = false;
+        all.customButtonImage = QStringLiteral("/b.png");
+        all.menuLabel = QStringLiteral("c");
+        all.shortcut = QStringLiteral("Meta+A");
+        QStringList keys = all.toBus().keys();
+        QStringList expected = AppGridFiles::widgetKeys();
+        keys.sort();
+        expected.sort();
+        QCOMPARE(keys, expected);
+        QCOMPARE(WidgetSettings::fromBus(all.toBus()).toBus(), all.toBus());
     }
 
     // The widget's shortcut goes as portable text, whatever the language:
