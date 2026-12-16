@@ -130,6 +130,16 @@ function typedText(text, modifiers) {
 }
 
 
+// Up in a list that hands focus back to the search field: a row up, or at
+// the top the field - the way out by keys on every prefix page (the file
+// list had none: review 2026-12-15, F13-SO).
+function upOrToField(list, field) {
+    if (list.currentIndex <= 0 && field)
+        field.forceActiveFocus()
+    else
+        list.decrementCurrentIndex()
+}
+
 // A key in a list that hands typing back to the search field (the prefix
 // views): Backspace deletes there, a typed character goes on there; focus
 // moves with it. True when the key was used.

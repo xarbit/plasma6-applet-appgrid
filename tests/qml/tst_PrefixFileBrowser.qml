@@ -8,6 +8,7 @@
 
 import QtQuick
 import QtTest
+import org.kde.plasma.components as PlasmaComponents
 
 TestCase {
     id: testCase
@@ -85,6 +86,26 @@ TestCase {
 
     // A tap opens the row tapped, not the one that was current: a touch has
     // no hover to move the current row first (review 2026-12-14, F13-DS).
+    // Up at the top of the list hands focus back to the search field, as on
+    // the other prefix pages; the only way out by keys was to type (review
+    // 2026-12-15, F13-SO).
+    PlasmaComponents.TextField { id: field }
+    function test_upAtTheTopGoesBackToTheField() {
+        const b = make({ searchField: field })
+        b.path = "/d/"
+        tryCompare(lister, "requests", ["/d/"])
+        lister.directoryListed("/d/", [entry("a.txt"), entry("b.txt")])
+        const list = findChild(b, "fileList")
+        tryCompare(list, "count", 2)
+        list.forceActiveFocus()
+        list.currentIndex = 1
+        keyClick(Qt.Key_Up)
+        compare(list.currentIndex, 0, "up a row")
+        keyClick(Qt.Key_Up)
+        verify(field.activeFocus, "back to the field")
+        b.destroy()
+    }
+
     function test_aTapOpensTheRowTapped() {
         var b = make()
         var list = findChild(b, "fileList")

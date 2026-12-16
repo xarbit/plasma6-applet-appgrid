@@ -120,12 +120,7 @@ ColumnLayout {
             keyNavigationEnabled: true
             Keys.onReturnPressed: _unhideCurrent()
             Keys.onEnterPressed: _unhideCurrent()
-            Keys.onUpPressed: function(event) {
-                if (currentIndex <= 0 && hiddenView.searchField)
-                    hiddenView.searchField.forceActiveFocus()
-                else
-                    decrementCurrentIndex()
-            }
+            Keys.onUpPressed: GridNav.upOrToField(hiddenList, hiddenView.searchField)
             Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, hiddenView.searchField)
             function _unhideCurrent() {
                 if (currentIndex >= 0)
