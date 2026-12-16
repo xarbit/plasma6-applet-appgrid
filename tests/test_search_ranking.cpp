@@ -531,6 +531,12 @@ void TestSearchRanking::singularize_rules()
     QCOMPARE(SearchRanking::singularize(QStringLiteral("games")), QStringLiteral("game"));
     QVERIFY(SearchRanking::singularize(QStringLiteral("os")).isEmpty()); // shorter than 4 chars
     QVERIFY(SearchRanking::singularize(QStringLiteral("game")).isEmpty()); // no trailing 's'
+    // "-ss" is no plural: "press" lost its last letter, and "Presage"
+    // ranked above "Impress" (review 2026-12-15, B2-SO). "-us" stays one:
+    // "menus".
+    QVERIFY(SearchRanking::singularize(QStringLiteral("press")).isEmpty());
+    QVERIFY(SearchRanking::singularize(QStringLiteral("Class")).isEmpty());
+    QCOMPARE(SearchRanking::singularize(QStringLiteral("menus")), QStringLiteral("menu"));
 }
 
 void TestSearchRanking::containsAtWordBoundary_rules()
