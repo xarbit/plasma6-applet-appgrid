@@ -424,21 +424,16 @@ def read_existing_manifest() -> tuple[str, set[str], set[str]] | None:
     return version, rel, abs_
 
 
-def version_tuple(v: str) -> tuple[int, ...]:
-    """Numeric tuple for ordering; strips leading 'v' and non-numeric tail."""
-    parts: list[int] = []
-    for seg in v.lstrip("v").split("."):
-        num = ""
-        for ch in seg:
-            if ch.isdigit():
-                num += ch
-            else:
-                break
-        if num:
-            parts.append(int(num))
-        else:
-            break
-    return tuple(parts)
+def version_tuple(v: str) -> tuple:
+    """Key for ordering "1.9.8", "v2.0.0", "2.0.0-rc.7": the release's
+    numbers, then a release candidate before its release, by its number.
+    The rc's number was read as a fourth part of the release, so rc -> final
+    was a downgrade (review 2026-12-15, G8-SO)."""
+    release, _, pre = v.lstrip("v").partition("-")
+    def numbers(text: str) -> tuple[int, ...]:
+        parts = re.findall(r"\d+", text)
+        return tuple(int(p) for p in parts)
+    return (numbers(release), (1,) if not pre else (0, *numbers(pre)))
 
 
 def describe_transition(old: str, new: str) -> str:
