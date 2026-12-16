@@ -38,6 +38,11 @@ public Q_SLOTS:
             settings.insert(AppGridFiles::variantKey(), m_variant);
             settings.insert(AppGridFiles::formFactorKey(), 3); // Plasma::Types::Vertical
         }
+        // It takes the label it is sent, nothing else (as a widget drops
+        // what it does not accept).
+        if (received.contains(QStringLiteral("menuLabel"))) {
+            settings.insert(QStringLiteral("menuLabel"), received.value(QStringLiteral("menuLabel")));
+        }
         return settings;
     }
     Q_SCRIPTABLE void setButtonAppearance(const QVariantMap &values)
@@ -140,6 +145,13 @@ private Q_SLOTS:
         QCOMPARE(client.widgetSettings().value(QStringLiteral("icon")).toString(), QStringLiteral("start-here-kde"));
         QCOMPARE(settings.count(), 1);
         QTRY_COMPARE(widget.received.value(QStringLiteral("menuLabel")).toString(), QStringLiteral("Apps"));
+
+        // What the widget did not take is not kept: once it has answered,
+        // its own settings again (review of stage 3, 2026-12-16).
+        client.setWidgetSettings({{QStringLiteral("menuLabel"), QStringLiteral("Start")}, {QStringLiteral("icon"), QStringLiteral("refused")}});
+        QCOMPARE(client.widgetSettings().value(QStringLiteral("icon")).toString(), QStringLiteral("refused"));
+        QTRY_COMPARE(client.widgetSettings().value(QStringLiteral("icon")).toString(), QStringLiteral("start-here-kde"));
+        QCOMPARE(client.widgetSettings().value(QStringLiteral("menuLabel")).toString(), QStringLiteral("Start"));
 
         client.setTargetWidget(QStringLiteral("43")); // no such widget
         QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("refused setButtonAppearance")));

@@ -15,17 +15,23 @@
 #include <QDBusPendingReply>
 #include <QRegularExpression>
 
+#include <functional>
+
 namespace
 {
 // A call the widget refuses (gone, an older one, plasmashell busy) is
-// logged; it was dropped unseen (review 2026-12-15, D4-SO).
-void logRefusal(const QDBusPendingCall &call, const char *method, QObject *context)
+// logged; it was dropped unseen (review 2026-12-15, D4-SO). @p then runs
+// once it has answered, either way.
+void logRefusal(const QDBusPendingCall &call, const char *method, QObject *context, const std::function<void()> &then = {})
 {
     auto *watcher = new QDBusPendingCallWatcher(call, context);
-    QObject::connect(watcher, &QDBusPendingCallWatcher::finished, context, [method](QDBusPendingCallWatcher *finished) {
+    QObject::connect(watcher, &QDBusPendingCallWatcher::finished, context, [method, then](QDBusPendingCallWatcher *finished) {
         finished->deleteLater();
         if (finished->isError()) {
             qCWarning(APPGRID).noquote() << "the AppGrid widget refused" << method << ":" << finished->error().message();
+        }
+        if (then) {
+            then();
         }
     });
 }
@@ -162,9 +168,14 @@ void PlasmoidClient::setWidgetSettings(const QVariantMap &values)
         return;
     }
     PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, m_target.path, QDBusConnection::sessionBus());
-    logRefusal(plasmoid.setButtonAppearance(values), "setButtonAppearance", this);
-    // What was sent is what the widget now has: shown at once, not the old
-    // values until a new request is answered (review 2026-12-15, D10-SO).
+    // Then the widget's own settings again: what it did not take (an older
+    // widget, a value it drops) is not left standing (review of stage 3,
+    // 2026-12-16). A retarget in between asks the new target, as it should.
+    logRefusal(plasmoid.setButtonAppearance(values), "setButtonAppearance", this, [this] {
+        requestWidgetSettings();
+    });
+    // What was sent shows at once, not the old values until the widget has
+    // answered (review 2026-12-15, D10-SO).
     if (m_target.known) {
         m_target.settings.insert(values);
         Q_EMIT widgetSettingsChanged();
