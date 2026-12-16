@@ -105,11 +105,15 @@ def safe_rel(rel: str, user_prefix: Path, what: str) -> Path:
     if Path(rel).is_absolute() or any(part == ".." for part in Path(rel).parts):
         die(f"{what} has an unsafe relative path: {rel!r}")
     candidate = (user_prefix / rel).resolve()
-    try:
-        candidate.relative_to(user_prefix.resolve())
-    except ValueError:
-        die(f"{what} escapes {user_prefix}: {rel!r} -> {candidate}")
-    return candidate
+    # Inside the prefix, or inside its top directory (share, bin, lib) where
+    # that is a symlink of the owner's own (stow, chezmoi): their layout, not
+    # a way out. A link below that leading out is still refused (review
+    # 2026-12-15, G7-SO).
+    top = user_prefix / Path(rel).parts[0]
+    for root in (user_prefix.resolve(), top.resolve()):
+        if candidate.is_relative_to(root):
+            return candidate
+    die(f"{what} escapes {user_prefix}: {rel!r} -> {candidate}")
 
 
 def safe_extra(abs_path: str, allowed_abs_extras: frozenset) -> Path:

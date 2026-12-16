@@ -123,6 +123,26 @@ class InstallerTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 module.safe_rel("share/../../../etc/passwd")
 
+    # A ~/.local/share (or bin, lib) that is a symlink - stow, chezmoi - is
+    # the owner's own layout, not a way out: installing into it works. A
+    # symlink below it that leads out is still refused (review 2026-12-15,
+    # G7-SO).
+    def test_safe_rel_takes_a_linked_top_directory(self):
+        elsewhere = self.home / "dotfiles/share"
+        elsewhere.mkdir(parents=True)
+        local = self.home / ".local"
+        local.mkdir(parents=True, exist_ok=True)
+        (local / "share").symlink_to(elsewhere)
+        for module in (self.install, self.uninstall):
+            self.assertEqual(module.safe_rel("share/appgrid/MANIFEST"),
+                             (elsewhere / "appgrid/MANIFEST").resolve())
+        outside = Path(self.tmp.name) / "outside"
+        outside.mkdir()
+        (elsewhere / "appgrid").symlink_to(outside)
+        for module in (self.install, self.uninstall):
+            with self.assertRaises(SystemExit):
+                module.safe_rel("share/appgrid/MANIFEST")
+
     # Each script finds its shared rules beside it, run from anywhere.
     def test_the_scripts_run_on_their_own(self):
         import subprocess
