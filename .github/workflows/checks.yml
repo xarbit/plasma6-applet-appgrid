@@ -38,7 +38,7 @@ jobs:
             kconfig kcoreaddons kwindowsystem krunner layer-shell-qt \
             plasma-activities plasma-activities-stats \
             plasma-workspace appstream appstream-qt namcap \
-            python-pip clang cppcheck
+            python-pip clang cppcheck desktop-file-utils
           python3 -m pip install --break-system-packages codespell reuse
 
       - name: Checkout
@@ -70,7 +70,10 @@ jobs:
       - name: Check trailing whitespace
         run: |
           set -e
-          files=$(git ls-files '*.cpp' '*.h' '*.qml' '*.xml' '*.json' '*.md' 'CMakeLists.txt')
+          # Every text kind the repo has (review 2026-12-15, G13-SO: scripts,
+          # workflows and the CMake and packaging inputs were left out).
+          files=$(git ls-files '*.cpp' '*.h' '*.qml' '*.js' '*.xml' '*.json' '*.md' 'CMakeLists.txt' \
+                  '*.yml' '*.sh' '*.py' '*.toml' '*.cmake' '*.in' '.githooks/*')
           if [ -z "$files" ]; then
             echo "::error::git ls-files returned no files — repo state broken"
             exit 1

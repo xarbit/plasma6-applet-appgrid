@@ -211,6 +211,27 @@ if(CLANG_FORMAT_EXECUTABLE)
     )
 endif()
 
+# Issue #103: no QIcon::setThemeName in AppGrid's code. It sets a global
+# override that keeps the process (plasmashell, for the widgets) from
+# following an icon-theme change; follow KIconLoader::iconChanged instead.
+# Not observable in a unit test, so a check of the source: it was a test in
+# test_appmodel that read one file (review 2026-12-15, A9-SO). Comment
+# lines do not count.
+add_test(NAME no_icon_theme_override
+    COMMAND bash -c "! grep -rnE --include='*.cpp' --include='*.h' --exclude-dir='build*' 'setThemeName *\\(' '${CMAKE_SOURCE_DIR}/src' | grep -vE ':[0-9]+: *(//|\\*)'")
+
+# The desktop entries AppGrid installs follow the Desktop Entry spec: the
+# launcher's, the shortcut's and the autostart entry as configured (review
+# 2026-12-15, G13-SO). CI installs desktop-file-utils.
+find_program(DESKTOP_FILE_VALIDATE_EXECUTABLE NAMES desktop-file-validate)
+if(DESKTOP_FILE_VALIDATE_EXECUTABLE)
+    add_test(NAME desktop_entries_valid
+        COMMAND ${DESKTOP_FILE_VALIDATE_EXECUTABLE}
+                ${CMAKE_SOURCE_DIR}/dev.xarbit.appgrid.desktop
+                ${CMAKE_SOURCE_DIR}/dev.xarbit.appgrid.kglobalaccel.desktop
+                ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop)
+endif()
+
 # Both script checks below run on python3. Found before the first of them:
 # found after it, a fresh configure (CI's) registered no qml_names_check,
 # only a second one did (review 2026-12-14 second round, G1-DS = G1-GLM).
@@ -303,7 +324,7 @@ endif()
 # random (review 2026-12-13, A15). One lock runs them one at a time; the rest
 # stay parallel.
 set_tests_properties(
-    test_appidsmodels test_appmodel test_categoryrefresh test_launchstatestore test_menuwalk
+    test_appidsmodels test_appmodel test_categoryrefresh test_launchservice test_launchstatestore test_menuwalk
     test_newappstracker test_sharedsettings test_systemactions
     PROPERTIES RESOURCE_LOCK qttest-home)
 if(TEST test_updatechecker)

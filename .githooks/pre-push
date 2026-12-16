@@ -17,7 +17,8 @@ hr()  { printf '== %s ==\n' "$*"; }
 
 # 1. trailing whitespace, entire tree
 hr "trailing whitespace"
-files=$(git ls-files '*.cpp' '*.h' '*.qml' '*.xml' '*.json' '*.md' 'CMakeLists.txt')
+files=$(git ls-files '*.cpp' '*.h' '*.qml' '*.js' '*.xml' '*.json' '*.md' 'CMakeLists.txt' \
+        '*.yml' '*.sh' '*.py' '*.toml' '*.cmake' '*.in' '.githooks/*')
 if bad=$(echo "$files" | xargs grep -nHP '[ \t]+$' 2>/dev/null); then
     say "trailing whitespace:"
     printf '    %s\n' "$bad"
@@ -45,7 +46,8 @@ fi
 # 3. clang-format across all C++ sources
 if command -v clang-format >/dev/null 2>&1; then
     hr "clang-format"
-    if ! git ls-files 'src/*.cpp' 'src/*.h' | xargs clang-format --dry-run -Werror 2>&1; then
+    # tests/ too, as CI and the format_check test (review 2026-12-15, G13-SO).
+    if ! git ls-files 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' | xargs clang-format --dry-run -Werror 2>&1; then
         fail=1
     else
         say "clean"

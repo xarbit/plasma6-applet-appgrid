@@ -80,7 +80,10 @@ private Q_SLOTS:
                 answered = true;
             });
         }
-        QTest::qWait(3000); // long enough for a warm load to finish
+        // Until the load is over - it answers before its pool goes - not a
+        // fixed wait a cold load outlasts (review 2026-12-15, A9-SO).
+        QVERIFY(AppStreamResolver::poolsAlive() > 0);
+        QTRY_COMPARE_WITH_TIMEOUT(AppStreamResolver::poolsAlive(), 0, 60000);
         QVERIFY(!answered);
     }
 };

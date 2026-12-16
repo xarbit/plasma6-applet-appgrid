@@ -32,16 +32,6 @@ class AppModelTest : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
-    /// Issue #103 regression guard: appmodel.cpp must not call
-    /// QIcon::setThemeName again. The bug it caused — global theme-name
-    /// override locking the whole plasmashell process — is not directly
-    /// observable from a unit test (platform theme detection is not
-    /// mockable here), so we guard the source rather than the
-    /// behaviour. Comments are stripped before matching so the
-    /// explanatory comment that mentions the removed API by name does
-    /// not register as a re-introduction.
-    void sourceDoesNotCallSetThemeName();
-
     void initTestCase();
     void cleanupTestCase();
     /// The grid follows the menu: an app the menu doesn't list stays out.
@@ -176,25 +166,6 @@ void AppModelTest::favouriteOutsideTheMenuShowsOnlyInFavourites()
     QVERIFY(shown());
     filter.setSortFavoritesAlphabetically(true);
     QVERIFY(shown());
-}
-
-void AppModelTest::sourceDoesNotCallSetThemeName()
-{
-    const QString path = QFINDTESTDATA("../src/appmodel.cpp");
-    QVERIFY2(!path.isEmpty(), "Could not locate appmodel.cpp via QFINDTESTDATA");
-    QFile f(path);
-    QVERIFY(f.open(QIODevice::ReadOnly));
-    QString src = QString::fromUtf8(f.readAll());
-    // Strip comments before grepping so the explanatory comment that
-    // references the removed API by name doesn't count as a call.
-    src.remove(QRegularExpression(QStringLiteral("//[^\n]*")));
-    src.remove(QRegularExpression(QStringLiteral("/\\*.*?\\*/"), QRegularExpression::DotMatchesEverythingOption));
-
-    QVERIFY2(!src.contains(QLatin1String("setThemeName")),
-             "appmodel.cpp must not call QIcon::setThemeName — it sets a "
-             "global override that blocks subsequent system icon-theme "
-             "changes from propagating to this process (issue #103). "
-             "Subscribe to KIconLoader::iconChanged instead.");
 }
 
 // A reorder of the favourites changes nothing the app model shows: no reload

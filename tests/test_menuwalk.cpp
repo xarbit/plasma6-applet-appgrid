@@ -54,6 +54,8 @@ private Q_SLOTS:
         QStandardPaths::setTestModeEnabled(true);
         qputenv("XDG_DATA_DIRS", m_dataDirs.path().toUtf8());
         qputenv("XDG_MENU_PREFIX", "appgrid-menuwalk-test-");
+        // OnlyShowIn/NotShowIn are read against it (hiddenAppsNeverComeOut).
+        qputenv("XDG_CURRENT_DESKTOP", "KDE");
         const QString menus = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/menus");
         QVERIFY(QDir().mkpath(menus));
         QFile menu(menus + QStringLiteral("/appgrid-menuwalk-test-applications.menu"));
@@ -92,6 +94,9 @@ private Q_SLOTS:
         writeApp(QStringLiteral("appgrid-menuwalk-sheet.desktop"), "Categories=Office;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-tool.desktop"), "Categories=Utility;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-hidden.desktop"), "Categories=Office;\nNoDisplay=true\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-gnome.desktop"), "Categories=Office;\nOnlyShowIn=GNOME;\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-notkde.desktop"), "Categories=Office;\nNotShowIn=KDE;\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-kdeonly.desktop"), "Categories=Utility;\nOnlyShowIn=KDE;\n");
         // GenericNames the other way round from the names.
         writeApp(QStringLiteral("appgrid-menuwalk-learn.desktop"), "Categories=Education;\nGenericName=Zzz\n");
         writeApp(QStringLiteral("appgrid-menuwalk-quiz.desktop"), "Categories=Education;\nGenericName=Aaa\n");
@@ -252,12 +257,19 @@ private Q_SLOTS:
         QVERIFY2(app->icon.isEmpty(), qPrintable(app->icon));
     }
 
+    // NoDisplay, and an app for another desktop (OnlyShowIn, NotShowIn),
+    // never come out: KService::noDisplay() covers all three, as
+    // docs/freedesktop.md says (review 2026-12-15, A9-SO). One for KDE does.
     void hiddenAppsNeverComeOut()
     {
         const auto scan = MenuScanner::scan();
+        const QStringList hidden{QStringLiteral("appgrid-menuwalk-hidden.desktop"),
+                                 QStringLiteral("appgrid-menuwalk-gnome.desktop"),
+                                 QStringLiteral("appgrid-menuwalk-notkde.desktop")};
         for (const auto &entry : scan.occurrences) {
-            QVERIFY(entry.storageId != QLatin1String("appgrid-menuwalk-hidden.desktop"));
+            QVERIFY2(!hidden.contains(entry.storageId), qPrintable(entry.storageId));
         }
+        QVERIFY(find(scan, QStringLiteral("appgrid-menuwalk-kdeonly.desktop"), QString()));
     }
 };
 

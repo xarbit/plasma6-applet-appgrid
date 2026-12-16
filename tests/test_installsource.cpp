@@ -84,8 +84,7 @@ private Q_SLOTS:
         QCOMPARE(detect(QStringLiteral("/usr/bin/vivaldi --app-id=abc"), {}), QStringLiteral("Web App"));
         // A web app in a Flatpak browser is still a web app.
         QCOMPARE(detect(QStringLiteral("flatpak run org.chromium.Chromium --app=https://x"),
-                        QStringLiteral("/var/lib/flatpak/exports/share/applications/foo.desktop"),
-                        QStringLiteral("org.chromium.Chromium")),
+                        QStringLiteral("/var/lib/flatpak/exports/share/applications/foo.desktop")),
                  QStringLiteral("Web App"));
     }
 

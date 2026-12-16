@@ -9,7 +9,7 @@ set -euo pipefail
 
 # Collect staged files by category, restricted to Added/Copied/Modified.
 mapfile -t STAGED_ALL    < <(git diff --cached --name-only --diff-filter=ACM)
-mapfile -t STAGED_CXX    < <(git diff --cached --name-only --diff-filter=ACM -- 'src/*.cpp' 'src/*.h')
+mapfile -t STAGED_CXX    < <(git diff --cached --name-only --diff-filter=ACM -- 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h')
 mapfile -t STAGED_SRC    < <(git diff --cached --name-only --diff-filter=ACM -- '*.cpp' '*.h' '*.qml')
 
 [ "${#STAGED_ALL[@]}" -eq 0 ] && exit 0

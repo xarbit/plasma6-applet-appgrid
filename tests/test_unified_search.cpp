@@ -9,6 +9,7 @@
 */
 
 #include <QAbstractItemModelTester>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardItemModel>
 #include <QStringListModel>
@@ -397,6 +398,13 @@ void TestUnifiedSearch::runnerActionsEmptyForOutOfRangeRow()
 void TestUnifiedSearch::runnerActionsUnwrapsAndSkipsEmpty()
 {
     RunnerActionsStubModel rich;
+    // Back to the shared fixture however the test ends, before the local
+    // model goes: a failed compare left the proxy on a destroyed model
+    // (review 2026-12-15, B6-SO).
+    const auto backToTheFixture = qScopeGuard([this] {
+        m_runnerFilter.setSourceModel(&m_runnerSource);
+        m_unified.setRunnerModel(&m_runnerFilter);
+    });
     const KRunner::Action valid(QStringLiteral("act1"), QStringLiteral("icon1"), QStringLiteral("Do Thing"));
     const KRunner::Action empty; // id + text empty → dropped by the unwrap filter
     rich.setRows({
@@ -495,6 +503,13 @@ void TestUnifiedSearch::inPlaceRunnerUpdateIsAnnounced()
 void TestUnifiedSearch::aRunnerIconIsNeverAUrl()
 {
     QStandardItemModel source;
+    // Back to the shared fixture however the test ends, before the local
+    // model goes: a failed compare left the proxy on a destroyed model
+    // (review 2026-12-15, B6-SO).
+    const auto backToTheFixture = qScopeGuard([this] {
+        m_runnerFilter.setSourceModel(&m_runnerSource);
+        m_unified.setRunnerModel(&m_runnerFilter);
+    });
     auto *remote = new QStandardItem(QStringLiteral("Remote"));
     remote->setData(QStringLiteral("https://example.org/icon.png"), Qt::DecorationRole);
     auto *named = new QStandardItem(QStringLiteral("Named"));
@@ -506,9 +521,6 @@ void TestUnifiedSearch::aRunnerIconIsNeverAUrl()
     settle();
     QCOMPARE(m_unified.index(0, 0).data(UnifiedSearchModel::IconRole).toString(), QString());
     QCOMPARE(m_unified.index(1, 0).data(UnifiedSearchModel::IconRole).toString(), QStringLiteral("firefox"));
-    m_runnerFilter.setSourceModel(&m_runnerSource); // the fixture is shared
-    m_unified.setRunnerModel(&m_runnerFilter);
-    settle();
 }
 
 QTEST_MAIN(TestUnifiedSearch)
