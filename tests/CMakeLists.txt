@@ -311,6 +311,14 @@ endif()
 # 2026-12-13, E1). Modified, not set, so a test's own environment stays.
 get_property(_appgrid_tests DIRECTORY PROPERTY TESTS)
 set_property(TEST ${_appgrid_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION "LANGUAGE=set:en_US")
+# Never the owner's desktop: a plain `ctest` drew windows on the live Wayland
+# session, and the tests' KConfigWatchers, Notify writes and activity
+# consumers reached the live session bus (review 2026-12-15, G2-SO, C3-OP).
+# Offscreen, and a session bus that is not there; a test that needs a bus
+# runs on its own private one (run-with-activities.sh sets its own address).
+set_property(TEST ${_appgrid_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION
+    "QT_QPA_PLATFORM=set:offscreen"
+    "DBUS_SESSION_BUS_ADDRESS=set:unix:path=${CMAKE_CURRENT_BINARY_DIR}/no-session-bus")
 # Name order follows the locale's collation (localeAwareCompare): the sort
 # tests run under one, whatever the machine's (review 2026-12-14, B10-DS).
 set_property(TEST test_sort test_search_ranking APPEND PROPERTY ENVIRONMENT_MODIFICATION "LC_ALL=set:C.UTF-8")

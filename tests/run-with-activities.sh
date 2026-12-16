@@ -11,6 +11,10 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
 export XDG_DATA_HOME="$d/data" XDG_CONFIG_HOME="$d/config" XDG_CACHE_HOME="$d/cache" XDG_STATE_HOME="$d/state"
 export APPGRID_TEST_PRIVATE_BUS=1
+# Run by hand too: never on the owner's Wayland session (review 2026-12-15,
+# G2-SO).
+: "${QT_QPA_PLATFORM:=offscreen}"
+export QT_QPA_PLATFORM
 mkdir -p "$XDG_DATA_HOME/applications" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME"
 # Services the private bus activated (kactivitymanagerd, and with it the
 # portal and the secret service) outlive dbus-run-session and keep the test

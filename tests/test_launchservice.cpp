@@ -12,6 +12,7 @@
 
 #include <QFile>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -20,6 +21,13 @@ class TestLaunchService : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    // The ids resolve through KSycoca: a throwaway one, not the user's
+    // (review 2026-12-15, C3-OP).
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+    }
+
     void launchKeyStripsPrefixAndKeepsAction()
     {
         QCOMPARE(LaunchService::launchKey(QStringLiteral("org.kde.kate.desktop")), QStringLiteral("org.kde.kate.desktop"));
