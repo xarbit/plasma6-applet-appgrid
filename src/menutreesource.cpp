@@ -16,7 +16,7 @@ MenuTree::Node fromScan(const QList<MenuTree::RawFolder> &folders, const QVector
     QList<MenuTree::RawApp> apps;
     apps.reserve(occurrences.size());
     for (const auto &occurrence : occurrences) {
-        apps.append(MenuTree::RawApp{occurrence.folders.value(0), MenuTree::AppLeaf{occurrence.storageId, occurrence.name, occurrence.icon}});
+        apps.append(MenuTree::RawApp{occurrence.folders.value(0), MenuTree::AppLeaf{occurrence.storageId, occurrence.name}});
     }
     return MenuTree::build(folders, apps);
 }

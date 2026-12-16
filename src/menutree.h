@@ -30,12 +30,11 @@
 namespace MenuTree
 {
 
-/** An app sitting directly in a folder. Pre-extracted from KService so QML reads
- *  cached strings, never a live service lookup while browsing. */
+/** An app sitting directly in a folder: its id and name, pre-extracted from
+ *  KService. Its icon comes through AppFieldsCache like every app's. */
 struct AppLeaf {
     QString storageId;
     QString name;
-    QString icon;
 };
 
 /** One menu folder and everything directly under it. @c relPath is the canonical

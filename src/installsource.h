@@ -25,7 +25,8 @@ inline constexpr QLatin1String Flatpak{"Flatpak"};
 inline constexpr QLatin1String Snap{"Snap"};
 inline constexpr QLatin1String AppImage{"AppImage"};
 
-/** Every key detect() can give. */
+/** Every key detect() can give: the test's side of the check that
+ *  js/installsource.js names the same ones (tests/qml/installsource_keys.js). */
 [[nodiscard]] inline QStringList keys()
 {
     return {System, WebApp, Flatpak, Snap, AppImage};

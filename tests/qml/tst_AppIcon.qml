@@ -49,7 +49,7 @@ TestCase {
         var icon = make({ hoverAnimation: Const.HoverAnimation.Grow })
         var drawn = findChild(icon, "icon")
         icon.hovered = true
-        tryCompare(drawn, "grow", icon.growFactor, 2000)
+        tryCompare(drawn, "grow", findChild(icon, "iconMotion").growFactor, 2000)
         compare(drawn.scale, 1)
         icon.hovered = false
         tryCompare(drawn, "grow", 1.0, 2000)

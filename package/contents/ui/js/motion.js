@@ -5,15 +5,16 @@
 
 .pragma library
 
-// Every animation's timing, in one place (QA 2026-12-15): whether
-// animations run, how fast, and AppGrid's own durations. Plasma's speed
-// comes in as Kirigami.Units.longDuration - 200 ms at the default speed, 0
-// with animations off - which a library cannot read itself.
+// The rules every animation's timing follows (QA 2026-12-15): whether
+// animations run, and how Plasma's speed scales AppGrid's own durations.
+// Plasma's speed comes in as Kirigami.Units.longDuration - 200 ms at the
+// default speed, 0 with animations off - which a library cannot read itself.
 //
-// The rest of the launcher's motion is Kirigami's own durations
-// (shortDuration, longDuration) through the shared behaviours
-// (FadeBehavior, ScrollBehavior) and IconMotion, the one place an icon's
-// moments - and the Shuffle - are chosen.
+// The durations themselves live with what they move: Kirigami's
+// (shortDuration, longDuration) in the shared behaviours (FadeBehavior,
+// ScrollBehavior), and an icon's moments - their keyframes, and the
+// Shuffle - in IconMotion, the one place for them (review 2026-12-15,
+// F31-SO).
 
 // Plasma's animation speed as a factor of the default; a duration written
 // for the default, times this, follows the user's setting.

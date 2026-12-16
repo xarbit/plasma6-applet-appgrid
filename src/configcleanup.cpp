@@ -37,6 +37,11 @@ void pruneObsoleteKeys(KConfigGroup &group)
         // AppGrid's own categories went: the KDE menu's are the only ones
         // (owner's decision, 2026-12-15).
         QStringLiteral("useSystemCategories"),
+        // 2.0 development builds' category switches, before "Show apps"
+        // (categoryView) replaced them; never in a release (review
+        // 2026-12-15, C7-OP).
+        QStringLiteral("groupByCategory"),
+        QStringLiteral("categoryFoldersEnabled"),
     };
     bool removed = false;
     // "Open on the screen with mouse focus" (a bool) became the screen to open

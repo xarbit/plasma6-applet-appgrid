@@ -133,8 +133,6 @@ public:
      *  Kickoff's do (#224). */
     void setFavoriteApps(const QStringList &favorites);
 
-Q_SIGNALS:
-
 private Q_SLOTS:
     void reload();
 

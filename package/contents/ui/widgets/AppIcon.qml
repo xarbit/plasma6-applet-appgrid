@@ -48,9 +48,6 @@ Item {
     property bool hovered: false
     property int marker: AppIcon.Marker.None
 
-    // How much the Grow hover enlarges the icon.
-    readonly property real growFactor: motion.growFactor
-
     // The Shuffle was chosen (IconMotion): the owner swaps the icons.
     signal shuffleRequested()
 
@@ -68,6 +65,7 @@ Item {
 
     IconMotion {
         id: motion
+        objectName: "iconMotion"
         target: icon
         hoverAnimation: root.hoverAnimation
         hovered: root.hovered

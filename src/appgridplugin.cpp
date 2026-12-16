@@ -159,12 +159,12 @@ AppGridController *AppGridPlugin::controller()
     return m_controller;
 }
 
-QString AppGridPlugin::panelScreenName() const
+QString AppGridPlugin::panelScreenName()
 {
     // containment()->screen() is the SHELL's screen index, which need not match
     // QGuiApplication::screens() order on multi-monitor — indexing Qt's list with
     // it picks the wrong output. Read the actual output from the applet's window.
-    auto *item = PlasmaQuick::AppletQuickItem::itemForApplet(const_cast<AppGridPlugin *>(this));
+    auto *item = PlasmaQuick::AppletQuickItem::itemForApplet(this);
     if (item && item->window() && item->window()->screen()) {
         return item->window()->screen()->name();
     }
@@ -173,7 +173,7 @@ QString AppGridPlugin::panelScreenName() const
 
 QVariantMap AppGridPlugin::systemInfo()
 {
-    return controller()->systemActions()->systemInfo(isPanelVariant() ? QStringLiteral("Panel") : QStringLiteral("Center"));
+    return controller()->systemActions()->systemInfo(QStringLiteral("Panel"));
 }
 
 void AppGridPlugin::openSettingsFromConfigure()

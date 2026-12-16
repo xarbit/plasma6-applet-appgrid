@@ -29,6 +29,7 @@ private Q_SLOTS:
         KConfigGroup g = cfg->group(QStringLiteral("General"));
         g.writeEntry(QStringLiteral("favoritesPortedToKAstats"), true); // dead migration flag
         g.writeEntry(QStringLiteral("enableBlur"), false); // dead appearance key
+        g.writeEntry(QStringLiteral("categoryFoldersEnabled"), true); // a 2.0 dev build's switch
         g.writeEntry(QStringLiteral("gridColumns"), 6); // live schema key
         g.writeEntry(QStringLiteral("hiddenApps"), QStringList{QStringLiteral("a.desktop")}); // launch-state key
 
@@ -36,6 +37,7 @@ private Q_SLOTS:
 
         QVERIFY(!g.hasKey(QStringLiteral("favoritesPortedToKAstats")));
         QVERIFY(!g.hasKey(QStringLiteral("enableBlur")));
+        QVERIFY(!g.hasKey(QStringLiteral("categoryFoldersEnabled")));
         QVERIFY(g.hasKey(QStringLiteral("gridColumns")));
         QVERIFY(g.hasKey(QStringLiteral("hiddenApps")));
     }

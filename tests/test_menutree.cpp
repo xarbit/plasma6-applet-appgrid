@@ -21,7 +21,7 @@ RawFolder folder(const QString &relPath, const QString &name)
 }
 RawApp app(const QString &folderRelPath, const QString &storageId)
 {
-    return RawApp{folderRelPath, AppLeaf{storageId, storageId, QStringLiteral("app")}};
+    return RawApp{folderRelPath, AppLeaf{storageId, storageId}};
 }
 
 // A small two-deep menu:

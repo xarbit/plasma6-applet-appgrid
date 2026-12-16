@@ -109,26 +109,25 @@ public:
      *  Panel widget's QML did, and built the controller at login). */
     void setConfig(AppGridConfig *config);
 
-    /** Enable/disable the search-time frecency bias (on by default; the
-     *  user's choice in ConfigSearch). */
-    void setSearchUsesFrecency(bool enabled);
-
-    /** Surface hidden apps in search results when @p enabled is true. */
-    void setSearchShowsHidden(bool enabled);
-
-    /** Describe app results by their GenericName instead of their Comment
-     *  when @p enabled is true (#210). */
-    void setSearchDescribesByGenericName(bool enabled);
-
     /** The categories the launcher shows, in the menu's order, each as
      *  {name, icon, key} - for the settings' start tab (#222). */
     [[nodiscard]] Q_INVOKABLE QVariantList categoryList() const;
 
+private:
+    // Applied from the settings (setConfig) - not set from outside, which
+    // would go out of step with them (review 2026-12-15, D11-SO).
+    /** Enable/disable the search-time frecency bias (on by default; the
+     *  user's choice in ConfigSearch). */
+    void setSearchUsesFrecency(bool enabled);
+    /** Surface hidden apps in search results when @p enabled is true. */
+    void setSearchShowsHidden(bool enabled);
+    /** Describe app results by their GenericName instead of their Comment
+     *  when @p enabled is true (#210). */
+    void setSearchDescribesByGenericName(bool enabled);
     /** Opt-in per-activity scoping (favorites menus + folders). Off (default)
      *  feeds the store an empty activity so folders stay global. */
     void setActivityScopingEnabled(bool enabled);
 
-private:
     // Push the store's lists into the model on load + external change, and the
     // model's own mutations (hide, launch, recents) back into the store. The
     // equality guards on both sides stop the round-trip from looping.
