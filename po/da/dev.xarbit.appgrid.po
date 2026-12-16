@@ -1039,6 +1039,118 @@ msgstr "System"
 msgid "Other"
 msgstr "Andre"
 
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Fjern fra favoritter"
+
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Føj til favoritter"
+
+#: package/contents/ui/js/menuentries.js:106
+#: package/contents/ui/js/menuentries.js:158
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "Fjern fra markering"
+
+#: package/contents/ui/js/menuentries.js:106
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "Tilføj til markering"
+
+#: package/contents/ui/js/menuentries.js:111
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Fastgør til opgavelinjen"
+
+#: package/contents/ui/js/menuentries.js:113
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Føj til skrivebordet"
+
+#: package/contents/ui/js/menuentries.js:117
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Rediger program"
+
+#: package/contents/ui/js/menuentries.js:119
+msgctxt "@action:inmenu"
+msgid "Manage in Discover…"
+msgstr "Håndtér i Discover…"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Unhide Application"
+msgstr "Vis program"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Skjul program"
+
+#: package/contents/ui/js/menuentries.js:137
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "Tilføj %1 til favoritter"
+msgstr[1] "Tilføj %1 til favoritter"
+
+#: package/contents/ui/js/menuentries.js:140
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "Fjern %1 fra favoritter"
+msgstr[1] "Fjern %1 fra favoritter"
+
+#: package/contents/ui/js/menuentries.js:147
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "Fastgør %1 til opgavestyring"
+msgstr[1] "Fastgør %1 til opgavestyring"
+
+#: package/contents/ui/js/menuentries.js:149
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "Tilføj %1 til skrivebord"
+msgstr[1] "Tilføj %1 til skrivebord"
+
+#: package/contents/ui/js/menuentries.js:150
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "Start %1 program"
+msgstr[1] "Start %1 programmer"
+
+#: package/contents/ui/js/menuentries.js:155
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "Kopiér sti for %1"
+msgstr[1] "Kopiér stier for %1"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "Skjul %1 program"
+msgstr[1] "Skjul %1 programmer"
+
+#: package/contents/ui/js/menuentries.js:210
+msgctxt "@action:inmenu"
+msgid "Edit \"%1\" in Menu Editor…"
+msgstr "Redigér \"%1\" i menueditor…"
+
+#: package/contents/ui/js/menuentries.js:211
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Åbn menueditor…"
+
 #~ msgid "Appearance:"
 #~ msgstr "Udseende:"
 

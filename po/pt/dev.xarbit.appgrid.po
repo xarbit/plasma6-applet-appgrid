@@ -1046,6 +1046,118 @@ msgstr "Sistema"
 msgid "Other"
 msgstr "Outros"
 
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Remover dos favoritos"
+
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Adicionar aos favoritos"
+
+#: package/contents/ui/js/menuentries.js:106
+#: package/contents/ui/js/menuentries.js:158
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "Remover da seleção"
+
+#: package/contents/ui/js/menuentries.js:106
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "Adicionar à seleção"
+
+#: package/contents/ui/js/menuentries.js:111
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Fixar no gestor de tarefas"
+
+#: package/contents/ui/js/menuentries.js:113
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Adicionar ao ambiente de trabalho"
+
+#: package/contents/ui/js/menuentries.js:117
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Editar aplicação"
+
+#: package/contents/ui/js/menuentries.js:119
+msgctxt "@action:inmenu"
+msgid "Manage in Discover…"
+msgstr "Gerir no Discover…"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Unhide Application"
+msgstr "Mostrar aplicação"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Ocultar aplicação"
+
+#: package/contents/ui/js/menuentries.js:137
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "Adicionar %1 aos favoritos"
+msgstr[1] "Adicionar %1 aos favoritos"
+
+#: package/contents/ui/js/menuentries.js:140
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "Remover %1 dos favoritos"
+msgstr[1] "Remover %1 dos favoritos"
+
+#: package/contents/ui/js/menuentries.js:147
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "Fixar %1 no gerenciador de tarefas"
+msgstr[1] "Fixar %1 no gerenciador de tarefas"
+
+#: package/contents/ui/js/menuentries.js:149
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "Adicionar %1 à área de trabalho"
+msgstr[1] "Adicionar %1 à área de trabalho"
+
+#: package/contents/ui/js/menuentries.js:150
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "Iniciar %1 aplicativo"
+msgstr[1] "Iniciar %1 aplicativos"
+
+#: package/contents/ui/js/menuentries.js:155
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "Copiar o caminho de %1"
+msgstr[1] "Copiar os caminhos de %1"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "Ocultar %1 aplicativo"
+msgstr[1] "Ocultar %1 aplicativos"
+
+#: package/contents/ui/js/menuentries.js:210
+msgctxt "@action:inmenu"
+msgid "Edit \"%1\" in Menu Editor…"
+msgstr "Editar \"%1\" no Editor de Menus…"
+
+#: package/contents/ui/js/menuentries.js:211
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Abrir Editor de Menus…"
+
 #~ msgid "Appearance:"
 #~ msgstr "Aparência:"
 

@@ -993,6 +993,108 @@ msgstr "Система"
 msgid "Other"
 msgstr "Други"
 
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Премахване от любими"
+
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Добавяне в любими"
+
+#: package/contents/ui/js/menuentries.js:106
+#: package/contents/ui/js/menuentries.js:158
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "Премахни от селекцията"
+
+#: package/contents/ui/js/menuentries.js:106
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "Добави към селекцията"
+
+#: package/contents/ui/js/menuentries.js:111
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Закачане към лентата със задачи"
+
+#: package/contents/ui/js/menuentries.js:113
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Добавяне на работния плот"
+
+#: package/contents/ui/js/menuentries.js:117
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Редактиране на приложението"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Скриване на приложението"
+
+#: package/contents/ui/js/menuentries.js:137
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "Добави %1 към любими"
+msgstr[1] "Добави %1 към любими"
+
+#: package/contents/ui/js/menuentries.js:140
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "Премахни %1 от любими"
+msgstr[1] "Премахни %1 от любими"
+
+#: package/contents/ui/js/menuentries.js:147
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "Закачи %1 към управителя на задачи"
+msgstr[1] "Закачи %1 към управителя на задачи"
+
+#: package/contents/ui/js/menuentries.js:149
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "Добави %1 на работния плот"
+msgstr[1] "Добави %1 на работния плот"
+
+#: package/contents/ui/js/menuentries.js:150
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "Стартирай %1 приложение"
+msgstr[1] "Стартирай %1 приложения"
+
+#: package/contents/ui/js/menuentries.js:155
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "Копиране на пътя на %1"
+msgstr[1] "Копиране на пътищата на %1"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "Скрий %1 приложение"
+msgstr[1] "Скрий %1 приложения"
+
+#: package/contents/ui/js/menuentries.js:210
+msgctxt "@action:inmenu"
+msgid "Edit \"%1\" in Menu Editor…"
+msgstr "Редактиране на \"%1\" в редактора на менюта…"
+
+#: package/contents/ui/js/menuentries.js:211
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Отваряне на редактора на менюта…"
+
 #~ msgid "Appearance:"
 #~ msgstr "Облик:"
 

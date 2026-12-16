@@ -1049,6 +1049,125 @@ msgstr "Systém"
 msgid "Other"
 msgstr "Ostatné"
 
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Odstrániť z Obľúbených"
+
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Pridať do Obľúbených"
+
+#: package/contents/ui/js/menuentries.js:106
+#: package/contents/ui/js/menuentries.js:158
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "Odobrať z výberu"
+
+#: package/contents/ui/js/menuentries.js:106
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "Pridať do výberu"
+
+#: package/contents/ui/js/menuentries.js:111
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Pripnúť na Správcu úloh"
+
+#: package/contents/ui/js/menuentries.js:113
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Pridať na Plochu"
+
+#: package/contents/ui/js/menuentries.js:117
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Upraviť aplikáciu"
+
+#: package/contents/ui/js/menuentries.js:119
+msgctxt "@action:inmenu"
+msgid "Manage in Discover…"
+msgstr "Spravovať v Discover…"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Unhide Application"
+msgstr "Zobraziť aplikáciu"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Skryť aplikáciu"
+
+#: package/contents/ui/js/menuentries.js:137
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "Pridať %1 do obľúbených"
+msgstr[1] "Pridať %1 do obľúbených"
+msgstr[2] "Pridať %1 do obľúbených"
+
+#: package/contents/ui/js/menuentries.js:140
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "Odobrať %1 z obľúbených"
+msgstr[1] "Odobrať %1 z obľúbených"
+msgstr[2] "Odobrať %1 z obľúbených"
+
+#: package/contents/ui/js/menuentries.js:147
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "Pripnúť %1 na panel úloh"
+msgstr[1] "Pripnúť %1 na panel úloh"
+msgstr[2] "Pripnúť %1 na panel úloh"
+
+#: package/contents/ui/js/menuentries.js:149
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "Pridať %1 na plochu"
+msgstr[1] "Pridať %1 na plochu"
+msgstr[2] "Pridať %1 na plochu"
+
+#: package/contents/ui/js/menuentries.js:150
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "Spustiť %1 aplikáciu"
+msgstr[1] "Spustiť %1 aplikácie"
+msgstr[2] "Spustiť %1 aplikácií"
+
+#: package/contents/ui/js/menuentries.js:155
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "Skopírovať cestu %1"
+msgstr[1] "Skopírovať cesty %1"
+msgstr[2] "Skopírovať cesty %1"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "Skryť %1 aplikáciu"
+msgstr[1] "Skryť %1 aplikácie"
+msgstr[2] "Skryť %1 aplikácií"
+
+#: package/contents/ui/js/menuentries.js:210
+msgctxt "@action:inmenu"
+msgid "Edit \"%1\" in Menu Editor…"
+msgstr "Upraviť \"%1\" v editore ponúk…"
+
+#: package/contents/ui/js/menuentries.js:211
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Otvoriť editor ponúk…"
+
 #~ msgid "Appearance:"
 #~ msgstr "Vzhľad:"
 

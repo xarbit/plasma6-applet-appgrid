@@ -1028,6 +1028,48 @@ msgstr "Córas"
 msgid "Other"
 msgstr "Eile"
 
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Bain de na Ceanáin"
+
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Cuir leis na Ceanáin"
+
+#: package/contents/ui/js/menuentries.js:111
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Pionnail leis an mBainisteoir Tascanna"
+
+#: package/contents/ui/js/menuentries.js:113
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Cuir leis an Deasc"
+
+#: package/contents/ui/js/menuentries.js:117
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Cuir an Feidhmchlár in Eagar"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Folaigh an Feidhmchlár"
+
+#: package/contents/ui/js/menuentries.js:210
+msgctxt "@action:inmenu"
+msgid "Edit \"%1\" in Menu Editor…"
+msgstr "Cuir \"%1\" in eagar san Eagarthóir Roghchláir…"
+
+#: package/contents/ui/js/menuentries.js:211
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Oscail an tEagarthóir Roghchláir…"
+
 #~ msgid "Appearance:"
 #~ msgstr "Cuma:"
 

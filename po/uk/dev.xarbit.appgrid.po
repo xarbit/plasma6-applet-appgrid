@@ -1054,6 +1054,125 @@ msgstr "Система"
 msgid "Other"
 msgstr "Інше"
 
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Вилучити з улюблених"
+
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Додати до улюблених"
+
+#: package/contents/ui/js/menuentries.js:106
+#: package/contents/ui/js/menuentries.js:158
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "Вилучити з вибраного"
+
+#: package/contents/ui/js/menuentries.js:106
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "Додати до вибраного"
+
+#: package/contents/ui/js/menuentries.js:111
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Закріпити в панелі задач"
+
+#: package/contents/ui/js/menuentries.js:113
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Додати на стільницю"
+
+#: package/contents/ui/js/menuentries.js:117
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Редагувати програму"
+
+#: package/contents/ui/js/menuentries.js:119
+msgctxt "@action:inmenu"
+msgid "Manage in Discover…"
+msgstr "Керувати в Discover…"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Unhide Application"
+msgstr "Показати програму"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Сховати програму"
+
+#: package/contents/ui/js/menuentries.js:137
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "Додати %1 до улюблених"
+msgstr[1] "Додати %1 до улюблених"
+msgstr[2] "Додати %1 до улюблених"
+
+#: package/contents/ui/js/menuentries.js:140
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "Вилучити %1 з улюблених"
+msgstr[1] "Вилучити %1 з улюблених"
+msgstr[2] "Вилучити %1 з улюблених"
+
+#: package/contents/ui/js/menuentries.js:147
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "Закріпити %1 на панелі задач"
+msgstr[1] "Закріпити %1 на панелі задач"
+msgstr[2] "Закріпити %1 на панелі задач"
+
+#: package/contents/ui/js/menuentries.js:149
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "Додати %1 на стільницю"
+msgstr[1] "Додати %1 на стільницю"
+msgstr[2] "Додати %1 на стільницю"
+
+#: package/contents/ui/js/menuentries.js:150
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "Запустити %1 застосунок"
+msgstr[1] "Запустити %1 застосунки"
+msgstr[2] "Запустити %1 застосунків"
+
+#: package/contents/ui/js/menuentries.js:155
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "Копіювати шлях %1"
+msgstr[1] "Копіювати шляхи %1"
+msgstr[2] "Копіювати шляхи %1"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "Сховати %1 застосунок"
+msgstr[1] "Сховати %1 застосунки"
+msgstr[2] "Сховати %1 застосунків"
+
+#: package/contents/ui/js/menuentries.js:210
+msgctxt "@action:inmenu"
+msgid "Edit \"%1\" in Menu Editor…"
+msgstr "Редагувати \"%1\" у Редакторі меню…"
+
+#: package/contents/ui/js/menuentries.js:211
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Відкрити Редактор меню…"
+
 #~ msgid "Appearance:"
 #~ msgstr "Вигляд:"
 

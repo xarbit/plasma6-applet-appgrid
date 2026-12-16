@@ -1060,6 +1060,125 @@ msgstr "Sistem"
 msgid "Other"
 msgstr "Altele"
 
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Elimină din favorite"
+
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Adaugă la favorite"
+
+#: package/contents/ui/js/menuentries.js:106
+#: package/contents/ui/js/menuentries.js:158
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "Elimină din selecție"
+
+#: package/contents/ui/js/menuentries.js:106
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "Adaugă la selecție"
+
+#: package/contents/ui/js/menuentries.js:111
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Fixează în bara de activități"
+
+#: package/contents/ui/js/menuentries.js:113
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Adaugă pe desktop"
+
+#: package/contents/ui/js/menuentries.js:117
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Editează aplicația"
+
+#: package/contents/ui/js/menuentries.js:119
+msgctxt "@action:inmenu"
+msgid "Manage in Discover…"
+msgstr "Gestionează în Discover…"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Unhide Application"
+msgstr "Reafișează aplicația"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Ascunde aplicația"
+
+#: package/contents/ui/js/menuentries.js:137
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "Adaugă %1 la favorite"
+msgstr[1] "Adaugă %1 la favorite"
+msgstr[2] "Adaugă %1 la favorite"
+
+#: package/contents/ui/js/menuentries.js:140
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "Elimină %1 din favorite"
+msgstr[1] "Elimină %1 din favorite"
+msgstr[2] "Elimină %1 din favorite"
+
+#: package/contents/ui/js/menuentries.js:147
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "Fixează %1 la managerul de activități"
+msgstr[1] "Fixează %1 la managerul de activități"
+msgstr[2] "Fixează %1 la managerul de activități"
+
+#: package/contents/ui/js/menuentries.js:149
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "Adaugă %1 pe desktop"
+msgstr[1] "Adaugă %1 pe desktop"
+msgstr[2] "Adaugă %1 pe desktop"
+
+#: package/contents/ui/js/menuentries.js:150
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "Lansează %1 aplicație"
+msgstr[1] "Lansează %1 aplicații"
+msgstr[2] "Lansează %1 de aplicații"
+
+#: package/contents/ui/js/menuentries.js:155
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "Copiază calea %1"
+msgstr[1] "Copiază căile %1"
+msgstr[2] "Copiază căile %1"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "Ascunde %1 aplicație"
+msgstr[1] "Ascunde %1 aplicații"
+msgstr[2] "Ascunde %1 de aplicații"
+
+#: package/contents/ui/js/menuentries.js:210
+msgctxt "@action:inmenu"
+msgid "Edit \"%1\" in Menu Editor…"
+msgstr "Editează \"%1\" în Editorul de meniuri…"
+
+#: package/contents/ui/js/menuentries.js:211
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Deschide Editorul de meniuri…"
+
 #~ msgid "Appearance:"
 #~ msgstr "Aspect:"
 

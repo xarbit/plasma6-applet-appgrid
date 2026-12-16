@@ -69,7 +69,7 @@ BUGADDR="https://github.com/xarbit/plasma6-applet-appgrid/issues"
 # silences the per-file warnings, identical output. (C++ is not used: it errors
 # on non-ASCII string literals in the QML even with --from-code.)
 xgettext ${XGETTEXT_FLAGS} --language=C --msgid-bugs-address="${BUGADDR}" \
-    -ki18nd:2 -ki18ndc:2c,3 -ki18ndp:2,3 \
+    -ki18nd:2 -ki18ndc:2c,3 -ki18ndp:2,3 -ki18ndcp:2c,3,4 \
     --files-from="${PODIR}/sourcefiles.list" \
     -D "${PWD}" -o "${PODIR}/dev.xarbit.appgrid.pot.new"
 mv "${PODIR}/dev.xarbit.appgrid.pot.new" "${PODIR}/dev.xarbit.appgrid.pot"

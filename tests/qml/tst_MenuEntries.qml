@@ -16,9 +16,8 @@ TestCase {
     name: "MenuEntries"
 
     readonly property var t: ({
-        i18nd: (domain, text, ...args) => args.reduce((s, a, i) => s.replace("%" + (i + 1), a), text),
         i18ndc: (domain, context, text, ...args) => args.reduce((s, a, i) => s.replace("%" + (i + 1), a), text),
-        i18ndp: (domain, one, many, n) => (n === 1 ? one : many).replace("%1", n)
+        i18ndcp: (domain, context, one, many, n) => (n === 1 ? one : many).replace("%1", n)
     })
 
     // "id" per action, "---" per separator, "[text: …]" per submenu.
@@ -166,7 +165,7 @@ TestCase {
     // The unnamed folder's and activity's fallback words carry a context
     // (review 2026-12-14, F17-GLM).
     function test_fallbackNamesHaveAContext() {
-        const tc = ({ i18nd: t.i18nd, i18ndp: t.i18ndp,
+        const tc = ({ i18ndcp: t.i18ndcp,
                       i18ndc: (domain, context, text) => context.length > 0 ? "[" + text + "]" : text })
         const folders = MenuEntries.folderTarget({ folders: [{ id: "f", name: "" }], currentFolderId: "" }, tc)
         compare(folders.subActions[0].text, "[Folder]")
@@ -185,5 +184,44 @@ TestCase {
         compare(header[0].text, "Lock && Leave", "a built-in text is plain too")
         compare(header[1].arg, 0)
         compare(header[1].text, "A&&B")
+    }
+
+    // Every word of every menu is translated with a context - KDE's
+    // "@action:inmenu" for an entry, "@title:menu" for a submenu, the
+    // translator's one hint which kind of text it is (review 2026-12-15,
+    // E8-SO). Without one it reads "NO CONTEXT".
+    function test_everyMenuWordHasAContext() {
+        const marked = (context, text) => (context && context.length > 0 ? "" : "NO CONTEXT ") + text
+        const tc = ({
+            i18ndc: (domain, context, text, ...args) => marked(context, text),
+            i18ndcp: (domain, context, one, many, n) => marked(context, one)
+        })
+        const texts = []
+        const walk = rows => {
+            for (const r of rows) {
+                if (r.text !== undefined)
+                    texts.push(r.text)
+                if (r.subActions)
+                    walk(r.subActions)
+            }
+        }
+        for (const flag of [false, true]) {
+            const app = { jumpActions: [], isFavorite: flag, favoritesLocked: false, inFolder: true, canSelect: true,
+                          isSelected: flag, canPin: true, canAddToDesktop: true, canEdit: true, canDiscover: true,
+                          isHidden: flag, canAddToFolder: true, folders: [{ id: "f", name: "" }], currentFolderId: "",
+                          activities: [{ id: "a", name: "" }, { id: "b", name: "B" }], linkedActivities: [] }
+            walk(MenuEntries.appMenu(app, tc))
+            walk(MenuEntries.selectionMenu({ count: 2, favoriteCount: flag ? 1 : 0, favoritesLocked: false, canPin: true,
+                                             canAddToDesktop: true, canAddToFolder: true, folders: [], files: 2,
+                                             canCopyPaths: true }, tc))
+            walk(MenuEntries.favoritesFolderMenu({ memberCount: 2, isGlobal: flag, activities: [{}, {}] }, tc))
+            walk(MenuEntries.menuFolderMenu({ appCount: flag ? 2 : 0, canOpen: true }, tc))
+            walk(MenuEntries.runnerMenu({ canFavorite: true, isFavorite: flag, actions: [] }, tc))
+        }
+        walk(MenuEntries.emptyAreaMenu(tc))
+        walk(MenuEntries.categoryMenu({ categoryName: "Games" }, tc))
+        verify(texts.length > 20, texts.length)
+        for (const text of texts)
+            verify(!text.startsWith("NO CONTEXT"), text)
     }
 }

@@ -1002,6 +1002,115 @@ msgstr "Sistēma"
 msgid "Other"
 msgstr "Citi"
 
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Noņemt no izlases"
+
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Pievienot izlasei"
+
+#: package/contents/ui/js/menuentries.js:106
+#: package/contents/ui/js/menuentries.js:158
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "Noņemt no atlases"
+
+#: package/contents/ui/js/menuentries.js:106
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "Pievienot atlasei"
+
+#: package/contents/ui/js/menuentries.js:111
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Piespraust uzdevumu pārvaldniekam"
+
+#: package/contents/ui/js/menuentries.js:113
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Pievienot darbvirsmai"
+
+#: package/contents/ui/js/menuentries.js:117
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Rediģēt lietotni"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Slēpt lietotni"
+
+#: package/contents/ui/js/menuentries.js:137
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "Pievienot %1 izlasei"
+msgstr[1] "Pievienot %1 izlasei"
+msgstr[2] "Pievienot %1 izlasei"
+
+#: package/contents/ui/js/menuentries.js:140
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "Noņemt %1 no izlases"
+msgstr[1] "Noņemt %1 no izlases"
+msgstr[2] "Noņemt %1 no izlases"
+
+#: package/contents/ui/js/menuentries.js:147
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "Piespraust %1 uzdevumu pārvaldniekam"
+msgstr[1] "Piespraust %1 uzdevumu pārvaldniekam"
+msgstr[2] "Piespraust %1 uzdevumu pārvaldniekam"
+
+#: package/contents/ui/js/menuentries.js:149
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "Pievienot %1 darbvirsmai"
+msgstr[1] "Pievienot %1 darbvirsmai"
+msgstr[2] "Pievienot %1 darbvirsmai"
+
+#: package/contents/ui/js/menuentries.js:150
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "Palaist %1 lietotni"
+msgstr[1] "Palaist %1 lietotnes"
+msgstr[2] "Palaist %1 lietotnes"
+
+#: package/contents/ui/js/menuentries.js:155
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "Kopēt %1 ceļu"
+msgstr[1] "Kopēt %1 ceļus"
+msgstr[2] "Kopēt %1 ceļus"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "Slēpt %1 lietotni"
+msgstr[1] "Slēpt %1 lietotnes"
+msgstr[2] "Slēpt %1 lietotnes"
+
+#: package/contents/ui/js/menuentries.js:210
+msgctxt "@action:inmenu"
+msgid "Edit \"%1\" in Menu Editor…"
+msgstr "Rediģēt \"%1\" izvēlņu redaktorā…"
+
+#: package/contents/ui/js/menuentries.js:211
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Atvērt izvēlņu redaktoru…"
+
 #~ msgid "Appearance:"
 #~ msgstr "Izskats:"
 

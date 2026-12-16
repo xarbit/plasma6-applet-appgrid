@@ -1052,6 +1052,125 @@ msgstr "Sustav"
 msgid "Other"
 msgstr "Ostalo"
 
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Ukloni iz favorita"
+
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Dodaj u favorite"
+
+#: package/contents/ui/js/menuentries.js:106
+#: package/contents/ui/js/menuentries.js:158
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "Ukloni iz odabira"
+
+#: package/contents/ui/js/menuentries.js:106
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "Dodaj u odabir"
+
+#: package/contents/ui/js/menuentries.js:111
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Prikvači na upravljač zadataka"
+
+#: package/contents/ui/js/menuentries.js:113
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Dodaj na radnu površinu"
+
+#: package/contents/ui/js/menuentries.js:117
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Uredi aplikaciju"
+
+#: package/contents/ui/js/menuentries.js:119
+msgctxt "@action:inmenu"
+msgid "Manage in Discover…"
+msgstr "Upravljaj u Discoveru…"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Unhide Application"
+msgstr "Otkrij aplikaciju"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Sakrij aplikaciju"
+
+#: package/contents/ui/js/menuentries.js:137
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "Dodaj %1 u favorite"
+msgstr[1] "Dodaj %1 u favorite"
+msgstr[2] "Dodaj %1 u favorite"
+
+#: package/contents/ui/js/menuentries.js:140
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "Ukloni %1 iz favorita"
+msgstr[1] "Ukloni %1 iz favorita"
+msgstr[2] "Ukloni %1 iz favorita"
+
+#: package/contents/ui/js/menuentries.js:147
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "Prikvači %1 na upravitelj zadataka"
+msgstr[1] "Prikvači %1 na upravitelj zadataka"
+msgstr[2] "Prikvači %1 na upravitelj zadataka"
+
+#: package/contents/ui/js/menuentries.js:149
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "Dodaj %1 na radnu površinu"
+msgstr[1] "Dodaj %1 na radnu površinu"
+msgstr[2] "Dodaj %1 na radnu površinu"
+
+#: package/contents/ui/js/menuentries.js:150
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "Pokreni %1 aplikaciju"
+msgstr[1] "Pokreni %1 aplikacije"
+msgstr[2] "Pokreni %1 aplikacija"
+
+#: package/contents/ui/js/menuentries.js:155
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "Kopiraj putanju za %1"
+msgstr[1] "Kopiraj putanje za %1"
+msgstr[2] "Kopiraj putanje za %1"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "Sakrij %1 aplikaciju"
+msgstr[1] "Sakrij %1 aplikacije"
+msgstr[2] "Sakrij %1 aplikacija"
+
+#: package/contents/ui/js/menuentries.js:210
+msgctxt "@action:inmenu"
+msgid "Edit \"%1\" in Menu Editor…"
+msgstr "Uredi \"%1\" u uređivaču izbornika…"
+
+#: package/contents/ui/js/menuentries.js:211
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Otvori uređivač izbornika…"
+
 #~ msgid "Appearance:"
 #~ msgstr "Izgled:"
 

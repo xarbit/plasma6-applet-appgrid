@@ -1006,6 +1006,115 @@ msgstr "Sistema"
 msgid "Other"
 msgstr "Kita"
 
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Pašalinti iš mėgstamų"
+
+#: package/contents/ui/js/menuentries.js:101
+#: package/contents/ui/js/menuentries.js:198
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Pridėti į mėgstamus"
+
+#: package/contents/ui/js/menuentries.js:106
+#: package/contents/ui/js/menuentries.js:158
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "Pašalinti iš pasirinkimo"
+
+#: package/contents/ui/js/menuentries.js:106
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "Pridėti prie pasirinkimo"
+
+#: package/contents/ui/js/menuentries.js:111
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Prisegti prie užduočių tvarkyklės"
+
+#: package/contents/ui/js/menuentries.js:113
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Pridėti į darbalaukį"
+
+#: package/contents/ui/js/menuentries.js:117
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Redaguoti programą"
+
+#: package/contents/ui/js/menuentries.js:125
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Slėpti programą"
+
+#: package/contents/ui/js/menuentries.js:137
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "Pridėti %1 prie parankinių"
+msgstr[1] "Pridėti %1 prie parankinių"
+msgstr[2] "Pridėti %1 prie parankinių"
+
+#: package/contents/ui/js/menuentries.js:140
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "Pašalinti %1 iš parankinių"
+msgstr[1] "Pašalinti %1 iš parankinių"
+msgstr[2] "Pašalinti %1 iš parankinių"
+
+#: package/contents/ui/js/menuentries.js:147
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "Prisegti %1 prie užduočių tvarkytuvės"
+msgstr[1] "Prisegti %1 prie užduočių tvarkytuvės"
+msgstr[2] "Prisegti %1 prie užduočių tvarkytuvės"
+
+#: package/contents/ui/js/menuentries.js:149
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "Pridėti %1 į darbalaukį"
+msgstr[1] "Pridėti %1 į darbalaukį"
+msgstr[2] "Pridėti %1 į darbalaukį"
+
+#: package/contents/ui/js/menuentries.js:150
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "Paleisti %1 programą"
+msgstr[1] "Paleisti %1 programas"
+msgstr[2] "Paleisti %1 programų"
+
+#: package/contents/ui/js/menuentries.js:155
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "Kopijuoti %1 kelią"
+msgstr[1] "Kopijuoti %1 kelius"
+msgstr[2] "Kopijuoti %1 kelio"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "Slėpti %1 programą"
+msgstr[1] "Slėpti %1 programas"
+msgstr[2] "Slėpti %1 programų"
+
+#: package/contents/ui/js/menuentries.js:210
+msgctxt "@action:inmenu"
+msgid "Edit \"%1\" in Menu Editor…"
+msgstr "Redaguoti \"%1\" meniu redaktoriuje…"
+
+#: package/contents/ui/js/menuentries.js:211
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Atverti meniu redaktorių…"
+
 #~ msgid "Appearance:"
 #~ msgstr "Išvaizda:"
 

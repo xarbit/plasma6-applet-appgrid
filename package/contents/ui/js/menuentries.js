@@ -19,9 +19,12 @@
     Text from outside - an app's or a folder's name, an activity's, a
     runner's action - goes through plain(): in a QMenu "&" marks a shortcut.
 
-    The translation functions come in as `t` ({ i18nd, i18ndc, i18ndp }) - a
+    The translation functions come in as `t` ({ i18ndc, i18ndcp }) - a
     .pragma library has no i18n of its own - and are called by those names,
-    so scripts/Messages.sh extracts the strings from here.
+    so scripts/Messages.sh extracts the strings from here. Every word has
+    its context, as KDE asks: "@action:inmenu" for an entry, "@title:menu"
+    for a submenu, "@option:check" for a checkable one (review 2026-12-15,
+    E8-SO).
 */
 
 .pragma library
@@ -48,28 +51,26 @@ function separator() {
 // can be moved to another, not re-added) and a new folder (#18).
 // @p s: { folders: [{ id, name }], currentFolderId }
 function folderTarget(s, t) {
-    const i18nd = t.i18nd
     const rows = s.folders.map(f => action("addToFolder", f.name ? plain(f.name) : t.i18ndc(domain, "@item:inmenu a favourites folder that has no name", "Folder"), "folder",
                                            { arg: f.id, enabled: f.id !== s.currentFolderId }))
     if (rows.length > 0)
         rows.push(separator())
-    rows.push(action("newFolder", i18nd(domain, "New Folder…"), "folder-new"))
-    return { text: i18nd(domain, "Add to Folder"), icon: "folder", subActions: rows }
+    rows.push(action("newFolder", t.i18ndc(domain, "@action:inmenu", "New Folder…"), "folder-new"))
+    return { text: t.i18ndc(domain, "@title:menu", "Add to Folder"), icon: "folder", subActions: rows }
 }
 
 // "Show in Favorites": the activities the favourite shows in. All of them is
 // the empty set; a non-favourite shows nothing checked.
 // @p s: { activities: [{ id, name }], linkedActivities: [ids], isFavorite }
 function activityTarget(s, t) {
-    const i18nd = t.i18nd
     const global = s.isFavorite && s.linkedActivities.length === 0
-    const rows = [action("allActivities", i18nd(domain, "On All Activities"), "", { checkable: true, checked: global }),
+    const rows = [action("allActivities", t.i18ndc(domain, "@option:check", "On All Activities"), "", { checkable: true, checked: global }),
                   separator()]
     for (const a of s.activities) {
         rows.push(action("activity", a.name ? plain(a.name) : t.i18ndc(domain, "@item:inmenu a Plasma activity that has no name", "Activity"), "",
                          { arg: a.id, checkable: true, checked: !global && s.linkedActivities.indexOf(a.id) >= 0 }))
     }
-    return { text: i18nd(domain, "Show in Favorites"), icon: "activities", subActions: rows }
+    return { text: t.i18ndc(domain, "@title:menu", "Show in Favorites"), icon: "activities", subActions: rows }
 }
 
 // The set of activities after toggling @p activityId: from all (or a
@@ -92,37 +93,36 @@ function toggledActivities(linkedActivities, isFavorite, activityId) {
 //         canDiscover, isHidden, canAddToFolder, folders, currentFolderId,
 //         activities (shown when more than one), linkedActivities }
 function appMenu(s, t) {
-    const i18nd = t.i18nd
     const rows = []
     for (const a of s.jumpActions)
         rows.push(action("jumpAction", plain(a.text), a.icon, { arg: a.name }))
     // arg: what the row said when shown - not a toggle of whatever is true
     // when it is chosen (review 2026-12-13, F28-DS).
-    rows.push(action("favorite", s.isFavorite ? i18nd(domain, "Remove from Favorites") : i18nd(domain, "Add to Favorites"),
+    rows.push(action("favorite", s.isFavorite ? t.i18ndc(domain, "@action:inmenu", "Remove from Favorites") : t.i18ndc(domain, "@action:inmenu", "Add to Favorites"),
                      s.isFavorite ? "bookmark-remove" : "bookmark-new", { enabled: !s.favoritesLocked, arg: s.isFavorite ? "remove" : "add" }))
     if (s.inFolder)
-        rows.push(action("removeFromFolder", i18nd(domain, "Remove from Folder"), "folder-remove"))
+        rows.push(action("removeFromFolder", t.i18ndc(domain, "@action:inmenu", "Remove from Folder"), "folder-remove"))
     if (s.canSelect) {
-        rows.push(action("selection", s.isSelected ? i18nd(domain, "Remove from Selection") : i18nd(domain, "Add to Selection"),
+        rows.push(action("selection", s.isSelected ? t.i18ndc(domain, "@action:inmenu", "Remove from Selection") : t.i18ndc(domain, "@action:inmenu", "Add to Selection"),
                          s.isSelected ? "edit-select-none" : "edit-select-all"))
         rows.push(separator())
     }
     if (s.canPin)
-        rows.push(action("pin", i18nd(domain, "Pin to Task Manager"), "pin"))
+        rows.push(action("pin", t.i18ndc(domain, "@action:inmenu", "Pin to Task Manager"), "pin"))
     if (s.canAddToDesktop)
-        rows.push(action("addToDesktop", i18nd(domain, "Add to Desktop"), "desktop"))
+        rows.push(action("addToDesktop", t.i18ndc(domain, "@action:inmenu", "Add to Desktop"), "desktop"))
     // Not for a document favourite: kmenuedit got its path (review 2026-12-14
     // second round, F26-GLM).
     if (s.canEdit)
-        rows.push(action("edit", i18nd(domain, "Edit Application"), "document-edit"))
+        rows.push(action("edit", t.i18ndc(domain, "@action:inmenu", "Edit Application"), "document-edit"))
     if (s.canDiscover)
-        rows.push(action("discover", i18nd(domain, "Manage in Discover…"), "plasmadiscover"))
+        rows.push(action("discover", t.i18ndc(domain, "@action:inmenu", "Manage in Discover…"), "plasmadiscover"))
     if (s.canAddToFolder)
         rows.push(folderTarget(s, t))
     if (s.activities.length > 1)
         rows.push(activityTarget(s, t))
     rows.push(separator())
-    rows.push(action("hide", s.isHidden ? i18nd(domain, "Unhide Application") : i18nd(domain, "Hide Application"),
+    rows.push(action("hide", s.isHidden ? t.i18ndc(domain, "@action:inmenu", "Unhide Application") : t.i18ndc(domain, "@action:inmenu", "Hide Application"),
                      s.isHidden ? "view-visible" : "view-hidden"))
     return rows
 }
@@ -131,47 +131,44 @@ function appMenu(s, t) {
 // @p s: { count, favoriteCount, favoritesLocked, canPin, canAddToDesktop,
 //         canAddToFolder, folders }
 function selectionMenu(s, t) {
-    const i18nd = t.i18nd
-    const i18ndp = t.i18ndp
     const nonFavorites = s.count - s.favoriteCount
     const rows = []
     if (nonFavorites > 0)
-        rows.push(action("addFavorites", i18ndp(domain, "Add %1 to Favorites", "Add %1 to Favorites", nonFavorites), "bookmark-new",
+        rows.push(action("addFavorites", t.i18ndcp(domain, "@action:inmenu", "Add %1 to Favorites", "Add %1 to Favorites", nonFavorites), "bookmark-new",
                          { enabled: !s.favoritesLocked }))
     if (s.favoriteCount > 0)
-        rows.push(action("removeFavorites", i18ndp(domain, "Remove %1 from Favorites", "Remove %1 from Favorites", s.favoriteCount),
+        rows.push(action("removeFavorites", t.i18ndcp(domain, "@action:inmenu", "Remove %1 from Favorites", "Remove %1 from Favorites", s.favoriteCount),
                          "bookmark-remove", { enabled: !s.favoritesLocked }))
     // Pin, Add to Desktop and Copy Paths act on the selected apps that have a
     // .desktop file, so they count those - "Pin 3" pinned 2 when a selected
     // favourite had none (review 2026-12-14, F23-DS).
     const files = s.fileCount === undefined ? s.count : s.fileCount
     if (s.canPin && files > 0)
-        rows.push(action("pin", i18ndp(domain, "Pin %1 to Task Manager", "Pin %1 to Task Manager", files), "pin"))
+        rows.push(action("pin", t.i18ndcp(domain, "@action:inmenu", "Pin %1 to Task Manager", "Pin %1 to Task Manager", files), "pin"))
     if (s.canAddToDesktop && files > 0)
-        rows.push(action("addToDesktop", i18ndp(domain, "Add %1 to Desktop", "Add %1 to Desktop", files), "desktop"))
-    rows.push(action("launch", i18ndp(domain, "Launch %1 application", "Launch %1 applications", s.count), "system-run"))
+        rows.push(action("addToDesktop", t.i18ndcp(domain, "@action:inmenu", "Add %1 to Desktop", "Add %1 to Desktop", files), "desktop"))
+    rows.push(action("launch", t.i18ndcp(domain, "@action:inmenu", "Launch %1 application", "Launch %1 applications", s.count), "system-run"))
     if (s.canAddToFolder)
         rows.push(folderTarget({ folders: s.folders, currentFolderId: "" }, t))
     rows.push(separator())
     if (files > 0)
-        rows.push(action("copyPaths", i18ndp(domain, "Copy %1 path", "Copy %1 paths", files), "edit-copy"))
-    rows.push(action("hide", i18ndp(domain, "Hide %1 application", "Hide %1 applications", s.count), "view-hidden"))
+        rows.push(action("copyPaths", t.i18ndcp(domain, "@action:inmenu", "Copy %1 path", "Copy %1 paths", files), "edit-copy"))
+    rows.push(action("hide", t.i18ndcp(domain, "@action:inmenu", "Hide %1 application", "Hide %1 applications", s.count), "view-hidden"))
     rows.push(separator())
-    rows.push(action("selection", i18nd(domain, "Remove from Selection"), "edit-select-none"))
+    rows.push(action("selection", t.i18ndc(domain, "@action:inmenu", "Remove from Selection"), "edit-select-none"))
     return rows
 }
 
 // A favourites folder (#18).
 // @p s: { memberCount, enableActivities, isGlobal }
 function favoritesFolderMenu(s, t) {
-    const i18nd = t.i18nd
-    const rows = [action("openFolder", i18nd(domain, "Open Folder"), "folder-open"),
-                  action("launchAll", i18nd(domain, "Launch All"), "system-run", { enabled: s.memberCount > 0 }),
-                  action("renameFolder", i18nd(domain, "Rename Folder…"), "edit-rename")]
+    const rows = [action("openFolder", t.i18ndc(domain, "@action:inmenu", "Open Folder"), "folder-open"),
+                  action("launchAll", t.i18ndc(domain, "@action:inmenu", "Launch All"), "system-run", { enabled: s.memberCount > 0 }),
+                  action("renameFolder", t.i18ndc(domain, "@action:inmenu", "Rename Folder…"), "edit-rename")]
     if (s.enableActivities)
-        rows.push(action("folderGlobal", i18nd(domain, "Show in all activities"), "", { checkable: true, checked: s.isGlobal }))
+        rows.push(action("folderGlobal", t.i18ndc(domain, "@option:check", "Show in all activities"), "", { checkable: true, checked: s.isGlobal }))
     rows.push(separator())
-    rows.push(action("ungroupFolder", i18nd(domain, "Ungroup Folder"), "folder-remove"))
+    rows.push(action("ungroupFolder", t.i18ndc(domain, "@action:inmenu", "Ungroup Folder"), "folder-remove"))
     return rows
 }
 
@@ -181,27 +178,24 @@ function favoritesFolderMenu(s, t) {
 // launches (review 2026-12-13, A7-DS). canOpen false (a sub-header of the
 // category sections, which have no folder to open into) leaves "Open" out.
 function menuFolderMenu(s, t) {
-    const i18nd = t.i18nd
-    const launch = s.appCount > 0 ? t.i18ndp(domain, "Launch %1 App", "Launch %1 Apps", s.appCount) : i18nd(domain, "Launch All")
-    const open = s.canOpen === false ? [] : [action("openFolder", i18nd(domain, "Open Folder"), "folder-open")]
+    const launch = s.appCount > 0 ? t.i18ndcp(domain, "@action:inmenu", "Launch %1 App", "Launch %1 Apps", s.appCount) : t.i18ndc(domain, "@action:inmenu", "Launch All")
+    const open = s.canOpen === false ? [] : [action("openFolder", t.i18ndc(domain, "@action:inmenu", "Open Folder"), "folder-open")]
     return open.concat([action("launchAll", launch, "system-run", { enabled: s.appCount > 0 }),
-                        action("editMenu", i18nd(domain, "Edit in Menu Editor…"), "kmenuedit")])
+                        action("editMenu", t.i18ndc(domain, "@action:inmenu", "Edit in Menu Editor…"), "kmenuedit")])
 }
 
 // The empty space of the favourites (#18).
 function emptyAreaMenu(t) {
-    const i18nd = t.i18nd
-    return [action("createFolder", i18nd(domain, "Create Folder…"), "folder-new")]
+    return [action("createFolder", t.i18ndc(domain, "@action:inmenu", "Create Folder…"), "folder-new")]
 }
 
 // A KRunner result: favourite it (an app's), and the runner's own actions.
 // @p s: { canFavorite, isFavorite, actions: [{ text, icon, index }] }; an
 // action's arg is its KRunner index, which runAction() takes.
 function runnerMenu(s, t) {
-    const i18nd = t.i18nd
     const rows = []
     if (s.canFavorite) {
-        rows.push(action("favorite", s.isFavorite ? i18nd(domain, "Remove from Favorites") : i18nd(domain, "Add to Favorites"),
+        rows.push(action("favorite", s.isFavorite ? t.i18ndc(domain, "@action:inmenu", "Remove from Favorites") : t.i18ndc(domain, "@action:inmenu", "Add to Favorites"),
                          s.isFavorite ? "bookmark-remove" : "bookmark-new", { arg: s.isFavorite ? "remove" : "add" }))
         if (s.actions.length > 0)
             rows.push(separator())
@@ -213,9 +207,8 @@ function runnerMenu(s, t) {
 // A category tab: edit it, or the whole menu, in the KDE Menu Editor.
 // @p s: { categoryName }
 function categoryMenu(s, t) {
-    const i18nd = t.i18nd
-    return [action("editCategory", i18nd(domain, "Edit \"%1\" in Menu Editor…", plain(s.categoryName)), "kmenuedit"),
-            action("editMenu", i18nd(domain, "Open Menu Editor…"), "kmenuedit")]
+    return [action("editCategory", t.i18ndc(domain, "@action:inmenu", "Edit \"%1\" in Menu Editor…", plain(s.categoryName)), "kmenuedit"),
+            action("editMenu", t.i18ndc(domain, "@action:inmenu", "Open Menu Editor…"), "kmenuedit")]
 }
 
 // The header's overflow menu: the built-in actions placed there, then the
