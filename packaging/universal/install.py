@@ -161,15 +161,18 @@ def validate_home() -> None:
 
 def safe_rel(rel: str) -> Path:
     """Reject `..` traversal and resolve under USER_PREFIX."""
+    if any(part == ".." for part in Path(rel).parts) or Path(rel).is_absolute():
+        die(f"payload path has an unsafe relative path: {rel!r}")
     candidate = (USER_PREFIX / rel).resolve()
-    base = USER_PREFIX.resolve()
-    try:
-        candidate.relative_to(base)
-    except ValueError:
-        die(f"payload path escapes USER_PREFIX: {rel!r} -> {candidate}")
-    if any(part == ".." for part in Path(rel).parts):
-        die(f"payload path contains '..': {rel!r}")
-    return candidate
+    # Inside the prefix, or inside its top directory (share, bin, lib) where
+    # that is a symlink of the owner's own (stow, chezmoi): their layout, not
+    # a way out. A link below that leading out is still refused (review
+    # 2026-12-15, G7-SO).
+    top = USER_PREFIX.joinpath(*Path(rel).parts[:1])
+    for root in (USER_PREFIX.resolve(), top.resolve()):
+        if candidate.is_relative_to(root):
+            return candidate
+    die(f"payload path escapes USER_PREFIX: {rel!r} -> {candidate}")
 
 
 def safe_extra(abs_path: str) -> Path:
