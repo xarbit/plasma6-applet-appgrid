@@ -71,6 +71,29 @@ TestCase {
     }
 
     // Shift+click with no anchor selects (port of main 356dd99).
+    // A range is the selection as it was at the anchor plus anchor..target.
+    // What joins or leaves the selection after the anchor without moving it
+    // - "Add to Selection", Ctrl+A - joins or leaves that base too: a Shift
+    // range after it dropped what the user had added (review 2026-12-15,
+    // E1-SO).
+    function test_aRangeKeepsWhatWasAddedWithoutMovingTheAnchor() {
+        var sel = makeSelection(10)
+        sel.toggleAt(2)
+        sel.toggleSid("app7.desktop", -1)
+        sel.rangeTo(5)
+        compare(sel.sidList().sort(), ["app2.desktop", "app3.desktop", "app4.desktop", "app5.desktop", "app7.desktop"])
+        sel.toggleSid("app7.desktop", -1)
+        sel.rangeTo(4)
+        compare(sel.sidList().sort(), ["app2.desktop", "app3.desktop", "app4.desktop"])
+    }
+    function test_aRangeAfterSelectAllKeepsAll() {
+        var sel = makeSelection(5)
+        sel.toggleAt(1)
+        sel.selectAll(1)
+        sel.rangeTo(2)
+        compare(sel.selectionCount, 5)
+    }
+
     function test_rangeToWithoutAnchorSelects() {
         var s = makeSelection(5)
         s.toggleSid("app2.desktop", -1)
