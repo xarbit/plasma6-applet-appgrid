@@ -11,7 +11,10 @@ namespace SearchRanking
 {
 QString singularize(const QString &query)
 {
-    if (query.size() < 4 || !query.endsWith(QLatin1Char('s'), Qt::CaseInsensitive)) {
+    // "-ss" is no plural ("press", "class", "access"): its "singular" was an
+    // artefact that ranked "Presage" above "Impress" (review 2026-12-15,
+    // B2-SO).
+    if (query.size() < 4 || !query.endsWith(QLatin1Char('s'), Qt::CaseInsensitive) || query.endsWith(QLatin1String("ss"), Qt::CaseInsensitive)) {
         return {};
     }
     return query.chopped(1);
