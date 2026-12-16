@@ -27,12 +27,13 @@ namespace AppStreamResolver
 {
 /** The AppStream component id for a .desktop id (e.g. "org.kde.kate.desktop"),
  *  resolved without blocking the GUI thread: the pool loads on AppStream's own
- *  thread (loadAsync), and @p done then runs on @p context's thread with the
- *  id, or empty when no component matches or the load fails. Not called if
- *  @p context is gone by then. A pool per call, freed after: the catalogs
+ *  thread (loadAsync), and @p done then runs on the GUI thread with the id,
+ *  or empty when no component matches or the load fails. Not called if
+ *  @p context is gone by then. Call from the GUI thread. One pool at a time,
+ *  shared by every ask made while it loads, freed after: the catalogs
  *  (~30 MB, more with Flatpak remotes) stay out of a long-lived daemon. */
 void resolveAsync(const QString &desktopId, QObject *context, std::function<void(const QString &)> done);
 
 /** How many pools are alive now (loading, or about to go): for the tests. */
-[[nodiscard]] int loadsInFlight();
+[[nodiscard]] int poolsAlive();
 }

@@ -42,9 +42,9 @@ private Q_SLOTS:
         };
         AppStreamResolver::resolveAsync(QStringLiteral("appgrid-test-a.desktop"), &context, count);
         AppStreamResolver::resolveAsync(QStringLiteral("appgrid-test-b.desktop"), &context, count);
-        QCOMPARE(AppStreamResolver::loadsInFlight(), 1);
+        QCOMPARE(AppStreamResolver::poolsAlive(), 1);
         QTRY_COMPARE_WITH_TIMEOUT(answers, 2, 60000);
-        QTRY_COMPARE(AppStreamResolver::loadsInFlight(), 0);
+        QTRY_COMPARE(AppStreamResolver::poolsAlive(), 0);
     }
 
     void noAnswerOnceTheContextIsGone()

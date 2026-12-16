@@ -52,7 +52,7 @@ QString componentFor(AppStream::Pool *pool, const QString &desktopId)
 
 namespace AppStreamResolver
 {
-int loadsInFlight()
+int poolsAlive()
 {
     return s_poolsAlive;
 }

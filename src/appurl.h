@@ -19,6 +19,10 @@
 namespace AppUrl
 {
 inline constexpr QLatin1String Scheme{"applications:"};
+/** preferred://<role> - Kickoff's spelling of "the user's browser" (and
+ *  mail, file manager, terminal): that role's default app, whichever it is
+ *  now (review 2026-12-13, A2-DS). */
+inline constexpr QLatin1String PreferredScheme{"preferred://"};
 
 /** The favourite URL for a stored token payload: a bare app storage id gets the
  *  "applications:" scheme; an id that already carries a scheme (a preferred://
@@ -29,7 +33,7 @@ inline constexpr QLatin1String Scheme{"applications:"};
     // A document's id (a path, a URL) or one with the scheme already. A
     // colon alone says nothing: a storage id may hold one ("My:App.desktop",
     // review 2026-12-15, C3-SO) - FavoriteId::isDocument is the one rule.
-    const bool alreadyComplete = payload.startsWith(Scheme) || payload.startsWith(QLatin1String("preferred://")) || FavoriteId::isDocument(payload);
+    const bool alreadyComplete = payload.startsWith(Scheme) || payload.startsWith(PreferredScheme) || FavoriteId::isDocument(payload);
     return alreadyComplete ? payload : Scheme + payload;
 }
 

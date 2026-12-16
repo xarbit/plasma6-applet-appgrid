@@ -12,6 +12,8 @@
 .pragma library
 
 const SCHEME = "applications:"
+// Kickoff's preferred://<role> (AppUrl::PreferredScheme).
+const PREFERRED = "preferred://"
 
 // Returns `id` with the scheme prepended if it isn't already a complete id.
 // An id that carries a scheme (preferred://) or is a local path (a file
@@ -20,7 +22,7 @@ const SCHEME = "applications:"
 // (src/appurl.h): tests/qml/favoriteid_cases.js holds both to one table.
 function toPrefixed(id) {
     if (!id) return SCHEME
-    const complete = id.startsWith(SCHEME) || id.startsWith("preferred://") || isDocument(id)
+    const complete = id.startsWith(SCHEME) || id.startsWith(PREFERRED) || isDocument(id)
     return complete ? id : SCHEME + id
 }
 

@@ -11,6 +11,7 @@
 #include "documentinfo.h"
 
 #include "appactionid.h"
+#include "appurl.h"
 #include "favoriteid.h"
 #include "installsource.h"
 
@@ -20,11 +21,6 @@ namespace AppResolver
 {
 namespace
 {
-// preferred://<role> - Kickoff's spelling of "the user's browser" (and mail,
-// file manager, terminal) - stands for that role's default app, whichever it
-// is now (review 2026-12-13, A2-DS).
-const QLatin1String kPreferred("preferred://");
-
 Target resolveDocument(const QString &id)
 {
     const QUrl url = FavoriteId::documentUrl(id);
@@ -58,8 +54,8 @@ KService::Ptr serviceOf(const QString &id)
     if (id.isEmpty() || FavoriteId::isDocument(id)) {
         return {};
     }
-    if (id.startsWith(kPreferred)) {
-        const QString storageId = DefaultAppsResolver::roleDefault(id.mid(kPreferred.size()));
+    if (id.startsWith(AppUrl::PreferredScheme)) {
+        const QString storageId = DefaultAppsResolver::roleDefault(id.mid(AppUrl::PreferredScheme.size()));
         return storageId.isEmpty() ? KService::Ptr() : serviceOf(storageId);
     }
     // Tries the menu id, then the desktop path, the file and the desktop name.
