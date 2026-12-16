@@ -721,6 +721,7 @@ Item {
                 onBacktabPressed: headerActions.focusActions()
                 onFavoriteKeyPressed: searchKeys.toggleFavorite()
                 onMenuKeyPressed: searchKeys.openMenu()
+                navigatesResults: panel.showSearchResults && searchResultsList.count > 0
                 onPageUp: searchKeys.pageUp()
                 onPageDown: searchKeys.pageDown()
                 onHome: searchKeys.home()
