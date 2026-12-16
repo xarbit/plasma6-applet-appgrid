@@ -408,6 +408,79 @@ private Q_SLOTS:
         setInstalledBuild(QStringLiteral(APPGRID_BUILD_ID));
     }
 
+    // An upgrade after the client found the daemon current: plasmashell keeps
+    // its client, which checked once and then called on for good, so the old
+    // daemon caught the next call itself and launched the new build outside
+    // the unit and its slice, until the next login (review 2026-12-15,
+    // D1-OP). A new installed build is checked again: the replace goes
+    // through activation.
+    void anUpgradeAfterTheCheckIsCaught()
+    {
+        quitTheDaemon();
+        setInstalledBuild(QStringLiteral("9.9.9@before"));
+        FakeDaemon running;
+        running.buildId = QStringLiteral("9.9.9@before");
+        running.versionDelayMs = 0;
+        running.connection = QStringLiteral("running-daemon");
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, running.connection);
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &running, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+
+        StandaloneClient client;
+        client.triggerAsOwner(QStringLiteral("1"), AppGrid::Dbus::MethodToggle);
+        QTRY_VERIFY_WITH_TIMEOUT(running.calls.contains(QStringLiteral("ToggleFor 1")), 5000);
+
+        // The package manager installs a new build.
+        setInstalledBuild(QStringLiteral("9.9.9@after"));
+        const QString callsFile = writeActivationFile(QStringLiteral("9.9.9@after"));
+        client.triggerAsOwner(QStringLiteral("2"), AppGrid::Dbus::MethodToggle);
+        QTRY_VERIFY_WITH_TIMEOUT(running.calls.contains(QStringLiteral("Quit")), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 2"), 5000);
+        QVERIFY(!running.calls.contains(QStringLiteral("ToggleFor 2")));
+        quitTheDaemon();
+        setInstalledBuild(QStringLiteral(APPGRID_BUILD_ID));
+    }
+
+    // `appgrid` run while the daemon runs (the global shortcut starts it)
+    // forwards its request. To a stale daemon it went unchecked, which then
+    // launched the new build outside the unit (review 2026-12-15, D1-OP).
+    // It checks the build as the client does, and replaces a stale daemon
+    // through activation.
+    void aForwardedRequestReplacesAStaleDaemon()
+    {
+        quitTheDaemon();
+        const QString callsFile = writeActivationFile();
+        FakeDaemon stale;
+        stale.buildId = QStringLiteral("0.0.0-stale");
+        stale.versionDelayMs = 0;
+        stale.connection = QStringLiteral("stale-for-forward");
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, stale.connection);
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &stale, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+
+        StandaloneClient::forward(AppGrid::Dbus::MethodToggle, {QStringLiteral("8")});
+        QVERIFY(stale.calls.contains(QStringLiteral("Quit")));
+        QTRY_VERIFY_WITH_TIMEOUT(calledWith(callsFile, "ToggleFor 8"), 5000);
+        QVERIFY(!stale.calls.contains(QStringLiteral("ToggleFor 8")));
+        quitTheDaemon();
+    }
+
+    // To a current daemon it goes as it is.
+    void aForwardedRequestReachesACurrentDaemon()
+    {
+        quitTheDaemon();
+        FakeDaemon current;
+        current.versionDelayMs = 0;
+        current.connection = QStringLiteral("current-for-forward");
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, current.connection);
+        QVERIFY(bus.registerObject(AppGrid::Dbus::Path, &current, QDBusConnection::ExportAllSlots));
+        QVERIFY(bus.registerService(AppGrid::Dbus::Service));
+        StandaloneClient::forward(AppGrid::Dbus::MethodConfigure, {QStringLiteral("9")});
+        QCOMPARE(current.calls, QStringList{QStringLiteral("ConfigureFor 9")});
+        bus.unregisterObject(AppGrid::Dbus::Path);
+        bus.unregisterService(AppGrid::Dbus::Service);
+    }
+
     // The other way round: the daemon is the installed build, this client
     // (plasmashell) the old one. The daemon is kept, every time.
     void anOldClientKeepsTheInstalledDaemon()

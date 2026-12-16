@@ -14,7 +14,12 @@ calls=$(mktemp)
 "$fake" --fake-daemon "$calls" >/dev/null 2>&1 &
 holder=$!
 sleep 0.5
-QT_QPA_PLATFORM=offscreen "$appgrid" --replace --configure --plasmoid-id=7 >/dev/null 2>&1
+# No installed AppGrid in its data dirs: the forward holds the daemon to
+# the installed build, and an AppGrid installed on the machine would make
+# the fake (this build) stale.
+nodata=$(mktemp -d)
+XDG_DATA_DIRS=$nodata QT_QPA_PLATFORM=offscreen "$appgrid" --replace --configure --plasmoid-id=7 >/dev/null 2>&1
+rmdir "$nodata"
 sleep 0.3
 kill "$holder" 2>/dev/null
 if grep -q "ConfigureFor 7" "$calls"; then

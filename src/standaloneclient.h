@@ -7,6 +7,7 @@
 
 #include "buspresence.h"
 
+#include <QDBusPendingReply>
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -48,6 +49,14 @@ public:
      *  client's own when there is none (a run from the build tree). */
     [[nodiscard]] static QString installedBuildId();
 
+    /** For `appgrid` run while the daemon runs (the global shortcut starts
+     *  it): call @p dbusMethod with @p dbusArgs on the daemon, held to the
+     *  installed build as trigger() holds it - a stale one is asked to quit
+     *  and, where activation units are installed, the call starts the
+     *  installed build through them. Waits until it is delivered: the
+     *  process exits after. */
+    static void forward(const QString &dbusMethod, const QVariantList &dbusArgs);
+
 private:
     struct Request {
         QString dbusMethod;
@@ -56,6 +65,9 @@ private:
     };
     // Call the running daemon, which is current.
     static void call(const Request &request);
+    // A daemon's answer to BuildId says it is stale: from before BuildId,
+    // or not @p installedBuild.
+    [[nodiscard]] static bool isStale(const QDBusPendingReply<QString> &buildId, const QString &installedBuild);
     // Start the daemon (activation, or a launch) with @p request.
     void start(const Request &request);
     // Replace the stale daemon - @p staleOwner, its unique bus name - by
@@ -77,6 +89,9 @@ private:
     // still differs from it is not replaced again (no loop), until another
     // build is installed.
     QString m_replacedFor;
+    // The installed build when the daemon was found current: another one
+    // installed since (an upgrade) checks it again.
+    QString m_checkedFor;
     // Whether the daemon holds its bus name, as the bus last said: asked
     // once, asynchronously, on the first trigger, then followed - asking on
     // every press (isServiceRegistered) blocked plasmashell's GUI thread for

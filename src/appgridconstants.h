@@ -42,6 +42,7 @@ inline constexpr int OpenPathTimeoutMs = 250;
 // Always with the plasmoid id: the *For variants.
 inline constexpr QLatin1String MethodToggle{"ToggleFor"};
 inline constexpr QLatin1String MethodConfigure{"ConfigureFor"};
+inline constexpr QLatin1String MethodToggleCompact{"ToggleCompactFor"};
 }
 
 /** The standalone daemon executable and the launch flags the plasmoid passes and

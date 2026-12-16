@@ -11,7 +11,6 @@
 #include "applauncher.h"
 #include "standaloneadaptor.h"
 #include "standaloneclient.h"
-#include "standaloneinterface.h"
 
 #include <KIO/CommandLauncherJob>
 #include <QDBusConnection>
@@ -49,25 +48,23 @@ bool AppGridStandalone::registerService()
     return bus.registerService(serviceName());
 }
 
-// These run in a second appgrid process that exits straight after, so they
-// send without waiting for a reply (so there is no result to report). The origin plasmoid id (empty for a
-// terminal launch) tells the running daemon whose button its settings edit.
+// These run in a second appgrid process, which exits once the request is
+// delivered (StandaloneClient::forward: a stale daemon is replaced through
+// activation first). The origin plasmoid id (empty for a terminal launch)
+// tells the running daemon whose button its settings edit.
 void AppGridStandalone::callToggleOnRunningInstance(const QString &plasmoidId)
 {
-    StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
-    daemon.ToggleFor(plasmoidId);
+    StandaloneClient::forward(AppGrid::Dbus::MethodToggle, {plasmoidId});
 }
 
 void AppGridStandalone::callToggleCompactOnRunningInstance(const QString &plasmoidId)
 {
-    StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
-    daemon.ToggleCompactFor(plasmoidId);
+    StandaloneClient::forward(AppGrid::Dbus::MethodToggleCompact, {plasmoidId});
 }
 
 void AppGridStandalone::callConfigureOnRunningInstance(const QString &plasmoidId)
 {
-    StandaloneInterface daemon(serviceName(), objectPath(), QDBusConnection::sessionBus());
-    daemon.ConfigureFor(plasmoidId);
+    StandaloneClient::forward(AppGrid::Dbus::MethodConfigure, {plasmoidId});
 }
 
 void AppGridStandalone::holdRequests()
