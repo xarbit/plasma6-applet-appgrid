@@ -20,6 +20,7 @@ AppGridCell {
     FolderCell {
         id: tile
         anchors.fill: parent
+        keyboardCurrent: cell.keyboardCurrent
         folderId: cell.model.folderId || ""
         folderName: cell.model.display || ""
         memberIcons: cell.model.memberIcons || []

@@ -28,6 +28,8 @@ Item {
     // and folder rows; its app rows give the same fields, under the same role
     // names, as the app model's rows.
     readonly property bool _fromGrouped: cell.grid._groupedGrid
+    // Under the grid's keyboard cursor (its GridHighlight).
+    readonly property bool keyboardCurrent: GridView.isCurrentItem && cell.grid.activeFocus
     // The app's storage id; empty for a folder.
     property string _sid: ""
 

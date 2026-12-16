@@ -124,16 +124,19 @@ Column {
         required property string desktopFile
         width: recentHeader.cellWidth
         height: recentHeader.cellHeight
+        // Under the keyboard cursor: drawn, and said (F28-SO).
+        readonly property bool keyboardCurrent: recentHeader.currentRecentIndex === recentDelegate.index && recentHeader.gridHasFocus
 
         GridHighlight {
             cellWidth: recentHeader.cellWidth
             cellHeight: recentHeader.cellHeight
-            visible: recentHeader.currentRecentIndex === recentDelegate.index && recentHeader.gridHasFocus
+            visible: recentDelegate.keyboardCurrent
         }
 
         AppIconDelegate {
             id: recentIcon
             anchors.fill: parent
+            keyboardCurrent: recentDelegate.keyboardCurrent
             appName: recentDelegate.name
             appIcon: recentDelegate.iconName || Const.DEFAULT_ICON
             iconGeneration: recentHeader.appsModel ? recentHeader.appsModel.iconGeneration : 0

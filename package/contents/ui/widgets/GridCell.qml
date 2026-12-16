@@ -40,6 +40,10 @@ Item {
 
     // Part of the multi-selection, and its anchor (Shift+click pivots there).
     property bool selected: false
+    // The keyboard cursor is on it (the view draws the cursor): it says it
+    // has the focus, so a screen reader follows the cursor through the grid
+    // - the grid had the focus, never a cell (review 2026-12-15, F28-SO).
+    property bool keyboardCurrent: false
     property bool selectionAnchor: false
     // Another favourite rests over this cell to fold into it (#18, #200).
     property bool foldTarget: false
@@ -85,6 +89,7 @@ Item {
     Accessible.name: cell.accessibleName
     Accessible.description: cell.accessibleDescription
     Accessible.focusable: true
+    Accessible.focused: cell.keyboardCurrent
     // A press from an assistive tool opens it like a click (F21-DS).
     Accessible.onPressAction: cell.activated({ button: Qt.LeftButton, modifiers: Qt.NoModifier, x: 0, y: 0 })
 

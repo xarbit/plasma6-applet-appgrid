@@ -471,11 +471,13 @@ ListView {
                     width: categoryGrid.cellWidth
                     height: categoryGrid.cellHeight
                     visible: app !== undefined
+                    // Under the keyboard cursor: drawn, and said (F28-SO).
+                    readonly property bool keyboardCurrent: categoryGrid.activeFocus && categoryGrid.appIndex === cell.flatIndex
 
                     GridHighlight {
                         cellWidth: categoryGrid.cellWidth
                         cellHeight: categoryGrid.cellHeight
-                        visible: categoryGrid.activeFocus && categoryGrid.appIndex === cell.flatIndex
+                        visible: cell.keyboardCurrent
                     }
 
                     AppCell {
@@ -483,6 +485,7 @@ ListView {
                         anchors.fill: parent
                         view: categoryGrid
                         cellIndex: cell.flatIndex
+                        keyboardCurrent: cell.keyboardCurrent
                         appName: cell.appData.name || ""
                         appIcon: cell.appData.iconName || Const.DEFAULT_ICON
                         appComment: cell.appData.comment || ""

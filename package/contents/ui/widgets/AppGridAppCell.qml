@@ -26,6 +26,7 @@ AppGridCell {
         anchors.fill: parent
         view: cell.grid
         cellIndex: cell.model.index
+        keyboardCurrent: cell.keyboardCurrent
         appName: cell.model.name || ""
         appIcon: cell.model.iconName || cell.grid.defaultIcon
         appGenericName: cell.model.genericName || ""

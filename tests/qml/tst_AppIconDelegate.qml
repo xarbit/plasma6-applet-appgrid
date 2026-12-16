@@ -29,4 +29,14 @@ TestCase {
         verify(make("Flatpak")._tooltipText().indexOf("Source: Flatpak") >= 0)
         verify(make("System")._tooltipText().indexOf("Source: System") >= 0)
     }
+
+    // The cell under the keyboard cursor says it has the focus: a screen
+    // reader follows the cursor through the grid, where it heard nothing -
+    // the grid had the focus, never a cell (review 2026-12-15, F28-SO).
+    function test_theCursorsCellHasTheFocus() {
+        const cell = make("")
+        verify(!cell.Accessible.focused)
+        cell.keyboardCurrent = true
+        verify(cell.Accessible.focused)
+    }
 }
