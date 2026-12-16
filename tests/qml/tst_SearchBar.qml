@@ -40,6 +40,24 @@ TestCase {
         verify(bar.field.rightPadding > empty + 10, bar.field.rightPadding + " vs " + empty)
     }
 
+    // Right to left the clear button is on the left (its anchor mirrors):
+    // the room for it is too, or the text ran under it (review 2026-12-15,
+    // F23-SO).
+    Component {
+        id: mirroredBar
+        SearchBar {
+            fontScale: 1
+            LayoutMirroring.enabled: true
+            LayoutMirroring.childrenInherit: true
+        }
+    }
+    function test_rightToLeftTheRoomIsOnTheLeft() {
+        const bar = createTemporaryObject(mirroredBar, testCase.parent, { width: 300, clearButtonEnabled: true })
+        const empty = bar.field.leftPadding
+        bar.field.text = "kate"
+        verify(bar.field.leftPadding > empty + 10, bar.field.leftPadding + " vs " + empty)
+    }
+
     // Tab and Right at the end take the ghosted completion; Tab without one
     // goes on to the owner; clear() empties (review 2026-12-13, F28-GLM).
     SignalSpy { id: tabSpy; signalName: "tabPressed" }

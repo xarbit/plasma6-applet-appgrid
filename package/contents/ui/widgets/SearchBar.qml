@@ -96,8 +96,12 @@ RowLayout {
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * searchBar.fontScale
         background: Item {}
         // Room for the clear button while it shows, so the text and the ghost
-        // completion stop before it (review 2026-12-13, F22-DS).
-        rightPadding: clearButton.visible ? clearButton.width + Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing
+        // completion stop before it (review 2026-12-13, F22-DS) - on the
+        // side the button is: its anchor mirrors right to left, a padding
+        // does not (review 2026-12-15, F23-SO).
+        readonly property real _clearRoom: clearButton.visible ? clearButton.width + Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing
+        rightPadding: LayoutMirroring.enabled ? undefined : _clearRoom
+        leftPadding: LayoutMirroring.enabled ? _clearRoom : undefined // undefined: the style's own
         color: Kirigami.Theme.textColor
         placeholderTextColor: searchBar._dimTextColor
 
