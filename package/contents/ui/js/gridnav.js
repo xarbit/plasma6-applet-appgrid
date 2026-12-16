@@ -136,9 +136,15 @@ function typedText(text, modifiers) {
 function typeIntoField(event, field) {
     if (!field)
         return false
+    // Backspace deletes as it does in the field: what is selected, or the
+    // character before the caret. It took the last one wherever the caret
+    // was (review 2026-12-15, E3-SO).
     if (event.key === Qt.Key_Backspace) {
         field.forceActiveFocus()
-        field.text = field.text.slice(0, -1)
+        if (field.selectedText.length > 0)
+            field.remove(field.selectionStart, field.selectionEnd)
+        else if (field.cursorPosition > 0)
+            field.remove(field.cursorPosition - 1, field.cursorPosition)
         return true
     }
     const typed = typedText(event.text, event.modifiers)

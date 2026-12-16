@@ -119,13 +119,9 @@ QtObject {
     // Shift and keypad keys still type ("F", keypad digits). Returns true when
     // it forwarded.
     function forwardTyping(event) {
-        const typed = GridNav.typedText(event.text, event.modifiers)
-        if (!searchField || typed.length === 0)
+        // Backspace is the grid's own (a folder's way back), not the field's.
+        if (event.key === Qt.Key_Backspace || !GridNav.typeIntoField(event, searchField))
             return false
-        searchField.forceActiveFocus()
-        // At the field's caret, as a person typing there expects (assigning
-        // text put it at the end, wherever the caret was).
-        searchField.insert(searchField.cursorPosition, typed)
         event.accepted = true
         return true
     }
