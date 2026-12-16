@@ -10,6 +10,8 @@
 #include <QObject>
 #include <QVariantList>
 
+#include <functional>
+
 /**
  * @brief The one place the launcher starts what the user picked.
  *
@@ -25,7 +27,15 @@ class LaunchService : public QObject
     Q_OBJECT
 
 public:
+    /** What starts a resolved target and tells the system: @p key is its
+     *  launchKey(), empty for a document. */
+    using Starter = std::function<void(const AppResolver::Target &target, const QString &key)>;
+
+    /** Starts through AppLauncher and reports the launch to KActivities. */
     explicit LaunchService(QObject *parent = nullptr);
+    /** Starts through @p starter: the tests' seam, so the bookkeeping is
+     *  checked without starting anything (review 2026-12-15, C5-SO). */
+    explicit LaunchService(Starter starter, QObject *parent = nullptr);
 
     /** Start @p id. Returns false when it resolves to nothing launchable. */
     Q_INVOKABLE bool launch(const QString &id);
@@ -46,4 +56,7 @@ public:
 Q_SIGNALS:
     /** An app or one of its actions was started; @p key is its launchKey(). */
     void appLaunched(const QString &key);
+
+private:
+    Starter m_starter;
 };

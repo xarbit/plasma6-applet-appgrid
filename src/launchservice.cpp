@@ -16,8 +16,36 @@
 #include <QUrl>
 #include <QVariantMap>
 
+#include <utility>
+
+namespace
+{
+void startAndReport(const AppResolver::Target &target, const QString &key)
+{
+    if (!target.service) {
+        AppLauncher::open(target.documentUrl);
+        return;
+    }
+    if (target.action) {
+        AppLauncher::launch(*target.action);
+    } else {
+        AppLauncher::launch(target.service);
+    }
+    // The convention Kicker, Kickoff and friends use: the resource is
+    // "applications:<id>", tagged with our agent so tools can attribute the
+    // launch to AppGrid.
+    KActivities::ResourceInstance::notifyAccessed(QUrl(AppUrl::Scheme + key), QString(AppGrid::ApplicationId));
+}
+}
+
 LaunchService::LaunchService(QObject *parent)
+    : LaunchService(startAndReport, parent)
+{
+}
+
+LaunchService::LaunchService(Starter starter, QObject *parent)
     : QObject(parent)
+    , m_starter(std::move(starter))
 {
 }
 
@@ -35,21 +63,12 @@ bool LaunchService::launch(const QString &id)
     if (!target.isValid()) {
         return false;
     }
-    if (!target.service) {
-        AppLauncher::open(target.documentUrl);
-        return true;
-    }
-    if (target.action) {
-        AppLauncher::launch(*target.action);
-    } else {
-        AppLauncher::launch(target.service);
-    }
     const QString key = launchKey(target);
-    // The convention Kicker, Kickoff and friends use: the resource is
-    // "applications:<id>", tagged with our agent so tools can attribute the
-    // launch to AppGrid.
-    KActivities::ResourceInstance::notifyAccessed(QUrl(AppUrl::Scheme + key), QString(AppGrid::ApplicationId));
-    Q_EMIT appLaunched(key);
+    m_starter(target, key);
+    // A document is no app: nothing counted.
+    if (target.service) {
+        Q_EMIT appLaunched(key);
+    }
     return true;
 }
 

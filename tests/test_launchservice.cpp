@@ -11,6 +11,8 @@
 #include "launchservice.h"
 
 #include <KService>
+#include <KSycoca>
+#include <QDir>
 #include <QFile>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -55,6 +57,53 @@ private Q_SLOTS:
         AppResolver::Target action = app;
         action.action = service->actions().constFirst();
         QCOMPARE(LaunchService::launchKey(action), service->storageId() + QStringLiteral("?action=newWindow"));
+    }
+
+    // What a launch does, with the start itself recorded instead of run: the
+    // app's key goes to the starter, then out as appLaunched (the recents
+    // and counts); an action under its own key; a document starts and counts
+    // nothing; what resolves to nothing starts nothing (review 2026-12-15,
+    // C5-SO).
+    void aLaunchStartsThenCountsTheApp()
+    {
+        const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
+        QVERIFY(QDir().mkpath(applications));
+        const QString id = QStringLiteral("appgrid-test-launch.desktop");
+        QFile file(applications + QLatin1Char('/') + id);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(
+            "[Desktop Entry]\nType=Application\nName=Launch\nExec=true\nActions=newWindow;\n\n"
+            "[Desktop Action newWindow]\nName=New Window\nExec=true\n");
+        file.close();
+        KSycoca::self()->ensureCacheValid();
+        QVERIFY(KService::serviceByStorageId(id));
+
+        QStringList events;
+        LaunchService service([&events](const AppResolver::Target &target, const QString &key) {
+            events << (target.service ? QString(QStringLiteral("start ") + key) : QString(QStringLiteral("open ") + target.documentUrl.fileName()));
+        });
+        connect(&service, &LaunchService::appLaunched, this, [&events](const QString &key) {
+            events << QStringLiteral("counted ") + key;
+        });
+
+        QVERIFY(service.launch(id));
+        QVERIFY(service.launch(id + QStringLiteral("?action=newWindow")));
+        QTemporaryDir dir;
+        const QString document = dir.filePath(QStringLiteral("notes.txt"));
+        QFile notes(document);
+        QVERIFY(notes.open(QIODevice::WriteOnly));
+        notes.close();
+        QVERIFY(service.launch(document));
+        QVERIFY(!service.launch(QStringLiteral("appgrid-test-nonexistent.desktop")));
+        QFile::remove(file.fileName());
+
+        const QString action = id + QStringLiteral("?action=newWindow");
+        QCOMPARE(events,
+                 QStringList({QStringLiteral("start ") + id,
+                              QStringLiteral("counted ") + id,
+                              QStringLiteral("start ") + action,
+                              QStringLiteral("counted ") + action,
+                              QStringLiteral("open notes.txt")}));
     }
 
     // A document is no app: nothing is counted.
