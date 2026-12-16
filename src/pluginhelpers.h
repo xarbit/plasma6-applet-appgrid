@@ -32,9 +32,10 @@ inline constexpr QLatin1String ApplicationsUrlPrefix{"applications:"};
 [[nodiscard]] QString parseOsPrettyName(const QString &contents);
 
 /** The command line that runs @p command in @p shell inside a terminal and
- *  keeps the terminal open afterwards: `<shell> -c '<command>\n echo …;
- *  read _'`. The command is joined with a newline, not ";", so one that
- *  ends in "&" or ";" or carries a "# comment" still reaches the prompt. */
+ *  keeps the terminal open afterwards: the command in a child shell of its
+ *  own, given as an argument, then the prompt and `read _` - whatever the
+ *  command holds (a trailing "&", a "# comment", an unterminated quote, an
+ *  exit), the prompt comes. */
 [[nodiscard]] QString terminalCommandLine(const QString &shell, const QString &command);
 
 /** Expand a leading ~ to the user's home directory. */

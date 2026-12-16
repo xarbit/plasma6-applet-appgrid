@@ -57,9 +57,13 @@ QString parseOsPrettyName(const QString &contents)
 
 QString terminalCommandLine(const QString &shell, const QString &command)
 {
-    QString quoted = command;
-    quoted.replace(QLatin1Char('\''), QStringLiteral("'\"'\"'"));
-    return QStringLiteral("%1 -c '%2\necho; echo \"[Press Enter to close]\"; read _'").arg(shell, quoted);
+    // The command is an argument the wrapper runs in a child shell ($0 the
+    // shell, $1 the command), never part of the wrapper's own script: an
+    // unterminated quote or an exit in it ended the wrapper, the terminal
+    // closed before the prompt and its message went with it (review
+    // 2026-12-15, Z2-SO).
+    const QString wrapper = QStringLiteral("\"$0\" -c \"$1\"; echo; echo \"[Press Enter to close]\"; read _");
+    return KShell::joinArgs({shell, QStringLiteral("-c"), wrapper, shell, command});
 }
 
 QString expandTilde(const QString &path)

@@ -251,6 +251,11 @@ private Q_SLOTS:
         QTest::newRow("trailing ;") << QStringLiteral("echo hi;") << QStringLiteral("hi");
         QTest::newRow("comment") << QStringLiteral("echo hi # note") << QStringLiteral("hi");
         QTest::newRow("quote") << QStringLiteral("echo 'it''s'") << QStringLiteral("its");
+        // A syntax error or an exit in the command ended the wrapper too: the
+        // terminal closed before the prompt, its message gone (review
+        // 2026-12-15, Z2-SO).
+        QTest::newRow("exit") << QStringLiteral("echo hi; exit 3") << QStringLiteral("hi");
+        QTest::newRow("unterminated quote") << QStringLiteral("echo \"hi") << QString();
     }
 
     void terminalCommandLine_runsCommandThenPrompt()
