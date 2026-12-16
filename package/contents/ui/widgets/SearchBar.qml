@@ -38,8 +38,6 @@ RowLayout {
     // Dimmed text colour shared by the placeholder and the completion ghost.
     readonly property color _dimTextColor: ThemeColors.tint(Kirigami.Theme.textColor, 0.4)
 
-    // Append the ghosted suffix to the field and drop the suggestion. Returns
-    // false when there's nothing to accept so Tab can fall through.
     // The ghost is placed after the text's left end, for text that grows to
     // the right from there. Right-to-left text grows the other way, and a
     // mirrored layout aligns any text right, so the ghost landed on the wrong
@@ -48,6 +46,8 @@ RowLayout {
     readonly property bool _textGrowsRight: !RichText.isRightToLeft(textField.text)
                                             && textField.effectiveHorizontalAlignment === TextInput.AlignLeft
 
+    // Append the ghosted suffix to the field and drop the suggestion. Returns
+    // false when there's nothing to accept so Tab can fall through.
     function acceptCompletion() {
         if (completion.length === 0 || !_textGrowsRight)
             return false
