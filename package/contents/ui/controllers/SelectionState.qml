@@ -94,8 +94,20 @@ Item {
             ++selectionCount
         }
         selectionSids = copy
-        if (anchorIdx !== undefined && anchorIdx >= 0)
+        if (anchorIdx !== undefined && anchorIdx >= 0) {
             _setAnchor(anchorIdx)
+        } else {
+            // The anchor stays: what joined or left the selection joins or
+            // leaves the range's base too, or the next Shift range dropped
+            // an app added through "Add to Selection" (review 2026-12-15,
+            // E1-SO).
+            const base = Object.assign({}, _rangeBase)
+            if (copy[sid])
+                base[sid] = true
+            else
+                delete base[sid]
+            _rangeBase = base
+        }
     }
 
     function toggleAt(idx) {
@@ -142,7 +154,12 @@ Item {
         }
         selectionSids = copy
         selectionCount = n
-        if (anchor < 0) _setAnchor(currentIdx >= 0 ? currentIdx : 0)
+        // Everything is the range's base: a Shift range after Ctrl+A kept
+        // only the range (E1-SO).
+        if (anchor < 0)
+            _setAnchor(currentIdx >= 0 ? currentIdx : 0)
+        else
+            _rangeBase = copy
     }
 
     function clear() {
