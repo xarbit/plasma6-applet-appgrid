@@ -55,6 +55,7 @@ private Q_SLOTS:
     /// A file favourite is not an app: it is never read as a desktop entry
     /// (KService parsed a favourite PDF as one on every favourites change).
     void fileFavouriteIsNotReadAsADesktopEntry();
+    void aFavouriteByAnotherNameIsOneRow();
 
 private:
     [[nodiscard]] static int rowOf(const AppModel &model, const QString &storageId);
@@ -202,6 +203,22 @@ void AppModelTest::sourceDoesNotCallSetThemeName()
              "global override that blocks subsequent system icon-theme "
              "changes from propagating to this process (issue #103). "
              "Subscribe to KIconLoader::iconChanged instead.");
+}
+
+// KService takes an app by its menu id or its desktop name: a favourite
+// stored by another name was a second row of the same app, compared by the
+// stored string, not by the app it names (review 2026-12-15, A6-SO).
+void AppModelTest::aFavouriteByAnotherNameIsOneRow()
+{
+    AppModel model;
+    QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
+    // The same app by its desktop name.
+    model.setFavoriteApps({kUncategorisedId, QStringLiteral("appgrid-test-webapp")});
+    int rows = 0;
+    for (int row = 0; row < model.rowCount(); ++row) {
+        rows += model.index(row).data(AppModel::StorageIdRole).toString() == kUncategorisedId;
+    }
+    QCOMPARE(rows, 1);
 }
 
 // Custom main because QTEST_MAIN selects QApplication when QtWidgets is
