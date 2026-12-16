@@ -63,13 +63,13 @@ public:
     [[nodiscard]] bool targetWidgetIsPanel() const;
     [[nodiscard]] int targetWidgetFormFactor() const;
     [[nodiscard]] QString targetWidgetId() const;
-    /** The target widget's settings as last fetched: its button (icon,
-     *  customButtonImage, useCustomButtonImage, menuLabel), globalShortcut
-     *  and variant. */
     [[nodiscard]] bool widgetSettingsKnown() const
     {
         return m_target.known;
     }
+    /** The target widget's settings as last fetched: its button (icon,
+     *  customButtonImage, useCustomButtonImage, menuLabel), globalShortcut
+     *  and variant. */
     [[nodiscard]] Q_INVOKABLE QVariantMap widgetSettings() const;
     /** Fetch the widget settings; widgetSettingsChanged() follows. */
     Q_INVOKABLE void requestWidgetSettings();

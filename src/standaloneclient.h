@@ -30,7 +30,9 @@
  * no units - by launching it with --replace. The daemon is held to the
  * installed build, not to this client's: after an upgrade plasmashell keeps
  * the old core loaded, so the client may be the stale one, and a daemon as
- * old as it is still stale (QA 2026-12-14, QA4).
+ * old as it is still stale (QA 2026-12-14, QA4). A daemon found current is
+ * checked again once another build is installed: plasmashell keeps this
+ * client across the upgrade (review 2026-12-15, D1-OP).
  */
 class StandaloneClient
 {
