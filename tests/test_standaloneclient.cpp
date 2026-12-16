@@ -577,8 +577,9 @@ private:
     FakeDaemon m_daemon;
 };
 
-// Run with --fake-daemon <calls file> [build id]: the daemon the bus activates
-// in the stale-daemon tests, reporting its calls to the file.
+// Run with --fake-daemon <calls file> [build id] [--ignore-quit]: the daemon
+// the bus activates in the stale-daemon tests, reporting its calls to the
+// file; --ignore-quit keeps its name on Quit (a hung daemon).
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -587,9 +588,10 @@ int main(int argc, char **argv)
         FakeDaemon daemon;
         daemon.versionDelayMs = 0;
         daemon.callsFile = args.at(2);
-        if (args.size() >= 4) {
+        if (args.size() >= 4 && !args.at(3).startsWith(QLatin1String("--"))) {
             daemon.buildId = args.at(3);
         }
+        daemon.ignoreQuit = args.contains(QLatin1String("--ignore-quit"));
         daemon.connection = QStringLiteral("activated");
         auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, daemon.connection);
         bus.registerObject(AppGrid::Dbus::Path, &daemon, QDBusConnection::ExportAllSlots);

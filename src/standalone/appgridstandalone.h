@@ -56,6 +56,10 @@ public:
     void setHandOver(std::function<bool()> stale, std::function<void(const QStringList &)> launch);
     void releaseRequests();
 
+    /** Ask the daemon holding the bus name to quit, by its unique name:
+     *  `--replace` takes over from it. */
+    static void askRunningInstanceToQuit();
+
     /** Ask an already-running primary instance to toggle its window. @p plasmoidId
      *  is the center plasmoid that opened the launcher (empty for a terminal
      *  launch), which becomes the owner the settings button rows edit. */

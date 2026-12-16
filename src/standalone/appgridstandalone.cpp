@@ -14,6 +14,8 @@
 
 #include <KIO/CommandLauncherJob>
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
 #include <QFile>
 
 AppGridStandalone::AppGridStandalone(QObject *parent)
@@ -52,6 +54,17 @@ bool AppGridStandalone::registerService()
 // delivered (StandaloneClient::forward: a stale daemon is replaced through
 // activation first). The origin plasmoid id (empty for a terminal launch)
 // tells the running daemon whose button its settings edit.
+void AppGridStandalone::askRunningInstanceToQuit()
+{
+    auto bus = QDBusConnection::sessionBus();
+    const QString owner = bus.interface()->serviceOwner(serviceName());
+    if (owner.isEmpty()) {
+        return;
+    }
+    // Sent on its own: the call below goes out before the caller polls.
+    bus.call(QDBusMessage::createMethodCall(owner, objectPath(), QStringLiteral("dev.xarbit.appgrid.Standalone"), QStringLiteral("Quit")), QDBus::NoBlock);
+}
+
 void AppGridStandalone::callToggleOnRunningInstance(const QString &plasmoidId)
 {
     StandaloneClient::forward(AppGrid::Dbus::MethodToggle, {plasmoidId});

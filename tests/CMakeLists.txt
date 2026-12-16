@@ -133,6 +133,10 @@ if(DBUS_RUN_SESSION)
     add_test(NAME daemon_replace_forwards COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-replace-forwards.sh
                                                   $<TARGET_FILE:appgrid> $<TARGET_FILE:test_standaloneclient>)
     set_tests_properties(daemon_replace_forwards PROPERTIES TIMEOUT 60)
+    # And one that does: it is asked to quit (review 2026-12-15, D3-OP).
+    add_test(NAME daemon_replace_takes_over COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-replace-takes-over.sh
+                                                    $<TARGET_FILE:appgrid> $<TARGET_FILE:test_standaloneclient>)
+    set_tests_properties(daemon_replace_takes_over PROPERTIES TIMEOUT 60)
 endif()
 
 # The scope settling and the cross-launcher reload need a session bus (and

@@ -11,7 +11,7 @@ set -u
 appgrid=$1
 fake=$2
 calls=$(mktemp)
-"$fake" --fake-daemon "$calls" >/dev/null 2>&1 &
+"$fake" --fake-daemon "$calls" --ignore-quit >/dev/null 2>&1 &
 holder=$!
 sleep 0.5
 # No installed AppGrid in its data dirs: the forward holds the daemon to

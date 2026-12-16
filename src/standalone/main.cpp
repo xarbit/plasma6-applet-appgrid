@@ -137,8 +137,13 @@ int main(int argc, char *argv[])
     };
     if (!standalone.registerService()) {
         if (options.replace) {
-            // The old daemon was just asked to Quit; wait for it to release the
-            // name (it exits in its own process), then register as the new owner.
+            // Take over: ask the daemon holding the name to quit - a client
+            // replacing a stale one has already, a person typing
+            // `appgrid --replace` has not, and it got a toggle forwarded to
+            // the old daemon after a second (review 2026-12-15, D3-OP).
+            AppGridStandalone::askRunningInstanceToQuit();
+            // Wait for it to release the name (it exits in its own process),
+            // then register as the new owner.
             constexpr int kReplaceRetries = 40;
             constexpr int kReplaceWaitMs = 25;
             bool registered = false;
