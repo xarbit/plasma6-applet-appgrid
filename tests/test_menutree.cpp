@@ -63,6 +63,7 @@ private Q_SLOTS:
     void model_hideEmpty_drops_empty_folders();
     void model_is_not_editable();
     void model_showRootApps_lists_only_the_root_apps();
+    void model_aFolderTheRootAppsJoinShowsThem();
     void model_rebuild_keeps_the_open_folder();
     void model_hidden_apps_leave_rows_previews_and_launches();
 };
@@ -352,6 +353,23 @@ void TestMenuTree::model_showRootApps_lists_only_the_root_apps()
     QCOMPARE(model.data(model.index(0, 0), MenuTreeModel::FavoriteIdRole).toString(), QStringLiteral("applications:rootapp.desktop"));
     model.setRootPath(QString()); // All again: the folders are back
     QCOMPARE(model.rowCount(), 2);
+}
+
+// The menu-root apps joined to a top-level folder's category (its caption is
+// the root's label, MenuScanner::shareRootCategory): rooted at that folder,
+// the tab shows them too, as the other two views do under the same tab
+// (review 2026-12-15, A2-SO). Not one level down.
+void TestMenuTree::model_aFolderTheRootAppsJoinShowsThem()
+{
+    MenuTreeModel model;
+    model.setTree(sampleTree());
+    model.setRootPath(QStringLiteral("Education/"));
+    const int alone = model.rowCount();
+    model.setRootPath(QStringLiteral("Education/"), true);
+    QCOMPARE(model.rowCount(), alone + 1);
+    QCOMPARE(model.data(model.index(alone, 0), MenuTreeModel::FavoriteIdRole).toString(), QStringLiteral("applications:rootapp.desktop"));
+    model.setRootPath(QStringLiteral("Education/"));
+    QCOMPARE(model.rowCount(), alone);
 }
 
 QTEST_MAIN(TestMenuTree)

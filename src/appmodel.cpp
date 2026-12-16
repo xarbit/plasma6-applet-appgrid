@@ -105,6 +105,7 @@ void AppModel::loadApplications()
     for (const AppEntry &app : std::as_const(m_apps)) {
         m_placed.insert(app.storageId);
     }
+    m_rootAppsCategory = rootAppsCategory(m_apps);
 
     // Favourites the menu leaves out: listed after the menu's apps, and kept
     // out of m_categories and the occurrences, so no category or folder shows
@@ -214,6 +215,21 @@ QString AppModel::categoryName(const QString &key) const
 QString AppModel::categoryMenuPath(const QString &key) const
 {
     return m_categoryInfo.value(key).menuPath;
+}
+
+bool AppModel::categoryHoldsRootApps(const QString &key) const
+{
+    return !key.isEmpty() && key == m_rootAppsCategory && !categoryMenuPath(key).isEmpty();
+}
+
+QString AppModel::rootAppsCategory(const QVector<AppEntry> &apps)
+{
+    for (const AppEntry &app : apps) {
+        if (app.folders.contains(QString())) {
+            return app.categories.value(0);
+        }
+    }
+    return {};
 }
 
 QString AppModel::categoryIcon(const QString &key) const

@@ -88,6 +88,9 @@ public:
      *  menu-root apps' "Other". */
     [[nodiscard]] Q_INVOKABLE QString categoryMenuPath(const QString &key) const;
     [[nodiscard]] Q_INVOKABLE QString categoryIcon(const QString &key) const;
+    /** Category @p key holds the menu-root apps beside its menu folder's own:
+     *  rooted at the folder, they show too (review 2026-12-15, A2-SO). */
+    [[nodiscard]] Q_INVOKABLE bool categoryHoldsRootApps(const QString &key) const;
 
     /** Storage ids of every app the menu lists, in model order. The new-app
      *  tracker diffs this against its stored baseline. */
@@ -118,6 +121,10 @@ public:
      *  menu-root apps' "Other". Built in one place (review 2026-12-14 second
      *  round, R3-A: three tables, three loops). */
     [[nodiscard]] static QHash<QString, CategoryInfo> categoryInfo(const QList<MenuTree::RawFolder> &folders);
+    /** The category the menu-root apps carry: "Other", or the top-level
+     *  folder's they joined (MenuScanner::shareRootCategory); empty with no
+     *  root apps. */
+    [[nodiscard]] static QString rootAppsCategory(const QVector<AppEntry> &apps);
 
     /** The favourite storage ids. A favourite the menu doesn't list (an app
      *  with no categories under a menu file without a catch-all, or one the
@@ -140,6 +147,7 @@ private:
     // Each category's name, icon and menu folder by key, built with each load
     // (review 2026-12-14 second round, A7-MI; one table, R3-A).
     QHash<QString, CategoryInfo> m_categoryInfo;
+    QString m_rootAppsCategory;
     // Cached menu scan (see menuFolders()/occurrences()): the folder tree reads
     // these so the KServiceGroup walk runs once, not once per view.
     QList<MenuTree::RawFolder> m_menuFolders;

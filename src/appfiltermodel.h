@@ -139,6 +139,7 @@ public:
     [[nodiscard]] Q_INVOKABLE QStringList categories() const;
     [[nodiscard]] Q_INVOKABLE QString categoryName(const QString &key) const;
     [[nodiscard]] Q_INVOKABLE QString categoryMenuPath(const QString &key) const;
+    [[nodiscard]] Q_INVOKABLE bool categoryHoldsRootApps(const QString &key) const;
     [[nodiscard]] Q_INVOKABLE QString categoryIcon(const QString &key) const;
     [[nodiscard]] Q_INVOKABLE QVariantMap get(int proxyRow) const;
     // Hide by storageId — needed for bulk hide where the proxy index of

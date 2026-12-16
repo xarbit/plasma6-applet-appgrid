@@ -61,8 +61,11 @@ public:
      *  (empty = all categories) and Back never climbs above it. The category bar
      *  uses this so a selected category tab shows that category's contents flat
      *  with its subfolders, and going back lands at the category, not all
-     *  categories (#201). Tolerates a missing trailing slash. */
-    Q_INVOKABLE void setRootPath(const QString &relPath);
+     *  categories (#201). Tolerates a missing trailing slash.
+     *  @p withRootApps: the menu-root apps belong to this category too (they
+     *  joined the folder's, MenuScanner::shareRootCategory) and show at the
+     *  floor beside its own (review 2026-12-15, A2-SO). */
+    Q_INVOKABLE void setRootPath(const QString &relPath, bool withRootApps = false);
     /** The apps at the menu's root and nothing else: the category of those
      *  apps ("Other") has no folder of its own to root at. */
     Q_INVOKABLE void showRootApps();
@@ -108,6 +111,8 @@ private:
     }
     // showRootApps(): the root level without its folders.
     bool m_rootAppsOnly = false;
+    // setRootPath(…, true): the menu-root apps shown at the floor too.
+    bool m_withRootApps = false;
 
     // 2x2 folder preview.
     static constexpr int kPreviewMembers = 4;

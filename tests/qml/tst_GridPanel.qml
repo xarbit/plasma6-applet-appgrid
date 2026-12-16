@@ -60,6 +60,9 @@ TestCase {
         // category -> its menu path.
         property var menuPaths: ({})
         function categoryMenuPath(name) { return menuPaths[name] || "" }
+        // The category the menu-root apps joined, if any.
+        property string rootAppsIn: ""
+        function categoryHoldsRootApps(name) { return name !== "" && name === rootAppsIn }
         function categoryIcon(name) { return "" }
         function categoryName(key) { return key }
         function isNewApp(sid) { return false }
@@ -81,7 +84,8 @@ TestCase {
         property string currentPath: ""
         property string currentFolderName: ""
         property var rootPaths: []
-        function setRootPath(path) { rootPaths.push(path); currentPath = path }
+        property bool withRootApps: false
+        function setRootPath(path, withRoot) { rootPaths.push(path); currentPath = path; withRootApps = !!withRoot }
         function enterFolder(path) {}
         function goBack() {}
         function indexOfFolder(path) { return -1 }
@@ -404,6 +408,32 @@ TestCase {
         p.resetOnClose()
         compare(menuTreeStub.currentPath, "Games/", "and still after the close's reset")
         p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.startCategory = ""
+        configStub.categoryView = 0
+        configStub.showCategoryBar = false
+    }
+
+    // A category the menu-root apps joined (its folder's caption is the
+    // root's label) roots the folder view at the folder with the root apps
+    // shown too, as the other views show them under that tab (review
+    // 2026-12-15, A2-SO).
+    function test_aCategoryWithTheRootAppsShowsThemInItsFolder() {
+        configStub.showCategoryBar = true
+        configStub.categoryView = 2
+        configStub.startTab = 2
+        configStub.startCategory = "Sonstiges"
+        appsModelStub.categoryList = ["Games", "Sonstiges"]
+        appsModelStub.menuPaths = { Games: "Games/", Sonstiges: "Sonstiges/" }
+        appsModelStub.rootAppsIn = "Sonstiges"
+        menuTreeStub.rootPaths = []
+        var p = make()
+        p.resetState()
+        compare(menuTreeStub.currentPath, "Sonstiges/")
+        verify(menuTreeStub.withRootApps, "with the root apps")
+        p.destroy()
+        appsModelStub.rootAppsIn = ""
         appsModelStub.categoryList = []
         appsModelStub.menuPaths = {}
         configStub.startCategory = ""

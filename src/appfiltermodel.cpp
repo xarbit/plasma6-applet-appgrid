@@ -472,6 +472,12 @@ QString AppFilterModel::categoryMenuPath(const QString &key) const
     return model ? model->categoryMenuPath(key) : QString();
 }
 
+bool AppFilterModel::categoryHoldsRootApps(const QString &key) const
+{
+    auto *model = qobject_cast<AppModel *>(sourceModel());
+    return model && model->categoryHoldsRootApps(key);
+}
+
 QString AppFilterModel::categoryIcon(const QString &key) const
 {
     auto *model = qobject_cast<AppModel *>(sourceModel());

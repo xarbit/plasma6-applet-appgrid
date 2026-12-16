@@ -59,7 +59,7 @@ Item {
         if (key !== "" && path === "")
             menuModel.showRootApps()
         else
-            menuModel.setRootPath(path)
+            menuModel.setRootPath(path, key !== "" && appsModel.categoryHoldsRootApps(key))
     }
     function enterFromSearch() { menuGrid.enterFromSearch() }
     function activateCurrent() { menuGrid.activateCurrent() }

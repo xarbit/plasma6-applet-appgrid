@@ -16,6 +16,7 @@ class TestAppModelHelpers : public QObject
     Q_OBJECT
 private Q_SLOTS:
     void categoryKeysAreStable();
+    void theRootAppsCategoryIsTheirs();
 };
 
 // A category is keyed by its top-level menu folder, which does not follow the
@@ -39,6 +40,23 @@ void TestAppModelHelpers::categoryKeysAreStable()
     // A real folder keyed "Other" is that category.
     const QList<MenuTree::RawFolder> otherFolder{{QStringLiteral("Other/"), QStringLiteral("Sonstiges"), QString()}};
     QCOMPARE(AppModel::categoryInfo(otherFolder).value(QStringLiteral("Other")).menuPath, QStringLiteral("Other"));
+}
+
+// The category the menu-root apps carry: "Other", or a top-level folder's
+// they joined (MenuScanner::shareRootCategory). Where that category has a
+// folder, the folder view shows them in it too (review 2026-12-15, A2-SO).
+void TestAppModelHelpers::theRootAppsCategoryIsTheirs()
+{
+    AppEntry rooted;
+    rooted.storageId = QStringLiteral("root.desktop");
+    rooted.folders = {QString()};
+    rooted.categories = {QStringLiteral("Sonstiges")};
+    AppEntry placed;
+    placed.storageId = QStringLiteral("kate.desktop");
+    placed.folders = {QStringLiteral("Development/")};
+    placed.categories = {QStringLiteral("Development")};
+    QCOMPARE(AppModel::rootAppsCategory({placed, rooted}), QStringLiteral("Sonstiges"));
+    QVERIFY(AppModel::rootAppsCategory({placed}).isEmpty());
 }
 
 QTEST_MAIN(TestAppModelHelpers)

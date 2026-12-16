@@ -30,7 +30,7 @@ void MenuTreeModel::setTree(MenuTree::Node root)
     Q_EMIT pathChanged();
 }
 
-void MenuTreeModel::setRootPath(const QString &relPath)
+void MenuTreeModel::setRootPath(const QString &relPath, bool withRootApps)
 {
     // Normalise the floor (trailing slash; empty = all categories). An unknown
     // path falls back to the all-categories root.
@@ -41,10 +41,12 @@ void MenuTreeModel::setRootPath(const QString &relPath)
             floor.clear();
         }
     }
-    if (floor == m_rootPath && floor == m_path && !m_rootAppsOnly) {
+    withRootApps = withRootApps && !floor.isEmpty();
+    if (floor == m_rootPath && floor == m_path && !m_rootAppsOnly && withRootApps == m_withRootApps) {
         return;
     }
     m_rootAppsOnly = false;
+    m_withRootApps = withRootApps;
     m_rootPath = floor;
     m_path = std::move(floor);
     rebuildRows();
@@ -57,6 +59,7 @@ void MenuTreeModel::showRootApps()
     // rooted the view at "" and showed the whole menu (review 2026-12-14,
     // A1-DS).
     m_rootAppsOnly = true;
+    m_withRootApps = false;
     m_rootPath.clear();
     m_path.clear();
     rebuildRows();
@@ -173,15 +176,22 @@ void MenuTreeModel::rebuildRows()
         row.members = members;
         rows.append(row);
     }
-    for (const MenuTree::AppLeaf &app : node->apps) {
-        if (isHidden(app.storageId)) {
-            continue;
+    const auto appendApps = [this, &rows](const std::vector<MenuTree::AppLeaf> &apps) {
+        for (const MenuTree::AppLeaf &app : apps) {
+            if (isHidden(app.storageId)) {
+                continue;
+            }
+            Row row;
+            row.type = App;
+            row.favoriteId = AppUrl::toFavoriteId(app.storageId);
+            row.name = app.name;
+            rows.append(row);
         }
-        Row row;
-        row.type = App;
-        row.favoriteId = AppUrl::toFavoriteId(app.storageId);
-        row.name = app.name;
-        rows.append(row);
+    };
+    appendApps(node->apps);
+    // The menu-root apps joined to this category, at its floor (A2-SO).
+    if (m_withRootApps && m_path == m_rootPath) {
+        appendApps(m_root.apps);
     }
 
     setRows(rows);
