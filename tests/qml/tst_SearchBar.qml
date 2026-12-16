@@ -41,6 +41,28 @@ TestCase {
             LayoutMirroring.childrenInherit: true
         }
     }
+    // A mirrored layout right-aligns even Latin text: the ghost, placed after
+    // the text's left end, landed inside it. No completion where the text
+    // does not grow to the right (review of stage 3, 2026-12-16).
+    function test_noCompletionWhereTheTextIsRightAligned() {
+        const bar = createTemporaryObject(mirroredBar, testCase.parent, { width: 300 })
+        bar.field.text = "fire"
+        bar.completion = "fox"
+        verify(!bar.acceptCompletion())
+        compare(bar.field.text, "fire")
+    }
+
+    // Right-to-left text in a left-to-right layout: none either.
+    function test_noCompletionForRightToLeftText() {
+        const bar = createTemporaryObject(barComponent, testCase.parent, { width: 300 })
+        bar.field.text = "\u05D4\u05D2"
+        bar.completion = "\u05D3"
+        verify(!bar.acceptCompletion())
+        bar.field.text = "fire"
+        bar.completion = "fox"
+        verify(bar.acceptCompletion(), "left to right it is offered")
+    }
+
     function test_rightToLeftTheRoomIsOnTheLeft() {
         const bar = createTemporaryObject(mirroredBar, testCase.parent, { width: 300, clearButtonEnabled: true })
         const empty = bar.field.leftPadding

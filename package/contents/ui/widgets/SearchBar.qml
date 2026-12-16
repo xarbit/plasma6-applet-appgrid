@@ -34,15 +34,18 @@ RowLayout {
     // Dimmed text colour shared by the placeholder and the completion ghost.
     readonly property color _dimTextColor: ThemeColors.tint(Kirigami.Theme.textColor, 0.4)
 
+    // The ghost is placed after the text's left end, for text that grows to
+    // the right from there. Right-to-left text grows the other way, and a
+    // mirrored layout aligns any text right, so the ghost landed on the wrong
+    // side or inside the text. Offer no completion there (review of stage 3,
+    // 2026-12-16: the mirrored layout).
+    readonly property bool _textGrowsRight: !RichText.isRightToLeft(textField.text)
+                                            && textField.effectiveHorizontalAlignment === TextInput.AlignLeft
+
     // Append the ghosted suffix to the field and drop the suggestion. Returns
     // false when there's nothing to accept so Tab can fall through.
-    // The ghost is placed for text that grows to the right; for right-to-left
-    // text it landed on the wrong side, reading as suffix-then-prefix. Offer
-    // no completion there.
-    readonly property bool _rightToLeft: RichText.isRightToLeft(textField.text)
-
     function acceptCompletion() {
-        if (completion.length === 0 || _rightToLeft)
+        if (completion.length === 0 || !_textGrowsRight)
             return false
         textField.text = textField.text + completion
         textField.cursorPosition = textField.text.length
@@ -120,7 +123,7 @@ RowLayout {
             anchors.verticalCenter: parent.verticalCenter
             x: textField.leftPadding + typedMetrics.advanceWidth
             width: Math.max(0, textField.width - textField.rightPadding - x)
-            visible: searchBar.completion.length > 0 && !searchBar._rightToLeft
+            visible: searchBar.completion.length > 0 && searchBar._textGrowsRight
                      && textField.cursorPosition === textField.text.length
             text: searchBar.completion
             font: textField.font
