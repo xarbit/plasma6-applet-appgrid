@@ -32,8 +32,6 @@ var SECONDARY_TEXT_OPACITY = 0.7
 // search" is on): dimmed enough to read as hidden, legible enough to still pick.
 var HIDDEN_RESULT_OPACITY = 0.55
 
-// hoverAnimation config values (config/main.xml; the Appearance page's combo
-// picks by them). The sort modes are the C++ AppFilterModel.SortMode enum.
 // How the apps show (the categoryView setting): one flat grid, a section
 // per category, or the categories as folders.
 var CategoryView = {
@@ -42,6 +40,8 @@ var CategoryView = {
     Folders: 2,
 }
 
+// hoverAnimation config values (config/main.xml; the Appearance page's combo
+// picks by them). The sort modes are the C++ AppFilterModel.SortMode enum.
 var HoverAnimation = {
     None: 0,
     Shake: 1,

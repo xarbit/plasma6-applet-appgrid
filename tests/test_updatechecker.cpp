@@ -240,13 +240,10 @@ private Q_SLOTS:
         QVERIFY(uc.hasUpdate());
     }
 
-    // A failed check leaves the cache as it was: freshened, the next "Check
-    // for updates" answered "up to date" from it within a minute, without
-    // asking (review 2026-12-14, D1-DS).
     // The check goes through the system's proxy (the environment, and the
     // desktop's settings where Qt reads them through libproxy), as KDE's own
-    // network use does: it went direct, and failed where only a proxy gets
-    // out (review 2026-12-15, Z5-SO = D15-SO).
+    // network use does. The review read it as going direct (review
+    // 2026-12-15, Z5-SO = D15-SO); it never did, and this keeps it so.
     void theCheckGoesThroughTheSystemProxy()
     {
         QTcpServer proxy;
@@ -265,6 +262,9 @@ private Q_SLOTS:
         QVERIFY(socket->readAll().startsWith("CONNECT "));
     }
 
+    // A failed check leaves the cache as it was: freshened, the next "Check
+    // for updates" answered "up to date" from it within a minute, without
+    // asking (review 2026-12-14, D1-DS).
     void aFailedCheckDoesNotFreshenTheCache()
     {
         writeCacheFile(QJsonObject{

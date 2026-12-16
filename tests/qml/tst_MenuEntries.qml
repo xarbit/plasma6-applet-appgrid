@@ -212,9 +212,8 @@ TestCase {
                           activities: [{ id: "a", name: "" }, { id: "b", name: "B" }], linkedActivities: [] }
             walk(MenuEntries.appMenu(app, tc))
             walk(MenuEntries.selectionMenu({ count: 2, favoriteCount: flag ? 1 : 0, favoritesLocked: false, canPin: true,
-                                             canAddToDesktop: true, canAddToFolder: true, folders: [], files: 2,
-                                             canCopyPaths: true }, tc))
-            walk(MenuEntries.favoritesFolderMenu({ memberCount: 2, isGlobal: flag, activities: [{}, {}] }, tc))
+                                             canAddToDesktop: true, canAddToFolder: true, folders: [], fileCount: 2 }, tc))
+            walk(MenuEntries.favoritesFolderMenu({ memberCount: 2, isGlobal: flag, enableActivities: true }, tc))
             walk(MenuEntries.menuFolderMenu({ appCount: flag ? 2 : 0, canOpen: true }, tc))
             walk(MenuEntries.runnerMenu({ canFavorite: true, isFavorite: flag, actions: [] }, tc))
         }
