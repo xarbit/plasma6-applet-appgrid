@@ -420,6 +420,31 @@ private Q_SLOTS:
         QCOMPARE(QFileInfo(stateFile()).lastModified().toSecsSinceEpoch(), old.toSecsSinceEpoch());
     }
 
+    // Turned on - every plasmashell start - with a cache from the last day:
+    // no request, the next check a day after that one. Each start made a
+    // forced full request, against the "about one a day" the check promises
+    // (review 2026-12-15, D2-SO).
+    void startingWithADaysCacheAsksNothing()
+    {
+        writeCacheFile(QJsonObject{
+            {QStringLiteral("latestVersion"), QStringLiteral("1.8.0")},
+            {QStringLiteral("releaseUrl"), QStringLiteral("https://github.com/xarbit/plasma6-applet-appgrid/r")},
+            {QStringLiteral("lastCheck"), QStringLiteral("2026-01-01T00:00:00Z")},
+        });
+        const QDateTime hourAgo = QDateTime::currentDateTime().addSecs(-3600);
+        {
+            QFile f(stateFile());
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            QVERIFY(f.setFileTime(hourAgo, QFileDevice::FileModificationTime));
+        }
+        UpdateChecker uc(QStringLiteral("1.0.0"));
+        uc.setEnabled(true);
+        QVERIFY2(!uc.m_network, "no request");
+        QVERIFY(uc.m_periodicTimer.isActive());
+        // A day after the cached check (23 h from now), not a day from now.
+        QVERIFY2(uc.m_periodicTimer.remainingTime() <= 23 * 60 * 60 * 1000 + 5000, "a day after the cached check, not after now");
+    }
+
 private:
     static QString stateFile()
     {

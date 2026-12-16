@@ -194,7 +194,18 @@ void UpdateChecker::setEnabled(bool enable)
     m_enabled = enable;
     Q_EMIT enabledChanged();
     if (enable) {
-        runCheck(/*force=*/true);
+        // About one request a day, as promised: turned on - each daemon
+        // start, each Panel widget's first open - with a check from the last
+        // day cached (loaded in the constructor), nothing is asked until a
+        // day after it. Each start made a forced full request (review
+        // 2026-12-15, D2-SO). "Check now" still forces.
+        const QFileInfo cache(stateFilePath());
+        const qint64 ageMs = cache.exists() ? cache.lastModified().msecsTo(QDateTime::currentDateTime()) : -1;
+        if (ageMs >= 0 && ageMs < kPeriodicCheckMs) {
+            m_periodicTimer.start(int(kPeriodicCheckMs - ageMs));
+            return;
+        }
+        runCheck(/*force=*/false);
         m_periodicTimer.start(nextPeriodicInterval());
     } else {
         m_periodicTimer.stop();
