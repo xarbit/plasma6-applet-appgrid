@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "favoriteid.h"
+
 #include <QFileInfo>
 #include <QLatin1String>
 #include <QString>
@@ -24,7 +26,10 @@ inline constexpr QLatin1String Scheme{"applications:"};
  *  unchanged. */
 [[nodiscard]] inline QString toFavoriteId(const QString &payload)
 {
-    const bool alreadyComplete = payload.contains(QLatin1Char(':')) || payload.startsWith(QLatin1Char('/'));
+    // A document's id (a path, a URL) or one with the scheme already. A
+    // colon alone says nothing: a storage id may hold one ("My:App.desktop",
+    // review 2026-12-15, C3-SO) - FavoriteId::isDocument is the one rule.
+    const bool alreadyComplete = payload.startsWith(Scheme) || payload.startsWith(QLatin1String("preferred://")) || FavoriteId::isDocument(payload);
     return alreadyComplete ? payload : Scheme + payload;
 }
 

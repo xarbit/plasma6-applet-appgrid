@@ -27,8 +27,7 @@ const QLatin1String kPreferred("preferred://");
 
 Target resolveDocument(const QString &id)
 {
-    // A bare local path is a file; anything else is taken as a URL.
-    const QUrl url = id.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(id) : QUrl(id);
+    const QUrl url = FavoriteId::documentUrl(id);
     Target target;
     target.documentUrl = url;
     target.name = url.fileName().isEmpty() ? url.toString() : url.fileName();

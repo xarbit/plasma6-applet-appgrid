@@ -13,6 +13,7 @@
 #include <QTest>
 
 #include "appurl.h"
+#include "favoriteid.h"
 
 using namespace AppUrl;
 
@@ -50,6 +51,7 @@ private Q_SLOTS:
             const QString in = c.value(QStringLiteral("in")).toString();
             QCOMPARE(toFavoriteId(in), c.value(QStringLiteral("prefixed")).toString());
             QCOMPARE(stripScheme(in), c.value(QStringLiteral("stripped")).toString());
+            QCOMPARE(FavoriteId::isDocument(in), c.value(QStringLiteral("isDocument")).toBool());
         }
     }
 

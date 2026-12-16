@@ -7,6 +7,7 @@
 
 #include <QString>
 #include <QStringList>
+#include <QUrl>
 
 #include <functional>
 
@@ -35,6 +36,11 @@ using MenuIdResolver = std::function<QString(const QString &)>;
  *    leaves @p id untouched, e.g. preferred:// or an unknown service).
  */
 [[nodiscard]] QString normalized(const QString &id, const MenuIdResolver &menuIdResolver);
+
+/** The document @p id names, as a URL: a stored path as a file URL, any
+ *  other id as the URL it is. The one conversion, for storing, linking and
+ *  opening a document favourite (review 2026-12-15, C4-SO). */
+[[nodiscard]] QUrl documentUrl(const QString &id);
 
 /**
  * True when @p id is a document/file favourite — a local path or a URL whose

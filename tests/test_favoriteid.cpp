@@ -12,12 +12,14 @@
 #include "favoriteid.h"
 
 #include <QTest>
+#include <QUrl>
 
 class TestFavoriteId : public QObject
 {
     Q_OBJECT
 
 private Q_SLOTS:
+    void documentUrlOfAPathOrAUrl();
     // A resolver that must never be consulted for action ids — asserts the
     // action branch returns before touching it.
     void actionIdKeptVerbatim()
@@ -182,6 +184,16 @@ private Q_SLOTS:
         QCOMPARE(FavoriteId::plainIds(stored), expected);
     }
 };
+
+// The document a favourite names, as a URL: a stored path is a file, any
+// other id the URL it is. Written three times before, one each for the
+// store, the link and the launch (review 2026-12-15, C4-SO).
+void TestFavoriteId::documentUrlOfAPathOrAUrl()
+{
+    QCOMPARE(FavoriteId::documentUrl(QStringLiteral("/home/u/notes.txt")), QUrl::fromLocalFile(QStringLiteral("/home/u/notes.txt")));
+    QCOMPARE(FavoriteId::documentUrl(QStringLiteral("file:///home/u/notes.txt")), QUrl(QStringLiteral("file:///home/u/notes.txt")));
+    QCOMPARE(FavoriteId::documentUrl(QStringLiteral("https://kde.org/x")), QUrl(QStringLiteral("https://kde.org/x")));
+}
 
 QTEST_MAIN(TestFavoriteId)
 #include "test_favoriteid.moc"

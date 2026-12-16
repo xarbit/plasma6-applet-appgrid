@@ -25,6 +25,7 @@ TestCase {
         for (const c of Cases.cases) {
             compare(FavoriteId.toPrefixed(c["in"]), c.prefixed, "toPrefixed " + c["in"])
             compare(FavoriteId.stripPrefix(c["in"]), c.stripped, "stripPrefix " + c["in"])
+            compare(FavoriteId.isDocument(c["in"]), c.isDocument, "isDocument " + c["in"])
         }
     }
 
@@ -39,9 +40,8 @@ TestCase {
     }
 
     function test_toPrefixedLeavesForeignSchemeAlone() {
-        // Any id that already contains a colon is treated as a scheme'd
-        // form and passed through. Lets the helper survive a future
-        // KAStats id shape without mangling it.
+        // A document's URL is complete as it is; a storage id with a colon
+        // is not (the shared table has both).
         compare(FavoriteId.toPrefixed("file:///tmp"), "file:///tmp")
     }
 

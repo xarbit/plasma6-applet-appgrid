@@ -19,7 +19,7 @@ QString FavoriteId::normalized(const QString &id, const MenuIdResolver &menuIdRe
     if (isDocument(id)) {
         // Two paths to one file through a symlink are two favourites: telling
         // them apart would need the file system.
-        const QUrl url = id.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(id) : QUrl(id);
+        const QUrl url = documentUrl(id);
         return url.isLocalFile() ? QDir::cleanPath(url.toLocalFile()) : url.toString();
     }
     // A jump-list action keeps its action, as stored (#64) - only the scheme
@@ -33,6 +33,11 @@ QString FavoriteId::normalized(const QString &id, const MenuIdResolver &menuIdRe
         return AppUrl::Scheme + menuId;
     }
     return id;
+}
+
+QUrl FavoriteId::documentUrl(const QString &id)
+{
+    return id.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(id) : QUrl(id);
 }
 
 bool FavoriteId::isDocument(const QString &id)

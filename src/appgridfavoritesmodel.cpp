@@ -55,13 +55,6 @@ QString agentForResource(const QString &resource)
 {
     return FavoriteId::isDocument(resource) ? kAgentDocuments : kAgentApplications;
 }
-
-// A document favourite id as a URL: a bare local path becomes a file:// URL, an
-// already-schemed id is taken as-is.
-QUrl urlForId(const QString &id)
-{
-    return id.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(id) : QUrl(id);
-}
 }
 
 AppGridFavoritesModel::AppGridFavoritesModel(QObject *parent)
@@ -372,7 +365,7 @@ void AppGridFavoritesModel::addFavorite(const QString &id, int index)
             }
         }
     });
-    m_results->linkToActivity(urlForId(resource), KASTerms::Activity(kActivityGlobal), KASTerms::Agent(agentForResource(resource)));
+    m_results->linkToActivity(FavoriteId::documentUrl(resource), KASTerms::Activity(kActivityGlobal), KASTerms::Agent(agentForResource(resource)));
 }
 
 QVariantList AppGridFavoritesModel::activities() const
@@ -450,7 +443,7 @@ void AppGridFavoritesModel::setLinkedActivities(const QString &id, const QString
     if (resource.isEmpty()) {
         return;
     }
-    const QUrl url = urlForId(resource);
+    const QUrl url = FavoriteId::documentUrl(resource);
     const auto agent = KASTerms::Agent({agentForResource(resource)});
     // Replace the whole link set: clear every link of every stored variant
     // (older spellings are folded into the canonical one here), then re-link
@@ -510,7 +503,7 @@ void AppGridFavoritesModel::unlinkEverywhere(const QString &resource)
     // kactivitymanagerd broadcasts every unlink the other launchers pick up.
     // The one spelling of "unlink" here (review 2026-12-14, R2-GLM (C):
     // setLinkedActivities said ":any", removeFavorite this).
-    const QUrl url = urlForId(resource);
+    const QUrl url = FavoriteId::documentUrl(resource);
     const auto agent = KASTerms::Agent(agentForResource(resource));
     m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityGlobal), agent);
     for (const QString &activity : m_consumer->activities()) {
