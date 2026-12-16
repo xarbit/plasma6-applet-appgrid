@@ -24,7 +24,10 @@ QTimer *install(KCoreConfigSkeleton *config, int debounceMs)
     });
     const QMetaObject *meta = config->metaObject();
     const QMetaMethod start = saveTimer->metaObject()->method(saveTimer->metaObject()->indexOfMethod("start()"));
-    for (int i = meta->propertyOffset(); i < meta->propertyCount(); ++i) {
+    // Every property past KCoreConfigSkeleton's, the base classes' too:
+    // AppGridConfig's customHeaderActions is AppGridConfigBase's, which
+    // propertyOffset() skipped (review 2026-12-15, D6-OP).
+    for (int i = KCoreConfigSkeleton::staticMetaObject.propertyCount(); i < meta->propertyCount(); ++i) {
         const QMetaProperty property = meta->property(i);
         if (property.hasNotifySignal()) {
             QObject::connect(config, property.notifySignal(), saveTimer, start);

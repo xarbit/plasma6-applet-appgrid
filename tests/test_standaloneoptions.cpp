@@ -54,6 +54,21 @@ private:
     int m_value = 0;
     KCoreConfigSkeleton::ItemInt *m_item = nullptr;
 };
+
+// As the generated AppGridConfig over AppGridConfigBase: a setting declared
+// in the base class (customHeaderActions there).
+class DerivedConfig : public TestConfig
+{
+    Q_OBJECT
+    Q_PROPERTY(int unused READ unused CONSTANT)
+
+public:
+    using TestConfig::TestConfig;
+    int unused() const
+    {
+        return 0;
+    }
+};
 }
 
 class TestStandaloneOptions : public QObject
@@ -117,6 +132,21 @@ private Q_SLOTS:
         config.setValue(7);
         config.setValue(8);
         QTRY_COMPARE(KConfigGroup(KSharedConfig::openConfig(path, KConfig::SimpleConfig), QStringLiteral("General")).readEntry("value", 0), 8);
+    }
+
+    // A setting a base class declares is saved too: AppGridConfig's
+    // customHeaderActions sits in AppGridConfigBase, and only the generated
+    // class's own properties were followed (review 2026-12-15, D6-OP).
+    void savesTheBaseClassSettingsToo()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("testrc"));
+        DerivedConfig config(KSharedConfig::openConfig(path, KConfig::SimpleConfig));
+        ConfigAutosave::install(&config, 10);
+
+        config.setValue(5);
+        QTRY_COMPARE(KConfigGroup(KSharedConfig::openConfig(path, KConfig::SimpleConfig), QStringLiteral("General")).readEntry("value", 0), 5);
     }
 };
 
