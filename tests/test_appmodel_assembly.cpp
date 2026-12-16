@@ -42,6 +42,7 @@ private Q_SLOTS:
     void mergesCategoriesOfDuplicates();
     void mergesTheFoldersOfDuplicates();
     void keepsEachAppsMenuPosition();
+    void sortsNumbersByValueAndTiesByTheMenu();
     void collectsCategoriesInMenuOrder();
     void skipsEmptyStorageId();
     void emptyNameClaimsIdAndSuppressesLaterDuplicate();
@@ -155,6 +156,30 @@ void TestAppModelAssembly::emptyNameClaimsIdAndSuppressesLaterDuplicate()
         occ(QStringLiteral("Ghost"), QStringLiteral("ghost")),
     });
     QVERIFY(r.apps.isEmpty());
+}
+
+// Names sort the way Kicker and Dolphin sort them: "Qt Designer 9" before
+// "Qt Designer 10". Two apps of one name (two web apps "Gmail") keep the
+// menu's order instead of whatever the sort left - an unstable sort could
+// swap them when an unrelated app came (review 2026-12-15, A11-SO).
+void TestAppModelAssembly::sortsNumbersByValueAndTiesByTheMenu()
+{
+    const auto in = [](const QString &name, const QString &id) {
+        AppEntry e = occ(name, id, {QStringLiteral("Internet")});
+        e.folders = {QStringLiteral("Internet/")};
+        return e;
+    };
+    QVector<AppEntry> walk;
+    walk << in(QStringLiteral("Qt Designer 10"), QStringLiteral("d10")) << in(QStringLiteral("Qt Designer 9"), QStringLiteral("d9"));
+    for (int i = 0; i < 20; ++i) {
+        walk << in(QStringLiteral("Gmail"), QStringLiteral("gmail-%1").arg(i));
+    }
+    const auto apps = AppModelAssembly::assemble(walk).apps;
+    QCOMPARE(apps.at(20).storageId, QStringLiteral("d9"));
+    QCOMPARE(apps.at(21).storageId, QStringLiteral("d10"));
+    for (int i = 0; i < 20; ++i) {
+        QCOMPARE(apps.at(i).storageId, QStringLiteral("gmail-%1").arg(i));
+    }
 }
 
 QTEST_GUILESS_MAIN(TestAppModelAssembly)

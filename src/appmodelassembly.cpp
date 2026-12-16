@@ -71,9 +71,14 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
         apps.last().menuPositions = QList<int>(occ.folders.size(), walk);
     }
 
+    // By name as Kicker and Dolphin sort: "Qt Designer 9" before "... 10".
+    // Stable, so two apps of one name keep the menu's order (the walk's):
+    // std::sort could swap them when an unrelated app came (review
+    // 2026-12-15, A11-SO).
     QCollator collator;
     collator.setCaseSensitivity(Qt::CaseInsensitive);
-    std::sort(apps.begin(), apps.end(), [&collator](const AppEntry &a, const AppEntry &b) {
+    collator.setNumericMode(true);
+    std::stable_sort(apps.begin(), apps.end(), [&collator](const AppEntry &a, const AppEntry &b) {
         return collator.compare(a.name, b.name) < 0;
     });
 
