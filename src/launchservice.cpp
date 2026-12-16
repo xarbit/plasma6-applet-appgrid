@@ -11,7 +11,6 @@
 #include "applauncher.h"
 #include "appresolver.h"
 #include "appurl.h"
-#include "favoriteid.h"
 
 #include <PlasmaActivities/ResourceInstance>
 #include <QUrl>
@@ -22,18 +21,12 @@ LaunchService::LaunchService(QObject *parent)
 {
 }
 
-QString LaunchService::launchKey(const QString &id)
+QString LaunchService::launchKey(const AppResolver::Target &target)
 {
-    if (id.isEmpty() || FavoriteId::isDocument(id)) {
+    if (!target.service) {
         return {};
     }
-    const AppActionId::Parsed parsed = AppActionId::parse(id);
-    return AppActionId::compose(parsed.storageId, parsed.actionName);
-}
-
-QString LaunchService::countedKey(const QString &id, bool actionFound)
-{
-    return actionFound ? launchKey(id) : launchKey(AppActionId::parse(id).storageId);
+    return AppActionId::compose(target.service->storageId(), target.action ? target.action->name() : QString());
 }
 
 bool LaunchService::launch(const QString &id)
@@ -51,7 +44,7 @@ bool LaunchService::launch(const QString &id)
     } else {
         AppLauncher::launch(target.service);
     }
-    const QString key = countedKey(id, target.action.has_value());
+    const QString key = launchKey(target);
     // The convention Kicker, Kickoff and friends use: the resource is
     // "applications:<id>", tagged with our agent so tools can attribute the
     // launch to AppGrid.

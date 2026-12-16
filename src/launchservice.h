@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "appresolver.h"
+
 #include <QObject>
 #include <QVariantList>
 
@@ -34,13 +36,12 @@ public:
     /** The labelled jump-list actions of @p storageId as {text, icon, name}. */
     [[nodiscard]] Q_INVOKABLE QVariantList appActions(const QString &storageId) const;
 
-    /** The key an app launch is recorded under: the bare storage id, with
-     *  "?action=<name>" for a jump-list action. Empty for a document. */
-    [[nodiscard]] static QString launchKey(const QString &id);
-    /** The key a launch of @p id counts under: its launchKey(), or the app's
-     *  own when the action it names is gone (@p actionFound false) - the app
-     *  is what started then, and a dead action's key would never be shown. */
-    [[nodiscard]] static QString countedKey(const QString &id, bool actionFound);
+    /** The key a launch of @p target is recorded under: the storage id of
+     *  the app that started, with "?action=<name>" for a jump-list action.
+     *  Not the id it was asked for: "preferred://browser" counts as the
+     *  browser it started (review 2026-12-15, C1-SO), and an action that is
+     *  gone left the app to start. Empty for a document. */
+    [[nodiscard]] static QString launchKey(const AppResolver::Target &target);
 
 Q_SIGNALS:
     /** An app or one of its actions was started; @p key is its launchKey(). */

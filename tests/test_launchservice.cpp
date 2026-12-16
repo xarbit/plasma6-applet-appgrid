@@ -10,6 +10,7 @@
 #include "appresolver.h"
 #include "launchservice.h"
 
+#include <KService>
 #include <QFile>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -28,29 +29,41 @@ private Q_SLOTS:
         QStandardPaths::setTestModeEnabled(true);
     }
 
-    void launchKeyStripsPrefixAndKeepsAction()
+    // A launch counts under the app that started, as KService names it - not
+    // under the id it was asked for: a favourite "preferred://browser" was
+    // counted, listed in the recents and reported to the activities under the
+    // role, the browser's own count never moved (review 2026-12-15, C1-SO).
+    void theKeyIsTheAppThatStarted()
     {
-        QCOMPARE(LaunchService::launchKey(QStringLiteral("org.kde.kate.desktop")), QStringLiteral("org.kde.kate.desktop"));
-        QCOMPARE(LaunchService::launchKey(QStringLiteral("applications:org.kde.kate.desktop")), QStringLiteral("org.kde.kate.desktop"));
-        QCOMPARE(LaunchService::launchKey(QStringLiteral("applications:org.kde.kate.desktop?action=newWindow")),
-                 QStringLiteral("org.kde.kate.desktop?action=newWindow"));
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("appgrid-test-key.desktop"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(
+            "[Desktop Entry]\nType=Application\nName=Key\nExec=true\nActions=newWindow;\n\n"
+            "[Desktop Action newWindow]\nName=New Window\nExec=true\n");
+        file.close();
+        const KService::Ptr service(new KService(path));
+        QVERIFY(service->isValid());
+
+        AppResolver::Target app;
+        app.service = service;
+        QCOMPARE(LaunchService::launchKey(app), service->storageId());
+        // An action counts as itself; one that is gone left no action in the
+        // target, and the app is what started.
+        AppResolver::Target action = app;
+        action.action = service->actions().constFirst();
+        QCOMPARE(LaunchService::launchKey(action), service->storageId() + QStringLiteral("?action=newWindow"));
     }
 
-    // A jump-list action that no longer exists starts the app itself; the
-    // launch counts for the app, not under the dead action's key.
-    void deadActionCountsForTheApp()
+    // A document is no app: nothing is counted.
+    void aDocumentCountsNothing()
     {
-        const QString id = QStringLiteral("applications:org.kde.kate.desktop?action=gone");
-        QCOMPARE(LaunchService::countedKey(id, false), QStringLiteral("org.kde.kate.desktop"));
-        QCOMPARE(LaunchService::countedKey(id, true), QStringLiteral("org.kde.kate.desktop?action=gone"));
-        QCOMPARE(LaunchService::countedKey(QStringLiteral("org.kde.kate.desktop"), false), QStringLiteral("org.kde.kate.desktop"));
-    }
-
-    void launchKeyIsEmptyForDocumentsAndNothing()
-    {
-        QVERIFY(LaunchService::launchKey(QString()).isEmpty());
-        QVERIFY(LaunchService::launchKey(QStringLiteral("/home/user/notes.txt")).isEmpty());
-        QVERIFY(LaunchService::launchKey(QStringLiteral("file:///home/user/notes.txt")).isEmpty());
+        AppResolver::Target document;
+        document.documentUrl = QUrl::fromLocalFile(QStringLiteral("/home/user/notes.txt"));
+        QVERIFY(LaunchService::launchKey(document).isEmpty());
+        QVERIFY(LaunchService::launchKey(AppResolver::Target{}).isEmpty());
     }
 
     void resolvesExistingDocument()
