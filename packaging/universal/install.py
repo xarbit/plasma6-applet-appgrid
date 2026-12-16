@@ -538,6 +538,27 @@ def verify_sha256sums(payloads: list[Path]) -> None:
             + "\nRefusing to install — the package has unverified files.")
 
 
+def replace_file(src: Path, target: Path) -> None:
+    """Put @p src at @p target as pacman and dpkg do: written beside it, then
+    renamed over it. What has the old file open keeps it - the plugins
+    plasmashell has mapped, a running program - and the new one is
+    complete or absent, never half written. Copied over in place, the
+    mapped plugins were rewritten under plasmashell, and a running program
+    failed the install half-way with "Text file busy" (review 2026-12-15,
+    G1-SO)."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    staged = target.with_name(f".{target.name}.appgrid-new")
+    try:
+        shutil.copy2(src, staged)
+        # Modes from the installer, not the archive (as pacman and dpkg
+        # do): executable or not, never setuid or writable by others.
+        executable = src.stat().st_mode & 0o111
+        staged.chmod(0o755 if executable else 0o644)
+        os.replace(staged, target)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
 def install_payload(*, dry_run: bool) -> list[Path]:
     """Copy PAYLOAD_DIR/* into USER_PREFIX/*. Refuse symlinks (escape vector
     via shutil.copy2 following them) and traversal paths."""
@@ -561,12 +582,7 @@ def install_payload(*, dry_run: bool) -> list[Path]:
         if dry_run:
             info(f"  {target}")
         else:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, target)
-            # Modes from the installer, not the archive (as pacman and dpkg
-            # do): executable or not, never setuid or writable by others.
-            executable = src.stat().st_mode & 0o111
-            target.chmod(0o755 if executable else 0o644)
+            replace_file(src, target)
         installed.append(rel)
     return installed
 
