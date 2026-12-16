@@ -239,11 +239,7 @@ TestCase {
     // under the mouse, not the best match).
     function test_newQueryResetsTheHoverGate() {
         var list = make()
-        var gate = null
-        for (let i = 0; i < list.data.length; ++i) {
-            if (list.data[i].allows !== undefined)
-                gate = list.data[i]
-        }
+        const gate = findChild(list, "hoverGate")
         verify(gate, "the hover gate")
         field.text = "fire"
         results.append(row("Firefox"))

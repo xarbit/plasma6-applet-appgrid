@@ -60,8 +60,11 @@ TestCase {
     function test_theLabelIsPlainText() {
         configStub.menuLabel = "<b>Apps</b>"
         const button = createTemporaryObject(buttonComponent, testCase)
-        compare(findChild(button, "buttonLabel").textFormat, Text.PlainText)
+        const format = findChild(button, "buttonLabel").textFormat
+        // Reset before the check: a failure left the shared stub dirty
+        // for the tests after it (review 2026-12-15, F34-SO).
         configStub.menuLabel = ""
+        compare(format, Text.PlainText)
     }
 
     function test_aScreenReaderCanPressIt() {

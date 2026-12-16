@@ -105,7 +105,7 @@ ListView {
     // match on every search-query change because a hover-set currentIndex
     // breaks the `count > 0 ? 0 : -1` binding.
 
-    HoverGate { id: hoverGate }
+    HoverGate { id: hoverGate; objectName: "hoverGate" }
 
     Kirigami.WheelHandler {
         target: listView

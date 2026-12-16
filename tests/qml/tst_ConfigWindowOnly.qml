@@ -14,6 +14,7 @@ import QtQuick
 import QtTest
 import "../../package/contents/ui/js/constants.js" as Const
 import "config_ranges.js" as ConfigRanges
+import "stubs"
 
 import "../../package/contents/ui/config"
 
@@ -22,42 +23,17 @@ TestCase {
     name: "ConfigWindowOnly"
     when: windowShown
 
-    QtObject {
+    // The one settings stub (review 2026-12-15, F17-SO).
+    ConfigStub {
         id: configStub
-        property int startTab: 0
-        property string startCategory: ""
-        property bool showCategoryBar: true
-        property bool hideEmptyCategories: true
-        property bool openCategoryOnHover: false
-        property int categoryBarDisplay: 0
-        property bool showRecentApps: true
-        property int recentAppsCount: 0
-        property bool hideFavoritesFromRecents: false
-        property bool sortFavoritesAlphabetically: false
-        property bool enableActivities: false
-        property int sortMode: 0
-        property int categoryView: 0
-        property int iconSize: 1
-        property int gridColumns: 7
-        property int gridRows: 4
-        property int openOnScreen: 0
-        property int verticalOffset: 0
-        property bool checkForUpdates: false
-        property string terminalShell: ""
-        property string menuLabel: ""
-        property bool favoriteFoldersEnabled: false
-        property bool hideGridWhenEmpty: false
-        property bool hideLabelsOnFavorites: false
-        property int hoverAnimation: 0
-        property bool hoverHighlight: true
-        property bool iconShadow: false
-        property bool independentTextSize: false
-        property bool reduceGridSpacing: false
-        property bool shakeOnOpen: false
-        property bool showDividers: false
-        property bool showNewAppBadge: true
-        property bool showScrollbars: true
-        property bool showTooltips: true
+        // The pages' tests start from these, not the schema's defaults.
+        showCategoryBar: true
+        hideEmptyCategories: true
+        showRecentApps: true
+        iconSize: 1
+        gridColumns: 7
+        favoriteFoldersEnabled: false
+        showDividers: false
     }
 
     Component {

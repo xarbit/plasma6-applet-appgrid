@@ -82,7 +82,7 @@ TestCase {
         return seq
     }
 
-    function test_aSwipePastAThirdGoesBackAndTheGridFollows() {
+    function test_aLongSwipeGoesBackAndTheGridFollows() {
         const scene = make()
         const seq = drag(scene, 50, 200, 250, 205, 10, 20)
         verify(scene.swipe.offset > 150, "the grid follows the finger: " + scene.swipe.offset)
@@ -100,9 +100,9 @@ TestCase {
         compare(scene.backs, 0)
     }
 
-    // A quarter of the width, slowly, is enough; the level above then comes
-    // in from the left and settles in place.
-    function test_aQuarterGoesBackAndTheLevelAboveComesIn() {
+    // Past a fifth of the width (commitFraction), slowly, is enough; the
+    // level above then comes in from the left and settles in place.
+    function test_aSlowSwipePastAFifthGoesBackAndTheLevelAboveComesIn() {
         const scene = make()
         const seq = drag(scene, 50, 200, 150, 200, 10, 40)
         seq.release(0, scene, 150, 200).commit()

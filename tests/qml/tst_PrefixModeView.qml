@@ -67,7 +67,7 @@ TestCase {
         var v = make("files", "/")
         var opened = 0
         v.fileOpened.connect(() => opened++)
-        lister.directoryListed("/", [{ name: "a.txt", path: "/a.txt", isDir: false, iconName: "text-plain" }])
+        lister.directoryListed("/", [{ name: "a.txt", path: "/a.txt", isDir: false, icon: "text-plain" }])
         lister.openedPaths = []
         v.activateFileCurrent()
         compare(lister.openedPaths, ["/a.txt"])

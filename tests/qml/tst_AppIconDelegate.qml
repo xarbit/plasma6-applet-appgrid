@@ -39,4 +39,17 @@ TestCase {
         cell.keyboardCurrent = true
         verify(cell.Accessible.focused)
     }
+
+    // What a screen reader says of a tile: its name, and whether it is new
+    // or selected, each as a whole sentence (review 2026-12-15, F34-SO).
+    function test_theAccessibleNameSaysNewAndSelected() {
+        const cell = make("")
+        compare(cell.Accessible.name, "Kate")
+        cell.isNew = true
+        compare(cell.Accessible.name, "Kate, new")
+        cell.selected = true
+        compare(cell.Accessible.name, "Kate, new, selected")
+        cell.isNew = false
+        compare(cell.Accessible.name, "Kate, selected")
+    }
 }
