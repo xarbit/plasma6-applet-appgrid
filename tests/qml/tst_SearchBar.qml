@@ -30,6 +30,24 @@ TestCase {
         verify(bar.field.rightPadding > empty + 10, bar.field.rightPadding + " vs " + empty)
     }
 
+    // Right to left the clear button is on the left (its anchor mirrors):
+    // the room for it is too, or the text ran under it (review 2026-12-15,
+    // F23-SO).
+    Component {
+        id: mirroredBar
+        SearchBar {
+            fontScale: 1
+            LayoutMirroring.enabled: true
+            LayoutMirroring.childrenInherit: true
+        }
+    }
+    function test_rightToLeftTheRoomIsOnTheLeft() {
+        const bar = createTemporaryObject(mirroredBar, testCase.parent, { width: 300, clearButtonEnabled: true })
+        const empty = bar.field.leftPadding
+        bar.field.text = "kate"
+        verify(bar.field.leftPadding > empty + 10, bar.field.leftPadding + " vs " + empty)
+    }
+
     // Home and End move the cursor in the text, Shift with them selects -
     // unless there are results to walk, unmodified (review 2026-12-15,
     // F21-SO).
