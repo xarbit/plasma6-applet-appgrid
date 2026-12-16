@@ -16,13 +16,18 @@
 #include "iconname.h"
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
 
+#include <atomic>
+
+#include <fcntl.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 class TestAppResolver : public QObject
 {
@@ -123,24 +128,38 @@ private Q_SLOTS:
         QVERIFY(IconName::safe(QStringLiteral("ftp://example.org/x.png")).isEmpty());
     }
 
+    // Resolved on the GUI thread, where the resolver and its KIO lookups
+    // live: it ran in a worker thread, which made the document cache's
+    // singleton and its jobs there (review 2026-12-15, A9-SO). A watchdog
+    // thread lets a blocked open() go after 2 s, so a hang fails instead of
+    // stopping the run.
     void aFifoDoesNotBlock()
     {
         QTemporaryDir dir;
         const QString path = dir.filePath(QStringLiteral("pipe"));
         QCOMPARE(::mkfifo(QFile::encodeName(path).constData(), 0600), 0);
-        QThread *resolving = QThread::create([path]() {
-            (void)AppResolver::resolve(path); // only whether it returns
+        std::atomic_bool done = false;
+        QThread *watchdog = QThread::create([path, &done]() {
+            for (int i = 0; i < 20 && !done; ++i) {
+                QThread::msleep(100);
+            }
+            if (!done) {
+                // O_NONBLOCK: no reader left, the open fails rather than wait.
+                const int fd = ::open(QFile::encodeName(path).constData(), O_WRONLY | O_NONBLOCK);
+                if (fd >= 0) {
+                    ::close(fd);
+                }
+            }
         });
-        resolving->start();
-        const bool returned = resolving->wait(2000);
-        if (!returned) {
-            // Let the blocked open() go, so the test can end.
-            QFile writer(path);
-            QVERIFY(writer.open(QIODevice::WriteOnly));
-            resolving->wait();
-        }
-        delete resolving;
-        QVERIFY2(returned, "resolving a FIFO favourite blocked");
+        watchdog->start();
+        QElapsedTimer timer;
+        timer.start();
+        (void)AppResolver::resolve(path); // only whether it returns
+        const qint64 took = timer.elapsed();
+        done = true;
+        watchdog->wait();
+        delete watchdog;
+        QVERIFY2(took < 1500, "resolving a FIFO favourite blocked");
     }
 };
 
