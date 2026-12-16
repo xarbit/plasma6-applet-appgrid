@@ -36,9 +36,11 @@ QStringList parseShells(const QString &contents)
     return shells;
 }
 
-QString terminalScript(const QString &command)
+QStringList terminalArgs(const QString &shell, const QString &command, const QString &prompt)
 {
-    return command + QStringLiteral("\necho; printf '%s\\n' \"$1\"; read _");
+    // $0 the shell (the child runs as it), $1 the prompt, $2 the command.
+    const QString wrapper = QStringLiteral("\"$0\" -c \"$2\"; echo; printf '%s\\n' \"$1\"; read _");
+    return {shell, QStringLiteral("-c"), wrapper, shell, prompt, command};
 }
 
 QString expandTilde(const QString &path)

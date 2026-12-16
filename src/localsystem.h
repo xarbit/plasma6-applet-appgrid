@@ -19,11 +19,13 @@ namespace LocalSystem
  *  non-comment lines. The caller verifies each path actually exists. */
 [[nodiscard]] QStringList parseShells(const QString &contents);
 
-/** The shell script that runs @p command in a terminal and keeps it open:
- *  the command, then the prompt given as "$1", then `read _`. Joined with a
- *  newline, not ";", so a command ending in "&" or ";" or carrying a
- *  "# comment" still reaches the prompt. */
-[[nodiscard]] QString terminalScript(const QString &command);
+/** The program and arguments that run @p command with @p shell in a
+ *  terminal and keep it open: the command in a child shell of its own,
+ *  then @p prompt, then `read _`. The command is an argument, never part of
+ *  the wrapper's script, so whatever it holds - an unterminated quote, an
+ *  `exit`, a trailing "&" or "# comment" - the prompt comes and the
+ *  command's output stays to be read (review 2026-12-15, Z2-SO). */
+[[nodiscard]] QStringList terminalArgs(const QString &shell, const QString &command, const QString &prompt);
 
 /** Expand a leading ~ to the user's home directory. */
 [[nodiscard]] QString expandTilde(const QString &path);

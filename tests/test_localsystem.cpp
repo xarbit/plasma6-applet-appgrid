@@ -125,24 +125,38 @@ private Q_SLOTS:
 
     // The terminal script runs the user's command, then the prompt, for
     // commands that end in "&" or ";" or carry a comment too.
-    void terminalScript_runsCommandThenPrompt_data()
+    // The typed command runs as a child shell with its own argument: a syntax
+    // error or an exit in it ended the wrapper too, the terminal closed
+    // before "Press Enter" and its message went with it (review 2026-12-15,
+    // Z2-SO).
+    void terminalArgs_runsCommandThenPrompt_data()
     {
         QTest::addColumn<QString>("command");
-        QTest::newRow("plain") << QStringLiteral("echo hi");
-        QTest::newRow("trailing &") << QStringLiteral("echo hi; true &");
-        QTest::newRow("trailing ;") << QStringLiteral("echo hi;");
-        QTest::newRow("comment") << QStringLiteral("echo hi # note");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("plain") << QStringLiteral("echo hi") << QStringLiteral("hi");
+        QTest::newRow("trailing &") << QStringLiteral("echo hi; true &") << QStringLiteral("hi");
+        QTest::newRow("trailing ;") << QStringLiteral("echo hi;") << QStringLiteral("hi");
+        QTest::newRow("comment") << QStringLiteral("echo hi # note") << QStringLiteral("hi");
+        QTest::newRow("exit") << QStringLiteral("echo hi; exit 3") << QStringLiteral("hi");
+        QTest::newRow("unterminated quote") << QStringLiteral("echo \"hi") << QString();
+        QTest::newRow("trailing backslash") << QStringLiteral("echo hi \\") << QString();
     }
 
-    void terminalScript_runsCommandThenPrompt()
+    void terminalArgs_runsCommandThenPrompt()
     {
         QFETCH(QString, command);
+        QFETCH(QString, expected);
+        const QStringList args = terminalArgs(QStringLiteral("/bin/sh"), command, QStringLiteral("PROMPT"));
+        QCOMPARE(args.constFirst(), QStringLiteral("/bin/sh"));
         QProcess sh;
-        sh.start(QStringLiteral("/bin/sh"), {QStringLiteral("-c"), terminalScript(command), QStringLiteral("appgrid"), QStringLiteral("PROMPT")});
+        sh.start(args.constFirst(), args.mid(1));
         sh.closeWriteChannel();
         QVERIFY(sh.waitForFinished(5000));
         const QString out = QString::fromUtf8(sh.readAllStandardOutput());
-        QVERIFY2(out.contains(QStringLiteral("hi")) && out.contains(QStringLiteral("PROMPT")), qPrintable(out + QString::fromUtf8(sh.readAllStandardError())));
+        QVERIFY2(out.contains(QStringLiteral("PROMPT")), qPrintable(out + QString::fromUtf8(sh.readAllStandardError())));
+        if (!expected.isEmpty()) {
+            QVERIFY2(out.contains(expected), qPrintable(out));
+        }
     }
 };
 

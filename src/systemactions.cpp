@@ -171,11 +171,10 @@ void SystemActions::runInTerminal(const QString &command, const QString &shell)
     const QString sh = validatedShell(shell);
 
     // Wrap the command so the terminal stays open after it finishes. The
-    // prompt goes in as an argument ($1), so a translation can hold any
-    // character without breaking the script.
-    const QString script = LocalSystem::terminalScript(command);
+    // prompt and the command go in as arguments, so neither a translation
+    // nor what was typed can break the wrapper.
     const QString prompt = i18nc("@info shown in a terminal after a command finished", "[Press Enter to close]");
-    const QString wrapped = KShell::joinArgs({sh, QStringLiteral("-c"), script, QStringLiteral("appgrid"), prompt});
+    const QString wrapped = KShell::joinArgs(LocalSystem::terminalArgs(sh, command, prompt));
 
     AppLauncher::start(new KTerminalLauncherJob(wrapped));
 }
