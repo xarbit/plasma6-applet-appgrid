@@ -134,10 +134,15 @@ PlasmaComponents.ScrollView {
                            : Kirigami.Theme.textColor
                 }
 
-                PlasmaComponents.Label {
+                // A folder opens: the theme's arrow, which points the other
+                // way right to left (go-next-symbolic-rtl) - a ">" did not
+                // (review 2026-12-15, F16-SO).
+                Kirigami.Icon {
                     visible: model.isDir
-                    text: ">"
-                    opacity: 0.4
+                    source: "go-next-symbolic"
+                    implicitWidth: Kirigami.Units.iconSizes.small
+                    implicitHeight: Kirigami.Units.iconSizes.small
+                    opacity: 0.6
                 }
             }
 
