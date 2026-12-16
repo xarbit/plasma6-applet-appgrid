@@ -61,11 +61,17 @@ PlasmaComponents.ToolButton {
     PlasmaComponents.ToolTip.visible: hovered && root.bar.tabsIconOnly
     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
-    // The category's menu (its menu folder, for the menu editor).
+    // The category's menu (its menu folder, for the menu editor): a right
+    // click, or a finger's long press - a finger has no right button, and
+    // the tiles open theirs the same way (review 2026-12-15, F29-SO).
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
         onClicked: root.contextMenuRequested(root.modelData)
+    }
+    TapHandler {
+        acceptedDevices: PointerDevice.TouchScreen
+        onLongPressed: root.contextMenuRequested(root.modelData)
     }
 
     Accessible.name: root.label

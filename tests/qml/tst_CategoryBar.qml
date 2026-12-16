@@ -77,6 +77,35 @@ TestCase {
         compare(stripSpy.signalArguments[0][0], "Games")
     }
 
+    // A finger has no right button: a long press on a category tab opens
+    // its menu, as it opens a tile's (review 2026-12-15, F29-SO).
+    function test_aLongPressOpensATabsMenu() {
+        const win = Qt.createQmlObject("import QtQuick; Window { width: 800; height: 100; visible: true }", testCase)
+        var bar = make()
+        bar.parent = win.contentItem
+        var strip = findChild(bar, "categoryTabStrip")
+        stripSpy.target = strip
+        stripSpy.clear()
+        waitForRendering(bar)
+        var button = null
+        var queue = [strip]
+        while (queue.length > 0 && !button) {
+            let it = queue.shift()
+            if (it !== strip && it.hasOwnProperty("bar") && typeof it.contextMenuRequested === "function" && it.visible && it.width > 0)
+                button = it
+            for (let i = 0; i < it.children.length; ++i)
+                queue.push(it.children[i])
+        }
+        verify(button, "a category tab")
+        const seq = touchEvent(button)
+        seq.press(0, button, button.width / 2, button.height / 2).commit()
+        wait(Qt.styleHints.mousePressAndHoldInterval + 200)
+        seq.release(0, button, button.width / 2, button.height / 2).commit()
+        compare(stripSpy.count, 1)
+        bar.destroy()
+        win.destroy()
+    }
+
     // Review 2026-12-14 (second round), F21-DS: right to left, the strip
     // reads from the right - its first category rightmost - and starts at
     // that end when its tabs overflow.
