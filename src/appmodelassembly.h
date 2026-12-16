@@ -31,8 +31,8 @@ struct Result {
  * accumulates all of them). The categories keep the menu's order. Empty
  * storageIds are skipped; an empty *name* still claims the storageId (so a
  * later, named occurrence of the same id is suppressed — mirrors the original
- * walk). The result is sorted by name with a case-insensitive, numeric
- * QCollator; apps of one name keep the walk's order.
+ * walk). The result is sorted by name (AppRanking::compareNames); apps of
+ * one name keep the walk's order.
  */
 [[nodiscard]] Result assemble(const QVector<AppEntry> &occurrences);
 }

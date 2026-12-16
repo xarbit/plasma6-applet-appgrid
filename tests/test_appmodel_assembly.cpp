@@ -7,6 +7,8 @@
     without KService. Pins the behaviour the live model relies on.
 */
 
+#include <QLocale>
+#include <QScopeGuard>
 #include <QTest>
 
 #include "appmodelassembly.h"
@@ -161,9 +163,15 @@ void TestAppModelAssembly::emptyNameClaimsIdAndSuppressesLaterDuplicate()
 // Names sort the way Kicker and Dolphin sort them: "Qt Designer 9" before
 // "Qt Designer 10". Two apps of one name (two web apps "Gmail") keep the
 // menu's order instead of whatever the sort left - an unstable sort could
-// swap them when an unrelated app came (review 2026-12-15, A11-SO).
+// swap them when an unrelated app came (review 2026-12-15, A11-SO). Under
+// the C locale too, as in CI: QCollator's numeric mode is not there.
 void TestAppModelAssembly::sortsNumbersByValueAndTiesByTheMenu()
 {
+    const QLocale before;
+    QLocale::setDefault(QLocale::c());
+    const auto restore = qScopeGuard([&before] {
+        QLocale::setDefault(before);
+    });
     const auto in = [](const QString &name, const QString &id) {
         AppEntry e = occ(name, id, {QStringLiteral("Internet")});
         e.folders = {QStringLiteral("Internet/")};
