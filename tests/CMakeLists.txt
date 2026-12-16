@@ -339,3 +339,11 @@ if(Qt6QuickTest_FOUND)
 else()
     message(STATUS "Qt6QuickTest not found — skipping QML tests")
 endif()
+
+# Never the owner's desktop: a plain `ctest` drew the tests' windows on the
+# live Wayland session and reached the live session bus (review 2026-12-15,
+# G2-SO). Offscreen, and a session bus that is not there.
+get_property(_appgrid_tests DIRECTORY PROPERTY TESTS)
+set_property(TEST ${_appgrid_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION
+    "QT_QPA_PLATFORM=set:offscreen"
+    "DBUS_SESSION_BUS_ADDRESS=set:unix:path=${CMAKE_CURRENT_BINARY_DIR}/no-session-bus")
