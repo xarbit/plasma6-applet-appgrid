@@ -109,7 +109,7 @@ def safe_rel(rel: str, user_prefix: Path, what: str) -> Path:
     # that is a symlink of the owner's own (stow, chezmoi): their layout, not
     # a way out. A link below that leading out is still refused (review
     # 2026-12-15, G7-SO).
-    top = user_prefix / Path(rel).parts[0]
+    top = user_prefix.joinpath(*Path(rel).parts[:1])
     for root in (user_prefix.resolve(), top.resolve()):
         if candidate.is_relative_to(root):
             return candidate
