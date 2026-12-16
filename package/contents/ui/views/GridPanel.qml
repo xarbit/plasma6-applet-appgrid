@@ -419,11 +419,7 @@ Item {
     }
     function syncModelFromConfig() { modelSync.sync() }
 
-    Component.onCompleted: {
-        const _t0 = Date.now()
-        syncModelFromConfig()
-        _perfMark("coldBuild", _t0)
-    }
+    Component.onCompleted: syncModelFromConfig()
 
     // -- KActivities-backed favorites (always the source of truth) --
     FavoritesManager {
@@ -578,13 +574,8 @@ Item {
         menuFolderView.reset()
     }
 
-    // Perf instrumentation for the open path (#200). console.debug is silent
-    // unless QML debug logging is on: QT_LOGGING_RULES="qml.debug=true".
-    function _perfMark(label, since) { console.debug("[appgrid.perf]", label, (Date.now() - since), "ms") }
-
     // -- Reset state (called when showing the grid) --
     function resetState() {
-        const _t0 = Date.now()
         _resetSession()
 
         // The heavy grid UI reset (scroll/selection/category view) already ran on
@@ -596,7 +587,6 @@ Item {
         _applyStartState()
 
         focusSearchField()
-        _perfMark("resetState", _t0)
     }
 
     // Give the search field keyboard focus so typing searches right away.
