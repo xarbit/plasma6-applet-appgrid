@@ -9,6 +9,10 @@
 
 #include "appstreamresolver.h"
 
+#include <KService>
+
+#include <QFile>
+#include <QTemporaryDir>
 #include <QTest>
 
 class TestAppStreamResolver : public QObject
@@ -45,6 +49,26 @@ private Q_SLOTS:
         QCOMPARE(AppStreamResolver::poolsAlive(), 1);
         QTRY_COMPARE_WITH_TIMEOUT(answers, 2, 60000);
         QTRY_COMPARE(AppStreamResolver::poolsAlive(), 0);
+    }
+
+    // An app that names its AppStream component says so in its .desktop
+    // file: read from KService, which has the entry's keys already - not a
+    // second parse of the file (review 2026-12-15, D5-SO).
+    void aDeclaredComponentIsReadFromTheService()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("appgrid-test.desktop"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("[Desktop Entry]\nType=Application\nName=Test\nExec=true\nX-AppStream-Component=org.example.Test\n");
+        file.close();
+        QCOMPARE(AppStreamResolver::declaredComponent(KService(path)), QStringLiteral("org.example.Test"));
+        QFile plain(dir.filePath(QStringLiteral("plain.desktop")));
+        QVERIFY(plain.open(QIODevice::WriteOnly));
+        plain.write("[Desktop Entry]\nType=Application\nName=Plain\nExec=true\n");
+        plain.close();
+        QVERIFY(AppStreamResolver::declaredComponent(KService(plain.fileName())).isEmpty());
     }
 
     void noAnswerOnceTheContextIsGone()

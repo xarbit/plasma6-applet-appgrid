@@ -19,7 +19,6 @@
 #include "localsystem.h"
 
 #include <KConfigGroup>
-#include <KDesktopFile>
 #include <KIO/CommandLauncherJob>
 #include <KIO/ListJob>
 #include <KLocalizedString>
@@ -246,8 +245,7 @@ void SystemActions::openInDiscover(const QString &storageId)
     // the AppStream pool, off the GUI thread: cold, or while AppStream rebuilds
     // its cache, the load takes seconds, and in the Panel variant this runs in
     // plasmashell. Discover opens when the id is known.
-    KDesktopFile desktopFile(service->entryPath());
-    const QString declared = desktopFile.desktopGroup().readEntry("X-AppStream-Component", QString());
+    const QString declared = AppStreamResolver::declaredComponent(*service);
     if (!declared.isEmpty()) {
         launchDiscoverFor(service, declared);
         return;

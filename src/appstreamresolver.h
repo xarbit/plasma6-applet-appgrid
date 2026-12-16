@@ -10,6 +10,8 @@
 
 #include <functional>
 
+class KService;
+
 /**
  * Resolves a .desktop id to its canonical AppStream component id via the
  * AppStream::Pool that Kicker and Discover also use — it indexes metainfo from
@@ -33,6 +35,11 @@ namespace AppStreamResolver
  *  shared by every ask made while it loads, freed after: the catalogs
  *  (~30 MB, more with Flatpak remotes) stay out of a long-lived daemon. */
 void resolveAsync(const QString &desktopId, QObject *context, std::function<void(const QString &)> done);
+
+/** The component the app's .desktop entry names in X-AppStream-Component,
+ *  read from @p service (KService has the entry's keys: no second parse of
+ *  the file, review 2026-12-15, D5-SO). Empty when it names none. */
+[[nodiscard]] QString declaredComponent(const KService &service);
 
 /** How many pools are alive now (loading, or about to go): for the tests. */
 [[nodiscard]] int poolsAlive();

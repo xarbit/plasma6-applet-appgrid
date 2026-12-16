@@ -11,6 +11,7 @@
 #include <AppStreamQt/component.h>
 #include <AppStreamQt/launchable.h>
 #include <AppStreamQt/pool.h>
+#include <KService>
 
 #include <QDebug>
 #include <QList>
@@ -52,6 +53,11 @@ QString componentFor(AppStream::Pool *pool, const QString &desktopId)
 
 namespace AppStreamResolver
 {
+QString declaredComponent(const KService &service)
+{
+    return service.property<QString>(QStringLiteral("X-AppStream-Component"));
+}
+
 int poolsAlive()
 {
     return s_poolsAlive;
