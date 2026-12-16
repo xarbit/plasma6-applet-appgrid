@@ -128,6 +128,14 @@ bool UpdateChecker::isAllowedReleaseUrl(const QUrl &url)
     if (!url.isValid() || url.scheme().toLower() != QLatin1String("https") || !url.userInfo().isEmpty() || url.port(443) != 443) {
         return false;
     }
+    // A dot segment - "..", or "%2e%2e", which path() decodes - is resolved
+    // by the browser: the prefix below held on the raw path, and
+    // ".../plasma6-applet-appgrid/../../evil/x" opened another account's
+    // page (review 2026-12-15, D1-SO). The project's pages have none.
+    const QStringList segments = url.path().split(QLatin1Char('/'));
+    if (segments.contains(QLatin1String(".")) || segments.contains(QLatin1String(".."))) {
+        return false;
+    }
     const QString host = url.host().toLower();
     if (host == QLatin1String("appgrid.xarbit.dev")) {
         return true;

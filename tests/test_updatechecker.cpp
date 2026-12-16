@@ -125,6 +125,11 @@ private Q_SLOTS:
         QTest::newRow("other host") << "https://example.com/r" << false;
         QTest::newRow("other repo") << "https://github.com/evil/plasma6-applet-appgrid/releases" << false;
         QTest::newRow("repo name prefix") << "https://github.com/xarbit/plasma6-applet-appgrid-evil/r" << false;
+        // Dot segments a browser resolves out of the repository: the prefix
+        // held on the raw path (review 2026-12-15, D1-SO, Z1-SO).
+        QTest::newRow("dot segments") << "https://github.com/xarbit/plasma6-applet-appgrid/../../evil/x" << false;
+        QTest::newRow("encoded dot segments") << "https://github.com/xarbit/plasma6-applet-appgrid/%2e%2e/%2E%2E/evil/x" << false;
+        QTest::newRow("one level up") << "https://github.com/xarbit/plasma6-applet-appgrid/../evil-repo" << false;
         QTest::newRow("lookalike host") << "https://appgrid.xarbit.dev.evil.com/r" << false;
         QTest::newRow("userinfo") << "https://appgrid.xarbit.dev@evil.com/r" << false;
         QTest::newRow("other port") << "https://appgrid.xarbit.dev:8443/r" << false;
