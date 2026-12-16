@@ -128,6 +128,8 @@ SelectionState {
             launchCurrent()
         clear()
     }
-    function selectedDesktopFileUrls() { return desktopFileUrls(appsModel) }
-    function selectedIconNames() { return iconNames(appsModel) }
+    // What a drag of the selection carries: worked out once per change of
+    // the selection, not once per selected cell (review 2026-12-15, F24-SO).
+    readonly property var selectedUrls: desktopFileUrls(appsModel)
+    readonly property var selectedIcons: iconNames(appsModel)
 }

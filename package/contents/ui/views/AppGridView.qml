@@ -479,8 +479,8 @@ GridView {
         selectionSids: gridView.selection.selectionSids
         anchorSid: gridView.selection.selectionCount > 0 ? gridView.selection.anchorSid : ""
         multiSelectionSids: gridView.selection.selectedSids
-        multiSelectionUrls: gridView.selection.selectedDesktopFileUrls()
-        multiSelectionIcons: gridView.selection.selectedIconNames()
+        multiSelectionUrls: gridView.selection.selectedUrls
+        multiSelectionIcons: gridView.selection.selectedIcons
         onRecentLaunched: function(storageId) { gridView.host.launchRequested(storageId) }
         onContextMenuRequested: function(storageId, desktopFile) {
             gridView.host.appMenuRequested(storageId, desktopFile, gridView.selection.sidList())

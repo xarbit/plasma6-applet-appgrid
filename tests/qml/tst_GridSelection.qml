@@ -152,8 +152,10 @@ TestCase {
         var s = make({ currentIndex: 0 })
         s.selectAllVisible()
         compare(s.selectionCount, 5)
-        compare(s.selectedDesktopFileUrls().length, 5)
-        compare(s.selectedIconNames()[0].indexOf("-icon") > 0, true)
+        compare(s.selectedUrls.length, 5)
+        compare(s.selectedIcons[0].indexOf("-icon") > 0, true)
+        s.clear()
+        compare(s.selectedUrls.length, 0, "the lists follow the selection")
     }
 
     function test_inactiveSelectsNothing() {

@@ -354,8 +354,8 @@ ListView {
         multiSelectActive: categoryGrid.multiSelectActive
         selectionSids: categoryGrid.selection.selectionSids
         multiSelectionSids: categoryGrid.selection.selectedSids
-        multiSelectionUrls: categoryGrid.selection.selectedDesktopFileUrls()
-        multiSelectionIcons: categoryGrid.selection.selectedIconNames()
+        multiSelectionUrls: categoryGrid.selection.selectedUrls
+        multiSelectionIcons: categoryGrid.selection.selectedIcons
         onRecentLaunched: function(storageId) { categoryGrid.host.launchRequested(storageId) }
         onContextMenuRequested: function(storageId, desktopFile) {
             categoryGrid.host.appMenuRequested(storageId, desktopFile, categoryGrid.selection.sidList())

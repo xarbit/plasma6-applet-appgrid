@@ -45,6 +45,6 @@ AppIconDelegate {
     // The whole selection rides along when a selected cell is dragged, so the
     // drag-out carries every selected app.
     multiSelectionSids: selected ? view.selection.selectedSids : []
-    multiSelectionUrls: selected ? view.selection.selectedDesktopFileUrls() : []
-    multiSelectionIcons: selected ? view.selection.selectedIconNames() : []
+    multiSelectionUrls: selected ? view.selection.selectedUrls : []
+    multiSelectionIcons: selected ? view.selection.selectedIcons : []
 }
