@@ -141,6 +141,10 @@ private Q_SLOTS:
 private:
     void loadApplications();
     [[nodiscard]] QStringList favoritesOutsideMenu() const;
+    /** The rows of the favourites the menu leaves out, @p ids. */
+    [[nodiscard]] static QList<AppEntry> outsideMenuEntries(const QStringList &ids);
+    /** Puts @p ids' rows in place of the last ones, row by row. */
+    void replaceOutsideMenu(const QStringList &ids);
 
     QVector<AppEntry> m_apps;
     QStringList m_categories;

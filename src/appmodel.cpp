@@ -16,6 +16,8 @@
 
 #include <QTimer>
 
+#include <algorithm>
+
 AppModel::AppModel(QObject *parent)
     : QAbstractListModel(parent)
 {
@@ -111,13 +113,43 @@ void AppModel::loadApplications()
     // out of m_categories and the occurrences, so no category or folder shows
     // for an app the grid hides.
     m_outsideMenu = favoritesOutsideMenu();
-    for (const QString &storageId : std::as_const(m_outsideMenu)) {
+    m_apps.append(outsideMenuEntries(m_outsideMenu));
+    m_loaded = true;
+}
+
+QList<AppEntry> AppModel::outsideMenuEntries(const QStringList &ids)
+{
+    QList<AppEntry> entries;
+    for (const QString &storageId : ids) {
         if (auto appEntry = MenuScanner::entryFor(KService::serviceByStorageId(storageId), QString())) {
             appEntry->outsideMenu = true;
-            m_apps.append(*appEntry);
+            entries.append(*appEntry);
         }
     }
-    m_loaded = true;
+    return entries;
+}
+
+void AppModel::replaceOutsideMenu(const QStringList &ids)
+{
+    // Their rows are the last ones: removed and inserted, the menu's apps
+    // untouched - not a reset and a new walk of the menu for one favourite
+    // (review 2026-12-15, A3-SO (b)).
+    const auto first = std::find_if(m_apps.cbegin(), m_apps.cend(), [](const AppEntry &app) {
+        return app.outsideMenu;
+    });
+    const int from = int(std::distance(m_apps.cbegin(), first));
+    if (from < m_apps.size()) {
+        beginRemoveRows({}, from, int(m_apps.size()) - 1);
+        m_apps.resize(from);
+        endRemoveRows();
+    }
+    m_outsideMenu = ids;
+    const QList<AppEntry> entries = outsideMenuEntries(ids);
+    if (!entries.isEmpty()) {
+        beginInsertRows({}, int(m_apps.size()), int(m_apps.size() + entries.size()) - 1);
+        m_apps.append(entries);
+        endInsertRows();
+    }
 }
 
 QHash<QString, AppModel::CategoryInfo> AppModel::categoryInfo(const QList<MenuTree::RawFolder> &folders)
@@ -185,7 +217,7 @@ void AppModel::setFavoriteApps(const QStringList &favorites)
     if (m_loaded) {
         const QStringList outside = favoritesOutsideMenu();
         if (QSet<QString>(outside.cbegin(), outside.cend()) != QSet<QString>(m_outsideMenu.cbegin(), m_outsideMenu.cend())) {
-            reload();
+            replaceOutsideMenu(outside);
         }
     }
 }

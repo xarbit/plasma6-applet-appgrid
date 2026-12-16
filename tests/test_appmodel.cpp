@@ -198,17 +198,28 @@ void AppModelTest::sourceDoesNotCallSetThemeName()
 }
 
 // A reorder of the favourites changes nothing the app model shows: no reload
-// of the whole menu (review 2026-12-14, A3-GLM).
+// of the whole menu (review 2026-12-14, A3-GLM). A favourite the menu leaves
+// out, added or removed, is its own row: inserted or removed, not a reset
+// and a new walk of the menu (review 2026-12-15, A3-SO (b)).
 void AppModelTest::reorderingFavouritesDoesNotReload()
 {
     AppModel model;
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
     model.setFavoriteApps({kUncategorisedId, kCategorisedId});
     QSignalSpy resets(&model, &QAbstractItemModel::modelReset);
+    QSignalSpy removed(&model, &QAbstractItemModel::rowsRemoved);
     model.setFavoriteApps({kCategorisedId, kUncategorisedId});
     QCOMPARE(resets.count(), 0);
     model.setFavoriteApps({kCategorisedId});
-    QCOMPARE(resets.count(), 1);
+    QCOMPARE(resets.count(), 0);
+    QCOMPARE(removed.count(), 1);
+    QCOMPARE(rowOf(model, kUncategorisedId), -1);
+    QVERIFY(rowOf(model, kCategorisedId) >= 0);
+    model.setFavoriteApps({kUncategorisedId});
+    QCOMPARE(resets.count(), 0);
+    QVERIFY(rowOf(model, kUncategorisedId) >= 0);
+    QCOMPARE(rowOf(model, kCategorisedId), -1);
 }
 
 // KService takes an app by its menu id or its desktop name: a favourite
