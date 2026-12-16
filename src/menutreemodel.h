@@ -109,10 +109,15 @@ private:
     {
         return m_hidden.contains(storageId);
     }
-    // showRootApps(): the root level without its folders.
-    bool m_rootAppsOnly = false;
-    // setRootPath(…, true): the menu-root apps shown at the floor too.
-    bool m_withRootApps = false;
+    // Where the menu-root apps show: only in the tree (Normal), as the whole
+    // view (Only: showRootApps(), the root without its folders), or at the
+    // floor beside the folder's own (Also: setRootPath(…, true), A2-SO).
+    enum class RootApps {
+        Normal,
+        Only,
+        Also,
+    };
+    RootApps m_rootApps = RootApps::Normal;
 
     // 2x2 folder preview.
     static constexpr int kPreviewMembers = 4;

@@ -175,6 +175,13 @@ static QString stateFilePath()
     return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/appgrid/update-checker.json");
 }
 
+// How long ago the cache was written, in ms; -1 for none.
+static qint64 cacheAgeMs()
+{
+    const QFileInfo cache(stateFilePath());
+    return cache.exists() ? cache.lastModified().msecsTo(QDateTime::currentDateTime()) : -1;
+}
+
 static int nextPeriodicInterval()
 {
     const int jitter = QRandomGenerator::global()->bounded(-kJitterCheckMs, kJitterCheckMs + 1);
@@ -210,8 +217,7 @@ void UpdateChecker::setEnabled(bool enable)
         // day cached (loaded in the constructor), nothing is asked until a
         // day after it. Each start made a forced full request (review
         // 2026-12-15, D2-SO). "Check now" still forces.
-        const QFileInfo cache(stateFilePath());
-        const qint64 ageMs = cache.exists() ? cache.lastModified().msecsTo(QDateTime::currentDateTime()) : -1;
+        const qint64 ageMs = cacheAgeMs();
         if (ageMs >= 0 && ageMs < kPeriodicCheckMs) {
             m_periodicTimer.start(int(kPeriodicCheckMs - ageMs));
             return;
@@ -257,26 +263,22 @@ void UpdateChecker::runCheck(bool force)
 
     // Sibling-plasmoid de-dup: cache freshly written by the other variant
     // means we can just reload + emit instead of hitting the network.
-    const QFileInfo cache(stateFilePath());
-    if (cache.exists()) {
-        const qint64 ageMs = cache.lastModified().msecsTo(QDateTime::currentDateTime());
-        if (ageMs >= 0 && ageMs < kFreshenWindowMs) {
-            const bool wasAvailable = m_hasUpdate;
-            const QString prevVersion = m_latestVersion;
-            const QString prevUrl = m_releaseUrl;
-            loadState();
-            if (m_latestVersion != prevVersion) {
-                Q_EMIT latestVersionChanged();
-            }
-            if (m_releaseUrl != prevUrl) {
-                Q_EMIT releaseUrlChanged();
-            }
-            if (m_hasUpdate != wasAvailable) {
-                Q_EMIT hasUpdateChanged();
-            }
-            Q_EMIT checkFinished(true);
-            return;
+    if (const qint64 ageMs = cacheAgeMs(); ageMs >= 0 && ageMs < kFreshenWindowMs) {
+        const bool wasAvailable = m_hasUpdate;
+        const QString prevVersion = m_latestVersion;
+        const QString prevUrl = m_releaseUrl;
+        loadState();
+        if (m_latestVersion != prevVersion) {
+            Q_EMIT latestVersionChanged();
         }
+        if (m_releaseUrl != prevUrl) {
+            Q_EMIT releaseUrlChanged();
+        }
+        if (m_hasUpdate != wasAvailable) {
+            Q_EMIT hasUpdateChanged();
+        }
+        Q_EMIT checkFinished(true);
+        return;
     }
 
     // Rebuild the QNAM each check so TLS session tickets don't act as a

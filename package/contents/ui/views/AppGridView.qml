@@ -413,6 +413,8 @@ GridView {
         function onNewAppsChanged() { gridView._newAppsRevision++ }
     }
 
+    // The highlighted recent's or cell's context menu, as a right click opens
+    // it: the menu key (review 2026-12-13, F26-DS; 2026-12-15, F12-SO).
     function _openCurrentMenu() {
         if (recentIndex >= 0)
             return !!headerItem && (headerItem as RecentAppsHeader).openMenuAt(recentIndex)

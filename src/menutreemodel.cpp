@@ -41,12 +41,11 @@ void MenuTreeModel::setRootPath(const QString &relPath, bool withRootApps)
             floor.clear();
         }
     }
-    withRootApps = withRootApps && !floor.isEmpty();
-    if (floor == m_rootPath && floor == m_path && !m_rootAppsOnly && withRootApps == m_withRootApps) {
+    const RootApps rootApps = withRootApps && !floor.isEmpty() ? RootApps::Also : RootApps::Normal;
+    if (floor == m_rootPath && floor == m_path && rootApps == m_rootApps) {
         return;
     }
-    m_rootAppsOnly = false;
-    m_withRootApps = withRootApps;
+    m_rootApps = rootApps;
     m_rootPath = floor;
     m_path = std::move(floor);
     rebuildRows();
@@ -58,8 +57,7 @@ void MenuTreeModel::showRootApps()
     // A category tab with no menu folder of its own - the root apps' "Other" -
     // rooted the view at "" and showed the whole menu (review 2026-12-14,
     // A1-DS).
-    m_rootAppsOnly = true;
-    m_withRootApps = false;
+    m_rootApps = RootApps::Only;
     m_rootPath.clear();
     m_path.clear();
     rebuildRows();
@@ -158,7 +156,7 @@ void MenuTreeModel::rebuildRows()
     rows.reserve(static_cast<int>(node->folders.size() + node->apps.size()));
 
     for (const MenuTree::Node &folder : node->folders) {
-        if (m_rootAppsOnly) {
+        if (m_rootApps == RootApps::Only) {
             break;
         }
         // previewMembers gathers the whole subtree, so an empty list means the
@@ -190,7 +188,7 @@ void MenuTreeModel::rebuildRows()
     };
     appendApps(node->apps);
     // The menu-root apps joined to this category, at its floor (A2-SO).
-    if (m_withRootApps && m_path == m_rootPath) {
+    if (m_rootApps == RootApps::Also && m_path == m_rootPath) {
         appendApps(m_root.apps);
     }
 
