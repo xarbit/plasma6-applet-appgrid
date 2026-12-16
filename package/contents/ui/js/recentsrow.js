@@ -31,3 +31,19 @@ function shown(state) {
         return false
     return !state.favoritesActive
 }
+
+// Whether the row can show anywhere with these settings - the settings
+// page offers "Show recently used" only then. @p settings:
+//   flat, folders      how the apps show (the category titles: neither)
+//   mostUsed           the sort setting says "Most used"
+//   startWithFavorites the "Start with favorites" setting
+// The sort is the flat grid's: it hides the row there only. The category
+// titles always have the row; the menu folders none, so only the
+// favourites can (review 2026-12-15, F11-SO).
+function possible(settings) {
+    if (settings.startWithFavorites)
+        return true
+    if (settings.folders)
+        return false
+    return !(settings.flat && settings.mostUsed)
+}

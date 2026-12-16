@@ -23,6 +23,7 @@ import org.kde.kquickcontrols as KQuickControls
 import dev.xarbit.appgrid.models
 
 import "../js/constants.js" as Const
+import "../js/recentsrow.js" as RecentsRow
 
 Kirigami.FormLayout {
     id: root
@@ -269,8 +270,17 @@ Kirigami.FormLayout {
     }
     QQC2.CheckBox {
         id: showRecentApps
+        objectName: "showRecentApps"
         text: i18nd("dev.xarbit.appgrid", "Show recently used applications")
-        enabled: sortMode.currentIndex !== AppFilterModel.MostUsed || startTab.favorites
+        // Where the row can show at all (RecentsRow.possible): the sort is
+        // the flat grid's, so it does not grey this out for the category
+        // views (review 2026-12-15, F11-SO).
+        enabled: RecentsRow.possible({
+            flat: categoryView.currentIndex === Const.CategoryView.Flat,
+            folders: categoryView.currentIndex === Const.CategoryView.Folders,
+            mostUsed: sortMode.currentIndex === AppFilterModel.MostUsed,
+            startWithFavorites: startTab.favorites
+        })
         checked: { void root.revision; return root.configuration.showRecentApps }
         onToggled: root.configuration.showRecentApps = checked
     }

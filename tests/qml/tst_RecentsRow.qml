@@ -46,4 +46,24 @@ TestCase {
         verify(!RecentsRow.shown(rowState({ enabled: false })))
         verify(!RecentsRow.shown(rowState({ recentCount: 0 })))
     }
+
+    // Whether the row can show anywhere with these settings: the settings
+    // page offers "Show recently used" only then. Most used hides it in the
+    // flat grid only; the category titles always have it; the menu folders
+    // none - with "Start with favorites" the favourites have it (review
+    // 2026-12-15, F11-SO).
+    function test_possibleWithTheSettings_data() {
+        return [
+            { tag: "flat, A-Z", flat: true, folders: false, mostUsed: false, favorites: false, possible: true },
+            { tag: "flat, Most used", flat: true, folders: false, mostUsed: true, favorites: false, possible: false },
+            { tag: "flat, Most used, start with favorites", flat: true, folders: false, mostUsed: true, favorites: true, possible: true },
+            { tag: "titles, Most used (not theirs)", flat: false, folders: false, mostUsed: true, favorites: false, possible: true },
+            { tag: "folders", flat: false, folders: true, mostUsed: false, favorites: false, possible: false },
+            { tag: "folders, start with favorites", flat: false, folders: true, mostUsed: true, favorites: true, possible: true },
+        ]
+    }
+    function test_possibleWithTheSettings(data) {
+        compare(RecentsRow.possible({ flat: data.flat, folders: data.folders, mostUsed: data.mostUsed,
+                                      startWithFavorites: data.favorites }), data.possible)
+    }
 }

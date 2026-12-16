@@ -167,6 +167,23 @@ TestCase {
         compare(sort.count, 2, "A-Z and Most Used")
     }
 
+    // "Show recently used" is offered where the row can show: the category
+    // titles have it whatever the (flat grid's) sort says. At the defaults
+    // (Most used) it was greyed out there, the row shown, and no way to
+    // turn it off (review 2026-12-15, F11-SO).
+    function test_recentsAreOfferedWhereTheRowShows() {
+        const page = createTemporaryObject(pageComponent, testCase)
+        const recents = findChild(page, "showRecentApps")
+        verify(recents)
+        configStub.sortMode = 1
+        configStub.categoryView = 1
+        verify(recents.enabled, "the titles show the row")
+        configStub.categoryView = 0
+        verify(!recents.enabled, "flat, Most used: the frequent apps are at the top")
+        configStub.sortMode = 0
+        configStub.categoryView = 0
+    }
+
     // A stored shell the system does not list is shown, not "Default"
     // (review 2026-12-14 second round, F16-DS).
     function test_anUnlistedShellIsShown() {
