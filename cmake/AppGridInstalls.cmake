@@ -54,4 +54,4 @@ endif()
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dev.xarbit.appgrid.autostart.desktop.in
                ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop @ONLY)
 install(FILES ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop
-        DESTINATION ${KDE_INSTALL_SYSCONFDIR}/xdg/autostart)
+        DESTINATION ${KDE_INSTALL_AUTOSTARTDIR})

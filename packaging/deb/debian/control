@@ -34,7 +34,8 @@ Architecture: any
 Depends: ${shlibs:Depends},
  ${misc:Depends},
  plasma-workspace (>= 6.8),
- plasma-desktop
+ plasma-desktop,
+ dbus-bin
 Description: modern application launcher for KDE Plasma
  AppGrid is a grid-style application launcher for KDE Plasma 6. It
  offers unified search, favorites, categories, and both a panel and a

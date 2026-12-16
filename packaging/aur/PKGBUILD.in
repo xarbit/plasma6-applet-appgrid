@@ -14,6 +14,7 @@ license=('GPL-2.0-or-later' 'CC0-1.0') # the icons are CC0 (REUSE.toml); both ar
 install='plasma6-applets-appgrid.install'
 depends=(
     'plasma-workspace>=6.8'
+    'dbus'
     'libplasma>=6.8'
     'qt6-base'
     'qt6-declarative'

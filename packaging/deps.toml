@@ -229,6 +229,15 @@ nix = "kdeclarative"
 arch = "kcmutils"
 nix = "kcmutils"
 
+[dbus]
+# Running only: the autostart entry starts the daemon through its D-Bus
+# activation with dbus-send (review 2026-12-15, G9-SO). Arch's dbus holds
+# it; Fedora's dbus-tools, Debian's dbus-bin. Not the universal build, which
+# starts the binary. Nix: not named, as for the other runtime-only tools.
+arch = "dbus"
+rpm-run = "dbus-tools"
+deb-run = "dbus-bin"
+
 [hicolor-icon-theme]
 # AppGrid's icon goes into the hicolor theme, which Arch asks to depend on.
 arch = "hicolor-icon-theme"
