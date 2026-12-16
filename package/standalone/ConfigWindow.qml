@@ -102,9 +102,12 @@ Kirigami.ApplicationWindow {
     // like editableKeys: one list for both sides.
     required property var widgetKeys
     readonly property var _widgetKeys: widgetKeys
+    // A widget opened the settings and has answered with its own: only
+    // then are its fields shown and sent (review 2026-12-15, D2-OP).
     readonly property bool hasTargetWidget: {
         void win.revision
-        return win.appGridController.plasmoidClient.hasTargetWidget()
+        const client = win.appGridController.plasmoidClient
+        return client.hasTargetWidget() && client.widgetSettingsKnown
     }
     // Opened from a Panel widget: its popup ignores the launcher window's
     // screen, vertical position and compact mode, so those are
@@ -141,14 +144,9 @@ Kirigami.ApplicationWindow {
         _fillWidgetBuffer()
     }
     function _applyWidgetToPlasmoid() {
-        if (!win.appGridController.plasmoidClient.hasTargetWidget())
-            return
-        if (!ConfigBuffer.isDirty(widgetBuffer, win._widgetBaseline, _widgetKeys))
-            return
-        var values = ({})
-        for (let i = 0; i < _widgetKeys.length; ++i)
-            values[_widgetKeys[i]] = widgetBuffer[_widgetKeys[i]]
-        win.appGridController.plasmoidClient.setWidgetSettings(values)
+        const values = ConfigBuffer.widgetUpdate(widgetBuffer, win._widgetBaseline, _widgetKeys, win.hasTargetWidget)
+        if (values)
+            win.appGridController.plasmoidClient.setWidgetSettings(values)
     }
 
     // True when the buffer differs from the live config in any editable key.

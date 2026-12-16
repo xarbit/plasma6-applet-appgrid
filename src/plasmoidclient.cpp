@@ -106,6 +106,8 @@ void PlasmoidClient::requestWidgetSettings()
     // the settings window's QML construction (deadlock-prone, can crash). Fetch
     // and notify when the reply lands instead.
     PlasmoidInterface plasmoid(AppGrid::PlasmoidDbus::Service, m_target.path, QDBusConnection::sessionBus());
+    // Not the bus's 25 s: the widget fields stay hidden until the answer.
+    plasmoid.setTimeout(AppGrid::Dbus::CallTimeoutMs);
     auto *watcher = new QDBusPendingCallWatcher(plasmoid.buttonAppearance(), this);
     const quint64 serial = m_target.serial;
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, serial](QDBusPendingCallWatcher *call) {
@@ -120,6 +122,7 @@ void PlasmoidClient::requestWidgetSettings()
         const QDBusPendingReply<QVariantMap> reply = *call;
         if (reply.isValid()) {
             m_target.settings = reply.value();
+            m_target.known = true;
             Q_EMIT widgetSettingsChanged();
         } else if (reply.error().type() == QDBusError::UnknownObject) {
             // The target widget is gone (removed from its panel) while another

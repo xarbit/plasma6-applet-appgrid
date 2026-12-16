@@ -91,3 +91,17 @@ function applyChanged(buffer, live, baseline, keys) {
     }
     return applied
 }
+
+// The widget's button and shortcut keys the user changed, as the map the
+// plasmoid takes (WidgetSettings: a partial map leaves the rest), or null
+// when there is nothing to send: nothing changed, or the widget's settings
+// have not come in (@p known false) - the buffer then holds defaults, or
+// another widget's values, and sending all of them cleared a panel
+// button's icon and shortcut, or gave one widget another's shortcut
+// (review 2026-12-15, D2-OP). The same rule as applyChanged.
+function widgetUpdate(buffer, baseline, keys, known) {
+    if (!known)
+        return null
+    var values = {}
+    return applyChanged(buffer, values, baseline, keys).length > 0 ? values : null
+}

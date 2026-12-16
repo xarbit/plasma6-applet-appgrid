@@ -121,4 +121,19 @@ TestCase {
         live.hiddenApps.push("mutated-in-place")
         compare(_json(snap.hiddenApps), _json(["a"]), "snapshot unaffected by in-place mutation")
     }
+
+    // The widget's button and shortcut go to the plasmoid as a map: only the
+    // keys the user changed, and nothing while the widget's own settings
+    // have not come in - the buffer then holds defaults, or another
+    // widget's values, and sending them cleared a panel button's icon and
+    // shortcut, or gave one widget another's shortcut (review 2026-12-15,
+    // D2-OP).
+    function test_aWidgetUpdateCarriesOnlyTheChangedKeys() {
+        const keys = ["icon", "menuLabel", "globalShortcut"]
+        const baseline = { icon: "start-here-kde", menuLabel: "", globalShortcut: "Alt+F1" }
+        const buffer = { icon: "start-here-kde", menuLabel: "Apps", globalShortcut: "Alt+F1" }
+        compare(ConfigBuffer.widgetUpdate(buffer, baseline, keys, true), { menuLabel: "Apps" })
+        compare(ConfigBuffer.widgetUpdate(buffer, buffer, keys, true), null, "nothing changed")
+        compare(ConfigBuffer.widgetUpdate(buffer, baseline, keys, false), null, "the widget's settings are not known")
+    }
 }

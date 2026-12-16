@@ -33,6 +33,10 @@ class PlasmoidClient : public QObject
     /** The target widget's Plasma::Types::FormFactor (0, Planar, until its
      *  settings arrived): the label field is off on a vertical panel. */
     Q_PROPERTY(int targetWidgetFormFactor READ targetWidgetFormFactor NOTIFY widgetSettingsChanged)
+    /** The target widget has answered with its settings. Until then there
+     *  is nothing to show or send: the settings window holds defaults, or
+     *  the last widget's values (review 2026-12-15, D2-OP). */
+    Q_PROPERTY(bool widgetSettingsKnown READ widgetSettingsKnown NOTIFY widgetSettingsChanged)
     /** The applet id of the widget the settings were opened from; empty for
      *  none (the launcher's own settings action, a terminal). */
     Q_PROPERTY(QString targetWidgetId READ targetWidgetId NOTIFY targetWidgetChanged)
@@ -62,6 +66,10 @@ public:
     /** The target widget's settings as last fetched: its button (icon,
      *  customButtonImage, useCustomButtonImage, menuLabel), globalShortcut
      *  and variant. */
+    [[nodiscard]] bool widgetSettingsKnown() const
+    {
+        return m_target.known;
+    }
     [[nodiscard]] Q_INVOKABLE QVariantMap widgetSettings() const;
     /** Fetch the widget settings; widgetSettingsChanged() follows. */
     Q_INVOKABLE void requestWidgetSettings();
@@ -102,6 +110,7 @@ private:
         QString path; // its object path; empty for none
         QVariantMap settings; // as last fetched
         quint64 serial = 0; // a reply asked for an older target is dropped
+        bool known = false; // settings has this widget's answer
     };
     Target m_target;
 };

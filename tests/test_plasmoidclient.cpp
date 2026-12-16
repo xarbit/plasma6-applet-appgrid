@@ -68,9 +68,13 @@ private Q_SLOTS:
         client.setTargetWidget(QStringLiteral("41"));
         QCOMPARE(client.targetWidgetId(), QStringLiteral("41"));
         QVERIFY(!client.targetWidgetIsPanel()); // not known before the reply
+        // Nothing to edit or send until the widget has answered (review
+        // 2026-12-15, D2-OP).
+        QVERIFY(!client.widgetSettingsKnown());
         settings.clear();
         client.requestWidgetSettings();
         QTRY_COMPARE(settings.count(), 1);
+        QVERIFY(client.widgetSettingsKnown());
         QVERIFY(client.targetWidgetIsPanel());
         // Its form factor comes along: the label field knows a vertical panel
         // (review 2026-12-14, F18-DS).
@@ -78,6 +82,7 @@ private Q_SLOTS:
 
         client.setTargetWidget(QStringLiteral("42"));
         QVERIFY(!client.targetWidgetIsPanel()); // the last widget's variant is gone
+        QVERIFY(!client.widgetSettingsKnown()); // and what it said
         settings.clear();
         client.requestWidgetSettings();
         QTRY_COMPARE(settings.count(), 1);
