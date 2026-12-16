@@ -275,6 +275,11 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(self.install.describe_transition("1.9.8", "1.9.8"), "1.9.8 -> 1.9.8 (reinstall)")
         self.assertEqual(self.install.describe_transition("2.0.0", "1.9.8"), "2.0.0 -> 1.9.8 (downgrade)")
         self.assertEqual(self.install.describe_transition("1.9.10", "1.9.9"), "1.9.10 -> 1.9.9 (downgrade)")
+        # A release candidate comes before its release (review 2026-12-15,
+        # G8-SO): rc -> final is an upgrade, final -> rc a downgrade.
+        self.assertEqual(self.install.describe_transition("2.0.0-rc.7", "2.0.0"), "2.0.0-rc.7 -> 2.0.0")
+        self.assertEqual(self.install.describe_transition("2.0.0", "2.0.0-rc.7"), "2.0.0 -> 2.0.0-rc.7 (downgrade)")
+        self.assertEqual(self.install.describe_transition("2.0.0-rc.2", "2.0.0-rc.10"), "2.0.0-rc.2 -> 2.0.0-rc.10")
 
 
 if __name__ == "__main__":
