@@ -27,16 +27,19 @@ QtObject {
     property var overlay: null
 
     // The app cells there are (AppIconDelegate): displayIcon, appIcon.
-    // Assigned whole: a var property hands out a copy of its array, so a
-    // push() changed nothing.
+    // Changed in place: nothing binds to the list, it is read when a
+    // Shuffle starts (review 2026-12-15, E4-SO: a copy per cell made
+    // building a grid quadratic).
     property var _cells: []
 
     function register(cell) {
         if (_cells.indexOf(cell) < 0)
-            _cells = _cells.concat([cell])
+            _cells.push(cell)
     }
     function unregister(cell) {
-        _cells = _cells.filter(c => c !== cell)
+        const at = _cells.indexOf(cell)
+        if (at >= 0)
+            _cells.splice(at, 1)
     }
 
     // The icon @p cell shows now.

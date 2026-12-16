@@ -73,6 +73,16 @@ TestCase {
         compare(look.shuffle.candidatesFor(kate), [], "a hidden cell is not shown")
     }
 
+    // A cell that goes is no partner any more; one register is one entry
+    // (review 2026-12-15, E4-SO: the list changes in place).
+    function test_aGoneCellIsNoCandidate() {
+        look.shuffle.register(gimp)
+        look.shuffle.unregister(gimp)
+        compare(look.shuffle.candidatesFor(kate), [])
+        look.shuffle.register(gimp)
+        compare(look.shuffle.candidatesFor(kate), [gimp])
+    }
+
     function test_swapsAtOnceWithoutAnOverlay() {
         look.shuffle.shuffle(kate)
         compare(kate.displayIcon, "gimp")
