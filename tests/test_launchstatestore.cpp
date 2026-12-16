@@ -45,6 +45,7 @@ private Q_SLOTS:
     void aPruneInOneLauncherReachesTheOther();
     void saveKeepsTheOtherProcesssChange();
     void launchesInTwoProcessesBothCount();
+    void aFolderSaveKeepsTheOtherLaunchersFolder();
     void stateGoesToTheStateFile();
     void migrateMovesStateOutOfTheConfig();
     void migrateConvertsJsonFolders();
@@ -487,6 +488,49 @@ void TestLaunchStateStore::saveKeepsTheOtherProcesssChange()
     const KConfigGroup general = file.group(QStringLiteral("General"));
     QCOMPARE(general.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("hidden.desktop")});
     QCOMPARE(general.readEntry("recentApps", QStringList()), QStringList{QStringLiteral("launched.desktop")});
+}
+
+// A folder save deletes the folders this launcher removed, not every group it
+// does not know: a folder made in the other launcher, merged in by a sync
+// before this one reloaded, went with this one's next edit (review
+// 2026-12-15, Z7-SO).
+void TestLaunchStateStore::aFolderSaveKeepsTheOtherLaunchersFolder()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("appgridrc"));
+    auto panelConfig = KSharedConfig::openConfig(path, KConfig::SimpleConfig);
+    auto daemonConfig = KSharedConfig::openConfig(path, KConfig::NoGlobals);
+    using FavoritesFolderLogic::Folder;
+    const auto folder = [](const QString &id) {
+        return Folder{id, id, {QStringLiteral("%1.desktop").arg(id)}, false};
+    };
+    {
+        LaunchStateStore panel(panelConfig);
+        {
+            LaunchStateStore daemon(daemonConfig);
+            daemon.setFavoriteArrangement({{folder(QStringLiteral("b"))}, {QStringLiteral("folder:b")}});
+        } // the daemon saves its folder
+        // The panel's copy holds the daemon's folder (a sync merged it), its
+        // arrangement not yet reloaded: then the panel's own edit.
+        panelConfig->reparseConfiguration();
+        panel.setFavoriteArrangement({{folder(QStringLiteral("a"))}, {QStringLiteral("folder:a")}});
+    }
+    panelConfig.reset();
+    daemonConfig.reset();
+    const auto stored = [&path] {
+        const KConfig file(path, KConfig::SimpleConfig);
+        QStringList ids = file.group(QStringLiteral("FavoriteFolders")).groupList();
+        ids.sort();
+        return ids;
+    };
+    QCOMPARE(stored(), (QStringList{QStringLiteral("a"), QStringLiteral("b")}));
+    // A folder this launcher removes still goes.
+    {
+        LaunchStateStore panel(KSharedConfig::openConfig(path, KConfig::SimpleConfig));
+        panel.setFavoriteArrangement({{folder(QStringLiteral("b"))}, {QStringLiteral("folder:b")}});
+    }
+    QCOMPARE(stored(), QStringList{QStringLiteral("b")});
 }
 
 void TestLaunchStateStore::stateGoesToTheStateFile()

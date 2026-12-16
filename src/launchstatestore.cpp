@@ -62,7 +62,12 @@ QList<Folder> readFolders(const KConfigGroup &defs, bool global)
     return folders;
 }
 
-void writeFolders(KConfigGroup defs, const QList<Folder> &folders, KConfigBase::WriteConfigFlags flags)
+// Writes @p folders into @p defs and deletes the ones of @p before - what
+// this launcher last loaded or saved there - that are gone. Not every group
+// it does not hold: a folder the other launcher made, merged in by a sync
+// before this one reloaded, went with this one's next edit (review
+// 2026-12-15, Z7-SO).
+void writeFolders(KConfigGroup defs, const QList<Folder> &folders, const QList<Folder> &before, KConfigBase::WriteConfigFlags flags)
 {
     QSet<QString> ids;
     for (const Folder &f : folders) {
@@ -71,12 +76,23 @@ void writeFolders(KConfigGroup defs, const QList<Folder> &folders, KConfigBase::
         g.writeEntry(kNameKey, f.name, flags);
         g.writeEntry(kMembersKey, f.members, flags);
     }
-    const QStringList stored = defs.groupList();
-    for (const QString &id : stored) {
-        if (!ids.contains(id)) {
-            defs.group(id).deleteGroup(flags);
+    for (const Folder &f : before) {
+        if (!ids.contains(f.id)) {
+            defs.group(f.id).deleteGroup(flags);
         }
     }
+}
+
+// The folders of @p folders that are @p global (or not).
+QList<Folder> foldersWhere(const QList<Folder> &folders, bool global)
+{
+    QList<Folder> out;
+    for (const Folder &f : folders) {
+        if (f.global == global) {
+            out.append(f);
+        }
+    }
+    return out;
 }
 
 // The folders in one canonical order, the order they load in, so a load of
@@ -277,7 +293,7 @@ void LaunchStateStore::migrate()
         }
         if (defs.groupList().isEmpty()) {
             const QStringList json = parent.readEntry(kLegacyFoldersKey, QStringList());
-            writeFolders(defs, FavoritesFolderLogic::foldersFromVariant(FavoritesFolderLogic::foldersFromJsonList(json)), kWriteFlags);
+            writeFolders(defs, FavoritesFolderLogic::foldersFromVariant(FavoritesFolderLogic::foldersFromJsonList(json)), {}, kWriteFlags);
         }
         parent.deleteEntry(kLegacyFoldersKey, kWriteFlags);
         changed = true;
@@ -359,21 +375,18 @@ void LaunchStateStore::loadFolders()
 
 void LaunchStateStore::saveFolders()
 {
+    const QList<Folder> &now = m_arrangement.folders;
+    const QList<Folder> &before = m_savedArrangement.folders;
     if (m_activity.isEmpty()) {
-        writeFolders(m_config->group(kFolderDefsGroup), m_arrangement.folders, kWriteFlags);
+        writeFolders(m_config->group(kFolderDefsGroup), now, before, kWriteFlags);
         m_config->group(kGroup).writeEntry(kLayoutKey, m_arrangement.tokens, kWriteFlags);
         return;
     }
     // Split by the global flag: global folders at the top level, the
     // activity's own ones and its order under [Folders][<activity>].
-    QList<Folder> globalDefs;
-    QList<Folder> localDefs;
-    for (const Folder &f : std::as_const(m_arrangement.folders)) {
-        (f.global ? globalDefs : localDefs).append(f);
-    }
-    writeFolders(m_config->group(kFolderDefsGroup), globalDefs, kWriteFlags);
+    writeFolders(m_config->group(kFolderDefsGroup), foldersWhere(now, true), foldersWhere(before, true), kWriteFlags);
     KConfigGroup local = m_config->group(kFoldersGroup).group(m_activity);
-    writeFolders(local.group(kFolderDefsGroup), localDefs, kWriteFlags);
+    writeFolders(local.group(kFolderDefsGroup), foldersWhere(now, false), foldersWhere(before, false), kWriteFlags);
     local.writeEntry(kLayoutKey, m_arrangement.tokens, kWriteFlags);
 }
 
