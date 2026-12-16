@@ -14,6 +14,7 @@
 #include <KSycoca>
 #include <QDir>
 #include <QFile>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -70,6 +71,10 @@ private Q_SLOTS:
         QVERIFY(QDir().mkpath(applications));
         const QString id = QStringLiteral("appgrid-test-launch.desktop");
         QFile file(applications + QLatin1Char('/') + id);
+        // Gone however the test ends: the test-mode menu is shared.
+        const auto removeIt = qScopeGuard([&file] {
+            QFile::remove(file.fileName());
+        });
         QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
         file.write(
             "[Desktop Entry]\nType=Application\nName=Launch\nExec=true\nActions=newWindow;\n\n"
@@ -95,7 +100,6 @@ private Q_SLOTS:
         notes.close();
         QVERIFY(service.launch(document));
         QVERIFY(!service.launch(QStringLiteral("appgrid-test-nonexistent.desktop")));
-        QFile::remove(file.fileName());
 
         const QString action = id + QStringLiteral("?action=newWindow");
         QCOMPARE(events,
