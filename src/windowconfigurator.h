@@ -8,6 +8,8 @@
 #include <QObject>
 #include <QString>
 
+class PlasmoidClient;
+
 class OutputOrderWatcher;
 class QScreen;
 class QWindow;
@@ -59,12 +61,16 @@ public:
     // cppcheck-suppress functionStatic
     Q_INVOKABLE void positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, int screenChoice);
 
-    /** The plasmoid that opened this launcher session (empty: none, e.g. a
-     *  shortcut): "open on the panel's screen" asks it for its screen. */
-    void setOriginPlasmoid(const QString &plasmoidId)
+    /** Who owns this launcher session: its target widget - the plasmoid
+     *  that opened it, empty for none (a shortcut) - is the one "open on the
+     *  panel's screen" asks for its screen. One owner, validated once, for
+     *  the placement and the settings (review 2026-12-15, D3-SO = D5-OP). */
+    void setOwner(const PlasmoidClient *owner)
     {
-        m_originPlasmoidId = plasmoidId;
+        m_owner = owner;
     }
+    /** The owner's widget id; empty without one. */
+    [[nodiscard]] QString originPlasmoidId() const;
 
 private:
     // The only stateful step: the layer scope decides KWin's WindowType.
@@ -74,7 +80,7 @@ private:
     [[nodiscard]] QScreen *primaryScreen() const;
 
     const QString m_layerScope;
-    QString m_originPlasmoidId;
+    const PlasmoidClient *m_owner = nullptr;
     // Plasma's output order (Wayland); Qt's primaryScreen() does not follow
     // the one set in the display settings.
     OutputOrderWatcher *const m_outputOrder;

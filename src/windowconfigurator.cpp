@@ -6,6 +6,7 @@
 #include "windowconfigurator.h"
 
 #include "appgridconstants.h"
+#include "plasmoidclient.h"
 #include "plasmoidinterface.h"
 
 #include <LayerShellQt/window.h>
@@ -95,6 +96,11 @@ QScreen *panelScreen(const QString &originPlasmoidId)
 }
 }
 
+QString WindowConfigurator::originPlasmoidId() const
+{
+    return m_owner ? m_owner->targetWidgetId() : QString();
+}
+
 WindowConfigurator::WindowConfigurator(const QString &layerScope, QObject *parent)
     : QObject(parent)
     , m_layerScope(layerScope)
@@ -164,7 +170,7 @@ void WindowConfigurator::positionPanelWindow(QWindow *window, int panelFullHeigh
     if (screenChoice == ActiveScreen) {
         target = activeScreen();
     } else if (screenChoice == PanelScreen) {
-        target = panelScreen(m_originPlasmoidId);
+        target = panelScreen(originPlasmoidId());
     }
     if (!target) {
         target = primaryScreen();

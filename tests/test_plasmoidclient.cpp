@@ -11,6 +11,7 @@
 #include "appgridfiles.h"
 #include "plasmoidclient.h"
 #include "widgetsettings.h"
+#include "windowconfigurator.h"
 
 #include <QDBusConnection>
 #include <QRegularExpression>
@@ -178,6 +179,20 @@ private Q_SLOTS:
         client.setTargetWidget(QString());
         QCOMPARE(changed.count(), 2);
         QVERIFY(!client.hasTargetWidget());
+    }
+
+    // The window's placement asks the same owner the settings edit: one id,
+    // validated once. The placement kept its own copy, never validated
+    // (review 2026-12-15, D3-SO = D5-OP).
+    void thePlacementAsksTheOneOwner()
+    {
+        PlasmoidClient client;
+        WindowConfigurator placement(QStringLiteral("appgrid-test"));
+        placement.setOwner(&client);
+        client.setTargetWidget(QStringLiteral("42"));
+        QCOMPARE(placement.originPlasmoidId(), QStringLiteral("42"));
+        client.setTargetWidget(QStringLiteral("../42"));
+        QVERIFY(placement.originPlasmoidId().isEmpty());
     }
 
     // An id that is not an applet's number targets nothing (D14-DS).
