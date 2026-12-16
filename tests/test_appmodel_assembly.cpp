@@ -37,6 +37,7 @@ class TestAppModelAssembly : public QObject
     Q_OBJECT
 private Q_SLOTS:
     void sortsCaseInsensitiveByName();
+    void sortsNumbersByValueAndTiesByTheMenu();
     void firstOccurrenceWinsFields();
     void simpleModeDropsDuplicateWithoutMerging();
     void systemModeMergesCategoriesOfDuplicates();
@@ -171,6 +172,25 @@ void TestAppModelAssembly::orderLikeFollowsTheModelOrder()
     QStringList categories{QStringLiteral("Alpha"), QStringLiteral("Extra"), QStringLiteral("Zeta"), QStringLiteral("Office")};
     AppModelAssembly::orderLike(categories, {QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha")});
     QCOMPARE(categories, (QStringList{QStringLiteral("Zeta"), QStringLiteral("Office"), QStringLiteral("Alpha"), QStringLiteral("Extra")}));
+}
+
+// Names sort the way Kicker and Dolphin sort them: "Qt Designer 9" before
+// "Qt Designer 10". Two apps of one name (two web apps "Gmail") keep the
+// menu's order instead of whatever the sort left (review 2026-12-15,
+// A11-SO).
+void TestAppModelAssembly::sortsNumbersByValueAndTiesByTheMenu()
+{
+    QVector<AppEntry> walk;
+    walk << occ(QStringLiteral("Qt Designer 10"), QStringLiteral("d10")) << occ(QStringLiteral("Qt Designer 9"), QStringLiteral("d9"));
+    for (int i = 0; i < 20; ++i) {
+        walk << occ(QStringLiteral("Gmail"), QStringLiteral("gmail-%1").arg(i));
+    }
+    const auto apps = AppModelAssembly::assemble(walk, false).apps;
+    QCOMPARE(apps.at(20).storageId, QStringLiteral("d9"));
+    QCOMPARE(apps.at(21).storageId, QStringLiteral("d10"));
+    for (int i = 0; i < 20; ++i) {
+        QCOMPARE(apps.at(i).storageId, QStringLiteral("gmail-%1").arg(i));
+    }
 }
 
 QTEST_GUILESS_MAIN(TestAppModelAssembly)
