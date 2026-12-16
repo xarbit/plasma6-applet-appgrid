@@ -70,6 +70,27 @@ private Q_SLOTS:
         QCOMPARE(ids, QStringList({QStringLiteral("firefox.desktop"), QStringLiteral("org.kde.kate.desktop")}));
     }
 
+    // The default is the first *installed* app of a type's list, in the most
+    // important file that names one, else the next file (the mime-apps
+    // spec): an uninstalled first entry made it, though KDE and xdg-open
+    // open the next (review 2026-12-15, A5-SO).
+    void mimeAppsDefaults_skipsWhatIsNotInstalled()
+    {
+        QTemporaryDir userDir;
+        QTemporaryDir systemDir;
+        const QString user = writeFile(userDir,
+                                       QStringLiteral("[Default Applications]\n"
+                                                      "text/html=gone.desktop;firefox.desktop\n"
+                                                      "text/plain=gone.desktop\n"));
+        const QString system = writeFile(systemDir, QStringLiteral("[Default Applications]\ntext/plain=org.kde.kate.desktop\n"));
+        const auto installed = [](const QString &id) {
+            return id != QLatin1String("gone.desktop");
+        };
+        QStringList ids = mimeAppsDefaults({user, system}, installed);
+        ids.sort();
+        QCOMPARE(ids, QStringList({QStringLiteral("firefox.desktop"), QStringLiteral("org.kde.kate.desktop")}));
+    }
+
     void mimeAppsDefaults_emptyWithoutDefaultGroup()
     {
         QTemporaryDir dir;

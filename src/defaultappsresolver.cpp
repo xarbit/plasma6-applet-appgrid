@@ -122,7 +122,7 @@ DefaultAppsResolver::Result DefaultAppsResolver::resolve()
 
 namespace DefaultAppsResolver
 {
-QStringList mimeAppsDefaults(const QStringList &paths)
+QStringList mimeAppsDefaults(const QStringList &paths, const std::function<bool(const QString &)> &installed)
 {
     QSet<QString> types;
     QSet<QString> result;
@@ -132,13 +132,17 @@ QStringList mimeAppsDefaults(const QStringList &paths)
             if (types.contains(it.key())) {
                 continue; // a more important file already chose for this type
             }
-            types.insert(it.key());
-            // A value may list several .desktop entries separated by ';'; the
-            // first is the default.
+            // A value may list several .desktop entries separated by ';': the
+            // first installed one is the default; none, and a later file is
+            // asked.
             const auto ids = it.value().split(QLatin1Char(';'), Qt::SkipEmptyParts);
-            const QString first = ids.isEmpty() ? QString() : ids.constFirst().trimmed();
-            if (!first.isEmpty()) {
-                result.insert(first);
+            for (const QString &raw : ids) {
+                const QString id = raw.trimmed();
+                if (!id.isEmpty() && (!installed || installed(id))) {
+                    result.insert(id);
+                    types.insert(it.key());
+                    break;
+                }
             }
         }
     }
@@ -174,7 +178,9 @@ QStringList loadMimeAppsDefaults()
     const QStringList paths = mimeAppsListPaths(QStandardPaths::standardLocations(QStandardPaths::GenericConfigLocation),
                                                 QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation),
                                                 qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(QLatin1Char(':'), Qt::SkipEmptyParts));
-    return mimeAppsDefaults(paths);
+    return mimeAppsDefaults(paths, [](const QString &id) {
+        return bool(KService::serviceByStorageId(id));
+    });
 }
 
 QStringList kdeTerminalDefaults(const KConfigGroup &general)

@@ -8,6 +8,8 @@
 #include <QSet>
 #include <QStringList>
 
+#include <functional>
+
 class KConfig;
 class KConfigGroup;
 #include <QString>
@@ -47,10 +49,12 @@ struct Result {
 
 /** The default app of each MIME type named in the [Default Applications]
  *  groups of the mimeapps.list files @p paths, most important first. As in
- *  the XDG mime-apps spec it is a first match per type: a type set in an
- *  earlier file is not looked up in later ones, and a type's default is the
- *  first entry of its list. Missing files read as empty; order unspecified. */
-[[nodiscard]] QStringList mimeAppsDefaults(const QStringList &paths);
+ *  the XDG mime-apps spec: a type's default is the first entry of its list
+ *  that is @p installed, in the most important file that names one - an
+ *  uninstalled one is passed over, then the next file is asked (review
+ *  2026-12-15, A5-SO). Without @p installed every entry counts. Missing
+ *  files read as empty; order unspecified. */
+[[nodiscard]] QStringList mimeAppsDefaults(const QStringList &paths, const std::function<bool(const QString &)> &installed = {});
 
 /** The mimeapps.list files of the XDG mime-apps spec, most important
  *  first: in each of @p configDirs, then in "applications" under each of
