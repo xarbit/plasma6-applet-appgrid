@@ -101,4 +101,19 @@ TestCase {
         compare(fieldStub.text, "/usr/bin")
         b.destroy()
     }
+
+    // Backspace deletes there too, before the caret, as in the field: it
+    // took the last character wherever the caret was (review 2026-12-15,
+    // E3-SO).
+    function test_backspaceDeletesAtTheCaret() {
+        fieldStub.text = "/usr/bin"
+        fieldStub.cursorPosition = 4
+        var b = make({ searchField: fieldStub })
+        var list = findChild(b, "fileList")
+        list.forceActiveFocus()
+        keyClick(Qt.Key_Backspace)
+        compare(fieldStub.text, "/us/bin")
+        compare(fieldStub.cursorPosition, 3)
+        b.destroy()
+    }
 }

@@ -77,8 +77,15 @@ PlasmaComponents.ScrollView {
         Keys.onEnterPressed: activateCurrent()
         Keys.onPressed: function(event) {
             if (event.key === Qt.Key_Backspace && fileBrowser.searchField) {
-                fileBrowser.searchField.forceActiveFocus()
-                fileBrowser.searchField.text = fileBrowser.searchField.text.slice(0, -1)
+                // As in the field: the selection, or the character before
+                // the caret - not the last one wherever the caret was
+                // (review 2026-12-15, E3-SO).
+                const field = fileBrowser.searchField
+                field.forceActiveFocus()
+                if (field.selectedText.length > 0)
+                    field.remove(field.selectionStart, field.selectionEnd)
+                else if (field.cursorPosition > 0)
+                    field.remove(field.cursorPosition - 1, field.cursorPosition)
                 event.accepted = true
             } else if (GridNav.typedText(event.text, event.modifiers).length > 0 && fileBrowser.searchField) {
                 fileBrowser.searchField.forceActiveFocus()
