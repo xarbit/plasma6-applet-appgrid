@@ -754,6 +754,7 @@ Kirigami.ShadowedRectangle {
                         panel._gridRevealed = false
                 }
                 onTabPressed: navigateToResults(resultNavNext, true)
+                navigatesResults: panel.showSearchResults && searchResultsList.count > 0
                 onPageUp: if (panel.showSearchResults) searchResultsList.pageUp()
                 onPageDown: if (panel.showSearchResults) searchResultsList.pageDown()
                 onHome: if (panel.showSearchResults) searchResultsList.goHome()

@@ -53,6 +53,9 @@ RowLayout {
     signal moveDown()
     signal moveUp()
     signal tabPressed()
+    // There are results Page Up/Down, Home and End walk (the owner knows):
+    // without, the keys are the text's.
+    property bool navigatesResults: false
     signal pageUp()
     signal pageDown()
     signal home()
@@ -122,11 +125,16 @@ RowLayout {
             textFormat: Text.PlainText
         }
         Keys.onPressed: function(event) {
+            // Page Up/Down, Home and End walk the results - only when there
+            // are some and no modifier is held. Otherwise they are the
+            // text's: Home and End move the cursor, Shift selects. Taken
+            // always, the cursor never moved (review 2026-12-15, F21-SO).
+            const walk = searchBar.navigatesResults && event.modifiers === Qt.NoModifier
             switch (event.key) {
-            case Qt.Key_PageUp:   searchBar.pageUp();   event.accepted = true; return
-            case Qt.Key_PageDown: searchBar.pageDown(); event.accepted = true; return
-            case Qt.Key_Home:     searchBar.home();     event.accepted = true; return
-            case Qt.Key_End:      searchBar.end();      event.accepted = true; return
+            case Qt.Key_PageUp:   if (walk) { searchBar.pageUp();   event.accepted = true } return
+            case Qt.Key_PageDown: if (walk) { searchBar.pageDown(); event.accepted = true } return
+            case Qt.Key_Home:     if (walk) { searchBar.home();     event.accepted = true } return
+            case Qt.Key_End:      if (walk) { searchBar.end();      event.accepted = true } return
             // Right arrow accepts the ghost completion when the cursor is at the
             // end; otherwise it falls through to normal cursor movement.
             case Qt.Key_Right:

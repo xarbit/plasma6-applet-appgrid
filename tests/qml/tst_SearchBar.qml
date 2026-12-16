@@ -29,4 +29,35 @@ TestCase {
         bar.field.text = "kate"
         verify(bar.field.rightPadding > empty + 10, bar.field.rightPadding + " vs " + empty)
     }
+
+    // Home and End move the cursor in the text, Shift with them selects -
+    // unless there are results to walk, unmodified (review 2026-12-15,
+    // F21-SO).
+    SignalSpy { id: homeSpy; signalName: "home" }
+    SignalSpy { id: endSpy; signalName: "end" }
+    function test_homeAndEndAreTheTextsWithoutResults() {
+        const bar = createTemporaryObject(barComponent, testCase.parent, { width: 300 })
+        homeSpy.target = bar
+        endSpy.target = bar
+        homeSpy.clear()
+        endSpy.clear()
+        bar.field.forceActiveFocus()
+        bar.field.text = "nothing found"
+        bar.field.cursorPosition = 4
+        keyClick(Qt.Key_Home)
+        compare(bar.field.cursorPosition, 0, "Home moves the cursor")
+        keyClick(Qt.Key_End)
+        compare(bar.field.cursorPosition, bar.field.text.length, "End moves the cursor")
+        keyClick(Qt.Key_Home, Qt.ShiftModifier)
+        compare(bar.field.selectedText, "nothing found", "Shift+Home selects")
+        compare(homeSpy.count + endSpy.count, 0, "nothing for the results")
+
+        bar.navigatesResults = true
+        bar.field.cursorPosition = 4
+        keyClick(Qt.Key_End)
+        compare(endSpy.count, 1, "with results: End goes to the last")
+        compare(bar.field.cursorPosition, 4, "and leaves the cursor")
+        keyClick(Qt.Key_Home, Qt.ShiftModifier)
+        compare(homeSpy.count, 0, "Shift+Home still selects text")
+    }
 }
