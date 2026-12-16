@@ -30,10 +30,21 @@ TestCase {
 
     SignalSpy { id: leaveSpy; signalName: "leaveRequested" }
 
-    function make() {
+    // Right to left, as GridPanel mirrors its children.
+    Component {
+        id: mirroredParent
+        Item {
+            width: 400
+            height: 100
+            LayoutMirroring.enabled: true
+            LayoutMirroring.childrenInherit: true
+        }
+    }
+
+    function make(parentItem) {
         const c = Qt.createComponent("../../package/contents/ui/widgets/HeaderActionStrip.qml")
         verify(c.status === Component.Ready, c.errorString())
-        const s = createTemporaryObject(c, testCase.parent, {
+        const s = createTemporaryObject(c, parentItem || testCase.parent, {
             showActionLabels: false, headerActions: ["lock:bar", "settings:bar"],
             updateChecker: null, sessionActions: session
         })
@@ -65,6 +76,20 @@ TestCase {
         verify(s.focusFirst())
         keyClick(Qt.Key_Escape)
         compare(leaveSpy.count, 2)
+    }
+
+    // Right to left the buttons run from the right: Left goes to the next
+    // one, Right back; Tab keeps the focus order. The arrows went by screen
+    // order the other way round (review 2026-12-15, F22-SO).
+    function test_theArrowsFollowTheReadingDirection() {
+        const s = make(createTemporaryObject(mirroredParent, testCase.parent))
+        verify(s.focusFirst())
+        keyClick(Qt.Key_Left)
+        compare(focused(s), 1, "left is forward right to left")
+        keyClick(Qt.Key_Right)
+        compare(focused(s), 0)
+        keyClick(Qt.Key_Tab)
+        compare(focused(s), 1, "Tab stays forward")
     }
 
     // The panel's Escape asks whether a header button has the focus, to go

@@ -156,10 +156,15 @@ RowLayout {
         return out
     }
     function _keyNav(event, button) {
+        // The arrows go by screen: right to left the buttons run from the
+        // right, so Left is forward there (review 2026-12-15, F22-SO). Tab
+        // is the focus order either way.
+        const ahead = LayoutMirroring.enabled ? Qt.Key_Left : Qt.Key_Right
+        const back = LayoutMirroring.enabled ? Qt.Key_Right : Qt.Key_Left
         let step = 0
-        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Right)
+        if (event.key === Qt.Key_Tab || event.key === ahead)
             step = 1
-        else if (event.key === Qt.Key_Backtab || event.key === Qt.Key_Left)
+        else if (event.key === Qt.Key_Backtab || event.key === back)
             step = -1
         else if (event.key === Qt.Key_Escape) {
             event.accepted = true
