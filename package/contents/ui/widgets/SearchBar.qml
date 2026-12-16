@@ -10,6 +10,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
+import "../js/gridnav.js" as GridNav
 import "../js/themecolors.js" as ThemeColors
 import "../js/richtext.js" as RichText
 
@@ -173,8 +174,7 @@ RowLayout {
                 if (num >= 1 && num <= 9) {
                     searchBar.altNumberPressed(num)
                     event.accepted = true
-                } else if (event.key > 0x40 && event.key < 0x01000000
-                           && String.fromCharCode(event.key) !== String.fromCharCode(event.key).toLowerCase()) {
+                } else if (GridNav.isLetterKey(event.key)) {
                     // A letter key of any cased script (Z8-GLM) - by its code,
                     // as the text can be empty with Alt held; the bar decides
                     // whether it is a mnemonic.

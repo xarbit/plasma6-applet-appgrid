@@ -148,3 +148,15 @@ function typeIntoField(event, field) {
     field.insert(field.cursorPosition, typed)
     return true
 }
+
+// Whether Qt key code @p key is a letter key a mnemonic can be (Alt+letter):
+// a capital of any cased script, below Qt's special keys (0x01000000 + n),
+// which, cut to 16 bits, read as capitals - Super as "S", the menu key as
+// "U" (review 2026-12-15, E2-SO). The one rule, for the category bar and
+// the search field.
+function isLetterKey(key) {
+    if (key <= 0x40 || key > 0xFFFF)
+        return false
+    const ch = String.fromCharCode(key)
+    return ch !== ch.toLowerCase()
+}

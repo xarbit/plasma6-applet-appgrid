@@ -10,6 +10,7 @@
 
 import QtQuick
 
+import "../js/gridnav.js" as GridNav
 import "../js/richtext.js" as RichText
 
 QtObject {
@@ -88,13 +89,13 @@ QtObject {
     // Resolves a letter key's code (Qt's code is the upper-case letter's
     // code point, Qt.Key_A or U+0421 alike) to the assigned name, or "".
     function nameForKey(key) {
-        var letter = String.fromCharCode(key).toUpperCase()
-        return map[letter] || ""
+        if (!GridNav.isLetterKey(key))
+            return ""
+        return map[String.fromCharCode(key).toUpperCase()] || ""
     }
 
     // Whether @p key is a letter key a mnemonic can be (any cased script).
     function isLetterKey(key) {
-        const ch = String.fromCharCode(key)
-        return key > 0x40 && ch.length === 1 && ch !== ch.toLowerCase()
+        return GridNav.isLetterKey(key)
     }
 }

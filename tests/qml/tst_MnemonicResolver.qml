@@ -209,4 +209,17 @@ TestCase {
         compare(r.indexFor("ßeta"), 1)
         compare(r.richTextFor("ßeta"), "ß<u>e</u>ta")
     }
+
+    // Qt's special keys are 0x01000000 + n: cut to 16 bits, some read as a
+    // capital - Super is "S", the menu key "U". Alt+Super picked the
+    // category on S (review 2026-12-15, E2-SO).
+    function test_aSpecialKeyIsNoLetter() {
+        var r = resolver(["Science", "Utilities"])
+        verify(r.isLetterKey(Qt.Key_S))
+        verify(!r.isLetterKey(Qt.Key_Super_L), "Super")
+        verify(!r.isLetterKey(Qt.Key_Menu), "the menu key")
+        compare(r.nameForKey(Qt.Key_S), "Science")
+        compare(r.nameForKey(Qt.Key_Super_L), "", "Super picks nothing")
+        compare(r.nameForKey(Qt.Key_Menu), "")
+    }
 }
