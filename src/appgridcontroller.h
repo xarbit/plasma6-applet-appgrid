@@ -44,8 +44,8 @@ class QWindow;
  * so it is driven both by the AppGridPlugin applet and by the standalone
  * `appgrid` executable.
  *
- * The few pieces that genuinely need the applet — the compact global shortcut
- * and the activation-inversion — stay in AppGridPlugin.
+ * The few pieces that genuinely need the applet - the activation-inversion,
+ * the in-process pin - stay in AppGridPlugin.
  */
 class AppGridConfig;
 

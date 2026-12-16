@@ -12,7 +12,7 @@
     window class from the executable (not plasmashell), so every window
     open/close effect (Glide/Scale/Fade) animates it, like KRunner.
 
-    Models, the bridge (the controller doubles as PlasmoidBridge) and the config
+    The controller (models and the launcher's actions) and the config
     object are injected from C++ as the root's required initial properties
     (see src/standalone/main.cpp).
 */
@@ -31,12 +31,12 @@ PlasmaCore.Window {
     id: win
 
     // Injected from C++ as this root's initial properties (main.cpp,
-    // completeInitialization). Declared `required` so a missing or renamed
+    // createWithInitialProperties). Declared `required` so a missing or renamed
     // injection fails loudly at QML load rather than silently resolving to
     // undefined (#6). Typed `var` because the C++ classes aren't registered as
     // QML types — the daemon QML is a plain resource bundle, not a QML module.
-    //   appGridController     — AppGridController (models + window glue + the same
-    //                           method surface PlasmoidBridge forwards)
+    //   appGridController     — AppGridController (models, window glue and the
+    //                           launcher's actions)
     //   appGridConfig         — the KConfigXT-generated AppGridConfig
     //   appGridStandalone     — single-instance bridge with show/hide/toggle signals
     //   appGridAutoShow       — open the launcher on startup (vs. wait for a toggle)

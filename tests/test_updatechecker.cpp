@@ -198,10 +198,8 @@ private Q_SLOTS:
 
     void cacheRoundtrip()
     {
-        // Construct a checker, push a known state through saveState by
-        // toggling enabled (which kicks runCheck, which writes), then read
-        // the file back manually. Avoid networking by using runCheck's
-        // file-write side via a constructed-then-saved checker instead.
+        // A cache file written by hand loads, through the checker's
+        // validation, into what it says (no network: saveState is private).
         {
             UpdateChecker uc(QStringLiteral("1.0.0"));
             // No public setters for cache fields — exercise through the

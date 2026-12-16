@@ -53,8 +53,8 @@ constexpr int kRequestTimeoutMs = 10 * 1000;
 constexpr int kHttpNotModified = 304;
 constexpr int kHttpOk = 200;
 
-// AppGrid ships two plasmoid variants (center + panel); both run in
-// plasmashell + write the same cache. If either wrote it within this
+// Two checkers share the cache: the daemon's and the Panel widget's (the
+// center widget builds no controller). If either wrote it within this
 // window, skip the network and reload from disk so startup double-fire
 // collapses to one request.
 constexpr qint64 kFreshenWindowMs = qint64{60} * 1000;

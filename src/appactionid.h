@@ -17,8 +17,9 @@
  *
  * The services runner exposes a desktop action of an app as
  * "applications:<storageId>?action=<actionName>". Favouriting/launching that
- * needs the parent service plus the named KServiceAction (Plasma 6.7's
- * serviceActionFromUrl, reimplemented here so it works on every Plasma 6).
+ * needs the parent service plus the named KServiceAction. Plasma has the
+ * same in serviceActionFromUrl, but not as public API (no installed header),
+ * so AppGrid keeps its own (review 2026-12-15, A12-SO).
  */
 namespace AppActionId
 {

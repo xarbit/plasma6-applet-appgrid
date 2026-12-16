@@ -141,7 +141,7 @@ bool RunnerFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourc
     }
 
     // Hidden-app filter — mirrors AppFilterModel: hidden rows drop out
-    // unless searchShowsHidden is on (the default). Without this,
+    // unless searchShowsHidden is on (off by default). Without this,
     // toggling the knob off would still leak hidden apps via the
     // services runner's row for the same .desktop file.
     if (!m_appModel->searchShowsHidden()) {

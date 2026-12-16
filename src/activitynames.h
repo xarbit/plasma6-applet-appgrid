@@ -18,7 +18,7 @@ class Info;
 }
 
 /**
- * The running activities as [{id, name}], for the favourites' "Show in
+ * Every activity, running or stopped, as [{id, name}], for the favourites' "Show in
  * Favorites" submenu: built on first use, kept until the set changes or one
  * is renamed (the set's own signal misses a rename). Split out of
  * AppGridFavoritesModel, whose favourites it has nothing to do with (review

@@ -90,7 +90,7 @@ public:
     // --- Per-activity favourites (the Kicker "Show in Favorites" submenu) ---
     // The activity links live in the shared KActivities store, so every AppGrid
     // variant agrees without any config plumbing.
-    /** Running activities as [{id, name}] to build the activity submenu. */
+    /** Every activity (running or stopped) as [{id, name}] for the activity submenu. */
     [[nodiscard]] Q_INVOKABLE QVariantList activities() const;
     /** Activities @p id is pinned to; an empty list means all activities. */
     [[nodiscard]] Q_INVOKABLE QStringList linkedActivitiesFor(const QString &id) const;

@@ -17,7 +17,8 @@
  *
  * Registered on the session bus at service `dev.xarbit.appgrid`, object
  * `/Standalone`. A second invocation of the binary finds the service already
- * taken, calls Toggle() on the running instance and exits — so the daemon
+ * taken, forwards its request (Toggle, ToggleCompact or Configure, with the
+ * widget's id) to the running instance and exits — so the daemon
  * behaves like KRunner (one process, toggled by a shortcut/launcher). The
  * Show/Hide/Toggle slots are exported as D-Bus methods and also emit the
  * matching Qt signals the QML entry connects to.

@@ -61,9 +61,10 @@ inline constexpr QLatin1String FlagCompact{"--compact"};
 // Replace a running (stale) daemon instead of forwarding to it — used by the
 // plasmoid when the running daemon's version differs from the installed build.
 inline constexpr QLatin1String FlagReplace{"--replace"};
-// Identifies the center plasmoid that opened the settings window, so the daemon
-// edits that exact instance's panel button (icon/label) over D-Bus (#191). Cold
-// launch only; a running daemon gets the id as the ConfigureFor() D-Bus argument.
+// The widget (Panel or center) a cold start is for: the one that opened the
+// settings window, whose panel button (icon/label) the daemon then edits over
+// D-Bus (#191), or the one whose toggle started it. A running daemon gets the
+// id as the ConfigureFor()/ToggleFor() argument.
 inline constexpr QLatin1String FlagPlasmoidId{"--plasmoid-id="};
 }
 
@@ -77,7 +78,7 @@ inline constexpr QLatin1String Interface{"org.kde.KWin"};
 inline constexpr QLatin1String ActiveOutputName{"activeOutputName"};
 }
 
-/** Where the center plasmoid serves dev.xarbit.appgrid.Plasmoid (src/dbus), so
+/** Where each widget serves dev.xarbit.appgrid.Plasmoid (src/dbus), so
  *  the standalone daemon can ask it to run an in-process action that needs a
  *  live Plasma::Applet + corona — which
  *  the daemon's own process lacks. Pinning to the Task Manager (with activities)

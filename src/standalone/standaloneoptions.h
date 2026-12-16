@@ -28,8 +28,8 @@ struct StandaloneOptions {
     // --replace: take over from a running (stale) daemon the plasmoid is
     // quitting after an upgrade.
     bool replace = false;
-    // --plasmoid-id=<id>: the center plasmoid that opened the settings, so the
-    // daemon edits that instance's panel button. Empty when launched directly
+    // --plasmoid-id=<id>: the widget this start is for - the one that opened
+    // the settings (the daemon edits its panel button) or toggled. Empty when launched directly
     // (terminal / autostart), which clears any button-edit binding.
     QString plasmoidId;
 

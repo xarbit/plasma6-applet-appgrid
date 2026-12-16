@@ -13,8 +13,9 @@
  * hides as the last window, the Wayland platform posts a QEvent::Quit to
  * terminate the app — a path setQuitOnLastWindowClosed(false) does not cover, so
  * the daemon would die and the next launch would cold-start. This filter
- * swallows that stray Quit; only the explicit D-Bus Quit (an upgrade asking us
- * to step aside) sets @c allowQuit and lets the process exit.
+ * swallows that stray Quit; the sanctioned exits - the D-Bus Quit (an upgrade
+ * asking us to step aside), SIGTERM and SIGINT (main.cpp) - set @c allowQuit
+ * and let the process exit.
  */
 class ResidentQuitGuard : public QObject
 {

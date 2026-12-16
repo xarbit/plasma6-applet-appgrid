@@ -3,8 +3,9 @@
 How AppGrid turns a string in the search bar into the ranked list the user
 sees. Reflects the code in `src/appfiltermodel.cpp`, `src/appsearch.cpp`,
 `src/appranking.cpp`, `src/searchranking.cpp`, `src/launchbookkeeping.cpp`,
-`src/runnerfiltermodel.cpp`, `src/unifiedsearchmodel.cpp`, and
-`src/frecencyprovider.cpp`.
+`src/runnerfiltermodel.cpp`, `src/unifiedsearchmodel.cpp`,
+`src/frecencyprovider.cpp`, `src/runnerservice.cpp` (the debounce and its
+leading edge) and `src/searchselection.cpp` (which row is selected).
 
 ## Layers at a glance
 
@@ -149,7 +150,7 @@ promotes. Every other one is closed:
    terminal.
 3. **Usage** — launch count, or the frecency score (see below); higher first.
 4. **Mime default** — the `mimeapps.list` default for some type.
-5. **Name** — `QString::localeAwareCompare` (`AppRanking`).
+5. **Name** — `AppRanking::compareNames`: case-folded, runs of digits by their value ("Qt 6" before "Qt 10"), the rest by `QString::localeAwareCompare` per run.
 
 ## Frecency option (on by default)
 

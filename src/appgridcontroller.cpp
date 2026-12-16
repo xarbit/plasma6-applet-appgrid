@@ -35,8 +35,8 @@ AppGridController::AppGridController(QObject *parent)
     m_searchModel.setAppModel(&m_filterModel);
     m_searchModel.setRunnerModel(m_runner.filterModel());
 
-    // The FrecencyProvider stays dormant until QML opts in (the search-bias
-    // toggle). When active, every refresh of the KAStats ranking forwards
+    // The FrecencyProvider stays dormant until the settings turn the search
+    // bias on (setConfig). When active, every refresh of the KAStats ranking forwards
     // directly into the filter model's tiebreak input.
     connect(&m_frecencyProvider, &FrecencyProvider::scoresChanged, this, [this]() {
         m_filterModel.setFrecencyScores(m_frecencyProvider.scores());
