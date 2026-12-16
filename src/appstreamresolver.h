@@ -32,4 +32,7 @@ namespace AppStreamResolver
  *  @p context is gone by then. A pool per call, freed after: the catalogs
  *  (~30 MB, more with Flatpak remotes) stay out of a long-lived daemon. */
 void resolveAsync(const QString &desktopId, QObject *context, std::function<void(const QString &)> done);
+
+/** How many pools are alive now (loading, or about to go): for the tests. */
+[[nodiscard]] int loadsInFlight();
 }

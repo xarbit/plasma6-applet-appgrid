@@ -30,6 +30,23 @@ private Q_SLOTS:
         QVERIFY(id.isEmpty()); // no component for an unknown id
     }
 
+    // Two quick asks share one load: each loaded its own pool - a few
+    // hundred MB while AppStream rebuilds its cache - and two clicks on
+    // "Manage in Discover" loaded two (review 2026-12-15, A10-SO (b)).
+    void twoAsksShareOneLoad()
+    {
+        QObject context;
+        int answers = 0;
+        const auto count = [&](const QString &) {
+            ++answers;
+        };
+        AppStreamResolver::resolveAsync(QStringLiteral("appgrid-test-a.desktop"), &context, count);
+        AppStreamResolver::resolveAsync(QStringLiteral("appgrid-test-b.desktop"), &context, count);
+        QCOMPARE(AppStreamResolver::loadsInFlight(), 1);
+        QTRY_COMPARE_WITH_TIMEOUT(answers, 2, 60000);
+        QTRY_COMPARE(AppStreamResolver::loadsInFlight(), 0);
+    }
+
     void noAnswerOnceTheContextIsGone()
     {
         bool answered = false;
