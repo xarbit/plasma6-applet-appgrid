@@ -199,8 +199,17 @@ QStringList AppModel::favoritesOutsideMenu() const
         if (FavoriteId::isDocument(storageId)) {
             continue;
         }
-        if (!m_placed.contains(storageId) && !ids.contains(storageId) && KService::serviceByStorageId(storageId)) {
-            ids.append(storageId);
+        // By the app it names, not the stored string: KService takes an app
+        // by its menu id or its desktop name, and a favourite stored by
+        // another name was a second row of a listed app (review 2026-12-15,
+        // A6-SO).
+        const KService::Ptr service = KService::serviceByStorageId(storageId);
+        if (!service) {
+            continue;
+        }
+        const QString id = service->storageId();
+        if (!m_placed.contains(id) && !ids.contains(id)) {
+            ids.append(id);
         }
     }
     return ids;
