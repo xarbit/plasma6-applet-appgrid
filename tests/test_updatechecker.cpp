@@ -17,6 +17,8 @@
 #include <QNetworkReply>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
@@ -241,6 +243,28 @@ private Q_SLOTS:
     // A failed check leaves the cache as it was: freshened, the next "Check
     // for updates" answered "up to date" from it within a minute, without
     // asking (review 2026-12-14, D1-DS).
+    // The check goes through the system's proxy (the environment, and the
+    // desktop's settings where Qt reads them through libproxy), as KDE's own
+    // network use does: it went direct, and failed where only a proxy gets
+    // out (review 2026-12-15, Z5-SO = D15-SO).
+    void theCheckGoesThroughTheSystemProxy()
+    {
+        QTcpServer proxy;
+        QVERIFY(proxy.listen(QHostAddress::LocalHost));
+        const QByteArray url = "http://127.0.0.1:" + QByteArray::number(proxy.serverPort());
+        qputenv("https_proxy", url);
+        qputenv("HTTPS_PROXY", url);
+        UpdateChecker uc(QStringLiteral("1.0.0"));
+        uc.checkNow();
+        const bool reached = proxy.waitForNewConnection(5000);
+        qunsetenv("https_proxy");
+        qunsetenv("HTTPS_PROXY");
+        QVERIFY2(reached, "the request did not go to the proxy");
+        QTcpSocket *socket = proxy.nextPendingConnection();
+        QTRY_VERIFY(socket->bytesAvailable() > 0 || socket->waitForReadyRead(100));
+        QVERIFY(socket->readAll().startsWith("CONNECT "));
+    }
+
     void aFailedCheckDoesNotFreshenTheCache()
     {
         writeCacheFile(QJsonObject{
