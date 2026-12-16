@@ -29,7 +29,7 @@ QString rootCategoryLabel()
 QString categoryOf(const QString &relPath)
 {
     const QString top = relPath.section(QLatin1Char('/'), 0, 0);
-    return top.isEmpty() ? QStringLiteral("Other") : top;
+    return top.isEmpty() ? rootCategoryKey() : top;
 }
 
 std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &relPath)

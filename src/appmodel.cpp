@@ -165,7 +165,7 @@ QHash<QString, AppModel::CategoryInfo> AppModel::categoryInfo(const QList<MenuTr
         }
     }
     // The menu-root apps' category (MenuScanner), unless a folder has the key.
-    const QString other = QStringLiteral("Other");
+    const QString other = MenuScanner::rootCategoryKey();
     if (!info.contains(other)) {
         info.insert(other, {MenuScanner::rootCategoryLabel(), QString(), QString()});
     }

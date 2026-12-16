@@ -11,6 +11,7 @@
 #include <KService>
 
 #include <QList>
+#include <QString>
 #include <QVector>
 
 #include <optional>
@@ -50,9 +51,17 @@ struct RawScan {
  *  a second tab of the same name (review 2026-12-14, A12-DS). */
 void shareRootCategory(RawScan &raw);
 
+/** The key of the root apps' category, "Other": stored in settings like a
+ *  folder's key, so never translated (rootCategoryLabel() is its name). One
+ *  spelling (review 2026-12-15, A8-SO). */
+[[nodiscard]] inline QString rootCategoryKey()
+{
+    return QStringLiteral("Other");
+}
+
 /** A category's key for an app in menu folder @p relPath: its top-level
- *  folder ("Games" for "Games/Arcade/"), the same in every language; "Other"
- *  at the menu's root. */
+ *  folder ("Games" for "Games/Arcade/"), the same in every language;
+ *  rootCategoryKey() at the menu's root. */
 [[nodiscard]] QString categoryOf(const QString &relPath);
 
 /** The shown name of the root apps' category: "Other", translated. */
