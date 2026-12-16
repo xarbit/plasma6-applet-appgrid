@@ -263,6 +263,47 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(stat.S_IMODE((prefix / "bin/appgrid").stat().st_mode), 0o755)
         self.assertEqual(stat.S_IMODE((prefix / "share/x.txt").stat().st_mode), 0o644)
 
+    # An upgrade over a running install: a file is replaced, never rewritten
+    # in place, as pacman and dpkg do. A running daemon's binary otherwise
+    # failed with "Text file busy" half-way through the install, and the
+    # plugins plasmashell has mapped were rewritten under it (review
+    # 2026-12-15, G1-SO).
+    def test_an_upgrade_replaces_files_and_leaves_open_ones_alone(self):
+        payload = self.home / "files"
+        (payload / "lib").mkdir(parents=True)
+        (payload / "lib" / "plugin.so").write_bytes(b"new plugin")
+        prefix = self.home / ".local"
+        (prefix / "lib").mkdir(parents=True)
+        installed = prefix / "lib" / "plugin.so"
+        installed.write_bytes(b"old plugin")
+        self.install.PAYLOAD_DIR = payload
+        with open(installed, "rb") as mapped:
+            self.install.install_payload(dry_run=False)
+            self.assertEqual(mapped.read(), b"old plugin", "what is open keeps its file")
+        self.assertEqual(installed.read_bytes(), b"new plugin")
+        self.assertEqual([p.name for p in (prefix / "lib").iterdir()], ["plugin.so"], "no temporary file left")
+
+    def test_an_upgrade_over_a_running_binary_goes_through(self):
+        import shutil
+        import subprocess
+        sleep = shutil.which("sleep")
+        if not sleep:
+            self.skipTest("no sleep binary")
+        payload = self.home / "files"
+        (payload / "bin").mkdir(parents=True)
+        (payload / "bin" / "appgrid").write_bytes(b"#!/bin/sh\n")
+        running = self.home / ".local" / "bin" / "appgrid"
+        running.parent.mkdir(parents=True)
+        shutil.copy2(sleep, running)
+        process = subprocess.Popen([str(running), "30"])
+        try:
+            self.install.PAYLOAD_DIR = payload
+            self.install.install_payload(dry_run=False)
+            self.assertEqual(running.read_bytes(), b"#!/bin/sh\n")
+        finally:
+            process.kill()
+            process.wait()
+
     def test_size_cap_applies_while_hashing(self):
         import hashlib
         pkg = self.home / "pkg"
