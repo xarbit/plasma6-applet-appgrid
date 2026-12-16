@@ -9,6 +9,7 @@
 
 #include "appgridconfig.h"
 #include "appgridcontroller.h"
+#include "sharedsettings.h"
 
 #include <KAboutData>
 #include <KLocalizedQmlContext>
@@ -82,6 +83,7 @@ void SettingsWindow::load()
         {QStringLiteral("aboutData"), QVariant::fromValue(KAboutData::applicationData())},
         {QStringLiteral("editableKeys"), editableKeys()},
         {QStringLiteral("widgetKeys"), AppGridFiles::widgetKeys()},
+        {QStringLiteral("configRanges"), SharedSettings::ranges(*m_buffer)},
     });
     m_engine->load(QUrl(QStringLiteral("qrc:/qt/qml/appgrid/ConfigWindow.qml")));
     const QQuickWindow *w = window();

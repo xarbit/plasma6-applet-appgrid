@@ -12,6 +12,8 @@
 
 import QtQuick
 import QtTest
+import "../../package/contents/ui/js/constants.js" as Const
+import "config_ranges.js" as ConfigRanges
 
 import "../../package/contents/ui/config"
 
@@ -62,6 +64,7 @@ TestCase {
         id: generalComponent
         ConfigGeneralContent {
             configuration: configStub
+            ranges: ConfigRanges.ranges
             showWidgetSettings: false
             categoryList: () => []
         }
@@ -91,5 +94,20 @@ TestCase {
         compare(findChild(appearance, "hideGridWhenEmpty").visible, data.window)
         // What the popup does honour stays in both cases.
         verify(findChild(general, "startTab").visible)
+    }
+
+    // The hover animation is chosen by its value, not its place in the list:
+    // the stored number and the row it names stay one, whatever order the
+    // list shows (review 2026-12-15, F19-SO).
+    function test_theHoverAnimationIsChosenByValue() {
+        configStub.hoverAnimation = Const.HoverAnimation.Shuffle
+        const appearance = createTemporaryObject(appearanceComponent, testCase.parent, { launcherWindowSettings: true })
+        const combo = findChild(appearance, "hoverAnimation")
+        verify(combo)
+        compare(combo.currentValue, Const.HoverAnimation.Shuffle)
+        combo.currentIndex = combo.indexOfValue(Const.HoverAnimation.Grow)
+        combo.activated(combo.currentIndex)
+        compare(configStub.hoverAnimation, Const.HoverAnimation.Grow)
+        configStub.hoverAnimation = 0
     }
 }

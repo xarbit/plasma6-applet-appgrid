@@ -10,6 +10,7 @@
 
 import QtQuick
 import QtTest
+import "config_ranges.js" as ConfigRanges
 
 import "../../package/contents/ui/config"
 
@@ -56,6 +57,7 @@ TestCase {
         id: pageComponent
         ConfigGeneralContent {
             configuration: configStub
+            ranges: ConfigRanges.ranges
             showWidgetSettings: false
             categoryList: () => menuCategories.list
         }
@@ -66,6 +68,7 @@ TestCase {
         id: keyedPageComponent
         ConfigGeneralContent {
             configuration: configStub
+            ranges: ConfigRanges.ranges
             showWidgetSettings: false
             categoryList: () => [{ name: "Spiele", icon: "applications-games", key: "Games" },
                                  { name: "Büro", icon: "applications-office", key: "Office" }]
@@ -196,5 +199,15 @@ TestCase {
         compare(box.currentText, "/bin/bash")
         configStub.terminalShell = ""
         compare(box.currentIndex, 0)
+    }
+
+    // The spin boxes take their range from what they are given (review
+    // 2026-12-15, F19-SO).
+    function test_theRangesAreTheGivenOnes() {
+        const page = createTemporaryObject(pageComponent, testCase, { ranges: { gridColumns: { min: 4, max: 9 },
+            gridRows: { min: 2, max: 10 }, recentAppsCount: { min: 0, max: 30 }, verticalOffset: { min: -100, max: 100 } } })
+        const columns = findChild(page, "gridColumns")
+        compare(columns.from, 4)
+        compare(columns.to, 9)
     }
 }

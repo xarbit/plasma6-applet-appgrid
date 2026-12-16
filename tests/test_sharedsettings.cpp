@@ -71,6 +71,20 @@ private Q_SLOTS:
         QCOMPARE(settings.config()->hoverAnimation(), 5);
     }
 
+    // The settings pages take a value's range from the settings' own
+    // definition, the one place that has it: they spelt it again (review
+    // 2026-12-15, F19-SO).
+    void theRangesComeFromTheDefinition()
+    {
+        AppGridConfig config;
+        const QVariantMap ranges = SharedSettings::ranges(config);
+        const QVariantMap columns = ranges.value(QStringLiteral("gridColumns")).toMap();
+        QCOMPARE(columns.value(QStringLiteral("min")).toInt(), 3);
+        QCOMPARE(columns.value(QStringLiteral("max")).toInt(), 10);
+        QCOMPARE(ranges.value(QStringLiteral("verticalOffset")).toMap().value(QStringLiteral("min")).toInt(), -100);
+        QVERIFY(!ranges.contains(QStringLiteral("showCategoryBar"))); // a bool has none
+    }
+
     // The daemon follows the file too - a migration or a hand edit - but not
     // while a save of its own is pending: then its change wins (review
     // 2026-12-13, D2-MI).

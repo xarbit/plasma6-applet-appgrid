@@ -15,6 +15,8 @@ import QtQuick.Layouts
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 
+import "../js/constants.js" as Const
+
 Kirigami.FormLayout {
     id: root
 
@@ -132,23 +134,32 @@ Kirigami.FormLayout {
 
     QQC2.ComboBox {
         id: hoverAnimation
+        objectName: "hoverAnimation"
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icon hover:")
+        // By value, not by place in the list (review 2026-12-15, F19-SO).
+        textRole: "text"
+        valueRole: "value"
         model: [
-            i18nd("dev.xarbit.appgrid", "None"),
-            i18nd("dev.xarbit.appgrid", "Shake"),
-            i18nd("dev.xarbit.appgrid", "Grow"),
-            i18nd("dev.xarbit.appgrid", "Bounce"),
-            i18nd("dev.xarbit.appgrid", "Spin"),
-            i18nd("dev.xarbit.appgrid", "Shuffle")
+            { value: Const.HoverAnimation.None, text: i18nd("dev.xarbit.appgrid", "None") },
+            { value: Const.HoverAnimation.Shake, text: i18nd("dev.xarbit.appgrid", "Shake") },
+            { value: Const.HoverAnimation.Grow, text: i18nd("dev.xarbit.appgrid", "Grow") },
+            { value: Const.HoverAnimation.Bounce, text: i18nd("dev.xarbit.appgrid", "Bounce") },
+            { value: Const.HoverAnimation.Spin, text: i18nd("dev.xarbit.appgrid", "Spin") },
+            { value: Const.HoverAnimation.Shuffle, text: i18nd("dev.xarbit.appgrid", "Shuffle") }
         ]
-        currentIndex: { void root.revision; return root.configuration.hoverAnimation }
-        onActivated: root.configuration.hoverAnimation = currentIndex
+        onActivated: root.configuration.hoverAnimation = currentValue
+        // Bound once the model is there, as the tab-style box does: inline,
+        // the first evaluation ran before it and stuck at None.
+        Component.onCompleted: currentIndex = Qt.binding(function() {
+            void root.revision
+            return Math.max(0, indexOfValue(root.configuration.hoverAnimation))
+        })
     }
 
     QQC2.CheckBox {
         id: shakeOnOpen
         text: i18nd("dev.xarbit.appgrid", "Animate icons when the launcher opens")
-        enabled: hoverAnimation.currentIndex > 0
+        enabled: hoverAnimation.currentValue !== Const.HoverAnimation.None
         checked: { void root.revision; return root.configuration.shakeOnOpen }
         onToggled: root.configuration.shakeOnOpen = checked
     }

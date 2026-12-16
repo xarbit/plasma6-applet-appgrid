@@ -7,6 +7,7 @@
 
 #include "appgridconfig.h"
 
+#include <KCoreConfigSkeleton>
 #include <KDirWatch>
 
 #include <QStandardPaths>
@@ -50,4 +51,18 @@ void SharedSettings::follow(AppGridConfig *config, QObject *owner, const std::fu
     };
     QObject::connect(watch, &KDirWatch::dirty, owner, onWrite);
     QObject::connect(watch, &KDirWatch::created, owner, onWrite);
+}
+
+QVariantMap SharedSettings::ranges(const KCoreConfigSkeleton &config)
+{
+    QVariantMap out;
+    const auto items = config.items();
+    for (const KConfigSkeletonItem *item : items) {
+        const QVariant min = item->minValue();
+        const QVariant max = item->maxValue();
+        if (min.isValid() && max.isValid()) {
+            out.insert(item->name(), QVariantMap{{QStringLiteral("min"), min}, {QStringLiteral("max"), max}});
+        }
+    }
+    return out;
 }

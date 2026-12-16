@@ -101,6 +101,9 @@ Kirigami.ApplicationWindow {
     // A widget's button and shortcut keys, from C++ (AppGridFiles::widgetKeys)
     // like editableKeys: one list for both sides.
     required property var widgetKeys
+    // Each setting's range, from C++ (SharedSettings::ranges): the settings'
+    // definition is the one place for it (review 2026-12-15, F19-SO).
+    required property var configRanges
     readonly property var _widgetKeys: widgetKeys
     // A widget opened the settings and has answered with its own: only
     // then are its fields shown and sent (review 2026-12-15, D2-OP).
@@ -397,6 +400,7 @@ Kirigami.ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
                                 configuration: win.appGridConfigBuffer
+                                ranges: win.configRanges
                                 // The target widget's button and shortcut: shown and
                                 // edited only when a widget opened the settings,
                                 // round-tripping over D-Bus via widgetBuffer.

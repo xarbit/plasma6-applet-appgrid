@@ -6,10 +6,12 @@
 #pragma once
 
 #include <QObject>
+#include <QVariantMap>
 
 #include <functional>
 
 class AppGridConfig;
+class KCoreConfigSkeleton;
 
 /**
  * The launcher's settings as every AppGrid front end shares them: the
@@ -42,6 +44,12 @@ public:
      *  this way, and the daemon follows a migration or a hand edit (review
      *  2026-12-13, D2-MI). */
     static void follow(AppGridConfig *config, QObject *owner, const std::function<bool()> &mayReload = {});
+
+    /** Each setting's range, by name: {"min": …, "max": …} as the settings'
+     *  definition (main.xml) gives it - the one place for it, read by the
+     *  settings pages (review 2026-12-15, F19-SO). Settings without one are
+     *  left out. */
+    [[nodiscard]] static QVariantMap ranges(const KCoreConfigSkeleton &config);
 
 private:
     static void reread(AppGridConfig *config);

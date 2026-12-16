@@ -10,6 +10,7 @@
 
 import QtQuick
 import QtTest
+import "config_ranges.js" as ConfigRanges
 
 import "../../package/contents/ui/config"
 
@@ -56,6 +57,7 @@ TestCase {
         id: pageComponent
         ConfigGeneralContent {
             configuration: configStub
+            ranges: ConfigRanges.ranges
             widgetConfiguration: buttonStub
             categoryList: () => []
             shortcutText: sequence => "text:" + sequence

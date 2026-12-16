@@ -30,6 +30,10 @@ Kirigami.FormLayout {
 
     // -- Injected context --------------------------------------------------
     property var configuration
+    // Each setting's {min, max}, from the settings' definition (main.xml,
+    // through SharedSettings::ranges): not spelt again here (review
+    // 2026-12-15, F19-SO).
+    required property var ranges
     property int formFactor: 0          // PlasmaCore.Types.FormFactor
     property int location: 0            // PlasmaCore.Types.Location (icon preview frame)
     property var availableShells: []    // string list of shell paths
@@ -103,7 +107,7 @@ Kirigami.FormLayout {
         id: gridColumns
         objectName: "gridColumns"
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icons per row:")
-        from: 3; to: 10
+        from: root.ranges.gridColumns.min; to: root.ranges.gridColumns.max
         value: { void root.revision; return root.configuration.gridColumns }
         onValueModified: root.configuration.gridColumns = value
     }
@@ -111,7 +115,7 @@ Kirigami.FormLayout {
         id: gridRows
         objectName: "gridRows"
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Visible rows:")
-        from: 2; to: 10
+        from: root.ranges.gridRows.min; to: root.ranges.gridRows.max
         value: { void root.revision; return root.configuration.gridRows }
         onValueModified: root.configuration.gridRows = value
     }
@@ -289,7 +293,7 @@ Kirigami.FormLayout {
         id: recentAppsCount
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Recently used shown:")
         enabled: showRecentApps.checked && showRecentApps.enabled
-        from: 0; to: 30
+        from: root.ranges.recentAppsCount.min; to: root.ranges.recentAppsCount.max
         textFromValue: (value, locale) => value === 0
                        ? i18ndc("dev.xarbit.appgrid", "@item:inrange as many recent apps as fit the row", "Automatic")
                        : Number(value).toLocaleString(locale, "f", 0)
@@ -344,7 +348,7 @@ Kirigami.FormLayout {
         objectName: "verticalOffset"
         visible: root.launcherWindowSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Vertical position:")
-        from: -100; to: 100; stepSize: 25
+        from: root.ranges.verticalOffset.min; to: root.ranges.verticalOffset.max; stepSize: 25
         snapMode: QQC2.Slider.SnapAlways
         Layout.fillWidth: true
         Layout.minimumWidth: Kirigami.Units.gridUnit * 14
