@@ -271,6 +271,17 @@ ListView {
         else if (appIndex >= 0 && appIndex < itemCount)
             categoryGrid.host.launchAppRequested(rowsModel.proxyIndexAt(appIndex))
     }
+    // The highlighted recent's or app's context menu, as a right click opens
+    // it: the menu key (review 2026-12-15, F12-SO).
+    function _openCurrentMenu() {
+        if (recentIndex >= 0)
+            return !!headerItem && (headerItem as RecentAppsHeader).openMenuAt(recentIndex)
+        if (appIndex < 0 || appIndex >= itemCount || !rowsModel)
+            return false
+        const app = rowsModel.appAt(appIndex)
+        categoryGrid.host.appMenuRequested(app.storageId, app.desktopFile, categoryGrid.selection.sidList())
+        return true
+    }
     function activateCurrent() {
         selection.activate(sids => categoryGrid.host.bulkLaunchRequested(sids), _launchCurrent)
     }
@@ -286,6 +297,10 @@ ListView {
             return
         if (keyNav.handleJump(event))
             return
+        if (keyNav.isMenuKey(event) && _openCurrentMenu()) {
+            event.accepted = true
+            return
+        }
         // Space toggles selection on focused item (see AppGridView). Caught
         // here ahead of the search-bar typing redirect that would otherwise
         // swallow the printable " ".

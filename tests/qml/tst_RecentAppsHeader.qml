@@ -67,6 +67,21 @@ TestCase {
         return createTemporaryObject(headerComponent, stage, props || {})
     }
 
+    // The menu key on a highlighted recent opens its context menu, as a
+    // right click does (review 2026-12-15, F12-SO).
+    SignalSpy { id: recentMenuSpy; signalName: "contextMenuRequested" }
+    function test_theMenuKeysWayToARecentsMenu() {
+        const header = make({ chosenCount: 4, recentApps: four })
+        recentMenuSpy.target = header
+        recentMenuSpy.clear()
+        waitForRendering(header)
+        verify(header.openMenuAt(2))
+        compare(recentMenuSpy.count, 1)
+        compare(recentMenuSpy.signalArguments[0][0], "app-2.desktop")
+        verify(!header.openMenuAt(9), "no recent there")
+        compare(recentMenuSpy.count, 1)
+    }
+
     // A recent that is the range anchor draws the ring the grid's cells draw
     // (review 2026-12-14, F24-DS).
     function test_theAnchorRecentDrawsItsRing() {

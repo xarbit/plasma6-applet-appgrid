@@ -65,6 +65,13 @@ QtObject {
                                            () => selection.virtualIndex)
     }
 
+    // The menu key or Shift+F10 asks for the current item's context menu, as
+    // a right click does: the platform's keys for it. One rule for every
+    // grid - the sections had none (review 2026-12-15, F12-SO).
+    function isMenuKey(event) {
+        return event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && event.modifiers === Qt.ShiftModifier)
+    }
+
     // Home/End: the first and last app; PageUp/PageDown: a page of rows,
     // row by row through the same rule as the arrows, so the category
     // sections count right (review 2026-12-14, F12-GLM). Returns true when

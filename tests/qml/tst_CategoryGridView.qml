@@ -34,7 +34,7 @@ TestCase {
         signal sectionsChanged()
         function proxyIndexAt(i) { return 40 + i }
         function storageIdAt(i) { return "app" + i + ".desktop" }
-        function appAt(i) { return ({ storageId: "app" + i + ".desktop", name: "App " + i, proxyIndex: 40 + i }) }
+        function appAt(i) { return ({ storageId: "app" + i + ".desktop", name: "App " + i, proxyIndex: 40 + i, desktopFile: "/apps/app" + i + ".desktop" }) }
     }
 
     // A favourites manager that records the toggles.
@@ -126,6 +126,25 @@ TestCase {
         keyClick(Qt.Key_Space)
         compare(field.text, "", "no space typed into the search")
         host.searchField = null
+    }
+
+    // The menu key and Shift+F10 open the highlighted app's context menu,
+    // as a right click does - the app grid had it, the sections not
+    // (review 2026-12-15, F12-SO).
+    SignalSpy { id: menuSpy; target: host; signalName: "appMenuRequested" }
+    function test_theMenuKeyOpensTheAppsMenu() {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        const v = createTemporaryObject(c, testCase, { host: host, rowsModel: rows, model: 0, width: 400, height: 400 })
+        menuSpy.clear()
+        v.forceActiveFocus()
+        v.recentIndex = -1
+        v.appIndex = 2
+        keyClick(Qt.Key_Menu)
+        compare(menuSpy.count, 1)
+        compare(menuSpy.signalArguments[0][0], "app2.desktop")
+        compare(menuSpy.signalArguments[0][1], "/apps/app2.desktop")
+        keyClick(Qt.Key_F10, Qt.ShiftModifier)
+        compare(menuSpy.count, 2)
     }
 
     // Review 2026-12-14 (second round), F15-GLM: Ctrl+D toggles the

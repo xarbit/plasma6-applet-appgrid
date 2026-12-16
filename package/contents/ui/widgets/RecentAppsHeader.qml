@@ -84,6 +84,16 @@ Column {
         text: i18nd("dev.xarbit.appgrid", "Recently Used")
     }
 
+    // The context menu of the recent at @p index, as a right click opens it
+    // (the menu key on a highlighted recent). False if there is none.
+    function openMenuAt(index) {
+        const recent = recentRow.itemAtIndex(index) as RecentCell
+        if (!recent)
+            return false
+        recentHeader.contextMenuRequested(recent.storageId, recent.desktopFile)
+        return true
+    }
+
     // Page forward (1) or back (-1) by what fits, less one so the edge cell
     // stays in view.
     function _page(direction) {
@@ -99,6 +109,59 @@ Column {
     }
 
     onCurrentRecentIndexChanged: if (currentRecentIndex >= 0) recentRow.positionViewAtIndex(currentRecentIndex, ListView.Contain)
+
+    // One recent: a cell that answers like the grid's, and the menu key's
+    // way to its app (openMenuAt).
+    component RecentCell: Item {
+        id: recentDelegate
+        required property int index
+        required property string storageId
+        required property string name
+        required property string iconName
+        required property string genericName
+        required property string comment
+        required property string installSource
+        required property string desktopFile
+        width: recentHeader.cellWidth
+        height: recentHeader.cellHeight
+
+        GridHighlight {
+            cellWidth: recentHeader.cellWidth
+            cellHeight: recentHeader.cellHeight
+            visible: recentHeader.currentRecentIndex === recentDelegate.index && recentHeader.gridHasFocus
+        }
+
+        AppIconDelegate {
+            id: recentIcon
+            anchors.fill: parent
+            appName: recentDelegate.name
+            appIcon: recentDelegate.iconName || Const.DEFAULT_ICON
+            iconGeneration: recentHeader.appsModel ? recentHeader.appsModel.iconGeneration : 0
+            appGenericName: recentDelegate.genericName
+            appComment: recentDelegate.comment
+            installSource: recentDelegate.installSource
+            cellStyle: recentHeader.cellStyle
+            storageId: recentDelegate.storageId
+            desktopFile: recentDelegate.desktopFile
+            dragSource: recentHeader.dragSource
+            selected: recentHeader.multiSelectActive
+                      && !!recentHeader.selectionSids[recentDelegate.storageId]
+            selectionAnchor: recentHeader.multiSelectActive && recentHeader.anchorSid !== ""
+                             && recentHeader.anchorSid === recentDelegate.storageId
+            multiSelectionSids: selected ? recentHeader.multiSelectionSids : []
+            multiSelectionUrls: selected ? recentHeader.multiSelectionUrls : []
+            multiSelectionIcons: selected ? recentHeader.multiSelectionIcons : []
+            onClicked: function(mouse) {
+                if (mouse.button === Qt.RightButton) {
+                    recentHeader.contextMenuRequested(recentDelegate.storageId, recentDelegate.desktopFile)
+                    return
+                }
+                if (recentHeader.tryModifierClick(recentDelegate.index, mouse))
+                    return
+                recentHeader.recentLaunched(recentDelegate.storageId)
+            }
+        }
+    }
 
     Item {
         width: parent.width
@@ -132,56 +195,7 @@ Column {
             onWheel: wheel => recentHeader._scrollBy(-(wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x / 2))
         }
 
-            delegate: Item {
-                id: recentDelegate
-                required property int index
-                required property string storageId
-                required property string name
-                required property string iconName
-                required property string genericName
-                required property string comment
-                required property string installSource
-                required property string desktopFile
-                width: recentHeader.cellWidth
-                height: recentHeader.cellHeight
-
-                GridHighlight {
-                    cellWidth: recentHeader.cellWidth
-                    cellHeight: recentHeader.cellHeight
-                    visible: recentHeader.currentRecentIndex === recentDelegate.index && recentHeader.gridHasFocus
-                }
-
-                AppIconDelegate {
-                    id: recentIcon
-                    anchors.fill: parent
-                    appName: recentDelegate.name
-                    appIcon: recentDelegate.iconName || Const.DEFAULT_ICON
-                    iconGeneration: recentHeader.appsModel ? recentHeader.appsModel.iconGeneration : 0
-                    appGenericName: recentDelegate.genericName
-                    appComment: recentDelegate.comment
-                    installSource: recentDelegate.installSource
-                    cellStyle: recentHeader.cellStyle
-                    storageId: recentDelegate.storageId
-                    desktopFile: recentDelegate.desktopFile
-                    dragSource: recentHeader.dragSource
-                    selected: recentHeader.multiSelectActive
-                              && !!recentHeader.selectionSids[recentDelegate.storageId]
-                    selectionAnchor: recentHeader.multiSelectActive && recentHeader.anchorSid !== ""
-                                     && recentHeader.anchorSid === recentDelegate.storageId
-                    multiSelectionSids: selected ? recentHeader.multiSelectionSids : []
-                    multiSelectionUrls: selected ? recentHeader.multiSelectionUrls : []
-                    multiSelectionIcons: selected ? recentHeader.multiSelectionIcons : []
-                    onClicked: function(mouse) {
-                        if (mouse.button === Qt.RightButton) {
-                            recentHeader.contextMenuRequested(recentDelegate.storageId, recentDelegate.desktopFile)
-                            return
-                        }
-                        if (recentHeader.tryModifierClick(recentDelegate.index, mouse))
-                            return
-                        recentHeader.recentLaunched(recentDelegate.storageId)
-                    }
-                }
-            }
+            delegate: RecentCell {}
     }
 
         // Beside the row, not in it: a ListView's children scroll with it.

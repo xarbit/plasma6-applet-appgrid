@@ -413,6 +413,15 @@ GridView {
         function onNewAppsChanged() { gridView._newAppsRevision++ }
     }
 
+    function _openCurrentMenu() {
+        if (recentIndex >= 0)
+            return !!headerItem && (headerItem as RecentAppsHeader).openMenuAt(recentIndex)
+        if (currentIndex >= 0 && currentItem instanceof AppGridCell) {
+            (currentItem as AppGridCell).openContextMenu()
+            return true
+        }
+        return false
+    }
     Keys.onPressed: function(event) {
         _byKey()
         // Redirect typing to search bar, but not Tab or special keys
@@ -420,11 +429,10 @@ GridView {
             return
         if (keyNav.handleJump(event))
             return
-        // The menu key or Shift+F10: the current cell's context menu, as a
-        // right-click opens it (review 2026-12-13, F26-DS).
-        if ((event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && event.modifiers === Qt.ShiftModifier))
-                && currentIndex >= 0 && recentIndex < 0 && currentItem instanceof AppGridCell) {
-            (currentItem as AppGridCell).openContextMenu()
+        // The menu key or Shift+F10: the current cell's or recent's context
+        // menu, as a right click opens it (review 2026-12-13, F26-DS; the
+        // recents: 2026-12-15, F12-SO).
+        if (keyNav.isMenuKey(event) && _openCurrentMenu()) {
             event.accepted = true
             return
         }
