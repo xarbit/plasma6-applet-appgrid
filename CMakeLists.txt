@@ -179,6 +179,7 @@ set(APPGRID_COMMON_SOURCES
     src/iconname.h
     src/appmodelassembly.cpp
     src/appmodelassembly.h
+    src/nameorder.h
     src/appfiltermodel.cpp
     src/defaultappsresolver.cpp
     src/defaultappsresolver.h

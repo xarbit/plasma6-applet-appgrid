@@ -4,6 +4,7 @@
 */
 
 #include "appmodelassembly.h"
+#include "nameorder.h"
 
 #include <QCollator>
 #include <QHash>
@@ -63,15 +64,13 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
         apps.append(occ);
     }
 
-    // By name as Kicker and Dolphin sort: "Qt Designer 9" before "... 10".
-    // Stable, so two apps of one name keep the menu's order (the walk's):
-    // std::sort could swap them when an unrelated app came (review
-    // 2026-12-15, A11-SO).
-    QCollator collator;
-    collator.setCaseSensitivity(Qt::CaseInsensitive);
-    collator.setNumericMode(true);
-    std::stable_sort(apps.begin(), apps.end(), [&collator](const AppEntry &a, const AppEntry &b) {
-        return collator.compare(a.name, b.name) < 0;
+    // By name in the one name order (NameOrder::compareNames): "Qt
+    // Designer 9" before "... 10" under every locale - QCollator's numeric
+    // mode, used here first, is not there under C, as in CI. Stable, so two
+    // apps of one name keep the menu's order (the walk's): std::sort could
+    // swap them when an unrelated app came (review 2026-12-15, A11-SO).
+    std::stable_sort(apps.begin(), apps.end(), [](const AppEntry &a, const AppEntry &b) {
+        return NameOrder::compareNames(a.name, b.name) < 0;
     });
 
     Result result;

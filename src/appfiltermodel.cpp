@@ -4,6 +4,7 @@
 */
 
 #include "appfiltermodel.h"
+#include "nameorder.h"
 
 #include "appmodelassembly.h"
 
@@ -293,63 +294,6 @@ namespace
 {
 // How many launches the recents history keeps: more than any row shows.
 constexpr int kRecentHistoryLength = 30;
-// The run of digits or of other characters starting at @p from.
-qsizetype runEnd(const QString &s, qsizetype from)
-{
-    const bool digits = s.at(from).isDigit();
-    qsizetype end = from;
-    while (end < s.size() && s.at(end).isDigit() == digits) {
-        ++end;
-    }
-    return end;
-}
-
-// Two runs of digits by their value.
-int compareNumbers(QStringView a, QStringView b)
-{
-    const auto stripped = [](QStringView n) {
-        qsizetype i = 0;
-        while (i + 1 < n.size() && n.at(i) == QLatin1Char('0')) {
-            ++i;
-        }
-        return n.mid(i);
-    };
-    a = stripped(a);
-    b = stripped(b);
-    if (a.size() != b.size()) {
-        return a.size() < b.size() ? -1 : 1;
-    }
-    return a.compare(b);
-}
-
-// Names in the user's order, never by case: localeAwareCompare() compares
-// code points under the C/POSIX locale, where "Banana" sorted before
-// "apple". Folded first; the plain compare only orders names that differ
-// by case alone (port of main 9e38c29). Numbers by their value: "App 2"
-// before "App 10" (port of main 6f78a28).
-int compareNames(const QString &l, const QString &r)
-{
-    const QString a = l.toCaseFolded();
-    const QString b = r.toCaseFolded();
-    qsizetype i = 0;
-    qsizetype j = 0;
-    while (i < a.size() && j < b.size()) {
-        const qsizetype ie = runEnd(a, i);
-        const qsizetype je = runEnd(b, j);
-        const bool numbers = a.at(i).isDigit() && b.at(j).isDigit();
-        const int order = numbers ? compareNumbers(QStringView(a).mid(i, ie - i), QStringView(b).mid(j, je - j))
-                                  : QString::localeAwareCompare(a.mid(i, ie - i), b.mid(j, je - j));
-        if (order != 0) {
-            return order;
-        }
-        i = ie;
-        j = je;
-    }
-    if (i < a.size() || j < b.size()) {
-        return i < a.size() ? 1 : -1;
-    }
-    return QString::localeAwareCompare(l, r);
-}
 }
 
 bool AppFilterModel::isFavorite(const QString &storageId) const
@@ -823,7 +767,7 @@ bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right)
     // user opted into alphabetical ordering.
     if (m_showFavoritesOnly) {
         if (m_sortFavoritesAlphabetically) {
-            return compareNames(l.name, r.name) < 0;
+            return NameOrder::compareNames(l.name, r.name) < 0;
         }
         // O(1) position lookup via LaunchBookkeeping. A sid missing from the
         // favorites gets the sentinel position so it sorts after every real
@@ -898,13 +842,13 @@ bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right)
             return l.launchCount > r.launchCount;
         }
     } else if (m_sortMode == ByCategory) {
-        const int cmp = compareNames(l.category, r.category);
+        const int cmp = NameOrder::compareNames(l.category, r.category);
         if (cmp != 0) {
             return cmp < 0;
         }
     }
 
-    return compareNames(l.name, r.name) < 0;
+    return NameOrder::compareNames(l.name, r.name) < 0;
 }
 
 // --- Category queries ---

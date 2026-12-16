@@ -7,6 +7,8 @@
     without KService. Pins the behaviour the live model relies on.
 */
 
+#include <QLocale>
+#include <QScopeGuard>
 #include <QTest>
 
 #include "appmodelassembly.h"
@@ -178,8 +180,14 @@ void TestAppModelAssembly::orderLikeFollowsTheModelOrder()
 // "Qt Designer 10". Two apps of one name (two web apps "Gmail") keep the
 // menu's order instead of whatever the sort left (review 2026-12-15,
 // A11-SO).
+// Under the C locale too, as in CI: QCollator's numeric mode is not there.
 void TestAppModelAssembly::sortsNumbersByValueAndTiesByTheMenu()
 {
+    const QLocale before;
+    QLocale::setDefault(QLocale::c());
+    const auto restore = qScopeGuard([&before] {
+        QLocale::setDefault(before);
+    });
     QVector<AppEntry> walk;
     walk << occ(QStringLiteral("Qt Designer 10"), QStringLiteral("d10")) << occ(QStringLiteral("Qt Designer 9"), QStringLiteral("d9"));
     for (int i = 0; i < 20; ++i) {
