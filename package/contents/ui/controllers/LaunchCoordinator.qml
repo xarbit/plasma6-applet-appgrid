@@ -105,7 +105,8 @@ QtObject {
     }
 
     function runBulkLaunch(sids) {
-        if (!appsModel)
+        // What it uses (review 2026-12-15, E7-SO: it checked the apps model).
+        if (!plasmoidBridge)
             return
         // _launchOneBySid does not close; run it per sid then close once - and
         // only when something started, as a single launch does (review

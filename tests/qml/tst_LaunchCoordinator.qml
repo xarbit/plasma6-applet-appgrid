@@ -119,6 +119,27 @@ TestCase {
         compare(launchCloseSpy.count, 1)
     }
 
+    // A jump-list action row carries its app's storageId but stays the
+    // runner's: it runs the action, it does not launch the app (review
+    // 2026-12-15, E7-SO).
+    function test_anActionRowStaysTheRunners() {
+        _reset()
+        testCase.nextItem = ({ resultType: "runner", sourceIndex: 2, storageId: "org.kde.kate.desktop", isRunnerAction: true })
+        testCase.nextRunResult = true
+        coord.launchSearchResult(0)
+        compare(launchedSids.length, 0, "the app was not launched")
+        compare(closeSpy.count, 1, "the runner ran it")
+    }
+
+    // A row gone by the time it is chosen launches nothing.
+    function test_aGoneRowDoesNothing() {
+        _reset()
+        coord.launchSearchResult(7)
+        compare(launchedSids.length, 0)
+        compare(closeSpy.count, 0)
+        compare(launchCloseSpy.count, 0)
+    }
+
     // A search result of type "app" launches the app at its source row.
     function test_launchSearchResultApp() {
         _reset()
@@ -154,8 +175,6 @@ TestCase {
         compare(launchCloseSpy.count, 0, "a runner is not an app launch")
     }
 
-    // Below the confirm threshold (4), requestBulkLaunch fires immediately:
-    // one launch per sid, one close.
     // A batch that started nothing (every app removed) stays open, as one
     // launch of nothing does (review 2026-12-14, E3-DS).
     function test_aBulkLaunchOfNothingDoesNotClose() {
@@ -164,6 +183,18 @@ TestCase {
         compare(launchCloseSpy.count, 0)
     }
 
+    // A bulk launch needs the launch service, not the apps model (review
+    // 2026-12-15, E7-SO).
+    function test_aBulkLaunchNeedsNoAppsModel() {
+        _reset()
+        coord.appsModel = null
+        coord.runBulkLaunch(["a"])
+        coord.appsModel = appsModelStub
+        compare(launchedSids.join(","), "a")
+    }
+
+    // Below the confirm threshold (4), requestBulkLaunch fires immediately:
+    // one launch per sid, one close.
     function test_requestBulkLaunchBelowThreshold() {
         _reset()
         coord.requestBulkLaunch(["a", "b", "c"])
