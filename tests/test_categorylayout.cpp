@@ -26,7 +26,9 @@ const QList<MenuTree::RawFolder> kFolders{
     {QStringLiteral("Games/"), QStringLiteral("Spiele"), QString()},
 };
 
-App placed(const QStringList &folders, int menuPosition)
+// @p menuPositions: where the menu lists the app in each folder; one value
+// stands for all of them.
+App placed(const QStringList &folders, const QList<int> &menuPositions)
 {
     App app;
     for (const QString &folder : folders) {
@@ -37,7 +39,9 @@ App placed(const QStringList &folders, int menuPosition)
         }
     }
     app.folders = folders;
-    app.menuPosition = menuPosition;
+    for (qsizetype i = 0; i < folders.size(); ++i) {
+        app.menuPositions.append(menuPositions.value(i, menuPositions.value(0, -1)));
+    }
     return app;
 }
 
@@ -49,11 +53,11 @@ App placed(const QStringList &folders, int menuPosition)
 QList<App> sample()
 {
     return {
-        placed({QStringLiteral("Education/")}, 4),
-        placed({QStringLiteral("Education/Mathematics/Algebra/")}, 3),
-        placed({QStringLiteral("Education/"), QStringLiteral("Games/")}, 1),
-        placed({QStringLiteral("Education/Languages/")}, 0),
-        placed({QStringLiteral("Education/Mathematics/")}, 2),
+        placed({QStringLiteral("Education/")}, {4}),
+        placed({QStringLiteral("Education/Mathematics/Algebra/")}, {3}),
+        placed({QStringLiteral("Education/"), QStringLiteral("Games/")}, {1}),
+        placed({QStringLiteral("Education/Languages/")}, {0}),
+        placed({QStringLiteral("Education/Mathematics/")}, {2}),
     };
 }
 
@@ -90,9 +94,26 @@ private Q_SLOTS:
 
     // An app the menu does not place comes after the placed ones, in the
     // order it came.
+    // An app the menu lists in two folders takes its place in each: KTouch
+    // first in Education, between Zeta and Alpha in Games. One position, its
+    // first, put it first in Games too (review 2026-12-15, A1-SO).
+    void anAppInTwoFoldersTakesItsPlaceInEach()
+    {
+        const QList<App> apps{
+            placed({QStringLiteral("Games/")}, {8}), // 0 Alpha
+            placed({QStringLiteral("Education/"), QStringLiteral("Games/")}, {1, 7}), // 1 KTouch
+            placed({QStringLiteral("Education/")}, {2}), // 2 Kig
+            placed({QStringLiteral("Games/")}, {5}), // 3 Zeta
+        };
+        const QList<Section> out = sections(apps, kOrder, kFolders);
+        QCOMPARE(out.size(), 2);
+        QCOMPARE(out.at(0).groups.at(0).apps, (QList<int>{1, 2}));
+        QCOMPARE(out.at(1).groups.at(0).apps, (QList<int>{3, 1, 0}));
+    }
+
     void anUnplacedAppComesLast()
     {
-        const QList<App> apps{placed({QStringLiteral("Games/")}, -1), placed({QStringLiteral("Games/")}, 5)};
+        const QList<App> apps{placed({QStringLiteral("Games/")}, {-1}), placed({QStringLiteral("Games/")}, {5})};
         const QList<Section> sections = CategoryLayout::sections(apps, {QStringLiteral("Games")}, kFolders);
         QCOMPARE(sections.at(0).groups, (QList<Group>{Group{QString(), {1, 0}}}));
     }
@@ -101,7 +122,7 @@ private Q_SLOTS:
     // section.
     void emptyGroupsAndSectionsAreLeftOut()
     {
-        const QList<App> apps{placed({QStringLiteral("Education/Languages/")}, 0)};
+        const QList<App> apps{placed({QStringLiteral("Education/Languages/")}, {0})};
         const QList<Section> sections = CategoryLayout::sections(apps, kOrder, kFolders);
         QCOMPARE(sections.size(), 1);
         QCOMPARE(sections.at(0).groups, (QList<Group>{Group{QStringLiteral("Education/Languages/"), {0}}}));

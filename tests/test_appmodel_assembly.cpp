@@ -105,19 +105,25 @@ void TestAppModelAssembly::mergesTheFoldersOfDuplicates()
     QCOMPARE(r.apps.first().folders, (QStringList{QStringLiteral("Development/Editors/"), QStringLiteral("Utilities/")}));
 }
 
-// The apps come out sorted by name, each keeping where the menu listed it
-// first, so the category sections can follow the menu editor (#223).
+// The apps come out sorted by name, each keeping where the menu listed it in
+// each of its folders, so the category sections can follow the menu editor
+// (#223; per folder: review 2026-12-15, A1-SO).
 void TestAppModelAssembly::keepsEachAppsMenuPosition()
 {
+    const auto in = [](const QString &name, const QString &folder) {
+        AppEntry e = occ(name, name.toLower(), {MenuScanner::categoryOf(folder)});
+        e.folders = {folder};
+        return e;
+    };
     const QVector<AppEntry> walk{
-        occ(QStringLiteral("Zeta"), QStringLiteral("z"), {QStringLiteral("Games")}),
-        occ(QStringLiteral("Alpha"), QStringLiteral("a"), {QStringLiteral("Games")}),
-        occ(QStringLiteral("Zeta"), QStringLiteral("z"), {QStringLiteral("Office")}),
+        in(QStringLiteral("Zeta"), QStringLiteral("Games/")),
+        in(QStringLiteral("Alpha"), QStringLiteral("Games/")),
+        in(QStringLiteral("Zeta"), QStringLiteral("Office/")),
     };
     const auto result = AppModelAssembly::assemble(walk);
     QCOMPARE(names(result.apps), (QStringList{QStringLiteral("Alpha"), QStringLiteral("Zeta")}));
-    QCOMPARE(result.apps.at(0).menuPosition, 1);
-    QCOMPARE(result.apps.at(1).menuPosition, 0);
+    QCOMPARE(result.apps.at(0).menuPositions, QList<int>{1});
+    QCOMPARE(result.apps.at(1).menuPositions, (QList<int>{0, 2}));
 }
 
 void TestAppModelAssembly::collectsCategoriesInMenuOrder()

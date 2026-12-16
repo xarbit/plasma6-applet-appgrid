@@ -236,9 +236,9 @@ private Q_SLOTS:
         int arcade = -1;
         for (const auto &app : assembled.apps) {
             if (app.storageId == QLatin1String("appgrid-menuwalk-game.desktop")) {
-                game = app.menuPosition;
+                game = app.menuPositions.value(0, -1);
             } else if (app.storageId == QLatin1String("appgrid-menuwalk-arcade.desktop")) {
-                arcade = app.menuPosition;
+                arcade = app.menuPositions.value(0, -1);
             }
         }
         QVERIFY(game >= 0 && game < arcade);

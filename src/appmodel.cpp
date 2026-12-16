@@ -75,8 +75,8 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
         return app.installSource;
     case OutsideMenuRole:
         return app.outsideMenu;
-    case MenuPositionRole:
-        return app.menuPosition;
+    case MenuPositionsRole:
+        return QVariant::fromValue(app.menuPositions);
     default:
         return {};
     }

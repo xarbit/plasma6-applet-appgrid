@@ -76,13 +76,29 @@ QStringList inMenuOrder(const QStringList &subfolders, const QList<MenuTree::Raw
     return ordered;
 }
 
-// A group's apps in the menu editor's order; one the menu does not place
-// after, as it came (the sort is stable).
-QList<int> byMenuPosition(QList<int> apps, const QList<App> &all)
+// A group's apps in the menu editor's order - each by its place in the
+// group's folders (@p inGroup), so an app in two folders takes its place in
+// each (review 2026-12-15, A1-SO); one in none of them (the root apps
+// joined to the category) by its first place. One the menu does not place
+// comes after, as it came (the sort is stable).
+template<typename InGroup>
+QList<int> byMenuPosition(QList<int> apps, const QList<App> &all, InGroup inGroup)
 {
-    const auto rank = [&all](int app) {
-        const int position = all.at(app).menuPosition;
-        return position >= 0 ? position : std::numeric_limits<int>::max();
+    const auto rank = [&all, &inGroup](int app) {
+        const App &entry = all.at(app);
+        int inThisGroup = std::numeric_limits<int>::max();
+        int first = std::numeric_limits<int>::max();
+        for (qsizetype i = 0; i < entry.menuPositions.size(); ++i) {
+            const int position = entry.menuPositions.at(i);
+            if (position < 0) {
+                continue;
+            }
+            first = std::min(first, position);
+            if (inGroup(entry.folders.value(i))) {
+                inThisGroup = std::min(inThisGroup, position);
+            }
+        }
+        return inThisGroup != std::numeric_limits<int>::max() ? inThisGroup : first;
     };
     std::stable_sort(apps.begin(), apps.end(), [&rank](int l, int r) {
         return rank(l) < rank(r);
@@ -119,10 +135,17 @@ QList<Section> sections(const QList<App> &apps, const QStringList &order, const 
         const Placement placement = place(apps, category);
         Section section{category, {}};
         if (!placement.own.isEmpty()) {
-            section.groups.append(Group{QString(), byMenuPosition(placement.own, apps)});
+            const QString prefix = category + QLatin1Char('/');
+            const auto own = [&prefix, &category](const QString &folder) {
+                return folder.startsWith(prefix) && subfolderOf(folder, category).isEmpty();
+            };
+            section.groups.append(Group{QString(), byMenuPosition(placement.own, apps, own)});
         }
         for (const QString &subfolder : inMenuOrder(placement.subfolders, folders)) {
-            section.groups.append(Group{subfolder, byMenuPosition(placement.bySubfolder.value(subfolder), apps)});
+            const auto inSubfolder = [&subfolder, &category](const QString &folder) {
+                return subfolderOf(folder, category) == subfolder;
+            };
+            section.groups.append(Group{subfolder, byMenuPosition(placement.bySubfolder.value(subfolder), apps, inSubfolder)});
         }
         if (!section.groups.isEmpty()) {
             out.append(section);

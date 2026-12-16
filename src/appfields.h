@@ -33,7 +33,7 @@ enum Role : int {
     Categories, ///< the categories' keys (MenuScanner::categoryOf)
     Keywords,
     OutsideMenu,
-    MenuPosition,
+    MenuPositions,
     CategoryNames, ///< the categories' shown names, for the search
     Folders, ///< every menu folder the app sits in (AppEntry::folders)
     NextRole,

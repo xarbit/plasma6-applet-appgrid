@@ -263,10 +263,9 @@ void CategoryRowsModel::refresh()
     items.reserve(count);
     for (int row = 0; row < count; ++row) {
         const QModelIndex index = m_source->index(row, 0);
-        const QVariant position = index.data(AppModel::MenuPositionRole);
         apps.append({index.data(AppModel::CategoriesRole).toStringList(),
                      index.data(AppModel::FoldersRole).toStringList(),
-                     position.isValid() ? position.toInt() : -1});
+                     index.data(AppModel::MenuPositionsRole).value<QList<int>>()});
         items.append(AppFields::Item::at(index));
     }
 

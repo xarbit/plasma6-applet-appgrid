@@ -26,7 +26,7 @@ namespace CategoryLayout
 struct App {
     QStringList categories; ///< keys (MenuScanner::categoryOf)
     QStringList folders; ///< every menu folder it sits in (AppEntry::folders)
-    int menuPosition = -1; ///< its place in the menu; -1 for none
+    QList<int> menuPositions; ///< its place in the menu in each folder, parallel to folders
 };
 
 /** The category's own apps (folder empty), or one first-level subfolder's -

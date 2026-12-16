@@ -24,7 +24,10 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
     QVector<AppEntry> apps;
     apps.reserve(occurrences.size());
 
+    // The occurrence's place in the walk: in each folder, the menu's order.
+    int walk = -1;
     for (const auto &occ : occurrences) {
+        ++walk;
         if (occ.storageId.isEmpty()) {
             continue;
         }
@@ -35,6 +38,7 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
                 for (const QString &folder : occ.folders) {
                     if (!existing.folders.contains(folder)) {
                         existing.folders.append(folder);
+                        existing.menuPositions.append(walk);
                     }
                 }
                 for (const auto &cat : occ.categories) {
@@ -64,7 +68,7 @@ AppModelAssembly::Result AppModelAssembly::assemble(const QVector<AppEntry> &occ
             }
         }
         apps.append(occ);
-        apps.last().menuPosition = int(apps.size()) - 1;
+        apps.last().menuPositions = QList<int>(occ.folders.size(), walk);
     }
 
     QCollator collator;

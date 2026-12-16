@@ -33,9 +33,11 @@ struct AppEntry {
     // A favourite the XDG menu doesn't list (#224): served for the favourites
     // view only, never in the grid.
     bool outsideMenu = false;
-    // Where the menu lists the app (#223): its first place in the walk, which
-    // follows the menu editor's order. -1 for an app outside the menu.
-    int menuPosition = -1;
+    /// Where the menu lists the app in each of its folders, parallel to
+    /// folders: its place in the walk, which follows the menu editor's order
+    /// (#223). Per folder: an app in two folders sorted by its first place
+    /// in both (review 2026-12-15, A1-SO). Empty for an app outside the menu.
+    QList<int> menuPositions;
 };
 
 /**
@@ -62,7 +64,7 @@ public:
         CommentRole = AppFields::Comment,
         InstallSourceRole = AppFields::InstallSource,
         OutsideMenuRole = AppFields::OutsideMenu,
-        MenuPositionRole = AppFields::MenuPosition,
+        MenuPositionsRole = AppFields::MenuPositions,
         CategoryNamesRole = AppFields::CategoryNames,
         FoldersRole = AppFields::Folders,
     };

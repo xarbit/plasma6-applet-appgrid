@@ -25,8 +25,8 @@ struct StubApp {
     QString installSource;
     // A favourite the XDG menu does not list (#224).
     bool outsideMenu = false;
-    // Its place in the menu (#223); -1 outside it.
-    int menuPosition = -1;
+    // Its place in the menu in each folder (#223), parallel to folders.
+    QList<int> menuPositions = {};
     // The menu folders it sits in (AppEntry::folders).
     QStringList folders = {};
 };
@@ -83,8 +83,8 @@ public:
             return app.installSource;
         case AppModel::OutsideMenuRole:
             return app.outsideMenu;
-        case AppModel::MenuPositionRole:
-            return app.menuPosition;
+        case AppModel::MenuPositionsRole:
+            return QVariant::fromValue(app.menuPositions);
         }
         return {};
     }
