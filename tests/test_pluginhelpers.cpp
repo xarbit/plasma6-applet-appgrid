@@ -301,6 +301,22 @@ private Q_SLOTS:
         QCOMPARE(ids, QStringList({QStringLiteral("firefox.desktop"), QStringLiteral("org.kde.kate.desktop")}));
     }
 
+    // A type's default is the first entry that is installed; with none, a
+    // later file is asked (review 2026-12-15, A5-SO).
+    void mimeAppsDefaults_skipsWhatIsNotInstalled()
+    {
+        const auto installed = [](const QString &id) {
+            return id != QLatin1String("gone.desktop");
+        };
+        QStringList ids = mimeAppsDefaults({QStringLiteral("[Default Applications]\n"
+                                                           "text/html=gone.desktop;firefox.desktop\n"
+                                                           "text/plain=gone.desktop\n"),
+                                            QStringLiteral("[Default Applications]\ntext/plain=org.kde.kate.desktop\n")},
+                                           installed);
+        ids.sort();
+        QCOMPARE(ids, QStringList({QStringLiteral("firefox.desktop"), QStringLiteral("org.kde.kate.desktop")}));
+    }
+
     void mimeAppsDefaults_emptyOnNoDefaultSection()
     {
         QVERIFY(mimeAppsDefaults({QString()}).isEmpty());
@@ -400,7 +416,7 @@ private Q_SLOTS:
         write(data + QStringLiteral("/kde-mimeapps.list"), "datakde");
         write(data + QStringLiteral("/mimeapps.list"), "data");
         write(config + QStringLiteral("/kde-mimeapps.list"), "configkde");
-        const QStringList ids = PluginHelpers::loadMimeAppsDefaults();
+        const QStringList ids = PluginHelpers::loadMimeAppsDefaults({}); // every entry counts
         QFile::remove(data + QStringLiteral("/kde-mimeapps.list"));
         QFile::remove(data + QStringLiteral("/mimeapps.list"));
         QFile::remove(config + QStringLiteral("/kde-mimeapps.list"));

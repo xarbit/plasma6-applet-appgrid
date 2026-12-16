@@ -194,30 +194,33 @@ QStringList mimeAppsListPaths()
 
 }
 
-QStringList mimeAppsDefaults(const QStringList &contentsInPrecedence)
+QStringList mimeAppsDefaults(const QStringList &contentsInPrecedence, const std::function<bool(const QString &)> &installed)
 {
-    // First match per MIME type, as the XDG mime-apps spec looks a default up:
-    // the most important file naming a type decides; the first entry of its
-    // ';'-separated list is the default.
+    // As the XDG mime-apps spec looks a default up: the first installed entry
+    // of a type's ';'-separated list, in the most important file that names
+    // one; none, and a later file is asked.
     QSet<QString> types;
     QSet<QString> result;
     for (const QString &contents : contentsInPrecedence) {
-        forEachIniEntry(contents, QLatin1String("[Default Applications]"), [&types, &result](const QString &type, const QString &value) {
+        forEachIniEntry(contents, QLatin1String("[Default Applications]"), [&types, &result, &installed](const QString &type, const QString &value) {
             if (types.contains(type)) {
                 return;
             }
-            types.insert(type);
             const auto ids = value.split(QLatin1Char(';'), Qt::SkipEmptyParts);
-            const QString first = ids.isEmpty() ? QString() : ids.constFirst().trimmed();
-            if (!first.isEmpty()) {
-                result.insert(first);
+            for (const QString &raw : ids) {
+                const QString id = raw.trimmed();
+                if (!id.isEmpty() && (!installed || installed(id))) {
+                    result.insert(id);
+                    types.insert(type);
+                    return;
+                }
             }
         });
     }
     return QStringList(result.cbegin(), result.cend());
 }
 
-QStringList loadMimeAppsDefaults()
+QStringList loadMimeAppsDefaults(const std::function<bool(const QString &)> &installed)
 {
     QStringList contents;
     for (const auto &path : mimeAppsListPaths()) {
@@ -226,7 +229,7 @@ QStringList loadMimeAppsDefaults()
             contents.append(QString::fromUtf8(f.readAll()));
         }
     }
-    return mimeAppsDefaults(contents);
+    return mimeAppsDefaults(contents, installed);
 }
 
 QString desktopPathFromRunnerUrls(const QVariant &urlsData)

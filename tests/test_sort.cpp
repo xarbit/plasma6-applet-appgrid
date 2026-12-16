@@ -10,7 +10,8 @@
 #include "appfiltermodel.h"
 #include "stubappmodel.h"
 
-class TestSort : public QObject {
+class TestSort : public QObject
+{
     Q_OBJECT
 private Q_SLOTS:
     void initTestCase();
@@ -51,8 +52,9 @@ void TestSort::init()
 QStringList TestSort::nameOrder() const
 {
     QStringList names;
-    for (int i = 0; i < m_filter.count(); ++i)
+    for (int i = 0; i < m_filter.count(); ++i) {
         names << m_filter.index(i, 0).data(AppModel::NameRole).toString();
+    }
     return names;
 }
 
@@ -67,8 +69,7 @@ void TestSort::alphabeticalSortCaseInsensitive()
         {QStringLiteral("cherry"), {}, {}, {}, {}, QStringLiteral("c"), {}, {}, {}},
     });
     m_filter.setSortMode(AppFilterModel::Alphabetical);
-    QCOMPARE(nameOrder(), (QStringList{
-        QStringLiteral("apple"), QStringLiteral("Banana"), QStringLiteral("cherry")}));
+    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("apple"), QStringLiteral("Banana"), QStringLiteral("cherry")}));
     // Numbers by their value (port of main 6f78a28).
     m_source.setApps({
         {QStringLiteral("App 10"), {}, {}, {}, {}, QStringLiteral("x10"), {}, {}, {}},
@@ -91,8 +92,7 @@ void TestSort::mostUsedSortsByLaunchCount()
     counts[QStringLiteral("a")] = 10;
     m_filter.setLaunchCountsMap(counts);
     m_filter.setSortMode(AppFilterModel::MostUsed);
-    QCOMPARE(nameOrder(), (QStringList{
-        QStringLiteral("B"), QStringLiteral("C"), QStringLiteral("A")}));
+    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("B"), QStringLiteral("C"), QStringLiteral("A")}));
 }
 
 void TestSort::mostUsedFallsBackToNameOnTie()
@@ -104,8 +104,7 @@ void TestSort::mostUsedFallsBackToNameOnTie()
     });
     m_filter.setLaunchCountsMap({}); // all zero
     m_filter.setSortMode(AppFilterModel::MostUsed);
-    QCOMPARE(nameOrder(), (QStringList{
-        QStringLiteral("Alpha"), QStringLiteral("Bravo"), QStringLiteral("Charlie")}));
+    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("Alpha"), QStringLiteral("Bravo"), QStringLiteral("Charlie")}));
 }
 
 void TestSort::mostUsedRerankAfterSingleLaunch()
@@ -120,12 +119,10 @@ void TestSort::mostUsedRerankAfterSingleLaunch()
     });
     m_filter.setLaunchCountsMap({}); // all zero → alphabetical: A, B, C
     m_filter.setSortMode(AppFilterModel::MostUsed);
-    QCOMPARE(nameOrder(), (QStringList{
-        QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C")}));
+    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C")}));
 
     m_filter.recordRecentLaunch(QStringLiteral("c")); // one launch
-    QCOMPARE(nameOrder(), (QStringList{
-        QStringLiteral("C"), QStringLiteral("A"), QStringLiteral("B")}));
+    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("C"), QStringLiteral("A"), QStringLiteral("B")}));
 }
 
 void TestSort::byCategorySortsByCategoryThenName()
@@ -136,10 +133,10 @@ void TestSort::byCategorySortsByCategoryThenName()
         {QStringLiteral("Kate"), {}, {}, {QStringLiteral("Development")}, {}, QStringLiteral("c"), {}, {}, {}},
     });
     m_filter.setSortMode(AppFilterModel::ByCategory);
-    QCOMPARE(nameOrder(), (QStringList{
-        QStringLiteral("Kate"),  // Development first
-        QStringLiteral("Apex"),  // Utility, then alphabetical within category
-        QStringLiteral("Zen")}));
+    QCOMPARE(nameOrder(),
+             (QStringList{QStringLiteral("Kate"), // Development first
+                          QStringLiteral("Apex"), // Utility, then alphabetical within category
+                          QStringLiteral("Zen")}));
 }
 
 void TestSort::favoritesOnlyPreservesOrder()
@@ -152,8 +149,7 @@ void TestSort::favoritesOnlyPreservesOrder()
     m_filter.setSortMode(AppFilterModel::Alphabetical);
     m_filter.setFavoriteApps({QStringLiteral("c"), QStringLiteral("a"), QStringLiteral("b")});
     m_filter.setShowFavoritesOnly(true);
-    QCOMPARE(nameOrder(), (QStringList{
-        QStringLiteral("C"), QStringLiteral("A"), QStringLiteral("B")}));
+    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("C"), QStringLiteral("A"), QStringLiteral("B")}));
 }
 
 void TestSort::favoritesOnlySortsAlphabeticallyWhenEnabled()
@@ -167,8 +163,7 @@ void TestSort::favoritesOnlySortsAlphabeticallyWhenEnabled()
     m_filter.setFavoriteApps({QStringLiteral("z"), QStringLiteral("a"), QStringLiteral("m")});
     m_filter.setShowFavoritesOnly(true);
     m_filter.setSortFavoritesAlphabetically(true);
-    QCOMPARE(nameOrder(), (QStringList{
-        QStringLiteral("Apple"), QStringLiteral("Mango"), QStringLiteral("Zebra")}));
+    QCOMPARE(nameOrder(), (QStringList{QStringLiteral("Apple"), QStringLiteral("Mango"), QStringLiteral("Zebra")}));
 }
 
 QTEST_MAIN(TestSort)

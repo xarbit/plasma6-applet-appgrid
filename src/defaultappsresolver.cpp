@@ -80,7 +80,9 @@ QSet<QString> resolvePreferredRoles()
 DefaultAppsResolver::Result DefaultAppsResolver::resolve()
 {
     Result out;
-    const auto raw = PluginHelpers::loadMimeAppsDefaults();
+    const auto raw = PluginHelpers::loadMimeAppsDefaults([](const QString &id) {
+        return bool(KService::serviceByStorageId(id));
+    });
     out.defaults = QSet<QString>(raw.cbegin(), raw.cend());
     out.preferred = resolvePreferredRoles();
     return out;

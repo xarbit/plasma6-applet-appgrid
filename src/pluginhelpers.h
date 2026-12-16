@@ -10,6 +10,8 @@
 #include <QStringList>
 #include <QVariantList>
 
+#include <functional>
+
 class KSharedConfig;
 
 /**
@@ -71,14 +73,17 @@ struct ListingTarget {
 
 /** The default app of each MIME type named in the [Default Applications]
  *  sections of mimeapps.list files, given as their contents, most important
- *  first. As in the XDG mime-apps spec it is a first match per type: a type
- *  set in an earlier file is not looked up in later ones, and a type's
- *  default is the first entry of its list. Order unspecified. */
-[[nodiscard]] QStringList mimeAppsDefaults(const QStringList &contentsInPrecedence);
+ *  first. As in the XDG mime-apps spec: a type's default is the first entry
+ *  of its list that is @p installed, in the most important file that names
+ *  one - an uninstalled one is passed over, then the next file is asked
+ *  (review 2026-12-15, A5-SO). Without @p installed every entry counts.
+ *  Order unspecified. */
+[[nodiscard]] QStringList mimeAppsDefaults(const QStringList &contentsInPrecedence, const std::function<bool(const QString &)> &installed = {});
 
 /** The default-app desktop ids of this session: mimeAppsDefaults() over
- *  every mimeapps.list the spec names. Does the filesystem reads. */
-[[nodiscard]] QStringList loadMimeAppsDefaults();
+ *  every mimeapps.list the spec names, @p installed telling which entries
+ *  are. Does the filesystem reads. */
+[[nodiscard]] QStringList loadMimeAppsDefaults(const std::function<bool(const QString &)> &installed);
 
 /** First .desktop local-file path from a KRunner row's "urls" role value
  *  (@p urlsData holds a QList<QUrl>), or empty. Maps a services-runner result
