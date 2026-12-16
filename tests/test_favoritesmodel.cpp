@@ -256,10 +256,6 @@ private Q_SLOTS:
         QCOMPARE(storedLinks(), QStringList{QStringLiteral("applications:") + action});
     }
 
-    // Review 2026-12-14 (second round), C1-DS: when kactivitymanagerd
-    // (re)starts, the model says "enabled" only with its favourites in:
-    // said before its query was rebuilt, the folder view took "known, none"
-    // and showed "No favorites yet" over a full list.
     // A model built while kactivitymanagerd is not up yet (a slow login)
     // says "enabled" with its favourites in: KAStats reads the database
     // itself, so even the query built before the service came up has the

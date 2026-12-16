@@ -66,7 +66,10 @@ TestCase {
         const grid = createTemporaryObject(gridComponent, stage, { keepTop: false })
         waitForRendering(grid)
         grid.headerHeight = 120
-        wait(50)
+        // Once the view has laid the header out, not after a fixed wait
+        // (review 2026-12-15, E6-SO).
+        tryCompare(grid, "originY", -120)
+        wait(0) // the correction StayAtTop defers (Qt.callLater) would have run
         verify(!headerShown(grid))
     }
 
@@ -75,7 +78,8 @@ TestCase {
         waitForRendering(grid)
         grid.contentY = 400
         grid.headerHeight = 120
-        wait(50)
+        tryCompare(grid, "originY", -120)
+        wait(0) // as above
         compare(grid.contentY, 400)
     }
 }

@@ -30,7 +30,7 @@ private Q_SLOTS:
     void init();
     void setters_emitAndDedup();
     void hideUnhideAndRecordLaunch();
-    void recentsKeepTheLastThirtyLaunches();
+    void recentsKeepTheHistoryLength();
     void pendingChangesSaveOnDestruction();
     void launchCounts_roundtripThroughFile();
     void persists_acrossInstances();
@@ -162,7 +162,7 @@ void TestLaunchStateStore::hideUnhideAndRecordLaunch()
 
 // The history does not depend on what a view shows: it keeps the last
 // RecentHistoryLength launches, newest first (#216).
-void TestLaunchStateStore::recentsKeepTheLastThirtyLaunches()
+void TestLaunchStateStore::recentsKeepTheHistoryLength()
 {
     LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
     for (int i = 1; i <= LaunchStateStore::RecentHistoryLength + 5; ++i) {

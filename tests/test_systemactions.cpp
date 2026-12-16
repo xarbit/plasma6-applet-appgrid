@@ -15,6 +15,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -62,8 +63,19 @@ private Q_SLOTS:
         QVERIFY(home.isValid());
         // HOME and XDG_CONFIG_HOME both: the real user-dirs.dirs may name
         // another desktop directory (D11-GLM).
+        // Restored however the test ends: a failed QVERIFY returns at once,
+        // and left HOME in a deleted directory for the rest of the binary
+        // (review 2026-12-15, D13-SO).
         const QByteArray oldHome = qgetenv("HOME");
         const QByteArray oldConfig = qgetenv("XDG_CONFIG_HOME");
+        const auto restore = qScopeGuard([&oldHome, &oldConfig] {
+            qputenv("HOME", oldHome);
+            if (oldConfig.isNull()) {
+                qunsetenv("XDG_CONFIG_HOME");
+            } else {
+                qputenv("XDG_CONFIG_HOME", oldConfig);
+            }
+        });
         qputenv("HOME", home.path().toUtf8());
         qputenv("XDG_CONFIG_HOME", home.filePath(QStringLiteral("config")).toUtf8());
         const QString desktop = home.filePath(QStringLiteral("Desktop"));
@@ -88,14 +100,7 @@ private Q_SLOTS:
         other.write("[Desktop Entry]\nType=Application\nName=Other\nExec=true\n");
         other.close();
         actions.addToDesktop(other.fileName());
-        const bool copied = QFile::exists(desktop + QStringLiteral("/other.desktop"));
-        qputenv("HOME", oldHome);
-        if (oldConfig.isNull()) {
-            qunsetenv("XDG_CONFIG_HOME");
-        } else {
-            qputenv("XDG_CONFIG_HOME", oldConfig);
-        }
-        QVERIFY(copied);
+        QVERIFY(QFile::exists(desktop + QStringLiteral("/other.desktop")));
         QVERIFY(onDesktop);
         QVERIFY(!otherOnDesktop);
         QVERIFY(mine.open(QIODevice::ReadOnly));
@@ -108,6 +113,9 @@ private Q_SLOTS:
     void canAddToDesktopFollowsTheLayout()
     {
         QStandardPaths::setTestModeEnabled(true);
+        const auto testModeOff = qScopeGuard([] {
+            QStandardPaths::setTestModeEnabled(false);
+        });
         const QString path =
             QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/") + QString(AppGrid::ShellLayout::AppletsConfig);
         QDir().mkpath(QFileInfo(path).path());
@@ -122,7 +130,6 @@ private Q_SLOTS:
         writeLayout("org.kde.desktopcontainment");
         QVERIFY(!actions.canAddToDesktop());
         QFile::remove(path);
-        QStandardPaths::setTestModeEnabled(false);
     }
 
     void listsDirectory()

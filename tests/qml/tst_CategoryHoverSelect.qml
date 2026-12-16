@@ -47,7 +47,10 @@ TestCase {
         var h = make()
         h.enter("Games")
         h.leave("Games")
-        wait(h.dwell * 4)
+        // What decides it, not elapsed time: a loaded machine may not run
+        // the timer within a wait (review 2026-12-15, E6-SO).
+        verify(!h._dwellTimer.running)
+        compare(h._activation.pending, "")
         compare(selectSpy.count, 0)
     }
 
