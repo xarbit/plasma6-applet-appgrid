@@ -13,6 +13,7 @@
 #include "widgetsettings.h"
 
 #include <QDBusConnection>
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -38,6 +39,13 @@ public Q_SLOTS:
         }
         return settings;
     }
+    Q_SCRIPTABLE void setButtonAppearance(const QVariantMap &values)
+    {
+        received = values;
+    }
+
+public:
+    QVariantMap received;
 
 private:
     const QString m_variant;
@@ -103,6 +111,41 @@ private Q_SLOTS:
         QCOMPARE(client.targetWidgetId(), QStringLiteral("42"));
         other.unregisterService(AppGrid::PlasmoidDbus::Service);
         QDBusConnection::disconnectFromBus(QStringLiteral("panel-widget"));
+    }
+
+    // Apply shows what it sent at once: the window re-reads the widget's
+    // settings right after, and they were the old ones until the widget
+    // answered a new request - a flash of the old values (review 2026-12-15,
+    // D10-SO). A call the widget refuses is logged, not dropped unseen
+    // (D4-SO).
+    void appliedSettingsShowAtOnce()
+    {
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
+        }
+        auto other = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("apply-widget"));
+        QVERIFY(other.registerService(AppGrid::PlasmoidDbus::Service));
+        FakeWidget widget{QString()};
+        QVERIFY(other.registerObject(AppGrid::PlasmoidDbus::pathFor(QStringLiteral("41")), &widget, QDBusConnection::ExportScriptableSlots));
+
+        PlasmoidClient client;
+        QSignalSpy settings(&client, &PlasmoidClient::widgetSettingsChanged);
+        client.setTargetWidget(QStringLiteral("41"));
+        client.requestWidgetSettings();
+        QTRY_VERIFY(client.widgetSettingsKnown());
+        settings.clear();
+        client.setWidgetSettings({{QStringLiteral("menuLabel"), QStringLiteral("Apps")}});
+        QCOMPARE(client.widgetSettings().value(QStringLiteral("menuLabel")).toString(), QStringLiteral("Apps"));
+        QCOMPARE(client.widgetSettings().value(QStringLiteral("icon")).toString(), QStringLiteral("start-here-kde"));
+        QCOMPARE(settings.count(), 1);
+        QTRY_COMPARE(widget.received.value(QStringLiteral("menuLabel")).toString(), QStringLiteral("Apps"));
+
+        client.setTargetWidget(QStringLiteral("43")); // no such widget
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("refused setButtonAppearance")));
+        client.setWidgetSettings({{QStringLiteral("menuLabel"), QStringLiteral("x")}});
+        QTest::qWait(300);
+        other.unregisterService(AppGrid::PlasmoidDbus::Service);
+        QDBusConnection::disconnectFromBus(QStringLiteral("apply-widget"));
     }
 
     void inProcessPinEmitsRequest()
