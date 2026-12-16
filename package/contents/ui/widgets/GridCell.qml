@@ -163,7 +163,7 @@ Item {
         anchors.margins: Kirigami.Units.smallSpacing
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        cursorShape: cell.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+        cursorShape: cell.dragging ? Qt.ClosedHandCursor : Qt.ArrowCursor
 
         onEntered: if (!Kirigami.Settings.hasTransientTouchInput) cell.hoverEntered()
         onClicked: mouse => {

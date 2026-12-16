@@ -369,7 +369,6 @@ ListView {
 
         HoverHandler {
             id: rowHover
-            cursorShape: Qt.PointingHandCursor
             // pointChanged also catches cursor motion within the row, so
             // the select retries once the list-change gate releases —
             // hoveredChanged alone wouldn't re-fire in that case.
