@@ -7,9 +7,10 @@
 
 #include "appgridbuildid.h"
 
-#include "appgridconstants.h"
 #include "applauncher.h"
+#include "dbusnames.h"
 #include "standaloneadaptor.h"
+#include "standalonecli.h"
 #include "standaloneclient.h"
 
 #include <KIO/CommandLauncherJob>

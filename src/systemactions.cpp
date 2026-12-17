@@ -10,7 +10,6 @@
 
 #include "appgrid_debug.h"
 
-#include "appgridconstants.h"
 #include "applauncher.h"
 #include "appresolver.h"
 #include "appstreamresolver.h"

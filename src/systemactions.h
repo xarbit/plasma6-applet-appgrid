@@ -12,6 +12,20 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+namespace AppGrid
+{
+/** Keys for reading the Plasma shell layout (which desktops/containments exist).
+ *  Used to tell whether a Folder View desktop is present to show a dropped
+ *  .desktop launcher. */
+namespace ShellLayout
+{
+inline constexpr QLatin1String AppletsConfig{"plasma-org.kde.plasma.desktop-appletsrc"};
+inline constexpr QLatin1String ContainmentsGroup{"Containments"};
+inline constexpr QLatin1String PluginKey{"plugin"};
+inline constexpr QLatin1String FolderViewPlugin{"org.kde.plasma.folder"};
+}
+}
+
 /**
  * @brief The launcher's actions on the rest of the system.
  *

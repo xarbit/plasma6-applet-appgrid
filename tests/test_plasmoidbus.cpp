@@ -8,7 +8,7 @@
     where a running plasmashell owns the name, it skips.
 */
 
-#include "appgridconstants.h"
+#include "dbusnames.h"
 #include "plasmoidbus.h"
 
 #include <QDBusConnection>

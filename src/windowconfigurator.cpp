@@ -5,7 +5,7 @@
 
 #include "windowconfigurator.h"
 
-#include "appgridconstants.h"
+#include "dbusnames.h"
 #include "plasmoidclient.h"
 #include "plasmoidinterface.h"
 

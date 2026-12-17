@@ -7,7 +7,6 @@
     bug report carries.
 */
 
-#include "appgridconstants.h"
 #include "systemactions.h"
 
 #include <QClipboard>

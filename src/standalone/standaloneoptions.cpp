@@ -5,7 +5,7 @@
 
 #include "standaloneoptions.h"
 
-#include "appgridconstants.h"
+#include "standalonecli.h"
 
 #include <KLocalizedString>
 

@@ -5,7 +5,7 @@
 
 #include "plasmoidbus.h"
 
-#include "appgridconstants.h"
+#include "dbusnames.h"
 
 #include <QDBusConnection>
 #include <QList>

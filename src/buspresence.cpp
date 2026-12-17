@@ -5,7 +5,7 @@
 
 #include "buspresence.h"
 
-#include "appgridconstants.h"
+#include "dbusnames.h"
 
 #include <QDBusConnection>
 #include <QDBusMessage>

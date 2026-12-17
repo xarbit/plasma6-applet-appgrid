@@ -6,8 +6,8 @@
 #include "plasmoidclient.h"
 
 #include "appgrid_debug.h"
-#include "appgridconstants.h"
 #include "appgridfiles.h"
+#include "dbusnames.h"
 #include "plasmoidinterface.h"
 
 #include <QDBusConnection>

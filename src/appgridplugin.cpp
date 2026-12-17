@@ -11,10 +11,12 @@
 #include "appgridconfig.h"
 #include "appgridconstants.h"
 #include "appletmigration.h"
+#include "dbusnames.h"
 #include "plasmoidadaptor.h"
 #include "plasmoidservice.h"
 #include "qmltypes.h"
 #include "sharedsettings.h"
+#include "standalonecli.h"
 
 #include <KConfig>
 #include <KConfigGroup>
