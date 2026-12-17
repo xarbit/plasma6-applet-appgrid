@@ -6,7 +6,8 @@
     daemon's settings window, which buffers every main.xml entry: each key a
     page touches, directly or through the config helpers it embeds, must be an
     entry in main.xml. The launcher's read surface, ConfigCache, must cover
-    every main.xml entry too. (Plasma's own applet page holds no setting: it
+    every main.xml entry too, and so must the tests' ConfigStub, its stand-in
+    source (review 2026-12-15, E13-SO). (Plasma's own applet page holds no setting: it
     only points to the settings window.)
 */
 
@@ -48,8 +49,8 @@ QSet<QString> matches(const QString &text, const QRegularExpression &re)
 // instantiates (IconPickerButton, ...).
 QSet<QString> keysUsedBy(const QString &pageFile, bool writesOnly)
 {
-    static const QRegularExpression anyRe(QStringLiteral("\\bconfiguration\\.([A-Za-z]+)"));
-    static const QRegularExpression writeRe(QStringLiteral("\\bconfiguration\\.([A-Za-z]+)\\s*=(?!=)"));
+    static const QRegularExpression anyRe(QStringLiteral("\\bconfiguration\\.(\\w+)"));
+    static const QRegularExpression writeRe(QStringLiteral("\\bconfiguration\\.(\\w+)\\s*=(?!=)"));
     const QRegularExpression &keyRe = writesOnly ? writeRe : anyRe;
     const QString page = readFile(pageFile);
     QSet<QString> keys = matches(page, keyRe);
@@ -90,18 +91,30 @@ private Q_SLOTS:
     }
 
     // The launcher reads every setting through ConfigCache's typed
-    // properties; a schema entry it lacks would read as undefined there.
-    void configCacheReadsEverySetting()
+    // properties, and the QML tests feed it ConfigStub; a schema entry
+    // either lacks would read as undefined there.
+    void everySettingIsRead_data()
     {
-        static const QRegularExpression entryRe(QStringLiteral("<entry name=\"([A-Za-z]+)\""));
-        static const QRegularExpression cacheRe(QStringLiteral("\\bproperty\\s+[\\w<>]+\\s+([A-Za-z]+)\\s*:\\s*source\\.\\1\\b"));
-        const QString cache = readFile(QStringLiteral(APPGRID_SOURCE_DIR "/package/contents/ui/controllers/ConfigCache.qml"));
-        QVERIFY(!cache.isEmpty());
-        const QSet<QString> read = matches(cache, cacheRe);
+        QTest::addColumn<QString>("file");
+        QTest::addColumn<QString>("property");
+        // ConfigCache: `property <type> key: source.key`; the stub: `property <type> key:`.
+        QTest::newRow("ConfigCache") << QStringLiteral(APPGRID_SOURCE_DIR "/package/contents/ui/controllers/ConfigCache.qml")
+                                     << QStringLiteral("\\bproperty\\s+[\\w<>]+\\s+(\\w+)\\s*:\\s*source\\.\\1\\b");
+        QTest::newRow("ConfigStub") << QStringLiteral(APPGRID_SOURCE_DIR "/tests/qml/stubs/ConfigStub.qml")
+                                    << QStringLiteral("\\bproperty\\s+[\\w<>]+\\s+(\\w+)\\s*:");
+    }
+    void everySettingIsRead()
+    {
+        QFETCH(QString, file);
+        QFETCH(QString, property);
+        static const QRegularExpression entryRe(QStringLiteral("<entry name=\"(\\w+)\""));
+        const QString text = readFile(file);
+        QVERIFY(!text.isEmpty());
+        const QSet<QString> read = matches(text, QRegularExpression(property));
         const QSet<QString> entries = matches(readFile(kSchema), entryRe);
         QVERIFY(!entries.isEmpty());
         for (const QString &key : entries) {
-            QVERIFY2(read.contains(key), qPrintable(QStringLiteral("ConfigCache.qml has no property for main.xml entry %1").arg(key)));
+            QVERIFY2(read.contains(key), qPrintable(QStringLiteral("%1 has no property for main.xml entry %2").arg(QFileInfo(file).fileName(), key)));
         }
     }
 };
