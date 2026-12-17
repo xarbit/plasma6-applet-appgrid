@@ -144,6 +144,45 @@ class InstallerTest(unittest.TestCase):
         self.assertFalse(was_new, "an upgrade")
         self.assertIn(".local/lib/qt6/plugins", path.read_text())
 
+    # --- plasmashell restart: through its unit where it is one ---
+
+    # On a systemd session plasmashell is the plasma-plasmashell unit:
+    # restarted through it, as the packages advise; kquitapp6 + kstart
+    # only without it (review 2026-12-15, G6-SO). PATH holds only fakes:
+    # nothing here can reach the real session.
+    def test_plasmashell_restarts_through_its_unit(self):
+        import time
+        bindir = self.home / "fakebin"
+        bindir.mkdir()
+        log = self.home / "calls"
+        for name in ("systemctl", "kquitapp6", "kstart"):
+            fake = bindir / name
+            fake.write_text(f'#!/bin/sh\necho "{name} $*" >> "{log}"\n'
+                            '[ "$*" != "--user is-active --quiet plasma-plasmashell.service" ] || [ -n "$ACTIVE" ]\n')
+            fake.chmod(0o755)
+        os.environ["PATH"] = str(bindir)
+
+        def calls():
+            # kstart is started detached: wait for its line.
+            for _ in range(50):
+                text = log.read_text() if log.exists() else ""
+                if "restart" in text or "kstart" in text:
+                    break
+                time.sleep(0.02)
+            log.unlink(missing_ok=True)
+            return [line for line in text.splitlines() if "is-active" not in line]
+
+        os.environ["ACTIVE"] = "1"
+        try:
+            self.install.restart_plasmashell()
+            self.assertEqual(calls(), ["systemctl --user restart plasma-plasmashell.service"])
+            self.assertIn("systemctl", self.install.restart_command())
+        finally:
+            del os.environ["ACTIVE"]
+        self.install.restart_plasmashell()
+        self.assertEqual(calls(), ["kquitapp6 plasmashell", "kstart plasmashell"])
+        self.assertIn("kstart", self.install.restart_command())
+
     # --- ldd: what counts as unresolved ---
 
     def test_ldd_failures_and_old_versions_are_unresolved(self):

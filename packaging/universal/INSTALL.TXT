@@ -105,7 +105,12 @@ briefly blanks the panel and closes any open AppGrid popup).
 
 Pass -r (or --restart-plasmashell) to skip the prompt and
 restart automatically. Combine with -y for a fully unattended
-upgrade+restart. Manual command:
+upgrade+restart. Manual command, on a systemd session (the
+default):
+
+    systemctl --user restart plasma-plasmashell.service
+
+and on one without it:
 
     kquitapp6 plasmashell && kstart plasmashell
 
