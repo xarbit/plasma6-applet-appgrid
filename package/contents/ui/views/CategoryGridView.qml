@@ -287,9 +287,6 @@ ListView {
     }
     Keys.onReturnPressed: activateCurrent()
     Keys.onEnterPressed: activateCurrent()
-    Keys.onEscapePressed: function(event) {
-        if (selection.consumeEscape()) event.accepted = true
-    }
     Keys.onTabPressed: function(event) { event.accepted = true }
     Keys.onBacktabPressed: function(event) { event.accepted = true }
     Keys.onPressed: function(event) {

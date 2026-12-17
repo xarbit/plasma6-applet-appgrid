@@ -396,18 +396,9 @@ GridView {
     Keys.onLeftPressed: event => { _byKey(); keyNav.handleArrow(event) }
     Keys.onRightPressed: event => { _byKey(); keyNav.handleArrow(event) }
 
-    // Esc clears multi-selection first. With no selection, hand off to the host
-    // (e.g. the menu drill view goes back a level); if the host doesn't act, the
-    // event is left unaccepted so the window Shortcut can close the launcher.
-    signal escapePressed()
-    Keys.onEscapePressed: function(event) {
-        _byKey()
-        if (selection.consumeEscape()) {
-            event.accepted = true
-            return
-        }
-        gridView.escapePressed()
-    }
+    // No Escape here: the window's Escape Shortcut takes the key before any
+    // Keys handler, and GridPanel.consumeEscape() is its one rule (review
+    // 2026-12-15, F18-SO).
     // Consume Tab to prevent it from reaching the focus chain or search bar
     Keys.onTabPressed: function(event) { event.accepted = true }
     Keys.onBacktabPressed: function(event) { event.accepted = true }

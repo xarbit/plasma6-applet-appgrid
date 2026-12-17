@@ -134,9 +134,6 @@ Item {
                 adaptiveColumns: true
                 sortFavoritesAlphabetically: false
 
-                // Esc with no selection to clear → climb out one folder level. At the
-                // root canGoBack is false, so the (re-enabled) window Shortcut closes.
-                onEscapePressed: nav.goBack()
                 // Folder activation drills in place (not the favourites overlay).
                 onOpenFolderRequested: folderId => {
                     if (root.menuModel)

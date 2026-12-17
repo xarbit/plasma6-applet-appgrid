@@ -124,13 +124,12 @@ ColumnLayout {
             favoritesActive: pane.favoritesActive
             hideLabelsOnFavorites: pane.cfg.hideLabelsOnFavorites
 
-            // Folders drill in place; Esc climbs back out (the window Shortcut
-            // yields via folderOpen, like the menu view).
+            // Folders drill in place; Esc climbs back out (GridPanel's
+            // consumeEscape, through folderOpen, like the menu view).
             onOpenFolderRequested: function(folderId) {
                 if (pane.favoritesGroupedModel)
                     pane.favoritesGroupedModel.enterFolder(folderId)
             }
-            onEscapePressed: nav.goBack()
             onFolderContextMenuRequested: folderId => pane.folderContextMenuRequested(folderId)
             onEmptyAreaContextMenuRequested: pane.emptyAreaContextMenuRequested()
         }

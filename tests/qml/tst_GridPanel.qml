@@ -861,6 +861,22 @@ TestCase {
         dropFavorites(s)
     }
 
+    // Escape is the window's Shortcut, which takes the key before the
+    // grids' Keys handlers; consumeEscape is its one rule (review
+    // 2026-12-15, F18-SO): out of the open folder, as a key - the folder
+    // left is selected - and nothing left to leave at the top.
+    function test_escapeClimbsOutOfTheFolder() {
+        var s = makeFavorites()
+        testFavoritesGrouped.enterFolder("f1")
+        tryVerify(() => s.panel.favFolderOpen)
+        s.grid._byPointer()
+        verify(s.panel.consumeEscape(), "used up in the folder")
+        tryVerify(() => !testFavoritesGrouped.canGoBack, 2000, "out of the folder")
+        verify(s.grid.keyboardDriven, "as a key")
+        verify(!s.panel.consumeEscape(), "at the top it closes")
+        dropFavorites(s)
+    }
+
     // QA 2026-12-14, QA8: in an open folder a sideways touchpad scroll swipes
     // back out wherever the pointer is - here over the drill bar, outside
     // the grid.
