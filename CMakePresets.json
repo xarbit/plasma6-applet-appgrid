@@ -40,7 +40,6 @@
       "description": "Tests + strict warnings (-Wall/-Wextra/-Werror). Matches the GitHub Actions Tests & Lint job, clang included: its strict warnings add a clang-only one.",
       "binaryDir": "${sourceDir}/build-ci",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_BUILD_TYPE": "Release",
         "BUILD_TESTING": "ON",

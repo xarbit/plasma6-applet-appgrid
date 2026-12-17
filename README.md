@@ -53,7 +53,7 @@ Requires Plasma 6.8+ (Wayland) and the KDE Frameworks 6 development headers; for
 cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build build -j$(nproc)
 sudo cmake --install build
-kquitapp6 plasmashell && kstart plasmashell
+systemctl --user restart plasma-plasmashell.service   # without systemd: kquitapp6 plasmashell && kstart plasmashell
 ```
 
 Arch users can build a proper pacman package with `makepkg -sf` and install via `sudo pacman -U plasma6-applets-appgrid-*.pkg.tar.zst`.
