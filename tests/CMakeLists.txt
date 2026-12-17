@@ -171,7 +171,8 @@ endif()
 # on a private bus all the same.
 if(DBUS_RUN_SESSION)
     add_test(NAME test_runnerservice_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_runnerservice>)
-    set_tests_properties(test_runnerservice_privatebus PROPERTIES TIMEOUT 120)
+    # Test mode too, under the same home: the same lock as the plain run.
+    set_tests_properties(test_runnerservice_privatebus PROPERTIES TIMEOUT 120 RESOURCE_LOCK qttest-home)
 endif()
 
 # The usage views (used apps, frecency) against a real kactivitymanagerd.
@@ -342,7 +343,7 @@ endif()
 # stay parallel.
 set_tests_properties(
     test_appidsmodels test_appmodel test_categoryrefresh test_launchservice test_launchstatestore test_menuwalk
-    test_newappstracker test_sharedsettings test_systemactions
+    test_newappstracker test_runnerservice test_sharedsettings test_systemactions
     PROPERTIES RESOURCE_LOCK qttest-home)
 if(TEST test_updatechecker)
     set_tests_properties(test_updatechecker PROPERTIES RESOURCE_LOCK qttest-home)
