@@ -4,7 +4,7 @@
 
     Coverage for GridKeyboardNav.qml's arrow handling, shared by both grids:
     the cursor it asks for, leaving for the search field, Alt paging and
-    Shift extending the selection.
+    Shift extending the selection; and its other keys (handleKey).
 */
 
 import QtQuick
@@ -21,6 +21,9 @@ TestCase {
     QtObject {
         id: selectionStub
         property int virtualIndex: 0
+        property var toggled: []
+        function toggleRecentAt(i) { toggled.push("recent " + i) }
+        function toggleSelectionAt(i) { toggled.push("cell " + i) }
         function extendOrMove(event, moveFn, indexFn) {
             moveFn()
             testCase.extended.push(indexFn())
@@ -149,5 +152,38 @@ TestCase {
         nav.forwardTyping({ key: 0, text: "a", modifiers: 0, accepted: false })
         compare(fieldStub.text, "kate")
         compare(fieldStub.cursorPosition, 2)
+    }
+
+    // The other keys, one handler for both grids (review 2026-12-15,
+    // F14-SO): the menu key opens the current item's menu, Space toggles
+    // its selection, a letter goes to the search field.
+    function test_handleKey() {
+        fieldStub.text = ""
+        selectionStub.toggled = []
+        var nav = make({ gridIndex: 3, searchField: fieldStub, selectionActive: true })
+        var menus = 0
+        var openMenu = () => { ++menus; return true }
+
+        var e = key(Qt.Key_Menu)
+        verify(!nav.handleKey(e, openMenu))
+        verify(e.accepted)
+        compare(menus, 1)
+        nav.handleKey(key(Qt.Key_F10, Qt.ShiftModifier), openMenu)
+        compare(menus, 2, "Shift+F10 too")
+
+        var space = { key: Qt.Key_Space, text: " ", modifiers: 0, accepted: false }
+        verify(!nav.handleKey(space, openMenu))
+        verify(space.accepted)
+        compare(selectionStub.toggled, ["cell 3"])
+        nav.recentIndex = 1
+        nav.handleKey({ key: Qt.Key_Space, text: " ", modifiers: 0, accepted: false }, openMenu)
+        compare(selectionStub.toggled, ["cell 3", "recent 1"])
+        compare(fieldStub.text, "", "no space typed")
+
+        verify(nav.handleKey({ key: Qt.Key_K, text: "k", modifiers: 0, accepted: false }, openMenu),
+               "a letter goes to the search field")
+        compare(fieldStub.text, "k")
+        verify(!nav.handleKey(key(Qt.Key_End), openMenu))
+        compare(cursorSpy.signalArguments[0][1], 9, "the jump keys still jump")
     }
 }

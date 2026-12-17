@@ -4,8 +4,9 @@
 
     Shared keyboard routing for the app grids (AppGridView, CategoryGridView):
     the arrows over a recents row and the grid (one rule, GridNav.moveCursor),
-    Shift+arrow extending the selection, Alt+arrow paging the categories and
-    the "type anywhere to search" redirect. Both grids behave the same and
+    Shift+arrow extending the selection, Alt+arrow paging the categories,
+    Home/End/PageUp/PageDown, the menu key, Space selecting and the "type
+    anywhere to search" redirect. Both grids behave the same and
     can't drift apart; each only applies the cursor it is asked to.
 */
 
@@ -63,6 +64,32 @@ QtObject {
         else
             GridNav.arrowMoveWithSelection(selection, selectionActive, event, move,
                                            () => selection.virtualIndex)
+    }
+
+    // A grid's other keys, in order: Home/End/PageUp/PageDown, the menu key
+    // (openMenu() opens the current item's menu, true when it did), Space
+    // toggling the current item's selection, and typing into the search
+    // field. One handler for both grids (review 2026-12-15, F14-SO). Returns
+    // true when the keystroke went to the search field: the grid then drops
+    // its cursor.
+    function handleKey(event, openMenu) {
+        if (handleJump(event))
+            return false
+        if (isMenuKey(event) && openMenu()) {
+            event.accepted = true
+            return false
+        }
+        // Caught here, not in Keys.onSpacePressed: a recent's or cell's
+        // Space typed a space into the search (review 2026-12-14, F14-GLM).
+        if (event.key === Qt.Key_Space && selectionActive && selection && (recentIndex >= 0 || gridIndex >= 0)) {
+            if (recentIndex >= 0)
+                selection.toggleRecentAt(recentIndex)
+            else
+                selection.toggleSelectionAt(gridIndex)
+            event.accepted = true
+            return false
+        }
+        return forwardTyping(event)
     }
 
     // The menu key or Shift+F10 asks for the current item's context menu, as

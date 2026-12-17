@@ -426,32 +426,7 @@ GridView {
     }
     Keys.onPressed: function(event) {
         _byKey()
-        // Redirect typing to search bar, but not Tab or special keys
-        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
-            return
-        if (keyNav.handleJump(event))
-            return
-        // The menu key or Shift+F10: the current cell's or recent's context
-        // menu, as a right click opens it (review 2026-12-13, F26-DS; the
-        // recents: 2026-12-15, F12-SO).
-        if (keyNav.isMenuKey(event) && _openCurrentMenu()) {
-            event.accepted = true
-            return
-        }
-        // Space toggles the selection of the focused item, a grid cell or a
-        // recent (it typed a space for a recent: review 2026-12-14, F14-GLM).
-        // Caught here rather than in Keys.onSpacePressed because there's no
-        // dedicated handler for it; Space's printable " " would otherwise
-        // fall through to the search-bar redirect below.
-        if (event.key === Qt.Key_Space && multiSelectActive && (recentIndex >= 0 || currentIndex >= 0)) {
-            if (recentIndex >= 0)
-                selection.toggleRecentAt(recentIndex)
-            else
-                selection.toggleSelectionAt(currentIndex)
-            event.accepted = true
-            return
-        }
-        if (keyNav.forwardTyping(event)) {
+        if (keyNav.handleKey(event, _openCurrentMenu)) {
             currentIndex = -1
             recentIndex = -1
         }

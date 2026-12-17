@@ -293,29 +293,7 @@ ListView {
     Keys.onTabPressed: function(event) { event.accepted = true }
     Keys.onBacktabPressed: function(event) { event.accepted = true }
     Keys.onPressed: function(event) {
-        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
-            return
-        if (keyNav.handleJump(event))
-            return
-        if (keyNav.isMenuKey(event) && _openCurrentMenu()) {
-            event.accepted = true
-            return
-        }
-        // Space toggles selection on focused item (see AppGridView). Caught
-        // here ahead of the search-bar typing redirect that would otherwise
-        // swallow the printable " ".
-        // A highlighted recent too, as AppGridView does since 60d9b44: it
-        // typed a space into the search (review 2026-12-14 second round,
-        // F11-GLM).
-        if (event.key === Qt.Key_Space && multiSelectActive && (recentIndex >= 0 || appIndex >= 0)) {
-            if (recentIndex >= 0)
-                selection.toggleRecentAt(recentIndex)
-            else
-                selection.toggleSelectionAt(appIndex)
-            event.accepted = true
-            return
-        }
-        if (keyNav.forwardTyping(event)) {
+        if (keyNav.handleKey(event, _openCurrentMenu)) {
             appIndex = -1
             recentIndex = -1
         }
