@@ -37,9 +37,11 @@
     {
       "name": "ci",
       "displayName": "CI gate",
-      "description": "Tests + strict warnings (-Wall/-Wextra/-Werror). Matches the GitHub Actions Tests & Lint job.",
+      "description": "Tests + strict warnings (-Wall/-Wextra/-Werror). Matches the GitHub Actions Tests & Lint job, clang included: its strict warnings add a clang-only one.",
       "binaryDir": "${sourceDir}/build-ci",
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_BUILD_TYPE": "Release",
         "BUILD_TESTING": "ON",
         "APPGRID_STRICT_WARNINGS": "ON",
@@ -54,7 +56,6 @@
       "binaryDir": "${sourceDir}/build-universal",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
         "APPGRID_UNIVERSAL_BUILD": "ON",
         "CMAKE_INSTALL_PREFIX": "/usr",
         "KDE_INSTALL_QTPLUGINDIR": "lib/qt6/plugins"
