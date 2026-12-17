@@ -31,6 +31,11 @@ AppGridController::AppGridController(QObject *parent)
     // Every app launch, wherever it came from, counts towards recents and the
     // launch counts.
     connect(&m_launchService, &LaunchService::appLaunched, &m_filterModel, &AppFilterModel::recordRecentLaunch);
+    // The runner first: both queue their work on an app-model change, and in
+    // this order the runner's refilter (its de-duplication against the apps)
+    // runs before the search model's sync, so a keystroke resets the list
+    // once, with the final rows. The other way round it resets twice, first
+    // with the old de-duplication (review 2026-12-15, B7-SO).
     m_runner.setAppModel(&m_filterModel);
     m_searchModel.setAppModel(&m_filterModel);
     m_searchModel.setRunnerModel(m_runner.filterModel());
