@@ -107,6 +107,14 @@ jobs:
     name: Publish dev build
     needs: [version, tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # One at a time: two quick pushes published side by side and raced on
+    # the AUR push (review 2026-12-15, G5-SO). Not cancelled: a started
+    # upload is let finish. It orders by when the tests end, not by push:
+    # the AUR -git package is pushed only when its recipe changes, not its
+    # version, and COPR orders builds by their version.
+    concurrency:
+      group: publish-dev
+      cancel-in-progress: false
     uses: ./.github/workflows/publish.yml
     with:
       channel: dev

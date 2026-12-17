@@ -82,19 +82,21 @@ jobs:
           ls -la ./*.src.rpm
 
       - name: Submit to COPR
+        env:
+          CHANNEL: ${{ inputs.channel }}
         run: |
           set -e
-          case "${{ inputs.channel }}" in
+          case "$CHANNEL" in
             stable) PROJECT=scujas/plasma-applet-appgrid ;;
             rc)     PROJECT=scujas/plasma-applet-appgrid-rc ;;
             dev)    PROJECT=scujas/plasma-applet-appgrid-dev ;;
-            *) echo "::error::unknown channel ${{ inputs.channel }}"; exit 1 ;;
+            *) echo "::error::unknown channel $CHANNEL"; exit 1 ;;
           esac
           # 2.0 requires Plasma 6.8: Fedora 44 (through its updates), 45 and
           # Rawhide have it (checked 2026-12-14; 43 is end of life). Dev builds
           # target those; stable and rc build the COPR project's own chroots.
           CHROOTS=""
-          if [ "${{ inputs.channel }}" = dev ]; then
+          if [ "$CHANNEL" = dev ]; then
             for release in 44 45 rawhide; do
               CHROOTS="$CHROOTS --chroot fedora-$release-x86_64 --chroot fedora-$release-aarch64"
             done
@@ -142,24 +144,27 @@ jobs:
         env:
           DEBEMAIL: code@xarbit.dev
           DEBFULLNAME: AppGrid CI
+          CHANNEL: ${{ inputs.channel }}
+          APP_VERSION: ${{ inputs.version }}
+          PKG_VERSION: ${{ inputs.pkg_version }}
         run: |
           set -e
-          case "${{ inputs.channel }}" in
+          case "$CHANNEL" in
             stable) PPA=ppa:xarbit/plasma-applet-appgrid ;;
             rc)     PPA=ppa:xarbit/plasma-applet-appgrid-rc ;;
             dev)    PPA=ppa:xarbit/plasma-applet-appgrid-dev ;;
-            *) echo "::error::unknown channel ${{ inputs.channel }}"; exit 1 ;;
+            *) echo "::error::unknown channel $CHANNEL"; exit 1 ;;
           esac
           # dpkg-buildpackage needs debian/ at the source-tree root.
           mv packaging/deb/debian debian
           # ~<series> keeps each per-series upload distinct and correctly
           # ordered; native source format -> no Debian revision.
-          DEB_VERSION="${{ inputs.pkg_version }}~${{ matrix.series.ver }}"
+          DEB_VERSION="${PKG_VERSION}~${{ matrix.series.ver }}"
           rm -f debian/changelog
           dch --create --package plasma-applet-appgrid \
               --newversion "$DEB_VERSION" \
               --distribution "${{ matrix.series.codename }}" --force-distribution \
-              "Automated ${{ inputs.channel }} build of ${{ inputs.version }}."
+              "Automated ${CHANNEL} build of ${APP_VERSION}."
           # Native source package — drop the VCS dir so it stays out of the tarball.
           rm -rf .git
           dpkg-buildpackage -S -d
@@ -181,6 +186,9 @@ jobs:
           fetch-depth: 0
 
       - name: Render PKGBUILD and .SRCINFO
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          APP_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           REPO="https://github.com/xarbit/plasma6-applet-appgrid"
@@ -200,18 +208,18 @@ jobs:
           }
           # Channel -> AUR package: stable + rc track a release tag; dev is
           # the -git VCS package (static recipe, version resolved on build).
-          case "${{ inputs.channel }}" in
+          case "$CHANNEL" in
             stable)
               echo "aur_pkg=plasma6-applets-appgrid" >> "$GITHUB_ENV"
-              export PKGVER="${{ inputs.version }}"
+              export PKGVER="$APP_VERSION"
               SHA256="$(tarball_sha256 "$REPO/archive/refs/tags/v${PKGVER}.tar.gz")"
               export SHA256
               envsubst '$PKGVER $SHA256' < packaging/aur/PKGBUILD.in > PKGBUILD
               ;;
             rc)
               echo "aur_pkg=plasma6-applets-appgrid-rc" >> "$GITHUB_ENV"
-              export TAG="v${{ inputs.version }}"
-              export PKGVER="$(echo '${{ inputs.version }}' | sed 's/-/_/g; s/+.*//')"
+              export TAG="v${APP_VERSION}"
+              export PKGVER="$(printf '%s' "$APP_VERSION" | sed 's/-/_/g; s/+.*//')"
               SHA256="$(tarball_sha256 "$REPO/archive/refs/tags/${TAG}.tar.gz")"
               export SHA256
               envsubst '$PKGVER $TAG $SHA256' < packaging/aur/PKGBUILD-rc.in > PKGBUILD
@@ -225,7 +233,7 @@ jobs:
               export PKGVER="${BASE}.r$(git rev-list --count HEAD).g$(git rev-parse --short HEAD)"
               envsubst '$PKGVER' < packaging/aur/PKGBUILD-git.in > PKGBUILD
               ;;
-            *) echo "::error::unknown channel ${{ inputs.channel }}"; exit 1 ;;
+            *) echo "::error::unknown channel $CHANNEL"; exit 1 ;;
           esac
           # The post-upgrade .install hook is shared by all channels and must
           # ship in the AUR repo (every PKGBUILD references it via install=).
@@ -241,12 +249,17 @@ jobs:
       - name: Publish to the AUR
         env:
           AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+          CHANNEL: ${{ inputs.channel }}
+          APP_VERSION: ${{ inputs.version }}
         run: |
           set -e
           mkdir -p ~/.ssh
           printf '%s\n' "$AUR_SSH_KEY" > ~/.ssh/aur
           chmod 600 ~/.ssh/aur
-          # accept-new: trust AUR's host key on first connect, then pin it.
+          # accept-new trusts whatever host key AUR's address answers with:
+          # the runner starts with no known_hosts, so nothing is ever pinned
+          # (review 2026-12-15, G4-SO). Pinning waits on a verified
+          # fingerprint committed with the workflow (G11-DS, deferred).
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/aur -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
           git config --global user.name "AppGrid CI"
           git config --global user.email "code@xarbit.dev"
@@ -256,10 +269,18 @@ jobs:
           cp PKGBUILD .SRCINFO plasma6-applets-appgrid.install aur-pkg/
           cd aur-pkg
           git add PKGBUILD .SRCINFO plasma6-applets-appgrid.install
-          if git diff --cached --quiet; then
+          # The -git package computes its version when it is built: a commit
+          # that changes only pkgver is one the VCS package guidelines ask
+          # not to push, and every push to main made one (review
+          # 2026-12-15, G5-SO).
+          IGNORE=()
+          if [ "$CHANNEL" = dev ]; then
+            IGNORE=(-I '^[[:space:]]*pkgver[[:space:]]*=')
+          fi
+          if git diff --cached --quiet "${IGNORE[@]}"; then
             echo "${aur_pkg}: already up to date."
           else
-            git commit -m "Update to ${{ inputs.version }}"
+            git commit -m "Update to ${APP_VERSION}"
             # The AUR only accepts pushes to master.
             git push origin HEAD:master
           fi
