@@ -13,6 +13,7 @@ import QtTest
 import "../../package/contents/ui/js/prefixmodes.js" as PrefixModes
 
 TestCase {
+    id: testCase
     name: "PrefixModes"
 
     // --- modeFor: each trigger maps to its mode ---
@@ -111,5 +112,19 @@ TestCase {
 
     function test_argumentForFilesKeepsEmbeddedColon() {
         compare(PrefixModes.argumentFor("/tmp/foo:bar", PrefixModes.FILES), "/tmp/foo:bar")
+    }
+
+    // The ? help lists every trigger, and each row's example is one the
+    // search reads as that row's mode (review 2026-12-15, F20-SO).
+    function test_theHelpListsEveryTrigger() {
+        const c = Qt.createComponent("../../package/contents/ui/prefix/PrefixHelpView.qml")
+        verify(c.status === Component.Ready, c.errorString())
+        const view = createTemporaryObject(c, testCase, { showScrollbars: false })
+        const rows = findChild(view, "helpEntries").model.filter(r => !r.section)
+        compare(rows.map(r => r.prefix).sort(), PrefixModes.TRIGGERS.map(t => t.prefix).sort())
+        for (const r of rows) {
+            const mode = PrefixModes.TRIGGERS.find(t => t.prefix === r.prefix).mode
+            compare(PrefixModes.modeFor(r.prefix + (r.example || "")), mode, r.prefix)
+        }
     }
 }

@@ -18,22 +18,39 @@ var HIDDEN   = "hidden"
 var HELP     = "help"
 var NONE     = ""
 
+// The trigger prefixes: what modeFor matches and the ? help lists, one
+// table (review 2026-12-15, F20-SO). No prefix starts another, so the
+// order does not decide a match.
+var PREFIX = {
+    TERMINAL: "t:",
+    COMMAND:  ":",
+    FILES:    "/",
+    HOME:     "~/",
+    INFO:     "i:",
+    HIDDEN:   "h:",
+    HELP:     "?",
+}
+var TRIGGERS = [
+    { prefix: PREFIX.TERMINAL, mode: TERMINAL },
+    { prefix: PREFIX.COMMAND,  mode: COMMAND },
+    { prefix: PREFIX.FILES,    mode: FILES },
+    { prefix: PREFIX.HOME,     mode: FILES },
+    { prefix: PREFIX.INFO,     mode: INFO },
+    { prefix: PREFIX.HIDDEN,   mode: HIDDEN },
+    { prefix: PREFIX.HELP,     mode: HELP },
+]
+
 // Classify raw search input into one of the mode constants above (or NONE).
 function modeFor(input) {
-    if (input.startsWith("t:")) return TERMINAL
-    if (input.startsWith("i:")) return INFO
-    if (input.startsWith("h:")) return HIDDEN
-    if (input.startsWith("?"))  return HELP
-    if (input.startsWith("/") || input.startsWith("~/")) return FILES
-    if (input.startsWith(":"))  return COMMAND
-    return NONE
+    const trigger = TRIGGERS.find(t => input.startsWith(t.prefix))
+    return trigger ? trigger.mode : NONE
 }
 
 // Strip the trigger prefix and return the trimmed argument for the modes that
 // carry one (terminal/command/files); the rest have no argument.
 function argumentFor(input, mode) {
-    if (mode === TERMINAL) return input.substring(2).trim()
-    if (mode === COMMAND)  return input.substring(1).trim()
+    if (mode === TERMINAL) return input.substring(PREFIX.TERMINAL.length).trim()
+    if (mode === COMMAND)  return input.substring(PREFIX.COMMAND.length).trim()
     if (mode === FILES)    return input.trim()
     return ""
 }

@@ -13,6 +13,7 @@ import org.kde.plasma.extras as PlasmaExtras
 
 import "../widgets"
 import "../js/constants.js" as Const
+import "../js/prefixmodes.js" as PrefixModes
 import "../js/themecolors.js" as ThemeColors
 
 ScrollableColumn {
@@ -27,19 +28,21 @@ ScrollableColumn {
     }
 
     Repeater {
+        objectName: "helpEntries"
+        // The triggers come from prefixmodes.js, what the search matches.
         model: [
             { section: i18nd("dev.xarbit.appgrid", "Run") },
-            { prefix: "t:", icon: "utilities-terminal", title: i18nd("dev.xarbit.appgrid", "Terminal"), example: "t:htop" },
-            { prefix: ":",  icon: "system-run",         title: i18nd("dev.xarbit.appgrid", "Run Command"), example: ":xdg-open ." },
+            { prefix: PrefixModes.PREFIX.TERMINAL, icon: "utilities-terminal", title: i18nd("dev.xarbit.appgrid", "Terminal"), example: "htop" },
+            { prefix: PrefixModes.PREFIX.COMMAND, icon: "system-run", title: i18nd("dev.xarbit.appgrid", "Run Command"), example: "xdg-open ." },
 
             { section: i18nd("dev.xarbit.appgrid", "Browse") },
-            { prefix: "/",  icon: "folder-open",        title: i18nd("dev.xarbit.appgrid", "Browse Files"), example: "/usr/bin" },
-            { prefix: "~/", icon: "folder-home",        title: i18nd("dev.xarbit.appgrid", "Browse Home"), example: "~/Documents" },
+            { prefix: PrefixModes.PREFIX.FILES, icon: "folder-open", title: i18nd("dev.xarbit.appgrid", "Browse Files"), example: "usr/bin" },
+            { prefix: PrefixModes.PREFIX.HOME, icon: "folder-home", title: i18nd("dev.xarbit.appgrid", "Browse Home"), example: "Documents" },
 
             { section: i18nd("dev.xarbit.appgrid", "Tools") },
-            { prefix: "i:", icon: "documentinfo",       title: i18nd("dev.xarbit.appgrid", "System Info"), example: "i:" },
-            { prefix: "h:", icon: "view-hidden",        title: i18nd("dev.xarbit.appgrid", "Hidden Apps"), example: "h:" },
-            { prefix: "?",  icon: "help-hint",          title: i18nd("dev.xarbit.appgrid", "This Help"), example: "" }
+            { prefix: PrefixModes.PREFIX.INFO, icon: "documentinfo", title: i18nd("dev.xarbit.appgrid", "System Info"), example: "" },
+            { prefix: PrefixModes.PREFIX.HIDDEN, icon: "view-hidden", title: i18nd("dev.xarbit.appgrid", "Hidden Apps"), example: "" },
+            { prefix: PrefixModes.PREFIX.HELP, icon: "help-hint", title: i18nd("dev.xarbit.appgrid", "This Help"), example: null }
         ]
 
         delegate: Item {
@@ -103,9 +106,11 @@ ScrollableColumn {
                     Layout.fillWidth: true
                 }
 
+                // The example typed: the prefix and its argument (none for
+                // the help itself).
                 PlasmaComponents.Label {
-                    visible: (helpEntry.modelData.example || "").length > 0
-                    text: helpEntry.modelData.example || ""
+                    visible: typeof helpEntry.modelData.example === "string"
+                    text: visible ? helpEntry.modelData.prefix + helpEntry.modelData.example : ""
                     font.family: Kirigami.Theme.fixedWidthFont.family
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                     opacity: Const.SECONDARY_TEXT_OPACITY
