@@ -38,6 +38,15 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "pkg_version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
           echo "Resolved: tag=v${VERSION}  rpm/deb pkg_version=${PKG_VERSION}"
+          # The tag names the version CMake has, which release.sh bumped:
+          # a tag pushed by hand on another tree published packages under a
+          # version the source and the metainfo did not say (review
+          # 2026-12-15, G3-SO).
+          SOURCE_VERSION=$(sed -n 's/^project(AppGrid VERSION \([0-9.]*\)[ )].*/\1/p' CMakeLists.txt)
+          if [ "${VERSION%%[-+]*}" != "$SOURCE_VERSION" ]; then
+            echo "::error::tag v${VERSION} but CMakeLists.txt says ${SOURCE_VERSION}"
+            exit 1
+          fi
 
   tests:
     name: Tests
@@ -172,6 +181,25 @@ jobs:
     needs: [version, universal]
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      # The tag's CHANGELOG.md section, as release.sh rendered it: the work
+      # lands as direct commits, so GitHub's own notes (merged pull
+      # requests) were little more than a compare link (review 2026-12-15,
+      # G3-SO). A tag without its section gets those instead.
+      - name: Release notes
+        id: notes
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if sh scripts/release-notes.sh "$VERSION" > release-notes.md; then
+            echo "generate=false" >> "$GITHUB_OUTPUT"
+          else
+            : > release-notes.md
+            echo "generate=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Download all artifacts
         uses: actions/download-artifact@v5
         with:
@@ -184,7 +212,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          body_path: release-notes.md
+          generate_release_notes: ${{ steps.notes.outputs.generate }}
           # Mark as pre-release when the tag is an rc / beta / alpha. The
           # website's stable / pre-release channel toggle keys off this flag
           # via GitHub's `prerelease` field.

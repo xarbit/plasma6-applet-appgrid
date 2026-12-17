@@ -347,3 +347,15 @@ get_property(_appgrid_tests DIRECTORY PROPERTY TESTS)
 set_property(TEST ${_appgrid_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION
     "QT_QPA_PLATFORM=set:offscreen"
     "DBUS_SESSION_BUS_ADDRESS=set:unix:path=${CMAKE_CURRENT_BINARY_DIR}/no-session-bus")
+
+# The release notes are a version's CHANGELOG.md section: one released
+# version's comes out whole, a prefix of it matches none (review
+# 2026-12-15, G3-SO).
+add_test(NAME release_notes_cut
+    COMMAND sh ${CMAKE_SOURCE_DIR}/scripts/release-notes.sh 1.9.7 ${CMAKE_SOURCE_DIR}/CHANGELOG.md)
+set_tests_properties(release_notes_cut PROPERTIES
+    PASS_REGULAR_EXPRESSION "Keep an auto-hide panel hidden on Meta"
+    FAIL_REGULAR_EXPRESSION "## \\[")
+add_test(NAME release_notes_need_the_version
+    COMMAND sh ${CMAKE_SOURCE_DIR}/scripts/release-notes.sh 1.9 ${CMAKE_SOURCE_DIR}/CHANGELOG.md)
+set_tests_properties(release_notes_need_the_version PROPERTIES WILL_FAIL TRUE)
