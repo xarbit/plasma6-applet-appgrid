@@ -178,6 +178,18 @@ GridView {
     // The PageSwipe under this grid, fed its sideways scrolls; null where
     // there is none (the recents row's, the tests').
     property var pageSwipe: null
+    // Taken along by a swipe, fading and shrinking a little.
+    readonly property real _swipeProgress: pageSwipe ? pageSwipe.progress : 0
+    transform: [
+        Scale {
+            origin.x: gridView.width / 2
+            origin.y: gridView.height / 2
+            xScale: 1 - 0.08 * gridView._swipeProgress
+            yScale: xScale
+        },
+        Translate { x: gridView.pageSwipe ? gridView.pageSwipe.offset : 0 }
+    ]
+    opacity: 1 - 0.6 * _swipeProgress
     // Favourites grouping is editable (reorder, drag-to-folder, create folder);
     // the menu tree is read-only. Gates those mutations.
     property bool groupEditable: true

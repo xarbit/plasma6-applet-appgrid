@@ -896,6 +896,8 @@ TestCase {
             waitForRendering(s.panel)
             touchpad.scroll(s.panel, x, g.y + 400, 15, 0, 4)
             compare(Math.round(swipe.offset), 60, "every step taken at x " + x)
+            // The grid follows, fading (review 2026-12-15, F15-SO).
+            verify(s.grid.opacity < 1, "the grid fades: " + s.grid.opacity)
             wait(450) // it springs back or goes back before the next
         }
         dropFavorites(s)

@@ -47,7 +47,7 @@ Item {
     // The grid, for the panel's selection handling (Escape, the bulk dialogs).
     readonly property alias grid: menuGrid
     // The swipe up a folder level, for the panel's edges (QA8).
-    readonly property alias swipe: folderSwipe
+    readonly property alias swipe: drillHost.swipe
     // The category bar picked @p key: root the tree at its menu folder, at
     // all categories for All (""), or - a category with no folder of its own,
     // the menu-root apps' "Other" - show just those apps.
@@ -91,80 +91,59 @@ Item {
         when: !!root.menuModel
     }
 
-    // Swipe or two-finger scroll left to right: up a folder level, the grid
-    // sliding along; at the top level, to the tab before or after.
-    PageSwipe {
-        id: folderSwipe
+    // The swipe covers the breadcrumb bar too.
+    DrillGridHost {
+        id: drillHost
         anchors.fill: parent
-        canGoBack: nav.canGoBack || root.canPageBack
-        canGoForward: !nav.canGoBack && root.canPageForward
-        onBackRequested: {
-            if (!nav.canGoBack) {
-                root.pageRequested(-1)
-                return
-            }
+        folderOpen: nav.canGoBack
+        canPageBack: root.canPageBack
+        canPageForward: root.canPageForward
+        launchState: root.host.launchState
+        onFolderBackRequested: {
             menuGrid._byPointer()
             nav.goBack()
         }
-        onForwardRequested: root.pageRequested(1)
-    }
+        onPageRequested: step => root.pageRequested(step)
 
-    ColumnLayout {
-        anchors.fill: parent
-        spacing: Kirigami.Units.smallSpacing
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: Kirigami.Units.smallSpacing
 
-        // Back + breadcrumb (read-only: the menu tree isn't editable).
-        DrillBar {
-            Layout.fillWidth: true
-            model: root.menuModel
-            editable: false
-        }
-
-        AppGridView {
-            id: menuGrid
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-
-            model: root.menuModel
-            groupedModel: root.menuModel
-            pageSwipe: folderSwipe
-            bottomMargin: folderHint.room
-            // Taken along by a swipe back, fading and shrinking a little.
-            transform: [
-                Scale {
-                    origin.x: menuGrid.width / 2
-                    origin.y: menuGrid.height / 2
-                    xScale: 1 - 0.08 * folderSwipe.progress
-                    yScale: xScale
-                },
-                Translate { x: folderSwipe.offset }
-            ]
-            opacity: 1 - 0.6 * folderSwipe.progress
-            groupEditable: false        // read-only: kmenuedit owns authoring
-            favoritesActive: false
-            showRecentApps: false
-            hideLabelsOnFavorites: false
-
-            host: root.host
-            adaptiveColumns: true
-            sortFavoritesAlphabetically: false
-
-            // Esc with no selection to clear → climb out one folder level. At the
-            // root canGoBack is false, so the (re-enabled) window Shortcut closes.
-            onEscapePressed: nav.goBack()
-            // Folder activation drills in place (not the favourites overlay).
-            onOpenFolderRequested: folderId => {
-                if (root.menuModel)
-                    root.menuModel.enterFolder(folderId)
+            // Back + breadcrumb (read-only: the menu tree isn't editable).
+            DrillBar {
+                Layout.fillWidth: true
+                model: root.menuModel
+                editable: false
             }
-            onFolderContextMenuRequested: folderId => root.folderContextRequested(folderId.replace(/\/$/, ""))
-        }
-    }
 
-    SwipeBackHint {
-        id: folderHint
-        swipe: folderSwipe
-        folderOpen: nav.canGoBack
-        launchState: root.host.launchState
+            AppGridView {
+                id: menuGrid
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+
+                model: root.menuModel
+                groupedModel: root.menuModel
+                pageSwipe: drillHost.swipe
+                bottomMargin: drillHost.hintRoom
+                groupEditable: false        // read-only: kmenuedit owns authoring
+                favoritesActive: false
+                showRecentApps: false
+                hideLabelsOnFavorites: false
+
+                host: root.host
+                adaptiveColumns: true
+                sortFavoritesAlphabetically: false
+
+                // Esc with no selection to clear → climb out one folder level. At the
+                // root canGoBack is false, so the (re-enabled) window Shortcut closes.
+                onEscapePressed: nav.goBack()
+                // Folder activation drills in place (not the favourites overlay).
+                onOpenFolderRequested: folderId => {
+                    if (root.menuModel)
+                        root.menuModel.enterFolder(folderId)
+                }
+                onFolderContextMenuRequested: folderId => root.folderContextRequested(folderId.replace(/\/$/, ""))
+            }
+        }
     }
 }

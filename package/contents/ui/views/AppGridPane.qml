@@ -30,7 +30,7 @@ ColumnLayout {
 
     readonly property alias grid: appGrid
     // The swipe out of the open folder, for the panel's edges (QA8).
-    readonly property alias swipe: folderSwipe
+    readonly property alias swipe: drillHost.swipe
     // Inside a favourites folder: Esc climbs out rather than closing.
     readonly property bool folderOpen: favoritesActive && nav.canGoBack
     // Climb out of the open folder (the window's Escape, from anywhere): a
@@ -83,27 +83,19 @@ ColumnLayout {
         }
     }
 
-    Item {
+    DrillGridHost {
+        id: drillHost
         Layout.fillWidth: true
         Layout.fillHeight: true
-
-        // Swipe or two-finger scroll left to right: out of the folder, the
-        // grid sliding along; at the top level, to the tab before or after.
-        PageSwipe {
-            id: folderSwipe
-            anchors.fill: parent
-            canGoBack: pane.folderOpen || pane.canPageBack
-            canGoForward: !pane.folderOpen && pane.canPageForward
-            onBackRequested: {
-                if (!pane.folderOpen) {
-                    pane.pageRequested(-1)
-                    return
-                }
-                appGrid._byPointer()
-                nav.goBack()
-            }
-            onForwardRequested: pane.pageRequested(1)
+        folderOpen: pane.folderOpen
+        canPageBack: pane.canPageBack
+        canPageForward: pane.canPageForward
+        launchState: pane.host.launchState
+        onFolderBackRequested: {
+            appGrid._byPointer()
+            nav.goBack()
         }
+        onPageRequested: step => pane.pageRequested(step)
 
         // Favourites come from KActivities, which may still be starting on a
         // cold boot; show a loading state instead of an empty grid until the
@@ -123,19 +115,8 @@ ColumnLayout {
             model: pane.model
             // Editable here (unlike the read-only menu tree).
             groupedModel: pane.favoritesGroupedModel
-            pageSwipe: folderSwipe
-            bottomMargin: folderHint.room
-            // Taken along by a swipe back, fading and shrinking a little.
-            transform: [
-                Scale {
-                    origin.x: appGrid.width / 2
-                    origin.y: appGrid.height / 2
-                    xScale: 1 - 0.08 * folderSwipe.progress
-                    yScale: xScale
-                },
-                Translate { x: folderSwipe.offset }
-            ]
-            opacity: 1 - 0.6 * folderSwipe.progress
+            pageSwipe: drillHost.swipe
+            bottomMargin: drillHost.hintRoom
             adaptiveColumns: true
             sortFavoritesAlphabetically: pane.cfg.sortFavoritesAlphabetically
             showRecentApps: pane.cfg.showRecentApps
@@ -152,13 +133,6 @@ ColumnLayout {
             onEscapePressed: nav.goBack()
             onFolderContextMenuRequested: folderId => pane.folderContextMenuRequested(folderId)
             onEmptyAreaContextMenuRequested: pane.emptyAreaContextMenuRequested()
-        }
-
-        SwipeBackHint {
-            id: folderHint
-            swipe: folderSwipe
-            folderOpen: pane.folderOpen
-            launchState: pane.host.launchState
         }
     }
 }
