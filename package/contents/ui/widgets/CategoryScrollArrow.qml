@@ -27,11 +27,19 @@ PlasmaComponents.ToolButton {
     property var pageAction: null
     // Open-on-hover arming. Set when the cursor enters and cleared on each
     // fire, so the dwell timer pages exactly once per arming; the retrigger
-    // timer re-arms it every few seconds while the cursor rests on the arrow.
+    // timer re-arms it every pageRepeat while the cursor rests on the arrow.
     property bool _hoverArmed: false
+    // Dwell before a hovered arrow pages, so sweeping the cursor across it
+    // doesn't page; floored at 150ms so it still works with animations off.
+    // The arrow's own timing, not the tabs' hover-select (review 2026-12-15,
+    // E9-SO).
+    readonly property int pageDwell: Math.max(Kirigami.Units.shortDuration * 3, 150)
+    // While the cursor rests on the arrow it keeps paging, but only this
+    // often: slow enough that a resting cursor doesn't race to the end.
+    readonly property int pageRepeat: 800
 
     // Page, then (open-on-hover) schedule a slow re-arm so a resting cursor
-    // keeps paging every hoverRetriggerInterval rather than racing to the end.
+    // keeps paging every pageRepeat rather than racing to the end.
     function _page() {
         if (pageAction)
             pageAction()
@@ -74,17 +82,17 @@ PlasmaComponents.ToolButton {
     Timer {
         running: root.bar.openOnHover && root.hovered && root._hoverArmed
             && root.scrollable && root.pageAction !== null
-        interval: root.bar.hover.pageDwell
+        interval: root.pageDwell
         repeat: false
         onTriggered: root._page()
     }
 
-    // Slow re-arm: hoverRetriggerInterval after a page, re-arm the dwell if
+    // Slow re-arm: pageRepeat after a page, re-arm the dwell if
     // the cursor still rests on the (still-scrollable) arrow, so paging
     // continues hands-free without racing to the end.
     Timer {
         id: retriggerTimer
-        interval: root.bar.hover.pageRepeat
+        interval: root.pageRepeat
         repeat: false
         onTriggered: if (root.bar.openOnHover && root.hovered && root.scrollable)
             root._hoverArmed = true

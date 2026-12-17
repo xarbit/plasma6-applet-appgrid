@@ -33,12 +33,6 @@ QtObject {
     // selects each tab it passes; a longer dwell is a choice of feel, not a
     // fix (review 2026-12-13, E10-DS, E3-GLM).
     readonly property int dwell: 5
-    // Dwell before a hovered scroll arrow pages, so sweeping the cursor across
-    // it doesn't page; floored at 150ms so it still works with animations off.
-    readonly property int pageDwell: Math.max(Kirigami.Units.shortDuration * 3, 150)
-    // While the cursor rests on a scroll arrow it keeps paging, but only this
-    // often — slow enough that a resting cursor doesn't race to the end.
-    readonly property int pageRepeat: 800
     // One window governs a whole wheel interaction: until this long after the
     // last wheel event, hover-select stays suppressed and the highlight stays
     // dropped. Must exceed the gap between wheel notches so a multi-notch
