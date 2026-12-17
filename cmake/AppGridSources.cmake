@@ -177,9 +177,6 @@ ecm_qt_declare_logging_category(APPGRID_COMMON_SOURCES
     DESCRIPTION "AppGrid launcher (timings)"
     EXPORT APPGRID)
 
-# The launcher core, compiled once and linked by both applets, the standalone
-# daemon and the tests. Static and position-independent, so it can go into
-# the applet plugins.
 # The launcher's settings class (AppGridConfig on appgridrc), generated from
 # the applet's config/main.xml so the two never drift: identical entries, only
 # the backing file differs. In the core: the daemon and the panel applet (which
@@ -187,7 +184,11 @@ ecm_qt_declare_logging_category(APPGRID_COMMON_SOURCES
 set(_appgrid_kcfg ${CMAKE_BINARY_DIR}/appgridconfig.kcfg)
 file(READ ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/config/main.xml _appgrid_main_xml)
 string(REPLACE "<kcfgfile name=\"\"/>" "<kcfgfile name=\"appgridrc\"/>" _appgrid_main_xml "${_appgrid_main_xml}")
-file(WRITE ${_appgrid_kcfg} "${_appgrid_main_xml}")
+# Written only when it changed: rewritten, it was newer than the generated
+# settings class on every configure, which rebuilt it and all that includes
+# it (review 2026-12-15, G15-SO).
+file(WRITE ${_appgrid_kcfg}.new "${_appgrid_main_xml}")
+file(COPY_FILE ${_appgrid_kcfg}.new ${_appgrid_kcfg} ONLY_IF_DIFFERENT)
 # Editing main.xml (a new settings key) re-runs the configure step that
 # writes the .kcfg from it (review 2026-12-13, G16-DS).
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/config/main.xml)
