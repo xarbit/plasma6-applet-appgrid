@@ -4,9 +4,9 @@
 */
 
 #include "appfiltermodel.h"
-#include "nameorder.h"
 
 #include "appmodelassembly.h"
+#include "nameorder.h"
 
 #include <QRegularExpression>
 

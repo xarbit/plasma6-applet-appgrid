@@ -4,6 +4,7 @@
 */
 
 #include "appmodelassembly.h"
+
 #include "nameorder.h"
 
 #include <QCollator>
