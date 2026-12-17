@@ -273,6 +273,9 @@ tarball:
 The installer additionally verifies SHA256SUMS over each payload
 file before writing anything to disk.
 
+Both catch a damaged download, not a replaced one: the checksums
+come from the same release page as the tarball.
+
 ----------------------------------------------------------------
  Reporting issues
 ----------------------------------------------------------------

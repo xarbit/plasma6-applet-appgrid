@@ -134,9 +134,11 @@ EOF
     find files -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
 
 TARBALL="$OUT_DIR/${PKG_NAME}.tar.gz"
-# Reproducible: the same content gives the same tarball, so anyone can rebuild
-# a tag and compare the published checksum. Fixed member order, owner and
-# mtime (SOURCE_DATE_EPOCH: CI passes the commit time), no timestamp in gzip.
+# The packing is reproducible: the same files give the same tarball - fixed
+# member order, owner and mtime (SOURCE_DATE_EPOCH: CI passes the commit
+# time), no timestamp in gzip. The build is not: the Fedora image's
+# compiler, Qt and KF move between runs, so a rebuild of a tag a month later
+# has other binaries and another checksum (review 2026-12-15, G10-SO).
 EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$(dirname "$0")" log -1 --format=%ct 2>/dev/null || date +%s)}"
 ( cd "$STAGE_DIR" && tar --sort=name --mtime="@$EPOCH" --owner=0 --group=0 --numeric-owner \
     --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime \
