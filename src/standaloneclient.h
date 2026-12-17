@@ -33,6 +33,14 @@
  * old as it is still stale (QA 2026-12-14, QA4). A daemon found current is
  * checked again once another build is installed: plasmashell keeps this
  * client across the upgrade (review 2026-12-15, D1-OP).
+ *
+ * The daemon also checks itself (AppGridStandalone::isStale), for calls
+ * that come through no client - D-Bus callers, a client too old to probe.
+ * The two rules differ on purpose: this one holds any daemon to the
+ * installed build, a pre-release one without BuildId included, and replaces it
+ * through activation, in the unit; the daemon hands over only once an
+ * upgrade replaced its binary, so one run from a build tree never does
+ * (review 2026-12-15, D12-SO).
  */
 class StandaloneClient
 {

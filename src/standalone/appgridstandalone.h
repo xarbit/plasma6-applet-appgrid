@@ -46,7 +46,8 @@ public:
      * Whether this daemon is stale: a package upgrade replaced its binary
      * (it runs on the deleted file) and installed another build. A daemon
      * run from a build tree is not, whatever is installed: its binary is
-     * still there.
+     * still there. StandaloneClient holds the daemon to the installed
+     * build as well, by its own rule; its header says why there are two.
      */
     [[nodiscard]] static bool isStale(bool binaryReplaced, const QString &ownBuild, const QString &installedBuild);
     /** Whether the binary a process runs (its /proc/<pid>/exe link, @p
