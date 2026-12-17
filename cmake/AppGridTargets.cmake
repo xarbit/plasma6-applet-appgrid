@@ -206,6 +206,21 @@ set(CMAKE_LINK_LIBRARY_USING_KEEP_SUPPORTED TRUE)
 target_link_libraries(appgrid PRIVATE appgrid_core KF6::ConfigGui Qt6::Widgets KF6::I18n KF6::I18nQml Plasma::Plasma Plasma::PlasmaQuick
     "$<LINK_LIBRARY:KEEP,KF6::KIOWidgets>")
 appgrid_strict_warnings(appgrid)
+# A position-independent executable that reaches Qt's data (staticMetaObject
+# and the like) and the core's through the GOT, never by copy relocation.
+# Arch's Qt is built with -mno-direct-extern-access and refuses a copy
+# relocation at load; OpenMandriva's crashed in the first signal. Built
+# where Qt is not (the universal package, on Fedora), the daemon had them,
+# and was no PIE at all: POSITION_INDEPENDENT_CODE links with -pie only
+# after check_pie_supported() (universal package on seven distros,
+# 2026-12-17). packaging/universal/ci-build.sh checks the result.
+include(CheckPIESupported)
+check_pie_supported()
+include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag(-mno-direct-extern-access APPGRID_NO_DIRECT_EXTERN_ACCESS)
+if(APPGRID_NO_DIRECT_EXTERN_ACCESS)
+    target_compile_options(appgrid PRIVATE -mno-direct-extern-access)
+endif()
 
 # Bundle the shared QML the same way the applet does, but under a private prefix
 # the executable loads from. main.qml sits as a sibling of views/, controllers/,

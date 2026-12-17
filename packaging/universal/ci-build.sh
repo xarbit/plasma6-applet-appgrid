@@ -43,5 +43,17 @@ cmake -B build -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
     -DKDE_INSTALL_QTPLUGINDIR=lib/qt6/plugins \
     -DAPPGRID_VERSION_OVERRIDE="$APP_VERSION"
 cmake --build build -j"$(nproc)"
+# The daemon must load where Qt is built with -mno-direct-extern-access
+# (Arch) and not crash where it is not: a PIE with no copy relocation
+# (cmake/AppGridTargets.cmake).
+if ! readelf -h build/bin/appgrid | grep -q 'DYN'; then
+    echo "::error::appgrid is not a position-independent executable" >&2
+    exit 1
+fi
+if readelf -rW build/bin/appgrid | grep -q '_COPY'; then
+    echo "::error::appgrid has copy relocations:" >&2
+    readelf -rW build/bin/appgrid | grep '_COPY' >&2
+    exit 1
+fi
 mkdir -p out
 bash packaging/universal/build-package.sh "$APP_VERSION" "$ARCH" build out
