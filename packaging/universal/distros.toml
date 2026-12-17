@@ -50,40 +50,22 @@ packages = [
 install  = "sudo dnf install {packages}"
 
 [debian]
-aliases  = ["debian", "kali"]
-display  = "Debian"
-# Qt6 carries the t64 suffix (64-bit time_t transition) on Debian 13+.
-# Debian names libplasma and plasma-activities after their SONAME
-# (libplasma8 for Plasma 6.8; plasma-activities is libplasmaactivities7).
+aliases  = ["debian", "kali", "ubuntu", "linuxmint", "pop"]
+display  = "Debian / Ubuntu"
+# Named after the SONAME on both: libplasma8 for Plasma 6.8, and
+# plasma-activities libplasmaactivities7. Ubuntu used the Plasma major
+# instead (25.10: libplasma6) and follows Debian since 26.04; Qt keeps the
+# t64 suffix only on libqt6core6t64 (checked in Debian sid and Ubuntu
+# 26.04, 2026-12-17).
 packages = [
     "libqt6core6t64", "libqt6gui6", "libqt6quick6", "libqt6qml6",
-    "libqt6network6t64", "libqt6dbus6",
+    "libqt6network6", "libqt6dbus6",
     "libplasma8", "libkf6package6",
     "libkf6kiocore6", "libkf6kiogui6", "libkf6kiofilewidgets6",
     "libkf6service6", "libkf6i18n6", "libkf6configcore6", "libkf6coreaddons6", "libkf6iconthemes6",
     "libkf6windowsystem6", "libkf6runner6",
     "qml6-module-org-kde-kirigami",
     "liblayershellqtinterface6", "libplasmaactivities7",
-    "libplasmaactivitiesstats1",
-    "plasma-workspace",
-    "libappstreamqt3",
-]
-install  = "sudo apt install {packages}"
-
-[ubuntu]
-aliases  = ["ubuntu", "linuxmint", "pop"]
-display  = "Ubuntu"
-# Ubuntu keeps the Plasma 6 major version in these names whatever the
-# SONAME (25.10, Plasma 6.4: libplasma6, libplasmaactivities6).
-packages = [
-    "libqt6core6t64", "libqt6gui6", "libqt6quick6", "libqt6qml6",
-    "libqt6network6t64", "libqt6dbus6",
-    "libplasma6", "libkf6package6",
-    "libkf6kiocore6", "libkf6kiogui6", "libkf6kiofilewidgets6",
-    "libkf6service6", "libkf6i18n6", "libkf6configcore6", "libkf6coreaddons6", "libkf6iconthemes6",
-    "libkf6windowsystem6", "libkf6runner6",
-    "qml6-module-org-kde-kirigami",
-    "liblayershellqtinterface6", "libplasmaactivities6",
     "libplasmaactivitiesstats1",
     "plasma-workspace",
     "libappstreamqt3",

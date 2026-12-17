@@ -85,7 +85,6 @@ UNINSTALL_HINTS = {
     "fedora":       "sudo dnf remove plasma-applet-appgrid",
     "openmandriva": "sudo dnf remove plasma-applet-appgrid",
     "debian":       "sudo apt remove plasma-applet-appgrid",
-    "ubuntu":       "sudo apt remove plasma-applet-appgrid",
     "suse":         "sudo zypper remove plasma6-applet-appgrid",
     "gentoo":       "sudo emerge -C kde-misc/plasma6-applet-appgrid",
 }
