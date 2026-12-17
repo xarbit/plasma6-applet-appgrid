@@ -129,6 +129,39 @@ die = rules.die
 info = rules.info
 confirm = rules.confirm
 
+PLASMASHELL_UNIT = "plasma-plasmashell.service"
+
+
+def plasmashell_unit_active() -> bool:
+    """Whether plasmashell runs as its systemd user unit (a systemd Plasma
+    session, the default)."""
+    try:
+        return subprocess.run(["systemctl", "--user", "is-active", "--quiet", PLASMASHELL_UNIT],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              check=False).returncode == 0
+    except OSError:
+        return False
+
+
+def restart_command() -> str:
+    """The command that restarts plasmashell in this session, to show."""
+    if plasmashell_unit_active():
+        return f"systemctl --user restart {PLASMASHELL_UNIT}"
+    return "kquitapp6 plasmashell && kstart plasmashell"
+
+
+def restart_plasmashell() -> None:
+    """Restart plasmashell the way the session runs it: through its unit
+    where it is one, as the packages advise. kquitapp6 + kstart there
+    started a second plasmashell outside the unit (review 2026-12-15,
+    G6-SO); they stay for a session without it."""
+    quiet = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if plasmashell_unit_active():
+        subprocess.run(["systemctl", "--user", "restart", PLASMASHELL_UNIT], check=False, **quiet)
+        return
+    subprocess.run(["kquitapp6", "plasmashell"], check=False, **quiet)
+    subprocess.Popen(["kstart", "plasmashell"], start_new_session=True, **quiet)
+
 
 def refuse_if_root() -> None:
     rules.refuse_if_root("install")
@@ -812,7 +845,7 @@ def main() -> int:
         info("New session environment (Qt plugin path, ~/.local/bin on PATH) —")
         info("Plasma needs to re-read it. Log out and log back in, then")
         info("plasmashell can load the .so and start the launcher.")
-        info("(A plain `kquitapp6 plasmashell && kstart plasmashell` doesn't reload")
+        info(f"(A plain `{restart_command()}` doesn't reload")
         info("the session env, so the full log-out cycle is what matters the first time.)")
     else:
         info("Upgrade — the session already has QT_PLUGIN_PATH set from the prior")
@@ -829,16 +862,11 @@ def main() -> int:
             should_restart = confirm("Restart plasmashell now?", assume_yes=False)
         if should_restart:
             info("Restarting plasmashell...")
-            subprocess.run(["kquitapp6", "plasmashell"],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           check=False)
-            subprocess.Popen(["kstart", "plasmashell"],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                             start_new_session=True)
+            restart_plasmashell()
             info("Done.")
         else:
             info("Restart manually when convenient:")
-            info("  kquitapp6 plasmashell && kstart plasmashell")
+            info(f"  {restart_command()}")
     info()
     info("To uninstall later, run:")
     info(f"  {SCRIPT_DIR / 'uninstall.sh'}")
