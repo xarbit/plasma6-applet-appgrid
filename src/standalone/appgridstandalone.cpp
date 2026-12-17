@@ -12,6 +12,7 @@
 #include "standaloneadaptor.h"
 #include "standalonecli.h"
 #include "standaloneclient.h"
+#include "standaloneinterface.h"
 
 #include <KIO/CommandLauncherJob>
 #include <QDBusConnection>
@@ -63,7 +64,8 @@ void AppGridStandalone::askRunningInstanceToQuit()
         return;
     }
     // Sent on its own: the call below goes out before the caller polls.
-    bus.call(QDBusMessage::createMethodCall(owner, objectPath(), QStringLiteral("dev.xarbit.appgrid.Standalone"), QStringLiteral("Quit")), QDBus::NoBlock);
+    bus.call(QDBusMessage::createMethodCall(owner, objectPath(), QString::fromLatin1(StandaloneInterface::staticInterfaceName()), QStringLiteral("Quit")),
+             QDBus::NoBlock);
 }
 
 void AppGridStandalone::callToggleOnRunningInstance(const QString &plasmoidId)

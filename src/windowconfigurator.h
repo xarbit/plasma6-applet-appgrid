@@ -8,9 +8,8 @@
 #include <QObject>
 #include <QString>
 
-class PlasmoidClient;
-
 class OutputOrderWatcher;
+class PlasmoidClient;
 class QScreen;
 class QWindow;
 

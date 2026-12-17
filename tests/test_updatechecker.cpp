@@ -15,6 +15,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTcpServer>
@@ -247,13 +248,25 @@ private Q_SLOTS:
         QTcpServer proxy;
         QVERIFY(proxy.listen(QHostAddress::LocalHost));
         const QByteArray url = "http://127.0.0.1:" + QByteArray::number(proxy.serverPort());
+        // Whatever proxy the environment had comes back, however this ends.
+        const QByteArray lower = qgetenv("https_proxy");
+        const QByteArray upper = qgetenv("HTTPS_PROXY");
+        const auto restore = qScopeGuard([&lower, &upper] {
+            const auto put = [](const char *name, const QByteArray &value) {
+                if (value.isEmpty()) {
+                    qunsetenv(name);
+                } else {
+                    qputenv(name, value);
+                }
+            };
+            put("https_proxy", lower);
+            put("HTTPS_PROXY", upper);
+        });
         qputenv("https_proxy", url);
         qputenv("HTTPS_PROXY", url);
         UpdateChecker uc(QStringLiteral("1.0.0"));
         uc.checkNow();
         const bool reached = proxy.waitForNewConnection(5000);
-        qunsetenv("https_proxy");
-        qunsetenv("HTTPS_PROXY");
         QVERIFY2(reached, "the request did not go to the proxy");
         QTcpSocket *socket = proxy.nextPendingConnection();
         QTRY_VERIFY(socket->bytesAvailable() > 0 || socket->waitForReadyRead(100));
