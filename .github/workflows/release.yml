@@ -40,6 +40,15 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "pkg_version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
           echo "Resolved: tag=v${VERSION}  rpm/deb pkg_version=${PKG_VERSION}"
+          # The tag names the version CMake has, which release.sh bumped:
+          # a tag pushed by hand on another tree published packages under a
+          # version the source, the metainfo and package.nix did not say
+          # (review 2026-12-15, G3-SO).
+          SOURCE_VERSION=$(sh scripts/version.sh)
+          if [ "${VERSION%%[-+]*}" != "$SOURCE_VERSION" ]; then
+            echo "::error::tag v${VERSION} but CMakeLists.txt says ${SOURCE_VERSION}"
+            exit 1
+          fi
 
   # Every gate build.yml runs on a push, before anything is published:
   # the release commit (version bump, changelog, metainfo) is new on the
@@ -116,6 +125,25 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      # The tag's CHANGELOG.md section, as release.sh rendered it: the work
+      # lands as direct commits, so GitHub's own notes (merged pull
+      # requests) were little more than a compare link (review 2026-12-15,
+      # G3-SO). A tag without its section gets those instead.
+      - name: Release notes
+        id: notes
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if sh scripts/release-notes.sh "$VERSION" > release-notes.md; then
+            echo "generate=false" >> "$GITHUB_OUTPUT"
+          else
+            : > release-notes.md
+            echo "generate=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Download all artifacts
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
@@ -128,7 +156,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
-          generate_release_notes: true
+          body_path: release-notes.md
+          generate_release_notes: ${{ steps.notes.outputs.generate }}
           # Mark as pre-release when the tag is an rc / beta / alpha. The
           # website's stable / pre-release channel toggle keys off this flag
           # via GitHub's `prerelease` field.

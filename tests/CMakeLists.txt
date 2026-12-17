@@ -220,6 +220,18 @@ endif()
 add_test(NAME no_icon_theme_override
     COMMAND bash -c "! grep -rnE --include='*.cpp' --include='*.h' --exclude-dir='build*' 'setThemeName *\\(' '${CMAKE_SOURCE_DIR}/src' | grep -vE ':[0-9]+: *(//|\\*)'")
 
+# The release notes are a version's CHANGELOG.md section: one released
+# version's comes out whole, a prefix of it matches none (review
+# 2026-12-15, G3-SO).
+add_test(NAME release_notes_cut
+    COMMAND sh ${CMAKE_SOURCE_DIR}/scripts/release-notes.sh 1.9.7 ${CMAKE_SOURCE_DIR}/CHANGELOG.md)
+set_tests_properties(release_notes_cut PROPERTIES
+    PASS_REGULAR_EXPRESSION "Keep an auto-hide panel hidden on Meta"
+    FAIL_REGULAR_EXPRESSION "## \\[")
+add_test(NAME release_notes_need_the_version
+    COMMAND sh ${CMAKE_SOURCE_DIR}/scripts/release-notes.sh 1.9 ${CMAKE_SOURCE_DIR}/CHANGELOG.md)
+set_tests_properties(release_notes_need_the_version PROPERTIES WILL_FAIL TRUE)
+
 # The desktop entries AppGrid installs follow the Desktop Entry spec: the
 # launcher's, the shortcut's and the autostart entry as configured (review
 # 2026-12-15, G13-SO). CI installs desktop-file-utils.
