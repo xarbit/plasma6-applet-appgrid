@@ -204,10 +204,14 @@ if(CLANG_FORMAT_EXECUTABLE)
         NAME format_check
         # Outside a git checkout (a release tarball) git lists nothing, which
         # passed without checking a file: fall back to the tree itself.
+        # Paths go in as arguments, not quoted into the script: an apostrophe
+        # in one broke it (review 2026-12-15, G17-SO).
         COMMAND bash -c
-            "cd '${CMAKE_SOURCE_DIR}' && { git ls-files 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' 2>/dev/null | grep . \
+            "{ git ls-files 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' 2>/dev/null | grep . \
              || find src tests \\( -name '*.cpp' -o -name '*.h' \\) -not -path '*/build*'; } \
-             | xargs -r '${CLANG_FORMAT_EXECUTABLE}' --dry-run -Werror"
+             | xargs -r \"$1\" --dry-run -Werror"
+            format_check ${CLANG_FORMAT_EXECUTABLE}
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     )
 endif()
 
@@ -218,7 +222,8 @@ endif()
 # test_appmodel that read one file (review 2026-12-15, A9-SO). Comment
 # lines do not count.
 add_test(NAME no_icon_theme_override
-    COMMAND bash -c "! grep -rnE --include='*.cpp' --include='*.h' --exclude-dir='build*' 'setThemeName *\\(' '${CMAKE_SOURCE_DIR}/src' | grep -vE ':[0-9]+: *(//|\\*)'")
+    COMMAND bash -c "! grep -rnE --include='*.cpp' --include='*.h' --exclude-dir='build*' 'setThemeName *\\(' src | grep -vE ':[0-9]+: *(//|\\*)'"
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 # The release notes are a version's CHANGELOG.md section: one released
 # version's comes out whole, a prefix of it matches none (review
