@@ -6,9 +6,9 @@
     menu's alike (review 2026-12-15, F15-SO): the sideways swipe under it
     and the hint over its bottom. A swipe back climbs out of the open
     folder (folderBackRequested); at the top level it pages to the tab
-    before or after (pageRequested: -1 back, +1 forward). The grid is the
-    host's content: give it `pageSwipe: host.swipe` and
-    `bottomMargin: host.hintRoom`.
+    before or after (pageRequested: -1 back, +1 forward). The grid is its
+    content: give the grid `pageSwipe: <this>.swipe` and
+    `bottomMargin: <this>.hintRoom`.
 */
 
 import QtQuick

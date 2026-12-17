@@ -26,6 +26,11 @@ inline constexpr QLatin1String FolderViewPlugin{"org.kde.plasma.folder"};
 }
 }
 
+namespace KIO
+{
+class ListJob;
+}
+
 /**
  * @brief The launcher's actions on the rest of the system.
  *
@@ -34,11 +39,6 @@ inline constexpr QLatin1String FolderViewPlugin{"org.kde.plasma.folder"};
  * for the file prefix, and the system info for bug reports. Stateless; the
  * controller exposes one instance to QML.
  */
-namespace KIO
-{
-class ListJob;
-}
-
 class SystemActions : public QObject
 {
     Q_OBJECT

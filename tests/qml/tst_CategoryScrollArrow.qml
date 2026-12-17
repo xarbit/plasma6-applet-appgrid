@@ -18,7 +18,8 @@ TestCase {
     name: "CategoryScrollArrow"
     when: windowShown
 
-    property int pages: 0
+    // When each page came.
+    property var pages: []
 
     Window {
         width: 200
@@ -43,22 +44,21 @@ TestCase {
             bar: barStub
             scrollable: true
             height: 40
-            pageAction: () => ++testCase.pages
+            pageAction: () => testCase.pages = testCase.pages.concat([Date.now()])
         }
     }
 
     function test_aRestingCursorPagesAfterTheDwell() {
-        pages = 0
+        pages = []
         const arrow = createTemporaryObject(arrowComponent, stage)
         waitForRendering(arrow)
+        // Before the move: the dwell cannot start earlier.
+        const entered = Date.now()
         mouseMove(arrow, arrow.width / 2, arrow.height / 2)
-        tryVerify(() => arrow.hovered)
-        const hovered = Date.now()
-        tryCompare(testCase, "pages", 1, arrow.pageDwell + 1000)
-        const first = Date.now()
-        verify(first - hovered >= arrow.pageDwell - 20, "after the dwell: " + (first - hovered) + " ms")
-        tryCompare(testCase, "pages", 2, arrow.pageRepeat + arrow.pageDwell + 1000)
-        verify(Date.now() - first >= arrow.pageRepeat, "again after the repeat: " + (Date.now() - first) + " ms")
+        tryVerify(() => pages.length === 1, arrow.pageDwell + 1000, "a page")
+        verify(pages[0] - entered >= arrow.pageDwell, "after the dwell: " + (pages[0] - entered) + " ms")
+        tryVerify(() => pages.length === 2, arrow.pageRepeat + arrow.pageDwell + 1000, "a second page")
+        verify(pages[1] - pages[0] >= arrow.pageRepeat, "after the repeat: " + (pages[1] - pages[0]) + " ms")
         mouseMove(stage, 190, 90)
     }
 }
