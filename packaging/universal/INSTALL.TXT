@@ -79,7 +79,8 @@ The installer will, in this order:
      ~/.config/plasma-workspace/env/appgrid-user-local.sh
      so Qt's plugin loader finds the .so under ~/.local/ and
      the session finds the `appgrid` launcher in ~/.local/bin
-     (not every distro puts that directory on PATH). If you set
+     (not every distro puts that directory on PATH; it goes last,
+     so it hides no system command). If you set
      XDG_DATA_HOME to somewhere else, it also adds ~/.local/share
      to XDG_DATA_DIRS, so the application entry and the global
      shortcut are found.
@@ -235,7 +236,9 @@ Quick reference:
   ~/.config/autostart/dev.xarbit.appgrid.autostart.desktop
   ~/.config/plasma-workspace/env/appgrid-user-local.sh
 
-Everything else under ~/.local/ is left untouched.
+Everything else under ~/.local/ is left untouched. The env script
+changes the session's environment, not files: QT_PLUGIN_PATH gets
+~/.local/lib/qt6/plugins first, PATH gets ~/.local/bin last.
 
 ----------------------------------------------------------------
  Verifying the install at runtime

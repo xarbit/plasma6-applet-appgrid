@@ -107,10 +107,12 @@ case ":${QT_PLUGIN_PATH:-}:" in
     *":$_appgrid_path:"*) ;;
     *) export QT_PLUGIN_PATH="$_appgrid_path${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}" ;;
 esac
+# Last on PATH: the launcher is found, and nothing in ~/.local/bin takes
+# the place of a system command for the whole session.
 _appgrid_path="$HOME/.local/bin"
 case ":${PATH:-}:" in
     *":$_appgrid_path:"*) ;;
-    *) export PATH="$_appgrid_path${PATH:+:$PATH}" ;;
+    *) export PATH="${PATH:+$PATH:}$_appgrid_path" ;;
 esac
 _appgrid_path="$HOME/.local/share"
 if [ "${XDG_DATA_HOME:-$_appgrid_path}" != "$_appgrid_path" ]; then

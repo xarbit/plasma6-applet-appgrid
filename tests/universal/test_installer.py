@@ -172,6 +172,22 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share"), "/opt/share:" + local)
         self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share:" + local), "/opt/share:" + local)
 
+    # ~/.local/bin goes last on PATH, once: the launcher is found and no
+    # file there shadows a system command for the session (review
+    # 2026-12-15, G16-SO).
+    def test_the_env_script_appends_the_bin_dir(self):
+        import subprocess
+        script = self.home / "env.sh"
+        script.write_text(self.install.PLASMA_ENV_CONTENT)
+        local = str(self.home / ".local/bin")
+
+        def path(value):
+            out = subprocess.run(["/bin/sh", "-c", ". \"$1\"; printf %s \"$PATH\"", "sh", str(script)],
+                                 env={"HOME": str(self.home), "PATH": value}, capture_output=True, text=True, check=True)
+            return out.stdout
+        self.assertEqual(path("/usr/bin:/bin"), "/usr/bin:/bin:" + local)
+        self.assertEqual(path(local + ":/usr/bin"), local + ":/usr/bin", "already there: left as it is")
+
     def test_safe_extra_takes_only_our_files(self):
         for module in (self.install, self.uninstall):
             env = self.home / "cfg/plasma-workspace/env/appgrid-user-local.sh"
