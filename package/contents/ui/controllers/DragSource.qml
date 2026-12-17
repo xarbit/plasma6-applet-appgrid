@@ -49,6 +49,11 @@ Item {
     // this to skip internal reorder for multi-drags (drag-out only) and the
     // drop target sees the full URL list via Drag.mimeData "text/uri-list".
     property list<string> sourceStorageIds: []
+    // Every app the drag carries: the multi-selection, or the one app
+    // dragged; none for a folder. The one spelling of it (review
+    // 2026-12-15, F25-SO).
+    readonly property list<string> draggedStorageIds: sourceStorageIds.length > 0 ? sourceStorageIds
+        : sourceStorageId.length > 0 ? [sourceStorageId] : []
 
     // True while the cursor is over the launcher's "drop here to remove" area
     // during a favorites drag-out (#193). The favorites delegate watches this to

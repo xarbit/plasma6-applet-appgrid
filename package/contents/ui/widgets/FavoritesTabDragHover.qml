@@ -51,9 +51,7 @@ DropArea {
         const source = drag.source
         if (!source || !hover.target.isFavorite)
             return false
-        const ids = (source.sourceStorageIds && source.sourceStorageIds.length > 0)
-            ? Array.from(source.sourceStorageIds) : [source.sourceStorageId]
-        const apps = ids.filter(id => !!id)
+        const apps = source.draggedStorageIds || []
         return apps.length > 0 && apps.every(id => hover.target.isFavorite(id))
     }
 

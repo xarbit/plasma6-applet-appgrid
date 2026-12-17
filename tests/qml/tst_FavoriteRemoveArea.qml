@@ -11,6 +11,8 @@
 import QtQuick
 import QtTest
 
+import "../../package/contents/ui/controllers"
+
 TestCase {
     name: "FavoriteRemoveArea"
 
@@ -19,16 +21,13 @@ TestCase {
         property var favoritesGroupedModel: null
         function isFavorite(sid) { return sid === "kate.desktop" || sid === "gimp.desktop" }
     }
-    QtObject {
+    // The real one: what a drag carries is its rule (draggedStorageIds).
+    DragSource {
         id: sourceStub
-        property bool own: true
-        property bool blockedOnFavoritesTab: false
-        property var sourceStorageIds: []
-        property string sourceStorageId: ""
-        property string sourceFolderId: ""
-        property bool dropWillRemove: false
-        function isOwnDrag(drag) { return own }
     }
+    // A drag from the launcher, and one from elsewhere.
+    readonly property var own: ({ source: sourceStub })
+    readonly property var foreign: ({ source: null })
 
     function make() {
         var c = Qt.createComponent("../../package/contents/ui/widgets/FavoriteRemoveArea.qml")
@@ -37,7 +36,6 @@ TestCase {
     }
 
     function init() {
-        sourceStub.own = true
         sourceStub.blockedOnFavoritesTab = false
         sourceStub.sourceStorageIds = []
         sourceStub.sourceStorageId = ""
@@ -47,33 +45,31 @@ TestCase {
     function test_onlyFavoritesAreRemovable() {
         var area = make()
         sourceStub.sourceStorageIds = ["kate.desktop", "dolphin.desktop", "gimp.desktop"]
-        compare(area._favoriteSids({}).join(","), "kate.desktop,gimp.desktop")
-        verify(area._removable({}))
+        compare(area._favoriteSids(own).join(","), "kate.desktop,gimp.desktop")
+        verify(area._removable(own))
     }
 
     function test_singleDragUsesTheSourceId() {
         var area = make()
         sourceStub.sourceStorageId = "kate.desktop"
-        compare(area._favoriteSids({}).join(","), "kate.desktop")
+        compare(area._favoriteSids(own).join(","), "kate.desktop")
         sourceStub.sourceStorageId = "dolphin.desktop"
-        verify(!area._removable({}))
+        verify(!area._removable(own))
     }
 
     function test_foreignOrBlockedDragsRemoveNothing() {
         var area = make()
         sourceStub.sourceStorageId = "kate.desktop"
         sourceStub.sourceFolderId = "f1"
-        sourceStub.own = false
-        verify(!area._removable({}))
-        sourceStub.own = true
+        verify(!area._removable(foreign))
         sourceStub.blockedOnFavoritesTab = true
-        verify(!area._removable({}))
+        verify(!area._removable(own))
     }
 
     function test_folderDrag() {
         var area = make()
         sourceStub.sourceFolderId = "f1"
-        compare(area._folderId({}), "f1")
-        verify(area._removable({}))
+        compare(area._folderId(own), "f1")
+        verify(area._removable(own))
     }
 }

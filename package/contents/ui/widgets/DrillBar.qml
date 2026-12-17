@@ -68,14 +68,9 @@ Item {
         }
     }
 
-    // Every app the drag carries: a multi-selection moves as a whole, as on
-    // FavoriteRemoveArea; a single drag is its one source.
+    // Every app the drag carries: a multi-selection moves as a whole.
     function _draggedSids() {
-        const src = bar.dragSource
-        if (!src)
-            return []
-        return src.sourceStorageIds && src.sourceStorageIds.length > 0 ? src.sourceStorageIds
-             : (src.sourceStorageId ? [src.sourceStorageId] : [])
+        return bar.dragSource ? bar.dragSource.draggedStorageIds : []
     }
 
     Timer {

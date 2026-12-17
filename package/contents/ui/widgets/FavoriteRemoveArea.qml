@@ -29,8 +29,7 @@ DropArea {
         if (!src || src.blockedOnFavoritesTab || !src.isOwnDrag(drag) || !root.favoritesManager) {
             return []
         }
-        const all = src.sourceStorageIds.length > 0 ? src.sourceStorageIds : [src.sourceStorageId]
-        return all.filter(sid => root.favoritesManager.isFavorite(sid))
+        return src.draggedStorageIds.filter(sid => root.favoritesManager.isFavorite(sid))
     }
 
     // The dragged folder's id, if a folder cell is being dragged here (#18).

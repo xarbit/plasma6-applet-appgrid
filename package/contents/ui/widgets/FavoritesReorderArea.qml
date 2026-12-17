@@ -312,7 +312,7 @@ DropArea {
         // Armed fold -> add the dragged favourite(s) to the target folder, or make
         // a new folder from the target app + the dragged one(s). Single or multi.
         if (_canFold && (_source.foldTargetFolderId.length > 0 || _source.foldTargetStorageId.length > 0)) {
-            const dragged = _isMultiDrag ? _source.sourceStorageIds : [_sourceId]
+            const dragged = _source.draggedStorageIds
             const folderId = _source.foldTargetFolderId
             const targetSid = _source.foldTargetStorageId
             gm.cancelDrag()
@@ -342,7 +342,7 @@ DropArea {
         // No session (a multi-drag, or dropped before it moved here): favourite
         // what isn't yet; new ones show after the arrangement.
         if (_source && _source.isOwnDrag(drag) && grid.favoritesActive) {
-            const sids = _isMultiDrag ? _source.sourceStorageIds : [_sourceId]
+            const sids = _source.draggedStorageIds
             for (let i = 0; i < sids.length; ++i) {
                 const prefixed = FavoriteId.toPrefixed(sids[i])
                 if (sids[i] && !grid.sharedFavoritesModel.isFavorite(prefixed))
@@ -379,7 +379,7 @@ DropArea {
         // (idempotent), which covers a drag within the favourites too.
         if (_isMultiDrag && _source && _source.isOwnDrag(drag)
                 && grid.favoritesActive) {
-            const sids = _source.sourceStorageIds
+            const sids = _source.draggedStorageIds
             for (let i = 0; i < sids.length; ++i) {
                 const prefixed = FavoriteId.toPrefixed(sids[i])
                 if (!grid.sharedFavoritesModel.isFavorite(prefixed))

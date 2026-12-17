@@ -11,6 +11,7 @@
 import QtQuick
 import QtTest
 
+import "../../package/contents/ui/controllers"
 import "../../package/contents/ui/widgets"
 
 TestCase {
@@ -33,8 +34,14 @@ TestCase {
         }
     }
 
+    // The real one: what a drag carries is its rule (draggedStorageIds).
+    DragSource {
+        id: source
+    }
     function drag(grabbed, all) {
-        return { source: { sourceStorageId: grabbed, sourceStorageIds: all } }
+        source.sourceStorageId = grabbed
+        source.sourceStorageIds = all
+        return { source: source }
     }
 
     function test_aMixedDragIsNotBlocked_data() {
@@ -48,5 +55,12 @@ TestCase {
     function test_aMixedDragIsNotBlocked(data) {
         const item = createTemporaryObject(hoverComponent, testCase)
         compare(!!item.hover._blocked(drag(data.grabbed, data.all)), data.blocked)
+    }
+
+    // A drag that is not the launcher's own (another item's Drag): nothing
+    // it carries is known, so it is not refused here.
+    function test_aForeignSourceIsNotBlocked() {
+        const item = createTemporaryObject(hoverComponent, testCase)
+        verify(!item.hover._blocked({ source: { } }))
     }
 }
