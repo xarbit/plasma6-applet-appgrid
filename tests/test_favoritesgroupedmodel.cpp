@@ -83,6 +83,8 @@ private Q_SLOTS:
     void anAppByAnotherNameIsTheSameFavourite();
     void everyEditTakesEitherSpelling();
     void aFavouriteListedInAnOlderSpellingIsOne();
+    void aDeletedFileIsHiddenAndKeepsItsPlace();
+    void aFolderStaysUntilTheUserDissolvesIt();
     void createFolderAnnouncesAUniqueId();
     void folderRowsListShownMembersOnly();
     void folderOfMemberReadsTheLayout();
@@ -622,6 +624,41 @@ void TestFavoritesGroupedModel::aFavouriteListedInAnOlderSpellingIsOne()
     m.setFavorites({sid("file:///home/u/a.txt"), sid("applications:b")});
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("/home/u/a.txt"), sid("b")}));
     QCOMPARE(rows(m), (QStringList{sid("[f1]")}));
+}
+
+// The file of a document favourite deleted: KActivities' list no longer
+// has it (AppGridFavoritesModel hides a dead favourite, keeping its link).
+// Its folder hides it and keeps its place; the file back - listed in any
+// spelling - it is back in its folder.
+void TestFavoritesGroupedModel::aDeletedFileIsHiddenAndKeepsItsPlace()
+{
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{folder("f1", {sid("/home/u/a.txt"), sid("b")})}, {fold("f1")}});
+    m.setFavorites({sid("/home/u/a.txt"), sid("b")});
+    m.setFavorites({sid("b")});
+    QCOMPARE(m.folderMembers(sid("f1")), QStringList{sid("b")});
+    QCOMPARE(m.layout().folders.at(0).members, (QStringList{sid("/home/u/a.txt"), sid("b")}));
+    m.setFavorites({sid("file:///home/u/a.txt"), sid("b")});
+    QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("/home/u/a.txt"), sid("b")}));
+}
+
+// A folder stays until the user dissolves it (owner's decision,
+// 2026-12-18): its last member taken out, removed or unfavourited leaves
+// it empty, not gone.
+void TestFavoritesGroupedModel::aFolderStaysUntilTheUserDissolvesIt()
+{
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{folder("f1", {sid("a")}), folder("f2", {sid("b")}), folder("f3", {sid("c")})},
+                       {fold("f1"), fold("f2"), fold("f3")}});
+    m.setFavorites({sid("a"), sid("b"), sid("c")});
+    m.removeFromFolder(sid("f1"), sid("a"));
+    m.forgetApp(sid("b"));
+    m.setFavorites({sid("a")}); // c unfavourited elsewhere
+    QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("a"), sid("[f2]"), sid("[f3]")}));
+    QCOMPARE(m.folderMembers(sid("f1")), QStringList());
+    QCOMPARE(m.folderMembers(sid("f2")), QStringList());
+    m.ungroupFolder(sid("f1"));
+    QCOMPARE(rows(m), (QStringList{sid("a"), sid("[f2]"), sid("[f3]")}));
 }
 
 QTEST_GUILESS_MAIN(TestFavoritesGroupedModel)

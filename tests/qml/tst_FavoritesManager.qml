@@ -85,4 +85,20 @@ TestCase {
         m.removeFromAnyFolder("in.desktop")
         compare(calls.length, 0)
     }
+
+    // "Remove from Folder" with a real folder model (#243): the member goes
+    // to the top level whichever spelling the row gave, and the folder
+    // stays, empty, until the user dissolves it.
+    function test_removeFromFolderInEitherSpelling() {
+        const real = groupedModels.make([{ id: "f1", name: "Folder", members: ["/home/u/a.txt", "b.desktop"] }],
+                                        ["folder:f1"], ["/home/u/a.txt", "b.desktop"])
+        const c = Qt.createComponent("../../package/contents/ui/controllers/FavoritesManager.qml")
+        const m = createTemporaryObject(c, testCase, { sharedFavoritesModel: favorites, favoritesGroupedModel: real })
+        m.removeFromAnyFolder("file:///home/u/a.txt")
+        compare(real.folderOfMember("/home/u/a.txt"), "")
+        m.removeFromAnyFolder("b.desktop")
+        compare(real.folderMembers("f1"), [])
+        verify(real.indexOfFolder("f1") >= 0, "the folder stays")
+        verify(real.indexOfApp("file:///home/u/a.txt") >= 0, "at the top level")
+    }
 }
