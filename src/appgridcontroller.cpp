@@ -126,6 +126,11 @@ void AppGridController::wireLaunchState()
     m_favoritesStore.setMenuIdResolver(&AppGridFavoritesModel::menuIdOf);
     m_favoritesStore.setStoredArrangement(m_launchState.favoriteArrangement());
     m_favoritesGrouped.setStore(&m_favoritesStore);
+    // Every edit made on what is stored now: another launcher process may
+    // have saved since (#243); favoriteArrangementChanged brings it in.
+    m_favoritesStore.setFreshen([this]() {
+        m_launchState.refresh();
+    });
     // Hidden apps leave the grouped views too, not only the flat ones (QA11).
     const auto syncHidden = [this]() {
         const QStringList hidden = m_launchState.hiddenApps();

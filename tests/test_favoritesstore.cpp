@@ -25,6 +25,7 @@
 #include <memory>
 
 using FavoritesFolderLogic::appToken;
+using Layout = FavoritesFolderLogic::Layout;
 using FavoritesFolderLogic::folderToken;
 
 namespace
@@ -396,6 +397,40 @@ private Q_SLOTS:
         QCOMPARE(order(), (QStringList{s("b"), s("a")})); // waiting: not yet
         store->remove(store->keyOf(s("a")));
         QCOMPARE(order(), QStringList{s("b")});
+    }
+
+    // Another launcher process saved since this one last read (#243): an
+    // edit here is made on what is stored now, and keeps the other's.
+    void anEditIsMadeOnWhatIsStoredNow()
+    {
+        auto store = make();
+        const Layout desk{{{s("f1"), s("Desk"), {s("a"), s("c")}, false}}, {folderToken(s("f1")), appToken(s("b"))}};
+        store->setFreshen([&store, desk] {
+            store->setStoredArrangement(desk);
+        });
+        store->setMembers({s("a"), s("b"), s("c")});
+        store->removeFromFolder(s("f1"), store->keyOf(s("a")));
+        QCOMPARE(store->arrangement().folders.at(0).name, s("Desk"));
+        QCOMPARE(membersOf(store->arrangement(), "f1"), QStringList{s("c")});
+    }
+
+    // A reorder from a view of the older copy: its order, on what is stored
+    // now - the other launcher's rename and its new app stay.
+    void aReorderKeepsAnotherLaunchersEdit()
+    {
+        auto store = make();
+        store->setMembers({s("a"), s("b"), s("c")});
+        const Layout seen = store->shown(); // f1 {a}, b, c (c unplaced)
+        Layout candidate = seen;
+        candidate.tokens = {appToken(s("b")), folderToken(s("f1")), appToken(s("c"))};
+        const Layout other{{{s("f1"), s("Desk"), {s("a")}, false}}, {folderToken(s("f1")), appToken(s("b")), appToken(s("c")), appToken(s("d"))}};
+        store->setFreshen([&store, other] {
+            store->setMembers({s("a"), s("b"), s("c"), s("d")});
+            store->setStoredArrangement(other);
+        });
+        QVERIFY(store->arrange(candidate));
+        QCOMPARE(store->arrangement().tokens, (QStringList{appToken(s("b")), folderToken(s("f1")), appToken(s("c")), appToken(s("d"))}));
+        QCOMPARE(store->arrangement().folders.at(0).name, s("Desk"));
     }
 
     void incomingChangesAreNotEdits()

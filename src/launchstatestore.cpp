@@ -249,7 +249,13 @@ void LaunchStateStore::setFavoriteArrangement(const FavoritesFolderLogic::Layout
         return;
     }
     m_arrangement = next;
-    scheduleSave();
+    m_saveTimer->stop();
+    save();
+}
+
+void LaunchStateStore::refresh()
+{
+    reloadFromExternalChange();
 }
 
 void LaunchStateStore::migrate()

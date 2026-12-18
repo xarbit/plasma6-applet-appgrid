@@ -37,6 +37,48 @@ void FavoritesStore::setPendingExpiry(int milliseconds)
 
 // --- What the sources say ---
 
+void FavoritesStore::setFreshen(std::function<void()> callback)
+{
+    m_freshen = std::move(callback);
+}
+
+void FavoritesStore::freshen()
+{
+    if (!m_freshen || m_freshening) {
+        return;
+    }
+    m_freshening = true;
+    m_freshen();
+    m_freshening = false;
+}
+
+FavoritesStore::Layout FavoritesStore::reordered(const Layout &fresh, const Layout &order)
+{
+    const auto inOrder = [](const QStringList &wanted, const QStringList &have) {
+        QStringList out;
+        for (const QString &item : wanted) {
+            if (have.contains(item) && !out.contains(item)) {
+                out.append(item);
+            }
+        }
+        for (const QString &item : have) {
+            if (!out.contains(item)) {
+                out.append(item);
+            }
+        }
+        return out;
+    };
+    Layout out = fresh;
+    out.tokens = inOrder(order.tokens, fresh.tokens);
+    for (Folder &f : out.folders) {
+        const int idx = folderIndex(order, f.id);
+        if (idx >= 0) {
+            f.members = inOrder(order.folders.at(idx).members, f.members);
+        }
+    }
+    return out;
+}
+
 void FavoritesStore::setMembers(const QStringList &resources)
 {
     QList<FavoriteKey> listed;
@@ -70,6 +112,7 @@ void FavoritesStore::setMembers(const QStringList &resources)
         }
     }
     if (!confirmed.isEmpty()) {
+        freshen();
         Layout next = base();
         for (const Pending &p : std::as_const(confirmed)) {
             next = placed(next, p.key, p.where);
@@ -171,6 +214,7 @@ QList<FavoriteKey> FavoritesStore::members() const
 
 void FavoritesStore::add(const QList<FavoriteKey> &keys, const Placement &where)
 {
+    freshen();
     Layout moved = base();
     bool movedAny = false;
     bool pendingChanged = false;
@@ -228,6 +272,7 @@ void FavoritesStore::remove(const FavoriteKey &key)
 
 void FavoritesStore::forget(const FavoriteKey &key)
 {
+    freshen();
     if (key.isEmpty()) {
         return;
     }
@@ -247,6 +292,7 @@ void FavoritesStore::forget(const FavoriteKey &key)
 
 QString FavoritesStore::createFolder(const QList<FavoriteKey> &keys, const QString &name)
 {
+    freshen();
     const QString id = newFolderId();
     QStringList placedNow;
     QList<FavoriteKey> waiting;
@@ -269,6 +315,7 @@ QString FavoritesStore::createFolder(const QList<FavoriteKey> &keys, const QStri
 
 QString FavoritesStore::createEmptyFolder(const QString &name)
 {
+    freshen();
     const QString id = newFolderId();
     edit(FavoritesFolderLogic::createFolder(base(), id, {}, name));
     return id;
@@ -276,21 +323,25 @@ QString FavoritesStore::createEmptyFolder(const QString &name)
 
 void FavoritesStore::removeFromFolder(const QString &folderId, const FavoriteKey &key)
 {
+    freshen();
     edit(FavoritesFolderLogic::removeFromFolder(base(), folderId, key.toString()));
 }
 
 void FavoritesStore::rename(const QString &folderId, const QString &name)
 {
+    freshen();
     edit(renameFolder(base(), folderId, name));
 }
 
 void FavoritesStore::setFolderGlobal(const QString &folderId, bool global)
 {
+    freshen();
     edit(FavoritesFolderLogic::setFolderGlobal(base(), folderId, global));
 }
 
 void FavoritesStore::ungroup(const QString &folderId)
 {
+    freshen();
     edit(dissolveFolder(base(), folderId));
 }
 
@@ -320,8 +371,12 @@ bool FavoritesStore::arrange(const Layout &next)
     if (contents(candidate) != contents(base())) {
         return false;
     }
-    edit(candidate);
-    return true;
+    // A reorder of what showed: its order, on what is stored now - another
+    // launcher's edit since (a folder renamed, an app added) stays.
+    freshen();
+    const Layout before = m_arrangement;
+    edit(reordered(base(), candidate));
+    return m_arrangement != before;
 }
 
 // --- Inside ---

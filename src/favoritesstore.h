@@ -12,8 +12,10 @@
 #include <QHash>
 #include <QList>
 #include <QObject>
+
 #include <QSet>
 #include <QTimer>
+#include <functional>
 
 /**
  * What the store asks of the favourites' membership store, KActivities: the
@@ -78,6 +80,12 @@ public:
     /** How long an add waits for KActivities, and a removal for it to drop
      *  the favourite (5 s). */
     void setPendingExpiry(int milliseconds);
+    /** Called before every change made here, to bring the stored
+     *  arrangement up to date first (another launcher process may have
+     *  saved since: LaunchStateStore::refresh). Each change is then made on
+     *  what is stored, not on an older copy, and none undoes another's
+     *  (#243). */
+    void setFreshen(std::function<void()> callback);
 
     // --- What the sources say ---
     /** The favourites as KActivities lists them, in its order, any spelling.
@@ -182,4 +190,11 @@ private:
     QHash<FavoriteKey, QDeadlineTimer> m_removing;
     QSet<QString> m_hidden;
     QTimer m_sweep;
+    std::function<void()> m_freshen;
+    bool m_freshening = false;
+    // Bring the stored arrangement up to date (setFreshen).
+    void freshen();
+    // @p fresh in the order of @p order: its tokens and folder members
+    // where @p order has them, the rest after; names and flags @p fresh's.
+    [[nodiscard]] static Layout reordered(const Layout &fresh, const Layout &order);
 };

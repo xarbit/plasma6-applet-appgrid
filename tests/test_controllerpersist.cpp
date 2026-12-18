@@ -19,6 +19,7 @@
 #include <KConfig>
 #include <KConfigGroup>
 #include <KService>
+#include <KSharedConfig>
 #include <KSycoca>
 #include <QDir>
 #include <QFile>
@@ -338,6 +339,30 @@ private Q_SLOTS:
             grouped->removeFavorite(id);
         }
         QTRY_VERIFY(favorites->favoriteIds().isEmpty());
+    }
+
+    // Another launcher process makes a folder; before this one has even
+    // noticed (no event loop between), it makes one too. Both write the
+    // top level's order: made on what is stored, both folders are in it
+    // (#243) - made on its older copy, the other's was lost.
+    void anEditHereKeepsAnotherProcesssEdit()
+    {
+        AppGridController controller;
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        QTRY_VERIFY(controller.favoritesModel()->enabled());
+        const QString rc = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/appgridrc");
+        auto otherConfig = KSharedConfig::openConfig(rc, KConfig::NoGlobals);
+        LaunchStateStore other(otherConfig);
+        const QString theirs = QStringLiteral("theirs");
+        FavoritesFolderLogic::Layout withTheirs = FavoritesFolderLogic::createFolder(other.favoriteArrangement(), theirs, {}, QStringLiteral("Theirs"));
+        other.setFavoriteArrangement(withTheirs);
+        const QString made = grouped->createEmptyFolder(QStringLiteral("Made"));
+        KConfig file(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
+        const QStringList tokens = file.group(QStringLiteral("General")).readEntry("favoriteLayout", QStringList());
+        QVERIFY2(tokens.contains(FavoritesFolderLogic::folderToken(theirs)), qPrintable(tokens.join(QLatin1Char(' '))));
+        QVERIFY2(tokens.contains(FavoritesFolderLogic::folderToken(made)), qPrintable(tokens.join(QLatin1Char(' '))));
+        grouped->ungroupFolder(theirs);
+        grouped->ungroupFolder(made);
     }
 };
 
