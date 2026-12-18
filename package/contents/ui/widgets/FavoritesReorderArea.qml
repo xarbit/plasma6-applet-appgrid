@@ -146,24 +146,17 @@ DropArea {
     readonly property bool _isMultiDrag: _source && _source.sourceStorageIds
                                          && _source.sourceStorageIds.length > 1
 
-    // The favourite ids a drag from another program carries: an installed
-    // app's .desktop by its storage id, any other local file as its URL
-    // (opened with its default app). The rest is left out.
+    // The favourite ids a drag from another program carries, by the one
+    // rule (FavoriteId::ofDroppedUrl): an installed app's .desktop as that
+    // app; any other local file - a .desktop file elsewhere too, which
+    // runs only as KDE allows (#243) - as its URL. The rest is left out.
     function _externalIds(drag) {
+        const gm = grid.favoritesGroupedModel
         const ids = []
         for (const url of drag.urls) {
-            const s = url.toString()
-            if (s.endsWith(".desktop")) {
-                // The storage id comes from the path (a subdirectory is part
-                // of it); a .desktop file outside the applications
-                // directories is not an installed app and is skipped rather
-                // than stored under a base name nothing resolves.
-                const sid = FavoriteId.storageIdFromDesktopUrl(s)
-                if (sid)
-                    ids.push(FavoriteId.toPrefixed(sid))
-            } else if (s.startsWith("file://")) {
-                ids.push(s)
-            }
+            const id = gm ? gm.dropIdOf(url.toString()) : ""
+            if (id)
+                ids.push(id)
         }
         return ids
     }

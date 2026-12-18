@@ -28,6 +28,12 @@ bool launch(const KService::Ptr &service);
 /** Start a jump-list action of an application. */
 void launch(const KServiceAction &action);
 
-/** Open @p url, a document favourite, in its preferred application. */
+/** Open @p url, a document favourite, in its preferred application. It
+ *  runs nothing: an executable or a .desktop file opens as a file. */
 void open(const QUrl &url);
+/** Run the application the .desktop file @p path describes (#243). KIO
+ *  checks that KDE trusts it (KDesktopFile::isAuthorizedDesktopFile) and,
+ *  if not, asks the user with its own dialog, which marks it executable on
+ *  yes; without a dialog to ask with, it runs nothing. Never bypassed. */
+void runDesktopFile(const QString &path);
 }

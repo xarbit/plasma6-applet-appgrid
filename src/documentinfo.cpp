@@ -8,10 +8,12 @@
 #include <KFileItem>
 #include <KIO/StatJob>
 
+#include <KDesktopFile>
 #include <KDirNotify>
 
 #include <QCoreApplication>
 #include <QDBusConnection>
+#include <QThreadPool>
 
 #include <utility>
 
@@ -73,6 +75,36 @@ void DocumentInfo::touched(const QList<QUrl> &urls)
     }
 }
 
+void DocumentInfo::learnt(const QUrl &url, Info info)
+{
+    m_pending.remove(url);
+    Entry &entry = m_known[url];
+    const bool same = entry.age.isValid() && entry.info == info;
+    entry.info = std::move(info);
+    entry.age.start();
+    bound(url);
+    if (!same) {
+        Q_EMIT changed(url);
+    }
+}
+
+DocumentInfo::Desktop DocumentInfo::readDesktop(const QString &path)
+{
+    Desktop desktop;
+    const KDesktopFile file(path);
+    const QString type = file.readType();
+    if (type == QLatin1String("Application")) {
+        desktop.kind = Desktop::Application;
+    } else if (type == QLatin1String("Link")) {
+        desktop.kind = Desktop::Link;
+        desktop.link = QUrl::fromUserInput(file.readUrl());
+    }
+    desktop.name = file.readName();
+    desktop.icon = file.readIcon();
+    desktop.trusted = KDesktopFile::isAuthorizedDesktopFile(path);
+    return desktop;
+}
+
 void DocumentInfo::bound(const QUrl &keep)
 {
     while (m_known.size() > kMaxKnown) {
@@ -118,27 +150,34 @@ void DocumentInfo::request(const QUrl &url)
     m_pending.insert(url);
     auto *job = KIO::stat(url, KIO::StatJob::SourceSide, KIO::StatBasic | KIO::StatMimeType, KIO::HideProgressInfo);
     connect(job, &KJob::result, this, [this, url, job]() {
-        m_pending.remove(url);
         Info info;
         // A file that is gone (or unreadable) is a dead favourite; any other
         // error says nothing about it - keep what was known.
         if (job->error() == KIO::ERR_DOES_NOT_EXIST) {
             info.exists = false;
         } else if (job->error()) {
+            m_pending.remove(url);
             if (m_known.contains(url)) {
                 m_known[url].age.start();
             }
             return;
         } else {
             info.icon = KFileItem(job->statResult(), url).iconName();
+            if (url.isLocalFile() && KDesktopFile::isDesktopFile(url.toLocalFile())) {
+                // Read off the GUI thread, as the stat was: a .desktop file
+                // on a dead mount must not block the launcher.
+                QThreadPool::globalInstance()->start([this, url, info]() mutable {
+                    info.desktop = readDesktop(url.toLocalFile());
+                    QMetaObject::invokeMethod(
+                        this,
+                        [this, url, info]() {
+                            learnt(url, info);
+                        },
+                        Qt::QueuedConnection);
+                });
+                return;
+            }
         }
-        Entry &entry = m_known[url];
-        const bool same = entry.age.isValid() && entry.info.exists == info.exists && entry.info.icon == info.icon;
-        entry.info = std::move(info);
-        entry.age.start();
-        bound(url);
-        if (!same) {
-            Q_EMIT changed(url);
-        }
+        learnt(url, std::move(info));
     });
 }

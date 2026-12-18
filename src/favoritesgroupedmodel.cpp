@@ -222,6 +222,11 @@ void FavoritesGroupedModel::removeFavorite(const QString &id)
     m_store->remove(keyOf(id));
 }
 
+QString FavoritesGroupedModel::dropIdOf(const QString &url) const
+{
+    return FavoriteId::ofDroppedUrl(QUrl(url));
+}
+
 void FavoritesGroupedModel::renameFolder(const QString &folderId, const QString &name)
 {
     m_store->rename(folderId, name);

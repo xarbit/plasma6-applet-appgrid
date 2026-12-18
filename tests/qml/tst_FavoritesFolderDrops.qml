@@ -169,6 +169,17 @@ TestCase {
         compare(s.gm.folderOfMember("x.desktop"), "")
     }
 
+    // A .desktop file from outside the applications directories (#243) -
+    // the desktop, or a folder that is only named "applications" - is a
+    // file favourite, never taken for an installed app; it runs only as
+    // KDE allows (LaunchService::howToStart).
+    function test_aDesktopFileElsewhereIsAFile() {
+        const s = make()
+        s.area._handleGroupedDrop(external(["file:///home/u/Desktop/tool.desktop",
+                                            "file:///home/u/Downloads/applications/evil.desktop"]))
+        compare(groupedModels.log, ["add /home/u/Desktop/tool.desktop", "add /home/u/Downloads/applications/evil.desktop"])
+    }
+
     function test_nothingWithoutTheFavouritesShown() {
         const s = make()
         s.gm.enterFolder("f1")

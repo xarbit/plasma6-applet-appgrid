@@ -141,6 +141,9 @@ public:
     Q_INVOKABLE void addFavorites(const QStringList &ids);
     /** Unfavourite @p id here: unlinked, its place forgotten. */
     Q_INVOKABLE void removeFavorite(const QString &id);
+    /** The favourite @p url, dropped from another program, is
+     *  (FavoriteId::ofDroppedUrl); empty for none. */
+    [[nodiscard]] Q_INVOKABLE QString dropIdOf(const QString &url) const;
     Q_INVOKABLE void renameFolder(const QString &folderId, const QString &name);
     // Show a folder in every activity (global) or only the current one.
     Q_INVOKABLE void setFolderGlobal(const QString &folderId, bool global);

@@ -70,6 +70,7 @@ target_link_libraries(test_appmodel_helpers KF6::I18n)
 target_link_libraries(test_runnerservice KF6::Runner)
 target_link_libraries(test_unified_search KF6::Runner)
 target_link_libraries(test_documentinfo KF6::KIOCore)
+target_link_libraries(test_launchservice KF6::KIOGui)
 
 # Settings key parity reads the QML sources directly.
 target_compile_definitions(test_configkeys PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")

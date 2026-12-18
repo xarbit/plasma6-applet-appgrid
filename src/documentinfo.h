@@ -36,10 +36,32 @@ class DocumentInfo : public QObject
     Q_OBJECT
 
 public:
+    /** What a .desktop file says of itself (#243), and whether KDE trusts
+     *  it (KDesktopFile::isAuthorizedDesktopFile: in an applications or
+     *  autostart directory, or marked executable by the user). Its name
+     *  and icon are shown only when trusted: an untrusted file could call
+     *  itself anything. */
+    struct Desktop {
+        enum Kind {
+            Other,
+            Application,
+            Link,
+        };
+        Kind kind = Other;
+        QString name;
+        QString icon;
+        QUrl link; // Type=Link: its URL=
+        bool trusted = false;
+        bool operator==(const Desktop &) const = default;
+    };
     struct Info {
         bool exists = true;
         QString icon;
+        std::optional<Desktop> desktop; // a local .desktop file
+        bool operator==(const Info &) const = default;
     };
+    /** What @p path says, read now (blocking: off the GUI thread only). */
+    [[nodiscard]] static Desktop readDesktop(const QString &path);
 
     static DocumentInfo *instance();
 
@@ -71,6 +93,8 @@ private:
     // Ask again about every known file that is one of @p urls or inside one.
     void touched(const QList<QUrl> &urls);
     void touched(const QStringList &urls);
+    // Store what was learnt of @p url and say so if it is news.
+    void learnt(const QUrl &url, Info info);
     // Keep at most kMaxKnown: the oldest answer goes, never @p keep.
     void bound(const QUrl &keep);
 

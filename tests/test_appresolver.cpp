@@ -24,6 +24,7 @@
 #include <QThread>
 
 #include <atomic>
+#include <tuple>
 
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -90,6 +91,58 @@ private Q_SLOTS:
         QCOMPARE(AppResolver::serviceOf(QStringLiteral("preferred://browser"))->storageId(), browser);
         QCOMPARE(AppResolver::serviceOf(browser + QStringLiteral("?action=new-window"))->storageId(), browser);
         QCOMPARE(AppResolver::serviceOf(QStringLiteral("applications:") + browser)->storageId(), browser);
+    }
+
+    // A .desktop file dropped from outside the applications directories
+    // (#243): until KDE trusts it - executable, as the user marks it - its
+    // own name and icon are not shown (it could call itself "Firefox"); it
+    // runs as an application all the same, through KIO, which asks.
+    static QString writeDesktop(const QString &path, const QByteArray &body, bool executable)
+    {
+        QFile f(path);
+        if (!f.open(QIODevice::WriteOnly) || f.write(body) != body.size()) {
+            return {};
+        }
+        f.close();
+        if (executable) {
+            f.setPermissions(f.permissions() | QFileDevice::ExeOwner);
+        }
+        return path;
+    }
+    void anUntrustedDesktopFileShowsAsAFile()
+    {
+        QTemporaryDir dir;
+        const QString path =
+            writeDesktop(dir.filePath(QStringLiteral("firefox.desktop")), "[Desktop Entry]\nType=Application\nName=Firefox\nIcon=firefox\nExec=true\n", false);
+        QVERIFY(!path.isEmpty());
+        std::ignore = AppResolver::resolve(path);
+        QTRY_VERIFY(AppResolver::resolve(path).desktopApplication);
+        const AppResolver::Target target = AppResolver::resolve(path);
+        QCOMPARE(target.name, QStringLiteral("firefox.desktop"));
+        QCOMPARE(target.icon, QStringLiteral("application-x-desktop"));
+    }
+    void aTrustedDesktopFileShowsItsOwnNameAndIcon()
+    {
+        QTemporaryDir dir;
+        const QString path = writeDesktop(dir.filePath(QStringLiteral("tool.desktop")),
+                                          "[Desktop Entry]\nType=Application\nName=My Tool\nIcon=utilities-terminal\nExec=true\n",
+                                          true);
+        QVERIFY(!path.isEmpty());
+        std::ignore = AppResolver::resolve(path);
+        QTRY_COMPARE(AppResolver::resolve(path).name, QStringLiteral("My Tool"));
+        QCOMPARE(AppResolver::resolve(path).icon, QStringLiteral("utilities-terminal"));
+        QVERIFY(AppResolver::resolve(path).desktopApplication);
+    }
+    void aLinkDesktopFileOpensItsUrl()
+    {
+        QTemporaryDir dir;
+        const QString path =
+            writeDesktop(dir.filePath(QStringLiteral("site.desktop")), "[Desktop Entry]\nType=Link\nName=Site\nURL=https://example.org/\n", false);
+        QVERIFY(!path.isEmpty());
+        std::ignore = AppResolver::resolve(path);
+        QTRY_COMPARE(AppResolver::resolve(path).desktopLink, QUrl(QStringLiteral("https://example.org/")));
+        QVERIFY(!AppResolver::resolve(path).desktopApplication);
+        QCOMPARE(AppResolver::resolve(path).name, QStringLiteral("site.desktop")); // untrusted
     }
 
     // A file KIO finds gone is a dead favourite: shown by its name until

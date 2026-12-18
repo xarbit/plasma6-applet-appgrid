@@ -32,6 +32,18 @@ public:
     using Starter = std::function<void(const AppResolver::Target &target, const QString &key)>;
 
     /** Starts through AppLauncher and reports the launch to KActivities. */
+    /** How a resolved target starts: the one rule (#243). A .desktop file
+     *  document runs only as KIO runs an application - checked and, if
+     *  untrusted, asked - and a link opens its URL; nothing else runs. */
+    enum class How {
+        Service,
+        Action,
+        RunDesktopFile,
+        OpenLink,
+        OpenDocument,
+    };
+    [[nodiscard]] static How howToStart(const AppResolver::Target &target);
+
     explicit LaunchService(QObject *parent = nullptr);
     /** Starts through @p starter: the tests' seam, so the bookkeeping is
      *  checked without starting anything (review 2026-12-15, C5-SO). */

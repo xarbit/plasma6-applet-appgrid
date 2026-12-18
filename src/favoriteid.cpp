@@ -9,6 +9,7 @@
 #include "appurl.h"
 
 #include <QDir>
+#include <QStandardPaths>
 #include <QUrl>
 
 QString FavoriteId::normalized(const QString &id, const MenuIdResolver &menuIdResolver)
@@ -107,4 +108,27 @@ QStringList FavoriteId::plainIds(const QStringList &stored)
         }
     }
     return ids;
+}
+
+QString FavoriteId::ofDroppedUrl(const QUrl &url)
+{
+    if (!url.isLocalFile()) {
+        return {};
+    }
+    const QString path = QDir::cleanPath(url.toLocalFile());
+    if (path.endsWith(QLatin1String(".desktop"))) {
+        // In an applications directory, by its path as given - no
+        // canonicalPath(), which would touch the file. A symlink there to a
+        // file elsewhere is an app as KDE has it; one elsewhere to a file
+        // there stays a document.
+        for (const QString &dir : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation)) {
+            const QString prefix = QDir::cleanPath(dir) + QLatin1Char('/');
+            if (path.startsWith(prefix)) {
+                QString menuId = path.mid(prefix.size());
+                menuId.replace(QLatin1Char('/'), QLatin1Char('-'));
+                return AppUrl::toFavoriteId(menuId);
+            }
+        }
+    }
+    return url.toString();
 }

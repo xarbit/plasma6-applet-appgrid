@@ -36,6 +36,19 @@ Target resolveDocument(const QString &id)
             if (!info->exists) {
                 return {};
             }
+            if (const auto &desktop = info->desktop) {
+                // Its own name and icon only when KDE trusts it: an untrusted
+                // file could call itself anything - "Firefox", with its icon.
+                if (desktop->trusted && !desktop->name.isEmpty()) {
+                    target.name = desktop->name;
+                }
+                target.icon = desktop->trusted && !desktop->icon.isEmpty() ? desktop->icon : QStringLiteral("application-x-desktop");
+                target.desktopApplication = desktop->kind == DocumentInfo::Desktop::Application;
+                if (desktop->kind == DocumentInfo::Desktop::Link) {
+                    target.desktopLink = desktop->link;
+                }
+                return target;
+            }
             if (!info->icon.isEmpty()) {
                 target.icon = info->icon;
                 return target;

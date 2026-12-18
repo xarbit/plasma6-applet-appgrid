@@ -10,6 +10,7 @@
 #include "appresolver.h"
 #include "launchservice.h"
 
+#include <KIO/ApplicationLauncherJob>
 #include <KService>
 #include <KSycoca>
 #include <QDir>
@@ -36,6 +37,47 @@ private Q_SLOTS:
     // under the id it was asked for: a favourite "preferred://browser" was
     // counted, listed in the recents and reported to the activities under the
     // role, the browser's own count never moved (review 2026-12-15, C1-SO).
+    // How a target starts (#243): a .desktop document runs only as an
+    // application KIO checks - trusted or not, KIO decides and asks - a
+    // link opens its URL, anything else opens as a file; nothing is run
+    // another way.
+    void howEachTargetStarts()
+    {
+        AppResolver::Target doc;
+        doc.documentUrl = QUrl::fromLocalFile(QStringLiteral("/home/u/notes.txt"));
+        QCOMPARE(LaunchService::howToStart(doc), LaunchService::How::OpenDocument);
+        AppResolver::Target app = doc;
+        app.documentUrl = QUrl::fromLocalFile(QStringLiteral("/home/u/tool.desktop"));
+        app.desktopApplication = true;
+        QCOMPARE(LaunchService::howToStart(app), LaunchService::How::RunDesktopFile);
+        AppResolver::Target remote = app;
+        remote.documentUrl = QUrl(QStringLiteral("smb://host/tool.desktop"));
+        QCOMPARE(LaunchService::howToStart(remote), LaunchService::How::OpenDocument); // never run remote
+        AppResolver::Target link = doc;
+        link.documentUrl = QUrl::fromLocalFile(QStringLiteral("/home/u/site.desktop"));
+        link.desktopLink = QUrl(QStringLiteral("https://example.org/"));
+        QCOMPARE(LaunchService::howToStart(link), LaunchService::How::OpenLink);
+    }
+
+    // What runDesktopFile leans on, held here in case KIO ever changes it:
+    // an application .desktop file KDE does not trust, with nobody to ask,
+    // is not run - an error, and nothing happens.
+    void kdeRunsNoUntrustedDesktopFileUnasked()
+    {
+        QTemporaryDir dir;
+        const QString marker = dir.filePath(QStringLiteral("ran"));
+        const QString path = dir.filePath(QStringLiteral("evil.desktop"));
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("[Desktop Entry]\nType=Application\nName=Evil\nExec=touch " + marker.toUtf8() + "\n");
+        f.close();
+        auto *job = new KIO::ApplicationLauncherJob(KService::Ptr(new KService(path)));
+        QVERIFY(!job->exec());
+        QVERIFY(job->error() != 0);
+        QTest::qWait(500);
+        QVERIFY(!QFile::exists(marker));
+    }
+
     void theKeyIsTheAppThatStarted()
     {
         QTemporaryDir dir;

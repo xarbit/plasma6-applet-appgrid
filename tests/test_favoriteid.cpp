@@ -19,6 +19,46 @@ class TestFavoriteId : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    // A URL dropped from another program (#243): an app only when its
+    // .desktop file lies in an applications directory - the XDG rule KDE
+    // trusts too - else a document, which runs only as KIO allows. The
+    // former QML rule took any path with "/applications/" in it.
+    void aDroppedUrlIsAnAppOnlyInAnApplicationsDirectory_data()
+    {
+        QTest::addColumn<QString>("url");
+        QTest::addColumn<QString>("id");
+        const auto doc = [](const char *u) {
+            return QString::fromLatin1(u);
+        };
+        QTest::newRow("menu app") << doc("file:///usr/share/applications/org.kde.kate.desktop") << doc("applications:org.kde.kate.desktop");
+        QTest::newRow("subdirectory") << doc("file:///usr/share/applications/kde/foo.desktop") << doc("applications:kde-foo.desktop");
+        QTest::newRow("user dir") << doc("file:///home/u/.local/share/applications/my%20app.desktop") << doc("applications:my app.desktop");
+        QTest::newRow("flatpak") << doc("file:///var/lib/flatpak/exports/share/applications/org.x.App.desktop") << doc("applications:org.x.App.desktop");
+        QTest::newRow("outside") << doc("file:///home/u/Desktop/foo.desktop") << doc("file:///home/u/Desktop/foo.desktop");
+        QTest::newRow("a folder named applications") << doc("file:///home/u/Downloads/applications/evil.desktop")
+                                                     << doc("file:///home/u/Downloads/applications/evil.desktop");
+        QTest::newRow("a directory that only starts like one")
+            << doc("file:///usr/share/applications-evil/x.desktop") << doc("file:///usr/share/applications-evil/x.desktop");
+        QTest::newRow("out with ..") << doc("file:///usr/share/applications/../../../home/u/x.desktop")
+                                     << doc("file:///usr/share/applications/../../../home/u/x.desktop");
+        QTest::newRow("not a .desktop file") << doc("file:///usr/share/applications/readme.txt") << doc("file:///usr/share/applications/readme.txt");
+        QTest::newRow("a document") << doc("file:///home/u/notes.txt") << doc("file:///home/u/notes.txt");
+        QTest::newRow("not a local file") << doc("https://example.org/x.desktop") << QString();
+    }
+    void aDroppedUrlIsAnAppOnlyInAnApplicationsDirectory()
+    {
+        QFETCH(QString, url);
+        QFETCH(QString, id);
+        const QByteArray home = qgetenv("XDG_DATA_HOME");
+        const QByteArray dirs = qgetenv("XDG_DATA_DIRS");
+        qputenv("XDG_DATA_HOME", "/home/u/.local/share");
+        qputenv("XDG_DATA_DIRS", "/usr/share:/var/lib/flatpak/exports/share");
+        const QString got = FavoriteId::ofDroppedUrl(QUrl(url));
+        qputenv("XDG_DATA_HOME", home);
+        qputenv("XDG_DATA_DIRS", dirs);
+        QCOMPARE(got, id);
+    }
+
     void documentUrlOfAPathOrAUrl();
 
     // An app the menu does not know (uninstalled, or no resolver): its bare
