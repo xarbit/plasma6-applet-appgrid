@@ -920,15 +920,19 @@ TestCase {
         testFavoritesGrouped.forgetApp("x.desktop")
         dropFavorites(s)
     }
-    function test_aFileHeldOnAnAppMakesNoFolder() {
+    // Held on an app's icon, as a favourite of the grid does: a new folder
+    // of that app and the file.
+    function test_aFileHeldOnAnAppMakesAFolder() {
         const s = makeFavorites()
         const folders = testFavoritesGrouped.favoriteFolders.length
         const t = externalDragOver(s, 1, "file:///usr/share/applications/x.desktop")
-        wait(t.area.foldDwellMs + 200)
-        compare(s.grid.dragSource.foldTargetStorageId, "", "an app is no target from outside")
+        tryCompare(s.grid.dragSource, "foldTargetStorageId", "c.desktop", 3000)
         t.area._handleGroupedDrop(t.drag)
-        compare(testFavoritesGrouped.favoriteFolders.length, folders)
-        compare(testFavoritesGrouped.folderOfMember("x.desktop"), "")
+        compare(testFavoritesGrouped.favoriteFolders.length, folders + 1)
+        const folderId = testFavoritesGrouped.folderOfMember("x.desktop")
+        verify(folderId !== "" && folderId !== "f1", "in a new folder")
+        compare(testFavoritesGrouped.folderOfMember("c.desktop"), folderId, "with the app")
+        testFavoritesGrouped.ungroupFolder(folderId)
         testFavoritesGrouped.forgetApp("x.desktop")
         dropFavorites(s)
     }

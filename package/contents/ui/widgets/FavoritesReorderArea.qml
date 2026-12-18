@@ -176,26 +176,50 @@ DropArea {
         return ids
     }
 
+    // The fold, whatever was dragged (#18; from outside too, #243): @p sids
+    // are favourited if they are not yet, then go into the folder
+    // @p folderId - one already a member stays where it is, one from the
+    // top level or another folder moves in - or, onto the app @p targetSid,
+    // into a new folder with it. The app alone onto itself makes none.
+    function _foldInto(sids, folderId, targetSid) {
+        const gm = grid.favoritesGroupedModel
+        for (const sid of sids) {
+            const id = FavoriteId.toPrefixed(sid)
+            if (!grid.sharedFavoritesModel.isFavorite(id))
+                grid.sharedFavoritesModel.addFavorite(id)
+        }
+        if (folderId) {
+            for (const sid of sids) {
+                if (gm.folderOfMember(sid) !== folderId)
+                    gm.addToFolder(folderId, sid)
+            }
+            return
+        }
+        const others = sids.filter(sid => sid !== targetSid)
+        if (others.length > 0)
+            gm.createFolderFromMembers([targetSid].concat(others), i18nd("dev.xarbit.appgrid", "New Folder"))
+    }
+
     // Favourite each dropped external URL (_externalIds); one already a
     // favourite is not linked again. @p insertAt >= 0 places the new ones
-    // from that row, -1 appends. With @p folderId they go into that folder
-    // - one already a member stays where it is, a favourite from elsewhere
-    // moves in (#243). Returns how many the drop took.
-    function _addExternalUrls(drag, insertAt, folderId) {
+    // from that row, -1 appends. With @p folderId (the open folder, or one
+    // held on) or @p targetSid (an app held on) they fold in (_foldInto).
+    // Returns how many the drop took.
+    function _addExternalUrls(drag, insertAt, folderId, targetSid) {
         if (!drag.hasUrls || !grid.favoritesActive)
             return 0
-        const gm = grid.favoritesGroupedModel
         const ids = _externalIds(drag)
+        if (grid.favoritesGroupedModel && (folderId || targetSid)) {
+            _foldInto(ids.map(id => FavoriteId.stripPrefix(id)), folderId, targetSid)
+            return ids.length
+        }
         for (const id of ids) {
-            if (!grid.sharedFavoritesModel.isFavorite(id)) {
-                if (insertAt >= 0)
-                    grid.sharedFavoritesModel.addFavorite(id, insertAt++)
-                else
-                    grid.sharedFavoritesModel.addFavorite(id)
-            }
-            const sid = FavoriteId.stripPrefix(id)
-            if (folderId && gm && gm.folderOfMember(sid) !== folderId)
-                gm.addToFolder(folderId, sid)
+            if (grid.sharedFavoritesModel.isFavorite(id))
+                continue
+            if (insertAt >= 0)
+                grid.sharedFavoritesModel.addFavorite(id, insertAt++)
+            else
+                grid.sharedFavoritesModel.addFavorite(id)
         }
         return ids.length
     }
@@ -254,11 +278,10 @@ DropArea {
         return from >= 0 && gm.beginDrag(from)
     }
 
-    // A drag from another program over the top level: a folder's icon, held
-    // on for a moment (foldDwellMs), takes the files the drag carries, the
-    // way a favourite of this grid folds into it, and the folder lights up
-    // the same way (#243). Over an app's icon nothing more happens: no
-    // folder is made from outside. False when the drag is not one to take.
+    // A drag from another program over the top level: a folder's or an
+    // app's icon, held on for a moment (foldDwellMs), lights up and takes
+    // the files the drag carries, the way a favourite of this grid folds
+    // into it (#243). False when the drag is not one to take.
     function _externalHover(drag) {
         const gm = grid.favoritesGroupedModel
         if (!_source || !_grouped || gm.canGoBack || !grid.favoritesActive
@@ -268,8 +291,7 @@ DropArea {
         }
         const p = mapToItem(grid.contentItem, drag.x, drag.y)
         const target = grid.indexAt(p.x, p.y)
-        if (target >= 0 && gm.entryTypeAt(target) === AbstractGroupedModel.Folder
-                && _dragZone(p, target, -1) === DragZone.FOLD) {
+        if (target >= 0 && _dragZone(p, target, -1) === DragZone.FOLD) {
             if (_foldCandidate !== target) {
                 _foldCandidate = target
                 _armFold(-1)
@@ -353,27 +375,15 @@ DropArea {
             return
         const isNew = _isAddFromOtherTab(drag)
         // Where files from another program go (#243): the open folder, or
-        // the folder held on (_externalHover), else the top level. Read now:
-        // the fold is cleared below.
+        // the folder or app held on (_externalHover), else the top level.
+        // Read now: the fold is cleared below.
         const externalFolder = gm.canGoBack ? gm.currentPath : (_source ? _source.foldTargetFolderId : "")
+        const externalTarget = !gm.canGoBack && _source ? _source.foldTargetStorageId : ""
         // Armed fold -> add the dragged favourite(s) to the target folder, or make
         // a new folder from the target app + the dragged one(s). Single or multi.
         if (_canFold && (_source.foldTargetFolderId.length > 0 || _source.foldTargetStorageId.length > 0)) {
-            const dragged = _source.draggedStorageIds
-            const folderId = _source.foldTargetFolderId
-            const targetSid = _source.foldTargetStorageId
             gm.cancelDrag()
-            for (let i = 0; i < dragged.length; ++i) {
-                if (!grid.sharedFavoritesModel.isFavorite(FavoriteId.toPrefixed(dragged[i])))
-                    grid.sharedFavoritesModel.addFavorite(FavoriteId.toPrefixed(dragged[i]))
-            }
-            if (folderId.length > 0) {
-                for (let i = 0; i < dragged.length; ++i)
-                    gm.addToFolder(folderId, dragged[i])
-            } else {
-                gm.createFolderFromMembers([targetSid].concat(dragged),
-                                           i18nd("dev.xarbit.appgrid", "New Folder"))
-            }
+            _foldInto(Array.from(_source.draggedStorageIds), _source.foldTargetFolderId, _source.foldTargetStorageId)
             _clearFold()
             drag.accept(Qt.MoveAction)
             return
@@ -398,7 +408,7 @@ DropArea {
             drag.accept(Qt.CopyAction)
             return
         }
-        if (_addExternalUrls(drag, -1, externalFolder) > 0)
+        if (_addExternalUrls(drag, -1, externalFolder, externalTarget) > 0)
             drag.accept(Qt.CopyAction)
     }
 

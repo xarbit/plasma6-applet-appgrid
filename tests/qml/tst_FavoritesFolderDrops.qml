@@ -4,8 +4,8 @@
 
     Files dropped on the favourites from outside (Dolphin, the desktop) and
     the favourites folders (#243). Each test has a real FavoritesGroupedModel
-    of its own: a folder "f1" holding a.desktop and b.desktop, then
-    c.desktop at the top level.
+    of its own: folders "f1" (a.desktop, b.desktop) and "f2" (e.desktop),
+    then c.desktop and d.desktop at the top level.
 
     The scenarios:
       - into an open folder: an installed app, a file, several, one that is
@@ -13,9 +13,14 @@
         folder (nothing changes), one in another folder (it moves here)
       - at the top level: as before, not into any folder
       - nothing: with the favourites not shown, or no file in the drag
-      - onto a folder's icon at the top level, held on: tst_GridPanel, which
-        has the cells' geometry; inside an open folder there is no such
-        target, the open folder takes the drop
+      - onto a folder's or an app's icon at the top level, held on:
+        tst_GridPanel, which has the cells' geometry; here what the drop
+        does then - into the folder, or a new folder with the app; the app
+        itself dropped on its own icon makes none
+      - inside an open folder there is no such target: the open folder
+        takes the drop
+      - a favourite of the grid folded the same way (one rule, _foldInto):
+        onto a folder, onto an app, several at once
 */
 
 import QtQuick
@@ -64,12 +69,17 @@ TestCase {
     function make() {
         const gm = groupedModels.make([{ id: "f1", name: "Folder", members: ["a.desktop", "b.desktop"] },
                                        { id: "f2", name: "Other", members: ["e.desktop"] }],
-                                      ["folder:f1", "folder:f2", "app:c.desktop"],
-                                      ["a.desktop", "b.desktop", "c.desktop", "e.desktop"])
+                                      ["folder:f1", "folder:f2", "app:c.desktop", "app:d.desktop"],
+                                      ["a.desktop", "b.desktop", "c.desktop", "d.desktop", "e.desktop"])
         grid.favoritesGroupedModel = gm
         grid.model = gm
         favorites.stored = ({ "applications:a.desktop": true, "applications:b.desktop": true,
-                              "applications:c.desktop": true, "applications:e.desktop": true })
+                              "applications:c.desktop": true, "applications:d.desktop": true,
+                              "applications:e.desktop": true })
+        ownDrag.sourceStorageId = ""
+        ownDrag.sourceStorageIds = []
+        ownDrag.foldTargetFolderId = ""
+        ownDrag.foldTargetStorageId = ""
         calls = []
         const c = Qt.createComponent("../../package/contents/ui/widgets/FavoritesReorderArea.qml")
         verify(c.status === Component.Ready, c.errorString())
@@ -132,7 +142,7 @@ TestCase {
         s.area._handleGroupedDrop(external([app("c.desktop")]))
         compare(calls, [])
         compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "c.desktop"])
-        compare(topLevel(s.gm), ["folder:f1", "folder:f2"])
+        compare(topLevel(s.gm), ["folder:f1", "folder:f2", "applications:d.desktop"])
     }
 
     function test_aMemberDroppedOnItsFolderStays() {
@@ -183,5 +193,65 @@ TestCase {
         s.gm.enterFolder("f1")
         verify(!s.area._externalHover(external([app("x.desktop")])))
         compare(ownDrag.foldTargetFolderId, "")
+    }
+
+    // Held on an app's icon (the target the hover armed): a new folder of
+    // the app and what was dropped, each favourited once.
+    function test_onAnAppANewFolder() {
+        const s = make()
+        s.area._addExternalUrls(external([app("x.desktop"), "file:///home/u/notes.txt"]), -1, "", "c.desktop")
+        compare(calls, ["add applications:x.desktop", "add file:///home/u/notes.txt"])
+        const folderId = s.gm.folderOfMember("c.desktop")
+        verify(folderId !== "")
+        compare(members(s.gm, folderId), ["c.desktop", "x.desktop", "file:///home/u/notes.txt"])
+        compare(topLevel(s.gm).indexOf("applications:c.desktop"), -1, "the app moved in")
+    }
+
+    function test_anAppOnItsOwnIconMakesNoFolder() {
+        const s = make()
+        const before = s.gm.favoriteFolders.length
+        s.area._addExternalUrls(external([app("c.desktop")]), -1, "", "c.desktop")
+        compare(s.gm.favoriteFolders.length, before)
+        compare(s.gm.folderOfMember("c.desktop"), "")
+    }
+
+    // Another folder's member held on an app: it moves into the new folder.
+    function test_onAnAppAnotherFoldersMemberMoves() {
+        const s = make()
+        s.area._addExternalUrls(external([app("e.desktop")]), -1, "", "c.desktop")
+        const folderId = s.gm.folderOfMember("c.desktop")
+        compare(members(s.gm, folderId), ["c.desktop", "e.desktop"])
+        compare(members(s.gm, "f2"), [])
+    }
+
+    // A favourite of this grid, dragged and held on a target: the same fold.
+    function ownFold(area, sids, folderId, targetSid) {
+        ownDrag.sourceStorageId = sids[0]
+        ownDrag.sourceStorageIds = sids.length > 1 ? sids : []
+        ownDrag.foldTargetFolderId = folderId
+        ownDrag.foldTargetStorageId = targetSid
+        area._handleGroupedDrop({ source: ownDrag, hasUrls: false, urls: [], accept: function() {} })
+    }
+
+    function test_aFavouriteFoldsIntoAFolder() {
+        const s = make()
+        ownFold(s.area, ["c.desktop"], "f1", "")
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "c.desktop"])
+        compare(calls, [], "already a favourite")
+    }
+
+    function test_aFavouriteOnAnAppMakesAFolder() {
+        const s = make()
+        ownFold(s.area, ["c.desktop"], "", "d.desktop")
+        const folderId = s.gm.folderOfMember("c.desktop")
+        verify(folderId !== "")
+        compare(members(s.gm, folderId), ["d.desktop", "c.desktop"])
+    }
+
+    function test_severalFavouritesFoldTogether() {
+        const s = make()
+        ownFold(s.area, ["c.desktop", "d.desktop"], "f2", "")
+        compare(members(s.gm, "f2"), ["e.desktop", "c.desktop", "d.desktop"])
+        compare(ownDrag.foldTargetFolderId, "", "the fold is cleared")
     }
 }
