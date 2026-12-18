@@ -518,6 +518,11 @@ void AppGridFavoritesModel::unlink(const FavoriteKey &key)
     unlinkAllVariants(key.stored());
 }
 
+void AppGridFavoritesModel::pinToActivities(const FavoriteKey &key, const QStringList &activityIds)
+{
+    setLinkedActivities(key.stored(), activityIds);
+}
+
 QStringList AppGridFavoritesModel::unlinkAllVariants(const QString &id)
 {
     if (!m_results) {

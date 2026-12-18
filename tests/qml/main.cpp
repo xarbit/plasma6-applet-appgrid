@@ -165,6 +165,10 @@ public:
     {
         m_log.append(QStringLiteral("remove ") + key.stored());
     }
+    void pinToActivities(const FavoriteKey &key, const QStringList &activityIds) override
+    {
+        m_log.append(QStringLiteral("pin ") + key.stored() + QLatin1Char(' ') + activityIds.join(QLatin1Char(',')));
+    }
 
     /** A model of a store of its own holding @p folders ({id, name,
      *  members}), the top-level @p tokens ("folder:<id>", "app:<sid>") and

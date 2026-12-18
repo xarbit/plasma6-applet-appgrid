@@ -95,6 +95,8 @@ public:
     /** Unlink @p key in every spelling it is stored in; no favoriteRemoved:
      *  the store asked, and knows. */
     void unlink(const FavoriteKey &key) override;
+    /** setLinkedActivities(@p key, @p activityIds). */
+    void pinToActivities(const FavoriteKey &key, const QStringList &activityIds) override;
 
     // --- Per-activity favourites (the Kicker "Show in Favorites" submenu) ---
     // The activity links live in the shared KActivities store, so every AppGrid
@@ -103,8 +105,9 @@ public:
     [[nodiscard]] Q_INVOKABLE QVariantList activities() const;
     /** Activities @p id is pinned to; an empty list means all activities. */
     [[nodiscard]] Q_INVOKABLE QStringList linkedActivitiesFor(const QString &id) const;
-    /** Pin @p id to exactly @p activityIds; an empty list means all activities. */
-    Q_INVOKABLE void setLinkedActivities(const QString &id, const QStringList &activityIds);
+    /** Pin @p id to exactly @p activityIds; an empty list means all
+     *  activities. Not for QML: through FavoritesStore (#243). */
+    void setLinkedActivities(const QString &id, const QStringList &activityIds);
 
     [[nodiscard]] QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;

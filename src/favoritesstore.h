@@ -30,6 +30,8 @@ public:
     virtual void link(const FavoriteKey &key) = 0;
     /** Make @p key no favourite, in every spelling it is stored in. */
     virtual void unlink(const FavoriteKey &key) = 0;
+    /** Pin @p key to exactly @p activityIds; empty: every activity. */
+    virtual void pinToActivities(const FavoriteKey &key, const QStringList &activityIds) = 0;
 };
 
 /**
@@ -135,6 +137,12 @@ public:
     /** @p key was unfavourited by another way here (its unlink already
      *  asked): its place forgotten, hidden until KActivities drops it. */
     void forget(const FavoriteKey &key);
+    /** Pin the favourite @p key to exactly @p activityIds (empty: every
+     *  activity), through the backend - KActivities keeps it. Pinned away
+     *  from the current activity it leaves the list here and keeps its
+     *  place, as unfavourited elsewhere; back, it is there again. Nothing
+     *  for what is no favourite. */
+    void pinToActivities(const FavoriteKey &key, const QStringList &activityIds);
     /** A new folder of @p keys at the first one's place; its id. Those not
      *  favourites yet join it when KActivities lists them. */
     QString createFolder(const QList<FavoriteKey> &keys, const QString &name);

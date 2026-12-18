@@ -94,6 +94,19 @@ void FavoritesStore::setMembers(const QStringList &resources)
     if (m_known && listed == m_members) {
         return;
     }
+    // Adds KActivities now lists are stored where they show: what the user
+    // saw - every add still waiting in its place - read before the list
+    // changes. Placing each again by its index, on what is stored without
+    // the adds still waiting, put it one further for each of those before
+    // it (an index counts the entries shown).
+    const bool confirming = std::any_of(m_pending.cbegin(), m_pending.cend(), [&set](const Pending &p) {
+        return set.contains(p.key);
+    });
+    Layout seen;
+    if (confirming) {
+        freshen();
+        seen = shown();
+    }
     m_known = true;
     m_members = std::move(listed);
     m_memberSet = std::move(set);
@@ -112,10 +125,9 @@ void FavoritesStore::setMembers(const QStringList &resources)
         }
     }
     if (!confirmed.isEmpty()) {
-        freshen();
-        Layout next = base();
-        for (const Pending &p : std::as_const(confirmed)) {
-            next = placed(next, p.key, p.where);
+        Layout next = seen;
+        for (const Pending &p : std::as_const(m_pending)) {
+            next = removeApp(next, p.key.toString()); // still waiting
         }
         edit(next);
     }
@@ -288,6 +300,13 @@ void FavoritesStore::forget(const FavoriteKey &key)
     edit(removeApp(base(), key.toString()));
     planSweep();
     Q_EMIT changed();
+}
+
+void FavoritesStore::pinToActivities(const FavoriteKey &key, const QStringList &activityIds)
+{
+    if (isFavorite(key)) {
+        m_backend->pinToActivities(key, activityIds);
+    }
 }
 
 QString FavoritesStore::createFolder(const QList<FavoriteKey> &keys, const QString &name)

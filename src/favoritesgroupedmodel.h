@@ -141,6 +141,9 @@ public:
     Q_INVOKABLE void addFavorites(const QStringList &ids);
     /** Unfavourite @p id here: unlinked, its place forgotten. */
     Q_INVOKABLE void removeFavorite(const QString &id);
+    /** Pin the favourite @p id to exactly @p activityIds; empty: every
+     *  activity (FavoritesStore::pinToActivities). */
+    Q_INVOKABLE void pinToActivities(const QString &id, const QStringList &activityIds);
     /** The favourite @p url, dropped from another program, is
      *  (FavoriteId::ofDroppedUrl); empty for none. */
     [[nodiscard]] Q_INVOKABLE QString dropIdOf(const QString &url) const;
@@ -231,6 +234,9 @@ private:
         {
         }
         void unlink(const FavoriteKey &) override
+        {
+        }
+        void pinToActivities(const FavoriteKey &, const QStringList &) override
         {
         }
     };

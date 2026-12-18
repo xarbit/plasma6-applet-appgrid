@@ -42,6 +42,10 @@ public:
     {
         calls.append(QStringLiteral("unlink ") + key.stored());
     }
+    void pinToActivities(const FavoriteKey &key, const QStringList &activityIds) override
+    {
+        calls.append(QStringLiteral("pin ") + key.stored() + QLatin1Char(' ') + activityIds.join(QLatin1Char(',')));
+    }
 };
 
 QString s(const char *text)
@@ -431,6 +435,55 @@ private Q_SLOTS:
         QVERIFY(store->arrange(candidate));
         QCOMPARE(store->arrangement().tokens, (QStringList{appToken(s("b")), folderToken(s("f1")), appToken(s("c")), appToken(s("d"))}));
         QCOMPARE(store->arrangement().folders.at(0).name, s("Desk"));
+    }
+
+    // Two adds waiting, placed at the top level's start: shown n1, n2, then
+    // the rest. KActivities lists the second first: it is stored where it
+    // shows - not one further, as its index applied to what is stored
+    // without the first put it; the first, listed later, goes in before it.
+    void addsConfirmedOutOfOrderStayWhereTheyShow()
+    {
+        auto store = make(); // f1 {a}, b
+        const FavoriteKey n1 = store->keyOf(s("n1"));
+        const FavoriteKey n2 = store->keyOf(s("n2"));
+        store->add({n1, n2}, {QString(), 0});
+        const QStringList seen{appToken(s("n1")), appToken(s("n2")), folderToken(s("f1")), appToken(s("b"))};
+        QCOMPARE(store->shown().tokens, seen);
+        store->setMembers({s("a"), s("b"), s("n2")});
+        QCOMPARE(store->shown().tokens, seen);
+        QCOMPARE(store->arrangement().tokens, (QStringList{appToken(s("n2")), folderToken(s("f1")), appToken(s("b"))}));
+        store->setMembers({s("a"), s("b"), s("n2"), s("n1")});
+        QCOMPARE(store->shown().tokens, seen);
+        QCOMPARE(store->arrangement().tokens, seen);
+    }
+
+    // The same in a folder.
+    void addsIntoAFolderConfirmedOutOfOrder()
+    {
+        auto store = make(); // f1 {a}, b
+        const FavoriteKey n1 = store->keyOf(s("n1"));
+        const FavoriteKey n2 = store->keyOf(s("n2"));
+        store->add({n1, n2}, {s("f1"), 0});
+        QCOMPARE(membersOf(store->shown(), "f1"), (QStringList{s("n1"), s("n2"), s("a")}));
+        store->setMembers({s("a"), s("b"), s("n2")});
+        QCOMPARE(membersOf(store->shown(), "f1"), (QStringList{s("n1"), s("n2"), s("a")}));
+        store->setMembers({s("a"), s("b"), s("n2"), s("n1")});
+        QCOMPARE(membersOf(store->arrangement(), "f1"), (QStringList{s("n1"), s("n2"), s("a")}));
+    }
+
+    // Pinning to activities goes to KActivities through the backend - for
+    // a favourite only, not for an add still waiting or a stranger.
+    void pinningIsTheBackends()
+    {
+        auto store = make();
+        store->pinToActivities(store->keyOf(s("a")), {s("act1")});
+        QCOMPARE(backend.calls, QStringList{s("pin applications:a act1")});
+        backend.calls.clear();
+        store->add({store->keyOf(s("n"))}, {});
+        backend.calls.clear();
+        store->pinToActivities(store->keyOf(s("n")), {s("act1")});
+        store->pinToActivities(store->keyOf(s("x")), {});
+        QCOMPARE(backend.calls, QStringList());
     }
 
     void incomingChangesAreNotEdits()

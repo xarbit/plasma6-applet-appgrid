@@ -10,6 +10,7 @@
 
 #include "appgridfavoritesmodel.h"
 #include "favoritekey.h"
+#include "favoritesstore.h"
 #include "launchstatestore.h"
 #include "recentappsmodel.h"
 
@@ -478,6 +479,27 @@ private Q_SLOTS:
             model->removeFavorite(resource);
         }
         QTRY_VERIFY_WITH_TIMEOUT(storedLinks().isEmpty(), 20000);
+    }
+
+    // Pinned through the store (the one way QML changes favourites, #243):
+    // the KActivities model, its backend, writes the links.
+    void pinnedThroughTheStore()
+    {
+        KActivities::Consumer consumer;
+        QTRY_COMPARE(consumer.serviceStatus(), KActivities::Consumer::Running);
+        const QString current = consumer.currentActivity();
+        QTRY_VERIFY(!current.isEmpty());
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        FavoritesStore store(model.get());
+        store.setMenuIdResolver(&AppGridFavoritesModel::menuIdOf);
+        model->addFavorite(QStringLiteral("fav-a.desktop"));
+        QTRY_COMPARE(model->count(), 1);
+        store.setMembers(model->favoriteIds());
+        store.pinToActivities(store.keyOf(QStringLiteral("fav-a.desktop")), {current});
+        QTRY_COMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList{current});
+        store.pinToActivities(store.keyOf(QStringLiteral("fav-a.desktop")), {});
+        QTRY_COMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList());
     }
 
     // #214: shortcuts Wine, Lutris or Steam make live in a subdirectory of

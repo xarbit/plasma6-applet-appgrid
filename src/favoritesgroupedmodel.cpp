@@ -227,6 +227,11 @@ QString FavoritesGroupedModel::dropIdOf(const QString &url) const
     return FavoriteId::ofDroppedUrl(QUrl(url));
 }
 
+void FavoritesGroupedModel::pinToActivities(const QString &id, const QStringList &activityIds)
+{
+    m_store->pinToActivities(keyOf(id), activityIds);
+}
+
 void FavoritesGroupedModel::renameFolder(const QString &folderId, const QString &name)
 {
     m_store->rename(folderId, name);

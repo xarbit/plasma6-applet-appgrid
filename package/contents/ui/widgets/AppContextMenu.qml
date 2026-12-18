@@ -271,9 +271,10 @@ Item {
             favoritesManager.removeFavorite(sid)
     }
 
+    // Through the favourites model, the one way QML changes them (#243).
     function _setActivities(activityIds) {
-        if (sharedFavoritesModel)
-            sharedFavoritesModel.setLinkedActivities(FavoriteId.toPrefixed(context.storageId), activityIds)
+        if (favoritesGroupedModel)
+            favoritesGroupedModel.pinToActivities(FavoriteId.toPrefixed(context.storageId), activityIds)
     }
 
     // The .desktop files the open menu acts on: the app's, or the selected
