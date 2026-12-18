@@ -512,6 +512,7 @@ GridView {
 
     FavoritesReorderArea {
         id: reorderArea
+        objectName: "favoritesReorderArea"
         parent: gridView
         grid: gridView
         edgeScroller: autoScroller

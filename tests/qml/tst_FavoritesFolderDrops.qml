@@ -13,6 +13,9 @@
         folder (nothing changes), one in another folder (it moves here)
       - at the top level: as before, not into any folder
       - nothing: with the favourites not shown, or no file in the drag
+      - onto a folder's icon at the top level, held on: tst_GridPanel, which
+        has the cells' geometry; inside an open folder there is no such
+        target, the open folder takes the drop
 */
 
 import QtQuick
@@ -173,5 +176,12 @@ TestCase {
         s.area._handleGroupedDrop(d)
         verify(!d.accepted)
         compare(calls, [])
+    }
+
+    function test_noFolderTargetInsideAnOpenFolder() {
+        const s = make()
+        s.gm.enterFolder("f1")
+        verify(!s.area._externalHover(external([app("x.desktop")])))
+        compare(ownDrag.foldTargetFolderId, "")
     }
 }

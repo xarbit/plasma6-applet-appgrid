@@ -254,8 +254,40 @@ DropArea {
         return from >= 0 && gm.beginDrag(from)
     }
 
+    // A drag from another program over the top level: a folder's icon, held
+    // on for a moment (foldDwellMs), takes the files the drag carries, the
+    // way a favourite of this grid folds into it, and the folder lights up
+    // the same way (#243). Over an app's icon nothing more happens: no
+    // folder is made from outside. False when the drag is not one to take.
+    function _externalHover(drag) {
+        const gm = grid.favoritesGroupedModel
+        if (!_source || !_grouped || gm.canGoBack || !grid.favoritesActive
+                || !drag.hasUrls || _externalIds(drag).length === 0) {
+            _clearFold()
+            return false
+        }
+        const p = mapToItem(grid.contentItem, drag.x, drag.y)
+        const target = grid.indexAt(p.x, p.y)
+        if (target >= 0 && gm.entryTypeAt(target) === AbstractGroupedModel.Folder
+                && _dragZone(p, target, -1) === DragZone.FOLD) {
+            if (_foldCandidate !== target) {
+                _foldCandidate = target
+                _armFold(-1)
+                foldDwellTimer.restart()
+            }
+        } else {
+            _clearFold()
+        }
+        drag.accept(Qt.CopyAction)
+        return true
+    }
+
     onPositionChanged: drag => {
-        if (!_source || !_source.isOwnDrag(drag) || !grid.sharedFavoritesModel)
+        if (_source && !_source.isOwnDrag(drag)) {
+            _externalHover(drag)
+            return
+        }
+        if (!_source || !grid.sharedFavoritesModel)
             return
         // Grouped grid: hovering a target's icon arms a fold (single or multi);
         // anywhere else swaps live (single drag). A non-favourite
@@ -320,6 +352,10 @@ DropArea {
         if (!gm)
             return
         const isNew = _isAddFromOtherTab(drag)
+        // Where files from another program go (#243): the open folder, or
+        // the folder held on (_externalHover), else the top level. Read now:
+        // the fold is cleared below.
+        const externalFolder = gm.canGoBack ? gm.currentPath : (_source ? _source.foldTargetFolderId : "")
         // Armed fold -> add the dragged favourite(s) to the target folder, or make
         // a new folder from the target app + the dragged one(s). Single or multi.
         if (_canFold && (_source.foldTargetFolderId.length > 0 || _source.foldTargetStorageId.length > 0)) {
@@ -362,8 +398,7 @@ DropArea {
             drag.accept(Qt.CopyAction)
             return
         }
-        // From outside into the open folder, if one is (#243).
-        if (_addExternalUrls(drag, -1, gm.canGoBack ? gm.currentPath : "") > 0)
+        if (_addExternalUrls(drag, -1, externalFolder) > 0)
             drag.accept(Qt.CopyAction)
     }
 
