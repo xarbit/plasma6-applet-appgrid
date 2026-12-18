@@ -82,8 +82,10 @@ QByteArray icoOf(const QList<int> &sides)
 class LocalSite : public QObject
 {
 public:
-    explicit LocalSite(const QHash<QByteArray, QByteArray> &files)
+    // @p raw: whole HTTP responses for some paths (a status other than 200).
+    explicit LocalSite(const QHash<QByteArray, QByteArray> &files, const QHash<QByteArray, QByteArray> &raw = {})
         : m_files(files)
+        , m_raw(raw)
     {
         m_server.listen(QHostAddress::LocalHost);
         connect(&m_server, &QTcpServer::newConnection, this, [this]() {
@@ -91,6 +93,11 @@ public:
             connect(socket, &QTcpSocket::readyRead, socket, [this, socket]() {
                 const QByteArray path = socket->readAll().split(' ').value(1);
                 asked.append(QString::fromLatin1(path));
+                if (m_raw.contains(path)) {
+                    socket->write(m_raw.value(path));
+                    socket->disconnectFromHost();
+                    return;
+                }
                 const bool found = m_files.contains(path);
                 const QByteArray body = found ? m_files.value(path) : QByteArray("<html>not here</html>");
                 socket->write((found ? "HTTP/1.1 200 OK" : "HTTP/1.1 404 Not Found") + QByteArray("\r\nContent-Length: ") + QByteArray::number(body.size())
@@ -108,6 +115,7 @@ public:
 private:
     QTcpServer m_server;
     QHash<QByteArray, QByteArray> m_files;
+    QHash<QByteArray, QByteArray> m_raw;
 };
 }
 
@@ -311,6 +319,25 @@ private Q_SLOTS:
         std::ignore = info->known(site.url(QStringLiteral("/other")));
         QTest::qWait(1000);
         QCOMPARE(site.asked, asked);
+    }
+
+    // An error page is no icon, even when its body is an image; a redirect
+    // leads to http(s) only - not to data:, file: or a handler's scheme
+    // (review 2026-12-18: KIO's own favicon job does not either).
+    void errorPagesAndOtherSchemesAreNoIcon()
+    {
+        DocumentInfo::instance()->setWebIconsEnabled(true);
+        const QByteArray image = pngOf(64);
+        const QByteArray notFound = "HTTP/1.1 404 Not Found\r\nContent-Type: image/png\r\nContent-Length: " + QByteArray::number(image.size())
+            + "\r\nConnection: close\r\n\r\n" + image;
+        const QByteArray toData =
+            "HTTP/1.1 302 Found\r\nLocation: data:image/png;base64," + image.toBase64() + "\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+        LocalSite site({}, {{"/apple-touch-icon.png", toData}, {"/favicon.ico", notFound}});
+        const QUrl url = site.url(QStringLiteral("/"));
+        DocumentInfo *info = DocumentInfo::instance();
+        std::ignore = info->known(url);
+        QTRY_VERIFY_WITH_TIMEOUT(info->known(url).has_value(), 15000);
+        QVERIFY(info->known(url)->icon.isEmpty());
     }
 
     // A site that cannot be reached: known, with no icon - the view's

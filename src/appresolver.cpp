@@ -46,7 +46,10 @@ Target resolveDocument(const QString &id)
                 }
                 target.icon = desktop->trusted && !desktop->icon.isEmpty() ? desktop->icon : QStringLiteral("application-x-desktop");
                 target.desktopApplication = desktop->kind == DocumentInfo::Desktop::Application;
-                if (desktop->kind == DocumentInfo::Desktop::Link) {
+                // A link's URL only when trusted: an untrusted one could hand
+                // any scheme to its handler, unseen (review 2026-12-18). Else
+                // the file opens, as text.
+                if (desktop->kind == DocumentInfo::Desktop::Link && desktop->trusted) {
                     target.desktopLink = desktop->link;
                 }
                 return target;

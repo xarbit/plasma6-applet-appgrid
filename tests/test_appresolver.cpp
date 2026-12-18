@@ -134,16 +134,26 @@ private Q_SLOTS:
         QCOMPARE(AppResolver::resolve(path).icon, QStringLiteral("utilities-terminal"));
         QVERIFY(AppResolver::resolve(path).desktopApplication);
     }
-    void aLinkDesktopFileOpensItsUrl()
+    // A Type=Link file opens its URL only when KDE trusts it: an untrusted
+    // one could send any scheme (steam://, zoommtg://) to its handler,
+    // unseen - the user sees "x.desktop", never the target - and any
+    // process can link one as a favourite (review 2026-12-18). Untrusted,
+    // the file itself opens, as text.
+    void aLinkDesktopFileOpensItsUrlOnlyWhenTrusted()
     {
         QTemporaryDir dir;
-        const QString path =
-            writeDesktop(dir.filePath(QStringLiteral("site.desktop")), "[Desktop Entry]\nType=Link\nName=Site\nURL=https://example.org/\n", false);
-        QVERIFY(!path.isEmpty());
-        std::ignore = AppResolver::resolve(path);
-        QTRY_COMPARE(AppResolver::resolve(path).desktopLink, QUrl(QStringLiteral("https://example.org/")));
-        QVERIFY(!AppResolver::resolve(path).desktopApplication);
-        QCOMPARE(AppResolver::resolve(path).name, QStringLiteral("site.desktop")); // untrusted
+        const QByteArray body = "[Desktop Entry]\nType=Link\nName=Site\nURL=zoommtg://example.org/join\n";
+        const QString untrusted = writeDesktop(dir.filePath(QStringLiteral("site.desktop")), body, false);
+        const QString trusted = writeDesktop(dir.filePath(QStringLiteral("mine.desktop")), body, true);
+        QVERIFY(!untrusted.isEmpty() && !trusted.isEmpty());
+        std::ignore = AppResolver::resolve(untrusted);
+        QTRY_COMPARE(AppResolver::resolve(trusted).desktopLink, QUrl(QStringLiteral("zoommtg://example.org/join")));
+        QCOMPARE(LaunchService::howToStart(AppResolver::resolve(trusted)), LaunchService::How::OpenLink);
+        QTRY_COMPARE(AppResolver::resolve(untrusted).icon, QStringLiteral("application-x-desktop")); // learnt
+        QVERIFY(!AppResolver::resolve(untrusted).desktopLink.isValid());
+        QCOMPARE(LaunchService::howToStart(AppResolver::resolve(untrusted)), LaunchService::How::OpenDocument);
+        QVERIFY(!AppResolver::resolve(untrusted).desktopApplication);
+        QCOMPARE(AppResolver::resolve(untrusted).name, QStringLiteral("site.desktop"));
     }
 
     // The same file as Kickoff favourites it - an app by its path,
@@ -178,7 +188,7 @@ private Q_SLOTS:
     {
         QTemporaryDir dir;
         const QString path =
-            writeDesktop(dir.filePath(QStringLiteral("site.desktop")), "[Desktop Entry]\nType=Link\nName=Site\nURL=https://example.org/\n", false);
+            writeDesktop(dir.filePath(QStringLiteral("site.desktop")), "[Desktop Entry]\nType=Link\nName=Site\nURL=https://example.org/\n", true);
         QVERIFY(!path.isEmpty());
         const QString id = QStringLiteral("applications:") + path;
         QVERIFY(!AppResolver::resolve(id).service);

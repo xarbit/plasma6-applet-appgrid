@@ -142,6 +142,19 @@ void WebIcons::fetch(const QUrl &site, int index)
     url.setPath(kCandidates.at(index));
     auto data = std::make_shared<QByteArray>();
     KIO::TransferJob *job = KIO::get(url, KIO::NoReload, KIO::HideProgressInfo);
+    // A background fetch tells the site nothing and asks the user nothing:
+    // no cookies, no credentials dialog on a 401, an error page is an
+    // error (as KIO's own favicon job has it; review 2026-12-18).
+    job->addMetaData(QStringLiteral("cookies"), QStringLiteral("none"));
+    job->addMetaData(QStringLiteral("no-www-auth"), QStringLiteral("true"));
+    job->addMetaData(QStringLiteral("errorPage"), QStringLiteral("false"));
+    // Redirected, to http(s) only - not to a local file or a handler's
+    // scheme.
+    connect(job, &KIO::TransferJob::redirection, this, [job](KIO::Job *, const QUrl &to) {
+        if (to.scheme() != QLatin1String("http") && to.scheme() != QLatin1String("https")) {
+            job->kill(KJob::EmitResult);
+        }
+    });
     connect(job, &KIO::TransferJob::data, this, [job, data](KIO::Job *, const QByteArray &chunk) {
         if (data->size() + chunk.size() > kMaxBytes) {
             job->kill(KJob::EmitResult); // too big for an icon
