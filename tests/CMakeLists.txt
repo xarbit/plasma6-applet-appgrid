@@ -186,6 +186,13 @@ if(DBUS_RUN_SESSION)
     set_tests_properties(test_usageproviders_privatebus PROPERTIES TIMEOUT 120)
 endif()
 ecm_add_test(test_favoritesmodel.cpp LINK_LIBRARIES appgrid_core Plasma::Activities Plasma::ActivitiesStats Qt6::Test)
+# Two launchers in two processes on one KActivities and appgridrc (#243):
+# the test starts itself again as the other.
+ecm_add_test(test_favoritesdrift.cpp LINK_LIBRARIES appgrid_core Plasma::ActivitiesStats Qt6::Test)
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_favoritesdrift_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_favoritesdrift>)
+    set_tests_properties(test_favoritesdrift_privatebus PROPERTIES TIMEOUT 180)
+endif()
 if(DBUS_RUN_SESSION)
     add_test(NAME test_favoritesmodel_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_favoritesmodel>)
     set_tests_properties(test_favoritesmodel_privatebus PROPERTIES TIMEOUT 120)
