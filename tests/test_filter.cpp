@@ -6,6 +6,8 @@
     and recents-from-grid hiding.
 */
 
+#include <QFile>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include "appfiltermodel.h"
@@ -25,6 +27,7 @@ private Q_SLOTS:
     void favoritesOnlyExcludesNonFavorites();
     void favoritesOnlyRejectsEmptyStorageId();
     void aFavoriteOutsideTheMenuShowsOnlyAmongFavorites();
+    void aFavoriteOutsideTheMenuIsFoundBySearch();
     void recentsHiddenFromAllViewInAlphabetical();
     void recentsVisibleInMostUsed();
     void recentsShownWhenCategoryActive();
@@ -151,6 +154,37 @@ void TestFilter::aFavoriteOutsideTheMenuShowsOnlyAmongFavorites()
     QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kate.desktop")});
     m_filter.setShowFavoritesOnly(true);
     QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kcm_mouse.desktop")});
+}
+
+// The search finds a favourite the menu does not list among the apps,
+// ranked with them (#243): an app outside the menu (#224), a file - by its
+// name or where it is. Not while browsing.
+void TestFilter::aFavoriteOutsideTheMenuIsFoundBySearch()
+{
+    QTemporaryDir dir;
+    const QString notes = dir.filePath(QStringLiteral("notes-kobold.txt"));
+    QFile file(notes);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.close();
+    StubApp kcm{QStringLiteral("Mouse"), {}, {}, {}, {}, QStringLiteral("kcm_mouse.desktop"), {}, {}, {}};
+    kcm.outsideMenu = true;
+    StubApp document{QStringLiteral("notes-kobold.txt"), {}, {}, {}, {}, notes, {}, notes, {}};
+    document.outsideMenu = true;
+    m_source.setApps({
+        {QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("kate.desktop"), {}, {}, {}},
+        kcm,
+        document,
+    });
+    m_filter.setFavoriteApps({QStringLiteral("kcm_mouse.desktop"), notes});
+    m_filter.setShowFavoritesOnly(false);
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kate.desktop")}); // browsing
+    m_filter.setSearchText(QStringLiteral("mouse"));
+    QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("kcm_mouse.desktop")});
+    m_filter.setSearchText(QStringLiteral("kobold"));
+    QCOMPARE(visibleStorageIds(), QStringList{notes});
+    m_filter.setSearchText(dir.path().section(QLatin1Char('/'), -1)); // where it is
+    QCOMPARE(visibleStorageIds(), QStringList{notes});
+    m_filter.setSearchText(QString());
 }
 
 void TestFilter::favoritesOnlyRejectsEmptyStorageId()

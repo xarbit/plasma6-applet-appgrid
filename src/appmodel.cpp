@@ -5,6 +5,9 @@
 
 #include "appmodel.h"
 
+#include "appactionid.h"
+#include "appresolver.h"
+#include "documentinfo.h"
 #include "favoriteid.h"
 
 #include "appmodelassembly.h"
@@ -26,6 +29,18 @@ AppModel::AppModel(QObject *parent)
     // loop pass — long before the launcher window can be opened.
     QTimer::singleShot(0, this, &AppModel::reload);
     connect(KSycoca::self(), &KSycoca::databaseChanged, this, &AppModel::reload);
+    // A favourite that is no app shows what DocumentInfo has learnt of it
+    // (its type's icon, a site's, a .desktop file's trust; gone, it
+    // leaves): its rows are read again - they are the last ones, and few.
+    connect(DocumentInfo::instance(), &DocumentInfo::changed, this, [this]() {
+        const auto first = std::find_if(m_apps.cbegin(), m_apps.cend(), [](const AppEntry &app) {
+            return app.favoriteItem;
+        });
+        if (first != m_apps.cend()) {
+            const int from = int(std::distance(m_apps.cbegin(), first));
+            Q_EMIT dataChanged(index(from), index(int(m_apps.size()) - 1));
+        }
+    });
     // Icon-theme / icon-file refresh (#86, #103) is handled by
     // AppFilterModel::iconGeneration, which the delegates watch to force an
     // in-place reload — see there.
@@ -46,6 +61,12 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
     }
 
     const auto &app = m_apps[index.row()];
+    // A favourite that is no app: its name and icon as AppResolver has them
+    // now (#243).
+    if (app.favoriteItem && (role == NameRole || role == IconRole)) {
+        const AppResolver::Target target = AppResolver::resolve(app.storageId);
+        return role == NameRole ? target.name : target.icon;
+    }
     switch (role) {
     case NameRole:
         return app.name;
@@ -120,11 +141,27 @@ void AppModel::loadApplications()
 QList<AppEntry> AppModel::outsideMenuEntries(const QStringList &ids)
 {
     QList<AppEntry> entries;
-    for (const QString &storageId : ids) {
-        if (auto appEntry = MenuScanner::entryFor(KService::serviceByStorageId(storageId), QString())) {
-            appEntry->outsideMenu = true;
-            entries.append(*appEntry);
+    for (const QString &id : ids) {
+        if (const KService::Ptr service = AppResolver::serviceOf(id)) {
+            if (auto appEntry = MenuScanner::entryFor(service, QString())) {
+                appEntry->outsideMenu = true;
+                entries.append(*appEntry);
+            }
+            continue;
         }
+        if (!FavoriteId::isNoApp(id)) {
+            continue; // an app not installed
+        }
+        // A favourite that is no app: what the search matches it by - its
+        // name and where it is (the path, the address) as the comment. Its
+        // name and icon are read live (data()).
+        const QUrl where = FavoriteId::documentUrl(AppActionId::parse(id).storageId);
+        AppEntry entry;
+        entry.storageId = id;
+        entry.comment = where.isLocalFile() ? where.toLocalFile() : where.toDisplayString();
+        entry.outsideMenu = true;
+        entry.favoriteItem = true;
+        entries.append(entry);
     }
     return entries;
 }
@@ -225,22 +262,24 @@ void AppModel::setFavoriteApps(const QStringList &favorites)
 QStringList AppModel::favoritesOutsideMenu() const
 {
     QStringList ids;
-    for (const QString &storageId : m_favoriteApps) {
-        // A file favourite is no app; KService would read the file itself as a
-        // desktop entry (a PDF, parsed line by line, on every favourites change).
-        if (FavoriteId::isDocument(storageId)) {
+    for (const QString &id : m_favoriteApps) {
+        // An app: by the app it names, not the stored string - KService takes
+        // an app by its menu id or its desktop name, and a favourite stored
+        // by another name was a second row of a listed app (review
+        // 2026-12-15, A6-SO). Listed by the menu: no row of its own. Looked
+        // up as AppResolver does: in KSycoca, never a file read here.
+        if (const KService::Ptr service = AppResolver::serviceOf(id)) {
+            const QString storageId = service->storageId();
+            if (!m_placed.contains(storageId) && !ids.contains(storageId)) {
+                ids.append(storageId);
+            }
             continue;
         }
-        // By the app it names, not the stored string: KService takes an app
-        // by its menu id or its desktop name, and a favourite stored by
-        // another name was a second row of a listed app (review 2026-12-15,
-        // A6-SO).
-        const KService::Ptr service = KService::serviceByStorageId(storageId);
-        if (!service) {
-            continue;
-        }
-        const QString id = service->storageId();
-        if (!m_placed.contains(id) && !ids.contains(id)) {
+        // No app: a file, a web link, a .desktop file outside the menu
+        // (#243) - a row too, for the search to find among the apps; one
+        // gone too, which the filter leaves out until it is back (the row
+        // is not rebuilt then).
+        if (FavoriteId::isNoApp(id) && !ids.contains(id)) {
             ids.append(id);
         }
     }

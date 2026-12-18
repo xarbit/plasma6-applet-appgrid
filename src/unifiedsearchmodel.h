@@ -22,6 +22,7 @@ class UnifiedSearchModel : public QAbstractListModel
     Q_OBJECT
     Q_PROPERTY(int appResultCount READ appResultCount NOTIFY resultCountsChanged)
     Q_PROPERTY(int runnerResultCount READ runnerResultCount NOTIFY resultCountsChanged)
+    Q_PROPERTY(int favoriteResultCount READ favoriteResultCount NOTIFY resultCountsChanged)
 
 public:
     enum Roles {
@@ -64,6 +65,10 @@ public:
 
     [[nodiscard]] int appResultCount() const;
     [[nodiscard]] int runnerResultCount() const;
+    /** The favourites found that are no app - files, web links, .desktop
+     *  files outside the menu (#243): their own section, after the apps,
+     *  before the runners. Ranked with the apps (AppFilterModel). */
+    [[nodiscard]] int favoriteResultCount() const;
 
     [[nodiscard]] Q_INVOKABLE QVariantMap get(int row) const;
     /** The section label of an app row (@p isApp) or of a runner row of
@@ -71,6 +76,8 @@ public:
      *  "Plasma Plugins". The category is text: a "<" cannot open a tag in
      *  the section header (which reads markup). */
     [[nodiscard]] static QString sectionLabel(bool isApp, const QString &runnerCategory);
+    /** The favourites' section label. */
+    [[nodiscard]] static QString favoritesSectionLabel();
 
     /** Take in a source change now, not on the next event-loop pass: rows and
      *  counts are the sources' as they are. The search calls it before Enter
@@ -129,9 +136,20 @@ private:
     int m_runnerMultiLineRole = -1;
     bool m_resetPending = false;
     bool m_describeByGenericName = false;
-    // Row counts of both sources as of the last reset. rowCount() and the row
-    // split use these, not the live source counts, so the row count only
-    // changes together with a reset the view is told about.
+    // Row counts of both sources as of the last reset (m_appCount: the app
+    // model's - apps and favourites). rowCount() and the row split use
+    // these, not the live source counts, so the row count only changes
+    // together with a reset the view is told about.
     int m_appCount = 0;
     int m_runnerCount = 0;
+    // The app model's rows split as of the last reset: the apps', then the
+    // favourites' that are no app - each a row of m_appModel.
+    QList<int> m_appRows;
+    QList<int> m_favoriteRows;
+    // Row @p row of this model that is an app or a favourite: its row in
+    // m_appModel, or -1 for a runner row.
+    [[nodiscard]] int appModelRow(int row) const;
+    // Split the app model's rows into m_appRows and m_favoriteRows, and
+    // count them: inside a reset only.
+    void splitAppRows();
 };

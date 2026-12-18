@@ -141,3 +141,8 @@ QString FavoriteId::ofDroppedUrl(const QUrl &url)
     }
     return url.toString();
 }
+
+bool FavoriteId::isNoApp(const QString &id)
+{
+    return isDocument(id) || QDir::isAbsolutePath(AppActionId::parse(id).storageId);
+}

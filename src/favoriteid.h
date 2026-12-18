@@ -77,4 +77,8 @@ using MenuIdResolver = std::function<QString(const QString &)>;
  *  KIO knows (a web link, a share) is its URL, as Kickoff takes it.
  *  Anything else: empty, nothing. Nothing is read. */
 [[nodiscard]] QString ofDroppedUrl(const QUrl &url);
+/** Whether @p id is a favourite that is no installed app: a document (a
+ *  file, a URL) or an app by the path of its .desktop file - what
+ *  AppResolver resolves as a file (#243). By its spelling only. */
+[[nodiscard]] bool isNoApp(const QString &id);
 }

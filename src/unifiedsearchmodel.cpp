@@ -8,6 +8,7 @@
 #include "iconname.h"
 
 #include "appmodel.h"
+#include "favoriteid.h"
 #include "runnerresults.h"
 
 #include <KLocalizedString>
@@ -40,9 +41,12 @@ void UnifiedSearchModel::connectSourceSignals(QAbstractItemModel *model)
         if (m_resetPending) {
             return;
         }
-        const int offset = model == static_cast<QAbstractItemModel *>(m_runnerModel) ? appResultCount() : 0;
-        const int first = offset + topLeft.row();
-        const int last = offset + bottomRight.row();
+        // An app model row is somewhere in the apps or the favourites (they
+        // are split, #243): that whole part changed. A runner row is after
+        // both.
+        const bool runner = model == static_cast<QAbstractItemModel *>(m_runnerModel);
+        const int first = runner ? m_appCount + topLeft.row() : 0;
+        const int last = runner ? m_appCount + bottomRight.row() : m_appCount - 1;
         if (first < 0 || last >= rowCount() || first > last) {
             return;
         }
@@ -70,7 +74,7 @@ void UnifiedSearchModel::setAppModel(AppFilterModel *model)
     }
     beginResetModel();
     m_appModel = model;
-    m_appCount = model ? model->rowCount() : 0;
+    splitAppRows();
     endResetModel();
     Q_EMIT resultCountsChanged();
     if (model) {
@@ -121,16 +125,47 @@ void UnifiedSearchModel::doReset()
     m_resetPending = false;
     Q_EMIT aboutToRebuild();
     beginResetModel();
-    m_appCount = m_appModel ? m_appModel->rowCount() : 0;
+    splitAppRows();
     m_runnerCount = m_runnerModel ? m_runnerModel->rowCount() : 0;
     endResetModel();
     Q_EMIT resultCountsChanged();
     Q_EMIT rebuilt();
 }
 
+void UnifiedSearchModel::splitAppRows()
+{
+    // The app model ranks apps and favourites together; the favourites that
+    // are no app get their own section, in the same order (#243).
+    m_appRows.clear();
+    m_favoriteRows.clear();
+    for (int row = 0, rows = m_appModel ? m_appModel->rowCount() : 0; row < rows; ++row) {
+        const QModelIndex idx = m_appModel->index(row, 0);
+        const bool favorite = idx.data(AppModel::OutsideMenuRole).toBool() && FavoriteId::isNoApp(idx.data(AppModel::StorageIdRole).toString());
+        (favorite ? m_favoriteRows : m_appRows).append(row);
+    }
+    m_appCount = int(m_appRows.size()) + int(m_favoriteRows.size());
+}
+
 int UnifiedSearchModel::appResultCount() const
 {
-    return m_appCount;
+    return int(m_appRows.size());
+}
+
+int UnifiedSearchModel::favoriteResultCount() const
+{
+    return int(m_favoriteRows.size());
+}
+
+int UnifiedSearchModel::appModelRow(int row) const
+{
+    if (row < 0) {
+        return -1;
+    }
+    if (row < m_appRows.size()) {
+        return m_appRows.at(row);
+    }
+    const int favorite = row - int(m_appRows.size());
+    return favorite < m_favoriteRows.size() ? m_favoriteRows.at(favorite) : -1;
 }
 
 int UnifiedSearchModel::runnerResultCount() const
@@ -143,7 +178,7 @@ int UnifiedSearchModel::rowCount(const QModelIndex &parent) const
     if (parent.isValid()) {
         return 0;
     }
-    return appResultCount() + runnerResultCount();
+    return m_appCount + runnerResultCount();
 }
 
 QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
@@ -156,8 +191,10 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
     }
 
     const int row = index.row();
-    const int ac = appResultCount();
+    // The app model's rows (apps and favourites), then the runners'.
+    const int ac = m_appCount;
     const bool isApp = row < ac;
+    const bool isFavorite = isApp && row >= appResultCount();
 
     switch (role) {
     case ResultTypeRole:
@@ -165,11 +202,11 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
     case ShortcutNumberRole:
         return (row < kMaxShortcutNumber) ? row + 1 : 0;
     case SourceIndexRole:
-        return isApp ? row : (row - ac);
+        return isApp ? appModelRow(row) : (row - ac);
     case RunnerActionsCountRole:
         return isApp ? 0 : runnerActionsCount(index.row());
     case IsRunnerActionRole:
-        return isApp ? false : m_runnerModel->rowIsAction(index.row() - appResultCount());
+        return isApp ? false : m_runnerModel->rowIsAction(row - ac);
     case MultiLineRole:
         return (isApp || m_runnerMultiLineRole < 0) ? false : m_runnerModel->index(row - ac, 0).data(m_runnerMultiLineRole);
     default:
@@ -177,7 +214,7 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
     }
 
     if (isApp) {
-        const auto srcIdx = m_appModel->index(row, 0);
+        const auto srcIdx = m_appModel->index(appModelRow(row), 0);
         switch (role) {
         case NameRole:
             return srcIdx.data(AppModel::NameRole);
@@ -196,7 +233,7 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
         case CategoryRole:
             return QString();
         case SectionRole:
-            return sectionLabel(true, QString());
+            return isFavorite ? favoritesSectionLabel() : sectionLabel(true, QString());
         case StorageIdRole:
             return srcIdx.data(AppModel::StorageIdRole);
         case DesktopFileRole:
@@ -280,7 +317,7 @@ QVariantList UnifiedSearchModel::rawRunnerActions(int row) const
     if (!m_runnerModel || m_runnerActionsRole < 0) {
         return {};
     }
-    const int ac = appResultCount();
+    const int ac = m_appCount;
     if (row < ac || row >= rowCount()) {
         return {};
     }
@@ -355,6 +392,11 @@ QString UnifiedSearchModel::sectionLabel(bool isApp, const QString &runnerCatego
     QString text = runnerCategory;
     text.replace(QLatin1Char('<'), QStringLiteral("<\u2060"));
     return i18n("Plasma Plugins (%1)", text);
+}
+
+QString UnifiedSearchModel::favoritesSectionLabel()
+{
+    return i18n("Favorites");
 }
 
 QString UnifiedSearchModel::iconNameAt(int row) const

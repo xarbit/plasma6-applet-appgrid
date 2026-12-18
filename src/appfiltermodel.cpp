@@ -9,6 +9,7 @@
 #include "appmodel.h"
 #include "appresolver.h"
 #include "categoryqueries.h"
+#include "favoriteid.h"
 #include "launchstatestore.h"
 
 #include <KIconLoader>
@@ -405,9 +406,18 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
         }
     }
 
-    // A favourite the menu doesn't list shows only among the favourites (#224).
-    if (!m_showFavoritesOnly && idx.data(AppModel::OutsideMenuRole).toBool()) {
-        return false;
+    // A favourite the menu doesn't list - an app (#224), a file, a link
+    // (#243) - shows among the favourites and in the search, ranked with the
+    // apps; never in the grid. Not one that is gone.
+    if (idx.data(AppModel::OutsideMenuRole).toBool()) {
+        if (!m_showFavoritesOnly && m_query.isEmpty()) {
+            return false;
+        }
+        // A file or link gone (DocumentInfo learnt it): out - back, in
+        // again. An app's row goes with the next menu load.
+        if (FavoriteId::isNoApp(sid) && !AppResolver::resolve(sid).isValid()) {
+            return false;
+        }
     }
 
     // Favorites-only filter

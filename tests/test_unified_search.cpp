@@ -9,15 +9,18 @@
 */
 
 #include <QAbstractItemModelTester>
+#include <QFile>
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardItemModel>
 #include <QStringListModel>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include <KRunner/Action>
 
 #include "appfiltermodel.h"
+#include "appmodel.h"
 #include "runnerfiltermodel.h"
 #include "searchselection.h"
 #include "stubappmodel.h"
@@ -90,6 +93,7 @@ private Q_SLOTS:
     void getReturnsAllRolesForRow();
     void resultKeyNamesTheResult();
     void sectionsAreLabelledByTheModel();
+    void favouritesFoundHaveTheirOwnSection();
     void dataReturnsEmptyForInvalidIndex();
     void roleNamesContainsAllPublicRoles();
     void runnerActionsEmptyForAppRow();
@@ -336,6 +340,49 @@ void TestUnifiedSearch::resultKeyNamesTheResult()
 // + the runner's category) and made the label itself (review 2026-12-14
 // second round, F17-DS). A runner's category is text: markup in it cannot
 // open a tag (review 2026-12-13, B4-DS).
+// Favourites the search finds that are no app - a file, a web link
+// (#243) - are ranked with the apps but listed in their own section,
+// after the apps and before the runners; launched through the app model
+// row they are (SourceIndexRole).
+void TestUnifiedSearch::favouritesFoundHaveTheirOwnSection()
+{
+    QTemporaryDir dir;
+    const QString notes = dir.filePath(QStringLiteral("kobold-notes.txt"));
+    QFile file(notes);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.close();
+    StubApp document{QStringLiteral("kobold-notes.txt"), {}, {}, {}, {}, notes, {}, notes, {}};
+    document.outsideMenu = true;
+    m_appSource.setApps({document, {QStringLiteral("Kobold Tool"), {}, {}, {}, {}, QStringLiteral("kobold.desktop"), {}, {}, {}}});
+    m_appFilter.setFavoriteApps({notes});
+    m_appFilter.setSearchText(QStringLiteral("kobold"));
+    settle();
+    m_runnerSource.setStringList({QStringLiteral("Kobold runner")});
+    settle();
+    QCOMPARE(m_unified.appResultCount(), 1);
+    QCOMPARE(m_unified.favoriteResultCount(), 1);
+    QCOMPARE(m_unified.rowCount(), 3);
+    const auto at = [this](int row, int role) {
+        return m_unified.index(row, 0).data(role);
+    };
+    QCOMPARE(at(0, UnifiedSearchModel::StorageIdRole).toString(), QStringLiteral("kobold.desktop"));
+    QCOMPARE(at(0, UnifiedSearchModel::SectionRole).toString(), QStringLiteral("Applications"));
+    QCOMPARE(at(1, UnifiedSearchModel::StorageIdRole).toString(), notes);
+    QCOMPARE(at(1, UnifiedSearchModel::SectionRole).toString(), UnifiedSearchModel::favoritesSectionLabel());
+    QCOMPARE(at(1, UnifiedSearchModel::ResultTypeRole).toString(), QStringLiteral("app"));
+    const int source = at(1, UnifiedSearchModel::SourceIndexRole).toInt();
+    QCOMPARE(m_appFilter.index(source, 0).data(AppModel::StorageIdRole).toString(), notes);
+    QCOMPARE(at(2, UnifiedSearchModel::NameRole).toString(), QStringLiteral("Kobold runner"));
+    // A runner row changed in place is announced at its row - after the
+    // apps and the favourites.
+    QSignalSpy changed(&m_unified, &QAbstractItemModel::dataChanged);
+    m_runnerSource.setData(m_runnerSource.index(0, 0), QStringLiteral("Kobold runner 2"));
+    QVERIFY(!changed.isEmpty());
+    QCOMPARE(changed.last().at(0).value<QModelIndex>().row(), 2);
+    m_appFilter.setSearchText(QString()); // the fixture is shared
+    m_appFilter.setFavoriteApps({});
+}
+
 void TestUnifiedSearch::sectionsAreLabelledByTheModel()
 {
     QCOMPARE(UnifiedSearchModel::sectionLabel(true, QString()), QStringLiteral("Applications"));

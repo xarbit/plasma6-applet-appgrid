@@ -16,6 +16,7 @@
 
 #include "appfiltermodel.h"
 #include "appmodel.h"
+#include "documentinfo.h"
 
 #include <KSycoca>
 #include <QAbstractItemModelTester>
@@ -46,6 +47,7 @@ private Q_SLOTS:
     /// A file favourite is not an app: it is never read as a desktop entry
     /// (KService parsed a favourite PDF as one on every favourites change).
     void fileFavouriteIsNotReadAsADesktopEntry();
+    void aGoneFileLeavesTheSearch();
     void aFavouriteByAnotherNameIsOneRow();
 
 private:
@@ -140,7 +142,52 @@ void AppModelTest::fileFavouriteIsNotReadAsADesktopEntry()
     QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
     QTest::failOnWarning(QRegularExpression(QStringLiteral("desktop entry file|KConfigIni")));
     model.setFavoriteApps({document});
-    QCOMPARE(rowOf(model, document), -1);
+    // A row (#243: the search finds it among the apps), never read as a
+    // desktop entry; out of the menu's apps, and no installed app.
+    const int row = rowOf(model, document);
+    QVERIFY(row >= 0);
+    QVERIFY(model.index(row).data(AppModel::OutsideMenuRole).toBool());
+    QCOMPARE(model.index(row).data(AppModel::NameRole).toString(), QStringLiteral("invoice.pdf"));
+    QCOMPARE(model.index(row).data(AppModel::CommentRole).toString(), document);
+    QVERIFY(!model.storageIds().contains(document));
+}
+
+// A file favourite the search found leaves it once KIO says it is gone
+// (#243): DocumentInfo learns it, the row is read again, the filter drops it.
+void AppModelTest::aGoneFileLeavesTheSearch()
+{
+    QTemporaryDir dir;
+    const QString document = dir.filePath(QStringLiteral("kobold-notes.txt"));
+    QFile file(document);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.close();
+    AppModel model;
+    QVERIFY(QMetaObject::invokeMethod(&model, "reload"));
+    model.setFavoriteApps({document});
+    AppFilterModel filter;
+    filter.setSourceModel(&model);
+    filter.setFavoriteApps({document});
+    filter.setSearchText(QStringLiteral("kobold"));
+    const auto found = [&filter, &document] {
+        for (int row = 0; row < filter.rowCount(); ++row) {
+            if (filter.index(row, 0).data(AppModel::StorageIdRole).toString() == document) {
+                return true;
+            }
+        }
+        return false;
+    };
+    QVERIFY(found());
+    QVERIFY(QFile::remove(document));
+    DocumentInfo::instance()->revalidate();
+    QTRY_VERIFY(!found());
+    // Gone when the row is made, then back: found again (back is back).
+    model.setFavoriteApps({});
+    model.setFavoriteApps({document});
+    QVERIFY(!found());
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.close();
+    DocumentInfo::instance()->revalidate();
+    QTRY_VERIFY(found());
 }
 
 void AppModelTest::favouriteOutsideTheMenuShowsOnlyInFavourites()

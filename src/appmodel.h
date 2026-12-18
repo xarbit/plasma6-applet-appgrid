@@ -31,8 +31,13 @@ struct AppEntry {
     /// (#201; each category's subfolder for the sections).
     QStringList folders;
     // A favourite the XDG menu doesn't list (#224): served for the favourites
-    // view only, never in the grid.
+    // view and the search only, never in the grid.
     bool outsideMenu = false;
+    // Of those, one that is no app: a file, a web link, a .desktop file
+    // outside the menu (#243). Its name and icon are AppResolver's, read
+    // live: what DocumentInfo learns off the GUI thread - a file's type, a
+    // site's icon, whether KDE trusts a .desktop file.
+    bool favoriteItem = false;
     /// Where the menu lists the app in each of its folders, parallel to
     /// folders: its place in the walk, which follows the menu editor's order
     /// (#223). Per folder: an app in two folders sorted by its first place

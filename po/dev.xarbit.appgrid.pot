@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-18 19:05+0100\n"
+"POT-Creation-Date: 2026-12-18 19:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -261,6 +261,7 @@ msgstr ""
 #: package/contents/ui/widgets/CategoryBar.qml:131
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
 #: package/contents/ui/widgets/RecentAppsHeader.qml:244
+#: src/unifiedsearchmodel.cpp:399
 msgid "Favorites"
 msgstr ""
 
@@ -1047,7 +1048,7 @@ msgstr ""
 msgid "Include this info when reporting issues on GitHub"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:31 src/unifiedsearchmodel.cpp:346
+#: package/contents/ui/views/AppGridView.qml:31 src/unifiedsearchmodel.cpp:383
 msgid "Applications"
 msgstr ""
 
@@ -1099,8 +1100,8 @@ msgstr ""
 msgid "More options"
 msgstr ""
 
-#: package/contents/ui/widgets/AppContextMenu.qml:242
-#: package/contents/ui/widgets/AppContextMenu.qml:258
+#: package/contents/ui/widgets/AppContextMenu.qml:247
+#: package/contents/ui/widgets/AppContextMenu.qml:263
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:180
 msgid "New Folder"
 msgstr ""
@@ -1349,10 +1350,10 @@ msgctxt "@info shown in a terminal after a command finished"
 msgid "[Press Enter to close]"
 msgstr ""
 
-#: src/unifiedsearchmodel.cpp:349
+#: src/unifiedsearchmodel.cpp:386
 msgid "Plasma Plugins"
 msgstr ""
 
-#: src/unifiedsearchmodel.cpp:357
+#: src/unifiedsearchmodel.cpp:394
 msgid "Plasma Plugins (%1)"
 msgstr ""
