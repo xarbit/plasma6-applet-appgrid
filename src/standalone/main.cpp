@@ -39,8 +39,12 @@
 #include <QQuickWindow>
 #include <QThread>
 #include <QTimer>
+#include <QWindow>
 
 #include <csignal>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 
 #include <memory>
 
@@ -263,6 +267,30 @@ int main(int argc, char *argv[])
         qCWarning(APPGRID) << "failed to load standalone entry QML:" << component.errorString();
         return 1;
     }
+
+    // Hidden a while: hand back to the system what the session freed. glibc
+    // keeps freed heap - a search's runners, the scene - in the process
+    // until trimmed; the daemon stays resident, so without this its
+    // footprint only grows with use (review 2026-12-18). Not on hide itself:
+    // a quick reopen pays nothing.
+#ifdef __GLIBC__
+    constexpr int kTrimDelayMs = 10000;
+    QTimer trimAfterHide;
+    trimAfterHide.setSingleShot(true);
+    trimAfterHide.setInterval(kTrimDelayMs);
+    QObject::connect(&trimAfterHide, &QTimer::timeout, &app, []() {
+        malloc_trim(0);
+    });
+    if (auto *window = qobject_cast<QWindow *>(rootObject.get())) {
+        QObject::connect(window, &QWindow::visibleChanged, &trimAfterHide, [&trimAfterHide](bool visible) {
+            if (visible) {
+                trimAfterHide.stop();
+            } else {
+                trimAfterHide.start();
+            }
+        });
+    }
+#endif
 
     // Settings window, in its own engine (see SettingsWindow). Declared after the
     // QApplication so it is torn down before it — a clean QQC2 window teardown.
