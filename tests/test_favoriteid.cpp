@@ -19,7 +19,8 @@ class TestFavoriteId : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
-    // A URL dropped from another program (#243): an installed app - by its
+    // A URL dropped from another program (#243), taken as Kickoff takes it:
+    // an installed app - by its
     // menu id - only when its .desktop file lies in an applications
     // directory (the XDG rule KDE trusts too); one elsewhere is an app by
     // its path, as Kickoff links it, shown and run only as KDE trusts it.
@@ -44,7 +45,13 @@ private Q_SLOTS:
         QTest::newRow("out with ..") << doc("file:///usr/share/applications/../../../home/u/x.desktop") << doc("applications:/home/u/x.desktop");
         QTest::newRow("not a .desktop file") << doc("file:///usr/share/applications/readme.txt") << doc("file:///usr/share/applications/readme.txt");
         QTest::newRow("a document") << doc("file:///home/u/notes.txt") << doc("file:///home/u/notes.txt");
-        QTest::newRow("not a local file") << doc("https://example.org/x.desktop") << QString();
+        QTest::newRow("a web link") << doc("https://example.org/page?x=1") << doc("https://example.org/page?x=1");
+        QTest::newRow("a web link to a .desktop file") << doc("https://example.org/x.desktop") << doc("https://example.org/x.desktop");
+        QTest::newRow("plain http") << doc("http://example.org/") << doc("http://example.org/");
+        QTest::newRow("a share") << doc("smb://host/share/x.odt") << doc("smb://host/share/x.odt");
+        QTest::newRow("ftp") << doc("ftp://example.org/x") << doc("ftp://example.org/x");
+        QTest::newRow("javascript") << doc("javascript:alert(1)") << QString();
+        QTest::newRow("a scheme nobody knows") << doc("nonsense-scheme://x") << QString();
     }
     void aDroppedUrlIsAnAppOnlyInAnApplicationsDirectory()
     {

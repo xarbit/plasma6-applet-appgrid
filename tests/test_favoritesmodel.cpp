@@ -417,6 +417,25 @@ private Q_SLOTS:
         QFile::remove(path);
     }
 
+    // A web link is linked as Kicker links one (agentForUrl): under the
+    // documents agent - a URL to a .desktop file on a site too.
+    void aWebLinkIsADocument()
+    {
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        model->addFavorite(QStringLiteral("https://example.org/x.desktop"));
+        QTRY_COMPARE(model->count(), 1);
+        const auto docs = KAStats::ResultSet(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({kDocumentsAgent}) | KASTerms::Activity::any()
+                                             | KASTerms::Type::any());
+        QStringList linked;
+        for (const auto &r : docs) {
+            linked.append(r.resource());
+        }
+        QCOMPARE(linked, QStringList{QStringLiteral("https://example.org/x.desktop")});
+        model->removeFavorite(QStringLiteral("https://example.org/x.desktop"));
+        QTRY_VERIFY(storedLinks().isEmpty());
+    }
+
     // #214: shortcuts Wine, Lutris or Steam make live in a subdirectory of
     // the applications directory, often with a space in the name; the
     // favourite must survive a restart (a new model on the same client).

@@ -8,6 +8,8 @@
 #include "appactionid.h"
 #include "appurl.h"
 
+#include <KProtocolInfo>
+
 #include <QDir>
 #include <QStandardPaths>
 #include <QUrl>
@@ -113,7 +115,10 @@ QStringList FavoriteId::plainIds(const QStringList &stored)
 QString FavoriteId::ofDroppedUrl(const QUrl &url)
 {
     if (!url.isLocalFile()) {
-        return {};
+        // A URL KIO can open - a web link, a share, an ftp or sftp file -
+        // as Kicker and Kickoff take one: its URL (#243). One of a scheme
+        // KIO does not know (javascript:) they cannot show either.
+        return url.isValid() && KProtocolInfo::isKnownProtocol(url) ? url.toString() : QString();
     }
     const QString path = QDir::cleanPath(url.toLocalFile());
     if (path.endsWith(QLatin1String(".desktop"))) {

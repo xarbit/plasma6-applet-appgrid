@@ -13,10 +13,14 @@
 
 #include <KDirNotify>
 
+#include <QBuffer>
 #include <QDir>
 #include <QFile>
+#include <QImage>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTest>
 
 #include <tuple>
@@ -130,6 +134,59 @@ private Q_SLOTS:
         OrgKdeKDirNotifyInterface::emitFilesAdded(QUrl::fromLocalFile(m_dir + QStringLiteral("/sub")));
         QTest::qWait(500);
         QVERIFY(exists(a));
+    }
+
+    // A web link (#243) learns its favicon through KDE's favicon cache -
+    // and asks the site for nothing else: the page itself is never
+    // fetched or stat'ed.
+    void aWebLinkLearnsItsFavicon()
+    {
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        QStringList asked;
+        QByteArray png;
+        {
+            QImage icon(16, 16, QImage::Format_ARGB32);
+            icon.fill(Qt::red);
+            QBuffer buffer(&png);
+            buffer.open(QIODevice::WriteOnly);
+            icon.save(&buffer, "PNG");
+        }
+        connect(&server, &QTcpServer::newConnection, this, [&server, &asked, png]() {
+            QTcpSocket *socket = server.nextPendingConnection();
+            connect(socket, &QTcpSocket::readyRead, socket, [socket, &asked, png]() {
+                const QByteArray request = socket->readAll();
+                const QList<QByteArray> words = request.split(' ');
+                asked.append(QString::fromLatin1(words.value(1)));
+                const bool icon = words.value(1) == "/favicon.ico";
+                const QByteArray body = icon ? png : QByteArray("<html></html>");
+                socket->write("HTTP/1.1 200 OK\r\nContent-Type: " + QByteArray(icon ? "image/png" : "text/html")
+                              + "\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                socket->disconnectFromHost();
+            });
+        });
+        const QUrl url(QStringLiteral("http://127.0.0.1:%1/some/page").arg(server.serverPort()));
+        DocumentInfo *info = DocumentInfo::instance();
+        std::ignore = info->known(url);
+        QTRY_VERIFY_WITH_TIMEOUT(info->known(url).has_value() && !info->known(url)->icon.isEmpty(), 15000);
+        QVERIFY(QFile::exists(info->known(url)->icon));
+        QCOMPARE(asked, QStringList{QStringLiteral("/favicon.ico")});
+    }
+
+    // A site that cannot be reached: known, with no icon - the view's
+    // fallback - and no error beyond that.
+    void anUnreachableSiteHasNoFavicon()
+    {
+        QTcpServer closed;
+        QVERIFY(closed.listen(QHostAddress::LocalHost));
+        const quint16 port = closed.serverPort();
+        closed.close();
+        const QUrl url(QStringLiteral("http://127.0.0.1:%1/").arg(port));
+        DocumentInfo *info = DocumentInfo::instance();
+        std::ignore = info->known(url);
+        QTRY_VERIFY_WITH_TIMEOUT(info->known(url).has_value(), 15000);
+        QVERIFY(info->known(url)->icon.isEmpty());
+        QVERIFY(info->known(url)->exists);
     }
 
     void atMostMaxKnown()

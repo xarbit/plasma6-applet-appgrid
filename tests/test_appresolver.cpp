@@ -186,6 +186,18 @@ private Q_SLOTS:
         QCOMPARE(LaunchService::howToStart(AppResolver::resolve(id)), LaunchService::How::OpenLink);
     }
 
+    // A web link (#243): host and path, without the scheme, "www." or a
+    // trailing slash; a browser icon until its favicon is known. (A port
+    // nothing listens on: no request leaves the machine.)
+    void aWebLinkShowsHostAndPath()
+    {
+        const AppResolver::Target target = AppResolver::resolve(QStringLiteral("http://www.localhost:1/news/"));
+        QVERIFY(target.isValid());
+        QCOMPARE(target.name, QStringLiteral("localhost/news"));
+        QCOMPARE(target.icon, QStringLiteral("internet-web-browser"));
+        QCOMPARE(LaunchService::howToStart(target), LaunchService::How::OpenDocument);
+    }
+
     // A file KIO finds gone is a dead favourite: shown by its name until
     // KIO answers, then dropped - with no stat() of its own.
     void aGoneFileDropsOnceKioAnswers()

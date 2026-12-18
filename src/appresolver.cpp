@@ -57,6 +57,22 @@ Target resolveDocument(const QString &id)
             }
         }
     }
+    // A web link (#243): host and path, without "https://" or "www.";
+    // its favicon once learnt (DocumentInfo), else a browser icon.
+    if (DocumentInfo::isWebLink(url)) {
+        QString host = url.host();
+        if (host.startsWith(QLatin1String("www."))) {
+            host = host.mid(4);
+        }
+        QString path = url.path();
+        while (path.endsWith(QLatin1Char('/'))) {
+            path.chop(1);
+        }
+        target.name = host + path;
+        const auto info = DocumentInfo::instance()->known(url);
+        target.icon = info && !info->icon.isEmpty() ? info->icon : QStringLiteral("internet-web-browser");
+        return target;
+    }
     // Until KIO answers, or for a remote URL: the type by the name alone.
     const QList<QMimeType> byName = QMimeDatabase().mimeTypesForFileName(url.fileName());
     target.icon = byName.isEmpty() ? QStringLiteral("unknown") : byName.first().iconName();

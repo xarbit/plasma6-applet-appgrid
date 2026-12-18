@@ -10,6 +10,7 @@
 
 #include <KDesktopFile>
 #include <KDirNotify>
+#include <KIO/FavIconRequestJob>
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -22,6 +23,9 @@ namespace
 // An answer older than this is still shown, but looked up again: a file
 // deleted since leaves the favourites, as when it was checked on every read.
 constexpr qint64 kFreshMs = 30000;
+// A web link's favicon: KIO's cache keeps it fresh; asked again daily, so an
+// offline launcher does not knock on the site every half minute.
+constexpr qint64 kWebFreshMs = qint64(24) * 3600 * 1000;
 }
 
 DocumentInfo *DocumentInfo::instance()
@@ -73,6 +77,11 @@ void DocumentInfo::touched(const QList<QUrl> &urls)
             }
         }
     }
+}
+
+bool DocumentInfo::isWebLink(const QUrl &url)
+{
+    return url.scheme() == QLatin1String("http") || url.scheme() == QLatin1String("https");
 }
 
 void DocumentInfo::learnt(const QUrl &url, Info info)
@@ -128,7 +137,7 @@ std::optional<DocumentInfo::Info> DocumentInfo::known(const QUrl &url)
         request(url);
         return std::nullopt;
     }
-    if (it->age.elapsed() > kFreshMs) {
+    if (it->age.elapsed() > (isWebLink(url) ? kWebFreshMs : kFreshMs)) {
         request(url);
     }
     return it->info;
@@ -138,7 +147,10 @@ void DocumentInfo::revalidate()
 {
     const QList<QUrl> urls = m_known.keys();
     for (const QUrl &url : urls) {
-        request(url);
+        // Files only: a web link's favicon is not news on every open.
+        if (!isWebLink(url)) {
+            request(url);
+        }
     }
 }
 
@@ -148,6 +160,23 @@ void DocumentInfo::request(const QUrl &url)
         return;
     }
     m_pending.insert(url);
+    if (isWebLink(url)) {
+        // A web link (#243): not stat'ed - that would ask the server on
+        // every read - but its favicon learnt, through KDE's shared cache
+        // (KIO::FavIconRequestJob: from the cache while fresh, else fetched
+        // once from the site, the one request the link causes).
+        // Held while it runs; it deletes itself when done.
+        auto *favicon = m_faviconJobs.emplace_back(new KIO::FavIconRequestJob(url, KIO::NoReload, this));
+        connect(favicon, &KJob::result, this, [this, url, favicon]() {
+            m_faviconJobs.removeOne(favicon);
+            Info info;
+            if (!favicon->error()) {
+                info.icon = favicon->iconFile();
+            }
+            learnt(url, std::move(info));
+        });
+        return;
+    }
     auto *job = KIO::stat(url, KIO::StatJob::SourceSide, KIO::StatBasic | KIO::StatMimeType, KIO::HideProgressInfo);
     connect(job, &KJob::result, this, [this, url, job]() {
         Info info;

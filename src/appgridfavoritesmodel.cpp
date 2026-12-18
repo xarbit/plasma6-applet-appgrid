@@ -54,7 +54,9 @@ constexpr int kFavoritesLimit = 1000;
 // everything else - a .desktop file included, wherever it lies (#243).
 bool isDesktopFile(const QString &resource)
 {
-    return resource.endsWith(QLatin1String(".desktop"));
+    // A local one: a remote URL to a .desktop file is a document there too.
+    const bool local = resource.startsWith(QLatin1Char('/')) || resource.startsWith(QLatin1String("file:"));
+    return local && resource.endsWith(QLatin1String(".desktop"));
 }
 QString agentForResource(const QString &resource)
 {

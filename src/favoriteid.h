@@ -73,7 +73,8 @@ using MenuIdResolver = std::function<QString(const QString &)>;
  *  spec say - is that app ("applications:<menu id>": its path there, '/'
  *  as '-'); one elsewhere is an app by its path, as Kickoff links it
  *  ("applications:/…/x.desktop": shown and run only as KDE trusts it,
- *  AppResolver); any other local file is a document. Anything not a local
- *  file: empty, nothing. Nothing is read. */
+ *  AppResolver); any other local file is a document; a URL of a protocol
+ *  KIO knows (a web link, a share) is its URL, as Kickoff takes it.
+ *  Anything else: empty, nothing. Nothing is read. */
 [[nodiscard]] QString ofDroppedUrl(const QUrl &url);
 }

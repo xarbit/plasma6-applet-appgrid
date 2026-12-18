@@ -180,6 +180,14 @@ TestCase {
         compare(groupedModels.log, ["add applications:/home/u/Desktop/tool.desktop", "add applications:/home/u/Downloads/applications/evil.desktop"])
     }
 
+    // A web link from the browser, or any URL KIO can open (#243): its URL,
+    // as Kickoff takes one; a scheme KIO does not know is nothing.
+    function test_aWebLinkIsItsUrl() {
+        const s = make()
+        s.area._handleGroupedDrop(external(["https://kde.org/announcements/", "smb://host/share/x.odt", "javascript:alert(1)"]))
+        compare(groupedModels.log, ["add https://kde.org/announcements/", "add smb://host/share/x.odt"])
+    }
+
     function test_nothingWithoutTheFavouritesShown() {
         const s = make()
         s.gm.enterFolder("f1")
