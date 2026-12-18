@@ -68,8 +68,10 @@ public:
      *  nothing: the type is KIO's, learnt off the GUI thread, else the
      *  name's. */
     [[nodiscard]] Q_INVOKABLE QVariantList openWithFor(const QString &id) const;
-    /** Whether favourite @p id is a file - not an app, a web link or a
-     *  .desktop file: what has "Open With" and "Properties". */
+    /** Whether favourite @p id is a file or a folder - not an app, a web
+     *  link or a .desktop file: what has "Open With" and "Properties". (A
+     *  folder too, which Kickoff's menu leaves out: opened with a file
+     *  manager, a terminal or an editor.) */
     [[nodiscard]] Q_INVOKABLE bool isFile(const QString &id) const;
     /** Open the file favourite @p id with the application @p entryPath
      *  (one openWithFor() listed), through KIO. */

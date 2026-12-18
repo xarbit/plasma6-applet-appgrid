@@ -194,7 +194,10 @@ TestCase {
         verify(openWith, "an Open With submenu")
         compare(openWith.subActions.map(r => r.text).join(","), "Kate")
         verify(menu.entries.some(r => r.id === "properties"))
+        let closed = 0
+        menu.closeRequested.connect(() => ++closed)
         menu.run("openWith", "/usr/share/applications/org.kde.kate.desktop")
+        compare(closed, 1, "opened: the launcher goes")
         menu.run("properties", null)
         compare(calls, ["openWith /usr/share/applications/org.kde.kate.desktop /home/u/notes.txt", "properties /home/u/notes.txt"])
         menu.close()

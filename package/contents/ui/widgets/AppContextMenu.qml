@@ -197,8 +197,13 @@ Item {
         switch (id) {
         // One app.
         case "jumpAction": launchService.launchAction(sid, arg); break
-        // A file favourite (#243).
-        case "openWith": launchService.openWith(arg, sid); break
+        // A file favourite (#243). Opened: the launcher goes, as on a launch
+        // (Kicker's file menu closes too) - opening a file is no app launch
+        // that would close it on its own.
+        case "openWith":
+            launchService.openWith(arg, sid)
+            closeRequested()
+            break
         case "properties": launchService.showProperties(sid); break
         case "favorite":
             _setFavorite(c.kind === "runner" ? c.favoriteId : FavoriteId.toPrefixed(sid), arg !== "remove")
