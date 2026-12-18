@@ -15,6 +15,7 @@ ecm_add_tests(
     test_appfiltermodel.cpp
     test_appidsmodels.cpp
     test_appresolver.cpp
+    test_documentinfo.cpp
     test_appletmigration.cpp
     test_appmodel.cpp
     test_appranking.cpp
@@ -68,6 +69,7 @@ target_link_libraries(test_appfiltermodel KF6::IconThemes)
 target_link_libraries(test_appmodel_helpers KF6::I18n)
 target_link_libraries(test_runnerservice KF6::Runner)
 target_link_libraries(test_unified_search KF6::Runner)
+target_link_libraries(test_documentinfo KF6::KIOCore)
 
 # Settings key parity reads the QML sources directly.
 target_compile_definitions(test_configkeys PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
@@ -144,7 +146,7 @@ endif()
 # The scope settling and the cross-launcher reload need a session bus (and
 # the scope kactivitymanagerd): the plain runs skip those cases.
 if(DBUS_RUN_SESSION)
-    foreach(_t test_activityscope test_launchstatestore test_plasmoidclient test_buspresence)
+    foreach(_t test_activityscope test_launchstatestore test_plasmoidclient test_buspresence test_documentinfo)
         add_test(NAME ${_t}_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:${_t}>)
         set_tests_properties(${_t}_privatebus PROPERTIES TIMEOUT 120)
     endforeach()

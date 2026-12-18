@@ -23,6 +23,13 @@
  * known() answers from what was learnt; a URL it does not know yet, or
  * learnt more than a while ago, is looked up in the background, and
  * changed() says when the answer arrives - the models then read again.
+ *
+ * What KIO says changed (KDirNotify: Dolphin deleting, trashing, renaming,
+ * moving, restoring) is looked up again at once, for the files it touches
+ * - one known, or in a directory that changed (#243). A file changed
+ * without KIO (rm in a terminal) is learnt by revalidate() or when its
+ * answer is old. At most kMaxKnown files are kept; past that the oldest
+ * answer goes, and is asked again when wanted.
  */
 class DocumentInfo : public QObject
 {
@@ -46,6 +53,12 @@ public:
      *  called, and what shows a document - the favourites' filter, the
      *  grids' cached fields - does not call it again on its own (#243). */
     void revalidate();
+    /** How many files are known (tests). */
+    [[nodiscard]] int knownCount() const
+    {
+        return int(m_known.size());
+    }
+    static constexpr int kMaxKnown = 512;
 
 Q_SIGNALS:
     /** What is known of @p url changed. */
@@ -55,6 +68,11 @@ private:
     explicit DocumentInfo(QObject *parent = nullptr);
 
     void request(const QUrl &url);
+    // Ask again about every known file that is one of @p urls or inside one.
+    void touched(const QList<QUrl> &urls);
+    void touched(const QStringList &urls);
+    // Keep at most kMaxKnown: the oldest answer goes, never @p keep.
+    void bound(const QUrl &keep);
 
     struct Entry {
         Info info;

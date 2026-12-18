@@ -8,7 +8,10 @@
 #include <KFileItem>
 #include <KIO/StatJob>
 
+#include <KDirNotify>
+
 #include <QCoreApplication>
+#include <QDBusConnection>
 
 #include <utility>
 
@@ -28,6 +31,62 @@ DocumentInfo *DocumentInfo::instance()
 DocumentInfo::DocumentInfo(QObject *parent)
     : QObject(parent)
 {
+    // KIO's change notifications, from any sender (#243).
+    auto *notify = new OrgKdeKDirNotifyInterface(QString(), QString(), QDBusConnection::sessionBus(), this);
+    connect(notify, &OrgKdeKDirNotifyInterface::FilesRemoved, this, qOverload<const QStringList &>(&DocumentInfo::touched));
+    connect(notify, &OrgKdeKDirNotifyInterface::FilesChanged, this, qOverload<const QStringList &>(&DocumentInfo::touched));
+    connect(notify, &OrgKdeKDirNotifyInterface::FilesAdded, this, [this](const QString &directory) {
+        touched(QStringList{directory});
+    });
+    const auto both = [this](const QString &src, const QString &dst) {
+        touched(QStringList{src, dst});
+    };
+    connect(notify, &OrgKdeKDirNotifyInterface::FileRenamed, this, both);
+    connect(notify, &OrgKdeKDirNotifyInterface::FileMoved, this, both);
+    connect(notify, &OrgKdeKDirNotifyInterface::FileRenamedWithLocalPath, this, [both](const QString &src, const QString &dst, const QString &) {
+        both(src, dst);
+    });
+}
+
+void DocumentInfo::touched(const QStringList &urls)
+{
+    QList<QUrl> parsed;
+    for (const QString &url : urls) {
+        parsed.append(QUrl(url));
+    }
+    touched(parsed);
+}
+
+void DocumentInfo::touched(const QList<QUrl> &urls)
+{
+    // ponytail: known x notified, both small (kMaxKnown; a notification
+    // names a few files or one directory).
+    const QList<QUrl> files = m_known.keys();
+    for (const QUrl &file : files) {
+        for (const QUrl &url : urls) {
+            // isParentOf takes a directory with or without its slash.
+            if (url == file || url.isParentOf(file)) {
+                request(file);
+                break;
+            }
+        }
+    }
+}
+
+void DocumentInfo::bound(const QUrl &keep)
+{
+    while (m_known.size() > kMaxKnown) {
+        auto oldest = m_known.end();
+        for (auto it = m_known.begin(); it != m_known.end(); ++it) {
+            if (it.key() != keep && (oldest == m_known.end() || it->age.elapsed() > oldest->age.elapsed())) {
+                oldest = it;
+            }
+        }
+        if (oldest == m_known.end()) {
+            return;
+        }
+        m_known.erase(oldest);
+    }
 }
 
 std::optional<DocumentInfo::Info> DocumentInfo::known(const QUrl &url)
@@ -77,6 +136,7 @@ void DocumentInfo::request(const QUrl &url)
         const bool same = entry.age.isValid() && entry.info.exists == info.exists && entry.info.icon == info.icon;
         entry.info = std::move(info);
         entry.age.start();
+        bound(url);
         if (!same) {
             Q_EMIT changed(url);
         }
