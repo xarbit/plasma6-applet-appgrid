@@ -1,0 +1,380 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    FavoritesStore: the favourites' one source of truth in a process (#243).
+    The rules pinned here, the owner's decisions of 2026-12-18:
+      - membership is KActivities': the store asks its backend to link and
+        unlink, and believes only what KActivities lists (setMembers);
+      - nothing is persisted without KActivities' confirmation: an add and
+        its placement are a preview, written when the member is listed,
+        gone without a trace if it never is;
+      - unfavourited here, a favourite loses its place at once; unfavourited
+        elsewhere (Kickoff), it keeps it for when it comes back;
+      - one key per favourite, whatever spelling comes in;
+      - a folder stays until the user dissolves it.
+    No KActivities, no KService: a fake backend, an injected menu.
+*/
+
+#include "favoritesfolderlogic.h"
+#include "favoritesstore.h"
+
+#include <QSignalSpy>
+
+#include <QTest>
+#include <memory>
+
+using FavoritesFolderLogic::appToken;
+using FavoritesFolderLogic::folderToken;
+
+namespace
+{
+class FakeBackend : public FavoritesBackend
+{
+public:
+    QStringList calls;
+    void link(const FavoriteKey &key) override
+    {
+        calls.append(QStringLiteral("link ") + key.stored());
+    }
+    void unlink(const FavoriteKey &key) override
+    {
+        calls.append(QStringLiteral("unlink ") + key.stored());
+    }
+};
+
+QString s(const char *text)
+{
+    return QString::fromLatin1(text);
+}
+FavoritesFolderLogic::Folder folder(const char *id, const QStringList &members)
+{
+    return {s(id), s("F"), members};
+}
+QStringList membersOf(const FavoritesStore::Layout &layout, const char *id)
+{
+    for (const auto &f : layout.folders) {
+        if (f.id == QLatin1String(id)) {
+            return f.members;
+        }
+    }
+    return {s("<no folder>")};
+}
+}
+
+class TestFavoritesStore : public QObject
+{
+    Q_OBJECT
+
+    FakeBackend backend;
+
+    // A store with folder f1 {a}, then b at the top level; a and b favourites.
+    std::unique_ptr<FavoritesStore> make()
+    {
+        backend.calls.clear();
+        auto store = std::make_unique<FavoritesStore>(&backend);
+        store->setPendingExpiry(200);
+        store->setStoredArrangement({{folder("f1", {s("a")})}, {folderToken(s("f1")), appToken(s("b"))}});
+        store->setMembers({s("a"), s("b")});
+        return store;
+    }
+
+private Q_SLOTS:
+    // Before KActivities answers, nothing is known: the stored arrangement
+    // shows whole.
+    void beforeKActivitiesEverythingStoredShows()
+    {
+        FavoritesStore store(&backend);
+        store.setStoredArrangement({{folder("f1", {s("a")})}, {folderToken(s("f1")), appToken(s("b"))}});
+        QVERIFY(!store.membersKnown());
+        QVERIFY(store.isShown(store.keyOf(s("a"))));
+        QVERIFY(store.isShown(store.keyOf(s("b"))));
+        store.setMembers({});
+        QVERIFY(store.membersKnown());
+        QVERIFY(!store.isShown(store.keyOf(s("a"))));
+    }
+
+    // An add is a preview until KActivities lists it: shown, linked once,
+    // not stored.
+    void anAddIsAPreviewUntilConfirmed()
+    {
+        auto store = make();
+        QSignalSpy edited(store.get(), &FavoritesStore::arrangementEdited);
+        const FavoriteKey n = store->keyOf(s("n"));
+        store->add({n}, {});
+        QCOMPARE(backend.calls, QStringList{s("link applications:n")});
+        QVERIFY(store->isShown(n));
+        QVERIFY(!store->isFavorite(n));
+        QCOMPARE(store->shown().tokens.last(), appToken(s("n")));
+        QVERIFY(!store->arrangement().tokens.contains(appToken(s("n"))));
+        QCOMPARE(edited.count(), 0);
+        // Confirmed: stored where it was shown, in one edit.
+        store->setMembers({s("a"), s("b"), s("n")});
+        QVERIFY(store->isFavorite(n));
+        QCOMPARE(store->arrangement().tokens.last(), appToken(s("n")));
+        QCOMPARE(edited.count(), 1);
+    }
+
+    void anAddIntoAFolderIsStoredThereWhenConfirmed()
+    {
+        auto store = make();
+        const FavoriteKey n = store->keyOf(s("file:///home/u/n.txt"));
+        store->add({n}, {s("f1")});
+        QCOMPARE(membersOf(store->shown(), "f1"), (QStringList{s("a"), s("/home/u/n.txt")}));
+        QCOMPARE(membersOf(store->arrangement(), "f1"), QStringList{s("a")});
+        store->setMembers({s("a"), s("b"), s("/home/u/n.txt")});
+        QCOMPARE(membersOf(store->arrangement(), "f1"), (QStringList{s("a"), s("/home/u/n.txt")}));
+    }
+
+    void anAddAtAPlaceIsStoredThere()
+    {
+        auto store = make();
+        const FavoriteKey n = store->keyOf(s("n"));
+        store->add({n}, {QString(), 1});
+        QCOMPARE(store->shown().tokens, (QStringList{folderToken(s("f1")), appToken(s("n")), appToken(s("b"))}));
+        store->setMembers({s("a"), s("b"), s("n")});
+        QCOMPARE(store->arrangement().tokens, (QStringList{folderToken(s("f1")), appToken(s("n")), appToken(s("b"))}));
+    }
+
+    // Never confirmed: gone, nothing stored, nothing left to see.
+    void anUnconfirmedAddLeavesNoTrace()
+    {
+        auto store = make();
+        QSignalSpy edited(store.get(), &FavoritesStore::arrangementEdited);
+        const FavoriteKey n = store->keyOf(s("n"));
+        store->add({n}, {s("f1")});
+        QTRY_VERIFY(!store->isShown(n));
+        QCOMPARE(membersOf(store->shown(), "f1"), QStringList{s("a")});
+        QCOMPARE(membersOf(store->arrangement(), "f1"), QStringList{s("a")});
+        QCOMPARE(edited.count(), 0);
+    }
+
+    // Confirmed after the preview expired: a favourite like any other, at
+    // the top level's end, its lost placement not applied.
+    void aLateConfirmationLandsAtTheEnd()
+    {
+        auto store = make();
+        const FavoriteKey n = store->keyOf(s("n"));
+        store->add({n}, {s("f1")});
+        QTRY_VERIFY(!store->isShown(n));
+        store->setMembers({s("a"), s("b"), s("n")});
+        QVERIFY(store->isShown(n));
+        QCOMPARE(membersOf(store->shown(), "f1"), QStringList{s("a")});
+        QCOMPARE(store->shown().tokens.last(), appToken(s("n")));
+    }
+
+    // Already a favourite: nothing to link, the move is stored at once.
+    void addingAFavouriteMovesItAtOnce()
+    {
+        auto store = make();
+        QSignalSpy edited(store.get(), &FavoritesStore::arrangementEdited);
+        store->add({store->keyOf(s("applications:b"))}, {s("f1")});
+        QCOMPARE(backend.calls, QStringList());
+        QCOMPARE(membersOf(store->arrangement(), "f1"), (QStringList{s("a"), s("b")}));
+        QCOMPARE(edited.count(), 1);
+    }
+
+    // A favourite added again with no place, or into the folder it is in,
+    // stays where it is: nothing stored.
+    void reAddingAFavouriteWhereItIsMovesNothing()
+    {
+        FavoritesStore store(&backend);
+        backend.calls.clear();
+        store.setStoredArrangement({{folder("f1", {s("a"), s("c")})}, {folderToken(s("f1")), appToken(s("b"))}});
+        store.setMembers({s("a"), s("b"), s("c")});
+        QSignalSpy edited(&store, &FavoritesStore::arrangementEdited);
+        store.add({store.keyOf(s("b"))}, {});
+        store.add({store.keyOf(s("a"))}, {s("f1")});
+        QCOMPARE(membersOf(store.arrangement(), "f1"), (QStringList{s("a"), s("c")}));
+        QCOMPARE(store.arrangement().tokens, (QStringList{folderToken(s("f1")), appToken(s("b"))}));
+        QCOMPARE(edited.count(), 0);
+        QCOMPARE(backend.calls, QStringList());
+    }
+
+    // The same app added twice before it is listed: linked once, the last
+    // placement wins.
+    void addedTwiceWhilePendingIsLinkedOnce()
+    {
+        auto store = make();
+        const FavoriteKey n = store->keyOf(s("n"));
+        store->add({n}, {});
+        store->add({store->keyOf(s("applications:n"))}, {s("f1")});
+        QCOMPARE(backend.calls, QStringList{s("link applications:n")});
+        store->setMembers({s("a"), s("b"), s("n")});
+        QCOMPARE(membersOf(store->arrangement(), "f1"), (QStringList{s("a"), s("n")}));
+        QVERIFY(!store->arrangement().tokens.contains(appToken(s("n"))));
+    }
+
+    // The folder an add was meant for was dissolved (here or by the other
+    // launcher) before KActivities listed it: it lands at the top level.
+    void aPendingAddWhoseFolderWentLandsAtTheTop()
+    {
+        auto store = make();
+        const FavoriteKey n = store->keyOf(s("n"));
+        store->add({n}, {s("f1")});
+        store->setStoredArrangement({{}, {appToken(s("a")), appToken(s("b"))}});
+        QVERIFY2(store->shown().tokens.contains(appToken(s("n"))), "the preview shows at the top level");
+        store->setMembers({s("a"), s("b"), s("n")});
+        QVERIFY(store->arrangement().tokens.contains(appToken(s("n"))));
+    }
+
+    // Unfavourited here: unlinked, its place forgotten at once, hidden
+    // before KActivities drops it.
+    void removingForgetsThePlaceAtOnce()
+    {
+        auto store = make();
+        QSignalSpy edited(store.get(), &FavoritesStore::arrangementEdited);
+        const FavoriteKey a = store->keyOf(s("a"));
+        store->remove(a);
+        QCOMPARE(backend.calls, QStringList{s("unlink applications:a")});
+        QVERIFY(!store->isShown(a));
+        QCOMPARE(membersOf(store->arrangement(), "f1"), QStringList());
+        QCOMPARE(edited.count(), 1);
+        store->setMembers({s("b")});
+        QVERIFY(!store->isShown(a));
+        // Favourited again elsewhere (Kickoff): it shows at once, unplaced.
+        store->setMembers({s("a"), s("b")});
+        QVERIFY(store->isShown(a));
+        QCOMPARE(store->shown().tokens.last(), appToken(s("a")));
+    }
+
+    // The unlink never landed: after the wait it is back, without a place.
+    void aRemovalThatNeverLandsComesBackUnplaced()
+    {
+        auto store = make();
+        const FavoriteKey a = store->keyOf(s("a"));
+        store->remove(a);
+        QTRY_VERIFY(store->isShown(a));
+        QCOMPARE(membersOf(store->shown(), "f1"), QStringList());
+        QCOMPARE(store->shown().tokens.last(), appToken(s("a")));
+    }
+
+    // Unfavourited in Kickoff: hidden, its place kept; back, it is there.
+    void unfavouritedElsewhereKeepsItsPlace()
+    {
+        auto store = make();
+        QSignalSpy edited(store.get(), &FavoritesStore::arrangementEdited);
+        store->setMembers({s("b")});
+        QVERIFY(!store->isShown(store->keyOf(s("a"))));
+        QCOMPARE(membersOf(store->arrangement(), "f1"), QStringList{s("a")});
+        store->setMembers({s("a"), s("b")});
+        QVERIFY(store->isShown(store->keyOf(s("a"))));
+        QCOMPARE(edited.count(), 0);
+    }
+
+    void aHiddenAppKeepsItsPlace()
+    {
+        auto store = make();
+        store->setHidden({s("a")});
+        QVERIFY(!store->isShown(store->keyOf(s("a"))));
+        QVERIFY(store->isFavorite(store->keyOf(s("a"))));
+        QCOMPARE(membersOf(store->arrangement(), "f1"), QStringList{s("a")});
+        store->setHidden({});
+        QVERIFY(store->isShown(store->keyOf(s("a"))));
+    }
+
+    // Any spelling in, one key: a document KActivities lists as its path, a
+    // folder stored by its URL, an app with the scheme.
+    void anySpellingIsOneFavourite()
+    {
+        FavoritesStore store(&backend);
+        store.setStoredArrangement({{folder("f1", {s("file:///home/u/a.txt")})}, {folderToken(s("f1")), appToken(s("applications:b"))}});
+        store.setMembers({s("/home/u/a.txt"), s("b")});
+        QCOMPARE(membersOf(store.shown(), "f1"), QStringList{s("/home/u/a.txt")});
+        QCOMPARE(store.shown().tokens, (QStringList{folderToken(s("f1")), appToken(s("b"))}));
+        QCOMPARE(store.folderOf(store.keyOf(s("file:///home/u/a.txt"))), s("f1"));
+    }
+
+    // A new folder of a favourite and an app not yet one: the folder and the
+    // favourite are stored at once, the new app joins it when confirmed.
+    void aFolderWithANewAppWaitsForIt()
+    {
+        auto store = make();
+        const FavoriteKey b = store->keyOf(s("b"));
+        const FavoriteKey n = store->keyOf(s("n"));
+        const QString id = store->createFolder({b, n}, s("New"));
+        QCOMPARE(membersOf(store->shown(), id.toLatin1().constData()), (QStringList{s("b"), s("n")}));
+        QCOMPARE(membersOf(store->arrangement(), id.toLatin1().constData()), QStringList{s("b")});
+        store->setMembers({s("a"), s("b"), s("n")});
+        QCOMPARE(membersOf(store->arrangement(), id.toLatin1().constData()), (QStringList{s("b"), s("n")}));
+    }
+
+    // A folder stays until the user dissolves it (owner, 2026-12-18).
+    void aFolderStaysUntilDissolved()
+    {
+        auto store = make();
+        const QString empty = store->createEmptyFolder(s("Empty"));
+        QCOMPARE(membersOf(store->arrangement(), empty.toLatin1().constData()), QStringList());
+        store->removeFromFolder(s("f1"), store->keyOf(s("a")));
+        QCOMPARE(membersOf(store->arrangement(), "f1"), QStringList());
+        QVERIFY(store->arrangement().tokens.contains(folderToken(s("f1"))));
+        store->ungroup(s("f1"));
+        QVERIFY(!store->arrangement().tokens.contains(folderToken(s("f1"))));
+    }
+
+    // A reorder from a view: the same favourites in another order, stored.
+    // One that would add or drop a favourite is refused.
+    void arrangeTakesOnlyAReorder()
+    {
+        auto store = make();
+        QSignalSpy edited(store.get(), &FavoritesStore::arrangementEdited);
+        QVERIFY(store->arrange({{folder("f1", {s("a")})}, {appToken(s("b")), folderToken(s("f1"))}}));
+        QCOMPARE(store->arrangement().tokens, (QStringList{appToken(s("b")), folderToken(s("f1"))}));
+        QVERIFY(!store->arrange({{folder("f1", {s("a")})}, {folderToken(s("f1"))}}));
+        QVERIFY(!store->arrange({{folder("f1", {s("a")})}, {folderToken(s("f1")), appToken(s("b")), appToken(s("x"))}}));
+        QCOMPARE(edited.count(), 1);
+    }
+
+    // A reorder while an add waits: the view sorts what shows, the waiting
+    // one included; the reorder is stored, the waiting one keeps waiting.
+    void arrangeWhileAnAddWaits()
+    {
+        auto store = make();
+        const FavoriteKey n = store->keyOf(s("n"));
+        store->add({n}, {});
+        QVERIFY(store->arrange({{folder("f1", {s("a")})}, {appToken(s("n")), appToken(s("b")), folderToken(s("f1"))}}));
+        QCOMPARE(store->arrangement().tokens, (QStringList{appToken(s("b")), folderToken(s("f1"))}));
+        QVERIFY(store->isShown(n));
+        QVERIFY(!store->arrangement().tokens.contains(appToken(s("n"))));
+    }
+
+    // The same news again is no news: KActivities repeats itself.
+    void theSameInputTwiceIsOneChange()
+    {
+        auto store = make();
+        QSignalSpy changed(store.get(), &FavoritesStore::changed);
+        store->setMembers({s("a"), s("b")});
+        store->setMembers({s("applications:a"), s("b")});
+        store->setStoredArrangement({{folder("f1", {s("a")})}, {folderToken(s("f1")), appToken(s("b"))}});
+        store->setHidden({});
+        QCOMPARE(changed.count(), 0);
+    }
+
+    // Another launcher's save while an add waits: the preview stays on top
+    // of the new arrangement.
+    void anotherLaunchersSaveKeepsThePreview()
+    {
+        auto store = make();
+        const FavoriteKey n = store->keyOf(s("n"));
+        store->add({n}, {s("f1")});
+        store->setStoredArrangement({{folder("f1", {s("a"), s("b")})}, {folderToken(s("f1"))}});
+        QCOMPARE(membersOf(store->shown(), "f1"), (QStringList{s("a"), s("b"), s("n")}));
+    }
+
+    // Every change of what shows is announced; an incoming one is never an
+    // edit to store.
+    void incomingChangesAreNotEdits()
+    {
+        auto store = make();
+        QSignalSpy changed(store.get(), &FavoritesStore::changed);
+        QSignalSpy edited(store.get(), &FavoritesStore::arrangementEdited);
+        store->setMembers({s("a"), s("b"), s("c")});
+        store->setStoredArrangement({{}, {appToken(s("b"))}});
+        store->setHidden({s("b")});
+        QCOMPARE(changed.count(), 3);
+        QCOMPARE(edited.count(), 0);
+    }
+};
+
+QTEST_GUILESS_MAIN(TestFavoritesStore)
+#include "test_favoritesstore.moc"

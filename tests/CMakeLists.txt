@@ -31,6 +31,7 @@ ecm_add_tests(
     test_discoverbackends.cpp
     test_favoriteid.cpp
     test_favoritekey.cpp
+    test_favoritesstore.cpp
     test_favoritesfolderlogic.cpp
     test_favoritesgroupedmodel.cpp
     test_filter.cpp

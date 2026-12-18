@@ -35,6 +35,8 @@ set(APPGRID_COMMON_SOURCES
     src/favoriteid.h
     src/favoritekey.cpp
     src/favoritekey.h
+    src/favoritesstore.cpp
+    src/favoritesstore.h
     src/appstreamresolver.cpp
     src/appstreamresolver.h
     src/appmodel.cpp
