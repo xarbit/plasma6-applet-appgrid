@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <QAbstractItemModel>
 #include <QObject>
 #include <QStringList>
 
@@ -38,6 +39,11 @@ public:
 
     /** Run @p query, replacing any running one; changed() follows. */
     void start(const KActivities::Stats::Query &query);
+    /** Load every row of @p model, a KAStats ResultModel: it loads a batch
+     *  (50) at a time and the rest on fetchMore(), which only a view calls
+     *  - without, a reader of its rows sees 50 (#243). Bounded by the
+     *  query's limit. */
+    static void fetchAll(QAbstractItemModel *model);
     /** Stop the query; the resources empty (changed() if they were not). */
     void stop();
     [[nodiscard]] bool isRunning() const

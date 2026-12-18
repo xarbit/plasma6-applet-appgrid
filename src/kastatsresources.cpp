@@ -55,11 +55,21 @@ void KAStatsResources::stop()
     }
 }
 
+void KAStatsResources::fetchAll(QAbstractItemModel *model)
+{
+    while (model->canFetchMore({})) {
+        model->fetchMore({});
+    }
+}
+
 void KAStatsResources::reread()
 {
     if (!m_model) {
         return;
     }
+    // Every row, not the first batch (a fetch inserts rows: the next reread
+    // finds nothing more to fetch).
+    fetchAll(m_model);
     QStringList next;
     const int rows = m_model->rowCount();
     next.reserve(rows);

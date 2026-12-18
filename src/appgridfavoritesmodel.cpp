@@ -5,6 +5,8 @@
 
 #include "appgridfavoritesmodel.h"
 
+#include "kastatsresources.h"
+
 #include "activitynames.h"
 
 #include "documentinfo.h"
@@ -173,9 +175,7 @@ void AppGridFavoritesModel::initForClient(const QString &clientId)
     // as the context, so a call still queued when initForClient replaces
     // it is dropped with it.
     const auto fetchAll = [model]() {
-        while (model->canFetchMore({})) {
-            model->fetchMore({});
-        }
+        KAStatsResources::fetchAll(model);
     };
     fetchAll();
     connect(model, &QAbstractItemModel::modelReset, model, fetchAll, Qt::QueuedConnection);

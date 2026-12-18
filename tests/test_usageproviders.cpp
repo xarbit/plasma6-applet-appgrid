@@ -58,6 +58,27 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(frecency.scores().value(id) > 0, 10000);
         QVERIFY(used.isUsed(id));
     }
+
+    // KAStats' ResultModel loads a batch (50) at a time: every used app
+    // counts, not the 50 first - one used long ago was taken for unused,
+    // and frecency knew 50 apps of its 200 (#243, as the favourites).
+    void moreThanABatchOfUsedApps()
+    {
+        const int many = 60;
+        QStringList ids;
+        for (int i = 0; i < many; ++i) {
+            ids.append(QStringLiteral("org.example.many-%1-%2.desktop").arg(QCoreApplication::applicationPid()).arg(i));
+            KActivities::ResourceInstance::notifyAccessed(QUrl(QStringLiteral("applications:") + ids.last()), QStringLiteral("dev.xarbit.appgrid"));
+        }
+        QTest::qWait(3000); // the reports are D-Bus calls: until kamd has them
+        UsedAppsProvider used; // a launcher started now
+        FrecencyProvider frecency;
+        frecency.setEnabled(true);
+        for (const QString &id : std::as_const(ids)) {
+            QTRY_VERIFY2_WITH_TIMEOUT(used.isUsed(id), qPrintable(id), 10000);
+            QTRY_VERIFY2_WITH_TIMEOUT(frecency.scores().value(id) > 0, qPrintable(id), 10000);
+        }
+    }
 };
 
 QTEST_MAIN(TestUsageProviders)
