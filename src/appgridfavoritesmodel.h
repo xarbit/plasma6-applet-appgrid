@@ -78,7 +78,8 @@ public:
     [[nodiscard]] QStringList favoriteIds() const;
 
     [[nodiscard]] Q_INVOKABLE bool isFavorite(const QString &id) const;
-    /** Add @p id as a favourite, last once the asynchronous link surfaces.
+    /** Add @p id as a favourite: linked; its place in the order is
+     *  setOrder()'s.
      *  Not for QML: QML changes the favourites through FavoritesStore
      *  (FavoritesGroupedModel), the one way (#243). */
     void addFavorite(const QString &id);

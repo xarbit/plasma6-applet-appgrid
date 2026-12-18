@@ -68,25 +68,19 @@ AppGridCore::AppGridCore()
     connect(&m_launchState, &LaunchStateStore::favoriteArrangementChanged, &m_favoritesStore, [this]() {
         m_favoritesStore.setStoredArrangement(m_launchState.favoriteArrangement());
     });
+    // AppGrid's own KActivities order, as every KActivities client keeps one
+    // (Kickoff, Kicker: a new one may start from it): the arrangement, flat,
+    // one way (#243) - after the edit, on the next pass, once for a burst;
+    // never inside the store's edit (review 2026-12-18).
+    m_orderMirror.setSingleShot(true);
+    m_orderMirror.setInterval(0);
+    connect(&m_orderMirror, &QTimer::timeout, this, &AppGridCore::mirrorOrder);
     connect(&m_favoritesStore, &FavoritesStore::arrangementEdited, &m_launchState, [this]() {
         m_launchState.setFavoriteArrangement(m_favoritesStore.arrangement());
-        // AppGrid's own KActivities order, as every KActivities client keeps
-        // one (Kickoff, Kicker: a new one may start from it): the
-        // arrangement, flat, one way (#243).
-        QStringList order;
-        for (const FavoriteKey &key : m_favoritesStore.order()) {
-            order.append(key.stored());
-        }
-        m_favorites.setOrder(order);
+        m_orderMirror.start();
     });
-    // KActivities' list, synchronously on every change, so an edit right
-    // after an unfavourite already sees the shorter list - once KActivities
-    // answers: before, an empty list says nothing, and the arrangement shows
-    // as stored.
     const auto syncMembers = [this]() {
-        if (m_favorites.enabled()) {
-            m_favoritesStore.setMembers(m_favorites.favoriteIds());
-        }
+        this->syncMembers();
     };
     connect(&m_favorites, &AppGridFavoritesModel::enabledChanged, this, syncMembers);
     connect(&m_favorites, &QAbstractItemModel::rowsInserted, this, syncMembers);
@@ -121,6 +115,31 @@ AppGridCore::~AppGridCore()
     for (const QObject *member : std::initializer_list<const QObject *>{&m_appModel, &m_launchState, &m_favorites, &m_activityScope, &m_newAppsTracker}) {
         disconnect(member, nullptr, this, nullptr);
     }
+}
+
+void AppGridCore::syncMembers()
+{
+    // KActivities' list, synchronously on every change, so an edit right
+    // after an unfavourite already sees the shorter list - once KActivities
+    // answers: before, an empty list says nothing, and the arrangement shows
+    // as stored. Not while AppGrid moves its own rows (mirrorOrder): each
+    // move is a rowsMoved, and each was a store update and a rebuild of
+    // every view.
+    if (m_favorites.enabled() && !m_mirroringOrder) {
+        m_favoritesStore.setMembers(m_favorites.favoriteIds());
+    }
+}
+
+void AppGridCore::mirrorOrder()
+{
+    QStringList order;
+    for (const FavoriteKey &key : m_favoritesStore.order()) {
+        order.append(key.stored());
+    }
+    m_mirroringOrder = true;
+    m_favorites.setOrder(order);
+    m_mirroringOrder = false;
+    syncMembers(); // once, for all the moves
 }
 
 void AppGridCore::setActivityScopingEnabled(bool enabled)

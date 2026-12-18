@@ -14,6 +14,7 @@
 #include "appgridfavoritesmodel.h"
 #include "configsync.h"
 #include "favoritesgroupedmodel.h"
+#include "favoritesstore.h"
 #include "launchstatestore.h"
 #include "menutreemodel.h"
 
@@ -24,6 +25,7 @@
 #include <KSycoca>
 #include <QDir>
 #include <QFile>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
 #include <QUrl>
@@ -411,6 +413,49 @@ private Q_SLOTS:
             QCOMPARE(two.favoritesGroupedModel()->indexOfFolder(id), -1);
         }
         QVERIFY(core.expired());
+    }
+
+    // Mirroring the arrangement into KActivities moves rows there one by one;
+    // each move was a rowsMoved, a store update and a rebuild of every view,
+    // inside the store's own edit. Now the mirror runs after the edit, and
+    // the store hears of the moves once (review 2026-12-18).
+    void mirroringTheOrderIsOneUpdate()
+    {
+        AppGridController controller;
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        AppGridFavoritesModel *favorites = controller.favoritesModel();
+        QTRY_VERIFY(favorites->enabled());
+        for (const QString &id : favorites->favoriteIds()) {
+            grouped->removeFavorite(id);
+        }
+        QTRY_VERIFY(favorites->favoriteIds().isEmpty());
+        QStringList files;
+        for (int i = 0; i < 5; ++i) {
+            files.append(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/mirror-%1.txt").arg(i));
+            QFile file(files.last());
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        grouped->addFavorites(files);
+        QTRY_COMPARE(favorites->favoriteIds().size(), 5);
+        QTest::qWait(300); // the confirmation's mirror done
+        FavoritesFolderLogic::Layout reversed = grouped->layout();
+        std::reverse(reversed.tokens.begin(), reversed.tokens.end());
+        QSignalSpy changed(grouped->store(), &FavoritesStore::changed);
+        QVERIFY(grouped->store()->arrange(reversed));
+        QStringList expected;
+        for (const QString &token : reversed.tokens) {
+            // This test's files: folders and apps of earlier tests stay.
+            if (files.contains(FavoritesFolderLogic::tokenPayload(token))) {
+                expected.append(FavoritesFolderLogic::tokenPayload(token));
+            }
+        }
+        QTRY_COMPARE(favorites->favoriteIds(), expected);
+        QTest::qWait(300);
+        QVERIFY2(changed.count() <= 2, qPrintable(QString::number(changed.count()))); // the edit, the one sync
+        for (const QString &id : favorites->favoriteIds()) {
+            grouped->removeFavorite(id);
+        }
+        QTRY_VERIFY(favorites->favoriteIds().isEmpty());
     }
 };
 

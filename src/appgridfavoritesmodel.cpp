@@ -30,7 +30,6 @@
 #include <QTimer>
 
 #include <algorithm>
-#include <memory>
 #include <utility>
 
 namespace KAStats = KActivities::Stats;
@@ -365,23 +364,9 @@ void AppGridFavoritesModel::addFavorite(const QString &id)
     if (alreadyStored) {
         return;
     }
-    // linkToActivity is asynchronous; place the row once it surfaces - always:
-    // the store puts an unplaced new link first, so -1 must place it last.
-    // Watch the model the link targets (not the member, which initForClient may
-    // swap) and act only on the batch that actually carries this resource, then
-    // disconnect - so racing adds don't each fire on the first insert.
-    auto *model = m_results;
-    const int position = model->rowCount();
-    const auto connection = std::make_shared<QMetaObject::Connection>();
-    *connection = connect(model, &QAbstractItemModel::rowsInserted, this, [model, resource, position, connection](const QModelIndex &, int first, int last) {
-        for (int row = first; row <= last; ++row) {
-            if (model->index(row, 0).data(KAStats::ResultModel::ResourceRole).toString() == resource) {
-                model->setResultPosition(resource, position);
-                QObject::disconnect(*connection);
-                return;
-            }
-        }
-    });
+    // Its place in AppGrid's KActivities order is the arrangement's, which
+    // AppGridCore mirrors once KActivities lists it: no second writer of
+    // the order here (review 2026-12-18).
     m_results->linkToActivity(FavoriteId::documentUrl(resource), KASTerms::Activity(kActivityGlobal), KASTerms::Agent(agentForResource(resource)));
 }
 

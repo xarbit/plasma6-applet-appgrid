@@ -16,6 +16,7 @@
 #include "usedappsprovider.h"
 
 #include <QObject>
+#include <QTimer>
 
 #include <memory>
 
@@ -80,6 +81,10 @@ public:
 
 private:
     AppGridCore();
+    // KActivities' list into the store (not while mirrorOrder() moves rows).
+    void syncMembers();
+    // The arrangement into AppGrid's own KActivities order.
+    void mirrorOrder();
 
     AppModel m_appModel;
     // Resolves the default apps off the constructor and on change only.
@@ -96,4 +101,6 @@ private:
     UsedAppsProvider m_usedApps;
     // Declared after m_usedApps: the tracker subscribes to it on construction.
     NewAppsTracker m_newAppsTracker;
+    QTimer m_orderMirror;
+    bool m_mirroringOrder = false;
 };
