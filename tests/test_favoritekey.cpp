@@ -132,6 +132,23 @@ private Q_SLOTS:
         QVERIFY(!keys.of(QStringLiteral("preferred://browser")).isDocument());
     }
 
+    // An app by the path of its .desktop file - Kickoff's spelling for one
+    // from outside the menu ("applications:/home/u/Desktop/x.desktop") -
+    // is an app, and stays one: without its scheme the key read as the
+    // document at that path, and removing it unlinked the document (#243:
+    // a favourite from Kickoff came back each time it was removed).
+    void anAppByItsPathIsNoDocument()
+    {
+        const FavoriteKeys keys;
+        const QString kickoff = QStringLiteral("applications:/home/u/Desktop/x.desktop");
+        const FavoriteKey app = keys.of(kickoff);
+        QVERIFY(!app.isDocument());
+        QCOMPARE(app.stored(), kickoff);
+        QCOMPARE(keys.of(app.toString()), app);
+        QCOMPARE(keys.of(app.stored()), app);
+        QVERIFY(app != keys.of(QStringLiteral("/home/u/Desktop/x.desktop")));
+    }
+
     // Without a menu, documents are still one key; apps are taken as they
     // come (the scheme still goes).
     void withoutAMenu()

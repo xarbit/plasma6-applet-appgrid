@@ -279,6 +279,32 @@ private Q_SLOTS:
         bothAre(QStringLiteral("[Work:%1] | %1").arg(a));
     }
 
+    // Kickoff favourites a .desktop file from the desktop as an app by its
+    // path, in the current activity ("applications:/…/x.desktop"); removed
+    // here, it is gone in both and stays gone - it came back after the
+    // wait for KActivities, as the document at that path had been unlinked
+    // instead (#243).
+    void anAppKickoffAddsByPathIsRemovedHere()
+    {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/drift/Tool.desktop");
+        QDir().mkpath(QFileInfo(path).absolutePath());
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("[Desktop Entry]\nType=Application\nName=Tool\nExec=true\n");
+        f.close();
+        const QString id = QStringLiteral("applications:") + path;
+        const QString agent = QStringLiteral("org.kde.plasma.favorites.applications");
+        KAStats::ResultModel kickoff(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent(agent) | KASTerms::Activity::current());
+        kickoff.linkToActivity(QUrl(id), KASTerms::Activity::current(), KASTerms::Agent(agent));
+        QTRY_VERIFY(grouped()->isFavorite(id));
+        QTRY_COMPARE_WITH_TIMEOUT(ask(QStringLiteral("state")).contains(path), true, 10000);
+        grouped()->removeFavorite(id);
+        bothAre(QStringLiteral(" | "));
+        QTest::qWait(6000); // past the wait for KActivities to carry it out
+        bothAre(QStringLiteral(" | "));
+        QVERIFY(!m_here->favoritesModel()->favoriteIds().contains(id));
+    }
+
     // One edits here, the other there right after, before either has
     // seen the other's: neither edit is lost.
     void editsInQuickSuccession()

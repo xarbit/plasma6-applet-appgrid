@@ -17,5 +17,6 @@ var cases = [
     {"in": "org.kde.dolphin.desktop", "prefixed": "applications:org.kde.dolphin.desktop", "stripped": "org.kde.dolphin.desktop", "isDocument": false},
     {"in": "", "prefixed": "applications:", "stripped": "", "isDocument": false},
     {"in": "My:App.desktop", "prefixed": "applications:My:App.desktop", "stripped": "My:App.desktop", "isDocument": false},
-    {"in": "mailto:someone@example.org", "prefixed": "mailto:someone@example.org", "stripped": "mailto:someone@example.org", "isDocument": true}
+    {"in": "mailto:someone@example.org", "prefixed": "mailto:someone@example.org", "stripped": "mailto:someone@example.org", "isDocument": true},
+    {"in": "applications:/home/u/Desktop/x.desktop", "prefixed": "applications:/home/u/Desktop/x.desktop", "stripped": "applications:/home/u/Desktop/x.desktop", "isDocument": false}
 ]

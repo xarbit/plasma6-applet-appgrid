@@ -145,6 +145,32 @@ private Q_SLOTS:
         QCOMPARE(AppResolver::resolve(path).name, QStringLiteral("site.desktop")); // untrusted
     }
 
+    // The same file as Kickoff favourites it - an app by its path,
+    // "applications:/…/x.desktop" (#243): the same rule. Untrusted - and
+    // until KDE's answer is known - its file name and the generic icon;
+    // trusted, its own.
+    void anAppByPathShowsItsNameOnlyWhenTrusted()
+    {
+        QTemporaryDir dir;
+        const QString untrusted =
+            writeDesktop(dir.filePath(QStringLiteral("firefox.desktop")), "[Desktop Entry]\nType=Application\nName=Firefox\nIcon=firefox\nExec=true\n", false);
+        const QString trusted = writeDesktop(dir.filePath(QStringLiteral("tool.desktop")),
+                                             "[Desktop Entry]\nType=Application\nName=My Tool\nIcon=utilities-terminal\nExec=true\n",
+                                             true);
+        QVERIFY(!untrusted.isEmpty() && !trusted.isEmpty());
+        const QString untrustedId = QStringLiteral("applications:") + untrusted;
+        const QString trustedId = QStringLiteral("applications:") + trusted;
+        const AppResolver::Target first = AppResolver::resolve(untrustedId);
+        QVERIFY(first.service);
+        QCOMPARE(first.name, QStringLiteral("firefox.desktop")); // not known yet: untrusted
+        QCOMPARE(first.icon, QStringLiteral("application-x-desktop"));
+        QTRY_COMPARE(AppResolver::resolve(trustedId).name, QStringLiteral("My Tool"));
+        QCOMPARE(AppResolver::resolve(trustedId).icon, QStringLiteral("utilities-terminal"));
+        QTest::qWait(300);
+        QCOMPARE(AppResolver::resolve(untrustedId).name, QStringLiteral("firefox.desktop"));
+        QCOMPARE(AppResolver::resolve(untrustedId).icon, QStringLiteral("application-x-desktop"));
+    }
+
     // A file KIO finds gone is a dead favourite: shown by its name until
     // KIO answers, then dropped - with no stat() of its own.
     void aGoneFileDropsOnceKioAnswers()

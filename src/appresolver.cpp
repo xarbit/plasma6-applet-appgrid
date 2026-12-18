@@ -15,6 +15,8 @@
 #include "favoriteid.h"
 #include "installsource.h"
 
+#include <QDir>
+#include <QFileInfo>
 #include <QMimeDatabase>
 
 namespace AppResolver
@@ -98,6 +100,20 @@ Target resolve(const QString &id)
     } else {
         target.name = target.service->name();
         target.icon = IconName::safe(target.service->icon());
+    }
+    // An app outside the menu, by the path of its .desktop file (Kickoff's
+    // "applications:/…/x.desktop", #243): its own name and icon only when
+    // KDE trusts the file (DocumentInfo, off the GUI thread) - until then,
+    // and if not, its file name and the generic icon. It runs only as KIO
+    // allows (ApplicationLauncherJob checks the same file).
+    const QString entry = target.service->entryPath();
+    if (target.service->menuId().isEmpty() && QDir::isAbsolutePath(entry)) {
+        const auto info = DocumentInfo::instance()->known(QUrl::fromLocalFile(entry));
+        const bool trusted = info && info->desktop && info->desktop->trusted;
+        if (!trusted) {
+            target.name = QFileInfo(entry).fileName();
+            target.icon = QStringLiteral("application-x-desktop");
+        }
     }
     return target;
 }

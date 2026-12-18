@@ -26,10 +26,15 @@ function toPrefixed(id) {
     return complete ? id : SCHEME + id
 }
 
-// Returns `id` with the scheme stripped if present, otherwise unchanged.
+// Returns `id` with the scheme stripped if present, otherwise unchanged -
+// but an app by the path of its .desktop file (Kickoff's
+// "applications:/…/x.desktop") keeps it: bare, it would be the document at
+// that path (#243). The same rule as C++ AppUrl::stripScheme.
 function stripPrefix(id) {
     if (typeof id !== "string") return ""
-    return id.startsWith(SCHEME) ? id.substring(SCHEME.length) : id
+    if (!id.startsWith(SCHEME)) return id
+    const bare = id.substring(SCHEME.length)
+    return isDocument(bare) ? id : bare
 }
 
 // Whether @p id is a document favourite - a dropped file: a path or a URL -

@@ -38,10 +38,17 @@ inline constexpr QLatin1String PreferredScheme{"preferred://"};
 }
 
 /** @p resource with the "applications:" scheme removed if present, else
- *  unchanged. */
+ *  unchanged - but an app by the path of its .desktop file (Kickoff's
+ *  spelling for one outside the menu, "applications:/…/x.desktop") keeps
+ *  it: bare, it would be the document at that path, and was - shown as a
+ *  file, and unlinked as one, so it never went (#243). */
 [[nodiscard]] inline QString stripScheme(const QString &resource)
 {
-    return resource.startsWith(Scheme) ? resource.mid(Scheme.size()) : resource;
+    if (!resource.startsWith(Scheme)) {
+        return resource;
+    }
+    const QString bare = resource.mid(Scheme.size());
+    return FavoriteId::isDocument(bare) ? resource : bare;
 }
 /** Whether @p path has the shape of a .desktop file by absolute path - all a
  *  launcher hands on as an app's file (KService::entryPath). Guards what
