@@ -88,6 +88,12 @@ Target resolve(const QString &id)
     const AppActionId::Parsed parsed = AppActionId::parse(id);
     Target target;
     target.service = serviceOf(id);
+    // An app by the path of a .desktop file that is no application (a
+    // Type=Link file, linked as Kickoff links any .desktop file): the file,
+    // which opens its URL (#243).
+    if (QDir::isAbsolutePath(parsed.storageId) && (!target.service || !target.service->isApplication())) {
+        return resolveDocument(parsed.storageId);
+    }
     if (!target.service) {
         return {};
     }

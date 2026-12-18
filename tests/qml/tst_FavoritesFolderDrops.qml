@@ -170,14 +170,14 @@ TestCase {
     }
 
     // A .desktop file from outside the applications directories (#243) -
-    // the desktop, or a folder that is only named "applications" - is a
-    // file favourite, never taken for an installed app; it runs only as
-    // KDE allows (LaunchService::howToStart).
-    function test_aDesktopFileElsewhereIsAFile() {
+    // the desktop, or a folder that is only named "applications" - is an
+    // app by its path, as Kickoff links it, never taken for an installed
+    // app by its name; it shows and runs only as KDE trusts it.
+    function test_aDesktopFileElsewhereIsAnAppByPath() {
         const s = make()
         s.area._handleGroupedDrop(external(["file:///home/u/Desktop/tool.desktop",
                                             "file:///home/u/Downloads/applications/evil.desktop"]))
-        compare(groupedModels.log, ["add /home/u/Desktop/tool.desktop", "add /home/u/Downloads/applications/evil.desktop"])
+        compare(groupedModels.log, ["add applications:/home/u/Desktop/tool.desktop", "add applications:/home/u/Downloads/applications/evil.desktop"])
     }
 
     function test_nothingWithoutTheFavouritesShown() {

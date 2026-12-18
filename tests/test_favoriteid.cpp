@@ -19,10 +19,12 @@ class TestFavoriteId : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
-    // A URL dropped from another program (#243): an app only when its
-    // .desktop file lies in an applications directory - the XDG rule KDE
-    // trusts too - else a document, which runs only as KIO allows. The
-    // former QML rule took any path with "/applications/" in it.
+    // A URL dropped from another program (#243): an installed app - by its
+    // menu id - only when its .desktop file lies in an applications
+    // directory (the XDG rule KDE trusts too); one elsewhere is an app by
+    // its path, as Kickoff links it, shown and run only as KDE trusts it.
+    // The former QML rule took any path with "/applications/" in it for an
+    // installed app.
     void aDroppedUrlIsAnAppOnlyInAnApplicationsDirectory_data()
     {
         QTest::addColumn<QString>("url");
@@ -34,13 +36,12 @@ private Q_SLOTS:
         QTest::newRow("subdirectory") << doc("file:///usr/share/applications/kde/foo.desktop") << doc("applications:kde-foo.desktop");
         QTest::newRow("user dir") << doc("file:///home/u/.local/share/applications/my%20app.desktop") << doc("applications:my app.desktop");
         QTest::newRow("flatpak") << doc("file:///var/lib/flatpak/exports/share/applications/org.x.App.desktop") << doc("applications:org.x.App.desktop");
-        QTest::newRow("outside") << doc("file:///home/u/Desktop/foo.desktop") << doc("file:///home/u/Desktop/foo.desktop");
+        QTest::newRow("outside") << doc("file:///home/u/Desktop/foo.desktop") << doc("applications:/home/u/Desktop/foo.desktop");
         QTest::newRow("a folder named applications") << doc("file:///home/u/Downloads/applications/evil.desktop")
-                                                     << doc("file:///home/u/Downloads/applications/evil.desktop");
+                                                     << doc("applications:/home/u/Downloads/applications/evil.desktop");
         QTest::newRow("a directory that only starts like one")
-            << doc("file:///usr/share/applications-evil/x.desktop") << doc("file:///usr/share/applications-evil/x.desktop");
-        QTest::newRow("out with ..") << doc("file:///usr/share/applications/../../../home/u/x.desktop")
-                                     << doc("file:///usr/share/applications/../../../home/u/x.desktop");
+            << doc("file:///usr/share/applications-evil/x.desktop") << doc("applications:/usr/share/applications-evil/x.desktop");
+        QTest::newRow("out with ..") << doc("file:///usr/share/applications/../../../home/u/x.desktop") << doc("applications:/home/u/x.desktop");
         QTest::newRow("not a .desktop file") << doc("file:///usr/share/applications/readme.txt") << doc("file:///usr/share/applications/readme.txt");
         QTest::newRow("a document") << doc("file:///home/u/notes.txt") << doc("file:///home/u/notes.txt");
         QTest::newRow("not a local file") << doc("https://example.org/x.desktop") << QString();

@@ -129,6 +129,10 @@ QString FavoriteId::ofDroppedUrl(const QUrl &url)
                 return AppUrl::toFavoriteId(menuId);
             }
         }
+        // Elsewhere: an app by its path, as Kickoff links one
+        // ("applications:/…/x.desktop", the applications agent) - one
+        // favourite whichever launcher added it.
+        return AppUrl::Scheme + path;
     }
     return url.toString();
 }

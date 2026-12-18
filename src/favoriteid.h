@@ -71,8 +71,9 @@ using MenuIdResolver = std::function<QString(const QString &)>;
 /** The favourite a URL dropped from another program is (#243): a .desktop
  *  file in an applications directory - installed, as KDE and the XDG menu
  *  spec say - is that app ("applications:<menu id>": its path there, '/'
- *  as '-'); any other local file, a .desktop file elsewhere included, is a
- *  document (it runs only as KIO allows, AppLauncher::runDesktopFile).
- *  Anything not a local file: empty, nothing. Nothing is read. */
+ *  as '-'); one elsewhere is an app by its path, as Kickoff links it
+ *  ("applications:/…/x.desktop": shown and run only as KDE trusts it,
+ *  AppResolver); any other local file is a document. Anything not a local
+ *  file: empty, nothing. Nothing is read. */
 [[nodiscard]] QString ofDroppedUrl(const QUrl &url);
 }

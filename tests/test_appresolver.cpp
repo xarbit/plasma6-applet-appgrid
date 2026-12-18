@@ -14,6 +14,7 @@
 #include "defaultappsresolver.h"
 #include "documentinfo.h"
 #include "iconname.h"
+#include "launchservice.h"
 
 #include <QDir>
 #include <QElapsedTimer>
@@ -169,6 +170,20 @@ private Q_SLOTS:
         QTest::qWait(300);
         QCOMPARE(AppResolver::resolve(untrustedId).name, QStringLiteral("firefox.desktop"));
         QCOMPARE(AppResolver::resolve(untrustedId).icon, QStringLiteral("application-x-desktop"));
+    }
+
+    // A Type=Link file linked as Kickoff links any .desktop file - an app
+    // by its path - is no application: the file, which opens its URL.
+    void aLinkByPathOpensItsUrl()
+    {
+        QTemporaryDir dir;
+        const QString path =
+            writeDesktop(dir.filePath(QStringLiteral("site.desktop")), "[Desktop Entry]\nType=Link\nName=Site\nURL=https://example.org/\n", false);
+        QVERIFY(!path.isEmpty());
+        const QString id = QStringLiteral("applications:") + path;
+        QVERIFY(!AppResolver::resolve(id).service);
+        QTRY_COMPARE(AppResolver::resolve(id).desktopLink, QUrl(QStringLiteral("https://example.org/")));
+        QCOMPARE(LaunchService::howToStart(AppResolver::resolve(id)), LaunchService::How::OpenLink);
     }
 
     // A file KIO finds gone is a dead favourite: shown by its name until

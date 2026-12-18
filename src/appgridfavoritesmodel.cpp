@@ -49,11 +49,16 @@ const QString kActivityGlobal = QStringLiteral(":global");
 // runaway store. Well above any real favourites list.
 constexpr int kFavoritesLimit = 1000;
 
-// Which favourites agent a resource is linked under — documents for files/URLs,
-// applications for everything else.
+// Which favourites agent a resource is linked under, as Kicker and Kickoff
+// choose it (agentForUrl): documents for files and URLs, applications for
+// everything else - a .desktop file included, wherever it lies (#243).
+bool isDesktopFile(const QString &resource)
+{
+    return resource.endsWith(QLatin1String(".desktop"));
+}
 QString agentForResource(const QString &resource)
 {
-    return FavoriteId::isDocument(resource) ? kAgentDocuments : kAgentApplications;
+    return FavoriteId::isDocument(resource) && !isDesktopFile(resource) ? kAgentDocuments : kAgentApplications;
 }
 }
 
@@ -530,9 +535,17 @@ void AppGridFavoritesModel::unlinkEverywhere(const QString &resource)
     // The one spelling of "unlink" here (review 2026-12-14, R2-GLM (C):
     // setLinkedActivities said ":any", removeFavorite this).
     const QUrl url = FavoriteId::documentUrl(resource);
-    const auto agent = KASTerms::Agent(agentForResource(resource));
-    m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityGlobal), agent);
-    for (const QString &activity : m_consumer->activities()) {
-        m_results->unlinkFromActivity(url, KASTerms::Activity(activity), agent);
+    QStringList agents{agentForResource(resource)};
+    // A .desktop file this branch once linked as a document (#243, before
+    // it followed Kickoff's agent): under that agent too.
+    if (FavoriteId::isDocument(resource) && isDesktopFile(resource)) {
+        agents.append(kAgentDocuments);
+    }
+    for (const QString &name : std::as_const(agents)) {
+        const auto agent = KASTerms::Agent(name);
+        m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityGlobal), agent);
+        for (const QString &activity : m_consumer->activities()) {
+            m_results->unlinkFromActivity(url, KASTerms::Activity(activity), agent);
+        }
     }
 }

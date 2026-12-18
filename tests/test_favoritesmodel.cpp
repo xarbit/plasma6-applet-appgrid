@@ -389,6 +389,34 @@ private Q_SLOTS:
         QCOMPARE(removed.size(), 0);
     }
 
+    // A .desktop file Kickoff could not make an app of is linked as its raw
+    // file URL - under the applications agent, as Kickoff files any
+    // .desktop file (agentForUrl); one this branch once linked as a
+    // document, under the documents agent. Removed here, each is gone
+    // (#243: under the wrong agent, it came back).
+    void aDesktopFileLinkGoesUnderEitherAgent()
+    {
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/fav-link.desktop");
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("[Desktop Entry]\nType=Link\nName=L\nURL=https://example.org/\n");
+        f.close();
+        KAStats::ResultModel raw(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({kAgent, kDocumentsAgent}) | KASTerms::Activity::global());
+        raw.linkToActivity(QUrl::fromLocalFile(path), KASTerms::Activity(QStringLiteral(":global")), KASTerms::Agent(kAgent));
+        QTRY_COMPARE(storedLinks().size(), 1);
+        QTRY_COMPARE(model->count(), 1);
+        model->removeFavorite(QUrl::fromLocalFile(path).toString());
+        QTRY_VERIFY(storedLinks().isEmpty());
+        raw.linkToActivity(QUrl::fromLocalFile(path), KASTerms::Activity(QStringLiteral(":global")), KASTerms::Agent(kDocumentsAgent));
+        QTRY_COMPARE(storedLinks().size(), 1);
+        QTRY_COMPARE(model->count(), 1);
+        model->removeFavorite(path);
+        QTRY_VERIFY(storedLinks().isEmpty());
+        QFile::remove(path);
+    }
+
     // #214: shortcuts Wine, Lutris or Steam make live in a subdirectory of
     // the applications directory, often with a space in the name; the
     // favourite must survive a restart (a new model on the same client).
