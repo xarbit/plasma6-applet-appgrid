@@ -178,7 +178,7 @@ void AppModelTest::aGoneFileLeavesTheSearch()
     };
     QVERIFY(found());
     QVERIFY(QFile::remove(document));
-    DocumentInfo::instance()->revalidate();
+    DocumentInfo::instance()->revalidate({QUrl::fromLocalFile(document)});
     QTRY_VERIFY(!found());
     // Gone when the row is made, then back: found again (back is back).
     model.setFavoriteApps({});
@@ -186,7 +186,7 @@ void AppModelTest::aGoneFileLeavesTheSearch()
     QVERIFY(!found());
     QVERIFY(file.open(QIODevice::WriteOnly));
     file.close();
-    DocumentInfo::instance()->revalidate();
+    DocumentInfo::instance()->revalidate({QUrl::fromLocalFile(document)});
     QTRY_VERIFY(found());
 }
 

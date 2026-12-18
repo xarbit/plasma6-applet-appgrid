@@ -79,12 +79,13 @@ public:
      *  when it is not known, or not lately. */
     [[nodiscard]] std::optional<Info> known(const QUrl &url);
 
-    /** Ask KIO again about every file known, in the background: one deleted
+    /** Ask KIO again about the files @p urls, in the background: one deleted
      *  or moved to the trash since is learnt gone, one back is learnt there
      *  (changed() for each that is different). known() asks only when it is
      *  called, and what shows a document - the favourites' filter, the
-     *  grids' cached fields - does not call it again on its own (#243). */
-    void revalidate();
+     *  grids' cached fields - does not call it again on its own (#243). Only
+     *  those asked: not every file ever resolved (review 2026-12-18). */
+    void revalidate(const QList<QUrl> &urls);
     /** How many files are known (tests). */
     [[nodiscard]] int knownCount() const
     {

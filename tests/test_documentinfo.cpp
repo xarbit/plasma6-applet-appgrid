@@ -315,7 +315,7 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(info->known(url).has_value(), 15000);
         QVERIFY(info->known(url)->icon.isEmpty());
         const QStringList asked = site.asked;
-        info->revalidate();
+        info->revalidate({url});
         std::ignore = info->known(site.url(QStringLiteral("/other")));
         QTest::qWait(1000);
         QCOMPARE(site.asked, asked);
@@ -355,6 +355,23 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(info->known(url).has_value(), 15000);
         QVERIFY(info->known(url)->icon.isEmpty());
         QVERIFY(info->known(url)->exists);
+    }
+
+    // revalidate() asks again about the files it is given - the file
+    // favourites - not every file ever resolved (review 2026-12-18).
+    void revalidateAsksOnlyTheFilesGiven()
+    {
+        const QUrl a = file(QStringLiteral("a.txt"));
+        const QUrl b = file(QStringLiteral("b.txt"));
+        QVERIFY(write(a) && write(b));
+        learn(a);
+        learn(b);
+        QVERIFY(QFile::remove(a.toLocalFile()));
+        QVERIFY(QFile::remove(b.toLocalFile()));
+        DocumentInfo::instance()->revalidate({a});
+        QTRY_VERIFY(!exists(a));
+        QTest::qWait(300);
+        QVERIFY(exists(b)); // not asked
     }
 
     void atMostMaxKnown()

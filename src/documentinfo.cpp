@@ -167,9 +167,8 @@ std::optional<DocumentInfo::Info> DocumentInfo::known(const QUrl &url)
     return it->info;
 }
 
-void DocumentInfo::revalidate()
+void DocumentInfo::revalidate(const QList<QUrl> &urls)
 {
-    const QList<QUrl> urls = m_known.keys();
     for (const QUrl &url : urls) {
         // Files only: a web link's favicon is not news on every open.
         if (!isWebLink(url)) {

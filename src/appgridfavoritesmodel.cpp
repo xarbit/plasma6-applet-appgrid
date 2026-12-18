@@ -5,6 +5,8 @@
 
 #include "appgridfavoritesmodel.h"
 
+#include "appactionid.h"
+
 #include "kastatsresources.h"
 
 #include "activitynames.h"
@@ -257,7 +259,17 @@ QString AppGridFavoritesModel::resourceAt(const QModelIndex &index) const
 
 void AppGridFavoritesModel::recheckFiles()
 {
-    DocumentInfo::instance()->revalidate();
+    // The file favourites only - not every file DocumentInfo ever saw
+    // (review 2026-12-18): a stat each. All KActivities lists, the hidden
+    // ones too: a file gone is hidden, and must be asked about to come back.
+    QList<QUrl> files;
+    for (int row = 0, rows = sourceModel() ? sourceModel()->rowCount() : 0; row < rows; ++row) {
+        const QString id = AppUrl::stripScheme(resourceForSourceRow(row, {}));
+        if (FavoriteId::isNoApp(id)) {
+            files.append(FavoriteId::documentUrl(AppActionId::parse(id).storageId));
+        }
+    }
+    DocumentInfo::instance()->revalidate(files);
 }
 
 QString AppGridFavoritesModel::menuIdOf(const QString &storageId)
