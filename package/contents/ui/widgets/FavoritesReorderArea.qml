@@ -17,7 +17,8 @@
         (see drag-hover handling in CategoryBar).
       * External (file drag from Dolphin / elsewhere): a .desktop becomes an
         app favourite; any other file (an image, a document) becomes a
-        file favourite, opened with its default app.
+        file favourite, opened with its default app. Inside an open folder
+        they go into that folder (#243).
 */
 
 import QtQuick
@@ -153,40 +154,50 @@ DropArea {
     readonly property bool _isMultiDrag: _source && _source.sourceStorageIds
                                          && _source.sourceStorageIds.length > 1
 
-    // Favourite each dropped external URL: a .desktop becomes an app favourite
-    // (by storage id), any other local file an image/document favourite (by URL,
-    // opened with its default app). @p insertAt >= 0 places them from that row,
-    // -1 appends. Returns the count added.
-    function _addExternalUrls(drag, insertAt) {
-        if (!drag.hasUrls || !grid.favoritesActive)
-            return 0
-        let added = 0
+    // The favourite ids a drag from another program carries: an installed
+    // app's .desktop by its storage id, any other local file as its URL
+    // (opened with its default app). The rest is left out.
+    function _externalIds(drag) {
+        const ids = []
         for (const url of drag.urls) {
             const s = url.toString()
-            let id = ""
             if (s.endsWith(".desktop")) {
                 // The storage id comes from the path (a subdirectory is part
                 // of it); a .desktop file outside the applications
                 // directories is not an installed app and is skipped rather
                 // than stored under a base name nothing resolves.
                 const sid = FavoriteId.storageIdFromDesktopUrl(s)
-                if (!sid)
-                    continue
-                id = FavoriteId.toPrefixed(sid)
+                if (sid)
+                    ids.push(FavoriteId.toPrefixed(sid))
             } else if (s.startsWith("file://")) {
-                id = s
-            } else {
-                continue
+                ids.push(s)
             }
-            if (insertAt >= 0) {
-                grid.sharedFavoritesModel.addFavorite(id, insertAt)
-                insertAt++
-            } else {
-                grid.sharedFavoritesModel.addFavorite(id)
-            }
-            added++
         }
-        return added
+        return ids
+    }
+
+    // Favourite each dropped external URL (_externalIds); one already a
+    // favourite is not linked again. @p insertAt >= 0 places the new ones
+    // from that row, -1 appends. With @p folderId they go into that folder
+    // - one already a member stays where it is, a favourite from elsewhere
+    // moves in (#243). Returns how many the drop took.
+    function _addExternalUrls(drag, insertAt, folderId) {
+        if (!drag.hasUrls || !grid.favoritesActive)
+            return 0
+        const gm = grid.favoritesGroupedModel
+        const ids = _externalIds(drag)
+        for (const id of ids) {
+            if (!grid.sharedFavoritesModel.isFavorite(id)) {
+                if (insertAt >= 0)
+                    grid.sharedFavoritesModel.addFavorite(id, insertAt++)
+                else
+                    grid.sharedFavoritesModel.addFavorite(id)
+            }
+            const sid = FavoriteId.stripPrefix(id)
+            if (folderId && gm && gm.folderOfMember(sid) !== folderId)
+                gm.addToFolder(folderId, sid)
+        }
+        return ids.length
     }
 
     // The grid cell index under the drag cursor (drag coords → content coords →
@@ -351,7 +362,8 @@ DropArea {
             drag.accept(Qt.CopyAction)
             return
         }
-        if (_addExternalUrls(drag, -1) > 0)
+        // From outside into the open folder, if one is (#243).
+        if (_addExternalUrls(drag, -1, gm.canGoBack ? gm.currentPath : "") > 0)
             drag.accept(Qt.CopyAction)
     }
 

@@ -1,0 +1,177 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    Files dropped on the favourites from outside (Dolphin, the desktop) and
+    the favourites folders (#243). Each test has a real FavoritesGroupedModel
+    of its own: a folder "f1" holding a.desktop and b.desktop, then
+    c.desktop at the top level.
+
+    The scenarios:
+      - into an open folder: an installed app, a file, several, one that is
+        a favourite at the top level (it moves in), one already in the
+        folder (nothing changes), one in another folder (it moves here)
+      - at the top level: as before, not into any folder
+      - nothing: with the favourites not shown, or no file in the drag
+*/
+
+import QtQuick
+import QtTest
+
+import "../../package/contents/ui/controllers"
+
+TestCase {
+    id: testCase
+    name: "FavoritesFolderDrops"
+
+    property var calls: []
+
+    DragSource {
+        id: ownDrag
+    }
+    Flickable {
+        id: flick
+    }
+    DropArea {
+        id: drop
+    }
+    EdgeAutoScroller {
+        id: scroller
+        flickable: flick
+        dropArea: drop
+    }
+    // The favourites as KActivities holds them: prefixed ids.
+    QtObject {
+        id: favorites
+        property var stored: ({})
+        function isFavorite(id) { return !!stored[id] }
+        function addFavorite(id) { testCase.calls.push("add " + id); stored[id] = true }
+        function removeFavorite(id) { testCase.calls.push("remove " + id); delete stored[id] }
+    }
+    QtObject {
+        id: grid
+        property var dragSource: ownDrag
+        property var sharedFavoritesModel: favorites
+        property var favoritesGroupedModel: null
+        property var model: null
+        property bool favoritesActive: true
+        function findFavoriteRow(sid) { return -1 }
+    }
+
+    function make() {
+        const gm = groupedModels.make([{ id: "f1", name: "Folder", members: ["a.desktop", "b.desktop"] },
+                                       { id: "f2", name: "Other", members: ["e.desktop"] }],
+                                      ["folder:f1", "folder:f2", "app:c.desktop"],
+                                      ["a.desktop", "b.desktop", "c.desktop", "e.desktop"])
+        grid.favoritesGroupedModel = gm
+        grid.model = gm
+        favorites.stored = ({ "applications:a.desktop": true, "applications:b.desktop": true,
+                              "applications:c.desktop": true, "applications:e.desktop": true })
+        calls = []
+        const c = Qt.createComponent("../../package/contents/ui/widgets/FavoritesReorderArea.qml")
+        verify(c.status === Component.Ready, c.errorString())
+        return { area: createTemporaryObject(c, testCase, { grid: grid, edgeScroller: scroller }), gm: gm }
+    }
+
+    // A drag from another program: no DragSource of ours, only URLs.
+    function external(urls) {
+        return { hasUrls: urls.length > 0, urls: urls, x: 0, y: 0, source: null,
+                 accepted: false, accept: function() { this.accepted = true } }
+    }
+    function app(name) { return "file:///usr/share/applications/" + name }
+    function members(gm, folderId) {
+        const f = gm.favoriteFolders.find(f => f.id === folderId)
+        return f ? f.members : []
+    }
+    function topLevel(gm) {
+        gm.resetToRoot()
+        const out = []
+        for (let i = 0; i < gm.rowCount(); ++i)
+            out.push(gm.entryTypeAt(i) === 1 ? "folder:" + gm.folderIdAt(i) : gm.favoriteIdAt(i))
+        return out
+    }
+
+    function init() {
+        grid.favoritesActive = true
+    }
+
+    function test_anInstalledAppGoesIntoTheOpenFolder() {
+        const s = make()
+        s.gm.enterFolder("f1")
+        const d = external([app("x.desktop")])
+        s.area._handleGroupedDrop(d)
+        verify(d.accepted)
+        compare(calls, ["add applications:x.desktop"])
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "x.desktop"])
+        verify(topLevel(s.gm).indexOf("applications:x.desktop") < 0, "not at the top level too")
+    }
+
+    function test_aFileGoesIntoTheOpenFolder() {
+        const s = make()
+        s.gm.enterFolder("f1")
+        s.area._handleGroupedDrop(external(["file:///home/u/notes.txt"]))
+        compare(calls, ["add file:///home/u/notes.txt"])
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "file:///home/u/notes.txt"])
+    }
+
+    function test_severalGoInInTheirOrder() {
+        const s = make()
+        s.gm.enterFolder("f1")
+        s.area._handleGroupedDrop(external([app("x.desktop"), "file:///home/u/notes.txt", app("y.desktop")]))
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "x.desktop", "file:///home/u/notes.txt", "y.desktop"])
+    }
+
+    // A favourite at the top level, dropped into the folder: it moves in,
+    // and is not favourited a second time.
+    function test_aTopLevelFavouriteMovesIn() {
+        const s = make()
+        s.gm.enterFolder("f1")
+        s.area._handleGroupedDrop(external([app("c.desktop")]))
+        compare(calls, [])
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "c.desktop"])
+        compare(topLevel(s.gm), ["folder:f1", "folder:f2"])
+    }
+
+    function test_aMemberDroppedOnItsFolderStays() {
+        const s = make()
+        s.gm.enterFolder("f1")
+        s.area._handleGroupedDrop(external([app("a.desktop")]))
+        compare(calls, [])
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop"], "not moved to the end")
+    }
+
+    function test_anotherFoldersMemberMovesHere() {
+        const s = make()
+        s.gm.enterFolder("f1")
+        s.area._handleGroupedDrop(external([app("e.desktop")]))
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "e.desktop"])
+        compare(members(s.gm, "f2"), [])
+    }
+
+    // At the top level nothing changes: a new favourite, in no folder.
+    function test_atTheTopLevelItIsInNoFolder() {
+        const s = make()
+        s.area._handleGroupedDrop(external([app("x.desktop")]))
+        compare(calls, ["add applications:x.desktop"])
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop"])
+        compare(s.gm.folderOfMember("x.desktop"), "")
+    }
+
+    function test_nothingWithoutTheFavouritesShown() {
+        const s = make()
+        s.gm.enterFolder("f1")
+        grid.favoritesActive = false
+        s.area._handleGroupedDrop(external([app("x.desktop")]))
+        compare(calls, [])
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop"])
+    }
+
+    function test_nothingWithoutAFile() {
+        const s = make()
+        s.gm.enterFolder("f1")
+        const d = external([])
+        s.area._handleGroupedDrop(d)
+        verify(!d.accepted)
+        compare(calls, [])
+    }
+}

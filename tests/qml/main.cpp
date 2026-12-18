@@ -145,6 +145,36 @@ private:
     QVariantList m_rows;
 };
 
+// A fresh favourites grid model per test, each its own: the drop tests
+// change the layout, and the shared testFavoritesGrouped is the panel tests'.
+class GroupedModels : public QObject
+{
+    Q_OBJECT
+
+public:
+    using QObject::QObject;
+
+    /** A model holding @p folders ({id, name, members}), the top-level
+     *  @p tokens ("folder:<id>", "app:<sid>") and the @p favorites. */
+    Q_INVOKABLE FavoritesGroupedModel *make(const QVariantList &folders, const QStringList &tokens, const QStringList &favorites)
+    {
+        auto *model = new FavoritesGroupedModel(this);
+        FavoritesFolderLogic::Layout layout;
+        for (const QVariant &entry : folders) {
+            const QVariantMap map = entry.toMap();
+            FavoritesFolderLogic::Folder folder;
+            folder.id = map.value(QStringLiteral("id")).toString();
+            folder.name = map.value(QStringLiteral("name")).toString();
+            folder.members = map.value(QStringLiteral("members")).toStringList();
+            layout.folders.append(folder);
+        }
+        layout.tokens = tokens;
+        model->setStoredLayout(layout);
+        model->setFavorites(favorites);
+        return model;
+    }
+};
+
 // The shared QML imports dev.xarbit.appgrid.models for the C++ enums, which
 // the applets and the daemon register at startup; do the same here.
 class Setup : public QObject
@@ -181,6 +211,7 @@ public Q_SLOTS:
         grouped->setStoredLayout({{folder}, {QStringLiteral("folder:f1"), QStringLiteral("app:c.desktop"), QStringLiteral("app:d.desktop")}});
         grouped->setFavorites({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
         engine->rootContext()->setContextProperty(QStringLiteral("testFavoritesGrouped"), grouped);
+        engine->rootContext()->setContextProperty(QStringLiteral("groupedModels"), new GroupedModels(engine));
         // The real category rows over many apps in twelve categories of
         // different sizes, for the sections' scrolling: as the panel has it.
         auto *rowsSource = new StubAppModel(engine);
