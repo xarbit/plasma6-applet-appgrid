@@ -41,7 +41,8 @@ TestCase {
         property var favoritesGroupedModel: groupedStub
         property var favouriteSids: []
         function isFavorite(sid) { return favouriteSids.indexOf(sid) >= 0 }
-        function ensureFavorite(sid) { testCase.calls.push("favorite " + sid) }
+        function addFavorite(sid) { testCase.calls.push("favorite " + sid) }
+        function addFavorites(sids) { sids.forEach(s => testCase.calls.push("favorite " + s)) }
         function removeFavorite(sid) { testCase.calls.push("unfavorite " + sid) }
     }
 
@@ -84,7 +85,6 @@ TestCase {
         property var links: []
         property var written: null
         function activities() { return ["act1", "act2"] }
-        function isFavorite(id) { return true }
         function linkedActivitiesFor(id) { return links }
         function setLinkedActivities(id, ids) { written = ids }
     }
@@ -138,13 +138,14 @@ TestCase {
         calls = []
         menu.showForApp("a", "", [])
         menu.run("addToFolder", "f2")
-        compare(calls.join("; "), "favorite a; addToFolder f2 a")
+        // The folder favourites it (FavoritesStore): no add of its own.
+        compare(calls.join("; "), "addToFolder f2 a")
         menu.close()
         tryVerify(() => !menu.reopenGuarded, 2000)
         calls = []
         menu.showForApp("a", "", ["a", "b"])
         menu.run("newFolder", null)
-        compare(calls.join("; "), "favorite a; favorite b; newFolder a,b New Folder")
+        compare(calls.join("; "), "newFolder a,b New Folder")
         menu.close()
     }
 

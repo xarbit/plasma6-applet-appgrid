@@ -2,10 +2,10 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Favourite add/remove/toggle for the views, over the controller's
-    KActivities favourites model. The controller keeps the filter model and
-    the folder layout in step with that model; this file only routes the
-    user's actions.
+    Favourite add/remove/toggle for the views, over the favourites model
+    (FavoritesGroupedModel), the one way QML changes the favourites: it
+    passes every change to the controller's FavoritesStore (#243). This
+    file only routes the user's actions.
 */
 
 import QtQuick
@@ -18,12 +18,12 @@ Item {
 
     // --- Inputs ---
 
-    // AppGridFavoritesModel from the controller; null disables favourites
-    // (e.g. tests without the C++ plugin).
+    // AppGridFavoritesModel from the controller, read only: the per-activity
+    // links and the favourites' rows. Never written to from QML.
     property var sharedFavoritesModel: null
 
-    // The C++ grouped model (issue #18), for pulling an unfavourited app out
-    // of its folder; left null disables folders (e.g. tests).
+    // The favourites (FavoritesGroupedModel, a view of the store): every
+    // change goes through it. Null disables favourites (tests).
     property var favoritesGroupedModel: null
 
     // No layout; pure controller - an Item only to sit in the panel's tree.
@@ -36,23 +36,27 @@ Item {
     // dance. All take a bare storageId; prefixing is internal.
 
     function isFavorite(sid) {
-        return !!sharedFavoritesModel && !!sid
-            && sharedFavoritesModel.isFavorite(FavoriteId.toPrefixed(sid))
+        return !!favoritesGroupedModel && !!sid
+            && favoritesGroupedModel.isFavorite(FavoriteId.toPrefixed(sid))
+    }
+
+    // Favourite @p sids not yet favourites, after the arrangement, in order.
+    function addFavorites(sids) {
+        const ids = sids.filter(s => !!s).map(s => FavoriteId.toPrefixed(s))
+        if (favoritesGroupedModel && ids.length > 0)
+            favoritesGroupedModel.addFavorites(ids)
     }
 
     function addFavorite(sid) {
-        if (sharedFavoritesModel && sid)
-            sharedFavoritesModel.addFavorite(FavoriteId.toPrefixed(sid))
+        addFavorites([sid])
     }
 
     // Unfavourite @p sid here, and forget its place in the arrangement: a
     // favourite added again later starts after the others, like a new one. (An
     // app unfavourited elsewhere - Kickoff - only hides, and keeps its place.)
     function removeFavorite(sid) {
-        if (!sharedFavoritesModel || !sid) return
-        // The model's favoriteRemoved takes it out of the folder layout
-        // (the controller wires it), for every caller alike.
-        sharedFavoritesModel.removeFavorite(FavoriteId.toPrefixed(sid))
+        if (favoritesGroupedModel && sid)
+            favoritesGroupedModel.removeFavorite(FavoriteId.toPrefixed(sid))
     }
 
     // Folder removal without unfavouriting: the "Remove from Folder" action
@@ -80,17 +84,10 @@ Item {
     function toggleAll(sids) {
         const entries = sids.filter(s => !!s).map(s => ({ sid: s, isFavorite: isFavorite(s) }))
         const plan = FavoriteToggle.plan(entries)
-        for (const s of plan.add)
-            addFavorite(s)
+        addFavorites(plan.add)
         for (const s of plan.remove)
             removeFavorite(s)
         return plan.add.concat(plan.remove)
     }
 
-    // Favourite @p sid only if it isn't already — adding any app to a folder
-    // auto-favourites it in one step (#18).
-    function ensureFavorite(sid) {
-        if (!isFavorite(sid))
-            addFavorite(sid)
-    }
 }

@@ -48,13 +48,13 @@ TestCase {
         flickable: flick
         dropArea: drop
     }
-    // The favourites as KActivities holds them: prefixed ids.
+    // The KActivities model: read only. The favourites change through the
+    // favourites model's store alone (#243), whose links groupedModels.log
+    // records; a write here is a bug.
     QtObject {
         id: favorites
-        property var stored: ({})
-        function isFavorite(id) { return !!stored[id] }
-        function addFavorite(id) { testCase.calls.push("add " + id); stored[id] = true }
-        function removeFavorite(id) { testCase.calls.push("remove " + id); delete stored[id] }
+        function addFavorite(id) { testCase.calls.push("WRONG add " + id) }
+        function removeFavorite(id) { testCase.calls.push("WRONG remove " + id) }
     }
     QtObject {
         id: grid
@@ -63,7 +63,6 @@ TestCase {
         property var favoritesGroupedModel: null
         property var model: null
         property bool favoritesActive: true
-        function findFavoriteRow(sid) { return -1 }
     }
 
     function make() {
@@ -73,9 +72,6 @@ TestCase {
                                       ["a.desktop", "b.desktop", "c.desktop", "d.desktop", "e.desktop"])
         grid.favoritesGroupedModel = gm
         grid.model = gm
-        favorites.stored = ({ "applications:a.desktop": true, "applications:b.desktop": true,
-                              "applications:c.desktop": true, "applications:d.desktop": true,
-                              "applications:e.desktop": true })
         ownDrag.sourceStorageId = ""
         ownDrag.sourceStorageIds = []
         ownDrag.foldTargetFolderId = ""
@@ -107,6 +103,9 @@ TestCase {
     function init() {
         grid.favoritesActive = true
     }
+    function cleanup() {
+        compare(calls, [], "nothing written to KActivities directly")
+    }
 
     function test_anInstalledAppGoesIntoTheOpenFolder() {
         const s = make()
@@ -114,7 +113,7 @@ TestCase {
         const d = external([app("x.desktop")])
         s.area._handleGroupedDrop(d)
         verify(d.accepted)
-        compare(calls, ["add applications:x.desktop"])
+        compare(groupedModels.log, ["add applications:x.desktop"])
         compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "x.desktop"])
         verify(topLevel(s.gm).indexOf("applications:x.desktop") < 0, "not at the top level too")
     }
@@ -123,7 +122,7 @@ TestCase {
         const s = make()
         s.gm.enterFolder("f1")
         s.area._handleGroupedDrop(external(["file:///home/u/notes.txt"]))
-        compare(calls, ["add file:///home/u/notes.txt"])
+        compare(groupedModels.log, ["add /home/u/notes.txt"])
         compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "/home/u/notes.txt"], "as KActivities spells it")
     }
 
@@ -140,7 +139,7 @@ TestCase {
         const s = make()
         s.gm.enterFolder("f1")
         s.area._handleGroupedDrop(external([app("c.desktop")]))
-        compare(calls, [])
+        compare(groupedModels.log, [])
         compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "c.desktop"])
         compare(topLevel(s.gm), ["folder:f1", "folder:f2", "applications:d.desktop"])
     }
@@ -149,7 +148,7 @@ TestCase {
         const s = make()
         s.gm.enterFolder("f1")
         s.area._handleGroupedDrop(external([app("a.desktop")]))
-        compare(calls, [])
+        compare(groupedModels.log, [])
         compare(members(s.gm, "f1"), ["a.desktop", "b.desktop"], "not moved to the end")
     }
 
@@ -165,7 +164,7 @@ TestCase {
     function test_atTheTopLevelItIsInNoFolder() {
         const s = make()
         s.area._handleGroupedDrop(external([app("x.desktop")]))
-        compare(calls, ["add applications:x.desktop"])
+        compare(groupedModels.log, ["add applications:x.desktop"])
         compare(members(s.gm, "f1"), ["a.desktop", "b.desktop"])
         compare(s.gm.folderOfMember("x.desktop"), "")
     }
@@ -175,7 +174,7 @@ TestCase {
         s.gm.enterFolder("f1")
         grid.favoritesActive = false
         s.area._handleGroupedDrop(external([app("x.desktop")]))
-        compare(calls, [])
+        compare(groupedModels.log, [])
         compare(members(s.gm, "f1"), ["a.desktop", "b.desktop"])
     }
 
@@ -185,7 +184,7 @@ TestCase {
         const d = external([])
         s.area._handleGroupedDrop(d)
         verify(!d.accepted)
-        compare(calls, [])
+        compare(groupedModels.log, [])
     }
 
     function test_noFolderTargetInsideAnOpenFolder() {
@@ -199,8 +198,8 @@ TestCase {
     // the app and what was dropped, each favourited once.
     function test_onAnAppANewFolder() {
         const s = make()
-        s.area._addExternalUrls(external([app("x.desktop"), "file:///home/u/notes.txt"]), -1, "", "c.desktop")
-        compare(calls, ["add applications:x.desktop", "add file:///home/u/notes.txt"])
+        s.area._addExternalUrls(external([app("x.desktop"), "file:///home/u/notes.txt"]), "", "c.desktop")
+        compare(groupedModels.log, ["add applications:x.desktop", "add /home/u/notes.txt"])
         const folderId = s.gm.folderOfMember("c.desktop")
         verify(folderId !== "")
         compare(members(s.gm, folderId), ["c.desktop", "x.desktop", "/home/u/notes.txt"])
@@ -210,7 +209,7 @@ TestCase {
     function test_anAppOnItsOwnIconMakesNoFolder() {
         const s = make()
         const before = s.gm.favoriteFolders.length
-        s.area._addExternalUrls(external([app("c.desktop")]), -1, "", "c.desktop")
+        s.area._addExternalUrls(external([app("c.desktop")]), "", "c.desktop")
         compare(s.gm.favoriteFolders.length, before)
         compare(s.gm.folderOfMember("c.desktop"), "")
     }
@@ -218,7 +217,7 @@ TestCase {
     // Another folder's member held on an app: it moves into the new folder.
     function test_onAnAppAnotherFoldersMemberMoves() {
         const s = make()
-        s.area._addExternalUrls(external([app("e.desktop")]), -1, "", "c.desktop")
+        s.area._addExternalUrls(external([app("e.desktop")]), "", "c.desktop")
         const folderId = s.gm.folderOfMember("c.desktop")
         compare(members(s.gm, folderId), ["c.desktop", "e.desktop"])
         compare(members(s.gm, "f2"), [])
@@ -237,7 +236,7 @@ TestCase {
         const s = make()
         ownFold(s.area, ["c.desktop"], "f1", "")
         compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "c.desktop"])
-        compare(calls, [], "already a favourite")
+        compare(groupedModels.log, [], "already a favourite")
     }
 
     function test_aFavouriteOnAnAppMakesAFolder() {

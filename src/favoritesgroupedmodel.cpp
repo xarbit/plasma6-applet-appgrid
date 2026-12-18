@@ -203,6 +203,25 @@ void FavoritesGroupedModel::forgetApp(const QString &sid)
     m_store->forget(keyOf(sid));
 }
 
+bool FavoritesGroupedModel::isFavorite(const QString &id) const
+{
+    return m_store->isFavorite(keyOf(id));
+}
+
+void FavoritesGroupedModel::addFavorites(const QStringList &ids)
+{
+    QList<FavoriteKey> keys;
+    for (const QString &id : ids) {
+        keys.append(keyOf(id));
+    }
+    m_store->add(keys, {});
+}
+
+void FavoritesGroupedModel::removeFavorite(const QString &id)
+{
+    m_store->remove(keyOf(id));
+}
+
 void FavoritesGroupedModel::renameFolder(const QString &folderId, const QString &name)
 {
     m_store->rename(folderId, name);

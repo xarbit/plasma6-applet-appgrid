@@ -322,18 +322,29 @@ private Q_SLOTS:
         QCOMPARE(storedLinks(), QStringList{QStringLiteral("applications:fav-a.desktop")});
     }
 
-    void addAtIndexPlacesTheRow()
+    // A new favourite goes last; setOrder - AppGrid's arrangement mirrored
+    // into its own KActivities order, as Kickoff and Kicker keep theirs
+    // (#243) - puts them in order, and a restart (a new model on the same
+    // client) still has it.
+    void setOrderIsKActivitiesOrder()
     {
         auto model = makeModel();
         QTRY_VERIFY(model->enabled());
         model->addFavorite(QStringLiteral("fav-a.desktop"));
         QTRY_COMPARE(model->count(), 1);
         model->addFavorite(QStringLiteral("fav-b.desktop"));
-        // Without an index a favourite goes last (the store alone puts a new
-        // link first).
         QTRY_COMPARE(ids(*model), (QStringList{QStringLiteral("fav-a.desktop"), QStringLiteral("fav-b.desktop")}));
-        model->addFavorite(QStringLiteral("fav-c.desktop"), 0);
-        QTRY_COMPARE(ids(*model), (QStringList{QStringLiteral("fav-c.desktop"), QStringLiteral("fav-a.desktop"), QStringLiteral("fav-b.desktop")}));
+        model->addFavorite(QStringLiteral("fav-c.desktop"));
+        QTRY_COMPARE(model->count(), 3);
+        const QStringList wanted{QStringLiteral("fav-c.desktop"), QStringLiteral("fav-a.desktop"), QStringLiteral("fav-b.desktop")};
+        model->setOrder(
+            {QStringLiteral("applications:fav-c.desktop"), QStringLiteral("applications:fav-a.desktop"), QStringLiteral("applications:fav-b.desktop")});
+        QTRY_COMPARE(ids(*model), wanted);
+        model.reset();
+        auto again = std::make_unique<AppGridFavoritesModel>();
+        again->initForClient(QStringLiteral("appgrid-test-%1").arg(m_client));
+        QTRY_VERIFY(again->enabled());
+        QTRY_COMPARE(ids(*again), wanted);
     }
 
     void removeTakesEveryStoredSpelling()

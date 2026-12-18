@@ -57,6 +57,7 @@ class TestFavoritesGroupedModel : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void theFavouritesApiIsTheStores();
     void favouritesShowInLayoutOrderNewOnesAfter();
     void sortedAlphabeticallyKeepsEveryFavourite();
     void sortedAlphabeticallyAsTheAppGridSorts();
@@ -663,6 +664,27 @@ void TestFavoritesGroupedModel::aFolderStaysUntilTheUserDissolvesIt()
     QCOMPARE(m.folderMembers(sid("f2")), QStringList());
     m.ungroupFolder(sid("f1"));
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("[f2]"), sid("[f3]")}));
+}
+
+// QML's one way to change the favourites (#243): in any spelling, passed
+// to the store - an add waits for KActivities after the arrangement and
+// moves no favourite; a removal forgets the place.
+void TestFavoritesGroupedModel::theFavouritesApiIsTheStores()
+{
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{}, {app("a"), app("b")}});
+    m.setFavorites({sid("a"), sid("b")});
+    QVERIFY(m.isFavorite(sid("a")));
+    QVERIFY(m.isFavorite(sid("applications:a")));
+    m.addFavorites({sid("n"), sid("applications:a")});
+    QCOMPARE(rows(m), (QStringList{sid("a"), sid("b"), sid("n")}));
+    QVERIFY(!m.isFavorite(sid("n"))); // not before KActivities lists it
+    m.setFavorites({sid("a"), sid("b"), sid("n")});
+    QVERIFY(m.isFavorite(sid("n")));
+    m.removeFavorite(sid("applications:a"));
+    QVERIFY(!m.isFavorite(sid("a")));
+    QCOMPARE(rows(m), (QStringList{sid("b"), sid("n")}));
+    QCOMPARE(m.layout().tokens, (QStringList{app("b"), app("n")}));
 }
 
 QTEST_GUILESS_MAIN(TestFavoritesGroupedModel)

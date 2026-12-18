@@ -139,6 +139,14 @@ void AppGridController::wireLaunchState()
     });
     connect(&m_favoritesStore, &FavoritesStore::arrangementEdited, &m_launchState, [this]() {
         m_launchState.setFavoriteArrangement(m_favoritesStore.arrangement());
+        // AppGrid's own KActivities order, as every KActivities client keeps
+        // one (Kickoff, Kicker: a new one may start from it): the
+        // arrangement, flat, one way (#243).
+        QStringList order;
+        for (const FavoriteKey &key : m_favoritesStore.order()) {
+            order.append(key.stored());
+        }
+        m_favorites.setOrder(order);
     });
 
     // The favourites list is held in three places: the KActivities model (the

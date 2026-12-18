@@ -306,22 +306,7 @@ QStringList AppGridFavoritesModel::storedVariants(const QString &id) const
     return FavoriteId::variantsOf(stored, id, menuIdOf);
 }
 
-int AppGridFavoritesModel::rowOfFavoriteId(const QString &storageId) const
-{
-    // Match the stored favourite id against the dragged app's id in either
-    // spelling (bare or "applications:"-prefixed), mirroring the QML helper this
-    // replaced so drag-reorder keeps resolving the same row.
-    const QString prefixed = AppUrl::toFavoriteId(storageId);
-    for (int row = 0, rows = rowCount(); row < rows; ++row) {
-        const QString value = data(index(row, 0), FavoriteIdRole).toString();
-        if (value == storageId || value == prefixed) {
-            return row;
-        }
-    }
-    return -1;
-}
-
-void AppGridFavoritesModel::addFavorite(const QString &id, int index)
+void AppGridFavoritesModel::addFavorite(const QString &id)
 {
     if (!m_results) {
         return;
@@ -352,10 +337,7 @@ void AppGridFavoritesModel::addFavorite(const QString &id, int index)
     // swap) and act only on the batch that actually carries this resource, then
     // disconnect - so racing adds don't each fire on the first insert.
     auto *model = m_results;
-    // @p index is a row of this (filtered) model; setResultPosition orders the
-    // underlying store, so place by the source position of that row - hidden
-    // favourites would otherwise skew it.
-    const int position = index >= 0 && index < rowCount() ? mapToSource(this->index(index, 0)).row() : model->rowCount();
+    const int position = model->rowCount();
     const auto connection = std::make_shared<QMetaObject::Connection>();
     *connection = connect(model, &QAbstractItemModel::rowsInserted, this, [model, resource, position, connection](const QModelIndex &, int first, int last) {
         for (int row = first; row <= last; ++row) {
@@ -476,6 +458,31 @@ void AppGridFavoritesModel::removeFavorite(const QString &id)
     const QStringList removed = unlinkAllVariants(id);
     if (!removed.isEmpty()) {
         Q_EMIT favoriteRemoved(removed);
+    }
+}
+
+void AppGridFavoritesModel::setOrder(const QStringList &storedIds)
+{
+    if (!m_results) {
+        return;
+    }
+    int position = 0;
+    for (const QString &id : storedIds) {
+        const QString resource = storeId(id);
+        int row = -1;
+        for (int r = 0; r < m_results->rowCount(); ++r) {
+            if (m_results->index(r, 0).data(KAStats::ResultModel::ResourceRole).toString() == resource) {
+                row = r;
+                break;
+            }
+        }
+        if (row < 0) {
+            continue; // not listed (yet): nothing to place
+        }
+        if (row != position) {
+            m_results->setResultPosition(resource, position);
+        }
+        ++position;
     }
 }
 

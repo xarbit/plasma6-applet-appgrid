@@ -378,6 +378,26 @@ private Q_SLOTS:
 
     // Every change of what shows is announced; an incoming one is never an
     // edit to store.
+    // The order mirrored into KActivities (#243): the arrangement flat - a
+    // folder's members where the folder is - favourites only.
+    void theOrderIsTheArrangementFlat()
+    {
+        auto store = make();
+        store->setStoredArrangement({{folder("f1", {s("a"), s("x")})}, {appToken(s("b")), folderToken(s("f1"))}});
+        const auto order = [&store] {
+            QStringList out;
+            for (const FavoriteKey &key : store->order()) {
+                out.append(key.toString());
+            }
+            return out;
+        };
+        QCOMPARE(order(), (QStringList{s("b"), s("a")}));
+        store->add({store->keyOf(s("n"))}, {});
+        QCOMPARE(order(), (QStringList{s("b"), s("a")})); // waiting: not yet
+        store->remove(store->keyOf(s("a")));
+        QCOMPARE(order(), QStringList{s("b")});
+    }
+
     void incomingChangesAreNotEdits()
     {
         auto store = make();

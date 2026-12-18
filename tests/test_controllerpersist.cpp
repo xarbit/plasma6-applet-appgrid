@@ -312,6 +312,33 @@ private Q_SLOTS:
         controller.favoritesModel()->removeFavorite(path);
         QFile::remove(path);
     }
+
+    // AppGrid keeps its own KActivities order, as Kickoff and Kicker keep
+    // theirs (#243): a reorder here is that order too.
+    void aReorderIsAppGridsKActivitiesOrder()
+    {
+        AppGridController controller;
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        AppGridFavoritesModel *favorites = controller.favoritesModel();
+        QTRY_VERIFY(favorites->enabled());
+        const QStringList before = favorites->favoriteIds();
+        for (const QString &id : before) {
+            grouped->removeFavorite(id);
+        }
+        QTRY_VERIFY(favorites->favoriteIds().isEmpty());
+        grouped->addFavorites({QStringLiteral("applications:org.kde.dolphin.desktop"), QStringLiteral("applications:org.kde.konsole.desktop")});
+        QTRY_COMPARE(favorites->favoriteIds().size(), 2);
+        const QStringList listed = favorites->favoriteIds();
+        // Folders of earlier tests stay (until dissolved): find the apps.
+        QTRY_VERIFY(grouped->indexOfApp(listed.at(0)) >= 0 && grouped->indexOfApp(listed.at(1)) >= 0);
+        QVERIFY(grouped->moveEntry(grouped->indexOfApp(listed.at(1)), grouped->indexOfApp(listed.at(0))));
+        const QStringList reversed{listed.at(1), listed.at(0)};
+        QTRY_COMPARE(favorites->favoriteIds(), reversed);
+        for (const QString &id : reversed) {
+            grouped->removeFavorite(id);
+        }
+        QTRY_VERIFY(favorites->favoriteIds().isEmpty());
+    }
 };
 
 QTEST_MAIN(TestControllerPersist)

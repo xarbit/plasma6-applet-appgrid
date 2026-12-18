@@ -115,6 +115,30 @@ bool FavoritesStore::isShown(const FavoriteKey &key) const
     return !m_known || m_memberSet.contains(key) || isPending(key);
 }
 
+QList<FavoriteKey> FavoritesStore::order() const
+{
+    QList<FavoriteKey> out;
+    const auto take = [this, &out](const QString &id) {
+        const FavoriteKey key = keyOf(id);
+        if (isFavorite(key)) {
+            out.append(key);
+        }
+    };
+    for (const QString &token : m_arrangement.tokens) {
+        if (isAppToken(token)) {
+            take(tokenPayload(token));
+        } else if (isFolderToken(token)) {
+            const int idx = folderIndex(m_arrangement, tokenPayload(token));
+            if (idx >= 0) {
+                for (const QString &member : m_arrangement.folders.at(idx).members) {
+                    take(member);
+                }
+            }
+        }
+    }
+    return out;
+}
+
 FavoritesStore::Layout FavoritesStore::shown() const
 {
     Layout out = base();

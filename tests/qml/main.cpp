@@ -147,18 +147,35 @@ private:
 
 // A fresh favourites grid model per test, each its own: the drop tests
 // change the layout, and the shared testFavoritesGrouped is the panel tests'.
-class GroupedModels : public QObject
+class GroupedModels : public QObject, public FavoritesBackend
 {
     Q_OBJECT
+    // What the stores asked KActivities since the last make(): "add <id>",
+    // "remove <id>", in the stored spelling.
+    Q_PROPERTY(QStringList log MEMBER m_log)
 
 public:
     using QObject::QObject;
 
-    /** A model holding @p folders ({id, name, members}), the top-level
-     *  @p tokens ("folder:<id>", "app:<sid>") and the @p favorites. */
+    void link(const FavoriteKey &key) override
+    {
+        m_log.append(QStringLiteral("add ") + key.stored());
+    }
+    void unlink(const FavoriteKey &key) override
+    {
+        m_log.append(QStringLiteral("remove ") + key.stored());
+    }
+
+    /** A model of a store of its own holding @p folders ({id, name,
+     *  members}), the top-level @p tokens ("folder:<id>", "app:<sid>") and
+     *  the @p favorites; its writes go to log. */
     Q_INVOKABLE FavoritesGroupedModel *make(const QVariantList &folders, const QStringList &tokens, const QStringList &favorites)
     {
+        m_log.clear();
+        // Parented to the factory: the store outlives its model.
+        auto *store = new FavoritesStore(this, this);
         auto *model = new FavoritesGroupedModel(this);
+        model->setStore(store);
         FavoritesFolderLogic::Layout layout;
         for (const QVariant &entry : folders) {
             const QVariantMap map = entry.toMap();
@@ -173,6 +190,9 @@ public:
         model->setFavorites(favorites);
         return model;
     }
+
+private:
+    QStringList m_log;
 };
 
 // The shared QML imports dev.xarbit.appgrid.models for the C++ enums, which

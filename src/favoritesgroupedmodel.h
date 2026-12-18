@@ -133,6 +133,14 @@ public:
     Q_INVOKABLE void removeFromFolder(const QString &folderId, const QString &sid);
     /** Forget @p sid's place: the user unfavourited it here. */
     Q_INVOKABLE void forgetApp(const QString &sid);
+
+    // --- Favourites, for QML: the one way to change them (#243) ---
+    /** Whether @p id is a favourite (FavoritesStore::isFavorite). */
+    [[nodiscard]] Q_INVOKABLE bool isFavorite(const QString &id) const;
+    /** Favourite @p ids not yet favourites, after the arrangement. */
+    Q_INVOKABLE void addFavorites(const QStringList &ids);
+    /** Unfavourite @p id here: unlinked, its place forgotten. */
+    Q_INVOKABLE void removeFavorite(const QString &id);
     Q_INVOKABLE void renameFolder(const QString &folderId, const QString &name);
     // Show a folder in every activity (global) or only the current one.
     Q_INVOKABLE void setFolderGlobal(const QString &folderId, bool global);

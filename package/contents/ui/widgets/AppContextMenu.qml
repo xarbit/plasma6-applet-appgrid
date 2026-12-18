@@ -152,11 +152,11 @@ Item {
 
     function showForRunner(runnerSourceIndex, actions, favoriteId) {
         const favId = favoriteId || ""
-        const canFavorite = favId.length > 0 && !!sharedFavoritesModel
+        const canFavorite = favId.length > 0 && !!favoritesManager && !!favoritesGroupedModel
         context = _contextOf("runner", { sourceIndex: runnerSourceIndex, favoriteId: favId })
         menu.popup(MenuEntries.runnerMenu({
             canFavorite: canFavorite,
-            isFavorite: canFavorite && sharedFavoritesModel.isFavorite(favId),
+            isFavorite: canFavorite && favoritesManager.isFavorite(FavoriteId.stripPrefix(favId)),
             actions: actions || []
         }, _t), "runner:" + runnerSourceIndex)
     }
@@ -221,14 +221,14 @@ Item {
             const prefixed = FavoriteId.toPrefixed(c.storageId)
             const live = sharedFavoritesModel
             const linked = live ? live.linkedActivitiesFor(prefixed) : c.linkedActivities
-            const isFavorite = live ? live.isFavorite(prefixed) : c.isFavorite
+            const isFavorite = favoritesManager ? favoritesManager.isFavorite(c.storageId) : c.isFavorite
             _setActivities(MenuEntries.toggledActivities(linked, isFavorite, arg))
             break
         }
         case "addToFolder":
         case "newFolder": {
+            // Not a favourite yet: the folder favourites it (FavoritesStore).
             const members = c.kind === "selection" ? c.sids : [sid]
-            members.forEach(member => favoritesManager.ensureFavorite(member))
             if (id === "addToFolder")
                 members.forEach(member => folders.addToFolder(arg, member))
             else
@@ -240,7 +240,7 @@ Item {
             break
         }
         // A multi-selection.
-        case "addFavorites": c.sids.forEach(s => favoritesManager.ensureFavorite(s)); break
+        case "addFavorites": favoritesManager.addFavorites(c.sids); break
         case "removeFavorites": c.sids.forEach(s => favoritesManager.removeFavorite(s)); break
         case "launch": bulkLaunchRequested(c.sids); break
         case "copyPaths": _copyText(_desktopFiles(c).join("\n")); break
@@ -266,7 +266,7 @@ Item {
             return
         const sid = FavoriteId.stripPrefix(id)
         if (add)
-            favoritesManager.ensureFavorite(sid)
+            favoritesManager.addFavorite(sid)
         else if (favoritesManager.isFavorite(sid))
             favoritesManager.removeFavorite(sid)
     }

@@ -107,6 +107,10 @@ public:
     /** The arrangement as it shows: the stored one, the favourites it does
      *  not place yet after it, and the adds on their way where they go. */
     [[nodiscard]] Layout shown() const;
+    /** The favourites in the stored arrangement's order, flat: the top
+     *  level's, a folder's members where the folder is - the order to
+     *  mirror into KActivities. */
+    [[nodiscard]] QList<FavoriteKey> order() const;
     /** The folder @p key shows in; empty for none. */
     [[nodiscard]] QString folderOf(const FavoriteKey &key) const;
     /** The favourites, in KActivities' order. */

@@ -117,7 +117,6 @@ TestCase {
         property bool enabled: true
         property int count: 4
         function isFavorite(id) { return true }
-        function rowOfFavoriteId(id) { return -1 }
         function addFavorite(id) {}
         function removeFavorite(id) {}
         property int rechecks: 0
