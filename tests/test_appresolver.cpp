@@ -104,6 +104,35 @@ private Q_SLOTS:
         QTRY_VERIFY(!AppResolver::resolve(path).isValid());
     }
 
+    // A file deleted (or moved to the trash) after it was learnt: nothing
+    // reads it again on its own - the favourites' filter and the grids'
+    // cached fields do not - so it stayed shown (#243). revalidate() asks
+    // KIO again for every file known; the answer drops it, and a file back
+    // from the trash returns.
+    void aFileDeletedLaterDropsOnRevalidate()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("later-gone.txt"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        QSignalSpy changed(DocumentInfo::instance(), &DocumentInfo::changed);
+        QVERIFY(AppResolver::resolve(path).isValid());
+        QTRY_VERIFY(changed.count() >= 1);
+        QVERIFY(AppResolver::resolve(path).isValid());
+        QVERIFY(QFile::remove(path));
+        changed.clear();
+        DocumentInfo::instance()->revalidate();
+        QTRY_VERIFY(changed.count() >= 1);
+        QVERIFY(!AppResolver::resolve(path).isValid());
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        changed.clear();
+        DocumentInfo::instance()->revalidate();
+        QTRY_VERIFY(changed.count() >= 1);
+        QVERIFY(AppResolver::resolve(path).isValid());
+    }
+
     // What KIO learns replaces the guess by name: a folder has no extension.
     void aFolderGetsItsIconFromKio()
     {

@@ -242,6 +242,42 @@ private Q_SLOTS:
         }
         QFile::remove(path);
     }
+
+    // #243: a file favourite trashed in Dolphin left the favourites only
+    // when something read it again - which nothing did. Rechecked (the
+    // launcher does it on every open), it leaves; its folder keeps its
+    // place, and the file restored brings it back there.
+    void aTrashedFileLeavesOnRecheckAndComesBack()
+    {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/appgrid-test-trashed.txt");
+        const auto write = [&path] {
+            QFile file(path);
+            return file.open(QIODevice::WriteOnly) && file.write("x") == 1;
+        };
+        QVERIFY(write());
+        AppGridController controller;
+        AppGridFavoritesModel *favorites = controller.favoritesModel();
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        QTRY_VERIFY(favorites->enabled());
+        favorites->addFavorite(path);
+        grouped->addToFolder(QStringLiteral("f1"), path);
+        QTRY_VERIFY(favorites->isFavorite(path));
+        QVERIFY(QFile::remove(path));
+        favorites->recheckFiles();
+        QTRY_VERIFY2(!favorites->isFavorite(path), "gone with its file");
+        QCOMPARE(grouped->folderOfMember(path), QString());
+        bool kept = false;
+        for (const auto &f : grouped->layout().folders) {
+            kept = kept || (f.id == QLatin1String("f1") && f.members.contains(path));
+        }
+        QVERIFY2(kept, "its place in the folder kept");
+        QVERIFY(write());
+        favorites->recheckFiles();
+        QTRY_VERIFY2(favorites->isFavorite(path), "back with its file");
+        QCOMPARE(grouped->folderOfMember(path), QStringLiteral("f1"));
+        favorites->removeFavorite(path);
+        QFile::remove(path);
+    }
 };
 
 QTEST_MAIN(TestControllerPersist)

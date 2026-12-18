@@ -233,6 +233,11 @@ QString AppGridFavoritesModel::resourceAt(const QModelIndex &index) const
     return QSortFilterProxyModel::data(index, KAStats::ResultModel::ResourceRole).toString();
 }
 
+void AppGridFavoritesModel::recheckFiles()
+{
+    DocumentInfo::instance()->revalidate();
+}
+
 QString AppGridFavoritesModel::menuIdOf(const QString &storageId)
 {
     const KService::Ptr service = AppResolver::serviceOf(storageId);

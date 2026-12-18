@@ -108,6 +108,12 @@ public:
      *  makes its ids the same way (FavoritesGroupedModel::setMenuIdResolver). */
     [[nodiscard]] static QString menuIdOf(const QString &storageId);
 
+    /** Check the document favourites' files again, in the background: one
+     *  deleted or trashed leaves the favourites (its link kept, so it comes
+     *  back with the file), one restored returns. The launcher calls it on
+     *  every open (#243). */
+    Q_INVOKABLE void recheckFiles();
+
 Q_SIGNALS:
     /**
      * removeFavorite() unlinked @p storageIds: the bare ids, every spelling

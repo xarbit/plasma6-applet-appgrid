@@ -40,6 +40,13 @@ public:
      *  when it is not known, or not lately. */
     [[nodiscard]] std::optional<Info> known(const QUrl &url);
 
+    /** Ask KIO again about every file known, in the background: one deleted
+     *  or moved to the trash since is learnt gone, one back is learnt there
+     *  (changed() for each that is different). known() asks only when it is
+     *  called, and what shows a document - the favourites' filter, the
+     *  grids' cached fields - does not call it again on its own (#243). */
+    void revalidate();
+
 Q_SIGNALS:
     /** What is known of @p url changed. */
     void changed(const QUrl &url);

@@ -43,6 +43,14 @@ std::optional<DocumentInfo::Info> DocumentInfo::known(const QUrl &url)
     return it->info;
 }
 
+void DocumentInfo::revalidate()
+{
+    const QList<QUrl> urls = m_known.keys();
+    for (const QUrl &url : urls) {
+        request(url);
+    }
+}
+
 void DocumentInfo::request(const QUrl &url)
 {
     if (m_pending.contains(url)) {

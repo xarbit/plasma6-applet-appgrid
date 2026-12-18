@@ -648,8 +648,7 @@ void TestFavoritesGroupedModel::aDeletedFileIsHiddenAndKeepsItsPlace()
 void TestFavoritesGroupedModel::aFolderStaysUntilTheUserDissolvesIt()
 {
     FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a")}), folder("f2", {sid("b")}), folder("f3", {sid("c")})},
-                       {fold("f1"), fold("f2"), fold("f3")}});
+    m.setStoredLayout({{folder("f1", {sid("a")}), folder("f2", {sid("b")}), folder("f3", {sid("c")})}, {fold("f1"), fold("f2"), fold("f3")}});
     m.setFavorites({sid("a"), sid("b"), sid("c")});
     m.removeFromFolder(sid("f1"), sid("a"));
     m.forgetApp(sid("b"));

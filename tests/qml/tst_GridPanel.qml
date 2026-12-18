@@ -120,6 +120,8 @@ TestCase {
         function rowOfFavoriteId(id) { return -1 }
         function addFavorite(id) {}
         function removeFavorite(id) {}
+        property int rechecks: 0
+        function recheckFiles() { ++rechecks }
     }
     property bool withFavorites: false
     // The real category rows (main.cpp): twelve categories C0..C11.
@@ -944,6 +946,16 @@ TestCase {
                     accepted: false, accept: function() { this.accepted = true } }
         verify(!area._externalHover(d))
         verify(!d.accepted)
+        dropFavorites(s)
+    }
+
+    // Every open asks KIO again about the file favourites: one trashed while
+    // the launcher was closed leaves, one restored returns (#243).
+    function test_everyOpenRechecksTheFileFavourites() {
+        const s = makeFavorites()
+        const before = favoritesStub.rechecks
+        s.panel.resetState()
+        compare(favoritesStub.rechecks, before + 1)
         dropFavorites(s)
     }
 
