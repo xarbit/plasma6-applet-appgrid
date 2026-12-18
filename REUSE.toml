@@ -43,6 +43,7 @@ path = [
     "CMakePresets.json",
     ".gitignore",
     ".clang-tidy",
+    ".clangd",
     ".qmllint.ini",
     "tests/qml/.qmllint.ini",
     ".github/workflows/*.yml",

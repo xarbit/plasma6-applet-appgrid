@@ -1,0 +1,6 @@
+# clangd (Zed, Kate, VS Code, Qt Creator): the compile database the "ci"
+# preset writes (cmake --preset ci, CMAKE_EXPORT_COMPILE_COMMANDS). clangd
+# looks only beside the sources and in build/; without it every file was
+# parsed without its include paths, and every Qt type was an error.
+CompileFlags:
+  CompilationDatabase: build-ci
