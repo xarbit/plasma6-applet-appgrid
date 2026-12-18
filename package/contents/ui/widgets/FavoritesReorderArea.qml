@@ -17,7 +17,8 @@
         (see drag-hover handling in CategoryBar).
       * External (file drag from Dolphin / elsewhere): a .desktop becomes an
         app favourite; any other file (an image, a document) becomes a
-        file favourite, opened with its default app.
+        file favourite, opened with its default app. Inside an open folder
+        they go into that folder (#243).
 */
 
 import QtQuick
@@ -31,9 +32,9 @@ import "../js/constants.js" as Const
 DropArea {
     id: reorderArea
 
-    // The owning GridView. We read its dragSource, sharedFavoritesModel,
-    // favoritesActive flag, findFavoriteRow() helper, plus the standard
-    // GridView geometry/animation properties.
+    // The owning GridView. We read its dragSource, favoritesGroupedModel,
+    // favoritesActive flag, plus the standard GridView geometry/animation
+    // properties.
     // The AppGridView it serves. var, not the type: views imports widgets,
     // so naming AppGridView here would make the imports circular.
     required property var grid
@@ -47,12 +48,7 @@ DropArea {
     // Always alive when the model is available so external file drags can
     // ferry us to the favorites tab. Internal reorder is gated further down
     // on favoritesActive + non-alphabetical mode.
-    enabled: grid.sharedFavoritesModel !== null
-
-    // Flat (alphabetical) grid only: an app dragged in from another view is
-    // favourited at once and taken back out if the drag leaves. The grouped
-    // grid uses the model's drag session instead.
-    property bool addPreviewActive: false
+    enabled: !!grid.favoritesGroupedModel
 
     readonly property DragSource _source: grid.dragSource
 
@@ -137,13 +133,10 @@ DropArea {
     function _isAddFromOtherTab(drag) {
         if (!_source || !_source.isOwnDrag(drag) || !_sourceId)
             return false
-        if (grid.findFavoriteRow(_sourceId) >= 0)
-            return false
-        // Stored in another spelling, or hidden in a folder the grid is not
-        // showing: still a favourite. The preview add would link nothing,
-        // and leaving the grid would then unfavourite it (QA 2026-12-14, QA1).
-        const model = grid.sharedFavoritesModel
-        return !(model && model.isFavorite(FavoriteId.toPrefixed(_sourceId)))
+        // In any spelling, or in a folder the grid is not showing: still a
+        // favourite (QA 2026-12-14, QA1).
+        const gm = grid.favoritesGroupedModel
+        return !(gm && gm.isFavorite(FavoriteId.toPrefixed(_sourceId)))
     }
 
     // Multi-drag (selection of 2+ favorites) is treated as drag-OUT only.
@@ -153,80 +146,73 @@ DropArea {
     readonly property bool _isMultiDrag: _source && _source.sourceStorageIds
                                          && _source.sourceStorageIds.length > 1
 
-    // Favourite each dropped external URL: a .desktop becomes an app favourite
-    // (by storage id), any other local file an image/document favourite (by URL,
-    // opened with its default app). @p insertAt >= 0 places them from that row,
-    // -1 appends. Returns the count added.
-    function _addExternalUrls(drag, insertAt) {
-        if (!drag.hasUrls || !grid.favoritesActive)
-            return 0
-        let added = 0
+    // The favourite ids a drag from another program carries, by the one
+    // rule (FavoriteId::ofDroppedUrl): an installed app's .desktop as that
+    // app; any other local file - a .desktop file elsewhere too, which
+    // runs only as KDE allows (#243) - as its URL. The rest is left out.
+    function _externalIds(drag) {
+        const gm = grid.favoritesGroupedModel
+        const ids = []
         for (const url of drag.urls) {
-            const s = url.toString()
-            let id = ""
-            if (s.endsWith(".desktop")) {
-                // The storage id comes from the path (a subdirectory is part
-                // of it); a .desktop file outside the applications
-                // directories is not an installed app and is skipped rather
-                // than stored under a base name nothing resolves.
-                const sid = FavoriteId.storageIdFromDesktopUrl(s)
-                if (!sid)
-                    continue
-                id = FavoriteId.toPrefixed(sid)
-            } else if (s.startsWith("file://")) {
-                id = s
-            } else {
-                continue
-            }
-            if (insertAt >= 0) {
-                grid.sharedFavoritesModel.addFavorite(id, insertAt)
-                insertAt++
-            } else {
-                grid.sharedFavoritesModel.addFavorite(id)
-            }
-            added++
+            const id = gm ? gm.dropIdOf(url.toString()) : ""
+            if (id)
+                ids.push(id)
         }
-        return added
+        return ids
     }
 
-    // The grid cell index under the drag cursor (drag coords → content coords →
-    // GridView cell). Used wherever a drop position is needed; the grouped path
-    // keeps its own mapToItem because it also needs the point for _dragZone.
-    function _dragPosToIndex(drag) {
-        const p = mapToItem(grid.contentItem, drag.x, drag.y)
-        return grid.indexAt(p.x, p.y)
+    // The fold, whatever was dragged (#18; from outside too, #243): @p sids
+    // go - favourited by the folder if they are not yet - into the folder
+    // @p folderId - one already a member stays where it is, one from the
+    // top level or another folder moves in - or, onto the app @p targetSid,
+    // into a new folder with it. The app alone onto itself makes none.
+    function _foldInto(sids, folderId, targetSid) {
+        const gm = grid.favoritesGroupedModel
+        if (folderId) {
+            for (const sid of sids) {
+                if (gm.folderOfMember(sid) !== folderId)
+                    gm.addToFolder(folderId, sid)
+            }
+            return
+        }
+        const others = sids.filter(sid => sid !== targetSid)
+        if (others.length > 0)
+            gm.createFolderFromMembers([targetSid].concat(others), i18nd("dev.xarbit.appgrid", "New Folder"))
+    }
+
+    // Favourite each dropped external URL (_externalIds) not yet one, after
+    // the arrangement; with @p folderId (the open folder, or one held on) or
+    // @p targetSid (an app held on) they fold in (_foldInto). Returns how
+    // many the drop took.
+    function _addExternalUrls(drag, folderId, targetSid) {
+        if (!drag.hasUrls || !grid.favoritesActive)
+            return 0
+        const ids = _externalIds(drag)
+        if (folderId || targetSid)
+            _foldInto(ids.map(id => FavoriteId.stripPrefix(id)), folderId, targetSid)
+        else if (ids.length > 0)
+            grid.favoritesGroupedModel.addFavorites(ids)
+        return ids.length
     }
 
     onEntered: drag => {
-        addPreviewActive = false
         // No tab auto-switch: an unsolicited tab flip during a drag is
         // jarring. The user reaches the favorites tab by hovering its tab
         // button (CategoryBar handles drag-hover switch).
     }
 
     // Leaving without a drop: the session's rows return to the layout as it
-    // was (nothing was saved); the flat grid takes its preview favourite out.
+    // was (nothing was saved).
     onExited: {
         if (grid.favoritesGroupedModel)
             grid.favoritesGroupedModel.cancelDrag()
-        _takeThePreviewBack()
         _clearFold()
     }
-    // The grid goes mid-drag (the launcher closes): the rows go back too, and
-    // the preview favourite, which the user never dropped (review 2026-12-14
-    // second round, F23-GLM: it stayed a favourite).
+    // The grid goes mid-drag (the launcher closes): the rows go back too
+    // (review 2026-12-14 second round, F23-GLM).
     Component.onDestruction: {
         if (grid.favoritesGroupedModel)
             grid.favoritesGroupedModel.cancelDrag()
-        _takeThePreviewBack()
-    }
-
-    // The flat grid's live add, taken out again: the drag left or ended
-    // without a drop.
-    function _takeThePreviewBack() {
-        if (addPreviewActive && _sourceId && grid.sharedFavoritesModel)
-            grid.sharedFavoritesModel.removeFavorite(FavoriteId.toPrefixed(_sourceId))
-        addPreviewActive = false
     }
 
     // Open the model's drag session for this drag, once: an app or folder of
@@ -243,90 +229,97 @@ DropArea {
         return from >= 0 && gm.beginDrag(from)
     }
 
-    onPositionChanged: drag => {
-        if (!_source || !_source.isOwnDrag(drag) || !grid.sharedFavoritesModel)
-            return
-        // Grouped grid: hovering a target's icon arms a fold (single or multi);
-        // anywhere else swaps live (single drag). A non-favourite
-        // (add-from-other-tab) is added on drop instead.
-        if (_grouped) {
-            const gm = grid.favoritesGroupedModel
-            const gpos = mapToItem(grid.contentItem, drag.x, drag.y)
-            const gtarget = grid.indexAt(gpos.x, gpos.y)
-            const act = _isAddFromOtherTab(drag) ? Qt.CopyAction : Qt.MoveAction
-            // A multi-drag only folds (onto an icon); it never reorders - the
-            // gaps for an N-item move are ambiguous - so it has no session.
-            const gsource = _isMultiDrag ? -1 : (_beginSession(drag, gtarget) ? gm.dragRow() : -1)
-            if (gtarget < 0 || (gtarget === gsource && gsource >= 0)) {
-                _clearFold()
-                drag.accept(act)
-                return
-            }
-            const zone = _canFold ? _dragZone(gpos, gtarget, gsource) : 2
-            if (zone === 1) {
-                // Over the target's icon -> start the dwell; the fold arms only if
-                // the cursor lingers (foldDwellTimer), so a quick pass-over still
-                // reorders. No reflow while dwelling.
-                if (_foldCandidate !== gtarget) {
-                    _foldCandidate = gtarget
-                    _armFold(-1)
-                    foldDwellTimer.restart()
-                }
-                drag.accept(act)
-                return
-            }
+    // A drag from another program over the top level: a folder's or an
+    // app's icon, held on for a moment (foldDwellMs), lights up and takes
+    // the files the drag carries, the way a favourite of this grid folds
+    // into it (#243). False when the drag is not one to take.
+    function _externalHover(drag) {
+        const gm = grid.favoritesGroupedModel
+        if (!_source || !_grouped || gm.canGoBack || !grid.favoritesActive
+                || !drag.hasUrls || _externalIds(drag).length === 0) {
             _clearFold()
-            if (zone === 2 && gsource >= 0) {
-                // Past the icon -> reflow live. dragTo jumps straight to the
-                // target however far the cursor travelled, and the displaced
-                // transition animates the catch-up. Only a real scroll (flick /
-                // edge auto-scroll) holds it off.
-                if (!(grid.flicking || grid.moving || edgeScroller.active))
-                    gm.dragTo(gtarget)
+            return false
+        }
+        const p = mapToItem(grid.contentItem, drag.x, drag.y)
+        const target = grid.indexAt(p.x, p.y)
+        if (target >= 0 && _dragZone(p, target, -1) === DragZone.FOLD) {
+            if (_foldCandidate !== target) {
+                _foldCandidate = target
+                _armFold(-1)
+                foldDwellTimer.restart()
             }
-            // zone 0 (approaching the icon) -> neutral, keep the icon reachable.
+        } else {
+            _clearFold()
+        }
+        drag.accept(Qt.CopyAction)
+        return true
+    }
+
+    onPositionChanged: drag => {
+        if (_source && !_source.isOwnDrag(drag)) {
+            _externalHover(drag)
+            return
+        }
+        if (!_source || !_grouped)
+            return
+        // Hovering a target's icon arms a fold (single or multi); anywhere
+        // else swaps live (single drag). A non-favourite (add-from-other-tab)
+        // is added on drop instead.
+        const gm = grid.favoritesGroupedModel
+        const gpos = mapToItem(grid.contentItem, drag.x, drag.y)
+        const gtarget = grid.indexAt(gpos.x, gpos.y)
+        const act = _isAddFromOtherTab(drag) ? Qt.CopyAction : Qt.MoveAction
+        // A multi-drag only folds (onto an icon); it never reorders - the
+        // gaps for an N-item move are ambiguous - so it has no session.
+        const gsource = _isMultiDrag ? -1 : (_beginSession(drag, gtarget) ? gm.dragRow() : -1)
+        if (gtarget < 0 || (gtarget === gsource && gsource >= 0)) {
+            _clearFold()
             drag.accept(act)
             return
         }
-        // Flat grid: favourites sorted alphabetically (the grouped grid holds
-        // the stored order otherwise). The sort places a favourite, so there is
-        // nothing to reorder; a single app dragged in from another view is
-        // favourited at once (and taken back out if the drag leaves).
-        if (!_isMultiDrag && _isAddFromOtherTab(drag) && grid.favoritesActive) {
-            if (!addPreviewActive) {
-                grid.sharedFavoritesModel.addFavorite(FavoriteId.toPrefixed(_sourceId))
-                addPreviewActive = true
+        const zone = _canFold ? _dragZone(gpos, gtarget, gsource) : 2
+        if (zone === 1) {
+            // Over the target's icon -> start the dwell; the fold arms only if
+            // the cursor lingers (foldDwellTimer), so a quick pass-over still
+            // reorders. No reflow while dwelling.
+            if (_foldCandidate !== gtarget) {
+                _foldCandidate = gtarget
+                _armFold(-1)
+                foldDwellTimer.restart()
             }
-            drag.accept(Qt.CopyAction)
+            drag.accept(act)
+            return
         }
+        _clearFold()
+        if (zone === 2 && gsource >= 0) {
+            // Past the icon -> reflow live. dragTo jumps straight to the
+            // target however far the cursor travelled, and the displaced
+            // transition animates the catch-up. Only a real scroll (flick /
+            // edge auto-scroll) holds it off.
+            if (!(grid.flicking || grid.moving || edgeScroller.active))
+                gm.dragTo(gtarget)
+        }
+        // zone 0 (approaching the icon) -> neutral, keep the icon reachable.
+        drag.accept(act)
     }
 
-    // Grouped grid drop: fold onto an armed target, else commit the session
-    // (the reorder or the new app at the cursor); an app the user dragged in is
-    // favourited only now.
+    // The drop: fold onto an armed target, else commit the session (the
+    // reorder, or the app dragged in, favourited where it was dropped).
     function _handleGroupedDrop(drag) {
         const gm = grid.favoritesGroupedModel
         if (!gm)
             return
         const isNew = _isAddFromOtherTab(drag)
+        // Where files from another program go (#243): the open folder, or
+        // the folder or app held on (_externalHover), else the top level.
+        // Read now: the fold is cleared below.
+        const externalFolder = gm.canGoBack ? gm.currentPath : (_source ? _source.foldTargetFolderId : "")
+        const externalTarget = !gm.canGoBack && _source ? _source.foldTargetStorageId : ""
         // Armed fold -> add the dragged favourite(s) to the target folder, or make
         // a new folder from the target app + the dragged one(s). Single or multi.
         if (_canFold && (_source.foldTargetFolderId.length > 0 || _source.foldTargetStorageId.length > 0)) {
-            const dragged = _source.draggedStorageIds
-            const folderId = _source.foldTargetFolderId
-            const targetSid = _source.foldTargetStorageId
             gm.cancelDrag()
-            for (let i = 0; i < dragged.length; ++i) {
-                if (!grid.sharedFavoritesModel.isFavorite(FavoriteId.toPrefixed(dragged[i])))
-                    grid.sharedFavoritesModel.addFavorite(FavoriteId.toPrefixed(dragged[i]))
-            }
-            if (folderId.length > 0) {
-                for (let i = 0; i < dragged.length; ++i)
-                    gm.addToFolder(folderId, dragged[i])
-            } else {
-                gm.createFolderFromMembers([targetSid].concat(dragged),
-                                           i18nd("dev.xarbit.appgrid", "New Folder"))
-            }
+            _foldInto(Array.from(_source.draggedStorageIds), _source.foldTargetFolderId, _source.foldTargetStorageId)
             _clearFold()
             drag.accept(Qt.MoveAction)
             return
@@ -334,24 +327,18 @@ DropArea {
         _clearFold()
         if (gm.dragging) {
             gm.commitDrag()
-            if (isNew)
-                grid.sharedFavoritesModel.addFavorite(FavoriteId.toPrefixed(_sourceId))
             drag.accept(isNew ? Qt.CopyAction : Qt.MoveAction)
             return
         }
         // No session (a multi-drag, or dropped before it moved here): favourite
         // what isn't yet; new ones show after the arrangement.
         if (_source && _source.isOwnDrag(drag) && grid.favoritesActive) {
-            const sids = _source.draggedStorageIds
-            for (let i = 0; i < sids.length; ++i) {
-                const prefixed = FavoriteId.toPrefixed(sids[i])
-                if (sids[i] && !grid.sharedFavoritesModel.isFavorite(prefixed))
-                    grid.sharedFavoritesModel.addFavorite(prefixed)
-            }
+            const ids = Array.from(_source.draggedStorageIds).filter(s => !!s)
+            gm.addFavorites(ids.map(s => FavoriteId.toPrefixed(s)))
             drag.accept(Qt.CopyAction)
             return
         }
-        if (_addExternalUrls(drag, -1) > 0)
+        if (_addExternalUrls(drag, externalFolder, externalTarget) > 0)
             drag.accept(Qt.CopyAction)
     }
 
@@ -359,44 +346,7 @@ DropArea {
         // Stop the dwell now so it can't fire after the drop and arm a stale fold;
         // any fold already armed stays set for the drop handlers below.
         foldDwellTimer.stop()
-        if (!grid.sharedFavoritesModel) return
-        if (_grouped) {
+        if (_grouped)
             _handleGroupedDrop(drag)
-            return
-        }
-
-        // Add-from-other-tab: the live preview is already in the model at
-        // the cursor position. Just commit by clearing the preview flag so
-        // onExited won't roll it back. Falls through (returns) early.
-        if (addPreviewActive) {
-            addPreviewActive = false
-            drag.accept(Qt.CopyAction)
-            return
-        }
-
-        // Multi-drag own-drag → favourite any sids that aren't yet (the sort
-        // places them). Sids that are already favorites are skipped
-        // (idempotent), which covers a drag within the favourites too.
-        if (_isMultiDrag && _source && _source.isOwnDrag(drag)
-                && grid.favoritesActive) {
-            const sids = _source.draggedStorageIds
-            for (let i = 0; i < sids.length; ++i) {
-                const prefixed = FavoriteId.toPrefixed(sids[i])
-                if (!grid.sharedFavoritesModel.isFavorite(prefixed))
-                    grid.sharedFavoritesModel.addFavorite(prefixed)
-            }
-            drag.accept(Qt.CopyAction)
-            return
-        }
-
-        // Any other own drag: nothing to reorder in a sorted grid.
-        if (_source && _source.isOwnDrag(drag))
-            return
-
-        // External file drag (from Dolphin etc.) — add as favourite, but only
-        // when the favorites tab is active; a file silently appearing in
-        // Favorites from another tab is confusing.
-        if (_addExternalUrls(drag, _dragPosToIndex(drag)) > 0)
-            drag.accept(Qt.CopyAction)
     }
 }

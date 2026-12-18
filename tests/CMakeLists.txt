@@ -15,6 +15,8 @@ ecm_add_tests(
     test_appfiltermodel.cpp
     test_appidsmodels.cpp
     test_appresolver.cpp
+    test_documentinfo.cpp
+    test_webicons.cpp
     test_appletmigration.cpp
     test_appmodel.cpp
     test_appranking.cpp
@@ -30,6 +32,8 @@ ecm_add_tests(
     test_configkeys.cpp
     test_discoverbackends.cpp
     test_favoriteid.cpp
+    test_favoritekey.cpp
+    test_favoritesstore.cpp
     test_favoritesfolderlogic.cpp
     test_favoritesgroupedmodel.cpp
     test_filter.cpp
@@ -66,6 +70,8 @@ target_link_libraries(test_appfiltermodel KF6::IconThemes)
 target_link_libraries(test_appmodel_helpers KF6::I18n)
 target_link_libraries(test_runnerservice KF6::Runner)
 target_link_libraries(test_unified_search KF6::Runner)
+target_link_libraries(test_documentinfo KF6::KIOCore)
+target_link_libraries(test_launchservice KF6::KIOGui)
 
 # Settings key parity reads the QML sources directly.
 target_compile_definitions(test_configkeys PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
@@ -142,7 +148,7 @@ endif()
 # The scope settling and the cross-launcher reload need a session bus (and
 # the scope kactivitymanagerd): the plain runs skip those cases.
 if(DBUS_RUN_SESSION)
-    foreach(_t test_activityscope test_launchstatestore test_plasmoidclient test_buspresence)
+    foreach(_t test_activityscope test_launchstatestore test_plasmoidclient test_buspresence test_documentinfo)
         add_test(NAME ${_t}_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:${_t}>)
         set_tests_properties(${_t}_privatebus PROPERTIES TIMEOUT 120)
     endforeach()
@@ -182,6 +188,13 @@ if(DBUS_RUN_SESSION)
     set_tests_properties(test_usageproviders_privatebus PROPERTIES TIMEOUT 120)
 endif()
 ecm_add_test(test_favoritesmodel.cpp LINK_LIBRARIES appgrid_core Plasma::Activities Plasma::ActivitiesStats Qt6::Test)
+# Two launchers in two processes on one KActivities and appgridrc (#243):
+# the test starts itself again as the other.
+ecm_add_test(test_favoritesdrift.cpp LINK_LIBRARIES appgrid_core Plasma::ActivitiesStats Qt6::Test)
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_favoritesdrift_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_favoritesdrift>)
+    set_tests_properties(test_favoritesdrift_privatebus PROPERTIES TIMEOUT 180)
+endif()
 if(DBUS_RUN_SESSION)
     add_test(NAME test_favoritesmodel_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_favoritesmodel>)
     set_tests_properties(test_favoritesmodel_privatebus PROPERTIES TIMEOUT 120)

@@ -273,6 +273,21 @@ Kirigami.FormLayout {
             "Off keeps favorites and folders global. Turning it off later does not delete per-activity data, it just hides it until enabled again.")
     }
     QQC2.CheckBox {
+        id: loadWebIcons
+        text: i18nd("dev.xarbit.appgrid", "Load icons of web link favorites from their websites")
+        checked: { void root.revision; return root.configuration.loadWebIcons }
+        onToggled: root.configuration.loadWebIcons = checked
+    }
+    QQC2.Label {
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+        text: i18nd("dev.xarbit.appgrid",
+            "Asks each website for its icon and shows it on this computer. Off, web links show the browser icon and no website is contacted.")
+    }
+    QQC2.CheckBox {
         id: showRecentApps
         objectName: "showRecentApps"
         text: i18nd("dev.xarbit.appgrid", "Show recently used applications")

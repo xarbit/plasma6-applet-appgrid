@@ -15,6 +15,8 @@
 #include "favoriteid.h"
 #include "installsource.h"
 
+#include <QDir>
+#include <QFileInfo>
 #include <QMimeDatabase>
 
 namespace AppResolver
@@ -36,11 +38,40 @@ Target resolveDocument(const QString &id)
             if (!info->exists) {
                 return {};
             }
+            if (const auto &desktop = info->desktop) {
+                // Its own name and icon only when KDE trusts it: an untrusted
+                // file could call itself anything - "Firefox", with its icon.
+                if (desktop->trusted && !desktop->name.isEmpty()) {
+                    target.name = desktop->name;
+                }
+                target.icon = desktop->trusted && !desktop->icon.isEmpty() ? desktop->icon : QStringLiteral("application-x-desktop");
+                target.desktopApplication = desktop->kind == DocumentInfo::Desktop::Application;
+                if (desktop->kind == DocumentInfo::Desktop::Link) {
+                    target.desktopLink = desktop->link;
+                }
+                return target;
+            }
             if (!info->icon.isEmpty()) {
                 target.icon = info->icon;
                 return target;
             }
         }
+    }
+    // A web link (#243): host and path, without "https://" or "www.";
+    // its favicon once learnt (DocumentInfo), else a browser icon.
+    if (DocumentInfo::isWebLink(url)) {
+        QString host = url.host();
+        if (host.startsWith(QLatin1String("www."))) {
+            host = host.mid(4);
+        }
+        QString path = url.path();
+        while (path.endsWith(QLatin1Char('/'))) {
+            path.chop(1);
+        }
+        target.name = host + path;
+        const auto info = DocumentInfo::instance()->known(url);
+        target.icon = info && !info->icon.isEmpty() ? info->icon : QStringLiteral("internet-web-browser");
+        return target;
     }
     // Until KIO answers, or for a remote URL: the type by the name alone.
     const QList<QMimeType> byName = QMimeDatabase().mimeTypesForFileName(url.fileName());
@@ -73,6 +104,12 @@ Target resolve(const QString &id)
     const AppActionId::Parsed parsed = AppActionId::parse(id);
     Target target;
     target.service = serviceOf(id);
+    // An app by the path of a .desktop file that is no application (a
+    // Type=Link file, linked as Kickoff links any .desktop file): the file,
+    // which opens its URL (#243).
+    if (QDir::isAbsolutePath(parsed.storageId) && (!target.service || !target.service->isApplication())) {
+        return resolveDocument(parsed.storageId);
+    }
     if (!target.service) {
         return {};
     }
@@ -85,6 +122,20 @@ Target resolve(const QString &id)
     } else {
         target.name = target.service->name();
         target.icon = IconName::safe(target.service->icon());
+    }
+    // An app outside the menu, by the path of its .desktop file (Kickoff's
+    // "applications:/…/x.desktop", #243): its own name and icon only when
+    // KDE trusts the file (DocumentInfo, off the GUI thread) - until then,
+    // and if not, its file name and the generic icon. It runs only as KIO
+    // allows (ApplicationLauncherJob checks the same file).
+    const QString entry = target.service->entryPath();
+    if (target.service->menuId().isEmpty() && QDir::isAbsolutePath(entry)) {
+        const auto info = DocumentInfo::instance()->known(QUrl::fromLocalFile(entry));
+        const bool trusted = info && info->desktop && info->desktop->trusted;
+        if (!trusted) {
+            target.name = QFileInfo(entry).fileName();
+            target.icon = QStringLiteral("application-x-desktop");
+        }
     }
     return target;
 }

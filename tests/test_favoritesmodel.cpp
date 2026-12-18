@@ -9,6 +9,8 @@
 */
 
 #include "appgridfavoritesmodel.h"
+#include "favoritekey.h"
+#include "favoritesstore.h"
 #include "launchstatestore.h"
 #include "recentappsmodel.h"
 
@@ -307,18 +309,43 @@ private Q_SLOTS:
         QCOMPARE(storedLinks(), QStringList{QStringLiteral("applications:fav-a.desktop")});
     }
 
-    void addAtIndexPlacesTheRow()
+    // Until stage 3 of #243 the UI links an add and the store links it
+    // again, back to back, before KActivities lists either: still one link.
+    void twoLinksBackToBackAreOne()
+    {
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        model->addFavorite(QStringLiteral("applications:fav-a.desktop"));
+        model->link(FavoriteKeys(&AppGridFavoritesModel::menuIdOf).of(QStringLiteral("fav-a.desktop")));
+        QTRY_COMPARE(model->count(), 1);
+        QTest::qWait(300);
+        QCOMPARE(model->count(), 1);
+        QCOMPARE(storedLinks(), QStringList{QStringLiteral("applications:fav-a.desktop")});
+    }
+
+    // A new favourite goes last; setOrder - AppGrid's arrangement mirrored
+    // into its own KActivities order, as Kickoff and Kicker keep theirs
+    // (#243) - puts them in order, and a restart (a new model on the same
+    // client) still has it.
+    void setOrderIsKActivitiesOrder()
     {
         auto model = makeModel();
         QTRY_VERIFY(model->enabled());
         model->addFavorite(QStringLiteral("fav-a.desktop"));
         QTRY_COMPARE(model->count(), 1);
         model->addFavorite(QStringLiteral("fav-b.desktop"));
-        // Without an index a favourite goes last (the store alone puts a new
-        // link first).
         QTRY_COMPARE(ids(*model), (QStringList{QStringLiteral("fav-a.desktop"), QStringLiteral("fav-b.desktop")}));
-        model->addFavorite(QStringLiteral("fav-c.desktop"), 0);
-        QTRY_COMPARE(ids(*model), (QStringList{QStringLiteral("fav-c.desktop"), QStringLiteral("fav-a.desktop"), QStringLiteral("fav-b.desktop")}));
+        model->addFavorite(QStringLiteral("fav-c.desktop"));
+        QTRY_COMPARE(model->count(), 3);
+        const QStringList wanted{QStringLiteral("fav-c.desktop"), QStringLiteral("fav-a.desktop"), QStringLiteral("fav-b.desktop")};
+        model->setOrder(
+            {QStringLiteral("applications:fav-c.desktop"), QStringLiteral("applications:fav-a.desktop"), QStringLiteral("applications:fav-b.desktop")});
+        QTRY_COMPARE(ids(*model), wanted);
+        model.reset();
+        auto again = std::make_unique<AppGridFavoritesModel>();
+        again->initForClient(QStringLiteral("appgrid-test-%1").arg(m_client));
+        QTRY_VERIFY(again->enabled());
+        QTRY_COMPARE(ids(*again), wanted);
     }
 
     void removeTakesEveryStoredSpelling()
@@ -340,6 +367,139 @@ private Q_SLOTS:
         // Said once, with the bare id the folder layout holds (QA1).
         QCOMPARE(removed.size(), 1);
         QCOMPARE(removed.first().first().toStringList(), QStringList{QStringLiteral("fav-a.desktop")});
+    }
+
+    // As FavoritesStore's backend (#243): unlink takes every stored spelling,
+    // and says nothing - the store asked, and knows; link links the stored
+    // form, once.
+    void asTheStoresBackend()
+    {
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        const FavoriteKeys keys(&AppGridFavoritesModel::menuIdOf);
+        model->link(keys.of(QStringLiteral("fav-a.desktop")));
+        QTRY_COMPARE(storedLinks(), QStringList{QStringLiteral("applications:fav-a.desktop")});
+        KAStats::ResultModel raw(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({kAgent}) | KASTerms::Activity::global());
+        raw.linkToActivity(QUrl(QStringLiteral("fav-a.desktop")), KASTerms::Activity(QStringLiteral(":global")), KASTerms::Agent(kAgent));
+        QTRY_COMPARE(storedLinks().size(), 2);
+        QTRY_COMPARE(model->count(), 2);
+        QSignalSpy removed(model.get(), &AppGridFavoritesModel::favoriteRemoved);
+        model->unlink(keys.of(QStringLiteral("applications:fav-a.desktop")));
+        QTRY_VERIFY(storedLinks().isEmpty());
+        QCOMPARE(model->count(), 0);
+        QCOMPARE(removed.size(), 0);
+    }
+
+    // A .desktop file Kickoff could not make an app of is linked as its raw
+    // file URL - under the applications agent, as Kickoff files any
+    // .desktop file (agentForUrl); one this branch once linked as a
+    // document, under the documents agent. Removed here, each is gone
+    // (#243: under the wrong agent, it came back).
+    void aDesktopFileLinkGoesUnderEitherAgent()
+    {
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/fav-link.desktop");
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("[Desktop Entry]\nType=Link\nName=L\nURL=https://example.org/\n");
+        f.close();
+        KAStats::ResultModel raw(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({kAgent, kDocumentsAgent}) | KASTerms::Activity::global());
+        raw.linkToActivity(QUrl::fromLocalFile(path), KASTerms::Activity(QStringLiteral(":global")), KASTerms::Agent(kAgent));
+        QTRY_COMPARE(storedLinks().size(), 1);
+        QTRY_COMPARE(model->count(), 1);
+        model->removeFavorite(QUrl::fromLocalFile(path).toString());
+        QTRY_VERIFY(storedLinks().isEmpty());
+        raw.linkToActivity(QUrl::fromLocalFile(path), KASTerms::Activity(QStringLiteral(":global")), KASTerms::Agent(kDocumentsAgent));
+        QTRY_COMPARE(storedLinks().size(), 1);
+        QTRY_COMPARE(model->count(), 1);
+        model->removeFavorite(path);
+        QTRY_VERIFY(storedLinks().isEmpty());
+        QFile::remove(path);
+    }
+
+    // A web link is linked as Kicker links one (agentForUrl): under the
+    // documents agent - a URL to a .desktop file on a site too.
+    void aWebLinkIsADocument()
+    {
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        model->addFavorite(QStringLiteral("https://example.org/x.desktop"));
+        QTRY_COMPARE(model->count(), 1);
+        const auto docs = KAStats::ResultSet(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({kDocumentsAgent}) | KASTerms::Activity::any()
+                                             | KASTerms::Type::any());
+        QStringList linked;
+        for (const auto &r : docs) {
+            linked.append(r.resource());
+        }
+        QCOMPARE(linked, QStringList{QStringLiteral("https://example.org/x.desktop")});
+        model->removeFavorite(QStringLiteral("https://example.org/x.desktop"));
+        QTRY_VERIFY(storedLinks().isEmpty());
+    }
+
+    // The owner's report (#243): a web link was gone after a restart, while
+    // Kickoff still had it. It is there, once, and stays.
+    void aWebLinkSurvivesARestart()
+    {
+        const QString link = QStringLiteral("https://example.org/s?k=b%C3%BCrste+soft");
+        {
+            auto model = makeModel();
+            QTRY_VERIFY(model->enabled());
+            model->addFavorite(link);
+            QTRY_COMPARE(model->count(), 1);
+        }
+        auto again = makeModel();
+        QTRY_VERIFY(again->enabled());
+        QTRY_COMPARE(again->count(), 1);
+        QTest::qWait(500);
+        QCOMPARE(again->count(), 1);
+        again->removeFavorite(link);
+        QTRY_VERIFY(storedLinks().isEmpty());
+    }
+
+    // KAStats' ResultModel loads its rows a batch at a time, the rest on
+    // fetchMore(), which only a view calls: the favourites model must have
+    // every one, however many - the owner has 70, and the newest, last in
+    // the order, were not shown after a restart (#243).
+    void everyFavouriteHoweverMany()
+    {
+        const int many = 90; // storedLinks() counts up to 100
+        KAStats::ResultModel raw(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({kDocumentsAgent}) | KASTerms::Activity::global());
+        for (int i = 0; i < many; ++i) {
+            raw.linkToActivity(QUrl(QStringLiteral("https://example.org/%1").arg(i)),
+                               KASTerms::Activity(QStringLiteral(":global")),
+                               KASTerms::Agent(kDocumentsAgent));
+        }
+        QTRY_COMPARE_WITH_TIMEOUT(storedLinks().size(), many, 20000);
+        auto model = makeModel(); // a launcher started now
+        QTRY_VERIFY(model->enabled());
+        QTRY_COMPARE_WITH_TIMEOUT(model->count(), many, 10000);
+        QCOMPARE(model->favoriteIds().size(), many);
+        for (const QString &resource : storedLinks()) {
+            model->removeFavorite(resource);
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(storedLinks().isEmpty(), 20000);
+    }
+
+    // Pinned through the store (the one way QML changes favourites, #243):
+    // the KActivities model, its backend, writes the links.
+    void pinnedThroughTheStore()
+    {
+        KActivities::Consumer consumer;
+        QTRY_COMPARE(consumer.serviceStatus(), KActivities::Consumer::Running);
+        const QString current = consumer.currentActivity();
+        QTRY_VERIFY(!current.isEmpty());
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        FavoritesStore store(model.get());
+        store.setMenuIdResolver(&AppGridFavoritesModel::menuIdOf);
+        model->addFavorite(QStringLiteral("fav-a.desktop"));
+        QTRY_COMPARE(model->count(), 1);
+        store.setMembers(model->favoriteIds());
+        store.pinToActivities(store.keyOf(QStringLiteral("fav-a.desktop")), {current});
+        QTRY_COMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList{current});
+        store.pinToActivities(store.keyOf(QStringLiteral("fav-a.desktop")), {});
+        QTRY_COMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList());
     }
 
     // #214: shortcuts Wine, Lutris or Steam make live in a subdirectory of

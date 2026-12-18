@@ -5,6 +5,8 @@
 
 #include "appgridfavoritesmodel.h"
 
+#include "kastatsresources.h"
+
 #include "activitynames.h"
 
 #include "documentinfo.h"
@@ -49,11 +51,18 @@ const QString kActivityGlobal = QStringLiteral(":global");
 // runaway store. Well above any real favourites list.
 constexpr int kFavoritesLimit = 1000;
 
-// Which favourites agent a resource is linked under — documents for files/URLs,
-// applications for everything else.
+// Which favourites agent a resource is linked under, as Kicker and Kickoff
+// choose it (agentForUrl): documents for files and URLs, applications for
+// everything else - a .desktop file included, wherever it lies (#243).
+bool isDesktopFile(const QString &resource)
+{
+    // A local one: a remote URL to a .desktop file is a document there too.
+    const bool local = resource.startsWith(QLatin1Char('/')) || resource.startsWith(QLatin1String("file:"));
+    return local && resource.endsWith(QLatin1String(".desktop"));
+}
 QString agentForResource(const QString &resource)
 {
-    return FavoriteId::isDocument(resource) ? kAgentDocuments : kAgentApplications;
+    return FavoriteId::isDocument(resource) && !isDesktopFile(resource) ? kAgentDocuments : kAgentApplications;
 }
 }
 
@@ -158,6 +167,19 @@ void AppGridFavoritesModel::initForClient(const QString &clientId)
     }
     m_results = model;
     m_pendingRemovals.clear();
+    // Every favourite, not the first batch: KAStats' ResultModel loads its
+    // rows a batch (50) at a time and the rest on fetchMore(), which only a
+    // view calls - the favourites past 50, the newest among them, were not
+    // there after a restart, while Kickoff's list fetched them (#243).
+    // Queued, never from inside the model's own insert - and with the model
+    // as the context, so a call still queued when initForClient replaces
+    // it is dropped with it.
+    const auto fetchAll = [model]() {
+        KAStatsResources::fetchAll(model);
+    };
+    fetchAll();
+    connect(model, &QAbstractItemModel::modelReset, model, fetchAll, Qt::QueuedConnection);
+    connect(model, &QAbstractItemModel::rowsInserted, model, fetchAll, Qt::QueuedConnection);
 
     // Cross-process favourite sync: the ResultModel reflects a *link* (a favourite
     // added elsewhere shows up), but not an *unlink* — it keeps the row. So watch
@@ -233,14 +255,15 @@ QString AppGridFavoritesModel::resourceAt(const QModelIndex &index) const
     return QSortFilterProxyModel::data(index, KAStats::ResultModel::ResourceRole).toString();
 }
 
-namespace
+void AppGridFavoritesModel::recheckFiles()
 {
-// The menu id KService gives an app, for FavoriteId's stored form.
-QString menuIdOf(const QString &storageId)
+    DocumentInfo::instance()->revalidate();
+}
+
+QString AppGridFavoritesModel::menuIdOf(const QString &storageId)
 {
     const KService::Ptr service = AppResolver::serviceOf(storageId);
     return service ? service->menuId() : QString();
-}
 }
 
 QString AppGridFavoritesModel::storeId(const QString &id)
@@ -305,22 +328,7 @@ QStringList AppGridFavoritesModel::storedVariants(const QString &id) const
     return FavoriteId::variantsOf(stored, id, menuIdOf);
 }
 
-int AppGridFavoritesModel::rowOfFavoriteId(const QString &storageId) const
-{
-    // Match the stored favourite id against the dragged app's id in either
-    // spelling (bare or "applications:"-prefixed), mirroring the QML helper this
-    // replaced so drag-reorder keeps resolving the same row.
-    const QString prefixed = AppUrl::toFavoriteId(storageId);
-    for (int row = 0, rows = rowCount(); row < rows; ++row) {
-        const QString value = data(index(row, 0), FavoriteIdRole).toString();
-        if (value == storageId || value == prefixed) {
-            return row;
-        }
-    }
-    return -1;
-}
-
-void AppGridFavoritesModel::addFavorite(const QString &id, int index)
+void AppGridFavoritesModel::addFavorite(const QString &id)
 {
     if (!m_results) {
         return;
@@ -351,10 +359,7 @@ void AppGridFavoritesModel::addFavorite(const QString &id, int index)
     // swap) and act only on the batch that actually carries this resource, then
     // disconnect - so racing adds don't each fire on the first insert.
     auto *model = m_results;
-    // @p index is a row of this (filtered) model; setResultPosition orders the
-    // underlying store, so place by the source position of that row - hidden
-    // favourites would otherwise skew it.
-    const int position = index >= 0 && index < rowCount() ? mapToSource(this->index(index, 0)).row() : model->rowCount();
+    const int position = model->rowCount();
     const auto connection = std::make_shared<QMetaObject::Connection>();
     *connection = connect(model, &QAbstractItemModel::rowsInserted, this, [model, resource, position, connection](const QModelIndex &, int first, int last) {
         for (int row = first; row <= last; ++row) {
@@ -472,12 +477,60 @@ void AppGridFavoritesModel::setLinkedActivities(const QString &id, const QString
 
 void AppGridFavoritesModel::removeFavorite(const QString &id)
 {
+    const QStringList removed = unlinkAllVariants(id);
+    if (!removed.isEmpty()) {
+        Q_EMIT favoriteRemoved(removed);
+    }
+}
+
+void AppGridFavoritesModel::setOrder(const QStringList &storedIds)
+{
     if (!m_results) {
         return;
     }
+    int position = 0;
+    for (const QString &id : storedIds) {
+        const QString resource = storeId(id);
+        int row = -1;
+        for (int r = 0; r < m_results->rowCount(); ++r) {
+            if (m_results->index(r, 0).data(KAStats::ResultModel::ResourceRole).toString() == resource) {
+                row = r;
+                break;
+            }
+        }
+        if (row < 0) {
+            continue; // not listed (yet): nothing to place
+        }
+        if (row != position) {
+            m_results->setResultPosition(resource, position);
+        }
+        ++position;
+    }
+}
+
+void AppGridFavoritesModel::link(const FavoriteKey &key)
+{
+    addFavorite(key.stored());
+}
+
+void AppGridFavoritesModel::unlink(const FavoriteKey &key)
+{
+    unlinkAllVariants(key.stored());
+}
+
+void AppGridFavoritesModel::pinToActivities(const FavoriteKey &key, const QStringList &activityIds)
+{
+    setLinkedActivities(key.stored(), activityIds);
+}
+
+QStringList AppGridFavoritesModel::unlinkAllVariants(const QString &id)
+{
+    if (!m_results) {
+        return {};
+    }
     const QString resource = storeId(id);
     if (resource.isEmpty()) {
-        return;
+        return {};
     }
     // Remove every stored variant: an older version may have stored the same
     // app bare and prefixed, and unlinking only the canonical form left the
@@ -494,7 +547,7 @@ void AppGridFavoritesModel::removeFavorite(const QString &id)
     QStringList removed = FavoriteId::plainIds(variants);
     removed.append(AppUrl::stripScheme(id));
     removed.removeDuplicates();
-    Q_EMIT favoriteRemoved(removed);
+    return removed;
 }
 
 void AppGridFavoritesModel::unlinkEverywhere(const QString &resource)
@@ -504,9 +557,17 @@ void AppGridFavoritesModel::unlinkEverywhere(const QString &resource)
     // The one spelling of "unlink" here (review 2026-12-14, R2-GLM (C):
     // setLinkedActivities said ":any", removeFavorite this).
     const QUrl url = FavoriteId::documentUrl(resource);
-    const auto agent = KASTerms::Agent(agentForResource(resource));
-    m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityGlobal), agent);
-    for (const QString &activity : m_consumer->activities()) {
-        m_results->unlinkFromActivity(url, KASTerms::Activity(activity), agent);
+    QStringList agents{agentForResource(resource)};
+    // A .desktop file this branch once linked as a document (#243, before
+    // it followed Kickoff's agent): under that agent too.
+    if (FavoriteId::isDocument(resource) && isDesktopFile(resource)) {
+        agents.append(kAgentDocuments);
+    }
+    for (const QString &name : std::as_const(agents)) {
+        const auto agent = KASTerms::Agent(name);
+        m_results->unlinkFromActivity(url, KASTerms::Activity(kActivityGlobal), agent);
+        for (const QString &activity : m_consumer->activities()) {
+            m_results->unlinkFromActivity(url, KASTerms::Activity(activity), agent);
+        }
     }
 }

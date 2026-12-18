@@ -47,6 +47,13 @@ void launch(const KServiceAction &action)
 
 void open(const QUrl &url)
 {
+    // runExecutables stays off (KIO's default): with it on, a Type=Link
+    // .desktop file would run its target unasked.
     start(new KIO::OpenUrlJob(url));
+}
+
+void runDesktopFile(const QString &path)
+{
+    start(new KIO::ApplicationLauncherJob(KService::Ptr(new KService(path))));
 }
 }

@@ -20,6 +20,8 @@ set(APPGRID_COMMON_SOURCES
     src/appresolver.cpp
     src/appresolver.h
     src/documentinfo.cpp
+    src/webicons.cpp
+    src/webicons.h
     src/documentinfo.h
     src/iconname.h
     src/appgridfiles.h
@@ -27,12 +29,18 @@ set(APPGRID_COMMON_SOURCES
     src/launchservice.h
     src/appactionid.h
     src/appgridcontroller.cpp
+    src/appgridcore.cpp
+    src/appgridcore.h
     src/appgridcontroller.h
     src/activitynames.cpp
     src/appgridfavoritesmodel.cpp
     src/appgridfavoritesmodel.h
     src/favoriteid.cpp
     src/favoriteid.h
+    src/favoritekey.cpp
+    src/favoritekey.h
+    src/favoritesstore.cpp
+    src/favoritesstore.h
     src/appstreamresolver.cpp
     src/appstreamresolver.h
     src/appmodel.cpp

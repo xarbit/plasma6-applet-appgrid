@@ -32,8 +32,11 @@ using MenuIdResolver = std::function<QString(const QString &)>;
  *    survives the round-trip — the whole reason AppGrid owns its favourites
  *    model rather than going through Kicker, which drops it here;
  *  - a plain app id is canonicalised to "applications:<menuId>" via
- *    @p menuIdResolver (called with the bare storage id; an empty return
- *    leaves @p id untouched, e.g. preferred:// or an unknown service).
+ *    @p menuIdResolver (called with the bare storage id); one it does not
+ *    know is "applications:<id>" as it came, and preferred:// stays as it
+ *    is. One app, one stored form, whichever spelling arrives.
+ *
+ * FavoriteKey (favoritekey.h) is this form as a type.
  */
 [[nodiscard]] QString normalized(const QString &id, const MenuIdResolver &menuIdResolver);
 
@@ -65,4 +68,13 @@ using MenuIdResolver = std::function<QString(const QString &)>;
  * kept.
  */
 [[nodiscard]] QStringList plainIds(const QStringList &stored);
+/** The favourite a URL dropped from another program is (#243): a .desktop
+ *  file in an applications directory - installed, as KDE and the XDG menu
+ *  spec say - is that app ("applications:<menu id>": its path there, '/'
+ *  as '-'); one elsewhere is an app by its path, as Kickoff links it
+ *  ("applications:/…/x.desktop": shown and run only as KDE trusts it,
+ *  AppResolver); any other local file is a document; a URL of a protocol
+ *  KIO knows (a web link, a share) is its URL, as Kickoff takes it.
+ *  Anything else: empty, nothing. Nothing is read. */
+[[nodiscard]] QString ofDroppedUrl(const QUrl &url);
 }

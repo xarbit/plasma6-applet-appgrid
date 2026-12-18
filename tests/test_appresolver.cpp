@@ -14,6 +14,7 @@
 #include "defaultappsresolver.h"
 #include "documentinfo.h"
 #include "iconname.h"
+#include "launchservice.h"
 
 #include <QDir>
 #include <QElapsedTimer>
@@ -24,6 +25,7 @@
 #include <QThread>
 
 #include <atomic>
+#include <tuple>
 
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -92,6 +94,110 @@ private Q_SLOTS:
         QCOMPARE(AppResolver::serviceOf(QStringLiteral("applications:") + browser)->storageId(), browser);
     }
 
+    // A .desktop file dropped from outside the applications directories
+    // (#243): until KDE trusts it - executable, as the user marks it - its
+    // own name and icon are not shown (it could call itself "Firefox"); it
+    // runs as an application all the same, through KIO, which asks.
+    static QString writeDesktop(const QString &path, const QByteArray &body, bool executable)
+    {
+        QFile f(path);
+        if (!f.open(QIODevice::WriteOnly) || f.write(body) != body.size()) {
+            return {};
+        }
+        f.close();
+        if (executable) {
+            f.setPermissions(f.permissions() | QFileDevice::ExeOwner);
+        }
+        return path;
+    }
+    void anUntrustedDesktopFileShowsAsAFile()
+    {
+        QTemporaryDir dir;
+        const QString path =
+            writeDesktop(dir.filePath(QStringLiteral("firefox.desktop")), "[Desktop Entry]\nType=Application\nName=Firefox\nIcon=firefox\nExec=true\n", false);
+        QVERIFY(!path.isEmpty());
+        std::ignore = AppResolver::resolve(path);
+        QTRY_VERIFY(AppResolver::resolve(path).desktopApplication);
+        const AppResolver::Target target = AppResolver::resolve(path);
+        QCOMPARE(target.name, QStringLiteral("firefox.desktop"));
+        QCOMPARE(target.icon, QStringLiteral("application-x-desktop"));
+    }
+    void aTrustedDesktopFileShowsItsOwnNameAndIcon()
+    {
+        QTemporaryDir dir;
+        const QString path = writeDesktop(dir.filePath(QStringLiteral("tool.desktop")),
+                                          "[Desktop Entry]\nType=Application\nName=My Tool\nIcon=utilities-terminal\nExec=true\n",
+                                          true);
+        QVERIFY(!path.isEmpty());
+        std::ignore = AppResolver::resolve(path);
+        QTRY_COMPARE(AppResolver::resolve(path).name, QStringLiteral("My Tool"));
+        QCOMPARE(AppResolver::resolve(path).icon, QStringLiteral("utilities-terminal"));
+        QVERIFY(AppResolver::resolve(path).desktopApplication);
+    }
+    void aLinkDesktopFileOpensItsUrl()
+    {
+        QTemporaryDir dir;
+        const QString path =
+            writeDesktop(dir.filePath(QStringLiteral("site.desktop")), "[Desktop Entry]\nType=Link\nName=Site\nURL=https://example.org/\n", false);
+        QVERIFY(!path.isEmpty());
+        std::ignore = AppResolver::resolve(path);
+        QTRY_COMPARE(AppResolver::resolve(path).desktopLink, QUrl(QStringLiteral("https://example.org/")));
+        QVERIFY(!AppResolver::resolve(path).desktopApplication);
+        QCOMPARE(AppResolver::resolve(path).name, QStringLiteral("site.desktop")); // untrusted
+    }
+
+    // The same file as Kickoff favourites it - an app by its path,
+    // "applications:/…/x.desktop" (#243): the same rule. Untrusted - and
+    // until KDE's answer is known - its file name and the generic icon;
+    // trusted, its own.
+    void anAppByPathShowsItsNameOnlyWhenTrusted()
+    {
+        QTemporaryDir dir;
+        const QString untrusted =
+            writeDesktop(dir.filePath(QStringLiteral("firefox.desktop")), "[Desktop Entry]\nType=Application\nName=Firefox\nIcon=firefox\nExec=true\n", false);
+        const QString trusted = writeDesktop(dir.filePath(QStringLiteral("tool.desktop")),
+                                             "[Desktop Entry]\nType=Application\nName=My Tool\nIcon=utilities-terminal\nExec=true\n",
+                                             true);
+        QVERIFY(!untrusted.isEmpty() && !trusted.isEmpty());
+        const QString untrustedId = QStringLiteral("applications:") + untrusted;
+        const QString trustedId = QStringLiteral("applications:") + trusted;
+        const AppResolver::Target first = AppResolver::resolve(untrustedId);
+        QVERIFY(first.service);
+        QCOMPARE(first.name, QStringLiteral("firefox.desktop")); // not known yet: untrusted
+        QCOMPARE(first.icon, QStringLiteral("application-x-desktop"));
+        QTRY_COMPARE(AppResolver::resolve(trustedId).name, QStringLiteral("My Tool"));
+        QCOMPARE(AppResolver::resolve(trustedId).icon, QStringLiteral("utilities-terminal"));
+        QTest::qWait(300);
+        QCOMPARE(AppResolver::resolve(untrustedId).name, QStringLiteral("firefox.desktop"));
+        QCOMPARE(AppResolver::resolve(untrustedId).icon, QStringLiteral("application-x-desktop"));
+    }
+
+    // A Type=Link file linked as Kickoff links any .desktop file - an app
+    // by its path - is no application: the file, which opens its URL.
+    void aLinkByPathOpensItsUrl()
+    {
+        QTemporaryDir dir;
+        const QString path =
+            writeDesktop(dir.filePath(QStringLiteral("site.desktop")), "[Desktop Entry]\nType=Link\nName=Site\nURL=https://example.org/\n", false);
+        QVERIFY(!path.isEmpty());
+        const QString id = QStringLiteral("applications:") + path;
+        QVERIFY(!AppResolver::resolve(id).service);
+        QTRY_COMPARE(AppResolver::resolve(id).desktopLink, QUrl(QStringLiteral("https://example.org/")));
+        QCOMPARE(LaunchService::howToStart(AppResolver::resolve(id)), LaunchService::How::OpenLink);
+    }
+
+    // A web link (#243): host and path, without the scheme, "www." or a
+    // trailing slash; a browser icon until its favicon is known. (A port
+    // nothing listens on: no request leaves the machine.)
+    void aWebLinkShowsHostAndPath()
+    {
+        const AppResolver::Target target = AppResolver::resolve(QStringLiteral("http://www.localhost:1/news/"));
+        QVERIFY(target.isValid());
+        QCOMPARE(target.name, QStringLiteral("localhost/news"));
+        QCOMPARE(target.icon, QStringLiteral("internet-web-browser"));
+        QCOMPARE(LaunchService::howToStart(target), LaunchService::How::OpenDocument);
+    }
+
     // A file KIO finds gone is a dead favourite: shown by its name until
     // KIO answers, then dropped - with no stat() of its own.
     void aGoneFileDropsOnceKioAnswers()
@@ -102,6 +208,35 @@ private Q_SLOTS:
         QVERIFY(first.isValid()); // not known yet: shown, typed by its name
         QCOMPARE(first.icon, QStringLiteral("application-vnd.oasis.opendocument.text"));
         QTRY_VERIFY(!AppResolver::resolve(path).isValid());
+    }
+
+    // A file deleted (or moved to the trash) after it was learnt: nothing
+    // reads it again on its own - the favourites' filter and the grids'
+    // cached fields do not - so it stayed shown (#243). revalidate() asks
+    // KIO again for every file known; the answer drops it, and a file back
+    // from the trash returns.
+    void aFileDeletedLaterDropsOnRevalidate()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("later-gone.txt"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        QSignalSpy changed(DocumentInfo::instance(), &DocumentInfo::changed);
+        QVERIFY(AppResolver::resolve(path).isValid());
+        QTRY_VERIFY(changed.count() >= 1);
+        QVERIFY(AppResolver::resolve(path).isValid());
+        QVERIFY(QFile::remove(path));
+        changed.clear();
+        DocumentInfo::instance()->revalidate();
+        QTRY_VERIFY(changed.count() >= 1);
+        QVERIFY(!AppResolver::resolve(path).isValid());
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        changed.clear();
+        DocumentInfo::instance()->revalidate();
+        QTRY_VERIFY(changed.count() >= 1);
+        QVERIFY(AppResolver::resolve(path).isValid());
     }
 
     // What KIO learns replaces the guess by name: a folder has no extension.

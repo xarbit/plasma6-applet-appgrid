@@ -34,6 +34,8 @@ TestCase {
         function addToFolder(folderId, sid) { testCase.calls.push("addToFolder " + folderId + " " + sid) }
         function createFolderFromMembers(sids, name) { testCase.calls.push("newFolder " + sids.join(",") + (name ? " " + name : "")) }
         function folderMembers(folderId) { return [] }
+        property var pinned: null
+        function pinToActivities(id, ids) { pinned = { id: id, ids: ids } }
     }
     QtObject {
         id: managerStub
@@ -41,7 +43,8 @@ TestCase {
         property var favoritesGroupedModel: groupedStub
         property var favouriteSids: []
         function isFavorite(sid) { return favouriteSids.indexOf(sid) >= 0 }
-        function ensureFavorite(sid) { testCase.calls.push("favorite " + sid) }
+        function addFavorite(sid) { testCase.calls.push("favorite " + sid) }
+        function addFavorites(sids) { sids.forEach(s => testCase.calls.push("favorite " + s)) }
         function removeFavorite(sid) { testCase.calls.push("unfavorite " + sid) }
     }
 
@@ -82,11 +85,10 @@ TestCase {
     QtObject {
         id: activitiesStub
         property var links: []
-        property var written: null
         function activities() { return ["act1", "act2"] }
-        function isFavorite(id) { return true }
         function linkedActivitiesFor(id) { return links }
-        function setLinkedActivities(id, ids) { written = ids }
+        // Read only: pinning goes through the favourites model (#243).
+        function setLinkedActivities(id, ids) { testCase.calls.push("WRONG setLinkedActivities") }
     }
 
     // An activity row toggles against the links as they are when it is
@@ -99,8 +101,12 @@ TestCase {
         activitiesStub.links = []
         menu.showForApp("a", "", [])
         activitiesStub.links = ["act2"] // another launcher pinned it meanwhile
+        calls = []
+        groupedStub.pinned = null
         menu.run("activity", "act1")
-        compare(activitiesStub.written.slice().sort().join(","), "act1,act2")
+        compare(groupedStub.pinned.id, "applications:a")
+        compare(groupedStub.pinned.ids.slice().sort().join(","), "act1,act2")
+        compare(calls, [])
         menu.close()
         managerStub.sharedFavoritesModel = null
         managerStub.favouriteSids = []
@@ -138,13 +144,14 @@ TestCase {
         calls = []
         menu.showForApp("a", "", [])
         menu.run("addToFolder", "f2")
-        compare(calls.join("; "), "favorite a; addToFolder f2 a")
+        // The folder favourites it (FavoritesStore): no add of its own.
+        compare(calls.join("; "), "addToFolder f2 a")
         menu.close()
         tryVerify(() => !menu.reopenGuarded, 2000)
         calls = []
         menu.showForApp("a", "", ["a", "b"])
         menu.run("newFolder", null)
-        compare(calls.join("; "), "favorite a; favorite b; newFolder a,b New Folder")
+        compare(calls.join("; "), "newFolder a,b New Folder")
         menu.close()
     }
 

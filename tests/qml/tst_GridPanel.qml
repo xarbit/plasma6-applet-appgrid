@@ -13,6 +13,7 @@ import QtQuick
 import QtTest
 
 import "stubs"
+import "../../package/contents/ui/controllers"
 import "../../package/contents/ui/js/constants.js" as Const
 
 TestCase {
@@ -116,9 +117,10 @@ TestCase {
         property bool enabled: true
         property int count: 4
         function isFavorite(id) { return true }
-        function rowOfFavoriteId(id) { return -1 }
         function addFavorite(id) {}
         function removeFavorite(id) {}
+        property int rechecks: 0
+        function recheckFiles() { ++rechecks }
     }
     property bool withFavorites: false
     // The real category rows (main.cpp): twelve categories C0..C11.
@@ -874,6 +876,85 @@ TestCase {
         tryVerify(() => !testFavoritesGrouped.canGoBack, 2000, "out of the folder")
         verify(s.grid.keyboardDriven, "as a key")
         verify(!s.panel.consumeEscape(), "at the top it closes")
+        dropFavorites(s)
+    }
+
+    // Files dragged in from another program over a folder's icon at the top
+    // level (#243). The real grid: the cells' geometry decides. f1 is the
+    // first row, c.desktop the second.
+    // The launcher's shared drag state, which the panel takes from its host;
+    // the stub host has none.
+    DragSource {
+        id: hostDragSource
+    }
+    function externalDragOver(s, row, url) {
+        s.panel.appletInterface = ({ dragSource: hostDragSource })
+        const area = findChild(s.grid, "favoritesReorderArea")
+        verify(area, "the favourites' drop area")
+        const cell = s.grid.itemAtIndex(row)
+        verify(cell, "a cell at row " + row)
+        const fr = cell.foldRect
+        const p = cell.mapToItem(area, fr.x + fr.width / 2, fr.y + fr.height / 2)
+        const d = { x: p.x, y: p.y, hasUrls: true, urls: [url], source: null,
+                    accepted: false, accept: function() { this.accepted = true } }
+        verify(area._externalHover(d), "taken")
+        verify(d.accepted)
+        return { area: area, drag: d, cell: cell }
+    }
+    function test_aFileHeldOnAFolderGoesIn() {
+        const s = makeFavorites()
+        const t = externalDragOver(s, 0, "file:///usr/share/applications/x.desktop")
+        compare(s.grid.dragSource.foldTargetFolderId, "", "not before the dwell")
+        tryCompare(s.grid.dragSource, "foldTargetFolderId", "f1", 3000)
+        verify(findChild(t.cell, "folderTile").foldTarget, "the folder lights up")
+        t.area._handleGroupedDrop(t.drag)
+        compare(testFavoritesGrouped.folderOfMember("x.desktop"), "f1")
+        compare(s.grid.dragSource.foldTargetFolderId, "", "the highlight goes")
+        testFavoritesGrouped.forgetApp("x.desktop")
+        dropFavorites(s)
+    }
+    function test_aFileDroppedBeforeTheDwellStaysOut() {
+        const s = makeFavorites()
+        const t = externalDragOver(s, 0, "file:///usr/share/applications/x.desktop")
+        t.area._handleGroupedDrop(t.drag)
+        compare(testFavoritesGrouped.folderOfMember("x.desktop"), "", "at the top level")
+        testFavoritesGrouped.forgetApp("x.desktop")
+        dropFavorites(s)
+    }
+    // Held on an app's icon, as a favourite of the grid does: a new folder
+    // of that app and the file.
+    function test_aFileHeldOnAnAppMakesAFolder() {
+        const s = makeFavorites()
+        const folders = testFavoritesGrouped.favoriteFolders.length
+        const t = externalDragOver(s, 1, "file:///usr/share/applications/x.desktop")
+        tryCompare(s.grid.dragSource, "foldTargetStorageId", "c.desktop", 3000)
+        t.area._handleGroupedDrop(t.drag)
+        compare(testFavoritesGrouped.favoriteFolders.length, folders + 1)
+        const folderId = testFavoritesGrouped.folderOfMember("x.desktop")
+        verify(folderId !== "" && folderId !== "f1", "in a new folder")
+        compare(testFavoritesGrouped.folderOfMember("c.desktop"), folderId, "with the app")
+        testFavoritesGrouped.ungroupFolder(folderId)
+        testFavoritesGrouped.forgetApp("x.desktop")
+        dropFavorites(s)
+    }
+    function test_aDragWithoutFilesIsNoTarget() {
+        const s = makeFavorites()
+        s.panel.appletInterface = ({ dragSource: hostDragSource })
+        const area = findChild(s.grid, "favoritesReorderArea")
+        const d = { x: 10, y: 10, hasUrls: false, urls: [], source: null,
+                    accepted: false, accept: function() { this.accepted = true } }
+        verify(!area._externalHover(d))
+        verify(!d.accepted)
+        dropFavorites(s)
+    }
+
+    // Every open asks KIO again about the file favourites: one trashed while
+    // the launcher was closed leaves, one restored returns (#243).
+    function test_everyOpenRechecksTheFileFavourites() {
+        const s = makeFavorites()
+        const before = favoritesStub.rechecks
+        s.panel.resetState()
+        compare(favoritesStub.rechecks, before + 1)
         dropFavorites(s)
     }
 

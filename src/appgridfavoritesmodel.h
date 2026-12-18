@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "favoritesstore.h"
 #include "filterproxymodel.h"
 
 #include <QSet>
@@ -48,7 +49,7 @@ class ResultWatcher;
  */
 class ActivityNames;
 
-class AppGridFavoritesModel : public FilterProxyModel
+class AppGridFavoritesModel : public FilterProxyModel, public FavoritesBackend
 {
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
@@ -77,15 +78,25 @@ public:
     [[nodiscard]] QStringList favoriteIds() const;
 
     [[nodiscard]] Q_INVOKABLE bool isFavorite(const QString &id) const;
-    /** Row of the favourite matching @p storageId (bare or "applications:"-
-     *  prefixed), or -1. The drag-reorder code resolves the dragged app's live
-     *  row through this every drag event — kept in C++ so the lookup isn't an
-     *  open-coded loop in QML. */
-    [[nodiscard]] Q_INVOKABLE int rowOfFavoriteId(const QString &storageId) const;
-    /** Add @p id as a favourite. @p index >= 0 places it at that row once the
-     *  asynchronous link surfaces (best effort); -1 appends. */
-    Q_INVOKABLE void addFavorite(const QString &id, int index = -1);
-    Q_INVOKABLE void removeFavorite(const QString &id);
+    /** Add @p id as a favourite, last once the asynchronous link surfaces.
+     *  Not for QML: QML changes the favourites through FavoritesStore
+     *  (FavoritesGroupedModel), the one way (#243). */
+    void addFavorite(const QString &id);
+    /** Make AppGrid's own KActivities order (this client's, as every
+     *  KActivities client keeps one: Kickoff, Kicker) @p storedIds - the
+     *  arrangement mirrored, never read back (#243). Only rows out of place
+     *  move. */
+    void setOrder(const QStringList &storedIds);
+    void removeFavorite(const QString &id);
+
+    // --- FavoritesBackend: FavoritesStore's way to KActivities (#243) ---
+    /** addFavorite(@p key). */
+    void link(const FavoriteKey &key) override;
+    /** Unlink @p key in every spelling it is stored in; no favoriteRemoved:
+     *  the store asked, and knows. */
+    void unlink(const FavoriteKey &key) override;
+    /** setLinkedActivities(@p key, @p activityIds). */
+    void pinToActivities(const FavoriteKey &key, const QStringList &activityIds) override;
 
     // --- Per-activity favourites (the Kicker "Show in Favorites" submenu) ---
     // The activity links live in the shared KActivities store, so every AppGrid
@@ -94,8 +105,9 @@ public:
     [[nodiscard]] Q_INVOKABLE QVariantList activities() const;
     /** Activities @p id is pinned to; an empty list means all activities. */
     [[nodiscard]] Q_INVOKABLE QStringList linkedActivitiesFor(const QString &id) const;
-    /** Pin @p id to exactly @p activityIds; an empty list means all activities. */
-    Q_INVOKABLE void setLinkedActivities(const QString &id, const QStringList &activityIds);
+    /** Pin @p id to exactly @p activityIds; an empty list means all
+     *  activities. Not for QML: through FavoritesStore (#243). */
+    void setLinkedActivities(const QString &id, const QStringList &activityIds);
 
     [[nodiscard]] QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
@@ -104,6 +116,15 @@ public:
      *  menu id, a local document by its cleaned absolute path. Never touches
      *  the file: it runs on the GUI thread, per row and per delegate. */
     [[nodiscard]] static QString storeId(const QString &id);
+    /** The menu id KService gives an app, for storeId(): the folder layout
+     *  makes its ids the same way (FavoritesGroupedModel::setMenuIdResolver). */
+    [[nodiscard]] static QString menuIdOf(const QString &storageId);
+
+    /** Check the document favourites' files again, in the background: one
+     *  deleted or trashed leaves the favourites (its link kept, so it comes
+     *  back with the file), one restored returns. The launcher calls it on
+     *  every open (#243). */
+    Q_INVOKABLE void recheckFiles();
 
 Q_SIGNALS:
     /**
@@ -128,6 +149,9 @@ private:
     [[nodiscard]] QStringList storedVariants(const QString &id) const;
     // Every link of @p resource gone (the global one, each activity's).
     void unlinkEverywhere(const QString &resource);
+    // Unlink @p id in every stored spelling and hide it until KActivities
+    // drops it; the bare ids unlinked.
+    QStringList unlinkAllVariants(const QString &id);
     // Optimistically show/hide @p resource ahead of the async KActivities change
     // the ResultModel doesn't reliably reflect. Re-filters only on a real change.
     void setResourceHidden(const QString &resource, bool hidden);

@@ -104,8 +104,13 @@ public:
      *  round, C14-DS). */
     static constexpr int RecentHistoryLength = 2 * RecentRowMax;
     /** The arrangement the user edited: stored and saved together, so no half
-     *  of it is ever written alone. */
+     *  of it is ever written alone - and at once, not after the debounce:
+     *  another launcher process reads it before its own next edit (#243). */
     void setFavoriteArrangement(const FavoritesFolderLogic::Layout &arrangement);
+    /** Read both files again now, as when another launcher's save is
+     *  noticed - for an edit to be made on what is stored (#243). Emits
+     *  what changed. */
+    void refresh();
 
     /** Scope folders/layout to @p activityId (per-activity folders). Flushes the
      *  outgoing activity's pending edits, then loads the new activity's layout,

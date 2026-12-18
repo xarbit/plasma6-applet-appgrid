@@ -46,6 +46,7 @@ private Q_SLOTS:
     void saveKeepsTheOtherProcesssChange();
     void launchesInTwoProcessesBothCount();
     void aFolderSaveKeepsTheOtherLaunchersFolder();
+    void anEditIsSavedAtOnceAndRefreshReadsIt();
     void stateGoesToTheStateFile();
     void migrateMovesStateOutOfTheConfig();
     void migrateConvertsJsonFolders();
@@ -582,6 +583,25 @@ void TestLaunchStateStore::migrateMovesStateOutOfTheConfig()
     QVERIFY(!config.group(QStringLiteral("General")).hasKey("recentApps"));
     QVERIFY(!config.group(QStringLiteral("General")).hasKey("launchCounts"));
     QVERIFY(config.group(QStringLiteral("General")).hasKey("hiddenApps"));
+}
+
+// Two launcher processes (#243): one's arrangement edit is on disk at once
+// - no debounce - and the other's refresh() reads it then and there, so
+// its own next edit is made on it.
+void TestLaunchStateStore::anEditIsSavedAtOnceAndRefreshReadsIt()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("appgridrc"));
+    LaunchStateStore panel(KSharedConfig::openConfig(path, KConfig::SimpleConfig));
+    LaunchStateStore daemon(KSharedConfig::openConfig(path, KConfig::NoGlobals));
+    const FavoritesFolderLogic::Layout desk{{{QStringLiteral("f1"), QStringLiteral("Desk"), {QStringLiteral("a.desktop")}, false}},
+                                            {QStringLiteral("folder:f1"), QStringLiteral("app:b.desktop")}};
+    QSignalSpy changed(&panel, &LaunchStateStore::favoriteArrangementChanged);
+    daemon.setFavoriteArrangement(desk);
+    panel.refresh();
+    QCOMPARE(panel.favoriteArrangement(), desk);
+    QCOMPARE(changed.count(), 1);
 }
 
 void TestLaunchStateStore::migrateConvertsJsonFolders()

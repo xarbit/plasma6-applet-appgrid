@@ -30,6 +30,11 @@ struct Target {
     std::optional<KServiceAction> action;
     // Set for a document instead of service.
     QUrl documentUrl;
+    // A document that is a .desktop file (#243): an application, run - by
+    // KIO, which asks the user to trust it unless KDE already does - or a
+    // link, whose URL is opened. Else a document opens as a file.
+    bool desktopApplication = false;
+    QUrl desktopLink;
     QString name;
     QString icon;
 

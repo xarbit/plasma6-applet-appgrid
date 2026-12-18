@@ -10,6 +10,7 @@
 #include "appfiltermodel.h"
 #include "appgridconfig.h"
 #include "appgridcontroller.h"
+#include "appgridcore.h"
 #include "appgridfavoritesmodel.h"
 #include "configsync.h"
 #include "favoritesgroupedmodel.h"
@@ -19,11 +20,13 @@
 #include <KConfig>
 #include <KConfigGroup>
 #include <KService>
+#include <KSharedConfig>
 #include <KSycoca>
 #include <QDir>
 #include <QFile>
 #include <QStandardPaths>
 #include <QTest>
+#include <QUrl>
 
 class TestControllerPersist : public QObject
 {
@@ -182,6 +185,221 @@ private Q_SLOTS:
         QCOMPARE(membersOfF1(), QStringList{QStringLiteral("c.desktop")});
         controller.favoritesModel()->removeFavorite(QStringLiteral("applications:c.desktop"));
         QCOMPARE(membersOfF1(), QStringList());
+    }
+
+    // #243: a document dropped from Dolphin, as "file:///…", into a folder:
+    // stored in the one spelling KActivities has, it stays in its folder
+    // when the launcher reloads; unfavourited, it leaves the folder and the
+    // file, and a reload does not bring it back. The folder stays.
+    void aDroppedDocumentStaysInItsFolderUntilUnfavourited()
+    {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/appgrid-test-note.txt");
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("note");
+        file.close();
+        const QString url = QUrl::fromLocalFile(path).toString();
+        const auto membersOf = [](const FavoritesGroupedModel *grouped, const QString &id) {
+            for (const auto &f : grouped->layout().folders) {
+                if (f.id == id) {
+                    return f.members;
+                }
+            }
+            return QStringList{QStringLiteral("<no folder>")};
+        };
+        const auto storedMembersOfF2 = [] {
+            KConfig rc(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
+            return rc.group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f2")).readEntry("Members", QStringList());
+        };
+        {
+            AppGridController controller;
+            FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+            QTRY_VERIFY(controller.favoritesModel()->enabled());
+            controller.favoritesModel()->addFavorite(url);
+            grouped->addToFolder(QStringLiteral("f2"), url);
+            QTRY_VERIFY2(controller.favoritesModel()->isFavorite(url), "KActivities lists it");
+            QCOMPARE(grouped->folderOfMember(url), QStringLiteral("f2"));
+            QVERIFY(membersOf(grouped, QStringLiteral("f2")).contains(path));
+            QTRY_VERIFY(storedMembersOfF2().contains(path));
+            QVERIFY(!storedMembersOfF2().contains(url));
+        }
+        {
+            AppGridController controller;
+            FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+            QTRY_VERIFY(controller.favoritesModel()->enabled());
+            QTRY_COMPARE(grouped->folderOfMember(path), QStringLiteral("f2"));
+            QVERIFY2(grouped->indexOfApp(url) < 0, "in its folder, not at the top level");
+            controller.favoritesModel()->removeFavorite(url);
+            QVERIFY(!membersOf(grouped, QStringLiteral("f2")).contains(path));
+            QTRY_VERIFY(!storedMembersOfF2().contains(path));
+            QVERIFY2(membersOf(grouped, QStringLiteral("f2")) != QStringList{QStringLiteral("<no folder>")}, "the folder stays");
+        }
+        {
+            AppGridController controller;
+            FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+            QTRY_VERIFY(controller.favoritesModel()->enabled());
+            QTest::qWait(500);
+            QCOMPARE(grouped->folderOfMember(path), QString());
+            QVERIFY(!controller.favoritesModel()->isFavorite(url));
+        }
+        QFile::remove(path);
+    }
+
+    // #243: a file favourite trashed in Dolphin left the favourites only
+    // when something read it again - which nothing did. Rechecked (the
+    // launcher does it on every open), it leaves; its folder keeps its
+    // place, and the file restored brings it back there.
+    void aTrashedFileLeavesOnRecheckAndComesBack()
+    {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/appgrid-test-trashed.txt");
+        const auto write = [&path] {
+            QFile file(path);
+            return file.open(QIODevice::WriteOnly) && file.write("x") == 1;
+        };
+        QVERIFY(write());
+        AppGridController controller;
+        AppGridFavoritesModel *favorites = controller.favoritesModel();
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        QTRY_VERIFY(favorites->enabled());
+        favorites->addFavorite(path);
+        grouped->addToFolder(QStringLiteral("f1"), path);
+        QTRY_VERIFY(favorites->isFavorite(path));
+        QVERIFY(QFile::remove(path));
+        favorites->recheckFiles();
+        QTRY_VERIFY2(!favorites->isFavorite(path), "gone with its file");
+        QCOMPARE(grouped->folderOfMember(path), QString());
+        bool kept = false;
+        for (const auto &f : grouped->layout().folders) {
+            kept = kept || (f.id == QLatin1String("f1") && f.members.contains(path));
+        }
+        QVERIFY2(kept, "its place in the folder kept");
+        QVERIFY(write());
+        favorites->recheckFiles();
+        QTRY_VERIFY2(favorites->isFavorite(path), "back with its file");
+        QCOMPARE(grouped->folderOfMember(path), QStringLiteral("f1"));
+        favorites->removeFavorite(path);
+        QFile::remove(path);
+    }
+
+    // The owner's decision 3 (2026-12-18, #243) end to end: an add through
+    // the store - here only "add to folder", no other call - is linked by
+    // the store, shown at once, and stored in appgridrc only once
+    // KActivities lists it.
+    void anAddIsStoredOnlyOnceKActivitiesListsIt()
+    {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/appgrid-test-confirmed.txt");
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("x");
+        file.close();
+        const auto storedMembersOfF1 = [] {
+            KConfig rc(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
+            return rc.group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f1")).readEntry("Members", QStringList());
+        };
+        AppGridController controller;
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        QTRY_VERIFY(controller.favoritesModel()->enabled());
+        QVERIFY(!controller.favoritesModel()->isFavorite(path));
+        grouped->addToFolder(QStringLiteral("f1"), QUrl::fromLocalFile(path).toString());
+        QCOMPARE(grouped->folderOfMember(path), QStringLiteral("f1"));
+        QVERIFY2(!grouped->layout().folders.isEmpty(), "a layout");
+        bool storedNow = false;
+        for (const auto &f : grouped->layout().folders) {
+            storedNow = storedNow || f.members.contains(path);
+        }
+        QVERIFY2(!storedNow, "not stored before KActivities lists it");
+        QVERIFY(!storedMembersOfF1().contains(path));
+        QTRY_VERIFY2(controller.favoritesModel()->isFavorite(path), "the store linked it");
+        QTRY_VERIFY2(storedMembersOfF1().contains(path), "stored once listed");
+        controller.favoritesModel()->removeFavorite(path);
+        QFile::remove(path);
+    }
+
+    // AppGrid keeps its own KActivities order, as Kickoff and Kicker keep
+    // theirs (#243): a reorder here is that order too.
+    void aReorderIsAppGridsKActivitiesOrder()
+    {
+        AppGridController controller;
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        AppGridFavoritesModel *favorites = controller.favoritesModel();
+        QTRY_VERIFY(favorites->enabled());
+        const QStringList before = favorites->favoriteIds();
+        for (const QString &id : before) {
+            grouped->removeFavorite(id);
+        }
+        QTRY_VERIFY(favorites->favoriteIds().isEmpty());
+        grouped->addFavorites({QStringLiteral("applications:org.kde.dolphin.desktop"), QStringLiteral("applications:org.kde.konsole.desktop")});
+        QTRY_COMPARE(favorites->favoriteIds().size(), 2);
+        const QStringList listed = favorites->favoriteIds();
+        // Folders of earlier tests stay (until dissolved): find the apps.
+        QTRY_VERIFY(grouped->indexOfApp(listed.at(0)) >= 0 && grouped->indexOfApp(listed.at(1)) >= 0);
+        QVERIFY(grouped->moveEntry(grouped->indexOfApp(listed.at(1)), grouped->indexOfApp(listed.at(0))));
+        const QStringList reversed{listed.at(1), listed.at(0)};
+        QTRY_COMPARE(favorites->favoriteIds(), reversed);
+        for (const QString &id : reversed) {
+            grouped->removeFavorite(id);
+        }
+        QTRY_VERIFY(favorites->favoriteIds().isEmpty());
+    }
+
+    // Another launcher process makes a folder; before this one has even
+    // noticed (no event loop between), it makes one too. Both write the
+    // top level's order: made on what is stored, both folders are in it
+    // (#243) - made on its older copy, the other's was lost.
+    void anEditHereKeepsAnotherProcesssEdit()
+    {
+        AppGridController controller;
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        QTRY_VERIFY(controller.favoritesModel()->enabled());
+        const QString rc = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/appgridrc");
+        auto otherConfig = KSharedConfig::openConfig(rc, KConfig::NoGlobals);
+        LaunchStateStore other(otherConfig);
+        const QString theirs = QStringLiteral("theirs");
+        FavoritesFolderLogic::Layout withTheirs = FavoritesFolderLogic::createFolder(other.favoriteArrangement(), theirs, {}, QStringLiteral("Theirs"));
+        other.setFavoriteArrangement(withTheirs);
+        const QString made = grouped->createEmptyFolder(QStringLiteral("Made"));
+        KConfig file(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
+        const QStringList tokens = file.group(QStringLiteral("General")).readEntry("favoriteLayout", QStringList());
+        QVERIFY2(tokens.contains(FavoritesFolderLogic::folderToken(theirs)), qPrintable(tokens.join(QLatin1Char(' '))));
+        QVERIFY2(tokens.contains(FavoritesFolderLogic::folderToken(made)), qPrintable(tokens.join(QLatin1Char(' '))));
+        grouped->ungroupFolder(theirs);
+        grouped->ungroupFolder(made);
+    }
+
+    // Two views in one process - two Panel widgets in plasmashell - are
+    // views of one core (#243): one KActivities client, one launch state,
+    // one FavoritesStore, so an edit in one is in the other at once, with
+    // no file in between; what a view has of its own (an open folder)
+    // stays its own. The core goes with the last view.
+    void twoViewsInAProcessShareOneCore()
+    {
+        std::weak_ptr<AppGridCore> core;
+        {
+            AppGridController one;
+            QTRY_VERIFY(one.menuTreeModel()->rowCount() > 0);
+            // Made after the menu scan: it has the menu all the same.
+            AppGridController two;
+            QCOMPARE(two.menuTreeModel()->rowCount(), one.menuTreeModel()->rowCount());
+            QCOMPARE(two.categoryList(), one.categoryList());
+            core = AppGridCore::shared();
+            QVERIFY(!core.expired());
+            QCOMPARE(one.favoritesModel(), two.favoritesModel());
+            QCOMPARE(one.launchState(), two.launchState());
+            QVERIFY(one.favoritesGroupedModel() != two.favoritesGroupedModel());
+            QVERIFY(one.appsModel() != two.appsModel());
+            QTRY_VERIFY(one.favoritesModel()->enabled());
+            const QString id = one.favoritesGroupedModel()->createEmptyFolder(QStringLiteral("Shared"));
+            QVERIFY(two.favoritesGroupedModel()->indexOfFolder(id) >= 0); // at once
+            one.favoritesGroupedModel()->resetToRoot();
+            two.favoritesGroupedModel()->resetToRoot();
+            one.favoritesGroupedModel()->enterFolder(id);
+            QVERIFY(one.favoritesGroupedModel()->canGoBack());
+            QVERIFY(!two.favoritesGroupedModel()->canGoBack());
+            one.favoritesGroupedModel()->resetToRoot();
+            one.favoritesGroupedModel()->ungroupFolder(id);
+            QCOMPARE(two.favoritesGroupedModel()->indexOfFolder(id), -1);
+        }
+        QVERIFY(core.expired());
     }
 };
 

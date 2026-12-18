@@ -585,6 +585,10 @@ Item {
         // visible refresh. Default apps refresh on KSycoca/kdeglobals, not here (#200).
         syncModelFromConfig()
         _applyStartState()
+        // A file favourite deleted or trashed while closed leaves, one
+        // restored returns: asked of KIO in the background (#243).
+        if (plasmoidBridge && plasmoidBridge.favoritesModel)
+            plasmoidBridge.favoritesModel.recheckFiles()
 
         focusSearchField()
     }

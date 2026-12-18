@@ -19,6 +19,7 @@ AppGridCell {
 
     FolderCell {
         id: tile
+        objectName: "folderTile"
         anchors.fill: parent
         keyboardCurrent: cell.keyboardCurrent
         folderId: cell.model.folderId || ""

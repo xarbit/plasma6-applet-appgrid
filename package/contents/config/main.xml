@@ -182,6 +182,10 @@
       <min>0</min>
       <max>30</max>
     </entry>
+    <entry name="loadWebIcons" type="Bool">
+      <label>Fetch a web link favourite's icon from its site (its touch icon, else its favicon): one request to the site, the image decoded on this machine. Off (default) → no request; web links show the system's browser icon (#243).</label>
+      <default>false</default>
+    </entry>
     <entry name="hideFavoritesFromRecents" type="Bool">
       <label>Leave the favourites out of the recently used row, so an app does not show twice (#233).</label>
       <default>false</default>

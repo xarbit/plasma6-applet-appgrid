@@ -22,20 +22,44 @@ namespace
 {
 void startAndReport(const AppResolver::Target &target, const QString &key)
 {
-    if (!target.service) {
+    switch (LaunchService::howToStart(target)) {
+    case LaunchService::How::RunDesktopFile:
+        AppLauncher::runDesktopFile(target.documentUrl.toLocalFile());
+        return;
+    case LaunchService::How::OpenLink:
+        AppLauncher::open(target.desktopLink);
+        return;
+    case LaunchService::How::OpenDocument:
         AppLauncher::open(target.documentUrl);
         return;
-    }
-    if (target.action) {
-        AppLauncher::launch(*target.action);
-    } else {
+    case LaunchService::How::Action:
+        if (target.action) { // howToStart's case; said again for the compiler
+            AppLauncher::launch(*target.action);
+        }
+        break;
+    case LaunchService::How::Service:
         AppLauncher::launch(target.service);
+        break;
     }
     // The convention Kicker, Kickoff and friends use: the resource is
     // "applications:<id>", tagged with our agent so tools can attribute the
     // launch to AppGrid.
     KActivities::ResourceInstance::notifyAccessed(QUrl(AppUrl::Scheme + key), QString(AppGrid::ApplicationId));
 }
+}
+
+LaunchService::How LaunchService::howToStart(const AppResolver::Target &target)
+{
+    if (target.service) {
+        return target.action ? How::Action : How::Service;
+    }
+    if (target.desktopApplication && target.documentUrl.isLocalFile()) {
+        return How::RunDesktopFile;
+    }
+    if (target.desktopLink.isValid()) {
+        return How::OpenLink;
+    }
+    return How::OpenDocument;
 }
 
 LaunchService::LaunchService(QObject *parent)

@@ -16,70 +16,70 @@
 
 using namespace FavoritesFolderLogic;
 
-namespace
-{
-// How long an add waits to be listed by KActivities: it lands well within a
-// second when the write works.
-constexpr int kPendingExpiryMs = 5000;
-}
-
 FavoritesGroupedModel::FavoritesGroupedModel(QObject *parent)
     : AbstractGroupedModel(parent)
+    , m_ownStore(std::make_unique<FavoritesStore>(&m_noBackend))
 {
-    m_pendingExpiry.setSingleShot(true);
-    m_pendingExpiry.setInterval(kPendingExpiryMs);
-    connect(&m_pendingExpiry, &QTimer::timeout, this, [this] {
-        if (!m_pending.isEmpty()) {
-            m_pending.clear();
-            rebuildRows();
-        }
-    });
+    setStore(m_ownStore.get());
 }
 
-void FavoritesGroupedModel::markPending(const QString &sid)
+void FavoritesGroupedModel::setStore(FavoritesStore *next)
 {
-    m_pending.insert(sid);
-    m_pendingExpiry.start();
+    if (!next || next == m_store) {
+        return;
+    }
+    disconnect(m_storeChanged);
+    disconnect(m_storeEdited);
+    m_store = next;
+    m_storeChanged = connect(m_store, &FavoritesStore::changed, this, &FavoritesGroupedModel::storeChanged);
+    m_storeEdited = connect(m_store, &FavoritesStore::arrangementEdited, this, &FavoritesGroupedModel::layoutEdited);
+    storeChanged();
 }
 
-// --- Inputs ---
+void FavoritesGroupedModel::storeChanged()
+{
+    // A drag keeps its own copy until it ends.
+    const int from = std::exchange(m_movingFrom, -1);
+    const int to = std::exchange(m_movingTo, -1);
+    rebuildRows(from, to);
+    Q_EMIT foldersChanged();
+}
+
+// --- Inputs, passed on to the store ---
+
+void FavoritesGroupedModel::setMenuIdResolver(FavoriteId::MenuIdResolver resolver)
+{
+    m_store->setMenuIdResolver(std::move(resolver));
+}
+
+QString FavoritesGroupedModel::canonicalId(const QString &sid) const
+{
+    return keyOf(sid).toString();
+}
+
+FavoriteKey FavoritesGroupedModel::keyOf(const QString &sid) const
+{
+    return m_store->keyOf(sid);
+}
 
 void FavoritesGroupedModel::setStoredLayout(const Layout &arrangement)
 {
-    const Layout next = normalize(arrangement);
-    if (next == m_layout) {
-        return;
-    }
-    // Another launcher's save, or the load: the arrangement to show. A drag in
-    // progress keeps its own copy until it ends.
-    m_layout = next;
-    rebuildRows();
-    Q_EMIT foldersChanged();
+    m_store->setStoredArrangement(arrangement);
 }
 
 void FavoritesGroupedModel::setFavorites(const QStringList &favorites)
 {
-    if (m_favoritesKnown && favorites == m_favorites) {
-        return;
-    }
-    m_favoritesKnown = true;
-    m_favorites = favorites;
-    m_favoriteSet = QSet<QString>(favorites.cbegin(), favorites.cend());
-    // Pending adds KActivities now lists are favourites like any other.
-    for (auto it = m_pending.begin(); it != m_pending.end();) {
-        it = m_favoriteSet.contains(*it) ? m_pending.erase(it) : std::next(it);
-    }
-    // The layout is untouched: only which of its apps show changes.
-    rebuildRows();
+    m_store->setMembers(favorites);
 }
 
 QVariantList FavoritesGroupedModel::favoriteFolders() const
 {
+    const Layout current = seen();
     QList<FavoritesFolderLogic::Folder> ordered;
-    for (const QString &token : m_layout.tokens) {
-        const int idx = isFolderToken(token) ? folderIndex(m_layout, tokenPayload(token)) : -1;
+    for (const QString &token : current.tokens) {
+        const int idx = isFolderToken(token) ? folderIndex(current, tokenPayload(token)) : -1;
         if (idx >= 0) {
-            ordered.append(m_layout.folders.at(idx));
+            ordered.append(current.folders.at(idx));
         }
     }
     return foldersToVariant(ordered);
@@ -114,21 +114,19 @@ void FavoritesGroupedModel::resetToRoot()
 
 QString FavoritesGroupedModel::currentFolderName() const
 {
-    const int idx = folderIndex(m_layout, m_openFolder);
-    return idx >= 0 ? m_layout.folders.at(idx).name : QString();
+    const Layout current = shown();
+    const int idx = folderIndex(current, m_openFolder);
+    return idx >= 0 ? current.folders.at(idx).name : QString();
+}
+
+int FavoritesGroupedModel::indexOfApp(const QString &favoriteId) const
+{
+    return AbstractGroupedModel::indexOfApp(AppUrl::toFavoriteId(keyOf(favoriteId).toString()));
 }
 
 QString FavoritesGroupedModel::folderOfMember(const QString &sid) const
 {
-    if (!isShown(sid)) {
-        return {};
-    }
-    for (const FavoritesFolderLogic::Folder &folder : m_layout.folders) {
-        if (folder.members.contains(sid)) {
-            return folder.id;
-        }
-    }
-    return {};
+    return m_store->folderOf(keyOf(sid));
 }
 
 void FavoritesGroupedModel::setGroupingEnabled(bool enabled)
@@ -149,42 +147,22 @@ void FavoritesGroupedModel::setGroupingEnabled(bool enabled)
 
 void FavoritesGroupedModel::setHiddenApps(const QStringList &storageIds)
 {
-    QSet<QString> hidden(storageIds.cbegin(), storageIds.cend());
-    if (hidden == m_hidden) {
-        return;
-    }
-    m_hidden = std::move(hidden);
-    // The layout is untouched: only which of its apps show changes.
-    rebuildRows();
+    m_store->setHidden(storageIds);
 }
 
 // --- User edits ---
 
 FavoritesGroupedModel::Layout FavoritesGroupedModel::seen() const
 {
-    return materialize(m_layout, m_favorites);
-}
-
-void FavoritesGroupedModel::edit(const Layout &next)
-{
-    const Layout normalized = normalize(next);
-    const bool changed = normalized != m_layout;
-    m_layout = normalized;
-    rebuildRows();
-    if (changed) {
-        Q_EMIT layoutEdited();
-        Q_EMIT foldersChanged();
-    }
+    return m_store->shown();
 }
 
 QString FavoritesGroupedModel::createFolderFromMembers(const QStringList &sids, const QString &name)
 {
+    QList<FavoriteKey> keys;
     for (const QString &sid : sids) {
-        if (!sid.isEmpty() && m_favoritesKnown && !m_favoriteSet.contains(sid)) {
-            markPending(sid);
-        }
+        keys.append(keyOf(sid));
     }
-    const QString id = newFolderId();
     // Folders do not nest: a new folder is a top-level one, even made from
     // inside a folder ("Add to Folder > New Folder" on a member). Show the
     // level it is on, or it was made out of sight - the member just left the
@@ -193,8 +171,9 @@ QString FavoritesGroupedModel::createFolderFromMembers(const QStringList &sids, 
     if (leaveFolder) {
         m_openFolder.clear();
     }
-    edit(createFolder(seen(), id, sids, name));
+    const QString id = keys.isEmpty() ? m_store->createEmptyFolder(name) : m_store->createFolder(keys, name);
     if (leaveFolder) {
+        rebuildRows();
         Q_EMIT pathChanged();
     }
     Q_EMIT folderCreated(id);
@@ -208,45 +187,71 @@ QString FavoritesGroupedModel::createEmptyFolder(const QString &name)
 
 void FavoritesGroupedModel::addToFolder(const QString &folderId, const QString &sid)
 {
-    if (folderIndex(m_layout, folderId) < 0 || sid.isEmpty()) {
+    if (folderIndex(seen(), folderId) < 0) {
         return;
     }
-    if (m_favoritesKnown && !m_favoriteSet.contains(sid)) {
-        markPending(sid);
-    }
-    edit(FavoritesFolderLogic::addToFolder(seen(), folderId, sid));
+    m_store->add({keyOf(sid)}, {folderId});
 }
 
 void FavoritesGroupedModel::removeFromFolder(const QString &folderId, const QString &sid)
 {
-    edit(FavoritesFolderLogic::removeFromFolder(seen(), folderId, sid));
+    m_store->removeFromFolder(folderId, keyOf(sid));
 }
 
 void FavoritesGroupedModel::forgetApp(const QString &sid)
 {
-    m_pending.remove(sid);
-    edit(removeApp(seen(), sid));
+    m_store->forget(keyOf(sid));
+}
+
+bool FavoritesGroupedModel::isFavorite(const QString &id) const
+{
+    return m_store->isFavorite(keyOf(id));
+}
+
+void FavoritesGroupedModel::addFavorites(const QStringList &ids)
+{
+    QList<FavoriteKey> keys;
+    for (const QString &id : ids) {
+        keys.append(keyOf(id));
+    }
+    m_store->add(keys, {});
+}
+
+void FavoritesGroupedModel::removeFavorite(const QString &id)
+{
+    m_store->remove(keyOf(id));
+}
+
+QString FavoritesGroupedModel::dropIdOf(const QString &url) const
+{
+    return FavoriteId::ofDroppedUrl(QUrl(url));
+}
+
+void FavoritesGroupedModel::pinToActivities(const QString &id, const QStringList &activityIds)
+{
+    m_store->pinToActivities(keyOf(id), activityIds);
 }
 
 void FavoritesGroupedModel::renameFolder(const QString &folderId, const QString &name)
 {
-    edit(FavoritesFolderLogic::renameFolder(seen(), folderId, name));
+    m_store->rename(folderId, name);
 }
 
 void FavoritesGroupedModel::setFolderGlobal(const QString &folderId, bool global)
 {
-    edit(FavoritesFolderLogic::setFolderGlobal(seen(), folderId, global));
+    m_store->setFolderGlobal(folderId, global);
 }
 
 bool FavoritesGroupedModel::isFolderGlobal(const QString &folderId) const
 {
-    const int idx = folderIndex(m_layout, folderId);
-    return idx >= 0 && m_layout.folders.at(idx).global;
+    const Layout current = seen();
+    const int idx = folderIndex(current, folderId);
+    return idx >= 0 && current.folders.at(idx).global;
 }
 
 void FavoritesGroupedModel::ungroupFolder(const QString &folderId)
 {
-    edit(dissolveFolder(seen(), folderId));
+    m_store->ungroup(folderId);
 }
 
 bool FavoritesGroupedModel::moveEntry(int fromRow, int toRow)
@@ -263,11 +268,13 @@ bool FavoritesGroupedModel::moveEntry(int fromRow, int toRow)
     if (next == base) {
         return false;
     }
-    m_layout = normalize(next);
-    rebuildRows(fromRow, toRow);
-    Q_EMIT layoutEdited();
-    Q_EMIT foldersChanged();
-    return true;
+    // The store's change lands as this move, animated - during the call
+    // (its signal is synchronous); cleared after it either way.
+    m_movingFrom = fromRow;
+    m_movingTo = toRow;
+    const bool arranged = m_store->arrange(next);
+    m_movingFrom = m_movingTo = -1;
+    return arranged;
 }
 
 // --- Drag session ---
@@ -296,11 +303,12 @@ bool FavoritesGroupedModel::beginDrag(int row)
 
 bool FavoritesGroupedModel::beginDragNew(const QString &sid, int row)
 {
-    if (sid.isEmpty()) {
+    const QString one = keyOf(sid).toString();
+    if (one.isEmpty()) {
         return false;
     }
     // Already shown here: it is a reorder, not an add.
-    const int existing = indexOfApp(AppUrl::toFavoriteId(sid));
+    const int existing = indexOfApp(AppUrl::toFavoriteId(one));
     if (existing >= 0) {
         return beginDrag(existing);
     }
@@ -309,7 +317,7 @@ bool FavoritesGroupedModel::beginDragNew(const QString &sid, int row)
     Layout preview;
     const bool insideFolder = m_groupingEnabled && !m_openFolder.isEmpty();
     if (insideFolder) {
-        preview = FavoritesFolderLogic::addToFolder(base, m_openFolder, sid);
+        preview = FavoritesFolderLogic::addToFolder(base, m_openFolder, one);
         const int idx = folderIndex(preview, m_openFolder);
         const int last = idx >= 0 ? int(preview.folders.at(idx).members.size()) - 1 : -1;
         if (row >= 0 && row < m_rowSources.size() && last >= 0) {
@@ -317,9 +325,9 @@ bool FavoritesGroupedModel::beginDragNew(const QString &sid, int row)
         }
     } else {
         const int at = (row >= 0 && row < m_rowSources.size() && m_rowSources.at(row).member < 0) ? m_rowSources.at(row).token : int(base.tokens.size());
-        preview = insertApp(base, sid, at);
+        preview = insertApp(base, one, at);
     }
-    m_session = Session{true, preview, sid, QString(), true};
+    m_session = Session{true, preview, one, QString(), true};
     rebuildRows();
     Q_EMIT draggingChanged();
     return true;
@@ -353,11 +361,29 @@ void FavoritesGroupedModel::commitDrag()
         return;
     }
     const Session session = std::exchange(m_session, Session{});
-    if (session.isNew && m_favoritesKnown && !m_favoriteSet.contains(session.sid)) {
-        markPending(session.sid);
-    }
     Q_EMIT draggingChanged();
-    edit(session.preview);
+    if (!session.isNew) {
+        // A reorder: the store keeps it, or the rows go back.
+        if (!m_store->arrange(session.preview)) {
+            rebuildRows();
+        }
+        return;
+    }
+    // An app dragged in: added where it was dropped - in the open folder at
+    // its place among the members, or at its top-level place.
+    FavoritesStore::Placement where;
+    const QString token = appToken(session.sid);
+    for (const FavoritesFolderLogic::Folder &f : session.preview.folders) {
+        const int at = int(f.members.indexOf(session.sid));
+        if (at >= 0) {
+            where = {f.id, at};
+        }
+    }
+    if (where.folderId.isEmpty()) {
+        where.at = int(session.preview.tokens.indexOf(token));
+    }
+    m_store->add({keyOf(session.sid)}, where);
+    rebuildRows();
 }
 
 void FavoritesGroupedModel::cancelDrag()
@@ -382,10 +408,7 @@ bool FavoritesGroupedModel::isShown(const QString &sid) const
     if (m_session.active && m_session.isNew && sid == m_session.sid) {
         return true;
     }
-    if (!m_hidden.isEmpty() && m_hidden.contains(AppActionId::parse(sid).storageId)) {
-        return false;
-    }
-    return !m_favoritesKnown || m_favoriteSet.contains(sid) || m_pending.contains(sid);
+    return m_store->isShown(keyOf(sid));
 }
 
 AbstractGroupedModel::Row FavoritesGroupedModel::appRow(const QString &sid)

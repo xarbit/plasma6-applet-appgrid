@@ -9,23 +9,18 @@
 #include <QPointer>
 #include <QRect>
 
-#include "activityscope.h"
 #include "appfiltermodel.h"
+#include "appgridcore.h"
 #include "appgridfavoritesmodel.h"
-#include "appmodel.h"
 #include "categoryrowsmodel.h"
-#include "defaultappsprovider.h"
 #include "favoritesgroupedmodel.h"
-#include "frecencyprovider.h"
 #include "launchservice.h"
 #include "launchstatestore.h"
 #include "menutreemodel.h"
-#include "newappstracker.h"
 #include "plasmoidclient.h"
 #include "runnerservice.h"
 #include "systemactions.h"
 #include "unifiedsearchmodel.h"
-#include "usedappsprovider.h"
 
 #ifdef APPGRID_UNIVERSAL_BUILD
 #include "updatechecker.h"
@@ -34,10 +29,13 @@
 class QWindow;
 
 /**
- * @brief Applet-independent core of the AppGrid launcher.
+ * @brief One launcher view: the daemon's window, or one Panel widget.
  *
- * Owns the models and wires them together (launch state, favourites, default
- * apps, frecency). Launching (launchService),
+ * What the process knows - the apps, the launch state, the favourites -
+ * is the AppGridCore every controller in it shares (#243); a controller
+ * holds what a view has of its own: the search and category filter, the
+ * favourites' open folder and drag, the category rows, the menu tree's
+ * open path, and the search. Launching (launchService),
  * KRunner search (runner), the calls to the center plasmoid (plasmoidClient)
  * and the actions on the rest of the system (systemActions) are services it
  * owns and exposes. It carries no Plasma::Applet dependency,
@@ -133,24 +131,16 @@ private:
     // equality guards on both sides stop the round-trip from looping.
     void wireLaunchState();
 
-    AppModel m_appModel;
+    // The process's core, shared with every other view in it. Declared
+    // first: it outlives this view's models over it.
+    std::shared_ptr<AppGridCore> m_core;
     AppFilterModel m_filterModel;
-    // Resolves the default apps off the constructor and on change only.
-    DefaultAppsProvider m_defaultApps;
-    LaunchStateStore m_launchState;
+    // A view of the core's FavoritesStore.
     FavoritesGroupedModel m_favoritesGrouped;
-    AppGridFavoritesModel m_favorites;
     CategoryRowsModel m_categoryRows;
     MenuTreeModel m_menuTreeModel;
-    // The activity the store scopes the folders to (none unless per-activity
-    // favourites are on); the store itself stays KConfig-only.
-    ActivityScope m_activityScope;
     RunnerService m_runner;
     UnifiedSearchModel m_searchModel;
-    FrecencyProvider m_frecencyProvider;
-    UsedAppsProvider m_usedApps;
-    // Declared after m_usedApps: the tracker subscribes to it on construction.
-    NewAppsTracker m_newAppsTracker;
     PlasmoidClient m_plasmoidClient;
     SystemActions m_systemActions;
     LaunchService m_launchService;

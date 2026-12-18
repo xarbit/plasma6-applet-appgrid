@@ -8,7 +8,10 @@
 #include "appactionid.h"
 #include "appurl.h"
 
+#include <KProtocolInfo>
+
 #include <QDir>
+#include <QStandardPaths>
 #include <QUrl>
 
 QString FavoriteId::normalized(const QString &id, const MenuIdResolver &menuIdResolver)
@@ -22,6 +25,11 @@ QString FavoriteId::normalized(const QString &id, const MenuIdResolver &menuIdRe
         const QUrl url = documentUrl(id);
         return url.isLocalFile() ? QDir::cleanPath(url.toLocalFile()) : url.toString();
     }
+    // The scheme and nothing after it names no app: no favourite, not one
+    // keyed "applications:".
+    if (AppUrl::stripScheme(id).isEmpty()) {
+        return {};
+    }
     // A jump-list action keeps its action, as stored (#64) - only the scheme
     // is added, so the bare and the prefixed spelling are one favourite
     // (review 2026-12-14 second round, C4-DS).
@@ -32,12 +40,27 @@ QString FavoriteId::normalized(const QString &id, const MenuIdResolver &menuIdRe
     if (!menuId.isEmpty()) {
         return AppUrl::Scheme + menuId;
     }
-    return id;
+    // An app the menu does not know (uninstalled, or no resolver), or a
+    // preferred:// role: an app gets the scheme all the same, so its bare
+    // and prefixed spellings are one stored form; a role stays as it is.
+    // Left as it came, "x.desktop" and "applications:x.desktop" were two
+    // favourites, and removing one left the other (#243).
+    return AppUrl::toFavoriteId(id);
 }
 
 QUrl FavoriteId::documentUrl(const QString &id)
 {
-    return id.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(id) : QUrl(id);
+    if (id.startsWith(QLatin1Char('/'))) {
+        return QUrl::fromLocalFile(id);
+    }
+    QUrl url(id);
+    // "file://localhost/x" is the local file /x (RFC 8089). Qt reads the
+    // host as a network share: the path became "//localhost/x", and the
+    // key "/localhost/x" - another file (#243).
+    if (url.scheme() == QLatin1String("file") && url.host().compare(QLatin1String("localhost"), Qt::CaseInsensitive) == 0) {
+        url.setHost(QString());
+    }
+    return url;
 }
 
 bool FavoriteId::isDocument(const QString &id)
@@ -87,4 +110,34 @@ QStringList FavoriteId::plainIds(const QStringList &stored)
         }
     }
     return ids;
+}
+
+QString FavoriteId::ofDroppedUrl(const QUrl &url)
+{
+    if (!url.isLocalFile()) {
+        // A URL KIO can open - a web link, a share, an ftp or sftp file -
+        // as Kicker and Kickoff take one: its URL (#243). One of a scheme
+        // KIO does not know (javascript:) they cannot show either.
+        return url.isValid() && KProtocolInfo::isKnownProtocol(url) ? url.toString() : QString();
+    }
+    const QString path = QDir::cleanPath(url.toLocalFile());
+    if (path.endsWith(QLatin1String(".desktop"))) {
+        // In an applications directory, by its path as given - no
+        // canonicalPath(), which would touch the file. A symlink there to a
+        // file elsewhere is an app as KDE has it; one elsewhere to a file
+        // there stays a document.
+        for (const QString &dir : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation)) {
+            const QString prefix = QDir::cleanPath(dir) + QLatin1Char('/');
+            if (path.startsWith(prefix)) {
+                QString menuId = path.mid(prefix.size());
+                menuId.replace(QLatin1Char('/'), QLatin1Char('-'));
+                return AppUrl::toFavoriteId(menuId);
+            }
+        }
+        // Elsewhere: an app by its path, as Kickoff links one
+        // ("applications:/…/x.desktop", the applications agent) - one
+        // favourite whichever launcher added it.
+        return AppUrl::Scheme + path;
+    }
+    return url.toString();
 }

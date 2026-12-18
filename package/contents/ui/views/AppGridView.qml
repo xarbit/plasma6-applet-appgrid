@@ -196,9 +196,6 @@ GridView {
     // Shared DragSource from the plasmoid root.
     readonly property DragSource dragSource: host.dragSource
 
-    function findFavoriteRow(storageId) {
-        return sharedFavoritesModel ? sharedFavoritesModel.rowOfFavoriteId(storageId) : -1
-    }
     // Config toggles
     property bool showRecentApps: true
     property bool startWithFavorites: false
@@ -512,6 +509,7 @@ GridView {
 
     FavoritesReorderArea {
         id: reorderArea
+        objectName: "favoritesReorderArea"
         parent: gridView
         grid: gridView
         edgeScroller: autoScroller

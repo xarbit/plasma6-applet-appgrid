@@ -50,6 +50,7 @@ QtObject {
     property int startTab: 0
     property string startCategory: ""
     property bool hideFavoritesFromRecents: false
+    property bool loadWebIcons: false
     property bool sortFavoritesAlphabetically: false
     property bool hideLabelsOnFavorites: false
     property bool searchAll: false

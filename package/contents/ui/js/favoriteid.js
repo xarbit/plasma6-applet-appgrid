@@ -26,34 +26,15 @@ function toPrefixed(id) {
     return complete ? id : SCHEME + id
 }
 
-// Returns `id` with the scheme stripped if present, otherwise unchanged.
+// Returns `id` with the scheme stripped if present, otherwise unchanged -
+// but an app by the path of its .desktop file (Kickoff's
+// "applications:/…/x.desktop") keeps it: bare, it would be the document at
+// that path (#243). The same rule as C++ AppUrl::stripScheme.
 function stripPrefix(id) {
     if (typeof id !== "string") return ""
-    return id.startsWith(SCHEME) ? id.substring(SCHEME.length) : id
-}
-
-// The storage id of a dropped .desktop file (a file:// URL or a path), the
-// way KService names it: the path below an applications directory with "/"
-// turned into "-" (applications/kde/foo.desktop -> kde-foo.desktop). Empty
-// for a file outside every applications directory: no installed app has
-// that id, so a favourite made from its base name would be a ghost, or
-// another app with the same file name.
-function storageIdFromDesktopUrl(url) {
-    let path = String(url === undefined || url === null ? "" : url)
-    if (path.startsWith("file://")) {
-        try {
-            path = decodeURIComponent(path.substring(7))
-        } catch (e) {
-            return "" // a malformed escape: no installed app's path
-        }
-    }
-    if (!path.endsWith(".desktop"))
-        return ""
-    const marker = "/applications/"
-    const at = path.lastIndexOf(marker)
-    if (at < 0)
-        return ""
-    return path.substring(at + marker.length).split("/").join("-")
+    if (!id.startsWith(SCHEME)) return id
+    const bare = id.substring(SCHEME.length)
+    return isDocument(bare) ? id : bare
 }
 
 // Whether @p id is a document favourite - a dropped file: a path or a URL -

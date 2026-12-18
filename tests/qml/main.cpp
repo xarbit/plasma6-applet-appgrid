@@ -145,6 +145,60 @@ private:
     QVariantList m_rows;
 };
 
+// A fresh favourites grid model per test, each its own: the drop tests
+// change the layout, and the shared testFavoritesGrouped is the panel tests'.
+class GroupedModels : public QObject, public FavoritesBackend
+{
+    Q_OBJECT
+    // What the stores asked KActivities since the last make(): "add <id>",
+    // "remove <id>", in the stored spelling.
+    Q_PROPERTY(QStringList log MEMBER m_log)
+
+public:
+    using QObject::QObject;
+
+    void link(const FavoriteKey &key) override
+    {
+        m_log.append(QStringLiteral("add ") + key.stored());
+    }
+    void unlink(const FavoriteKey &key) override
+    {
+        m_log.append(QStringLiteral("remove ") + key.stored());
+    }
+    void pinToActivities(const FavoriteKey &key, const QStringList &activityIds) override
+    {
+        m_log.append(QStringLiteral("pin ") + key.stored() + QLatin1Char(' ') + activityIds.join(QLatin1Char(',')));
+    }
+
+    /** A model of a store of its own holding @p folders ({id, name,
+     *  members}), the top-level @p tokens ("folder:<id>", "app:<sid>") and
+     *  the @p favorites; its writes go to log. */
+    Q_INVOKABLE FavoritesGroupedModel *make(const QVariantList &folders, const QStringList &tokens, const QStringList &favorites)
+    {
+        m_log.clear();
+        // Parented to the factory: the store outlives its model.
+        auto *store = new FavoritesStore(this, this);
+        auto *model = new FavoritesGroupedModel(this);
+        model->setStore(store);
+        FavoritesFolderLogic::Layout layout;
+        for (const QVariant &entry : folders) {
+            const QVariantMap map = entry.toMap();
+            FavoritesFolderLogic::Folder folder;
+            folder.id = map.value(QStringLiteral("id")).toString();
+            folder.name = map.value(QStringLiteral("name")).toString();
+            folder.members = map.value(QStringLiteral("members")).toStringList();
+            layout.folders.append(folder);
+        }
+        layout.tokens = tokens;
+        model->setStoredLayout(layout);
+        model->setFavorites(favorites);
+        return model;
+    }
+
+private:
+    QStringList m_log;
+};
+
 // The shared QML imports dev.xarbit.appgrid.models for the C++ enums, which
 // the applets and the daemon register at startup; do the same here.
 class Setup : public QObject
@@ -181,6 +235,7 @@ public Q_SLOTS:
         grouped->setStoredLayout({{folder}, {QStringLiteral("folder:f1"), QStringLiteral("app:c.desktop"), QStringLiteral("app:d.desktop")}});
         grouped->setFavorites({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
         engine->rootContext()->setContextProperty(QStringLiteral("testFavoritesGrouped"), grouped);
+        engine->rootContext()->setContextProperty(QStringLiteral("groupedModels"), new GroupedModels(engine));
         // The real category rows over many apps in twelve categories of
         // different sizes, for the sections' scrolling: as the panel has it.
         auto *rowsSource = new StubAppModel(engine);
