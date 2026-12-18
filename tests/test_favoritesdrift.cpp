@@ -17,7 +17,9 @@
 
 #include "appgridcontroller.h"
 #include "appgridfavoritesmodel.h"
+#include "documentinfo.h"
 #include "favoritesgroupedmodel.h"
+#include "webicons.h"
 
 #include <PlasmaActivities/Stats/Query>
 #include <PlasmaActivities/Stats/ResultModel>
@@ -27,6 +29,7 @@
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
+#include <QImage>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QTest>
@@ -303,6 +306,39 @@ private Q_SLOTS:
         QTest::qWait(6000); // past the wait for KActivities to carry it out
         bothAre(QStringLiteral(" | "));
         QVERIFY(!m_here->favoritesModel()->favoriteIds().contains(id));
+    }
+
+    // The owner's two web links as Kickoff and AppGrid stored them (#243):
+    // one in the current activity, one global with unencoded non-ASCII in
+    // its query. Shown in the favourites grid, and after a restart too.
+    void webLinksAsTheOwnerHasThem()
+    {
+        const QString google = QStringLiteral("https://www.google.com/");
+        const QString amazon = QString::fromUtf8(
+            "https://www.amazon.de/"
+            "s?k=Kobold+EB400+Rundbürste+soft&__mk_de_DE=ÅMÅŽÕÑ&crid=3P9MXPKQF3G95&sprefix=kobold+eb400+rundbürste+soft%2Caps%2C156&ref=nb_sb_noss_1");
+        // Web icons on, and both already cached: their icon is known at once.
+        DocumentInfo::instance()->setWebIconsEnabled(true);
+        for (const QString &link : {google, amazon}) {
+            const QString cached = WebIcons::cachePath(QUrl(link));
+            QDir().mkpath(QFileInfo(cached).absolutePath());
+            QImage icon(32, 32, QImage::Format_ARGB32);
+            icon.fill(Qt::red);
+            QVERIFY(icon.save(cached, "PNG"));
+        }
+        const QString agent = QStringLiteral("org.kde.plasma.favorites.documents");
+        KAStats::ResultModel raw(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent(agent) | KASTerms::Activity::any());
+        raw.linkToActivity(QUrl(google), KASTerms::Activity::current(), KASTerms::Agent(agent));
+        raw.linkToActivity(QUrl(amazon), KASTerms::Activity(QStringLiteral(":global")), KASTerms::Agent(agent));
+        QTRY_COMPARE(m_here->favoritesModel()->count(), 2);
+        QTRY_VERIFY(grouped()->indexOfApp(google) >= 0);
+        QTRY_VERIFY(grouped()->indexOfApp(amazon) >= 0);
+        m_here.reset();
+        m_here = std::make_unique<AppGridController>();
+        QTRY_VERIFY(m_here->favoritesModel()->enabled());
+        QTRY_COMPARE(m_here->favoritesModel()->count(), 2);
+        QTRY_VERIFY(grouped()->indexOfApp(google) >= 0);
+        QTRY_VERIFY(grouped()->indexOfApp(amazon) >= 0);
     }
 
     // One edits here, the other there right after, before either has

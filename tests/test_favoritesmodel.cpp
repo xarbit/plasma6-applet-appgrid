@@ -456,6 +456,30 @@ private Q_SLOTS:
         QTRY_VERIFY(storedLinks().isEmpty());
     }
 
+    // KAStats' ResultModel loads its rows a batch at a time, the rest on
+    // fetchMore(), which only a view calls: the favourites model must have
+    // every one, however many - the owner has 70, and the newest, last in
+    // the order, were not shown after a restart (#243).
+    void everyFavouriteHoweverMany()
+    {
+        const int many = 90; // storedLinks() counts up to 100
+        KAStats::ResultModel raw(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({kDocumentsAgent}) | KASTerms::Activity::global());
+        for (int i = 0; i < many; ++i) {
+            raw.linkToActivity(QUrl(QStringLiteral("https://example.org/%1").arg(i)),
+                               KASTerms::Activity(QStringLiteral(":global")),
+                               KASTerms::Agent(kDocumentsAgent));
+        }
+        QTRY_COMPARE_WITH_TIMEOUT(storedLinks().size(), many, 20000);
+        auto model = makeModel(); // a launcher started now
+        QTRY_VERIFY(model->enabled());
+        QTRY_COMPARE_WITH_TIMEOUT(model->count(), many, 10000);
+        QCOMPARE(model->favoriteIds().size(), many);
+        for (const QString &resource : storedLinks()) {
+            model->removeFavorite(resource);
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(storedLinks().isEmpty(), 20000);
+    }
+
     // #214: shortcuts Wine, Lutris or Steam make live in a subdirectory of
     // the applications directory, often with a space in the name; the
     // favourite must survive a restart (a new model on the same client).

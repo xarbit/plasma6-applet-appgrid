@@ -165,6 +165,21 @@ void AppGridFavoritesModel::initForClient(const QString &clientId)
     }
     m_results = model;
     m_pendingRemovals.clear();
+    // Every favourite, not the first batch: KAStats' ResultModel loads its
+    // rows a batch (50) at a time and the rest on fetchMore(), which only a
+    // view calls - the favourites past 50, the newest among them, were not
+    // there after a restart, while Kickoff's list fetched them (#243).
+    // Queued, never from inside the model's own insert - and with the model
+    // as the context, so a call still queued when initForClient replaces
+    // it is dropped with it.
+    const auto fetchAll = [model]() {
+        while (model->canFetchMore({})) {
+            model->fetchMore({});
+        }
+    };
+    fetchAll();
+    connect(model, &QAbstractItemModel::modelReset, model, fetchAll, Qt::QueuedConnection);
+    connect(model, &QAbstractItemModel::rowsInserted, model, fetchAll, Qt::QueuedConnection);
 
     // Cross-process favourite sync: the ResultModel reflects a *link* (a favourite
     // added elsewhere shows up), but not an *unlink* — it keeps the row. So watch
