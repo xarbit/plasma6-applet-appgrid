@@ -59,6 +59,7 @@ public:
     struct Info {
         bool exists = true;
         QString icon;
+        QString mimeType; // as KIO's stat had it (a file)
         std::optional<Desktop> desktop; // a local .desktop file
         bool operator==(const Info &) const = default;
     };

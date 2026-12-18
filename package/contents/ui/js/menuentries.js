@@ -87,13 +87,23 @@ function toggledActivities(linkedActivities, isFavorite, activityId) {
     return set
 }
 
-// One app.
+// The applications a file opens with, as a submenu (Kicker's file menu
+// lists them inline: here as the other targets, a submenu).
+function openWithTarget(s, t) {
+    const rows = s.openWith.map(app => action("openWith", plain(app.name), app.icon, { arg: app.entryPath }))
+    return { text: t.i18ndc(domain, "@title:menu", "Open With"), icon: "document-open", subActions: rows }
+}
+
+// One app - or a file favourite (isFile: "Open With" and "Properties").
 // @p s: { jumpActions: [{ name, text, icon }], isFavorite, favoritesLocked,
 //         inFolder, canSelect, isSelected, canPin, canAddToDesktop, canEdit,
 //         canDiscover, isHidden, canAddToFolder, folders, currentFolderId,
-//         activities (shown when more than one), linkedActivities }
+//         activities (shown when more than one), linkedActivities,
+//         isFile, openWith: [{ name, icon, entryPath }] }
 function appMenu(s, t) {
     const rows = []
+    if (s.isFile && s.openWith && s.openWith.length > 0)
+        rows.push(openWithTarget(s, t))
     for (const a of s.jumpActions)
         rows.push(action("jumpAction", plain(a.text), a.icon, { arg: a.name }))
     // arg: what the row said when shown - not a toggle of whatever is true
@@ -122,6 +132,8 @@ function appMenu(s, t) {
     if (s.activities.length > 1)
         rows.push(activityTarget(s, t))
     rows.push(separator())
+    if (s.isFile)
+        rows.push(action("properties", t.i18ndc(domain, "@action:inmenu", "Properties"), "document-properties"))
     rows.push(action("hide", s.isHidden ? t.i18ndc(domain, "@action:inmenu", "Unhide Application") : t.i18ndc(domain, "@action:inmenu", "Hide Application"),
                      s.isHidden ? "view-visible" : "view-hidden"))
     return rows

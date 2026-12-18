@@ -48,7 +48,7 @@ TestCase {
             })
             plasmoidBridge: ({
                 menuTreeModel: null,
-                launchService: ({ appActions: sid => [], launchAction: (sid, name) => {} }),
+                launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] }),
                 systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} }),
                 runner: ({
                     favoriteId: function(row) { testCase.favoriteIdRows.push(row); return "" },

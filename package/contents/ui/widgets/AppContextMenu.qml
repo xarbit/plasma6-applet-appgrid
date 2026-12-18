@@ -131,7 +131,9 @@ Item {
             folders: _folders(),
             currentFolderId: _canFolder ? favoritesGroupedModel.folderOfMember(storageId) : "",
             activities: activities,
-            linkedActivities: linked
+            linkedActivities: linked,
+            isFile: launchService.isFile(storageId),
+            openWith: launchService.openWithFor(storageId) || []
         }, _t), storageId)
     }
 
@@ -195,6 +197,9 @@ Item {
         switch (id) {
         // One app.
         case "jumpAction": launchService.launchAction(sid, arg); break
+        // A file favourite (#243).
+        case "openWith": launchService.openWith(arg, sid); break
+        case "properties": launchService.showProperties(sid); break
         case "favorite":
             _setFavorite(c.kind === "runner" ? c.favoriteId : FavoriteId.toPrefixed(sid), arg !== "remove")
             break

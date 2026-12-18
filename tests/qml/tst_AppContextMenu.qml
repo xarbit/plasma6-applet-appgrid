@@ -58,7 +58,7 @@ TestCase {
                 pinToTaskManager: df => {}, addToDesktop: df => {}, editMenuItem: sid => {},
                 canPinToTaskManager: () => false, canAddToDesktop: () => false, isOnDesktop: df => false
             })
-            launchService: ({ appActions: sid => [], launchAction: (sid, name) => {} })
+            launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] })
             systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} })
             runner: ({ runAction: (row, action) => false })
         }
@@ -171,12 +171,37 @@ TestCase {
             })
             launchService: ({
                 appActions: sid => sid === "j" ? [{ name: "new", text: "New Window", icon: "" }] : [],
-                launchAction: (sid, name) => testCase.calls.push("jump " + sid + " " + name)
+                launchAction: (sid, name) => testCase.calls.push("jump " + sid + " " + name),
+                // A file favourite: "/home/u/notes.txt".
+                isFile: sid => sid === "/home/u/notes.txt",
+                openWithFor: sid => sid === "/home/u/notes.txt" ? [{ name: "Kate", icon: "kate", entryPath: "/usr/share/applications/org.kde.kate.desktop" }] : [],
+                openWith: (entryPath, sid) => testCase.calls.push("openWith " + entryPath + " " + sid),
+                showProperties: sid => testCase.calls.push("properties " + sid)
             })
             systemActions: ({ canManageInDiscover: sid => true, openInDiscover: sid => testCase.calls.push("discover " + sid),
                               copyText: text => testCase.calls.push("copy " + text) })
             runner: ({ runAction: (row, action) => false })
         }
+    }
+
+    // A file favourite (#243): "Open With" its applications and
+    // "Properties", as Kickoff's file menu; an app has neither.
+    function test_aFileHasOpenWithAndProperties() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        calls = []
+        menu.showForApp("/home/u/notes.txt", "", [])
+        const openWith = menu.entries.filter(r => r.subActions && r.text === "Open With")[0]
+        verify(openWith, "an Open With submenu")
+        compare(openWith.subActions.map(r => r.text).join(","), "Kate")
+        verify(menu.entries.some(r => r.id === "properties"))
+        menu.run("openWith", "/usr/share/applications/org.kde.kate.desktop")
+        menu.run("properties", null)
+        compare(calls, ["openWith /usr/share/applications/org.kde.kate.desktop /home/u/notes.txt", "properties /home/u/notes.txt"])
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        menu.showForApp("j", "/x/j.desktop", [])
+        verify(!menu.entries.some(r => r.id === "properties" || (r.subActions && r.text === "Open With")))
+        menu.close()
     }
 
     function test_singleAppRowsRun() {

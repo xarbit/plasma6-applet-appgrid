@@ -10,6 +10,7 @@
 #include "appresolver.h"
 #include "launchservice.h"
 
+#include <KApplicationTrader>
 #include <KIO/ApplicationLauncherJob>
 #include <KService>
 #include <KSycoca>
@@ -211,6 +212,36 @@ private Q_SLOTS:
         QVERIFY(!service.launchAction(QString(), QStringLiteral("x")));
         QCOMPARE(launched.count(), 0);
         QVERIFY(service.appActions(QStringLiteral("appgrid-test-nonexistent.desktop")).isEmpty());
+    }
+
+    // Last: it reads KSycoca, which then misses an app another test writes
+    // in the same second.
+    // A file favourite has "Open With" and "Properties", as Kickoff's file
+    // menu (#243): the applications KDE lists for its type, the preferred
+    // first. An app, a web link or a .desktop file has neither.
+    void aFileOpensWithWhatKdeListsForItsType()
+    {
+        QTemporaryDir dir;
+        const QString notes = dir.filePath(QStringLiteral("notes.txt"));
+        QFile f(notes);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("x");
+        f.close();
+        LaunchService service;
+        QVERIFY(service.isFile(notes));
+        QVERIFY(!service.isFile(QStringLiteral("https://kde.org/")));
+        QVERIFY(!service.isFile(dir.filePath(QStringLiteral("x.desktop"))));
+        QVERIFY(!service.isFile(QStringLiteral("applications:org.kde.konsole.desktop")));
+        QStringList expected;
+        for (const KService::Ptr &app : KApplicationTrader::queryByMimeType(QStringLiteral("text/plain"))) {
+            expected.append(app->entryPath());
+        }
+        QStringList listed;
+        for (const QVariant &entry : service.openWithFor(notes)) {
+            listed.append(entry.toMap().value(QStringLiteral("entryPath")).toString());
+        }
+        QCOMPARE(listed, expected);
+        QVERIFY(service.openWithFor(QStringLiteral("https://kde.org/")).isEmpty());
     }
 };
 

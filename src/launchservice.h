@@ -61,6 +61,21 @@ public:
 
     /** The labelled jump-list actions of @p storageId as {text, icon, name}. */
     [[nodiscard]] Q_INVOKABLE QVariantList appActions(const QString &storageId) const;
+    /** The applications a file favourite @p id can be opened with, as
+     *  Kicker's file menu lists them (KApplicationTrader by its MIME type,
+     *  the preferred first): [{name, icon, entryPath}]. Empty for anything
+     *  not a file - an app, a web link, a .desktop file (#243). Reads
+     *  nothing: the type is KIO's, learnt off the GUI thread, else the
+     *  name's. */
+    [[nodiscard]] Q_INVOKABLE QVariantList openWithFor(const QString &id) const;
+    /** Whether favourite @p id is a file - not an app, a web link or a
+     *  .desktop file: what has "Open With" and "Properties". */
+    [[nodiscard]] Q_INVOKABLE bool isFile(const QString &id) const;
+    /** Open the file favourite @p id with the application @p entryPath
+     *  (one openWithFor() listed), through KIO. */
+    Q_INVOKABLE void openWith(const QString &entryPath, const QString &id);
+    /** KDE's properties dialog for the file favourite @p id. */
+    Q_INVOKABLE void showProperties(const QString &id);
 
     /** The key a launch of @p target is recorded under: the storage id of
      *  the app that started, with "?action=<name>" for a jump-list action.

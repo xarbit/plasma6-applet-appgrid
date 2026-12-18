@@ -133,7 +133,9 @@ TestCase {
             launchService: ({
                 launch: function(sid) { testCase.launchedSids.push(sid); return true },
                 launchAction: function(sid, actionName) { return false },
-                appActions: function(sid) { return [] }
+                appActions: function(sid) { return [] },
+                isFile: function(sid) { return false },
+                openWithFor: function(sid) { return [] }
             }),
             runner: ({
                 setQuery: function(text, inPrefix) {},

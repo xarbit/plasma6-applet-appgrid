@@ -213,7 +213,9 @@ void DocumentInfo::request(const QUrl &url)
             }
             return;
         } else {
-            info.icon = KFileItem(job->statResult(), url).iconName();
+            const KFileItem item(job->statResult(), url);
+            info.icon = item.iconName();
+            info.mimeType = item.mimetype();
             if (url.isLocalFile() && KDesktopFile::isDesktopFile(url.toLocalFile())) {
                 // Read off the GUI thread, as the stat was: a .desktop file
                 // on a dead mount must not block the launcher.

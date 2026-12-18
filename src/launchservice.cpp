@@ -11,8 +11,14 @@
 #include "applauncher.h"
 #include "appresolver.h"
 #include "appurl.h"
+#include "documentinfo.h"
 
+#include <KApplicationTrader>
+#include <KIO/ApplicationLauncherJob>
+#include <KPropertiesDialog>
 #include <PlasmaActivities/ResourceInstance>
+
+#include <QMimeDatabase>
 #include <QUrl>
 #include <QVariantMap>
 
@@ -122,4 +128,69 @@ QVariantList LaunchService::appActions(const QString &storageId) const
         });
     }
     return result;
+}
+
+namespace
+{
+// The file a favourite @p id is, or an empty URL: not an app, a web link
+// or a .desktop file.
+QUrl fileOf(const QString &id)
+{
+    const AppResolver::Target target = AppResolver::resolve(id);
+    if (target.service || !target.documentUrl.isValid() || DocumentInfo::isWebLink(target.documentUrl)
+        || target.documentUrl.path().endsWith(QLatin1String(".desktop"))) {
+        return {};
+    }
+    return target.documentUrl;
+}
+}
+
+bool LaunchService::isFile(const QString &id) const
+{
+    return !fileOf(id).isEmpty();
+}
+
+QVariantList LaunchService::openWithFor(const QString &id) const
+{
+    const QUrl url = fileOf(id);
+    if (url.isEmpty()) {
+        return {};
+    }
+    QString mimeType;
+    if (const auto info = DocumentInfo::instance()->known(url)) {
+        mimeType = info->mimeType;
+    }
+    if (mimeType.isEmpty()) {
+        mimeType = QMimeDatabase().mimeTypeForFile(url.fileName(), QMimeDatabase::MatchExtension).name();
+    }
+    QVariantList out;
+    for (const KService::Ptr &service : KApplicationTrader::queryByMimeType(mimeType)) {
+        out.append(QVariantMap{{QStringLiteral("name"), service->name()},
+                               {QStringLiteral("icon"), IconName::safe(service->icon())},
+                               {QStringLiteral("entryPath"), service->entryPath()}});
+    }
+    return out;
+}
+
+void LaunchService::openWith(const QString &entryPath, const QString &id)
+{
+    const QUrl url = fileOf(id);
+    // An installed application only: one the menu knows by this path.
+    const KService::Ptr service = KService::serviceByDesktopPath(entryPath);
+    if (url.isEmpty() || !service) {
+        return;
+    }
+    auto *job = new KIO::ApplicationLauncherJob(service);
+    job->setUrls({url});
+    AppLauncher::start(job);
+}
+
+void LaunchService::showProperties(const QString &id)
+{
+    const QUrl url = fileOf(id);
+    // Not modal: a modal one runs its own event loop - in plasmashell, for
+    // the Panel widget, the whole shell would wait on it.
+    if (!url.isEmpty()) {
+        KPropertiesDialog::showDialog(url, nullptr, false);
+    }
 }
