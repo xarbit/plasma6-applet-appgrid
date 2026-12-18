@@ -10,6 +10,7 @@
 #include "appfiltermodel.h"
 #include "appgridconfig.h"
 #include "appgridcontroller.h"
+#include "appgridcore.h"
 #include "appgridfavoritesmodel.h"
 #include "configsync.h"
 #include "favoritesgroupedmodel.h"
@@ -363,6 +364,42 @@ private Q_SLOTS:
         QVERIFY2(tokens.contains(FavoritesFolderLogic::folderToken(made)), qPrintable(tokens.join(QLatin1Char(' '))));
         grouped->ungroupFolder(theirs);
         grouped->ungroupFolder(made);
+    }
+
+    // Two views in one process - two Panel widgets in plasmashell - are
+    // views of one core (#243): one KActivities client, one launch state,
+    // one FavoritesStore, so an edit in one is in the other at once, with
+    // no file in between; what a view has of its own (an open folder)
+    // stays its own. The core goes with the last view.
+    void twoViewsInAProcessShareOneCore()
+    {
+        std::weak_ptr<AppGridCore> core;
+        {
+            AppGridController one;
+            QTRY_VERIFY(one.menuTreeModel()->rowCount() > 0);
+            // Made after the menu scan: it has the menu all the same.
+            AppGridController two;
+            QCOMPARE(two.menuTreeModel()->rowCount(), one.menuTreeModel()->rowCount());
+            QCOMPARE(two.categoryList(), one.categoryList());
+            core = AppGridCore::shared();
+            QVERIFY(!core.expired());
+            QCOMPARE(one.favoritesModel(), two.favoritesModel());
+            QCOMPARE(one.launchState(), two.launchState());
+            QVERIFY(one.favoritesGroupedModel() != two.favoritesGroupedModel());
+            QVERIFY(one.appsModel() != two.appsModel());
+            QTRY_VERIFY(one.favoritesModel()->enabled());
+            const QString id = one.favoritesGroupedModel()->createEmptyFolder(QStringLiteral("Shared"));
+            QVERIFY(two.favoritesGroupedModel()->indexOfFolder(id) >= 0); // at once
+            one.favoritesGroupedModel()->resetToRoot();
+            two.favoritesGroupedModel()->resetToRoot();
+            one.favoritesGroupedModel()->enterFolder(id);
+            QVERIFY(one.favoritesGroupedModel()->canGoBack());
+            QVERIFY(!two.favoritesGroupedModel()->canGoBack());
+            one.favoritesGroupedModel()->resetToRoot();
+            one.favoritesGroupedModel()->ungroupFolder(id);
+            QCOMPARE(two.favoritesGroupedModel()->indexOfFolder(id), -1);
+        }
+        QVERIFY(core.expired());
     }
 };
 

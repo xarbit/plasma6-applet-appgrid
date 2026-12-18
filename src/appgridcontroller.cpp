@@ -5,16 +5,11 @@
 
 #include "appgridcontroller.h"
 #include "appgridconfig.h"
-#include "appgridfiles.h"
-#include "configsync.h"
 
-#include "appgridconstants.h"
 #include "appmodelassembly.h"
-#include "configcleanup.h"
 #include "menuscanner.h"
 #include "menutreesource.h"
 
-#include <KConfigGroup>
 #include <KRunner/ResultsModel>
 #include <KSycoca>
 #include <QWindow>
@@ -25,9 +20,9 @@
 
 AppGridController::AppGridController(QObject *parent)
     : QObject(parent)
-    , m_newAppsTracker(&m_usedApps)
+    , m_core(AppGridCore::shared())
 {
-    m_filterModel.setSourceModel(&m_appModel);
+    m_filterModel.setSourceModel(m_core->appModel());
     // Every app launch, wherever it came from, counts towards recents and the
     // launch counts.
     connect(&m_launchService, &LaunchService::appLaunched, &m_filterModel, &AppFilterModel::recordRecentLaunch);
@@ -39,37 +34,24 @@ AppGridController::AppGridController(QObject *parent)
     m_runner.setAppModel(&m_filterModel);
     m_searchModel.setAppModel(&m_filterModel);
     m_searchModel.setRunnerModel(m_runner.filterModel());
-
     // The FrecencyProvider stays dormant until the settings turn the search
     // bias on (setConfig). When active, every refresh of the KAStats ranking forwards
     // directly into the filter model's tiebreak input.
-    connect(&m_frecencyProvider, &FrecencyProvider::scoresChanged, this, [this]() {
-        m_filterModel.setFrecencyScores(m_frecencyProvider.scores());
+    FrecencyProvider *frecency = m_core->frecency();
+    connect(frecency, &FrecencyProvider::scoresChanged, this, [this, frecency]() {
+        m_filterModel.setFrecencyScores(frecency->scores());
     });
     // The default apps rank search results; the provider resolves them shortly
     // after startup and again whenever they change.
-    connect(&m_defaultApps, &DefaultAppsProvider::changed, this, [this]() {
-        const QSet<QString> defaults = m_defaultApps.defaults();
-        m_filterModel.setDefaultApps(QStringList(defaults.cbegin(), defaults.cend()));
-        m_filterModel.setPreferredApps(m_defaultApps.preferred());
-    });
+    DefaultAppsProvider *defaults = m_core->defaultApps();
+    const auto syncDefaults = [this, defaults]() {
+        const QSet<QString> apps = defaults->defaults();
+        m_filterModel.setDefaultApps(QStringList(apps.cbegin(), apps.cend()));
+        m_filterModel.setPreferredApps(defaults->preferred());
+    };
+    connect(defaults, &DefaultAppsProvider::changed, this, syncDefaults);
+    syncDefaults();
     wireLaunchState();
-
-    // One-time tidy of stale appgridrc keys older versions left behind (same
-    // shared instance LaunchStateStore uses).
-    const KSharedConfig::Ptr appgridrc = KSharedConfig::openConfig(AppGridFiles::config());
-    KConfigGroup appgridGeneral = appgridrc->group(QStringLiteral("General"));
-    ConfigCleanup::pruneObsoleteKeys(appgridGeneral);
-    // A 2.0 pre-release kept the new-app baseline here too; it is state now.
-    if (appgridrc->hasGroup(QStringLiteral("NewApps"))) {
-        appgridrc->deleteGroup(QStringLiteral("NewApps"));
-        ConfigSync::now(*appgridrc);
-    }
-
-    // The AppStream pool is NOT warmed here. Its metadata catalogs are large
-    // (~25 MB, dominated by the Flatpak remote catalog the distro lookup leans on
-    // when the OS catalog is sparse), so a session that never opens "Manage in
-    // Discover" should never map them. It loads lazily on the first openInDiscover().
 }
 
 void AppGridController::wireLaunchState()
@@ -77,114 +59,53 @@ void AppGridController::wireLaunchState()
     // The store is the one owner of the hidden apps, recents and launch counts
     // (appgridrc, shared by every variant + the daemon, re-read when another
     // process changes it). The model reads and changes them there.
-    m_filterModel.setLaunchState(&m_launchState);
-
-    // New-app badge: NewAppsTracker diffs the installed set against its persisted
-    // baseline (Kickoff's model) and pushes the badge set to the filter. Re-run
-    // the diff whenever the app list changes (KSycoca → AppModel reset); the
-    // tracker also recomputes on its own when KActivities usage changes.
-    const auto onAppListChanged = [this]() {
-        const QStringList installed = m_appModel.storageIds();
-        m_newAppsTracker.refresh(installed);
-    };
-    onAppListChanged();
-    connect(&m_appModel, &QAbstractItemModel::modelReset, this, onAppListChanged);
-
-    m_filterModel.setNewApps(m_newAppsTracker.newApps());
-    connect(&m_newAppsTracker, &NewAppsTracker::newAppsChanged, &m_filterModel, [this]() {
-        m_filterModel.setNewApps(m_newAppsTracker.newApps());
+    LaunchStateStore *state = m_core->launchState();
+    m_filterModel.setLaunchState(state);
+    NewAppsTracker *tracker = m_core->newApps();
+    m_filterModel.setNewApps(tracker->newApps());
+    connect(tracker, &NewAppsTracker::newAppsChanged, &m_filterModel, [this, tracker]() {
+        m_filterModel.setNewApps(tracker->newApps());
     });
-
-    // Per-activity folders: the store scopes them to the activity ActivityScope
-    // reports (none while per-activity favourites are off) and drops the layouts
-    // of activities removed in Plasma. It re-reads that activity's layout and
-    // emits the folders/layout-changed signals the grouped-model wiring below
-    // handles.
-    connect(&m_activityScope, &ActivityScope::activityChanged, &m_launchState, [this](const QString &activity) {
-        m_launchState.setScope(activity, m_activityScope.isSettled());
-    });
-    connect(&m_activityScope, &ActivityScope::activitiesChanged, &m_launchState, &LaunchStateStore::pruneActivities);
-
     // The category sections group the filtered apps themselves, while they
-    // are shown, after the menu: its categories and folders.
+    // are shown, after the menu: its categories and folders; the kmenuedit
+    // folder tree (#201) from the same cached menu scan: no second
+    // KServiceGroup walk, a few hundred small nodes. A view made after the
+    // scan reads it now.
+    AppModel *apps = m_core->appModel();
     m_categoryRows.setSourceModel(&m_filterModel);
-    connect(&m_appModel, &QAbstractItemModel::modelReset, &m_categoryRows, [this]() {
-        m_categoryRows.setMenu(m_appModel.categories(), m_appModel.menuFolders());
-    });
-    // The kmenuedit folder tree (#201), from the same cached menu scan: no
-    // second KServiceGroup walk, a few hundred small nodes.
-    connect(&m_appModel, &QAbstractItemModel::modelReset, &m_menuTreeModel, [this]() {
-        m_menuTreeModel.setTree(MenuTreeSource::fromScan(m_appModel.menuFolders(), m_appModel.occurrences()));
-    });
-
-    // The favourites (#18, #243): one FavoritesStore holds what KActivities
-    // lists and how appgridrc arranges it, keyed as KActivities spells
-    // them; the grouped model is a view of it. Each source -> store is a
-    // plain read (a load, another launcher's save, KActivities' list); store
-    // -> appgridrc happens only on arrangementEdited, a user edit here. An
-    // incoming change is never echoed back.
-    m_favoritesStore.setMenuIdResolver(&AppGridFavoritesModel::menuIdOf);
-    m_favoritesStore.setStoredArrangement(m_launchState.favoriteArrangement());
-    m_favoritesGrouped.setStore(&m_favoritesStore);
-    // Every edit made on what is stored now: another launcher process may
-    // have saved since (#243); favoriteArrangementChanged brings it in.
-    m_favoritesStore.setFreshen([this]() {
-        m_launchState.refresh();
-    });
-    // Hidden apps leave the grouped views too, not only the flat ones (QA11).
-    const auto syncHidden = [this]() {
-        const QStringList hidden = m_launchState.hiddenApps();
-        m_favoritesStore.setHidden(hidden);
-        m_menuTreeModel.setHiddenApps(hidden);
+    const auto syncMenu = [this, apps]() {
+        m_categoryRows.setMenu(apps->categories(), apps->menuFolders());
+        m_menuTreeModel.setTree(MenuTreeSource::fromScan(apps->menuFolders(), apps->occurrences()));
+    };
+    connect(apps, &QAbstractItemModel::modelReset, this, syncMenu);
+    if (apps->rowCount() > 0) {
+        syncMenu();
+    }
+    // Hidden apps leave the menu tree too, not only the flat views (QA11).
+    const auto syncHidden = [this, state]() {
+        m_menuTreeModel.setHiddenApps(state->hiddenApps());
     };
     syncHidden();
-    connect(&m_launchState, &LaunchStateStore::hiddenAppsChanged, this, syncHidden);
-    connect(&m_launchState, &LaunchStateStore::favoriteArrangementChanged, &m_favoritesStore, [this]() {
-        m_favoritesStore.setStoredArrangement(m_launchState.favoriteArrangement());
-    });
-    connect(&m_favoritesStore, &FavoritesStore::arrangementEdited, &m_launchState, [this]() {
-        m_launchState.setFavoriteArrangement(m_favoritesStore.arrangement());
-        // AppGrid's own KActivities order, as every KActivities client keeps
-        // one (Kickoff, Kicker: a new one may start from it): the
-        // arrangement, flat, one way (#243).
-        QStringList order;
-        for (const FavoriteKey &key : m_favoritesStore.order()) {
-            order.append(key.stored());
-        }
-        m_favorites.setOrder(order);
-    });
-
-    // The favourites list is held in three places: the KActivities model (the
-    // source of truth), the filter model (favourites-only view, search ranking)
-    // and the folder layout. Push it on every change, synchronously, so a
-    // folder edit right after an unfavourite already sees the shorter list.
-    const auto syncFavorites = [this]() {
-        const QStringList ids = m_favorites.favoriteIds();
-        m_filterModel.setFavoriteApps(ids);
-        // Only once KActivities answers: before, an empty list says nothing,
-        // and the folder layout shows as stored.
-        if (m_favorites.enabled()) {
-            m_favoritesStore.setMembers(ids);
-        }
+    connect(state, &LaunchStateStore::hiddenAppsChanged, this, syncHidden);
+    m_favoritesGrouped.setStore(m_core->favoritesStore());
+    // The favourites as KActivities lists them rank search results and
+    // make the favourites tab's search.
+    AppGridFavoritesModel *favorites = m_core->favorites();
+    const auto syncFavorites = [this, favorites]() {
+        m_filterModel.setFavoriteApps(favorites->favoriteIds());
     };
-    connect(&m_favorites, &AppGridFavoritesModel::enabledChanged, this, syncFavorites);
-    // Unfavourited here: out of the arrangement too, whichever path asked.
-    connect(&m_favorites, &AppGridFavoritesModel::favoriteRemoved, &m_favoritesStore, [this](const QStringList &storageIds) {
-        for (const QString &sid : storageIds) {
-            m_favoritesStore.forget(m_favoritesStore.keyOf(sid));
-        }
-    });
-    connect(&m_favorites, &QAbstractItemModel::rowsInserted, this, syncFavorites);
-    connect(&m_favorites, &QAbstractItemModel::rowsRemoved, this, syncFavorites);
-    connect(&m_favorites, &QAbstractItemModel::rowsMoved, this, syncFavorites);
-    connect(&m_favorites, &QAbstractItemModel::modelReset, this, syncFavorites);
-    connect(&m_favorites, &QAbstractItemModel::layoutChanged, this, syncFavorites);
-    m_favorites.initForClient(QString(AppGrid::FavoritesClientId));
+    syncFavorites();
+    connect(favorites, &AppGridFavoritesModel::enabledChanged, this, syncFavorites);
+    connect(favorites, &QAbstractItemModel::rowsInserted, this, syncFavorites);
+    connect(favorites, &QAbstractItemModel::rowsRemoved, this, syncFavorites);
+    connect(favorites, &QAbstractItemModel::rowsMoved, this, syncFavorites);
+    connect(favorites, &QAbstractItemModel::modelReset, this, syncFavorites);
+    connect(favorites, &QAbstractItemModel::layoutChanged, this, syncFavorites);
 }
 
 LaunchStateStore *AppGridController::launchState()
 {
-    return &m_launchState;
+    return m_core->launchState();
 }
 
 AppFilterModel *AppGridController::appsModel()
@@ -194,7 +115,7 @@ AppFilterModel *AppGridController::appsModel()
 
 AppGridFavoritesModel *AppGridController::favoritesModel()
 {
-    return &m_favorites;
+    return m_core->favorites();
 }
 
 FavoritesGroupedModel *AppGridController::favoritesGroupedModel()
@@ -306,7 +227,7 @@ void AppGridController::setSearchUsesFrecency(bool enabled)
     // false when the provider's teardown clears its scores → no spurious
     // invalidate from the cleared hash.
     m_filterModel.setSearchUsesFrecency(enabled);
-    m_frecencyProvider.setEnabled(enabled);
+    m_core->frecency()->setEnabled(enabled);
 }
 
 void AppGridController::setSearchShowsHidden(bool enabled)
@@ -324,15 +245,15 @@ QVariantList AppGridController::categoryList() const
     // "key": what the start-category setting stores - not the translated
     // name (review 2026-12-13, Z1-DS).
     QVariantList out;
-    for (const QString &key : m_appModel.categories()) {
-        out.append(QVariantMap{{QStringLiteral("name"), m_appModel.categoryName(key)},
-                               {QStringLiteral("icon"), m_appModel.categoryIcon(key)},
-                               {QStringLiteral("key"), key}});
+    const AppModel *apps = m_core->appModel();
+    for (const QString &key : apps->categories()) {
+        out.append(
+            QVariantMap{{QStringLiteral("name"), apps->categoryName(key)}, {QStringLiteral("icon"), apps->categoryIcon(key)}, {QStringLiteral("key"), key}});
     }
     return out;
 }
 
 void AppGridController::setActivityScopingEnabled(bool enabled)
 {
-    m_activityScope.setEnabled(enabled);
+    m_core->setActivityScopingEnabled(enabled);
 }

@@ -27,6 +27,8 @@ set(APPGRID_COMMON_SOURCES
     src/launchservice.h
     src/appactionid.h
     src/appgridcontroller.cpp
+    src/appgridcore.cpp
+    src/appgridcore.h
     src/appgridcontroller.h
     src/activitynames.cpp
     src/appgridfavoritesmodel.cpp
