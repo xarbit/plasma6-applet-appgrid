@@ -10,9 +10,11 @@
     (A2-DS).
 */
 
+#include "appgridfavoritesmodel.h"
 #include "appresolver.h"
 #include "defaultappsresolver.h"
 #include "documentinfo.h"
+#include "favoritekey.h"
 #include "iconname.h"
 #include "launchservice.h"
 
@@ -172,14 +174,17 @@ private Q_SLOTS:
         const QString untrustedId = QStringLiteral("applications:") + untrusted;
         const QString trustedId = QStringLiteral("applications:") + trusted;
         const AppResolver::Target first = AppResolver::resolve(untrustedId);
-        QVERIFY(first.service);
+        QVERIFY(first.isValid());
         QCOMPARE(first.name, QStringLiteral("firefox.desktop")); // not known yet: untrusted
         QCOMPARE(first.icon, QStringLiteral("application-x-desktop"));
         QTRY_COMPARE(AppResolver::resolve(trustedId).name, QStringLiteral("My Tool"));
         QCOMPARE(AppResolver::resolve(trustedId).icon, QStringLiteral("utilities-terminal"));
-        QTest::qWait(300);
+        QCOMPARE(LaunchService::howToStart(AppResolver::resolve(trustedId)), LaunchService::How::RunDesktopFile);
+        QTRY_VERIFY(AppResolver::resolve(untrustedId).desktopApplication); // learnt
         QCOMPARE(AppResolver::resolve(untrustedId).name, QStringLiteral("firefox.desktop"));
         QCOMPARE(AppResolver::resolve(untrustedId).icon, QStringLiteral("application-x-desktop"));
+        // Run through KIO all the same, which asks: never bypassed.
+        QCOMPARE(LaunchService::howToStart(AppResolver::resolve(untrustedId)), LaunchService::How::RunDesktopFile);
     }
 
     // A Type=Link file linked as Kickoff links any .desktop file - an app
@@ -278,6 +283,52 @@ private Q_SLOTS:
     // singleton and its jobs there (review 2026-12-15, A9-SO). A watchdog
     // thread lets a blocked open() go after 2 s, so a hang fails instead of
     // stopping the run.
+    // An app by the path of its .desktop file (Kickoff's spelling): keying
+    // it and resolving it read nothing on this thread - KService made from
+    // the path parsed the file in every row's data() and every key, and
+    // a dead mount hung the launcher (review 2026-12-18). A FIFO stands in
+    // for the dead mount; DocumentInfo reads the file off this thread.
+    void anAppByPathIsNotReadHere()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("stuck.desktop"));
+        QCOMPARE(::mkfifo(QFile::encodeName(path).constData(), 0600), 0);
+        const QString id = QStringLiteral("applications:") + path;
+        QElapsedTimer timer;
+        timer.start();
+        std::atomic_bool done = false;
+        QThread *watchdog = QThread::create([path, &done]() {
+            for (int i = 0; i < 20 && !done; ++i) {
+                QThread::msleep(100);
+            }
+            if (!done) {
+                const int fd = ::open(QFile::encodeName(path).constData(), O_WRONLY | O_NONBLOCK);
+                if (fd >= 0) {
+                    ::close(fd);
+                }
+            }
+        });
+        watchdog->start();
+        const FavoriteKeys keys(&AppGridFavoritesModel::menuIdOf);
+        QCOMPARE(keys.of(id).stored(), id);
+        (void)AppResolver::resolve(id);
+        const qint64 took = timer.elapsed();
+        done = true;
+        watchdog->wait();
+        delete watchdog;
+        QVERIFY2(took < 1500, "keying or resolving an app by path read the file here");
+        // Free the reader DocumentInfo started off this thread: a writer
+        // that closes at once gives it end of file.
+        for (int i = 0; i < 50; ++i) {
+            const int fd = ::open(QFile::encodeName(path).constData(), O_WRONLY | O_NONBLOCK);
+            if (fd >= 0) {
+                ::close(fd);
+                break;
+            }
+            QTest::qWait(20);
+        }
+    }
+
     void aFifoDoesNotBlock()
     {
         QTemporaryDir dir;

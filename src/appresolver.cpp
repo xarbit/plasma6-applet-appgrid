@@ -92,8 +92,17 @@ KService::Ptr serviceOf(const QString &id)
         const QString storageId = DefaultAppsResolver::roleDefault(id.mid(AppUrl::PreferredScheme.size()));
         return storageId.isEmpty() ? KService::Ptr() : serviceOf(storageId);
     }
+    const QString storageId = AppActionId::parse(id).storageId;
+    // An app by the path of its .desktop file: only as the menu knows it
+    // (KSycoca, in memory). serviceByStorageId() would parse the file here,
+    // on the GUI thread, in every row's data() and every key - a dead mount
+    // hung the launcher (review 2026-12-18). One outside the menu is the
+    // file, which DocumentInfo reads off this thread (resolveDocument).
+    if (QDir::isAbsolutePath(storageId)) {
+        return KService::serviceByDesktopPath(storageId);
+    }
     // Tries the menu id, then the desktop path, the file and the desktop name.
-    return KService::serviceByStorageId(AppActionId::parse(id).storageId);
+    return KService::serviceByStorageId(storageId);
 }
 
 Target resolve(const QString &id)
@@ -107,9 +116,11 @@ Target resolve(const QString &id)
     const AppActionId::Parsed parsed = AppActionId::parse(id);
     Target target;
     target.service = serviceOf(id);
-    // An app by the path of a .desktop file that is no application (a
-    // Type=Link file, linked as Kickoff links any .desktop file): the file,
-    // which opens its URL (#243).
+    // An app by the path of a .desktop file outside the menu (Kickoff's
+    // spelling, #243): the file - DocumentInfo reads it off the GUI thread,
+    // and it shows its own name and icon only when KDE trusts it; it runs
+    // as an application through KIO, which checks the same file, or as a
+    // link opens its URL.
     if (QDir::isAbsolutePath(parsed.storageId) && (!target.service || !target.service->isApplication())) {
         return resolveDocument(parsed.storageId);
     }
@@ -125,20 +136,6 @@ Target resolve(const QString &id)
     } else {
         target.name = target.service->name();
         target.icon = IconName::safe(target.service->icon());
-    }
-    // An app outside the menu, by the path of its .desktop file (Kickoff's
-    // "applications:/…/x.desktop", #243): its own name and icon only when
-    // KDE trusts the file (DocumentInfo, off the GUI thread) - until then,
-    // and if not, its file name and the generic icon. It runs only as KIO
-    // allows (ApplicationLauncherJob checks the same file).
-    const QString entry = target.service->entryPath();
-    if (target.service->menuId().isEmpty() && QDir::isAbsolutePath(entry)) {
-        const auto info = DocumentInfo::instance()->known(QUrl::fromLocalFile(entry));
-        const bool trusted = info && info->desktop && info->desktop->trusted;
-        if (!trusted) {
-            target.name = QFileInfo(entry).fileName();
-            target.icon = QStringLiteral("application-x-desktop");
-        }
     }
     return target;
 }

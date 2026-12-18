@@ -13,6 +13,7 @@
 
 #include <QCoreApplication>
 #include <QDBusConnection>
+#include <QPointer>
 #include <QThreadPool>
 
 #include <utility>
@@ -216,12 +217,18 @@ void DocumentInfo::request(const QUrl &url)
             if (url.isLocalFile() && KDesktopFile::isDesktopFile(url.toLocalFile())) {
                 // Read off the GUI thread, as the stat was: a .desktop file
                 // on a dead mount must not block the launcher.
-                QThreadPool::globalInstance()->start([this, url, info]() mutable {
+                // The worker never touches this object: its answer goes to
+                // the application's thread, which checks this is still
+                // there (review 2026-12-18: gone at shutdown, it was used).
+                const QPointer<DocumentInfo> self(this);
+                QThreadPool::globalInstance()->start([self, url, info]() mutable {
                     info.desktop = readDesktop(url.toLocalFile());
                     QMetaObject::invokeMethod(
-                        this,
-                        [this, url, info]() {
-                            learnt(url, info);
+                        QCoreApplication::instance(),
+                        [self, url, info]() {
+                            if (self) {
+                                self->learnt(url, info);
+                            }
                         },
                         Qt::QueuedConnection);
                 });

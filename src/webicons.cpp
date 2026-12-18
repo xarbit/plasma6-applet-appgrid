@@ -8,11 +8,13 @@
 #include <KIO/TransferJob>
 
 #include <QBuffer>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
 #include <QImage>
 #include <QImageReader>
+#include <QPointer>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QThreadPool>
@@ -170,7 +172,10 @@ void WebIcons::fetch(const QUrl &site, int index)
         }
         // Decoded off the GUI thread: the bytes are the site's.
         const QString path = cachePath(site);
-        QThreadPool::globalInstance()->start([this, site, index, data, path]() {
+        // The worker never touches this object: its answer goes to the
+        // application's thread, which checks this is still there.
+        const QPointer<WebIcons> self(this);
+        QThreadPool::globalInstance()->start([self, site, index, data, path]() {
             const QImage image = decode(*data);
             bool saved = false;
             if (!image.isNull()) {
@@ -179,12 +184,15 @@ void WebIcons::fetch(const QUrl &site, int index)
                 saved = file.open(QIODevice::WriteOnly) && image.save(&file, "PNG") && file.commit();
             }
             QMetaObject::invokeMethod(
-                this,
-                [this, site, index, saved, path]() {
+                QCoreApplication::instance(),
+                [self, site, index, saved, path]() {
+                    if (!self) {
+                        return;
+                    }
                     if (saved) {
-                        finish(site, path);
+                        self->finish(site, path);
                     } else {
-                        fetch(site, index + 1);
+                        self->fetch(site, index + 1);
                     }
                 },
                 Qt::QueuedConnection);

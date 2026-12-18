@@ -119,7 +119,16 @@ AppGridCore::AppGridCore()
     // Discover" should never map them. It loads lazily on the first openInDiscover().
 }
 
-AppGridCore::~AppGridCore() = default;
+AppGridCore::~AppGridCore()
+{
+    // The members go before this object's QObject part: connections made
+    // with this as their context would still fire while they are torn
+    // down - the KActivities model's last resets into a store already gone
+    // (review 2026-12-18). Cut them first.
+    for (const QObject *member : std::initializer_list<const QObject *>{&m_appModel, &m_launchState, &m_favorites, &m_activityScope, &m_newAppsTracker}) {
+        disconnect(member, nullptr, this, nullptr);
+    }
+}
 
 void AppGridCore::setActivityScopingEnabled(bool enabled)
 {
