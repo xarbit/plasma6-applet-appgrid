@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-18 17:20+0100\n"
+"POT-Creation-Date: 2026-12-18 18:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1041,8 +1041,12 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:507
+#: package/contents/ui/views/AppGridView.qml:508
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
+msgstr ""
+
+#: package/contents/ui/views/AppGridView.qml:520
+msgid "This folder is empty. Drag apps, files or links here."
 msgstr ""
 
 #: package/contents/ui/views/CategoryGridView.qml:29

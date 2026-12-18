@@ -807,6 +807,23 @@ TestCase {
     // QA 2026-12-14, QA10: a right click on empty space opens the folder
     // menu - in the gap between two tiles too, which belongs to a cell's
     // rectangle but not to its tile. On a tile, the tile's own menu.
+    // An open folder with nothing in it says how to fill it (#243); the
+    // top level's "no favorites yet" does not show there.
+    function test_anEmptyFolderSaysHowToFillIt() {
+        var s = makeFavorites()
+        const id = testFavoritesGrouped.createEmptyFolder("Empty")
+        testFavoritesGrouped.enterFolder(id)
+        // This grid's: every AppGridView has one.
+        const hint = findChild(s.grid, "emptyFolderMessage")
+        verify(hint, "the hint exists")
+        tryVerify(() => hint.visible, 2000, "shown in the empty folder")
+        verify(!findChild(s.grid, "noFavoritesMessage").visible)
+        testFavoritesGrouped.resetToRoot()
+        tryVerify(() => !hint.visible, 2000, "not at the top level")
+        testFavoritesGrouped.ungroupFolder(id)
+        dropFavorites(s)
+    }
+
     function test_aRightClickOnEmptySpaceOpensTheFolderMenu() {
         var s = makeFavorites()
         verify(s.grid && s.grid.model === testFavoritesGrouped, "the favourites grid")

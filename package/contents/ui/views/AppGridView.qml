@@ -503,8 +503,21 @@ GridView {
         visible: gridView.favoritesActive && gridView.count === 0
                  && !!gridView.sharedFavoritesModel && gridView.sharedFavoritesModel.enabled
                  && gridView.sharedFavoritesModel.count === 0
+                 && !(gridView.favoritesGroupedModel && gridView.favoritesGroupedModel.canGoBack)
         iconSource: "bookmarks-symbolic"
         text: i18nd("dev.xarbit.appgrid", "No favorites yet. Search for an app and choose \"Add to Favorites\".")
+    }
+
+    // An open folder with nothing in it: say how to fill it (#243).
+    EmptyStateMessage {
+        objectName: "emptyFolderMessage"
+        parent: gridView
+        anchors.centerIn: parent
+        width: parent.width - Kirigami.Units.gridUnit * 4
+        visible: gridView.favoritesActive && gridView.count === 0
+                 && !!gridView.favoritesGroupedModel && gridView.favoritesGroupedModel.canGoBack
+        iconSource: "folder-symbolic"
+        text: i18nd("dev.xarbit.appgrid", "This folder is empty. Drag apps, files or links here.")
     }
 
     FavoritesReorderArea {

@@ -507,7 +507,14 @@ void FavoritesGroupedModel::rebuildRows(int movedFrom, int movedTo)
             const QString name = row.type == Folder ? row.name : appName(row.favoriteId);
             names.append(name.isEmpty() ? row.favoriteId : name);
         }
-        std::stable_sort(order.begin(), order.end(), [&names](int a, int b) {
+        // Folders first, then the apps, each by name - as a file manager
+        // lists them (#243: a space before a folder's name did it).
+        std::stable_sort(order.begin(), order.end(), [&names, &rows](int a, int b) {
+            const bool folderA = rows.at(a).type == Folder;
+            const bool folderB = rows.at(b).type == Folder;
+            if (folderA != folderB) {
+                return folderA;
+            }
             return AppRanking::compareNames(names.at(a), names.at(b)) < 0;
         });
         QList<Row> sortedRows;

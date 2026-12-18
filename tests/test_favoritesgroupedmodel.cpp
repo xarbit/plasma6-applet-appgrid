@@ -60,6 +60,7 @@ private Q_SLOTS:
     void theFavouritesApiIsTheStores();
     void favouritesShowInLayoutOrderNewOnesAfter();
     void sortedAlphabeticallyKeepsEveryFavourite();
+    void sortedAlphabeticallyFoldersFirst();
     void sortedAlphabeticallyAsTheAppGridSorts();
     void unknownFavouritesShowEverything();
     void noFavouritesLeftShowsNone();
@@ -685,6 +686,18 @@ void TestFavoritesGroupedModel::theFavouritesApiIsTheStores()
     QVERIFY(!m.isFavorite(sid("a")));
     QCOMPARE(rows(m), (QStringList{sid("b"), sid("n")}));
     QCOMPARE(m.layout().tokens, (QStringList{app("b"), app("n")}));
+}
+
+// Sorted by name, the folders come first, each group in name order - as
+// a file manager lists them; #243 put a space before a folder's name for
+// it.
+void TestFavoritesGroupedModel::sortedAlphabeticallyFoldersFirst()
+{
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{folder("f1", {sid("c")}, "Zeta"), folder("f2", {sid("d")}, "Media")}, {app("a"), fold("f1"), app("b"), fold("f2")}});
+    m.setFavorites({sid("a"), sid("b"), sid("c"), sid("d")});
+    m.setSortAlphabetically(true);
+    QCOMPARE(rows(m), (QStringList{sid("[f2]"), sid("[f1]"), sid("a"), sid("b")}));
 }
 
 QTEST_GUILESS_MAIN(TestFavoritesGroupedModel)
