@@ -30,6 +30,7 @@ ecm_add_tests(
     test_configkeys.cpp
     test_discoverbackends.cpp
     test_favoriteid.cpp
+    test_favoritekey.cpp
     test_favoritesfolderlogic.cpp
     test_favoritesgroupedmodel.cpp
     test_filter.cpp

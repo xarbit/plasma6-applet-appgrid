@@ -32,8 +32,11 @@ using MenuIdResolver = std::function<QString(const QString &)>;
  *    survives the round-trip — the whole reason AppGrid owns its favourites
  *    model rather than going through Kicker, which drops it here;
  *  - a plain app id is canonicalised to "applications:<menuId>" via
- *    @p menuIdResolver (called with the bare storage id; an empty return
- *    leaves @p id untouched, e.g. preferred:// or an unknown service).
+ *    @p menuIdResolver (called with the bare storage id); one it does not
+ *    know is "applications:<id>" as it came, and preferred:// stays as it
+ *    is. One app, one stored form, whichever spelling arrives.
+ *
+ * FavoriteKey (favoritekey.h) is this form as a type.
  */
 [[nodiscard]] QString normalized(const QString &id, const MenuIdResolver &menuIdResolver);
 

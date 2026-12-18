@@ -46,15 +46,12 @@ void FavoritesGroupedModel::markPending(const QString &sid)
 
 void FavoritesGroupedModel::setMenuIdResolver(FavoriteId::MenuIdResolver resolver)
 {
-    m_menuIdOf = std::move(resolver);
+    m_keys = FavoriteKeys(std::move(resolver));
 }
 
 QString FavoritesGroupedModel::canonicalId(const QString &sid) const
 {
-    static const FavoriteId::MenuIdResolver none = [](const QString &) {
-        return QString();
-    };
-    return AppUrl::stripScheme(FavoriteId::normalized(sid, m_menuIdOf ? m_menuIdOf : none));
+    return m_keys.of(sid).toString();
 }
 
 FavoritesGroupedModel::Layout FavoritesGroupedModel::canonical(const Layout &arrangement) const

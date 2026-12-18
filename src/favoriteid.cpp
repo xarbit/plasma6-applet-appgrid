@@ -22,6 +22,11 @@ QString FavoriteId::normalized(const QString &id, const MenuIdResolver &menuIdRe
         const QUrl url = documentUrl(id);
         return url.isLocalFile() ? QDir::cleanPath(url.toLocalFile()) : url.toString();
     }
+    // The scheme and nothing after it names no app: no favourite, not one
+    // keyed "applications:".
+    if (AppUrl::stripScheme(id).isEmpty()) {
+        return {};
+    }
     // A jump-list action keeps its action, as stored (#64) - only the scheme
     // is added, so the bare and the prefixed spelling are one favourite
     // (review 2026-12-14 second round, C4-DS).
@@ -32,12 +37,27 @@ QString FavoriteId::normalized(const QString &id, const MenuIdResolver &menuIdRe
     if (!menuId.isEmpty()) {
         return AppUrl::Scheme + menuId;
     }
-    return id;
+    // An app the menu does not know (uninstalled, or no resolver), or a
+    // preferred:// role: an app gets the scheme all the same, so its bare
+    // and prefixed spellings are one stored form; a role stays as it is.
+    // Left as it came, "x.desktop" and "applications:x.desktop" were two
+    // favourites, and removing one left the other (#243).
+    return AppUrl::toFavoriteId(id);
 }
 
 QUrl FavoriteId::documentUrl(const QString &id)
 {
-    return id.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(id) : QUrl(id);
+    if (id.startsWith(QLatin1Char('/'))) {
+        return QUrl::fromLocalFile(id);
+    }
+    QUrl url(id);
+    // "file://localhost/x" is the local file /x (RFC 8089). Qt reads the
+    // host as a network share: the path became "//localhost/x", and the
+    // key "/localhost/x" - another file (#243).
+    if (url.scheme() == QLatin1String("file") && url.host().compare(QLatin1String("localhost"), Qt::CaseInsensitive) == 0) {
+        url.setHost(QString());
+    }
+    return url;
 }
 
 bool FavoriteId::isDocument(const QString &id)

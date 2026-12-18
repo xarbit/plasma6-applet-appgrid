@@ -6,7 +6,7 @@
 #pragma once
 
 #include "abstractgroupedmodel.h"
-#include "favoriteid.h"
+#include "favoritekey.h"
 #include "favoritesfolderlogic.h"
 
 #include <QSet>
@@ -70,7 +70,7 @@ public:
      *  the favourite showed outside its folder (#243). Without a resolver,
      *  documents are still made one; apps are taken as they come. */
     void setMenuIdResolver(FavoriteId::MenuIdResolver resolver);
-    /** @p sid in the one spelling (setMenuIdResolver), scheme stripped. */
+    /** @p sid in the one spelling: its FavoriteKey (setMenuIdResolver). */
     [[nodiscard]] QString canonicalId(const QString &sid) const;
 
     /** The stored arrangement (store load, or another launcher's save). */
@@ -220,7 +220,7 @@ private:
 
     // Every id of @p arrangement in the one spelling (canonicalId).
     [[nodiscard]] Layout canonical(const Layout &arrangement) const;
-    FavoriteId::MenuIdResolver m_menuIdOf;
+    FavoriteKeys m_keys;
 
     Layout m_layout;
     QStringList m_favorites;

@@ -20,6 +20,36 @@ class TestFavoriteId : public QObject
 
 private Q_SLOTS:
     void documentUrlOfAPathOrAUrl();
+
+    // An app the menu does not know (uninstalled, or no resolver): its bare
+    // and its prefixed spelling are one stored form, and each finds the
+    // other among the stored variants. They were two: "x.desktop" stayed
+    // bare, "applications:x.desktop" kept the scheme, and removing the one
+    // left the other (#243).
+    void anUnknownAppIsOneStoredForm()
+    {
+        const auto none = [](const QString &) {
+            return QString();
+        };
+        const QString bare = FavoriteId::normalized(QStringLiteral("gone.desktop"), none);
+        QCOMPARE(bare, QStringLiteral("applications:gone.desktop"));
+        QCOMPARE(FavoriteId::normalized(QStringLiteral("applications:gone.desktop"), none), bare);
+        const QStringList stored{QStringLiteral("gone.desktop"), QStringLiteral("applications:gone.desktop"), QStringLiteral("other.desktop")};
+        QCOMPARE(FavoriteId::variantsOf(stored, QStringLiteral("gone.desktop"), none),
+                 (QStringList{QStringLiteral("gone.desktop"), QStringLiteral("applications:gone.desktop")}));
+        QCOMPARE(FavoriteId::normalized(QStringLiteral("preferred://browser"), none), QStringLiteral("preferred://browser"));
+        QCOMPARE(FavoriteId::normalized(QStringLiteral("applications:"), none), QString());
+    }
+
+    // file://localhost/x is the local file /x (RFC 8089), to open and to key.
+    void aLocalhostFileUrlIsTheLocalFile()
+    {
+        const QUrl url = FavoriteId::documentUrl(QStringLiteral("file://localhost/home/u/a.txt"));
+        QVERIFY(url.isLocalFile());
+        QCOMPARE(url.toLocalFile(), QStringLiteral("/home/u/a.txt"));
+        QCOMPARE(FavoriteId::documentUrl(QStringLiteral("file://LocalHost/home/u/a.txt")).toLocalFile(), QStringLiteral("/home/u/a.txt"));
+        QCOMPARE(FavoriteId::documentUrl(QStringLiteral("smb://localhost/share/a.txt")).host(), QStringLiteral("localhost"));
+    }
     // A resolver that must never be consulted for action ids — asserts the
     // action branch returns before touching it.
     void actionIdKeptVerbatim()
