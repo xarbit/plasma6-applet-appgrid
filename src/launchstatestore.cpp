@@ -503,6 +503,11 @@ void LaunchStateStore::reloadFromExternalChange()
     const FavoritesFolderLogic::Layout arrangement = m_arrangement;
     const bool swipeBackLearnedBefore = m_swipeBackLearned;
 
+    // An edit held while the scope is unknown (it cannot be saved yet, see
+    // setScope) is not in the files: what load() reads would drop it, and
+    // FavoritesStore re-reads before every edit (review 2026-12-18).
+    const bool holding = !m_scopeKnown && m_arrangement != m_savedArrangement;
+
     // openConfig() shares one in-memory copy per file; reparse so the read below
     // sees the on-disk change the watcher just announced.
     m_config->reparseConfiguration();
@@ -510,6 +515,9 @@ void LaunchStateStore::reloadFromExternalChange()
         m_state->reparseConfiguration();
     }
     load();
+    if (holding) {
+        m_arrangement = arrangement;
+    }
 
     if (m_book.hidden() != hidden) {
         Q_EMIT hiddenAppsChanged();

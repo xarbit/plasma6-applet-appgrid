@@ -472,18 +472,45 @@ private Q_SLOTS:
     }
 
     // Pinning to activities goes to KActivities through the backend - for
-    // a favourite only, not for an add still waiting or a stranger.
+    // a favourite, and for one that is none here: pinned to another
+    // activity only, or an app to be favourited on one (review
+    // 2026-12-18: the menu did nothing for those). An empty key, nothing.
     void pinningIsTheBackends()
     {
         auto store = make();
         store->pinToActivities(store->keyOf(s("a")), {s("act1")});
-        QCOMPARE(backend.calls, QStringList{s("pin applications:a act1")});
-        backend.calls.clear();
-        store->add({store->keyOf(s("n"))}, {});
-        backend.calls.clear();
-        store->pinToActivities(store->keyOf(s("n")), {s("act1")});
         store->pinToActivities(store->keyOf(s("x")), {});
-        QCOMPARE(backend.calls, QStringList());
+        store->pinToActivities(store->keyOf(QString()), {s("act1")});
+        QCOMPARE(backend.calls, (QStringList{s("pin applications:a act1"), s("pin applications:x ")}));
+        QVERIFY(!store->isShown(store->keyOf(s("x")))); // until KActivities lists it
+        // Removed here, then pinned before KActivities carried it out: kept.
+        const FavoriteKey b = store->keyOf(s("b"));
+        store->remove(b);
+        QVERIFY(!store->isShown(b));
+        store->pinToActivities(b, {});
+        QVERIFY(store->isShown(b));
+    }
+
+    // Its folder gone, an add placed at a member index goes to the top
+    // level's end - not to that index read as a top-level one (review
+    // 2026-12-18).
+    void anAddWhoseFolderWentGoesToTheEnd()
+    {
+        auto store = make();
+        store->add({store->keyOf(s("n"))}, {s("f1"), 0});
+        store->setStoredArrangement({{}, {appToken(s("a")), appToken(s("b"))}});
+        QCOMPARE(store->shown().tokens, (QStringList{appToken(s("a")), appToken(s("b")), appToken(s("n"))}));
+        store->setMembers({s("a"), s("b"), s("n")});
+        QCOMPARE(store->arrangement().tokens, (QStringList{appToken(s("a")), appToken(s("b")), appToken(s("n"))}));
+    }
+
+    // Several keys at one place, one already there: it stays, and the
+    // others take the place given - no gap where it would have gone.
+    void severalAtAPlaceLeaveNoGap()
+    {
+        auto store = make(); // f1 {a}, b
+        store->add({store->keyOf(s("a")), store->keyOf(s("n"))}, {s("f1"), 0});
+        QCOMPARE(membersOf(store->shown(), "f1"), (QStringList{s("n"), s("a")}));
     }
 
     void incomingChangesAreNotEdits()

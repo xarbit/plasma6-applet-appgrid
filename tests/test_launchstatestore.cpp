@@ -47,6 +47,7 @@ private Q_SLOTS:
     void launchesInTwoProcessesBothCount();
     void aFolderSaveKeepsTheOtherLaunchersFolder();
     void anEditIsSavedAtOnceAndRefreshReadsIt();
+    void anEditHeldWhileTheScopeIsUnknownSurvivesARefresh();
     void stateGoesToTheStateFile();
     void migrateMovesStateOutOfTheConfig();
     void migrateConvertsJsonFolders();
@@ -602,6 +603,30 @@ void TestLaunchStateStore::anEditIsSavedAtOnceAndRefreshReadsIt()
     panel.refresh();
     QCOMPARE(panel.favoriteArrangement(), desk);
     QCOMPARE(changed.count(), 1);
+}
+
+// While the activity is not known yet (login, kactivitymanagerd
+// restarting), an edit is held, not saved. The next edit reads the files
+// again first (FavoritesStore's freshen): the held one must survive that,
+// and be saved once the scope is known - it was overwritten by the file,
+// and two edits right after login lost the first (review 2026-12-18).
+void TestLaunchStateStore::anEditHeldWhileTheScopeIsUnknownSurvivesARefresh()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("appgridrc"));
+    const FavoritesFolderLogic::Layout held{{{QStringLiteral("f1"), QStringLiteral("Held"), {QStringLiteral("a.desktop")}, false}},
+                                            {QStringLiteral("folder:f1")}};
+    {
+        LaunchStateStore store(KSharedConfig::openConfig(path, KConfig::SimpleConfig));
+        store.setScope(QString(), false);
+        store.setFavoriteArrangement(held);
+        store.refresh();
+        QCOMPARE(store.favoriteArrangement(), held);
+        store.setScope(QString(), true);
+    }
+    LaunchStateStore reread(KSharedConfig::openConfig(path, KConfig::SimpleConfig));
+    QCOMPARE(reread.favoriteArrangement(), held);
 }
 
 void TestLaunchStateStore::migrateConvertsJsonFolders()

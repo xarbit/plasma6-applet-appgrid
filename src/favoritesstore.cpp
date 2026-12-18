@@ -235,19 +235,23 @@ void FavoritesStore::add(const QList<FavoriteKey> &keys, const Placement &where)
         if (key.isEmpty()) {
             continue;
         }
-        // Each at its own place, in the order given.
+        // Each at its own place, in the order given; one that stays where
+        // it is takes none (no gap, review 2026-12-18).
         const Placement here{where.folderId, at};
-        if (at >= 0) {
-            ++at;
-        }
         if (isFavorite(key)) {
             const bool nowhere = where.folderId.isEmpty() && where.at < 0;
             const bool there = !where.folderId.isEmpty() && folderOf(key) == where.folderId;
             if (!nowhere && !there) {
                 moved = placed(moved, key, here);
                 movedAny = true;
+                if (at >= 0) {
+                    ++at;
+                }
             }
             continue;
+        }
+        if (at >= 0) {
+            ++at;
         }
         // Not listed (or on its way out): an add on its way, linked once.
         const bool waiting = isPending(key);
@@ -304,7 +308,15 @@ void FavoritesStore::forget(const FavoriteKey &key)
 
 void FavoritesStore::pinToActivities(const FavoriteKey &key, const QStringList &activityIds)
 {
-    if (isFavorite(key)) {
+    // Anything, not only a favourite here: one pinned to another activity
+    // only is pinned back from here, and an app is favourited on an
+    // activity in one step. No preview: whether it shows here is
+    // KActivities' to say - listed, it lands at the end (review 2026-12-18).
+    if (!key.isEmpty()) {
+        // Pinned: kept - a removal on its way is called off.
+        if (m_removing.remove(key) > 0) {
+            Q_EMIT changed();
+        }
         m_backend->pinToActivities(key, activityIds);
     }
 }
@@ -436,8 +448,10 @@ FavoritesStore::Layout FavoritesStore::placed(const Layout &layout, const Favori
         const int last = int(members.size()) - 1;
         return where.at >= 0 && where.at < last ? moveMember(in, where.folderId, last, where.at) : in;
     }
-    // insertApp() clamps: -1 would be the start, not the end.
-    const int at = where.at < 0 ? int(layout.tokens.size()) : where.at;
+    // insertApp() clamps: -1 would be the start, not the end. A folder that
+    // is gone takes it to the end: @c at counted its members, not the top
+    // level (review 2026-12-18).
+    const int at = where.at < 0 || !where.folderId.isEmpty() ? int(layout.tokens.size()) : where.at;
     return insertApp(layout, key.toString(), at);
 }
 

@@ -500,6 +500,10 @@ private Q_SLOTS:
         QTRY_COMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList{current});
         store.pinToActivities(store.keyOf(QStringLiteral("fav-a.desktop")), {});
         QTRY_COMPARE(model->linkedActivitiesFor(QStringLiteral("fav-a.desktop")), QStringList());
+        // An app no favourite yet, pinned to this activity: one now.
+        store.pinToActivities(store.keyOf(QStringLiteral("fav-b.desktop")), {current});
+        QTRY_COMPARE(model->count(), 2);
+        QTRY_COMPARE(model->linkedActivitiesFor(QStringLiteral("fav-b.desktop")), QStringList{current});
     }
 
     // #214: shortcuts Wine, Lutris or Steam make live in a subdirectory of
