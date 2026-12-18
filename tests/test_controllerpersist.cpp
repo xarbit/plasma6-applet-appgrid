@@ -278,6 +278,40 @@ private Q_SLOTS:
         favorites->removeFavorite(path);
         QFile::remove(path);
     }
+
+    // The owner's decision 3 (2026-12-18, #243) end to end: an add through
+    // the store - here only "add to folder", no other call - is linked by
+    // the store, shown at once, and stored in appgridrc only once
+    // KActivities lists it.
+    void anAddIsStoredOnlyOnceKActivitiesListsIt()
+    {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/appgrid-test-confirmed.txt");
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("x");
+        file.close();
+        const auto storedMembersOfF1 = [] {
+            KConfig rc(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
+            return rc.group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f1")).readEntry("Members", QStringList());
+        };
+        AppGridController controller;
+        FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
+        QTRY_VERIFY(controller.favoritesModel()->enabled());
+        QVERIFY(!controller.favoritesModel()->isFavorite(path));
+        grouped->addToFolder(QStringLiteral("f1"), QUrl::fromLocalFile(path).toString());
+        QCOMPARE(grouped->folderOfMember(path), QStringLiteral("f1"));
+        QVERIFY2(!grouped->layout().folders.isEmpty(), "a layout");
+        bool storedNow = false;
+        for (const auto &f : grouped->layout().folders) {
+            storedNow = storedNow || f.members.contains(path);
+        }
+        QVERIFY2(!storedNow, "not stored before KActivities lists it");
+        QVERIFY(!storedMembersOfF1().contains(path));
+        QTRY_VERIFY2(controller.favoritesModel()->isFavorite(path), "the store linked it");
+        QTRY_VERIFY2(storedMembersOfF1().contains(path), "stored once listed");
+        controller.favoritesModel()->removeFavorite(path);
+        QFile::remove(path);
+    }
 };
 
 QTEST_MAIN(TestControllerPersist)

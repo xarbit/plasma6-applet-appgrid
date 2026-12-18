@@ -333,7 +333,10 @@ FavoritesStore::Layout FavoritesStore::base() const
 FavoritesStore::Layout FavoritesStore::placed(const Layout &layout, const FavoriteKey &key, const Placement &where)
 {
     if (!where.folderId.isEmpty() && folderIndex(layout, where.folderId) >= 0) {
-        return addToFolder(layout, where.folderId, key.toString());
+        const Layout in = addToFolder(layout, where.folderId, key.toString());
+        const QStringList &members = in.folders.at(folderIndex(in, where.folderId)).members;
+        const int last = int(members.size()) - 1;
+        return where.at >= 0 && where.at < last ? moveMember(in, where.folderId, last, where.at) : in;
     }
     // insertApp() clamps: -1 would be the start, not the end.
     const int at = where.at < 0 ? int(layout.tokens.size()) : where.at;

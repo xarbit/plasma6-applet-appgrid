@@ -61,8 +61,8 @@ class FavoritesStore : public QObject
 public:
     using Layout = FavoritesFolderLogic::Layout;
 
-    /** Where an added favourite goes: into @c folderId, or at the top-level
-     *  index @c at (-1: the end). */
+    /** Where an added favourite goes: into @c folderId at its member index
+     *  @c at, or at the top-level index @c at; -1 is the end. */
     struct Placement {
         QString folderId;
         int at = -1;

@@ -267,11 +267,16 @@ void TestFavoritesGroupedModel::dragInFromAnotherTabShowsAtOnceAndStays()
     QCOMPARE(rows(m), (QStringList{sid("n"), sid("a"), sid("b")}));
     QCOMPARE(edits.count(), 0);
     m.commitDrag();
-    QCOMPARE(edits.count(), 1);
-    // Not a favourite yet (the UI links it now): it shows, pending, in place.
+    // Not a favourite yet (the store links it now): it shows, pending, in
+    // place - and nothing is stored before KActivities lists it (owner's
+    // decision of 2026-12-18, #243).
+    QCOMPARE(edits.count(), 0);
     QCOMPARE(rows(m), (QStringList{sid("n"), sid("a"), sid("b")}));
+    QVERIFY(!m.layout().tokens.contains(app("n")));
     m.setFavorites({sid("a"), sid("b"), sid("n")});
+    QCOMPARE(edits.count(), 1);
     QCOMPARE(rows(m), (QStringList{sid("n"), sid("a"), sid("b")}));
+    QCOMPARE(m.layout().tokens, (QStringList{app("n"), app("a"), app("b")}));
 
     // Cancelled, it is gone again.
     QVERIFY(m.beginDragNew(sid("q"), -1));

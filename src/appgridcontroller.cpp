@@ -117,27 +117,28 @@ void AppGridController::wireLaunchState()
         m_menuTreeModel.setTree(MenuTreeSource::fromScan(m_appModel.menuFolders(), m_appModel.occurrences()));
     });
 
-    // Favourites folders (issue #18): the store holds the arrangement, the
-    // grouped model shows it. Store -> model is a plain read (a load, another
-    // launcher's save); model -> store happens only on layoutEdited, a user edit
-    // here, folders and order together. An incoming change is never echoed back.
-    // The folder layout spells every id as KActivities does: one favourite,
-    // one id, in a folder or not (#243).
-    m_favoritesGrouped.setMenuIdResolver(&AppGridFavoritesModel::menuIdOf);
-    m_favoritesGrouped.setStoredLayout(m_launchState.favoriteArrangement());
+    // The favourites (#18, #243): one FavoritesStore holds what KActivities
+    // lists and how appgridrc arranges it, keyed as KActivities spells
+    // them; the grouped model is a view of it. Each source -> store is a
+    // plain read (a load, another launcher's save, KActivities' list); store
+    // -> appgridrc happens only on arrangementEdited, a user edit here. An
+    // incoming change is never echoed back.
+    m_favoritesStore.setMenuIdResolver(&AppGridFavoritesModel::menuIdOf);
+    m_favoritesStore.setStoredArrangement(m_launchState.favoriteArrangement());
+    m_favoritesGrouped.setStore(&m_favoritesStore);
     // Hidden apps leave the grouped views too, not only the flat ones (QA11).
     const auto syncHidden = [this]() {
         const QStringList hidden = m_launchState.hiddenApps();
-        m_favoritesGrouped.setHiddenApps(hidden);
+        m_favoritesStore.setHidden(hidden);
         m_menuTreeModel.setHiddenApps(hidden);
     };
     syncHidden();
     connect(&m_launchState, &LaunchStateStore::hiddenAppsChanged, this, syncHidden);
-    connect(&m_launchState, &LaunchStateStore::favoriteArrangementChanged, &m_favoritesGrouped, [this]() {
-        m_favoritesGrouped.setStoredLayout(m_launchState.favoriteArrangement());
+    connect(&m_launchState, &LaunchStateStore::favoriteArrangementChanged, &m_favoritesStore, [this]() {
+        m_favoritesStore.setStoredArrangement(m_launchState.favoriteArrangement());
     });
-    connect(&m_favoritesGrouped, &FavoritesGroupedModel::layoutEdited, &m_launchState, [this]() {
-        m_launchState.setFavoriteArrangement(m_favoritesGrouped.layout());
+    connect(&m_favoritesStore, &FavoritesStore::arrangementEdited, &m_launchState, [this]() {
+        m_launchState.setFavoriteArrangement(m_favoritesStore.arrangement());
     });
 
     // The favourites list is held in three places: the KActivities model (the
@@ -150,14 +151,14 @@ void AppGridController::wireLaunchState()
         // Only once KActivities answers: before, an empty list says nothing,
         // and the folder layout shows as stored.
         if (m_favorites.enabled()) {
-            m_favoritesGrouped.setFavorites(ids);
+            m_favoritesStore.setMembers(ids);
         }
     };
     connect(&m_favorites, &AppGridFavoritesModel::enabledChanged, this, syncFavorites);
     // Unfavourited here: out of the arrangement too, whichever path asked.
-    connect(&m_favorites, &AppGridFavoritesModel::favoriteRemoved, &m_favoritesGrouped, [this](const QStringList &storageIds) {
+    connect(&m_favorites, &AppGridFavoritesModel::favoriteRemoved, &m_favoritesStore, [this](const QStringList &storageIds) {
         for (const QString &sid : storageIds) {
-            m_favoritesGrouped.forgetApp(sid);
+            m_favoritesStore.forget(m_favoritesStore.keyOf(sid));
         }
     });
     connect(&m_favorites, &QAbstractItemModel::rowsInserted, this, syncFavorites);

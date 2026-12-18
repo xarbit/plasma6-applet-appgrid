@@ -126,6 +126,21 @@ private Q_SLOTS:
         QCOMPARE(membersOf(store->arrangement(), "f1"), (QStringList{s("a"), s("/home/u/n.txt")}));
     }
 
+    // Into a folder at a place among its members (a drag into an open
+    // folder): there, and stored there.
+    void anAddAtAPlaceInAFolder()
+    {
+        FavoritesStore store(&backend);
+        store.setPendingExpiry(200);
+        store.setStoredArrangement({{folder("f1", {s("a"), s("c")})}, {folderToken(s("f1"))}});
+        store.setMembers({s("a"), s("c")});
+        const FavoriteKey n = store.keyOf(s("n"));
+        store.add({n}, {s("f1"), 1});
+        QCOMPARE(membersOf(store.shown(), "f1"), (QStringList{s("a"), s("n"), s("c")}));
+        store.setMembers({s("a"), s("c"), s("n")});
+        QCOMPARE(membersOf(store.arrangement(), "f1"), (QStringList{s("a"), s("n"), s("c")}));
+    }
+
     void anAddAtAPlaceIsStoredThere()
     {
         auto store = make();

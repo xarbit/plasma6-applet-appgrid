@@ -9,6 +9,7 @@
 */
 
 #include "appgridfavoritesmodel.h"
+#include "favoritekey.h"
 #include "launchstatestore.h"
 #include "recentappsmodel.h"
 
@@ -307,6 +308,20 @@ private Q_SLOTS:
         QCOMPARE(storedLinks(), QStringList{QStringLiteral("applications:fav-a.desktop")});
     }
 
+    // Until stage 3 of #243 the UI links an add and the store links it
+    // again, back to back, before KActivities lists either: still one link.
+    void twoLinksBackToBackAreOne()
+    {
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        model->addFavorite(QStringLiteral("applications:fav-a.desktop"));
+        model->link(FavoriteKeys(&AppGridFavoritesModel::menuIdOf).of(QStringLiteral("fav-a.desktop")));
+        QTRY_COMPARE(model->count(), 1);
+        QTest::qWait(300);
+        QCOMPARE(model->count(), 1);
+        QCOMPARE(storedLinks(), QStringList{QStringLiteral("applications:fav-a.desktop")});
+    }
+
     void addAtIndexPlacesTheRow()
     {
         auto model = makeModel();
@@ -340,6 +355,27 @@ private Q_SLOTS:
         // Said once, with the bare id the folder layout holds (QA1).
         QCOMPARE(removed.size(), 1);
         QCOMPARE(removed.first().first().toStringList(), QStringList{QStringLiteral("fav-a.desktop")});
+    }
+
+    // As FavoritesStore's backend (#243): unlink takes every stored spelling,
+    // and says nothing - the store asked, and knows; link links the stored
+    // form, once.
+    void asTheStoresBackend()
+    {
+        auto model = makeModel();
+        QTRY_VERIFY(model->enabled());
+        const FavoriteKeys keys(&AppGridFavoritesModel::menuIdOf);
+        model->link(keys.of(QStringLiteral("fav-a.desktop")));
+        QTRY_COMPARE(storedLinks(), QStringList{QStringLiteral("applications:fav-a.desktop")});
+        KAStats::ResultModel raw(KAStats::Query(KASTerms::LinkedResources) | KASTerms::Agent({kAgent}) | KASTerms::Activity::global());
+        raw.linkToActivity(QUrl(QStringLiteral("fav-a.desktop")), KASTerms::Activity(QStringLiteral(":global")), KASTerms::Agent(kAgent));
+        QTRY_COMPARE(storedLinks().size(), 2);
+        QTRY_COMPARE(model->count(), 2);
+        QSignalSpy removed(model.get(), &AppGridFavoritesModel::favoriteRemoved);
+        model->unlink(keys.of(QStringLiteral("applications:fav-a.desktop")));
+        QTRY_VERIFY(storedLinks().isEmpty());
+        QCOMPARE(model->count(), 0);
+        QCOMPARE(removed.size(), 0);
     }
 
     // #214: shortcuts Wine, Lutris or Steam make live in a subdirectory of

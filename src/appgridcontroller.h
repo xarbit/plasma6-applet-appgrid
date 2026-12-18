@@ -138,8 +138,12 @@ private:
     // Resolves the default apps off the constructor and on change only.
     DefaultAppsProvider m_defaultApps;
     LaunchStateStore m_launchState;
-    FavoritesGroupedModel m_favoritesGrouped;
     AppGridFavoritesModel m_favorites;
+    // The favourites' one source of truth (#243): KActivities, through
+    // m_favorites, says which there are; m_launchState how they are arranged.
+    FavoritesStore m_favoritesStore{&m_favorites};
+    // A view of m_favoritesStore: declared after it, so gone before it.
+    FavoritesGroupedModel m_favoritesGrouped;
     CategoryRowsModel m_categoryRows;
     MenuTreeModel m_menuTreeModel;
     // The activity the store scopes the folders to (none unless per-activity

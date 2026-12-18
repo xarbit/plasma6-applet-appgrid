@@ -6,32 +6,30 @@
 #pragma once
 
 #include "abstractgroupedmodel.h"
-#include "favoritekey.h"
 #include "favoritesfolderlogic.h"
+#include "favoritesstore.h"
 
-#include <QSet>
-#include <QTimer>
+#include <memory>
+
 #include <QVariantList>
 
 /**
- * @brief The favourites tab: favourites in the user's arrangement, with
- * folders (issue #18).
+ * @brief The favourites tab: a view of the FavoritesStore, with folders
+ * (issue #18).
  *
- * Three inputs, one rule each:
- *  - the layout (setStoredLayout(), from LaunchStateStore) is the user's
- *    arrangement. Only a user edit here changes it, and every user edit emits
- *    layoutEdited() once, for the store to save;
- *  - the favourites (setFavorites(), from KActivities) say which apps are
- *    favourites. They never change the layout: the rows show the layout
- *    filtered to the favourites - folder members included - and favourites the
- *    layout does not place yet after it, in KActivities order;
- *  - a drag is a session on a copy of the layout (beginDrag/dragTo, then
+ * It keeps no favourites of its own (#243): what there is and how it is
+ * arranged are the store's, and every edit made here is the store's to
+ * make. This adds only what a view has - the open folder, folders shown as
+ * tiles or folded out, the order by name, and a drag:
+ *  - a drag is a session on a copy of what shows (beginDrag/dragTo, then
  *    commitDrag or cancelDrag): the rows follow the cursor, and only a commit
- *    edits the layout. A drag that never ends leaves the layout as it was.
+ *    goes to the store - a reorder (FavoritesStore::arrange), or an app
+ *    dragged in from elsewhere added where it was dropped. A drag that
+ *    never ends changes nothing.
  *
- * An app added through AppGrid (a drag in from another tab, "add to folder")
- * shows at once, before KActivities lists it: it is held as pending until the
- * favourites contain it.
+ * setStore() names the store; without one the model keeps one of its own
+ * that links nothing (a model on its own, in the tests). The input setters
+ * below pass on to the store.
  */
 class FavoritesGroupedModel : public AbstractGroupedModel
 {
@@ -61,31 +59,28 @@ public:
         return true;
     }
 
-    // --- Inputs ---
-    /** How an app's id becomes its menu id, the one KActivities stores
-     *  (AppGridFavoritesModel::menuIdOf). Every id that comes in - from the
-     *  store, KActivities or the UI - is made one spelling with it, the
-     *  KActivities one: a document dropped as "file:///…" and stored as
-     *  its path, an app by its file name and by its menu id, were two, and
-     *  the favourite showed outside its folder (#243). Without a resolver,
-     *  documents are still made one; apps are taken as they come. */
-    void setMenuIdResolver(FavoriteId::MenuIdResolver resolver);
-    /** @p sid in the one spelling: its FavoriteKey (setMenuIdResolver). */
-    [[nodiscard]] QString canonicalId(const QString &sid) const;
+    /** Show @p store (not owned; it must outlive the model). */
+    void setStore(FavoritesStore *next);
+    [[nodiscard]] FavoritesStore *store() const
+    {
+        return m_store;
+    }
 
-    /** The stored arrangement (store load, or another launcher's save). */
+    // --- Inputs, passed on to the store ---
+    /** FavoritesStore::setMenuIdResolver. */
+    void setMenuIdResolver(FavoriteId::MenuIdResolver resolver);
+    /** @p sid as its FavoriteKey (FavoritesStore::keyOf). */
+    [[nodiscard]] QString canonicalId(const QString &sid) const;
+    /** FavoritesStore::setStoredArrangement. */
     void setStoredLayout(const FavoritesFolderLogic::Layout &arrangement);
-    /** The favourites, in KActivities order, once KActivities can say them.
-     *  Until the first call they are not known, and everything the layout
-     *  places shows; from then on an empty list means none (review
-     *  2026-12-13, C2-GLM: empty had meant "not known", so removing every
-     *  favourite left a folder's members showing). */
+    /** FavoritesStore::setMembers: until the first call they are not known,
+     *  and everything arranged shows; then an empty list means none. */
     void setFavorites(const QStringList &favorites);
 
-    /** The arrangement, for the store to save. */
+    /** The arrangement as stored (FavoritesStore::arrangement). */
     [[nodiscard]] const FavoritesFolderLogic::Layout &layout() const
     {
-        return m_layout;
+        return m_store->arrangement();
     }
     [[nodiscard]] QVariantList favoriteFolders() const;
 
@@ -118,9 +113,9 @@ public:
         return m_groupingEnabled;
     }
     void setGroupingEnabled(bool enabled);
-    /** The apps the user hid. A hidden favourite does not show (nor a jump
-     *  action of a hidden app) and is in no folder, but keeps its place and
-     *  its favourite link: unhidden, it is back where it was (QA 2026-12-14,
+    /** The apps the user hid (FavoritesStore::setHidden). A hidden favourite
+     *  does not show and is in no folder, but keeps its place and its
+     *  favourite link: unhidden, it is back where it was (QA 2026-12-14,
      *  QA11). */
     void setHiddenApps(const QStringList &storageIds);
     [[nodiscard]] bool sortAlphabetically() const;
@@ -169,8 +164,8 @@ public:
     }
 
 Q_SIGNALS:
-    // The user edited the arrangement: the store saves layout(). Never emitted
-    // for an incoming change.
+    // The user edited the arrangement (FavoritesStore::arrangementEdited).
+    // Never emitted for an incoming change.
     void layoutEdited();
     // The arrangement changed, edited here or stored elsewhere.
     void foldersChanged();
@@ -195,17 +190,16 @@ private:
         int member = -1;
     };
 
-    // Apply a user edit: the layout becomes @p next, the rows follow, and the
-    // store is told once.
-    void edit(const Layout &next);
-    // The layout as the user sees it (favourites not yet placed appended):
-    // what an edit applies to.
+    // The store's arrangement as it shows: what an edit applies to.
     [[nodiscard]] Layout seen() const;
     // The layout the rows show: the drag's copy while dragging.
     [[nodiscard]] Layout shown() const;
-    // Whether @p sid shows: a favourite, pending, or anything while the
-    // favourites are not known yet.
+    // Whether @p sid shows (FavoritesStore::isShown), or is the app a drag
+    // brings in.
     [[nodiscard]] bool isShown(const QString &sid) const;
+    [[nodiscard]] FavoriteKey keyOf(const QString &sid) const;
+    // The store changed: the rows follow (a move, when one is on its way).
+    void storeChanged();
     // Build the rows (and each row's source) for @p layout.
     [[nodiscard]] QList<Row> buildRows(const Layout &arrangement, QList<RowSource> &sources) const;
     // The rows of what is shown - the one path every change takes (review
@@ -218,24 +212,25 @@ private:
     // layout itself when it cannot move (a folded-out member).
     [[nodiscard]] Layout moved(const Layout &arrangement, int from, int to) const;
 
-    // Every id of @p arrangement in the one spelling (canonicalId).
-    [[nodiscard]] Layout canonical(const Layout &arrangement) const;
-    FavoriteKeys m_keys;
-
-    Layout m_layout;
-    QStringList m_favorites;
-    // As they came, to tell an unchanged list cheaply.
-    QStringList m_rawFavorites;
-    // Whether setFavorites() has been called: before, nothing is known.
-    bool m_favoritesKnown = false;
-    QSet<QString> m_favoriteSet;
-    // Added through AppGrid, not yet listed by KActivities. An add that never
-    // arrives (KActivities could not write) expires (review 2026-12-14
-    // second round, C8-GLM).
-    QSet<QString> m_pending;
-    QTimer m_pendingExpiry;
-    void markPending(const QString &sid);
-    QSet<QString> m_hidden;
+    // The store of a model on its own: links nothing.
+    class NoBackend : public FavoritesBackend
+    {
+    public:
+        void link(const FavoriteKey &) override
+        {
+        }
+        void unlink(const FavoriteKey &) override
+        {
+        }
+    };
+    NoBackend m_noBackend;
+    std::unique_ptr<FavoritesStore> m_ownStore;
+    FavoritesStore *m_store = nullptr;
+    QMetaObject::Connection m_storeChanged;
+    QMetaObject::Connection m_storeEdited;
+    // A keyboard move on its way to the store: animated when it lands.
+    int m_movingFrom = -1;
+    int m_movingTo = -1;
     QString m_openFolder;
     bool m_groupingEnabled = true;
     bool m_sortAlphabetically = false;

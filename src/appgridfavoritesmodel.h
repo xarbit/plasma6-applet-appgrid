@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "favoritesstore.h"
 #include "filterproxymodel.h"
 
 #include <QSet>
@@ -48,7 +49,7 @@ class ResultWatcher;
  */
 class ActivityNames;
 
-class AppGridFavoritesModel : public FilterProxyModel
+class AppGridFavoritesModel : public FilterProxyModel, public FavoritesBackend
 {
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
@@ -86,6 +87,13 @@ public:
      *  asynchronous link surfaces (best effort); -1 appends. */
     Q_INVOKABLE void addFavorite(const QString &id, int index = -1);
     Q_INVOKABLE void removeFavorite(const QString &id);
+
+    // --- FavoritesBackend: FavoritesStore's way to KActivities (#243) ---
+    /** addFavorite(@p key). */
+    void link(const FavoriteKey &key) override;
+    /** Unlink @p key in every spelling it is stored in; no favoriteRemoved:
+     *  the store asked, and knows. */
+    void unlink(const FavoriteKey &key) override;
 
     // --- Per-activity favourites (the Kicker "Show in Favorites" submenu) ---
     // The activity links live in the shared KActivities store, so every AppGrid
@@ -137,6 +145,9 @@ private:
     [[nodiscard]] QStringList storedVariants(const QString &id) const;
     // Every link of @p resource gone (the global one, each activity's).
     void unlinkEverywhere(const QString &resource);
+    // Unlink @p id in every stored spelling and hide it until KActivities
+    // drops it; the bare ids unlinked.
+    QStringList unlinkAllVariants(const QString &id);
     // Optimistically show/hide @p resource ahead of the async KActivities change
     // the ResultModel doesn't reliably reflect. Re-filters only on a real change.
     void setResourceHidden(const QString &resource, bool hidden);

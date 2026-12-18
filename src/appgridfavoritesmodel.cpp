@@ -473,12 +473,30 @@ void AppGridFavoritesModel::setLinkedActivities(const QString &id, const QString
 
 void AppGridFavoritesModel::removeFavorite(const QString &id)
 {
+    const QStringList removed = unlinkAllVariants(id);
+    if (!removed.isEmpty()) {
+        Q_EMIT favoriteRemoved(removed);
+    }
+}
+
+void AppGridFavoritesModel::link(const FavoriteKey &key)
+{
+    addFavorite(key.stored());
+}
+
+void AppGridFavoritesModel::unlink(const FavoriteKey &key)
+{
+    unlinkAllVariants(key.stored());
+}
+
+QStringList AppGridFavoritesModel::unlinkAllVariants(const QString &id)
+{
     if (!m_results) {
-        return;
+        return {};
     }
     const QString resource = storeId(id);
     if (resource.isEmpty()) {
-        return;
+        return {};
     }
     // Remove every stored variant: an older version may have stored the same
     // app bare and prefixed, and unlinking only the canonical form left the
@@ -495,7 +513,7 @@ void AppGridFavoritesModel::removeFavorite(const QString &id)
     QStringList removed = FavoriteId::plainIds(variants);
     removed.append(AppUrl::stripScheme(id));
     removed.removeDuplicates();
-    Q_EMIT favoriteRemoved(removed);
+    return removed;
 }
 
 void AppGridFavoritesModel::unlinkEverywhere(const QString &resource)
