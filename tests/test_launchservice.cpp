@@ -52,7 +52,13 @@ private Q_SLOTS:
         QCOMPARE(LaunchService::howToStart(app), LaunchService::How::RunDesktopFile);
         AppResolver::Target remote = app;
         remote.documentUrl = QUrl(QStringLiteral("smb://host/tool.desktop"));
-        QCOMPARE(LaunchService::howToStart(remote), LaunchService::How::OpenDocument); // never run remote
+        QCOMPARE(LaunchService::howToStart(remote), LaunchService::How::OpenAsText); // never run remote
+        // A .desktop file neither run nor followed - an untrusted link -
+        // opens as text: KIO's OpenUrlJob follows a Type=Link file's URL
+        // whatever its options (review 2026-12-18).
+        AppResolver::Target untrustedLink = doc;
+        untrustedLink.documentUrl = QUrl::fromLocalFile(QStringLiteral("/home/u/site.desktop"));
+        QCOMPARE(LaunchService::howToStart(untrustedLink), LaunchService::How::OpenAsText);
         AppResolver::Target link = doc;
         link.documentUrl = QUrl::fromLocalFile(QStringLiteral("/home/u/site.desktop"));
         link.desktopLink = QUrl(QStringLiteral("https://example.org/"));

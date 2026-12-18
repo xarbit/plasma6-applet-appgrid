@@ -34,13 +34,17 @@ public:
     /** Starts through AppLauncher and reports the launch to KActivities. */
     /** How a resolved target starts: the one rule (#243). A .desktop file
      *  document runs only as KIO runs an application - checked and, if
-     *  untrusted, asked - and a link opens its URL; nothing else runs. */
+     *  untrusted, asked - and a trusted link opens its URL; any other
+     *  .desktop file opens as text (KIO's OpenUrlJob would follow a link
+     *  whatever its options). Any other document opens as Kickoff opens
+     *  one: an executable asks whether to run it. */
     enum class How {
         Service,
         Action,
         RunDesktopFile,
         OpenLink,
         OpenDocument,
+        OpenAsText,
     };
     [[nodiscard]] static How howToStart(const AppResolver::Target &target);
 

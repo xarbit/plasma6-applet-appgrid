@@ -140,7 +140,7 @@ private Q_SLOTS:
     // one could send any scheme (steam://, zoommtg://) to its handler,
     // unseen - the user sees "x.desktop", never the target - and any
     // process can link one as a favourite (review 2026-12-18). Untrusted,
-    // the file itself opens, as text.
+    // the file opens as text.
     void aLinkDesktopFileOpensItsUrlOnlyWhenTrusted()
     {
         QTemporaryDir dir;
@@ -153,7 +153,7 @@ private Q_SLOTS:
         QCOMPARE(LaunchService::howToStart(AppResolver::resolve(trusted)), LaunchService::How::OpenLink);
         QTRY_COMPARE(AppResolver::resolve(untrusted).icon, QStringLiteral("application-x-desktop")); // learnt
         QVERIFY(!AppResolver::resolve(untrusted).desktopLink.isValid());
-        QCOMPARE(LaunchService::howToStart(AppResolver::resolve(untrusted)), LaunchService::How::OpenDocument);
+        QCOMPARE(LaunchService::howToStart(AppResolver::resolve(untrusted)), LaunchService::How::OpenAsText);
         QVERIFY(!AppResolver::resolve(untrusted).desktopApplication);
         QCOMPARE(AppResolver::resolve(untrusted).name, QStringLiteral("site.desktop"));
     }

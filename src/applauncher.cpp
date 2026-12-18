@@ -47,9 +47,16 @@ void launch(const KServiceAction &action)
 
 void open(const QUrl &url)
 {
-    // runExecutables stays off (KIO's default): with it on, a Type=Link
-    // .desktop file would run its target unasked.
-    start(new KIO::OpenUrlJob(url));
+    // As Kicker's FileEntry::run: KIO asks before it runs an executable.
+    auto *job = new KIO::OpenUrlJob(url);
+    job->setShowOpenOrExecuteDialog(true);
+    start(job);
+}
+
+void openAsText(const QUrl &url)
+{
+    // A type given: KIO does not read the file as a .desktop entry.
+    start(new KIO::OpenUrlJob(url, QStringLiteral("text/plain")));
 }
 
 void runDesktopFile(const QString &path)

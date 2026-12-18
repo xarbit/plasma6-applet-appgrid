@@ -28,9 +28,14 @@ bool launch(const KService::Ptr &service);
 /** Start a jump-list action of an application. */
 void launch(const KServiceAction &action);
 
-/** Open @p url, a document favourite, in its preferred application. It
- *  runs nothing: an executable or a .desktop file opens as a file. */
+/** Open @p url, a document favourite, as Kicker and Kickoff open one: in
+ *  its preferred application, and an executable (a script) after KIO has
+ *  asked whether to open or to run it (#243). Not for a .desktop file:
+ *  KIO would follow a link's URL unasked - openAsText(). */
 void open(const QUrl &url);
+/** Open @p url as text, whatever its type says: a .desktop file AppGrid
+ *  neither runs nor follows. */
+void openAsText(const QUrl &url);
 /** Run the application the .desktop file @p path describes (#243). KIO
  *  checks that KDE trusts it (KDesktopFile::isAuthorizedDesktopFile) and,
  *  if not, asks the user with its own dialog, which marks it executable on

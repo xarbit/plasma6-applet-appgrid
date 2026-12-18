@@ -32,6 +32,9 @@ void startAndReport(const AppResolver::Target &target, const QString &key)
     case LaunchService::How::OpenDocument:
         AppLauncher::open(target.documentUrl);
         return;
+    case LaunchService::How::OpenAsText:
+        AppLauncher::openAsText(target.documentUrl);
+        return;
     case LaunchService::How::Action:
         if (target.action) { // howToStart's case; said again for the compiler
             AppLauncher::launch(*target.action);
@@ -58,6 +61,9 @@ LaunchService::How LaunchService::howToStart(const AppResolver::Target &target)
     }
     if (target.desktopLink.isValid()) {
         return How::OpenLink;
+    }
+    if (target.documentUrl.path().endsWith(QLatin1String(".desktop"))) {
+        return How::OpenAsText;
     }
     return How::OpenDocument;
 }
