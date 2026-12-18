@@ -280,6 +280,21 @@ private Q_SLOTS:
         QTRY_VERIFY(info->known(url)->icon.isEmpty());
     }
 
+    // Web icons switched off while a fetch is on its way: what it brings
+    // is not shown (review 2026-12-18).
+    void anIconFetchedAfterSwitchingOffIsDropped()
+    {
+        DocumentInfo *info = DocumentInfo::instance();
+        info->setWebIconsEnabled(true);
+        LocalSite site({{"/apple-touch-icon.png", pngOf(64)}});
+        const QUrl url = site.url(QStringLiteral("/late"));
+        std::ignore = info->known(url); // the fetch starts
+        info->setWebIconsEnabled(false); // before it is back
+        QTRY_VERIFY_WITH_TIMEOUT(info->known(url).has_value(), 15000);
+        QTest::qWait(500);
+        QVERIFY(info->known(url)->icon.isEmpty());
+    }
+
     // A web link (#243) learns its icon as large as the site offers it -
     // the touch icon first - and asks the site for nothing else: the page
     // itself is never fetched or stat'ed.

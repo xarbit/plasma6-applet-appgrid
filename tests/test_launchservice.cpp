@@ -68,9 +68,11 @@ private Q_SLOTS:
         QCOMPARE(LaunchService::howToStart(link), LaunchService::How::OpenLink);
     }
 
-    // What runDesktopFile leans on, held here in case KIO ever changes it:
-    // an application .desktop file KDE does not trust, with nobody to ask,
-    // is not run - an error, and nothing happens.
+    // KIO's own check, held here in case KIO ever changes it: an
+    // application .desktop file KDE does not trust, with no UI delegate to
+    // ask the user, is not run - an error, and nothing happens. (AppGrid's
+    // runDesktopFile attaches KDE's default delegate, which asks instead:
+    // that dialog is not testable here.)
     void kdeRunsNoUntrustedDesktopFileUnasked()
     {
         QTemporaryDir dir;

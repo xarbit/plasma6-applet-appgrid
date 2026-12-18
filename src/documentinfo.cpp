@@ -193,7 +193,8 @@ void DocumentInfo::request(const QUrl &url)
         }
         m_webIcons.request(url, [this, url](const QString &icon) {
             Info info;
-            info.icon = icon;
+            // Switched off while it was on its way: not shown.
+            info.icon = m_webIconsEnabled ? icon : QString();
             learnt(url, std::move(info));
         });
         return;
