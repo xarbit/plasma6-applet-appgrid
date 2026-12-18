@@ -22,6 +22,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <unistd.h>
+
 class TestLaunchService : public QObject
 {
     Q_OBJECT
@@ -78,6 +80,11 @@ private Q_SLOTS:
         QVERIFY(f.open(QIODevice::WriteOnly));
         f.write("[Desktop Entry]\nType=Application\nName=Evil\nExec=touch " + marker.toUtf8() + "\n");
         f.close();
+        // KDE trusts a file root owns: as root (CI's container) it is
+        // nobody's, as an untrusted file is.
+        if (::geteuid() == 0) {
+            QCOMPARE(::chown(QFile::encodeName(path).constData(), 65534, 65534), 0);
+        }
         auto *job = new KIO::ApplicationLauncherJob(KService::Ptr(new KService(path)));
         QVERIFY(!job->exec());
         QVERIFY(job->error() != 0);

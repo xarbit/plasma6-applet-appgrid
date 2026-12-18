@@ -109,6 +109,11 @@ private Q_SLOTS:
         f.close();
         if (executable) {
             f.setPermissions(f.permissions() | QFileDevice::ExeOwner);
+        } else if (::geteuid() == 0 && ::chown(QFile::encodeName(path).constData(), 65534, 65534) != 0) {
+            // KDE trusts a file root owns (KDesktopFile::
+            // isAuthorizedDesktopFile): as root - CI's container - an
+            // untrusted one is nobody's.
+            return {};
         }
         return path;
     }

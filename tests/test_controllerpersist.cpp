@@ -328,7 +328,17 @@ private Q_SLOTS:
             grouped->removeFavorite(id);
         }
         QTRY_VERIFY(favorites->favoriteIds().isEmpty());
-        grouped->addFavorites({QStringLiteral("applications:org.kde.dolphin.desktop"), QStringLiteral("applications:org.kde.konsole.desktop")});
+        // Two files of the throwaway home: no app this machine may lack (an
+        // app not installed is not shown - CI has neither Dolphin nor
+        // Konsole).
+        QStringList files;
+        for (const char *name : {"order-one.txt", "order-two.txt"}) {
+            files.append(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QLatin1Char('/') + QLatin1String(name));
+            QFile file(files.last());
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write("x");
+        }
+        grouped->addFavorites(files);
         QTRY_COMPARE(favorites->favoriteIds().size(), 2);
         const QStringList listed = favorites->favoriteIds();
         // Folders of earlier tests stay (until dissolved): find the apps.
