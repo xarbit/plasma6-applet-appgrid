@@ -124,14 +124,14 @@ TestCase {
         s.gm.enterFolder("f1")
         s.area._handleGroupedDrop(external(["file:///home/u/notes.txt"]))
         compare(calls, ["add file:///home/u/notes.txt"])
-        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "file:///home/u/notes.txt"])
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "/home/u/notes.txt"], "as KActivities spells it")
     }
 
     function test_severalGoInInTheirOrder() {
         const s = make()
         s.gm.enterFolder("f1")
         s.area._handleGroupedDrop(external([app("x.desktop"), "file:///home/u/notes.txt", app("y.desktop")]))
-        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "x.desktop", "file:///home/u/notes.txt", "y.desktop"])
+        compare(members(s.gm, "f1"), ["a.desktop", "b.desktop", "x.desktop", "/home/u/notes.txt", "y.desktop"])
     }
 
     // A favourite at the top level, dropped into the folder: it moves in,
@@ -203,7 +203,7 @@ TestCase {
         compare(calls, ["add applications:x.desktop", "add file:///home/u/notes.txt"])
         const folderId = s.gm.folderOfMember("c.desktop")
         verify(folderId !== "")
-        compare(members(s.gm, folderId), ["c.desktop", "x.desktop", "file:///home/u/notes.txt"])
+        compare(members(s.gm, folderId), ["c.desktop", "x.desktop", "/home/u/notes.txt"])
         compare(topLevel(s.gm).indexOf("applications:c.desktop"), -1, "the app moved in")
     }
 

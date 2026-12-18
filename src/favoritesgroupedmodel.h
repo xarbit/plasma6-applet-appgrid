@@ -6,6 +6,7 @@
 #pragma once
 
 #include "abstractgroupedmodel.h"
+#include "favoriteid.h"
 #include "favoritesfolderlogic.h"
 
 #include <QSet>
@@ -61,6 +62,17 @@ public:
     }
 
     // --- Inputs ---
+    /** How an app's id becomes its menu id, the one KActivities stores
+     *  (AppGridFavoritesModel::menuIdOf). Every id that comes in - from the
+     *  store, KActivities or the UI - is made one spelling with it, the
+     *  KActivities one: a document dropped as "file:///…" and stored as
+     *  its path, an app by its file name and by its menu id, were two, and
+     *  the favourite showed outside its folder (#243). Without a resolver,
+     *  documents are still made one; apps are taken as they come. */
+    void setMenuIdResolver(FavoriteId::MenuIdResolver resolver);
+    /** @p sid in the one spelling (setMenuIdResolver), scheme stripped. */
+    [[nodiscard]] QString canonicalId(const QString &sid) const;
+
     /** The stored arrangement (store load, or another launcher's save). */
     void setStoredLayout(const FavoritesFolderLogic::Layout &arrangement);
     /** The favourites, in KActivities order, once KActivities can say them.
@@ -86,6 +98,8 @@ public:
     // for when it comes back, but is in no folder until then - else "Add to
     // Folder" was greyed out for an app the user could not see there (QA1).
     [[nodiscard]] QString folderOfMember(const QString &sid) const override;
+    /** The row of @p favoriteId in any spelling (canonicalId). */
+    [[nodiscard]] int indexOfApp(const QString &favoriteId) const override;
     /** Back to the top level; a no-op already there. */
     Q_INVOKABLE void goBack();
     Q_INVOKABLE void resetToRoot();
@@ -204,8 +218,14 @@ private:
     // layout itself when it cannot move (a folded-out member).
     [[nodiscard]] Layout moved(const Layout &arrangement, int from, int to) const;
 
+    // Every id of @p arrangement in the one spelling (canonicalId).
+    [[nodiscard]] Layout canonical(const Layout &arrangement) const;
+    FavoriteId::MenuIdResolver m_menuIdOf;
+
     Layout m_layout;
     QStringList m_favorites;
+    // As they came, to tell an unchanged list cheaply.
+    QStringList m_rawFavorites;
     // Whether setFavorites() has been called: before, nothing is known.
     bool m_favoritesKnown = false;
     QSet<QString> m_favoriteSet;

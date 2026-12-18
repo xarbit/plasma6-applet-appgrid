@@ -233,14 +233,10 @@ QString AppGridFavoritesModel::resourceAt(const QModelIndex &index) const
     return QSortFilterProxyModel::data(index, KAStats::ResultModel::ResourceRole).toString();
 }
 
-namespace
-{
-// The menu id KService gives an app, for FavoriteId's stored form.
-QString menuIdOf(const QString &storageId)
+QString AppGridFavoritesModel::menuIdOf(const QString &storageId)
 {
     const KService::Ptr service = AppResolver::serviceOf(storageId);
     return service ? service->menuId() : QString();
-}
 }
 
 QString AppGridFavoritesModel::storeId(const QString &id)

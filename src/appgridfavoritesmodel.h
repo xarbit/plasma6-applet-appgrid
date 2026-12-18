@@ -104,6 +104,9 @@ public:
      *  menu id, a local document by its cleaned absolute path. Never touches
      *  the file: it runs on the GUI thread, per row and per delegate. */
     [[nodiscard]] static QString storeId(const QString &id);
+    /** The menu id KService gives an app, for storeId(): the folder layout
+     *  makes its ids the same way (FavoritesGroupedModel::setMenuIdResolver). */
+    [[nodiscard]] static QString menuIdOf(const QString &storageId);
 
 Q_SIGNALS:
     /**

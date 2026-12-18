@@ -85,7 +85,7 @@ public:
     /** Row of the Folder @p folderId among the visible rows, or -1. */
     [[nodiscard]] Q_INVOKABLE int indexOfFolder(const QString &folderId) const;
     /** Row of the App with @p favoriteId among the visible rows, or -1. */
-    [[nodiscard]] Q_INVOKABLE int indexOfApp(const QString &favoriteId) const;
+    [[nodiscard]] Q_INVOKABLE virtual int indexOfApp(const QString &favoriteId) const;
 
     /** Whether the UI may create/rename/reorder folders against this source. */
     [[nodiscard]] virtual bool isEditable() const

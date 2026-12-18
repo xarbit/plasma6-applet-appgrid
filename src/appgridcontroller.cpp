@@ -121,6 +121,9 @@ void AppGridController::wireLaunchState()
     // grouped model shows it. Store -> model is a plain read (a load, another
     // launcher's save); model -> store happens only on layoutEdited, a user edit
     // here, folders and order together. An incoming change is never echoed back.
+    // The folder layout spells every id as KActivities does: one favourite,
+    // one id, in a folder or not (#243).
+    m_favoritesGrouped.setMenuIdResolver(&AppGridFavoritesModel::menuIdOf);
     m_favoritesGrouped.setStoredLayout(m_launchState.favoriteArrangement());
     // Hidden apps leave the grouped views too, not only the flat ones (QA11).
     const auto syncHidden = [this]() {

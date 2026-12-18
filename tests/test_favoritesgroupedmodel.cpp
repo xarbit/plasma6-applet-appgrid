@@ -78,6 +78,11 @@ private Q_SLOTS:
     void folderEditsKeepTheirPlaces();
     void groupingOffFoldsOutAndMembersDoNotMove();
     void enterFolderGoBackAndAVanishedFolder();
+    void aDocumentInEitherSpellingIsOneFavourite();
+    void aStoredLayoutWithTwoSpellingsIsOneEntry();
+    void anAppByAnotherNameIsTheSameFavourite();
+    void everyEditTakesEitherSpelling();
+    void aFavouriteListedInAnOlderSpellingIsOne();
     void createFolderAnnouncesAUniqueId();
     void folderRowsListShownMembersOnly();
     void folderOfMemberReadsTheLayout();
@@ -549,6 +554,74 @@ void TestFavoritesGroupedModel::sortedAlphabeticallyAsTheAppGridSorts()
     m.setFavorites({sid("a"), sid("b"), sid("c")});
     m.setSortAlphabetically(true);
     QCOMPARE(rows(m), (QStringList{sid("[f2]"), sid("[f3]"), sid("[f1]")}));
+}
+
+// One id per favourite, whatever spelling comes in (#243): Dolphin drops a
+// document as "file:///…", KActivities gives it back as the path; the
+// folder held the one, the favourites the other, and the favourite showed
+// outside its folder, the member nowhere.
+void TestFavoritesGroupedModel::aDocumentInEitherSpellingIsOneFavourite()
+{
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{folder("f1", {})}, {fold("f1")}});
+    m.setFavorites({sid("/home/u/a.txt")});
+    m.addToFolder(sid("f1"), sid("file:///home/u/a.txt"));
+    QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("/home/u/a.txt")}));
+    QCOMPARE(rows(m), (QStringList{sid("[f1]")}));
+    QCOMPARE(m.folderOfMember(sid("file:///home/u/a.txt")), sid("f1"));
+}
+
+// What two spellings already stored: one entry, in the first folder.
+void TestFavoritesGroupedModel::aStoredLayoutWithTwoSpellingsIsOneEntry()
+{
+    FavoritesGroupedModel m;
+    m.setStoredLayout(
+        {{folder("f1", {sid("file:///home/u/a.txt"), sid("b")}), folder("f2", {sid("/home/u/a.txt")})}, {fold("f1"), fold("f2"), app("file:///home/u/a.txt")}});
+    m.setFavorites({sid("/home/u/a.txt"), sid("b")});
+    QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("/home/u/a.txt"), sid("b")}));
+    QCOMPARE(m.folderMembers(sid("f2")), QStringList());
+    QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("[f2]")}));
+}
+
+// An app is one favourite by its menu id, as KActivities stores it: a
+// drop names it by its file, a jump-list or scheme spelling by more.
+void TestFavoritesGroupedModel::anAppByAnotherNameIsTheSameFavourite()
+{
+    FavoritesGroupedModel m;
+    m.setMenuIdResolver([](const QString &storageId) {
+        return storageId == QLatin1String("alias.desktop") ? QStringLiteral("real.desktop") : storageId;
+    });
+    m.setStoredLayout({{folder("f1", {})}, {fold("f1"), app("real.desktop")}});
+    m.setFavorites({sid("real.desktop")});
+    m.addToFolder(sid("f1"), sid("alias.desktop"));
+    QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("real.desktop")}));
+    QCOMPARE(rows(m), (QStringList{sid("[f1]")}));
+    QCOMPARE(m.folderOfMember(sid("applications:real.desktop")), sid("f1"));
+}
+
+void TestFavoritesGroupedModel::everyEditTakesEitherSpelling()
+{
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{}, {app("b")}});
+    m.setFavorites({sid("/home/u/a.txt"), sid("b")});
+    const QString id = m.createFolderFromMembers({sid("file:///home/u/a.txt"), sid("/home/u/a.txt"), sid("b")});
+    QCOMPARE(m.folderMembers(id), (QStringList{sid("/home/u/a.txt"), sid("b")}));
+    m.removeFromFolder(id, sid("file:///home/u/a.txt"));
+    QCOMPARE(m.folderMembers(id), (QStringList{sid("b")}));
+    m.addToFolder(id, sid("file:///home/u/a.txt"));
+    m.forgetApp(sid("file:///home/u/a.txt"));
+    QCOMPARE(m.folderMembers(id), (QStringList{sid("b")}));
+}
+
+// KActivities may list an older entry in another spelling (a URL, the
+// scheme): it is the member all the same.
+void TestFavoritesGroupedModel::aFavouriteListedInAnOlderSpellingIsOne()
+{
+    FavoritesGroupedModel m;
+    m.setStoredLayout({{folder("f1", {sid("/home/u/a.txt"), sid("b")})}, {fold("f1")}});
+    m.setFavorites({sid("file:///home/u/a.txt"), sid("applications:b")});
+    QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("/home/u/a.txt"), sid("b")}));
+    QCOMPARE(rows(m), (QStringList{sid("[f1]")}));
 }
 
 QTEST_GUILESS_MAIN(TestFavoritesGroupedModel)
