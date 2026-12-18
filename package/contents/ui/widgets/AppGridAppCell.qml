@@ -18,7 +18,7 @@ AppGridCell {
 
     function bounceFeedback() { icon.bounceFeedback() }
     function openContextMenu() {
-        cell.grid.host.appMenuRequested(cell._sid, cell.model.desktopFile || "", cell.grid.selection.sidList())
+        cell.grid.host.appMenuRequested(cell._sid, cell.model.desktopFile || "", cell.grid.selection.sidList(), false)
     }
 
     AppCell {

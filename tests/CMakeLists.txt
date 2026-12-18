@@ -38,7 +38,7 @@ ecm_add_tests(
     test_favoritesgroupedmodel.cpp
     test_filter.cpp
     test_frecency_scoring.cpp
-    test_launchbookkeeping.cpp
+    test_hiddenapps.cpp
     test_launchstatestore.cpp
     test_menutree.cpp
     test_menuscanner.cpp

@@ -4,13 +4,29 @@
 */
 
 #include "recentappsmodel.h"
-#include "appactionid.h"
+#include "frecencyscoring.h"
 
 #include <algorithm>
 
 RecentAppsModel::RecentAppsModel(QObject *parent)
     : AppIdsModel(parent)
 {
+}
+
+void RecentAppsModel::setUsage(AppUsage *source)
+{
+    if (m_usage == source) {
+        return;
+    }
+    if (m_usage) {
+        disconnect(m_usage, nullptr, this, nullptr);
+    }
+    m_usage = source;
+    if (m_usage) {
+        connect(m_usage, &AppUsage::recentChanged, this, &RecentAppsModel::refresh);
+    }
+    refresh();
+    Q_EMIT usageChanged();
 }
 
 void RecentAppsModel::setLaunchState(LaunchStateStore *state)
@@ -23,11 +39,6 @@ void RecentAppsModel::setLaunchState(LaunchStateStore *state)
     }
     m_state = state;
     if (m_state) {
-        connect(m_state, &LaunchStateStore::usageChanged, this, [this](bool recents) {
-            if (recents) {
-                refresh();
-            }
-        });
         connect(m_state, &LaunchStateStore::hiddenAppsChanged, this, &RecentAppsModel::refresh);
     }
     refresh();
@@ -84,26 +95,28 @@ void RecentAppsModel::appsChanged()
 void RecentAppsModel::refresh()
 {
     // The row and the views' keyboard index both count this model, so an
-    // app is either shown or absent, never an unseen slot. The store keeps
-    // the full list: a momentarily empty app list cannot wipe the history,
-    // and an app that comes back (reinstalled, unhidden) shows again.
+    // app is either shown or absent, never an unseen slot. KActivities keeps
+    // the full history: an app that comes back (reinstalled, unhidden) shows
+    // again.
     QStringList shown;
-    if (m_state) {
-        const QStringList hidden = m_state->hiddenApps();
+    if (m_usage) {
+        const QStringList hidden = m_state ? m_state->hiddenApps() : QStringList();
         const AppGridFavoritesModel *leftOut = m_hideFavorites ? m_favorites.data() : nullptr;
-        for (const QString &id : m_state->recentApps()) {
+        for (const QString &recorded : m_usage->recent()) {
             if (m_limit > 0 && shown.size() >= m_limit) {
                 break;
             }
-            // A favourite's jump-list action is the favourite too (review
-            // 2026-12-13, C5-GLM).
-            const bool favorite = leftOut && (leftOut->isFavorite(id) || leftOut->isFavorite(AppActionId::parse(id).storageId));
-            // A jump-list action of a hidden app is hidden too: the hidden
-            // list holds bare app ids (review 2026-12-14, C2-DS).
-            const bool isHidden = hidden.contains(id) || hidden.contains(AppActionId::parse(id).storageId);
-            if (!isHidden && !fields().fields(id).name.isEmpty() && !favorite) {
-                shown.append(id);
+            // KActivities may hold the other spelling of a KDE app's id
+            // ("kate.desktop" for "org.kde.kate.desktop"): the menu's is shown.
+            const QString other = FrecencyScoring::otherKdeSpelling(recorded);
+            const QString id = fields().fields(recorded).name.isEmpty() ? other : recorded;
+            if (fields().fields(id).name.isEmpty() || hidden.contains(id) || shown.contains(id)) {
+                continue;
             }
+            if (leftOut && leftOut->isFavorite(id)) {
+                continue;
+            }
+            shown.append(id);
         }
     }
     setIds(shown);

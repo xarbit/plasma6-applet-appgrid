@@ -27,7 +27,7 @@ std::shared_ptr<AppGridCore> AppGridCore::shared()
 }
 
 AppGridCore::AppGridCore()
-    : m_newAppsTracker(&m_usedApps)
+    : m_newAppsTracker(&m_usage)
 {
     // New-app badge: NewAppsTracker diffs the installed set against its persisted
     // baseline (Kickoff's model). Re-run the diff whenever the app list changes
@@ -145,4 +145,5 @@ void AppGridCore::mirrorOrder()
 void AppGridCore::setActivityScopingEnabled(bool enabled)
 {
     m_activityScope.setEnabled(enabled);
+    m_usage.setActivityScoped(enabled);
 }

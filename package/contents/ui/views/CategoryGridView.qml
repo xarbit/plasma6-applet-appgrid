@@ -279,7 +279,7 @@ ListView {
         if (appIndex < 0 || appIndex >= itemCount || !rowsModel)
             return false
         const app = rowsModel.appAt(appIndex)
-        categoryGrid.host.appMenuRequested(app.storageId, app.desktopFile, categoryGrid.selection.sidList())
+        categoryGrid.host.appMenuRequested(app.storageId, app.desktopFile, categoryGrid.selection.sidList(), false)
         return true
     }
     function activateCurrent() {
@@ -333,7 +333,7 @@ ListView {
         multiSelectionIcons: categoryGrid.selection.selectedIcons
         onRecentLaunched: function(storageId) { categoryGrid.host.launchRequested(storageId) }
         onContextMenuRequested: function(storageId, desktopFile) {
-            categoryGrid.host.appMenuRequested(storageId, desktopFile, categoryGrid.selection.sidList())
+            categoryGrid.host.appMenuRequested(storageId, desktopFile, categoryGrid.selection.sidList(), true)
         }
         tryModifierClick: function(recentIdx, mouse) {
             if (!categoryGrid.selection.applyRecentClickModifiers(mouse, recentIdx)) return false
@@ -474,7 +474,7 @@ ListView {
                                 // Selection persists — menu shows
                                 // "Add to selection" / "Remove from
                                 // selection" based on popup item.
-                                categoryGrid.host.appMenuRequested(sid, cell.appData.desktopFile || "", categoryGrid.selection.sidList())
+                                categoryGrid.host.appMenuRequested(sid, cell.appData.desktopFile || "", categoryGrid.selection.sidList(), false)
                                 return
                             }
                             if (categoryGrid.multiSelectActive) {

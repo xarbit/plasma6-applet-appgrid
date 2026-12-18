@@ -143,13 +143,13 @@ private Q_SLOTS:
         KConfig rc(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
         QCOMPARE(rc.group(QStringLiteral("General")).readEntry("favoriteLayout", QStringList()), moved);
         // Migrated: each folder its own group, the JSON key gone; the launch
-        // counts moved to the state file.
+        // counts gone, not moved - KActivities is the record (#242).
         QVERIFY(!rc.group(QStringLiteral("General")).hasKey("favoriteFolders"));
         QCOMPARE(rc.group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f2")).readEntry("Members", QStringList()),
                  QStringList{QStringLiteral("d.desktop")});
         QVERIFY(!rc.group(QStringLiteral("General")).hasKey("launchCounts"));
         KConfig state(QStringLiteral("appgridstaterc"), KConfig::SimpleConfig, QStandardPaths::GenericStateLocation);
-        QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("a.desktop", 0), 4);
+        QVERIFY(!state.hasGroup(QStringLiteral("LaunchCounts")));
     }
 
     // QA 2026-12-14, QA11: hiding an app reaches the folder view through the

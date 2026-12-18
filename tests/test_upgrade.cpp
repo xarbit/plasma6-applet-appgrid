@@ -58,8 +58,7 @@ KConfigGroup general(KConfig &config)
 void appletHandsOver(const KConfigGroup &applet)
 {
     KConfig appgridrc(QStringLiteral("appgridrc"));
-    KConfig state(QStringLiteral("appgridstaterc"), KConfig::SimpleConfig, QStandardPaths::GenericStateLocation);
-    AppletMigration::copySettingsToStandalone(applet, appgridrc, state);
+    AppletMigration::copySettingsToStandalone(applet, appgridrc);
 }
 }
 
@@ -111,33 +110,6 @@ private Q_SLOTS:
         KSharedConfig::openStateConfig(QStringLiteral("appgridstaterc"))->reparseConfiguration();
     }
 
-    // Review 2026-12-14 (second round), C1-MI: the 2.0 daemon ran first and
-    // counted a launch; the 1.9 counts still arrive, added to its own.
-    void from19AfterTheDaemonCounted()
-    {
-        {
-            KConfig state(staterc(), KConfig::SimpleConfig);
-            KConfigGroup counts = state.group(QStringLiteral("LaunchCounts"));
-            counts.writeEntry("a.desktop", 1);
-            counts.writeEntry("r.desktop", 2);
-            QVERIFY(ConfigSync::now(state));
-        }
-        KSharedConfig::openStateConfig(QStringLiteral("appgridstaterc"))->reparseConfiguration();
-        QTemporaryDir dir;
-        QVERIFY(dir.isValid());
-        KConfig appletrc(dir.filePath(QStringLiteral("appletrc")), KConfig::SimpleConfig);
-        KConfigGroup applet = general(appletrc);
-        applet.writeEntry("launchCounts", QStringList{QStringLiteral("r.desktop=5"), QStringLiteral("old.desktop=9")});
-
-        AppGridController controller;
-        appletHandsOver(applet);
-        KConfig state(staterc(), KConfig::SimpleConfig);
-        const KConfigGroup counts = state.group(QStringLiteral("LaunchCounts"));
-        QCOMPARE(counts.readEntry("old.desktop", 0), 9);
-        QCOMPARE(counts.readEntry("r.desktop", 0), 7);
-        QCOMPARE(counts.readEntry("a.desktop", 0), 1);
-    }
-
     void from19()
     {
         // 1.9 kept everything in the applet's own config.
@@ -160,8 +132,9 @@ private Q_SLOTS:
             QVERIFY(store->hiddenApps().isEmpty());
             appletHandsOver(applet);
 
-            // On disk at once: settings and hidden apps in appgridrc, the
-            // usage in the state file, the dead 1.9 keys nowhere.
+            // On disk at once: settings and hidden apps in appgridrc; the
+            // usage nowhere - KActivities has it (#242) - nor the dead 1.9
+            // keys.
             KConfig config(rc(), KConfig::SimpleConfig);
             KConfig state(staterc(), KConfig::SimpleConfig);
             QCOMPARE(general(config).readEntry("gridColumns", 0), 7);
@@ -172,12 +145,11 @@ private Q_SLOTS:
             for (const char *gone : {"recentApps", "launchCounts", "knownApps", "dimBackground", "powerButtonsMigrated"}) {
                 QVERIFY2(!general(config).hasKey(gone), gone);
             }
-            QCOMPARE(general(state).readEntry("recentApps", QStringList()), QStringList{QStringLiteral("r.desktop")});
-            QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("r.desktop", 0), 5);
+            QVERIFY(!general(state).hasKey("recentApps"));
+            QVERIFY(!state.hasGroup(QStringLiteral("LaunchCounts")));
 
             // And the running launcher took it in, without a restart.
             QTRY_COMPARE(store->hiddenApps(), QStringList{QStringLiteral("h.desktop")});
-            QTRY_COMPARE(store->book().launchCount(QStringLiteral("r.desktop")), 5);
 
             // The user unhides everything and makes a folder.
             store->setHiddenApps({});
@@ -240,7 +212,6 @@ private Q_SLOTS:
 
         const LaunchStateStore *store = controller.launchState();
         QCOMPARE(store->hiddenApps(), QStringList{QStringLiteral("h.desktop")});
-        QCOMPARE(store->book().launchCount(QStringLiteral("r.desktop")), 5);
         QCOMPARE(store->favoriteArrangement().tokens, (QStringList{QStringLiteral("app:b.desktop"), QStringLiteral("folder:f5")}));
         QCOMPARE(controller.favoritesGroupedModel()->layout().folders.first().name, QStringLiteral("Old, one"));
         QCOMPARE(settings.customHeaderActions().size(), 1);
@@ -262,8 +233,10 @@ private Q_SLOTS:
         QCOMPARE(activity.group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f6")).readEntry("Name", QString()), QStringLiteral("Local"));
 
         KConfig state(staterc(), KConfig::SimpleConfig);
-        QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("r.desktop", 0), 5);
+        // The pre-release's usage is gone, not moved (#242).
+        QVERIFY(!state.hasGroup(QStringLiteral("LaunchCounts")));
         QVERIFY(!general(state).hasKey("launchCounts"));
+        QVERIFY(!general(state).hasKey("recentApps"));
         QCOMPARE(state.group(QStringLiteral("NewApps")).readEntry("installedApps", QStringList()).isEmpty(), false);
         QVERIFY(!QFile::exists(configFile(QStringLiteral("appgridstaterc"))));
         // Once the app list is in, the dates' list is [NewApps][FirstSeen]
@@ -339,17 +312,18 @@ private Q_SLOTS:
 
             const LaunchStateStore *store = controller.launchState();
             QCOMPARE(store->hiddenApps(), QStringList{QStringLiteral("h.desktop")});
-            QCOMPARE(store->book().launchCount(QStringLiteral("r.desktop")), 5);
             QCOMPARE(store->favoriteArrangement().tokens, (QStringList{QStringLiteral("app:b.desktop"), QStringLiteral("folder:f-1")}));
             QCOMPARE(store->favoriteArrangement().folders.first().name, QStringLiteral("Games, and more"));
             QCOMPARE(settings.customHeaderActions().size(), 1);
             QCOMPARE(settings.customHeaderActions().first().toMap().value(QStringLiteral("runInTerminal")).toBool(), true);
         }
 
-        // Nothing was migrated, so nothing was written.
+        // Nothing in appgridrc to migrate, so nothing was written there. The
+        // launch counts AppGrid kept before KActivities was its record are
+        // gone (#242).
         QCOMPARE(read(rc()), configBefore);
         KConfig state(staterc(), KConfig::SimpleConfig);
-        QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("r.desktop", 0), 5);
+        QVERIFY(!state.hasGroup(QStringLiteral("LaunchCounts")));
         QVERIFY(!general(state).hasKey("launchCounts"));
         QVERIFY(!general(state).hasKey("hiddenApps"));
         // The new-app dates stay in their group: no list comes back.

@@ -24,9 +24,8 @@
  *
  * Wraps AppModel and provides QML-bindable properties for live filtering.
  * Also hides/unhides by storageId and returns row data as a QVariantMap.
- * Launching is LaunchService's; recordRecentLaunch() takes its reports.
  */
-class LaunchBookkeeping;
+class HiddenApps;
 class LaunchStateStore;
 
 class AppFilterModel : public FilterProxyModel
@@ -62,9 +61,8 @@ public:
     explicit AppFilterModel(QObject *parent = nullptr);
     ~AppFilterModel() override;
 
-    /** Read and change the hidden apps, recents and launch counts in @p state
-     *  (not owned). Until one is set the model keeps them in a store of its
-     *  own, in memory. */
+    /** Read and change the hidden apps in @p state (not owned). Until one is
+     *  set the model keeps them in a store of its own, in memory. */
     void setLaunchState(LaunchStateStore *state);
 
     [[nodiscard]] QString filterCategory() const;
@@ -91,17 +89,8 @@ public:
     [[nodiscard]] QStringList favoriteApps() const;
     void setFavoriteApps(const QStringList &list);
 
-    [[nodiscard]] QStringList recentApps() const;
-    void setRecentApps(const QStringList &list);
-
     [[nodiscard]] int sortMode() const;
     void setSortMode(int mode);
-
-    [[nodiscard]] QVariantMap launchCountsMap() const;
-    // The tests' way in: the launcher's counts come from the launch state
-    // (setLaunchState). Kept on purpose (review 2026-12-14 second round,
-    // B2-DS).
-    void setLaunchCountsMap(const QVariantMap &map);
 
     /** Storage ids currently shown with the "new" badge, computed by
      *  NewAppsTracker (recently installed and unused). */
@@ -112,18 +101,14 @@ public:
     [[nodiscard]] bool showFavoritesOnly() const;
     void setShowFavoritesOnly(bool enabled);
 
-    // A launch happened (LaunchService::appLaunched): prepend to recents
-    // (capped) and bump the launch count.
-    void recordRecentLaunch(const QString &storageId);
-
     void setDefaultApps(const QStringList &list);
     /** Storage ids of the role defaults (default browser / mail / file
      *  manager / terminal); they outrank the mime defaults in search. */
     void setPreferredApps(const QSet<QString> &apps);
 
-    // Substitute KActivities frecency scores for the raw launchCount tiebreak
-    // inside search ranking. On by default (searchUsesFrecency, main.xml);
-    // the grid sort is never touched by it (see #95 close-out + ConfigSearch).
+    // How much each app was used lately, from KActivities (#242): the Most
+    // Used sort, and - with searchUsesFrecency (on by default) - the
+    // tie-break between equal search matches.
     void setFrecencyScores(const QHash<QString, int> &scores);
     void setSearchUsesFrecency(bool enabled);
 
@@ -167,9 +152,7 @@ Q_SIGNALS:
     void searchTextChanged();
     void hiddenAppsChanged();
     void favoriteAppsChanged();
-    void recentAppsChanged();
     void sortModeChanged();
-    void launchCountsChanged();
     void newAppsChanged();
     void searchShowsHiddenChanged();
     void showFavoritesOnlyChanged();
@@ -199,9 +182,9 @@ private:
     bool m_showFavoritesOnly = false;
     bool m_sortFavoritesAlphabetically = false;
 
-    // The hidden apps, recents and launch counts live in the launch state
-    // store; the filter and sort read its lookups through book().
-    [[nodiscard]] const LaunchBookkeeping &book() const;
+    // The hidden apps live in the launch state store; the filter reads its
+    // lookup through hidden().
+    [[nodiscard]] const HiddenApps &hidden() const;
     std::unique_ptr<LaunchStateStore> m_ownState;
     QPointer<LaunchStateStore> m_state;
     // The sort order: favourites, default apps, frecency and the cached

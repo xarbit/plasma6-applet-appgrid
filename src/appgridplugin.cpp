@@ -25,7 +25,6 @@
 #include <QKeySequence>
 #include <QQuickWindow>
 #include <QScreen>
-#include <QStandardPaths>
 #include <QTimer>
 
 #include <Plasma/Containment>
@@ -206,8 +205,7 @@ void AppGridPlugin::migrateConfigToStandalone()
 {
     {
         KConfig appgridrc(AppGridFiles::config());
-        KConfig state(AppGridFiles::state(), KConfig::SimpleConfig, QStandardPaths::GenericStateLocation);
-        // 1.9 kept the hidden apps, recents and counts per widget: take in
+        // 1.9 kept the hidden apps per widget: take in
         // every AppGrid widget's at once (review 2026-12-14, C2-GLM).
         QList<KConfigGroup> others;
         const Plasma::Corona *corona = containment() ? containment()->corona() : nullptr;
@@ -222,7 +220,7 @@ void AppGridPlugin::migrateConfigToStandalone()
                 }
             }
         }
-        AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc, state, others);
+        AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc, others);
     }
     // The shared settings may already be read: take in what was just copied.
     if (m_sharedSettings) {

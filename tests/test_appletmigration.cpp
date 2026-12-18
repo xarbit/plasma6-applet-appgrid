@@ -2,8 +2,8 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    AppletMigration: a 1.9 applet's settings and launch lists move to the
-    shared files once and only once, each list only where it is missing.
+    AppletMigration: a 1.9 applet's settings and hidden apps move to
+    appgridrc once and only once, each only where it is missing.
     Also the flags a plasmoid starts the daemon with on its own behalf.
 */
 
@@ -13,12 +13,8 @@
 #include <KConfig>
 #include <KConfigGroup>
 
-#include <QDir>
-#include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
-
-#include <unistd.h>
 
 class TestAppletMigration : public QObject
 {
@@ -34,13 +30,12 @@ private Q_SLOTS:
         general.writeEntry("gridColumns", 7);
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
-        KConfig state(dir.filePath(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
-        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
+        AppletMigration::copySettingsToStandalone(general, appgridrc);
         QCOMPARE(appgridrc.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
 
         // A later change in the applet no longer reaches the daemon.
         general.writeEntry("gridColumns", 3);
-        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
+        AppletMigration::copySettingsToStandalone(general, appgridrc);
         QCOMPARE(appgridrc.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
     }
 
@@ -60,8 +55,7 @@ private Q_SLOTS:
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
         appgridrc.group(QStringLiteral("General")).writeEntry("gridColumns", 9);
-        KConfig state(dir.filePath(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
-        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
+        AppletMigration::copySettingsToStandalone(general, appgridrc);
 
         KConfig reread(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
         QCOMPARE(reread.group(QStringLiteral("General")).readEntry("gridColumns", 0), 9);
@@ -70,12 +64,11 @@ private Q_SLOTS:
         QCOMPARE(reread.group(QStringLiteral("General")).readEntry("headerActions", QStringList()), actions);
     }
 
-    // 1.9 kept the launch lists in the applet: the hidden apps go to appgridrc,
-    // the recents and counts to the state file. The daemon may have run first
-    // and recorded a launch or a hide: the 1.9 lists join it, nothing of
-    // either goes - its hidden apps came back and its recents went (review
-    // 2026-12-15, C1-OP, C2-SO).
-    void launchStateGoesWhereItLivesNow()
+    // 1.9 kept the hidden apps in the applet: they go to appgridrc. The daemon
+    // may have run first and hidden an app: the 1.9 list joins it (review
+    // 2026-12-15, C1-OP, C2-SO). 1.9's recents and launch counts are not
+    // taken, nor written anywhere: KActivities has those launches (#242).
+    void hiddenAppsComeAlongNotTheUsage()
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
@@ -86,52 +79,36 @@ private Q_SLOTS:
         general.writeEntry("launchCounts", QStringList{QStringLiteral("old.desktop=9")});
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
-        KConfig state(dir.filePath(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
-        // The daemon ran first and recorded a launch, and the user hid an app.
-        state.group(QStringLiteral("General")).writeEntry("recentApps", QStringList{QStringLiteral("new.desktop")});
         appgridrc.group(QStringLiteral("General")).writeEntry("hiddenApps", QStringList{QStringLiteral("newly-hidden.desktop")});
 
-        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
+        AppletMigration::copySettingsToStandalone(general, appgridrc);
         const KConfigGroup config = appgridrc.group(QStringLiteral("General"));
-        const KConfigGroup stateGeneral = state.group(QStringLiteral("General"));
         QCOMPARE(config.readEntry("hiddenApps", QStringList()), (QStringList{QStringLiteral("newly-hidden.desktop"), QStringLiteral("h.desktop")}));
         QVERIFY(!config.hasKey("recentApps"));
         QVERIFY(!config.hasKey("launchCounts"));
-        QCOMPARE(stateGeneral.readEntry("recentApps", QStringList()), (QStringList{QStringLiteral("new.desktop"), QStringLiteral("old.desktop")}));
-        QVERIFY(!stateGeneral.hasKey("launchCounts"));
-        QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("old.desktop", 0), 9);
+        QVERIFY(!appgridrc.hasGroup(QStringLiteral("LaunchCounts")));
     }
 
-    // 1.9 kept the launch state per widget: a user of both variants keeps
-    // both widgets' hidden apps and recents, and the launches of both count
-    // (review 2026-12-14, C2-GLM). The settings are the first widget's.
-    void everyWidgetsLaunchStateComesAlong()
+    // 1.9 kept the hidden apps per widget: a user of both variants keeps both
+    // widgets' (review 2026-12-14, C2-GLM). The settings are the first
+    // widget's.
+    void everyWidgetsHiddenAppsComeAlong()
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         KConfig applets(dir.filePath(QStringLiteral("appletsrc")), KConfig::SimpleConfig);
         KConfigGroup center = applets.group(QStringLiteral("Center"));
         center.writeEntry("hiddenApps", QStringList{QStringLiteral("a.desktop")});
-        center.writeEntry("recentApps", QStringList{QStringLiteral("r1.desktop")});
-        center.writeEntry("launchCounts", QStringList{QStringLiteral("x.desktop=2")});
         center.writeEntry("gridColumns", 6);
         KConfigGroup panel = applets.group(QStringLiteral("Panel"));
         panel.writeEntry("hiddenApps", QStringList{QStringLiteral("b.desktop")});
-        panel.writeEntry("recentApps", QStringList{QStringLiteral("r2.desktop"), QStringLiteral("r1.desktop")});
-        panel.writeEntry("launchCounts", QStringList{QStringLiteral("x.desktop=3"), QStringLiteral("y.desktop=1")});
         panel.writeEntry("gridColumns", 9);
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
-        KConfig state(dir.filePath(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
-        AppletMigration::copySettingsToStandalone(center, appgridrc, state, {panel});
+        AppletMigration::copySettingsToStandalone(center, appgridrc, {panel});
         const KConfigGroup config = appgridrc.group(QStringLiteral("General"));
         QCOMPARE(config.readEntry("hiddenApps", QStringList()), (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}));
         QCOMPARE(config.readEntry("gridColumns", 0), 6);
-        QCOMPARE(state.group(QStringLiteral("General")).readEntry("recentApps", QStringList()),
-                 (QStringList{QStringLiteral("r1.desktop"), QStringLiteral("r2.desktop")}));
-        const KConfigGroup counts = state.group(QStringLiteral("LaunchCounts"));
-        QCOMPARE(counts.readEntry("x.desktop", 0), 5);
-        QCOMPARE(counts.readEntry("y.desktop", 0), 1);
     }
 
     // The bug the one-shot flag prevents: the user unhides everything, and a
@@ -144,37 +121,10 @@ private Q_SLOTS:
         KConfigGroup general = applet.group(QStringLiteral("General"));
         general.writeEntry("hiddenApps", QStringList{QStringLiteral("h.desktop")});
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
-        KConfig state(dir.filePath(QStringLiteral("appgridstaterc")), KConfig::SimpleConfig);
-        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
+        AppletMigration::copySettingsToStandalone(general, appgridrc);
         appgridrc.group(QStringLiteral("General")).writeEntry("hiddenApps", QStringList());
-        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
+        AppletMigration::copySettingsToStandalone(general, appgridrc);
         QVERIFY(appgridrc.group(QStringLiteral("General")).readEntry("hiddenApps", QStringList()).isEmpty());
-    }
-
-    // The marker that makes the counts' sum one-shot is in appgridrc: when
-    // that cannot be written (a read-only or full ~/.config) and the counts
-    // could, every plasmashell start added the 1.9 counts again (review
-    // 2026-12-15, C8-OP). Nothing is counted until the marker is saved.
-    void anUnsavedMarkerAddsNoCounts()
-    {
-        if (::geteuid() == 0) {
-            QSKIP("root writes into a read-only directory");
-        }
-        QTemporaryDir dir;
-        QVERIFY(dir.isValid());
-        const QString locked = dir.filePath(QStringLiteral("locked"));
-        QVERIFY(QDir().mkpath(locked));
-        KConfig applet(dir.filePath(QStringLiteral("appletrc")), KConfig::SimpleConfig);
-        KConfigGroup general = applet.group(QStringLiteral("General"));
-        general.writeEntry("launchCounts", QStringList{QStringLiteral("old.desktop=9")});
-        KConfig appgridrc(locked + QStringLiteral("/appgridrc"), KConfig::SimpleConfig);
-        const QString statePath = dir.filePath(QStringLiteral("appgridstaterc"));
-        KConfig state(statePath, KConfig::SimpleConfig);
-        QVERIFY(QFile::setPermissions(locked, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
-        AppletMigration::copySettingsToStandalone(general, appgridrc, state);
-        QVERIFY(QFile::setPermissions(locked, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
-        const KConfig reread(statePath, KConfig::SimpleConfig);
-        QVERIFY(!reread.group(QStringLiteral("LaunchCounts")).hasKey("old.desktop"));
     }
 
     void ownerLaunchArgsCarryTheId()

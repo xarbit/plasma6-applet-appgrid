@@ -13,7 +13,7 @@
 #include <QSet>
 #include <QStringList>
 
-class UsedApps;
+class AppUsage;
 
 /**
  * @brief Tracks which installed apps are "newly installed" for the new-app badge.
@@ -25,7 +25,7 @@ class UsedApps;
  * first run seeds the baseline with everything installed, so nothing flashes new.
  *
  * An app is new while FirstSeen is within the window AND it has no recorded
- * KActivities usage (UsedAppsProvider). Launching it (which AppGrid broadcasts
+ * KActivities usage (AppUsageProvider). Launching it (which AppGrid broadcasts
  * to KActivities) drops it from the used-set's complement, clearing the badge
  * before the window even lapses — exactly Kickoff's resource-score clear.
  *
@@ -39,7 +39,7 @@ class NewAppsTracker : public QObject
     Q_OBJECT
 public:
     /** @p config defaults to the state file; injectable so tests can use a scratch file. */
-    explicit NewAppsTracker(UsedApps *usedApps, const KSharedConfig::Ptr &config = {}, QObject *parent = nullptr);
+    explicit NewAppsTracker(AppUsage *usedApps, const KSharedConfig::Ptr &config = {}, QObject *parent = nullptr);
 
     /** Diff @p installedIds against the stored baseline, stamp newly-installed
      *  apps, prune the uninstalled/expired, and recompute the new-app set. */
@@ -57,7 +57,7 @@ private:
     // Rebuild m_new from m_firstSeen minus the KActivities-used apps; emit on change.
     void recompute();
 
-    UsedApps *m_usedApps = nullptr;
+    AppUsage *m_usedApps = nullptr;
     KSharedConfig::Ptr m_config;
     QHash<QString, QDate> m_firstSeen; // storageId → first time we saw it installed
     QSet<QString> m_new;

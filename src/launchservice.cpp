@@ -101,10 +101,6 @@ bool LaunchService::launch(const QString &id)
     }
     const QString key = launchKey(target);
     m_starter(target, key);
-    // A document is no app: nothing counted.
-    if (target.service) {
-        Q_EMIT appLaunched(key);
-    }
     return true;
 }
 

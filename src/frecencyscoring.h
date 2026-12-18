@@ -11,9 +11,10 @@
 #include <QStringList>
 
 /**
- * Pure scoring for FrecencyProvider — kept free of KActivities so it can be
- * unit-tested without a live KAStats database. Turns the ordered (best-first)
- * list of KAStats resource URIs into a storageId → rank map.
+ * Pure reading of KActivities resources for AppUsageProvider, kept free of
+ * KActivities so it can be unit-tested without a live KAStats database: the
+ * ordered lists of "applications:" resource URIs it queries become a
+ * storageId → rank map, the recent apps and the set of used apps.
  */
 namespace FrecencyScoring
 {
@@ -32,6 +33,11 @@ namespace FrecencyScoring
  *  hits whichever AppModel reports. One rule for the frecency scores and the
  *  used-apps set (review 2026-12-13, B11-DS). */
 [[nodiscard]] QString otherKdeSpelling(const QString &storageId);
+
+/** The apps of @p resources, in their order (most recent first), each once:
+ *  an action launch as its app. Kept in the spelling recorded - the views
+ *  look up either. */
+[[nodiscard]] QStringList recentFromResources(const QStringList &orderedResources);
 
 /** The apps of @p resources that have been used: each under both its
  *  spellings, an action launch (foo.desktop?action=x) as its app. */

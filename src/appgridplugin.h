@@ -86,8 +86,8 @@ public:
     Q_INVOKABLE void configureStandaloneWindow();
 
     /** One-shot, the first time any applet runs 2.0: move this applet's 1.9
-     *  config out - the settings and hidden apps into appgridrc, the recents
-     *  and launch counts into the state file (AppletMigration). After this the
+     *  config out - the settings and hidden apps into appgridrc
+     *  (AppletMigration; the usage is KActivities', #242). After this the
      *  shared files are what counts; the applet config is no longer read. */
     Q_INVOKABLE void migrateConfigToStandalone();
 

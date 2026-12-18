@@ -65,8 +65,10 @@ class AppGridController : public QObject
     Q_PROPERTY(PlasmoidClient *plasmoidClient READ plasmoidClient CONSTANT)
     Q_PROPERTY(SystemActions *systemActions READ systemActions CONSTANT)
     Q_PROPERTY(LaunchService *launchService READ launchService CONSTANT)
-    // The hidden apps, recents and launch counts (and the favourites folders).
+    // The hidden apps (and the favourites folders).
     Q_PROPERTY(LaunchStateStore *launchState READ launchState CONSTANT)
+    // How the apps were used (KActivities): the recents row, Forget (#242).
+    Q_PROPERTY(AppUsage *appUsage READ appUsage CONSTANT)
     // Drives QML's "Check for updates" visibility + i: view "Install" row.
     Q_PROPERTY(bool isUniversalBuild READ isUniversalBuild CONSTANT)
 #ifdef APPGRID_UNIVERSAL_BUILD
@@ -88,6 +90,7 @@ public:
     /** The shared launch-state store (appgridrc); the plasmoid uses it to seed
      *  the store from its old per-applet config on upgrade. */
     [[nodiscard]] LaunchStateStore *launchState();
+    [[nodiscard]] AppUsage *appUsage();
     [[nodiscard]] QAbstractItemModel *runnerModel();
     [[nodiscard]] QObject *runnerSourceModel();
     [[nodiscard]] UnifiedSearchModel *searchModel();

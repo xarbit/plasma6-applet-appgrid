@@ -99,7 +99,8 @@ function openWithTarget(s, t) {
 //         inFolder, canSelect, isSelected, canPin, canAddToDesktop, canEdit,
 //         canDiscover, isHidden, canAddToFolder, folders, currentFolderId,
 //         activities (shown when more than one), linkedActivities,
-//         isFile, openWith: [{ name, icon, entryPath }] }
+//         isFile, openWith: [{ name, icon, entryPath }],
+//         canForget (opened on the recents row) }
 function appMenu(s, t) {
     const rows = []
     if (s.isFile && s.openWith && s.openWith.length > 0)
@@ -136,6 +137,13 @@ function appMenu(s, t) {
         rows.push(action("properties", t.i18ndc(domain, "@action:inmenu", "Properties"), "document-properties"))
     rows.push(action("hide", s.isHidden ? t.i18ndc(domain, "@action:inmenu", "Unhide Application") : t.i18ndc(domain, "@action:inmenu", "Hide Application"),
                      s.isHidden ? "view-visible" : "view-hidden"))
+    // On the recents row: its use forgotten in KActivities, as in Kickoff
+    // (#242).
+    if (s.canForget) {
+        rows.push(separator())
+        rows.push(action("forget", t.i18ndc(domain, "@action:inmenu", "Forget Application"), "edit-clear-history"))
+        rows.push(action("forgetAll", t.i18ndc(domain, "@action:inmenu", "Forget All Applications"), "edit-clear-history"))
+    }
     return rows
 }
 

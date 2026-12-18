@@ -94,35 +94,14 @@ void AppFilterModel::setLaunchState(LaunchStateStore *state)
         refilter();
         Q_EMIT hiddenAppsChanged();
     });
-    // One pass per event: a launch changes the counts and the recents, and
-    // each re-filtered and re-sorted every row on its own (review
-    // 2026-12-14, B6-GLM).
-    connect(state, &LaunchStateStore::usageChanged, this, [this](bool recents, bool counts) {
-        if (counts) {
-            m_ranking.invalidate(); // cached launchCount changed
-        }
-        // Recents leave the All grid (see filterAcceptsRow); launch counts
-        // order the Most Used grid and break ties in search results.
-        if (recents || (counts && (m_sortMode == MostUsed || !m_query.isEmpty()))) {
-            invalidate();
-        }
-        if (counts) {
-            Q_EMIT launchCountsChanged();
-        }
-        if (recents) {
-            Q_EMIT recentAppsChanged();
-        }
-    });
     m_ranking.invalidate();
     invalidate();
     Q_EMIT hiddenAppsChanged();
-    Q_EMIT recentAppsChanged();
-    Q_EMIT launchCountsChanged();
 }
 
-const LaunchBookkeeping &AppFilterModel::book() const
+const HiddenApps &AppFilterModel::hidden() const
 {
-    return m_state->book();
+    return m_state->hidden();
 }
 
 // --- Property accessors ---
@@ -201,7 +180,7 @@ void AppFilterModel::setSearchState(const QString &text, const QString &category
 
 QStringList AppFilterModel::hiddenApps() const
 {
-    return book().hidden();
+    return hidden().list();
 }
 
 void AppFilterModel::setHiddenApps(const QStringList &list)
@@ -245,16 +224,6 @@ bool AppFilterModel::isFavorite(const QString &storageId) const
     return m_ranking.favorites().contains(storageId);
 }
 
-QStringList AppFilterModel::recentApps() const
-{
-    return book().recent();
-}
-
-void AppFilterModel::setRecentApps(const QStringList &list)
-{
-    m_state->setRecentApps(list);
-}
-
 int AppFilterModel::sortMode() const
 {
     return m_sortMode;
@@ -270,14 +239,10 @@ void AppFilterModel::setSortMode(int mode)
     Q_EMIT sortModeChanged();
 }
 
-void AppFilterModel::setLaunchCountsMap(const QVariantMap &map)
-{
-    m_state->setLaunchCounts(map);
-}
-
 void AppFilterModel::setFrecencyScores(const QHash<QString, int> &scores)
 {
-    if (m_ranking.setFrecencyScores(scores) && m_ranking.useFrecency() && !m_query.isEmpty()) {
+    // The Most Used grid sorts by them, a search breaks ties by them.
+    if (m_ranking.setFrecencyScores(scores) && ((m_ranking.useFrecency() && !m_query.isEmpty()) || (m_sortMode == MostUsed && m_query.isEmpty()))) {
         invalidate();
     }
 }
@@ -308,7 +273,7 @@ void AppFilterModel::setSearchShowsHidden(bool enabled)
 
 bool AppFilterModel::isHidden(const QString &storageId) const
 {
-    return book().isHidden(storageId);
+    return hidden().isHidden(storageId);
 }
 
 void AppFilterModel::setNewApps(const QSet<QString> &newApps)
@@ -367,11 +332,6 @@ QString AppFilterModel::completionFor(const QString &query) const
     return AppSearch::completion(*this, query, kCompletionScanLimit);
 }
 
-QVariantMap AppFilterModel::launchCountsMap() const
-{
-    return book().launchCountsMap();
-}
-
 // --- Default apps (mimeapps.list) ---
 
 void AppFilterModel::setDefaultApps(const QStringList &list)
@@ -400,7 +360,7 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
     // deliberately hidden tool stay findable by name (when the user
     // chooses) without un-hiding it from the grid.
     const auto sid = idx.data(AppModel::StorageIdRole).toString();
-    if (book().isHidden(sid)) {
+    if (hidden().isHidden(sid)) {
         if (m_query.isEmpty() || !m_searchShowsHidden) {
             return false;
         }
@@ -438,13 +398,6 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
         return false;
     }
 
-    // In "All" view (no category, no search), hide recents from the main grid
-    // (they are shown in the header section instead).
-    // Skip when: sorting by most-used, showing favorites, or filtering by category/search.
-    if (m_sortMode == Alphabetical && !m_showFavoritesOnly && m_filterCategory.isEmpty() && m_query.isEmpty() && book().hasRecent() && book().isRecent(sid)) {
-        return false;
-    }
-
     return true;
 }
 
@@ -452,7 +405,7 @@ bool AppFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
 
 bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right) const
 {
-    return m_ranking.lessThan(left, right, {m_query, m_showFavoritesOnly, m_sortFavoritesAlphabetically, m_sortMode}, book());
+    return m_ranking.lessThan(left, right, {m_query, m_showFavoritesOnly, m_sortFavoritesAlphabetically, m_sortMode});
 }
 
 // --- Category queries ---
@@ -460,7 +413,7 @@ bool AppFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right)
 QStringList AppFilterModel::nonEmptyCategories() const
 {
     return CategoryQueries::nonEmptyCategories(sourceModel(), categories(), [this](const QString &sid) {
-        return book().isHidden(sid);
+        return hidden().isHidden(sid);
     });
 }
 
@@ -546,17 +499,4 @@ void AppFilterModel::setSortFavoritesAlphabetically(bool enabled)
         invalidate();
     }
     Q_EMIT sortFavoritesAlphabeticallyChanged();
-}
-
-// --- Launching ---
-
-void AppFilterModel::recordRecentLaunch(const QString &storageId)
-{
-    if (storageId.isEmpty()) {
-        return;
-    }
-    // The store re-sorts us through its change signals. The launch also
-    // reached KActivities (notifyAccessed); UsedAppsProvider picks it up and
-    // clears the new-app badge.
-    m_state->recordLaunch(storageId);
 }

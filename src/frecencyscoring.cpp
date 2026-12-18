@@ -56,6 +56,21 @@ QHash<QString, int> FrecencyScoring::scoresFromResources(const QStringList &orde
     return scores;
 }
 
+QStringList FrecencyScoring::recentFromResources(const QStringList &orderedResources)
+{
+    QStringList recent;
+    QSet<QString> seen;
+    for (const QString &resource : orderedResources) {
+        const QString sid = storageIdFromResource(resource);
+        if (sid.isEmpty() || seen.contains(sid) || seen.contains(otherKdeSpelling(sid))) {
+            continue;
+        }
+        seen.insert(sid);
+        recent.append(sid);
+    }
+    return recent;
+}
+
 QSet<QString> FrecencyScoring::usedFromResources(const QStringList &resources)
 {
     QSet<QString> used;

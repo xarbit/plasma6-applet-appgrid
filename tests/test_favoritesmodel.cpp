@@ -9,9 +9,9 @@
 */
 
 #include "appgridfavoritesmodel.h"
+#include "appusage.h"
 #include "favoritekey.h"
 #include "favoritesstore.h"
-#include "launchstatestore.h"
 #include "recentappsmodel.h"
 
 #include <KService>
@@ -203,34 +203,29 @@ private Q_SLOTS:
         favorites->addFavorite(favorite);
         QTRY_VERIFY(favorites->isFavorite(favorite));
 
-        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
-        // A jump-list action of the favourite counts as the favourite (review
-        // 2026-12-13, C5-GLM).
-        store.recordLaunch(favorite + QStringLiteral("?action=other-window"));
-        store.recordLaunch(favorite);
-        store.recordLaunch(other);
+        AppUsage usage;
+        usage.setRecent({other, favorite});
         RecentAppsModel recents;
-        recents.setLaunchState(&store);
+        recents.setUsage(&usage);
         recents.setFavorites(favorites.get());
-        QCOMPARE(recents.rowCount(), 3); // off by default
+        QCOMPARE(recents.rowCount(), 2); // off by default
 
         recents.setHideFavorites(true);
         QCOMPARE(recents.rowCount(), 1);
         QCOMPARE(recents.storageIdAt(0), other);
 
         favorites->removeFavorite(favorite);
-        QTRY_COMPARE(recents.rowCount(), 3); // no longer a favourite: back
+        QTRY_COMPARE(recents.rowCount(), 2); // no longer a favourite: back
         favorites->addFavorite(favorite);
         QTRY_COMPARE(recents.rowCount(), 1);
 
         recents.setHideFavorites(false);
-        QCOMPARE(recents.rowCount(), 3);
+        QCOMPARE(recents.rowCount(), 2);
     }
 
-    // A favourite jump-list action leaves the recents too: the favourite is
-    // stored prefixed, the recents hold the bare id, and the two spellings
-    // were not taken for one (review 2026-12-14 second round, C4-DS; #233).
-    void recentsLeaveOutAFavouriteAction()
+    // A favourite jump-list action is stored once, whichever spelling it is
+    // added in (review 2026-12-14 second round, C4-DS; #233).
+    void aFavouriteActionIsStoredOnce()
     {
         QTest::qWait(1100); // KSycoca compares directory times to the second
         QFile file(m_applications + QStringLiteral("/fav-act.desktop"));
@@ -245,13 +240,6 @@ private Q_SLOTS:
         favorites->addFavorite(QStringLiteral("applications:") + action);
         QTRY_VERIFY(favorites->isFavorite(QStringLiteral("applications:") + action));
 
-        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
-        store.recordLaunch(action);
-        RecentAppsModel recents;
-        recents.setLaunchState(&store);
-        recents.setFavorites(favorites.get());
-        recents.setHideFavorites(true);
-        QCOMPARE(recents.rowCount(), 0);
         // Added again in the other spelling: still one favourite.
         favorites->addFavorite(action);
         QTest::qWait(300);

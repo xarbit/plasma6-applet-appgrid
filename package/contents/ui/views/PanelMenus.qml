@@ -52,8 +52,8 @@ Item {
         onPointChanged: if (active) menus._pointer = point.position
     }
 
-    function showForApp(storageId, desktopFile, selectedSids, canSelect = true) {
-        appMenu.showForApp(storageId, desktopFile, selectedSids, canSelect)
+    function showForApp(storageId, desktopFile, selectedSids, canSelect = true, fromRecents = false) {
+        appMenu.showForApp(storageId, desktopFile, selectedSids, canSelect, fromRecents)
     }
 
     // A row of the search results that a KRunner runner gave, by its row
@@ -132,6 +132,7 @@ Item {
 
         launcherActions: menus.launcherActions
         launchService: menus.plasmoidBridge ? menus.plasmoidBridge.launchService : null
+        appUsage: menus.plasmoidBridge ? menus.plasmoidBridge.appUsage : null
         systemActions: menus.plasmoidBridge ? menus.plasmoidBridge.systemActions : null
         runner: menus.plasmoidBridge ? menus.plasmoidBridge.runner : null
         onCloseRequested: menus.closeRequested()

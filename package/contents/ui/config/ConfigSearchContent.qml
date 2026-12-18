@@ -77,7 +77,7 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.searchUsesFrecency }
         onToggled: root.configuration.searchUsesFrecency = checked
         QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "Uses system-wide KActivities frecency (frequency + recency) data so apps you've launched a lot lately surface above equally-ranked alternatives. Affects only search results — the app grid keeps its own predictable ordering.")
+            "Uses system-wide KActivities frecency (frequency + recency) data so apps you've launched a lot lately surface above equally-ranked alternatives. Affects only search results; the Most Used grid always sorts by this data.")
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }

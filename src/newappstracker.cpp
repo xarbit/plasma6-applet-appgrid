@@ -7,8 +7,8 @@
 #include "appgridfiles.h"
 #include "configsync.h"
 
+#include "appusage.h"
 #include "keyvaluelist.h"
-#include "usedappsprovider.h"
 
 #include <KConfigGroup>
 #include <QFile>
@@ -25,8 +25,8 @@ constexpr int kNewAppDays = 3;
 
 constexpr QLatin1String kGroup{"NewApps"};
 constexpr QLatin1String kInstalledKey{"installedApps"};
-// [NewApps][FirstSeen], one entry per app (<storageId>=yyyy-MM-dd), as
-// [LaunchCounts] stores the counts. Before, a "storageId=date" list in one
+// [NewApps][FirstSeen], one entry per app (<storageId>=yyyy-MM-dd). Before,
+// a "storageId=date" list in one
 // key of [NewApps] (review 2026-12-14, A3-DS).
 constexpr QLatin1String kFirstSeenGroup{"FirstSeen"};
 constexpr QLatin1String kLegacyFirstSeenKey{"firstSeen"};
@@ -93,7 +93,7 @@ QHash<QString, QDate> readFirstSeen(const KConfigGroup &group)
 }
 }
 
-NewAppsTracker::NewAppsTracker(UsedApps *usedApps, const KSharedConfig::Ptr &config, QObject *parent)
+NewAppsTracker::NewAppsTracker(AppUsage *usedApps, const KSharedConfig::Ptr &config, QObject *parent)
     : QObject(parent)
     , m_usedApps(usedApps)
     // The state file, shared with the launch state's recents; written without
@@ -102,7 +102,7 @@ NewAppsTracker::NewAppsTracker(UsedApps *usedApps, const KSharedConfig::Ptr &con
 {
     m_firstSeen = readFirstSeen(m_config->group(kGroup));
     if (m_usedApps) {
-        connect(m_usedApps, &UsedApps::usedAppsChanged, this, &NewAppsTracker::recompute);
+        connect(m_usedApps, &AppUsage::usedAppsChanged, this, &NewAppsTracker::recompute);
     }
     recompute();
 }

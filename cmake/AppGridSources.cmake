@@ -94,8 +94,8 @@ set(APPGRID_COMMON_SOURCES
     src/runnerresults.h
     src/searchranking.cpp
     src/searchranking.h
-    src/launchbookkeeping.cpp
-    src/launchbookkeeping.h
+    src/hiddenapps.cpp
+    src/hiddenapps.h
     src/favoriteorder.h
     src/launchstatestore.cpp
     src/sharedsettings.cpp
@@ -120,12 +120,10 @@ set(APPGRID_COMMON_SOURCES
     src/runnerfiltermodel.h
     src/unifiedsearchmodel.cpp
     src/unifiedsearchmodel.h
-    src/frecencyprovider.cpp
-    src/frecencyprovider.h
+    src/appusage.cpp
+    src/appusage.h
     src/kastatsresources.cpp
     src/kastatsresources.h
-    src/usedappsprovider.cpp
-    src/usedappsprovider.h
     src/newappstracker.cpp
     src/newappstracker.h
     src/windowconfigurator.cpp

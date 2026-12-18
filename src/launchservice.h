@@ -19,8 +19,7 @@
  * a document) and starts it through AppLauncher. Every app launch is handled
  * the same way, wherever it came from (grid, search, favourites, folders,
  * context menu): it is reported to KActivities, so other launchers and
- * KRunner count it, and announced with appLaunched() for the launcher's own
- * recents and launch counts.
+ * KRunner count it - and so do AppGrid's own recents and Most Used (#242).
  */
 class LaunchService : public QObject
 {
@@ -85,10 +84,6 @@ public:
      *  browser it started (review 2026-12-15, C1-SO), and an action that is
      *  gone left the app to start. Empty for a document. */
     [[nodiscard]] static QString launchKey(const AppResolver::Target &target);
-
-Q_SIGNALS:
-    /** An app or one of its actions was started; @p key is its launchKey(). */
-    void appLaunched(const QString &key);
 
 private:
     Starter m_starter;

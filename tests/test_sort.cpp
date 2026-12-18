@@ -41,10 +41,9 @@ void TestSort::init()
     m_filter.setFilterCategory(QString());
     m_filter.setHiddenApps({});
     m_filter.setFavoriteApps({});
-    m_filter.setRecentApps({});
     m_filter.setShowFavoritesOnly(false);
     m_filter.setSortMode(AppFilterModel::Alphabetical);
-    m_filter.setLaunchCountsMap({});
+    m_filter.setFrecencyScores({});
     m_filter.setSortFavoritesAlphabetically(false);
 }
 
@@ -87,11 +86,7 @@ void TestSort::mostUsedSortsByLaunchCount()
         {QStringLiteral("B"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
         {QStringLiteral("C"), {}, {}, {}, {}, QStringLiteral("c"), {}, {}, {}},
     });
-    QVariantMap counts;
-    counts[QStringLiteral("b")] = 100;
-    counts[QStringLiteral("c")] = 50;
-    counts[QStringLiteral("a")] = 10;
-    m_filter.setLaunchCountsMap(counts);
+    m_filter.setFrecencyScores({{QStringLiteral("b"), 100}, {QStringLiteral("c"), 50}, {QStringLiteral("a"), 10}});
     m_filter.setSortMode(AppFilterModel::MostUsed);
     QCOMPARE(nameOrder(), (QStringList{QStringLiteral("B"), QStringLiteral("C"), QStringLiteral("A")}));
 }
@@ -103,7 +98,7 @@ void TestSort::mostUsedFallsBackToNameOnTie()
         {QStringLiteral("Alpha"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
         {QStringLiteral("Bravo"), {}, {}, {}, {}, QStringLiteral("c"), {}, {}, {}},
     });
-    m_filter.setLaunchCountsMap({}); // all zero
+    m_filter.setFrecencyScores({}); // none used
     m_filter.setSortMode(AppFilterModel::MostUsed);
     QCOMPARE(nameOrder(), (QStringList{QStringLiteral("Alpha"), QStringLiteral("Bravo"), QStringLiteral("Charlie")}));
 }
@@ -111,18 +106,17 @@ void TestSort::mostUsedFallsBackToNameOnTie()
 void TestSort::mostUsedRerankAfterSingleLaunch()
 {
     // Regression: launching an app must re-rank it on the FIRST launch, not the
-    // second. The bug was recordRecentLaunch() re-sorting before bumping the
-    // count, so the sort read the pre-launch value.
+    // second. Now KActivities' scores move (#242): the sort follows at once.
     m_source.setApps({
         {QStringLiteral("A"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
         {QStringLiteral("B"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
         {QStringLiteral("C"), {}, {}, {}, {}, QStringLiteral("c"), {}, {}, {}},
     });
-    m_filter.setLaunchCountsMap({}); // all zero → alphabetical: A, B, C
+    m_filter.setFrecencyScores({}); // none used → alphabetical: A, B, C
     m_filter.setSortMode(AppFilterModel::MostUsed);
     QCOMPARE(nameOrder(), (QStringList{QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C")}));
 
-    m_filter.recordRecentLaunch(QStringLiteral("c")); // one launch
+    m_filter.setFrecencyScores({{QStringLiteral("c"), 1}}); // one launch
     QCOMPARE(nameOrder(), (QStringList{QStringLiteral("C"), QStringLiteral("A"), QStringLiteral("B")}));
 }
 

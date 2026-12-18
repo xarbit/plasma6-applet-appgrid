@@ -28,7 +28,6 @@ private Q_SLOTS:
     void favoritesToggleRoundtrip();
     void hiddenAppsRoundtrip();
     void readsAndChangesTheGivenStore();
-    void launchCountsMapRoundtrip();
     void getByStorageIdReturnsMatchingMap();
     void getByStorageIdReturnsEmptyWhenMissing();
     void getByStorageIdReturnsEmptyForEmptyId();
@@ -42,14 +41,8 @@ private Q_SLOTS:
     void benchmarkSearchStartAndEnd_data();
     void benchmarkSearchStartAndEnd();
     void unhideAppRemovesFromList();
-    void isRecentReflectsList();
-    void setRecentAppsSkipsWorkWhenUnchanged();
-    void recordRecentLaunchPrependsAndBumpsCount();
-    void recordRecentLaunchKeepsTheStoresHistory();
-    void recordRecentLaunchDeduplicatesPriorEntry();
-    void recordRecentLaunchIgnoresEmptyId();
     void iconChangedBumpsIconGeneration();
-    void databaseReloadKeepsTheRecentsHistory();
+    void mostUsedFollowsTheScores();
 
 private:
     // ~300 apps over a few categories, every 10th a favourite: enough rows
@@ -120,16 +113,6 @@ void TestAppFilterModel::readsAndChangesTheGivenStore()
 
     filter.hideByStorageId(QStringLiteral("a"));
     QCOMPARE(store.hiddenApps(), QStringList{QStringLiteral("a")});
-    filter.recordRecentLaunch(QStringLiteral("b"));
-    QCOMPARE(store.recentApps(), QStringList{QStringLiteral("b")});
-    QCOMPARE(store.book().launchCount(QStringLiteral("b")), 1);
-
-    // A launch during a search changes the counts and the recents: one
-    // re-sort, not one per change (review 2026-12-14, B6-GLM).
-    filter.setSearchText(QStringLiteral("a"));
-    QSignalSpy passes(&filter, &QAbstractItemModel::layoutAboutToBeChanged);
-    store.recordLaunch(QStringLiteral("a"));
-    QCOMPARE(passes.count(), 1);
 }
 
 void TestAppFilterModel::init()
@@ -139,10 +122,10 @@ void TestAppFilterModel::init()
     m_filter.setFilterCategory(QString());
     m_filter.setHiddenApps({});
     m_filter.setFavoriteApps({});
-    m_filter.setRecentApps({});
     m_filter.setShowFavoritesOnly(false);
     m_filter.setSortMode(AppFilterModel::Alphabetical);
-    m_filter.setLaunchCountsMap({});
+    m_filter.setFrecencyScores({});
+    m_filter.setSearchUsesFrecency(false);
     m_filter.setSearchShowsHidden(false);
 }
 
@@ -184,17 +167,6 @@ void TestAppFilterModel::hiddenAppsRoundtrip()
     m_filter.setHiddenApps(ids);
     QCOMPARE(spy.count(), 1);
     QCOMPARE(m_filter.hiddenApps(), ids);
-}
-
-void TestAppFilterModel::launchCountsMapRoundtrip()
-{
-    QVariantMap in;
-    in[QStringLiteral("a")] = 5;
-    in[QStringLiteral("b")] = 12;
-    m_filter.setLaunchCountsMap(in);
-    QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("a")).toInt(), 5);
-    QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("b")).toInt(), 12);
-    QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("missing")).toInt(), 0);
 }
 
 void TestAppFilterModel::getByStorageIdReturnsMatchingMap()
@@ -313,72 +285,6 @@ void TestAppFilterModel::unhideAppRemovesFromList()
     QCOMPARE(spy.count(), 1);
 }
 
-void TestAppFilterModel::isRecentReflectsList()
-{
-    QVERIFY(!m_filter.recentApps().contains(QStringLiteral("x")));
-    m_filter.setRecentApps({QStringLiteral("x"), QStringLiteral("y")});
-    QVERIFY(m_filter.recentApps().contains(QStringLiteral("x")));
-    QVERIFY(!m_filter.recentApps().contains(QStringLiteral("z")));
-}
-
-void TestAppFilterModel::setRecentAppsSkipsWorkWhenUnchanged()
-{
-    const QStringList list{QStringLiteral("a"), QStringLiteral("b")};
-    m_filter.setRecentApps(list);
-
-    QSignalSpy changed(&m_filter, &AppFilterModel::recentAppsChanged);
-    QSignalSpy layout(&m_filter, &AppFilterModel::layoutChanged);
-
-    m_filter.setRecentApps(list);
-    QCOMPARE(changed.count(), 0);
-    QCOMPARE(layout.count(), 0);
-
-    m_filter.setRecentApps({QStringLiteral("c")});
-    QCOMPARE(changed.count(), 1);
-}
-
-void TestAppFilterModel::recordRecentLaunchPrependsAndBumpsCount()
-{
-    QSignalSpy recentSpy(&m_filter, &AppFilterModel::recentAppsChanged);
-    QSignalSpy countSpy(&m_filter, &AppFilterModel::launchCountsChanged);
-
-    m_filter.recordRecentLaunch(QStringLiteral("a"));
-    QCOMPARE(m_filter.recentApps().first(), QStringLiteral("a"));
-    QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("a")).toInt(), 1);
-    QCOMPARE(recentSpy.count(), 1);
-    QCOMPARE(countSpy.count(), 1);
-
-    m_filter.recordRecentLaunch(QStringLiteral("a"));
-    QCOMPARE(m_filter.launchCountsMap().value(QStringLiteral("a")).toInt(), 2);
-}
-
-void TestAppFilterModel::recordRecentLaunchKeepsTheStoresHistory()
-{
-    // The history is the store's (RecentHistoryLength), not the grid's
-    // column count (#216).
-    for (int i = 0; i < LaunchStateStore::RecentHistoryLength + 2; ++i) {
-        m_filter.recordRecentLaunch(QStringLiteral("app-%1").arg(i));
-    }
-    QCOMPARE(m_filter.recentApps().size(), LaunchStateStore::RecentHistoryLength);
-    QCOMPARE(m_filter.recentApps().first(), QStringLiteral("app-%1").arg(LaunchStateStore::RecentHistoryLength + 1));
-}
-
-void TestAppFilterModel::recordRecentLaunchDeduplicatesPriorEntry()
-{
-    m_filter.recordRecentLaunch(QStringLiteral("a"));
-    m_filter.recordRecentLaunch(QStringLiteral("b"));
-    m_filter.recordRecentLaunch(QStringLiteral("a")); // bump to front
-    QCOMPARE(m_filter.recentApps(), (QStringList{QStringLiteral("a"), QStringLiteral("b")}));
-}
-
-void TestAppFilterModel::recordRecentLaunchIgnoresEmptyId()
-{
-    QSignalSpy spy(&m_filter, &AppFilterModel::recentAppsChanged);
-    m_filter.recordRecentLaunch(QString());
-    QCOMPARE(spy.count(), 0);
-    QVERIFY(m_filter.recentApps().isEmpty());
-}
-
 void TestAppFilterModel::iconChangedBumpsIconGeneration()
 {
     // System icon-theme switch / icon-file replacement (#86, #103) arrives as
@@ -395,27 +301,29 @@ void TestAppFilterModel::iconChangedBumpsIconGeneration()
     QVERIFY(m_filter.iconGeneration() > before);
 }
 
-void TestAppFilterModel::databaseReloadKeepsTheRecentsHistory()
+// Most Used sorts by KActivities' scores (#242), re-sorted as they change;
+// the alphabetical grid does not re-sort for them.
+void TestAppFilterModel::mostUsedFollowsTheScores()
 {
-    // The history is the store's, kept whole (RecentAppsModel hides what does
-    // not resolve, and an app that comes back shows again): a reload of the
-    // app list - an uninstall, or a list that is briefly empty - must not cut
-    // it, nor drop a jump-list action's entry, whose key no app row has
-    // (review 2026-12-13, C2-DS).
     m_source.setApps({
-        {QStringLiteral("Keep"), {}, QStringLiteral("/x/keep.desktop"), {}, {}, QStringLiteral("keep.desktop"), {}, {}, {}},
-        {QStringLiteral("Gone"), {}, QStringLiteral("/x/gone.desktop"), {}, {}, QStringLiteral("gone.desktop"), {}, {}, {}},
+        {QStringLiteral("Alpha"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Beta"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
     });
-    const QStringList history{QStringLiteral("keep.desktop?action=new-window"), QStringLiteral("gone.desktop"), QStringLiteral("keep.desktop")};
-    m_filter.setRecentApps(history);
-
-    QSignalSpy spy(&m_filter, &AppFilterModel::recentAppsChanged);
-    m_source.setApps({
-        {QStringLiteral("Keep"), {}, QStringLiteral("/x/keep.desktop"), {}, {}, QStringLiteral("keep.desktop"), {}, {}, {}},
-    });
-    m_source.setApps({});
-    QCOMPARE(spy.count(), 0);
-    QCOMPARE(m_filter.recentApps(), history);
+    const auto order = [this]() {
+        QStringList ids;
+        for (int row = 0; row < m_filter.rowCount(); ++row) {
+            ids.append(m_filter.index(row, 0).data(AppModel::StorageIdRole).toString());
+        }
+        return ids;
+    };
+    QSignalSpy layout(&m_filter, &QAbstractItemModel::layoutChanged);
+    m_filter.setFrecencyScores({{QStringLiteral("b"), 2}});
+    QCOMPARE(layout.count(), 0); // alphabetical: nothing to re-sort
+    QCOMPARE(order(), (QStringList{QStringLiteral("a"), QStringLiteral("b")}));
+    m_filter.setSortMode(AppFilterModel::MostUsed);
+    QCOMPARE(order(), (QStringList{QStringLiteral("b"), QStringLiteral("a")}));
+    m_filter.setFrecencyScores({{QStringLiteral("a"), 3}, {QStringLiteral("b"), 2}});
+    QCOMPARE(order(), (QStringList{QStringLiteral("a"), QStringLiteral("b")}));
 }
 
 void TestAppFilterModel::fillManyApps()

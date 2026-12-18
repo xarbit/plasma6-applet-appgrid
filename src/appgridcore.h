@@ -8,12 +8,11 @@
 #include "activityscope.h"
 #include "appgridfavoritesmodel.h"
 #include "appmodel.h"
+#include "appusage.h"
 #include "defaultappsprovider.h"
 #include "favoritesstore.h"
-#include "frecencyprovider.h"
 #include "launchstatestore.h"
 #include "newappstracker.h"
-#include "usedappsprovider.h"
 
 #include <QObject>
 #include <QTimer>
@@ -68,15 +67,17 @@ public:
     {
         return &m_defaultApps;
     }
-    [[nodiscard]] FrecencyProvider *frecency()
+    /** How the apps were used, from KActivities (#242). */
+    [[nodiscard]] AppUsage *usage()
     {
-        return &m_frecencyProvider;
+        return &m_usage;
     }
     [[nodiscard]] NewAppsTracker *newApps()
     {
         return &m_newAppsTracker;
     }
-    /** Per-activity favourites folders on or off (the launcher setting). */
+    /** Per-activity favourites folders, recents and scores on or off (the
+     *  launcher setting). */
     void setActivityScopingEnabled(bool enabled);
 
 private:
@@ -97,9 +98,8 @@ private:
     // The activity the store scopes the folders to (none unless per-activity
     // favourites are on); the store itself stays KConfig-only.
     ActivityScope m_activityScope;
-    FrecencyProvider m_frecencyProvider;
-    UsedAppsProvider m_usedApps;
-    // Declared after m_usedApps: the tracker subscribes to it on construction.
+    AppUsageProvider m_usage;
+    // Declared after m_usage: the tracker subscribes to it on construction.
     NewAppsTracker m_newAppsTracker;
     QTimer m_orderMirror;
     bool m_mirroringOrder = false;
