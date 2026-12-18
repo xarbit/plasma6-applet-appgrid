@@ -12,7 +12,6 @@
 #include <PlasmaActivities/Stats/Query>
 #include <PlasmaActivities/Stats/Terms>
 
-#include <tuple>
 #include <utility>
 
 namespace KAStats = KActivities::Stats;
@@ -36,9 +35,9 @@ KAStats::Query appsQuery(KASTerms::Order order, const KASTerms::Activity &activi
 }
 }
 
-void AppUsage::forget(const QString &storageId)
+// Nothing to forget in a plain AppUsage: AppUsageProvider's job.
+void AppUsage::forget(const QString &)
 {
-    std::ignore = storageId;
 }
 
 void AppUsage::forgetAll()

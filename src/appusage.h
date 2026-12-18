@@ -50,7 +50,7 @@ public:
     {
         return m_recent;
     }
-    [[nodiscard]] Q_INVOKABLE bool isRecent(const QString &storageId) const
+    [[nodiscard]] bool isRecent(const QString &storageId) const
     {
         return m_recentSet.contains(storageId);
     }

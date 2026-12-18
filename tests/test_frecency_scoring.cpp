@@ -2,10 +2,10 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Unit tests for FrecencyScoring::scoresFromResources — the pure rank-scoring
-    extracted from FrecencyProvider so it can be tested without a live KAStats
-    database. Pins rank ordering, the org.kde. dual-spelling indexing, the
-    never-demote-on-collision rule, and prefix filtering.
+    Unit tests for FrecencyScoring, the pure reading of KActivities resources
+    AppUsageProvider does, tested without a live KAStats database. Pins rank
+    ordering, the org.kde. dual-spelling indexing, the never-demote-on-
+    collision rule, prefix filtering, the used set and the recents.
 */
 
 #include <QTest>
@@ -46,6 +46,24 @@ private Q_SLOTS:
                                 QStringLiteral("foo.desktop"),
                                 QStringLiteral("org.kde.foo.desktop")}));
         QVERIFY(FrecencyScoring::usedFromResources({}).isEmpty());
+    }
+
+    // The recents row's list (#242): in KActivities' order, each app once -
+    // an action launch as its app, either KDE spelling as the one first
+    // seen - and nothing that is no app.
+    void recentFromResourcesKeepsOrderOncePerApp()
+    {
+        const QStringList recent = FrecencyScoring::recentFromResources({
+            QStringLiteral("applications:foo.desktop?action=new"),
+            QStringLiteral("applications:kate.desktop"),
+            QStringLiteral("file:///home/u/notes.txt"),
+            QStringLiteral("applications:foo.desktop"),
+            QStringLiteral("applications:org.kde.kate.desktop"),
+            QStringLiteral("applications:"),
+            QStringLiteral("applications:bar.desktop"),
+        });
+        QCOMPARE(recent, (QStringList{QStringLiteral("foo.desktop"), QStringLiteral("kate.desktop"), QStringLiteral("bar.desktop")}));
+        QVERIFY(FrecencyScoring::recentFromResources({}).isEmpty());
     }
 };
 
