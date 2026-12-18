@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "webicons.h"
+
 #include <QElapsedTimer>
 #include <QHash>
 #include <QObject>
@@ -31,11 +33,6 @@
  * answer is old. At most kMaxKnown files are kept; past that the oldest
  * answer goes, and is asked again when wanted.
  */
-namespace KIO
-{
-class FavIconRequestJob;
-}
-
 class DocumentInfo : public QObject
 {
     Q_OBJECT
@@ -65,6 +62,11 @@ public:
         std::optional<Desktop> desktop; // a local .desktop file
         bool operator==(const Info &) const = default;
     };
+    /** Whether web links' icons are fetched from their sites (the
+     *  loadWebIcons setting, off by default): off, a web link causes no
+     *  request at all and shows the system's browser icon. Switched,
+     *  every web link known is learnt again. */
+    void setWebIconsEnabled(bool enabled);
     /** An http(s) URL: a web link, whose favicon is learnt (#243). */
     [[nodiscard]] static bool isWebLink(const QUrl &url);
     /** What @p path says, read now (blocking: off the GUI thread only). */
@@ -111,6 +113,7 @@ private:
     };
     QHash<QUrl, Entry> m_known;
     QSet<QUrl> m_pending;
-    // The favicon requests running (web links).
-    QList<KIO::FavIconRequestJob *> m_faviconJobs;
+    // Web links' icons.
+    WebIcons m_webIcons;
+    bool m_webIconsEnabled = false;
 };

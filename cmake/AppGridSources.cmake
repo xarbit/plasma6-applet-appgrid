@@ -20,6 +20,8 @@ set(APPGRID_COMMON_SOURCES
     src/appresolver.cpp
     src/appresolver.h
     src/documentinfo.cpp
+    src/webicons.cpp
+    src/webicons.h
     src/documentinfo.h
     src/iconname.h
     src/appgridfiles.h

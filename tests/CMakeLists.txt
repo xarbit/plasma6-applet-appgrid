@@ -16,6 +16,7 @@ ecm_add_tests(
     test_appidsmodels.cpp
     test_appresolver.cpp
     test_documentinfo.cpp
+    test_webicons.cpp
     test_appletmigration.cpp
     test_appmodel.cpp
     test_appranking.cpp

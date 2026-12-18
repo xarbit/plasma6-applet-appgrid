@@ -5,6 +5,7 @@
 
 #include "appgridcontroller.h"
 #include "appgridconfig.h"
+#include "documentinfo.h"
 
 #include "appmodelassembly.h"
 #include "menuscanner.h"
@@ -208,6 +209,7 @@ void AppGridController::setConfig(AppGridConfig *config)
         setSearchShowsHidden(m_config->searchShowsHidden());
         setSearchDescribesByGenericName(m_config->searchDescribesByGenericName());
         setActivityScopingEnabled(m_config->enableActivities());
+        DocumentInfo::instance()->setWebIconsEnabled(m_config->loadWebIcons());
         m_runner.setExtraRunners(m_config->useExtraRunners());
     };
     apply();
@@ -216,6 +218,7 @@ void AppGridController::setConfig(AppGridConfig *config)
     connect(config, &AppGridConfig::searchShowsHiddenChanged, this, apply);
     connect(config, &AppGridConfig::searchDescribesByGenericNameChanged, this, apply);
     connect(config, &AppGridConfig::enableActivitiesChanged, this, apply);
+    connect(config, &AppGridConfig::loadWebIconsChanged, this, apply);
     connect(config, &AppGridConfig::useExtraRunnersChanged, this, apply);
 }
 

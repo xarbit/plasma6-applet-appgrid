@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 14:09+0100\n"
+"POT-Creation-Date: 2026-12-18 17:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -278,78 +278,88 @@ msgid ""
 "per-activity data, it just hides it until enabled again."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:278
+#: package/contents/ui/config/ConfigGeneralContent.qml:277
+msgid "Load icons of web link favorites from their websites"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:288
+msgid ""
+"Asks each website for its icon and shows it on this computer. Off, web links "
+"show the browser icon and no website is contacted."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:293
 msgid "Show recently used applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:294
+#: package/contents/ui/config/ConfigGeneralContent.qml:309
 msgid "Recently used shown:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:298
-#: package/contents/ui/config/ConfigGeneralContent.qml:300
+#: package/contents/ui/config/ConfigGeneralContent.qml:313
+#: package/contents/ui/config/ConfigGeneralContent.qml:315
 msgctxt "@item:inrange as many recent apps as fit the row"
 msgid "Automatic"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:307
+#: package/contents/ui/config/ConfigGeneralContent.qml:322
 msgid "Leave favorites out of recently used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:314
+#: package/contents/ui/config/ConfigGeneralContent.qml:329
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:321
+#: package/contents/ui/config/ConfigGeneralContent.qml:336
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:330
+#: package/contents/ui/config/ConfigGeneralContent.qml:345
 msgid "Open on:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:333
+#: package/contents/ui/config/ConfigGeneralContent.qml:348
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Active screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:334
+#: package/contents/ui/config/ConfigGeneralContent.qml:349
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Screen with the panel"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:335
+#: package/contents/ui/config/ConfigGeneralContent.qml:350
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Primary screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:350
+#: package/contents/ui/config/ConfigGeneralContent.qml:365
 msgid "Vertical position:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:365
+#: package/contents/ui/config/ConfigGeneralContent.qml:380
 msgid ""
 "The screen and the position apply to the launcher window; the Panel widget's "
 "popup opens at its panel."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:376
+#: package/contents/ui/config/ConfigGeneralContent.qml:391
 msgid "Terminal shell:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:387
+#: package/contents/ui/config/ConfigGeneralContent.qml:402
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:405
+#: package/contents/ui/config/ConfigGeneralContent.qml:420
 msgid "Updates:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:406
+#: package/contents/ui/config/ConfigGeneralContent.qml:421
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:409
+#: package/contents/ui/config/ConfigGeneralContent.qml:424
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
@@ -903,51 +913,51 @@ msgstr ""
 msgid "Folder"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:25
+#: package/contents/ui/prefix/PrefixHelpView.qml:26
 msgid "Quick Commands"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:31
+#: package/contents/ui/prefix/PrefixHelpView.qml:34
 msgid "Run"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:32
+#: package/contents/ui/prefix/PrefixHelpView.qml:35
 msgid "Terminal"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:33
+#: package/contents/ui/prefix/PrefixHelpView.qml:36
 msgid "Run Command"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:35
+#: package/contents/ui/prefix/PrefixHelpView.qml:38
 msgid "Browse"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:36
+#: package/contents/ui/prefix/PrefixHelpView.qml:39
 msgid "Browse Files"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:37
+#: package/contents/ui/prefix/PrefixHelpView.qml:40
 msgid "Browse Home"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:39
+#: package/contents/ui/prefix/PrefixHelpView.qml:42
 msgid "Tools"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:40
+#: package/contents/ui/prefix/PrefixHelpView.qml:43
 msgid "System Info"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:41
+#: package/contents/ui/prefix/PrefixHelpView.qml:44
 msgid "Hidden Apps"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:42
+#: package/contents/ui/prefix/PrefixHelpView.qml:45
 msgid "This Help"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:127
+#: package/contents/ui/prefix/PrefixHelpView.qml:132
 msgid "Alt+1 – Alt+9 launches search results instantly"
 msgstr ""
 
@@ -1031,7 +1041,7 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:532
+#: package/contents/ui/views/AppGridView.qml:507
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
@@ -1063,21 +1073,21 @@ msgctxt ""
 msgid "Alt+%1: %2"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:470
+#: package/contents/ui/views/SearchResultsList.qml:469
 msgid "Remove from Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:471
+#: package/contents/ui/views/SearchResultsList.qml:470
 msgid "Add to Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:494
+#: package/contents/ui/views/SearchResultsList.qml:493
 msgid "More options"
 msgstr ""
 
 #: package/contents/ui/widgets/AppContextMenu.qml:237
 #: package/contents/ui/widgets/AppContextMenu.qml:253
-#: package/contents/ui/widgets/FavoritesReorderArea.qml:328
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:180
 msgid "New Folder"
 msgstr ""
 
@@ -1320,7 +1330,7 @@ msgctxt "@info:shell"
 msgid "The panel widget whose button the settings edit."
 msgstr ""
 
-#: src/systemactions.cpp:175
+#: src/systemactions.cpp:174
 msgctxt "@info shown in a terminal after a command finished"
 msgid "[Press Enter to close]"
 msgstr ""

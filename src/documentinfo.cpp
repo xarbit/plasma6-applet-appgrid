@@ -10,7 +10,6 @@
 
 #include <KDesktopFile>
 #include <KDirNotify>
-#include <KIO/FavIconRequestJob>
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -79,6 +78,20 @@ void DocumentInfo::touched(const QList<QUrl> &urls)
     }
 }
 
+void DocumentInfo::setWebIconsEnabled(bool enabled)
+{
+    if (enabled == m_webIconsEnabled) {
+        return;
+    }
+    m_webIconsEnabled = enabled;
+    const QList<QUrl> urls = m_known.keys();
+    for (const QUrl &url : urls) {
+        if (isWebLink(url)) {
+            request(url);
+        }
+    }
+}
+
 bool DocumentInfo::isWebLink(const QUrl &url)
 {
     return url.scheme() == QLatin1String("http") || url.scheme() == QLatin1String("https");
@@ -93,7 +106,17 @@ void DocumentInfo::learnt(const QUrl &url, Info info)
     entry.age.start();
     bound(url);
     if (!same) {
-        Q_EMIT changed(url);
+        // Said later, never while asked: known() runs inside the
+        // favourites' filter and the grids' data(), and a change said then
+        // made the favourites refilter inside their own filter - a web link
+        // showed twice, or not at all (#243). An answer can come at once (a
+        // cached favicon, a web link without icons).
+        QMetaObject::invokeMethod(
+            this,
+            [this, url]() {
+                Q_EMIT changed(url);
+            },
+            Qt::QueuedConnection);
     }
 }
 
@@ -162,17 +185,15 @@ void DocumentInfo::request(const QUrl &url)
     m_pending.insert(url);
     if (isWebLink(url)) {
         // A web link (#243): not stat'ed - that would ask the server on
-        // every read - but its favicon learnt, through KDE's shared cache
-        // (KIO::FavIconRequestJob: from the cache while fresh, else fetched
-        // once from the site, the one request the link causes).
-        // Held while it runs; it deletes itself when done.
-        auto *favicon = m_faviconJobs.emplace_back(new KIO::FavIconRequestJob(url, KIO::NoReload, this));
-        connect(favicon, &KJob::result, this, [this, url, favicon]() {
-            m_faviconJobs.removeOne(favicon);
+        // every read - but its icon learnt, as large as the site offers
+        // one (WebIcons: two well-known files, never the page).
+        if (!m_webIconsEnabled) {
+            learnt(url, Info{}); // no request: the system's browser icon
+            return;
+        }
+        m_webIcons.request(url, [this, url](const QString &icon) {
             Info info;
-            if (!favicon->error()) {
-                info.icon = favicon->iconFile();
-            }
+            info.icon = icon;
             learnt(url, std::move(info));
         });
         return;

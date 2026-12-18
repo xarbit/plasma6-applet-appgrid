@@ -436,6 +436,26 @@ private Q_SLOTS:
         QTRY_VERIFY(storedLinks().isEmpty());
     }
 
+    // The owner's report (#243): a web link was gone after a restart, while
+    // Kickoff still had it. It is there, once, and stays.
+    void aWebLinkSurvivesARestart()
+    {
+        const QString link = QStringLiteral("https://example.org/s?k=b%C3%BCrste+soft");
+        {
+            auto model = makeModel();
+            QTRY_VERIFY(model->enabled());
+            model->addFavorite(link);
+            QTRY_COMPARE(model->count(), 1);
+        }
+        auto again = makeModel();
+        QTRY_VERIFY(again->enabled());
+        QTRY_COMPARE(again->count(), 1);
+        QTest::qWait(500);
+        QCOMPARE(again->count(), 1);
+        again->removeFavorite(link);
+        QTRY_VERIFY(storedLinks().isEmpty());
+    }
+
     // #214: shortcuts Wine, Lutris or Steam make live in a subdirectory of
     // the applications directory, often with a space in the name; the
     // favourite must survive a restart (a new model on the same client).
