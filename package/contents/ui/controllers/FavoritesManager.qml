@@ -60,8 +60,8 @@ Item {
     }
 
     // Folder removal without unfavouriting: the "Remove from Folder" action
-    // (#18). Unfavouriting no longer comes here - the model's favoriteRemoved
-    // takes the app out of its folder (6074f61).
+    // (#18). Unfavouriting does not come here: FavoritesStore forgets the
+    // place of what it removes (#243).
     function removeFromAnyFolder(sid) {
         if (!favoritesGroupedModel || !sid) return
         const fid = favoritesGroupedModel.folderOfMember(sid)

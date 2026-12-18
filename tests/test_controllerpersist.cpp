@@ -131,7 +131,7 @@ private Q_SLOTS:
     {
         AppGridController controller;
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
-        grouped->setFavorites({QStringLiteral("a.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
+        grouped->store()->setMembers({QStringLiteral("a.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
         QCOMPARE(grouped->layout().tokens, (QStringList{QStringLiteral("folder:f1"), QStringLiteral("folder:f2"), QStringLiteral("app:a.desktop")}));
         // The app between the two folders.
         QVERIFY(grouped->moveEntry(2, 1));
@@ -156,7 +156,7 @@ private Q_SLOTS:
     {
         AppGridController controller;
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
-        grouped->setFavorites({QStringLiteral("a.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
+        grouped->store()->setMembers({QStringLiteral("a.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
         QCOMPARE(grouped->folderOfMember(QStringLiteral("c.desktop")), QStringLiteral("f1"));
         controller.launchState()->hide(QStringLiteral("c.desktop"));
         QCOMPARE(grouped->folderOfMember(QStringLiteral("c.desktop")), QString());
@@ -183,7 +183,8 @@ private Q_SLOTS:
             return QStringList{QStringLiteral("<no f1>")};
         };
         QCOMPARE(membersOfF1(), QStringList{QStringLiteral("c.desktop")});
-        controller.favoritesModel()->removeFavorite(QStringLiteral("applications:c.desktop"));
+        // Unfavourited in AppGrid (through its store): the place goes too.
+        grouped->removeFavorite(QStringLiteral("applications:c.desktop"));
         QCOMPARE(membersOfF1(), QStringList());
     }
 
@@ -229,7 +230,7 @@ private Q_SLOTS:
             QTRY_VERIFY(controller.favoritesModel()->enabled());
             QTRY_COMPARE(grouped->folderOfMember(path), QStringLiteral("f2"));
             QVERIFY2(grouped->indexOfApp(url) < 0, "in its folder, not at the top level");
-            controller.favoritesModel()->removeFavorite(url);
+            grouped->removeFavorite(url);
             QVERIFY(!membersOf(grouped, QStringLiteral("f2")).contains(path));
             QTRY_VERIFY(!storedMembersOfF2().contains(path));
             QVERIFY2(membersOf(grouped, QStringLiteral("f2")) != QStringList{QStringLiteral("<no folder>")}, "the folder stays");

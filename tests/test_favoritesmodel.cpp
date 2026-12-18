@@ -360,18 +360,13 @@ private Q_SLOTS:
         QTRY_COMPARE(storedLinks().size(), 2);
         QTRY_COMPARE(model->count(), 2);
 
-        QSignalSpy removed(model.get(), &AppGridFavoritesModel::favoriteRemoved);
         model->removeFavorite(QStringLiteral("fav-a.desktop"));
         QTRY_VERIFY(storedLinks().isEmpty());
         QCOMPARE(model->count(), 0);
-        // Said once, with the bare id the folder layout holds (QA1).
-        QCOMPARE(removed.size(), 1);
-        QCOMPARE(removed.first().first().toStringList(), QStringList{QStringLiteral("fav-a.desktop")});
     }
 
-    // As FavoritesStore's backend (#243): unlink takes every stored spelling,
-    // and says nothing - the store asked, and knows; link links the stored
-    // form, once.
+    // As FavoritesStore's backend (#243): unlink takes every stored
+    // spelling; link links the stored form, once.
     void asTheStoresBackend()
     {
         auto model = makeModel();
@@ -383,11 +378,9 @@ private Q_SLOTS:
         raw.linkToActivity(QUrl(QStringLiteral("fav-a.desktop")), KASTerms::Activity(QStringLiteral(":global")), KASTerms::Agent(kAgent));
         QTRY_COMPARE(storedLinks().size(), 2);
         QTRY_COMPARE(model->count(), 2);
-        QSignalSpy removed(model.get(), &AppGridFavoritesModel::favoriteRemoved);
         model->unlink(keys.of(QStringLiteral("applications:fav-a.desktop")));
         QTRY_VERIFY(storedLinks().isEmpty());
         QCOMPARE(model->count(), 0);
-        QCOMPARE(removed.size(), 0);
     }
 
     // A .desktop file Kickoff could not make an app of is linked as its raw

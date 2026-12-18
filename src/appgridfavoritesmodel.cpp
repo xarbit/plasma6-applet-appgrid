@@ -477,10 +477,7 @@ void AppGridFavoritesModel::setLinkedActivities(const QString &id, const QString
 
 void AppGridFavoritesModel::removeFavorite(const QString &id)
 {
-    const QStringList removed = unlinkAllVariants(id);
-    if (!removed.isEmpty()) {
-        Q_EMIT favoriteRemoved(removed);
-    }
+    unlinkAllVariants(id);
 }
 
 void AppGridFavoritesModel::setOrder(const QStringList &storedIds)
@@ -523,14 +520,14 @@ void AppGridFavoritesModel::pinToActivities(const FavoriteKey &key, const QStrin
     setLinkedActivities(key.stored(), activityIds);
 }
 
-QStringList AppGridFavoritesModel::unlinkAllVariants(const QString &id)
+void AppGridFavoritesModel::unlinkAllVariants(const QString &id)
 {
     if (!m_results) {
-        return {};
+        return;
     }
     const QString resource = storeId(id);
     if (resource.isEmpty()) {
-        return {};
+        return;
     }
     // Remove every stored variant: an older version may have stored the same
     // app bare and prefixed, and unlinking only the canonical form left the
@@ -544,10 +541,6 @@ QStringList AppGridFavoritesModel::unlinkAllVariants(const QString &id)
         // Hide it now; the ResultModel doesn't drop the row synchronously.
         setResourceHidden(variant, true);
     }
-    QStringList removed = FavoriteId::plainIds(variants);
-    removed.append(AppUrl::stripScheme(id));
-    removed.removeDuplicates();
-    return removed;
 }
 
 void AppGridFavoritesModel::unlinkEverywhere(const QString &resource)

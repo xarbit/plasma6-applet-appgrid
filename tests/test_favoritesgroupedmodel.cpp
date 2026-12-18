@@ -36,6 +36,27 @@ QString fold(const char *id)
     return FavoritesFolderLogic::folderToken(sid(id));
 }
 
+// A model over a store of its own that links nothing: what a view sees of
+// a store, fed as KActivities and appgridrc feed it.
+class NullBackend : public FavoritesBackend
+{
+public:
+    void link(const FavoriteKey &) override
+    {
+    }
+    void unlink(const FavoriteKey &) override
+    {
+    }
+    void pinToActivities(const FavoriteKey &, const QStringList &) override
+    {
+    }
+};
+struct Grouped {
+    NullBackend backend;
+    FavoritesStore store{&backend};
+    FavoritesGroupedModel model{&store};
+};
+
 // The visible rows as "a" (an app's storage id) or "[f1]" (a folder).
 QStringList rows(const FavoritesGroupedModel &m)
 {
@@ -99,9 +120,10 @@ private Q_SLOTS:
 
 void TestFavoritesGroupedModel::favouritesShowInLayoutOrderNewOnesAfter()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("c")})}, {app("b"), fold("f1")}});
-    m.setFavorites({sid("a"), sid("b"), sid("c")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("c")})}, {app("b"), fold("f1")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("c")});
     QCOMPARE(rows(m), (QStringList{sid("b"), sid("[f1]"), sid("a")}));
 }
 
@@ -109,8 +131,9 @@ void TestFavoritesGroupedModel::unknownFavouritesShowEverything()
 {
     // No favourites known yet (KActivities not up): show the arrangement as
     // stored rather than an empty tab.
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{}, {app("a"), app("b")}});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{}, {app("a"), app("b")}});
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("b")}));
 }
 
@@ -119,11 +142,12 @@ void TestFavoritesGroupedModel::noFavouritesLeftShowsNone()
     // Known and empty is not unknown: with every favourite removed, neither
     // the apps nor a folder's members still show (review 2026-12-13,
     // C2-GLM).
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("c")})}, {app("a"), fold("f1")}});
-    m.setFavorites({sid("a"), sid("c")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("c")})}, {app("a"), fold("f1")}});
+    g.store.setMembers({sid("a"), sid("c")});
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("[f1]")}));
-    m.setFavorites({});
+    g.store.setMembers({});
     // The folder stays - an empty folder is the user's own - but empty.
     QCOMPARE(rows(m), QStringList{sid("[f1]")});
     QVERIFY(m.folderMembers(sid("f1")).isEmpty());
@@ -134,12 +158,13 @@ void TestFavoritesGroupedModel::favouritesInBatchesNeverMoveAnything()
     // The reported bug: an app placed between two folders came back after the
     // folders after a restart, because the first batch lacked it.
     const QStringList stored{fold("f1"), app("b"), fold("f2"), app("a")};
-    FavoritesGroupedModel m;
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
     QSignalSpy edits(&m, &FavoritesGroupedModel::layoutEdited);
-    m.setStoredLayout({{folder("f1", {sid("c")}), folder("f2", {sid("d")})}, stored});
-    m.setFavorites({sid("a"), sid("c")});
-    m.setFavorites({sid("a"), sid("c"), sid("d")});
-    m.setFavorites({sid("a"), sid("b"), sid("c"), sid("d")});
+    g.store.setStoredArrangement({{folder("f1", {sid("c")}), folder("f2", {sid("d")})}, stored});
+    g.store.setMembers({sid("a"), sid("c")});
+    g.store.setMembers({sid("a"), sid("c"), sid("d")});
+    g.store.setMembers({sid("a"), sid("b"), sid("c"), sid("d")});
     QCOMPARE(m.layout().tokens, stored);
     QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("b"), sid("[f2]"), sid("a")}));
     QCOMPARE(edits.count(), 0);
@@ -149,24 +174,26 @@ void TestFavoritesGroupedModel::anUnfavouritedAppKeepsItsPlace()
 {
     // Unfavourited in Kickoff: gone from the grid and from its folder, its
     // place kept - favourited again, it is back where it was.
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a"), sid("b")})}, {fold("f1"), app("c"), app("d")}});
-    m.setFavorites({sid("a"), sid("b"), sid("c"), sid("d")});
-    m.setFavorites({sid("a"), sid("d")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a"), sid("b")})}, {fold("f1"), app("c"), app("d")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("c"), sid("d")});
+    g.store.setMembers({sid("a"), sid("d")});
     QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("d")}));
     QCOMPARE(m.folderMembers(sid("f1")), QStringList{sid("a")});
-    m.setFavorites({sid("a"), sid("b"), sid("c"), sid("d")});
+    g.store.setMembers({sid("a"), sid("b"), sid("c"), sid("d")});
     QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("c"), sid("d")}));
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("a"), sid("b")}));
 }
 
 void TestFavoritesGroupedModel::incomingChangesAreNeverEdits()
 {
-    FavoritesGroupedModel m;
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
     QSignalSpy edits(&m, &FavoritesGroupedModel::layoutEdited);
-    m.setStoredLayout({{folder("f1", {sid("a")})}, {fold("f1")}});
-    m.setFavorites({sid("a"), sid("z")});
-    m.setStoredLayout({{folder("f1", {sid("a")}), folder("f2", {})}, {fold("f2"), fold("f1")}});
+    g.store.setStoredArrangement({{folder("f1", {sid("a")})}, {fold("f1")}});
+    g.store.setMembers({sid("a"), sid("z")});
+    g.store.setStoredArrangement({{folder("f1", {sid("a")}), folder("f2", {})}, {fold("f2"), fold("f1")}});
     QCOMPARE(edits.count(), 0);
     QCOMPARE(rows(m), (QStringList{sid("[f2]"), sid("[f1]"), sid("z")}));
 }
@@ -175,9 +202,10 @@ void TestFavoritesGroupedModel::anEditAppliesToWhatIsShownAndEmitsOnce()
 {
     // z is a favourite the layout does not place: it shows last, and an edit
     // takes it into the layout where it shows.
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {})}, {app("a"), fold("f1")}});
-    m.setFavorites({sid("a"), sid("z")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {})}, {app("a"), fold("f1")}});
+    g.store.setMembers({sid("a"), sid("z")});
     QSignalSpy edits(&m, &FavoritesGroupedModel::layoutEdited);
     m.renameFolder(sid("f1"), QStringLiteral("Games"));
     QCOMPARE(edits.count(), 1);
@@ -189,9 +217,10 @@ void TestFavoritesGroupedModel::anEditAppliesToWhatIsShownAndEmitsOnce()
 
 void TestFavoritesGroupedModel::moveEntryAnimatesAndEdits()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{}, {app("a"), app("b"), app("c")}});
-    m.setFavorites({sid("a"), sid("b"), sid("c")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{}, {app("a"), app("b"), app("c")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("c")});
     QSignalSpy moved(&m, &QAbstractItemModel::rowsMoved);
     QSignalSpy reset(&m, &QAbstractItemModel::modelReset);
     QSignalSpy edits(&m, &FavoritesGroupedModel::layoutEdited);
@@ -206,9 +235,10 @@ void TestFavoritesGroupedModel::moveEntryAnimatesAndEdits()
 
 void TestFavoritesGroupedModel::dragEditsNothingUntilCommitted()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("x")}), folder("f2", {sid("y")})}, {fold("f1"), fold("f2"), app("g")}});
-    m.setFavorites({sid("g"), sid("x"), sid("y")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("x")}), folder("f2", {sid("y")})}, {fold("f1"), fold("f2"), app("g")}});
+    g.store.setMembers({sid("g"), sid("x"), sid("y")});
     QSignalSpy edits(&m, &FavoritesGroupedModel::layoutEdited);
     QVERIFY(m.beginDrag(2));
     QVERIFY(m.isDragging());
@@ -227,9 +257,10 @@ void TestFavoritesGroupedModel::dragEditsNothingUntilCommitted()
 void TestFavoritesGroupedModel::cancelledOrAbandonedDragLeavesTheLayout()
 {
     const QStringList stored{app("a"), app("b"), app("c")};
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{}, stored});
-    m.setFavorites({sid("a"), sid("b"), sid("c")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{}, stored});
+    g.store.setMembers({sid("a"), sid("b"), sid("c")});
     QSignalSpy edits(&m, &FavoritesGroupedModel::layoutEdited);
     QVERIFY(m.beginDrag(0));
     m.dragTo(2);
@@ -246,9 +277,10 @@ void TestFavoritesGroupedModel::cancelledOrAbandonedDragLeavesTheLayout()
 
 void TestFavoritesGroupedModel::draggingAFolderMovesItsToken()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("x")})}, {app("a"), fold("f1")}});
-    m.setFavorites({sid("a"), sid("x")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("x")})}, {app("a"), fold("f1")}});
+    g.store.setMembers({sid("a"), sid("x")});
     QVERIFY(m.beginDrag(1));
     QCOMPARE(m.dragRow(), 1);
     m.dragTo(0);
@@ -259,9 +291,10 @@ void TestFavoritesGroupedModel::draggingAFolderMovesItsToken()
 
 void TestFavoritesGroupedModel::dragInFromAnotherTabShowsAtOnceAndStays()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{}, {app("a"), app("b")}});
-    m.setFavorites({sid("a"), sid("b")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{}, {app("a"), app("b")}});
+    g.store.setMembers({sid("a"), sid("b")});
     QSignalSpy edits(&m, &FavoritesGroupedModel::layoutEdited);
     QVERIFY(m.beginDragNew(sid("n"), 1));
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("n"), sid("b")}));
@@ -275,7 +308,7 @@ void TestFavoritesGroupedModel::dragInFromAnotherTabShowsAtOnceAndStays()
     QCOMPARE(edits.count(), 0);
     QCOMPARE(rows(m), (QStringList{sid("n"), sid("a"), sid("b")}));
     QVERIFY(!m.layout().tokens.contains(app("n")));
-    m.setFavorites({sid("a"), sid("b"), sid("n")});
+    g.store.setMembers({sid("a"), sid("b"), sid("n")});
     QCOMPARE(edits.count(), 1);
     QCOMPARE(rows(m), (QStringList{sid("n"), sid("a"), sid("b")}));
     QCOMPARE(m.layout().tokens, (QStringList{app("n"), app("a"), app("b")}));
@@ -289,9 +322,10 @@ void TestFavoritesGroupedModel::dragInFromAnotherTabShowsAtOnceAndStays()
 
 void TestFavoritesGroupedModel::dragInsideAFolderReordersMembers()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a"), sid("b"), sid("c")})}, {fold("f1")}});
-    m.setFavorites({sid("a"), sid("b"), sid("c")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a"), sid("b"), sid("c")})}, {fold("f1")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("c")});
     m.enterFolder(sid("f1"));
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("b"), sid("c")}));
     QVERIFY(m.beginDrag(0));
@@ -306,11 +340,12 @@ void TestFavoritesGroupedModel::storedLayoutArrivingMidDragWaits()
 {
     // Another launcher saves while a drag is open: the drag keeps its copy,
     // and its commit is the user's latest word.
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{}, {app("a"), app("b")}});
-    m.setFavorites({sid("a"), sid("b")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{}, {app("a"), app("b")}});
+    g.store.setMembers({sid("a"), sid("b")});
     QVERIFY(m.beginDrag(0));
-    m.setStoredLayout({{}, {app("b"), app("a")}});
+    g.store.setStoredArrangement({{}, {app("b"), app("a")}});
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("b")}));
     m.dragTo(1);
     m.commitDrag();
@@ -319,9 +354,10 @@ void TestFavoritesGroupedModel::storedLayoutArrivingMidDragWaits()
 
 void TestFavoritesGroupedModel::addToFolderShowsANonFavouriteAtOnce()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a")})}, {fold("f1")}});
-    m.setFavorites({sid("a")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a")})}, {fold("f1")}});
+    g.store.setMembers({sid("a")});
     m.addToFolder(sid("f1"), sid("n")); // the UI favourites it in the same step
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("a"), sid("n")}));
 }
@@ -331,21 +367,23 @@ void TestFavoritesGroupedModel::addToFolderShowsANonFavouriteAtOnce()
 // not stay in the folder for good (review 2026-12-14 second round, C8-GLM).
 void TestFavoritesGroupedModel::aFavouriteThatNeverArrivesLeavesTheFolder()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a")})}, {fold("f1")}});
-    m.setFavorites({sid("a")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a")})}, {fold("f1")}});
+    g.store.setMembers({sid("a")});
     m.addToFolder(sid("f1"), sid("n"));
     m.addToFolder(sid("f1"), sid("m"));
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("a"), sid("n"), sid("m")}));
-    m.setFavorites({sid("a"), sid("m")}); // m arrived, n did not
+    g.store.setMembers({sid("a"), sid("m")}); // m arrived, n did not
     QTRY_COMPARE_WITH_TIMEOUT(m.folderMembers(sid("f1")), (QStringList{sid("a"), sid("m")}), 8000);
 }
 
 void TestFavoritesGroupedModel::folderEditsKeepTheirPlaces()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a"), sid("b")})}, {app("x"), fold("f1"), app("y")}});
-    m.setFavorites({sid("a"), sid("b"), sid("x"), sid("y")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a"), sid("b")})}, {app("x"), fold("f1"), app("y")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("x"), sid("y")});
     m.removeFromFolder(sid("f1"), sid("a"));
     QCOMPARE(rows(m), (QStringList{sid("x"), sid("[f1]"), sid("a"), sid("y")}));
     m.ungroupFolder(sid("f1"));
@@ -356,9 +394,10 @@ void TestFavoritesGroupedModel::folderEditsKeepTheirPlaces()
 
 void TestFavoritesGroupedModel::groupingOffFoldsOutAndMembersDoNotMove()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a"), sid("b")})}, {app("x"), fold("f1"), app("y")}});
-    m.setFavorites({sid("a"), sid("b"), sid("x"), sid("y")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a"), sid("b")})}, {app("x"), fold("f1"), app("y")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("x"), sid("y")});
     m.setGroupingEnabled(false);
     QCOMPARE(rows(m), (QStringList{sid("x"), sid("a"), sid("b"), sid("y")}));
     QVERIFY(!m.beginDrag(1)); // a folded-out member
@@ -371,16 +410,17 @@ void TestFavoritesGroupedModel::groupingOffFoldsOutAndMembersDoNotMove()
 
 void TestFavoritesGroupedModel::enterFolderGoBackAndAVanishedFolder()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a")})}, {fold("f1"), app("b")}});
-    m.setFavorites({sid("a"), sid("b")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a")})}, {fold("f1"), app("b")}});
+    g.store.setMembers({sid("a"), sid("b")});
     QSignalSpy path(&m, &FavoritesGroupedModel::pathChanged);
     m.enterFolder(sid("f1"));
     QVERIFY(m.canGoBack());
     QCOMPARE(m.currentFolderName(), QStringLiteral("F"));
     QCOMPARE(rows(m), QStringList{sid("a")});
     // Another launcher ungroups it: back to the top level.
-    m.setStoredLayout({{}, {app("a"), app("b")}});
+    g.store.setStoredArrangement({{}, {app("a"), app("b")}});
     QVERIFY(!m.canGoBack());
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("b")}));
     QCOMPARE(path.count(), 2);
@@ -390,9 +430,10 @@ void TestFavoritesGroupedModel::enterFolderGoBackAndAVanishedFolder()
 
 void TestFavoritesGroupedModel::createFolderAnnouncesAUniqueId()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{}, {app("a"), app("b"), app("c")}});
-    m.setFavorites({sid("a"), sid("b"), sid("c")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{}, {app("a"), app("b"), app("c")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("c")});
     QSignalSpy created(&m, &FavoritesGroupedModel::folderCreated);
     const QString one = m.createFolderFromMembers({sid("b"), sid("c")}, QStringLiteral("One"));
     const QString two = m.createEmptyFolder(QStringLiteral("Two"));
@@ -403,17 +444,19 @@ void TestFavoritesGroupedModel::createFolderAnnouncesAUniqueId()
 
 void TestFavoritesGroupedModel::folderRowsListShownMembersOnly()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a"), sid("gone")})}, {fold("f1")}});
-    m.setFavorites({sid("a")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a"), sid("gone")})}, {fold("f1")}});
+    g.store.setMembers({sid("a")});
     QCOMPARE(m.folderMembers(sid("f1")), QStringList{sid("a")});
 }
 
 void TestFavoritesGroupedModel::folderOfMemberReadsTheLayout()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a")})}, {fold("f1")}});
-    m.setFavorites({sid("a")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a")})}, {fold("f1")}});
+    g.store.setMembers({sid("a")});
     m.enterFolder(sid("f1"));
     // Inside the folder there is no folder row, but the layout knows.
     QCOMPARE(m.folderOfMember(sid("a")), sid("f1"));
@@ -425,9 +468,10 @@ void TestFavoritesGroupedModel::aMemberThatIsNoFavouriteIsInNoFolder()
     // QA 2026-12-14, QA1: "b" sits in f1, but its favourite link is gone
     // (unlinked in Kickoff, or the app was away during an update). It does
     // not show, so it is in no folder: "Add to Folder" offers f1 again.
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a"), sid("b")})}, {fold("f1")}});
-    m.setFavorites({sid("a")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a"), sid("b")})}, {fold("f1")}});
+    g.store.setMembers({sid("a")});
     QCOMPARE(m.folderOfMember(sid("a")), sid("f1"));
     QCOMPARE(m.folderOfMember(sid("b")), QString());
     m.enterFolder(sid("f1"));
@@ -439,7 +483,7 @@ void TestFavoritesGroupedModel::aMemberThatIsNoFavouriteIsInNoFolder()
     QCOMPARE(m.folderOfMember(sid("b")), sid("f1"));
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("b")}));
     // The link arrives: nothing moves.
-    m.setFavorites({sid("a"), sid("b")});
+    g.store.setMembers({sid("a"), sid("b")});
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("b")}));
     QCOMPARE(m.folderOfMember(sid("b")), sid("f1"));
 }
@@ -450,9 +494,10 @@ void TestFavoritesGroupedModel::aNewFolderFromInsideAFolderShowsAtTheTop()
     // the open folder makes a top-level folder of it - and the grid goes to
     // the top level to show it, instead of staying in the folder the member
     // silently left.
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a"), sid("b")})}, {fold("f1")}});
-    m.setFavorites({sid("a"), sid("b")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a"), sid("b")})}, {fold("f1")}});
+    g.store.setMembers({sid("a"), sid("b")});
     m.enterFolder(sid("f1"));
     QSignalSpy path(&m, &FavoritesGroupedModel::pathChanged);
     QSignalSpy created(&m, &FavoritesGroupedModel::folderCreated);
@@ -476,18 +521,19 @@ void TestFavoritesGroupedModel::aHiddenFavouriteDoesNotShowButKeepsItsPlace()
     // favourites. Hidden, it does not show - in a folder or at the top, nor
     // a jump action of it - and is in no folder; the layout is not touched,
     // so unhidden it is back in its place.
-    FavoritesGroupedModel m;
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
     QSignalSpy edited(&m, &FavoritesGroupedModel::layoutEdited);
-    m.setStoredLayout({{folder("f1", {sid("a"), sid("b")})}, {fold("f1"), app("c"), app("c.desktop?action=new"), app("d")}});
-    m.setFavorites({sid("a"), sid("b"), sid("c"), sid("c.desktop?action=new"), sid("d")});
-    m.setHiddenApps({sid("b"), sid("c"), sid("c.desktop")});
+    g.store.setStoredArrangement({{folder("f1", {sid("a"), sid("b")})}, {fold("f1"), app("c"), app("c.desktop?action=new"), app("d")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("c"), sid("c.desktop?action=new"), sid("d")});
+    g.store.setHidden({sid("b"), sid("c"), sid("c.desktop")});
     QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("d")}));
     QCOMPARE(m.folderOfMember(sid("b")), QString());
     m.enterFolder(sid("f1"));
     QCOMPARE(rows(m), QStringList{sid("a")});
     m.goBack();
 
-    m.setHiddenApps({});
+    g.store.setHidden({});
     QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("c"), sid("c.desktop?action=new"), sid("d")}));
     QCOMPARE(m.folderOfMember(sid("b")), sid("f1"));
     QCOMPARE(edited.count(), 0);
@@ -497,9 +543,10 @@ void TestFavoritesGroupedModel::favoriteFoldersPropertyFollowsTheGrid()
 {
     // The "Add to Folder" menus read this property from QML: the folders in
     // the order they show, kept current.
-    FavoritesGroupedModel m;
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
     QSignalSpy changed(&m, &FavoritesGroupedModel::foldersChanged);
-    m.setStoredLayout({{folder("f1", {}, "One"), folder("f2", {}, "Two")}, {fold("f2"), fold("f1")}});
+    g.store.setStoredArrangement({{folder("f1", {}, "One"), folder("f2", {}, "Two")}, {fold("f2"), fold("f1")}});
     const auto names = [&m]() {
         QStringList out;
         const QVariantList folders = m.property("favoriteFolders").toList();
@@ -516,10 +563,11 @@ void TestFavoritesGroupedModel::favoriteFoldersPropertyFollowsTheGrid()
 
 void TestFavoritesGroupedModel::modelContractHolds()
 {
-    FavoritesGroupedModel m;
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
     QAbstractItemModelTester tester(&m, QAbstractItemModelTester::FailureReportingMode::QtTest);
-    m.setStoredLayout({{folder("f1", {sid("a")})}, {app("b"), fold("f1")}});
-    m.setFavorites({sid("a"), sid("b"), sid("c")});
+    g.store.setStoredArrangement({{folder("f1", {sid("a")})}, {app("b"), fold("f1")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("c")});
     QVERIFY(m.moveEntry(0, 2));
     QVERIFY(m.beginDrag(0));
     m.dragTo(2);
@@ -538,8 +586,9 @@ void TestFavoritesGroupedModel::modelContractHolds()
 // and nothing moves while sorted (review 2026-12-14, A1-GLM).
 void TestFavoritesGroupedModel::sortedAlphabeticallyKeepsEveryFavourite()
 {
-    FavoritesGroupedModel m;
-    m.setFavorites({sid("c"), sid("preferred://browser"), sid("a")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setMembers({sid("c"), sid("preferred://browser"), sid("a")});
     m.setSortAlphabetically(true);
     QStringList order;
     for (int r = 0; r < m.rowCount(); ++r) {
@@ -557,10 +606,11 @@ void TestFavoritesGroupedModel::sortedAlphabeticallyKeepsEveryFavourite()
 // 2026-12-14 second round, C3-DS).
 void TestFavoritesGroupedModel::sortedAlphabeticallyAsTheAppGridSorts()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout(
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement(
         {{folder("f1", {sid("a")}, "App 10"), folder("f2", {sid("b")}, "App 2"), folder("f3", {sid("c")}, "app 3")}, {fold("f1"), fold("f2"), fold("f3")}});
-    m.setFavorites({sid("a"), sid("b"), sid("c")});
+    g.store.setMembers({sid("a"), sid("b"), sid("c")});
     m.setSortAlphabetically(true);
     QCOMPARE(rows(m), (QStringList{sid("[f2]"), sid("[f3]"), sid("[f1]")}));
 }
@@ -571,9 +621,10 @@ void TestFavoritesGroupedModel::sortedAlphabeticallyAsTheAppGridSorts()
 // outside its folder, the member nowhere.
 void TestFavoritesGroupedModel::aDocumentInEitherSpellingIsOneFavourite()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {})}, {fold("f1")}});
-    m.setFavorites({sid("/home/u/a.txt")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {})}, {fold("f1")}});
+    g.store.setMembers({sid("/home/u/a.txt")});
     m.addToFolder(sid("f1"), sid("file:///home/u/a.txt"));
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("/home/u/a.txt")}));
     QCOMPARE(rows(m), (QStringList{sid("[f1]")}));
@@ -583,10 +634,11 @@ void TestFavoritesGroupedModel::aDocumentInEitherSpellingIsOneFavourite()
 // What two spellings already stored: one entry, in the first folder.
 void TestFavoritesGroupedModel::aStoredLayoutWithTwoSpellingsIsOneEntry()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout(
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement(
         {{folder("f1", {sid("file:///home/u/a.txt"), sid("b")}), folder("f2", {sid("/home/u/a.txt")})}, {fold("f1"), fold("f2"), app("file:///home/u/a.txt")}});
-    m.setFavorites({sid("/home/u/a.txt"), sid("b")});
+    g.store.setMembers({sid("/home/u/a.txt"), sid("b")});
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("/home/u/a.txt"), sid("b")}));
     QCOMPARE(m.folderMembers(sid("f2")), QStringList());
     QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("[f2]")}));
@@ -596,12 +648,13 @@ void TestFavoritesGroupedModel::aStoredLayoutWithTwoSpellingsIsOneEntry()
 // drop names it by its file, a jump-list or scheme spelling by more.
 void TestFavoritesGroupedModel::anAppByAnotherNameIsTheSameFavourite()
 {
-    FavoritesGroupedModel m;
-    m.setMenuIdResolver([](const QString &storageId) {
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setMenuIdResolver([](const QString &storageId) {
         return storageId == QLatin1String("alias.desktop") ? QStringLiteral("real.desktop") : storageId;
     });
-    m.setStoredLayout({{folder("f1", {})}, {fold("f1"), app("real.desktop")}});
-    m.setFavorites({sid("real.desktop")});
+    g.store.setStoredArrangement({{folder("f1", {})}, {fold("f1"), app("real.desktop")}});
+    g.store.setMembers({sid("real.desktop")});
     m.addToFolder(sid("f1"), sid("alias.desktop"));
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("real.desktop")}));
     QCOMPARE(rows(m), (QStringList{sid("[f1]")}));
@@ -610,9 +663,10 @@ void TestFavoritesGroupedModel::anAppByAnotherNameIsTheSameFavourite()
 
 void TestFavoritesGroupedModel::everyEditTakesEitherSpelling()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{}, {app("b")}});
-    m.setFavorites({sid("/home/u/a.txt"), sid("b")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{}, {app("b")}});
+    g.store.setMembers({sid("/home/u/a.txt"), sid("b")});
     const QString id = m.createFolderFromMembers({sid("file:///home/u/a.txt"), sid("/home/u/a.txt"), sid("b")});
     QCOMPARE(m.folderMembers(id), (QStringList{sid("/home/u/a.txt"), sid("b")}));
     m.removeFromFolder(id, sid("file:///home/u/a.txt"));
@@ -626,9 +680,10 @@ void TestFavoritesGroupedModel::everyEditTakesEitherSpelling()
 // scheme): it is the member all the same.
 void TestFavoritesGroupedModel::aFavouriteListedInAnOlderSpellingIsOne()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("/home/u/a.txt"), sid("b")})}, {fold("f1")}});
-    m.setFavorites({sid("file:///home/u/a.txt"), sid("applications:b")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("/home/u/a.txt"), sid("b")})}, {fold("f1")}});
+    g.store.setMembers({sid("file:///home/u/a.txt"), sid("applications:b")});
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("/home/u/a.txt"), sid("b")}));
     QCOMPARE(rows(m), (QStringList{sid("[f1]")}));
 }
@@ -639,13 +694,14 @@ void TestFavoritesGroupedModel::aFavouriteListedInAnOlderSpellingIsOne()
 // spelling - it is back in its folder.
 void TestFavoritesGroupedModel::aDeletedFileIsHiddenAndKeepsItsPlace()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("/home/u/a.txt"), sid("b")})}, {fold("f1")}});
-    m.setFavorites({sid("/home/u/a.txt"), sid("b")});
-    m.setFavorites({sid("b")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("/home/u/a.txt"), sid("b")})}, {fold("f1")}});
+    g.store.setMembers({sid("/home/u/a.txt"), sid("b")});
+    g.store.setMembers({sid("b")});
     QCOMPARE(m.folderMembers(sid("f1")), QStringList{sid("b")});
     QCOMPARE(m.layout().folders.at(0).members, (QStringList{sid("/home/u/a.txt"), sid("b")}));
-    m.setFavorites({sid("file:///home/u/a.txt"), sid("b")});
+    g.store.setMembers({sid("file:///home/u/a.txt"), sid("b")});
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("/home/u/a.txt"), sid("b")}));
 }
 
@@ -654,12 +710,13 @@ void TestFavoritesGroupedModel::aDeletedFileIsHiddenAndKeepsItsPlace()
 // it empty, not gone.
 void TestFavoritesGroupedModel::aFolderStaysUntilTheUserDissolvesIt()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("a")}), folder("f2", {sid("b")}), folder("f3", {sid("c")})}, {fold("f1"), fold("f2"), fold("f3")}});
-    m.setFavorites({sid("a"), sid("b"), sid("c")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("a")}), folder("f2", {sid("b")}), folder("f3", {sid("c")})}, {fold("f1"), fold("f2"), fold("f3")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("c")});
     m.removeFromFolder(sid("f1"), sid("a"));
     m.forgetApp(sid("b"));
-    m.setFavorites({sid("a")}); // c unfavourited elsewhere
+    g.store.setMembers({sid("a")}); // c unfavourited elsewhere
     QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("a"), sid("[f2]"), sid("[f3]")}));
     QCOMPARE(m.folderMembers(sid("f1")), QStringList());
     QCOMPARE(m.folderMembers(sid("f2")), QStringList());
@@ -672,15 +729,16 @@ void TestFavoritesGroupedModel::aFolderStaysUntilTheUserDissolvesIt()
 // moves no favourite; a removal forgets the place.
 void TestFavoritesGroupedModel::theFavouritesApiIsTheStores()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{}, {app("a"), app("b")}});
-    m.setFavorites({sid("a"), sid("b")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{}, {app("a"), app("b")}});
+    g.store.setMembers({sid("a"), sid("b")});
     QVERIFY(m.isFavorite(sid("a")));
     QVERIFY(m.isFavorite(sid("applications:a")));
     m.addFavorites({sid("n"), sid("applications:a")});
     QCOMPARE(rows(m), (QStringList{sid("a"), sid("b"), sid("n")}));
     QVERIFY(!m.isFavorite(sid("n"))); // not before KActivities lists it
-    m.setFavorites({sid("a"), sid("b"), sid("n")});
+    g.store.setMembers({sid("a"), sid("b"), sid("n")});
     QVERIFY(m.isFavorite(sid("n")));
     m.removeFavorite(sid("applications:a"));
     QVERIFY(!m.isFavorite(sid("a")));
@@ -693,9 +751,10 @@ void TestFavoritesGroupedModel::theFavouritesApiIsTheStores()
 // it.
 void TestFavoritesGroupedModel::sortedAlphabeticallyFoldersFirst()
 {
-    FavoritesGroupedModel m;
-    m.setStoredLayout({{folder("f1", {sid("c")}, "Zeta"), folder("f2", {sid("d")}, "Media")}, {app("a"), fold("f1"), app("b"), fold("f2")}});
-    m.setFavorites({sid("a"), sid("b"), sid("c"), sid("d")});
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setStoredArrangement({{folder("f1", {sid("c")}, "Zeta"), folder("f2", {sid("d")}, "Media")}, {app("a"), fold("f1"), app("b"), fold("f2")}});
+    g.store.setMembers({sid("a"), sid("b"), sid("c"), sid("d")});
     m.setSortAlphabetically(true);
     QCOMPARE(rows(m), (QStringList{sid("[f2]"), sid("[f1]"), sid("a"), sid("b")}));
 }

@@ -182,7 +182,7 @@ private Q_SLOTS:
             // The user unhides everything and makes a folder.
             store->setHiddenApps({});
             FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
-            grouped->setFavorites({QStringLiteral("a.desktop"), QStringLiteral("b.desktop")});
+            grouped->store()->setMembers({QStringLiteral("a.desktop"), QStringLiteral("b.desktop")});
             grouped->createFolderFromMembers({QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}, QStringLiteral("Mine"));
         }
 

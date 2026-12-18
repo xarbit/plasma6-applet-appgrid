@@ -22,6 +22,7 @@
 AppGridController::AppGridController(QObject *parent)
     : QObject(parent)
     , m_core(AppGridCore::shared())
+    , m_favoritesGrouped(m_core->favoritesStore())
 {
     m_filterModel.setSourceModel(m_core->appModel());
     // Every app launch, wherever it came from, counts towards recents and the
@@ -88,7 +89,6 @@ void AppGridController::wireLaunchState()
     };
     syncHidden();
     connect(state, &LaunchStateStore::hiddenAppsChanged, this, syncHidden);
-    m_favoritesGrouped.setStore(m_core->favoritesStore());
     // The favourites as KActivities lists them rank search results and
     // make the favourites tab's search.
     AppGridFavoritesModel *favorites = m_core->favorites();

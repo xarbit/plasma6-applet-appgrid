@@ -92,8 +92,7 @@ public:
     // --- FavoritesBackend: FavoritesStore's way to KActivities (#243) ---
     /** addFavorite(@p key). */
     void link(const FavoriteKey &key) override;
-    /** Unlink @p key in every spelling it is stored in; no favoriteRemoved:
-     *  the store asked, and knows. */
+    /** Unlink @p key in every spelling it is stored in. */
     void unlink(const FavoriteKey &key) override;
     /** setLinkedActivities(@p key, @p activityIds). */
     void pinToActivities(const FavoriteKey &key, const QStringList &activityIds) override;
@@ -127,13 +126,6 @@ public:
     Q_INVOKABLE void recheckFiles();
 
 Q_SIGNALS:
-    /**
-     * removeFavorite() unlinked @p storageIds: the bare ids, every spelling
-     * the favourite was stored in. The controller takes them out of the folder
-     * layout, so no unfavourite path - QML's or C++'s - leaves a folder member
-     * behind that is no favourite (QA 2026-12-14, QA1).
-     */
-    void favoriteRemoved(const QStringList &storageIds);
     void countChanged();
     void enabledChanged();
 
@@ -150,8 +142,8 @@ private:
     // Every link of @p resource gone (the global one, each activity's).
     void unlinkEverywhere(const QString &resource);
     // Unlink @p id in every stored spelling and hide it until KActivities
-    // drops it; the bare ids unlinked.
-    QStringList unlinkAllVariants(const QString &id);
+    // drops it.
+    void unlinkAllVariants(const QString &id);
     // Optimistically show/hide @p resource ahead of the async KActivities change
     // the ResultModel doesn't reliably reflect. Re-filters only on a real change.
     void setResourceHidden(const QString &resource, bool hidden);

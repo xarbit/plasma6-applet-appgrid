@@ -94,13 +94,6 @@ AppGridCore::AppGridCore()
     connect(&m_favorites, &QAbstractItemModel::rowsMoved, this, syncMembers);
     connect(&m_favorites, &QAbstractItemModel::modelReset, this, syncMembers);
     connect(&m_favorites, &QAbstractItemModel::layoutChanged, this, syncMembers);
-    // Unfavourited through the KActivities model itself: out of the
-    // arrangement too.
-    connect(&m_favorites, &AppGridFavoritesModel::favoriteRemoved, &m_favoritesStore, [this](const QStringList &storageIds) {
-        for (const QString &sid : storageIds) {
-            m_favoritesStore.forget(m_favoritesStore.keyOf(sid));
-        }
-    });
     m_favorites.initForClient(QString(AppGrid::FavoritesClientId));
 
     // One-time tidy of stale appgridrc keys older versions left behind (same

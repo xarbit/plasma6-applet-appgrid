@@ -44,7 +44,19 @@ private Q_SLOTS:
         servesTheVocabulary(apps.roleNames(), int(AppFields::roleNames().size()));
         RecentAppsModel recents;
         servesTheVocabulary(recents.roleNames(), 7);
-        FavoritesGroupedModel grouped;
+        struct : FavoritesBackend {
+            void link(const FavoriteKey &) override
+            {
+            }
+            void unlink(const FavoriteKey &) override
+            {
+            }
+            void pinToActivities(const FavoriteKey &, const QStringList &) override
+            {
+            }
+        } backend;
+        FavoritesStore store(&backend);
+        FavoritesGroupedModel grouped(&store);
         servesTheVocabulary(grouped.roleNames(), 7);
     }
 

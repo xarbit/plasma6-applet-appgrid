@@ -178,8 +178,7 @@ public:
         m_log.clear();
         // Parented to the factory: the store outlives its model.
         auto *store = new FavoritesStore(this, this);
-        auto *model = new FavoritesGroupedModel(this);
-        model->setStore(store);
+        auto *model = new FavoritesGroupedModel(store, this);
         FavoritesFolderLogic::Layout layout;
         for (const QVariant &entry : folders) {
             const QVariantMap map = entry.toMap();
@@ -190,8 +189,8 @@ public:
             layout.folders.append(folder);
         }
         layout.tokens = tokens;
-        model->setStoredLayout(layout);
-        model->setFavorites(favorites);
+        store->setStoredArrangement(layout);
+        store->setMembers(favorites);
         return model;
     }
 
@@ -227,15 +226,19 @@ public Q_SLOTS:
         engine->rootContext()->setContextProperty(QStringLiteral("layoutDirection"), new LayoutDirection(engine));
         // A real favourites grid model, for the panel's folder tests: a
         // folder of two apps, then two apps.
-        auto *grouped = new FavoritesGroupedModel(engine);
+        // The factory first: it is the backend of every test store, this
+        // one's too (its log is what the stores linked).
+        auto *factory = new GroupedModels(engine);
+        engine->rootContext()->setContextProperty(QStringLiteral("groupedModels"), factory);
+        auto *store = new FavoritesStore(factory, engine);
+        auto *grouped = new FavoritesGroupedModel(store, engine);
         FavoritesFolderLogic::Folder folder;
         folder.id = QStringLiteral("f1");
         folder.name = QStringLiteral("Folder");
         folder.members = {QStringLiteral("a.desktop"), QStringLiteral("b.desktop")};
-        grouped->setStoredLayout({{folder}, {QStringLiteral("folder:f1"), QStringLiteral("app:c.desktop"), QStringLiteral("app:d.desktop")}});
-        grouped->setFavorites({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
+        store->setStoredArrangement({{folder}, {QStringLiteral("folder:f1"), QStringLiteral("app:c.desktop"), QStringLiteral("app:d.desktop")}});
+        store->setMembers({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
         engine->rootContext()->setContextProperty(QStringLiteral("testFavoritesGrouped"), grouped);
-        engine->rootContext()->setContextProperty(QStringLiteral("groupedModels"), new GroupedModels(engine));
         // The real category rows over many apps in twelve categories of
         // different sizes, for the sections' scrolling: as the panel has it.
         auto *rowsSource = new StubAppModel(engine);

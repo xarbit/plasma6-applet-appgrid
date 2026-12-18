@@ -9,8 +9,6 @@
 #include "favoritesfolderlogic.h"
 #include "favoritesstore.h"
 
-#include <memory>
-
 #include <QVariantList>
 
 /**
@@ -27,9 +25,9 @@
  *    dragged in from elsewhere added where it was dropped. A drag that
  *    never ends changes nothing.
  *
- * setStore() names the store; without one the model keeps one of its own
- * that links nothing (a model on its own, in the tests). The input setters
- * below pass on to the store.
+ * It reads and changes the store it is given, and nothing else: what
+ * there is comes in through the store, never through a view (review
+ * 2026-12-18 - one view could rewrite the process's favourites).
  */
 class FavoritesGroupedModel : public AbstractGroupedModel
 {
@@ -52,30 +50,20 @@ class FavoritesGroupedModel : public AbstractGroupedModel
     Q_PROPERTY(bool dragging READ isDragging NOTIFY draggingChanged)
 
 public:
-    explicit FavoritesGroupedModel(QObject *parent = nullptr);
+    /** A view of @p store (not owned; it must outlive the model). */
+    explicit FavoritesGroupedModel(FavoritesStore *store, QObject *parent = nullptr);
 
     [[nodiscard]] bool isEditable() const override
     {
         return true;
     }
 
-    /** Show @p store (not owned; it must outlive the model). */
-    void setStore(FavoritesStore *next);
     [[nodiscard]] FavoritesStore *store() const
     {
         return m_store;
     }
-
-    // --- Inputs, passed on to the store ---
-    /** FavoritesStore::setMenuIdResolver. */
-    void setMenuIdResolver(FavoriteId::MenuIdResolver resolver);
     /** @p sid as its FavoriteKey (FavoritesStore::keyOf). */
     [[nodiscard]] QString canonicalId(const QString &sid) const;
-    /** FavoritesStore::setStoredArrangement. */
-    void setStoredLayout(const FavoritesFolderLogic::Layout &arrangement);
-    /** FavoritesStore::setMembers: until the first call they are not known,
-     *  and everything arranged shows; then an empty list means none. */
-    void setFavorites(const QStringList &favorites);
 
     /** The arrangement as stored (FavoritesStore::arrangement). */
     [[nodiscard]] const FavoritesFolderLogic::Layout &layout() const
@@ -113,11 +101,6 @@ public:
         return m_groupingEnabled;
     }
     void setGroupingEnabled(bool enabled);
-    /** The apps the user hid (FavoritesStore::setHidden). A hidden favourite
-     *  does not show and is in no folder, but keeps its place and its
-     *  favourite link: unhidden, it is back where it was (QA 2026-12-14,
-     *  QA11). */
-    void setHiddenApps(const QStringList &storageIds);
     [[nodiscard]] bool sortAlphabetically() const;
     void setSortAlphabetically(bool enabled);
 
@@ -226,25 +209,7 @@ private:
     // layout itself when it cannot move (a folded-out member).
     [[nodiscard]] Layout moved(const Layout &arrangement, int from, int to) const;
 
-    // The store of a model on its own: links nothing.
-    class NoBackend : public FavoritesBackend
-    {
-    public:
-        void link(const FavoriteKey &) override
-        {
-        }
-        void unlink(const FavoriteKey &) override
-        {
-        }
-        void pinToActivities(const FavoriteKey &, const QStringList &) override
-        {
-        }
-    };
-    NoBackend m_noBackend;
-    std::unique_ptr<FavoritesStore> m_ownStore;
     FavoritesStore *m_store = nullptr;
-    QMetaObject::Connection m_storeChanged;
-    QMetaObject::Connection m_storeEdited;
     // A keyboard move on its way to the store: animated when it lands.
     int m_movingFrom = -1;
     int m_movingTo = -1;

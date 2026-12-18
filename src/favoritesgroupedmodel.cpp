@@ -16,23 +16,12 @@
 
 using namespace FavoritesFolderLogic;
 
-FavoritesGroupedModel::FavoritesGroupedModel(QObject *parent)
+FavoritesGroupedModel::FavoritesGroupedModel(FavoritesStore *store, QObject *parent)
     : AbstractGroupedModel(parent)
-    , m_ownStore(std::make_unique<FavoritesStore>(&m_noBackend))
+    , m_store(store)
 {
-    setStore(m_ownStore.get());
-}
-
-void FavoritesGroupedModel::setStore(FavoritesStore *next)
-{
-    if (!next || next == m_store) {
-        return;
-    }
-    disconnect(m_storeChanged);
-    disconnect(m_storeEdited);
-    m_store = next;
-    m_storeChanged = connect(m_store, &FavoritesStore::changed, this, &FavoritesGroupedModel::storeChanged);
-    m_storeEdited = connect(m_store, &FavoritesStore::arrangementEdited, this, &FavoritesGroupedModel::layoutEdited);
+    connect(m_store, &FavoritesStore::changed, this, &FavoritesGroupedModel::storeChanged);
+    connect(m_store, &FavoritesStore::arrangementEdited, this, &FavoritesGroupedModel::layoutEdited);
     storeChanged();
 }
 
@@ -45,13 +34,6 @@ void FavoritesGroupedModel::storeChanged()
     Q_EMIT foldersChanged();
 }
 
-// --- Inputs, passed on to the store ---
-
-void FavoritesGroupedModel::setMenuIdResolver(FavoriteId::MenuIdResolver resolver)
-{
-    m_store->setMenuIdResolver(std::move(resolver));
-}
-
 QString FavoritesGroupedModel::canonicalId(const QString &sid) const
 {
     return keyOf(sid).toString();
@@ -60,16 +42,6 @@ QString FavoritesGroupedModel::canonicalId(const QString &sid) const
 FavoriteKey FavoritesGroupedModel::keyOf(const QString &sid) const
 {
     return m_store->keyOf(sid);
-}
-
-void FavoritesGroupedModel::setStoredLayout(const Layout &arrangement)
-{
-    m_store->setStoredArrangement(arrangement);
-}
-
-void FavoritesGroupedModel::setFavorites(const QStringList &favorites)
-{
-    m_store->setMembers(favorites);
 }
 
 QVariantList FavoritesGroupedModel::favoriteFolders() const
@@ -143,11 +115,6 @@ void FavoritesGroupedModel::setGroupingEnabled(bool enabled)
     }
     rebuildRows();
     Q_EMIT groupingEnabledChanged();
-}
-
-void FavoritesGroupedModel::setHiddenApps(const QStringList &storageIds)
-{
-    m_store->setHidden(storageIds);
 }
 
 // --- User edits ---
