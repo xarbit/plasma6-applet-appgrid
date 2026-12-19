@@ -144,6 +144,46 @@ TestCase {
         dragItem.parent = testCase
     }
 
+    // A tab dragged along the bar with the mouse, while tabs move: let go
+    // past the next one, it goes before the one after (or last); the strip
+    // does not scroll, the tab does not open. Not movable: no move.
+    SignalSpy { id: movedSpy; signalName: "categoryMoved" }
+    function test_aTabIsDraggedAlong() {
+        // Narrow: the tabs overflow, so the strip's Flickable would scroll.
+        var bar = createTemporaryObject(barComponent, testCase.parent, { tabsMovable: true, width: 400, appsModel: manyStub })
+        bar.refreshCategories()
+        categorySpy.target = bar
+        categorySpy.clear()
+        const strip = findChild(bar, "categoryFlick")
+        tryVerify(() => strip.contentWidth > strip.width, 1000, "overflowing")
+        movedSpy.target = bar
+        movedSpy.clear()
+        const first = tabOf(bar, "Cat0")
+        const last = tabOf(bar, "Cat2")
+        const flick = findChild(bar, "categoryFlick")
+        const startX = flick.contentX
+        // In the bar's coordinates: the tab moves under the pointer.
+        const from = first.mapToItem(bar, first.width / 2, first.height / 2)
+        const to = last.mapToItem(bar, last.width - 2, last.height / 2)
+        const dragAlong = () => {
+            mousePress(bar, from.x, from.y)
+            for (let i = 1; i <= 10; i++)
+                mouseMove(bar, from.x + (to.x - from.x) * i / 10, from.y)
+            mouseRelease(bar, to.x, from.y)
+        }
+        dragAlong()
+        compare(movedSpy.count, 1)
+        compare(movedSpy.signalArguments[0][0], "Cat0")
+        compare(movedSpy.signalArguments[0][1], "Cat3", "let go past Cat2's middle: before Cat3")
+        compare(flick.contentX, startX, "the strip did not scroll")
+        compare(categorySpy.count, 0, "nor the tab open")
+        // Not movable: a click-and-drag moves nothing.
+        bar.tabsMovable = false
+        flick.contentX = startX
+        dragAlong()
+        compare(movedSpy.count, 1)
+    }
+
     // A finger has no right button: a long press on a category tab opens
     // its menu, as it opens a tile's (review 2026-12-15, F29-SO).
     function test_aLongPressOpensATabsMenu() {

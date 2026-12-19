@@ -40,6 +40,8 @@ Item {
 
     // Right-click on a category tab.
     signal contextMenuRequested(string name)
+    // A tab dragged along the strip: @p name goes before @p before ("" last).
+    signal tabMoved(string name, string before)
 
     // Effective viewport width for rightward-scroll math — see
     // CategoryScroll.viewportAfterRightScroll for the why.
@@ -237,6 +239,8 @@ Item {
                         LayoutMirroring.childrenInherit: true
                         // Up to CategoryBar, which owns the menu.
                         onContextMenuRequested: name => strip.contextMenuRequested(name)
+                        onMoveRequested: (name, x) => strip.tabMoved(name,
+                            CategoryScroll.tabDropBefore(strip._itemRects(), strip.shownCategories, x, name, strip.rightToLeft))
                     }
                 }
             }

@@ -23,6 +23,8 @@ PlasmaComponents.ToolButton {
     // The CategoryBar this tab belongs to.
     required property var bar
     signal contextMenuRequested(string name)
+    // Dragged along the bar and let go, its middle at @p x of the row.
+    signal moveRequested(string name, real x)
 
     focusPolicy: Qt.NoFocus
     Layout.fillWidth: true
@@ -74,6 +76,28 @@ PlasmaComponents.ToolButton {
         acceptedDevices: PointerDevice.TouchScreen
         onLongPressed: root.contextMenuRequested(root.modelData)
     }
+
+    // Dragged along the bar with the mouse, while the menu is arranged here
+    // (bar.tabsMovable): the tab follows the pointer and goes where it is
+    // let go. A finger flicks the bar instead - its menu has Move Left /
+    // Move Right. The strip does not scroll meanwhile (tested).
+    DragHandler {
+        id: moveHandler
+        enabled: !!root.bar.tabsMovable
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+        target: null
+        yAxis.enabled: false
+        property real lastX: 0
+        onActiveTranslationChanged: if (active) lastX = activeTranslation.x
+        onActiveChanged: {
+            if (!active)
+                root.moveRequested(root.modelData, root.x + root.width / 2 + lastX)
+            lastX = 0
+        }
+    }
+    transform: Translate { x: moveHandler.active ? moveHandler.activeTranslation.x : 0 }
+    z: moveHandler.active ? 1 : 0
+    opacity: moveHandler.active ? 0.7 : 1
 
     // An app or a category tile dropped here goes into the category
     // (docs/menu-editing.md): the tab shows it will take it, and does not

@@ -142,7 +142,7 @@ TestCase {
         function restoreGroup(path) { calls.push("restore " + path) }
         function deleteGroup(path) { calls.push("delete " + path) }
         function moveGroup(path, into) { calls.push("move " + path + " " + into) }
-        function placeGroup(path, before) { calls.push("place " + path + " " + before) }
+        function placeGroup(path, before) { calls.push("place " + path + " " + before); return true }
         function acceptsApps(path) { return path !== "Lost/" }
         function moveApps(sids, from, to) { calls.push("apps " + sids.join(",") + " " + from + " " + to); return true }
         function createGroup(parent, name, sids, icon) { calls.push("create " + parent + " " + name + " " + sids.length + " " + icon) }
@@ -248,6 +248,27 @@ TestCase {
         menus.menuGroupsShown = true
         treeStub.editable = false
         verify(!menus.canDropOnCategory("Office", ["chess"], ""), "not arranged here")
+        treeStub.editable = true
+    }
+
+    // A tab dragged along the bar: placed before the one it was let go at,
+    // or last; not before a tab with no group of the menu; only while the
+    // menu is arranged here.
+    function test_aTabIsMoved() {
+        treeStub.calls = []
+        var menus = createTemporaryObject(menusComponent, testCase,
+                                          { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub,
+                                            appsModel: { categoryMenuPath: key => key === "Other" ? "" : key, categoryName: key => key } })
+        verify(menus.tabsMovable)
+        verify(menus.moveTab("Games", "Office"))
+        verify(menus.moveTab("Games", ""))
+        verify(!menus.moveTab("Games", "Other"), "no place")
+        verify(!menus.moveTab("Other", "Games"), "no group to move")
+        verify(!menus.moveTab("Games", "Games"))
+        compare(treeStub.calls, ["place Games/ Office/", "place Games/ "])
+        treeStub.editable = false
+        verify(!menus.tabsMovable)
+        verify(!menus.moveTab("Games", "Office"))
         treeStub.editable = true
     }
 

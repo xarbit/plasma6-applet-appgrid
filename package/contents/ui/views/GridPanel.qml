@@ -797,6 +797,8 @@ Item {
             onCategoryMenuRequested: name => menus.showForCategory(name, categoryBar.categoryList)
             canDropOnCategory: (key, sids, folderId) => menus.canDropOnCategory(key, sids, folderId)
             dropOnCategory: (key, sids, folderId) => menus.dropOnCategory(key, sids, folderId)
+            tabsMovable: menus.tabsMovable
+            onCategoryMoved: (name, before) => menus.moveTab(name, before)
             favoritesFirst: config.startWithFavorites
             fontScale: panel.densityScale
             displayMode: config.categoryBarDisplay

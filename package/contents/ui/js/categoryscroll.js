@@ -136,3 +136,23 @@ function ensureVisibleTarget(itemX, itemWidth, contentX, flickWidth, viewportAft
 function iconRowMinWidth(count, tabWidth, spacing) {
     return count > 0 ? count * tabWidth + (count - 1) * spacing : 0
 }
+
+// A tab dragged along the bar (docs/menu-editing.md) and let go with its
+// middle at `x`: the tab it goes before, in the bar's order (keys), or ""
+// for last. `rects` / `keys` in the order shown; `self` the dragged tab's
+// key, not counted. Right to left the order shown is the bar's reversed:
+// "before" is the tab to the left of `x`.
+function tabDropBefore(rects, keys, x, self, rightToLeft) {
+    let left = ""
+    let right = ""
+    for (let i = 0; i < keys.length; i++) {
+        if (keys[i] === self || !rects[i])
+            continue
+        if (rects[i].x + rects[i].width / 2 > x) {
+            right = keys[i]
+            break
+        }
+        left = keys[i]
+    }
+    return rightToLeft ? left : right
+}

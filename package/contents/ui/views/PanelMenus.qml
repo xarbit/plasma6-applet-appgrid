@@ -132,6 +132,18 @@ Item {
         return path === "" || path.endsWith("/") ? path : path + "/"
     }
 
+    // Tabs move along the bar while the menu is arranged here.
+    readonly property bool tabsMovable: !!_menuModel && _menuModel.editable
+    // The tab of @p key dragged before the one of @p before ("" last).
+    function moveTab(key, before) {
+        const path = _categoryPath(key)
+        const beside = before ? _categoryPath(before) : ""
+        // A tab with no group of the menu (the root's apps) is no place.
+        if (!tabsMovable || path === "" || key === before || (before && beside === ""))
+            return false
+        return _menuModel.placeGroup(path, beside)
+    }
+
     // An app or a category dropped on a tab: what its menu's Move to
     // Category / Move to would do. Only while the grid shows the menu's
     // groups (from where it is shown, the open group) and the menu is

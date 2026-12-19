@@ -30,6 +30,8 @@ RowLayout {
     // it. Null: the tabs take no drop.
     property var canDropOnCategory: null
     property var dropOnCategory: null
+    // Whether a tab can be dragged along the bar (categoryMoved).
+    property bool tabsMovable: false
     property bool favoritesActive: false
     property bool favoritesFirst: false
 
@@ -100,6 +102,8 @@ RowLayout {
     signal categorySelected(string key)
     // A category tab's menu (its menu folder, for the menu editor).
     signal categoryMenuRequested(string name)
+    // A tab dragged along the bar: @p name goes before @p before ("" last).
+    signal categoryMoved(string name, string before)
 
     // The selected tab, bound by the host from its view state: the bar only shows
     // and navigates it, and asks for a change through favoritesToggled /
@@ -359,6 +363,7 @@ RowLayout {
         bar: categoryBar
         Layout.fillWidth: true
         onContextMenuRequested: name => categoryBar.categoryMenuRequested(name)
+        onTabMoved: (name, before) => categoryBar.categoryMoved(name, before)
     }
 
     // -- Favorites (right) --

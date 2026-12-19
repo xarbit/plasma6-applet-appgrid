@@ -92,6 +92,9 @@ TestCase {
         function goBack() {}
         function indexOfFolder(path) { return -1 }
         function folderAppIds(path) { return [] }
+        property bool editable: false
+        property var placed: []
+        function placeGroup(path, before) { placed.push(path + ">" + before); return true }
     }
 
     QtObject {
@@ -425,6 +428,14 @@ TestCase {
         // And its drops go to the menus' rules.
         verify(bar.canDropOnCategory && bar.dropOnCategory)
         compare(bar.canDropOnCategory("Games", ["x"], ""), menus.canDropOnCategory("Games", ["x"], ""))
+        // A tab dragged along: to the menus, while the menu is arranged.
+        verify(!bar.tabsMovable)
+        menuTreeStub.editable = true
+        verify(bar.tabsMovable)
+        menuTreeStub.placed = []
+        bar.categoryMoved("Games", "Office")
+        compare(menuTreeStub.placed, ["Games/>Office/"])
+        menuTreeStub.editable = false
         p.destroy()
         appsModelStub.categoryList = []
         appsModelStub.menuPaths = {}
