@@ -84,7 +84,7 @@ TestCase {
         verify(label.visible)
         verify(label.text.indexOf("Layout") >= 0, label.text)
         configStub.categoryView = 2
-        verify(label.text.indexOf("Show as") >= 0, label.text)
+        verify(label.text.indexOf("Arrange apps") >= 0, label.text)
         configStub.sortMode = 0
         configStub.categoryView = 0
     }

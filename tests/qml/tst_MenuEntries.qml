@@ -60,7 +60,7 @@ TestCase {
             activities: [{ id: "a1", name: "Work" }, { id: "a2", name: "Home" }]
         }), t)
         compare(shape(rows), "jumpAction favorite removeFromFolder selection --- pin addToDesktop edit discover"
-                + " [Add to Group: addToFolder --- newFolder]"
+                + " [Add to Favorites Group: addToFolder --- newFolder]"
                 + " [Show in Favorites: allActivities --- activity activity] --- hide")
         compare(rows[0].arg, "new", "a jump action says which")
         compare(rows[0].text, "New Window")
@@ -116,7 +116,7 @@ TestCase {
         const base = { count: 3, favoriteCount: 1, favoritesLocked: false, canPin: true, canAddToDesktop: false,
                        canAddToFolder: true, folders: [] }
         const rows = MenuEntries.selectionMenu(base, t)
-        compare(shape(rows), "addFavorites removeFavorites pin launch [Add to Group: newFolder]"
+        compare(shape(rows), "addFavorites removeFavorites pin launch [Add to Favorites Group: newFolder]"
                 + " --- copyPaths hide --- selection")
         compare(rows[0].text, "Add 2 to Favorites")
         compare(rows[1].text, "Remove 1 from Favorites")

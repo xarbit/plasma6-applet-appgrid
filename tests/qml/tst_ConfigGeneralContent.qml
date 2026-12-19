@@ -190,6 +190,16 @@ TestCase {
         configStub.categoryView = 0
         verify(sort.enabled)
         compare(sort.count, 2, "A-Z and Most Used")
+        // Each arrangement says what it looks like, under the box.
+        const description = findChild(page, "categoryViewDescription")
+        const said = []
+        for (let view = 0; view < 3; ++view) {
+            configStub.categoryView = view
+            verify(description.text.length > 0)
+            said.push(description.text)
+        }
+        compare(new Set(said).size, 3, "one description each")
+        configStub.categoryView = 0
     }
 
     // "Show recently used" is offered where the row can show: the category

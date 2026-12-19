@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-19 17:03+0100\n"
+"POT-Creation-Date: 2026-12-19 17:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -164,14 +164,14 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:118
 msgid ""
-"Not with a group per category. Change Show as under Layout, or open on the "
-"Favorites tab under General."
+"Not with groups by category. Change Arrange apps under Layout, or open on "
+"the Favorites tab under General."
 msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:119
 msgid ""
-"Not with Most Used in one grid. Change the sort under Layout, or open on the "
-"Favorites tab under General."
+"Not with Most Used in one grid. Change the sort order under Layout, or open "
+"on the Favorites tab under General."
 msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:125
@@ -464,71 +464,83 @@ msgid "Categories"
 msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:93
-msgid "Show as:"
+msgid "Arrange apps:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:94
 msgctxt "@item:inlistbox how the apps show"
-msgid "One grid"
+msgid "All apps in one grid"
 msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:95
 msgctxt "@item:inlistbox how the apps show"
-msgid "A section per category"
+msgid "Sections by category"
 msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:96
 msgctxt "@item:inlistbox how the apps show"
-msgid "A group per category"
+msgid "Groups by category"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:103
+#: package/contents/ui/config/ConfigLayoutContent.qml:108
+msgid "The category tabs filter the grid."
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:109
+msgid "Every category under its own heading, one below the other."
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:110
+msgid "One tile per category; open it to see its apps."
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:115
 msgid "Sort order:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:106
+#: package/contents/ui/config/ConfigLayoutContent.qml:118
 msgid "Alphabetical"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:106
+#: package/contents/ui/config/ConfigLayoutContent.qml:118
 msgid "Most Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:113
+#: package/contents/ui/config/ConfigLayoutContent.qml:125
 msgid ""
-"Only with One grid: the sections and groups keep the order of the menu "
-"editor. Change Show as above."
+"Only with all apps in one grid: the sections and groups keep the order of "
+"the menu editor. Change Arrange apps above."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:118
+#: package/contents/ui/config/ConfigLayoutContent.qml:130
 msgid "Show the category bar"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:125
+#: package/contents/ui/config/ConfigLayoutContent.qml:137
 msgid "Tab style:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:133
+#: package/contents/ui/config/ConfigLayoutContent.qml:145
 msgid "Default"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:134
+#: package/contents/ui/config/ConfigLayoutContent.qml:146
 msgid "Icon and text"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:135
+#: package/contents/ui/config/ConfigLayoutContent.qml:147
 msgid "Icon only"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:151
+#: package/contents/ui/config/ConfigLayoutContent.qml:163
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:159
+#: package/contents/ui/config/ConfigLayoutContent.qml:171
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:167
+#: package/contents/ui/config/ConfigLayoutContent.qml:179
 msgid ""
 "The tab style and these two need the category bar: turn on Show the category "
 "bar above."
@@ -828,7 +840,7 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:59
 msgctxt "@title:menu"
-msgid "Add to Group"
+msgid "Add to Favorites Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:67

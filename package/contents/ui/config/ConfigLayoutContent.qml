@@ -90,12 +90,24 @@ Kirigami.FormLayout {
     QQC2.ComboBox {
         id: categoryView
         objectName: "categoryView"
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Show as:")
-        model: [i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "One grid"),
-                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "A section per category"),
-                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "A group per category")]
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Arrange apps:")
+        model: [i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "All apps in one grid"),
+                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "Sections by category"),
+                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "Groups by category")]
         currentIndex: { void root.revision; return root.configuration.categoryView }
         onActivated: root.configuration.categoryView = currentIndex
+    }
+    // What the chosen arrangement looks like: the names alone did not say.
+    QQC2.Label {
+        objectName: "categoryViewDescription"
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+        text: [i18nd("dev.xarbit.appgrid", "The category tabs filter the grid."),
+               i18nd("dev.xarbit.appgrid", "Every category under its own heading, one below the other."),
+               i18nd("dev.xarbit.appgrid", "One tile per category; open it to see its apps.")][Math.max(0, categoryView.currentIndex)] ?? ""
     }
     QQC2.ComboBox {
         id: sortMode
@@ -110,7 +122,7 @@ Kirigami.FormLayout {
     DisabledHint {
         objectName: "sortModeHint"
         visible: !sortMode.enabled
-        text: i18nd("dev.xarbit.appgrid", "Only with One grid: the sections and groups keep the order of the menu editor. Change Show as above.")
+        text: i18nd("dev.xarbit.appgrid", "Only with all apps in one grid: the sections and groups keep the order of the menu editor. Change Arrange apps above.")
     }
     QQC2.CheckBox {
         id: showCategoryBar

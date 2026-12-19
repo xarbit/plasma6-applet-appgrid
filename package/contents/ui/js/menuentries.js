@@ -56,7 +56,7 @@ function folderTarget(s, t) {
     if (rows.length > 0)
         rows.push(separator())
     rows.push(action("newFolder", t.i18ndc(domain, "@action:inmenu", "New Group…"), "folder-new"))
-    return { text: t.i18ndc(domain, "@title:menu", "Add to Group"), icon: "folder", subActions: rows }
+    return { text: t.i18ndc(domain, "@title:menu", "Add to Favorites Group"), icon: "folder", subActions: rows }
 }
 
 // "Show in Favorites": the activities the favourite shows in. All of them is
