@@ -8,6 +8,9 @@
 #include "appactionid.h"
 #include "appurl.h"
 
+#include <algorithm>
+#include <cmath>
+
 namespace
 {
 // Only app resources score (a file/document favourite has no storage id here);
@@ -18,6 +21,25 @@ QString storageIdFromResource(const QString &resource)
 {
     return resource.startsWith(AppUrl::Scheme) ? AppActionId::parse(resource).storageId : QString();
 }
+}
+
+QStringList FrecencyScoring::byScoreNow(QList<Use> uses)
+{
+    // score * e^(-(now - lastUpdate) / T) ranks as log(score) + lastUpdate / T:
+    // "now" drops out. T as kactivitymanagerd decays: 32 days.
+    constexpr double kDecaySeconds = 32.0 * 24 * 60 * 60;
+    const auto scoreNow = [](const Use &use) {
+        return std::log(use.score) + static_cast<double>(use.lastUpdate) / kDecaySeconds;
+    };
+    std::stable_sort(uses.begin(), uses.end(), [&scoreNow](const Use &left, const Use &right) {
+        return scoreNow(left) > scoreNow(right);
+    });
+    QStringList out;
+    out.reserve(uses.size());
+    for (const Use &use : std::as_const(uses)) {
+        out.append(use.resource);
+    }
+    return out;
 }
 
 QString FrecencyScoring::otherKdeSpelling(const QString &storageId)

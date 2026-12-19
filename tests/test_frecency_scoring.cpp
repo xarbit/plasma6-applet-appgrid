@@ -48,6 +48,27 @@ private Q_SLOTS:
         QVERIFY(FrecencyScoring::usedFromResources({}).isEmpty());
     }
 
+    // kactivitymanagerd stores a score as of the resource's last use; an
+    // app left for months kept its old score and outranked the one just
+    // launched (#242 hand test). Compared as of one time: by use, decayed.
+    void byScoreNowDecaysTheStaleScores()
+    {
+        constexpr qint64 day = 24 * 60 * 60;
+        const qint64 now = 1800000000;
+        const auto order = FrecencyScoring::byScoreNow({
+            {QStringLiteral("applications:stale.desktop"), 30.0, now - 71 * day}, // ~3.3 now
+            {QStringLiteral("applications:week.desktop"), 20.0, now - 10 * day}, // ~14.6 now
+            {QStringLiteral("applications:fresh.desktop"), 5.0, now},
+            {QStringLiteral("applications:never.desktop"), 0.0, now},
+        });
+        QCOMPARE(order,
+                 (QStringList{QStringLiteral("applications:week.desktop"),
+                              QStringLiteral("applications:fresh.desktop"),
+                              QStringLiteral("applications:stale.desktop"),
+                              QStringLiteral("applications:never.desktop")}));
+        QVERIFY(FrecencyScoring::byScoreNow({}).isEmpty());
+    }
+
     // The recents row's list (#242): in KActivities' order, each app once -
     // an action launch as its app, either KDE spelling as the one first
     // seen - and nothing that is no app.

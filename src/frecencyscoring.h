@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QHash>
+#include <QList>
 #include <QSet>
 #include <QString>
 #include <QStringList>
@@ -18,6 +19,26 @@
  */
 namespace FrecencyScoring
 {
+/** One row of a scored KActivities query: its resource, its stored score and
+ *  when that score was last brought up to date (seconds since the epoch). */
+struct Use {
+    QString resource;
+    double score = 0;
+    qint64 lastUpdate = 0;
+    bool operator==(const Use &) const = default;
+};
+
+/**
+ * The resources of @p uses, best first by their score as of one common time.
+ * kactivitymanagerd decays a score (e^(-days/32)) only when that resource is
+ * used again, and KAStats sorts by the stored value (its own TODO): an app not
+ * used for weeks keeps the score it had then, and the app just launched -
+ * decayed to now, plus one - falls below it. Compared here as if all were
+ * decayed to now; the order needs no clock, decay being the same factor for
+ * all. A resource KAStats sums over agents counts as of its latest update.
+ */
+[[nodiscard]] QStringList byScoreNow(QList<Use> uses);
+
 /**
  * Rank-score an ordered (best-first) list of "applications:<id>" resource URIs.
  * The top row scores `count`, the last scores 1 — stable ordering even as the

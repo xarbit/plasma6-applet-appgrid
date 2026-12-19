@@ -76,7 +76,7 @@ AppUsageProvider::AppUsageProvider(QObject *parent)
         setUsed(FrecencyScoring::usedFromResources(m_usedQuery.resources()));
     });
     connect(&m_scoredQuery, &KAStatsResources::changed, this, [this]() {
-        setScores(FrecencyScoring::scoresFromResources(m_scoredQuery.resources()));
+        setScores(FrecencyScoring::scoresFromResources(FrecencyScoring::byScoreNow(m_scoredQuery.uses())));
     });
     connect(&m_recentQuery, &KAStatsResources::changed, this, [this]() {
         setRecent(FrecencyScoring::recentFromResources(m_recentQuery.resources()));

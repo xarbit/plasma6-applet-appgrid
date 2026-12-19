@@ -9,6 +9,8 @@
 #include <QObject>
 #include <QStringList>
 
+#include "frecencyscoring.h"
+
 class QTimer;
 
 namespace KActivities
@@ -60,6 +62,11 @@ public:
     {
         return m_resources;
     }
+    /** The same rows with their stored scores and update times. */
+    [[nodiscard]] const QList<FrecencyScoring::Use> &uses() const
+    {
+        return m_uses;
+    }
 
 Q_SIGNALS:
     void changed();
@@ -70,4 +77,5 @@ private:
     KActivities::Stats::ResultModel *m_model = nullptr;
     QTimer *m_rereadTimer = nullptr;
     QStringList m_resources;
+    QList<FrecencyScoring::Use> m_uses;
 };
