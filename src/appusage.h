@@ -55,6 +55,10 @@ public:
         return m_recentSet.contains(storageId);
     }
 
+    /** Read the scores again, before the launcher shows: sorted from the
+     *  first frame, not while it is seen. */
+    Q_INVOKABLE virtual void refresh();
+
     /** Forget @p storageId's use, as Kickoff's "Forget Application": out of
      *  the recents and the scores. */
     Q_INVOKABLE virtual void forget(const QString &storageId);
@@ -79,10 +83,18 @@ private:
 };
 
 /**
- * AppUsage from KActivities: three live queries over the "applications:"
- * resources of every agent. Which apps were ever used spans all activities;
- * the scores and the recents follow the activity setting (#242) - all of
- * them, or the current one (KActivities follows a switch itself).
+ * AppUsage from KActivities over the "applications:" resources of every
+ * agent. Which apps were ever used spans all activities; the scores and the
+ * recents follow the activity setting (#242) - all of them, or the current
+ * one (KActivities follows a switch itself).
+ *
+ * The used apps and the recents are live queries. The scores are read from
+ * the database, not kept live: KAStats' ResultModel updates a used app's row
+ * with the score of the one agent that reported it, not the sum over agents
+ * its query reads - Dolphin, much used from the task manager, fell to the
+ * bottom on its first launch from AppGrid (#242 hand test). Read when the
+ * launcher opens, when the activity setting changes, and when the recents
+ * change (a launch, a Forget).
  */
 class AppUsageProvider : public AppUsage
 {
@@ -95,14 +107,16 @@ public:
     /** Scores and recents of the current activity only, not of all. */
     void setActivityScoped(bool scoped);
 
+    void refresh() override;
     void forget(const QString &storageId) override;
     void forgetAll() override;
 
 private:
     void restartScoped();
+    void readScores(); // refresh(), safe in the constructor
 
     bool m_scoped = false;
     KAStatsResources m_usedQuery;
-    KAStatsResources m_scoredQuery;
     KAStatsResources m_recentQuery;
+    QStringList m_scoredResources; // best first, as last read
 };

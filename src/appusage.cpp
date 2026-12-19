@@ -10,6 +10,7 @@
 #include "frecencyscoring.h"
 
 #include <PlasmaActivities/Stats/Query>
+#include <PlasmaActivities/Stats/ResultSet>
 #include <PlasmaActivities/Stats/Terms>
 
 #include <utility>
@@ -35,7 +36,11 @@ KAStats::Query appsQuery(KASTerms::Order order, const KASTerms::Activity &activi
 }
 }
 
-// Nothing to forget in a plain AppUsage: AppUsageProvider's job.
+// Nothing to read or forget in a plain AppUsage: AppUsageProvider's job.
+void AppUsage::refresh()
+{
+}
+
 void AppUsage::forget(const QString &)
 {
 }
@@ -75,11 +80,9 @@ AppUsageProvider::AppUsageProvider(QObject *parent)
     connect(&m_usedQuery, &KAStatsResources::changed, this, [this]() {
         setUsed(FrecencyScoring::usedFromResources(m_usedQuery.resources()));
     });
-    connect(&m_scoredQuery, &KAStatsResources::changed, this, [this]() {
-        setScores(FrecencyScoring::scoresFromResources(FrecencyScoring::byScoreNow(m_scoredQuery.uses())));
-    });
     connect(&m_recentQuery, &KAStatsResources::changed, this, [this]() {
         setRecent(FrecencyScoring::recentFromResources(m_recentQuery.resources()));
+        readScores();
     });
     m_usedQuery.start(appsQuery(KASTerms::HighScoredFirst, KASTerms::Activity::any(), kUsedLimit));
     restartScoped();
@@ -99,8 +102,26 @@ void AppUsageProvider::setActivityScoped(bool scoped)
 void AppUsageProvider::restartScoped()
 {
     const KASTerms::Activity activity = m_scoped ? KASTerms::Activity::current() : KASTerms::Activity::any();
-    m_scoredQuery.start(appsQuery(KASTerms::HighScoredFirst, activity, kScoredLimit));
     m_recentQuery.start(appsQuery(KASTerms::RecentlyUsedFirst, activity, kRecentLimit));
+    readScores();
+}
+
+void AppUsageProvider::refresh()
+{
+    readScores();
+}
+
+void AppUsageProvider::readScores()
+{
+    // One SQL query on kactivitymanagerd's database: the score summed over
+    // every agent, as stored.
+    const KASTerms::Activity activity = m_scoped ? KASTerms::Activity::current() : KASTerms::Activity::any();
+    QList<FrecencyScoring::Use> uses;
+    for (const KAStats::ResultSet::Result &result : KAStats::ResultSet(appsQuery(KASTerms::HighScoredFirst, activity, kScoredLimit))) {
+        uses.append({result.resource(), result.score(), static_cast<qint64>(result.lastUpdate())});
+    }
+    m_scoredResources = FrecencyScoring::byScoreNow(std::move(uses));
+    setScores(FrecencyScoring::scoresFromResources(m_scoredResources));
 }
 
 void AppUsageProvider::forget(const QString &storageId)
@@ -109,7 +130,7 @@ void AppUsageProvider::forget(const QString &storageId)
     // actions - in the scope the lists show.
     const QString other = FrecencyScoring::otherKdeSpelling(storageId);
     QStringList resources;
-    for (const QString &resource : m_scoredQuery.resources() + m_recentQuery.resources()) {
+    for (const QString &resource : m_scoredResources + m_recentQuery.resources()) {
         const QString sid = AppActionId::parse(resource).storageId;
         if ((sid == storageId || sid == other) && !resources.contains(resource)) {
             resources.append(resource);

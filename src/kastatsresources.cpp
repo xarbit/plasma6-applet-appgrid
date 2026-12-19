@@ -51,7 +51,6 @@ void KAStatsResources::stop()
     }
     if (!m_resources.isEmpty()) {
         m_resources.clear();
-        m_uses.clear();
         Q_EMIT changed();
     }
 }
@@ -85,23 +84,14 @@ void KAStatsResources::reread()
     // Every row, not the first batch (a fetch inserts rows: the next reread
     // finds nothing more to fetch).
     fetchAll(m_model);
-    QList<FrecencyScoring::Use> next;
+    QStringList next;
     const int rows = m_model->rowCount();
     next.reserve(rows);
     for (int r = 0; r < rows; ++r) {
-        const QModelIndex row = m_model->index(r, 0);
-        next.append({row.data(KAStats::ResultModel::ResourceRole).toString(),
-                     row.data(KAStats::ResultModel::ScoreRole).toDouble(),
-                     row.data(KAStats::ResultModel::LastUpdateRole).toLongLong()});
+        next.append(m_model->index(r, 0).data(KAStats::ResultModel::ResourceRole).toString());
     }
-    // A score changes without the order (the top app used again).
-    if (next != m_uses) {
-        m_uses = std::move(next);
-        m_resources.clear();
-        m_resources.reserve(rows);
-        for (const FrecencyScoring::Use &use : std::as_const(m_uses)) {
-            m_resources.append(use.resource);
-        }
+    if (next != m_resources) {
+        m_resources = std::move(next);
         Q_EMIT changed();
     }
 }

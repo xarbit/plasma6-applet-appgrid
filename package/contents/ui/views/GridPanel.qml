@@ -590,6 +590,9 @@ Item {
         // restored returns: asked of KIO in the background (#243).
         if (plasmoidBridge && plasmoidBridge.favoritesModel)
             plasmoidBridge.favoritesModel.recheckFiles()
+        // Most Used sorted from the first frame, not while seen (#242).
+        if (plasmoidBridge && plasmoidBridge.appUsage)
+            plasmoidBridge.appUsage.refresh()
 
         focusSearchField()
     }
