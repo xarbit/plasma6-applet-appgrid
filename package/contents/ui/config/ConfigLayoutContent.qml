@@ -98,13 +98,8 @@ Kirigami.FormLayout {
         onActivated: root.configuration.categoryView = currentIndex
     }
     // What the chosen arrangement looks like: the names alone did not say.
-    QQC2.Label {
+    SettingNote {
         objectName: "categoryViewDescription"
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-        wrapMode: Text.WordWrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
         text: [i18nd("dev.xarbit.appgrid", "The category tabs filter the grid."),
                i18nd("dev.xarbit.appgrid", "Every category under its own heading, one below the other."),
                i18nd("dev.xarbit.appgrid", "One tile per category; open it to see its apps.")][Math.max(0, categoryView.currentIndex)] ?? ""
@@ -119,13 +114,8 @@ Kirigami.FormLayout {
         onToggled: root.configuration.arrangeSystemCategories = checked
     }
     // Always shown: what it changes reaches beyond AppGrid.
-    QQC2.Label {
+    SettingNote {
         objectName: "arrangeSystemCategoriesDescription"
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-        wrapMode: Text.WordWrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
         text: i18nd("dev.xarbit.appgrid", "Changes your KDE application menu: Kickoff, Kicker and the Menu Editor show the same categories.")
     }
     QQC2.ComboBox {
@@ -138,7 +128,7 @@ Kirigami.FormLayout {
         currentIndex: { void root.revision; return root.configuration.sortMode }
         onActivated: root.configuration.sortMode = currentIndex
     }
-    DisabledHint {
+    SettingNote {
         objectName: "sortModeHint"
         visible: !sortMode.enabled
         text: i18nd("dev.xarbit.appgrid", "Only with all apps in one grid: the sections and groups keep the order of the menu editor. Change Arrange apps above.")
@@ -192,7 +182,7 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.openCategoryOnHover }
         onToggled: root.configuration.openCategoryOnHover = checked
     }
-    DisabledHint {
+    SettingNote {
         objectName: "categoryBarHint"
         visible: !showCategoryBar.checked
         text: i18nd("dev.xarbit.appgrid", "The tab style and these two need the category bar: turn on Show the category bar above.")

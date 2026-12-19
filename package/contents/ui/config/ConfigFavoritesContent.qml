@@ -59,12 +59,7 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.enableActivities }
         onToggled: root.configuration.enableActivities = checked
     }
-    QQC2.Label {
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-        wrapMode: Text.WordWrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
+    SettingNote {
         text: i18nd("dev.xarbit.appgrid",
             "Off keeps favorites and groups global. Turning it off later does not delete per-activity data, it just hides it until enabled again.")
     }
@@ -74,12 +69,7 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.loadWebIcons }
         onToggled: root.configuration.loadWebIcons = checked
     }
-    QQC2.Label {
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-        wrapMode: Text.WordWrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
+    SettingNote {
         text: i18nd("dev.xarbit.appgrid",
             "Asks each website for its icon and shows it on this computer. Off, web links show the browser icon and no website is contacted.")
     }
@@ -111,7 +101,7 @@ Kirigami.FormLayout {
         onToggled: root.configuration.showRecentApps = checked
     }
     // Why it is greyed out, and where to change that: on other pages.
-    DisabledHint {
+    SettingNote {
         objectName: "recentsUnavailable"
         visible: !showRecentApps.enabled
         text: root.configuration.categoryView === Const.CategoryView.Folders
@@ -141,7 +131,7 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.hideFavoritesFromRecents }
         onToggled: root.configuration.hideFavoritesFromRecents = checked
     }
-    DisabledHint {
+    SettingNote {
         objectName: "recentsOffHint"
         visible: showRecentApps.enabled && !showRecentApps.checked
         text: i18nd("dev.xarbit.appgrid", "These need the row: turn on Show recently used applications above.")
