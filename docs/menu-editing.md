@@ -1,0 +1,257 @@
+<!--
+SPDX-FileCopyrightText: 2026 AppGrid Contributors
+SPDX-License-Identifier: GPL-2.0-or-later
+-->
+
+# Arranging the system categories (design)
+
+> **Applies to AppGrid 2.0 and later** (Plasma 6.8+). A design, not yet
+> built: it says what will be, and is updated as it is built.
+
+With **Arrange system categories with AppGrid** on, the category groups
+are edited in AppGrid as the favourites groups are: apps moved between
+groups and reordered, groups created, renamed, given an icon and deleted,
+the category tabs renamed and given an icon. The edits go into the KDE
+application menu itself - the file the Menu Editor (kmenuedit) writes - so
+Kickoff, Kicker, the Menu Editor and every AppGrid show the same menu.
+
+Removing an app from the menu (for all launchers) comes in a second step;
+see [Later](#later).
+
+## The setting
+
+Settings → Layout → Categories, under *Arrange apps*:
+
+- **Arrange system categories with AppGrid** (`arrangeSystemCategories`,
+  Bool, default off).
+- Only with *Groups by category*; with the other arrangements it is
+  disabled, with the hint "Only with groups by category. Change Arrange
+  apps above." (`DisabledHint`, as the other settings).
+- Under it, always shown: "Changes your KDE application menu: Kickoff,
+  Kicker and the Menu Editor show the same categories."
+- **Restore an earlier menu…**: a list of the saved states, by date
+  (see [Saved states](#saved-states)).
+
+The setting is per launcher (it allows editing from that launcher); what
+is edited is shared by all.
+
+## One source of truth
+
+- **Reading stays KDE's.** What AppGrid shows is what KDE reads from the
+  menu files (`KServiceGroup`, KSycoca), as today: `MenuScanner` /
+  `MenuTreeSource` walk it, `<Layout>` already applied. AppGrid keeps no
+  copy of the menu and no cache of its own edits: after a write, the
+  rebuilt KSycoca is the new state, and the views follow it as they follow
+  an edit made in kmenuedit.
+- **Writing goes into the user's menu file**,
+  `$XDG_CONFIG_HOME/menus/applications-kmenuedit.menu`: the file
+  `plasma-applications.menu` merges in (`<MergeFile>`), the one kmenuedit
+  writes. One file, so AppGrid's and the Menu Editor's edits are one menu
+  and either can change what the other did.
+- **Names and icons** go where kmenuedit puts them: a copy of the group's
+  `.directory` file under the same name in
+  `$XDG_DATA_HOME/desktop-directories/`, which takes the place of the
+  package's (XDG data directories: the user's first). A new group gets a
+  `.directory` file of its own there. The packages' files in `/usr/share`
+  are never changed.
+- **App files are not touched** in this step: moving an app changes the
+  menu file only, not its `.desktop` file.
+
+## The schema: what AppGrid writes
+
+The menu file is a [freedesktop menu](https://specifications.freedesktop.org/menu-spec/latest/)
+document. Its root `<Menu>` is merged into the system menu's root, and a
+`<Menu>` with the same `<Name>` as a system menu (`Utilities`, `Games`)
+extends that menu. AppGrid reads the whole file, changes only the elements
+below, and writes the rest back as it found it - what kmenuedit wrote
+(`<Deleted/>`, its `<Layout>`s, its own `<Directory>`s) included.
+
+| Edit | In the menu file | Other files |
+|---|---|---|
+| Move app *a* from group *X* to *Y* | In *X*: `<Exclude><Filename>a</Filename></Exclude>`; in *Y*: `<Include><Filename>a</Filename></Include>`; each removes the opposite element for *a* in its menu, so a move back leaves no residue | - |
+| Reorder inside a group (apps and sub-groups) | That menu's `<Layout>`, as kmenuedit writes it: `<Merge type="menus"/>` before the first group, `<Merge type="files"/>` before the first app, then `<Menuname>` / `<Filename>` in the new order - a group or app added later shows first among its kind | - |
+| Reorder the tabs | The root's `<Layout>` (`<Menuname>` per category), as kmenuedit writes it | - |
+| Create a group in *X* | `<Menu><Name>…</Name><Directory>….directory</Directory></Menu>` in *X*, then the move of its first apps. `<Name>`: the name given, made unique among *X*'s groups, as kmenuedit does | A new `.directory` with `Name=`, `Icon=`; its file name from the name, made unique (`Tools.directory`, `Tools-2.directory`), as kmenuedit names them |
+| Rename / set the icon of group or tab *X* | - | *X*'s `.directory` copied to the user's `desktop-directories` under the same name (if not there yet), `Name=` / `Icon=` set |
+| Delete group or category *X* | `<Deleted/>` in *X*, as kmenuedit; nothing moved | - |
+
+- This is what kmenuedit writes for the same edits (read from its source,
+  `menufile.cpp`, `menuinfo.cpp`, `treeview.cpp`; no code taken over), so
+  either tool can change what the other did.
+- A rename drops the copied `Name[xx]=` translations and keeps one
+  `Name=`: a system category's file carries all of them (`Name[de]=
+  Dienstprogramme`), and a translation left in place would show instead
+  of the new name. The renamed category then has that name in every
+  language; restoring a state from before the rename brings the
+  translations back.
+- A group's menu path (its `<Name>`s, "Games/Arcade/") never changes:
+  a rename or an icon is only its `.directory` file. AppGrid keys its own
+  settings by that path (the start tab, the hidden categories), so they
+  follow a rename; a deleted group's key is left unused. Groups are not
+  moved into other groups (kmenuedit's `<Move>`), which would change it.
+- An app in several categories (by its `Categories=`) stays in the others
+  when it is moved out of one.
+- An app excluded from every group lands in the menu's unallocated group
+  (*Other*), as with kmenuedit.
+- Deleting: any group, a system category too, with `<Deleted/>` alone,
+  as kmenuedit. The apps in it leave the menu with it (those also in
+  another category stay there); they are not moved anywhere, which would
+  only pile them up in *Other*. A confirmation says so: "Delete *Games*?
+  Its 30 apps leave the menu, unless they are in another category too.
+  They stay installed. You can bring it back with Restore an earlier
+  menu." Undoing is restoring a saved state.
+
+## Classes
+
+Pure first, the file last, as the favourites (`favoritesfolderlogic` is
+pure, the store writes):
+
+- **`MenuDocument`** (`src/menudocument.{h,cpp}`): the menu file in memory
+  (`QDomDocument`, Qt6::Xml). Parse, serialise, find or create a `<Menu>`
+  by menu path ("Utilities/", "Games/Arcade/"). No file I/O.
+- **`MenuEdits`** (`src/menuedits.{h,cpp}`): the edits above as pure
+  functions on a `MenuDocument`: `moveApp`, `reorder`, `createGroup`,
+  `setDirectory`, `deleteGroup`. Each returns the `.directory` files it
+  needs written; none reads KSycoca.
+- **`MenuStore`** (`src/menustore.{h,cpp}`, `QObject`, in `appgrid_core`):
+  one edit = read the file fresh, apply, write it atomically (`QSaveFile`),
+  write the `.directory` files, ask KSycoca to rebuild
+  (`KSycoca::ensureCacheValid()`; kmenuedit's
+  `KBuildSycocaProgressDialog` is a widgets dialog, not for a QML
+  launcher). The saved states and restoring them.
+  The only class that touches the files.
+- **`MenuTreeModel`** gets the same edit calls `FavoritesGroupedModel`
+  offers QML (move into a group, out of it, reorder, create, rename, icon,
+  delete), `editable` bound to the setting. The grid, its gestures and the
+  group dialogs are the favourites' - no second drag-and-drop.
+- **Shown at once, KDE's word last.** KSycoca rebuilds in the background
+  (a second or so), and today a rebuild resets the app model
+  (`AppModel::reload`) and with it the menu tree. So an edit is applied
+  to the shown tree right away (the pure `MenuTree` functions), the
+  rebuilt KSycoca replaces it when it comes, and the rebuild keeps the
+  open group, the scroll position and the keyboard selection. Where the
+  two differ, KSycoca's is shown.
+- **Every edit without dragging** (KDE's HIG, the keyboard): an app's
+  context menu has *Move to ▸* (the groups of its level, *New Group*), a
+  tab's *Move Left* / *Move Right*, as the favourites' menus do.
+- **The category bar's tabs** get *Rename…* and *Change Icon…* in their
+  context menu (and long press), through the same `MenuStore` calls.
+
+## Writing safely
+
+- **Read, change, write, every time.** No edit works on an older copy, so
+  an edit made in kmenuedit in between is kept.
+- **Atomic.** `QSaveFile`: the file is the old one or the new one, never
+  half.
+- **Unknown stays.** Elements AppGrid does not edit are written back
+  unchanged; a file that does not parse is not written over (the edit
+  fails, the views stay as they were, a warning is logged).
+- **Saved states, written whole.** A state is written into a temporary
+  folder and renamed into place, so a crash or a second AppGrid never
+  leaves half a state.
+
+### Saved states
+
+AppGrid and the Menu Editor edit the same files, so a backup of "what
+AppGrid wrote" cannot be told apart from what the Menu Editor wrote
+after it: restoring it would silently undo the Menu Editor's work. So
+AppGrid saves whole states of the user's menu, with their date, and the
+user picks one knowingly.
+
+- **A state** is the menu file (or "there was none") and the user's
+  `desktop-directories` folder as they were at one moment.
+- **Saved:** when the setting is switched on (the menu before AppGrid
+  changed anything - kept until the setting is switched off and on
+  again), and before each AppGrid edit, at most one a minute, the last
+  20 kept. In `$XDG_DATA_HOME/appgrid/menu-states/<date-time>/`.
+- **Restore an earlier menu…** lists them ("19 December 18:40", the
+  first marked "before AppGrid's first change"). Picking one asks first:
+  "Undoes every change made to the menu after this, in AppGrid and in the
+  Menu Editor." Restoring saves the current state first, so a restore can
+  be undone the same way.
+- **What a restore writes:** the menu file as it was (or removes it); the
+  `.directory` files of the state as they were. A `.directory` file made
+  after the state is removed only if a package has one of the same name
+  (it is a rename) or no menu file names it any more (the user's, those
+  in `applications-merged`, the system's); others (Wine's own, for
+  example) stay.
+- **Not touched:** `$XDG_DATA_HOME/applications` (apps' `.desktop`
+  files): kmenuedit's *Restore to System Menu* empties it and
+  `desktop-directories` whole; AppGrid never does.
+
+### Limits
+
+- **The Menu Editor open at the same time** keeps its own copy: saving
+  there writes over what AppGrid changed meanwhile (as two kmenuedit
+  windows would). Not detected.
+- **Two AppGrids editing at the same moment** (the daemon and a panel
+  popup): each write is read-change-write in one go, so they only clash
+  within milliseconds; the later write wins.
+
+## To verify first (step 1)
+
+Read from the spec and the installed files, not yet tried:
+
+- A `.directory` copy in the user's `desktop-directories` takes the
+  package's place for KSycoca, and a rename without `Name[xx]=` shows in
+  a German session.
+- `KSycoca::ensureCacheValid()` sees a write to the menu file and the
+  `desktop-directories` and rebuilds, and `AppModel` gets
+  `databaseChanged`; if not, running `kbuildsycoca6` (a KDE program, as
+  kmenuedit's dialog does) is the fallback.
+- Kiosk: whether KDE has a restriction for editing the menu (as for
+  kmenuedit) that the setting must follow.
+- kmenuedit opens a file AppGrid wrote and keeps AppGrid's elements when
+  it saves.
+- Where the apps of a deleted category go: out of the menu, or into
+  *Other* (`<OnlyUnallocated>`), and whether AppGrid's search still finds
+  them. The confirmation's wording follows what KSycoca does.
+
+## Tests
+
+In an isolated home (`XDG_CONFIG_HOME` / `XDG_DATA_HOME` in a temporary
+directory), never the owner's menu:
+
+- `MenuDocument`: round trip of real kmenuedit files (nested `<Deleted/>`,
+  `<Layout>` with `<Merge>`, comments, the DTD line): unedited, the same
+  elements in the same order; a file kmenuedit wrote (it serialises with
+  `QDomDocument` too) comes back unchanged.
+- `MenuEdits`: each edit alone and in sequence; move and move back leaves
+  the file as before; delete writes only `<Deleted/>`.
+- `MenuStore`: atomic write, a broken file is not overwritten; states
+  saved when switched on, before edits (one a minute, 20 kept); restore
+  with and without an earlier menu file, saving the current state first;
+  a Menu Editor edit after a state is undone only by restoring that
+  state; foreign `.directory` files stay.
+- End to end: after each edit, KSycoca (with `plasma-applications.menu`
+  from the test data) reads the menu the edit meant - the app in the new
+  group, the order, the name.
+- `MenuTreeModel`: an edit shows at once; a rebuild keeps the open group
+  and the selection; a rebuild that disagrees wins.
+- QML: the gestures and the *Move to* menus call the store only with the
+  setting on; the setting is disabled outside *Groups by category*.
+
+## Steps
+
+1. `MenuDocument`, `MenuEdits`, `MenuStore` with their tests.
+2. `MenuTreeModel` edits, the setting, the gestures in the category groups.
+3. Tab rename, icon and order (dragging the tabs) in the category bar;
+   *New Group*; saved states and restore.
+4. Hand test against kmenuedit and Kickoff.
+
+## Later
+
+- **Remove from the application menu**: an app hidden in every launcher,
+  as kmenuedit's *Hidden entry* - a copy of its `.desktop` file in
+  `$XDG_DATA_HOME/applications/` with `NoDisplay=true`. Named apart from
+  *Hide in AppGrid*, which only AppGrid follows.
+- Undo of the last edit (the newest saved state, restored).
+
+## Decided
+
+- Any group can be deleted, the system categories too, as in kmenuedit;
+  the apps are not moved first.
+- The tabs are reordered by dragging them in the category bar (step 3).
+- A new group: *New Group* in the context menu (an empty spot of the
+  grid, and an app's *Move to New Group*), besides dropping an app on an
+  app as in the favourites.
