@@ -16,8 +16,8 @@ namespace
 // One row per session action: its header id, whether it can run, how it runs.
 struct SessionAction {
     QLatin1String id;
-    bool (SessionManagement::*can)() const;
-    void (*run)(SessionManagement &);
+    bool (SessionManagement::*can)() const = nullptr;
+    void (*run)(SessionManagement &) = nullptr;
 };
 
 const std::array<SessionAction, 7> kSessionActions{{
