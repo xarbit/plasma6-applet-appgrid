@@ -82,7 +82,6 @@ AppUsageProvider::AppUsageProvider(QObject *parent)
     });
     connect(&m_recentQuery, &KAStatsResources::changed, this, [this]() {
         setRecent(FrecencyScoring::recentFromResources(m_recentQuery.resources()));
-        readScores();
     });
     m_usedQuery.start(appsQuery(KASTerms::HighScoredFirst, KASTerms::Activity::any(), kUsedLimit));
     restartScoped();

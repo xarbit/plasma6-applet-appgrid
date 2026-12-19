@@ -60,6 +60,13 @@ bool storeScore(const QString &activity, const QString &agent, const QString &id
     QSqlDatabase::removeDatabase(connection);
     return ok;
 }
+
+// The scores as the launcher's next open reads them.
+const QHash<QString, int> &scoresOnOpen(AppUsage &usage)
+{
+    usage.refresh();
+    return usage.scores();
+}
 }
 
 class TestUsageProviders : public QObject
@@ -85,9 +92,13 @@ private Q_SLOTS:
         QVERIFY(!usage.isUsed(id));
         launch(id);
         QTRY_VERIFY_WITH_TIMEOUT(usage.isUsed(id), 10000);
-        QTRY_VERIFY_WITH_TIMEOUT(usage.scores().value(id) > 0, 10000);
         QTRY_VERIFY_WITH_TIMEOUT(!usage.recent().isEmpty() && usage.recent().first() == id, 10000);
         QVERIFY(usage.isRecent(id));
+        // Not while the launcher is seen: a quick reopen watched the grid
+        // reorder as kamd took the launch in (#242 hand test).
+        QTest::qWait(1000);
+        QVERIFY(!usage.scores().contains(id));
+        QVERIFY(scoresOnOpen(usage).value(id) > 0);
     }
 
     // An app's score is its use from every launcher. KAStats' live model
@@ -108,7 +119,7 @@ private Q_SLOTS:
         launch(much); // AppGrid's first: a row of its own, no score yet
         QTRY_VERIFY_WITH_TIMEOUT(!usage.recent().isEmpty() && usage.recent().first() == much, 10000);
         QTest::qWait(1000); // and whatever the live model makes of it
-        QVERIFY(usage.scores().value(much) > usage.scores().value(less));
+        QVERIFY(scoresOnOpen(usage).value(much) > usage.scores().value(less));
     }
 
     // Kickoff's "Forget Application": out of the recents and the scores
@@ -123,7 +134,7 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(usage.isRecent(gone) && usage.isRecent(kept), 10000);
         usage.forget(gone);
         QTRY_VERIFY_WITH_TIMEOUT(!usage.isRecent(gone), 10000);
-        QTRY_VERIFY_WITH_TIMEOUT(!usage.scores().contains(gone), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(!scoresOnOpen(usage).contains(gone), 10000);
         QVERIFY(usage.isRecent(kept));
     }
 
@@ -142,7 +153,7 @@ private Q_SLOTS:
         AppUsageProvider usage; // a launcher started now
         for (const QString &id : std::as_const(ids)) {
             QTRY_VERIFY2_WITH_TIMEOUT(usage.isUsed(id), qPrintable(id), 10000);
-            QTRY_VERIFY2_WITH_TIMEOUT(usage.scores().value(id) > 0, qPrintable(id), 10000);
+            QTRY_VERIFY2_WITH_TIMEOUT(scoresOnOpen(usage).value(id) > 0, qPrintable(id), 10000);
         }
     }
 
@@ -188,7 +199,7 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!usage.recent().isEmpty(), 10000);
         usage.forgetAll();
         QTRY_VERIFY_WITH_TIMEOUT(usage.recent().isEmpty(), 10000);
-        QTRY_VERIFY_WITH_TIMEOUT(usage.scores().isEmpty(), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(scoresOnOpen(usage).isEmpty(), 10000);
     }
 };
 

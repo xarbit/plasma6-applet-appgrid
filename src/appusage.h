@@ -60,7 +60,7 @@ public:
     Q_INVOKABLE virtual void refresh();
 
     /** Forget @p storageId's use, as Kickoff's "Forget Application": out of
-     *  the recents and the scores. */
+     *  the recents at once, of the scores from the next refresh(). */
     Q_INVOKABLE virtual void forget(const QString &storageId);
     /** Forget every app's use, as Kickoff's "Forget All Applications". */
     Q_INVOKABLE virtual void forgetAll();
@@ -93,8 +93,9 @@ private:
  * with the score of the one agent that reported it, not the sum over agents
  * its query reads - Dolphin, much used from the task manager, fell to the
  * bottom on its first launch from AppGrid (#242 hand test). Read when the
- * launcher opens, when the activity setting changes, and when the recents
- * change (a launch, a Forget).
+ * launcher opens and when the activity setting changes - never while it is
+ * seen: kamd takes the launch that closed it in late, and a quick reopen
+ * watched the grid reorder. A launch counts from the next open on.
  */
 class AppUsageProvider : public AppUsage
 {
