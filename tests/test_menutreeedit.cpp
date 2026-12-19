@@ -423,6 +423,27 @@ private Q_SLOTS:
         QCOMPARE(model.moveGroup(QStringLiteral("Games/"), QStringLiteral("Office/")), QStringLiteral("Office/Games/"));
         QFile::remove(system.fileName());
     }
+
+    // Every group, for the menus' "Move to": by path, name and depth, and
+    // whether it takes apps.
+    void everyGroupForTheMenus()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QCOMPARE(model.createGroup(QStringLiteral("Games/"), QStringLiteral("Arcade")), QStringLiteral("Games/Arcade/"));
+        const QVariantList groups = model.groups();
+        QStringList seen;
+        for (const QVariant &group : groups) {
+            const QVariantMap g = group.toMap();
+            seen << g.value(QStringLiteral("path")).toString() + QLatin1Char(':') + g.value(QStringLiteral("name")).toString() + QLatin1Char(':')
+                    + QString::number(g.value(QStringLiteral("depth")).toInt()) + QLatin1Char(':')
+                    + (g.value(QStringLiteral("takesApps")).toBool() ? u'y' : u'n');
+        }
+        QCOMPARE(seen, (QStringList{QStringLiteral("Games/:Games:1:y"), QStringLiteral("Games/Arcade/:Arcade:2:y"), QStringLiteral("Office/:Office:1:y")}));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)

@@ -27,6 +27,8 @@ Item {
     signal clearSelectionRequested()
     signal openFolderRequested(string folderId)
     signal renameFolderRequested(string folderId)
+    // "Also In": the menu's group at @p path, opened (docs/menu-editing.md).
+    signal openMenuGroupRequested(string path)
     // A folder's "Launch All": its apps, for the bulk launch path.
     signal folderLaunchRequested(var sids)
     // A runner action ran: the launcher closes.
@@ -49,9 +51,17 @@ Item {
             storageId: "", desktopFile: "", sids: [],         // app, selection
             isFavorite: false, isHidden: false, linkedActivities: [],
             sourceIndex: -1, favoriteId: "",                  // runner
-            folderId: "", members: [], isGlobal: false        // folder
+            folderId: "", members: [], isGlobal: false,       // folder
+            menuFrom: null                                    // app, selection: its menu group
         }, fields)
     }
+
+    // The menu's groups (MenuTreeModel), while arranged in AppGrid: an app
+    // shown in one of them (menuFrom, its path; null elsewhere) is moved,
+    // copied or taken out from the menu (docs/menu-editing.md). Set by the
+    // host for each menu it opens.
+    property var menuTree: null
+    property var menuFrom: null
 
     property var appletInterface: null
     property var appsModel: null
@@ -94,6 +104,16 @@ Item {
     // 2026-12-14, F17-GLM).
     readonly property var _t: ({ i18ndc: i18ndc, i18ndcp: i18ndcp })
 
+    // The menu rows' state (MenuEntries.menuAppRows) for the apps @p sids,
+    // or null: not from a group of an editable menu.
+    function _menuState(sids) {
+        if (menuFrom === null || !menuTree || !menuTree.editable)
+            return null
+        return { from: menuFrom, groups: menuTree.groups(),
+                 places: sids.length === 1 ? menuTree.placesOf(sids[0]) : [],
+                 rootName: appsModel ? appsModel.categoryName("Other") : "" }
+    }
+
     function _folders() {
         return _canCreateFolder ? favoritesGroupedModel.favoriteFolders.map(f => ({ id: f.id, name: f.name })) : []
     }
@@ -113,7 +133,8 @@ Item {
         const linked = isFavorite && activities.length > 1 ? favorites.linkedActivitiesFor(FavoriteId.toPrefixed(storageId)) : []
         const isHidden = appsModel ? appsModel.isHidden(storageId) : false
         context = _contextOf("app", { storageId: storageId, desktopFile: desktopFile,
-                                      isFavorite: isFavorite, isHidden: isHidden, linkedActivities: linked })
+                                      isFavorite: isFavorite, isHidden: isHidden, linkedActivities: linked,
+                                      menuFrom: menuFrom })
         menu.popup(MenuEntries.appMenu({
             jumpActions: launchService.appActions(storageId) || [],
             isFavorite: isFavorite,
@@ -136,13 +157,14 @@ Item {
             linkedActivities: linked,
             isFile: launchService.isFile(storageId),
             openWith: launchService.openWithFor(storageId) || [],
-            canForget: fromRecents && !!appUsage
+            canForget: fromRecents && !!appUsage,
+            menu: fromRecents ? null : _menuState([storageId])
         }, _t), storageId)
     }
 
     function _showForSelection(storageId, sids) {
         const favoriteCount = favoritesManager ? sids.filter(sid => favoritesManager.isFavorite(sid)).length : 0
-        context = _contextOf("selection", { storageId: storageId, sids: sids })
+        context = _contextOf("selection", { storageId: storageId, sids: sids, menuFrom: menuFrom })
         menu.popup(MenuEntries.selectionMenu({
             count: sids.length,
             fileCount: _desktopFiles(context).length,
@@ -151,7 +173,8 @@ Item {
             canPin: launcherActions.canPinToTaskManager(),
             canAddToDesktop: launcherActions.canAddToDesktop(),
             canAddToFolder: _canCreateFolder,
-            folders: _folders()
+            folders: _folders(),
+            menu: _menuState(sids)
         }, _t), storageId)
     }
 
@@ -261,6 +284,11 @@ Item {
         case "copyPaths": _copyText(_desktopFiles(c).join("\n")); break
         // A favourites folder; the empty area.
         case "openFolder": openFolderRequested(c.folderId); break
+        // The menu's groups (docs/menu-editing.md): the app, or the selection.
+        case "menuMove": menuTree.moveApps(_menuApps(c), c.menuFrom, arg); break
+        case "menuCopy": menuTree.copyApps(_menuApps(c), arg); break
+        case "menuRemove": menuTree.removeApps(_menuApps(c), c.menuFrom); break
+        case "openMenuGroup": openMenuGroupRequested(arg); break
         case "launchAll": folderLaunchRequested(c.members); break
         case "renameFolder": renameFolderRequested(c.folderId); break
         case "folderGlobal": folders.setFolderGlobal(c.folderId, !c.isGlobal); break
@@ -276,6 +304,10 @@ Item {
 
     // Do what the row said for an already-prefixed favourite id: the state
     // may have moved since the menu opened (another launcher, Kickoff).
+    function _menuApps(c) {
+        return c.kind === "selection" ? c.sids : [c.storageId]
+    }
+
     function _setFavorite(id, add) {
         if (!favoritesManager || !id)
             return

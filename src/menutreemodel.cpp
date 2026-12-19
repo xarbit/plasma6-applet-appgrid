@@ -656,3 +656,21 @@ bool MenuTreeModel::acceptsApps(const QString &folderId) const
 {
     return !m_unallocated.contains(MenuDocument::normalizedPath(folderId));
 }
+
+QVariantList MenuTreeModel::groups() const
+{
+    QVariantList out;
+    const auto walk = [&](const auto &self, const MenuTree::Node &node, int depth) -> void {
+        for (const MenuTree::Node &child : node.folders) {
+            out.append(QVariantMap{
+                {QStringLiteral("path"), child.relPath},
+                {QStringLiteral("name"), child.name},
+                {QStringLiteral("depth"), depth},
+                {QStringLiteral("takesApps"), acceptsApps(child.relPath)},
+            });
+            self(self, child, depth + 1);
+        }
+    };
+    walk(walk, m_root, 1);
+    return out;
+}

@@ -122,4 +122,45 @@ TestCase {
         compare(cellStub.clicks, 1, "the cell still gets the click")
         compare(menus._pointer, Qt.point(80, 90), "where the menu opens")
     }
+
+    // An app's menu knows the menu group it was opened in only on the
+    // menu's groups shown and editable, the app in the group shown - not
+    // from the recents row, nor elsewhere (docs/menu-editing.md).
+    QtObject {
+        id: treeStub
+        property bool editable: true
+        property string currentPath: "Games/"
+        function groups() { return [] }
+        function placesOf(sid) { return sid === "chess" ? ["Games/"] : ["Office/"] }
+    }
+    function test_anAppsMenuGroup() {
+        const tree = treeStub
+        tree.editable = true
+        const bridge = { menuTreeModel: tree,
+                         launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] }),
+                         systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} }),
+                         runner: ({ favoriteId: row => "", runAction: (row, action) => false }) }
+        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridge, menuGroupsShown: true })
+        const appMenu = findChild(menus, "appMenu")
+        verify(appMenu)
+        menus.showForApp("chess", "", [])
+        compare(appMenu.menuFrom, "Games/")
+        menus.close()
+        menus.showForApp("writer", "", [])
+        compare(appMenu.menuFrom, null, "not in the group shown")
+        menus.close()
+        menus.showForApp("chess", "", [], true, true)
+        compare(appMenu.menuFrom, null, "from the recents row")
+        menus.close()
+        menus.menuGroupsShown = false
+        menus.showForApp("chess", "", [])
+        compare(appMenu.menuFrom, null, "another grid shown")
+        menus.close()
+        tree.editable = false
+        menus.menuGroupsShown = true
+        menus.showForApp("chess", "", [])
+        compare(appMenu.menuFrom, null, "not arranged")
+        menus.close()
+        tree.editable = true
+    }
 }

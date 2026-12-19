@@ -133,6 +133,38 @@ TestCase {
                 "addFavorites removeFavorites launch --- hide --- selection")
     }
 
+    // The menu's groups (docs/menu-editing.md): "Move to" / "Copy to" every
+    // group by its path, the one the app is in and Lost & Found off; "Remove
+    // from This Group" and "Also In" while it is in another too.
+    readonly property var menuGroups: [{ path: "Games/", name: "Spiele", depth: 1, takesApps: true },
+                                       { path: "Games/Arcade/", name: "Arcade", depth: 2, takesApps: true },
+                                       { path: "Lost/", name: "Lost & Found", depth: 1, takesApps: false }]
+    function test_menuMoveAndCopy() {
+        const rows = MenuEntries.appMenu(app({ menu: { from: "Games/", groups: menuGroups, places: ["Games/"], rootName: "Other" } }), t)
+        compare(shape(rows), "favorite edit [Move to: menuMove menuMove menuMove] [Copy to: menuCopy menuCopy menuCopy] --- hide")
+        const move = rows.find(r => r.text === "Move to").subActions
+        compare(move.map(r => r.text), ["Spiele", "Spiele › Arcade", "Lost && Found"])
+        compare(move.map(r => r.arg), ["Games/", "Games/Arcade/", "Lost/"])
+        compare(move.map(r => r.enabled), [false, true, false], "not where it is, not into Lost & Found")
+        // Without the menu being arranged: none of it.
+        compare(shape(MenuEntries.appMenu(app(), t)), "favorite edit --- hide")
+    }
+    function test_menuAlsoIn() {
+        const rows = MenuEntries.appMenu(app({ menu: { from: "Games/Arcade/", groups: menuGroups, places: ["", "Games/Arcade/", "Games/"], rootName: "Other" } }), t)
+        compare(shape(rows), "favorite edit [Move to: menuMove menuMove menuMove] [Copy to: menuCopy menuCopy menuCopy] menuRemove"
+                + " [Also In: openMenuGroup openMenuGroup] --- hide")
+        const also = rows.find(r => r.text === "Also In").subActions
+        compare(also.map(r => r.text), ["Other", "Spiele"])
+        compare(also.map(r => r.arg), ["", "Games/"])
+    }
+    function test_menuSelection() {
+        const base = { count: 3, favoriteCount: 0, favoritesLocked: false, canPin: false, canAddToDesktop: false,
+                       canAddToFolder: false, folders: [], fileCount: 0,
+                       menu: { from: "Games/", groups: menuGroups, places: [], rootName: "Other" } }
+        const rows = MenuEntries.selectionMenu(base, t)
+        compare(shape(rows), "addFavorites launch [Move 3 to: menuMove menuMove menuMove] [Copy 3 to: menuCopy menuCopy menuCopy] --- hide --- selection")
+    }
+
     function test_folderMenus() {
         compare(shape(MenuEntries.favoritesFolderMenu({ memberCount: 2, enableActivities: false, isGlobal: false }, t)),
                 "openFolder launchAll renameFolder --- ungroupFolder")

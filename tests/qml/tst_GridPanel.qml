@@ -87,7 +87,8 @@ TestCase {
         property var rootPaths: []
         property bool withRootApps: false
         function setRootPath(path, withRoot) { rootPaths.push(path); currentPath = path; withRootApps = !!withRoot }
-        function enterFolder(path) {}
+        property var entered: []
+        function enterFolder(path) { entered.push(path) }
         function goBack() {}
         function indexOfFolder(path) { return -1 }
         function folderAppIds(path) { return [] }
@@ -393,6 +394,32 @@ TestCase {
         appsModelStub.categoryList = []
         configStub.startCategory = ""
         configStub.startTab = 0
+        configStub.showCategoryBar = false
+    }
+
+    // "Also In" opens a group of the menu: its category's tab - the root's
+    // apps under "Other" - then the group, when it is below the category.
+    function test_aMenuGroupIsOpened() {
+        configStub.showCategoryBar = true
+        configStub.categoryView = 2
+        appsModelStub.categoryList = ["Games", "Office"]
+        appsModelStub.menuPaths = { Games: "Games/", Office: "Office/" }
+        var p = make()
+        p.resetState()
+        menuTreeStub.entered = []
+        menuTreeStub.rootPaths = []
+        p.openMenuGroup("Games/Arcade/")
+        compare(findChild(p, "categoryBar").currentTab, "Games")
+        compare(menuTreeStub.rootPaths, ["Games/"])
+        compare(menuTreeStub.entered, ["Games/Arcade/"])
+        menuTreeStub.entered = []
+        p.openMenuGroup("Office/")
+        compare(findChild(p, "categoryBar").currentTab, "Office")
+        compare(menuTreeStub.entered, [], "the category itself: its tab is enough")
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.categoryView = 0
         configStub.showCategoryBar = false
     }
 

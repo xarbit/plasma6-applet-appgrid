@@ -86,6 +86,10 @@ public:
     Q_INVOKABLE bool removeApps(const QStringList &storageIds, const QString &from);
     /** Every folder @p storageId is in ("Also in"), the root as "". */
     [[nodiscard]] Q_INVOKABLE QStringList placesOf(const QString &storageId) const;
+    /** Every group, in the tree's order, for the menus' "Move to" / "Copy
+     *  to" / "Also in": { path, name, depth (1 for a category), takesApps
+     *  (acceptsApps) }. */
+    [[nodiscard]] Q_INVOKABLE QVariantList groups() const;
 
     // The edits of a group. A tab is a top-level group: the same calls.
 

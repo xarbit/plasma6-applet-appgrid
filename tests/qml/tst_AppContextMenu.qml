@@ -305,4 +305,54 @@ TestCase {
         compare(calls.join("; "), "forget a; forgetAll")
         menu.close()
     }
+
+    // The menu's groups, while arranged in AppGrid (docs/menu-editing.md):
+    // an app shown in one (menuFrom) is moved, copied, taken out; "Also In"
+    // opens the other group. Not from the menu's groups (menuFrom null), or
+    // the menu not editable: none of it.
+    QtObject {
+        id: menuTreeStub
+        property bool editable: true
+        function groups() {
+            return [{ path: "Games/", name: "Games", depth: 1, takesApps: true },
+                    { path: "Office/", name: "Office", depth: 1, takesApps: true }]
+        }
+        function placesOf(sid) { return sid === "pac" ? ["Games/", "Office/"] : ["Games/"] }
+        function moveApps(sids, from, to) { testCase.calls.push("move " + sids.join(",") + " " + from + " " + to); return true }
+        function copyApps(sids, to) { testCase.calls.push("copy " + sids.join(",") + " " + to); return true }
+        function removeApps(sids, from) { testCase.calls.push("remove " + sids.join(",") + " " + from); return true }
+    }
+    function test_theMenusGroups() {
+        var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuFrom: "Games/" })
+        let opened = ""
+        menu.openMenuGroupRequested.connect(path => opened = path)
+        calls = []
+        menu.showForApp("pac", "/x/pac.desktop", [])
+        verify(ids(menu.entries).indexOf("[Move to] [Copy to] menuRemove [Also In]") >= 0, ids(menu.entries))
+        menu.run("menuMove", "Office/")
+        menu.run("menuCopy", "Office/")
+        menu.run("menuRemove", null)
+        menu.run("openMenuGroup", "Office/")
+        compare(calls.join("; "), "move pac Games/ Office/; copy pac Office/; remove pac Games/")
+        compare(opened, "Office/")
+        // A selection: all of it, from the group.
+        calls = []
+        menu.showForApp("a", "", ["a", "b"])
+        verify(ids(menu.entries).indexOf("[Move 2 to] [Copy 2 to]") >= 0, ids(menu.entries))
+        menu.run("menuMove", "Office/")
+        compare(calls.join("; "), "move a,b Games/ Office/")
+        menu.close()
+    }
+    function test_noMenuRowsElsewhere() {
+        var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuFrom: null })
+        menu.showForApp("pac", "", [])
+        verify(ids(menu.entries).indexOf("Move to") < 0, ids(menu.entries))
+        menu.close()
+        menuTreeStub.editable = false
+        menu.menuFrom = "Games/"
+        menu.showForApp("pac", "", [])
+        verify(ids(menu.entries).indexOf("Move to") < 0, ids(menu.entries))
+        menuTreeStub.editable = true
+        menu.close()
+    }
 }

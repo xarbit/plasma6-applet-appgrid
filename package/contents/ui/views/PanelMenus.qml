@@ -40,6 +40,11 @@ Item {
     signal closeRequested()
 
     readonly property var _menuModel: plasmoidBridge ? plasmoidBridge.menuTreeModel : null
+    // The menu's groups are the grid shown ("Groups by category"): an app's
+    // menu there moves and copies it between them.
+    property bool menuGroupsShown: false
+    // "Also In": the host opens the menu's group at @p path.
+    signal openMenuGroupRequested(string path)
 
     // Where the panel was last pressed - a right click, a long press, a
     // touch. Only a PointHandler: it watches without taking the press. A
@@ -53,6 +58,10 @@ Item {
     }
 
     function showForApp(storageId, desktopFile, selectedSids, canSelect = true, fromRecents = false) {
+        // From a group of the menu being arranged: the one it is in, shown.
+        const tree = _menuModel
+        appMenu.menuFrom = menuGroupsShown && !fromRecents && tree && tree.editable
+                && tree.placesOf(storageId).indexOf(tree.currentPath) >= 0 ? tree.currentPath : null
         appMenu.showForApp(storageId, desktopFile, selectedSids, canSelect, fromRecents)
     }
 
@@ -117,6 +126,7 @@ Item {
 
     AppContextMenu {
         id: appMenu
+        objectName: "appMenu"
         anchorItem: menus
         anchorPoint: menus._pointer
         appsModel: menus.appsModel
@@ -128,6 +138,8 @@ Item {
         appletInterface: menus.appletInterface
         onOpenFolderRequested: folderId => { if (menus._favoritesGroupedModel) menus._favoritesGroupedModel.enterFolder(folderId) }
         onRenameFolderRequested: folderId => menus.renameFolderRequested(folderId)
+        menuTree: menus._menuModel
+        onOpenMenuGroupRequested: path => menus.openMenuGroupRequested(path)
         onFolderLaunchRequested: sids => menus.bulkLaunchRequested(sids, true)
 
         launcherActions: menus.launcherActions

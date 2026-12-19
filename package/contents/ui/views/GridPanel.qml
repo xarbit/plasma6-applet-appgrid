@@ -565,6 +565,16 @@ Item {
         }
     }
 
+    // A group of the menu ("Also In"): its category's tab - the root's apps
+    // are under "Other" - then the group itself, when it is below it.
+    function openMenuGroup(path) {
+        const top = path.split("/")[0]
+        current.selectCategory(top !== "" ? top : "Other")
+        const tree = panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
+        if (tree && path !== "" && path !== top + "/")
+            tree.enterFolder(path)
+    }
+
     // Pure UI-state reset (scroll, selection, category view). Close-only: running
     // it on open would visibly jump the grid as the popup appears.
     function _resetGridUiState() {
@@ -967,6 +977,8 @@ Item {
         favoritesManager: favorites
         appletInterface: panel.appletInterface
         selectionView: panel.activeMultiSelectView
+        menuGroupsShown: visibility.menuFolderVisible
+        onOpenMenuGroupRequested: path => panel.openMenuGroup(path)
         onBulkLaunchRequested: (sids, fromFolder) => launcher.requestBulkLaunch(sids, fromFolder)
         onBulkHideRequested: sids => dialogs.confirmBulkHide(sids)
         onRenameFolderRequested: folderId => dialogs.renameFolder(folderId)
