@@ -313,18 +313,30 @@ function menuFolderMenu(s, t) {
     const rows = open.concat([action("launchAll", launch, "system-run", { enabled: s.appCount > 0 })])
     if (s.edit) {
         rows.push(separator())
-        rows.push(action("editGroup", t.i18ndc(domain, "@action:inmenu", "Edit Category…"), "document-edit"))
-        rows.push(menuGroupMoveTarget(s.edit, t))
-        rows.push(action("sortGroup", t.i18ndc(domain, "@action:inmenu", "Sort A–Z"), "view-sort-ascending"))
-        rows.push(separator())
-        if (!s.edit.own)
-            rows.push(action("restoreGroup", t.i18ndc(domain, "@action:inmenu", "Restore Default…"), "edit-undo"))
-        // Not Lost & Found: the apps of no category would leave the menu.
-        if (s.edit.deletable !== false)
-            rows.push(action("deleteGroup", t.i18ndc(domain, "@action:inmenu", "Delete Category…"), "edit-delete"))
+        categoryEditRows(s.edit, t).forEach(row => rows.push(row))
         rows.push(separator())
     }
     rows.push(action("editMenu", t.i18ndc(domain, "@action:inmenu", "Edit in Menu Editor…"), "kmenuedit"))
+    return rows
+}
+
+// A category's edits, on its tile and its tab alike (docs/menu-editing.md).
+// @p e: { path, groups, own, deletable, left, right } - left / right, on a
+// tab only: whether it can move that way along the bar.
+function categoryEditRows(e, t) {
+    const rows = [action("editGroup", t.i18ndc(domain, "@action:inmenu", "Edit Category…"), "document-edit")]
+    if (e.left !== undefined) {
+        rows.push(action("moveLeft", t.i18ndc(domain, "@action:inmenu a tab, along the category bar", "Move Left"), "go-previous", { enabled: e.left }))
+        rows.push(action("moveRight", t.i18ndc(domain, "@action:inmenu a tab, along the category bar", "Move Right"), "go-next", { enabled: e.right }))
+    }
+    rows.push(menuGroupMoveTarget(e, t))
+    rows.push(action("sortGroup", t.i18ndc(domain, "@action:inmenu", "Sort A–Z"), "view-sort-ascending"))
+    rows.push(separator())
+    if (!e.own)
+        rows.push(action("restoreGroup", t.i18ndc(domain, "@action:inmenu", "Restore Default…"), "edit-undo"))
+    // Not Lost & Found: the apps of no category would leave the menu.
+    if (e.deletable !== false)
+        rows.push(action("deleteGroup", t.i18ndc(domain, "@action:inmenu", "Delete Category…"), "edit-delete"))
     return rows
 }
 
@@ -354,11 +366,13 @@ function runnerMenu(s, t) {
     return rows
 }
 
-// A category tab: edit it, or the whole menu, in the KDE Menu Editor.
-// @p s: { categoryName }
+// A category tab: its edits while the menu is arranged here (s.edit, as
+// categoryEditRows'), and the KDE Menu Editor for it or the whole menu.
+// @p s: { categoryName, edit }
 function categoryMenu(s, t) {
-    return [action("editCategory", t.i18ndc(domain, "@action:inmenu", "Edit \"%1\" in Menu Editor…", plain(s.categoryName)), "kmenuedit"),
-            action("editMenu", t.i18ndc(domain, "@action:inmenu", "Open Menu Editor…"), "kmenuedit")]
+    const editor = [action("editCategory", t.i18ndc(domain, "@action:inmenu", "Edit \"%1\" in Menu Editor…", plain(s.categoryName)), "kmenuedit"),
+                    action("editMenu", t.i18ndc(domain, "@action:inmenu", "Open Menu Editor…"), "kmenuedit")]
+    return s.edit ? joined([categoryEditRows(s.edit, t), editor]) : editor
 }
 
 // The header's overflow menu: the built-in actions placed there, then the

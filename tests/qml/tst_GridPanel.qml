@@ -409,6 +409,24 @@ TestCase {
         p.destroy()
     }
 
+    // A tab's menu knows the bar's tabs: its neighbours, for Move Left /
+    // Move Right.
+    function test_aTabsMenuKnowsItsNeighbours() {
+        appsModelStub.categoryList = ["Office", "Games", "Help"]
+        appsModelStub.menuPaths = { Office: "Office/", Games: "Games/", Help: "Help/" }
+        var p = make()
+        const bar = findChild(p, "categoryBar")
+        const menus = findChild(p, "panelMenus")
+        bar.refreshCategories()
+        bar.categoryMenuRequested("Games")
+        compare(menus._menuContext.left, "Office/")
+        compare(menus._menuContext.right, "Help/")
+        menus.close()
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+    }
+
     // "Also In" opens a group of the menu: its category's tab - the root's
     // apps under "Other" - then the group, when it is below the category.
     function test_aMenuGroupIsOpened() {

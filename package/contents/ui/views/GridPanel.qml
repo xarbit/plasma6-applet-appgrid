@@ -794,7 +794,7 @@ Item {
             Layout.leftMargin: Kirigami.Units.smallSpacing
             appsModel: panel.appsModel
             isFavorite: sid => favorites.isFavorite(sid)
-            onCategoryMenuRequested: name => menus.showForCategory(name)
+            onCategoryMenuRequested: name => menus.showForCategory(name, categoryBar.categoryList)
             favoritesFirst: config.startWithFavorites
             fontScale: panel.densityScale
             displayMode: config.categoryBarDisplay

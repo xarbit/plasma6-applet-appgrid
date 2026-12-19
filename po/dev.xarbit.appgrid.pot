@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 23:34+0100\n"
+"POT-Creation-Date: 2026-12-19 23:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -843,7 +843,7 @@ msgid "Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:80
-#: package/contents/ui/js/menuentries.js:339
+#: package/contents/ui/js/menuentries.js:351
 msgctxt "@action:inmenu"
 msgid "New Group"
 msgstr ""
@@ -908,13 +908,13 @@ msgid "Open With"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:199
-#: package/contents/ui/js/menuentries.js:348
+#: package/contents/ui/js/menuentries.js:360
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:199
-#: package/contents/ui/js/menuentries.js:348
+#: package/contents/ui/js/menuentries.js:360
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr ""
@@ -1087,42 +1087,52 @@ msgctxt "@action:inmenu"
 msgid "Open Category"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:316
-msgctxt "@action:inmenu"
-msgid "Edit Category…"
-msgstr ""
-
-#: package/contents/ui/js/menuentries.js:318
-msgctxt "@action:inmenu"
-msgid "Sort A–Z"
-msgstr ""
-
-#: package/contents/ui/js/menuentries.js:321
-msgctxt "@action:inmenu"
-msgid "Restore Default…"
-msgstr ""
-
-#: package/contents/ui/js/menuentries.js:324
-msgctxt "@action:inmenu"
-msgid "Delete Category…"
-msgstr ""
-
-#: package/contents/ui/js/menuentries.js:327
+#: package/contents/ui/js/menuentries.js:319
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr ""
 
+#: package/contents/ui/js/menuentries.js:327
+msgctxt "@action:inmenu"
+msgid "Edit Category…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:329
+msgctxt "@action:inmenu a tab, along the category bar"
+msgid "Move Left"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:330
+msgctxt "@action:inmenu a tab, along the category bar"
+msgid "Move Right"
+msgstr ""
+
 #: package/contents/ui/js/menuentries.js:333
+msgctxt "@action:inmenu"
+msgid "Sort A–Z"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:336
+msgctxt "@action:inmenu"
+msgid "Restore Default…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:339
+msgctxt "@action:inmenu"
+msgid "Delete Category…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:345
 msgctxt "@action:inmenu"
 msgid "New Category…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:360
+#: package/contents/ui/js/menuentries.js:373
 msgctxt "@action:inmenu"
 msgid "Edit \"%1\" in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:361
+#: package/contents/ui/js/menuentries.js:374
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr ""
@@ -1291,25 +1301,25 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:135
+#: package/contents/ui/views/PanelMenus.qml:149
 msgid "Edit Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:142
+#: package/contents/ui/views/PanelMenus.qml:160
 msgid "Restore \"%1\"?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:143
+#: package/contents/ui/views/PanelMenus.qml:161
 msgid ""
 "Its name, icon, apps and order go back to the system's, in every launcher. "
 "Categories made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:148
+#: package/contents/ui/views/PanelMenus.qml:166
 msgid "Delete \"%1\"?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:150
+#: package/contents/ui/views/PanelMenus.qml:168
 msgid ""
 "Its %1 app leaves the application menu, unless it is in another category "
 "too. It stays installed. You can bring the category back with Restore an "
@@ -1321,7 +1331,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:157
+#: package/contents/ui/views/PanelMenus.qml:175
 msgid "New Category"
 msgstr ""
 
@@ -1364,7 +1374,7 @@ msgstr ""
 #: package/contents/ui/widgets/AppContextMenu.qml:275
 #: package/contents/ui/widgets/AppContextMenu.qml:296
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:202
-#: src/menutreemodel.cpp:657
+#: src/menutreemodel.cpp:701
 msgid "New Group"
 msgstr ""
 

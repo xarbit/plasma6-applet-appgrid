@@ -443,6 +443,50 @@ bool MenuTreeModel::setGroupIcon(const QString &path, const QString &icon)
     return editGroup(path, QString(), icon);
 }
 
+bool MenuTreeModel::placeGroup(const QString &path, const QString &before)
+{
+    const QString at = MenuDocument::normalizedPath(path);
+    const QString beside = MenuDocument::normalizedPath(before);
+    const QString parent = at.section(QLatin1Char('/'), 0, -3, QString::SectionIncludeTrailingSep);
+    const MenuTree::Node *node = MenuTree::findNode(m_root, parent);
+    if (at.isEmpty() || at == beside || !node) {
+        return false;
+    }
+    QStringList folders;
+    for (const MenuTree::Node &child : node->folders) {
+        folders << child.relPath;
+    }
+    if (!folders.contains(at) || (!beside.isEmpty() && !folders.contains(beside))) {
+        return false;
+    }
+    QStringList placed = folders;
+    placed.removeOne(at);
+    placed.insert(beside.isEmpty() ? placed.size() : placed.indexOf(beside), at);
+    if (placed == folders) {
+        return false;
+    }
+    // The parent's apps after its groups, as they are: KDE's own order of
+    // the two kinds (a layout of the system's own may have mixed them).
+    QStringList order;
+    for (const QString &folder : std::as_const(placed)) {
+        order << folder.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
+    }
+    for (const MenuTree::AppLeaf &app : node->apps) {
+        order << app.storageId;
+    }
+    return applyEdit(
+        [&](MenuDocument document) {
+            return MenuEdits::reorder(std::move(document), parent, order);
+        },
+        [&](MenuTree::Node &root) {
+            if (MenuTree::Node *shown = MenuTree::findNode(root, parent)) {
+                std::stable_sort(shown->folders.begin(), shown->folders.end(), [&](const MenuTree::Node &a, const MenuTree::Node &b) {
+                    return placed.indexOf(a.relPath) < placed.indexOf(b.relPath);
+                });
+            }
+        });
+}
+
 QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
 {
     const QString from = MenuDocument::normalizedPath(path);

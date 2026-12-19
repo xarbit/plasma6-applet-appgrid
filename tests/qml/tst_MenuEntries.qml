@@ -250,6 +250,15 @@ TestCase {
         const cat = MenuEntries.categoryMenu({ categoryName: "R&D" }, t)
         compare(cat[0].text, "Edit \"R&&D\" in Menu Editor…")
         compare(shape(cat), "editCategory editMenu")
+        // Arranged here: its edits first, Move Left / Right along the bar.
+        const tab = MenuEntries.categoryMenu({ categoryName: "Games", edit: { path: "Games/", groups: menuGroups, own: true,
+                                                                              left: false, right: true } }, t)
+        compare(shape(tab).replace(/\[Move to: [^\]]*\]/, "[Move to]"),
+                "editGroup moveLeft moveRight [Move to] sortGroup --- deleteGroup --- editCategory editMenu")
+        verify(!tab[1].enabled, "the first tab: not left")
+        verify(tab[2].enabled)
+        // A tile has no Left / Right.
+        verify(shape(MenuEntries.menuFolderMenu({ appCount: 1, edit: { path: "Games/", groups: menuGroups } }, t)).indexOf("moveLeft") < 0)
         const header = MenuEntries.headerMenu({ builtIn: [{ id: "lock", text: "Lock & Leave", icon: "lock" }],
                                                 custom: [{ text: "A&B", icon: "" }] })
         compare(shape(header), "builtIn custom")

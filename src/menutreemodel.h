@@ -128,6 +128,10 @@ public:
     /** The group at @p path sorted A–Z, groups then apps, by KDE in the
      *  user's language; shown when KSycoca has read it. */
     Q_INVOKABLE bool sortGroup(const QString &path);
+    /** The group at @p path placed right before its sibling @p before
+     *  (empty: last), the others of its parent kept in order - a tab's Move
+     *  Left / Move Right and its drag. Nothing when it is there already. */
+    Q_INVOKABLE bool placeGroup(const QString &path, const QString &before);
 
     // Reordering the folder shown, by dragging, as the favourites do: the
     // rows move live, the order is written on commit (MenuEdits::reorder).

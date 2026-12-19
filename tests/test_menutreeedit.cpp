@@ -506,6 +506,45 @@ private Q_SLOTS:
         model.enterFolder(QStringLiteral("Office/"));
         QCOMPARE(model.currentFolderName(), QStringLiteral("Work"));
     }
+
+    // A tab's Move Left / Move Right and its drag: a group placed before a
+    // sibling (or last), the parent's order written as KDE's <Layout> and
+    // shown at once; nothing when it is there already, or not a sibling.
+    void aGroupIsPlaced()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        const auto order = [&model]() {
+            QStringList paths;
+            for (const QVariant &group : model.groups()) {
+                paths << group.toMap().value(QStringLiteral("path")).toString();
+            }
+            return paths;
+        };
+        QVERIFY(!model.placeGroup(QStringLiteral("Games/"), QStringLiteral("Office/")));
+        QVERIFY(!model.placeGroup(QStringLiteral("Office/"), QString()));
+        QVERIFY(!model.placeGroup(QStringLiteral("Games/"), QStringLiteral("Nowhere/")));
+        QVERIFY(!model.placeGroup(QStringLiteral("Office/"), QStringLiteral("Nowhere/")));
+        QVERIFY(!QFile::exists(store.menuFile()));
+        QVERIFY(model.placeGroup(QStringLiteral("Office"), QStringLiteral("Games")));
+        QCOMPARE(order(), (QStringList{QStringLiteral("Office/"), QStringLiteral("Games/")}));
+        const auto written = MenuDocument::parse(menuFile());
+        QStringList layout;
+        const QDomElement element = written->menu(QString()).firstChildElement(QStringLiteral("Layout"));
+        for (QDomElement entry = element.firstChildElement(); !entry.isNull(); entry = entry.nextSiblingElement()) {
+            layout << (entry.tagName() == QLatin1String("Merge") ? entry.attribute(QStringLiteral("type")) : entry.text());
+        }
+        QCOMPARE(layout, (QStringList{QStringLiteral("menus"), QStringLiteral("Office"), QStringLiteral("Games"), QStringLiteral("files")}));
+        // Last, inside a group too.
+        model.createGroup(QStringLiteral("Games/"), QStringLiteral("A"));
+        model.createGroup(QStringLiteral("Games/"), QStringLiteral("B"));
+        QVERIFY(model.placeGroup(QStringLiteral("Games/A/"), QString()));
+        QCOMPARE(order(), (QStringList{QStringLiteral("Office/"), QStringLiteral("Games/"), QStringLiteral("Games/B/"), QStringLiteral("Games/A/")}));
+        QVERIFY(!model.placeGroup(QStringLiteral("Games/A/"), QStringLiteral("Office/")));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)

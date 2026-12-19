@@ -106,10 +106,24 @@ Item {
         menuMenu.popup(MenuEntries.menuEmptyAreaMenu(_t), "menuEmptyArea")
     }
 
-    // A category tab, by key: edit it, or the whole menu, in kmenuedit.
-    function showForCategory(key) {
-        _menuContext = { kind: "category", key: key }
-        menuMenu.popup(MenuEntries.categoryMenu({ categoryName: appsModel ? appsModel.categoryName(key) : key }, _t), "category:" + key)
+    // A tab of the category bar, by key, @p tabs the bar's categories in
+    // order: its edits while the menu is arranged here, and kmenuedit.
+    function showForCategory(key, tabs) {
+        const path = appsModel ? appsModel.categoryMenuPath(key) : ""
+        const pathOf = k => k && appsModel ? appsModel.categoryMenuPath(k) : ""
+        const at = (tabs || []).indexOf(key)
+        // Its neighbours on the bar, by their groups: Move Left / Right
+        // places it beside them (MenuTreeModel::placeGroup).
+        // ponytail: left is the one before in the bar's order; a
+        // right-to-left bar shows it on the right - swap there if asked.
+        const left = at > 0 ? pathOf(tabs[at - 1]) : ""
+        const right = at >= 0 && at + 1 < tabs.length ? pathOf(tabs[at + 1]) : ""
+        _menuContext = { kind: "category", key: key, path: path, left: left, right: right }
+        const edit = path !== "" && _menuModel && _menuModel.editable && launcherDialogs
+            ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path),
+                deletable: _menuModel.canDeleteGroup(path), left: left !== "", right: right !== "" } : null
+        menuMenu.popup(MenuEntries.categoryMenu({ categoryName: appsModel ? appsModel.categoryName(key) : key, edit: edit }, _t),
+                       "category:" + key)
     }
 
     function close() {
@@ -138,6 +152,10 @@ Item {
             break
         }
         case "sortGroup": _menuModel.sortGroup(c.path); break
+        // A tab along the bar: before its left neighbour, or its right one
+        // before it.
+        case "moveLeft": _menuModel.placeGroup(c.path, c.left); break
+        case "moveRight": _menuModel.placeGroup(c.right, c.path); break
         case "restoreGroup":
             launcherDialogs.confirm(i18nd("dev.xarbit.appgrid", "Restore \"%1\"?", _groupName(c.path)),
                             i18nd("dev.xarbit.appgrid", "Its name, icon, apps and order go back to the system's, in every launcher. Categories made inside it are removed."),

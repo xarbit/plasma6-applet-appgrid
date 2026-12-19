@@ -142,6 +142,7 @@ TestCase {
         function restoreGroup(path) { calls.push("restore " + path) }
         function deleteGroup(path) { calls.push("delete " + path) }
         function moveGroup(path, into) { calls.push("move " + path + " " + into) }
+        function placeGroup(path, before) { calls.push("place " + path + " " + before) }
         function createGroup(parent, name, sids, icon) { calls.push("create " + parent + " " + name + " " + sids.length + " " + icon) }
     }
     // The dialogs, answering at once: what they were asked is kept.
@@ -192,13 +193,43 @@ TestCase {
         menus.close()
     }
 
+    // A tab, arranged in AppGrid: a category's edits, and Move Left / Move
+    // Right along the bar - beside its neighbours there; none past an end.
+    function test_aTabsEdits() {
+        treeStub.calls = []
+        dialogsStub.asked = []
+        var menus = createTemporaryObject(menusComponent, testCase,
+                                          { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub,
+                                            appsModel: { categoryMenuPath: key => key + "/", categoryName: key => key } })
+        const menuMenu = findChild(menus, "menuMenu")
+        const tabs = ["Office", "Games", "Help"]
+        menus.showForCategory("Games", tabs)
+        const ids = menuMenu.entries.map(r => r.id)
+        verify(ids.indexOf("editGroup") >= 0 && ids.indexOf("editCategory") >= 0, ids)
+        verify(menuMenu.entries.find(r => r.id === "moveLeft").enabled)
+        verify(menuMenu.entries.find(r => r.id === "moveRight").enabled)
+        menus._runMenuWith("moveLeft", null)
+        menus._runMenuWith("moveRight", null)
+        menus._runMenuWith("editGroup", null)
+        menus._runMenuWith("moveGroup", "Office/")
+        compare(treeStub.calls, ["place Games/ Office/", "place Help/ Games/", "edit Games/ Neu joystick", "move Games/ Office/"])
+        menus.showForCategory("Office", tabs)
+        verify(!menuMenu.entries.find(r => r.id === "moveLeft").enabled, "the first: not left")
+        menus.showForCategory("Help", tabs)
+        verify(!menuMenu.entries.find(r => r.id === "moveRight").enabled, "the last: not right")
+        menus.close()
+    }
+
     // Not arranged in AppGrid: the menu as it was, no empty-space menu.
     function test_noEditsWhenNotArranged() {
         treeStub.editable = false
-        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub })
+        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub,
+                                          appsModel: { categoryMenuPath: key => key + "/", categoryName: key => key } })
         const menuMenu = findChild(menus, "menuMenu")
         menus.showForMenuFolder("Games")
         compare(menuMenu.entries.map(r => r.type === "separator" ? "---" : r.id), ["openFolder", "launchAll", "editMenu"])
+        menus.showForCategory("Games", ["Games"])
+        compare(menuMenu.entries.map(r => r.id), ["editCategory", "editMenu"], "a tab: the menu editor only")
         menus.close()
         menus.showForMenuEmptyArea()
         verify(!menuMenu.opened)
