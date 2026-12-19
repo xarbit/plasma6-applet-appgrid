@@ -254,7 +254,7 @@ appgrid_add_standalone_qml(appgrid)
 
 install(TARGETS appgrid DESTINATION ${KDE_INSTALL_BINDIR})
 appgrid_find_core(appgrid "${KDE_INSTALL_BINDIR}")
-install(FILES dev.xarbit.appgrid.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+install(FILES ${APPGRID_DESKTOP_FILE} DESTINATION ${KDE_INSTALL_APPDIR})
 # The installed build's id, which the plasmoid holds a running daemon to.
 install(FILES ${CMAKE_BINARY_DIR}/build-id DESTINATION ${KDE_INSTALL_DATADIR}/${APPGRID_APP_ID})
 

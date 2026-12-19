@@ -146,6 +146,7 @@ set(APPGRID_COMMON_LIBS
 
 include(cmake/AppGridSources.cmake)
 
+include(cmake/AppGridTranslatedFiles.cmake)
 include(cmake/AppGridTargets.cmake)
 
 include(cmake/AppGridInstalls.cmake)

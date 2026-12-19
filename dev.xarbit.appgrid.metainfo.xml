@@ -41,7 +41,7 @@
     <url type="bugtracker">https://github.com/xarbit/plasma6-applet-appgrid/issues</url>
 
     <developer id="dev.xarbit">
-        <name>Jason Scurtu</name>
+        <name translate="no">Jason Scurtu</name>
     </developer>
 
     <!-- Pinned to a commit of the website repository, not its main branch:

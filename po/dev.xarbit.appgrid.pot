@@ -7,9 +7,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
-"issues\n"
-"POT-Creation-Date: 2026-12-19 17:14+0100\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 17:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1531,4 +1530,115 @@ msgstr ""
 
 #: src/unifiedsearchmodel.cpp:394
 msgid "Plasma Plugins (%1)"
+msgstr ""
+
+#: dev.xarbit.appgrid.desktop:3 dev.xarbit.appgrid.kglobalaccel.desktop:3
+#: dev.xarbit.appgrid.metainfo.xml:17
+msgid "AppGrid"
+msgstr ""
+
+#: dev.xarbit.appgrid.desktop:4 dev.xarbit.appgrid.kglobalaccel.desktop:4
+msgid "Application Launcher"
+msgstr ""
+
+#: dev.xarbit.appgrid.desktop:5
+msgid "A modern centered application grid launcher"
+msgstr ""
+
+#: dev.xarbit.appgrid.kglobalaccel.desktop:5
+msgid "A modern application grid launcher"
+msgstr ""
+
+#: dev.xarbit.appgrid.kglobalaccel.desktop:19
+msgid "Open in Compact Mode"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:18
+msgid "A modern app grid launcher for KDE Plasma"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:20
+msgid ""
+"AppGrid shows your applications in a grid you can search and launch from. "
+"Open it from a panel button as a full launcher window, or as a popup on the "
+"panel."
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:25
+msgid "Features include:"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:27
+msgid "A full launcher window, or a native panel popup"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:28
+msgid "Opens on the screen you are using, multi-monitor aware"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:29
+msgid "Category filtering and KRunner search built in"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:30
+msgid "Quick commands: terminal, shell, file browser (type ? for help)"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:31
+msgid "Configurable icon size, grid dimensions, and sort order"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:32
+msgid "Pin to Task Manager, Add to Desktop, Favorites, Hide apps"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:33
+msgid "Session management (Sleep, Restart, Shut Down, Lock, Log Out)"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:34
+msgid "Alt+1 through Alt+9 shortcuts for instant search result launching"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:35
+msgid "New app detection and most-used sorting"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:36
+msgid "31 language translations"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:53
+msgid "Centered application grid overlay"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:57
+msgid "Panel popup variant"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:61
+msgid "Application context menu"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:65
+msgid "Hidden applications settings"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:73
+msgid ""
+"The launcher now runs as its own window, opened from the panel button. "
+"Favorites support jump-list actions and files. See CHANGELOG.md for the full "
+"list of changes."
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:78 dev.xarbit.appgrid.metainfo.xml:83
+#: dev.xarbit.appgrid.metainfo.xml:88 dev.xarbit.appgrid.metainfo.xml:93
+#: dev.xarbit.appgrid.metainfo.xml:98 dev.xarbit.appgrid.metainfo.xml:103
+#: dev.xarbit.appgrid.metainfo.xml:108 dev.xarbit.appgrid.metainfo.xml:113
+#: dev.xarbit.appgrid.metainfo.xml:118 dev.xarbit.appgrid.metainfo.xml:123
+msgid "See CHANGELOG.md for the full list of changes."
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:128
+msgid "Initial release."
 msgstr ""

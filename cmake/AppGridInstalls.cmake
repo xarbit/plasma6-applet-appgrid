@@ -11,7 +11,7 @@
 ki18n_install(po)
 ecm_qt_install_logging_categories(EXPORT APPGRID FILE appgrid.categories DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
 
-install(FILES dev.xarbit.appgrid.metainfo.xml
+install(FILES ${APPGRID_METAINFO_FILE}
         DESTINATION ${KDE_INSTALL_METAINFODIR})
 
 install(FILES dev.xarbit.appgrid.svg
@@ -38,7 +38,7 @@ install(FILES icons/dev.xarbit.appgrid.swipe-back-symbolic.svg
 # the plasmoid applet's own component (dev.xarbit.appgrid, which Plasma files
 # under "System Services"); a separate Type=Application component lands the
 # launcher shortcut under "Applications", beside KRunner.
-install(FILES dev.xarbit.appgrid.kglobalaccel.desktop
+install(FILES ${APPGRID_KGLOBALACCEL_FILE}
         DESTINATION ${KDE_INSTALL_DATAROOTDIR}/kglobalaccel
         RENAME dev.xarbit.appgrid.launcher.desktop)
 

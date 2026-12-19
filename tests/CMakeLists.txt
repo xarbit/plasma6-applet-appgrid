@@ -317,6 +317,13 @@ add_test(NAME applets_declare_the_plasma6_api
         -DFILES=${CMAKE_SOURCE_DIR}/metadata.json.in|${CMAKE_SOURCE_DIR}/metadata-panel.json.in
         -P ${CMAKE_CURRENT_SOURCE_DIR}/check_plasma_api.cmake)
 
+# --- Translated .desktop files and metainfo (msgfmt) ---
+if(GETTEXT_MSGFMT_EXECUTABLE)
+    add_test(NAME test_translated_files
+        COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/translatedfiles/test.sh
+            ${GETTEXT_MSGFMT_EXECUTABLE} ${CMAKE_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/translatedfiles)
+endif()
+
 # --- Universal installer (packaging/universal, Python) ---
 find_package(Python3 3.11 COMPONENTS Interpreter)
 if(Python3_FOUND)

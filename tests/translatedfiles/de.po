@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 AppGrid Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# A German catalog for test_translated_files: a few of the .desktop files'
+# and the metainfo's strings, as a translator would give them.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+
+msgid "Application Launcher"
+msgstr "Anwendungsstarter"
+
+msgid "Open in Compact Mode"
+msgstr "Im Kompaktmodus öffnen"
+
+msgid "A modern app grid launcher for KDE Plasma"
+msgstr "Ein moderner App-Raster-Starter für KDE Plasma"
