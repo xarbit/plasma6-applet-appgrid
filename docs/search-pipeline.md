@@ -1,5 +1,8 @@
 # Search pipeline
 
+> **Applies to AppGrid 2.0 and later** (Plasma 6.8+). AppGrid 1.9.x is
+> documented on its `maintenance/1.9.x` branch.
+
 How AppGrid turns a string in the search bar into the ranked list the user
 sees. Reflects the code in `src/appfiltermodel.cpp`, `src/appsearch.cpp`,
 `src/appranking.cpp`, `src/searchranking.cpp`, `src/runnerfiltermodel.cpp`,

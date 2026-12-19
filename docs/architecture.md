@@ -5,6 +5,9 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 # Architecture
 
+> **Applies to AppGrid 2.0 and later** (Plasma 6.8+, Wayland only). AppGrid
+> 1.9.x is built differently; see its `maintenance/1.9.x` branch.
+
 How AppGrid is put together: its processes, the C++ core they share, and
 the QML on top. Reflects the code in `src/appgridcore.cpp`,
 `src/appgridcontroller.cpp`, `src/appgridplugin.cpp`, `src/standalone/`,

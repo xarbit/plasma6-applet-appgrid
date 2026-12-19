@@ -5,6 +5,10 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 # App usage: Recently Used and Most Used
 
+> **Applies to AppGrid 2.0 and later** (Plasma 6.8+). AppGrid 1.9.x keeps
+> its own recents and launch counts, in the widget's settings; see its
+> `maintenance/1.9.x` branch.
+
 Where AppGrid learns which apps were used, how much and last, and what it
 does about the quirks of that source. Reflects the code in
 `src/appusage.cpp`, `src/frecencyscoring.cpp`, `src/kastatsresources.cpp`,

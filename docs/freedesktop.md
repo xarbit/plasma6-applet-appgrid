@@ -5,6 +5,9 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 # freedesktop / XDG compliance
 
+> **Applies to AppGrid 2.0 and later** (Plasma 6.8+). AppGrid 1.9.x is
+> documented on its `maintenance/1.9.x` branch.
+
 What AppGrid reads, writes, and intentionally ignores from the
 freedesktop / XDG specs. Reflects the code in `src/appmodel.cpp`,
 `src/menuscanner.cpp`, `src/appfiltermodel.cpp`,
