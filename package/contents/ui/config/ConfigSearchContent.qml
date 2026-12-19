@@ -2,8 +2,10 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Plasmoid-free body of the Search settings page. Hosts inject `configuration`
-    (read/write) and place this FormLayout inside their own scrollable page.
+    Plasmoid-free body of the Search settings page: the search field, the
+    results, KDE's search plugins and the shell commands run in. Hosts inject
+    `configuration` (read/write) and place this FormLayout inside their own
+    scrollable page.
     Value bindings depend on `revision` so a host can force a re-read after
     revert / load-defaults.
 */
@@ -20,11 +22,17 @@ Kirigami.FormLayout {
 
     // -- Injected context --------------------------------------------------
     property var configuration
+    property var availableShells: []    // string list of shell paths
     property int revision: 0
 
+    // -- Search --
+
+    Item {
+        Kirigami.FormData.isSection: true
+        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Search")
+    }
     QQC2.CheckBox {
         id: searchAll
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Search:")
         text: i18nd("dev.xarbit.appgrid", "Search all apps regardless of active tab")
         checked: { void root.revision; return root.configuration.searchAll }
         onToggled: root.configuration.searchAll = checked
@@ -48,31 +56,25 @@ Kirigami.FormLayout {
         }
     }
 
-    Item { Kirigami.FormData.isSection: true }
-
     QQC2.CheckBox {
-        id: useExtraRunners
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Plugins:")
-        text: i18nd("dev.xarbit.appgrid", "Use KDE search plugins (KRunner)")
-        checked: { void root.revision; return root.configuration.useExtraRunners }
-        onToggled: root.configuration.useExtraRunners = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Includes the calculator, unit conversion, file search, bookmarks, web shortcuts and other KRunner plugins. Use \"Configure Search Plugins\" to choose which are active.")
+        id: searchInlineCompletion
+        text: i18nd("dev.xarbit.appgrid", "Show inline completion as you type")
+        checked: { void root.revision; return root.configuration.searchInlineCompletion }
+        onToggled: root.configuration.searchInlineCompletion = checked
+        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
+            "Greys the rest of the best matching term after what you've typed (e.g. \"te\" → \"terminal\"); press Tab to accept it.")
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
 
-    QQC2.Button {
-        text: i18nd("dev.xarbit.appgrid", "Configure Search Plugins…")
-        icon.name: "settings-configure"
-        enabled: useExtraRunners.checked
-        onClicked: KCM.KCMLauncher.openSystemSettings("kcm_plasmasearch")
+    // -- Results --
+
+    Item {
+        Kirigami.FormData.isSection: true
+        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Results")
     }
-
-    Item { Kirigami.FormData.isSection: true }
-
     QQC2.CheckBox {
         id: searchUsesFrecency
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Ranking:")
         text: i18nd("dev.xarbit.appgrid", "Prefer frequently-used apps in search results (KActivities)")
         checked: { void root.revision; return root.configuration.searchUsesFrecency }
         onToggled: root.configuration.searchUsesFrecency = checked
@@ -93,11 +95,8 @@ Kirigami.FormLayout {
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
 
-    Item { Kirigami.FormData.isSection: true }
-
     QQC2.CheckBox {
         id: searchShowsHidden
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Hidden apps:")
         text: i18nd("dev.xarbit.appgrid", "Show hidden applications in search results")
         checked: { void root.revision; return root.configuration.searchShowsHidden }
         onToggled: root.configuration.searchShowsHidden = checked
@@ -107,26 +106,8 @@ Kirigami.FormLayout {
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
 
-
-    Item { Kirigami.FormData.isSection: true }
-
-    QQC2.CheckBox {
-        id: searchInlineCompletion
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Completion:")
-        text: i18nd("dev.xarbit.appgrid", "Show inline completion as you type")
-        checked: { void root.revision; return root.configuration.searchInlineCompletion }
-        onToggled: root.configuration.searchInlineCompletion = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "Greys the rest of the best matching term after what you've typed (e.g. \"te\" → \"terminal\"); press Tab to accept it.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    }
-
-    Item { Kirigami.FormData.isSection: true }
-
     QQC2.CheckBox {
         id: showSearchShortcuts
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Shortcuts:")
         text: i18nd("dev.xarbit.appgrid", "Show the Alt+number badge on search results")
         checked: { void root.revision; return root.configuration.showSearchShortcuts }
         onToggled: root.configuration.showSearchShortcuts = checked
@@ -134,5 +115,59 @@ Kirigami.FormLayout {
             "Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to hide the badges; the shortcuts still work.")
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    }
+
+    // -- Plugins --
+
+    Item {
+        Kirigami.FormData.isSection: true
+        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Plugins")
+    }
+    QQC2.CheckBox {
+        id: useExtraRunners
+        text: i18nd("dev.xarbit.appgrid", "Use KDE search plugins (KRunner)")
+        checked: { void root.revision; return root.configuration.useExtraRunners }
+        onToggled: root.configuration.useExtraRunners = checked
+        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Includes the calculator, unit conversion, file search, bookmarks, web shortcuts and other KRunner plugins. Use \"Configure Search Plugins\" to choose which are active.")
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    }
+
+    QQC2.Button {
+        text: i18nd("dev.xarbit.appgrid", "Configure Search Plugins…")
+        icon.name: "settings-configure"
+        enabled: useExtraRunners.checked
+        onClicked: KCM.KCMLauncher.openSystemSettings("kcm_plasmasearch")
+    }
+
+    // -- Commands --
+
+    Item {
+        Kirigami.FormData.isSection: true
+        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Commands")
+    }
+    // The shell the ! prefix's commands run in. The installed shells, and the
+    // stored one if it is not among them (set by hand, or uninstalled): the
+    // box showed "Default" for it while the launcher used it (review
+    // 2026-12-14 second round, F16-DS).
+    QQC2.ComboBox {
+        id: terminalShell
+        objectName: "terminalShell"
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Terminal shell:")
+        Layout.fillWidth: true
+        Layout.minimumWidth: Kirigami.Units.gridUnit * 14
+        readonly property var shells: {
+            const installed = root.availableShells || []
+            const stored = root.configuration.terminalShell
+            return stored && installed.indexOf(stored) < 0 ? installed.concat([stored]) : installed
+        }
+        model: [i18nd("dev.xarbit.appgrid", "Default (/bin/sh)")].concat(shells)
+        currentIndex: {
+            void root.revision // re-read trigger
+            return shells.indexOf(root.configuration.terminalShell) + 1
+        }
+        onActivated: function(index) {
+            root.configuration.terminalShell = index === 0 ? "" : shells[index - 1] || ""
+        }
     }
 }

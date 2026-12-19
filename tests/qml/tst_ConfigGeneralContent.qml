@@ -50,6 +50,28 @@ TestCase {
         }
     }
 
+    // The pages the other settings moved to (the settings reorganised).
+    Component {
+        id: layoutComponent
+        ConfigLayoutContent {
+            configuration: configStub
+            ranges: ConfigRanges.ranges
+        }
+    }
+    Component {
+        id: favoritesComponent
+        ConfigFavoritesContent {
+            configuration: configStub
+            ranges: ConfigRanges.ranges
+        }
+    }
+    Component {
+        id: searchComponent
+        ConfigSearchContent {
+            configuration: configStub
+        }
+    }
+
     // A German UI: the bar says "Spiele", the setting keeps the key.
     Component {
         id: keyedPageComponent
@@ -107,6 +129,19 @@ TestCase {
         compare(box.currentText, "All applications")
     }
 
+    // The categories are offered as the start tab only with the category
+    // bar, the way back out of one - a setting of the Layout page now.
+    function test_theCategoriesNeedTheBar() {
+        configStub.startTab = 0
+        configStub.showCategoryBar = true
+        const page = createTemporaryObject(pageComponent, testCase)
+        const box = startBox(page)
+        compare(box.count, 4, "All, Favorites, Games, Office")
+        configStub.showCategoryBar = false
+        compare(box.count, 2, "All and Favorites")
+        configStub.showCategoryBar = true
+    }
+
     // The rows change under a stored category (a category the menu gained
     // ahead of it): the box still shows that category (review 2026-12-13,
     // F12-GLM).
@@ -143,7 +178,7 @@ TestCase {
     // folders; the sort is the flat grid's, so it waits while a category
     // view shows (owner's decision 2026-12-15).
     function test_theViewIsOneSettingAndTheSortIsTheFlatGrids() {
-        const page = createTemporaryObject(pageComponent, testCase)
+        const page = createTemporaryObject(layoutComponent, testCase)
         const view = findChild(page, "categoryView")
         const sort = findChild(page, "sortMode")
         verify(view && sort)
@@ -162,7 +197,9 @@ TestCase {
     // (Most used) it was greyed out there, the row shown, and no way to
     // turn it off (review 2026-12-15, F11-SO).
     function test_recentsAreOfferedWhereTheRowShows() {
-        const page = createTemporaryObject(pageComponent, testCase)
+        // On its own page now: it follows the settings, not the Layout
+        // page's boxes.
+        const page = createTemporaryObject(favoritesComponent, testCase)
         const recents = findChild(page, "showRecentApps")
         verify(recents)
         configStub.sortMode = 1
@@ -178,7 +215,7 @@ TestCase {
     // (review 2026-12-14 second round, F16-DS).
     function test_anUnlistedShellIsShown() {
         configStub.terminalShell = "/opt/fish/bin/fish"
-        const page = createTemporaryObject(pageComponent, testCase, { availableShells: ["/bin/bash"] })
+        const page = createTemporaryObject(searchComponent, testCase, { availableShells: ["/bin/bash"] })
         const box = findChild(page, "terminalShell")
         verify(box)
         compare(box.currentText, "/opt/fish/bin/fish")
@@ -191,7 +228,7 @@ TestCase {
     // The spin boxes take their range from what they are given (review
     // 2026-12-15, F19-SO).
     function test_theRangesAreTheGivenOnes() {
-        const page = createTemporaryObject(pageComponent, testCase, { ranges: { gridColumns: { min: 4, max: 9 },
+        const page = createTemporaryObject(layoutComponent, testCase, { ranges: { gridColumns: { min: 4, max: 9 },
             gridRows: { min: 2, max: 10 }, recentAppsCount: { min: 0, max: 30 }, verticalOffset: { min: -100, max: 100 } } })
         const columns = findChild(page, "gridColumns")
         compare(columns.from, 4)
