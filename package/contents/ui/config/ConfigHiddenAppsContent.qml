@@ -136,6 +136,9 @@ ColumnLayout {
                 required property string storageId
                 required property string name
                 required property string iconName
+                // An uninstalled app is only its id in the list: said so,
+                // and taken off the list rather than "unhidden".
+                required property bool installed
 
                 contentItem: RowLayout {
                     spacing: Kirigami.Units.largeSpacing
@@ -156,6 +159,14 @@ ColumnLayout {
                         }
                         QQC2.Label {
                             Layout.fillWidth: true
+                            text: i18ndc("dev.xarbit.appgrid", "@info a hidden app that is no longer installed", "Not installed")
+                            visible: !hiddenDelegate.installed
+                            textFormat: Text.PlainText
+                            font: Kirigami.Theme.smallFont
+                            opacity: Const.SECONDARY_TEXT_OPACITY
+                        }
+                        QQC2.Label {
+                            Layout.fillWidth: true
                             // The id, when the name isn't just the id again.
                             visible: hiddenDelegate.name !== hiddenDelegate.storageId
                             text: hiddenDelegate.storageId
@@ -167,11 +178,15 @@ ColumnLayout {
                     }
                     QQC2.ToolButton {
                         objectName: "unhideButton"
-                        icon.name: "view-visible"
-                        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Unhide")
+                        icon.name: hiddenDelegate.installed ? "view-visible" : "list-remove"
+                        QQC2.ToolTip.text: hiddenDelegate.installed
+                            ? i18nd("dev.xarbit.appgrid", "Unhide")
+                            : i18nd("dev.xarbit.appgrid", "Remove from list")
                         // Which app: every row's button said only "Unhide"
                         // (review 2026-12-14 second round, F14-DS).
-                        Accessible.name: i18ndc("dev.xarbit.appgrid", "@action:button %1 is an app's name", "Unhide %1", hiddenDelegate.name)
+                        Accessible.name: hiddenDelegate.installed
+                            ? i18ndc("dev.xarbit.appgrid", "@action:button %1 is an app's name", "Unhide %1", hiddenDelegate.name)
+                            : i18ndc("dev.xarbit.appgrid", "@action:button %1 is an app's id", "Remove %1 from the list", hiddenDelegate.name)
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         onClicked: root.unhide([hiddenDelegate.storageId])

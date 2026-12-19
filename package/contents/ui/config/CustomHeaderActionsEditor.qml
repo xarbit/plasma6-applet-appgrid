@@ -142,22 +142,26 @@ ColumnLayout {
                         }
                     }
 
-                    // Command + run-in-terminal + placement.
+                    // The command on a line of its own: next to the options it
+                    // was cut off after a few words.
+                    QQC2.TextField {
+                        Layout.fillWidth: true
+                        text: actionRow.command
+                        placeholderText: i18nd("dev.xarbit.appgrid", "Command, e.g. systemctl --user restart plasma-plasmashell")
+                        Accessible.name: i18nd("dev.xarbit.appgrid", "Command") // a placeholder is no label
+                        onTextEdited: root._set(actionRow.index, "command", text)
+                    }
+
+                    // Run-in-terminal + placement.
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: Kirigami.Units.smallSpacing
-                        QQC2.TextField {
-                            Layout.fillWidth: true
-                            text: actionRow.command
-                            placeholderText: i18nd("dev.xarbit.appgrid", "Command, e.g. systemctl --user restart plasma-plasmashell")
-                            Accessible.name: i18nd("dev.xarbit.appgrid", "Command") // a placeholder is no label
-                            onTextEdited: root._set(actionRow.index, "command", text)
-                        }
                         QQC2.CheckBox {
                             text: i18nd("dev.xarbit.appgrid", "In terminal")
                             checked: actionRow.runInTerminal
                             onToggled: root._set(actionRow.index, "runInTerminal", checked)
                         }
+                        Item { Layout.fillWidth: true }
                         PlacementSelector {
                             current: actionRow.placement
                             subject: actionRow.label || actionRow.command

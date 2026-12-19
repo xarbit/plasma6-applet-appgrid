@@ -15,7 +15,8 @@
  * The hidden apps, for the lists that show them (the settings page and the
  * h: view): one row per hidden app, optionally narrowed to the ones whose
  * name or id contains filter. Follows the launch state store live, also when
- * another launcher hides or unhides one. An uninstalled app's name is its id.
+ * another launcher hides or unhides one. An uninstalled app's name is its id,
+ * and it says so (InstalledRole, "installed").
  *
  * Each list creates its own (a QML type), given the controller's store, so
  * one list's filter doesn't narrow the other.
@@ -33,9 +34,15 @@ class HiddenAppsModel : public AppIdsModel
     Q_PROPERTY(bool empty READ isEmpty NOTIFY emptyChanged)
 
 public:
+    enum ExtraRoles {
+        /** The app is installed: an uninstalled one is only a hidden id. */
+        InstalledRole = AppFields::NextRole,
+    };
+
     explicit HiddenAppsModel(QObject *parent = nullptr);
 
     [[nodiscard]] QVariant data(const QModelIndex &index, int role) const override;
+    [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
 
     [[nodiscard]] LaunchStateStore *launchState() const
     {

@@ -93,8 +93,14 @@ private Q_SLOTS:
         store.hide(QStringLiteral("appgrid-test-a.desktop"));
         store.hide(QStringLiteral("appgrid-test-b.desktop"));
         QCOMPARE(ids(model), QStringList({QStringLiteral("appgrid-test-a.desktop"), QStringLiteral("appgrid-test-b.desktop")}));
-        // Nothing resolves these ids: the name falls back to the id.
+        // Nothing resolves these ids: the name falls back to the id, and
+        // the row says the app is not installed.
         QCOMPARE(model.data(model.index(0), HiddenAppsModel::NameRole).toString(), QStringLiteral("appgrid-test-a.desktop"));
+        QCOMPARE(model.data(model.index(0), HiddenAppsModel::InstalledRole).toBool(), false);
+        QCOMPARE(model.roleNames().value(HiddenAppsModel::InstalledRole), QByteArray("installed"));
+        store.hide(QStringLiteral("appgrid-test-recent.desktop"));
+        QCOMPARE(model.data(model.index(2), HiddenAppsModel::InstalledRole).toBool(), true);
+        store.unhide(QStringLiteral("appgrid-test-recent.desktop"));
 
         model.unhide(QStringLiteral("appgrid-test-a.desktop"));
         QCOMPARE(store.hiddenApps(), QStringList{QStringLiteral("appgrid-test-b.desktop")});

@@ -42,47 +42,11 @@ Item {
         width: Math.min(parent.width, Kirigami.Units.gridUnit * 32)
         spacing: Kirigami.Units.largeSpacing
 
-        HeaderActionsConfig {
+        Kirigami.Heading {
             Layout.fillWidth: true
-            Layout.minimumWidth: Kirigami.Units.gridUnit * 22
-            actions: { void root.revision; return root.configuration.headerActions }
-            universalBuild: root.isUniversalBuild
-            availability: session.availability
-            onEdited: newList => root.configuration.headerActions = newList
+            level: 4
+            text: i18ndc("dev.xarbit.appgrid", "@title:group", "Buttons")
         }
-
-        QQC2.Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            font: Kirigami.Theme.smallFont
-            opacity: 0.7
-            text: i18nd("dev.xarbit.appgrid",
-                "Bar actions appear directly in the launcher header; Menu actions go behind a single ⋮ button (hidden when empty); Off hides the action.")
-        }
-
-        Kirigami.Separator { Layout.fillWidth: true }
-
-        QQC2.Label {
-            Layout.fillWidth: true
-            text: i18nd("dev.xarbit.appgrid", "Custom actions")
-            font.bold: true
-        }
-        QQC2.Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            font: Kirigami.Theme.smallFont
-            opacity: 0.7
-            text: i18nd("dev.xarbit.appgrid",
-                "Run your own command from the header — for example to restart the shell. Enable \"In terminal\" for commands that need a terminal window; it uses the launcher's configured shell.")
-        }
-
-        CustomHeaderActionsEditor {
-            Layout.fillWidth: true
-            entries: { void root.revision; return root.configuration.customHeaderActions }
-            reloadToken: root.revision
-            onEdited: newList => root.configuration.customHeaderActions = newList
-        }
-
         QQC2.CheckBox {
             id: showActionLabels
             text: i18nd("dev.xarbit.appgrid", "Show labels on header buttons")
@@ -124,5 +88,54 @@ Item {
             }
             Item { Layout.fillWidth: true }
         }
+
+        Kirigami.Separator { Layout.fillWidth: true }
+
+        Kirigami.Heading {
+            Layout.fillWidth: true
+            level: 4
+            text: i18ndc("dev.xarbit.appgrid", "@title:group", "Built-in Actions")
+        }
+        HeaderActionsConfig {
+            Layout.fillWidth: true
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 22
+            actions: { void root.revision; return root.configuration.headerActions }
+            universalBuild: root.isUniversalBuild
+            availability: session.availability
+            onEdited: newList => root.configuration.headerActions = newList
+        }
+
+        QQC2.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.7
+            text: i18nd("dev.xarbit.appgrid",
+                "Bar actions appear directly in the launcher header; Menu actions go behind a single ⋮ button (hidden when empty); Off hides the action.")
+        }
+
+        Kirigami.Separator { Layout.fillWidth: true }
+
+        Kirigami.Heading {
+            Layout.fillWidth: true
+            level: 4
+            text: i18ndc("dev.xarbit.appgrid", "@title:group", "Custom Actions")
+        }
+        QQC2.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.7
+            text: i18nd("dev.xarbit.appgrid",
+                "Run your own command from the header — for example to restart the shell. Enable \"In terminal\" for commands that need a terminal window; it uses the launcher's configured shell.")
+        }
+
+        CustomHeaderActionsEditor {
+            Layout.fillWidth: true
+            entries: { void root.revision; return root.configuration.customHeaderActions }
+            reloadToken: root.revision
+            onEdited: newList => root.configuration.customHeaderActions = newList
+        }
+
     }
 }
