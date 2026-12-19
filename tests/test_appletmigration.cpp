@@ -111,6 +111,35 @@ private Q_SLOTS:
         QCOMPARE(config.readEntry("gridColumns", 0), 6);
     }
 
+    // 2.0's update script puts the launcher widget in place of the 1.9 one
+    // (its plugin id changed), and the new widget may migrate before the
+    // script copied the old one's settings over: the settings come from the
+    // old widget then. A widget with settings of its own keeps them.
+    void aNewWidgetTakesTheReplacedOnesSettings()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig applets(dir.filePath(QStringLiteral("appletsrc")), KConfig::SimpleConfig);
+        KConfigGroup fresh = applets.group(QStringLiteral("New"));
+        fresh.writeEntry("icon", QStringLiteral("start-here")); // a button key is no setting
+        KConfigGroup old = applets.group(QStringLiteral("Old"));
+        old.writeEntry("gridColumns", 7);
+        old.writeEntry("hiddenApps", QStringList{QStringLiteral("a.desktop")});
+
+        KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone(fresh, appgridrc, {old});
+        const KConfigGroup config = appgridrc.group(QStringLiteral("General"));
+        QCOMPARE(config.readEntry("gridColumns", 0), 7);
+        QCOMPARE(config.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("a.desktop")});
+        QVERIFY(!config.hasKey("icon"));
+
+        KConfig other(dir.filePath(QStringLiteral("otherrc")), KConfig::SimpleConfig);
+        KConfigGroup own = applets.group(QStringLiteral("Own"));
+        own.writeEntry("gridColumns", 5);
+        AppletMigration::copySettingsToStandalone(own, other, {old});
+        QCOMPARE(other.group(QStringLiteral("General")).readEntry("gridColumns", 0), 5);
+    }
+
     // The bug the one-shot flag prevents: the user unhides everything, and a
     // later start must not hide the 1.9 list again.
     void anEmptiedListStaysEmpty()

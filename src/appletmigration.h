@@ -26,7 +26,8 @@ namespace AppletMigration
  *
  *  1.9 kept the hidden apps per widget: @p otherApplets, the other AppGrid
  *  widgets' [General], are taken in at the same time - their hidden apps
- *  added. Their settings are not: one set of settings is the first
- *  widget's. */
+ *  added. Their settings are not: one set of settings, this widget's - or,
+ *  when it has none (a widget just put in place of a 1.9 one), the first of
+ *  @p otherApplets that has. */
 void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgridrc, const QList<KConfigGroup> &otherApplets = {});
 }

@@ -12,6 +12,8 @@
 #include <KConfig>
 #include <KConfigGroup>
 
+#include <algorithm>
+
 namespace AppletMigration
 {
 void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgridrc, const QList<KConfigGroup> &otherApplets)
@@ -57,11 +59,31 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
     if (!hidden.isEmpty()) {
         general.writeEntry(hiddenKey, hidden, flags);
     }
-    const auto entries = appletGeneral.entryMap();
     // The panel button stays the widget's own (review 2026-12-13, C4-GLM).
     const QStringList buttonKeys = AppGridFiles::buttonKeys();
+    const auto isSetting = [&](const QString &key) {
+        return key != countsKey && key != hiddenKey && key != recentKey && !buttonKeys.contains(key);
+    };
+    // The settings are this widget's - or, when it has none, the first other
+    // widget's that has: the 2.0 update script puts the launcher widget in
+    // place of the 1.9 one (its plugin id changed), and the new widget may run
+    // this before the script copied the old one's settings over.
+    const auto hasSettings = [&isSetting](const KConfigGroup &group) {
+        const QStringList keys = group.keyList();
+        return std::any_of(keys.cbegin(), keys.cend(), isSetting);
+    };
+    KConfigGroup source = appletGeneral;
+    if (!hasSettings(source)) {
+        for (const KConfigGroup &other : otherApplets) {
+            if (hasSettings(other)) {
+                source = other;
+                break;
+            }
+        }
+    }
+    const auto entries = source.entryMap();
     for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
-        if (it.key() == countsKey || it.key() == hiddenKey || it.key() == recentKey || buttonKeys.contains(it.key())) {
+        if (!isSetting(it.key())) {
             continue;
         }
         // Same schema, same keys: a setting copies over as it is - unless the
