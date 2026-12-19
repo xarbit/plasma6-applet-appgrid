@@ -134,6 +134,8 @@ set(APPGRID_COMMON_SOURCES
     src/widgetsettings.h
     src/searchselection.cpp
     src/searchselection.h
+    src/plasmaactions.cpp
+    src/plasmaactions.h
     src/buspresence.cpp
     src/buspresence.h
     src/plasmoidclient.cpp

@@ -13,6 +13,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import dev.xarbit.appgrid.models
 
 import "../controllers"
 import "../widgets"
@@ -923,7 +924,7 @@ Item {
         desktop: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
     }
 
-    SessionActions { id: session }
+    SessionControl { id: session }
 
     PanelMenus {
         id: menus

@@ -126,6 +126,8 @@ once, asynchronously, then follows a `QDBusServiceWatcher`.
 | Files: favourites, the file browser prefix | KIO, `KFileItem`, `KDirNotify` |
 | "Manage in Discover" | AppStream |
 | Settings | KConfig, KConfigXT |
+| Session and power actions | LibKWorkspace (`SessionManagement`, behind `SessionControl`) |
+| Pin to the Task Manager | Kicker's `ContainmentInterface` - the one private Plasma module, see `TaskManagerPinner.qml` |
 | Window, theme | Plasma (`PlasmaWindow`, `SharedQmlEngine`), Kirigami, layer-shell-qt |
 
 Which freedesktop specs that follows is in [freedesktop.md](freedesktop.md).

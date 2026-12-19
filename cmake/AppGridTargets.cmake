@@ -49,11 +49,11 @@ kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconf
 if(BUILD_TESTING)
 qt_policy(SET QTP0001 NEW)
 add_library(appgrid_qml_lint STATIC
-    src/abstractgroupedmodel.h src/appfiltermodel.h src/hiddenappsmodel.h src/recentappsmodel.h src/searchselection.h
+    src/abstractgroupedmodel.h src/appfiltermodel.h src/hiddenappsmodel.h src/recentappsmodel.h src/searchselection.h src/plasmaactions.h
     # Their bases and property types, so qmllint can follow them.
     src/appidsmodel.h src/filterproxymodel.h src/launchstatestore.h)
 set_target_properties(appgrid_qml_lint PROPERTIES AUTOMOC ON)
-target_link_libraries(appgrid_qml_lint PRIVATE appgrid_core)
+target_link_libraries(appgrid_qml_lint PRIVATE appgrid_core PW::KWorkspace)
 qt_add_qml_module(appgrid_qml_lint
     URI dev.xarbit.appgrid.models
     VERSION 1.0

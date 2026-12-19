@@ -8,11 +8,11 @@
     D-Bus to a center plasmoid from the standalone daemon, since Kicker's
     ContainmentInterface needs a live applet + corona. "Add to Desktop" goes
     through its systemActions.
-    KMenuEdit is just a process launch, so it stays on Kicker's ProcessRunner.
+    The menu editor opens through MenuEditor.
 */
 
 import QtQuick
-import org.kde.plasma.private.kicker as Kicker
+import dev.xarbit.appgrid.models
 
 QtObject {
     id: root
@@ -45,10 +45,8 @@ QtObject {
     // KMenuEdit takes either an app storage id or a menu group path — same
     // call, the editor figures out the type. Empty string opens at root.
     function editMenuItem(itemId) {
-        _runner.runMenuEditor(itemId || "")
+        _menuEditor.open(itemId || "")
     }
 
-    // Typed as `var` — namespaced typenames trip QML 2's strict
-    // property-type check even though they refer to the same C++ class.
-    readonly property var _runner: Kicker.ProcessRunner {}
+    readonly property MenuEditor _menuEditor: MenuEditor {}
 }

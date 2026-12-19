@@ -17,15 +17,13 @@ TestCase {
     width: 400
     height: 100
 
+    // SessionControl's surface: what can run, and what ran.
     QtObject {
         id: session
-        property bool canSuspend: false
-        property bool canHibernate: false
-        property bool canReboot: false
-        property bool canShutdown: false
-        property bool canLock: true
-        property bool canLogout: false
-        property bool canSwitchUser: false
+        property var availability: ({ "sleep": false, "hibernate": false, "restart": false, "shutdown": false,
+                                      "lock": true, "logout": false, "switchuser": false })
+        property var ran: []
+        function run(id) { ran = ran.concat([id]); return true }
     }
 
     SignalSpy { id: leaveSpy; signalName: "leaveRequested" }
@@ -102,5 +100,18 @@ TestCase {
         verify(s.focusFirst())
         verify(s.hasKeyFocus, "a header button has the focus")
         verify(!s.activeFocus, "the RowLayout itself never does")
+    }
+
+    // A session action runs through SessionControl, by its id, and shows by
+    // what it reports; the header's own actions never go there.
+    function test_sessionActionsGoThroughTheSessionControl() {
+        const s = make()
+        session.ran = []
+        compare(s._availability["lock"], true)
+        compare(s._availability["sleep"], false)
+        s._run("lock")
+        compare(session.ran, ["lock"])
+        s._run("settings")
+        compare(session.ran, ["lock"])
     }
 }
