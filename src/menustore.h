@@ -80,9 +80,8 @@ public:
     /** The saved states, newest first, the first one last. */
     [[nodiscard]] QList<SavedState> savedStates() const;
 
-    /** The state before AppGrid changes anything, when the setting is first
-     *  switched on: saved once, never replaced. False when it could not be
-     *  saved. */
+    /** The menu before AppGrid changes anything: saved once, before its
+     *  first edit, and never replaced. False when it could not be saved. */
     bool saveFirstState();
 
     /** The menu as it is now, as a state of its own; the oldest beyond
@@ -103,10 +102,12 @@ public:
 
 private:
     [[nodiscard]] std::optional<MenuDocument> read() const;
-    /** Before an edit: a state, unless the newest is less than a minute
-     *  old - the edits of a minute share the state before the first. */
+    /** Before an edit: the first state before the first edit ever; then a
+     *  state, unless the newest is less than a minute old - the edits of a
+     *  minute share the state before the first of them. */
     bool saveStateBeforeEdit();
     bool saveStateAs(const QString &id);
+    [[nodiscard]] static bool hasFirstState(const QList<SavedState> &states);
 
     QString m_menuFile;
     QString m_directories;

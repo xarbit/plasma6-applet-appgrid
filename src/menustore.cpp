@@ -230,6 +230,13 @@ MenuStore::MenuStore(QObject *parent)
 {
 }
 
+bool MenuStore::hasFirstState(const QList<SavedState> &states)
+{
+    return std::any_of(states.cbegin(), states.cend(), [](const SavedState &state) {
+        return state.first;
+    });
+}
+
 QString MenuStore::statesFolder() const
 {
     return m_states;
@@ -277,10 +284,8 @@ bool MenuStore::saveStateAs(const QString &id)
 
 bool MenuStore::saveFirstState()
 {
-    for (const SavedState &state : savedStates()) {
-        if (state.first) {
-            return true;
-        }
+    if (hasFirstState(savedStates())) {
+        return true;
     }
     return saveStateAs(kFirstPrefix + QDateTime::currentDateTimeUtc().toString(kTimeFormat));
 }
@@ -307,14 +312,16 @@ bool MenuStore::saveState()
 
 bool MenuStore::saveStateBeforeEdit()
 {
-    // A newest state "from the future" (the clock was set back) is no
-    // reason to save none.
+    // Before AppGrid's first edit ever: the first state, kept for good.
     const QList<SavedState> states = savedStates();
-    if (!states.isEmpty() && !states.constFirst().first) {
-        const qint64 age = states.constFirst().when.msecsTo(QDateTime::currentDateTimeUtc());
-        if (age >= 0 && age < kStateEveryMs) {
-            return true;
-        }
+    if (!hasFirstState(states)) {
+        return saveFirstState();
+    }
+    // The newest: the first one when there is no other. One "from the
+    // future" (the clock was set back) is no reason to save none.
+    const qint64 age = states.isEmpty() ? -1 : states.constFirst().when.msecsTo(QDateTime::currentDateTimeUtc());
+    if (age >= 0 && age < kStateEveryMs) {
+        return true;
     }
     return saveState();
 }

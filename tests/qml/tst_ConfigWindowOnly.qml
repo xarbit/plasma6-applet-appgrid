@@ -30,6 +30,7 @@ TestCase {
         // The pages' tests start from these, not the schema's defaults.
         showCategoryBar: true
         hideEmptyCategories: true
+        arrangeSystemCategories: false
         showRecentApps: true
         iconSize: 1
         gridColumns: 7

@@ -270,10 +270,11 @@ user picks one knowingly.
 
 - **A state** is the menu file (or "there was none") and the user's
   `desktop-directories` folder as they were at one moment.
-- **Saved:** when the setting is first switched on (the menu before
-  AppGrid changed anything - kept for good, never replaced or counted
-  among the 20), and before each AppGrid edit, at most one a minute, the last
-  20 kept. In `$XDG_DATA_HOME/dev.xarbit.appgrid/menu-states/<date-time>/`,
+- **Saved:** before AppGrid's first edit ever (the menu before AppGrid
+  changed anything - kept for good, never replaced or counted among the
+  20; not when the setting is switched on, which the settings window may
+  still revert), and before each AppGrid edit, at most one a minute, the
+  last 20 kept. In `$XDG_DATA_HOME/dev.xarbit.appgrid/menu-states/<date-time>/`,
   beside AppGrid's other data.
 - **Restore an earlier menu…** lists them ("19 December 18:40", the
   first marked "before AppGrid's first change"). Picking one asks first:
@@ -367,7 +368,7 @@ directory), never the owner's menu:
   restoring sends the apps it took in back; a name taken in the target is made unique; no move into its
   own sub-groups; delete writes only `<Deleted/>`.
 - `MenuStore`: atomic write, a broken file is not overwritten; states
-  saved when switched on, before edits (one a minute, 20 kept); restore
+  saved before the first edit and before edits (one a minute, 20 kept); restore
   with and without an earlier menu file, saving the current state first;
   a Menu Editor edit after a state is undone only by restoring that
   state; foreign `.directory` files stay.

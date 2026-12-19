@@ -109,6 +109,25 @@ Kirigami.FormLayout {
                i18nd("dev.xarbit.appgrid", "Every category under its own heading, one below the other."),
                i18nd("dev.xarbit.appgrid", "One tile per category; open it to see its apps.")][Math.max(0, categoryView.currentIndex)] ?? ""
     }
+    // Edit the KDE menu's categories in AppGrid (docs/menu-editing.md): in
+    // every arrangement, each offering what it shows.
+    QQC2.CheckBox {
+        id: arrangeSystemCategories
+        objectName: "arrangeSystemCategories"
+        text: i18nd("dev.xarbit.appgrid", "Arrange system categories with AppGrid")
+        checked: { void root.revision; return root.configuration.arrangeSystemCategories }
+        onToggled: root.configuration.arrangeSystemCategories = checked
+    }
+    // Always shown: what it changes reaches beyond AppGrid.
+    QQC2.Label {
+        objectName: "arrangeSystemCategoriesDescription"
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+        text: i18nd("dev.xarbit.appgrid", "Changes your KDE application menu: Kickoff, Kicker and the Menu Editor show the same categories.")
+    }
     QQC2.ComboBox {
         id: sortMode
         objectName: "sortMode"

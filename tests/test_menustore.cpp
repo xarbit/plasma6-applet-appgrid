@@ -225,6 +225,8 @@ private Q_SLOTS:
         QVERIFY(store.savedStates().isEmpty());
         QVERIFY(store.edit(include(QStringLiteral("a.desktop"), QStringLiteral("Games/"))));
         QCOMPARE(store.savedStates().size(), 1);
+        // The first edit ever saves the first state, kept for good.
+        QVERIFY(store.savedStates().constFirst().first);
         QVERIFY(QFileInfo::exists(store.statesFolder() + QLatin1Char('/') + store.savedStates().constFirst().id + QStringLiteral("/no-menu-file")));
         QVERIFY(store.edit(include(QStringLiteral("b.desktop"), QStringLiteral("Games/"))));
         QVERIFY(store.setGroupLook(QStringLiteral("Utilities/"), QStringLiteral("pkg-utilities.directory"), QStringLiteral("Werkzeug"), std::nullopt));

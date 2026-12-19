@@ -27,6 +27,7 @@ TestCase {
         // The pages' tests start from these, not the schema's defaults.
         showCategoryBar: true
         hideEmptyCategories: true
+        arrangeSystemCategories: false
         showRecentApps: true
         iconSize: 1
         gridColumns: 7
@@ -177,6 +178,31 @@ TestCase {
     // One setting shows the apps flat, under category titles or in category
     // folders; the sort is the flat grid's, so it waits while a category
     // view shows (owner's decision 2026-12-15).
+    // Arranging the system categories: in every arrangement (each offers
+    // what it shows), its reach said under it whatever the choice.
+    function test_arrangingTheSystemCategories() {
+        // Under the window: a page under the invisible test case is never visible.
+        const page = createTemporaryObject(layoutComponent, testCase.parent)
+        const box = findChild(page, "arrangeSystemCategories")
+        const description = findChild(page, "arrangeSystemCategoriesDescription")
+        verify(box, "the box")
+        verify(description, "the description")
+        configStub.arrangeSystemCategories = false
+        page.revision++
+        verify(!box.checked, "off by default")
+        for (let view = 0; view < 3; ++view) {
+            configStub.categoryView = view
+            verify(box.enabled, "arrangement " + view)
+            verify(description.visible, "described in arrangement " + view)
+            verify(description.text.indexOf("Kickoff") >= 0, description.text)
+        }
+        configStub.categoryView = 0
+        mouseClick(box)
+        verify(configStub.arrangeSystemCategories, "switched on")
+        mouseClick(box)
+        verify(!configStub.arrangeSystemCategories, "switched off")
+    }
+
     function test_theViewIsOneSettingAndTheSortIsTheFlatGrids() {
         const page = createTemporaryObject(layoutComponent, testCase)
         const view = findChild(page, "categoryView")

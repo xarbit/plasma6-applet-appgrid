@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:42+0100\n"
+"POT-Creation-Date: 2026-12-19 21:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -493,53 +493,63 @@ msgstr ""
 msgid "One tile per category; open it to see its apps."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:115
+#: package/contents/ui/config/ConfigLayoutContent.qml:117
+msgid "Arrange system categories with AppGrid"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:129
+msgid ""
+"Changes your KDE application menu: Kickoff, Kicker and the Menu Editor show "
+"the same categories."
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:134
 msgid "Sort order:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:118
+#: package/contents/ui/config/ConfigLayoutContent.qml:137
 msgid "Alphabetical"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:118
+#: package/contents/ui/config/ConfigLayoutContent.qml:137
 msgid "Most Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:125
+#: package/contents/ui/config/ConfigLayoutContent.qml:144
 msgid ""
 "Only with all apps in one grid: the sections and groups keep the order of "
 "the menu editor. Change Arrange apps above."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:130
+#: package/contents/ui/config/ConfigLayoutContent.qml:149
 msgid "Show the category bar"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:137
+#: package/contents/ui/config/ConfigLayoutContent.qml:156
 msgid "Tab style:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:145
+#: package/contents/ui/config/ConfigLayoutContent.qml:164
 msgid "Default"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:146
+#: package/contents/ui/config/ConfigLayoutContent.qml:165
 msgid "Icon and text"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:147
+#: package/contents/ui/config/ConfigLayoutContent.qml:166
 msgid "Icon only"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:163
+#: package/contents/ui/config/ConfigLayoutContent.qml:182
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:171
+#: package/contents/ui/config/ConfigLayoutContent.qml:190
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:179
+#: package/contents/ui/config/ConfigLayoutContent.qml:198
 msgid ""
 "The tab style and these two need the category bar: turn on Show the category "
 "bar above."
