@@ -2,9 +2,9 @@
 
 How AppGrid turns a string in the search bar into the ranked list the user
 sees. Reflects the code in `src/appfiltermodel.cpp`, `src/appsearch.cpp`,
-`src/appranking.cpp`, `src/searchranking.cpp`, `src/launchbookkeeping.cpp`,
-`src/runnerfiltermodel.cpp`, `src/unifiedsearchmodel.cpp`,
-`src/frecencyprovider.cpp`, `src/runnerservice.cpp` (the debounce and its
+`src/appranking.cpp`, `src/searchranking.cpp`, `src/runnerfiltermodel.cpp`,
+`src/unifiedsearchmodel.cpp`, `src/appusage.cpp` (the usage scores, see
+[usage.md](usage.md)), `src/runnerservice.cpp` (the debounce and its
 leading edge) and `src/searchselection.cpp` (which row is selected).
 
 ## Layers at a glance
@@ -63,14 +63,14 @@ plugins before re-ranking — and the app-specific heuristics this document
 covers (tiered relevance, word-boundary discrimination, mime-default boost,
 inviolate tier endpoints).
 
-KActivities is used for ranking, not for everything. AppGrid broadcasts
-every launch via `KActivities::ResourceInstance::notifyAccessed` (so
-Kickoff / KRunner / others see AppGrid as a contributing launcher), and the
-search frecency tiebreak (on by default) reads back the system-wide ranking
-through `KActivities::Stats::ResultModel`. The **Recently Used** row and the
-**Most Used** sort, though, come from AppGrid's own history - the recents
-and launch counts `LaunchStateStore` keeps in `$XDG_STATE_HOME/appgridstaterc`
-- so they list launches made in AppGrid, not those from KRunner or Kickoff.
+KActivities is the one record of use (#242). AppGrid reports every launch
+via `KActivities::ResourceInstance::notifyAccessed`, as Kickoff and KRunner
+do, and reads the use of every launcher back: the search's usage tiebreak
+(on by default), the **Most Used** sort and the **Recently Used** row all
+come from it, so a launch from KRunner, Kickoff or the task manager counts
+too. AppGrid keeps no launch history of its own. How the scores are read,
+and the kactivitymanagerd quirks they work around, is in
+[usage.md](usage.md).
 
 ## AppFilterModel — filter step
 
@@ -118,7 +118,7 @@ emulators.
 When two rows land in different tiers, the lower tier number wins — with one
 exception: **promotion**. A row may climb exactly one tier when it beats the
 other on the in-tier key (below) - so a frequently used generic-name match
-outranks a never-launched name match (`SearchRanking::compare`):
+outranks a never-used name match (`SearchRanking::compare`):
 
 ```cpp
 if (!endpointInvolved && !keywordVsGenericBoundary && std::abs(a.relevance - b.relevance) <= 1) {
@@ -139,7 +139,7 @@ promotes. Every other one is closed:
 - **Tier 2 ↔ Tier 3** (generic/Comment ↔ keyword/category) — blocked.
   Keywords are a marketing tag bag (Discover lists "games" alongside "snap"
   and "addons"); generic name and Comment are semantic signals. A heavy
-  keyword match shouldn't leap past them via launch count.
+  keyword match shouldn't leap past them by use.
 
 ### Within-tier tiebreaks
 
@@ -148,70 +148,54 @@ promotes. Every other one is closed:
 1. **Favourite** — starred in AppGrid's favourites.
 2. **Role default** — the default browser, mail client, file manager or
    terminal.
-3. **Usage** — launch count, or the frecency score (see below); higher first.
+3. **Usage** — the KActivities score, when the setting below is on; higher
+   first.
 4. **Mime default** — the `mimeapps.list` default for some type.
 5. **Name** — `AppRanking::compareNames`: case-folded, runs of digits by their value ("Qt 6" before "Qt 10"), the rest by `QString::localeAwareCompare` per run.
 
-## Frecency option (on by default)
+## Usage option (on by default)
 
 The Search config offers *"Prefer frequently-used apps in search results
-(KActivities)"*. When on, `FrecencyProvider` runs a
-`KActivities::Stats::ResultModel` query (`UsedResources | HighScoredFirst
-| Agent::any() | Type::any() | Activity::any()
-| Url::startsWith("applications:") | Limit(200)`) and emits a
-`storage-id → rank` map. `Activity::any()` makes it usage across all
-activities, not the current one's.
+(KActivities)"*. The scores come from `AppUsageProvider` (one per process,
+in `AppGridCore`) as a `storage-id → rank` map, best used highest; how it
+reads and orders them is in [usage.md](usage.md). They follow the
+favourites' activity setting: every activity's use, or the current one's.
 
-In the search sort (`AppRanking`), when the toggle is on **and** the map is
-populated, the frecency score replaces the launch count as the usage in
-*both* the promotion and the in-tier order — same code path, time-weighted
-input:
+In the search sort (`AppRanking`) the score is the usage in *both* the
+promotion and the in-tier order. With the option off, no row has any usage:
+the tiebreak skips straight to the mime default.
 
 ```cpp
-const bool frecency = m_useFrecency && !m_frecency.isEmpty();
-// ...
-SearchRanking::ResultRank{s.relevance, frecency ? m_frecency.value(s.sid, 0) : s.launchCount,
+SearchRanking::ResultRank{s.relevance, m_useFrecency ? m_frecency.value(s.sid, 0) : 0,
                           s.isFavorite, s.isPreferred, s.isDefault};
 ```
 
-(The launch counts come from `LaunchBookkeeping` — `src/launchbookkeeping.cpp`
-— owned by `LaunchStateStore`, which holds the hidden and recent lists and
-the counts. Favourites are KActivities links; the apps already seen for the
-new-app badge are `NewAppsTracker`'s.)
-
-If the toggle is off, or the KAStats query has not yet populated, the
-ranking is bit-for-bit identical to the no-frecency path.
-
-The grid sort deliberately stays off this (#95): the grid is for visual
-scanning where stable, predictable ordering matters more than "what I used
-lately". Search is already heuristic, so a frecency tiebreak fits the
-spirit; the grid is not.
+The option affects search only. The **Most Used** grid sort always orders
+by the same scores - that is what it is (#95, closed by #242); the
+alphabetical sort and the categories never use them.
 
 ## Layering / decoupling
 
 ```
-config searchUsesFrecency ──► AppGridController (setConfig: follows
-                              AppGridConfig's searchUsesFrecencyChanged)
-                                              │
-                                              ▼
-                                   setSearchUsesFrecency(bool)
-                                              │
-                          ┌───────────────────┴───────────────────┐
-                          ▼                                       ▼
-                AppFilterModel                            FrecencyProvider
-                .setSearchUsesFrecency(bool)              .setEnabled(bool)
-                .setFrecencyScores(QHash…)  ◄──scoresChanged─┘
-                                                (KActivities ResultModel)
+config searchUsesFrecency ──► AppGridController::setConfig
+                                     │
+                                     ▼
+                       AppFilterModel.setSearchUsesFrecency(bool)
+
+AppUsageProvider (AppGridCore) ──scoresChanged──► AppGridController
+  (KActivities ResultSet)                               │
+                                                        ▼
+                                     AppFilterModel.setFrecencyScores(QHash…)
 ```
 
 - `AppFilterModel` knows nothing about KActivities — it consumes a plain
   `QHash<QString,int>`.
-- `FrecencyProvider` knows nothing about `AppFilterModel` — it produces a
+- `AppUsageProvider` knows nothing about `AppFilterModel` — it produces a
   `QHash<QString,int>`.
-- `AppGridController` is the composition root: owns both, wires them, exposes
-  one `Q_INVOKABLE` for QML.
+- `AppGridController` wires them: it pushes the scores into its filter
+  model when they change, and the setting's flag beside them.
 
-This is why `test_search_ranking` can exercise the frecency tiebreak with
+This is why `test_search_ranking` can exercise the usage tiebreak with
 nothing more than `setFrecencyScores({...})` and `setSearchUsesFrecency(true)`
 — no KActivities runtime needed.
 
@@ -234,12 +218,12 @@ nothing more than `setFrecencyScores({...})` and `setSearchUsesFrecency(true)`
   `usageBeatsMimeDefaultInSameTier`, `launchCountTiebreaksWithinTier`,
   `defaultAppBeatsNonDefaultInSameTier`, `launchDuringSearchReorders`,
   `emptySearchUsesAlphabetical`).
-- Frecency substitution (`frecencyTiebreakReplacesLaunchCount`,
-  `frecencyFallsBackToLaunchCountWhenMapEmpty`).
+- The setting (`usageTiebreakFollowsTheSetting`).
 - The comparator itself (`compare_rules`, `compare_isStrictWeakOrdering`,
   `compare_terminalSearch`).
 
 The extracted units are also tested directly: the pure tier logic
 (`relevance_classifiesEachTier`, `singularize_rules`,
-`containsAtWordBoundary_rules`, `completionWord_rules` in the same file) and the launch state in
-`tests/test_launchbookkeeping.cpp` (hidden and recent lists, counts).
+`containsAtWordBoundary_rules`, `completionWord_rules` in the same file); the
+scores themselves in `tests/test_frecency_scoring.cpp` and, against a real
+kactivitymanagerd, `tests/test_usageproviders.cpp`.
