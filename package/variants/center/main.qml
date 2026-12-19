@@ -10,6 +10,7 @@
 */
 
 import QtQuick
+import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 
 import "controllers"
@@ -23,6 +24,14 @@ PlasmoidItem {
     preferredRepresentation: compactRepresentation
 
     activationTogglesExpanded: false
+
+    // "Edit Applications…" in the icon's right-click menu, as Kickoff has it;
+    // not on a system-locked desktop.
+    Plasmoid.contextualActions: [
+        EditApplicationsAction {
+            visible: Plasmoid.immutability !== PlasmaCore.Types.SystemImmutable
+        }
+    ]
 
     // The launcher's settings live in its own window (the daemon): opened from
     // the gear in the launcher header, or the widget's "Configure AppGrid…",

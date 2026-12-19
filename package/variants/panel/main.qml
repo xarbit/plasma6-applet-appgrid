@@ -11,6 +11,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 
 import "controllers"
@@ -31,6 +32,14 @@ PlasmoidItem {
     preferredRepresentation: compactRepresentation
 
     activationTogglesExpanded: true
+
+    // "Edit Applications…" in the icon's right-click menu, as Kickoff has it;
+    // not on a system-locked desktop.
+    Plasmoid.contextualActions: [
+        EditApplicationsAction {
+            visible: Plasmoid.immutability !== PlasmaCore.Types.SystemImmutable
+        }
+    ]
     // Keep the popup open while a drag-out is in flight so the source surface
     // doesn't disappear mid-drag (which would cancel the platform DnD before
     // the drop target accepts it).

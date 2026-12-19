@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-18 21:56+0100\n"
+"POT-Creation-Date: 2026-12-19 14:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -688,6 +688,11 @@ msgctxt ""
 msgid "%1: %2"
 msgstr ""
 
+#: package/contents/ui/controllers/EditApplicationsAction.qml:14
+msgctxt "@action:inmenu"
+msgid "Edit Applications…"
+msgstr ""
+
 #: package/contents/ui/js/installsource.js:29
 msgctxt "@info where an app was installed from"
 msgid "System"
@@ -1354,7 +1359,7 @@ msgctxt "@info:shell"
 msgid "The panel widget whose button the settings edit."
 msgstr ""
 
-#: src/systemactions.cpp:174
+#: src/systemactions.cpp:170
 msgctxt "@info shown in a terminal after a command finished"
 msgid "[Press Enter to close]"
 msgstr ""
