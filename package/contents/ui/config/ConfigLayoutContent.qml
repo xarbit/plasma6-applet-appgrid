@@ -93,7 +93,7 @@ Kirigami.FormLayout {
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Show as:")
         model: [i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "One grid"),
                 i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "A section per category"),
-                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "A folder per category")]
+                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "A group per category")]
         currentIndex: { void root.revision; return root.configuration.categoryView }
         onActivated: root.configuration.categoryView = currentIndex
     }
@@ -110,7 +110,7 @@ Kirigami.FormLayout {
     DisabledHint {
         objectName: "sortModeHint"
         visible: !sortMode.enabled
-        text: i18nd("dev.xarbit.appgrid", "Only with One grid: the sections and folders keep the order of the menu editor. Change Show as above.")
+        text: i18nd("dev.xarbit.appgrid", "Only with One grid: the sections and groups keep the order of the menu editor. Change Show as above.")
     }
     QQC2.CheckBox {
         id: showCategoryBar

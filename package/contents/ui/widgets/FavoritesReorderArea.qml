@@ -177,7 +177,7 @@ DropArea {
         }
         const others = sids.filter(sid => sid !== targetSid)
         if (others.length > 0)
-            gm.createFolderFromMembers([targetSid].concat(others), i18nd("dev.xarbit.appgrid", "New Folder"))
+            gm.createFolderFromMembers([targetSid].concat(others), i18nd("dev.xarbit.appgrid", "New Group"))
     }
 
     // Favourite each dropped external URL (_externalIds) not yet one, after

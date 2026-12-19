@@ -55,7 +55,7 @@ TestCase {
 
         // A folder's "Launch All" goes through the same dialog, titled for it.
         d.confirmBulkLaunch(["x", "y"], true)
-        compare(dialog(d, "bulkLaunchDialog").title, "Launch all in folder?")
+        compare(dialog(d, "bulkLaunchDialog").title, "Launch all in group?")
         dialog(d, "bulkLaunchDialog").accept()
         compare(launchSpy.count, 2)
         compare(launchSpy.signalArguments[1][0].join(","), "x,y")

@@ -41,7 +41,7 @@ GridCell {
     // A favourite is hovering to drop into this folder (#18).
     foldTarget: !!root.dragSource && root.dragSource.isFoldTargetFolder(root.folderId)
     // Read out like an app tile: a button named after the folder.
-    accessibleName: i18ndc("dev.xarbit.appgrid", "@info accessible name of a favourites folder tile; %1 is the folder name", "Folder %1", root.folderName)
+    accessibleName: i18ndc("dev.xarbit.appgrid", "@info accessible name of a favourites group tile; %1 is the group name", "Group %1", root.folderName)
     // With the labels hidden, the name on hover - as an app tile's tooltip
     // does (review 2026-12-13, F30-GLM), and like it only with tooltips on
     // (review 2026-12-14 second round, F23-DS). The user's own text: shown

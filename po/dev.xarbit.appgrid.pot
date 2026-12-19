@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-19 16:48+0100\n"
+"POT-Creation-Date: 2026-12-19 17:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -122,7 +122,7 @@ msgid "Favorites"
 msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:38
-msgid "Group favorites into folders"
+msgid "Enable groups in favorites"
 msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:44
@@ -134,12 +134,12 @@ msgid "Hide app labels on favorites tab"
 msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:58
-msgid "Scope favorites and folders per activity"
+msgid "Scope favorites and groups per activity"
 msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:69
 msgid ""
-"Off keeps favorites and folders global. Turning it off later does not delete "
+"Off keeps favorites and groups global. Turning it off later does not delete "
 "per-activity data, it just hides it until enabled again."
 msgstr ""
 
@@ -164,7 +164,7 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:118
 msgid ""
-"Not with a folder per category. Change Show as under Layout, or open on the "
+"Not with a group per category. Change Show as under Layout, or open on the "
 "Favorites tab under General."
 msgstr ""
 
@@ -479,7 +479,7 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:96
 msgctxt "@item:inlistbox how the apps show"
-msgid "A folder per category"
+msgid "A group per category"
 msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:103
@@ -496,7 +496,7 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:113
 msgid ""
-"Only with One grid: the sections and folders keep the order of the menu "
+"Only with One grid: the sections and groups keep the order of the menu "
 "editor. Change Show as above."
 msgstr ""
 
@@ -817,18 +817,18 @@ msgid "Web App"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:54
-msgctxt "@item:inmenu a favourites folder that has no name"
-msgid "Folder"
+msgctxt "@item:inmenu a favourites group that has no name"
+msgid "Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:58
 msgctxt "@action:inmenu"
-msgid "New Folder…"
+msgid "New Group…"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:59
 msgctxt "@title:menu"
-msgid "Add to Folder"
+msgid "Add to Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:67
@@ -865,7 +865,7 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:115
 msgctxt "@action:inmenu"
-msgid "Remove from Folder"
+msgid "Remove from Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:117
@@ -976,7 +976,7 @@ msgstr[1] ""
 #: package/contents/ui/js/menuentries.js:185
 #: package/contents/ui/js/menuentries.js:202
 msgctxt "@action:inmenu"
-msgid "Open Folder"
+msgid "Open Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:186
@@ -987,7 +987,7 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:187
 msgctxt "@action:inmenu"
-msgid "Rename Folder…"
+msgid "Rename Group…"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:189
@@ -997,7 +997,7 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:191
 msgctxt "@action:inmenu"
-msgid "Ungroup Folder"
+msgid "Ungroup"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:201
@@ -1014,7 +1014,7 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:209
 msgctxt "@action:inmenu"
-msgid "Create Folder…"
+msgid "Create Group…"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:230
@@ -1184,7 +1184,7 @@ msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
 #: package/contents/ui/views/AppGridView.qml:520
-msgid "This folder is empty. Drag apps, files or links here."
+msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 
 #: package/contents/ui/views/CategoryGridView.qml:29
@@ -1230,7 +1230,7 @@ msgstr ""
 #: package/contents/ui/widgets/AppContextMenu.qml:252
 #: package/contents/ui/widgets/AppContextMenu.qml:268
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:180
-msgid "New Folder"
+msgid "New Group"
 msgstr ""
 
 #: package/contents/ui/widgets/AppIconDelegate.qml:79
@@ -1275,8 +1275,8 @@ msgstr ""
 
 #: package/contents/ui/widgets/FolderCell.qml:44
 msgctxt ""
-"@info accessible name of a favourites folder tile; %1 is the folder name"
-msgid "Folder %1"
+"@info accessible name of a favourites group tile; %1 is the group name"
+msgid "Group %1"
 msgstr ""
 
 #: package/contents/ui/widgets/HeaderActionStrip.qml:95
@@ -1297,7 +1297,7 @@ msgid "More actions"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:42
-msgid "Launch all in folder?"
+msgid "Launch all in group?"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:43
@@ -1325,12 +1325,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:70
-msgid "Rename Folder"
+msgid "Rename Group"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:99
 #: package/contents/ui/widgets/LauncherDialogs.qml:100
-msgid "Folder name"
+msgid "Group name"
 msgstr ""
 
 #: package/contents/ui/widgets/NewAppBadge.qml:20

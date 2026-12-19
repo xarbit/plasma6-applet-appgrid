@@ -51,12 +51,12 @@ function separator() {
 // can be moved to another, not re-added) and a new folder (#18).
 // @p s: { folders: [{ id, name }], currentFolderId }
 function folderTarget(s, t) {
-    const rows = s.folders.map(f => action("addToFolder", f.name ? plain(f.name) : t.i18ndc(domain, "@item:inmenu a favourites folder that has no name", "Folder"), "folder",
+    const rows = s.folders.map(f => action("addToFolder", f.name ? plain(f.name) : t.i18ndc(domain, "@item:inmenu a favourites group that has no name", "Group"), "folder",
                                            { arg: f.id, enabled: f.id !== s.currentFolderId }))
     if (rows.length > 0)
         rows.push(separator())
-    rows.push(action("newFolder", t.i18ndc(domain, "@action:inmenu", "New Folder…"), "folder-new"))
-    return { text: t.i18ndc(domain, "@title:menu", "Add to Folder"), icon: "folder", subActions: rows }
+    rows.push(action("newFolder", t.i18ndc(domain, "@action:inmenu", "New Group…"), "folder-new"))
+    return { text: t.i18ndc(domain, "@title:menu", "Add to Group"), icon: "folder", subActions: rows }
 }
 
 // "Show in Favorites": the activities the favourite shows in. All of them is
@@ -112,7 +112,7 @@ function appMenu(s, t) {
     rows.push(action("favorite", s.isFavorite ? t.i18ndc(domain, "@action:inmenu", "Remove from Favorites") : t.i18ndc(domain, "@action:inmenu", "Add to Favorites"),
                      s.isFavorite ? "bookmark-remove" : "bookmark-new", { enabled: !s.favoritesLocked, arg: s.isFavorite ? "remove" : "add" }))
     if (s.inFolder)
-        rows.push(action("removeFromFolder", t.i18ndc(domain, "@action:inmenu", "Remove from Folder"), "folder-remove"))
+        rows.push(action("removeFromFolder", t.i18ndc(domain, "@action:inmenu", "Remove from Group"), "folder-remove"))
     if (s.canSelect) {
         rows.push(action("selection", s.isSelected ? t.i18ndc(domain, "@action:inmenu", "Remove from Selection") : t.i18ndc(domain, "@action:inmenu", "Add to Selection"),
                          s.isSelected ? "edit-select-none" : "edit-select-all"))
@@ -179,34 +179,34 @@ function selectionMenu(s, t) {
     return rows
 }
 
-// A favourites folder (#18).
+// A favourites group (#18; "folder" in the code).
 // @p s: { memberCount, enableActivities, isGlobal }
 function favoritesFolderMenu(s, t) {
-    const rows = [action("openFolder", t.i18ndc(domain, "@action:inmenu", "Open Folder"), "folder-open"),
+    const rows = [action("openFolder", t.i18ndc(domain, "@action:inmenu", "Open Group"), "folder-open"),
                   action("launchAll", t.i18ndc(domain, "@action:inmenu", "Launch All"), "system-run", { enabled: s.memberCount > 0 }),
-                  action("renameFolder", t.i18ndc(domain, "@action:inmenu", "Rename Folder…"), "edit-rename")]
+                  action("renameFolder", t.i18ndc(domain, "@action:inmenu", "Rename Group…"), "edit-rename")]
     if (s.enableActivities)
         rows.push(action("folderGlobal", t.i18ndc(domain, "@option:check", "Show in all activities"), "", { checkable: true, checked: s.isGlobal }))
     rows.push(separator())
-    rows.push(action("ungroupFolder", t.i18ndc(domain, "@action:inmenu", "Ungroup Folder"), "folder-remove"))
+    rows.push(action("ungroupFolder", t.i18ndc(domain, "@action:inmenu", "Ungroup"), "folder-remove"))
     return rows
 }
 
-// A folder of the system menu (#201).
+// A group of the system menu (#201; "folder" in the code).
 // @p s: { appCount, canOpen } - the apps directly in it, which "Launch"
 // starts; its tile counts its subfolders' too, so the row says how many it
 // launches (review 2026-12-13, A7-DS). canOpen false (a sub-header of the
 // category sections, which have no folder to open into) leaves "Open" out.
 function menuFolderMenu(s, t) {
     const launch = s.appCount > 0 ? t.i18ndcp(domain, "@action:inmenu", "Launch %1 App", "Launch %1 Apps", s.appCount) : t.i18ndc(domain, "@action:inmenu", "Launch All")
-    const open = s.canOpen === false ? [] : [action("openFolder", t.i18ndc(domain, "@action:inmenu", "Open Folder"), "folder-open")]
+    const open = s.canOpen === false ? [] : [action("openFolder", t.i18ndc(domain, "@action:inmenu", "Open Group"), "folder-open")]
     return open.concat([action("launchAll", launch, "system-run", { enabled: s.appCount > 0 }),
                         action("editMenu", t.i18ndc(domain, "@action:inmenu", "Edit in Menu Editor…"), "kmenuedit")])
 }
 
 // The empty space of the favourites (#18).
 function emptyAreaMenu(t) {
-    return [action("createFolder", t.i18ndc(domain, "@action:inmenu", "Create Folder…"), "folder-new")]
+    return [action("createFolder", t.i18ndc(domain, "@action:inmenu", "Create Group…"), "folder-new")]
 }
 
 // A KRunner result: favourite it (an app's), and the runner's own actions.
