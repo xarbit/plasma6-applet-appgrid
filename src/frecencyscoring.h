@@ -35,7 +35,8 @@ struct Use {
  * used for weeks keeps the score it had then, and the app just launched -
  * decayed to now, plus one - falls below it. Compared here as if all were
  * decayed to now; the order needs no clock, decay being the same factor for
- * all. A resource KAStats sums over agents counts as of its latest update.
+ * all. A resource KAStats sums over agents counts as of its latest update;
+ * one with no score yet counts as one use then.
  */
 [[nodiscard]] QStringList byScoreNow(QList<Use> uses);
 

@@ -69,6 +69,24 @@ private Q_SLOTS:
         QVERIFY(FrecencyScoring::byScoreNow({}).isEmpty());
     }
 
+    // kamd stores 0 for a use it has not counted yet - an app's first
+    // launch. It counts as one use at that time: above an old use that has
+    // faded below one, an old uncounted use faded with it.
+    void byScoreNowCountsAnUncountedUseAsOne()
+    {
+        constexpr qint64 day = 24 * 60 * 60;
+        const qint64 now = 1800000000;
+        const auto order = FrecencyScoring::byScoreNow({
+            {QStringLiteral("applications:oldzero.desktop"), 0.0, now - 100 * day}, // ~0.04 now
+            {QStringLiteral("applications:faded.desktop"), 2.0, now - 40 * day}, // ~0.57 now
+            {QStringLiteral("applications:first.desktop"), 0.0, now}, // 1
+        });
+        QCOMPARE(order,
+                 (QStringList{QStringLiteral("applications:first.desktop"),
+                              QStringLiteral("applications:faded.desktop"),
+                              QStringLiteral("applications:oldzero.desktop")}));
+    }
+
     // The recents row's list (#242): in KActivities' order, each app once -
     // an action launch as its app, either KDE spelling as the one first
     // seen - and nothing that is no app.

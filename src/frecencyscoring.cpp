@@ -28,8 +28,11 @@ QStringList FrecencyScoring::byScoreNow(QList<Use> uses)
     // score * e^(-(now - lastUpdate) / T) ranks as log(score) + lastUpdate / T:
     // "now" drops out. T as kactivitymanagerd decays: 32 days.
     constexpr double kDecaySeconds = 32.0 * 24 * 60 * 60;
+    // A score of 0 is a use kamd has not counted yet: it scores a launch
+    // late, and loses the first of a new row (agent and app) - an app's
+    // first launch ranked below every used one. Counted as kamd means to: 1.
     const auto scoreNow = [](const Use &use) {
-        return std::log(use.score) + static_cast<double>(use.lastUpdate) / kDecaySeconds;
+        return std::log(use.score > 0 ? use.score : 1.0) + static_cast<double>(use.lastUpdate) / kDecaySeconds;
     };
     std::stable_sort(uses.begin(), uses.end(), [&scoreNow](const Use &left, const Use &right) {
         return scoreNow(left) > scoreNow(right);
