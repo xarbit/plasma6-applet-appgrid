@@ -134,6 +134,24 @@ QList<MenuDocument::Move> MenuDocument::moves() const
     return out;
 }
 
+QHash<QString, bool> MenuDocument::unallocatedMarks(QHash<QString, bool> marks) const
+{
+    // Depth first: in the file's order, so the last mark of a path wins.
+    const auto collect = [&marks](const auto &self, const QDomElement &menu, const QString &path) -> void {
+        for (QDomElement child = menu.firstChildElement(); !child.isNull(); child = child.nextSiblingElement()) {
+            if (child.tagName() == QLatin1String("OnlyUnallocated")) {
+                marks.insert(path, true);
+            } else if (child.tagName() == QLatin1String("NotOnlyUnallocated")) {
+                marks.insert(path, false);
+            } else if (child.tagName() == kMenu) {
+                self(self, child, path + childText(child, kName) + QLatin1Char('/'));
+            }
+        }
+    };
+    collect(collect, root(), QString());
+    return marks;
+}
+
 QString MenuDocument::normalizedPath(const QString &path)
 {
     const QStringList parts = segments(path);

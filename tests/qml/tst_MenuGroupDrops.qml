@@ -15,6 +15,8 @@
       - a group held on an app, or on itself: no fold
       - inside a group the same (the favourites' fold only at the top)
       - a reorder: the session committed
+      - a group that takes no app (the menu's "Lost & Found"): no app
+        folds into it
       - what only the favourites do never happens: no app added, no
         session for one "from another tab"
 */
@@ -56,6 +58,9 @@ TestCase {
         function folderIdAt(row) { return row === 0 ? "Games/Arcade/" : "" }
         function favoriteIdAt(row) { return ["", "applications:chess.desktop", "applications:pac.desktop"][row] }
         function folderOfMember(sid) { return "Games/" }
+        // "Games/Arcade/" taking no app stands for the menu's "Lost & Found".
+        property bool arcadeTakesApps: true
+        function acceptsApps(folderId) { return folderId !== "Games/Arcade/" || arcadeTakesApps }
         function addToFolder(folderId, sid) { log.push("addToFolder " + folderId + " " + sid) }
         function createFolderFromMembers(sids, name) { log.push("create " + sids.join(",") + " " + name); return "Games/New Group/" }
         function moveFolderInto(folderId, into) { log.push("moveFolderInto " + folderId + " " + into); return true }
@@ -78,6 +83,7 @@ TestCase {
 
     function make() {
         menu.log = []
+        menu.arcadeTakesApps = true
         menu.canGoBack = false
         menu.dragging = false
         ownDrag.sourceStorageId = ""
@@ -159,5 +165,19 @@ TestCase {
         verify(!area._isAddFromOtherTab({ source: ownDrag }))
         ownFold(area, "chess.desktop", "", "")
         compare(menu.log, [])
+    }
+
+    // A group that takes no app (the menu's "Lost & Found"): no fold of an
+    // app into it - one moved in would leave the menu. A group still goes in.
+    function test_noAppIntoAGroupThatTakesNone() {
+        const area = make()
+        menu.arcadeTakesApps = false
+        ownDrag.sourceStorageId = "chess.desktop"
+        area._armFold(0)
+        compare(ownDrag.foldTargetFolderId, "")
+        ownDrag.sourceStorageId = ""
+        ownDrag.sourceFolderId = "Games/Retro/"
+        area._armFold(0)
+        compare(ownDrag.foldTargetFolderId, "Games/Arcade/")
     }
 }

@@ -129,6 +129,10 @@ public:
     Q_INVOKABLE virtual void addToFolder(const QString &folderId, const QString &sid);
     /** A new group of @p sids, named @p name; its id, or empty. */
     Q_INVOKABLE virtual QString createFolderFromMembers(const QStringList &sids, const QString &name = {});
+    /** Whether an app may be put into the group @p folderId (dropped,
+     *  moved, copied): not into the menu's "Lost & Found", which keeps only
+     *  apps no other group took. */
+    [[nodiscard]] Q_INVOKABLE virtual bool acceptsApps(const QString &folderId) const;
     /** The group @p folderId into the group @p intoFolderId (nestedGroups
      *  only); whether it moved. */
     Q_INVOKABLE virtual bool moveFolderInto(const QString &folderId, const QString &intoFolderId);

@@ -56,8 +56,11 @@ private Q_SLOTS:
         // The system menu names the package's .directory, as
         // plasma-applications.menu names its categories'.
         qputenv("XDG_CONFIG_DIRS", (m_system.path() + QStringLiteral("/config")).toUtf8());
-        writeFile(m_system.path() + QStringLiteral("/config/menus/applications.menu"),
-                  "<Menu><Name>Applications</Name><Menu><Name>Utilities</Name><Directory>pkg-utilities.directory</Directory></Menu></Menu>");
+        // Its own: not the session's (plasma-).
+        qputenv("XDG_MENU_PREFIX", "appgrid-menustore-");
+        writeFile(m_system.path() + QStringLiteral("/config/menus/appgrid-menustore-applications.menu"),
+                  "<Menu><Name>Applications</Name><Menu><Name>Utilities</Name><Directory>pkg-utilities.directory</Directory></Menu>"
+                  "<Menu><Name>Lost</Name><OnlyUnallocated/></Menu></Menu>");
         // A package's .directory, translated, and one taken by a name.
         writeFile(
             m_system.path() + QStringLiteral("/data/desktop-directories/pkg-utilities.directory"),
@@ -302,6 +305,18 @@ private Q_SLOTS:
         QVERIFY(!store.restoreState(QStringLiteral("..")));
         QVERIFY(!store.restoreState(QStringLiteral(".")));
         QCOMPARE(readFile(store.menuFile()), now);
+    }
+
+    // The system's menu file (as KDE finds it, XDG_MENU_PREFIX) then the
+    // user's: its mark later, its move carrying the mark along.
+    void theMenusThatTakeNoApps()
+    {
+        MenuStore store;
+        QCOMPARE(store.unallocatedMenus(), QSet<QString>{QStringLiteral("Lost/")});
+        writeFile(store.menuFile(), "<Menu><Move><Old>Lost</Old><New>Utilities/Lost</New></Move></Menu>");
+        QCOMPARE(store.unallocatedMenus(), QSet<QString>{QStringLiteral("Utilities/Lost/")});
+        writeFile(store.menuFile(), "<Menu><Menu><Name>Lost</Name><NotOnlyUnallocated/></Menu></Menu>");
+        QVERIFY(store.unallocatedMenus().isEmpty());
     }
 };
 

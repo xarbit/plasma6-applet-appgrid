@@ -395,6 +395,34 @@ private Q_SLOTS:
         QVERIFY(!grouped.moveFolderInto(QStringLiteral("Office/"), QStringLiteral("Office/Games/")));
         QVERIFY(model.placesOf(QStringLiteral("chess.desktop")).contains(QStringLiteral("Office/Games/New Group/")));
     }
+
+    // "Lost & Found" (MenuStore::unallocatedMenus) takes no app moved or
+    // copied in - it would leave the menu - and says so to the gestures.
+    void noAppIntoAMenuThatTakesNone()
+    {
+        qputenv("XDG_CONFIG_DIRS", (m_system.path() + QStringLiteral("/config")).toUtf8());
+        // Its own: not the session's (plasma-).
+        qputenv("XDG_MENU_PREFIX", "appgrid-menutreeedit-");
+        QVERIFY(QDir().mkpath(m_system.path() + QStringLiteral("/config/menus")));
+        QFile system(m_system.path() + QStringLiteral("/config/menus/appgrid-menutreeedit-applications.menu"));
+        QVERIFY(system.open(QIODevice::WriteOnly));
+        system.write("<Menu><Name>Applications</Name><Menu><Name>Office</Name><OnlyUnallocated/></Menu></Menu>");
+        system.close();
+        MenuStore store;
+        MenuTreeModel model;
+        model.setStore(&store);
+        model.setTree(sample());
+        model.setAllowEditing(true);
+        QVERIFY(!model.acceptsApps(QStringLiteral("Office/")));
+        QVERIFY(model.acceptsApps(QStringLiteral("Games")));
+        QVERIFY(!model.moveApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
+        QVERIFY(!model.copyApps({QStringLiteral("chess.desktop")}, QStringLiteral("Office")));
+        QVERIFY(!QFile::exists(store.menuFile()));
+        // Out of it, and a group into it, still.
+        QVERIFY(model.moveApps({QStringLiteral("writer.desktop")}, QStringLiteral("Office/"), QStringLiteral("Games/")));
+        QCOMPARE(model.moveGroup(QStringLiteral("Games/"), QStringLiteral("Office/")), QStringLiteral("Office/Games/"));
+        QFile::remove(system.fileName());
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)

@@ -343,6 +343,14 @@ Pinned by `tests/test_menuspec.cpp`: a system menu shaped as
   excluded.
 - **A deleted category takes its apps** (and its sub-menus) out of the
   menu; they do not fall into *Other* either.
+- **The menu of the unallocated apps takes none moved in.** Plasma's
+  *Lost & Found* (`<OnlyUnallocated/>`) keeps only apps no other menu
+  took: an app moved into it is excluded where it was and still counted
+  as allocated there, so it leaves the menu; one copied in does not come.
+  `MenuStore::unallocatedMenus()` reads these menus from the system's
+  menu file (as KDE finds it, `XDG_MENU_PREFIX`) and the user's (its
+  `<NotOnlyUnallocated/>`, its `<Move>`s), and no app is moved, copied or
+  dropped into one (`acceptsApps`). Out of it, and a group into it, work.
 - **`<Move>` in the root with full paths** moves a system category with
   its sub-menus, its caption and what the user's file adds to it.
 - **Order:** without a `<Layout>` of its own a menu shows its groups,

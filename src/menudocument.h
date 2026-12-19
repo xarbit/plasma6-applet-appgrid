@@ -8,6 +8,7 @@
 #include <QByteArray>
 #include <QDomDocument>
 #include <QDomElement>
+#include <QHash>
 #include <QList>
 #include <QString>
 
@@ -73,6 +74,14 @@ public:
      *  relative to it. One without both paths is left out (and left in the
      *  file). */
     [[nodiscard]] QList<Move> moves() const;
+
+    /** The menus this file marks as taking only the apps no other menu
+     *  took (<OnlyUnallocated/>; Plasma's "Lost & Found"), by path: an app
+     *  moved into one leaves the menu instead (KSycoca). @p marks holds
+     *  what an earlier file said - a path to its mark - and the result is
+     *  it with this file's said after it: the last <OnlyUnallocated/> or
+     *  <NotOnlyUnallocated/> of a menu wins, as KDE merges them. */
+    [[nodiscard]] QHash<QString, bool> unallocatedMarks(QHash<QString, bool> marks = {}) const;
 
     /** "Games/Arcade" or "Games/Arcade/" as "Games/Arcade/"; "" stays "". */
     [[nodiscard]] static QString normalizedPath(const QString &path);

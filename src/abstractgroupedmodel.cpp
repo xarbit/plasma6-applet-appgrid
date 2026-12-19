@@ -150,6 +150,11 @@ QString AbstractGroupedModel::createFolderFromMembers(const QStringList & /*sids
     return {};
 }
 
+bool AbstractGroupedModel::acceptsApps(const QString & /*folderId*/) const
+{
+    return true;
+}
+
 bool AbstractGroupedModel::moveFolderInto(const QString & /*folderId*/, const QString & /*intoFolderId*/)
 {
     return false;

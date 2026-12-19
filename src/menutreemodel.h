@@ -146,6 +146,9 @@ public:
     void addToFolder(const QString &folderId, const QString &sid) override;
     /** A group in the folder shown, of @p sids from it (createGroup). */
     QString createFolderFromMembers(const QStringList &sids, const QString &name = {}) override;
+    /** Not the menus of the unallocated apps (MenuStore::unallocatedMenus):
+     *  an app moved into one would leave the menu. */
+    [[nodiscard]] bool acceptsApps(const QString &folderId) const override;
     /** The group @p folderId into @p intoFolderId (moveGroup). */
     bool moveFolderInto(const QString &folderId, const QString &intoFolderId) override;
     /** The group of the folder shown that holds @p sid itself (not deeper);
@@ -222,6 +225,9 @@ private:
     // The dragged row: its folderId or favoriteId; empty, none.
     QString m_dragKey;
     QPointer<MenuStore> m_store;
+    // The groups that take no app (MenuStore::unallocatedMenus), read with
+    // each tree.
+    QSet<QString> m_unallocated;
     bool m_allowEditing = false;
     MenuTree::Node m_root;
     QString m_path; // current node relPath; empty = root

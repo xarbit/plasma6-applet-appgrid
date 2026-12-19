@@ -114,6 +114,13 @@ DropArea {
             _source.foldTargetFolderId = ""
             return
         }
+        // Not into a group that takes no app (the menu's "Lost & Found"):
+        // one moved in would leave the menu.
+        if (intoFolder && !_folderSource && !gm.acceptsApps(gm.folderIdAt(index))) {
+            _source.foldTargetStorageId = ""
+            _source.foldTargetFolderId = ""
+            return
+        }
         if (intoFolder) {
             _source.foldTargetFolderId = gm.folderIdAt(index)
             _source.foldTargetStorageId = ""

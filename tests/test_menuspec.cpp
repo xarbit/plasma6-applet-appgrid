@@ -461,6 +461,22 @@ private Q_SLOTS:
         QDir(store.statesFolder()).removeRecursively();
     }
 
+    // The menu of the unallocated apps (<OnlyUnallocated/>, Plasma's "Lost &
+    // Found"): an app moved in leaves the menu - it stays allocated where it
+    // was, and is excluded there - and one copied in does not come. So
+    // MenuStore names it, and nothing moves or copies an app into it.
+    void noAppGoesIntoTheUnallocatedMenu()
+    {
+        QCOMPARE(MenuStore().unallocatedMenus(), QSet<QString>{QStringLiteral("Lost/")});
+        writeFile(m_userMenu,
+                  MenuEdits::moveApp(MenuDocument(), QStringLiteral("spec-tool.desktop"), QStringLiteral("Utilities/"), QStringLiteral("Lost/")).serialize());
+        QVERIFY(rebuild() > 0);
+        QCOMPARE(placesOf(QStringLiteral("spec-tool.desktop")), QStringList());
+        writeFile(m_userMenu, MenuEdits::copyApp(MenuDocument(), QStringLiteral("spec-calc.desktop"), QStringLiteral("Lost/")).serialize());
+        QVERIFY(rebuild() > 0);
+        QCOMPARE(placesOf(QStringLiteral("spec-calc.desktop")), QStringList{QStringLiteral("Utilities/")});
+    }
+
     // No <Layout> of its own: groups first, then apps, each by name; a
     // <Layout> orders; removing it sorts again.
     void theOrder()

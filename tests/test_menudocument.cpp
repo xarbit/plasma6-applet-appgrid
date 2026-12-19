@@ -165,6 +165,23 @@ private Q_SLOTS:
         QCOMPARE(document->menus(QStringLiteral("Games/Arcade/")).size(), 1);
     }
 
+    // The menus marked to take only unallocated apps: the last mark of a
+    // path wins, a later file's after an earlier one's.
+    void theUnallocatedMarks()
+    {
+        const auto system = MenuDocument::parse(
+            "<Menu><Name>Applications</Name><Menu><Name>Applications</Name><OnlyUnallocated/></Menu>"
+            "<Menu><Name>Games</Name><OnlyUnallocated/><NotOnlyUnallocated/><Menu><Name>More</Name><OnlyUnallocated/></Menu></Menu></Menu>");
+        QVERIFY(system);
+        const auto marks = system->unallocatedMarks();
+        QCOMPARE(marks.value(QStringLiteral("Applications/")), true);
+        QCOMPARE(marks.value(QStringLiteral("Games/")), false);
+        QCOMPARE(marks.value(QStringLiteral("Games/More/")), true);
+        const auto user = MenuDocument::parse("<Menu><Menu><Name>Applications</Name><NotOnlyUnallocated/></Menu></Menu>");
+        QCOMPARE(user->unallocatedMarks(marks).value(QStringLiteral("Applications/")), false);
+        QCOMPARE(user->unallocatedMarks(marks).value(QStringLiteral("Games/More/")), true);
+    }
+
     void theMovesAreRead()
     {
         const auto document = MenuDocument::parse(

@@ -22,6 +22,7 @@ MenuTreeModel::MenuTreeModel(QObject *parent)
 void MenuTreeModel::setTree(MenuTree::Node root)
 {
     m_root = std::move(root);
+    m_unallocated = m_store ? m_store->unallocatedMenus() : QSet<QString>();
     // Every KSycoca change rebuilds the tree (an install, a menu edit): keep
     // the open folder and the category floor while they still exist, rather
     // than throwing the user back to the top.
@@ -208,6 +209,7 @@ void MenuTreeModel::setStore(MenuStore *store)
         return;
     }
     m_store = store;
+    m_unallocated = m_store ? m_store->unallocatedMenus() : QSet<QString>();
     Q_EMIT editableChanged();
 }
 
@@ -253,7 +255,7 @@ bool MenuTreeModel::moveApps(const QStringList &storageIds, const QString &from,
 {
     const QString source = MenuDocument::normalizedPath(from);
     const QString target = MenuDocument::normalizedPath(to);
-    if (storageIds.isEmpty() || source == target || !MenuTree::findNode(m_root, target)) {
+    if (storageIds.isEmpty() || source == target || !MenuTree::findNode(m_root, target) || !acceptsApps(target)) {
         return false;
     }
     // Each from where it is: a wrong folder would write an <Exclude> for
@@ -282,7 +284,7 @@ bool MenuTreeModel::moveApps(const QStringList &storageIds, const QString &from,
 bool MenuTreeModel::copyApps(const QStringList &storageIds, const QString &to)
 {
     const QString target = MenuDocument::normalizedPath(to);
-    if (storageIds.isEmpty() || !MenuTree::findNode(m_root, target)) {
+    if (storageIds.isEmpty() || !MenuTree::findNode(m_root, target) || !acceptsApps(target)) {
         return false;
     }
     return applyEdit(
@@ -648,4 +650,9 @@ QString MenuTreeModel::folderOfMember(const QString &sid) const
         }
     }
     return leafIn(m_path, sid) ? m_path : QString();
+}
+
+bool MenuTreeModel::acceptsApps(const QString &folderId) const
+{
+    return !m_unallocated.contains(MenuDocument::normalizedPath(folderId));
 }

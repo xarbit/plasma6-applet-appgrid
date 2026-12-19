@@ -237,6 +237,34 @@ bool MenuStore::hasFirstState(const QList<SavedState> &states)
     });
 }
 
+QSet<QString> MenuStore::unallocatedMenus() const
+{
+    const QString name = QString::fromLocal8Bit(qgetenv("XDG_MENU_PREFIX")) + QStringLiteral("applications.menu");
+    const QString system = QStandardPaths::locate(QStandardPaths::GenericConfigLocation, QStringLiteral("menus/") + name);
+    QHash<QString, bool> marks;
+    if (const auto document = MenuDocument::parse(contentOf(system))) {
+        marks = document->unallocatedMarks();
+    }
+    if (const auto user = read()) {
+        marks = user->unallocatedMarks(marks);
+        // Moved, its mark goes along (the spec applies moves after merging).
+        for (const auto &move : user->moves()) {
+            QHash<QString, bool> moved;
+            for (auto it = marks.cbegin(); it != marks.cend(); ++it) {
+                moved.insert(it.key().startsWith(move.from) ? move.to + it.key().mid(move.from.size()) : it.key(), it.value());
+            }
+            marks = moved;
+        }
+    }
+    QSet<QString> out;
+    for (auto it = marks.cbegin(); it != marks.cend(); ++it) {
+        if (it.value()) {
+            out.insert(it.key());
+        }
+    }
+    return out;
+}
+
 QString MenuStore::statesFolder() const
 {
     return m_states;

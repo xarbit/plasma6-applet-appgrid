@@ -10,6 +10,7 @@
 #include <QDateTime>
 #include <QList>
 #include <QObject>
+#include <QSet>
 #include <QString>
 
 #include <functional>
@@ -72,6 +73,13 @@ public:
      *  it was; setting the name drops every Name[xx]=. Missing keys are
      *  added to [Desktop Entry]. */
     [[nodiscard]] static QByteArray directoryText(const QByteArray &current, const std::optional<QString> &name, const std::optional<QString> &icon);
+
+    /** The menus that take no app moved or copied in: those marked
+     *  <OnlyUnallocated/> (Plasma's "Lost & Found") - an app moved into one
+     *  leaves the menu (KSycoca keeps it allocated where it was). Read from
+     *  the system's menu file, as KDE finds it (XDG_MENU_PREFIX), then the
+     *  user's, which comes after it and may move one. */
+    [[nodiscard]] QSet<QString> unallocatedMenus() const;
 
     [[nodiscard]] QString menuFile() const;
     [[nodiscard]] QString directoriesFolder() const;
