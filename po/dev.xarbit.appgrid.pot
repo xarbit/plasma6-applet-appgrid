@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 00:01+0100\n"
+"POT-Creation-Date: 2026-12-20 00:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -261,13 +261,13 @@ msgid "Open on tab:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:188
-#: package/contents/ui/widgets/CategoryBar.qml:355
+#: package/contents/ui/widgets/CategoryBar.qml:376
 msgid "All applications"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:189
 #: package/contents/ui/views/AppGridView.qml:30
-#: package/contents/ui/widgets/CategoryBar.qml:140
+#: package/contents/ui/widgets/CategoryBar.qml:157
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
 #: package/contents/ui/widgets/RecentAppsHeader.qml:244
 #: src/unifiedsearchmodel.cpp:399
@@ -1301,25 +1301,25 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:189
+#: package/contents/ui/views/PanelMenus.qml:146
 msgid "Edit Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:200
+#: package/contents/ui/views/PanelMenus.qml:156
 msgid "Restore \"%1\"?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:201
+#: package/contents/ui/views/PanelMenus.qml:157
 msgid ""
 "Its name, icon, apps and order go back to the system's, in every launcher. "
 "Categories made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:206
+#: package/contents/ui/views/PanelMenus.qml:162
 msgid "Delete \"%1\"?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:208
+#: package/contents/ui/views/PanelMenus.qml:164
 msgid ""
 "Its %1 app leaves the application menu, unless it is in another category "
 "too. It stays installed. You can bring the category back with Restore an "
@@ -1331,7 +1331,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:215
+#: package/contents/ui/views/PanelMenus.qml:171
 msgid "New Category"
 msgstr ""
 
@@ -1374,7 +1374,7 @@ msgstr ""
 #: package/contents/ui/widgets/AppContextMenu.qml:275
 #: package/contents/ui/widgets/AppContextMenu.qml:296
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:202
-#: src/menutreemodel.cpp:701
+#: src/menutreemodel.cpp:717
 msgid "New Group"
 msgstr ""
 
@@ -1397,20 +1397,20 @@ msgstr ""
 msgid "Source: %1"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryBar.qml:139
+#: package/contents/ui/widgets/CategoryBar.qml:156
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryBar.qml:165
+#: package/contents/ui/widgets/CategoryBar.qml:186
 msgctxt "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut"
 msgid "%1 (Alt+%2)"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryTabStrip.qml:258
+#: package/contents/ui/widgets/CategoryTabStrip.qml:290
 msgid "Scroll categories left"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryTabStrip.qml:267
+#: package/contents/ui/widgets/CategoryTabStrip.qml:299
 msgid "Scroll categories right"
 msgstr ""
 

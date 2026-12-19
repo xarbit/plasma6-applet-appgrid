@@ -11,6 +11,7 @@
 import QtQuick
 import QtTest
 
+import "../../package/contents/ui/controllers"
 import "../../package/contents/ui/views"
 
 TestCase {
@@ -143,8 +144,6 @@ TestCase {
         function deleteGroup(path) { calls.push("delete " + path) }
         function moveGroup(path, into) { calls.push("move " + path + " " + into) }
         function placeGroup(path, before) { calls.push("place " + path + " " + before); return true }
-        function acceptsApps(path) { return path !== "Lost/" }
-        function moveApps(sids, from, to) { calls.push("apps " + sids.join(",") + " " + from + " " + to); return true }
         function createGroup(parent, name, sids, icon) { calls.push("create " + parent + " " + name + " " + sids.length + " " + icon) }
     }
     // The dialogs, answering at once: what they were asked is kept.
@@ -195,14 +194,23 @@ TestCase {
         menus.close()
     }
 
+    Component {
+        id: editingComponent
+        CategoryEditing {}
+    }
+    function editingWith(apps) {
+        return createTemporaryObject(editingComponent, testCase, { appsModel: apps, menuTree: treeStub })
+    }
+
     // A tab, arranged in AppGrid: a category's edits, and Move Left / Move
     // Right along the bar - beside its neighbours there; none past an end.
     function test_aTabsEdits() {
         treeStub.calls = []
         dialogsStub.asked = []
+        const apps = { categoryMenuPath: key => key + "/", categoryName: key => key }
         var menus = createTemporaryObject(menusComponent, testCase,
                                           { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub,
-                                            appsModel: { categoryMenuPath: key => key + "/", categoryName: key => key } })
+                                            appsModel: apps, categoryEditing: editingWith(apps) })
         const menuMenu = findChild(menus, "menuMenu")
         const tabs = ["Office", "Games", "Help"]
         menus.showForCategory("Games", tabs)
@@ -222,61 +230,12 @@ TestCase {
         menus.close()
     }
 
-    // Dropped on a tab: an app moves there from the group shown, a
-    // category tile into it - not where it is already, not into Lost &
-    // Found, not a category into itself or one inside it; only while the
-    // grid shows the menu's groups and the menu is arranged here.
-    function test_aDropOnATab() {
-        treeStub.calls = []
-        var menus = createTemporaryObject(menusComponent, testCase,
-                                          { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub, menuGroupsShown: true,
-                                            appsModel: { categoryMenuPath: key => key === "Other" ? "" : key, categoryName: key => key } })
-        verify(menus.canDropOnCategory("Office", ["chess"], ""))
-        verify(!menus.canDropOnCategory("Games", ["chess"], ""), "where it is shown")
-        verify(!menus.canDropOnCategory("Lost", ["chess"], ""), "Lost & Found takes no app")
-        verify(!menus.canDropOnCategory("Other", ["chess"], ""), "no group of the menu")
-        verify(!menus.canDropOnCategory("Office", [], ""), "nothing dragged")
-        verify(menus.canDropOnCategory("Office", [], "Games/Arcade/"))
-        verify(!menus.canDropOnCategory("Games", [], "Games/Arcade/"), "where it is already")
-        verify(!menus.canDropOnCategory("Games", [], "Games/"), "into itself")
-        verify(menus.dropOnCategory("Office", ["chess", "pac"], ""))
-        verify(menus.dropOnCategory("Office", [], "Games/Arcade/"))
-        verify(!menus.dropOnCategory("Games", ["chess"], ""))
-        compare(treeStub.calls, ["apps chess,pac Games/ Office/", "move Games/Arcade/ Office/"])
-        menus.menuGroupsShown = false
-        verify(!menus.canDropOnCategory("Office", ["chess"], ""), "the groups not shown: from where unknown")
-        menus.menuGroupsShown = true
-        treeStub.editable = false
-        verify(!menus.canDropOnCategory("Office", ["chess"], ""), "not arranged here")
-        treeStub.editable = true
-    }
-
-    // A tab dragged along the bar: placed before the one it was let go at,
-    // or last; not before a tab with no group of the menu; only while the
-    // menu is arranged here.
-    function test_aTabIsMoved() {
-        treeStub.calls = []
-        var menus = createTemporaryObject(menusComponent, testCase,
-                                          { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub,
-                                            appsModel: { categoryMenuPath: key => key === "Other" ? "" : key, categoryName: key => key } })
-        verify(menus.tabsMovable)
-        verify(menus.moveTab("Games", "Office"))
-        verify(menus.moveTab("Games", ""))
-        verify(!menus.moveTab("Games", "Other"), "no place")
-        verify(!menus.moveTab("Other", "Games"), "no group to move")
-        verify(!menus.moveTab("Games", "Games"))
-        compare(treeStub.calls, ["place Games/ Office/", "place Games/ "])
-        treeStub.editable = false
-        verify(!menus.tabsMovable)
-        verify(!menus.moveTab("Games", "Office"))
-        treeStub.editable = true
-    }
-
     // Not arranged in AppGrid: the menu as it was, no empty-space menu.
     function test_noEditsWhenNotArranged() {
         treeStub.editable = false
+        const apps = { categoryMenuPath: key => key + "/", categoryName: key => key }
         var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub,
-                                          appsModel: { categoryMenuPath: key => key + "/", categoryName: key => key } })
+                                          appsModel: apps, categoryEditing: editingWith(apps) })
         const menuMenu = findChild(menus, "menuMenu")
         menus.showForMenuFolder("Games")
         compare(menuMenu.entries.map(r => r.type === "separator" ? "---" : r.id), ["openFolder", "launchAll", "editMenu"])

@@ -80,9 +80,19 @@ shows the thing they change. The category bar is the same in all three.
   shown is where the app comes from. It does not open on hover meanwhile
   (open-on-hover, `CategoryHoverSelect`, #176): the tab lights as a
   target instead, and only where the drop would be taken.
-- A tab is dragged along the bar with the mouse (a finger flicks the bar
-  and uses *Move Left* / *Move Right*); it goes before the tab it is let
-  go at, as KDE's root `<Layout>`.
+- A tab is dragged along the bar: the mouse at once, a finger after a
+  long press lifts it (a swipe still flicks the bar). The other tabs make
+  room where it would go; it lands there, as KDE's root `<Layout>`.
+  Dragged towards an end of the bar and held there, the bar scrolls on
+  and carries it along. A
+  lifted tab let go without a drag opens its menu - on the release, not
+  at the hold: open, Plasma's menu (a window of its own) would take the
+  touch and the drag with it. *Move Left* / *Move Right* in its menu do
+  the same by the keyboard. (`CategoryTabMover`, `CategoryEditing`.)
+- The tabs follow an edit at once - order, name, icon, a deleted one
+  gone - from the menu tree (`MenuTreeModel.categories`); the apps' model
+  follows when KSycoca has read it (its own check, ~1.5 s, cannot be
+  hurried with public API).
 
 ## One source of truth
 

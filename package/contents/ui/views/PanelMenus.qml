@@ -46,6 +46,8 @@ Item {
     // The launcher's dialogs (LauncherDialogs): a group's name, a yes before
     // a group is deleted or restored, an icon.
     property var launcherDialogs: null
+    // The category tabs' edits (CategoryEditing): a tab's menu offers them.
+    property var categoryEditing: null
     // "Also In": the host opens the menu's group at @p path.
     signal openMenuGroupRequested(string path)
 
@@ -107,63 +109,18 @@ Item {
     }
 
     // A tab of the category bar, by key, @p tabs the bar's categories in
-    // order: its edits while the menu is arranged here, and kmenuedit.
+    // order: its edits while the menu is arranged here (categoryEditing),
+    // and kmenuedit.
     function showForCategory(key, tabs) {
-        const path = appsModel ? appsModel.categoryMenuPath(key) : ""
-        const pathOf = k => k && appsModel ? appsModel.categoryMenuPath(k) : ""
-        const at = (tabs || []).indexOf(key)
-        // Its neighbours on the bar, by their groups: Move Left / Right
-        // places it beside them (MenuTreeModel::placeGroup).
-        // ponytail: left is the one before in the bar's order; a
-        // right-to-left bar shows it on the right - swap there if asked.
-        const left = at > 0 ? pathOf(tabs[at - 1]) : ""
-        const right = at >= 0 && at + 1 < tabs.length ? pathOf(tabs[at + 1]) : ""
-        _menuContext = { kind: "category", key: key, path: path, left: left, right: right }
-        const edit = path !== "" && _menuModel && _menuModel.editable && launcherDialogs
+        const editing = categoryEditing
+        const path = editing ? editing.groupOf(key) : ""
+        const around = editing ? editing.neighbours(key, tabs) : { left: "", right: "" }
+        _menuContext = { kind: "category", key: key, path: path, tabs: tabs || [] }
+        const edit = path !== "" && editing.editable && launcherDialogs
             ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path),
-                deletable: _menuModel.canDeleteGroup(path), left: left !== "", right: right !== "" } : null
+                deletable: _menuModel.canDeleteGroup(path), left: around.left !== "", right: around.right !== "" } : null
         menuMenu.popup(MenuEntries.categoryMenu({ categoryName: appsModel ? appsModel.categoryName(key) : key, edit: edit }, _t),
                        "category:" + key)
-    }
-
-    // The group of the tab of @p key, as the tree names it ("Games/").
-    function _categoryPath(key) {
-        const path = appsModel ? appsModel.categoryMenuPath(key) : ""
-        return path === "" || path.endsWith("/") ? path : path + "/"
-    }
-
-    // Tabs move along the bar while the menu is arranged here.
-    readonly property bool tabsMovable: !!_menuModel && _menuModel.editable
-    // The tab of @p key dragged before the one of @p before ("" last).
-    function moveTab(key, before) {
-        const path = _categoryPath(key)
-        const beside = before ? _categoryPath(before) : ""
-        // A tab with no group of the menu (the root's apps) is no place.
-        if (!tabsMovable || path === "" || key === before || (before && beside === ""))
-            return false
-        return _menuModel.placeGroup(path, beside)
-    }
-
-    // An app or a category dropped on a tab: what its menu's Move to
-    // Category / Move to would do. Only while the grid shows the menu's
-    // groups (from where it is shown, the open group) and the menu is
-    // arranged here; not into the category it is in, nor a category into
-    // itself, one inside it or where it is already.
-    // @p sids the apps dragged, @p folderId a category tile dragged (or "").
-    function canDropOnCategory(key, sids, folderId) {
-        const path = _categoryPath(key)
-        if (!menuGroupsShown || !_menuModel || !_menuModel.editable || path === "")
-            return false
-        if (folderId)
-            return path.indexOf(folderId) !== 0 && folderId.replace(/[^/]+\/$/, "") !== path
-        return (sids || []).length > 0 && _menuModel.acceptsApps(path) && _menuModel.currentPath !== path
-    }
-    function dropOnCategory(key, sids, folderId) {
-        if (!canDropOnCategory(key, sids, folderId))
-            return false
-        const path = _categoryPath(key)
-        return folderId ? _menuModel.moveGroup(folderId, path) !== ""
-                        : _menuModel.moveApps(sids, _menuModel.currentPath, path)
     }
 
     function close() {
@@ -192,10 +149,9 @@ Item {
             break
         }
         case "sortGroup": _menuModel.sortGroup(c.path); break
-        // A tab along the bar: before its left neighbour, or its right one
-        // before it.
-        case "moveLeft": _menuModel.placeGroup(c.path, c.left); break
-        case "moveRight": _menuModel.placeGroup(c.right, c.path); break
+        // A tab along the bar.
+        case "moveLeft": categoryEditing.moveAlong(c.key, c.tabs, -1); break
+        case "moveRight": categoryEditing.moveAlong(c.key, c.tabs, 1); break
         case "restoreGroup":
             launcherDialogs.confirm(i18nd("dev.xarbit.appgrid", "Restore \"%1\"?", _groupName(c.path)),
                             i18nd("dev.xarbit.appgrid", "Its name, icon, apps and order go back to the system's, in every launcher. Categories made inside it are removed."),

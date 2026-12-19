@@ -263,5 +263,9 @@ TestCase {
         compare(CategoryScroll.tabDropBefore(rects, ["C", "B", "A"], 120, "A", true), "C")
         compare(CategoryScroll.tabDropBefore(rects, ["C", "B", "A"], 10, "A", true), "", "leftmost: last")
         compare(CategoryScroll.tabDropBefore([null, rects[1]], ["A", "B"], 10, "C", false), "B", "an unrealised tab skipped")
+        // The place itself: the others' middles before it.
+        compare(CategoryScroll.dropSlot(rects, 0, 160), 1)
+        compare(CategoryScroll.dropSlot(rects, 0, 290), 2, "itself not counted")
+        compare(CategoryScroll.dropSlot([null, rects[1], rects[2]], 2, 290), 1, "an unrealised tab not counted")
     }
 }

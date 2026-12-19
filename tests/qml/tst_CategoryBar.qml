@@ -11,6 +11,7 @@ import QtQuick
 import QtTest
 
 import "../../package/contents/ui/controllers"
+import "../../package/contents/ui/js/categoryscroll.js" as CategoryScroll
 
 import "../../package/contents/ui/widgets"
 
@@ -182,6 +183,7 @@ TestCase {
         // Before it is let go it follows the pointer, and the others make
         // room: Cat2 and Cat3 aside to the left, by its width; Cat4 stays.
         compare(first.mapToItem(bar, first.width / 2, 0).x, to.x, "under the pointer")
+        verify(!flick.dragging, "the strip did not take the drag")
         const room = first.width + first.parent.spacing
         tryCompare(tabOf(bar, "Cat2"), "shift", -room)
         compare(tabOf(bar, "Cat3").shift, -room)
@@ -190,7 +192,6 @@ TestCase {
         compare(movedSpy.count, 1)
         compare(movedSpy.signalArguments[0][0], "Cat1")
         compare(movedSpy.signalArguments[0][1], "Cat4", "let go past Cat3's middle: before Cat4")
-        compare(flick.contentX, startX, "the strip did not scroll")
         compare(categorySpy.count, 0, "nor the tab open")
         // Let go: no tab left pressed (lit as selected), nothing aside.
         verify(!first.pressed && !first.down, "the dragged tab is not left pressed")
@@ -199,6 +200,44 @@ TestCase {
         bar.tabsMovable = false
         dragAlong()
         compare(movedSpy.count, 1)
+    }
+
+    // Dragged towards an edge and held there, the strip scrolls on that way
+    // and carries the tab along under the pointer; let go, it lands among
+    // the tabs scrolled in. Picked up near an edge, nothing scrolls.
+    function test_aTabDraggedToTheEdgeScrollsTheStrip() {
+        var bar = createTemporaryObject(barComponent, testCase.parent, { tabsMovable: true, width: 400, appsModel: manyStub })
+        bar.refreshCategories()
+        movedSpy.target = bar
+        movedSpy.clear()
+        const flick = findChild(bar, "categoryFlick")
+        tryVerify(() => flick.contentX === 0 && flick.contentWidth > flick.width, 1000, "overflowing")
+        const tab = tabOf(bar, "Cat0")
+        const from = tab.mapToItem(bar, tab.width / 2, tab.height / 2)
+        // Near the right end of the strip.
+        const edgeX = flick.mapToItem(bar, flick.width - 4, 0).x
+        mousePress(bar, from.x, from.y)
+        for (let i = 1; i <= 10; i++)
+            mouseMove(bar, from.x + (edgeX - from.x) * i / 10, from.y)
+        tryVerify(() => flick.contentX > 60, 3000, "scrolled on")
+        compare(tab.mapToItem(bar, tab.width / 2, 0).x, edgeX, "the tab still under the pointer")
+        // Where the pointer is in the scrolled row: it lands there.
+        const strip = findChild(bar, "categoryTabStrip")
+        const rowX = flick.contentX + flick.width - 4
+        const expected = CategoryScroll.tabDropBefore(strip._itemRects(), strip.shownCategories, rowX, "Cat0", false)
+        verify(["Cat0", "Cat1", "Cat2", "Cat3", ""].indexOf(expected) < 0, "a tab scrolled in: " + expected)
+        mouseRelease(bar, edgeX, from.y)
+        compare(movedSpy.count, 1)
+        compare(movedSpy.signalArguments[0][1], expected, "it lands where the pointer is in the scrolled row")
+        // Picked up right at the left edge, held still: no scrolling back.
+        const scrolled = flick.contentX
+        const left = flick.mapToItem(bar, 3, 0).x
+        mousePress(bar, left, from.y)
+        mouseMove(bar, left + Application.styleHints.startDragDistance + 2, from.y)
+        verify(strip.movingKey !== "", "picked up")
+        wait(300)
+        compare(flick.contentX, scrolled, "not towards the edge: no scroll")
+        mouseRelease(bar, left + Application.styleHints.startDragDistance + 2, from.y)
     }
 
     // A finger on a movable tab still flicks the bar: the tabs move by the
@@ -219,6 +258,63 @@ TestCase {
         touch.release(0, bar, at.x - 150, at.y).commit()
         tryVerify(() => flick.contentX > 0, 1000, "flicked")
         compare(movedSpy.count, 0, "and no tab moved")
+    }
+
+    // A finger on a movable tab: a tap selects it; a long press lifts it
+    // and opens its menu only when let go without a drag - open at once,
+    // the menu would take the touch; lifted and dragged, it moves.
+    SignalSpy { id: tabMenuSpy; signalName: "categoryMenuRequested" }
+    function test_aFingerLiftsAMovableTab() {
+        var bar = createTemporaryObject(barComponent, testCase.parent, { tabsMovable: true, width: 400, appsModel: manyStub })
+        bar.refreshCategories()
+        categorySpy.target = bar
+        categorySpy.clear()
+        movedSpy.target = bar
+        movedSpy.clear()
+        tabMenuSpy.target = bar
+        tabMenuSpy.clear()
+        const tab = tabOf(bar, "Cat1")
+        const mover = findChild(tab, "tabMover")
+        const at = tab.mapToItem(bar, tab.width / 2, tab.height / 2)
+        const hold = Application.styleHints.mousePressAndHoldInterval + 200
+        // A tap.
+        let touch = touchEvent(bar)
+        touch.press(0, bar, at.x, at.y).commit()
+        touch.release(0, bar, at.x, at.y).commit()
+        compare(categorySpy.count, 1, "a tap selects")
+        compare(categorySpy.signalArguments[0][0], "Cat1")
+        // Held, let go still: lifted, then its menu - not at the hold.
+        touch = touchEvent(bar)
+        touch.press(0, bar, at.x, at.y).commit()
+        tryVerify(() => mover.lifted, hold, "lifted")
+        compare(tabMenuSpy.count, 0, "no menu while held")
+        touch.release(0, bar, at.x, at.y).commit()
+        compare(tabMenuSpy.count, 1, "the menu on the release")
+        compare(tabMenuSpy.signalArguments[0][0], "Cat1")
+        verify(!mover.lifted)
+        // Held, then dragged: it moves, no menu - and the bar, scrolled in a
+        // little so it could scroll back, does not.
+        const flick = findChild(bar, "categoryFlick")
+        flick._suppressContentXAnim = true
+        flick.contentX = tab.x
+        flick._suppressContentXAnim = false
+        const startX = flick.contentX
+        verify(startX > 0)
+        at.x = tab.mapToItem(bar, tab.width / 2, 0).x
+        const to = tabOf(bar, "Cat3").mapToItem(bar, tabOf(bar, "Cat3").width - 2, at.y)
+        touch = touchEvent(bar)
+        touch.press(0, bar, at.x, at.y).commit()
+        tryVerify(() => mover.lifted, hold)
+        for (let i = 1; i <= 10; i++)
+            touch.move(0, bar, at.x + (to.x - at.x) * i / 10, at.y).commit()
+        verify(mover.moving)
+        verify(!flick.dragging, "the bar did not take the drag")
+        touch.release(0, bar, to.x, at.y).commit()
+        compare(movedSpy.count, 1)
+        compare(movedSpy.signalArguments[0][0], "Cat1")
+        compare(movedSpy.signalArguments[0][1], "Cat4")
+        compare(tabMenuSpy.count, 1, "no menu after a drag")
+        compare(categorySpy.count, 1, "nor selected")
     }
 
     // While the menu is arranged here the tabs follow its tree at once:

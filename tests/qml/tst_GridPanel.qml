@@ -423,12 +423,13 @@ TestCase {
         const menus = findChild(p, "panelMenus")
         bar.refreshCategories()
         bar.categoryMenuRequested("Games")
-        compare(menus._menuContext.left, "Office/")
-        compare(menus._menuContext.right, "Help/")
+        compare(menus._menuContext.tabs, ["Office", "Games", "Help"])
+        verify(menus.categoryEditing, "the tab's edits")
+        compare(menus.categoryEditing.neighbours("Games", menus._menuContext.tabs), { left: "Office/", right: "Help/" })
         menus.close()
         // And its drops go to the menus' rules.
         verify(bar.canDropOnCategory && bar.dropOnCategory)
-        compare(bar.canDropOnCategory("Games", ["x"], ""), menus.canDropOnCategory("Games", ["x"], ""))
+        compare(bar.canDropOnCategory("Games", ["x"], ""), menus.categoryEditing.canDrop("Games", ["x"], ""))
         // A tab dragged along: to the menus, while the menu is arranged.
         verify(!bar.tabsMovable)
         compare(bar.menuGroups, null, "not arranged: the apps' model alone")

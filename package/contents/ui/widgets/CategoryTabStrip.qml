@@ -16,6 +16,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 import "../js/categoryscroll.js" as CategoryScroll
+import "../js/scrolleasing.js" as ScrollEasing
 import "../js/constants.js" as Const
 
 Item {
@@ -48,19 +49,52 @@ Item {
     property string movingKey: ""
     property int movingFrom: -1
     property real movingWidth: 0
-    property real movingMiddle: 0
-    // Where it would go: how many of the others' middles lie before its own.
-    readonly property int movingSlot: {
+    // Its middle as the pointer puts it, and the scroll when it was picked
+    // up: the strip scrolling on under a still pointer carries it along.
+    // The view itself shifts too, as a scroll arrow comes or goes: counted.
+    property real movingPointer: 0
+    property real movingOrigin: 0
+    property real movingStartX: 0
+    property real movingStartView: 0
+    readonly property real movingScrolled: movingKey === "" ? 0
+        : (catFlick.contentX - movingStartX) - (catViewport.x - movingStartView)
+    readonly property real movingMiddle: movingPointer + movingScrolled
+
+    // Dragged towards an edge of the strip and held near it, it scrolls on
+    // that way - faster nearer the edge (ScrollEasing, as the grids'
+    // EdgeAutoScroller). Towards: a tab picked up near an edge does not
+    // set it scrolling.
+    readonly property real _edge: Kirigami.Units.gridUnit * 2
+    readonly property real _movingInView: movingMiddle - catFlick.contentX
+    readonly property int _edgeScroll: {
         if (movingKey === "")
+            return 0
+        if (movingPointer < movingOrigin && _movingInView < _edge && catFlick.contentX > 0)
             return -1
-        const rects = _itemRects()
-        let slot = 0
-        for (let i = 0; i < rects.length; i++) {
-            if (i !== movingFrom && rects[i] && rects[i].x + rects[i].width / 2 < movingMiddle)
-                slot++
-        }
-        return slot
+        if (movingPointer > movingOrigin && _movingInView > catFlick.width - _edge
+            && catFlick.contentX < CategoryScroll.maxContentX(catFlick.contentWidth, catFlick.width))
+            return 1
+        return 0
     }
+    Timer {
+        interval: 16
+        repeat: true
+        running: strip._edgeScroll !== 0
+        onTriggered: {
+            const step = ScrollEasing.deltaPerTick(strip._edgeScroll < 0, strip._movingInView, strip._edge, catFlick.width,
+                                                   1, Kirigami.Units.gridUnit * 0.6)
+            catFlick._suppressContentXAnim = true
+            // Whole pixels: sharp tabs, and nothing for a press to round.
+            catFlick.contentX = strip._clampTarget(Math.round(catFlick.contentX + strip._edgeScroll * step))
+            catFlick._suppressContentXAnim = false
+        }
+    }
+    function _endMoving() {
+        movingKey = ""
+        movingFrom = -1
+    }
+    // Where it would go - where it lands when let go (CategoryScroll).
+    readonly property int movingSlot: movingKey === "" ? -1 : CategoryScroll.dropSlot(_itemRects(), movingFrom, movingMiddle)
     // How far the tab at @p index moves aside for the dragged one.
     function shiftOf(index) {
         if (movingKey === "" || index === movingFrom)
@@ -270,19 +304,25 @@ Item {
                         // Up to CategoryBar, which owns the menu.
                         onContextMenuRequested: name => strip.contextMenuRequested(name)
                         shift: strip.shiftOf(index)
+                        scrolledBy: index === strip.movingFrom ? strip.movingScrolled : 0
                         onMoveStarted: (name, index, width, x) => {
                             strip.movingFrom = index
                             strip.movingWidth = width
-                            strip.movingMiddle = x
+                            strip.movingPointer = x
+                            strip.movingOrigin = x
+                            strip.movingStartX = catFlick.contentX
+                            strip.movingStartView = catViewport.x
                             strip.movingKey = name
                         }
-                        onMoveUpdated: x => strip.movingMiddle = x
+                        onMoveUpdated: x => strip.movingPointer = x
                         onMoveRequested: (name, x) => {
-                            const before = CategoryScroll.tabDropBefore(strip._itemRects(), strip.shownCategories, x, name, strip.rightToLeft)
-                            strip.movingKey = ""
-                            strip.movingFrom = -1
+                            strip.movingPointer = x
+                            const before = CategoryScroll.tabDropBefore(strip._itemRects(), strip.shownCategories,
+                                                                        strip.movingMiddle, name, strip.rightToLeft)
+                            strip._endMoving()
                             strip.tabMoved(name, before)
                         }
+                        onMoveCanceled: strip._endMoving()
                     }
                 }
             }

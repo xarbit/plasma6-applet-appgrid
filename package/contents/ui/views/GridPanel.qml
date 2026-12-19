@@ -616,6 +616,14 @@ Item {
     // Launch routing (single + bulk, the bulk confirm threshold) lives in the
     // coordinator; the panel keeps the UI side effects it signals — the
     // search-field paste and the confirm dialog.
+    // The category tabs' edits while the menu is arranged here (#241).
+    CategoryEditing {
+        id: tabEditing
+        appsModel: panel.appsModel
+        menuTree: panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
+        menuGroupsShown: visibility.menuFolderVisible
+    }
+
     LaunchCoordinator {
         id: launcher
         appsModel: panel.appsModel
@@ -795,11 +803,11 @@ Item {
             appsModel: panel.appsModel
             isFavorite: sid => favorites.isFavorite(sid)
             onCategoryMenuRequested: name => menus.showForCategory(name, categoryBar.categoryList)
-            canDropOnCategory: (key, sids, folderId) => menus.canDropOnCategory(key, sids, folderId)
-            dropOnCategory: (key, sids, folderId) => menus.dropOnCategory(key, sids, folderId)
-            tabsMovable: menus.tabsMovable
-            menuGroups: menus.tabsMovable ? panel.plasmoidBridge.menuTreeModel.categories : null
-            onCategoryMoved: (name, before) => menus.moveTab(name, before)
+            canDropOnCategory: (key, sids, folderId) => tabEditing.canDrop(key, sids, folderId)
+            dropOnCategory: (key, sids, folderId) => tabEditing.drop(key, sids, folderId)
+            tabsMovable: tabEditing.editable
+            menuGroups: tabEditing.categories
+            onCategoryMoved: (name, before) => tabEditing.moveTab(name, before)
             favoritesFirst: config.startWithFavorites
             fontScale: panel.densityScale
             displayMode: config.categoryBarDisplay
@@ -986,6 +994,7 @@ Item {
         selectionView: panel.activeMultiSelectView
         menuGroupsShown: visibility.menuFolderVisible
         launcherDialogs: dialogs
+        categoryEditing: tabEditing
         onOpenMenuGroupRequested: path => panel.openMenuGroup(path)
         onBulkLaunchRequested: (sids, fromFolder) => launcher.requestBulkLaunch(sids, fromFolder)
         onBulkHideRequested: sids => dialogs.confirmBulkHide(sids)

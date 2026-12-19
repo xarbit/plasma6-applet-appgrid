@@ -3,8 +3,11 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     One category tab of the category bar (the delegate over its categories):
-    selects the category, asks for the category's menu on a right-click, and
-    arms open-on-hover.
+    selects the category, asks for the category's menu on a right-click (a
+    finger's long press), and arms open-on-hover. While the menu is arranged
+    in AppGrid it also moves along the bar (CategoryTabMover; the strip
+    makes room and places it) and takes an app or a category tile dropped
+    on it (the bar's canDropOnCategory / dropOnCategory).
 */
 
 pragma ComponentBehavior: Bound
@@ -25,6 +28,15 @@ PlasmaComponents.ToolButton {
     signal contextMenuRequested(string name)
     // Dragged along the bar and let go, its middle at @p x of the row.
     signal moveRequested(string name, real x)
+    // The tab dragged: picked up, at @p x (the row's) as it goes.
+    signal moveStarted(string name, int index, real width, real x)
+    signal moveUpdated(real x)
+    // Taken away mid-drag: it stays where it was.
+    signal moveCanceled()
+    // Made room for by a tab dragged past it (the strip says how far).
+    property real shift: 0
+    // Dragged: how far the strip scrolled on under it meanwhile.
+    property real scrolledBy: 0
 
     focusPolicy: Qt.NoFocus
     Layout.fillWidth: true
@@ -50,7 +62,9 @@ PlasmaComponents.ToolButton {
              || (!root.bar.hover.wheelScrolling
                  && !root.bar.favoritesActive
                  && root.bar.currentTab === modelData)
-    onClicked: {
+    onClicked: activate()
+    // Selected: by a click, a tap or the keyboard.
+    function activate() {
         root.bar.selectCategory(modelData)
         root.bar.scrollToSelected()
     }
@@ -71,75 +85,25 @@ PlasmaComponents.ToolButton {
         acceptedButtons: Qt.RightButton
         onClicked: root.contextMenuRequested(root.modelData)
     }
+    // While tabs move, the mover opens it - on the release of a long press.
+    // Its press takes the touch from this handler too (tested), but off it
+    // is said outright: a menu at the hold would take the drag.
     TapHandler {
+        enabled: !mover.enabled
         acceptedDevices: PointerDevice.TouchScreen
         onLongPressed: root.contextMenuRequested(root.modelData)
     }
 
-    // Dragged along the bar with the mouse, while the menu is arranged here
-    // (bar.tabsMovable): the tab follows the pointer, the others make room
-    // where it would go, and it goes there when let go. A finger flicks the
-    // bar instead - its menu has Move Left / Move Right. The strip does not
-    // scroll meanwhile (tested).
-    //
-    // Made room for by a tab dragged past it (the strip says how far).
-    property real shift: 0
-    signal moveStarted(string name, int index, real width, real x)
-    signal moveUpdated(real x)
-    // The mouse's presses on the tab, while tabs move: a click selects it,
-    // a drag past the threshold moves it - and the strip's Flickable does
-    // not take it over to scroll. A finger's touch is let through (flick,
-    // long press). The button itself is never pressed meanwhile: a drag
-    // handler taking a press over from it left it pressed, lit as selected,
-    // and one on an item above it let no click through (the owner's hand
-    // tests).
-    MouseArea {
+    // Moved along the bar while the menu is arranged here (bar.tabsMovable):
+    // the mouse drags it, a finger after a long press (CategoryTabMover).
+    // The others make room where it would go; it lands there.
+    CategoryTabMover {
         id: mover
         objectName: "tabMover"
-        anchors.fill: parent
+        tab: root
         enabled: !!root.bar.tabsMovable
-        acceptedButtons: Qt.LeftButton
-        preventStealing: true
-        property real pressX: 0
-        property real dx: 0
-        property bool moving: false
-        readonly property real middle: root.x + root.width / 2
-        onPressed: mouse => {
-            if (mouse.source !== Qt.MouseEventNotSynthesized) {
-                mouse.accepted = false
-                return
-            }
-            pressX = mapToItem(null, mouse.x, mouse.y).x
-            dx = 0
-        }
-        onPositionChanged: mouse => {
-            dx = mapToItem(null, mouse.x, mouse.y).x - pressX
-            if (!moving && Math.abs(dx) >= Application.styleHints.startDragDistance) {
-                moving = true
-                root.moveStarted(root.modelData, root.index, root.width, middle)
-            }
-            if (moving)
-                root.moveUpdated(middle + dx)
-        }
-        onReleased: {
-            if (moving) {
-                moving = false
-                root.moveRequested(root.modelData, middle + dx)
-            } else if (containsMouse) {
-                root.clicked()
-            }
-            dx = 0
-        }
-        // Taken away mid-drag: back where it was, the room closed.
-        onCanceled: {
-            if (moving) {
-                moving = false
-                root.moveRequested(root.modelData, middle)
-            }
-            dx = 0
-        }
     }
-    down: mover.pressed && !mover.moving ? true : undefined
+    down: mover.enabled ? mover.pressed && !mover.moving && !mover.lifted : pressed
     transform: [
         Translate {
             x: root.shift
@@ -147,10 +111,15 @@ PlasmaComponents.ToolButton {
                 NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic }
             }
         },
-        Translate { x: mover.moving ? mover.dx : 0 }
+        Translate { x: mover.moving ? mover.dx + root.scrolledBy : 0 }
     ]
-    z: mover.moving ? 1 : 0
+    z: mover.moving || mover.lifted ? 1 : 0
     opacity: mover.moving ? 0.8 : 1
+    // Lifted by a long press: shown picked up.
+    scale: mover.lifted ? 1.1 : 1
+    Behavior on scale {
+        NumberAnimation { duration: Kirigami.Units.shortDuration }
+    }
 
     // An app or a category tile dropped here goes into the category
     // (docs/menu-editing.md): the tab shows it will take it, and does not
