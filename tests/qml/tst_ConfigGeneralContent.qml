@@ -211,6 +211,21 @@ TestCase {
         configStub.categoryView = 0
     }
 
+    // "Scale the whole launcher" is the setting said the positive way: it
+    // shows, and writes, the opposite of independentTextSize.
+    function test_scalingTheWholeLauncherIsTheOppositeOfIconsOnly() {
+        configStub.independentTextSize = false
+        const page = createTemporaryObject(layoutComponent, testCase)
+        const box = findChild(page, "scaleWholeLauncher")
+        verify(box)
+        verify(box.checked)
+        box.toggle()
+        box.toggled()
+        compare(configStub.independentTextSize, true)
+        configStub.independentTextSize = false
+        verify(box.checked)
+    }
+
     // A stored shell the system does not list is shown, not "Default"
     // (review 2026-12-14 second round, F16-DS).
     function test_anUnlistedShellIsShown() {

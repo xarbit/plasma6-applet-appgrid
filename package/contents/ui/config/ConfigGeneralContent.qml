@@ -114,7 +114,7 @@ Kirigami.FormLayout {
         id: openOnScreen
         objectName: "openOnScreen"
         visible: root.launcherWindowSettings
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Open on:")
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Screen:")
         // The rows in the order of the setting's values (#236).
         model: [
             i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Active screen"),
@@ -124,17 +124,40 @@ Kirigami.FormLayout {
         currentIndex: { void root.revision; return root.configuration.openOnScreen }
         onActivated: root.configuration.openOnScreen = currentIndex
     }
-    QQC2.Slider {
-        id: verticalOffset
-        objectName: "verticalOffset"
+    // The slider with its ends named: -100 the top, 0 the middle, 100 the
+    // bottom of the free space.
+    ColumnLayout {
         visible: root.launcherWindowSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Vertical position:")
-        from: root.ranges.verticalOffset.min; to: root.ranges.verticalOffset.max; stepSize: 25
-        snapMode: QQC2.Slider.SnapAlways
         Layout.fillWidth: true
         Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-        value: { void root.revision; return root.configuration.verticalOffset }
-        onMoved: root.configuration.verticalOffset = value
+        spacing: 0
+        QQC2.Slider {
+            id: verticalOffset
+            objectName: "verticalOffset"
+            Layout.fillWidth: true
+            from: root.ranges.verticalOffset.min; to: root.ranges.verticalOffset.max; stepSize: 25
+            snapMode: QQC2.Slider.SnapAlways
+            value: { void root.revision; return root.configuration.verticalOffset }
+            onMoved: root.configuration.verticalOffset = value
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            QQC2.Label {
+                text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Top")
+                font: Kirigami.Theme.smallFont
+            }
+            Item { Layout.fillWidth: true }
+            QQC2.Label {
+                text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Center")
+                font: Kirigami.Theme.smallFont
+            }
+            Item { Layout.fillWidth: true }
+            QQC2.Label {
+                text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Bottom")
+                font: Kirigami.Theme.smallFont
+            }
+        }
     }
 
     // -- Opening --
@@ -150,7 +173,7 @@ Kirigami.FormLayout {
     QQC2.ComboBox {
         id: startTab
         objectName: "startTab"
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Start with:")
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Open on tab:")
         // An id no category name can take (as CategoryBar's tabs).
         readonly property string favoritesValue: "\u0001favorites"
         readonly property bool favorites: currentValue === favoritesValue
@@ -233,7 +256,6 @@ Kirigami.FormLayout {
     QQC2.CheckBox {
         id: checkForUpdates
         visible: root.isUniversalBuild === true
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Updates:")
         text: i18nd("dev.xarbit.appgrid", "Check the AppGrid website for new releases")
         checked: { void root.revision; return root.configuration.checkForUpdates }
         onToggled: root.configuration.checkForUpdates = checked

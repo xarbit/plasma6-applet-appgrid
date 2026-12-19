@@ -113,13 +113,13 @@ Kirigami.FormLayout {
     // 0 = as many as fit the row; more than fit and the row scrolls (#216).
     QQC2.SpinBox {
         id: recentAppsCount
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Recently used shown:")
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Number of apps:")
         enabled: showRecentApps.checked && showRecentApps.enabled
         from: root.ranges.recentAppsCount.min; to: root.ranges.recentAppsCount.max
         textFromValue: (value, locale) => value === 0
-                       ? i18ndc("dev.xarbit.appgrid", "@item:inrange as many recent apps as fit the row", "Automatic")
+                       ? i18ndc("dev.xarbit.appgrid", "@item:inrange as many recent apps as fit the row", "As many as fit")
                        : Number(value).toLocaleString(locale, "f", 0)
-        valueFromText: (text, locale) => text === i18ndc("dev.xarbit.appgrid", "@item:inrange as many recent apps as fit the row", "Automatic")
+        valueFromText: (text, locale) => text === i18ndc("dev.xarbit.appgrid", "@item:inrange as many recent apps as fit the row", "As many as fit")
                        ? 0 : Number.fromLocaleString(locale, text)
         value: { void root.revision; return root.configuration.recentAppsCount }
         onValueModified: root.configuration.recentAppsCount = value

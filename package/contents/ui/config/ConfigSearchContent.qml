@@ -42,7 +42,7 @@ Kirigami.FormLayout {
     // which the field shows as its own placeholder.
     Kirigami.ActionTextField {
         id: searchPlaceholder
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Search field text:")
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Placeholder text:")
         Layout.fillWidth: true
         Layout.minimumWidth: Kirigami.Units.gridUnit * 14
         placeholderText: i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
@@ -75,18 +75,18 @@ Kirigami.FormLayout {
     }
     QQC2.CheckBox {
         id: searchUsesFrecency
-        text: i18nd("dev.xarbit.appgrid", "Prefer frequently-used apps in search results (KActivities)")
+        text: i18nd("dev.xarbit.appgrid", "Show apps you use often first")
         checked: { void root.revision; return root.configuration.searchUsesFrecency }
         onToggled: root.configuration.searchUsesFrecency = checked
         QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "Uses system-wide KActivities frecency (frequency + recency) data so apps you've launched a lot lately surface above equally-ranked alternatives. Affects only search results; the Most Used grid always sorts by this data.")
+            "Among equally good matches, the apps you used most lately - from AppGrid, Kickoff, KRunner or the task manager - come first. Only the search results; the Most Used grid always sorts this way.")
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
 
     QQC2.CheckBox {
         id: searchDescribesByGenericName
-        text: i18nd("dev.xarbit.appgrid", "Show generic name instead of comment")
+        text: i18nd("dev.xarbit.appgrid", "Describe apps by their type (for example \"Web Browser\")")
         checked: { void root.revision; return root.configuration.searchDescribesByGenericName }
         onToggled: root.configuration.searchDescribesByGenericName = checked
         QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
@@ -153,7 +153,7 @@ Kirigami.FormLayout {
     QQC2.ComboBox {
         id: terminalShell
         objectName: "terminalShell"
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Terminal shell:")
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Shell for commands:")
         Layout.fillWidth: true
         Layout.minimumWidth: Kirigami.Units.gridUnit * 14
         readonly property var shells: {
@@ -169,5 +169,13 @@ Kirigami.FormLayout {
         onActivated: function(index) {
             root.configuration.terminalShell = index === 0 ? "" : shells[index - 1] || ""
         }
+    }
+    QQC2.Label {
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.7
+        text: i18nd("dev.xarbit.appgrid", "Runs what you type after t: (in a terminal) or : (directly), and your own header actions.")
     }
 }

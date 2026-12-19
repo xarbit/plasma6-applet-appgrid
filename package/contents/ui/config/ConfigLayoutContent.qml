@@ -52,27 +52,21 @@ Kirigami.FormLayout {
     }
     QQC2.ComboBox {
         id: iconSize
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Size:")
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icon size:")
         model: [i18nd("dev.xarbit.appgrid", "Small"), i18nd("dev.xarbit.appgrid", "Medium"), i18nd("dev.xarbit.appgrid", "Large")]
         currentIndex: { void root.revision; return root.configuration.iconSize }
         onActivated: root.configuration.iconSize = currentIndex
     }
-    QQC2.Label {
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-        wrapMode: Text.WordWrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
-        text: i18nd("dev.xarbit.appgrid",
-            "Drives icon size plus the surrounding content density: search field, category buttons, and search results scale together. Control buttons stay fixed.")
-    }
+    // Said the positive way round: the setting (independentTextSize) is the
+    // exception, the icons alone.
     QQC2.CheckBox {
-        id: independentTextSize
-        text: i18nd("dev.xarbit.appgrid", "Apply Size to app icons only")
-        checked: { void root.revision; return root.configuration.independentTextSize }
-        onToggled: root.configuration.independentTextSize = checked
+        id: scaleWholeLauncher
+        objectName: "scaleWholeLauncher"
+        text: i18nd("dev.xarbit.appgrid", "Scale the whole launcher with the icon size")
+        checked: { void root.revision; return !root.configuration.independentTextSize }
+        onToggled: root.configuration.independentTextSize = !checked
         QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "By default the Size setting scales the whole panel. Check this to make Size change only the app icons, leaving labels, secondary icons, and spacing at the default — e.g. Medium icons with the default font.")
+            "The search field, the category buttons and the search results grow and shrink with the icons. Off, only the app icons change size.")
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
@@ -96,10 +90,10 @@ Kirigami.FormLayout {
     QQC2.ComboBox {
         id: categoryView
         objectName: "categoryView"
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Show apps:")
-        model: [i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "Flat"),
-                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "With Category Titles"),
-                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "In Category Folders")]
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Show as:")
+        model: [i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "One grid"),
+                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "A section per category"),
+                i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "A folder per category")]
         currentIndex: { void root.revision; return root.configuration.categoryView }
         onActivated: root.configuration.categoryView = currentIndex
     }
@@ -116,14 +110,14 @@ Kirigami.FormLayout {
     QQC2.CheckBox {
         id: showCategoryBar
         objectName: "showCategoryBar"
-        text: i18nd("dev.xarbit.appgrid", "Show category bar")
+        text: i18nd("dev.xarbit.appgrid", "Show the category bar")
         checked: { void root.revision; return root.configuration.showCategoryBar }
         onToggled: root.configuration.showCategoryBar = checked
     }
     QQC2.ComboBox {
         id: categoryBarDisplay
         objectName: "categoryBarDisplay"
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Category tab style:")
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Tab style:")
         enabled: showCategoryBar.checked
         textRole: "text"
         valueRole: "value"
