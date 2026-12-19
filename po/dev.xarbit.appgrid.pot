@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 23:13+0100\n"
+"POT-Creation-Date: 2026-12-19 23:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1273,6 +1273,10 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
+#: package/contents/ui/views/PanelMenus.qml:135
+msgid "Edit Group"
+msgstr ""
+
 #: package/contents/ui/views/PanelMenus.qml:142
 msgid "Restore \"%1\"?"
 msgstr ""
@@ -1303,7 +1307,7 @@ msgstr[1] ""
 #: package/contents/ui/widgets/AppContextMenu.qml:275
 #: package/contents/ui/widgets/AppContextMenu.qml:296
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:202
-#: src/menutreemodel.cpp:656
+#: src/menutreemodel.cpp:657
 msgid "New Group"
 msgstr ""
 
@@ -1444,10 +1448,6 @@ msgstr[1] ""
 #: package/contents/ui/widgets/LauncherDialogs.qml:226
 #: package/contents/ui/widgets/LauncherDialogs.qml:227
 msgid "Group name"
-msgstr ""
-
-#: package/contents/ui/widgets/LauncherDialogs.qml:176
-msgid "Edit Group"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:244

@@ -49,13 +49,13 @@ Item {
     function confirm(title, subtitle, onAccepted) {
         confirmDialog.ask(title, subtitle, onAccepted)
     }
-    // A group's name and icon in one ("Edit…"): @p iconsOf(context) the
-    // theme's icon names of a KIconLoader::Context to choose from,
-    // @p onDone(name, icon) on OK - no OK without a name. Inside the
-    // launcher: KDE's own icon chooser is a window of its own and shows
-    // behind the launcher's overlay.
-    function editGroup(name, icon, iconsOf, onDone) {
-        editGroupDialog.ask(name, icon, iconsOf, onDone)
+    // A group's name and icon in one, headed @p title ("Edit Group", "New
+    // Group"): @p iconsOf(context) the theme's icon names of a
+    // KIconLoader::Context to choose from, @p onDone(name, icon) on OK - no
+    // OK without a name. Inside the launcher: KDE's own icon chooser is a
+    // window of its own and shows behind the launcher's overlay.
+    function editGroup(title, name, icon, iconsOf, onDone) {
+        editGroupDialog.ask(title, name, icon, iconsOf, onDone)
     }
 
     Kirigami.PromptDialog {
@@ -173,7 +173,6 @@ Item {
                 return query.length === 0 || name.toLowerCase().indexOf(query) >= 0
             })
         }
-        title: i18nd("dev.xarbit.appgrid", "Edit Group")
         standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
         preferredWidth: Kirigami.Units.gridUnit * 30
         padding: Kirigami.Units.largeSpacing
@@ -187,7 +186,8 @@ Item {
             allIcons = iconsOf ? iconsOf(iconContext.currentValue) || [] : []
         }
         onOpened: updateOk()
-        function ask(name, icon, icons, callback) {
+        function ask(heading, name, icon, icons, callback) {
+            title = heading
             onDone = callback
             iconsOf = icons
             chosenIcon = icon || ""

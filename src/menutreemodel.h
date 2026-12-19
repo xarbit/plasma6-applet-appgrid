@@ -99,10 +99,10 @@ public:
 
     // The edits of a group. A tab is a top-level group: the same calls.
 
-    /** A new group in the folder at @p parent named @p name, with
-     *  @p storageIds moved into it from @p parent (those that are there).
-     *  Its menu path, or empty. */
-    Q_INVOKABLE QString createGroup(const QString &parent, const QString &name, const QStringList &storageIds = {});
+    /** A new group in the folder at @p parent named @p name and shown by
+     *  @p icon (none: empty), with @p storageIds moved into it from
+     *  @p parent (those that are there). Its menu path, or empty. */
+    Q_INVOKABLE QString createGroup(const QString &parent, const QString &name, const QStringList &storageIds = {}, const QString &icon = {});
     /** The group at @p path named @p name: its .directory's copy, in every
      *  language (the translations go, docs/menu-editing.md). */
     Q_INVOKABLE bool renameGroup(const QString &path, const QString &name);

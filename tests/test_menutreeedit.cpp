@@ -215,6 +215,17 @@ private Q_SLOTS:
         // A taken name: the next free one.
         QCOMPARE(model.createGroup(QStringLiteral("Games/"), QStringLiteral("Retro/80s")), QStringLiteral("Games/Retro-80s-2/"));
         QCOMPARE(model.createGroup(QStringLiteral("Games/"), QStringLiteral("  ")), QString());
+        // With an icon: in its file and shown at once.
+        const QString iconed = model.createGroup(QStringLiteral("Games/"), QStringLiteral("Arcade"), {}, QStringLiteral("joystick"));
+        QFile arcade(store.directoriesFolder() + QStringLiteral("/Arcade.directory"));
+        QVERIFY(arcade.open(QIODevice::ReadOnly));
+        QVERIFY(arcade.readAll().contains("Icon=joystick"));
+        const QVariantList groups = model.groups();
+        const auto arcadeGroup = std::find_if(groups.cbegin(), groups.cend(), [&](const QVariant &group) {
+            return group.toMap().value(QStringLiteral("path")).toString() == iconed;
+        });
+        QVERIFY(arcadeGroup != groups.cend());
+        QCOMPARE(arcadeGroup->toMap().value(QStringLiteral("icon")).toString(), QStringLiteral("joystick"));
     }
 
     // Renamed and given an icon: the package's file copied without its

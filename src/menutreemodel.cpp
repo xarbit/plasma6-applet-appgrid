@@ -362,7 +362,7 @@ void MenuTreeModel::followFolder(const QString &from, const QString &to)
     m_path = moved(m_path);
 }
 
-QString MenuTreeModel::createGroup(const QString &parent, const QString &name, const QStringList &storageIds)
+QString MenuTreeModel::createGroup(const QString &parent, const QString &name, const QStringList &storageIds, const QString &icon)
 {
     const QString at = MenuDocument::normalizedPath(parent);
     if (!isEditable() || name.trimmed().isEmpty() || !MenuTree::findNode(m_root, at)) {
@@ -377,7 +377,7 @@ QString MenuTreeModel::createGroup(const QString &parent, const QString &name, c
     // Its .directory first, the menu file after it (KSycoca sees only that).
     // Should the menu file then fail to be written, the file is left named
     // by nothing - harmless, and gone with the next restore.
-    const QString file = m_store->writeNewDirectory(name, QString());
+    const QString file = m_store->writeNewDirectory(name, icon);
     if (file.isEmpty()) {
         return {};
     }
@@ -396,6 +396,7 @@ QString MenuTreeModel::createGroup(const QString &parent, const QString &name, c
     MenuTree::Node group;
     group.relPath = path;
     group.name = name.trimmed();
+    group.icon = IconName::safe(icon);
     group.directoryFile = file;
     for (const QString &id : std::as_const(members)) {
         group.apps.push_back(leafIn(at, id).value_or(MenuTree::AppLeaf{id, id}));

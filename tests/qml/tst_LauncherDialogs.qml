@@ -128,10 +128,11 @@ TestCase {
         var d = make()
         var done = []
         const iconsOf = context => context === 0 ? ["applications-games", "games", "games-symbolic", "QtCreator"] : ["kind" + context]
-        d.editGroup("Games", "games", iconsOf, (name, icon) => done.push(name + "|" + icon))
+        d.editGroup("Edit Group", "Games", "games", iconsOf, (name, icon) => done.push(name + "|" + icon))
         var edit = dialog(d, "editGroupDialog")
         verify(edit)
         tryCompare(edit, "opened", true)
+        compare(edit.title, "Edit Group")
         var name = findChild(edit.contentItem, "editNameField")
         var search = findChild(edit.contentItem, "iconSearchField")
         var kind = findChild(edit.contentItem, "iconContext")

@@ -132,8 +132,8 @@ Item {
         // A group of the menu, arranged in AppGrid (docs/menu-editing.md).
         case "editGroup": {
             const group = _group(c.path)
-            launcherDialogs.editGroup(group ? group.name : c.path, group ? group.icon : "",
-                                      context => plasmoidBridge.themeIconNames(context),
+            launcherDialogs.editGroup(i18nd("dev.xarbit.appgrid", "Edit Group"), group ? group.name : c.path,
+                                      group ? group.icon : "", _themeIcons,
                                       (name, icon) => _menuModel.editGroup(c.path, name, icon))
             break
         }
@@ -154,9 +154,15 @@ Item {
             break
         }
         case "newGroup":
-            launcherDialogs.askName(i18nd("dev.xarbit.appgrid", "New Group"), "", name => _menuModel.createGroup(c.path, name))
+            launcherDialogs.editGroup(i18nd("dev.xarbit.appgrid", "New Group"), "", "", _themeIcons,
+                                      (name, icon) => _menuModel.createGroup(c.path, name, [], icon))
             break
         }
+    }
+
+    // The theme's icons of a kind, for a group's icon.
+    function _themeIcons(context) {
+        return plasmoidBridge.themeIconNames(context)
     }
 
     // A group of the menu ({path, name, icon, …}, MenuTreeModel::groups),

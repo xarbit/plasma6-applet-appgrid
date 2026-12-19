@@ -142,7 +142,7 @@ TestCase {
         function restoreGroup(path) { calls.push("restore " + path) }
         function deleteGroup(path) { calls.push("delete " + path) }
         function moveGroup(path, into) { calls.push("move " + path + " " + into) }
-        function createGroup(parent, name) { calls.push("create " + parent + " " + name) }
+        function createGroup(parent, name, sids, icon) { calls.push("create " + parent + " " + name + " " + sids.length + " " + icon) }
     }
     // The dialogs, answering at once: what they were asked is kept.
     QtObject {
@@ -150,7 +150,7 @@ TestCase {
         property var asked: []
         function askName(title, current, onName) { asked.push("name " + title + " [" + current + "]"); onName("Neu") }
         function confirm(title, subtitle, onYes) { asked.push("confirm " + title + " | " + subtitle); onYes() }
-        function editGroup(name, icon, iconsOf, onDone) { asked.push("edit [" + name + "] [" + icon + "] " + iconsOf(6)); onDone("Neu", "joystick") }
+        function editGroup(title, name, icon, iconsOf, onDone) { asked.push(title + " [" + name + "] [" + icon + "] " + iconsOf(6)); onDone("Neu", "joystick") }
     }
     function bridgeWith(tree) {
         return { menuTreeModel: tree,
@@ -179,7 +179,7 @@ TestCase {
         menus._runMenuWith("restoreGroup", null)
         menus._runMenuWith("deleteGroup", null)
         compare(treeStub.calls, ["edit Games Neu joystick", "sort Games", "move Games Office/", "restore Games", "delete Games"])
-        compare(dialogsStub.asked[0], "edit [Spiele] [games] kind6", "its name, its icon, the theme's icons by kind")
+        compare(dialogsStub.asked[0], "Edit Group [Spiele] [games] kind6", "its name, its icon, the theme's icons by kind")
         verify(dialogsStub.asked[2].indexOf("Delete \"Spiele\"?") === 8, dialogsStub.asked[2])
         verify(dialogsStub.asked[2].indexOf("30 apps") >= 0, dialogsStub.asked[2])
         menus.close()
@@ -187,7 +187,8 @@ TestCase {
         menus.showForMenuEmptyArea()
         compare(menuMenu.entries.map(r => r.id), ["newGroup"])
         menus._runMenuWith("newGroup", null)
-        compare(treeStub.calls, ["create Games/ Neu"])
+        compare(treeStub.calls, ["create Games/ Neu 0 joystick"], "a name and an icon")
+        compare(dialogsStub.asked[dialogsStub.asked.length - 1], "New Group [] [] kind6")
         menus.close()
     }
 
