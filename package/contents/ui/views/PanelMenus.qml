@@ -92,7 +92,8 @@ Item {
         // Arranged in AppGrid: its edits (docs/menu-editing.md).
         const path = menuPath.endsWith("/") ? menuPath : menuPath + "/"
         const edit = _menuModel && _menuModel.editable && launcherDialogs
-            ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path) } : null
+            ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path),
+                deletable: _menuModel.canDeleteGroup(path) } : null
         menuMenu.popup(MenuEntries.menuFolderMenu({ appCount: _menuContext.appIds.length, canOpen: canOpen, edit: edit }, _t),
                        "menuFolder:" + menuPath)
     }
@@ -129,11 +130,13 @@ Item {
         case "editMenu": launcherActions.editMenuItem(c.kind === "menuFolder" ? c.path : ""); break
         case "editCategory": launcherActions.editMenuItem(appsModel ? appsModel.categoryMenuPath(c.key) : ""); break
         // A group of the menu, arranged in AppGrid (docs/menu-editing.md).
-        case "renameGroup":
-            launcherDialogs.askName(i18nd("dev.xarbit.appgrid", "Rename Group"), _groupName(c.path),
-                            name => _menuModel.renameGroup(c.path, name))
+        case "editGroup": {
+            const group = _group(c.path)
+            launcherDialogs.editGroup(group ? group.name : c.path, group ? group.icon : "",
+                                      context => plasmoidBridge.themeIconNames(context),
+                                      (name, icon) => _menuModel.editGroup(c.path, name, icon))
             break
-        case "groupIcon": launcherDialogs.chooseIcon(icon => _menuModel.setGroupIcon(c.path, icon)); break
+        }
         case "sortGroup": _menuModel.sortGroup(c.path); break
         case "restoreGroup":
             launcherDialogs.confirm(i18nd("dev.xarbit.appgrid", "Restore \"%1\"?", _groupName(c.path)),
@@ -156,10 +159,14 @@ Item {
         }
     }
 
-    // The name a group of the menu shows.
-    function _groupName(path) {
+    // A group of the menu ({path, name, icon, …}, MenuTreeModel::groups),
+    // and the name it shows.
+    function _group(path) {
         const at = path.endsWith("/") ? path : path + "/"
-        const group = _menuModel ? _menuModel.groups().find(g => g.path === at) : null
+        return _menuModel ? _menuModel.groups().find(g => g.path === at) || null : null
+    }
+    function _groupName(path) {
+        const group = _group(path)
         return group ? group.name : path
     }
 

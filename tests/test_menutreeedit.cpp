@@ -417,10 +417,15 @@ private Q_SLOTS:
         QVERIFY(model.acceptsApps(QStringLiteral("Games")));
         QVERIFY(!model.moveApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
         QVERIFY(!model.copyApps({QStringLiteral("chess.desktop")}, QStringLiteral("Office")));
+        // Not deleted: the apps of no category would leave every menu.
+        QVERIFY(!model.canDeleteGroup(QStringLiteral("Office")));
+        QVERIFY(!model.deleteGroup(QStringLiteral("Office/")));
+        QVERIFY(model.canDeleteGroup(QStringLiteral("Games/")));
         QVERIFY(!QFile::exists(store.menuFile()));
         // Out of it, and a group into it, still.
         QVERIFY(model.moveApps({QStringLiteral("writer.desktop")}, QStringLiteral("Office/"), QStringLiteral("Games/")));
         QCOMPARE(model.moveGroup(QStringLiteral("Games/"), QStringLiteral("Office/")), QStringLiteral("Office/Games/"));
+        QVERIFY(model.canDeleteGroup(QStringLiteral("Office/Games/")));
         QFile::remove(system.fileName());
     }
 
@@ -465,6 +470,30 @@ private Q_SLOTS:
         // A package's file copied for a rename is still no group of one's own.
         QVERIFY(model.renameGroup(QStringLiteral("Office/"), QStringLiteral("Work")));
         QVERIFY(!model.isOwnGroup(QStringLiteral("Office/")));
+    }
+
+    // "Edit…": the name and the icon in one edit (one write, one state);
+    // what is unchanged or empty left as it is; nothing changed, nothing
+    // written.
+    void aGroupIsEditedInOne()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(!model.editGroup(QStringLiteral("Office/"), QStringLiteral("Office"), QString()));
+        QVERIFY(!QFile::exists(store.menuFile()));
+        QVERIFY(model.editGroup(QStringLiteral("Office/"), QStringLiteral("Work"), QStringLiteral("briefcase")));
+        QFile copy(store.directoriesFolder() + QStringLiteral("/pkg-office.directory"));
+        QVERIFY(copy.open(QIODevice::ReadOnly));
+        const QByteArray text = copy.readAll();
+        QVERIFY2(text.contains("Name=Work") && text.contains("Icon=briefcase"), text.constData());
+        QCOMPARE(store.savedStates().size(), 1);
+        // The icon alone: the name kept.
+        QVERIFY(model.editGroup(QStringLiteral("Office/"), QString(), QStringLiteral("folder-red")));
+        model.enterFolder(QStringLiteral("Office/"));
+        QCOMPARE(model.currentFolderName(), QStringLiteral("Work"));
     }
 };
 

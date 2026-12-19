@@ -120,4 +120,41 @@ TestCase {
         confirmation.accept()
         compare(said, 1)
     }
+
+    // "Edit…": a group's name and icon in one dialog, inside the launcher -
+    // the theme's icons by kind, searched by name, symbolic ones or not; the
+    // chosen one marked; no OK without a name.
+    function test_editAGroup() {
+        var d = make()
+        var done = []
+        const iconsOf = context => context === 0 ? ["applications-games", "games", "games-symbolic", "QtCreator"] : ["kind" + context]
+        d.editGroup("Games", "games", iconsOf, (name, icon) => done.push(name + "|" + icon))
+        var edit = dialog(d, "editGroupDialog")
+        verify(edit)
+        tryCompare(edit, "opened", true)
+        var name = findChild(edit.contentItem, "editNameField")
+        var search = findChild(edit.contentItem, "iconSearchField")
+        var kind = findChild(edit.contentItem, "iconContext")
+        verify(name && search && kind)
+        compare(name.text, "Games")
+        compare(edit.chosenIcon, "games")
+        compare(edit.shownIcons.length, 4, "every kind at first")
+        edit.symbolic = 1
+        compare(edit.shownIcons, ["games-symbolic"], "only symbolic")
+        edit.symbolic = 2
+        compare(edit.shownIcons.length, 3, "no symbolic")
+        edit.symbolic = 0
+        search.text = "creator"
+        compare(edit.shownIcons, ["QtCreator"], "by name, case aside")
+        edit.chosenIcon = edit.shownIcons[0]
+        kind.currentIndex = kind.indexOfValue(6)
+        kind.activated(kind.currentIndex)
+        search.text = ""
+        compare(edit.shownIcons, ["kind6"], "the kind chosen: Categories")
+        name.text = "  "
+        verify(!edit.standardButton(Kirigami.Dialog.Ok).enabled, "no name, no OK")
+        name.text = "Spiele"
+        edit.accept()
+        compare(done, ["Spiele|QtCreator"])
+    }
 }

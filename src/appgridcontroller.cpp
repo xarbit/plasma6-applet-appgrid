@@ -8,9 +8,11 @@
 #include "documentinfo.h"
 
 #include "appmodelassembly.h"
+#include "iconname.h"
 #include "menuscanner.h"
 #include "menutreesource.h"
 
+#include <KIconLoader>
 #include <KRunner/ResultsModel>
 #include <KSycoca>
 #include <QWindow>
@@ -239,6 +241,13 @@ void AppGridController::setSearchShowsHidden(bool enabled)
 void AppGridController::setSearchDescribesByGenericName(bool enabled)
 {
     m_searchModel.setDescribeByGenericName(enabled);
+}
+
+QStringList AppGridController::themeIconNames(int context) const
+{
+    const bool known = context >= KIconLoader::Any && context <= KIconLoader::StatusIcon;
+    const auto kind = known ? static_cast<KIconLoader::Context>(context) : KIconLoader::Any;
+    return IconName::fromPaths(KIconLoader::global()->queryIcons(KIconLoader::Desktop, kind));
 }
 
 QVariantList AppGridController::categoryList() const

@@ -171,13 +171,16 @@ TestCase {
     function test_menuGroupEdits() {
         const edit = { path: "Games/Arcade/", groups: menuGroups, own: false }
         const rows = MenuEntries.menuFolderMenu({ appCount: 1, edit: edit }, t)
-        compare(shape(rows), "openFolder launchAll --- renameGroup groupIcon [Move to: moveGroup moveGroup moveGroup] sortGroup"
+        compare(shape(rows), "openFolder launchAll --- editGroup [Move to: moveGroup moveGroup moveGroup] sortGroup"
                 + " --- restoreGroup deleteGroup --- editMenu")
         const move = rows.find(r => r.text === "Move to").subActions
         compare(move.map(r => r.arg), ["", "Games/", "Lost/"])
         compare(move.map(r => r.enabled), [true, false, true], "where it is now: off")
         const own = MenuEntries.menuFolderMenu({ appCount: 1, edit: Object.assign({}, edit, { own: true }) }, t)
         verify(shape(own).indexOf("restoreGroup") < 0)
+        const lostAndFound = MenuEntries.menuFolderMenu({ appCount: 1, edit: Object.assign({}, edit, { deletable: false }) }, t)
+        verify(shape(lostAndFound).indexOf("deleteGroup") < 0, "Lost & Found: no delete")
+        verify(shape(lostAndFound).indexOf("editGroup") >= 0)
         // A category: no "Top Level", itself and its groups not offered.
         const category = MenuEntries.menuFolderMenu({ appCount: 1, edit: { path: "Games/", groups: menuGroups, own: false } }, t)
         compare(category.find(r => r.text === "Move to").subActions.map(r => r.arg), ["Lost/"])

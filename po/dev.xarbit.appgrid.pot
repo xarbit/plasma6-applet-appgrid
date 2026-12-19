@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 22:55+0100\n"
+"POT-Creation-Date: 2026-12-19 23:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -843,7 +843,7 @@ msgid "Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:58
-#: package/contents/ui/js/menuentries.js:290
+#: package/contents/ui/js/menuentries.js:291
 msgctxt "@action:inmenu"
 msgid "New Group…"
 msgstr ""
@@ -909,13 +909,13 @@ msgid "Open With"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:157
-#: package/contents/ui/js/menuentries.js:304
+#: package/contents/ui/js/menuentries.js:305
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:157
-#: package/contents/ui/js/menuentries.js:304
+#: package/contents/ui/js/menuentries.js:305
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr ""
@@ -1071,45 +1071,40 @@ msgstr[1] ""
 
 #: package/contents/ui/js/menuentries.js:274
 msgctxt "@action:inmenu"
-msgid "Rename…"
+msgid "Edit…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:275
-msgctxt "@action:inmenu"
-msgid "Change Icon…"
-msgstr ""
-
-#: package/contents/ui/js/menuentries.js:277
+#: package/contents/ui/js/menuentries.js:276
 msgctxt "@action:inmenu"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:280
+#: package/contents/ui/js/menuentries.js:279
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:281
+#: package/contents/ui/js/menuentries.js:282
 msgctxt "@action:inmenu"
 msgid "Delete…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:284
+#: package/contents/ui/js/menuentries.js:285
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:295
+#: package/contents/ui/js/menuentries.js:296
 msgctxt "@action:inmenu"
 msgid "Create Group…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:316
+#: package/contents/ui/js/menuentries.js:317
 msgctxt "@action:inmenu"
 msgid "Edit \"%1\" in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:317
+#: package/contents/ui/js/menuentries.js:318
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr ""
@@ -1278,27 +1273,21 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:133
-#: package/contents/ui/widgets/LauncherDialogs.qml:39
-#: package/contents/ui/widgets/LauncherDialogs.qml:91
-msgid "Rename Group"
-msgstr ""
-
-#: package/contents/ui/views/PanelMenus.qml:139
+#: package/contents/ui/views/PanelMenus.qml:142
 msgid "Restore \"%1\"?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:140
+#: package/contents/ui/views/PanelMenus.qml:143
 msgid ""
 "Its name, icon, apps and order go back to the system's, in every launcher. "
 "Groups made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:145
+#: package/contents/ui/views/PanelMenus.qml:148
 msgid "Delete \"%1\"?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:147
+#: package/contents/ui/views/PanelMenus.qml:150
 msgid ""
 "Its %1 app leaves the application menu, unless it is in another group too. "
 "It stays installed. You can bring the group back with Restore an earlier "
@@ -1310,11 +1299,11 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:154
+#: package/contents/ui/views/PanelMenus.qml:157
 #: package/contents/ui/widgets/AppContextMenu.qml:275
 #: package/contents/ui/widgets/AppContextMenu.qml:296
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:202
-#: src/menutreemodel.cpp:633
+#: src/menutreemodel.cpp:656
 msgid "New Group"
 msgstr ""
 
@@ -1417,25 +1406,30 @@ msgstr ""
 msgid "More actions"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:62
+#: package/contents/ui/widgets/LauncherDialogs.qml:40
+#: package/contents/ui/widgets/LauncherDialogs.qml:95
+msgid "Rename Group"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:66
 msgid "Launch all in group?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:63
+#: package/contents/ui/widgets/LauncherDialogs.qml:67
 msgid "Launch all selected?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:65
+#: package/contents/ui/widgets/LauncherDialogs.qml:69
 msgid "Open %1 application at once?"
 msgid_plural "Open %1 applications at once?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:76
+#: package/contents/ui/widgets/LauncherDialogs.qml:80
 msgid "Hide selected applications?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:78
+#: package/contents/ui/widgets/LauncherDialogs.qml:82
 msgid ""
 "Hide %1 application from AppGrid? You can unhide it later in Settings → "
 "Hidden Applications."
@@ -1445,9 +1439,94 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:120
-#: package/contents/ui/widgets/LauncherDialogs.qml:121
+#: package/contents/ui/widgets/LauncherDialogs.qml:124
+#: package/contents/ui/widgets/LauncherDialogs.qml:125
+#: package/contents/ui/widgets/LauncherDialogs.qml:226
+#: package/contents/ui/widgets/LauncherDialogs.qml:227
 msgid "Group name"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:176
+msgid "Edit Group"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:244
+msgid "Kind of icons"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:246
+msgctxt "@item:inlistbox icons of every kind"
+msgid "All"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:247
+msgctxt "@item:inlistbox icon kind"
+msgid "Actions"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:248
+msgctxt "@item:inlistbox icon kind"
+msgid "Applications"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:249
+msgctxt "@item:inlistbox icon kind"
+msgid "Categories"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:250
+msgctxt "@item:inlistbox icon kind"
+msgid "Devices"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:251
+msgctxt "@item:inlistbox icon kind"
+msgid "Emblems"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:252
+msgctxt "@item:inlistbox icon kind"
+msgid "Emotes"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:253
+msgctxt "@item:inlistbox icon kind"
+msgid "File Types"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:254
+msgctxt "@item:inlistbox icon kind"
+msgid "Places"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:255
+msgctxt "@item:inlistbox icon kind"
+msgid "Status"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:263
+msgid "Search icons…"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:264
+msgid "Search icons"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:271
+msgid "Symbolic icons"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:280
+msgctxt "@item:inmenu symbolic icons"
+msgid "All"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:281
+msgid "Only Symbolic"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:282
+msgid "No Symbolic"
 msgstr ""
 
 #: package/contents/ui/widgets/NewAppBadge.qml:20

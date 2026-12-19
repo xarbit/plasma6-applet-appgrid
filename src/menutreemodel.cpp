@@ -12,6 +12,7 @@
 
 #include <KLocalizedString>
 
+#include <algorithm>
 #include <utility>
 
 MenuTreeModel::MenuTreeModel(QObject *parent)
@@ -405,29 +406,40 @@ QString MenuTreeModel::createGroup(const QString &parent, const QString &name, c
     return path;
 }
 
-bool MenuTreeModel::renameGroup(const QString &path, const QString &name)
+bool MenuTreeModel::editGroup(const QString &path, const QString &name, const QString &icon)
 {
     MenuTree::Node *node = MenuTree::findNode(m_root, MenuDocument::normalizedPath(path));
-    if (!isEditable() || !node || node->relPath.isEmpty() || name.trimmed().isEmpty()
-        || !m_store->setGroupLook(node->relPath, node->directoryFile, name.trimmed(), std::nullopt)) {
+    if (!isEditable() || !node || node->relPath.isEmpty()) {
         return false;
     }
-    node->name = name.trimmed();
+    const QString newName = name.trimmed();
+    const std::optional<QString> renamed = !newName.isEmpty() && newName != node->name ? std::optional(newName) : std::nullopt;
+    const std::optional<QString> iconed = !icon.isEmpty() && icon != node->icon ? std::optional(icon) : std::nullopt;
+    if (!renamed && !iconed) {
+        return false;
+    }
+    if (!m_store->setGroupLook(node->relPath, node->directoryFile, renamed, iconed)) {
+        return false;
+    }
+    if (renamed) {
+        node->name = *renamed;
+    }
+    if (iconed) {
+        node->icon = IconName::safe(*iconed);
+    }
     rebuildRows();
     Q_EMIT pathChanged(); // currentFolderName
     return true;
 }
 
+bool MenuTreeModel::renameGroup(const QString &path, const QString &name)
+{
+    return editGroup(path, name, QString());
+}
+
 bool MenuTreeModel::setGroupIcon(const QString &path, const QString &icon)
 {
-    MenuTree::Node *node = MenuTree::findNode(m_root, MenuDocument::normalizedPath(path));
-    if (!isEditable() || !node || node->relPath.isEmpty() || !m_store->setGroupLook(node->relPath, node->directoryFile, std::nullopt, icon)) {
-        return false;
-    }
-    // As the walk reads it back (MenuScanner): no URL, say.
-    node->icon = IconName::safe(icon);
-    rebuildRows();
-    return true;
+    return editGroup(path, QString(), icon);
 }
 
 QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
@@ -460,10 +472,21 @@ QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
     return newPath;
 }
 
-bool MenuTreeModel::deleteGroup(const QString &path)
+bool MenuTreeModel::canDeleteGroup(const QString &path) const
 {
     const QString at = MenuDocument::normalizedPath(path);
     if (at.isEmpty() || !MenuTree::findNode(m_root, at)) {
+        return false;
+    }
+    return std::none_of(m_unallocated.cbegin(), m_unallocated.cend(), [&](const QString &unallocated) {
+        return unallocated.startsWith(at);
+    });
+}
+
+bool MenuTreeModel::deleteGroup(const QString &path)
+{
+    const QString at = MenuDocument::normalizedPath(path);
+    if (!canDeleteGroup(at)) {
         return false;
     }
     const bool deleted = applyEdit(
@@ -665,6 +688,7 @@ QVariantList MenuTreeModel::groups() const
             out.append(QVariantMap{
                 {QStringLiteral("path"), child.relPath},
                 {QStringLiteral("name"), child.name},
+                {QStringLiteral("icon"), child.icon},
                 {QStringLiteral("depth"), depth},
                 {QStringLiteral("takesApps"), acceptsApps(child.relPath)},
             });

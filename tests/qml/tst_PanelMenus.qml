@@ -131,13 +131,13 @@ TestCase {
         property bool editable: true
         property string currentPath: "Games/"
         property var calls: []
-        function groups() { return [{ path: "Games/", name: "Spiele", depth: 1, takesApps: true }] }
+        function groups() { return [{ path: "Games/", name: "Spiele", icon: "games", depth: 1, takesApps: true }] }
         function placesOf(sid) { return sid === "chess" ? ["Games/"] : ["Office/"] }
         function folderAppIds(path) { return ["chess"] }
         function isOwnGroup(path) { return false }
+        function canDeleteGroup(path) { return path !== "Other/" }
         function appCount(path) { return 30 }
-        function renameGroup(path, name) { calls.push("rename " + path + " " + name) }
-        function setGroupIcon(path, icon) { calls.push("icon " + path + " " + icon) }
+        function editGroup(path, name, icon) { calls.push("edit " + path + " " + name + " " + icon) }
         function sortGroup(path) { calls.push("sort " + path) }
         function restoreGroup(path) { calls.push("restore " + path) }
         function deleteGroup(path) { calls.push("delete " + path) }
@@ -150,13 +150,14 @@ TestCase {
         property var asked: []
         function askName(title, current, onName) { asked.push("name " + title + " [" + current + "]"); onName("Neu") }
         function confirm(title, subtitle, onYes) { asked.push("confirm " + title + " | " + subtitle); onYes() }
-        function chooseIcon(onIcon) { asked.push("icon"); onIcon("joystick") }
+        function editGroup(name, icon, iconsOf, onDone) { asked.push("edit [" + name + "] [" + icon + "] " + iconsOf(6)); onDone("Neu", "joystick") }
     }
     function bridgeWith(tree) {
         return { menuTreeModel: tree,
                  launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] }),
                  systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} }),
-                 runner: ({ favoriteId: row => "", runAction: (row, action) => false }) }
+                 runner: ({ favoriteId: row => "", runAction: (row, action) => false }),
+                 themeIconNames: context => ["kind" + context] }
     }
 
     // A group of the menu, arranged in AppGrid: its edits, through the
@@ -167,17 +168,20 @@ TestCase {
         var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub })
         const menuMenu = findChild(menus, "menuMenu")
         menus.showForMenuFolder("Games")
-        verify(menuMenu.entries.some(r => r.id === "renameGroup"), "editable: the edits are there")
-        menus._runMenuWith("renameGroup", null)
-        menus._runMenuWith("groupIcon", null)
+        verify(menuMenu.entries.some(r => r.id === "editGroup"), "editable: the edits are there")
+        verify(menuMenu.entries.some(r => r.id === "deleteGroup"))
+        menus.showForMenuFolder("Other")
+        verify(!menuMenu.entries.some(r => r.id === "deleteGroup"), "Lost & Found: no delete")
+        menus.showForMenuFolder("Games")
+        menus._runMenuWith("editGroup", null)
         menus._runMenuWith("sortGroup", null)
         menus._runMenuWith("moveGroup", "Office/")
         menus._runMenuWith("restoreGroup", null)
         menus._runMenuWith("deleteGroup", null)
-        compare(treeStub.calls, ["rename Games Neu", "icon Games joystick", "sort Games", "move Games Office/", "restore Games", "delete Games"])
-        compare(dialogsStub.asked[0], "name Rename Group [Spiele]")
-        verify(dialogsStub.asked[3].indexOf("Delete \"Spiele\"?") === 8, dialogsStub.asked[3])
-        verify(dialogsStub.asked[3].indexOf("30 apps") >= 0, dialogsStub.asked[3])
+        compare(treeStub.calls, ["edit Games Neu joystick", "sort Games", "move Games Office/", "restore Games", "delete Games"])
+        compare(dialogsStub.asked[0], "edit [Spiele] [games] kind6", "its name, its icon, the theme's icons by kind")
+        verify(dialogsStub.asked[2].indexOf("Delete \"Spiele\"?") === 8, dialogsStub.asked[2])
+        verify(dialogsStub.asked[2].indexOf("30 apps") >= 0, dialogsStub.asked[2])
         menus.close()
         treeStub.calls = []
         menus.showForMenuEmptyArea()

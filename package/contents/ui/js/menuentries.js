@@ -271,14 +271,15 @@ function menuFolderMenu(s, t) {
     const rows = open.concat([action("launchAll", launch, "system-run", { enabled: s.appCount > 0 })])
     if (s.edit) {
         rows.push(separator())
-        rows.push(action("renameGroup", t.i18ndc(domain, "@action:inmenu", "Rename…"), "edit-rename"))
-        rows.push(action("groupIcon", t.i18ndc(domain, "@action:inmenu", "Change Icon…"), "preferences-desktop-icons"))
+        rows.push(action("editGroup", t.i18ndc(domain, "@action:inmenu", "Edit…"), "document-edit"))
         rows.push(menuGroupMoveTarget(s.edit, t))
         rows.push(action("sortGroup", t.i18ndc(domain, "@action:inmenu", "Sort A–Z"), "view-sort-ascending"))
         rows.push(separator())
         if (!s.edit.own)
             rows.push(action("restoreGroup", t.i18ndc(domain, "@action:inmenu", "Restore Default…"), "edit-undo"))
-        rows.push(action("deleteGroup", t.i18ndc(domain, "@action:inmenu", "Delete…"), "edit-delete"))
+        // Not Lost & Found: the apps of no category would leave the menu.
+        if (s.edit.deletable !== false)
+            rows.push(action("deleteGroup", t.i18ndc(domain, "@action:inmenu", "Delete…"), "edit-delete"))
         rows.push(separator())
     }
     rows.push(action("editMenu", t.i18ndc(domain, "@action:inmenu", "Edit in Menu Editor…"), "kmenuedit"))
