@@ -198,7 +198,7 @@ pure, the store writes):
   group, the `.directory` file names - the caller passes in. None reads
   KSycoca or a file.
 - **`MenuStore`** (`src/menustore.{h,cpp}`, `QObject`, in `appgrid_core`;
-  built but the saved states): `edit()` reads the file fresh (none or
+  built): `edit()` reads the file fresh (none or
   empty: a new one; not a menu document: refused, never written over),
   applies a change and writes it atomically (`QSaveFile`); `setGroupLook()`
   writes a group's `.directory` (the package's copied, Name= / Icon= set,
@@ -217,8 +217,10 @@ pure, the store writes):
   one still waiting: left to `exit()`, a rebuild read files with KConfig's
   state gone and crashed (`tests/test_menurebuildexit.cpp`).
   kmenuedit's `KBuildSycocaProgressDialog` is a widgets dialog, not for a
-  QML launcher. The saved states and
-  restoring them come next. The only class that touches the files.
+  QML launcher. The saved states and restoring them
+  ([Saved states](#saved-states)): `saveFirstState()`, a state before each
+  edit, `savedStates()`, `restoreState()`. The only class that touches the
+  files.
 - **One edit API for all three arrangements**: the calls go to
   `MenuStore` by menu path and app id, so the flat grid, the sections
   (`CategoryRowsModel`) and the groups call the same ones; each view only
@@ -284,6 +286,10 @@ user picks one knowingly.
   (it is a rename) or no menu file names it any more (the user's, those
   in `applications-merged`, the system's); others (Wine's own, for
   example) stay.
+- **No edit without a way back:** an edit whose state cannot be saved is
+  not made. A state is named by its UTC time ("first-" before the first
+  one's); only such a name is restored. A newest state "from the future"
+  (the clock set back) does not stop the next one.
 - **Not touched:** `$XDG_DATA_HOME/applications` (apps' `.desktop`
   files): kmenuedit's *Restore to System Menu* empties it and
   `desktop-directories` whole; AppGrid never does.

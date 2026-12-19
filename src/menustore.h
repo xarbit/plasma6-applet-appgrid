@@ -7,6 +7,8 @@
 
 #include "menudocument.h"
 
+#include <QDateTime>
+#include <QList>
 #include <QObject>
 #include <QString>
 
@@ -66,9 +68,47 @@ public:
     [[nodiscard]] QString menuFile() const;
     [[nodiscard]] QString directoriesFolder() const;
 
+    /** A saved state of the user's menu: the menu file (or that there was
+     *  none) and the user's desktop-directories, as they were then. */
+    struct SavedState {
+        QString id;
+        QDateTime when;
+        /** The menu before AppGrid's first change: kept for good. */
+        bool first = false;
+    };
+
+    /** The saved states, newest first, the first one last. */
+    [[nodiscard]] QList<SavedState> savedStates() const;
+
+    /** The state before AppGrid changes anything, when the setting is first
+     *  switched on: saved once, never replaced. False when it could not be
+     *  saved. */
+    bool saveFirstState();
+
+    /** The menu as it is now, as a state of its own; the oldest beyond
+     *  kKeptStates go. */
+    bool saveState();
+
+    /** The menu put back as it was in state @p id: the menu file (removed
+     *  when there was none), the state's .directory files; one made since
+     *  is removed only if a package has one of its name (a rename) or no
+     *  menu file names it any more - Wine's own, say, stay. The menu as it
+     *  is now is saved first, so a restore can be undone the same way. */
+    bool restoreState(const QString &id);
+
+    [[nodiscard]] QString statesFolder() const;
+
+    /** The states kept besides the first. */
+    static constexpr int kKeptStates = 20;
+
 private:
     [[nodiscard]] std::optional<MenuDocument> read() const;
+    /** Before an edit: a state, unless the newest is less than a minute
+     *  old - the edits of a minute share the state before the first. */
+    bool saveStateBeforeEdit();
+    bool saveStateAs(const QString &id);
 
     QString m_menuFile;
     QString m_directories;
+    QString m_states;
 };

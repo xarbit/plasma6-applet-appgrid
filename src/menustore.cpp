@@ -11,15 +11,19 @@
 #include <KSycoca>
 #include <QCoreApplication>
 #include <QDir>
+#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <QSet>
 #include <QStandardPaths>
 #include <QThread>
 #include <QThreadPool>
+#include <QTimeZone>
 #include <QTimer>
 
+#include <algorithm>
 #include <atomic>
 #include <utility>
 
@@ -124,6 +128,57 @@ void startRebuild()
 
 const QByteArray kGroup = "[Desktop Entry]";
 
+// A saved state: a folder named by when it was saved, holding the menu
+// file's copy (or a marker that there was none) and desktop-directories.
+const QString kFirstPrefix = QStringLiteral("first-");
+const QString kTimeFormat = QStringLiteral("yyyyMMdd-HHmmss-zzz");
+const QString kMenuCopy = QStringLiteral("applications-kmenuedit.menu");
+const QString kNoMenu = QStringLiteral("no-menu-file");
+const QString kDirectoryCopies = QStringLiteral("desktop-directories");
+const QString kPart = QStringLiteral(".part");
+// The edits of a minute share the state saved before the first of them.
+constexpr qint64 kStateEveryMs = 60'000;
+
+QStringList directoryFiles(const QString &folder)
+{
+    return QDir(folder).entryList({QStringLiteral("*.directory")}, QDir::Files, QDir::Name);
+}
+
+QByteArray contentOf(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+// Every .directory a menu file names: the user's, the merged ones
+// (applications-merged: Wine's, say), the system's.
+QSet<QString> namedDirectories()
+{
+    QSet<QString> out;
+    const QStringList roots = QStandardPaths::locateAll(QStandardPaths::GenericConfigLocation, QStringLiteral("menus"), QStandardPaths::LocateDirectory);
+    for (const QString &root : roots) {
+        QDirIterator files(root, {QStringLiteral("*.menu")}, QDir::Files, QDirIterator::Subdirectories);
+        while (files.hasNext()) {
+            const auto document = MenuDocument::parse(contentOf(files.next()));
+            if (!document) {
+                continue;
+            }
+            const QDomNodeList named = document->root().elementsByTagName(QStringLiteral("Directory"));
+            for (int i = 0; i < named.count(); ++i) {
+                out.insert(named.at(i).toElement().text().trimmed());
+            }
+        }
+    }
+    return out;
+}
+
+QDateTime timeOf(const QString &id)
+{
+    QDateTime when = QDateTime::fromString(id.startsWith(kFirstPrefix) ? id.mid(kFirstPrefix.size()) : id, kTimeFormat);
+    when.setTimeZone(QTimeZone::UTC);
+    return when;
+}
+
 bool writeAtomically(const QString &path, const QByteArray &content)
 {
     if (!QDir().mkpath(QFileInfo(path).path())) {
@@ -171,7 +226,134 @@ MenuStore::MenuStore(QObject *parent)
     : QObject(parent)
     , m_menuFile(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/menus/applications-kmenuedit.menu"))
     , m_directories(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/desktop-directories"))
+    , m_states(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QLatin1Char('/') + QLatin1String(APPGRID_APP_ID "/menu-states"))
 {
+}
+
+QString MenuStore::statesFolder() const
+{
+    return m_states;
+}
+
+QList<MenuStore::SavedState> MenuStore::savedStates() const
+{
+    QList<SavedState> out;
+    QStringList ids = QDir(m_states).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name | QDir::Reversed);
+    for (const QString &id : std::as_const(ids)) {
+        if (!id.endsWith(kPart) && timeOf(id).isValid()) {
+            out.append({id, timeOf(id), id.startsWith(kFirstPrefix)});
+        }
+    }
+    // The first one last; the others newest first (their names sort by time).
+    std::stable_partition(out.begin(), out.end(), [](const SavedState &state) {
+        return !state.first;
+    });
+    return out;
+}
+
+bool MenuStore::saveStateAs(const QString &id)
+{
+    // Written whole into a folder of its own, then renamed into place: a
+    // crash or a second AppGrid never leaves half a state.
+    const QString target = m_states + QLatin1Char('/') + id;
+    const QString part = target + kPart;
+    QDir(part).removeRecursively();
+    if (!QDir().mkpath(part + QLatin1Char('/') + kDirectoryCopies)) {
+        qCWarning(APPGRID) << "menu editing: cannot save a state in" << part;
+        return false;
+    }
+    bool copied = QFileInfo::exists(m_menuFile) ? QFile::copy(m_menuFile, part + QLatin1Char('/') + kMenuCopy)
+                                                : QFile(part + QLatin1Char('/') + kNoMenu).open(QIODevice::WriteOnly);
+    for (const QString &name : directoryFiles(m_directories)) {
+        copied = copied && QFile::copy(m_directories + QLatin1Char('/') + name, part + QLatin1Char('/') + kDirectoryCopies + QLatin1Char('/') + name);
+    }
+    if (!copied || !QDir().rename(part, target)) {
+        qCWarning(APPGRID) << "menu editing: cannot save a state as" << target;
+        QDir(part).removeRecursively();
+        return false;
+    }
+    return true;
+}
+
+bool MenuStore::saveFirstState()
+{
+    for (const SavedState &state : savedStates()) {
+        if (state.first) {
+            return true;
+        }
+    }
+    return saveStateAs(kFirstPrefix + QDateTime::currentDateTimeUtc().toString(kTimeFormat));
+}
+
+bool MenuStore::saveState()
+{
+    QString id = QDateTime::currentDateTimeUtc().toString(kTimeFormat);
+    while (QFileInfo::exists(m_states + QLatin1Char('/') + id)) {
+        // Two within a millisecond: the next one.
+        id = timeOf(id).addMSecs(1).toString(kTimeFormat);
+    }
+    if (!saveStateAs(id)) {
+        return false;
+    }
+    const QList<SavedState> states = savedStates();
+    int kept = 0;
+    for (const SavedState &state : states) {
+        if (!state.first && ++kept > kKeptStates) {
+            QDir(m_states + QLatin1Char('/') + state.id).removeRecursively();
+        }
+    }
+    return true;
+}
+
+bool MenuStore::saveStateBeforeEdit()
+{
+    // A newest state "from the future" (the clock was set back) is no
+    // reason to save none.
+    const QList<SavedState> states = savedStates();
+    if (!states.isEmpty() && !states.constFirst().first) {
+        const qint64 age = states.constFirst().when.msecsTo(QDateTime::currentDateTimeUtc());
+        if (age >= 0 && age < kStateEveryMs) {
+            return true;
+        }
+    }
+    return saveState();
+}
+
+bool MenuStore::restoreState(const QString &id)
+{
+    const QString source = m_states + QLatin1Char('/') + id;
+    // Only a state's own name: ".." is a folder too.
+    if (!timeOf(id).isValid() || id.contains(QLatin1Char('/')) || !QFileInfo(source).isDir()) {
+        return false;
+    }
+    if (!saveState()) {
+        return false;
+    }
+    const QStringList saved = directoryFiles(source + QLatin1Char('/') + kDirectoryCopies);
+    for (const QString &name : saved) {
+        if (!writeAtomically(m_directories + QLatin1Char('/') + name, contentOf(source + QLatin1Char('/') + kDirectoryCopies + QLatin1Char('/') + name))) {
+            return false;
+        }
+    }
+    if (QFileInfo::exists(source + QLatin1Char('/') + kNoMenu)) {
+        QFile::remove(m_menuFile);
+    } else if (!writeAtomically(m_menuFile, contentOf(source + QLatin1Char('/') + kMenuCopy))) {
+        return false;
+    }
+    // Made since: a rename's copy goes (a package has one of its name), and
+    // a group's file no menu file names any more; others stay.
+    const QSet<QString> named = namedDirectories();
+    for (const QString &name : directoryFiles(m_directories)) {
+        if (saved.contains(name)) {
+            continue;
+        }
+        const bool packaged = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("desktop-directories/") + name).size() > 1;
+        if (packaged || !named.contains(name)) {
+            QFile::remove(m_directories + QLatin1Char('/') + name);
+        }
+    }
+    startRebuild();
+    return true;
 }
 
 QString MenuStore::menuFile() const
@@ -208,7 +390,7 @@ std::optional<MenuDocument> MenuStore::read() const
 bool MenuStore::edit(const Change &change)
 {
     auto current = read();
-    if (!current) {
+    if (!current || !saveStateBeforeEdit()) {
         return false;
     }
     const auto edited = change(std::move(*current));
@@ -254,8 +436,9 @@ QByteArray MenuStore::directoryText(const QByteArray &current, const std::option
 bool MenuStore::setGroupLook(const QString &path, const QString &directoryFile, const std::optional<QString> &name, const std::optional<QString> &icon)
 {
     // The menu file is written after the .directory: one that cannot be
-    // written stops the edit before anything is.
-    if (!read()) {
+    // written stops the edit before anything is. The state before it is
+    // saved before the .directory changes.
+    if (!read() || !saveStateBeforeEdit()) {
         return false;
     }
     if (directoryFile.isEmpty()) {

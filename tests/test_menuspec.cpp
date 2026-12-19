@@ -392,6 +392,30 @@ private Q_SLOTS:
         QCOMPARE(captionOf(QStringLiteral("Graphics/")), QStringLiteral("Bilder"));
     }
 
+    // A restore as KDE reads it: renamed and an app taken out, then the
+    // state from before - the German name and the app back.
+    void aRestoreAsKdeReadsIt()
+    {
+        MenuStore store;
+        QDir(store.statesFolder()).removeRecursively();
+        QVERIFY(store.saveFirstState());
+        const QString first = store.savedStates().constFirst().id;
+        QTest::qWait(s_checkInterval);
+        QVERIFY(store.setGroupLook(QStringLiteral("Utilities/"), QStringLiteral("spec-utilities.directory"), QStringLiteral("Werkzeug"), std::nullopt));
+        QVERIFY(store.edit([](MenuDocument document) {
+            return std::optional(MenuEdits::removeApp(std::move(document), QStringLiteral("spec-tool.desktop"), QStringLiteral("Utilities/")));
+        }));
+        QTRY_COMPARE_WITH_TIMEOUT(captionOf(QStringLiteral("Utilities/")), QStringLiteral("Werkzeug"), 8000);
+
+        QTest::qWait(s_checkInterval);
+        QSignalSpy changed(KSycoca::self(), &KSycoca::databaseChanged);
+        QVERIFY(store.restoreState(first));
+        QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 8000);
+        QCOMPARE(captionOf(QStringLiteral("Utilities/")), QStringLiteral("Dienstprogramme"));
+        QVERIFY(appsByFolder().value(QStringLiteral("Utilities/")).contains(QStringLiteral("spec-tool.desktop")));
+        QDir(store.statesFolder()).removeRecursively();
+    }
+
     // No <Layout> of its own: groups first, then apps, each by name; a
     // <Layout> orders; removing it sorts again.
     void theOrder()
