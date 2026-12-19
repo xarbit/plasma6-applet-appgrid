@@ -17,6 +17,7 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 
+import "../js/constants.js" as Const
 import "../js/themecolors.js" as ThemeColors
 import "../js/richtext.js" as RichText
 
@@ -130,14 +131,18 @@ GridCell {
                     Kirigami.Icon {
                         id: memberIcon
                         required property int index
+                        objectName: "previewIcon" + index
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        // A member, whether or not it names an icon: one
+                        // that names none (xdvi's .desktop has no Icon=)
+                        // shows the fallback, as its own cell does.
+                        readonly property bool _member: memberIcon.index < root.memberIcons.length
                         // var, not string: a member's icon may be a QIcon
                         // (a favourited KCM resolved from KAStats), not a name.
-                        readonly property var _icon: memberIcon.index < root.memberIcons.length
-                                                     ? root.memberIcons[memberIcon.index] : ""
-                        source: _icon
-                        visible: !!_icon
+                        readonly property var _icon: _member ? root.memberIcons[memberIcon.index] : ""
+                        source: _icon || Const.DEFAULT_ICON
+                        visible: _member
                     }
                 }
             }
