@@ -75,7 +75,9 @@ SYSTEM_PLUGIN_DIRS = (
 SYSTEM_APPGRID_PATHS = tuple(
     d / "plasma" / "applets" / name
     for d in SYSTEM_PLUGIN_DIRS
-    for name in ("dev.xarbit.appgrid.so", "dev.xarbit.appgrid.panel.so")
+    # dev.xarbit.appgrid.so: the launcher's widget before 2.0 - an older
+    # system install is still one.
+    for name in ("dev.xarbit.appgrid.launcher.so", "dev.xarbit.appgrid.panel.so", "dev.xarbit.appgrid.so")
 )
 
 # Per-distro-family hint for the uninstall command. Keyed by the table

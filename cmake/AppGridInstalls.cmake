@@ -20,8 +20,13 @@ install(FILES dev.xarbit.appgrid.svg
 # Breeze draws Kickoff's and Kicker's, not the app icon. Only the explorer
 # (and the widget's settings window) shows them: the panel button keeps the
 # configured icon.
-install(FILES icons/dev.xarbit.appgrid.applet.svg icons/dev.xarbit.appgrid.panel.applet.svg
+install(FILES icons/dev.xarbit.appgrid.launcher.svg icons/dev.xarbit.appgrid.panel.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
+# Moves the widgets of the centred launcher's old plugin id to the new one
+# (2.0): Plasma runs every shell update script it finds once, from any data
+# directory - the universal package's ~/.local/share too.
+install(FILES package/updates/dev.xarbit.appgrid-launcher-plugin-id.js
+        DESTINATION ${KDE_INSTALL_DATADIR}/plasma/shells/org.kde.plasma.desktop/contents/updates)
 # The swipe-back hint's arrow: a theme icon, so -symbolic recolours it.
 install(FILES icons/dev.xarbit.appgrid.swipe-back-symbolic.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/actions)

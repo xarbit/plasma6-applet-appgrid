@@ -156,9 +156,13 @@ function(appgrid_add_compiled_applet)
     appgrid_find_core(${A_TARGET} "${KDE_INSTALL_PLUGINDIR}/plasma/applets")
 endfunction()
 
-# --- Center variant (custom Window with centered popup) ---
+# --- Center variant: "AppGrid Launcher", the button for the daemon's window ---
+# Its plugin id was dev.xarbit.appgrid until 2.0: the app's own id, so Plasma's
+# widget explorer showed the app icon (an icon named like the plugin id comes
+# first) instead of the widget's sketch. An update script moves existing
+# widgets (package/updates/).
 appgrid_add_compiled_applet(
-    TARGET dev.xarbit.appgrid
+    TARGET dev.xarbit.appgrid.launcher
     VARIANT center
     METADATA metadata.json.in
     SOURCES src/appgridplugin_register.cpp)

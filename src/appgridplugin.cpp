@@ -214,7 +214,15 @@ void AppGridPlugin::migrateConfigToStandalone()
             for (const Plasma::Containment *c : containments) {
                 const auto applets = c->applets();
                 for (Plasma::Applet *applet : applets) {
-                    if (applet != this && applet->pluginMetaData().pluginId().startsWith(AppGrid::ApplicationId)) {
+                    const QString id = applet->pluginMetaData().pluginId();
+                    if (applet == this || !id.startsWith(AppGrid::ApplicationId)) {
+                        continue;
+                    }
+                    // A 1.9 launcher widget first (kept as a placeholder
+                    // under its old plugin id): it is the one being replaced.
+                    if (id == AppGrid::ApplicationId) {
+                        others.prepend(applet->config().group(QStringLiteral("General")));
+                    } else {
                         others.append(applet->config().group(QStringLiteral("General")));
                     }
                 }

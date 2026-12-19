@@ -9,15 +9,15 @@ Documentation=https://appgrid.xarbit.dev
 # (Debian, Ubuntu); PathChanged= does not glob, so each is listed. Paths that
 # don't exist are simply never triggered, so it is safe to list them all
 # regardless of how you installed.
-PathChanged=%h/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
+PathChanged=%h/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.launcher.so
 PathChanged=%h/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
-PathChanged=/usr/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
+PathChanged=/usr/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.launcher.so
 PathChanged=/usr/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
-PathChanged=/usr/lib64/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
+PathChanged=/usr/lib64/qt6/plugins/plasma/applets/dev.xarbit.appgrid.launcher.so
 PathChanged=/usr/lib64/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
-PathChanged=/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
+PathChanged=/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.launcher.so
 PathChanged=/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
-PathChanged=/usr/lib/aarch64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
+PathChanged=/usr/lib/aarch64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.launcher.so
 PathChanged=/usr/lib/aarch64-linux-gnu/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
 # The core library both applets load (since c5319a7): an update that
 # changes only it - a developer's `cmake --install` - restarts too (review
