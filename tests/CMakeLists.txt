@@ -43,6 +43,8 @@ ecm_add_tests(
     test_menudocument.cpp
     test_menuedits.cpp
     test_menustore.cpp
+    test_menurebuild.cpp
+    test_menurebuildexit.cpp
     test_menutree.cpp
     test_menuscanner.cpp
     test_menuwalk.cpp
@@ -373,7 +375,7 @@ endif()
 # random (review 2026-12-13, A15). One lock runs them one at a time; the rest
 # stay parallel.
 set_tests_properties(
-    test_appidsmodels test_appmodel test_categoryrefresh test_launchservice test_launchstatestore test_menuwalk test_menuspec test_menustore
+    test_appidsmodels test_appmodel test_categoryrefresh test_launchservice test_launchstatestore test_menuwalk test_menuspec test_menustore test_menurebuild test_menurebuildexit
     test_newappstracker test_runnerservice test_sharedsettings test_systemactions
     PROPERTIES RESOURCE_LOCK qttest-home)
 if(TEST test_updatechecker)

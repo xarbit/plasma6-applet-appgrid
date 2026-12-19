@@ -9,16 +9,118 @@
 #include "menuedits.h"
 
 #include <KSycoca>
+#include <QCoreApplication>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QThread>
+#include <QThreadPool>
+#include <QTimer>
+
+#include <atomic>
+#include <utility>
 
 namespace
 {
-// KSycoca checks the folders' times at most every ~1.5 s; asked again after.
-constexpr int kRecheckMs = 2000;
+// KSycoca checks the folders' times at most every ~1.5 s (each thread's
+// its own); asked again after that.
+constexpr int kIntervalMs = 2000;
+
+// The rebuild, off the UI thread. KSycoca is per thread in KF6 and rebuilds
+// in the thread that asks: ~100 ms for a few hundred apps, more on a slower
+// machine - a stutter right as an app is dropped. One at a time; asked for
+// while one runs, one more after it, so the UI thread never finds the
+// database older than the files and rebuilds it itself. The state is the
+// UI thread's.
+struct Rebuild {
+    bool running = false;
+    bool again = false;
+};
+
+Rebuild &rebuildState()
+{
+    static Rebuild state;
+    return state;
+}
+
+void startRebuild();
+
+// The rebuilds' own thread: one, so a round waits out its predecessor's
+// interval on the same KSycoca, and the wait holds up nothing else (the
+// global pool serves other work, the web icons for one). Ended, and a
+// running rebuild waited for, while the application goes down - at exit()
+// KConfig's state is gone and a rebuild still reading files crashes - and
+// none started after that; one still waiting out the interval is dropped,
+// so quitting right after an edit does not wait for it.
+QThreadPool *s_rebuildPool = nullptr;
+std::atomic_bool s_rebuildsEnded = false;
+
+QThreadPool *rebuildPool()
+{
+    if (!s_rebuildPool && !s_rebuildsEnded) {
+        s_rebuildPool = new QThreadPool;
+        s_rebuildPool->setMaxThreadCount(1);
+        qAddPostRoutine([] {
+            s_rebuildsEnded = true;
+            delete std::exchange(s_rebuildPool, nullptr);
+        });
+    }
+    return s_rebuildPool;
+}
+
+// Back on the UI thread: another round if one was asked for meanwhile, else
+// the UI thread's KSycoca opens the new database (nothing is newer than it:
+// no rebuild) and says databaseChanged - asked again after the interval, in
+// case its own check was too soon after an earlier one.
+void rebuilt()
+{
+    Rebuild &state = rebuildState();
+    state.running = false;
+    if (state.again) {
+        state.again = false;
+        startRebuild();
+        return;
+    }
+    KSycoca::self()->ensureCacheValid();
+    QTimer::singleShot(kIntervalMs, QCoreApplication::instance(), [] {
+        if (!rebuildState().running) {
+            KSycoca::self()->ensureCacheValid();
+        }
+    });
+}
+
+void startRebuild()
+{
+    Rebuild &state = rebuildState();
+    if (state.running) {
+        state.again = true;
+        return;
+    }
+    QThreadPool *pool = rebuildPool();
+    if (!pool) {
+        return;
+    }
+    state.running = true;
+    pool->start([] {
+        // This thread's KSycoca checks at most every interval too.
+        thread_local QElapsedTimer since;
+        while (since.isValid() && since.elapsed() < kIntervalMs && !s_rebuildsEnded) {
+            QThread::msleep(50);
+        }
+        if (s_rebuildsEnded) {
+            return;
+        }
+        KSycoca::self()->ensureCacheValid();
+        since.restart();
+        // Gone when the application ended meanwhile: nothing to tell.
+        if (QCoreApplication *application = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(application, &rebuilt, Qt::QueuedConnection);
+        }
+    });
+}
 
 const QByteArray kGroup = "[Desktop Entry]";
 
@@ -70,11 +172,6 @@ MenuStore::MenuStore(QObject *parent)
     , m_menuFile(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/menus/applications-kmenuedit.menu"))
     , m_directories(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/desktop-directories"))
 {
-    m_recheck.setSingleShot(true);
-    m_recheck.setInterval(kRecheckMs);
-    connect(&m_recheck, &QTimer::timeout, this, [] {
-        KSycoca::self()->ensureCacheValid();
-    });
 }
 
 QString MenuStore::menuFile() const
@@ -108,12 +205,6 @@ std::optional<MenuDocument> MenuStore::read() const
     return document;
 }
 
-void MenuStore::askKSycoca()
-{
-    KSycoca::self()->ensureCacheValid();
-    m_recheck.start();
-}
-
 bool MenuStore::edit(const Change &change)
 {
     auto current = read();
@@ -124,7 +215,7 @@ bool MenuStore::edit(const Change &change)
     if (!edited || !writeAtomically(m_menuFile, edited->serialize())) {
         return false;
     }
-    askKSycoca();
+    startRebuild();
     return true;
 }
 

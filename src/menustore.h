@@ -9,7 +9,6 @@
 
 #include <QObject>
 #include <QString>
-#include <QTimer>
 
 #include <functional>
 #include <optional>
@@ -25,7 +24,10 @@
  *   sees a change by its folder's time;
  * - the menu file is written last, always: KSycoca does not watch
  *   desktop-directories;
- * - KSycoca checks at most every ~1.5 s, so it is asked again after that.
+ * - KSycoca checks at most every ~1.5 s, so it is asked again after that;
+ * - the rebuild runs where it is asked for, ~100 ms for a few hundred apps:
+ *   it is asked for on a thread of its own, never the UI's (KSycoca is per
+ *   thread in KF6), and the UI thread then only opens the new database.
  */
 class MenuStore : public QObject
 {
@@ -66,9 +68,7 @@ public:
 
 private:
     [[nodiscard]] std::optional<MenuDocument> read() const;
-    void askKSycoca();
 
     QString m_menuFile;
     QString m_directories;
-    QTimer m_recheck;
 };

@@ -203,10 +203,21 @@ pure, the store writes):
   applies a change and writes it atomically (`QSaveFile`); `setGroupLook()`
   writes a group's `.directory` (the package's copied, Name= / Icon= set,
   a rename dropping the Name[xx]=; a group without one gets a file of its
-  own), the menu file after it, and checks first that it can; then
-  KSycoca is asked to rebuild, and asked again after its ~1.5 s interval
-  (`KSycoca::ensureCacheValid()`; kmenuedit's `KBuildSycocaProgressDialog`
-  is a widgets dialog, not for a QML launcher). The saved states and
+  own), the menu file after it, and checks first that it can. Then
+  KSycoca rebuilds **off the UI thread**: a rebuild runs in the thread that
+  asks for it (KSycoca is per thread in KF6), ~95 ms for 331 apps on a fast
+  machine - a stutter right as an app is dropped. It is asked for on a
+  thread of its own (one, so a round waits out the ~1.5 s interval of the
+  one before; edits meanwhile make one more round), and the UI thread then
+  only opens the new database and says `databaseChanged`, once.
+  `tests/test_menurebuild.cpp`: 3000 apps, ~80 ms rebuilt on the UI
+  thread, the UI thread's longest stop through `MenuStore` ~12 ms. The
+  application ending meanwhile (the daemon or plasmashell quitting right
+  after an edit) waits for a running rebuild while it goes down and drops
+  one still waiting: left to `exit()`, a rebuild read files with KConfig's
+  state gone and crashed (`tests/test_menurebuildexit.cpp`).
+  kmenuedit's `KBuildSycocaProgressDialog` is a widgets dialog, not for a
+  QML launcher. The saved states and
   restoring them come next. The only class that touches the files.
 - **One edit API for all three arrangements**: the calls go to
   `MenuStore` by menu path and app id, so the flat grid, the sections
@@ -282,6 +293,10 @@ user picks one knowingly.
 - **The Menu Editor open at the same time** keeps its own copy: saving
   there writes over what AppGrid changed meanwhile (as two kmenuedit
   windows would). Not detected.
+- **The UI thread may still rebuild** if something reads KSycoca between
+  a write and the rebuild's end (a launch looking an app up, say) and its
+  own check finds the files newer than the database - KDE's own behaviour
+  for any change on disk, at most once per its interval.
 - **Two AppGrids editing at the same moment** (the daemon and a panel
   popup): each write is read-change-write in one go, so they only clash
   within milliseconds; the later write wins.
