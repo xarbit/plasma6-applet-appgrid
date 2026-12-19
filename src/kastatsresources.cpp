@@ -42,19 +42,6 @@ void KAStatsResources::start(const KAStats::Query &query)
     reread();
 }
 
-void KAStatsResources::stop()
-{
-    m_rereadTimer->stop();
-    if (m_model) {
-        m_model->deleteLater();
-        m_model = nullptr;
-    }
-    if (!m_resources.isEmpty()) {
-        m_resources.clear();
-        Q_EMIT changed();
-    }
-}
-
 void KAStatsResources::forget(const QStringList &gone)
 {
     if (m_model && !gone.isEmpty()) {

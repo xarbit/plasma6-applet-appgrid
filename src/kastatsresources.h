@@ -44,12 +44,6 @@ public:
      *  - without, a reader of its rows sees 50 (#243). Bounded by the
      *  query's limit. */
     static void fetchAll(QAbstractItemModel *model);
-    /** Stop the query; the resources empty (changed() if they were not). */
-    void stop();
-    [[nodiscard]] bool isRunning() const
-    {
-        return m_model != nullptr;
-    }
     /** Forget the use of @p gone, in the query's activities and agents. */
     void forget(const QStringList &gone);
     /** Forget the use of every resource the query matches. */
