@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:14+0100\n"
+"POT-Creation-Date: 2026-12-19 22:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -136,58 +136,58 @@ msgstr ""
 msgid "Scope favorites and groups per activity"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:69
+#: package/contents/ui/config/ConfigFavoritesContent.qml:64
 msgid ""
 "Off keeps favorites and groups global. Turning it off later does not delete "
 "per-activity data, it just hides it until enabled again."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:73
+#: package/contents/ui/config/ConfigFavoritesContent.qml:68
 msgid "Load icons of web link favorites from their websites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:84
+#: package/contents/ui/config/ConfigFavoritesContent.qml:74
 msgid ""
 "Asks each website for its icon and shows it on this computer. Off, web links "
 "show the browser icon and no website is contacted."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:91
+#: package/contents/ui/config/ConfigFavoritesContent.qml:81
 msgctxt "@title:group"
 msgid "Recently Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:96
+#: package/contents/ui/config/ConfigFavoritesContent.qml:86
 msgid "Show recently used applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:118
+#: package/contents/ui/config/ConfigFavoritesContent.qml:108
 msgid ""
 "Not with groups by category. Change Arrange apps under Layout, or open on "
 "the Favorites tab under General."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:119
+#: package/contents/ui/config/ConfigFavoritesContent.qml:109
 msgid ""
 "Not with Most Used in one grid. Change the sort order under Layout, or open "
 "on the Favorites tab under General."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:125
+#: package/contents/ui/config/ConfigFavoritesContent.qml:115
 msgid "Number of apps:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:129
-#: package/contents/ui/config/ConfigFavoritesContent.qml:131
+#: package/contents/ui/config/ConfigFavoritesContent.qml:119
+#: package/contents/ui/config/ConfigFavoritesContent.qml:121
 msgctxt "@item:inrange as many recent apps as fit the row"
 msgid "As many as fit"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:139
+#: package/contents/ui/config/ConfigFavoritesContent.qml:129
 msgid "Leave favorites out of recently used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:147
+#: package/contents/ui/config/ConfigFavoritesContent.qml:137
 msgid "These need the row: turn on Show recently used applications above."
 msgstr ""
 
@@ -337,73 +337,73 @@ msgctxt "@title:group"
 msgid "Built-in Actions"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:112
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:110
 msgid ""
 "Bar actions appear directly in the launcher header; Menu actions go behind a "
 "single ⋮ button (hidden when empty); Off hides the action."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:130
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:128
 msgctxt "@title:group"
 msgid "Custom Actions"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:138
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:134
 msgid ""
 "Run your own command from the header — for example to restart the shell. "
 "Enable \"In terminal\" for commands that need a terminal window; it uses the "
 "launcher's configured shell."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:81
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:79
 msgid ""
 "Right-click any app in the grid to hide it, or type h: in the search bar."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:92
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:90
 msgid "Filter hidden apps…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:95
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:93
 #: package/contents/ui/prefix/PrefixHiddenView.qml:63
 msgid "Unhide All"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:112
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:110
 #: package/contents/ui/prefix/PrefixHiddenView.qml:113
 msgid "Hidden apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:122
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:120
 #: package/contents/ui/prefix/PrefixHiddenView.qml:88
 msgid "No hidden applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:130
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:128
 msgid "No matches"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:162
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:160
 msgctxt "@info a hidden app that is no longer installed"
 msgid "Not installed"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:183
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:181
 #: package/contents/ui/prefix/PrefixHiddenView.qml:180
 msgid "Unhide"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:184
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:182
 msgid "Remove from list"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:188
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:186
 #: package/contents/ui/prefix/PrefixHiddenView.qml:183
 msgctxt "@action:button %1 is an app's name"
 msgid "Unhide %1"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:189
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:187
 msgctxt "@action:button %1 is an app's id"
 msgid "Remove %1 from the list"
 msgstr ""
@@ -481,75 +481,75 @@ msgctxt "@item:inlistbox how the apps show"
 msgid "Groups by category"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:108
+#: package/contents/ui/config/ConfigLayoutContent.qml:103
 msgid "The category tabs filter the grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:109
+#: package/contents/ui/config/ConfigLayoutContent.qml:104
 msgid "Every category under its own heading, one below the other."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:110
+#: package/contents/ui/config/ConfigLayoutContent.qml:105
 msgid "One tile per category; open it to see its apps."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:117
+#: package/contents/ui/config/ConfigLayoutContent.qml:112
 msgid "Arrange system categories with AppGrid"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:129
+#: package/contents/ui/config/ConfigLayoutContent.qml:119
 msgid ""
 "Changes your KDE application menu: Kickoff, Kicker and the Menu Editor show "
 "the same categories."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:134
+#: package/contents/ui/config/ConfigLayoutContent.qml:124
 msgid "Sort order:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:137
+#: package/contents/ui/config/ConfigLayoutContent.qml:127
 msgid "Alphabetical"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:137
+#: package/contents/ui/config/ConfigLayoutContent.qml:127
 msgid "Most Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:144
+#: package/contents/ui/config/ConfigLayoutContent.qml:134
 msgid ""
 "Only with all apps in one grid: the sections and groups keep the order of "
 "the menu editor. Change Arrange apps above."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:149
+#: package/contents/ui/config/ConfigLayoutContent.qml:139
 msgid "Show the category bar"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:156
+#: package/contents/ui/config/ConfigLayoutContent.qml:146
 msgid "Tab style:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:164
+#: package/contents/ui/config/ConfigLayoutContent.qml:154
 msgid "Default"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:165
+#: package/contents/ui/config/ConfigLayoutContent.qml:155
 msgid "Icon and text"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:166
+#: package/contents/ui/config/ConfigLayoutContent.qml:156
 msgid "Icon only"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:182
+#: package/contents/ui/config/ConfigLayoutContent.qml:172
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:190
+#: package/contents/ui/config/ConfigLayoutContent.qml:180
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:198
+#: package/contents/ui/config/ConfigLayoutContent.qml:188
 msgid ""
 "The tab style and these two need the category bar: turn on Show the category "
 "bar above."
@@ -680,7 +680,7 @@ msgstr ""
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:184
+#: package/contents/ui/config/ConfigSearchContent.qml:179
 msgid ""
 "Runs what you type after t: (in a terminal) or : (directly), and your own "
 "header actions."
@@ -1200,11 +1200,11 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:508
+#: package/contents/ui/views/AppGridView.qml:509
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:520
+#: package/contents/ui/views/AppGridView.qml:521
 msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 
@@ -1250,7 +1250,8 @@ msgstr ""
 
 #: package/contents/ui/widgets/AppContextMenu.qml:252
 #: package/contents/ui/widgets/AppContextMenu.qml:268
-#: package/contents/ui/widgets/FavoritesReorderArea.qml:180
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:195
+#: src/menutreemodel.cpp:631
 msgid "New Group"
 msgstr ""
 
@@ -1456,7 +1457,7 @@ msgctxt "@title:group"
 msgid "About"
 msgstr ""
 
-#: src/menuscanner.cpp:26
+#: src/menuscanner.cpp:27
 msgid "Other"
 msgstr ""
 

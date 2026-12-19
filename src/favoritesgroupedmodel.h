@@ -46,8 +46,6 @@ class FavoritesGroupedModel : public AbstractGroupedModel
     Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY pathChanged)
     Q_PROPERTY(QString currentPath READ currentPath NOTIFY pathChanged)
     Q_PROPERTY(QString currentFolderName READ currentFolderName NOTIFY pathChanged)
-    // A drag session is open (beginDrag / beginDragNew until commit or cancel).
-    Q_PROPERTY(bool dragging READ isDragging NOTIFY draggingChanged)
 
 public:
     /** A view of @p store (not owned; it must outlive the model). */
@@ -106,12 +104,12 @@ public:
 
     // --- User edits (each edits the layout and emits layoutEdited once) ---
     /** A new folder of @p sids at the first one's place; returns its id. */
-    Q_INVOKABLE QString createFolderFromMembers(const QStringList &sids, const QString &name = {});
+    QString createFolderFromMembers(const QStringList &sids, const QString &name = {}) override;
     // An empty, named folder (created from blank grid space) to drag apps into.
     Q_INVOKABLE QString createEmptyFolder(const QString &name = {});
     /** Move @p sid into @p folderId. A non-favourite (the UI favourites it in
      *  the same step) shows at once. */
-    Q_INVOKABLE void addToFolder(const QString &folderId, const QString &sid);
+    void addToFolder(const QString &folderId, const QString &sid) override;
     /** Take @p sid out of @p folderId, back to the top level after the folder. */
     Q_INVOKABLE void removeFromFolder(const QString &folderId, const QString &sid);
     /** Forget @p sid's place: the user unfavourited it here. */
@@ -138,24 +136,24 @@ public:
     Q_INVOKABLE void ungroupFolder(const QString &folderId);
     /** Move visible row @p fromRow to @p toRow at once (the keyboard). Returns
      *  whether it moved: a folded-out member (grouping off) does not. */
-    Q_INVOKABLE bool moveEntry(int fromRow, int toRow);
+    bool moveEntry(int fromRow, int toRow) override;
 
     // --- Drag session ---
     /** Start dragging the entry at visible row @p row. Returns false (no
      *  session) for a row that cannot move: a folded-out member. */
-    Q_INVOKABLE bool beginDrag(int row);
+    bool beginDrag(int row) override;
     /** Start dragging @p sid in from elsewhere (not a favourite yet): it shows
      *  at visible row @p row, or last. */
     Q_INVOKABLE bool beginDragNew(const QString &sid, int row = -1);
     /** Move the dragged entry to visible row @p row (live, animated). */
-    Q_INVOKABLE void dragTo(int row);
+    void dragTo(int row) override;
     /** The visible row of the dragged entry, or -1. */
-    [[nodiscard]] Q_INVOKABLE int dragRow() const;
+    [[nodiscard]] int dragRow() const override;
     /** Keep the dragged entry where it is now: edits the layout once. */
-    Q_INVOKABLE void commitDrag();
+    void commitDrag() override;
     /** Drop the session: the rows return to the layout as it was. */
-    Q_INVOKABLE void cancelDrag();
-    [[nodiscard]] bool isDragging() const
+    void cancelDrag() override;
+    [[nodiscard]] bool isDragging() const override
     {
         return m_session.active;
     }
@@ -174,7 +172,6 @@ Q_SIGNALS:
     void folderCreated(const QString &folderId);
     void groupingEnabledChanged();
     void sortAlphabeticallyChanged();
-    void draggingChanged();
 
 private:
     using Layout = FavoritesFolderLogic::Layout;

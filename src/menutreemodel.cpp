@@ -10,6 +10,8 @@
 #include "menuedits.h"
 #include "menustore.h"
 
+#include <KLocalizedString>
+
 #include <utility>
 
 MenuTreeModel::MenuTreeModel(QObject *parent)
@@ -615,4 +617,35 @@ bool MenuTreeModel::moveEntry(int fromRow, int toRow)
     }
     commitDrag();
     return true;
+}
+
+// --- The gestures' edits ---
+
+void MenuTreeModel::addToFolder(const QString &folderId, const QString &sid)
+{
+    moveApps({sid}, m_path, folderId);
+}
+
+QString MenuTreeModel::createFolderFromMembers(const QStringList &sids, const QString &name)
+{
+    return createGroup(m_path, name.isEmpty() ? i18nd("dev.xarbit.appgrid", "New Group") : name, sids);
+}
+
+bool MenuTreeModel::moveFolderInto(const QString &folderId, const QString &intoFolderId)
+{
+    return !moveGroup(folderId, intoFolderId).isEmpty();
+}
+
+QString MenuTreeModel::folderOfMember(const QString &sid) const
+{
+    const MenuTree::Node *node = MenuTree::findNode(m_root, m_path);
+    if (!node) {
+        return {};
+    }
+    for (const MenuTree::Node &child : node->folders) {
+        if (leafIn(child.relPath, sid)) {
+            return child.relPath;
+        }
+    }
+    return leafIn(m_path, sid) ? m_path : QString();
 }

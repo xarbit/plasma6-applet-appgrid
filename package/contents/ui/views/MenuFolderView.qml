@@ -2,15 +2,18 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Read-only drill-down over the kmenuedit menu tree, when the apps show in
-    category folders (issue #201).
+    Drill-down over the kmenuedit menu tree, when the apps show in category
+    folders (issue #201).
 
     This is a thin host: the grid itself is an AppGridView bound to the menu tree
     (a grouped model), so the icon delegate, selection, drag-and-drop and the app
-    context menu are exactly the regular grid's — no duplication. The menu tree is
-    read-only (groupEditable: false), so reorder / drag-to-folder / create-folder
-    are off. This view only adds the drill chrome (back + breadcrumb) and routes
-    folder activation to enterFolder / goBack instead of the favourites overlay.
+    context menu are exactly the regular grid's — no duplication. Read-only by
+    default (kmenuedit owns authoring); with "Arrange system categories with
+    AppGrid" on, the tree is editable (menuModel.editable) and the grid's
+    gestures edit the KDE menu: reorder, drag an app into a group or onto
+    another to make one, a group into a group (docs/menu-editing.md, #241).
+    This view only adds the drill chrome (back + breadcrumb) and routes folder
+    activation to enterFolder / goBack instead of the favourites overlay.
 */
 
 import QtQuick
@@ -125,7 +128,8 @@ Item {
                 groupedModel: root.menuModel
                 pageSwipe: drillHost.swipe
                 bottomMargin: drillHost.hintRoom
-                groupEditable: false        // read-only: kmenuedit owns authoring
+                // The setting, through the model: off, kmenuedit owns authoring.
+                groupEditable: !!root.menuModel && root.menuModel.editable
                 favoritesActive: false
                 showRecentApps: false
                 hideLabelsOnFavorites: false

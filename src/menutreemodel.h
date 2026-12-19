@@ -50,8 +50,6 @@ class MenuTreeModel : public AbstractGroupedModel
     // The setting "Arrange system categories with AppGrid": with a store,
     // the model is editable.
     Q_PROPERTY(bool allowEditing READ allowEditing WRITE setAllowEditing NOTIFY editableChanged)
-    // A reorder by dragging is under way (the favourites' protocol).
-    Q_PROPERTY(bool dragging READ isDragging NOTIFY draggingChanged)
 
 public:
     explicit MenuTreeModel(QObject *parent = nullptr);
@@ -121,21 +119,38 @@ public:
     // root's apps joined to a category's floor).
 
     /** Start dragging the row @p row; false when that cannot be reordered. */
-    Q_INVOKABLE bool beginDrag(int row);
+    bool beginDrag(int row) override;
     /** Where the dragged row is now; -1 when none is. */
-    [[nodiscard]] Q_INVOKABLE int dragRow() const;
+    [[nodiscard]] int dragRow() const override;
     /** The dragged row to @p row, kept among its kind. */
-    Q_INVOKABLE void dragTo(int row);
+    void dragTo(int row) override;
     /** The order written, and shown; the rows go back when it cannot be. */
-    Q_INVOKABLE void commitDrag();
+    void commitDrag() override;
     /** The rows as they were. */
-    Q_INVOKABLE void cancelDrag();
+    void cancelDrag() override;
     /** One move by the keyboard: begin, to, commit. False when nothing moved. */
-    Q_INVOKABLE bool moveEntry(int fromRow, int toRow);
-    [[nodiscard]] bool isDragging() const
+    bool moveEntry(int fromRow, int toRow) override;
+    [[nodiscard]] bool isDragging() const override
     {
         return !m_dragKey.isEmpty();
     }
+
+    // The gestures' edits (AbstractGroupedModel), on the folder shown.
+
+    /** Groups hold groups, at any depth. */
+    [[nodiscard]] bool nestedGroups() const override
+    {
+        return true;
+    }
+    /** @p sid from the folder shown into its group @p folderId (moveApps). */
+    void addToFolder(const QString &folderId, const QString &sid) override;
+    /** A group in the folder shown, of @p sids from it (createGroup). */
+    QString createFolderFromMembers(const QStringList &sids, const QString &name = {}) override;
+    /** The group @p folderId into @p intoFolderId (moveGroup). */
+    bool moveFolderInto(const QString &folderId, const QString &intoFolderId) override;
+    /** The group of the folder shown that holds @p sid itself (not deeper);
+     *  the folder shown when it is there; else empty. */
+    [[nodiscard]] QString folderOfMember(const QString &sid) const override;
 
     [[nodiscard]] bool hideEmpty() const
     {
@@ -185,7 +200,6 @@ public:
 Q_SIGNALS:
     void pathChanged();
     void hideEmptyChanged();
-    void draggingChanged();
 
 private:
     // Rebuild the visible rows from the node at m_path: child folders become

@@ -191,7 +191,8 @@ GridView {
     ]
     opacity: 1 - 0.6 * _swipeProgress
     // Favourites grouping is editable (reorder, drag-to-folder, create folder);
-    // the menu tree is read-only. Gates those mutations.
+    // the menu tree is, while its categories are arranged in AppGrid
+    // (docs/menu-editing.md). Gates those mutations.
     property bool groupEditable: true
     // Shared DragSource from the plasmoid root.
     readonly property DragSource dragSource: host.dragSource
@@ -526,8 +527,9 @@ GridView {
         parent: gridView
         grid: gridView
         edgeScroller: autoScroller
-        // Off for a read-only grouped grid (the menu tree): no reorder / fold.
-        enabled: gridView.groupEditable && gridView.sharedFavoritesModel !== null
+        // Off for a read-only grouped grid (the menu tree while its categories
+        // are not arranged in AppGrid): no reorder / fold.
+        enabled: gridView.groupEditable && (gridView.sharedFavoritesModel !== null || gridView.groupedModel !== null)
     }
 
     EdgeAutoScroller {

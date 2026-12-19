@@ -2,8 +2,12 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Drop handler for the favorites grid. Sits behind the delegates (z
-    below them so clicks still reach icons) and handles three drag flavours:
+    Drop handler for a grouped grid: the favourites', and the menu tree's
+    while arranging the system categories (docs/menu-editing.md, #241). It
+    speaks to the grid's groupedModel (AbstractGroupedModel's gestures);
+    what only favourites do - adding an app or a file - only on the
+    favourites tab. Sits behind the delegates (z below them so clicks still
+    reach icons) and handles three drag flavours:
 
       * Reorder (own drag, source is already a favorite, grouped grid): a drag
         session on the grouped model - the rows follow the cursor on a copy of
@@ -47,16 +51,15 @@ DropArea {
     z: -1
     // Always alive when the model is available so external file drags can
     // ferry us to the favorites tab. Internal reorder is gated further down
-    // on favoritesActive + non-alphabetical mode.
-    enabled: !!grid.favoritesGroupedModel
+    // on the grouped model (an alphabetical favourites tab has no order).
+    enabled: !!grid.favoritesGroupedModel || !!grid.groupedModel
 
     readonly property DragSource _source: grid.dragSource
 
     // The grid is bound to the grouped (folders) model. Its order is the folder
     // layout, not KAStats order, so reorder goes through the grouped model
     // (issue #18).
-    readonly property bool _grouped: grid.favoritesGroupedModel
-                                     && grid.model === grid.favoritesGroupedModel
+    readonly property bool _grouped: !!grid.groupedModel && grid.model === grid.groupedModel
 
     // Drag-create (issue #18): while a single app favourite hovers the inner area
     // of another cell, a "fold" arms — dropping then creates a folder (onto an
@@ -67,12 +70,15 @@ DropArea {
     // before the fold arms, so a quick pass-over keeps reordering and only a
     // deliberate pause merges (Dolphin/Kickoff spring-loaded folders).
     readonly property int foldDwellMs: Const.DRAG_DWELL_MS
-    // Both single and multi drags can fold onto an icon; a folder source can't,
-    // and folding is off while drilled inside a folder (folders are single level,
-    // no nesting — #18).
-    readonly property bool _canFold: _grouped && _sourceId.length > 0
-                                     && _source.sourceFolderId.length === 0
-                                     && !grid.favoritesGroupedModel.canGoBack
+    // Both single and multi drags can fold onto an icon. Where groups hold
+    // groups (the menu's, nestedGroups) a group folds into another group too,
+    // and folding works inside a group; the favourites' are single level - no
+    // folder source, nothing inside a folder (#18).
+    readonly property bool _nested: _grouped && grid.groupedModel.nestedGroups
+    readonly property bool _folderSource: !!_source && _source.sourceFolderId.length > 0
+    readonly property bool _canFold: _grouped
+                                     && (_folderSource ? _nested : _sourceId.length > 0)
+                                     && (_nested || !grid.groupedModel.canGoBack)
 
     // Classify the cursor @p pos (contentItem coords) over target cell @p targetIdx,
     // given the dragged source cell @p sourceIdx (#200):
@@ -92,7 +98,7 @@ DropArea {
 
     // Arm the fold highlight for the candidate row (or clear it when @p index < 0).
     function _armFold(index) {
-        const gm = grid.favoritesGroupedModel
+        const gm = grid.groupedModel
         if (!_source || index < 0 || !gm) {
             if (_source) {
                 _source.foldTargetStorageId = ""
@@ -101,7 +107,14 @@ DropArea {
             return
         }
         // 1 === AbstractGroupedModel.Folder
-        if (gm.entryTypeAt(index) === AbstractGroupedModel.Folder) {
+        const intoFolder = gm.entryTypeAt(index) === AbstractGroupedModel.Folder
+        // A group folds into a group only, never with an app into a new one.
+        if (_folderSource && (!intoFolder || gm.folderIdAt(index) === _source.sourceFolderId)) {
+            _source.foldTargetStorageId = ""
+            _source.foldTargetFolderId = ""
+            return
+        }
+        if (intoFolder) {
             _source.foldTargetFolderId = gm.folderIdAt(index)
             _source.foldTargetStorageId = ""
         } else {
@@ -131,7 +144,9 @@ DropArea {
     // i.e. the user dragged from All / a category / recents and we should
     // treat the drop as "add to favorites" rather than "reorder".
     function _isAddFromOtherTab(drag) {
-        if (!_source || !_source.isOwnDrag(drag) || !_sourceId)
+        // Only the favourites take an app in: elsewhere (the menu's groups)
+        // every app is in the menu already.
+        if (!grid.favoritesActive || !_source || !_source.isOwnDrag(drag) || !_sourceId)
             return false
         // In any spelling, or in a folder the grid is not showing: still a
         // favourite (QA 2026-12-14, QA1).
@@ -167,7 +182,7 @@ DropArea {
     // top level or another folder moves in - or, onto the app @p targetSid,
     // into a new folder with it. The app alone onto itself makes none.
     function _foldInto(sids, folderId, targetSid) {
-        const gm = grid.favoritesGroupedModel
+        const gm = grid.groupedModel
         if (folderId) {
             for (const sid of sids) {
                 if (gm.folderOfMember(sid) !== folderId)
@@ -204,25 +219,25 @@ DropArea {
     // Leaving without a drop: the session's rows return to the layout as it
     // was (nothing was saved).
     onExited: {
-        if (grid.favoritesGroupedModel)
-            grid.favoritesGroupedModel.cancelDrag()
+        if (grid.groupedModel)
+            grid.groupedModel.cancelDrag()
         _clearFold()
     }
     // The grid goes mid-drag (the launcher closes): the rows go back too
     // (review 2026-12-14 second round, F23-GLM).
     Component.onDestruction: {
-        if (grid.favoritesGroupedModel)
-            grid.favoritesGroupedModel.cancelDrag()
+        if (grid.groupedModel)
+            grid.groupedModel.cancelDrag()
     }
 
     // Open the model's drag session for this drag, once: an app or folder of
     // this grid, or an app dragged in from elsewhere (shown at @p row).
     function _beginSession(drag, row) {
-        const gm = grid.favoritesGroupedModel
+        const gm = grid.groupedModel
         if (gm.dragging)
             return true
         if (_isAddFromOtherTab(drag))
-            return grid.favoritesActive && gm.beginDragNew(_sourceId, row)
+            return grid.favoritesGroupedModel.beginDragNew(_sourceId, row)
         const from = _source.sourceFolderId.length > 0
             ? gm.indexOfFolder(_source.sourceFolderId)
             : gm.indexOfApp(FavoriteId.toPrefixed(_sourceId))
@@ -265,7 +280,7 @@ DropArea {
         // Hovering a target's icon arms a fold (single or multi); anywhere
         // else swaps live (single drag). A non-favourite (add-from-other-tab)
         // is added on drop instead.
-        const gm = grid.favoritesGroupedModel
+        const gm = grid.groupedModel
         const gpos = mapToItem(grid.contentItem, drag.x, drag.y)
         const gtarget = grid.indexAt(gpos.x, gpos.y)
         const act = _isAddFromOtherTab(drag) ? Qt.CopyAction : Qt.MoveAction
@@ -306,7 +321,7 @@ DropArea {
     // The drop: fold onto an armed target, else commit the session (the
     // reorder, or the app dragged in, favourited where it was dropped).
     function _handleGroupedDrop(drag) {
-        const gm = grid.favoritesGroupedModel
+        const gm = grid.groupedModel
         if (!gm)
             return
         const isNew = _isAddFromOtherTab(drag)
@@ -319,7 +334,10 @@ DropArea {
         // a new folder from the target app + the dragged one(s). Single or multi.
         if (_canFold && (_source.foldTargetFolderId.length > 0 || _source.foldTargetStorageId.length > 0)) {
             gm.cancelDrag()
-            _foldInto(Array.from(_source.draggedStorageIds), _source.foldTargetFolderId, _source.foldTargetStorageId)
+            if (_folderSource)
+                gm.moveFolderInto(_source.sourceFolderId, _source.foldTargetFolderId)
+            else
+                _foldInto(Array.from(_source.draggedStorageIds), _source.foldTargetFolderId, _source.foldTargetStorageId)
             _clearFold()
             drag.accept(Qt.MoveAction)
             return
@@ -334,7 +352,7 @@ DropArea {
         // what isn't yet; new ones show after the arrangement.
         if (_source && _source.isOwnDrag(drag) && grid.favoritesActive) {
             const ids = Array.from(_source.draggedStorageIds).filter(s => !!s)
-            gm.addFavorites(ids.map(s => FavoriteId.toPrefixed(s)))
+            grid.favoritesGroupedModel.addFavorites(ids.map(s => FavoriteId.toPrefixed(s)))
             drag.accept(Qt.CopyAction)
             return
         }

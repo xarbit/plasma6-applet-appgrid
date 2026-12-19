@@ -371,6 +371,30 @@ private Q_SLOTS:
         model.showRootApps();
         QVERIFY(!model.beginDrag(0));
     }
+
+    // The gestures' interface (AbstractGroupedModel), on the folder shown.
+    void theGesturesInterface()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        AbstractGroupedModel &grouped = model;
+        QVERIFY(grouped.nestedGroups());
+        model.enterFolder(QStringLiteral("Games/"));
+        const QString made = grouped.createFolderFromMembers({QStringLiteral("pac.desktop")});
+        QCOMPARE(made, QStringLiteral("Games/New Group/"));
+        QCOMPARE(grouped.folderOfMember(QStringLiteral("pac.desktop")), made);
+        QCOMPARE(grouped.folderOfMember(QStringLiteral("chess.desktop")), QStringLiteral("Games/"));
+        QCOMPARE(grouped.folderOfMember(QStringLiteral("writer.desktop")), QString());
+        grouped.addToFolder(made, QStringLiteral("chess.desktop"));
+        QCOMPARE(model.placesOf(QStringLiteral("chess.desktop")), QStringList{made});
+        model.goBack();
+        QVERIFY(grouped.moveFolderInto(QStringLiteral("Games/"), QStringLiteral("Office/")));
+        QVERIFY(!grouped.moveFolderInto(QStringLiteral("Office/"), QStringLiteral("Office/Games/")));
+        QVERIFY(model.placesOf(QStringLiteral("chess.desktop")).contains(QStringLiteral("Office/Games/New Group/")));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)
