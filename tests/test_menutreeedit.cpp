@@ -19,21 +19,23 @@
 #include <QFileInfo>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QTest>
 
 using namespace MenuTree;
 
 namespace
 {
-// Games/ -> chess, pac; Office/ -> writer, and pac in both.
+// Games/ -> chess, pac; Office/ (a package's .directory) -> writer, and pac
+// in both.
 Node sample()
 {
-    return build(
-        {RawFolder{QStringLiteral("Games/"), QStringLiteral("Games"), QString()}, RawFolder{QStringLiteral("Office/"), QStringLiteral("Office"), QString()}},
-        {RawApp{QStringLiteral("Games/"), AppLeaf{QStringLiteral("chess.desktop"), QStringLiteral("Chess")}},
-         RawApp{QStringLiteral("Games/"), AppLeaf{QStringLiteral("pac.desktop"), QStringLiteral("Pac")}},
-         RawApp{QStringLiteral("Office/"), AppLeaf{QStringLiteral("writer.desktop"), QStringLiteral("Writer")}},
-         RawApp{QStringLiteral("Office/"), AppLeaf{QStringLiteral("pac.desktop"), QStringLiteral("Pac")}}});
+    return build({RawFolder{QStringLiteral("Games/"), QStringLiteral("Games"), QString()},
+                  RawFolder{QStringLiteral("Office/"), QStringLiteral("Office"), QString(), QStringLiteral("pkg-office.directory")}},
+                 {RawApp{QStringLiteral("Games/"), AppLeaf{QStringLiteral("chess.desktop"), QStringLiteral("Chess")}},
+                  RawApp{QStringLiteral("Games/"), AppLeaf{QStringLiteral("pac.desktop"), QStringLiteral("Pac")}},
+                  RawApp{QStringLiteral("Office/"), AppLeaf{QStringLiteral("writer.desktop"), QStringLiteral("Writer")}},
+                  RawApp{QStringLiteral("Office/"), AppLeaf{QStringLiteral("pac.desktop"), QStringLiteral("Pac")}}});
 }
 
 QStringList rowsOf(const MenuTreeModel &model)
@@ -51,6 +53,8 @@ class TestMenuTreeEdit : public QObject
     Q_OBJECT
 
 private:
+    QTemporaryDir m_system;
+
     static QByteArray menuFile()
     {
         QFile file(MenuStore().menuFile());
@@ -61,6 +65,12 @@ private Q_SLOTS:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
+        // A package's .directory for Office, translated.
+        qputenv("XDG_DATA_DIRS", (m_system.path() + QStringLiteral("/data")).toUtf8());
+        QVERIFY(QDir().mkpath(m_system.path() + QStringLiteral("/data/desktop-directories")));
+        QFile package(m_system.path() + QStringLiteral("/data/desktop-directories/pkg-office.directory"));
+        QVERIFY(package.open(QIODevice::WriteOnly));
+        package.write("[Desktop Entry]\nType=Directory\nName=Office\nName[de]=Büro\n");
     }
 
     void init()
@@ -68,6 +78,7 @@ private Q_SLOTS:
         const MenuStore store;
         QFile::remove(store.menuFile());
         QDir(store.statesFolder()).removeRecursively();
+        QDir(store.directoriesFolder()).removeRecursively();
     }
 
     void cleanupTestCase()
@@ -175,6 +186,115 @@ private Q_SLOTS:
         model.setAllowEditing(true);
         QVERIFY(!model.moveApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
         QCOMPARE(model.placesOf(QStringLiteral("chess.desktop")), QStringList{QStringLiteral("Games/")});
+    }
+
+    // Made in the folder shown, with the apps picked moved in; shown at once.
+    void aGroupIsMade()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        model.enterFolder(QStringLiteral("Games/"));
+        const QString path =
+            model.createGroup(QStringLiteral("Games/"), QStringLiteral("Retro/80s"), {QStringLiteral("pac.desktop"), QStringLiteral("x.desktop")});
+        QCOMPARE(path, QStringLiteral("Games/Retro-80s/"));
+        QCOMPARE(model.placesOf(QStringLiteral("pac.desktop")), (QStringList{QStringLiteral("Games/Retro-80s/"), QStringLiteral("Office/")}));
+        QCOMPARE(rowsOf(model), (QStringList{QString(), QStringLiteral("chess.desktop")}));
+        QCOMPARE(model.folderIdAt(0), path);
+        QCOMPARE(model.data(model.index(0), Qt::DisplayRole).toString(), QStringLiteral("Retro/80s"));
+        const auto written = MenuDocument::parse(menuFile());
+        QCOMPARE(MenuDocument::childText(written->menu(path), QStringLiteral("Directory")), QStringLiteral("Retro-80s.directory"));
+        QFile file(store.directoriesFolder() + QStringLiteral("/Retro-80s.directory"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QVERIFY(file.readAll().contains("Name=Retro/80s"));
+        // The state before it does not hold its file.
+        QVERIFY(!QFile::exists(store.statesFolder() + QLatin1Char('/') + store.savedStates().constLast().id
+                               + QStringLiteral("/desktop-directories/Retro-80s.directory")));
+        // A taken name: the next free one.
+        QCOMPARE(model.createGroup(QStringLiteral("Games/"), QStringLiteral("Retro/80s")), QStringLiteral("Games/Retro-80s-2/"));
+        QCOMPARE(model.createGroup(QStringLiteral("Games/"), QStringLiteral("  ")), QString());
+    }
+
+    // Renamed and given an icon: the package's file copied without its
+    // translations; the name shown at once, the open folder's too.
+    void aGroupIsRenamed()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        model.enterFolder(QStringLiteral("Office/"));
+        QSignalSpy path(&model, &MenuTreeModel::pathChanged);
+        QVERIFY(model.renameGroup(QStringLiteral("Office/"), QStringLiteral("Work")));
+        QCOMPARE(model.currentFolderName(), QStringLiteral("Work"));
+        QVERIFY(!path.isEmpty());
+        QVERIFY(model.setGroupIcon(QStringLiteral("Office/"), QStringLiteral("briefcase")));
+        QFile copy(store.directoriesFolder() + QStringLiteral("/pkg-office.directory"));
+        QVERIFY(copy.open(QIODevice::ReadOnly));
+        const QByteArray text = copy.readAll();
+        QVERIFY2(text.contains("Name=Work") && !text.contains("Name[de]") && text.contains("Icon=briefcase"), text.constData());
+        QVERIFY(!model.renameGroup(QString(), QStringLiteral("Root")));
+        QVERIFY(!model.renameGroup(QStringLiteral("Nowhere/"), QStringLiteral("X")));
+    }
+
+    // Moved into another group: its new path, its sub-groups along, the
+    // open folder following it; not into itself.
+    void aGroupMoves()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QCOMPARE(model.createGroup(QStringLiteral("Games/"), QStringLiteral("Arcade"), {QStringLiteral("pac.desktop")}), QStringLiteral("Games/Arcade/"));
+        model.enterFolder(QStringLiteral("Games/"));
+        QCOMPARE(model.moveGroup(QStringLiteral("Games/"), QStringLiteral("Games/")), QString());
+        QCOMPARE(model.moveGroup(QStringLiteral("Games/"), QStringLiteral("Office/")), QStringLiteral("Office/Games/"));
+        QCOMPARE(model.currentPath(), QStringLiteral("Office/Games/"));
+        QCOMPARE(model.placesOf(QStringLiteral("chess.desktop")), QStringList{QStringLiteral("Office/Games/")});
+        QVERIFY(model.placesOf(QStringLiteral("pac.desktop")).contains(QStringLiteral("Office/Games/Arcade/")));
+        QCOMPARE(model.moveGroup(QStringLiteral("Office/"), QStringLiteral("Office/Games/")), QString());
+        QCOMPARE(MenuDocument::parse(menuFile())->moves().size(), 1);
+    }
+
+    // Deleted: gone at once, the open folder inside it shows its parent.
+    void aGroupIsDeleted()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        model.enterFolder(QStringLiteral("Games/"));
+        QVERIFY(model.deleteGroup(QStringLiteral("Games/")));
+        QCOMPARE(model.currentPath(), QString());
+        QCOMPARE(model.placesOf(QStringLiteral("chess.desktop")), QStringList());
+        QVERIFY(!MenuDocument::parse(menuFile())->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Deleted")).isNull());
+        QVERIFY(!model.deleteGroup(QString()));
+    }
+
+    // Back to the system's: the file's entries and the package's renamed
+    // copy go; a group of its own keeps its file. Sorted: no layout of its own.
+    void aGroupIsRestoredAndSorted()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(model.renameGroup(QStringLiteral("Office/"), QStringLiteral("Work")));
+        QVERIFY(model.moveApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
+        QVERIFY(model.restoreGroup(QStringLiteral("Office/")));
+        QVERIFY(!QFile::exists(store.directoriesFolder() + QStringLiteral("/pkg-office.directory")));
+        QVERIFY(MenuDocument::parse(menuFile())->menus(QStringLiteral("Office/")).isEmpty());
+        const QString own = model.createGroup(QString(), QStringLiteral("Mine"));
+        QVERIFY(model.restoreGroup(own));
+        QVERIFY(QFile::exists(store.directoriesFolder() + QStringLiteral("/Mine.directory")));
+        QVERIFY(model.sortGroup(QStringLiteral("Games/")));
+        QVERIFY(MenuDocument::parse(menuFile())->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Layout")).isNull());
     }
 };
 

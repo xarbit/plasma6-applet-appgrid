@@ -13,6 +13,8 @@
 #include "menuedits.h"
 #include "menuscanner.h"
 #include "menustore.h"
+#include "menutreemodel.h"
+#include "menutreesource.h"
 
 #include <KSycoca>
 #include <QDir>
@@ -430,6 +432,32 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 8000);
         QCOMPARE(captionOf(QStringLiteral("Utilities/")), QStringLiteral("Dienstprogramme"));
         QVERIFY(appsByFolder().value(QStringLiteral("Utilities/")).contains(QStringLiteral("spec-tool.desktop")));
+        QDir(store.statesFolder()).removeRecursively();
+    }
+
+    // A group made through the model, as KDE reads it: under its name, with
+    // the app moved in; then renamed.
+    void aModelsGroupAsKdeReadsIt()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        const auto scan = MenuScanner::scan();
+        model.setTree(MenuTreeSource::fromScan(scan.folders, scan.occurrences));
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QTest::qWait(s_checkInterval);
+        QSignalSpy changed(KSycoca::self(), &KSycoca::databaseChanged);
+        const QString path = model.createGroup(QStringLiteral("Utilities/"), QStringLiteral("Werkbank"), {QStringLiteral("spec-tool.desktop")});
+        QCOMPARE(path, QStringLiteral("Utilities/Werkbank/"));
+        QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 8000);
+        QCOMPARE(captionOf(path), QStringLiteral("Werkbank"));
+        QCOMPARE(placesOf(QStringLiteral("spec-tool.desktop")), QStringList{path});
+
+        QTest::qWait(s_checkInterval);
+        changed.clear();
+        QVERIFY(model.renameGroup(path, QStringLiteral("Bank")));
+        QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 8000);
+        QCOMPARE(captionOf(path), QStringLiteral("Bank"));
         QDir(store.statesFolder()).removeRecursively();
     }
 

@@ -6,6 +6,7 @@
 #include "menutreemodel.h"
 
 #include "appurl.h"
+#include "iconname.h"
 #include "menuedits.h"
 #include "menustore.h"
 
@@ -329,4 +330,168 @@ bool MenuTreeModel::removeApps(const QStringList &storageIds, const QString &fro
 QStringList MenuTreeModel::placesOf(const QString &storageId) const
 {
     return MenuTree::placesOf(m_root, storageId);
+}
+
+// --- Editing groups ---
+
+QSet<QString> MenuTreeModel::groupNamesIn(const QString &path) const
+{
+    QSet<QString> out;
+    if (const MenuTree::Node *node = MenuTree::findNode(m_root, path)) {
+        for (const MenuTree::Node &child : node->folders) {
+            out.insert(child.relPath.section(QLatin1Char('/'), -2, -2));
+        }
+    }
+    return out;
+}
+
+void MenuTreeModel::followFolder(const QString &from, const QString &to)
+{
+    const auto moved = [&](const QString &path) {
+        if (!path.startsWith(from)) {
+            return path;
+        }
+        return to.isEmpty() ? MenuTree::parentPath(from) : to + path.mid(from.size());
+    };
+    m_rootPath = moved(m_rootPath);
+    m_path = moved(m_path);
+}
+
+QString MenuTreeModel::createGroup(const QString &parent, const QString &name, const QStringList &storageIds)
+{
+    const QString at = MenuDocument::normalizedPath(parent);
+    if (!isEditable() || name.trimmed().isEmpty() || !MenuTree::findNode(m_root, at)) {
+        return {};
+    }
+    QStringList members;
+    for (const QString &id : storageIds) {
+        if (leafIn(at, id)) {
+            members << id;
+        }
+    }
+    // Its .directory first, the menu file after it (KSycoca sees only that).
+    // Should the menu file then fail to be written, the file is left named
+    // by nothing - harmless, and gone with the next restore.
+    const QString file = m_store->writeNewDirectory(name, QString());
+    if (file.isEmpty()) {
+        return {};
+    }
+    QString path;
+    const bool written = m_store->edit([&](MenuDocument document) {
+        auto created = MenuEdits::createGroup(std::move(document), at, name, groupNamesIn(at), file);
+        path = created.path;
+        for (const QString &id : std::as_const(members)) {
+            created.document = MenuEdits::moveApp(std::move(created.document), id, at, path);
+        }
+        return std::optional(std::move(created.document));
+    });
+    if (!written) {
+        return {};
+    }
+    MenuTree::Node group;
+    group.relPath = path;
+    group.name = name.trimmed();
+    group.directoryFile = file;
+    for (const QString &id : std::as_const(members)) {
+        group.apps.push_back(leafIn(at, id).value_or(MenuTree::AppLeaf{id, id}));
+        MenuTree::removeApp(m_root, id, at);
+    }
+    MenuTree::addFolder(m_root, std::move(group), at);
+    rebuildRows();
+    return path;
+}
+
+bool MenuTreeModel::renameGroup(const QString &path, const QString &name)
+{
+    MenuTree::Node *node = MenuTree::findNode(m_root, MenuDocument::normalizedPath(path));
+    if (!isEditable() || !node || node->relPath.isEmpty() || name.trimmed().isEmpty()
+        || !m_store->setGroupLook(node->relPath, node->directoryFile, name.trimmed(), std::nullopt)) {
+        return false;
+    }
+    node->name = name.trimmed();
+    rebuildRows();
+    Q_EMIT pathChanged(); // currentFolderName
+    return true;
+}
+
+bool MenuTreeModel::setGroupIcon(const QString &path, const QString &icon)
+{
+    MenuTree::Node *node = MenuTree::findNode(m_root, MenuDocument::normalizedPath(path));
+    if (!isEditable() || !node || node->relPath.isEmpty() || !m_store->setGroupLook(node->relPath, node->directoryFile, std::nullopt, icon)) {
+        return false;
+    }
+    // As the walk reads it back (MenuScanner): no URL, say.
+    node->icon = IconName::safe(icon);
+    rebuildRows();
+    return true;
+}
+
+QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
+{
+    const QString from = MenuDocument::normalizedPath(path);
+    const QString target = MenuDocument::normalizedPath(into);
+    if (!isEditable() || from.isEmpty() || !MenuTree::findNode(m_root, from) || !MenuTree::findNode(m_root, target)) {
+        return {};
+    }
+    QString newPath;
+    const bool written = m_store->edit([&](MenuDocument document) -> std::optional<MenuDocument> {
+        auto moved = MenuEdits::moveGroup(std::move(document), from, target, groupNamesIn(target));
+        if (!moved) {
+            return std::nullopt;
+        }
+        newPath = moved->path;
+        return std::move(moved->document);
+    });
+    if (!written) {
+        return {};
+    }
+    std::optional<MenuTree::Node> group = MenuTree::takeFolder(m_root, from);
+    if (group) {
+        group->relPath = newPath;
+        MenuTree::addFolder(m_root, std::move(*group), target);
+    }
+    followFolder(from, newPath);
+    rebuildRows();
+    Q_EMIT pathChanged();
+    return newPath;
+}
+
+bool MenuTreeModel::deleteGroup(const QString &path)
+{
+    const QString at = MenuDocument::normalizedPath(path);
+    if (at.isEmpty() || !MenuTree::findNode(m_root, at)) {
+        return false;
+    }
+    const bool deleted = applyEdit(
+        [&](MenuDocument document) {
+            return MenuEdits::deleteGroup(std::move(document), at);
+        },
+        [&](MenuTree::Node &root) {
+            MenuTree::takeFolder(root, at);
+            // Open inside it: its parent shows.
+            followFolder(at, QString());
+        });
+    if (deleted) {
+        Q_EMIT pathChanged();
+    }
+    return deleted;
+}
+
+bool MenuTreeModel::restoreGroup(const QString &path)
+{
+    const MenuTree::Node *node = MenuTree::findNode(m_root, MenuDocument::normalizedPath(path));
+    return isEditable() && node && !node->relPath.isEmpty() && m_store->restoreGroup(node->relPath, node->directoryFile);
+}
+
+bool MenuTreeModel::sortGroup(const QString &path)
+{
+    const QString at = MenuDocument::normalizedPath(path);
+    if (!MenuTree::findNode(m_root, at)) {
+        return false;
+    }
+    return applyEdit(
+        [&](MenuDocument document) {
+            return MenuEdits::sortByName(std::move(document), at);
+        },
+        [](MenuTree::Node &) { });
 }

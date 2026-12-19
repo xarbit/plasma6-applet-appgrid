@@ -57,8 +57,16 @@ public:
 
     /** A new group's .directory: a file name made from @p name, free in
      *  every data dir ("Tools.directory", "Tools-2.directory"), written with
-     *  @p name and @p icon. Its name, or empty when the write failed. */
+     *  @p name and @p icon - the state before it saved first, as before
+     *  any edit. Its name, or empty when the state or the file could not be
+     *  written. */
     QString writeNewDirectory(const QString &name, const QString &icon);
+
+    /** The group at @p path back to the system's: what the menu file says
+     *  about it (MenuEdits::restoreDefault), and the user's copy of its
+     *  @p directoryFile where a package has one of that name - its rename
+     *  and icon. One edit. */
+    bool restoreGroup(const QString &path, const QString &directoryFile);
 
     /** A .directory file's text with Name= and / or Icon= set: the rest as
      *  it was; setting the name drops every Name[xx]=. Missing keys are

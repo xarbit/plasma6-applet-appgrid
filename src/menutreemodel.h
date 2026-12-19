@@ -86,6 +86,31 @@ public:
     /** Every folder @p storageId is in ("Also in"), the root as "". */
     [[nodiscard]] Q_INVOKABLE QStringList placesOf(const QString &storageId) const;
 
+    // The edits of a group. A tab is a top-level group: the same calls.
+
+    /** A new group in the folder at @p parent named @p name, with
+     *  @p storageIds moved into it from @p parent (those that are there).
+     *  Its menu path, or empty. */
+    Q_INVOKABLE QString createGroup(const QString &parent, const QString &name, const QStringList &storageIds = {});
+    /** The group at @p path named @p name: its .directory's copy, in every
+     *  language (the translations go, docs/menu-editing.md). */
+    Q_INVOKABLE bool renameGroup(const QString &path, const QString &name);
+    /** The group at @p path shown by @p icon. */
+    Q_INVOKABLE bool setGroupIcon(const QString &path, const QString &icon);
+    /** The group at @p path into the one at @p into (a tab becomes a
+     *  sub-group), its name made free there. Its new path, or empty - not
+     *  into itself or below it, not where it is. The open folder follows it. */
+    Q_INVOKABLE QString moveGroup(const QString &path, const QString &into);
+    /** The group at @p path deleted, as kmenuedit: its apps leave the menu
+     *  with it. A restore brings it back (MenuStore's saved states). */
+    Q_INVOKABLE bool deleteGroup(const QString &path);
+    /** The group at @p path back to the system's (its name and icon too).
+     *  Shown when KSycoca has read it: what the system gives it is KDE's. */
+    Q_INVOKABLE bool restoreGroup(const QString &path);
+    /** The group at @p path sorted A–Z, groups then apps, by KDE in the
+     *  user's language; shown when KSycoca has read it. */
+    Q_INVOKABLE bool sortGroup(const QString &path);
+
     [[nodiscard]] bool hideEmpty() const
     {
         return m_hideEmpty;
@@ -142,6 +167,11 @@ private:
 
     // One edit through the store, then @p show on the tree and the rows.
     bool applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show);
+    // The names of the groups in the folder at @p path, as menu <Name>s.
+    [[nodiscard]] QSet<QString> groupNamesIn(const QString &path) const;
+    // The folder shown, and the floor, after the folder at @p from went to
+    // @p to (empty: it is gone - then its parent).
+    void followFolder(const QString &from, const QString &to);
     // The leaf of @p storageId in the folder at @p path, for a copy elsewhere.
     [[nodiscard]] std::optional<MenuTree::AppLeaf> leafIn(const QString &path, const QString &storageId) const;
 

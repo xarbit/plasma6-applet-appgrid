@@ -474,8 +474,29 @@ bool MenuStore::setGroupLook(const QString &path, const QString &directoryFile, 
     });
 }
 
+bool MenuStore::restoreGroup(const QString &path, const QString &directoryFile)
+{
+    if (!read() || !saveStateBeforeEdit()) {
+        return false;
+    }
+    // The user's copy of a package's file goes; one of a group made in
+    // AppGrid or the Menu Editor stays (it has no package's to fall back to).
+    if (!directoryFile.isEmpty() && !directoryFile.contains(QLatin1Char('/'))
+        && QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("desktop-directories/") + directoryFile).size() > 1) {
+        QFile::remove(m_directories + QLatin1Char('/') + directoryFile);
+    }
+    return edit([&path](MenuDocument document) {
+        return std::optional(MenuEdits::restoreDefault(std::move(document), path));
+    });
+}
+
 QString MenuStore::writeNewDirectory(const QString &name, const QString &icon)
 {
+    // The state before the group is saved before its file is written: a
+    // restore then leaves the file no menu names.
+    if (!read() || !saveStateBeforeEdit()) {
+        return {};
+    }
     QString base = QString::fromUtf8(oneLine(name));
     base.replace(QLatin1Char('/'), QLatin1Char('-'));
     if (base.isEmpty()) {

@@ -10,6 +10,7 @@
 #include <QStringList>
 
 #include <functional>
+#include <optional>
 
 #include <vector>
 
@@ -101,5 +102,16 @@ bool removeApp(Node &root, const QString &storageId, const QString &from);
 /** @p app into the folder at @p to, last, unless it is there already; false
  *  when there is no such folder. */
 bool addApp(Node &root, const AppLeaf &app, const QString &to);
+
+/** @p folder as the last folder of the one at @p parent, its relPath (and its
+ *  folders') made to sit there; false when there is no such parent. */
+bool addFolder(Node &root, Node folder, const QString &parent);
+
+/** The folder at @p path out of the tree, with all in it; nothing when there
+ *  is none (or @p path is the root). */
+std::optional<Node> takeFolder(Node &root, const QString &path);
+
+/** @p node at @p relPath: its own and every folder's below it. */
+void rePath(Node &node, const QString &relPath);
 
 } // namespace MenuTree
