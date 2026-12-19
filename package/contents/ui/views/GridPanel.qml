@@ -798,6 +798,7 @@ Item {
             canDropOnCategory: (key, sids, folderId) => menus.canDropOnCategory(key, sids, folderId)
             dropOnCategory: (key, sids, folderId) => menus.dropOnCategory(key, sids, folderId)
             tabsMovable: menus.tabsMovable
+            menuGroups: menus.tabsMovable ? panel.plasmoidBridge.menuTreeModel.categories : null
             onCategoryMoved: (name, before) => menus.moveTab(name, before)
             favoritesFirst: config.startWithFavorites
             fontScale: panel.densityScale

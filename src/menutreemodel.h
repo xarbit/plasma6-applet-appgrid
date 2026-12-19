@@ -50,6 +50,10 @@ class MenuTreeModel : public AbstractGroupedModel
     // The setting "Arrange system categories with AppGrid": with a store,
     // the model is editable.
     Q_PROPERTY(bool allowEditing READ allowEditing WRITE setAllowEditing NOTIFY editableChanged)
+    // The top-level groups, the category tabs' own, in the menu's order, each
+    // {path, name, icon}: an edit shows on the tabs at once, before KSycoca
+    // has read it (the apps' model follows it then).
+    Q_PROPERTY(QVariantList categories READ categories NOTIFY categoriesChanged)
 
 public:
     explicit MenuTreeModel(QObject *parent = nullptr);
@@ -221,8 +225,11 @@ public:
     }
     [[nodiscard]] QString currentFolderName() const;
 
+    [[nodiscard]] QVariantList categories() const;
+
 Q_SIGNALS:
     void pathChanged();
+    void categoriesChanged();
     void hideEmptyChanged();
 
 private:
@@ -249,6 +256,8 @@ private:
     // The groups that take no app (MenuStore::unallocatedMenus), read with
     // each tree.
     QSet<QString> m_unallocated;
+    // The categories last told (categoriesChanged).
+    QVariantList m_categories;
     bool m_allowEditing = false;
     MenuTree::Node m_root;
     QString m_path; // current node relPath; empty = root

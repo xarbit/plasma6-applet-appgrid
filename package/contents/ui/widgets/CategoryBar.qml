@@ -14,6 +14,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
+import "../js/categorytabs.js" as CategoryTabs
 import "../js/categoryscroll.js" as CategoryScroll
 import "../js/categorybardisplay.js" as Display
 
@@ -32,6 +33,11 @@ RowLayout {
     property var dropOnCategory: null
     // Whether a tab can be dragged along the bar (categoryMoved).
     property bool tabsMovable: false
+    // The menu tree's categories while the menu is arranged here
+    // (MenuTreeModel.categories), null else: the tabs' order, names and
+    // icons follow an edit at once, before KSycoca has read it.
+    property var menuGroups: null
+    onMenuGroupsChanged: refreshCategories()
     property bool favoritesActive: false
     property bool favoritesFirst: false
 
@@ -127,7 +133,18 @@ RowLayout {
         else
             cats = categoryBar.appsModel ? categoryBar.appsModel.categories() : []
 
-        categoryList = cats
+        // The same tabs again change nothing: QML tells an equal list as no
+        // change, and the tabs stay (tested: a tab's own click asks too).
+        categoryList = CategoryTabs.arrange(cats, key => categoryBar.appsModel ? categoryBar.appsModel.categoryMenuPath(key) : "",
+                                            menuGroups)
+    }
+    // The tree's group of a tab, while the menu is arranged here.
+    function _groupOf(id) {
+        return CategoryTabs.groupOf(id, key => appsModel ? appsModel.categoryMenuPath(key) : "", menuGroups)
+    }
+    function tabIcon(id) {
+        const group = _groupOf(id)
+        return group && group.icon ? group.icon : appsModel ? appsModel.categoryIcon(id) : ""
     }
 
     // -- Mnemonic system --
@@ -146,8 +163,12 @@ RowLayout {
     readonly property string allTab: "\u0001all"
     readonly property string favoritesTab: "\u0001favorites"
     function tabLabel(id) {
-        return id === allTab ? allLabel : id === favoritesTab ? favoritesLabel
-            : appsModel ? appsModel.categoryName(id) : id
+        if (id === allTab)
+            return allLabel
+        if (id === favoritesTab)
+            return favoritesLabel
+        const group = _groupOf(id)
+        return group && group.name ? group.name : appsModel ? appsModel.categoryName(id) : id
     }
 
     MnemonicResolver {

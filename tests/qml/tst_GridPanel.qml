@@ -93,6 +93,7 @@ TestCase {
         function indexOfFolder(path) { return -1 }
         function folderAppIds(path) { return [] }
         property bool editable: false
+        property var categories: [{ path: "Help/", name: "Hilfe", icon: "" }]
         property var placed: []
         function placeGroup(path, before) { placed.push(path + ">" + before); return true }
     }
@@ -430,8 +431,10 @@ TestCase {
         compare(bar.canDropOnCategory("Games", ["x"], ""), menus.canDropOnCategory("Games", ["x"], ""))
         // A tab dragged along: to the menus, while the menu is arranged.
         verify(!bar.tabsMovable)
+        compare(bar.menuGroups, null, "not arranged: the apps' model alone")
         menuTreeStub.editable = true
         verify(bar.tabsMovable)
+        compare(bar.menuGroups, menuTreeStub.categories, "arranged: the tree's, at once")
         menuTreeStub.placed = []
         bar.categoryMoved("Games", "Office")
         compare(menuTreeStub.placed, ["Games/>Office/"])

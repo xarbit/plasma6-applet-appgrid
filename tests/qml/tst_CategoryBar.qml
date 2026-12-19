@@ -154,34 +154,129 @@ TestCase {
         bar.refreshCategories()
         categorySpy.target = bar
         categorySpy.clear()
-        const strip = findChild(bar, "categoryFlick")
-        tryVerify(() => strip.contentWidth > strip.width, 1000, "overflowing")
+        const flick = findChild(bar, "categoryFlick")
+        tryVerify(() => flick.contentX === 0 && flick.contentWidth > flick.width, 1000, "overflowing")
         movedSpy.target = bar
         movedSpy.clear()
-        const first = tabOf(bar, "Cat0")
-        const last = tabOf(bar, "Cat2")
-        const flick = findChild(bar, "categoryFlick")
+        // Scrolled in a little: a drag to the right could scroll it back.
+        flick._suppressContentXAnim = true
+        flick.contentX = tabOf(bar, "Cat1").x
+        flick._suppressContentXAnim = false
         const startX = flick.contentX
+        verify(startX > 0)
+        const first = tabOf(bar, "Cat1")
+        const last = tabOf(bar, "Cat3")
         // In the bar's coordinates: the tab moves under the pointer.
         const from = first.mapToItem(bar, first.width / 2, first.height / 2)
         const to = last.mapToItem(bar, last.width - 2, last.height / 2)
-        const dragAlong = () => {
+        const dragTo = () => {
             mousePress(bar, from.x, from.y)
             for (let i = 1; i <= 10; i++)
                 mouseMove(bar, from.x + (to.x - from.x) * i / 10, from.y)
+        }
+        const dragAlong = () => {
+            dragTo()
             mouseRelease(bar, to.x, from.y)
         }
-        dragAlong()
+        dragTo()
+        // Before it is let go it follows the pointer, and the others make
+        // room: Cat2 and Cat3 aside to the left, by its width; Cat4 stays.
+        compare(first.mapToItem(bar, first.width / 2, 0).x, to.x, "under the pointer")
+        const room = first.width + first.parent.spacing
+        tryCompare(tabOf(bar, "Cat2"), "shift", -room)
+        compare(tabOf(bar, "Cat3").shift, -room)
+        compare(tabOf(bar, "Cat4").shift, 0)
+        mouseRelease(bar, to.x, from.y)
         compare(movedSpy.count, 1)
-        compare(movedSpy.signalArguments[0][0], "Cat0")
-        compare(movedSpy.signalArguments[0][1], "Cat3", "let go past Cat2's middle: before Cat3")
+        compare(movedSpy.signalArguments[0][0], "Cat1")
+        compare(movedSpy.signalArguments[0][1], "Cat4", "let go past Cat3's middle: before Cat4")
         compare(flick.contentX, startX, "the strip did not scroll")
         compare(categorySpy.count, 0, "nor the tab open")
+        // Let go: no tab left pressed (lit as selected), nothing aside.
+        verify(!first.pressed && !first.down, "the dragged tab is not left pressed")
+        compare(tabOf(bar, "Cat2").shift, 0)
         // Not movable: a click-and-drag moves nothing.
         bar.tabsMovable = false
-        flick.contentX = startX
         dragAlong()
         compare(movedSpy.count, 1)
+    }
+
+    // A finger on a movable tab still flicks the bar: the tabs move by the
+    // mouse only.
+    function test_aFingerFlicksOverMovableTabs() {
+        var bar = createTemporaryObject(barComponent, testCase.parent, { tabsMovable: true, width: 400, appsModel: manyStub })
+        bar.refreshCategories()
+        movedSpy.target = bar
+        movedSpy.clear()
+        const flick = findChild(bar, "categoryFlick")
+        tryVerify(() => flick.contentX === 0 && flick.contentWidth > flick.width, 1000, "overflowing")
+        const tab = tabOf(bar, "Cat2")
+        const at = tab.mapToItem(bar, tab.width / 2, tab.height / 2)
+        const touch = touchEvent(bar)
+        touch.press(0, bar, at.x, at.y).commit()
+        for (let i = 1; i <= 10; i++)
+            touch.move(0, bar, at.x - 15 * i, at.y).commit()
+        touch.release(0, bar, at.x - 150, at.y).commit()
+        tryVerify(() => flick.contentX > 0, 1000, "flicked")
+        compare(movedSpy.count, 0, "and no tab moved")
+    }
+
+    // While the menu is arranged here the tabs follow its tree at once:
+    // its order, a new name and icon - before the apps' model has them.
+    QtObject {
+        id: pathStub
+        signal categoriesChanged()
+        signal hiddenAppsChanged()
+        function categories() { return ["Games", "Office", "Help"] }
+        function nonEmptyCategories() { return categories() }
+        function categoryIcon(name) { return "old-icon" }
+        function categoryMenuPath(name) { return name + "/" }
+        function categoryName(key) { return key }
+    }
+    function test_theTabsFollowTheTree() {
+        var bar = createTemporaryObject(barComponent, testCase, { appsModel: pathStub })
+        bar.refreshCategories()
+        compare(bar.categoryList, ["Games", "Office", "Help"])
+        bar.menuGroups = [{ path: "Help/", name: "Hilfe", icon: "help" }, { path: "Games/", name: "Spiele", icon: "joystick" },
+                          { path: "Office/", name: "Office", icon: "" }]
+        compare(bar.categoryList, ["Help", "Games", "Office"])
+        compare(bar.tabLabel("Games"), "Spiele")
+        compare(bar.tabIcon("Games"), "joystick")
+        compare(bar.tabIcon("Office"), "old-icon", "no icon of its own: the model's")
+        compare(tabOf(bar, "Help").label, "Hilfe", "the tab shows it")
+        bar.menuGroups = null
+        compare(bar.categoryList, ["Games", "Office", "Help"])
+        compare(bar.tabLabel("Games"), "Games")
+    }
+
+    // A click selects a tab, movable or not - and while the tree follows
+    // (menuGroups given anew at every change, as a click's own navigation
+    // does).
+    function test_aClickSelectsATab_data() {
+        return [{ tag: "fixed", movable: false }, { tag: "movable", movable: true }]
+    }
+    function test_aClickSelectsATab(data) {
+        var bar = createTemporaryObject(barComponent, testCase.parent, { tabsMovable: data.movable, appsModel: pathStub })
+        bar.refreshCategories()
+        const groups = () => [{ path: "Games/", name: "Games", icon: "" }, { path: "Office/", name: "Office", icon: "" },
+                              { path: "Help/", name: "Help", icon: "" }]
+        bar.menuGroups = groups()
+        bar.categorySelected.connect(key => { bar.selectedCategory = key; bar.menuGroups = groups() })
+        categorySpy.target = bar
+        categorySpy.clear()
+        const office = tabOf(bar, "Office")
+        mousePress(office)
+        verify(office.down, "shown pressed while held")
+        mouseRelease(office)
+        compare(categorySpy.count, 1)
+        compare(categorySpy.signalArguments[0][0], "Office")
+        compare(tabOf(bar, "Office"), office, "the same tabs kept, not rebuilt")
+        tryVerify(() => tabOf(bar, "Office").checked)
+        verify(!tabOf(bar, "Games").checked)
+        mouseClick(tabOf(bar, "Help"))
+        compare(categorySpy.count, 2)
+        tryVerify(() => tabOf(bar, "Help").checked)
+        verify(!tabOf(bar, "Office").checked)
     }
 
     // A finger has no right button: a long press on a category tab opens

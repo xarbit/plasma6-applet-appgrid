@@ -529,8 +529,21 @@ private Q_SLOTS:
         QVERIFY(!model.placeGroup(QStringLiteral("Games/"), QStringLiteral("Nowhere/")));
         QVERIFY(!model.placeGroup(QStringLiteral("Office/"), QStringLiteral("Nowhere/")));
         QVERIFY(!QFile::exists(store.menuFile()));
+        QSignalSpy tabs(&model, &MenuTreeModel::categoriesChanged);
         QVERIFY(model.placeGroup(QStringLiteral("Office"), QStringLiteral("Games")));
         QCOMPARE(order(), (QStringList{QStringLiteral("Office/"), QStringLiteral("Games/")}));
+        // The tabs follow at once: their order, a new name - told once,
+        // and not for a step into a group.
+        QCOMPARE(tabs.count(), 1);
+        model.enterFolder(QStringLiteral("Games/"));
+        model.goBack();
+        QCOMPARE(tabs.count(), 1);
+        QVERIFY(model.editGroup(QStringLiteral("Games/"), QStringLiteral("Spiele"), QStringLiteral("joystick")));
+        const QVariantList categories = model.categories();
+        QCOMPARE(categories.size(), 2);
+        QCOMPARE(categories.at(0).toMap().value(QStringLiteral("path")).toString(), QStringLiteral("Office/"));
+        QCOMPARE(categories.at(1).toMap().value(QStringLiteral("name")).toString(), QStringLiteral("Spiele"));
+        QCOMPARE(categories.at(1).toMap().value(QStringLiteral("icon")).toString(), QStringLiteral("joystick"));
         const auto written = MenuDocument::parse(menuFile());
         QStringList layout;
         const QDomElement element = written->menu(QString()).firstChildElement(QStringLiteral("Layout"));

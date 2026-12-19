@@ -151,8 +151,24 @@ QString MenuTreeModel::currentFolderName() const
     return node ? node->name : QString();
 }
 
+QVariantList MenuTreeModel::categories() const
+{
+    QVariantList out;
+    for (const MenuTree::Node &child : m_root.folders) {
+        out.append(QVariantMap{{QStringLiteral("path"), child.relPath}, {QStringLiteral("name"), child.name}, {QStringLiteral("icon"), child.icon}});
+    }
+    return out;
+}
+
 void MenuTreeModel::rebuildRows()
 {
+    // Every change of the tree comes through here (and the folder shown):
+    // the tabs follow when theirs changed - not on every step of a
+    // navigation, which would rebuild the tab just clicked.
+    if (QVariantList now = categories(); now != m_categories) {
+        m_categories = std::move(now);
+        Q_EMIT categoriesChanged();
+    }
     const MenuTree::Node *node = MenuTree::findNode(m_root, m_path);
     if (!node) {
         setRows({});

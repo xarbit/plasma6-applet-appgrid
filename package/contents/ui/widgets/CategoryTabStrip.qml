@@ -43,6 +43,36 @@ Item {
     // A tab dragged along the strip: @p name goes before @p before ("" last).
     signal tabMoved(string name, string before)
 
+    // The tab being dragged: where it was in the order shown, its width, its
+    // middle now (the row's x). The others make room where it would go.
+    property string movingKey: ""
+    property int movingFrom: -1
+    property real movingWidth: 0
+    property real movingMiddle: 0
+    // Where it would go: how many of the others' middles lie before its own.
+    readonly property int movingSlot: {
+        if (movingKey === "")
+            return -1
+        const rects = _itemRects()
+        let slot = 0
+        for (let i = 0; i < rects.length; i++) {
+            if (i !== movingFrom && rects[i] && rects[i].x + rects[i].width / 2 < movingMiddle)
+                slot++
+        }
+        return slot
+    }
+    // How far the tab at @p index moves aside for the dragged one.
+    function shiftOf(index) {
+        if (movingKey === "" || index === movingFrom)
+            return 0
+        const room = movingWidth + catRow.spacing
+        if (index < movingFrom && index >= movingSlot)
+            return room
+        if (index > movingFrom && index <= movingSlot)
+            return -room
+        return 0
+    }
+
     // Effective viewport width for rightward-scroll math — see
     // CategoryScroll.viewportAfterRightScroll for the why.
     function _viewportWidthAfterRightScroll() {
@@ -239,8 +269,20 @@ Item {
                         LayoutMirroring.childrenInherit: true
                         // Up to CategoryBar, which owns the menu.
                         onContextMenuRequested: name => strip.contextMenuRequested(name)
-                        onMoveRequested: (name, x) => strip.tabMoved(name,
-                            CategoryScroll.tabDropBefore(strip._itemRects(), strip.shownCategories, x, name, strip.rightToLeft))
+                        shift: strip.shiftOf(index)
+                        onMoveStarted: (name, index, width, x) => {
+                            strip.movingFrom = index
+                            strip.movingWidth = width
+                            strip.movingMiddle = x
+                            strip.movingKey = name
+                        }
+                        onMoveUpdated: x => strip.movingMiddle = x
+                        onMoveRequested: (name, x) => {
+                            const before = CategoryScroll.tabDropBefore(strip._itemRects(), strip.shownCategories, x, name, strip.rightToLeft)
+                            strip.movingKey = ""
+                            strip.movingFrom = -1
+                            strip.tabMoved(name, before)
+                        }
                     }
                 }
             }
