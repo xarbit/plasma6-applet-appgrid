@@ -23,6 +23,7 @@ TestCase {
     // "id" per action, "---" per separator, "[text: …]" per submenu.
     function shape(rows) {
         return rows.map(r => r.type === "separator" ? "---"
+                        : r.type === "section" ? "## " + r.text
                         : r.subActions ? "[" + r.text + ": " + shape(r.subActions) + "]"
                         : r.id).join(" ")
     }
@@ -48,8 +49,10 @@ TestCase {
         compare(shape(MenuEntries.appMenu(app({ canEdit: false }), t)), "favorite --- hide")
     }
 
+    // In blocks: what the app is in (favourites), what it does, and
+    // hiding it last.
     function test_appMenuShortest() {
-        compare(shape(MenuEntries.appMenu(app(), t)), "favorite edit --- hide")
+        compare(shape(MenuEntries.appMenu(app(), t)), "favorite --- edit --- hide")
     }
 
     function test_appMenuEverything() {
@@ -59,9 +62,9 @@ TestCase {
             canAddToFolder: true, folders: [{ id: "f1", name: "Games" }],
             activities: [{ id: "a1", name: "Work" }, { id: "a2", name: "Home" }]
         }), t)
-        compare(shape(rows), "jumpAction favorite removeFromFolder selection --- pin addToDesktop edit discover"
-                + " [Add to Favorites Group: addToFolder --- newFolder]"
-                + " [Show in Favorites: allActivities --- activity activity] --- hide")
+        compare(shape(rows), "jumpAction --- favorite removeFromFolder [Add to Favorites Group: addToFolder --- newFolder]"
+                + " [Show in Favorites: allActivities --- activity activity]"
+                + " --- selection pin addToDesktop edit discover --- hide")
         compare(rows[0].arg, "new", "a jump action says which")
         compare(rows[0].text, "New Window")
     }
@@ -76,7 +79,7 @@ TestCase {
                                                 canSelect: true, isSelected: true }), t)
         compare(rows[0].text, "Remove from Favorites")
         verify(!rows[0].enabled, "locked while a drag is in flight")
-        compare(rows[1].text, "Remove from Selection")
+        compare(rows[2].text, "Remove from Selection")
         compare(rows[rows.length - 1].text, "Unhide Application")
     }
 
@@ -116,13 +119,13 @@ TestCase {
         const base = { count: 3, favoriteCount: 1, favoritesLocked: false, canPin: true, canAddToDesktop: false,
                        canAddToFolder: true, folders: [] }
         const rows = MenuEntries.selectionMenu(base, t)
-        compare(shape(rows), "addFavorites removeFavorites pin launch [Add to Favorites Group: newFolder]"
-                + " --- copyPaths hide --- selection")
+        compare(shape(rows), "addFavorites removeFavorites [Add to Favorites Group: newFolder]"
+                + " --- launch pin --- copyPaths hide --- selection")
         compare(rows[0].text, "Add 2 to Favorites")
         compare(rows[1].text, "Remove 1 from Favorites")
-        compare(rows[3].text, "Launch 3 applications")
+        compare(rows[4].text, "Launch 3 applications")
         compare(shape(MenuEntries.selectionMenu(Object.assign({}, base, { favoriteCount: 3, canPin: false, canAddToFolder: false }), t)),
-                "removeFavorites launch --- copyPaths hide --- selection")
+                "removeFavorites --- launch --- copyPaths hide --- selection")
         // The file rows count the apps with a .desktop file, and leave when
         // there is none (review 2026-12-14, F23-DS).
         const files = MenuEntries.selectionMenu(Object.assign({}, base, { fileCount: 2, canAddToDesktop: true }), t)
@@ -130,29 +133,40 @@ TestCase {
         compare(files.find(r => r.id === "addToDesktop").text, "Add 2 to Desktop")
         compare(files.find(r => r.id === "copyPaths").text, "Copy 2 paths")
         compare(shape(MenuEntries.selectionMenu(Object.assign({}, base, { fileCount: 0, canAddToFolder: false }), t)),
-                "addFavorites removeFavorites launch --- hide --- selection")
+                "addFavorites removeFavorites --- launch --- hide --- selection")
     }
 
-    // The menu's groups (docs/menu-editing.md): "Move to" / "Copy to" every
-    // group by its path, the one the app is in and Lost & Found off; "Remove
-    // from This Group" and "Also In" while it is in another too.
+    // The menu's categories (docs/menu-editing.md), apart from the
+    // favourites under their own headings: "Move to Category" / "Add to
+    // Category" every category nested as the menu - the one the app is in
+    // off, Lost & Found left out; "Remove from This Category" and "Also In"
+    // while it is in another too.
     readonly property var menuGroups: [{ path: "Games/", name: "Spiele", depth: 1, takesApps: true },
                                        { path: "Games/Arcade/", name: "Arcade", depth: 2, takesApps: true },
+                                       { path: "Games/Arcade/Retro/", name: "Retro", depth: 3, takesApps: true },
+                                       { path: "Office/", name: "Büro & Co", depth: 1, takesApps: true },
                                        { path: "Lost/", name: "Lost & Found", depth: 1, takesApps: false }]
     function test_menuMoveAndCopy() {
         const rows = MenuEntries.appMenu(app({ menu: { from: "Games/", groups: menuGroups, places: ["Games/"], rootName: "Other" } }), t)
-        compare(shape(rows), "favorite edit [Move to: menuMove menuMove menuMove] [Copy to: menuCopy menuCopy menuCopy] --- hide")
-        const move = rows.find(r => r.text === "Move to").subActions
-        compare(move.map(r => r.text), ["Spiele", "Spiele › Arcade", "Lost && Found"])
-        compare(move.map(r => r.arg), ["Games/", "Games/Arcade/", "Lost/"])
-        compare(move.map(r => r.enabled), [false, true, false], "not where it is, not into Lost & Found")
-        // Without the menu being arranged: none of it.
-        compare(shape(MenuEntries.appMenu(app(), t)), "favorite edit --- hide")
+        compare(shape(rows), "## Favorites favorite ## Application Menu"
+                + " [Move to Category: [Spiele: menuMove --- [Arcade: menuMove --- menuMove]] menuMove]"
+                + " [Add to Category: [Spiele: menuCopy --- [Arcade: menuCopy --- menuCopy]] menuCopy] --- edit --- hide")
+        const move = rows.find(r => r.text === "Move to Category").subActions
+        compare(move.map(r => r.text), ["Spiele", "Büro && Co"], "by name, nested; & is not a shortcut")
+        const games = move[0].subActions
+        compare(games[0].arg, "Games/", "a category with others inside: itself first")
+        verify(!games[0].enabled, "where it is now: off")
+        const arcade = games[2].subActions
+        compare(arcade.map(r => r.arg), ["Games/Arcade/", undefined, "Games/Arcade/Retro/"])
+        verify(arcade[2].enabled)
+        compare(move[1].arg, "Office/")
+        // Without the menu being arranged: none of it, and no headings.
+        compare(shape(MenuEntries.appMenu(app(), t)), "favorite --- edit --- hide")
     }
     function test_menuAlsoIn() {
         const rows = MenuEntries.appMenu(app({ menu: { from: "Games/Arcade/", groups: menuGroups, places: ["", "Games/Arcade/", "Games/"], rootName: "Other" } }), t)
-        compare(shape(rows), "favorite edit [Move to: menuMove menuMove menuMove] [Copy to: menuCopy menuCopy menuCopy] menuRemove"
-                + " [Also In: openMenuGroup openMenuGroup] --- hide")
+        verify(shape(rows).indexOf(" menuRemove [Also In: openMenuGroup openMenuGroup] --- edit") > 0, shape(rows))
+        compare(rows.find(r => r.id === "menuRemove").text, "Remove from This Category")
         const also = rows.find(r => r.text === "Also In").subActions
         compare(also.map(r => r.text), ["Other", "Spiele"])
         compare(also.map(r => r.arg), ["", "Games/"])
@@ -162,7 +176,9 @@ TestCase {
                        canAddToFolder: false, folders: [], fileCount: 0,
                        menu: { from: "Games/", groups: menuGroups, places: [], rootName: "Other" } }
         const rows = MenuEntries.selectionMenu(base, t)
-        compare(shape(rows), "addFavorites launch [Move 3 to: menuMove menuMove menuMove] [Copy 3 to: menuCopy menuCopy menuCopy] --- hide --- selection")
+        compare(shape(rows).replace(/\[Spiele: [^\]]*\]\]/g, "[Spiele]"),
+                "## Favorites addFavorites ## Application Menu [Move 3 to Category: [Spiele] menuMove]"
+                + " [Add 3 to Category: [Spiele] menuCopy] --- launch --- hide --- selection")
     }
 
     // A group of the menu, arranged in AppGrid: its edits, "Move to" every
@@ -171,11 +187,13 @@ TestCase {
     function test_menuGroupEdits() {
         const edit = { path: "Games/Arcade/", groups: menuGroups, own: false }
         const rows = MenuEntries.menuFolderMenu({ appCount: 1, edit: edit }, t)
-        compare(shape(rows), "openFolder launchAll --- editGroup [Move to: moveGroup moveGroup moveGroup] sortGroup"
+        compare(shape(rows), "openFolder launchAll --- editGroup [Move to: moveGroup --- moveGroup moveGroup moveGroup] sortGroup"
                 + " --- restoreGroup deleteGroup --- editMenu")
+        compare(rows.map(r => r.text).filter(x => x), ["Open Category", "Launch 1 App", "Edit Category…", "Move to", "Sort A–Z",
+                                                       "Restore Default…", "Delete Category…", "Edit in Menu Editor…"])
         const move = rows.find(r => r.text === "Move to").subActions
-        compare(move.map(r => r.arg), ["", "Games/", "Lost/"])
-        compare(move.map(r => r.enabled), [true, false, true], "where it is now: off")
+        compare(move.map(r => r.arg), ["", undefined, "Games/", "Office/", "Lost/"], "itself and those inside it not offered")
+        compare(move.map(r => r.enabled), [true, undefined, false, true, true], "where it is now: off")
         const own = MenuEntries.menuFolderMenu({ appCount: 1, edit: Object.assign({}, edit, { own: true }) }, t)
         verify(shape(own).indexOf("restoreGroup") < 0)
         const lostAndFound = MenuEntries.menuFolderMenu({ appCount: 1, edit: Object.assign({}, edit, { deletable: false }) }, t)
@@ -183,8 +201,8 @@ TestCase {
         verify(shape(lostAndFound).indexOf("editGroup") >= 0)
         // A category: no "Top Level", itself and its groups not offered.
         const category = MenuEntries.menuFolderMenu({ appCount: 1, edit: { path: "Games/", groups: menuGroups, own: false } }, t)
-        compare(category.find(r => r.text === "Move to").subActions.map(r => r.arg), ["Lost/"])
-        compare(shape(MenuEntries.menuEmptyAreaMenu(t)), "newGroup")
+        compare(category.find(r => r.text === "Move to").subActions.map(r => r.arg), ["Office/", "Lost/"])
+        compare(MenuEntries.menuEmptyAreaMenu(t)[0].text, "New Category…")
     }
 
     function test_folderMenus() {
@@ -202,6 +220,7 @@ TestCase {
         // A sub-header of the sections: nothing to open into.
         compare(shape(MenuEntries.menuFolderMenu({ appCount: 1, canOpen: false }, t)), "launchAll editMenu")
         compare(shape(MenuEntries.emptyAreaMenu(t)), "createFolder")
+        compare(MenuEntries.emptyAreaMenu(t)[0].text, "New Group", "as Add to Favorites Group's; made at once: no ellipsis")
     }
 
     function test_runnerMenu() {

@@ -58,7 +58,7 @@ shows the thing they change. The category bar is the same in all three.
 | | All apps in one grid | Sections by category | Groups by category |
 |---|---|---|---|
 | **Category tabs**: rename, icon, reorder (drag, *Move Left* / *Move Right*), *New Category*, delete, *Restore Default* | ✓ | ✓ | ✓ |
-| **An app**: *Move to ▸* / *Copy to ▸* a category or group, *Remove from This Group*, *Also in* | ✓ (from the category tab it is shown under) | ✓ (from its section or sub-section) | ✓ |
+| **An app**: *Move to Category ▸* / *Add to Category ▸* a category or group, *Remove from This Category*, *Also in* | ✓ (from the category tab it is shown under) | ✓ (from its section or sub-section) | ✓ |
 | Dropping an app on a tab: move there (Ctrl: copy) | ✓ | ✓ | ✓ |
 | **Order of the apps** in a category or group, *Sort A–Z* | - (the flat grid has its own sort, A–Z or Most Used) | ✓ by the menus at first (*Move Earlier* / *Move Later*), dragging later | ✓ dragging, as the favourites |
 | **Sub-groups**: create, rename, icon, delete, move into another group | Through *Move to ▸* only (the grid does not show them) | ✓ on the section and sub-section headers' context menu | ✓ on the group tiles, dragging |
@@ -148,7 +148,7 @@ below, and writes the rest back as it found it - what kmenuedit wrote
   `<Layout>`) moves with it: the spec applies moves after merging. A group
   cannot be moved into itself or one of its sub-groups.
 - **Move and copy.** *Move to ▸* takes an app out of the group it is
-  shown in and puts it into another; *Copy to ▸* puts it into another
+  shown in and puts it into another; *Add to Category ▸* puts it into another
   as well. Dragging moves; dragging with Ctrl held copies, as in Dolphin
   (on touch: the menu).
 - **Also in.** An app can be in several groups: by its `Categories=` (a
@@ -156,7 +156,7 @@ below, and writes the rest back as it found it - what kmenuedit wrote
   in: Graphics, Office*, each opening that group, and offers *Remove from
   This Group*. Moving it out of one group leaves it in the others.
 - **Several at once.** With apps selected (Shift and the arrows, or Ctrl
-  and a click), *Move to ▸*, *Copy to ▸* and *Remove from This Group*
+  and a click), *Move to ▸*, *Add to Category ▸* and *Remove from This Category*
   act on all of them; one edit, one saved state.
 - **Restore one.** *Restore Default* in a category's or group's context
   menu undoes what the user's file says about it alone - kmenuedit can
@@ -178,7 +178,7 @@ below, and writes the rest back as it found it - what kmenuedit wrote
 - **Also in** comes from the menu walk AppGrid already does: it lists
   every place of an app (`occurrences`).
 - An app excluded from every group leaves the menu (verified: it does not
-  fall into *Other*). So *Remove from This Group* is offered only while
+  fall into *Other*). So *Remove from This Category* is offered only while
   the app is in another group.
 - Deleting: any group, a system category too, with `<Deleted/>` alone,
   as kmenuedit. The apps in it leave the menu with it (those also in
@@ -249,11 +249,31 @@ pure, the store writes):
   context menu has *Move to ▸* (the groups of its level, *New Group*), a
   group's *Move to ▸* (the groups it may go into), a tab's *Move Left* /
   *Move Right*, as the favourites' menus do.
-- **The category bar's tabs** get *Rename…* and *Change Icon…* in their
+- **The category bar's tabs** get *Edit Category…* (its name and icon in one dialog) in their
   context menu (and long press), through the same `MenuStore` calls. With
   the bar hidden, the same edits are on the categories' section headers
   (sections) and group tiles (groups); the flat grid without the bar has
-  no category to edit, and offers *Move to ▸* / *Copy to ▸* only.
+  no category to edit, and offers *Move to Category ▸* / *Add to Category ▸* only.
+
+## Wording
+
+One word for each thing, the same verbs for both (UX review
+2026-12-19):
+
+- The favourites have **groups**; the application menu has
+  **categories** (as the tabs and Kickoff call them; one inside another
+  is a category too). An app's menu never says "group" for the menu's.
+- The same verbs: *New Group* / *New Category…* (the dialog asks a
+  name and an icon; the favourites' is made at once, so no ellipsis),
+  *Add to Favorites Group ▸* / *Add to Category ▸* (in it as well),
+  *Move to Category ▸* (out of this one), *Remove from Group* /
+  *Remove from This Category*, *Edit Category…*, *Delete Category…*.
+- While the menu is edited here, an app's menu shows the favourites'
+  entries and the menu's apart, each under its heading (*Favorites*,
+  *Application Menu*).
+- The categories to move or add to nest as the menu: a category with
+  others inside is a submenu, itself first in it; Lost & Found is not
+  offered (it takes no app).
 
 ## Writing safely
 
@@ -394,7 +414,7 @@ directory), never the owner's menu:
 - `startCategory` follows a group moved in that launcher.
 - `MenuTreeModel`: an edit shows at once; a rebuild keeps the open group
   and the selection; a rebuild that disagrees wins.
-- QML: the gestures and the *Move to* / *Copy to* menus call the store
+- QML: the gestures and the *Move to Category* / *Add to Category* menus call the store
   only with the setting on; Ctrl copies; a selection moves as one edit;
   *Also in* names the other groups; each arrangement offers what the
   table above says, and no more.
@@ -406,7 +426,7 @@ directory), never the owner's menu:
    gestures in the groups (moving groups into groups included).
 3. The category bar in all three arrangements: tab rename, icon, order
    (dragging), *New Category*, delete, *Restore Default*, dropping apps
-   on tabs. The apps' *Move to ▸* / *Copy to ▸* / *Remove from This
+   on tabs. The apps' *Move to Category ▸* / *Add to Category ▸* / *Remove from This
    Group* / *Also in* in all three; several at once; *Sort A–Z*; *New
    Group*; saved states and restore.
 4. The sections view: its sub-section headers' menu, *Move Earlier* /
@@ -440,10 +460,10 @@ directory), never the owner's menu:
 - Editing in every arrangement, each offering what it shows; not only in
   *Groups by category*.
 - Beyond kmenuedit: restoring one category, moving and copying several
-  apps at once, *Also in* with *Remove from This Group*, sorting a group
+  apps at once, *Also in* with *Remove from This Category*, sorting a group
   A–Z; later, suggestions for the apps in *Other*. Not a marker on
   changed groups.
 - The tabs are reordered by dragging them in the category bar (step 3).
-- A new group: *New Group* in the context menu (an empty spot of the
+- A new group: *New Category…* in the context menu (an empty spot of the
   grid, and an app's *Move to New Group*), besides dropping an app on an
   app as in the favourites.

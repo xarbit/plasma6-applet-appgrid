@@ -49,8 +49,8 @@ Item {
     function confirm(title, subtitle, onAccepted) {
         confirmDialog.ask(title, subtitle, onAccepted)
     }
-    // A group's name and icon in one, headed @p title ("Edit Group", "New
-    // Group"): @p iconsOf(context) the theme's icon names of a
+    // A group's name and icon in one, headed @p title ("Edit Category", "New
+    // Category"): @p iconsOf(context) the theme's icon names of a
     // KIconLoader::Context to choose from, @p onDone(name, icon) on OK - no
     // OK without a name. Inside the launcher: KDE's own icon chooser is a
     // window of its own and shows behind the launcher's overlay.
@@ -223,8 +223,8 @@ Item {
                     id: editName
                     objectName: "editNameField"
                     Layout.fillWidth: true
-                    placeholderText: i18nd("dev.xarbit.appgrid", "Group name")
-                    Accessible.name: i18nd("dev.xarbit.appgrid", "Group name")
+                    placeholderText: i18nd("dev.xarbit.appgrid", "Name")
+                    Accessible.name: i18nd("dev.xarbit.appgrid", "Name")
                     onTextChanged: editGroupDialog.updateOk()
                     onAccepted: {
                         if (text.trim().length > 0)

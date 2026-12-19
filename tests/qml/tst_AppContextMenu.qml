@@ -65,7 +65,8 @@ TestCase {
     }
 
     function ids(rows) {
-        return rows.map(r => r.type === "separator" ? "---" : r.subActions ? "[" + r.text + "]" : r.id).join(" ")
+        return rows.map(r => r.type === "separator" ? "---" : r.type === "section" ? "## " + r.text
+                        : r.subActions ? "[" + r.text + "]" : r.id).join(" ")
     }
 
     function test_removeFromFolderFollowsTheFolderOnOpen() {
@@ -123,7 +124,7 @@ TestCase {
         compare(menu.context.folderId, "")
         compare(menu.context.sourceIndex, -1)
         // The stub's apps have no .desktop file: nothing to copy a path of.
-        compare(ids(menu.entries), "addFavorites removeFavorites launch [Add to Favorites Group] --- hide --- selection")
+        compare(ids(menu.entries), "addFavorites removeFavorites [Add to Favorites Group] --- launch --- hide --- selection")
         menu.close()
         managerStub.favouriteSids = []
     }
@@ -132,7 +133,7 @@ TestCase {
         var menu = createTemporaryObject(menuComponent, testCase, { foldersEnabled: false })
         testCase.folderOf = { a: "f1" }
         menu.showForApp("a", "", [])
-        compare(ids(menu.entries), "favorite selection --- edit --- hide")
+        compare(ids(menu.entries), "favorite --- selection edit --- hide")
         menu.close()
         testCase.folderOf = {}
     }
@@ -211,7 +212,7 @@ TestCase {
         var menu = createTemporaryObject(fullMenuComponent, testCase)
         calls = []
         menu.showForApp("j", "/x/j.desktop", [])
-        compare(ids(menu.entries), "jumpAction favorite selection --- pin addToDesktop edit discover [Add to Favorites Group] --- hide")
+        compare(ids(menu.entries), "jumpAction --- favorite [Add to Favorites Group] --- selection pin addToDesktop edit discover --- hide")
         for (const r of menu.entries) {
             if (r.id && ["jumpAction", "pin", "addToDesktop", "edit", "discover"].indexOf(r.id) >= 0)
                 menu.run(r.id, r.arg)
@@ -328,7 +329,7 @@ TestCase {
         menu.openMenuGroupRequested.connect(path => opened = path)
         calls = []
         menu.showForApp("pac", "/x/pac.desktop", [])
-        verify(ids(menu.entries).indexOf("[Move to] [Copy to] menuRemove [Also In]") >= 0, ids(menu.entries))
+        verify(ids(menu.entries).indexOf("## Application Menu [Move to Category] [Add to Category] menuRemove [Also In]") >= 0, ids(menu.entries))
         menu.run("menuMove", "Office/")
         menu.run("menuCopy", "Office/")
         menu.run("menuRemove", null)
@@ -338,7 +339,7 @@ TestCase {
         // A selection: all of it, from the group.
         calls = []
         menu.showForApp("a", "", ["a", "b"])
-        verify(ids(menu.entries).indexOf("[Move 2 to] [Copy 2 to]") >= 0, ids(menu.entries))
+        verify(ids(menu.entries).indexOf("[Move 2 to Category] [Add 2 to Category]") >= 0, ids(menu.entries))
         menu.run("menuMove", "Office/")
         compare(calls.join("; "), "move a,b Games/ Office/")
         menu.close()
@@ -346,12 +347,12 @@ TestCase {
     function test_noMenuRowsElsewhere() {
         var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuFrom: null })
         menu.showForApp("pac", "", [])
-        verify(ids(menu.entries).indexOf("Move to") < 0, ids(menu.entries))
+        verify(ids(menu.entries).indexOf("Move to") < 0 && ids(menu.entries).indexOf("##") < 0, ids(menu.entries))
         menu.close()
         menuTreeStub.editable = false
         menu.menuFrom = "Games/"
         menu.showForApp("pac", "", [])
-        verify(ids(menu.entries).indexOf("Move to") < 0, ids(menu.entries))
+        verify(ids(menu.entries).indexOf("Move to") < 0 && ids(menu.entries).indexOf("##") < 0, ids(menu.entries))
         menuTreeStub.editable = true
         menu.close()
     }

@@ -179,7 +179,7 @@ TestCase {
         menus._runMenuWith("restoreGroup", null)
         menus._runMenuWith("deleteGroup", null)
         compare(treeStub.calls, ["edit Games Neu joystick", "sort Games", "move Games Office/", "restore Games", "delete Games"])
-        compare(dialogsStub.asked[0], "Edit Group [Spiele] [games] kind6", "its name, its icon, the theme's icons by kind")
+        compare(dialogsStub.asked[0], "Edit Category [Spiele] [games] kind6", "its name, its icon, the theme's icons by kind")
         verify(dialogsStub.asked[2].indexOf("Delete \"Spiele\"?") === 8, dialogsStub.asked[2])
         verify(dialogsStub.asked[2].indexOf("30 apps") >= 0, dialogsStub.asked[2])
         menus.close()
@@ -188,7 +188,7 @@ TestCase {
         compare(menuMenu.entries.map(r => r.id), ["newGroup"])
         menus._runMenuWith("newGroup", null)
         compare(treeStub.calls, ["create Games/ Neu 0 joystick"], "a name and an icon")
-        compare(dialogsStub.asked[dialogsStub.asked.length - 1], "New Group [] [] kind6")
+        compare(dialogsStub.asked[dialogsStub.asked.length - 1], "New Category [] [] kind6")
         menus.close()
     }
 

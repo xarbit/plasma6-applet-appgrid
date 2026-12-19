@@ -132,7 +132,7 @@ Item {
         // A group of the menu, arranged in AppGrid (docs/menu-editing.md).
         case "editGroup": {
             const group = _group(c.path)
-            launcherDialogs.editGroup(i18nd("dev.xarbit.appgrid", "Edit Group"), group ? group.name : c.path,
+            launcherDialogs.editGroup(i18nd("dev.xarbit.appgrid", "Edit Category"), group ? group.name : c.path,
                                       group ? group.icon : "", _themeIcons,
                                       (name, icon) => _menuModel.editGroup(c.path, name, icon))
             break
@@ -140,21 +140,21 @@ Item {
         case "sortGroup": _menuModel.sortGroup(c.path); break
         case "restoreGroup":
             launcherDialogs.confirm(i18nd("dev.xarbit.appgrid", "Restore \"%1\"?", _groupName(c.path)),
-                            i18nd("dev.xarbit.appgrid", "Its name, icon, apps and order go back to the system's, in every launcher. Groups made inside it are removed."),
+                            i18nd("dev.xarbit.appgrid", "Its name, icon, apps and order go back to the system's, in every launcher. Categories made inside it are removed."),
                             () => _menuModel.restoreGroup(c.path))
             break
         case "deleteGroup": {
             const count = _menuModel.appCount(c.path)
             launcherDialogs.confirm(i18nd("dev.xarbit.appgrid", "Delete \"%1\"?", _groupName(c.path)),
                             i18ndp("dev.xarbit.appgrid",
-                                   "Its %1 app leaves the application menu, unless it is in another group too. It stays installed. You can bring the group back with Restore an earlier menu in the settings.",
-                                   "Its %1 apps leave the application menu, unless they are in another group too. They stay installed. You can bring the group back with Restore an earlier menu in the settings.",
+                                   "Its %1 app leaves the application menu, unless it is in another category too. It stays installed. You can bring the category back with Restore an earlier menu in the settings.",
+                                   "Its %1 apps leave the application menu, unless they are in another category too. They stay installed. You can bring the category back with Restore an earlier menu in the settings.",
                                    count),
                             () => _menuModel.deleteGroup(c.path))
             break
         }
         case "newGroup":
-            launcherDialogs.editGroup(i18nd("dev.xarbit.appgrid", "New Group"), "", "", _themeIcons,
+            launcherDialogs.editGroup(i18nd("dev.xarbit.appgrid", "New Category"), "", "", _themeIcons,
                                       (name, icon) => _menuModel.createGroup(c.path, name, [], icon))
             break
         }

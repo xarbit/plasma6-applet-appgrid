@@ -47,6 +47,28 @@ function separator() {
     return { type: "separator" }
 }
 
+// A heading between the rows: what the rows under it act on.
+function section(text) {
+    return { type: "section", text: text }
+}
+
+// @p blocks joined into one menu: empty ones dropped, a separator between
+// the others - or the block's heading, where it has one ({ heading, rows }).
+function joined(blocks) {
+    const rows = []
+    for (const b of blocks) {
+        const block = Array.isArray(b) ? { rows: b } : b
+        if (block.rows.length === 0)
+            continue
+        if (block.heading)
+            rows.push(section(block.heading))
+        else if (rows.length > 0)
+            rows.push(separator())
+        block.rows.forEach(r => rows.push(r))
+    }
+    return rows
+}
+
 // "Add to Folder": the folders (one the app is already in is disabled - it
 // can be moved to another, not re-added) and a new folder (#18).
 // @p s: { folders: [{ id, name }], currentFolderId }
@@ -55,7 +77,7 @@ function folderTarget(s, t) {
                                            { arg: f.id, enabled: f.id !== s.currentFolderId }))
     if (rows.length > 0)
         rows.push(separator())
-    rows.push(action("newFolder", t.i18ndc(domain, "@action:inmenu", "New Group…"), "folder-new"))
+    rows.push(action("newFolder", t.i18ndc(domain, "@action:inmenu", "New Group"), "folder-new"))
     return { text: t.i18ndc(domain, "@title:menu", "Add to Favorites Group"), icon: "folder", subActions: rows }
 }
 
@@ -75,13 +97,33 @@ function menuGroupLabel(groups, path, rootName) {
     return plain(names.join(" › "))
 }
 
-// "Move to" / "Copy to" a group of the menu (docs/menu-editing.md): every
-// group, by its path; not the one the apps are in, nor one that takes no
-// app (Lost & Found: one moved in would leave the menu).
-// @p s: { groups, from }; @p id: the row's id, its arg the group's path.
+// The menu's categories as a tree of rows, as they nest: a category with
+// categories inside is a submenu, itself first in it. @p rowOf(group) its
+// row, or null to leave it out with those inside it.
+function menuGroupTree(groups, rowOf, parent) {
+    const at = parent || ""
+    const rows = []
+    for (const g of groups) {
+        const inside = g.path.slice(at.length)
+        if (g.path.indexOf(at) !== 0 || inside.length === 0 || inside.indexOf("/") !== inside.length - 1)
+            continue
+        const row = rowOf(g)
+        if (!row)
+            continue
+        const children = menuGroupTree(groups, rowOf, g.path)
+        rows.push(children.length === 0 ? row
+                  : { text: row.text, icon: "folder", subActions: [row, separator()].concat(children) })
+    }
+    return rows
+}
+
+// "Move to Category" / "Add to Category" (docs/menu-editing.md): every
+// category, nested as the menu; the one the apps are in off; none that
+// takes no app (Lost & Found: one moved in would leave the menu).
+// @p s: { groups, from }; @p id: the row's id, its arg the category's path.
 function menuGroupTarget(s, t, id, title, icon) {
-    const rows = s.groups.map(g => action(id, menuGroupLabel(s.groups, g.path, ""), "folder",
-                                          { arg: g.path, enabled: g.takesApps && g.path !== s.from }))
+    const rows = menuGroupTree(s.groups, g => g.takesApps
+        ? action(id, plain(g.name), "folder", { arg: g.path, enabled: g.path !== s.from }) : null)
     return { text: title, icon: icon, subActions: rows }
 }
 
@@ -89,14 +131,14 @@ function menuGroupTarget(s, t, id, title, icon) {
 // arranged in AppGrid. @p m: { from, groups, places, rootName, count }.
 function menuAppRows(m, t) {
     const several = m.count > 1
-    const rows = [menuGroupTarget(m, t, "menuMove", several ? t.i18ndcp(domain, "@title:menu", "Move %1 to", "Move %1 to", m.count)
-                                                             : t.i18ndc(domain, "@title:menu", "Move to"), "go-jump"),
-                  menuGroupTarget(m, t, "menuCopy", several ? t.i18ndcp(domain, "@title:menu", "Copy %1 to", "Copy %1 to", m.count)
-                                                             : t.i18ndc(domain, "@title:menu", "Copy to"), "edit-copy")]
-    // In another group too: out of this one, and where else it is.
+    const rows = [menuGroupTarget(m, t, "menuMove", several ? t.i18ndcp(domain, "@title:menu", "Move %1 to Category", "Move %1 to Category", m.count)
+                                                             : t.i18ndc(domain, "@title:menu", "Move to Category"), "go-jump"),
+                  menuGroupTarget(m, t, "menuCopy", several ? t.i18ndcp(domain, "@title:menu", "Add %1 to Category", "Add %1 to Category", m.count)
+                                                             : t.i18ndc(domain, "@title:menu", "Add to Category"), "list-add")]
+    // In another category too: out of this one, and where else it is.
     const elsewhere = (m.places || []).filter(p => p !== m.from)
     if (!several && elsewhere.length > 0) {
-        rows.push(action("menuRemove", t.i18ndc(domain, "@action:inmenu", "Remove from This Group"), "folder-remove"))
+        rows.push(action("menuRemove", t.i18ndc(domain, "@action:inmenu", "Remove from This Category"), "folder-remove"))
         rows.push({ text: t.i18ndc(domain, "@title:menu", "Also In"), icon: "folder-open",
                     subActions: elsewhere.map(p => action("openMenuGroup", menuGroupLabel(m.groups, p, m.rootName), "folder-open", { arg: p })) })
     }
@@ -147,51 +189,55 @@ function openWithTarget(s, t) {
 //         canForget (opened on the recents row),
 //         menu (the menu's groups, while arranged in AppGrid: menuAppRows) }
 function appMenu(s, t) {
-    const rows = []
+    const top = []
     if (s.isFile && s.openWith && s.openWith.length > 0)
-        rows.push(openWithTarget(s, t))
+        top.push(openWithTarget(s, t))
     for (const a of s.jumpActions)
-        rows.push(action("jumpAction", plain(a.text), a.icon, { arg: a.name }))
+        top.push(action("jumpAction", plain(a.text), a.icon, { arg: a.name }))
     // arg: what the row said when shown - not a toggle of whatever is true
     // when it is chosen (review 2026-12-13, F28-DS).
-    rows.push(action("favorite", s.isFavorite ? t.i18ndc(domain, "@action:inmenu", "Remove from Favorites") : t.i18ndc(domain, "@action:inmenu", "Add to Favorites"),
-                     s.isFavorite ? "bookmark-remove" : "bookmark-new", { enabled: !s.favoritesLocked, arg: s.isFavorite ? "remove" : "add" }))
+    const favorites = [action("favorite", s.isFavorite ? t.i18ndc(domain, "@action:inmenu", "Remove from Favorites") : t.i18ndc(domain, "@action:inmenu", "Add to Favorites"),
+                              s.isFavorite ? "bookmark-remove" : "bookmark-new", { enabled: !s.favoritesLocked, arg: s.isFavorite ? "remove" : "add" })]
     if (s.inFolder)
-        rows.push(action("removeFromFolder", t.i18ndc(domain, "@action:inmenu", "Remove from Group"), "folder-remove"))
-    if (s.canSelect) {
-        rows.push(action("selection", s.isSelected ? t.i18ndc(domain, "@action:inmenu", "Remove from Selection") : t.i18ndc(domain, "@action:inmenu", "Add to Selection"),
-                         s.isSelected ? "edit-select-none" : "edit-select-all"))
-        rows.push(separator())
-    }
+        favorites.push(action("removeFromFolder", t.i18ndc(domain, "@action:inmenu", "Remove from Group"), "folder-remove"))
+    if (s.canAddToFolder)
+        favorites.push(folderTarget(s, t))
+    if (s.activities.length > 1)
+        favorites.push(activityTarget(s, t))
+    const menu = s.menu ? menuAppRows(Object.assign({ count: 1 }, s.menu), t) : []
+    // What it does: selected with others, pinned, edited.
+    const app = !s.canSelect ? [] : [action("selection", s.isSelected ? t.i18ndc(domain, "@action:inmenu", "Remove from Selection") : t.i18ndc(domain, "@action:inmenu", "Add to Selection"),
+                                            s.isSelected ? "edit-select-none" : "edit-select-all")]
     if (s.canPin)
-        rows.push(action("pin", t.i18ndc(domain, "@action:inmenu", "Pin to Task Manager"), "pin"))
+        app.push(action("pin", t.i18ndc(domain, "@action:inmenu", "Pin to Task Manager"), "pin"))
     if (s.canAddToDesktop)
-        rows.push(action("addToDesktop", t.i18ndc(domain, "@action:inmenu", "Add to Desktop"), "desktop"))
+        app.push(action("addToDesktop", t.i18ndc(domain, "@action:inmenu", "Add to Desktop"), "desktop"))
     // Not for a document favourite: kmenuedit got its path (review 2026-12-14
     // second round, F26-GLM).
     if (s.canEdit)
-        rows.push(action("edit", t.i18ndc(domain, "@action:inmenu", "Edit Application"), "document-edit"))
+        app.push(action("edit", t.i18ndc(domain, "@action:inmenu", "Edit Application"), "document-edit"))
     if (s.canDiscover)
-        rows.push(action("discover", t.i18ndc(domain, "@action:inmenu", "Manage in Discover…"), "plasmadiscover"))
-    if (s.canAddToFolder)
-        rows.push(folderTarget(s, t))
-    if (s.menu)
-        menuAppRows(Object.assign({ count: 1 }, s.menu), t).forEach(row => rows.push(row))
-    if (s.activities.length > 1)
-        rows.push(activityTarget(s, t))
-    rows.push(separator())
+        app.push(action("discover", t.i18ndc(domain, "@action:inmenu", "Manage in Discover…"), "plasmadiscover"))
+    const end = []
     if (s.isFile)
-        rows.push(action("properties", t.i18ndc(domain, "@action:inmenu", "Properties"), "document-properties"))
-    rows.push(action("hide", s.isHidden ? t.i18ndc(domain, "@action:inmenu", "Unhide Application") : t.i18ndc(domain, "@action:inmenu", "Hide Application"),
-                     s.isHidden ? "view-visible" : "view-hidden"))
+        end.push(action("properties", t.i18ndc(domain, "@action:inmenu", "Properties"), "document-properties"))
+    end.push(action("hide", s.isHidden ? t.i18ndc(domain, "@action:inmenu", "Unhide Application") : t.i18ndc(domain, "@action:inmenu", "Hide Application"),
+                    s.isHidden ? "view-visible" : "view-hidden"))
     // On the recents row: its use forgotten in KActivities, as in Kickoff
     // (#242).
-    if (s.canForget) {
-        rows.push(separator())
-        rows.push(action("forget", t.i18ndc(domain, "@action:inmenu", "Forget Application"), "edit-clear-history"))
-        rows.push(action("forgetAll", t.i18ndc(domain, "@action:inmenu", "Forget All Applications"), "edit-clear-history"))
-    }
-    return rows
+    const forget = !s.canForget ? [] : [action("forget", t.i18ndc(domain, "@action:inmenu", "Forget Application"), "edit-clear-history"),
+                                         action("forgetAll", t.i18ndc(domain, "@action:inmenu", "Forget All Applications"), "edit-clear-history")]
+    return joined([top].concat(headedBlocks(favorites, menu, t), [app, end, forget]))
+}
+
+// The favourites' rows and the menu's, apart: while the menu's categories
+// are edited here too, each under its heading - "Remove from Group" and
+// "Remove from This Category" act on different things.
+function headedBlocks(favorites, menu, t) {
+    if (menu.length === 0)
+        return [favorites]
+    return [{ heading: t.i18ndc(domain, "@title:menu a section of a menu: the favourites' entries", "Favorites"), rows: favorites },
+            { heading: t.i18ndc(domain, "@title:menu a section of a menu: the application menu's entries", "Application Menu"), rows: menu }]
 }
 
 // A multi-selection of @p s.count apps, @p s.favoriteCount of them favourites.
@@ -199,33 +245,31 @@ function appMenu(s, t) {
 //         canAddToFolder, folders, menu (as appMenu's) }
 function selectionMenu(s, t) {
     const nonFavorites = s.count - s.favoriteCount
-    const rows = []
+    const favorites = []
     if (nonFavorites > 0)
-        rows.push(action("addFavorites", t.i18ndcp(domain, "@action:inmenu", "Add %1 to Favorites", "Add %1 to Favorites", nonFavorites), "bookmark-new",
-                         { enabled: !s.favoritesLocked }))
+        favorites.push(action("addFavorites", t.i18ndcp(domain, "@action:inmenu", "Add %1 to Favorites", "Add %1 to Favorites", nonFavorites), "bookmark-new",
+                              { enabled: !s.favoritesLocked }))
     if (s.favoriteCount > 0)
-        rows.push(action("removeFavorites", t.i18ndcp(domain, "@action:inmenu", "Remove %1 from Favorites", "Remove %1 from Favorites", s.favoriteCount),
-                         "bookmark-remove", { enabled: !s.favoritesLocked }))
+        favorites.push(action("removeFavorites", t.i18ndcp(domain, "@action:inmenu", "Remove %1 from Favorites", "Remove %1 from Favorites", s.favoriteCount),
+                              "bookmark-remove", { enabled: !s.favoritesLocked }))
+    if (s.canAddToFolder)
+        favorites.push(folderTarget({ folders: s.folders, currentFolderId: "" }, t))
+    const menu = s.menu ? menuAppRows(Object.assign({ count: s.count }, s.menu), t) : []
     // Pin, Add to Desktop and Copy Paths act on the selected apps that have a
     // .desktop file, so they count those - "Pin 3" pinned 2 when a selected
     // favourite had none (review 2026-12-14, F23-DS).
     const files = s.fileCount === undefined ? s.count : s.fileCount
+    const apps = [action("launch", t.i18ndcp(domain, "@action:inmenu", "Launch %1 application", "Launch %1 applications", s.count), "system-run")]
     if (s.canPin && files > 0)
-        rows.push(action("pin", t.i18ndcp(domain, "@action:inmenu", "Pin %1 to Task Manager", "Pin %1 to Task Manager", files), "pin"))
+        apps.push(action("pin", t.i18ndcp(domain, "@action:inmenu", "Pin %1 to Task Manager", "Pin %1 to Task Manager", files), "pin"))
     if (s.canAddToDesktop && files > 0)
-        rows.push(action("addToDesktop", t.i18ndcp(domain, "@action:inmenu", "Add %1 to Desktop", "Add %1 to Desktop", files), "desktop"))
-    rows.push(action("launch", t.i18ndcp(domain, "@action:inmenu", "Launch %1 application", "Launch %1 applications", s.count), "system-run"))
-    if (s.canAddToFolder)
-        rows.push(folderTarget({ folders: s.folders, currentFolderId: "" }, t))
-    if (s.menu)
-        menuAppRows(Object.assign({ count: s.count }, s.menu), t).forEach(row => rows.push(row))
-    rows.push(separator())
+        apps.push(action("addToDesktop", t.i18ndcp(domain, "@action:inmenu", "Add %1 to Desktop", "Add %1 to Desktop", files), "desktop"))
+    const end = []
     if (files > 0)
-        rows.push(action("copyPaths", t.i18ndcp(domain, "@action:inmenu", "Copy %1 path", "Copy %1 paths", files), "edit-copy"))
-    rows.push(action("hide", t.i18ndcp(domain, "@action:inmenu", "Hide %1 application", "Hide %1 applications", s.count), "view-hidden"))
-    rows.push(separator())
-    rows.push(action("selection", t.i18ndc(domain, "@action:inmenu", "Remove from Selection"), "edit-select-none"))
-    return rows
+        end.push(action("copyPaths", t.i18ndcp(domain, "@action:inmenu", "Copy %1 path", "Copy %1 paths", files), "edit-copy"))
+    end.push(action("hide", t.i18ndcp(domain, "@action:inmenu", "Hide %1 application", "Hide %1 applications", s.count), "view-hidden"))
+    const selection = [action("selection", t.i18ndc(domain, "@action:inmenu", "Remove from Selection"), "edit-select-none")]
+    return joined(headedBlocks(favorites, menu, t).concat([apps, end, selection]))
 }
 
 // A favourites group (#18; "folder" in the code).
@@ -248,13 +292,11 @@ function menuGroupMoveTarget(e, t) {
     const parent = e.path.replace(/[^/]+\/$/, "")
     const rows = []
     if (parent !== "")
-        rows.push(action("moveGroup", t.i18ndc(domain, "@item:inmenu the top of the application menu", "Top Level"), "go-top", { arg: "" }))
-    for (const g of e.groups) {
-        if (g.path.indexOf(e.path) === 0)
-            continue
-        rows.push(action("moveGroup", menuGroupLabel(e.groups, g.path, ""), "folder", { arg: g.path, enabled: g.path !== parent }))
-    }
-    return { text: t.i18ndc(domain, "@title:menu", "Move to"), icon: "go-jump", subActions: rows }
+        rows.push(action("moveGroup", t.i18ndc(domain, "@item:inmenu the top of the application menu", "Top Level"), "go-top", { arg: "" }), separator())
+    // Itself left out: those inside it with it (menuGroupTree).
+    const tree = menuGroupTree(e.groups, g => g.path === e.path ? null
+        : action("moveGroup", plain(g.name), "folder", { arg: g.path, enabled: g.path !== parent }))
+    return { text: t.i18ndc(domain, "@title:menu", "Move to"), icon: "go-jump", subActions: rows.concat(tree) }
 }
 
 // A group of the system menu (#201; "folder" in the code).
@@ -267,11 +309,11 @@ function menuGroupMoveTarget(e, t) {
 // no default to restore.
 function menuFolderMenu(s, t) {
     const launch = s.appCount > 0 ? t.i18ndcp(domain, "@action:inmenu", "Launch %1 App", "Launch %1 Apps", s.appCount) : t.i18ndc(domain, "@action:inmenu", "Launch All")
-    const open = s.canOpen === false ? [] : [action("openFolder", t.i18ndc(domain, "@action:inmenu", "Open Group"), "folder-open")]
+    const open = s.canOpen === false ? [] : [action("openFolder", t.i18ndc(domain, "@action:inmenu", "Open Category"), "folder-open")]
     const rows = open.concat([action("launchAll", launch, "system-run", { enabled: s.appCount > 0 })])
     if (s.edit) {
         rows.push(separator())
-        rows.push(action("editGroup", t.i18ndc(domain, "@action:inmenu", "Edit…"), "document-edit"))
+        rows.push(action("editGroup", t.i18ndc(domain, "@action:inmenu", "Edit Category…"), "document-edit"))
         rows.push(menuGroupMoveTarget(s.edit, t))
         rows.push(action("sortGroup", t.i18ndc(domain, "@action:inmenu", "Sort A–Z"), "view-sort-ascending"))
         rows.push(separator())
@@ -279,7 +321,7 @@ function menuFolderMenu(s, t) {
             rows.push(action("restoreGroup", t.i18ndc(domain, "@action:inmenu", "Restore Default…"), "edit-undo"))
         // Not Lost & Found: the apps of no category would leave the menu.
         if (s.edit.deletable !== false)
-            rows.push(action("deleteGroup", t.i18ndc(domain, "@action:inmenu", "Delete…"), "edit-delete"))
+            rows.push(action("deleteGroup", t.i18ndc(domain, "@action:inmenu", "Delete Category…"), "edit-delete"))
         rows.push(separator())
     }
     rows.push(action("editMenu", t.i18ndc(domain, "@action:inmenu", "Edit in Menu Editor…"), "kmenuedit"))
@@ -288,12 +330,13 @@ function menuFolderMenu(s, t) {
 
 // The empty space of a group of the menu, while arranged in AppGrid.
 function menuEmptyAreaMenu(t) {
-    return [action("newGroup", t.i18ndc(domain, "@action:inmenu", "New Group…"), "folder-new")]
+    return [action("newGroup", t.i18ndc(domain, "@action:inmenu", "New Category…"), "folder-new")]
 }
 
 // The empty space of the favourites (#18).
 function emptyAreaMenu(t) {
-    return [action("createFolder", t.i18ndc(domain, "@action:inmenu", "Create Group…"), "folder-new")]
+    // No ellipsis: made at once, named "New Group" (rename after).
+    return [action("createFolder", t.i18ndc(domain, "@action:inmenu", "New Group"), "folder-new")]
 }
 
 // A KRunner result: favourite it (an app's), and the runner's own actions.
