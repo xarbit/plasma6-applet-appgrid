@@ -40,7 +40,9 @@ class MenuTreeModel : public AbstractGroupedModel
 public:
     explicit MenuTreeModel(QObject *parent = nullptr);
 
-    /** Replace the whole menu tree and reset navigation to the root. */
+    /** Replace the whole menu tree, keeping the open folder and the category
+     *  floor while they still exist (every KSycoca change rebuilds the tree:
+     *  an install, a menu edit). */
     void setTree(MenuTree::Node root);
 
     // isEditable() is left at the base default (false): authoring lives in

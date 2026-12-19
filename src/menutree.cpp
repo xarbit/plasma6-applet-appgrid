@@ -77,6 +77,7 @@ Node build(const QList<RawFolder> &folders, const QList<RawApp> &apps)
         node.relPath = f.relPath;
         node.name = f.name;
         node.icon = f.icon;
+        node.directoryFile = f.directoryFile;
         parent->folders.push_back(std::move(node));
     }
 

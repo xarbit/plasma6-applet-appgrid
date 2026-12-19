@@ -44,6 +44,8 @@ struct Node {
     QString relPath;
     QString name;
     QString icon;
+    /** Its .directory file's name, as RawFolder's. */
+    QString directoryFile;
     std::vector<Node> folders;
     std::vector<AppLeaf> apps;
 };
@@ -54,6 +56,10 @@ struct RawFolder {
     QString relPath;
     QString name;
     QString icon;
+    /** The file name of the .directory that names it ("kf6-utilities.directory"),
+     *  empty when none does: what a rename or an icon writes a copy of
+     *  (MenuStore::setGroupLook, docs/menu-editing.md). */
+    QString directoryFile = {};
 };
 
 /** An app placement: the menu path of the folder it belongs to (empty = root)

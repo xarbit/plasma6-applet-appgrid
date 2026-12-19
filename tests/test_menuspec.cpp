@@ -208,6 +208,23 @@ private Q_SLOTS:
         QCOMPARE(captionOf(QStringLiteral("Utilities/")), QStringLiteral("Dienstprogramme"));
     }
 
+    // The walk gives each group its .directory file's name - a rename's
+    // key - and none for a group without one.
+    void eachGroupItsDirectoryFile()
+    {
+        QString utilities = QStringLiteral("unset");
+        QString graphics = QStringLiteral("unset");
+        for (const auto &folder : MenuScanner::scan().folders) {
+            if (folder.relPath == QLatin1String("Utilities/")) {
+                utilities = folder.directoryFile;
+            } else if (folder.relPath == QLatin1String("Graphics/")) {
+                graphics = folder.directoryFile;
+            }
+        }
+        QCOMPARE(utilities, QStringLiteral("spec-utilities.directory"));
+        QCOMPARE(graphics, QString());
+    }
+
     // A write is read back by a check after KSycoca's interval, a second
     // one right after it too: a writer checks again once the interval has
     // passed (MenuStore). Not asserted: that a check right away misses it -

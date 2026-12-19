@@ -53,6 +53,7 @@ private Q_SLOTS:
     void parentPath_strips_one_level();
     void build_nests_regardless_of_input_order();
     void build_keeps_orphans_and_unknown_apps();
+    void build_keeps_the_directory_files();
     void previewMembers_gathers_subtree_capped();
     void model_lists_current_level();
     void model_navigates_in_and_out();
@@ -370,6 +371,17 @@ void TestMenuTree::model_aFolderTheRootAppsJoinShowsThem()
     QCOMPARE(model.data(model.index(alone, 0), MenuTreeModel::FavoriteIdRole).toString(), QStringLiteral("applications:rootapp.desktop"));
     model.setRootPath(QStringLiteral("Education/"));
     QCOMPARE(model.rowCount(), alone);
+}
+
+// A folder's .directory file name reaches its node: a rename writes a copy
+// of it (docs/menu-editing.md).
+void TestMenuTree::build_keeps_the_directory_files()
+{
+    RawFolder named = folder(QStringLiteral("Utilities/"), QStringLiteral("Utilities"));
+    named.directoryFile = QStringLiteral("kf6-utilities.directory");
+    const Node root = build({named, folder(QStringLiteral("Graphics/"), QStringLiteral("Graphics"))}, {});
+    QCOMPARE(findNode(root, QStringLiteral("Utilities/"))->directoryFile, QStringLiteral("kf6-utilities.directory"));
+    QVERIFY(findNode(root, QStringLiteral("Graphics/"))->directoryFile.isEmpty());
 }
 
 QTEST_MAIN(TestMenuTree)

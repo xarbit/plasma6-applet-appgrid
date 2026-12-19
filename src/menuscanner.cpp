@@ -11,6 +11,7 @@
 #include <KLocalizedString>
 #include <KServiceGroup>
 
+#include <QFileInfo>
 #include <QString>
 
 #include <functional>
@@ -106,6 +107,11 @@ RawScan scan()
                 folder.relPath = subGroup->relPath();
                 folder.name = caption;
                 folder.icon = IconName::safe(subGroup->icon());
+                // Absolute or relative to the apps resource: the name is the key.
+                // A group without one gets "<path>/.directory", a file that
+                // is no one's.
+                const QString directory = QFileInfo(subGroup->directoryEntryPath()).fileName();
+                folder.directoryFile = directory == QLatin1String(".directory") ? QString() : directory;
                 out.folders.append(folder);
 
                 walk(subGroup, subGroup->relPath());
