@@ -678,6 +678,34 @@ TestCase {
         configStub.showCategoryBar = false
     }
 
+    // Ctrl+Tab / Ctrl+PgDown and back page the tabs, as in Dolphin, Kate and
+    // Konsole - also with the search field focused, which takes Tab itself.
+    function test_ctrlTabPagesTheTabs() {
+        configStub.showCategoryBar = true
+        appsModelStub.categoryList = ["Games", "Office"]
+        const win = Qt.createQmlObject("import QtQuick; Window { width: 600; height: 800; visible: true }", testCase)
+        const p = make()
+        p.parent = win.contentItem
+        p.resetState()
+        waitForRendering(p)
+        win.requestActivate()
+        tryVerify(() => win.active)
+        const tabs = findChild(p, "categoryBar").orderedTabs
+        compare(tabOf(p), tabs[0])
+        keyClick(Qt.Key_Tab, Qt.ControlModifier)
+        compare(tabOf(p), tabs[1], "Ctrl+Tab")
+        keyClick(Qt.Key_PageDown, Qt.ControlModifier)
+        compare(tabOf(p), tabs[2], "Ctrl+PgDown")
+        keyClick(Qt.Key_Backtab, Qt.ControlModifier | Qt.ShiftModifier)
+        compare(tabOf(p), tabs[1], "Ctrl+Shift+Tab")
+        keyClick(Qt.Key_PageUp, Qt.ControlModifier)
+        compare(tabOf(p), tabs[0], "Ctrl+PgUp")
+        p.destroy()
+        win.destroy()
+        appsModelStub.categoryList = []
+        configStub.showCategoryBar = false
+    }
+
     // In the category folders the favourites and the categories are two
     // views: a swipe from one to the other brings the other in sliding.
     function test_aSwipeFromTheFavoritesSlidesTheFoldersIn() {

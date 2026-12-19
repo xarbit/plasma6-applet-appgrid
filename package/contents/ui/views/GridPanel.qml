@@ -675,6 +675,23 @@ Item {
             categoryBar.altHeld = false
     }
 
+    // Ctrl+Tab / Ctrl+PgDown and back: the next and previous tab, as Dolphin,
+    // Kate and Konsole take them - a second way beside Alt+Left/Right.
+    // Shortcuts, not key handling: the search field and the grids take Tab
+    // (completion, focus) before a key reaches the panel.
+    Shortcut {
+        objectName: "nextTabShortcut"
+        sequences: [StandardKey.NextChild, "Ctrl+PgDown"]
+        enabled: panel.visible && categoryBar.visible
+        onActivated: panel.navigateCategory(1)
+    }
+    Shortcut {
+        objectName: "previousTabShortcut"
+        sequences: [StandardKey.PreviousChild, "Ctrl+PgUp"]
+        enabled: panel.visible && categoryBar.visible
+        onActivated: panel.navigateCategory(-1)
+    }
+
     ColumnLayout {
         id: contentLayout
         anchors.fill: parent
