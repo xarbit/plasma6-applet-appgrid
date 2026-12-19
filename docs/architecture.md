@@ -1,0 +1,154 @@
+<!--
+SPDX-FileCopyrightText: 2026 AppGrid Contributors
+SPDX-License-Identifier: GPL-2.0-or-later
+-->
+
+# Architecture
+
+How AppGrid is put together: its processes, the C++ core they share, and
+the QML on top. Reflects the code in `src/appgridcore.cpp`,
+`src/appgridcontroller.cpp`, `src/appgridplugin.cpp`, `src/standalone/`,
+`src/plasmoidclient.cpp`, `src/standaloneclient.cpp`, `src/sharedsettings.cpp`,
+`cmake/AppGridTargets.cmake` and `package/`.
+
+## Three front ends, one launcher
+
+| Front end | Plugin id / binary | Where the launcher runs |
+|-----------|--------------------|-------------------------|
+| **Center widget** | `dev.xarbit.appgrid` | In the daemon. The widget is only the panel icon: activating it toggles the daemon's window over D-Bus, starting the daemon if needed. |
+| **Panel widget** | `dev.xarbit.appgrid.panel` | In plasmashell, as the widget's own popup, like Kickoff. |
+| **Daemon** | `appgrid` (`src/standalone/main.cpp`) | Its own process, a layer-shell window centred on a screen, like KRunner. Also opened by its global shortcut. |
+
+The daemon runs in its own process so KWin can animate its window with any
+open/close effect, as it does KRunner's. It is single-instance: a second `appgrid` forwards its request (Toggle,
+ToggleCompact, Configure) to the running one over D-Bus
+(`dev.xarbit.appgrid`, `/Standalone`, `AppGridStandalone`) and exits. Where
+the build installs the units (`appgrid.service.in`,
+`dev.xarbit.appgrid.service.in`), D-Bus activation starts it under systemd
+in the session's slice.
+
+Every front end shows the same QML, `GridPanel`, driven by an
+`AppGridController`; there is no per-variant copy of the launcher.
+
+## Build targets
+
+| Target | What |
+|--------|------|
+| `appgrid_core` (`libappgridcore.so`) | Every model, store and service - no Plasma applet dependency. Shared, so the two widgets in one plasmashell load it once. |
+| `dev.xarbit.appgrid`, `dev.xarbit.appgrid.panel` | The two Plasma applets: a thin `AppGridPlugin` over the core, with the QML compiled in as resources. |
+| `appgrid` | The daemon: `PlasmaWindow` + `SharedQmlEngine` hosting `GridPanel`, its settings window, the D-Bus surface. |
+
+## The core: shared per process, a controller per view
+
+```
+                 process (the daemon, or plasmashell)
+  ┌─────────────────────────────────────────────────────────────┐
+  │ AppGridCore  - once                                         │
+  │   AppModel (one menu scan)        LaunchStateStore          │
+  │   AppGridFavoritesModel           AppUsageProvider          │
+  │   ActivityScope  NewAppsTracker   DefaultAppsProvider       │
+  └──────────────┬───────────────────────────┬──────────────────┘
+                 │                           │
+       AppGridController             AppGridController
+   (the daemon's window)          (each Panel widget)
+     filter + search models,        ...
+     the open folder, a drag,
+     LaunchService, RunnerService,
+     PlasmoidClient, SystemActions
+                 │
+                 ▼  plasmoidBridge
+               GridPanel.qml
+```
+
+`AppGridCore` holds what a process knows once: the installed apps, the
+hidden apps and the favourites' arrangement, the favourites, the app usage,
+the activities. The favourites are an `AppGridFavoritesModel` over a
+`FavoritesStore` (KActivities links plus AppGrid's order and folders). Two
+Panel widgets in one plasmashell share the core.
+
+`AppGridController` is one view. It owns what a view has of its own - the
+search and category filter (`AppFilterModel`, `UnifiedSearchModel`), the
+open favourites folder and a drag, the category rows, the menu tree's open
+path - and the services a view calls: `LaunchService`, `RunnerService`
+(KRunner), `PlasmoidClient`, `SystemActions`. QML reaches it as
+`plasmoidBridge`. It has no Plasma applet dependency, so the applet and the
+daemon drive it alike.
+
+`AppGridPlugin` adds only what needs a live applet and corona: the
+activation inversion that suppresses the native popup for the center
+widget, the in-process Task Manager pin, the containment's screen, the
+panel button's appearance, and the one-shot migrations of old settings.
+
+## Between processes
+
+The daemon and plasmashell share no memory. What they share lives outside
+them, and each process's core follows it:
+
+| What | Where | How a change arrives |
+|------|-------|----------------------|
+| Settings | `appgridrc`, through the generated `AppGridConfig` (`package/contents/config/main.xml`) | The daemon's settings window writes; `SharedSettings` in plasmashell reloads on each save. |
+| Hidden apps, the favourites' order and folders | `appgridrc` (`LaunchStateStore`) | `KConfigWatcher` |
+| New-app baseline, learnt hints | `appgridstaterc` | `KConfigWatcher` |
+| Which apps are favourites | KActivities links, shared with Kickoff (`FavoritesStore`) | KActivities' own signals |
+| App usage | KActivities ([usage.md](usage.md)) | live queries; the scores on open |
+| A widget's panel button, its popup size | Plasma's `plasma-org.kde.plasma.desktop-appletsrc` | Plasma |
+
+Each edit is made on what is stored, not on a process's copy
+(`FavoritesStore::setFreshen`), so two launchers editing at once do not
+undo each other.
+
+Two D-Bus surfaces connect them directly:
+
+- `dev.xarbit.appgrid.Standalone` (`src/dbus/`, served by the daemon): a
+  widget toggles, opens or configures the daemon (`StandaloneClient`). A
+  daemon that is not the installed build - left running across an upgrade -
+  is asked to quit and replaced.
+- `dev.xarbit.appgrid.Plasmoid` (served by a widget, `PlasmoidService`):
+  the daemon asks a widget for what needs a corona - pin an app to the Task
+  Manager, which screen the panel icon is on, the panel button's
+  appearance (`PlasmoidClient`).
+
+Whether a peer is on the bus is known without blocking: `BusPresence` asks
+once, asynchronously, then follows a `QDBusServiceWatcher`.
+
+## KDE underneath
+
+| Need | KDE API |
+|------|---------|
+| Installed apps, the menu and its categories | `KService`, `KServiceGroup` (kmenuedit's layout), KSycoca |
+| Launching | `KIO::ApplicationLauncherJob`, `KIO::CommandLauncherJob`, `KTerminalLauncherJob` |
+| Favourites, app usage, activities | KActivities, KActivities Stats |
+| Search beyond apps | KRunner (`KRunner::ResultsModel`), in process |
+| Default apps | `KApplicationTrader`, `mimeapps.list` |
+| Files: favourites, the file browser prefix | KIO, `KFileItem`, `KDirNotify` |
+| "Manage in Discover" | AppStream |
+| Settings | KConfig, KConfigXT |
+| Window, theme | Plasma (`PlasmaWindow`, `SharedQmlEngine`), Kirigami, layer-shell-qt |
+
+Which freedesktop specs that follows is in [freedesktop.md](freedesktop.md).
+
+## The QML
+
+`package/contents/ui/`, shared by the three front ends; each has a small
+entry (`package/variants/center/main.qml`, `package/variants/panel/main.qml`,
+`package/standalone/main.qml`) that hosts `GridPanel`.
+
+| Directory | Holds |
+|-----------|-------|
+| `views/` | `GridPanel` and what it lays out: the grid, the category views, the menu folders, the search results |
+| `widgets/` | The pieces: tiles, header, category bar, dialogs, menus |
+| `controllers/` | Non-visual glue: config cache, launch routing, favourites, session actions |
+| `config/` | The settings pages |
+| `prefix/` | The prefix modes: command, file browser, help |
+| `js/` | Pure helpers, unit-tested in `tests/qml/` |
+
+Logic lives in C++ (models, stores, ranking); QML composes and binds. What
+the views need comes through `plasmoidBridge` (the controller) and the
+config.
+
+## Tests
+
+C++ tests are in `tests/`, one per unit, run offscreen and in the C locale;
+those that need kactivitymanagerd or KRunner run on a private bus with a
+throwaway home (`tests/run-with-activities.sh`). The QML suite is
+`tests/qml/`. How to run them is in [CONTRIBUTING.md](../CONTRIBUTING.md).
