@@ -49,11 +49,16 @@ public:
 
     [[nodiscard]] QDomElement root() const;
 
-    /** The <Menu> for @p path, found by its <Name>s from the root (the first
-     *  of a name, as KDE merges them); null when there is none. */
+    /** The first of menus(@p path); null when there is none. */
     [[nodiscard]] QDomElement menu(const QString &path) const;
 
-    /** As menu(), creating the missing <Menu><Name>…</Name></Menu> on the way.
+    /** Every <Menu> for @p path: a file may hold a menu more than once (KDE
+     *  merges them), and what it says about an app or a layout may be in
+     *  any of them. In the file's order. */
+    [[nodiscard]] QList<QDomElement> menus(const QString &path) const;
+
+    /** menu(), or made: the missing <Menu><Name>…</Name></Menu> added under
+     *  the first menu of each name on the way.
      *  A name holds no '/': a new group's is made so first (MenuEdits). */
     QDomElement ensureMenu(const QString &path);
 

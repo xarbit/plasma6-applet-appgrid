@@ -105,7 +105,7 @@ below, and writes the rest back as it found it - what kmenuedit wrote
 
 | Edit | In the menu file | Other files |
 |---|---|---|
-| Move app *a* from group *X* to *Y* | In *X*: `<Exclude><Filename>a</Filename></Exclude>`; in *Y*: `<Include><Filename>a</Filename></Include>`; each removes the opposite element for *a* in its menu, so a move back leaves no residue | - |
+| Move app *a* from group *X* to *Y* | In *X*: `<Exclude><Filename>a</Filename></Exclude>`; in *Y*: `<Include><Filename>a</Filename></Include>`; each removes the opposite element for *a* in its menu; moved back, *a* is `<Include>`d in *X* and `<Exclude>`d in *Y* - the file cannot tell what their own rules take, so both stay, true and harmless | - |
 | Copy app *a* into group *Y* (it stays where it is too) | In *Y*: `<Include><Filename>a</Filename></Include>`, any `<Exclude>` of *a* there removed, as kmenuedit's paste after *Copy* | - |
 | Remove app *a* from group *X* while it is in another group too | In *X*: `<Exclude><Filename>a</Filename></Exclude>`, any `<Include>` of *a* there removed. Offered only while *a* is in another group: removing an app from its last group is *Remove from the application menu* ([Later](#later)) | - |
 | Sort a group A–Z | That menu's `<Layout>` removed: KDE's default layout then applies (`<Merge type="menus"/>`, `<Merge type="files"/>`: groups, then apps, each by name), in the user's language, and apps installed later fall into place. kmenuedit's *Sort All by Name* instead writes a fixed order, groups and apps mixed, in the language it ran in | - |
@@ -154,7 +154,10 @@ below, and writes the rest back as it found it - what kmenuedit wrote
   menu undoes what the user's file says about it alone - kmenuedit can
   only restore everything. Apps moved out of it come back into it; where
   they went, they stay (that is the other group's own entry), so they are
-  then in both, and its context menu says so. Groups made inside it go
+  then in both, and its context menu says so. Apps moved into it (or
+  into a group made in it) go back where they came from: their
+  `<Exclude>`s elsewhere go too - an app also taken out of another group
+  on purpose comes back there as well. Groups made inside it go
   (their apps come back to it); `<Move>`s stay - a group moved into it
   or out of it stays where it was moved. The confirmation names what
   goes. A group made in AppGrid or the Menu Editor has no default: it
@@ -311,7 +314,9 @@ Pinned by `tests/test_menuspec.cpp`: a system menu shaped as
   for editing the menu; there is none to follow.
 
 Still open, for the hand test (step 5): kmenuedit opening a file AppGrid
-wrote and keeping AppGrid's elements when it saves; whether KRunner and
+wrote and keeping AppGrid's elements when it saves; a group kmenuedit
+moved and AppGrid then moves on (two `<Move>`s: kmenuedit's inside a
+menu, AppGrid's in the root); whether KRunner and
 AppGrid's search still find the apps of a deleted category.
 
 ## Tests
@@ -327,9 +332,10 @@ directory), never the owner's menu:
   its group; remove is offered only for an app in another group too;
   sorting removes only that menu's `<Layout>`; restoring one category
   leaves the others' entries and the `<Move>`s, and finds a moved group
-  at both paths; an edit to a moved group lands at its new path; an app or a group moved
-  and moved back leaves the file as before; a group moved twice has one
-  `<Move>`; a name taken in the target is made unique; no move into its
+  at both paths; an edit to a moved group lands at its new path; a group moved back
+  leaves no `<Move>`, an app moved back is where it started; a group
+  moved twice has one `<Move>`, what was written about it going along;
+  restoring sends the apps it took in back; a name taken in the target is made unique; no move into its
   own sub-groups; delete writes only `<Deleted/>`.
 - `MenuStore`: atomic write, a broken file is not overwritten; states
   saved when switched on, before edits (one a minute, 20 kept); restore

@@ -41,6 +41,7 @@ ecm_add_tests(
     test_hiddenapps.cpp
     test_launchstatestore.cpp
     test_menudocument.cpp
+    test_menuedits.cpp
     test_menutree.cpp
     test_menuscanner.cpp
     test_menuwalk.cpp

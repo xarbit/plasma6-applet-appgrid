@@ -109,6 +109,8 @@ set(APPGRID_COMMON_SOURCES
     src/favoritesgroupedmodel.cpp
     src/favoritesgroupedmodel.h
     src/menudocument.cpp
+    src/menuedits.cpp
+    src/menuedits.h
     src/menudocument.h
     src/menuscanner.cpp
     src/menuscanner.h

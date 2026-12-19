@@ -10,6 +10,7 @@
     writes that file and reads the menu back through MenuScanner::scan.
 */
 
+#include "menuedits.h"
 #include "menuscanner.h"
 
 #include <KSycoca>
@@ -292,6 +293,61 @@ private Q_SLOTS:
         QVERIFY(apps.value(QStringLiteral("Utilities/Games/")).contains(QStringLiteral("spec-chess.desktop")));
         QVERIFY(apps.value(QStringLiteral("Utilities/Games/")).contains(QStringLiteral("spec-paint.desktop")));
         QCOMPARE(captionOf(QStringLiteral("Utilities/Games/")), QStringLiteral("Spiele"));
+    }
+
+    // An edit to a moved group, written at its new path, applies to it:
+    // the spec merges the moved menu into the one there.
+    void anEditToAMovedGroupLandsAtItsNewPath()
+    {
+        writeUserMenu(
+            "<Move><Old>Games</Old><New>Utilities/Games</New></Move>"
+            "<Menu><Name>Utilities</Name><Menu><Name>Games</Name><NotDeleted/>"
+            "<Exclude><Filename>spec-chess.desktop</Filename></Exclude>"
+            "<Include><Filename>spec-calc.desktop</Filename></Include></Menu></Menu>");
+        const auto games = appsByFolder().value(QStringLiteral("Utilities/Games/"));
+        QVERIFY2(!games.contains(QStringLiteral("spec-chess.desktop")), qPrintable(games.join(u',')));
+        QVERIFY(games.contains(QStringLiteral("spec-calc.desktop")));
+    }
+
+    // MenuEdits' files as KDE reads them: a group moved, an app taken out
+    // of it, the group moved on and back, an app moved, deleted, restored.
+    void theEditsAsKdeReadsThem()
+    {
+        const auto show = [this](const MenuDocument &document) {
+            writeFile(m_userMenu, document.serialize());
+            QVERIFY(rebuild() > 0);
+        };
+        auto moved = MenuEdits::moveGroup(MenuDocument(), QStringLiteral("Games/"), QStringLiteral("Utilities/"), {});
+        QVERIFY(moved);
+        MenuDocument document = MenuEdits::removeApp(moved->document, QStringLiteral("spec-chess.desktop"), moved->path);
+        show(document);
+        QVERIFY(folderPaths().contains(QStringLiteral("Utilities/Games/Arcade/")));
+        QCOMPARE(placesOf(QStringLiteral("spec-chess.desktop")), QStringList());
+
+        auto onward = MenuEdits::moveGroup(document, moved->path, QStringLiteral("Graphics/"), {});
+        QVERIFY(onward);
+        show(onward->document);
+        QVERIFY2(folderPaths().contains(QStringLiteral("Graphics/Games/Arcade/")), qPrintable(folderPaths().join(u',')));
+        QVERIFY(!folderPaths().contains(QStringLiteral("Utilities/Games/")));
+        QCOMPARE(placesOf(QStringLiteral("spec-chess.desktop")), QStringList());
+
+        auto back = MenuEdits::moveGroup(onward->document, onward->path, QString(), {});
+        QVERIFY(back);
+        document = MenuEdits::moveApp(back->document, QStringLiteral("spec-tool.desktop"), QStringLiteral("Utilities/"), QStringLiteral("Games/"));
+        show(document);
+        QVERIFY(folderPaths().contains(QStringLiteral("Games/Arcade/")));
+        QVERIFY(!folderPaths().contains(QStringLiteral("Graphics/Games/")));
+        QCOMPARE(placesOf(QStringLiteral("spec-chess.desktop")), QStringList());
+        QCOMPARE(placesOf(QStringLiteral("spec-tool.desktop")), QStringList{QStringLiteral("Games/")});
+
+        show(MenuEdits::deleteGroup(document, QStringLiteral("Games/")));
+        QVERIFY(!folderPaths().contains(QStringLiteral("Games/")));
+
+        show(MenuEdits::restoreDefault(document, QStringLiteral("Games/")));
+        QVERIFY(folderPaths().contains(QStringLiteral("Games/Arcade/")));
+        QCOMPARE(placesOf(QStringLiteral("spec-chess.desktop")), QStringList{QStringLiteral("Games/")});
+        // The app moved into it is back where it came from.
+        QCOMPARE(placesOf(QStringLiteral("spec-tool.desktop")), QStringList{QStringLiteral("Utilities/")});
     }
 
     // No <Layout> of its own: groups first, then apps, each by name; a

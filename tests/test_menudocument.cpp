@@ -136,6 +136,35 @@ private Q_SLOTS:
         QVERIFY(assigned.menu(QStringLiteral("Office/")).isNull());
     }
 
+    // A menu named twice, at any level: all of them, in the file's order.
+    void everyMenuOfAPath()
+    {
+        const auto document = MenuDocument::parse(
+            "<Menu><Menu><Name>Games</Name><Menu><Name>Arcade</Name><Deleted/></Menu></Menu>"
+            "<Menu><Name>Office</Name></Menu>"
+            "<Menu><Name>Games</Name><Menu><Name>Arcade</Name><NotDeleted/></Menu><Menu><Name>Arcade</Name></Menu></Menu></Menu>");
+        QVERIFY(document);
+        QCOMPARE(document->menus(QStringLiteral("Games/")).size(), 2);
+        const auto arcade = document->menus(QStringLiteral("Games/Arcade/"));
+        QCOMPARE(arcade.size(), 3);
+        QVERIFY(!arcade.at(0).firstChildElement(QStringLiteral("Deleted")).isNull());
+        QVERIFY(!arcade.at(1).firstChildElement(QStringLiteral("NotDeleted")).isNull());
+        QCOMPARE(document->menus(QString()), QList<QDomElement>{document->root()});
+        QVERIFY(document->menus(QStringLiteral("Graphics/")).isEmpty());
+    }
+
+    // A menu under the second of two of a name is there: KDE merges them,
+    // so it is found, and not made a second time.
+    void aMenuUnderTheSecondOfTwo()
+    {
+        auto document = MenuDocument::parse("<Menu><Menu><Name>Games</Name></Menu><Menu><Name>Games</Name><Menu><Name>Arcade</Name></Menu></Menu></Menu>");
+        QVERIFY(document);
+        const QDomElement arcade = document->menu(QStringLiteral("Games/Arcade/"));
+        QVERIFY(!arcade.isNull());
+        QCOMPARE(document->ensureMenu(QStringLiteral("Games/Arcade/")), arcade);
+        QCOMPARE(document->menus(QStringLiteral("Games/Arcade/")).size(), 1);
+    }
+
     void theMovesAreRead()
     {
         const auto document = MenuDocument::parse(

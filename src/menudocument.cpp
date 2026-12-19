@@ -73,31 +73,44 @@ QDomElement MenuDocument::root() const
 
 QDomElement MenuDocument::menu(const QString &path) const
 {
-    QDomElement menu = root();
+    return menus(path).value(0);
+}
+
+QList<QDomElement> MenuDocument::menus(const QString &path) const
+{
+    QList<QDomElement> level{root()};
     for (const QString &name : segments(path)) {
-        menu = childMenu(menu, name);
-        if (menu.isNull()) {
-            return {};
+        QList<QDomElement> next;
+        for (const QDomElement &parent : std::as_const(level)) {
+            for (QDomElement candidate = parent.firstChildElement(kMenu); !candidate.isNull(); candidate = candidate.nextSiblingElement(kMenu)) {
+                if (childText(candidate, kName) == name) {
+                    next.append(candidate);
+                }
+            }
         }
+        level = next;
     }
-    return menu;
+    return level;
 }
 
 QDomElement MenuDocument::ensureMenu(const QString &path)
 {
-    QDomElement menu = root();
+    if (QDomElement found = menu(path); !found.isNull()) {
+        return found;
+    }
+    QDomElement parent = root();
     for (const QString &name : segments(path)) {
-        QDomElement child = childMenu(menu, name);
+        QDomElement child = childMenu(parent, name);
         if (child.isNull()) {
             child = m_document.createElement(kMenu);
             QDomElement nameElement = m_document.createElement(kName);
             nameElement.appendChild(m_document.createTextNode(name));
             child.appendChild(nameElement);
-            menu.appendChild(child);
+            parent.appendChild(child);
         }
-        menu = child;
+        parent = child;
     }
-    return menu;
+    return parent;
 }
 
 QList<MenuDocument::Move> MenuDocument::moves() const
