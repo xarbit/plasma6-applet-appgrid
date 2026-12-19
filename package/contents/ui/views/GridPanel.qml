@@ -678,16 +678,19 @@ Item {
     // Ctrl+Tab / Ctrl+PgDown and back: the next and previous tab, as Dolphin,
     // Kate and Konsole take them - a second way beside Alt+Left/Right.
     // Shortcuts, not key handling: the search field and the grids take Tab
-    // (completion, focus) before a key reaches the panel.
+    // (completion, focus) before a key reaches the panel. Spelled out, not
+    // StandardKey.NextChild: Plasma's platform theme maps that to Ctrl+PgDown
+    // and Ctrl+], no Ctrl+Tab, and the PgDown it adds twice made the key
+    // ambiguous - nothing fired (the owner's hand test).
     Shortcut {
         objectName: "nextTabShortcut"
-        sequences: [StandardKey.NextChild, "Ctrl+PgDown"]
+        sequences: ["Ctrl+Tab", "Ctrl+PgDown"]
         enabled: panel.visible && categoryBar.visible
         onActivated: panel.navigateCategory(1)
     }
     Shortcut {
         objectName: "previousTabShortcut"
-        sequences: [StandardKey.PreviousChild, "Ctrl+PgUp"]
+        sequences: ["Ctrl+Shift+Tab", "Ctrl+Shift+Backtab", "Ctrl+PgUp"]
         enabled: panel.visible && categoryBar.visible
         onActivated: panel.navigateCategory(-1)
     }
