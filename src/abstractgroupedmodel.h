@@ -35,7 +35,10 @@ class AbstractGroupedModel : public QAbstractListModel
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Owned by the launcher controller")
-    Q_PROPERTY(bool editable READ isEditable CONSTANT)
+    // Whether the UI may create / rename / reorder / move against this source:
+    // the favourites always; the menu tree while arranging the system
+    // categories is on (docs/menu-editing.md).
+    Q_PROPERTY(bool editable READ isEditable NOTIFY editableChanged)
 
 public:
     enum EntryType {
@@ -92,6 +95,9 @@ public:
     {
         return false;
     }
+
+Q_SIGNALS:
+    void editableChanged();
 
 protected:
     struct Row {

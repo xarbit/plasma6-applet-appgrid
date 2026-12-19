@@ -54,6 +54,7 @@ private Q_SLOTS:
     void build_nests_regardless_of_input_order();
     void build_keeps_orphans_and_unknown_apps();
     void build_keeps_the_directory_files();
+    void edits_move_an_app_in_the_tree();
     void previewMembers_gathers_subtree_capped();
     void model_lists_current_level();
     void model_navigates_in_and_out();
@@ -382,6 +383,23 @@ void TestMenuTree::build_keeps_the_directory_files()
     const Node root = build({named, folder(QStringLiteral("Graphics/"), QStringLiteral("Graphics"))}, {});
     QCOMPARE(findNode(root, QStringLiteral("Utilities/"))->directoryFile, QStringLiteral("kf6-utilities.directory"));
     QVERIFY(findNode(root, QStringLiteral("Graphics/"))->directoryFile.isEmpty());
+}
+
+// An edit shown at once: an app out of one folder and into another, once;
+// where an app is, in the tree's order.
+void TestMenuTree::edits_move_an_app_in_the_tree()
+{
+    Node root = sampleTree();
+    QCOMPARE(placesOf(root, QStringLiteral("edu.desktop")), QStringList{QStringLiteral("Education/")});
+    QVERIFY(removeApp(root, QStringLiteral("edu.desktop"), QStringLiteral("Education/")));
+    QVERIFY(!removeApp(root, QStringLiteral("edu.desktop"), QStringLiteral("Education/")));
+    QVERIFY(addApp(root, AppLeaf{QStringLiteral("edu.desktop"), QStringLiteral("Edu")}, QStringLiteral("Education/Science/")));
+    QVERIFY(addApp(root, AppLeaf{QStringLiteral("edu.desktop"), QStringLiteral("Edu")}, QStringLiteral("Education/Science/")));
+    QCOMPARE(findNode(root, QStringLiteral("Education/Science/"))->apps.size(), 3u);
+    QCOMPARE(findNode(root, QStringLiteral("Education/Science/"))->apps.back().name, QStringLiteral("Edu"));
+    QVERIFY(addApp(root, AppLeaf{QStringLiteral("edu.desktop"), QStringLiteral("Edu")}, QString()));
+    QCOMPARE(placesOf(root, QStringLiteral("edu.desktop")), (QStringList{QString(), QStringLiteral("Education/Science/")}));
+    QVERIFY(!addApp(root, AppLeaf{QStringLiteral("x.desktop"), QStringLiteral("X")}, QStringLiteral("Nowhere/")));
 }
 
 QTEST_MAIN(TestMenuTree)

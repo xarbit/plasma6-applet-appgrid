@@ -24,6 +24,7 @@ AppGridController::AppGridController(QObject *parent)
     , m_core(AppGridCore::shared())
     , m_favoritesGrouped(m_core->favoritesStore())
 {
+    m_menuTreeModel.setStore(&m_menuStore);
     m_filterModel.setSourceModel(m_core->appModel());
     // The runner first: both queue their work on an app-model change, and in
     // this order the runner's refilter (its de-duplication against the apps)

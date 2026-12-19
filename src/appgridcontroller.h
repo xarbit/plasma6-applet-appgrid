@@ -16,6 +16,7 @@
 #include "favoritesgroupedmodel.h"
 #include "launchservice.h"
 #include "launchstatestore.h"
+#include "menustore.h"
 #include "menutreemodel.h"
 #include "plasmoidclient.h"
 #include "runnerservice.h"
@@ -141,6 +142,9 @@ private:
     // A view of the core's FavoritesStore.
     FavoritesGroupedModel m_favoritesGrouped;
     CategoryRowsModel m_categoryRows;
+    // Writes the menu edits (docs/menu-editing.md); before the model that
+    // holds it.
+    MenuStore m_menuStore;
     MenuTreeModel m_menuTreeModel;
     RunnerService m_runner;
     UnifiedSearchModel m_searchModel;

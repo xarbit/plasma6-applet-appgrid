@@ -86,4 +86,20 @@ struct RawApp {
  *  Tolerates a missing trailing slash. */
 [[nodiscard]] QString parentPath(const QString &relPath);
 
+/** The node at exact @p relPath, to change; nullptr if absent. */
+[[nodiscard]] Node *findNode(Node &root, const QString &relPath);
+
+// An edit shown at once, before KSycoca has read it back (docs/menu-editing.md,
+// "Shown at once"): the same change on the tree the views are built from.
+
+/** Every folder @p storageId sits in, in the tree's order ("" for the root). */
+[[nodiscard]] QStringList placesOf(const Node &root, const QString &storageId);
+
+/** @p storageId out of the folder at @p from; false when it is not there. */
+bool removeApp(Node &root, const QString &storageId, const QString &from);
+
+/** @p app into the folder at @p to, last, unless it is there already; false
+ *  when there is no such folder. */
+bool addApp(Node &root, const AppLeaf &app, const QString &to);
+
 } // namespace MenuTree

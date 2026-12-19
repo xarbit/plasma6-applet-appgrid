@@ -903,6 +903,16 @@ Item {
                 })
             }
 
+            // Arranging the system categories (docs/menu-editing.md): the
+            // menu tree carries the edits in every arrangement, so the
+            // setting goes to it whether or not the folders show.
+            Binding {
+                target: panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
+                property: "allowEditing"
+                value: config.arrangeSystemCategories
+                when: !!panel.plasmoidBridge && !!panel.plasmoidBridge.menuTreeModel
+            }
+
             // -- Menu folder tree (Show apps: In Category Folders, #201) --
             MenuFolderView {
                 id: menuFolderView

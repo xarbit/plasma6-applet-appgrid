@@ -6,6 +6,8 @@
 #include "menutreemodel.h"
 
 #include "appurl.h"
+#include "menuedits.h"
+#include "menustore.h"
 
 #include <utility>
 
@@ -193,4 +195,138 @@ void MenuTreeModel::rebuildRows()
     }
 
     setRows(rows);
+}
+
+// --- Editing (docs/menu-editing.md) ---
+
+void MenuTreeModel::setStore(MenuStore *store)
+{
+    if (m_store == store) {
+        return;
+    }
+    m_store = store;
+    Q_EMIT editableChanged();
+}
+
+void MenuTreeModel::setAllowEditing(bool allow)
+{
+    if (m_allowEditing == allow) {
+        return;
+    }
+    m_allowEditing = allow;
+    Q_EMIT editableChanged();
+}
+
+bool MenuTreeModel::applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show)
+{
+    if (!isEditable()) {
+        return false;
+    }
+    if (!m_store->edit([&edit](MenuDocument document) {
+            return std::optional(edit(std::move(document)));
+        })) {
+        return false;
+    }
+    // Shown at once; KSycoca's rebuild replaces it moments later, and the
+    // same rows then change nothing (setRows).
+    show(m_root);
+    rebuildRows();
+    return true;
+}
+
+std::optional<MenuTree::AppLeaf> MenuTreeModel::leafIn(const QString &path, const QString &storageId) const
+{
+    if (const MenuTree::Node *node = MenuTree::findNode(m_root, path)) {
+        for (const MenuTree::AppLeaf &leaf : node->apps) {
+            if (leaf.storageId == storageId) {
+                return leaf;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+bool MenuTreeModel::moveApps(const QStringList &storageIds, const QString &from, const QString &to)
+{
+    const QString source = MenuDocument::normalizedPath(from);
+    const QString target = MenuDocument::normalizedPath(to);
+    if (storageIds.isEmpty() || source == target || !MenuTree::findNode(m_root, target)) {
+        return false;
+    }
+    // Each from where it is: a wrong folder would write an <Exclude> for
+    // nothing, and the app would show by its file name until KSycoca reads.
+    for (const QString &id : storageIds) {
+        if (!leafIn(source, id)) {
+            return false;
+        }
+    }
+    return applyEdit(
+        [&](MenuDocument document) {
+            for (const QString &id : storageIds) {
+                document = MenuEdits::moveApp(std::move(document), id, source, target);
+            }
+            return document;
+        },
+        [&](MenuTree::Node &root) {
+            for (const QString &id : storageIds) {
+                const auto leaf = leafIn(source, id);
+                MenuTree::removeApp(root, id, source);
+                MenuTree::addApp(root, leaf.value_or(MenuTree::AppLeaf{id, id}), target);
+            }
+        });
+}
+
+bool MenuTreeModel::copyApps(const QStringList &storageIds, const QString &to)
+{
+    const QString target = MenuDocument::normalizedPath(to);
+    if (storageIds.isEmpty() || !MenuTree::findNode(m_root, target)) {
+        return false;
+    }
+    return applyEdit(
+        [&](MenuDocument document) {
+            for (const QString &id : storageIds) {
+                document = MenuEdits::copyApp(std::move(document), id, target);
+            }
+            return document;
+        },
+        [&](MenuTree::Node &root) {
+            for (const QString &id : storageIds) {
+                const QStringList places = MenuTree::placesOf(root, id);
+                const auto leaf = places.isEmpty() ? std::nullopt : leafIn(places.constFirst(), id);
+                MenuTree::addApp(root, leaf.value_or(MenuTree::AppLeaf{id, id}), target);
+            }
+        });
+}
+
+bool MenuTreeModel::removeApps(const QStringList &storageIds, const QString &from)
+{
+    const QString source = MenuDocument::normalizedPath(from);
+    // Only an app that stays in another folder.
+    QStringList elsewhere;
+    for (const QString &id : storageIds) {
+        const QStringList places = MenuTree::placesOf(m_root, id);
+        if (places.contains(source) && places.size() > 1) {
+            elsewhere << id;
+        }
+    }
+    if (elsewhere.isEmpty()) {
+        return false;
+    }
+    return applyEdit(
+        [&](MenuDocument document) {
+            for (const QString &id : std::as_const(elsewhere)) {
+                document = MenuEdits::removeApp(std::move(document), id, source);
+            }
+            return document;
+        },
+        [&](MenuTree::Node &root) {
+            for (const QString &id : std::as_const(elsewhere)) {
+                MenuTree::removeApp(root, id, source);
+            }
+        });
+}
+
+QStringList MenuTreeModel::placesOf(const QString &storageId) const
+{
+    return MenuTree::placesOf(m_root, storageId);
 }

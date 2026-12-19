@@ -6,13 +6,20 @@
 #pragma once
 
 #include "abstractgroupedmodel.h"
+#include "menudocument.h"
 #include "menutree.h"
 
+#include <QPointer>
 #include <QSet>
 #include <QString>
 
+#include <functional>
+#include <optional>
+
+class MenuStore;
+
 /**
- * @brief Read-only, multi-level category folders over the app-menu tree (#201).
+ * @brief Multi-level category folders over the app-menu tree (#201).
  *
  * A navigable cursor onto a MenuTree::Node tree. AbstractGroupedModel only
  * speaks one level (App leaves + Folder groups with flat members), so instead of
@@ -21,8 +28,11 @@
  * rather than opening another model. That keeps the existing folder UI and its
  * row contract unchanged while supporting arbitrary menu depth.
  *
- * Authoring lives in kmenuedit, so the model is never editable — create / rename
- * / reorder / add-to-folder stay off. The tree is handed in whole (the
+ * Editable while arranging the system categories is on (allowEditing, the
+ * setting; docs/menu-editing.md): its edits go to the user's menu file
+ * through MenuStore and show at once on the tree (MenuTree's edits), which
+ * KSycoca's rebuild then replaces. Off, authoring is kmenuedit's. The tree is
+ * handed in whole (the
  * production KServiceGroup walk builds it and refeeds it on KSycoca changes);
  * this class owns only navigation, so it has no KSycoca dependency and is
  * unit-tested against a synthetic tree.
@@ -36,6 +46,9 @@ class MenuTreeModel : public AbstractGroupedModel
     // When true, folders with no app anywhere in their subtree are dropped from
     // the listing ("hide empty categories"). Live: toggling rebuilds the rows.
     Q_PROPERTY(bool hideEmpty READ hideEmpty WRITE setHideEmpty NOTIFY hideEmptyChanged)
+    // The setting "Arrange system categories with AppGrid": with a store,
+    // the model is editable.
+    Q_PROPERTY(bool allowEditing READ allowEditing WRITE setAllowEditing NOTIFY editableChanged)
 
 public:
     explicit MenuTreeModel(QObject *parent = nullptr);
@@ -45,8 +58,33 @@ public:
      *  an install, a menu edit). */
     void setTree(MenuTree::Node root);
 
-    // isEditable() is left at the base default (false): authoring lives in
-    // kmenuedit, so the UI's create / rename / reorder / add-to-folder stay off.
+    /** Where the edits are written; none, the model is not editable. */
+    void setStore(MenuStore *store);
+    [[nodiscard]] bool allowEditing() const
+    {
+        return m_allowEditing;
+    }
+    void setAllowEditing(bool allow);
+    [[nodiscard]] bool isEditable() const override
+    {
+        return m_allowEditing && m_store;
+    }
+
+    // The edits of an app (docs/menu-editing.md, "The schema"). Each is one
+    // edit of the menu file, shown at once; false, and nothing changed, when
+    // the model is not editable, the store could not write, or there is
+    // nothing to do. Paths are menu paths ("Games/", the root "").
+
+    /** @p storageIds out of the folder at @p from and into the one at @p to;
+     *  nothing when one of them is not in @p from. */
+    Q_INVOKABLE bool moveApps(const QStringList &storageIds, const QString &from, const QString &to);
+    /** @p storageIds into the folder at @p to as well. */
+    Q_INVOKABLE bool copyApps(const QStringList &storageIds, const QString &to);
+    /** @p storageIds out of the folder at @p from - only those in another
+     *  folder too: out of its last one an app would leave the menu. */
+    Q_INVOKABLE bool removeApps(const QStringList &storageIds, const QString &from);
+    /** Every folder @p storageId is in ("Also in"), the root as "". */
+    [[nodiscard]] Q_INVOKABLE QStringList placesOf(const QString &storageId) const;
 
     [[nodiscard]] bool hideEmpty() const
     {
@@ -102,6 +140,13 @@ private:
     // Folder rows (with a gathered 2x2 preview), direct apps become App rows.
     void rebuildRows();
 
+    // One edit through the store, then @p show on the tree and the rows.
+    bool applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show);
+    // The leaf of @p storageId in the folder at @p path, for a copy elsewhere.
+    [[nodiscard]] std::optional<MenuTree::AppLeaf> leafIn(const QString &path, const QString &storageId) const;
+
+    QPointer<MenuStore> m_store;
+    bool m_allowEditing = false;
     MenuTree::Node m_root;
     QString m_path; // current node relPath; empty = root
     QString m_rootPath; // navigation floor; Back never climbs above it
