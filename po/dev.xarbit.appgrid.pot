@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-19 14:31+0100\n"
+"POT-Creation-Date: 2026-12-19 15:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -366,36 +366,36 @@ msgid ""
 "buttons when a new version is available; no automatic install."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:81
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:60
 msgid ""
 "Bar actions appear directly in the launcher header; Menu actions go behind a "
 "single ⋮ button (hidden when empty); Off hides the action."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:88
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:67
 msgid "Custom actions"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:97
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:76
 msgid ""
 "Run your own command from the header — for example to restart the shell. "
 "Enable \"In terminal\" for commands that need a terminal window; it uses the "
 "launcher's configured shell."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:109
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:88
 msgid "Show labels on header buttons"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:117
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:96
 msgid "Hide label on the menu button"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:129
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:108
 msgid "Menu button icon:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:141
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:120
 msgid "Reset to default"
 msgstr ""
 
@@ -1170,16 +1170,16 @@ msgstr ""
 msgid "Update available"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:201
+#: package/contents/ui/widgets/HeaderActionStrip.qml:191
 msgid "AppGrid %1 is available — click to view release notes"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:248
+#: package/contents/ui/widgets/HeaderActionStrip.qml:238
 msgid "More"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:253
-#: package/contents/ui/widgets/HeaderActionStrip.qml:256
+#: package/contents/ui/widgets/HeaderActionStrip.qml:243
+#: package/contents/ui/widgets/HeaderActionStrip.qml:246
 msgid "More actions"
 msgstr ""
 
@@ -1264,12 +1264,12 @@ msgstr ""
 
 #: package/standalone/ConfigWindow.qml:70
 msgctxt "@title:window %1 is the widget's id"
-msgid "AppGrid Settings — Panel widget %1"
+msgid "AppGrid Settings — Popup widget %1"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:71
 msgctxt "@title:window %1 is the widget's id"
-msgid "AppGrid Settings — Center widget %1"
+msgid "AppGrid Settings — Launcher widget %1"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:259

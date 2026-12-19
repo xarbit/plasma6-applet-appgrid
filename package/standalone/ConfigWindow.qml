@@ -67,8 +67,8 @@ Kirigami.ApplicationWindow {
         if (!client.targetWidgetId)
             return i18nd("dev.xarbit.appgrid", "AppGrid Settings")
         return client.targetWidgetIsPanel
-            ? i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Panel widget %1", client.targetWidgetId)
-            : i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Center widget %1", client.targetWidgetId)
+            ? i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Popup widget %1", client.targetWidgetId)
+            : i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Launcher widget %1", client.targetWidgetId)
     }
     width: Kirigami.Units.gridUnit * 44
     height: Kirigami.Units.gridUnit * 34

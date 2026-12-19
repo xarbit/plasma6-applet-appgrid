@@ -39,8 +39,8 @@ With the flake declared in your inputs:
 inputs.appgrid.url = "github:xarbit/plasma6-applet-appgrid";
 ```
 
-After rebuild + logout/login, add **AppGrid Launcher Center** (or
-**AppGrid Launcher Panel**) via Plasma's *Add Widgets* dialog.
+After rebuild + logout/login, add **AppGrid Launcher** (or
+**AppGrid Launcher Popup**) via Plasma's *Add Widgets* dialog.
 
 ## Home Manager
 

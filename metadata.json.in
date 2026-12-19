@@ -9,11 +9,11 @@
     ],
     "Category": "Application Launchers",
     "Copyright": "2026 Jason Scurtu",
-    "Description": "A modern style application launcher",
+    "Description": "A standalone app grid in the middle of the screen",
     "FormFactors": ["desktop"],
     "Icon": "dev.xarbit.appgrid.applet",
     "License": "GPL-2.0-or-later",
-    "Name": "AppGrid Launcher Center",
+    "Name": "AppGrid Launcher",
     "Version": "@APPGRID_VERSION_STRING@",
     "Website": "https://appgrid.xarbit.dev",
     "BugReportUrl": "https://github.com/xarbit/plasma6-applet-appgrid/issues"
