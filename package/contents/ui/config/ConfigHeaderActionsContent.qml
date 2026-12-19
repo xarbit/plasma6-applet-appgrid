@@ -43,8 +43,9 @@ Item {
         spacing: Kirigami.Units.largeSpacing
 
         Kirigami.Heading {
-            Layout.fillWidth: true
-            level: 4
+            Layout.alignment: Qt.AlignHCenter
+            level: 3
+            type: Kirigami.Heading.Type.Primary
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Buttons")
         }
         QQC2.CheckBox {
@@ -95,22 +96,13 @@ Item {
             Item { Layout.fillWidth: true }
         }
 
-        Kirigami.Separator { Layout.fillWidth: true }
-
         Kirigami.Heading {
-            Layout.fillWidth: true
-            level: 4
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Kirigami.Units.largeSpacing * 2
+            level: 3
+            type: Kirigami.Heading.Type.Primary
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Built-in Actions")
         }
-        HeaderActionsConfig {
-            Layout.fillWidth: true
-            Layout.minimumWidth: Kirigami.Units.gridUnit * 22
-            actions: { void root.revision; return root.configuration.headerActions }
-            universalBuild: root.isUniversalBuild
-            availability: session.availability
-            onEdited: newList => root.configuration.headerActions = newList
-        }
-
         QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
@@ -120,11 +112,21 @@ Item {
                 "Bar actions appear directly in the launcher header; Menu actions go behind a single ⋮ button (hidden when empty); Off hides the action.")
         }
 
-        Kirigami.Separator { Layout.fillWidth: true }
+        HeaderActionsConfig {
+            Layout.fillWidth: true
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 22
+            actions: { void root.revision; return root.configuration.headerActions }
+            universalBuild: root.isUniversalBuild
+            availability: session.availability
+            onEdited: newList => root.configuration.headerActions = newList
+        }
+
 
         Kirigami.Heading {
-            Layout.fillWidth: true
-            level: 4
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Kirigami.Units.largeSpacing * 2
+            level: 3
+            type: Kirigami.Heading.Type.Primary
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Custom Actions")
         }
         QQC2.Label {

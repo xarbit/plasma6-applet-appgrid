@@ -115,8 +115,8 @@ Kirigami.FormLayout {
         objectName: "recentsUnavailable"
         visible: !showRecentApps.enabled
         text: root.configuration.categoryView === Const.CategoryView.Folders
-            ? i18nd("dev.xarbit.appgrid", "Not with a folder per category: change Show as under Layout → Categories. Or open the launcher on the Favorites tab (General → Opening), where the row shows.")
-            : i18nd("dev.xarbit.appgrid", "Not with Most Used in one grid, which has the apps you use most at its top already: change Sort order under Layout → Categories. Or open the launcher on the Favorites tab (General → Opening), where the row shows.")
+            ? i18nd("dev.xarbit.appgrid", "Not with a folder per category. Change Show as under Layout, or open on the Favorites tab under General.")
+            : i18nd("dev.xarbit.appgrid", "Not with Most Used in one grid. Change the sort under Layout, or open on the Favorites tab under General.")
     }
     // 0 = as many as fit the row; more than fit and the row scrolls (#216).
     QQC2.SpinBox {

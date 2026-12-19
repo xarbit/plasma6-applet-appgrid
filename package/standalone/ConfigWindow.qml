@@ -61,9 +61,8 @@ Kirigami.ApplicationWindow {
     required property var aboutData
     //   editableKeys        — the settings buffered for Apply/Cancel (below)
 
-    // Plain: the widget's id meant nothing to anyone, and the General page's
-    // Panel Button section shows when a widget opened the settings.
-    title: i18nd("dev.xarbit.appgrid", "AppGrid Settings")
+    // KWin adds the app's name: "Settings — AppGrid", as KDE apps' are.
+    title: i18ndc("dev.xarbit.appgrid", "@title:window", "Settings")
     width: Kirigami.Units.gridUnit * 44
     height: Kirigami.Units.gridUnit * 34
     minimumWidth: Kirigami.Units.gridUnit * 36
@@ -312,14 +311,14 @@ Kirigami.ApplicationWindow {
                     // the translation template (review 2026-12-13, D4-DS).
                     model: [
                         // One style of icon: the monochrome action icons.
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "General"), iconName: "configure" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "General"), iconName: "preferences-system-symbolic" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Layout"), iconName: "view-grid" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Appearance"), iconName: "draw-brush" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites & Recent"), iconName: "bookmarks" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Search"), iconName: "system-search" },
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Header Actions"), iconName: "configure-toolbars" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Header Actions"), iconName: "view-list-details" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Hidden Apps"), iconName: "view-hidden" },
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "About"), iconName: "help-about" }
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "About"), iconName: "help-about-symbolic" }
                     ]
                     // Mirrors Plasma's plasmoid-config sidebar (ConfigCategoryDelegate):
                     // a medium icon over a centered, wrapping label, the style's own

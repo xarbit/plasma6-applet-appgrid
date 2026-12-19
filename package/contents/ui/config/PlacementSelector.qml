@@ -38,9 +38,12 @@ RowLayout {
         model: root._order
         delegate: QQC2.Button {
             required property string modelData
+            id: placementButton
             text: root._label[modelData]
-            flat: root.current !== modelData
-            highlighted: root.current === modelData
+            // Each a button, the chosen one checked: flat ones read as plain
+            // text, not as choices.
+            checkable: true
+            checked: root.current === modelData
             // One of three, shown only by look: say so to assistive tech.
             Accessible.role: Accessible.RadioButton
             Accessible.name: root.subject.length > 0
@@ -48,7 +51,11 @@ RowLayout {
                 : text
             Accessible.checkable: true
             Accessible.checked: root.current === modelData
-            onClicked: root.placementChosen(modelData)
+            onClicked: {
+                root.placementChosen(modelData)
+                // A click toggles `checked` itself and ends its binding.
+                placementButton.checked = Qt.binding(() => root.current === placementButton.modelData)
+            }
         }
     }
 }

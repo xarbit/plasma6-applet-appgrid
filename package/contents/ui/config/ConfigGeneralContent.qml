@@ -141,19 +141,24 @@ Kirigami.FormLayout {
             value: { void root.revision; return root.configuration.verticalOffset }
             onMoved: root.configuration.verticalOffset = value
         }
-        RowLayout {
+        // Anchored, not laid out in a row: with ends of different widths a
+        // row put "Center" off the middle.
+        Item {
             Layout.fillWidth: true
+            implicitHeight: centerLabel.implicitHeight
             QQC2.Label {
+                anchors.left: parent.left
                 text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Top")
                 font: Kirigami.Theme.smallFont
             }
-            Item { Layout.fillWidth: true }
             QQC2.Label {
+                id: centerLabel
+                anchors.horizontalCenter: parent.horizontalCenter
                 text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Center")
                 font: Kirigami.Theme.smallFont
             }
-            Item { Layout.fillWidth: true }
             QQC2.Label {
+                anchors.right: parent.right
                 text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Bottom")
                 font: Kirigami.Theme.smallFont
             }
@@ -240,15 +245,9 @@ Kirigami.FormLayout {
         text: i18nd("dev.xarbit.appgrid", "Hide app grid until I start typing")
         checked: { void root.revision; return root.configuration.hideGridWhenEmpty }
         onToggled: root.configuration.hideGridWhenEmpty = checked
-    }
-    QQC2.Label {
-        visible: hideGridWhenEmpty.visible
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-        text: i18nd("dev.xarbit.appgrid", "Tip: press the Down arrow key to reveal the grid without typing.")
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
-        wrapMode: Text.WordWrap
+        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Press the Down arrow key to show the grid without typing.")
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
 
     // -- Updates --

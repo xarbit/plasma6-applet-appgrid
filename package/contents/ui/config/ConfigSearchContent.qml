@@ -33,7 +33,7 @@ Kirigami.FormLayout {
     }
     QQC2.CheckBox {
         id: searchAll
-        text: i18nd("dev.xarbit.appgrid", "Search all apps regardless of active tab")
+        text: i18nd("dev.xarbit.appgrid", "Search all apps, not only the open tab")
         checked: { void root.revision; return root.configuration.searchAll }
         onToggled: root.configuration.searchAll = checked
     }
