@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-19 16:13+0100\n"
+"POT-Creation-Date: 2026-12-19 16:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1406,9 +1406,9 @@ msgstr ""
 msgid "A modern centered application grid launcher for KDE Plasma"
 msgstr ""
 
-#: src/standalone/main.cpp:94 src/standalone/main.cpp:99
+#: src/standalone/main.cpp:94
 msgctxt "@info:credit"
-msgid "Code"
+msgid "Code, testing"
 msgstr ""
 
 #: src/standalone/main.cpp:95
@@ -1423,7 +1423,7 @@ msgstr ""
 
 #: src/standalone/main.cpp:97
 msgctxt "@info:credit"
-msgid "German translation"
+msgid "German translation, testing"
 msgstr ""
 
 #: src/standalone/main.cpp:98
@@ -1431,9 +1431,14 @@ msgctxt "@info:credit"
 msgid "Packaging"
 msgstr ""
 
+#: src/standalone/main.cpp:99
+msgctxt "@info:credit"
+msgid "Code"
+msgstr ""
+
 #: src/standalone/main.cpp:100
 msgctxt "@info:credit"
-msgid "Documentation"
+msgid "Documentation, testing"
 msgstr ""
 
 #: src/standalone/main.cpp:101

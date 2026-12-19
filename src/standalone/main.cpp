@@ -91,13 +91,13 @@ int main(int argc, char *argv[])
     const auto credit = [&about](const QString &name, const QString &task, const QString &github) {
         about.addCredit(name, task, QString(), QStringLiteral("https://github.com/") + github);
     };
-    credit(QStringLiteral("Frédéric Rousseau"), i18nc("@info:credit", "Code"), QStringLiteral("Caelestis94"));
+    credit(QStringLiteral("Frédéric Rousseau"), i18nc("@info:credit", "Code, testing"), QStringLiteral("Caelestis94"));
     credit(QStringLiteral("coteyka1209"), i18nc("@info:credit", "Russian translation"), QStringLiteral("coteyka1209"));
     credit(QStringLiteral("dcog989"), i18nc("@info:credit", "Code, documentation"), QStringLiteral("dcog989"));
-    credit(QStringLiteral("DeN-AlB"), i18nc("@info:credit", "German translation"), QStringLiteral("DeN-AlB"));
+    credit(QStringLiteral("DeN-AlB"), i18nc("@info:credit", "German translation, testing"), QStringLiteral("DeN-AlB"));
     credit(QStringLiteral("HurricanePootis"), i18nc("@info:credit", "Packaging"), QStringLiteral("HurricanePootis"));
     credit(QStringLiteral("Kayra5138"), i18nc("@info:credit", "Code"), QStringLiteral("Kayra5138"));
-    credit(QStringLiteral("Kingproone"), i18nc("@info:credit", "Documentation"), QStringLiteral("Kingproone"));
+    credit(QStringLiteral("Kingproone"), i18nc("@info:credit", "Documentation, testing"), QStringLiteral("Kingproone"));
     credit(QStringLiteral("orange-seele"), i18nc("@info:credit", "Traditional Chinese translation"), QStringLiteral("orange-seele"));
     about.setHomepage(QStringLiteral("https://appgrid.xarbit.dev"));
     about.setBugAddress(QByteArrayLiteral("https://github.com/xarbit/plasma6-applet-appgrid/issues"));
