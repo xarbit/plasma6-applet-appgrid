@@ -8,8 +8,10 @@ SPDX-License-Identifier: GPL-2.0-or-later
 > **Applies to AppGrid 2.0 and later** (Plasma 6.8+). A design, not yet
 > built: it says what will be, and is updated as it is built.
 
-With **Arrange system categories with AppGrid** on, the category groups
-are edited in AppGrid as the favourites groups are: apps moved between
+With **Arrange system categories with AppGrid** on, the categories are
+edited in AppGrid, in whichever way the apps are arranged - each
+arrangement offers what it shows ([the table](#what-each-arrangement-offers)),
+*Groups by category* all of it, as the favourites groups are: apps moved between
 groups and reordered, groups created, renamed, given an icon and deleted,
 groups moved into other groups, the category tabs renamed, given an icon
 and reordered. The edits go into the KDE
@@ -30,9 +32,8 @@ Settings → Layout → Categories, under *Arrange apps*:
 
 - **Arrange system categories with AppGrid** (`arrangeSystemCategories`,
   Bool, default off).
-- Only with *Groups by category*; with the other arrangements it is
-  disabled, with the hint "Only with groups by category. Change Arrange
-  apps above." (`DisabledHint`, as the other settings).
+- With every arrangement: each offers the edits it can show (the next
+  section).
 - Under it, always shown: "Changes your KDE application menu: Kickoff,
   Kicker and the Menu Editor show the same categories."
 - **Restore an earlier menu…**: a list of the saved states, by date
@@ -40,6 +41,36 @@ Settings → Layout → Categories, under *Arrange apps*:
 
 The setting is per launcher (it allows editing from that launcher); what
 is edited is shared by all.
+
+## What each arrangement offers
+
+The same edits, the same menus and dialogs, wherever the arrangement
+shows the thing they change. The category bar is the same in all three.
+
+| | All apps in one grid | Sections by category | Groups by category |
+|---|---|---|---|
+| **Category tabs**: rename, icon, reorder (drag, *Move Left* / *Move Right*), *New Category*, delete, *Restore Default* | ✓ | ✓ | ✓ |
+| **An app**: *Move to ▸* / *Copy to ▸* a category or group, *Remove from This Group*, *Also in* | ✓ (from the category tab it is shown under) | ✓ (from its section or sub-section) | ✓ |
+| Dropping an app on a tab: move there (Ctrl: copy) | ✓ | ✓ | ✓ |
+| **Order of the apps** in a category or group, *Sort A–Z* | - (the flat grid has its own sort, A–Z or Most Used) | ✓ by the menus at first (*Move Earlier* / *Move Later*), dragging later | ✓ dragging, as the favourites |
+| **Sub-groups**: create, rename, icon, delete, move into another group | Through *Move to ▸* only (the grid does not show them) | ✓ on the section and sub-section headers' context menu | ✓ on the group tiles, dragging |
+| Creating a group by dropping an app on an app | - | - | ✓ as the favourites |
+
+- In the flat grid, an app's group is the one it sits in under the
+  selected tab - the category itself or one of its sub-groups, which the
+  flat grid does not show (its menu path says which). Under *All apps*
+  it may be in several, so *Move to ▸* asks from which (*Also in* lists
+  them).
+- Deleting the category whose tab is selected selects the first tab, as
+  when a category disappears today.
+- The sections view has no dragging inside the grid today (only dragging
+  out, to the desktop or a panel); reordering there comes by the menus
+  first, dragging in a later step. It shows a category's first-level
+  sub-groups as sub-sections and folds deeper ones into them: those are
+  reached through *Move to ▸* only.
+- The tabs take no drops today. A tab that takes one must not open on
+  hover meanwhile (open-on-hover, `CategoryHoverSelect`, #176): during a
+  drag the tab highlights as a target instead.
 
 ## One source of truth
 
@@ -167,24 +198,31 @@ pure, the store writes):
   `KBuildSycocaProgressDialog` is a widgets dialog, not for a QML
   launcher). The saved states and restoring them.
   The only class that touches the files.
-- **`MenuTreeModel`** gets the same edit calls `FavoritesGroupedModel`
-  offers QML (move into a group, out of it, reorder, create, rename, icon,
+- **One edit API for all three arrangements**: the calls go to
+  `MenuStore` by menu path and app id, so the flat grid, the sections
+  (`CategoryRowsModel`) and the groups call the same ones; each view only
+  decides what it offers. `MenuTreeModel` gets the same edit calls
+  `FavoritesGroupedModel` offers QML (move into a group, out of it, reorder, create, rename, icon,
   delete), `editable` bound to the setting. The grid, its gestures and the
   group dialogs are the favourites' - no second drag-and-drop.
 - **Shown at once, KDE's word last.** KSycoca rebuilds in the background
   (a second or so), and today a rebuild resets the app model
-  (`AppModel::reload`) and with it the menu tree. So an edit is applied
-  to the shown tree right away (the pure `MenuTree` functions), the
-  rebuilt KSycoca replaces it when it comes, and the rebuild keeps the
-  open group, the scroll position and the keyboard selection. Where the
-  two differ, KSycoca's is shown.
+  (`AppModel::reload`), and with it everything the three arrangements
+  are built from: the flat list, the sections (`CategoryRowsModel`), the
+  menu tree. So an edit is applied right away to what they are all built
+  from - the scan (`MenuScanner::RawScan`: folders and app placements),
+  by pure functions - the rebuilt KSycoca replaces it when it comes, and
+  the rebuild keeps the selected tab, the open group, the scroll position
+  and the keyboard selection. Where the two differ, KSycoca's is shown.
 - **Every edit without dragging** (KDE's HIG, the keyboard): an app's
   context menu has *Move to ▸* (the groups of its level, *New Group*), a
   group's *Move to ▸* (the groups it may go into), a tab's *Move Left* /
   *Move Right*, as the favourites' menus do.
 - **The category bar's tabs** get *Rename…* and *Change Icon…* in their
   context menu (and long press), through the same `MenuStore` calls. With
-  the bar hidden, the same edits are on the categories' group tiles.
+  the bar hidden, the same edits are on the categories' section headers
+  (sections) and group tiles (groups); the flat grid without the bar has
+  no category to edit, and offers *Move to ▸* / *Copy to ▸* only.
 
 ## Writing safely
 
@@ -272,7 +310,7 @@ Pinned by `tests/test_menuspec.cpp`: a system menu shaped as
 - **Kiosk:** neither kmenuedit nor Kickoff / Kicker checks a restriction
   for editing the menu; there is none to follow.
 
-Still open, for the hand test (step 4): kmenuedit opening a file AppGrid
+Still open, for the hand test (step 5): kmenuedit opening a file AppGrid
 wrote and keeping AppGrid's elements when it saves; whether KRunner and
 AppGrid's search still find the apps of a deleted category.
 
@@ -306,18 +344,23 @@ directory), never the owner's menu:
   and the selection; a rebuild that disagrees wins.
 - QML: the gestures and the *Move to* / *Copy to* menus call the store
   only with the setting on; Ctrl copies; a selection moves as one edit;
-  *Also in* names the other groups; the setting is disabled outside *Groups by category*.
+  *Also in* names the other groups; each arrangement offers what the
+  table above says, and no more.
 
 ## Steps
 
 1. `MenuDocument`, `MenuEdits`, `MenuStore` with their tests.
-2. `MenuTreeModel` edits, the setting, the gestures in the category groups
-   (moving groups into groups included).
-3. Tab rename, icon and order (dragging the tabs) in the category bar;
-   *New Group*; copy, *Also in*, several at once, sort A–Z; saved states
-   and restore, *Restore Default* for one category.
-4. Hand test against kmenuedit and Kickoff.
-5. Sorting out *Other* (below).
+2. The edit API on the models, the setting; in *Groups by category* the
+   gestures in the groups (moving groups into groups included).
+3. The category bar in all three arrangements: tab rename, icon, order
+   (dragging), *New Category*, delete, *Restore Default*, dropping apps
+   on tabs. The apps' *Move to ▸* / *Copy to ▸* / *Remove from This
+   Group* / *Also in* in all three; several at once; *Sort A–Z*; *New
+   Group*; saved states and restore.
+4. The sections view: its sub-section headers' menu, *Move Earlier* /
+   *Move Later*.
+5. Hand test against kmenuedit and Kickoff.
+6. Later: dragging inside the sections view; sorting out *Other*.
 
 ## Later
 
@@ -326,7 +369,7 @@ directory), never the owner's menu:
   `$XDG_DATA_HOME/applications/` with `NoDisplay=true`. Named apart from
   *Hide in AppGrid*, which only AppGrid follows.
 - Undo of the last edit (the newest saved state, restored).
-- **Sorting out *Other*** (step 5). Apps land in *Other* because no
+- **Sorting out *Other*** (step 6). Apps land in *Other* because no
   category's rules take them, so the rules cannot suggest a place. A
   suggestion would come from the app's freedesktop main category
   (`Graphics`, `Office`, `Game` …) and the top-level group whose system
@@ -342,6 +385,8 @@ directory), never the owner's menu:
 - Groups can be moved into other groups, the tabs too, as in kmenuedit
   (`<Move>`; nested groups were asked for in #18); AppGrid carries its
   `startCategory` along.
+- Editing in every arrangement, each offering what it shows; not only in
+  *Groups by category*.
 - Beyond kmenuedit: restoring one category, moving and copying several
   apps at once, *Also in* with *Remove from This Group*, sorting a group
   A–Z; later, suggestions for the apps in *Other*. Not a marker on
