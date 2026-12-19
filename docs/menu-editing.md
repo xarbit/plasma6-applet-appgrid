@@ -135,8 +135,9 @@ below, and writes the rest back as it found it - what kmenuedit wrote
   entries at the old path and the new one.
 - **Also in** comes from the menu walk AppGrid already does: it lists
   every place of an app (`occurrences`).
-- An app excluded from every group lands in the menu's unallocated group
-  (*Other*), as with kmenuedit.
+- An app excluded from every group leaves the menu (verified: it does not
+  fall into *Other*). So *Remove from This Group* is offered only while
+  the app is in another group.
 - Deleting: any group, a system category too, with `<Deleted/>` alone,
   as kmenuedit. The apps in it leave the menu with it (those also in
   another category stay there); they are not moved anywhere, which would
@@ -160,7 +161,8 @@ pure, the store writes):
   needs written; none reads KSycoca.
 - **`MenuStore`** (`src/menustore.{h,cpp}`, `QObject`, in `appgrid_core`):
   one edit = read the file fresh, apply, write it atomically (`QSaveFile`),
-  write the `.directory` files, ask KSycoca to rebuild
+  write the `.directory` files, then the menu file (KSycoca sees only the
+  latter), ask KSycoca to rebuild and ask again after its ~1.5 s interval
   (`KSycoca::ensureCacheValid()`; kmenuedit's
   `KBuildSycocaProgressDialog` is a widgets dialog, not for a QML
   launcher). The saved states and restoring them.
@@ -235,29 +237,44 @@ user picks one knowingly.
   popup): each write is read-change-write in one go, so they only clash
   within milliseconds; the later write wins.
 
-## To verify first (step 1)
+## What KDE does (verified, step 1)
 
-Read from the spec and the installed files, not yet tried:
+Pinned by `tests/test_menuspec.cpp`: a system menu shaped as
+`plasma-applications.menu`, a user file merged into it, read back through
+`MenuScanner::scan`, in a German session.
 
-- A `.directory` copy in the user's `desktop-directories` takes the
-  package's place for KSycoca, and a rename without `Name[xx]=` shows in
-  a German session.
-- `KSycoca::ensureCacheValid()` sees a write to the menu file and the
-  `desktop-directories` and rebuilds, and `AppModel` gets
-  `databaseChanged`; if not, running `kbuildsycoca6` (a KDE program, as
-  kmenuedit's dialog does) is the fallback.
-- A `<Move>` in the merged file's root, with full paths, moves a system
-  category (and the user's additions to it) for KSycoca and kmenuedit.
-- A menu without a `<Layout>` of its own shows its groups, then its
-  apps, each sorted by name (KServiceGroup's sorted entries), so sorting
-  can be "no layout".
-- Kiosk: whether KDE has a restriction for editing the menu (as for
-  kmenuedit) that the setting must follow.
-- kmenuedit opens a file AppGrid wrote and keeps AppGrid's elements when
-  it saves.
-- Where the apps of a deleted category go: out of the menu, or into
-  *Other* (`<OnlyUnallocated>`), and whether AppGrid's search still finds
-  them. The confirmation's wording follows what KSycoca does.
+- **The writes are read back** by `KSycoca::ensureCacheValid()` in the
+  same process, with `databaseChanged` coming from the event loop after
+  it. Two conditions:
+  - KSycoca notices a change by its **folder's** time: a file rewritten
+    in place is not seen. Every file is written new and renamed into
+    place (`QSaveFile`).
+  - It looks at most every ~1.5 s: a second write right after a first is
+    seen only by a check after that. `MenuStore` checks again once the
+    interval has passed; the edit shows at once anyway (*Shown at once*).
+- **A `.directory` file alone is not seen**: KSycoca does not watch
+  `desktop-directories`. `MenuStore` writes the `.directory` files first
+  and the menu file last, always, as kmenuedit's save writes both.
+- **Renames:** the user's copy takes the package's place. kmenuedit's way
+  (the translations kept, `Name=` set) shows the old German name in a
+  German session; with the translations dropped the new name shows, and
+  the icon.
+- **An app excluded from its last group leaves the menu**: it does not
+  fall into the unallocated menu (*Other*) - it was allocated, then
+  excluded.
+- **A deleted category takes its apps** (and its sub-menus) out of the
+  menu; they do not fall into *Other* either.
+- **`<Move>` in the root with full paths** moves a system category with
+  its sub-menus, its caption and what the user's file adds to it.
+- **Order:** without a `<Layout>` of its own a menu shows its groups,
+  then its apps, each by name; with one, the listed ones in its order,
+  the unlisted at the `<Merge>`s.
+- **Kiosk:** neither kmenuedit nor Kickoff / Kicker checks a restriction
+  for editing the menu; there is none to follow.
+
+Still open, for the hand test (step 4): kmenuedit opening a file AppGrid
+wrote and keeping AppGrid's elements when it saves; whether KRunner and
+AppGrid's search still find the apps of a deleted category.
 
 ## Tests
 

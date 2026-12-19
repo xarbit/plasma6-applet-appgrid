@@ -1,0 +1,332 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    What KDE's menu reading (KSycoca, KServiceGroup) does with the user's
+    menu file and .directory copies, as docs/menu-editing.md writes them:
+    the facts the menu editing builds on, pinned. A system menu in the
+    config dirs merges a user file from the writable config dir, as
+    plasma-applications.menu merges applications-kmenuedit.menu; each test
+    writes that file and reads the menu back through MenuScanner::scan.
+*/
+
+#include "menuscanner.h"
+
+#include <KSycoca>
+#include <QDir>
+#include <QFile>
+#include <QSaveFile>
+#include <QSignalSpy>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTest>
+
+namespace
+{
+// The session's language for the captions: set before anything reads it.
+void germanSession()
+{
+    qputenv("LANGUAGE", "de");
+    qputenv("LANG", "de_DE.UTF-8");
+    qputenv("LC_ALL", "de_DE.UTF-8");
+}
+Q_CONSTRUCTOR_FUNCTION(germanSession)
+
+// KSycoca looks at the folders' times at most every ~1.5 s; with margin.
+constexpr int s_checkInterval = 2000;
+
+const QByteArray s_header =
+    "<!DOCTYPE Menu PUBLIC \"-//freedesktop//DTD Menu 1.0//EN\" "
+    "\"http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd\">\n";
+}
+
+class TestMenuSpec : public QObject
+{
+    Q_OBJECT
+
+private:
+    QTemporaryDir m_system;
+    QString m_userMenu;
+    QString m_userDirectories;
+
+    // Written as a new file renamed into place, as MenuStore will (and
+    // kmenuedit does): KSycoca notices a change by its folder's time, which
+    // a file rewritten in place does not move.
+    static void writeFile(const QString &path, const QByteArray &content)
+    {
+        QVERIFY(QDir().mkpath(QFileInfo(path).path()));
+        QSaveFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(content);
+        QVERIFY(file.commit());
+    }
+
+    void writeApp(const QString &id, const QByteArray &name, const QByteArray &categories)
+    {
+        writeFile(m_system.path() + QStringLiteral("/data/applications/") + id,
+                  "[Desktop Entry]\nType=Application\nName=" + name + "\nExec=true\nCategories=" + categories + "\n");
+    }
+
+    // The user's menu file, then the rebuild a writer asks for. Returns how
+    // many databaseChanged the rebuild gave.
+    int writeUserMenu(const QByteArray &body)
+    {
+        writeFile(m_userMenu, s_header + "<Menu>" + body + "</Menu>\n");
+        return rebuild();
+    }
+
+    // What a writer does after writing: ask KSycoca to check, once its
+    // interval has passed (aSecondWriteIsSeenAfterTheInterval); databaseChanged then comes from the
+    // event loop, not from within ensureCacheValid().
+    static int rebuild()
+    {
+        QTest::qWait(s_checkInterval);
+        QSignalSpy changed(KSycoca::self(), &KSycoca::databaseChanged);
+        KSycoca::self()->ensureCacheValid();
+        if (changed.isEmpty()) {
+            changed.wait(3000);
+        }
+        return changed.count();
+    }
+
+    // Every place KDE's menu has an app in.
+    static QStringList placesOf(const QString &storageId)
+    {
+        QStringList out;
+        const auto apps = appsByFolder();
+        for (auto it = apps.cbegin(); it != apps.cend(); ++it) {
+            if (it.value().contains(storageId)) {
+                out << it.key();
+            }
+        }
+        return out;
+    }
+
+    // The menu as KDE reads it: folder path -> the app ids in it, in order.
+    static QMap<QString, QStringList> appsByFolder()
+    {
+        QMap<QString, QStringList> out;
+        for (const auto &entry : MenuScanner::scan().occurrences) {
+            out[entry.folders.value(0)] << entry.storageId;
+        }
+        return out;
+    }
+
+    static QStringList folderPaths()
+    {
+        QStringList out;
+        for (const auto &folder : MenuScanner::scan().folders) {
+            out << folder.relPath;
+        }
+        return out;
+    }
+
+    static QString captionOf(const QString &relPath)
+    {
+        for (const auto &folder : MenuScanner::scan().folders) {
+            if (folder.relPath == relPath) {
+                return folder.name;
+            }
+        }
+        return {};
+    }
+
+private Q_SLOTS:
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        qputenv("XDG_DATA_DIRS", (m_system.path() + QStringLiteral("/data")).toUtf8());
+        qputenv("XDG_CONFIG_DIRS", (m_system.path() + QStringLiteral("/config")).toUtf8());
+        qputenv("XDG_MENU_PREFIX", "appgrid-menuspec-");
+        qputenv("XDG_CURRENT_DESKTOP", "KDE");
+        // The system menu, shaped as plasma-applications.menu: categories by
+        // Categories=, a sub-menu, the unallocated apps in a menu of their
+        // own, the user's file merged at the end.
+        writeFile(m_system.path() + QStringLiteral("/config/menus/appgrid-menuspec-applications.menu"),
+                  s_header
+                      + "<Menu><Name>Applications</Name><DefaultAppDirs/><DefaultDirectoryDirs/>"
+                        "<DefaultLayout><Merge type=\"menus\"/><Merge type=\"files\"/></DefaultLayout>"
+                        "<Menu><Name>Lost</Name><Directory>spec-lost.directory</Directory><OnlyUnallocated/>"
+                        "<Include><All/></Include></Menu>"
+                        "<Menu><Name>Utilities</Name><Directory>spec-utilities.directory</Directory>"
+                        "<Include><Category>Utility</Category></Include></Menu>"
+                        "<Menu><Name>Games</Name><Directory>spec-games.directory</Directory>"
+                        "<Include><And><Category>Game</Category><Not><Category>ArcadeGame</Category></Not></And></Include>"
+                        "<Menu><Name>Arcade</Name><Include><Category>ArcadeGame</Category></Include></Menu></Menu>"
+                        "<Menu><Name>Graphics</Name><Include><Category>Graphics</Category></Include></Menu>"
+                        "<MergeFile>appgrid-menuspec-user.menu</MergeFile>"
+                        "</Menu>\n");
+        writeFile(m_system.path() + QStringLiteral("/data/desktop-directories/spec-utilities.directory"),
+                  "[Desktop Entry]\nType=Directory\nName=Utilities\nName[de]=Dienstprogramme\nIcon=applications-utilities\n");
+        writeFile(m_system.path() + QStringLiteral("/data/desktop-directories/spec-games.directory"),
+                  "[Desktop Entry]\nType=Directory\nName=Games\nName[de]=Spiele\n");
+        writeFile(m_system.path() + QStringLiteral("/data/desktop-directories/spec-lost.directory"), "[Desktop Entry]\nType=Directory\nName=Lost\n");
+        writeApp(QStringLiteral("spec-tool.desktop"), "Tool", "Utility;");
+        writeApp(QStringLiteral("spec-calc.desktop"), "Calc", "Utility;");
+        writeApp(QStringLiteral("spec-viewer.desktop"), "Viewer", "Graphics;Utility;");
+        writeApp(QStringLiteral("spec-paint.desktop"), "Paint", "Graphics;");
+        writeApp(QStringLiteral("spec-chess.desktop"), "Chess", "Game;");
+        writeApp(QStringLiteral("spec-pac.desktop"), "Pac", "Game;ArcadeGame;");
+        writeApp(QStringLiteral("spec-plain.desktop"), "Plain", "X-Nothing;");
+
+        const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+        m_userMenu = config + QStringLiteral("/menus/appgrid-menuspec-user.menu");
+        m_userDirectories = data + QStringLiteral("/desktop-directories");
+        QDir(m_userDirectories).removeRecursively();
+        QVERIFY(QDir().mkpath(m_userDirectories));
+        writeUserMenu({});
+    }
+
+    void init()
+    {
+        // Emptied, not removed: KSycoca watches the folders that exist.
+        QDir(m_userDirectories).removeRecursively();
+        QVERIFY(QDir().mkpath(m_userDirectories));
+        writeUserMenu({});
+    }
+
+    void cleanupTestCase()
+    {
+        QFile::remove(m_userMenu);
+        QDir(m_userDirectories).removeRecursively();
+        KSycoca::self()->ensureCacheValid();
+    }
+
+    // The base the others change: the system menu as KDE reads it.
+    void theSystemMenu()
+    {
+        const auto apps = appsByFolder();
+        QVERIFY2(apps.value(QStringLiteral("Utilities/")).contains(QStringLiteral("spec-tool.desktop")), qPrintable(apps.keys().join(u',')));
+        QVERIFY(apps.value(QStringLiteral("Games/Arcade/")).contains(QStringLiteral("spec-pac.desktop")));
+        QVERIFY(apps.value(QStringLiteral("Lost/")).contains(QStringLiteral("spec-plain.desktop")));
+        // An app in two categories is in both.
+        QVERIFY(apps.value(QStringLiteral("Utilities/")).contains(QStringLiteral("spec-viewer.desktop")));
+        QVERIFY(apps.value(QStringLiteral("Graphics/")).contains(QStringLiteral("spec-viewer.desktop")));
+        QCOMPARE(captionOf(QStringLiteral("Utilities/")), QStringLiteral("Dienstprogramme"));
+    }
+
+    // A write is read back by a check after KSycoca's interval, a second
+    // one right after it too: a writer checks again once the interval has
+    // passed (MenuStore). Not asserted: that a check right away misses it -
+    // on a slow machine the interval may be over by then.
+    void aSecondWriteIsSeenAfterTheInterval()
+    {
+        QVERIFY(writeUserMenu("<Menu><Name>Utilities</Name><Exclude><Filename>spec-tool.desktop</Filename></Exclude></Menu>") > 0);
+        QVERIFY(!appsByFolder().value(QStringLiteral("Utilities/")).contains(QStringLiteral("spec-tool.desktop")));
+        writeFile(m_userMenu, s_header + "<Menu><Menu><Name>Utilities</Name><Exclude><Filename>spec-calc.desktop</Filename></Exclude></Menu></Menu>\n");
+        KSycoca::self()->ensureCacheValid();
+        QVERIFY(rebuild() > 0);
+        const auto utilities = appsByFolder().value(QStringLiteral("Utilities/"));
+        QVERIFY2(utilities.contains(QStringLiteral("spec-tool.desktop")) && !utilities.contains(QStringLiteral("spec-calc.desktop")),
+                 qPrintable(utilities.join(u',')));
+    }
+
+    // Move: Exclude in one menu, Include in another.
+    void anAppMoves()
+    {
+        writeUserMenu(
+            "<Menu><Name>Utilities</Name><Exclude><Filename>spec-tool.desktop</Filename></Exclude></Menu>"
+            "<Menu><Name>Graphics</Name><Include><Filename>spec-tool.desktop</Filename></Include></Menu>");
+        const auto apps = appsByFolder();
+        QVERIFY(!apps.value(QStringLiteral("Utilities/")).contains(QStringLiteral("spec-tool.desktop")));
+        QVERIFY(apps.value(QStringLiteral("Graphics/")).contains(QStringLiteral("spec-tool.desktop")));
+    }
+
+    // An app excluded from its only category leaves the menu: it does not
+    // fall into the unallocated menu (it was allocated, then excluded).
+    void anAppExcludedEverywhereLeaves()
+    {
+        writeUserMenu("<Menu><Name>Utilities</Name><Exclude><Filename>spec-calc.desktop</Filename></Exclude></Menu>");
+        QCOMPARE(placesOf(QStringLiteral("spec-calc.desktop")), QStringList());
+    }
+
+    // A deleted category takes its apps out of the menu with it, its
+    // sub-menus too; they do not fall into the unallocated menu.
+    void aDeletedCategoryTakesItsApps()
+    {
+        writeUserMenu("<Menu><Name>Games</Name><Deleted/></Menu>");
+        const auto paths = folderPaths();
+        QVERIFY2(!paths.contains(QStringLiteral("Games/")), qPrintable(paths.join(u',')));
+        QVERIFY(!paths.contains(QStringLiteral("Games/Arcade/")));
+        QCOMPARE(placesOf(QStringLiteral("spec-chess.desktop")), QStringList());
+        QCOMPARE(placesOf(QStringLiteral("spec-pac.desktop")), QStringList());
+    }
+
+    // A rename as kmenuedit writes it (the package's file copied, Name=
+    // set, the translations kept) and as AppGrid will (translations
+    // dropped), in a German session. A .directory file alone does not make
+    // KSycoca rebuild: the menu file is written after it, as kmenuedit
+    // saves both.
+    void aRenamedCategory()
+    {
+        writeFile(m_userDirectories + QStringLiteral("/spec-utilities.directory"),
+                  "[Desktop Entry]\nType=Directory\nName=Werkzeug\nName[de]=Dienstprogramme\nIcon=applications-utilities\n");
+        QCOMPARE(rebuild(), 0);
+        QVERIFY(writeUserMenu({}) > 0);
+        // kmenuedit's way: the kept translation hides the new name.
+        QCOMPARE(captionOf(QStringLiteral("Utilities/")), QStringLiteral("Dienstprogramme"));
+        writeFile(m_userDirectories + QStringLiteral("/spec-utilities.directory"), "[Desktop Entry]\nType=Directory\nName=Werkzeug\nIcon=tools\n");
+        QVERIFY(writeUserMenu({}) > 0);
+        QCOMPARE(captionOf(QStringLiteral("Utilities/")), QStringLiteral("Werkzeug"));
+        for (const auto &folder : MenuScanner::scan().folders) {
+            if (folder.relPath == QLatin1String("Utilities/")) {
+                QCOMPARE(folder.icon, QStringLiteral("tools"));
+            }
+        }
+    }
+
+    // A group moved into another by a <Move> in the root, full paths; what
+    // the user's file adds to it moves along.
+    void aGroupMoves()
+    {
+        writeUserMenu(
+            "<Menu><Name>Games</Name><Include><Filename>spec-paint.desktop</Filename></Include></Menu>"
+            "<Move><Old>Games</Old><New>Utilities/Games</New></Move>"
+            "<Menu><Name>Utilities</Name><Menu><Name>Games</Name><NotDeleted/></Menu></Menu>");
+        const auto paths = folderPaths();
+        QVERIFY2(paths.contains(QStringLiteral("Utilities/Games/")), qPrintable(paths.join(u',')));
+        QVERIFY(paths.contains(QStringLiteral("Utilities/Games/Arcade/")));
+        QVERIFY(!paths.contains(QStringLiteral("Games/")));
+        const auto apps = appsByFolder();
+        QVERIFY(apps.value(QStringLiteral("Utilities/Games/")).contains(QStringLiteral("spec-chess.desktop")));
+        QVERIFY(apps.value(QStringLiteral("Utilities/Games/")).contains(QStringLiteral("spec-paint.desktop")));
+        QCOMPARE(captionOf(QStringLiteral("Utilities/Games/")), QStringLiteral("Spiele"));
+    }
+
+    // No <Layout> of its own: groups first, then apps, each by name; a
+    // <Layout> orders; removing it sorts again.
+    void theOrder()
+    {
+        writeFile(m_userDirectories + QStringLiteral("/spec-new.directory"), "[Desktop Entry]\nType=Directory\nName=Aaa Group\n");
+        writeUserMenu(
+            "<Menu><Name>Utilities</Name>"
+            "<Menu><Name>New</Name><Directory>spec-new.directory</Directory>"
+            "<Include><Filename>spec-paint.desktop</Filename></Include></Menu></Menu>");
+        QStringList order;
+        for (const auto &entry : MenuScanner::scan().occurrences) {
+            if (entry.folders.value(0) == QLatin1String("Utilities/")) {
+                order << entry.storageId;
+            }
+        }
+        QCOMPARE(order, (QStringList{QStringLiteral("spec-calc.desktop"), QStringLiteral("spec-tool.desktop"), QStringLiteral("spec-viewer.desktop")}));
+        writeUserMenu(
+            "<Menu><Name>Utilities</Name>"
+            "<Menu><Name>New</Name><Directory>spec-new.directory</Directory>"
+            "<Include><Filename>spec-paint.desktop</Filename></Include></Menu>"
+            "<Layout><Merge type=\"menus\"/><Menuname>New</Menuname><Merge type=\"files\"/>"
+            "<Filename>spec-viewer.desktop</Filename><Filename>spec-tool.desktop</Filename></Layout></Menu>");
+        order.clear();
+        for (const auto &entry : MenuScanner::scan().occurrences) {
+            if (entry.folders.value(0) == QLatin1String("Utilities/")) {
+                order << entry.storageId;
+            }
+        }
+        QCOMPARE(order.value(0), QStringLiteral("spec-calc.desktop")); // not in the layout: merged first
+        QCOMPARE(order.mid(1), (QStringList{QStringLiteral("spec-viewer.desktop"), QStringLiteral("spec-tool.desktop")}));
+    }
+};
+
+QTEST_GUILESS_MAIN(TestMenuSpec)
+
+#include "test_menuspec.moc"
