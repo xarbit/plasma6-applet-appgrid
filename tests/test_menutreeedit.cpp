@@ -444,6 +444,28 @@ private Q_SLOTS:
         }
         QCOMPARE(seen, (QStringList{QStringLiteral("Games/:Games:1:y"), QStringLiteral("Games/Arcade/:Arcade:2:y"), QStringLiteral("Office/:Office:1:y")}));
     }
+
+    // For a group's menu: how many apps leave the menu with it (its groups'
+    // too, each once), and whether it is the user's own (no default).
+    void aGroupsCountAndOwner()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        const QString own = model.createGroup(QStringLiteral("Games/"), QStringLiteral("Arcade"), {QStringLiteral("pac.desktop")});
+        QVERIFY(model.copyApps({QStringLiteral("chess.desktop")}, own));
+        QCOMPARE(model.appCount(QStringLiteral("Games/")), 2);
+        QCOMPARE(model.appCount(own), 2);
+        QCOMPARE(model.appCount(QStringLiteral("Nowhere/")), 0);
+        QVERIFY(model.isOwnGroup(own));
+        QVERIFY(!model.isOwnGroup(QStringLiteral("Office/")));
+        QVERIFY(!model.isOwnGroup(QStringLiteral("Games/")));
+        // A package's file copied for a rename is still no group of one's own.
+        QVERIFY(model.renameGroup(QStringLiteral("Office/"), QStringLiteral("Work")));
+        QVERIFY(!model.isOwnGroup(QStringLiteral("Office/")));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)

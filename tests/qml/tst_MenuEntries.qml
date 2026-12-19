@@ -165,6 +165,25 @@ TestCase {
         compare(shape(rows), "addFavorites launch [Move 3 to: menuMove menuMove menuMove] [Copy 3 to: menuCopy menuCopy menuCopy] --- hide --- selection")
     }
 
+    // A group of the menu, arranged in AppGrid: its edits, "Move to" every
+    // group but itself and those inside it, "Top Level" for one that is not
+    // a category, its parent off; one of one's own has no default.
+    function test_menuGroupEdits() {
+        const edit = { path: "Games/Arcade/", groups: menuGroups, own: false }
+        const rows = MenuEntries.menuFolderMenu({ appCount: 1, edit: edit }, t)
+        compare(shape(rows), "openFolder launchAll --- renameGroup groupIcon [Move to: moveGroup moveGroup moveGroup] sortGroup"
+                + " --- restoreGroup deleteGroup --- editMenu")
+        const move = rows.find(r => r.text === "Move to").subActions
+        compare(move.map(r => r.arg), ["", "Games/", "Lost/"])
+        compare(move.map(r => r.enabled), [true, false, true], "where it is now: off")
+        const own = MenuEntries.menuFolderMenu({ appCount: 1, edit: Object.assign({}, edit, { own: true }) }, t)
+        verify(shape(own).indexOf("restoreGroup") < 0)
+        // A category: no "Top Level", itself and its groups not offered.
+        const category = MenuEntries.menuFolderMenu({ appCount: 1, edit: { path: "Games/", groups: menuGroups, own: false } }, t)
+        compare(category.find(r => r.text === "Move to").subActions.map(r => r.arg), ["Lost/"])
+        compare(shape(MenuEntries.menuEmptyAreaMenu(t)), "newGroup")
+    }
+
     function test_folderMenus() {
         compare(shape(MenuEntries.favoritesFolderMenu({ memberCount: 2, enableActivities: false, isGlobal: false }, t)),
                 "openFolder launchAll renameFolder --- ungroupFolder")

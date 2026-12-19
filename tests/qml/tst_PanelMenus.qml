@@ -130,8 +130,74 @@ TestCase {
         id: treeStub
         property bool editable: true
         property string currentPath: "Games/"
-        function groups() { return [] }
+        property var calls: []
+        function groups() { return [{ path: "Games/", name: "Spiele", depth: 1, takesApps: true }] }
         function placesOf(sid) { return sid === "chess" ? ["Games/"] : ["Office/"] }
+        function folderAppIds(path) { return ["chess"] }
+        function isOwnGroup(path) { return false }
+        function appCount(path) { return 30 }
+        function renameGroup(path, name) { calls.push("rename " + path + " " + name) }
+        function setGroupIcon(path, icon) { calls.push("icon " + path + " " + icon) }
+        function sortGroup(path) { calls.push("sort " + path) }
+        function restoreGroup(path) { calls.push("restore " + path) }
+        function deleteGroup(path) { calls.push("delete " + path) }
+        function moveGroup(path, into) { calls.push("move " + path + " " + into) }
+        function createGroup(parent, name) { calls.push("create " + parent + " " + name) }
+    }
+    // The dialogs, answering at once: what they were asked is kept.
+    QtObject {
+        id: dialogsStub
+        property var asked: []
+        function askName(title, current, onName) { asked.push("name " + title + " [" + current + "]"); onName("Neu") }
+        function confirm(title, subtitle, onYes) { asked.push("confirm " + title + " | " + subtitle); onYes() }
+        function chooseIcon(onIcon) { asked.push("icon"); onIcon("joystick") }
+    }
+    function bridgeWith(tree) {
+        return { menuTreeModel: tree,
+                 launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] }),
+                 systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} }),
+                 runner: ({ favoriteId: row => "", runAction: (row, action) => false }) }
+    }
+
+    // A group of the menu, arranged in AppGrid: its edits, through the
+    // dialogs; the empty space makes a group where it is shown.
+    function test_aMenuGroupsEdits() {
+        treeStub.calls = []
+        dialogsStub.asked = []
+        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub })
+        const menuMenu = findChild(menus, "menuMenu")
+        menus.showForMenuFolder("Games")
+        verify(menuMenu.entries.some(r => r.id === "renameGroup"), "editable: the edits are there")
+        menus._runMenuWith("renameGroup", null)
+        menus._runMenuWith("groupIcon", null)
+        menus._runMenuWith("sortGroup", null)
+        menus._runMenuWith("moveGroup", "Office/")
+        menus._runMenuWith("restoreGroup", null)
+        menus._runMenuWith("deleteGroup", null)
+        compare(treeStub.calls, ["rename Games Neu", "icon Games joystick", "sort Games", "move Games Office/", "restore Games", "delete Games"])
+        compare(dialogsStub.asked[0], "name Rename Group [Spiele]")
+        verify(dialogsStub.asked[3].indexOf("Delete \"Spiele\"?") === 8, dialogsStub.asked[3])
+        verify(dialogsStub.asked[3].indexOf("30 apps") >= 0, dialogsStub.asked[3])
+        menus.close()
+        treeStub.calls = []
+        menus.showForMenuEmptyArea()
+        compare(menuMenu.entries.map(r => r.id), ["newGroup"])
+        menus._runMenuWith("newGroup", null)
+        compare(treeStub.calls, ["create Games/ Neu"])
+        menus.close()
+    }
+
+    // Not arranged in AppGrid: the menu as it was, no empty-space menu.
+    function test_noEditsWhenNotArranged() {
+        treeStub.editable = false
+        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub })
+        const menuMenu = findChild(menus, "menuMenu")
+        menus.showForMenuFolder("Games")
+        compare(menuMenu.entries.map(r => r.type === "separator" ? "---" : r.id), ["openFolder", "launchAll", "editMenu"])
+        menus.close()
+        menus.showForMenuEmptyArea()
+        verify(!menuMenu.opened)
+        treeStub.editable = true
     }
     function test_anAppsMenuGroup() {
         const tree = treeStub

@@ -397,6 +397,18 @@ TestCase {
         configStub.showCategoryBar = false
     }
 
+    // The menus get the panel's dialogs: a group's name, a yes, an icon. A
+    // property named like the dialogs' id bound to itself (qmllint's
+    // id-shadows-member) and the group edits never showed.
+    function test_theMenusHaveTheDialogs() {
+        var p = make()
+        const menus = findChild(p, "panelMenus")
+        const dialogs = findChild(p, "launcherDialogs")
+        verify(menus && dialogs)
+        compare(menus.launcherDialogs, dialogs)
+        p.destroy()
+    }
+
     // "Also In" opens a group of the menu: its category's tab - the root's
     // apps under "Other" - then the group, when it is below the category.
     function test_aMenuGroupIsOpened() {
@@ -900,6 +912,25 @@ TestCase {
         mouseClick(s.grid, tile.x, tile.y, Qt.RightButton)
         compare(emptyAreaSpy.count, 2, "a tile is no empty space")
         keyClick(Qt.Key_Escape) // the tile's menu
+        dropFavorites(s)
+    }
+
+    // Inside a favourites group: no empty-space menu - their groups are one
+    // level (#18); only groups that hold groups (the menu's) have one there.
+    function test_noEmptySpaceMenuInsideAFavouritesGroup() {
+        var s = makeFavorites()
+        const id = testFavoritesGrouped.createEmptyFolder("Empty")
+        testFavoritesGrouped.enterFolder(id)
+        verify(!testFavoritesGrouped.nestedGroups)
+        emptyAreaSpy.target = s.grid
+        emptyAreaSpy.clear()
+        // What a right click there asks (the open group shows elsewhere).
+        s.grid._emptyAreaMenuAt(s.grid.mapToItem(null, s.grid.width / 2, s.grid.height - 5))
+        compare(emptyAreaSpy.count, 0)
+        testFavoritesGrouped.resetToRoot()
+        s.grid._emptyAreaMenuAt(s.grid.mapToItem(null, s.grid.width / 2, s.grid.height - 5))
+        compare(emptyAreaSpy.count, 1, "at the top level it opens")
+        testFavoritesGrouped.ungroupFolder(id)
         dropFavorites(s)
     }
 

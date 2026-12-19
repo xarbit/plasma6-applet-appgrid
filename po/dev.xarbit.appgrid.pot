@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 22:45+0100\n"
+"POT-Creation-Date: 2026-12-19 22:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -843,6 +843,7 @@ msgid "Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:58
+#: package/contents/ui/js/menuentries.js:290
 msgctxt "@action:inmenu"
 msgid "New Group…"
 msgstr ""
@@ -860,6 +861,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: package/contents/ui/js/menuentries.js:93
+#: package/contents/ui/js/menuentries.js:257
 msgctxt "@title:menu"
 msgid "Move to"
 msgstr ""
@@ -907,13 +909,13 @@ msgid "Open With"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:157
-#: package/contents/ui/js/menuentries.js:267
+#: package/contents/ui/js/menuentries.js:304
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:157
-#: package/contents/ui/js/menuentries.js:267
+#: package/contents/ui/js/menuentries.js:304
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr ""
@@ -1029,13 +1031,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: package/contents/ui/js/menuentries.js:234
-#: package/contents/ui/js/menuentries.js:251
+#: package/contents/ui/js/menuentries.js:270
 msgctxt "@action:inmenu"
 msgid "Open Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:235
-#: package/contents/ui/js/menuentries.js:250
+#: package/contents/ui/js/menuentries.js:269
 msgctxt "@action:inmenu"
 msgid "Launch All"
 msgstr ""
@@ -1055,29 +1057,59 @@ msgctxt "@action:inmenu"
 msgid "Ungroup"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:250
+#: package/contents/ui/js/menuentries.js:251
+msgctxt "@item:inmenu the top of the application menu"
+msgid "Top Level"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:269
 msgctxt "@action:inmenu"
 msgid "Launch %1 App"
 msgid_plural "Launch %1 Apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:253
+#: package/contents/ui/js/menuentries.js:274
+msgctxt "@action:inmenu"
+msgid "Rename…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:275
+msgctxt "@action:inmenu"
+msgid "Change Icon…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:277
+msgctxt "@action:inmenu"
+msgid "Sort A–Z"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:280
+msgctxt "@action:inmenu"
+msgid "Restore Default…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:281
+msgctxt "@action:inmenu"
+msgid "Delete…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:284
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:258
+#: package/contents/ui/js/menuentries.js:295
 msgctxt "@action:inmenu"
 msgid "Create Group…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:279
+#: package/contents/ui/js/menuentries.js:316
 msgctxt "@action:inmenu"
 msgid "Edit \"%1\" in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:280
+#: package/contents/ui/js/menuentries.js:317
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr ""
@@ -1234,16 +1266,56 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:509
+#: package/contents/ui/views/AppGridView.qml:510
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:521
+#: package/contents/ui/views/AppGridView.qml:522
 msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 
 #: package/contents/ui/views/CategoryGridView.qml:29
 msgid "Applications by category"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:133
+#: package/contents/ui/widgets/LauncherDialogs.qml:39
+#: package/contents/ui/widgets/LauncherDialogs.qml:91
+msgid "Rename Group"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:139
+msgid "Restore \"%1\"?"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:140
+msgid ""
+"Its name, icon, apps and order go back to the system's, in every launcher. "
+"Groups made inside it are removed."
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:145
+msgid "Delete \"%1\"?"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:147
+msgid ""
+"Its %1 app leaves the application menu, unless it is in another group too. "
+"It stays installed. You can bring the group back with Restore an earlier "
+"menu in the settings."
+msgid_plural ""
+"Its %1 apps leave the application menu, unless they are in another group "
+"too. They stay installed. You can bring the group back with Restore an "
+"earlier menu in the settings."
+msgstr[0] ""
+msgstr[1] ""
+
+#: package/contents/ui/views/PanelMenus.qml:154
+#: package/contents/ui/widgets/AppContextMenu.qml:275
+#: package/contents/ui/widgets/AppContextMenu.qml:296
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:202
+#: src/menutreemodel.cpp:633
+msgid "New Group"
 msgstr ""
 
 #: package/contents/ui/views/SearchResultsList.qml:34
@@ -1280,13 +1352,6 @@ msgstr ""
 
 #: package/contents/ui/views/SearchResultsList.qml:493
 msgid "More options"
-msgstr ""
-
-#: package/contents/ui/widgets/AppContextMenu.qml:275
-#: package/contents/ui/widgets/AppContextMenu.qml:296
-#: package/contents/ui/widgets/FavoritesReorderArea.qml:202
-#: src/menutreemodel.cpp:633
-msgid "New Group"
 msgstr ""
 
 #: package/contents/ui/widgets/AppIconDelegate.qml:79
@@ -1352,25 +1417,25 @@ msgstr ""
 msgid "More actions"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:42
+#: package/contents/ui/widgets/LauncherDialogs.qml:62
 msgid "Launch all in group?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:43
+#: package/contents/ui/widgets/LauncherDialogs.qml:63
 msgid "Launch all selected?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:45
+#: package/contents/ui/widgets/LauncherDialogs.qml:65
 msgid "Open %1 application at once?"
 msgid_plural "Open %1 applications at once?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:56
+#: package/contents/ui/widgets/LauncherDialogs.qml:76
 msgid "Hide selected applications?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:58
+#: package/contents/ui/widgets/LauncherDialogs.qml:78
 msgid ""
 "Hide %1 application from AppGrid? You can unhide it later in Settings → "
 "Hidden Applications."
@@ -1380,12 +1445,8 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:70
-msgid "Rename Group"
-msgstr ""
-
-#: package/contents/ui/widgets/LauncherDialogs.qml:99
-#: package/contents/ui/widgets/LauncherDialogs.qml:100
+#: package/contents/ui/widgets/LauncherDialogs.qml:120
+#: package/contents/ui/widgets/LauncherDialogs.qml:121
 msgid "Group name"
 msgstr ""
 

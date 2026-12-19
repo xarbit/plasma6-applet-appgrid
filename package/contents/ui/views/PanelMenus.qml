@@ -43,6 +43,9 @@ Item {
     // The menu's groups are the grid shown ("Groups by category"): an app's
     // menu there moves and copies it between them.
     property bool menuGroupsShown: false
+    // The launcher's dialogs (LauncherDialogs): a group's name, a yes before
+    // a group is deleted or restored, an icon.
+    property var launcherDialogs: null
     // "Also In": the host opens the menu's group at @p path.
     signal openMenuGroupRequested(string path)
 
@@ -86,7 +89,20 @@ Item {
     function showForMenuFolder(menuPath, canOpen = true) {
         _menuContext = { kind: "menuFolder", path: menuPath,
                          appIds: _menuModel ? _menuModel.folderAppIds(menuPath) : [] }
-        menuMenu.popup(MenuEntries.menuFolderMenu({ appCount: _menuContext.appIds.length, canOpen: canOpen }, _t), "menuFolder:" + menuPath)
+        // Arranged in AppGrid: its edits (docs/menu-editing.md).
+        const path = menuPath.endsWith("/") ? menuPath : menuPath + "/"
+        const edit = _menuModel && _menuModel.editable && launcherDialogs
+            ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path) } : null
+        menuMenu.popup(MenuEntries.menuFolderMenu({ appCount: _menuContext.appIds.length, canOpen: canOpen, edit: edit }, _t),
+                       "menuFolder:" + menuPath)
+    }
+
+    // The empty space of the group shown, arranged in AppGrid: a new group.
+    function showForMenuEmptyArea() {
+        if (!_menuModel || !_menuModel.editable || !launcherDialogs)
+            return
+        _menuContext = { kind: "menuEmptyArea", path: _menuModel.currentPath }
+        menuMenu.popup(MenuEntries.menuEmptyAreaMenu(_t), "menuEmptyArea")
     }
 
     // A category tab, by key: edit it, or the whole menu, in kmenuedit.
@@ -112,7 +128,47 @@ Item {
         case "launchAll": bulkLaunchRequested(c.appIds, true); break
         case "editMenu": launcherActions.editMenuItem(c.kind === "menuFolder" ? c.path : ""); break
         case "editCategory": launcherActions.editMenuItem(appsModel ? appsModel.categoryMenuPath(c.key) : ""); break
+        // A group of the menu, arranged in AppGrid (docs/menu-editing.md).
+        case "renameGroup":
+            launcherDialogs.askName(i18nd("dev.xarbit.appgrid", "Rename Group"), _groupName(c.path),
+                            name => _menuModel.renameGroup(c.path, name))
+            break
+        case "groupIcon": launcherDialogs.chooseIcon(icon => _menuModel.setGroupIcon(c.path, icon)); break
+        case "sortGroup": _menuModel.sortGroup(c.path); break
+        case "restoreGroup":
+            launcherDialogs.confirm(i18nd("dev.xarbit.appgrid", "Restore \"%1\"?", _groupName(c.path)),
+                            i18nd("dev.xarbit.appgrid", "Its name, icon, apps and order go back to the system's, in every launcher. Groups made inside it are removed."),
+                            () => _menuModel.restoreGroup(c.path))
+            break
+        case "deleteGroup": {
+            const count = _menuModel.appCount(c.path)
+            launcherDialogs.confirm(i18nd("dev.xarbit.appgrid", "Delete \"%1\"?", _groupName(c.path)),
+                            i18ndp("dev.xarbit.appgrid",
+                                   "Its %1 app leaves the application menu, unless it is in another group too. It stays installed. You can bring the group back with Restore an earlier menu in the settings.",
+                                   "Its %1 apps leave the application menu, unless they are in another group too. They stay installed. You can bring the group back with Restore an earlier menu in the settings.",
+                                   count),
+                            () => _menuModel.deleteGroup(c.path))
+            break
         }
+        case "newGroup":
+            launcherDialogs.askName(i18nd("dev.xarbit.appgrid", "New Group"), "", name => _menuModel.createGroup(c.path, name))
+            break
+        }
+    }
+
+    // The name a group of the menu shows.
+    function _groupName(path) {
+        const at = path.endsWith("/") ? path : path + "/"
+        const group = _menuModel ? _menuModel.groups().find(g => g.path === at) : null
+        return group ? group.name : path
+    }
+
+    // The menu's own: a group moved by its "Move to" (the arg is where).
+    function _runMenuWith(id, arg) {
+        if (id === "moveGroup" && _menuModel)
+            _menuModel.moveGroup(_menuContext.path, arg)
+        else
+            _runMenu(id)
     }
 
     // The menu tree's and the category bar's menus.
@@ -121,7 +177,7 @@ Item {
         objectName: "menuMenu"
         anchorItem: menus
         anchorPoint: menus._pointer
-        onTriggered: id => menus._runMenu(id)
+        onTriggered: (id, arg) => menus._runMenuWith(id, arg)
     }
 
     AppContextMenu {

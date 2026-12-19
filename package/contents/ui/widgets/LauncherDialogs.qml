@@ -3,11 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     The launcher's dialogs: confirming a bulk launch (a selection or a
-    folder's "Launch All") and a bulk hide, and renaming a favourites folder. The host decides what
-    an accepted confirmation does.
+    folder's "Launch All") and a bulk hide, asking a group's name (renaming
+    a favourites folder, naming or renaming a group of the menu), asking
+    before a step that changes the menu, and choosing an icon. The host
+    decides what an accepted one does.
 */
 
 import QtQuick
+import org.kde.iconthemes as KIconThemes
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
@@ -31,7 +34,24 @@ Item {
         bulkHideDialog.open()
     }
     function renameFolder(folderId) {
-        renameFolderDialog.openFor(folderId)
+        if (!favoritesGroupedModel)
+            return
+        askName(i18nd("dev.xarbit.appgrid", "Rename Group"), favoritesGroupedModel.folderName(folderId),
+                name => favoritesGroupedModel.renameFolder(folderId, name))
+    }
+    // A group's name, @p current to start from: @p onName(name) on OK - there
+    // is no OK without a name.
+    function askName(title, current, onName) {
+        renameFolderDialog.ask(title, current, onName)
+    }
+    // @p onAccepted() once the user says yes to @p title / @p subtitle.
+    function confirm(title, subtitle, onAccepted) {
+        confirmDialog.ask(title, subtitle, onAccepted)
+    }
+    // An icon from the theme, KDE's chooser: @p onIcon(name) when one is picked.
+    function chooseIcon(onIcon) {
+        iconDialog.onIcon = onIcon
+        iconDialog.open()
     }
 
     Kirigami.PromptDialog {
@@ -62,11 +82,12 @@ Item {
         onAccepted: root.bulkHideAccepted(pendingSids)
     }
 
-    // Folder rename (#18).
+    // A group's name: a favourites folder's rename (#18), a menu group's
+    // name or rename (docs/menu-editing.md).
     Kirigami.PromptDialog {
         id: renameFolderDialog
         objectName: "renameFolderDialog"
-        property string folderId: ""
+        property var onName: null
         title: i18nd("dev.xarbit.appgrid", "Rename Group")
         standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
 
@@ -77,18 +98,18 @@ Item {
         }
         onOpened: updateOk()
 
-        function openFor(fid) {
-            folderId = fid
-            nameField.text = root.favoritesGroupedModel
-                ? root.favoritesGroupedModel.folderName(fid) : ""
+        function ask(heading, current, callback) {
+            title = heading
+            onName = callback
+            nameField.text = current
             open()
             nameField.forceActiveFocus()
             nameField.selectAll()
         }
         onAccepted: {
             const name = nameField.text.trim()
-            if (root.favoritesGroupedModel && folderId.length > 0 && name.length > 0)
-                root.favoritesGroupedModel.renameFolder(folderId, name)
+            if (onName && name.length > 0)
+                onName(name)
         }
 
         PlasmaComponents.TextField {
@@ -105,6 +126,36 @@ Item {
                 if (text.trim().length > 0)
                     renameFolderDialog.accept()
             }
+        }
+    }
+
+    // Before a step that changes the menu for every launcher (a group
+    // deleted, restored to the system's).
+    Kirigami.PromptDialog {
+        id: confirmDialog
+        objectName: "confirmDialog"
+        property var onYes: null
+        function ask(heading, text, callback) {
+            title = heading
+            subtitle = text
+            onYes = callback
+            open()
+        }
+        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
+        onAccepted: {
+            if (onYes)
+                onYes()
+        }
+    }
+
+    // KDE's icon chooser, as the settings' icon buttons use it.
+    KIconThemes.IconDialog {
+        id: iconDialog
+        objectName: "iconDialog"
+        property var onIcon: null
+        onIconNameChanged: name => {
+            if (onIcon && name)
+                onIcon(name)
         }
     }
 }

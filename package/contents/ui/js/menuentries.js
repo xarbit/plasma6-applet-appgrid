@@ -241,16 +241,53 @@ function favoritesFolderMenu(s, t) {
     return rows
 }
 
+// "Move to" for a group: every group but itself and those inside it - and
+// "Top Level" (a category of its own), unless it is one already. Its
+// parent, where it is now, is off. @p e: { path, groups }.
+function menuGroupMoveTarget(e, t) {
+    const parent = e.path.replace(/[^/]+\/$/, "")
+    const rows = []
+    if (parent !== "")
+        rows.push(action("moveGroup", t.i18ndc(domain, "@item:inmenu the top of the application menu", "Top Level"), "go-top", { arg: "" }))
+    for (const g of e.groups) {
+        if (g.path.indexOf(e.path) === 0)
+            continue
+        rows.push(action("moveGroup", menuGroupLabel(e.groups, g.path, ""), "folder", { arg: g.path, enabled: g.path !== parent }))
+    }
+    return { text: t.i18ndc(domain, "@title:menu", "Move to"), icon: "go-jump", subActions: rows }
+}
+
 // A group of the system menu (#201; "folder" in the code).
-// @p s: { appCount, canOpen } - the apps directly in it, which "Launch"
-// starts; its tile counts its subfolders' too, so the row says how many it
-// launches (review 2026-12-13, A7-DS). canOpen false (a sub-header of the
-// category sections, which have no folder to open into) leaves "Open" out.
+// @p s: { appCount, canOpen, edit } - the apps directly in it, which
+// "Launch" starts; its tile counts its subfolders' too, so the row says how
+// many it launches (review 2026-12-13, A7-DS). canOpen false (a sub-header
+// of the category sections, which have no folder to open into) leaves
+// "Open" out. edit, while the menu is arranged in AppGrid
+// (docs/menu-editing.md): { path, groups, own } - a group of one's own has
+// no default to restore.
 function menuFolderMenu(s, t) {
     const launch = s.appCount > 0 ? t.i18ndcp(domain, "@action:inmenu", "Launch %1 App", "Launch %1 Apps", s.appCount) : t.i18ndc(domain, "@action:inmenu", "Launch All")
     const open = s.canOpen === false ? [] : [action("openFolder", t.i18ndc(domain, "@action:inmenu", "Open Group"), "folder-open")]
-    return open.concat([action("launchAll", launch, "system-run", { enabled: s.appCount > 0 }),
-                        action("editMenu", t.i18ndc(domain, "@action:inmenu", "Edit in Menu Editor…"), "kmenuedit")])
+    const rows = open.concat([action("launchAll", launch, "system-run", { enabled: s.appCount > 0 })])
+    if (s.edit) {
+        rows.push(separator())
+        rows.push(action("renameGroup", t.i18ndc(domain, "@action:inmenu", "Rename…"), "edit-rename"))
+        rows.push(action("groupIcon", t.i18ndc(domain, "@action:inmenu", "Change Icon…"), "preferences-desktop-icons"))
+        rows.push(menuGroupMoveTarget(s.edit, t))
+        rows.push(action("sortGroup", t.i18ndc(domain, "@action:inmenu", "Sort A–Z"), "view-sort-ascending"))
+        rows.push(separator())
+        if (!s.edit.own)
+            rows.push(action("restoreGroup", t.i18ndc(domain, "@action:inmenu", "Restore Default…"), "edit-undo"))
+        rows.push(action("deleteGroup", t.i18ndc(domain, "@action:inmenu", "Delete…"), "edit-delete"))
+        rows.push(separator())
+    }
+    rows.push(action("editMenu", t.i18ndc(domain, "@action:inmenu", "Edit in Menu Editor…"), "kmenuedit"))
+    return rows
+}
+
+// The empty space of a group of the menu, while arranged in AppGrid.
+function menuEmptyAreaMenu(t) {
+    return [action("newGroup", t.i18ndc(domain, "@action:inmenu", "New Group…"), "folder-new")]
 }
 
 // The empty space of the favourites (#18).

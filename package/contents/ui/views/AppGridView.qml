@@ -79,9 +79,10 @@ GridView {
     // The create-folder menu, for empty space at @p scenePosition:
     // favourites-editable, and only at the top level - no nesting inside an
     // open folder (#18) - and not over the recents row above, which has its
-    // own tiles and is not the grid.
+    // own tiles and is not the grid. Where groups hold groups (the menu's,
+    // nestedGroups) inside an open group too.
     function _emptyAreaMenuAt(scenePosition) {
-        if (!_groupedGrid || !groupEditable || groupedModel.canGoBack)
+        if (!_groupedGrid || !groupEditable || (groupedModel.canGoBack && !groupedModel.nestedGroups))
             return
         const header = headerItem
         if (header && header.visible && header.contains(header.mapFromItem(null, scenePosition.x, scenePosition.y)))

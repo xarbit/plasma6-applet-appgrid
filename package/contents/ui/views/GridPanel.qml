@@ -937,6 +937,7 @@ Item {
                 canPageForward: panel.canPageForward
                 onPageRequested: step => panel.pageBySwipe(step)
                 onFolderContextRequested: function(menuPath) { menus.showForMenuFolder(menuPath) }
+                onEmptyAreaContextRequested: menus.showForMenuEmptyArea()
             }
 
             // -- App grid (favourites / all / category) --
@@ -968,6 +969,7 @@ Item {
 
     PanelMenus {
         id: menus
+        objectName: "panelMenus"
         anchors.fill: parent
         plasmoidBridge: panel.plasmoidBridge
         cfg: config
@@ -978,6 +980,7 @@ Item {
         appletInterface: panel.appletInterface
         selectionView: panel.activeMultiSelectView
         menuGroupsShown: visibility.menuFolderVisible
+        launcherDialogs: dialogs
         onOpenMenuGroupRequested: path => panel.openMenuGroup(path)
         onBulkLaunchRequested: (sids, fromFolder) => launcher.requestBulkLaunch(sids, fromFolder)
         onBulkHideRequested: sids => dialogs.confirmBulkHide(sids)
@@ -988,6 +991,7 @@ Item {
     // Confirmations and the folder rename.
     LauncherDialogs {
         id: dialogs
+        objectName: "launcherDialogs"
         anchors.fill: parent
         favoritesGroupedModel: panel.favoritesGroupedModel
         onBulkLaunchAccepted: sids => launcher.runBulkLaunch(sids)

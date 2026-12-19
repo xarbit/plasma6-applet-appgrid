@@ -94,4 +94,30 @@ TestCase {
         rename.accept()
         compare(foldersStub.renamed.join(","), "f1=Games")
     }
+
+    // A name asked for anything, titled for it; a yes before a change of the
+    // menu, nothing on Cancel.
+    function test_askNameAndConfirm() {
+        var d = make()
+        var named = []
+        d.askName("New Group", "", name => named.push(name))
+        var ask = dialog(d, "renameFolderDialog")
+        compare(ask.title, "New Group")
+        var field = findChild(ask.contentItem, "nameField") || ask.contentItem
+        compare(field.text, "")
+        field.text = "Retro"
+        ask.accept()
+        compare(named, ["Retro"])
+
+        var said = 0
+        d.confirm("Delete?", "It goes.", () => ++said)
+        var confirmation = dialog(d, "confirmDialog")
+        compare(confirmation.title, "Delete?")
+        compare(confirmation.subtitle, "It goes.")
+        confirmation.reject()
+        compare(said, 0)
+        d.confirm("Delete?", "It goes.", () => ++said)
+        confirmation.accept()
+        compare(said, 1)
+    }
 }

@@ -90,6 +90,12 @@ public:
      *  to" / "Also in": { path, name, depth (1 for a category), takesApps
      *  (acceptsApps) }. */
     [[nodiscard]] Q_INVOKABLE QVariantList groups() const;
+    /** The apps in the group at @p path and its groups, each once: what
+     *  deleting it takes out of the menu, for its confirmation. */
+    [[nodiscard]] Q_INVOKABLE int appCount(const QString &path) const;
+    /** Whether the group at @p path is the user's own (made in AppGrid or the
+     *  Menu Editor): it has no default to restore, only Delete. */
+    [[nodiscard]] Q_INVOKABLE bool isOwnGroup(const QString &path) const;
 
     // The edits of a group. A tab is a top-level group: the same calls.
 

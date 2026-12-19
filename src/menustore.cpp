@@ -237,6 +237,15 @@ bool MenuStore::hasFirstState(const QList<SavedState> &states)
     });
 }
 
+bool MenuStore::isOwnDirectoryFile(const QString &directoryFile) const
+{
+    if (directoryFile.isEmpty() || directoryFile.contains(QLatin1Char('/'))) {
+        return false;
+    }
+    const QStringList found = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("desktop-directories/") + directoryFile);
+    return found.size() == 1 && found.constFirst() == m_directories + QLatin1Char('/') + directoryFile;
+}
+
 QSet<QString> MenuStore::unallocatedMenus() const
 {
     const QString name = QString::fromLocal8Bit(qgetenv("XDG_MENU_PREFIX")) + QStringLiteral("applications.menu");

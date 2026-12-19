@@ -44,6 +44,8 @@ Item {
     // Right-click on a folder → edit it in the menu editor (menuPath = kmenuedit
     // relPath, trailing slash stripped).
     signal folderContextRequested(string menuPath)
+    // A right click / long press on the grid's empty space (editable only).
+    signal emptyAreaContextRequested()
 
     // Drill selection + the canGoBack mirror, shared with the favourites grid.
     readonly property alias canGoBack: nav.canGoBack
@@ -144,6 +146,7 @@ Item {
                         root.menuModel.enterFolder(folderId)
                 }
                 onFolderContextMenuRequested: folderId => root.folderContextRequested(folderId.replace(/\/$/, ""))
+                onEmptyAreaContextMenuRequested: root.emptyAreaContextRequested()
             }
         }
     }

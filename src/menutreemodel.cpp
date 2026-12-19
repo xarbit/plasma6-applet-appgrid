@@ -674,3 +674,28 @@ QVariantList MenuTreeModel::groups() const
     walk(walk, m_root, 1);
     return out;
 }
+
+int MenuTreeModel::appCount(const QString &path) const
+{
+    const MenuTree::Node *node = MenuTree::findNode(m_root, MenuDocument::normalizedPath(path));
+    if (!node) {
+        return 0;
+    }
+    QSet<QString> apps;
+    const auto walk = [&apps](const auto &self, const MenuTree::Node &at) -> void {
+        for (const MenuTree::AppLeaf &leaf : at.apps) {
+            apps.insert(leaf.storageId);
+        }
+        for (const MenuTree::Node &child : at.folders) {
+            self(self, child);
+        }
+    };
+    walk(walk, *node);
+    return static_cast<int>(apps.size());
+}
+
+bool MenuTreeModel::isOwnGroup(const QString &path) const
+{
+    const MenuTree::Node *node = MenuTree::findNode(m_root, MenuDocument::normalizedPath(path));
+    return node && !node->relPath.isEmpty() && m_store && m_store->isOwnDirectoryFile(node->directoryFile);
+}
