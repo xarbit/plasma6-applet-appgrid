@@ -138,6 +138,8 @@ if(DBUS_RUN_SESSION)
     add_test(NAME daemon_quits_at_start COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-quits-at-start.sh $<TARGET_FILE:appgrid>)
     set_tests_properties(daemon_quits_at_start PROPERTIES TIMEOUT 60)
     add_test(NAME test_plasmoidbus_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_plasmoidbus>)
+    # The wrapper clears what an interrupted run left running.
+    add_test(NAME run_with_activities_reaps COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities-reaps.sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh)
 endif()
 
 # The plasmoid's way to the daemon must never wait on it (D2): a fake daemon
