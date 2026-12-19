@@ -39,7 +39,7 @@ Item {
         objectName: "bulkLaunchDialog"
         property list<string> pendingSids: []
         property bool fromFolder: false
-        title: fromFolder ? i18nd("dev.xarbit.appgrid", "Launch all in folder?")
+        title: fromFolder ? i18nd("dev.xarbit.appgrid", "Launch all in group?")
                           : i18nd("dev.xarbit.appgrid", "Launch all selected?")
         subtitle: i18ndp("dev.xarbit.appgrid",
             "Open %1 application at once?",
@@ -67,7 +67,7 @@ Item {
         id: renameFolderDialog
         objectName: "renameFolderDialog"
         property string folderId: ""
-        title: i18nd("dev.xarbit.appgrid", "Rename Folder")
+        title: i18nd("dev.xarbit.appgrid", "Rename Group")
         standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
 
         function updateOk() {
@@ -96,8 +96,8 @@ Item {
             objectName: "nameField"
             // The dialog's only control: it needs a name a screen reader can
             // announce, and a hint for everyone.
-            placeholderText: i18nd("dev.xarbit.appgrid", "Folder name")
-            Accessible.name: i18nd("dev.xarbit.appgrid", "Folder name")
+            placeholderText: i18nd("dev.xarbit.appgrid", "Group name")
+            Accessible.name: i18nd("dev.xarbit.appgrid", "Group name")
             // No name, no OK: it closed the dialog and did nothing (review
             // 2026-12-14, F26-DS).
             onTextChanged: renameFolderDialog.updateOk()

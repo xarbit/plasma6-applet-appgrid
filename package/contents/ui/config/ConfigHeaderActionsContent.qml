@@ -42,47 +42,12 @@ Item {
         width: Math.min(parent.width, Kirigami.Units.gridUnit * 32)
         spacing: Kirigami.Units.largeSpacing
 
-        HeaderActionsConfig {
-            Layout.fillWidth: true
-            Layout.minimumWidth: Kirigami.Units.gridUnit * 22
-            actions: { void root.revision; return root.configuration.headerActions }
-            universalBuild: root.isUniversalBuild
-            availability: session.availability
-            onEdited: newList => root.configuration.headerActions = newList
+        Kirigami.Heading {
+            Layout.alignment: Qt.AlignHCenter
+            level: 3
+            type: Kirigami.Heading.Type.Primary
+            text: i18ndc("dev.xarbit.appgrid", "@title:group", "Buttons")
         }
-
-        QQC2.Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            font: Kirigami.Theme.smallFont
-            opacity: 0.7
-            text: i18nd("dev.xarbit.appgrid",
-                "Bar actions appear directly in the launcher header; Menu actions go behind a single ⋮ button (hidden when empty); Off hides the action.")
-        }
-
-        Kirigami.Separator { Layout.fillWidth: true }
-
-        QQC2.Label {
-            Layout.fillWidth: true
-            text: i18nd("dev.xarbit.appgrid", "Custom actions")
-            font.bold: true
-        }
-        QQC2.Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            font: Kirigami.Theme.smallFont
-            opacity: 0.7
-            text: i18nd("dev.xarbit.appgrid",
-                "Run your own command from the header — for example to restart the shell. Enable \"In terminal\" for commands that need a terminal window; it uses the launcher's configured shell.")
-        }
-
-        CustomHeaderActionsEditor {
-            Layout.fillWidth: true
-            entries: { void root.revision; return root.configuration.customHeaderActions }
-            reloadToken: root.revision
-            onEdited: newList => root.configuration.customHeaderActions = newList
-        }
-
         QQC2.CheckBox {
             id: showActionLabels
             text: i18nd("dev.xarbit.appgrid", "Show labels on header buttons")
@@ -92,10 +57,16 @@ Item {
 
         QQC2.CheckBox {
             id: hideMenuButtonLabel
+            Layout.leftMargin: Kirigami.Units.gridUnit
             enabled: showActionLabels.checked
             text: i18nd("dev.xarbit.appgrid", "Hide label on the menu button")
             checked: { void root.revision; return root.configuration.hideMenuButtonLabel }
             onToggled: root.configuration.hideMenuButtonLabel = checked
+        }
+        DisabledHint {
+            objectName: "menuLabelHint"
+            visible: !hideMenuButtonLabel.enabled
+            text: i18nd("dev.xarbit.appgrid", "Needs labels: turn on Show labels on header buttons above.")
         }
 
         // Custom icon for the overflow (⋮) menu button — useful when every
@@ -124,5 +95,55 @@ Item {
             }
             Item { Layout.fillWidth: true }
         }
+
+        Kirigami.Heading {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Kirigami.Units.largeSpacing * 2
+            level: 3
+            type: Kirigami.Heading.Type.Primary
+            text: i18ndc("dev.xarbit.appgrid", "@title:group", "Built-in Actions")
+        }
+        QQC2.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.7
+            text: i18nd("dev.xarbit.appgrid",
+                "Bar actions appear directly in the launcher header; Menu actions go behind a single ⋮ button (hidden when empty); Off hides the action.")
+        }
+
+        HeaderActionsConfig {
+            Layout.fillWidth: true
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 22
+            actions: { void root.revision; return root.configuration.headerActions }
+            universalBuild: root.isUniversalBuild
+            availability: session.availability
+            onEdited: newList => root.configuration.headerActions = newList
+        }
+
+
+        Kirigami.Heading {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Kirigami.Units.largeSpacing * 2
+            level: 3
+            type: Kirigami.Heading.Type.Primary
+            text: i18ndc("dev.xarbit.appgrid", "@title:group", "Custom Actions")
+        }
+        QQC2.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.7
+            text: i18nd("dev.xarbit.appgrid",
+                "Run your own command from the header — for example to restart the shell. Enable \"In terminal\" for commands that need a terminal window; it uses the launcher's configured shell.")
+        }
+
+        CustomHeaderActionsEditor {
+            Layout.fillWidth: true
+            entries: { void root.revision; return root.configuration.customHeaderActions }
+            reloadToken: root.revision
+            onEdited: newList => root.configuration.customHeaderActions = newList
+        }
+
     }
 }

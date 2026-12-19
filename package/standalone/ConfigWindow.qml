@@ -61,15 +61,8 @@ Kirigami.ApplicationWindow {
     required property var aboutData
     //   editableKeys        — the settings buffered for Apply/Cancel (below)
 
-    // Which widget's button and shortcut this edits, when a widget opened it.
-    title: {
-        const client = win.appGridController.plasmoidClient
-        if (!client.targetWidgetId)
-            return i18nd("dev.xarbit.appgrid", "AppGrid Settings")
-        return client.targetWidgetIsPanel
-            ? i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Popup widget %1", client.targetWidgetId)
-            : i18ndc("dev.xarbit.appgrid", "@title:window %1 is the widget's id", "AppGrid Settings — Launcher widget %1", client.targetWidgetId)
-    }
+    // KWin adds the app's name: "Settings — AppGrid", as KDE apps' are.
+    title: i18ndc("dev.xarbit.appgrid", "@title:window", "Settings")
     width: Kirigami.Units.gridUnit * 44
     height: Kirigami.Units.gridUnit * 34
     minimumWidth: Kirigami.Units.gridUnit * 36
@@ -317,12 +310,15 @@ Kirigami.ApplicationWindow {
                     // i18n calls, and a name looked up at runtime never reaches
                     // the translation template (review 2026-12-13, D4-DS).
                     model: [
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "General"), iconName: "preferences-desktop-plasma" },
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Appearance"), iconName: "preferences-desktop-theme-applications" },
+                        // One style of icon: the monochrome action icons.
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "General"), iconName: "preferences-system-symbolic" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Layout"), iconName: "view-grid" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Appearance"), iconName: "draw-brush" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites & Recent"), iconName: "bookmarks" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Search"), iconName: "system-search" },
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Header Actions"), iconName: "configure-toolbars" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Header Actions"), iconName: "view-list-details" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Hidden Apps"), iconName: "view-hidden" },
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "About"), iconName: "help-about" }
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "About"), iconName: "help-about-symbolic" }
                     ]
                     // Mirrors Plasma's plasmoid-config sidebar (ConfigCategoryDelegate):
                     // a medium icon over a centered, wrapping label, the style's own
@@ -411,11 +407,25 @@ Kirigami.ApplicationWindow {
                                 // panel (review 2026-12-14, F18-DS).
                                 formFactor: win.appGridController.plasmoidClient.targetWidgetFormFactor
                                 location: 0
-                                availableShells: win.appGridController.systemActions.availableShells()
                                 categoryList: () => win.appGridController.categoryList()
                                 isUniversalBuild: win.appGridController.isUniversalBuild
                                 defaultIcon: "dev.xarbit.appgrid"
                                 launcherWindowSettings: !win.openedFromPanel
+                                revision: win.revision
+                            }
+                        }
+                    }
+
+                    // ---- Layout ----
+                    QQC2.ScrollView {
+                        contentWidth: availableWidth
+                        ColumnLayout {
+                            width: parent.width
+                            ConfigLayoutContent {
+                                Layout.fillWidth: true
+                                Layout.margins: Kirigami.Units.largeSpacing
+                                configuration: win.appGridConfigBuffer
+                                ranges: win.configRanges
                                 revision: win.revision
                             }
                         }
@@ -430,7 +440,21 @@ Kirigami.ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
                                 configuration: win.appGridConfigBuffer
-                                launcherWindowSettings: !win.openedFromPanel
+                                revision: win.revision
+                            }
+                        }
+                    }
+
+                    // ---- Favorites & Recent ----
+                    QQC2.ScrollView {
+                        contentWidth: availableWidth
+                        ColumnLayout {
+                            width: parent.width
+                            ConfigFavoritesContent {
+                                Layout.fillWidth: true
+                                Layout.margins: Kirigami.Units.largeSpacing
+                                configuration: win.appGridConfigBuffer
+                                ranges: win.configRanges
                                 revision: win.revision
                             }
                         }
@@ -445,6 +469,7 @@ Kirigami.ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.margins: Kirigami.Units.largeSpacing
                                 configuration: win.appGridConfigBuffer
+                                availableShells: win.appGridController.systemActions.availableShells()
                                 revision: win.revision
                             }
                         }

@@ -517,7 +517,7 @@ GridView {
         visible: gridView.favoritesActive && gridView.count === 0
                  && !!gridView.favoritesGroupedModel && gridView.favoritesGroupedModel.canGoBack
         iconSource: "folder-symbolic"
-        text: i18nd("dev.xarbit.appgrid", "This folder is empty. Drag apps, files or links here.")
+        text: i18nd("dev.xarbit.appgrid", "This group is empty. Drag apps, files or links here.")
     }
 
     FavoritesReorderArea {

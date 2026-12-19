@@ -28,12 +28,23 @@ void HiddenAppsModel::setLaunchState(LaunchStateStore *state)
 
 QVariant HiddenAppsModel::data(const QModelIndex &index, int role) const
 {
+    if (role == InstalledRole) {
+        // Nothing resolves its id: no name.
+        return !AppIdsModel::data(index, NameRole).toString().isEmpty();
+    }
     if (role == NameRole) {
         // An uninstalled app has no name left; show its id.
         const QString name = AppIdsModel::data(index, NameRole).toString();
         return name.isEmpty() ? AppIdsModel::data(index, StorageIdRole) : name;
     }
     return AppIdsModel::data(index, role);
+}
+
+QHash<int, QByteArray> HiddenAppsModel::roleNames() const
+{
+    QHash<int, QByteArray> roles = AppIdsModel::roleNames();
+    roles.insert(InstalledRole, QByteArrayLiteral("installed"));
+    return roles;
 }
 
 void HiddenAppsModel::setFilter(const QString &text)

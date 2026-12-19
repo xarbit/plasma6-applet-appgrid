@@ -33,4 +33,21 @@ TestCase {
         selector.subject = ""
         compare(buttons(selector)[0].Accessible.name, "Bar")
     }
+
+    // All three are buttons, the stored one checked - also after a click,
+    // which toggles a checkable button by itself: the stored placement, not
+    // the click, says which one is.
+    function test_theCheckedOneIsTheStoredOne() {
+        const c = Qt.createComponent("../../package/contents/ui/config/PlacementSelector.qml")
+        const selector = createTemporaryObject(c, testCase, { current: "bar", subject: "Power" })
+        const chosen = []
+        selector.placementChosen.connect(placement => chosen.push(placement))
+        const b = buttons(selector)
+        compare(b.map(x => x.checked), [true, false, false])
+        b[2].click()
+        compare(chosen, ["off"])
+        compare(b.map(x => x.checked), [true, false, false], "not stored yet")
+        selector.current = "off"
+        compare(b.map(x => x.checked), [false, false, true])
+    }
 }

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-19 15:04+0100\n"
+"POT-Creation-Date: 2026-12-19 17:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,243 +20,253 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: package/contents/config/config.qml:17
-#: package/standalone/ConfigWindow.qml:320
+#: package/standalone/ConfigWindow.qml:314
 msgctxt "@title:group"
 msgid "General"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:33
-msgid "Grid:"
+#: package/contents/ui/config/ConfigAppearanceContent.qml:32
+msgctxt "@title:group"
+msgid "Grid"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:34
+#: package/contents/ui/config/ConfigAppearanceContent.qml:37
 msgid "Show divider lines"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:40
+#: package/contents/ui/config/ConfigAppearanceContent.qml:43
 msgid "Show scrollbars"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:46
+#: package/contents/ui/config/ConfigAppearanceContent.qml:49
 msgid "Show tooltips on app icons"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:50
+#: package/contents/ui/config/ConfigAppearanceContent.qml:53
 msgid ""
 "Hover-tooltips on grid + recents + by-category app icons. Other tooltips "
 "(header actions, More options, settings) are always shown — Qt/KDE has no "
 "system-wide tooltip toggle to follow."
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:56
+#: package/contents/ui/config/ConfigAppearanceContent.qml:59
 msgid "Show new app badge"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:62
+#: package/contents/ui/config/ConfigAppearanceContent.qml:65
 msgid "Drop shadow behind app icons"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:68
+#: package/contents/ui/config/ConfigAppearanceContent.qml:71
 msgid "Highlight icons on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:74
-msgid "Apply Size to app icons only"
+#: package/contents/ui/config/ConfigAppearanceContent.qml:79
+msgctxt "@title:group"
+msgid "Animations"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:78
-msgid ""
-"By default the Size setting scales the whole panel. Check this to make Size "
-"change only the app icons, leaving labels, secondary icons, and spacing at "
-"the default — e.g. Medium icons with the default font."
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearanceContent.qml:84
-msgid "Reduce grid spacing"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearanceContent.qml:88
-msgid ""
-"Pack the app grid more tightly by using a narrower cell width. Long single-"
-"word names may wrap to a second line sooner."
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearanceContent.qml:94
-msgid "Hide app labels on favorites tab"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearanceContent.qml:102
-msgid "Group favorites into folders"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearanceContent.qml:115
-msgid "Compact mode:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearanceContent.qml:116
-msgid "Hide app grid until I start typing"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearanceContent.qml:125
-msgid ""
-"Tip: press the Down arrow key to reveal the grid without typing. The Panel "
-"widget's popup always shows the grid."
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearanceContent.qml:138
+#: package/contents/ui/config/ConfigAppearanceContent.qml:85
 msgid "Icon hover:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:143
+#: package/contents/ui/config/ConfigAppearanceContent.qml:90
 msgid "None"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:144
+#: package/contents/ui/config/ConfigAppearanceContent.qml:91
 msgid "Shake"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:145
+#: package/contents/ui/config/ConfigAppearanceContent.qml:92
 msgid "Grow"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:146
+#: package/contents/ui/config/ConfigAppearanceContent.qml:93
 msgid "Bounce"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:147
+#: package/contents/ui/config/ConfigAppearanceContent.qml:94
 msgid "Spin"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:148
+#: package/contents/ui/config/ConfigAppearanceContent.qml:95
 msgid "Shuffle"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:161
+#: package/contents/ui/config/ConfigAppearanceContent.qml:109
 msgid "Animate icons when the launcher opens"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:168
+#: package/contents/ui/config/ConfigAppearanceContent.qml:117
+msgid "Needs an animation: choose one under Icon hover above."
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:121
 msgid "System:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:169
+#: package/contents/ui/config/ConfigAppearanceContent.qml:122
 msgid "Configure Animations…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:173
+#: package/contents/ui/config/ConfigAppearanceContent.qml:126
 msgid ""
 "Open KDE's animation settings to change the system-wide animation speed (the "
 "slider that drives every Plasma animation, this launcher included)."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:67
+#: package/contents/ui/config/ConfigFavoritesContent.qml:34
+msgctxt "@title:group"
+msgid "Favorites"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:38
+msgid "Enable groups in favorites"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:44
+msgid "Sort favorites alphabetically"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:50
+msgid "Hide app labels on favorites tab"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:58
+msgid "Scope favorites and groups per activity"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:69
+msgid ""
+"Off keeps favorites and groups global. Turning it off later does not delete "
+"per-activity data, it just hides it until enabled again."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:73
+msgid "Load icons of web link favorites from their websites"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:84
+msgid ""
+"Asks each website for its icon and shows it on this computer. Off, web links "
+"show the browser icon and no website is contacted."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:91
+msgctxt "@title:group"
+msgid "Recently Used"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:96
+msgid "Show recently used applications"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:118
+msgid ""
+"Not with groups by category. Change Arrange apps under Layout, or open on "
+"the Favorites tab under General."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:119
+msgid ""
+"Not with Most Used in one grid. Change the sort order under Layout, or open "
+"on the Favorites tab under General."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:125
+msgid "Number of apps:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:129
+#: package/contents/ui/config/ConfigFavoritesContent.qml:131
+msgctxt "@item:inrange as many recent apps as fit the row"
+msgid "As many as fit"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:139
+msgid "Leave favorites out of recently used"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:147
+msgid "These need the row: turn on Show recently used applications above."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:66
+msgctxt "@title:group"
+msgid "Panel Button"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:70
 msgid "Icon:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:76
+#: package/contents/ui/config/ConfigGeneralContent.qml:79
 msgid "Text label:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:88
+#: package/contents/ui/config/ConfigGeneralContent.qml:91
 msgid "Shortcut:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:109
-msgid "Icons per row:"
+#: package/contents/ui/config/ConfigGeneralContent.qml:111
+msgctxt "@title:group"
+msgid "Window"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:117
-msgid "Visible rows:"
+msgid "Screen:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:124
-msgid "Size:"
+#: package/contents/ui/config/ConfigGeneralContent.qml:120
+msgctxt "@item:inlistbox open the launcher on"
+msgid "Active screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:125
-msgid "Small"
+#: package/contents/ui/config/ConfigGeneralContent.qml:121
+msgctxt "@item:inlistbox open the launcher on"
+msgid "Screen with the panel"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:125
-msgid "Medium"
+#: package/contents/ui/config/ConfigGeneralContent.qml:122
+msgctxt "@item:inlistbox open the launcher on"
+msgid "Primary screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:125
-msgid "Large"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:136
-msgid ""
-"Drives icon size plus the surrounding content density: search field, "
-"category buttons, and search results scale together. Control buttons stay "
-"fixed."
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:141
-msgid "Show apps:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:142
-msgctxt "@item:inlistbox how the apps show"
-msgid "Flat"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:143
-msgctxt "@item:inlistbox how the apps show"
-msgid "With Category Titles"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:144
-msgctxt "@item:inlistbox how the apps show"
-msgid "In Category Folders"
+#: package/contents/ui/config/ConfigGeneralContent.qml:131
+msgid "Vertical position:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:151
-msgid "Sort order:"
+msgctxt "@label:slider the launcher's vertical position"
+msgid "Top"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:154
-msgid "Alphabetical"
+#: package/contents/ui/config/ConfigGeneralContent.qml:157
+msgctxt "@label:slider the launcher's vertical position"
+msgid "Center"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:154
-msgid "Most Used"
+#: package/contents/ui/config/ConfigGeneralContent.qml:162
+msgctxt "@label:slider the launcher's vertical position"
+msgid "Bottom"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:160
-msgid "Category tab style:"
+#: package/contents/ui/config/ConfigGeneralContent.qml:171
+msgctxt "@title:group"
+msgid "Opening"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:168
-msgid "Default"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:169
-msgid "Icon and text"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:170
-msgid "Icon only"
+#: package/contents/ui/config/ConfigGeneralContent.qml:181
+msgid "Open on tab:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:188
-msgid "Behavior:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:189
-msgid "Show category bar"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:201
-msgid "Start with:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:208
 #: package/contents/ui/widgets/CategoryBar.qml:346
 msgid "All applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:209
+#: package/contents/ui/config/ConfigGeneralContent.qml:189
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:131
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
@@ -265,138 +275,85 @@ msgstr ""
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:256
-msgid "Sort favorites alphabetically"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:262
-msgid "Scope favorites and folders per activity"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:273
+#: package/contents/ui/config/ConfigGeneralContent.qml:238
 msgid ""
-"Off keeps favorites and folders global. Turning it off later does not delete "
-"per-activity data, it just hides it until enabled again."
+"A category can be the first tab only with the category bar: turn it on under "
+"Layout → Categories."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:277
-msgid "Load icons of web link favorites from their websites"
+#: package/contents/ui/config/ConfigGeneralContent.qml:244
+msgid "Compact mode:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:288
-msgid ""
-"Asks each website for its icon and shows it on this computer. Off, web links "
-"show the browser icon and no website is contacted."
+#: package/contents/ui/config/ConfigGeneralContent.qml:245
+msgid "Hide app grid until I start typing"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:293
-msgid "Show recently used applications"
+#: package/contents/ui/config/ConfigGeneralContent.qml:248
+msgid "Press the Down arrow key to show the grid without typing."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:309
-msgid "Recently used shown:"
+#: package/contents/ui/config/ConfigGeneralContent.qml:257
+msgctxt "@title:group"
+msgid "Updates"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:313
-#: package/contents/ui/config/ConfigGeneralContent.qml:315
-msgctxt "@item:inrange as many recent apps as fit the row"
-msgid "Automatic"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:322
-msgid "Leave favorites out of recently used"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:329
-msgid "Hide empty categories"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:336
-msgid "Open categories on hover"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:345
-msgid "Open on:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:348
-msgctxt "@item:inlistbox open the launcher on"
-msgid "Active screen"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:349
-msgctxt "@item:inlistbox open the launcher on"
-msgid "Screen with the panel"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:350
-msgctxt "@item:inlistbox open the launcher on"
-msgid "Primary screen"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:365
-msgid "Vertical position:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:380
-msgid ""
-"The screen and the position apply to the launcher window; the Panel widget's "
-"popup opens at its panel."
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:391
-msgid "Terminal shell:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:402
-msgid "Default (/bin/sh)"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:420
-msgid "Updates:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:421
+#: package/contents/ui/config/ConfigGeneralContent.qml:263
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:424
+#: package/contents/ui/config/ConfigGeneralContent.qml:266
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:60
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:49
+msgctxt "@title:group"
+msgid "Buttons"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:53
+msgid "Show labels on header buttons"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:62
+msgid "Hide label on the menu button"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:69
+msgid "Needs labels: turn on Show labels on header buttons above."
+msgstr ""
+
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:79
+msgid "Menu button icon:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:91
+msgid "Reset to default"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:104
+msgctxt "@title:group"
+msgid "Built-in Actions"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:112
 msgid ""
 "Bar actions appear directly in the launcher header; Menu actions go behind a "
 "single ⋮ button (hidden when empty); Off hides the action."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:67
-msgid "Custom actions"
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:130
+msgctxt "@title:group"
+msgid "Custom Actions"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:76
+#: package/contents/ui/config/ConfigHeaderActionsContent.qml:138
 msgid ""
 "Run your own command from the header — for example to restart the shell. "
 "Enable \"In terminal\" for commands that need a terminal window; it uses the "
 "launcher's configured shell."
-msgstr ""
-
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:88
-msgid "Show labels on header buttons"
-msgstr ""
-
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:96
-msgid "Hide label on the menu button"
-msgstr ""
-
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:108
-msgid "Menu button icon:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigHeaderActionsContent.qml:120
-msgid "Reset to default"
 msgstr ""
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:81
@@ -427,15 +384,166 @@ msgstr ""
 msgid "No matches"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:171
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:162
+msgctxt "@info a hidden app that is no longer installed"
+msgid "Not installed"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:183
 #: package/contents/ui/prefix/PrefixHiddenView.qml:180
 msgid "Unhide"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:174
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:184
+msgid "Remove from list"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:188
 #: package/contents/ui/prefix/PrefixHiddenView.qml:183
 msgctxt "@action:button %1 is an app's name"
 msgid "Unhide %1"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:189
+msgctxt "@action:button %1 is an app's id"
+msgid "Remove %1 from the list"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:35
+msgctxt "@title:group"
+msgid "Size"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:40
+msgid "Icons per row:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:48
+msgid "Visible rows:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:55
+msgid "Icon size:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:56
+msgid "Small"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:56
+msgid "Medium"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:56
+msgid "Large"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:65
+msgid "Scale the whole launcher with the icon size"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:69
+msgid ""
+"The search field, the category buttons and the search results grow and "
+"shrink with the icons. Off, only the app icons change size."
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:75
+msgid "Reduce grid spacing"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:79
+msgid ""
+"Pack the app grid more tightly by using a narrower cell width. Long single-"
+"word names may wrap to a second line sooner."
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:88
+msgctxt "@title:group"
+msgid "Categories"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:93
+msgid "Arrange apps:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:94
+msgctxt "@item:inlistbox how the apps show"
+msgid "All apps in one grid"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:95
+msgctxt "@item:inlistbox how the apps show"
+msgid "Sections by category"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:96
+msgctxt "@item:inlistbox how the apps show"
+msgid "Groups by category"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:108
+msgid "The category tabs filter the grid."
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:109
+msgid "Every category under its own heading, one below the other."
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:110
+msgid "One tile per category; open it to see its apps."
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:115
+msgid "Sort order:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:118
+msgid "Alphabetical"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:118
+msgid "Most Used"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:125
+msgid ""
+"Only with all apps in one grid: the sections and groups keep the order of "
+"the menu editor. Change Arrange apps above."
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:130
+msgid "Show the category bar"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:137
+msgid "Tab style:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:145
+msgid "Default"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:146
+msgid "Icon and text"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:147
+msgid "Icon only"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:163
+msgid "Hide empty categories"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:171
+msgid "Open categories on hover"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:179
+msgid ""
+"The tab style and these two need the category bar: turn on Show the category "
+"bar above."
 msgstr ""
 
 #: package/contents/ui/config/ConfigOpenSettings.qml:28
@@ -449,62 +557,56 @@ msgctxt "@action:button open the standalone launcher settings window"
 msgid "Open AppGrid Settings…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:27
-msgid "Search:"
+#: package/contents/ui/config/ConfigSearchContent.qml:32
+#: package/standalone/ConfigWindow.qml:318
+msgctxt "@title:group"
+msgid "Search"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:28
-msgid "Search all apps regardless of active tab"
+#: package/contents/ui/config/ConfigSearchContent.qml:36
+msgid "Search all apps, not only the open tab"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:37
-msgid "Search field text:"
+#: package/contents/ui/config/ConfigSearchContent.qml:45
+msgid "Placeholder text:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:40
+#: package/contents/ui/config/ConfigSearchContent.qml:48
 #: package/contents/ui/widgets/SearchBar.qml:98
 msgid "Search apps or type ? for commands"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:55
-msgid "Plugins:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:56
-msgid "Use KDE search plugins (KRunner)"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:59
-msgid ""
-"Includes the calculator, unit conversion, file search, bookmarks, web "
-"shortcuts and other KRunner plugins. Use \"Configure Search Plugins\" to "
-"choose which are active."
+#: package/contents/ui/config/ConfigSearchContent.qml:61
+msgid "Show inline completion as you type"
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:65
-msgid "Configure Search Plugins…"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:75
-msgid "Ranking:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:76
-msgid "Prefer frequently-used apps in search results (KActivities)"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:80
 msgid ""
-"Uses system-wide KActivities frecency (frequency + recency) data so apps "
-"you've launched a lot lately surface above equally-ranked alternatives. "
-"Affects only search results; the Most Used grid always sorts by this data."
+"Greys the rest of the best matching term after what you've typed (e.g. "
+"\"te\" → \"terminal\"); press Tab to accept it."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:87
-msgid "Show generic name instead of comment"
+#: package/contents/ui/config/ConfigSearchContent.qml:74
+msgctxt "@title:group"
+msgid "Results"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:91
+#: package/contents/ui/config/ConfigSearchContent.qml:78
+msgid "Show apps you use often first"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:82
+msgid ""
+"Among equally good matches, the apps you used most lately - from AppGrid, "
+"Kickoff, KRunner or the task manager - come first. Only the search results; "
+"the Most Used grid always sorts this way."
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:89
+msgid "Describe apps by their type (for example \"Web Browser\")"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:93
 msgid ""
 "Below each app in the search results, show its generic name (\"Web "
 "Browser\") rather than its comment, which can be a long sentence. Where an "
@@ -512,46 +614,67 @@ msgid ""
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:100
-msgid "Hidden apps:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:101
 msgid "Show hidden applications in search results"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:105
+#: package/contents/ui/config/ConfigSearchContent.qml:104
 msgid ""
 "Hidden apps stay out of the grid (right-click → Hide Application) and, by "
 "default, also out of search results. Turn this on to keep a hidden app "
 "findable by name without un-hiding it from the grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:115
-msgid "Completion:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:116
-msgid "Show inline completion as you type"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:120
-msgid ""
-"Greys the rest of the best matching term after what you've typed (e.g. "
-"\"te\" → \"terminal\"); press Tab to accept it."
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:129
-msgid "Shortcuts:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:130
+#: package/contents/ui/config/ConfigSearchContent.qml:111
 msgid "Show the Alt+number badge on search results"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:134
+#: package/contents/ui/config/ConfigSearchContent.qml:115
 msgid ""
 "Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to "
 "hide the badges; the shortcuts still work."
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:124
+msgctxt "@title:group"
+msgid "Plugins"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:128
+msgid "Use KDE search plugins (KRunner)"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:131
+msgid ""
+"Includes the calculator, unit conversion, file search, bookmarks, web "
+"shortcuts and other KRunner plugins. Use \"Configure Search Plugins\" to "
+"choose which are active."
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:137
+msgid "Configure Search Plugins…"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:145
+msgid "Needs the plugins: turn on Use KDE search plugins above."
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:152
+msgctxt "@title:group"
+msgid "Commands"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:161
+msgid "Shell for commands:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:169
+msgid "Default (/bin/sh)"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:184
+msgid ""
+"Runs what you type after t: (in a terminal) or : (directly), and your own "
+"header actions."
 msgstr ""
 
 #: package/contents/ui/config/CustomHeaderActionsEditor.qml:128
@@ -567,19 +690,19 @@ msgctxt "@action:button %1 is a header action's name"
 msgid "Remove %1"
 msgstr ""
 
-#: package/contents/ui/config/CustomHeaderActionsEditor.qml:152
+#: package/contents/ui/config/CustomHeaderActionsEditor.qml:150
 msgid "Command, e.g. systemctl --user restart plasma-plasmashell"
 msgstr ""
 
-#: package/contents/ui/config/CustomHeaderActionsEditor.qml:153
+#: package/contents/ui/config/CustomHeaderActionsEditor.qml:151
 msgid "Command"
 msgstr ""
 
-#: package/contents/ui/config/CustomHeaderActionsEditor.qml:157
+#: package/contents/ui/config/CustomHeaderActionsEditor.qml:160
 msgid "In terminal"
 msgstr ""
 
-#: package/contents/ui/config/CustomHeaderActionsEditor.qml:177
+#: package/contents/ui/config/CustomHeaderActionsEditor.qml:181
 msgid "Add custom action"
 msgstr ""
 
@@ -628,7 +751,9 @@ msgid "Settings"
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:112
-msgid "Not available on this system, so the launcher hides it automatically."
+msgid ""
+"Not available on this system, so the launcher hides it automatically. Your "
+"system decides it: for example, Hibernate needs enough swap space set up."
 msgstr ""
 
 #: package/contents/ui/config/HeaderActionsConfig.qml:130
@@ -681,7 +806,7 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: package/contents/ui/config/PlacementSelector.qml:47
+#: package/contents/ui/config/PlacementSelector.qml:50
 msgctxt ""
 "@action:button %1 is a header action's name, %2 where it is placed (Bar, "
 "Menu or Off)"
@@ -704,18 +829,18 @@ msgid "Web App"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:54
-msgctxt "@item:inmenu a favourites folder that has no name"
-msgid "Folder"
+msgctxt "@item:inmenu a favourites group that has no name"
+msgid "Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:58
 msgctxt "@action:inmenu"
-msgid "New Folder…"
+msgid "New Group…"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:59
 msgctxt "@title:menu"
-msgid "Add to Folder"
+msgid "Add to Favorites Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:67
@@ -752,7 +877,7 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:115
 msgctxt "@action:inmenu"
-msgid "Remove from Folder"
+msgid "Remove from Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:117
@@ -863,7 +988,7 @@ msgstr[1] ""
 #: package/contents/ui/js/menuentries.js:185
 #: package/contents/ui/js/menuentries.js:202
 msgctxt "@action:inmenu"
-msgid "Open Folder"
+msgid "Open Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:186
@@ -874,7 +999,7 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:187
 msgctxt "@action:inmenu"
-msgid "Rename Folder…"
+msgid "Rename Group…"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:189
@@ -884,7 +1009,7 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:191
 msgctxt "@action:inmenu"
-msgid "Ungroup Folder"
+msgid "Ungroup"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:201
@@ -901,7 +1026,7 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:209
 msgctxt "@action:inmenu"
-msgid "Create Folder…"
+msgid "Create Group…"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:230
@@ -1071,7 +1196,7 @@ msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
 #: package/contents/ui/views/AppGridView.qml:520
-msgid "This folder is empty. Drag apps, files or links here."
+msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 
 #: package/contents/ui/views/CategoryGridView.qml:29
@@ -1117,7 +1242,7 @@ msgstr ""
 #: package/contents/ui/widgets/AppContextMenu.qml:252
 #: package/contents/ui/widgets/AppContextMenu.qml:268
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:180
-msgid "New Folder"
+msgid "New Group"
 msgstr ""
 
 #: package/contents/ui/widgets/AppIconDelegate.qml:79
@@ -1162,8 +1287,8 @@ msgstr ""
 
 #: package/contents/ui/widgets/FolderCell.qml:44
 msgctxt ""
-"@info accessible name of a favourites folder tile; %1 is the folder name"
-msgid "Folder %1"
+"@info accessible name of a favourites group tile; %1 is the group name"
+msgid "Group %1"
 msgstr ""
 
 #: package/contents/ui/widgets/HeaderActionStrip.qml:95
@@ -1184,7 +1309,7 @@ msgid "More actions"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:42
-msgid "Launch all in folder?"
+msgid "Launch all in group?"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:43
@@ -1212,12 +1337,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:70
-msgid "Rename Folder"
+msgid "Rename Group"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:99
 #: package/contents/ui/widgets/LauncherDialogs.qml:100
-msgid "Folder name"
+msgid "Group name"
 msgstr ""
 
 #: package/contents/ui/widgets/NewAppBadge.qml:20
@@ -1258,70 +1383,66 @@ msgstr ""
 msgid "Swipe right or press Esc to go back"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:68
-msgid "AppGrid Settings"
+#: package/standalone/ConfigWindow.qml:65
+msgctxt "@title:window"
+msgid "Settings"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:70
-msgctxt "@title:window %1 is the widget's id"
-msgid "AppGrid Settings — Popup widget %1"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:71
-msgctxt "@title:window %1 is the widget's id"
-msgid "AppGrid Settings — Launcher widget %1"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:259
+#: package/standalone/ConfigWindow.qml:252
 msgctxt "@action:button discard unsaved changes"
 msgid "Reset"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:268
+#: package/standalone/ConfigWindow.qml:261
 msgctxt "@action:button reset all settings to their defaults"
 msgid "Defaults"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:275
+#: package/standalone/ConfigWindow.qml:268
 msgctxt "@action:button apply and close"
 msgid "OK"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:280
+#: package/standalone/ConfigWindow.qml:273
 msgctxt "@action:button apply settings"
 msgid "Apply"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:286
+#: package/standalone/ConfigWindow.qml:279
 msgctxt "@action:button"
 msgid "Cancel"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:315
+#: package/standalone/ConfigWindow.qml:308
 msgid "Settings sections"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:321
+#: package/standalone/ConfigWindow.qml:315
+msgctxt "@title:group"
+msgid "Layout"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:316
 msgctxt "@title:group"
 msgid "Appearance"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:322
+#: package/standalone/ConfigWindow.qml:317
 msgctxt "@title:group"
-msgid "Search"
+msgid "Favorites & Recent"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:323
+#: package/standalone/ConfigWindow.qml:319
 msgctxt "@title:group"
 msgid "Header Actions"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:324
+#: package/standalone/ConfigWindow.qml:320
 msgctxt "@title:group"
 msgid "Hidden Apps"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:325
+#: package/standalone/ConfigWindow.qml:321
 msgctxt "@title:group"
 msgid "About"
 msgstr ""
@@ -1332,6 +1453,46 @@ msgstr ""
 
 #: src/standalone/main.cpp:82
 msgid "A modern centered application grid launcher for KDE Plasma"
+msgstr ""
+
+#: src/standalone/main.cpp:94
+msgctxt "@info:credit"
+msgid "Code, testing"
+msgstr ""
+
+#: src/standalone/main.cpp:95
+msgctxt "@info:credit"
+msgid "Russian translation"
+msgstr ""
+
+#: src/standalone/main.cpp:96
+msgctxt "@info:credit"
+msgid "Code, documentation"
+msgstr ""
+
+#: src/standalone/main.cpp:97
+msgctxt "@info:credit"
+msgid "German translation, testing"
+msgstr ""
+
+#: src/standalone/main.cpp:98
+msgctxt "@info:credit"
+msgid "Packaging"
+msgstr ""
+
+#: src/standalone/main.cpp:99
+msgctxt "@info:credit"
+msgid "Code"
+msgstr ""
+
+#: src/standalone/main.cpp:100
+msgctxt "@info:credit"
+msgid "Documentation, testing"
+msgstr ""
+
+#: src/standalone/main.cpp:101
+msgctxt "@info:credit"
+msgid "Traditional Chinese translation"
 msgstr ""
 
 #: src/standalone/standaloneoptions.cpp:31

@@ -123,7 +123,7 @@ TestCase {
         compare(menu.context.folderId, "")
         compare(menu.context.sourceIndex, -1)
         // The stub's apps have no .desktop file: nothing to copy a path of.
-        compare(ids(menu.entries), "addFavorites removeFavorites launch [Add to Folder] --- hide --- selection")
+        compare(ids(menu.entries), "addFavorites removeFavorites launch [Add to Favorites Group] --- hide --- selection")
         menu.close()
         managerStub.favouriteSids = []
     }
@@ -151,7 +151,7 @@ TestCase {
         calls = []
         menu.showForApp("a", "", ["a", "b"])
         menu.run("newFolder", null)
-        compare(calls.join("; "), "newFolder a,b New Folder")
+        compare(calls.join("; "), "newFolder a,b New Group")
         menu.close()
     }
 
@@ -211,7 +211,7 @@ TestCase {
         var menu = createTemporaryObject(fullMenuComponent, testCase)
         calls = []
         menu.showForApp("j", "/x/j.desktop", [])
-        compare(ids(menu.entries), "jumpAction favorite selection --- pin addToDesktop edit discover [Add to Folder] --- hide")
+        compare(ids(menu.entries), "jumpAction favorite selection --- pin addToDesktop edit discover [Add to Favorites Group] --- hide")
         for (const r of menu.entries) {
             if (r.id && ["jumpAction", "pin", "addToDesktop", "edit", "discover"].indexOf(r.id) >= 0)
                 menu.run(r.id, r.arg)

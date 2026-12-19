@@ -50,6 +50,28 @@ TestCase {
         }
     }
 
+    // The pages the other settings moved to (the settings reorganised).
+    Component {
+        id: layoutComponent
+        ConfigLayoutContent {
+            configuration: configStub
+            ranges: ConfigRanges.ranges
+        }
+    }
+    Component {
+        id: favoritesComponent
+        ConfigFavoritesContent {
+            configuration: configStub
+            ranges: ConfigRanges.ranges
+        }
+    }
+    Component {
+        id: searchComponent
+        ConfigSearchContent {
+            configuration: configStub
+        }
+    }
+
     // A German UI: the bar says "Spiele", the setting keeps the key.
     Component {
         id: keyedPageComponent
@@ -107,6 +129,19 @@ TestCase {
         compare(box.currentText, "All applications")
     }
 
+    // The categories are offered as the start tab only with the category
+    // bar, the way back out of one - a setting of the Layout page now.
+    function test_theCategoriesNeedTheBar() {
+        configStub.startTab = 0
+        configStub.showCategoryBar = true
+        const page = createTemporaryObject(pageComponent, testCase)
+        const box = startBox(page)
+        compare(box.count, 4, "All, Favorites, Games, Office")
+        configStub.showCategoryBar = false
+        compare(box.count, 2, "All and Favorites")
+        configStub.showCategoryBar = true
+    }
+
     // The rows change under a stored category (a category the menu gained
     // ahead of it): the box still shows that category (review 2026-12-13,
     // F12-GLM).
@@ -143,7 +178,7 @@ TestCase {
     // folders; the sort is the flat grid's, so it waits while a category
     // view shows (owner's decision 2026-12-15).
     function test_theViewIsOneSettingAndTheSortIsTheFlatGrids() {
-        const page = createTemporaryObject(pageComponent, testCase)
+        const page = createTemporaryObject(layoutComponent, testCase)
         const view = findChild(page, "categoryView")
         const sort = findChild(page, "sortMode")
         verify(view && sort)
@@ -155,6 +190,16 @@ TestCase {
         configStub.categoryView = 0
         verify(sort.enabled)
         compare(sort.count, 2, "A-Z and Most Used")
+        // Each arrangement says what it looks like, under the box.
+        const description = findChild(page, "categoryViewDescription")
+        const said = []
+        for (let view = 0; view < 3; ++view) {
+            configStub.categoryView = view
+            verify(description.text.length > 0)
+            said.push(description.text)
+        }
+        compare(new Set(said).size, 3, "one description each")
+        configStub.categoryView = 0
     }
 
     // "Show recently used" is offered where the row can show: the category
@@ -162,7 +207,9 @@ TestCase {
     // (Most used) it was greyed out there, the row shown, and no way to
     // turn it off (review 2026-12-15, F11-SO).
     function test_recentsAreOfferedWhereTheRowShows() {
-        const page = createTemporaryObject(pageComponent, testCase)
+        // On its own page now: it follows the settings, not the Layout
+        // page's boxes.
+        const page = createTemporaryObject(favoritesComponent, testCase)
         const recents = findChild(page, "showRecentApps")
         verify(recents)
         configStub.sortMode = 1
@@ -174,11 +221,26 @@ TestCase {
         configStub.categoryView = 0
     }
 
+    // "Scale the whole launcher" is the setting said the positive way: it
+    // shows, and writes, the opposite of independentTextSize.
+    function test_scalingTheWholeLauncherIsTheOppositeOfIconsOnly() {
+        configStub.independentTextSize = false
+        const page = createTemporaryObject(layoutComponent, testCase)
+        const box = findChild(page, "scaleWholeLauncher")
+        verify(box)
+        verify(box.checked)
+        box.toggle()
+        box.toggled()
+        compare(configStub.independentTextSize, true)
+        configStub.independentTextSize = false
+        verify(box.checked)
+    }
+
     // A stored shell the system does not list is shown, not "Default"
     // (review 2026-12-14 second round, F16-DS).
     function test_anUnlistedShellIsShown() {
         configStub.terminalShell = "/opt/fish/bin/fish"
-        const page = createTemporaryObject(pageComponent, testCase, { availableShells: ["/bin/bash"] })
+        const page = createTemporaryObject(searchComponent, testCase, { availableShells: ["/bin/bash"] })
         const box = findChild(page, "terminalShell")
         verify(box)
         compare(box.currentText, "/opt/fish/bin/fish")
@@ -191,7 +253,7 @@ TestCase {
     // The spin boxes take their range from what they are given (review
     // 2026-12-15, F19-SO).
     function test_theRangesAreTheGivenOnes() {
-        const page = createTemporaryObject(pageComponent, testCase, { ranges: { gridColumns: { min: 4, max: 9 },
+        const page = createTemporaryObject(layoutComponent, testCase, { ranges: { gridColumns: { min: 4, max: 9 },
             gridRows: { min: 2, max: 10 }, recentAppsCount: { min: 0, max: 30 }, verticalOffset: { min: -100, max: 100 } } })
         const columns = findChild(page, "gridColumns")
         compare(columns.from, 4)

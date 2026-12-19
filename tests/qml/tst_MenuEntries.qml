@@ -60,7 +60,7 @@ TestCase {
             activities: [{ id: "a1", name: "Work" }, { id: "a2", name: "Home" }]
         }), t)
         compare(shape(rows), "jumpAction favorite removeFromFolder selection --- pin addToDesktop edit discover"
-                + " [Add to Folder: addToFolder --- newFolder]"
+                + " [Add to Favorites Group: addToFolder --- newFolder]"
                 + " [Show in Favorites: allActivities --- activity activity] --- hide")
         compare(rows[0].arg, "new", "a jump action says which")
         compare(rows[0].text, "New Window")
@@ -88,7 +88,7 @@ TestCase {
         }), t).find(r => r.subActions).subActions
         compare(sub[0].text, "Tom && Jerry", "& is not a shortcut")
         verify(!sub[0].enabled, "the app's own folder")
-        compare(sub[1].text, "Folder", "an unnamed one")
+        compare(sub[1].text, "Group", "an unnamed one")
         verify(sub[1].enabled)
         compare(sub[1].arg, "f2")
         compare(shape(MenuEntries.appMenu(app({ canAddToFolder: true }), t).find(r => r.subActions).subActions),
@@ -116,7 +116,7 @@ TestCase {
         const base = { count: 3, favoriteCount: 1, favoritesLocked: false, canPin: true, canAddToDesktop: false,
                        canAddToFolder: true, folders: [] }
         const rows = MenuEntries.selectionMenu(base, t)
-        compare(shape(rows), "addFavorites removeFavorites pin launch [Add to Folder: newFolder]"
+        compare(shape(rows), "addFavorites removeFavorites pin launch [Add to Favorites Group: newFolder]"
                 + " --- copyPaths hide --- selection")
         compare(rows[0].text, "Add 2 to Favorites")
         compare(rows[1].text, "Remove 1 from Favorites")
@@ -168,7 +168,7 @@ TestCase {
         const tc = ({ i18ndcp: t.i18ndcp,
                       i18ndc: (domain, context, text) => context.length > 0 ? "[" + text + "]" : text })
         const folders = MenuEntries.folderTarget({ folders: [{ id: "f", name: "" }], currentFolderId: "" }, tc)
-        compare(folders.subActions[0].text, "[Folder]")
+        compare(folders.subActions[0].text, "[Group]")
         const acts = MenuEntries.activityTarget({ activities: [{ id: "a", name: "" }], linkedActivities: [], isFavorite: true }, tc)
         compare(acts.subActions[2].text, "[Activity]")
     }

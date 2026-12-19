@@ -2,7 +2,8 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Plasmoid-free body of the Appearance/Animations settings page. Hosts inject
+    Plasmoid-free body of the Appearance settings page: how the launcher
+    looks and moves. What goes where is the Layout page's. Hosts inject
     `configuration` (read/write) and place this FormLayout inside their own
     scrollable page. Value bindings depend on `revision` so a host can force a
     re-read after revert / load-defaults.
@@ -22,15 +23,17 @@ Kirigami.FormLayout {
 
     // -- Injected context --------------------------------------------------
     property var configuration
-    // Compact mode hides the launcher window's grid; Plasma's popup of the
-    // Panel widget always shows it, so it is off when that widget opened the
-    // settings.
-    property bool launcherWindowSettings: true
     property int revision: 0
+
+    // -- Grid --
+
+    Item {
+        Kirigami.FormData.isSection: true
+        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Grid")
+    }
 
     QQC2.CheckBox {
         id: showDividers
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Grid:")
         text: i18nd("dev.xarbit.appgrid", "Show divider lines")
         checked: { void root.revision; return root.configuration.showDividers }
         onToggled: root.configuration.showDividers = checked
@@ -69,68 +72,12 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.hoverHighlight }
         onToggled: root.configuration.hoverHighlight = checked
     }
-    QQC2.CheckBox {
-        id: independentTextSize
-        text: i18nd("dev.xarbit.appgrid", "Apply Size to app icons only")
-        checked: { void root.revision; return root.configuration.independentTextSize }
-        onToggled: root.configuration.independentTextSize = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "By default the Size setting scales the whole panel. Check this to make Size change only the app icons, leaving labels, secondary icons, and spacing at the default — e.g. Medium icons with the default font.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    }
-    QQC2.CheckBox {
-        id: reduceGridSpacing
-        text: i18nd("dev.xarbit.appgrid", "Reduce grid spacing")
-        checked: { void root.revision; return root.configuration.reduceGridSpacing }
-        onToggled: root.configuration.reduceGridSpacing = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "Pack the app grid more tightly by using a narrower cell width. Long single-word names may wrap to a second line sooner.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    }
-    QQC2.CheckBox {
-        id: hideLabelsOnFavorites
-        text: i18nd("dev.xarbit.appgrid", "Hide app labels on favorites tab")
-        // Not tied to the category bar: the favourites are reachable without
-        // it, as the start tab (review 2026-12-13, F1-13).
-        checked: { void root.revision; return root.configuration.hideLabelsOnFavorites }
-        onToggled: root.configuration.hideLabelsOnFavorites = checked
-    }
-    QQC2.CheckBox {
-        id: favoriteFoldersEnabled
-        text: i18nd("dev.xarbit.appgrid", "Group favorites into folders")
-        checked: { void root.revision; return root.configuration.favoriteFoldersEnabled }
-        onToggled: root.configuration.favoriteFoldersEnabled = checked
-    }
+    // -- Animations --
+
     Item {
         Kirigami.FormData.isSection: true
-        visible: root.launcherWindowSettings
+        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Animations")
     }
-
-    QQC2.CheckBox {
-        id: hideGridWhenEmpty
-        objectName: "hideGridWhenEmpty"
-        visible: root.launcherWindowSettings
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Compact mode:")
-        text: i18nd("dev.xarbit.appgrid", "Hide app grid until I start typing")
-        checked: { void root.revision; return root.configuration.hideGridWhenEmpty }
-        onToggled: root.configuration.hideGridWhenEmpty = checked
-    }
-    QQC2.Label {
-        visible: hideGridWhenEmpty.visible
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-        text: i18nd("dev.xarbit.appgrid",
-            "Tip: press the Down arrow key to reveal the grid without typing. The Panel widget's popup always shows the grid.")
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
-        wrapMode: Text.WordWrap
-    }
-
-    Item { Kirigami.FormData.isSection: true }
-
-    // -- Animations (folded in from the former Animations tab) --
 
     QQC2.ComboBox {
         id: hoverAnimation
@@ -158,10 +105,16 @@ Kirigami.FormLayout {
 
     QQC2.CheckBox {
         id: shakeOnOpen
+        Layout.leftMargin: Kirigami.Units.gridUnit
         text: i18nd("dev.xarbit.appgrid", "Animate icons when the launcher opens")
         enabled: hoverAnimation.currentValue !== Const.HoverAnimation.None
         checked: { void root.revision; return root.configuration.shakeOnOpen }
         onToggled: root.configuration.shakeOnOpen = checked
+    }
+    DisabledHint {
+        objectName: "shakeOnOpenHint"
+        visible: !shakeOnOpen.enabled
+        text: i18nd("dev.xarbit.appgrid", "Needs an animation: choose one under Icon hover above.")
     }
 
     QQC2.Button {
