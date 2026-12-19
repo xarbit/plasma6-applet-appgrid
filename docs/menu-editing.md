@@ -11,9 +11,15 @@ SPDX-License-Identifier: GPL-2.0-or-later
 With **Arrange system categories with AppGrid** on, the category groups
 are edited in AppGrid as the favourites groups are: apps moved between
 groups and reordered, groups created, renamed, given an icon and deleted,
-the category tabs renamed and given an icon. The edits go into the KDE
+groups moved into other groups, the category tabs renamed, given an icon
+and reordered. The edits go into the KDE
 application menu itself - the file the Menu Editor (kmenuedit) writes - so
 Kickoff, Kicker, the Menu Editor and every AppGrid show the same menu.
+
+It answers the rest of [#18](https://github.com/xarbit/plasma6-applet-appgrid/issues/18):
+folders made by drag and drop, as GNOME's app grid has, went into the
+favourites; the categories' own groups, nested as the Menu Editor nests
+them, were left to kmenuedit until now.
 
 Removing an app from the menu (for all launchers) comes in a second step;
 see [Later](#later).
@@ -40,9 +46,9 @@ is edited is shared by all.
 - **Reading stays KDE's.** What AppGrid shows is what KDE reads from the
   menu files (`KServiceGroup`, KSycoca), as today: `MenuScanner` /
   `MenuTreeSource` walk it, `<Layout>` already applied. AppGrid keeps no
-  copy of the menu and no cache of its own edits: after a write, the
-  rebuilt KSycoca is the new state, and the views follow it as they follow
-  an edit made in kmenuedit.
+  copy of the menu: an edit shows at once in the shown tree, and the
+  rebuilt KSycoca replaces it moments later (see *Shown at once* below);
+  the views follow it as they follow an edit made in kmenuedit.
 - **Writing goes into the user's menu file**,
   `$XDG_CONFIG_HOME/menus/applications-kmenuedit.menu`: the file
   `plasma-applications.menu` merges in (`<MergeFile>`), the one kmenuedit
@@ -73,6 +79,7 @@ below, and writes the rest back as it found it - what kmenuedit wrote
 | Reorder the tabs | The root's `<Layout>` (`<Menuname>` per category), as kmenuedit writes it | - |
 | Create a group in *X* | `<Menu><Name>…</Name><Directory>….directory</Directory></Menu>` in *X*, then the move of its first apps. `<Name>`: the name given, made unique among *X*'s groups, as kmenuedit does | A new `.directory` with `Name=`, `Icon=`; its file name from the name, made unique (`Tools.directory`, `Tools-2.directory`), as kmenuedit names them |
 | Rename / set the icon of group or tab *X* | - | *X*'s `.directory` copied to the user's `desktop-directories` under the same name (if not there yet), `Name=` / `Icon=` set |
+| Move group *G* into group *Y* (a tab too: it becomes a sub-group) | In the root `<Menu>`: `<Move><Old>`*G*'s path`</Old><New>`*Y*'s path/*name*`</New></Move>`, full paths; `<NotDeleted/>` in the new place, as kmenuedit. *name* is *G*'s, made unique among *Y*'s groups (the spec merges two menus of one name). A later move of the same group rewrites that `<New>` instead of adding a second `<Move>`; moved back, the `<Move>` goes. *G* leaves its old parent's `<Layout>` | - |
 | Delete group or category *X* | `<Deleted/>` in *X*, as kmenuedit; nothing moved | - |
 
 - This is what kmenuedit writes for the same edits (read from its source,
@@ -84,11 +91,19 @@ below, and writes the rest back as it found it - what kmenuedit wrote
   of the new name. The renamed category then has that name in every
   language; restoring a state from before the rename brings the
   translations back.
-- A group's menu path (its `<Name>`s, "Games/Arcade/") never changes:
-  a rename or an icon is only its `.directory` file. AppGrid keys its own
-  settings by that path (the start tab, the hidden categories), so they
-  follow a rename; a deleted group's key is left unused. Groups are not
-  moved into other groups (kmenuedit's `<Move>`), which would change it.
+- A group's menu path (its `<Name>`s, "Games/Arcade/") changes only when
+  the group is moved: a rename or an icon is only its `.directory` file.
+  AppGrid keys one setting by that path, the category it opens on
+  (`startCategory`). A move in AppGrid rewrites it in that launcher's
+  settings; other launchers, and a move made in the Menu Editor or by a
+  restore, leave it pointing nowhere, and that launcher opens on all
+  apps, as today.
+- Moves: kmenuedit writes `<Move>` in the menu the two paths share, with
+  a note in its source that this "breaks stuff"; AppGrid writes it in the
+  root with full paths, which the spec allows and kmenuedit reads. What
+  the user's file adds to the moved menu (kmenuedit's `<Include>`s, its
+  `<Layout>`) moves with it: the spec applies moves after merging. A group
+  cannot be moved into itself or one of its sub-groups.
 - An app in several categories (by its `Categories=`) stays in the others
   when it is moved out of one.
 - An app excluded from every group lands in the menu's unallocated group
@@ -111,7 +126,8 @@ pure, the store writes):
   by menu path ("Utilities/", "Games/Arcade/"). No file I/O.
 - **`MenuEdits`** (`src/menuedits.{h,cpp}`): the edits above as pure
   functions on a `MenuDocument`: `moveApp`, `reorder`, `createGroup`,
-  `setDirectory`, `deleteGroup`. Each returns the `.directory` files it
+  `moveGroup`, `deleteGroup` (a rename or an icon changes no menu file:
+  `MenuStore` writes the `.directory`). Each returns the `.directory` files it
   needs written; none reads KSycoca.
 - **`MenuStore`** (`src/menustore.{h,cpp}`, `QObject`, in `appgrid_core`):
   one edit = read the file fresh, apply, write it atomically (`QSaveFile`),
@@ -133,9 +149,11 @@ pure, the store writes):
   two differ, KSycoca's is shown.
 - **Every edit without dragging** (KDE's HIG, the keyboard): an app's
   context menu has *Move to ▸* (the groups of its level, *New Group*), a
-  tab's *Move Left* / *Move Right*, as the favourites' menus do.
+  group's *Move to ▸* (the groups it may go into), a tab's *Move Left* /
+  *Move Right*, as the favourites' menus do.
 - **The category bar's tabs** get *Rename…* and *Change Icon…* in their
-  context menu (and long press), through the same `MenuStore` calls.
+  context menu (and long press), through the same `MenuStore` calls. With
+  the bar hidden, the same edits are on the categories' group tiles.
 
 ## Writing safely
 
@@ -199,6 +217,8 @@ Read from the spec and the installed files, not yet tried:
   `desktop-directories` and rebuilds, and `AppModel` gets
   `databaseChanged`; if not, running `kbuildsycoca6` (a KDE program, as
   kmenuedit's dialog does) is the fallback.
+- A `<Move>` in the merged file's root, with full paths, moves a system
+  category (and the user's additions to it) for KSycoca and kmenuedit.
 - Kiosk: whether KDE has a restriction for editing the menu (as for
   kmenuedit) that the setting must follow.
 - kmenuedit opens a file AppGrid wrote and keeps AppGrid's elements when
@@ -216,8 +236,10 @@ directory), never the owner's menu:
   `<Layout>` with `<Merge>`, comments, the DTD line): unedited, the same
   elements in the same order; a file kmenuedit wrote (it serialises with
   `QDomDocument` too) comes back unchanged.
-- `MenuEdits`: each edit alone and in sequence; move and move back leaves
-  the file as before; delete writes only `<Deleted/>`.
+- `MenuEdits`: each edit alone and in sequence; an app or a group moved
+  and moved back leaves the file as before; a group moved twice has one
+  `<Move>`; a name taken in the target is made unique; no move into its
+  own sub-groups; delete writes only `<Deleted/>`.
 - `MenuStore`: atomic write, a broken file is not overwritten; states
   saved when switched on, before edits (one a minute, 20 kept); restore
   with and without an earlier menu file, saving the current state first;
@@ -226,6 +248,7 @@ directory), never the owner's menu:
 - End to end: after each edit, KSycoca (with `plasma-applications.menu`
   from the test data) reads the menu the edit meant - the app in the new
   group, the order, the name.
+- `startCategory` follows a group moved in that launcher.
 - `MenuTreeModel`: an edit shows at once; a rebuild keeps the open group
   and the selection; a rebuild that disagrees wins.
 - QML: the gestures and the *Move to* menus call the store only with the
@@ -234,7 +257,8 @@ directory), never the owner's menu:
 ## Steps
 
 1. `MenuDocument`, `MenuEdits`, `MenuStore` with their tests.
-2. `MenuTreeModel` edits, the setting, the gestures in the category groups.
+2. `MenuTreeModel` edits, the setting, the gestures in the category groups
+   (moving groups into groups included).
 3. Tab rename, icon and order (dragging the tabs) in the category bar;
    *New Group*; saved states and restore.
 4. Hand test against kmenuedit and Kickoff.
@@ -251,6 +275,9 @@ directory), never the owner's menu:
 
 - Any group can be deleted, the system categories too, as in kmenuedit;
   the apps are not moved first.
+- Groups can be moved into other groups, the tabs too, as in kmenuedit
+  (`<Move>`; nested groups were asked for in #18); AppGrid carries its
+  `startCategory` along.
 - The tabs are reordered by dragging them in the category bar (step 3).
 - A new group: *New Group* in the context menu (an empty spot of the
   grid, and an app's *Move to New Group*), besides dropping an app on an
