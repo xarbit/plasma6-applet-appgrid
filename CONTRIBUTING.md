@@ -39,6 +39,16 @@ Tests cover the C++ models (search ranking, filter, sort, runner filter,
 unified search, plugin helpers, …) and a QtQuickTest harness for the QML
 controllers under `tests/qml/`. New behaviour should land with coverage.
 
+- CI runs the tests in the C locale; run them with `LC_ALL=C` too, or a
+  translated string or a locale-aware sort can pass here and fail there.
+- Tests that need the session bus - kactivitymanagerd, KRunner, the
+  daemon's and the widget's D-Bus surfaces - skip on their own and run
+  again as `<name>_privatebus`: `tests/run-with-activities.sh` starts them
+  on a private session bus with a throwaway home, so they never touch your
+  session's launcher, favourites or usage (needs `dbus-run-session`).
+- A new test should fail without the change it covers: break the code,
+  watch it fail, put the code back.
+
 ## Style
 
 - C++: `clang-format -i` and `clang-tidy` are enforced by CI; the
