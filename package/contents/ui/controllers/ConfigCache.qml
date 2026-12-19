@@ -8,8 +8,8 @@
     types are explicit, and tests can swap `source` for a plain
     QObject stub without touching the consumers.
 
-    Nothing here writes: launch state (recents, launch counts, hidden
-    apps) is kept by LaunchStateStore in C++, and the settings pages
+    Nothing here writes: the hidden apps are kept by LaunchStateStore in
+    C++, how the apps were used by KActivities, and the settings pages
     write their own keys.
 */
 
@@ -71,11 +71,10 @@ QtObject {
     readonly property bool favoriteFoldersEnabled: source.favoriteFoldersEnabled
     readonly property bool enableActivities: source.enableActivities
 
-    // Hidden / recent apps and launch counts are no longer here: that
-    // per-user launch state lives in the shared LaunchStateStore (hidden apps
-    // in appgridrc, recents and counts in appgridstaterc),
-    // synced straight into the model by AppGridController, so every variant and
-    // the daemon share one list. See src/launchstatestore.h.
+    // Hidden apps are no longer here: they live in the shared
+    // LaunchStateStore (appgridrc), synced straight into the model by
+    // AppGridController, so every variant and the daemon share one list. The
+    // recents and Most Used are KActivities' (AppUsage, #242).
 
     // --- Search / runners ---
 

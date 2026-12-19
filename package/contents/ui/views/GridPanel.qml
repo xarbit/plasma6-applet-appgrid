@@ -248,6 +248,7 @@ Item {
         appsModel: panel.appsModel
         favoritesManager: favorites
         launchState: panel.plasmoidBridge ? panel.plasmoidBridge.launchState : null
+        appUsage: panel.plasmoidBridge ? panel.plasmoidBridge.appUsage : null
         dragSource: panel.dragSource
         searchField: searchBar.field
         cellStyle: look
@@ -258,8 +259,8 @@ Item {
         onLaunchRequested: storageId => launcher.launchAppByStorageId(storageId)
         onBulkLaunchRequested: sids => launcher.requestBulkLaunch(sids)
         onCategoryNavRequested: direction => panel.navigateCategory(direction)
-        onAppMenuRequested: (storageId, desktopFile, selectedSids) =>
-            menus.showForApp(storageId, desktopFile, selectedSids)
+        onAppMenuRequested: (storageId, desktopFile, selectedSids, fromRecents) =>
+            menus.showForApp(storageId, desktopFile, selectedSids, true, fromRecents)
     }
 
     // How every view draws its cells and rows, from the settings.
@@ -589,6 +590,9 @@ Item {
         // restored returns: asked of KIO in the background (#243).
         if (plasmoidBridge && plasmoidBridge.favoritesModel)
             plasmoidBridge.favoritesModel.recheckFiles()
+        // Most Used sorted from the first frame, not while seen (#242).
+        if (plasmoidBridge && plasmoidBridge.appUsage)
+            plasmoidBridge.appUsage.refresh()
 
         focusSearchField()
     }

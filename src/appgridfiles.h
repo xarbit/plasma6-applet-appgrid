@@ -21,7 +21,7 @@ inline QString config()
     return QStringLiteral("appgridrc");
 }
 
-/** What use leaves behind (recents, launch counts, the new-app baseline):
+/** What use leaves behind (the new-app baseline, the hints learnt):
  *  $XDG_STATE_HOME/appgridstaterc. */
 inline QString state()
 {
@@ -37,8 +37,9 @@ inline QStringList buttonKeys()
 
 /** The launch state's keys, shared by LaunchStateStore and the 1.9
  *  hand-over (review 2026-12-14, C3-MI): the hidden apps in appgridrc's
- *  [General], the recents in the state file's [General], one entry per app
- *  in its [LaunchCounts]; launchCounts was 1.9's "id=count" list. */
+ *  [General]. The others are what older versions kept of their own
+ *  launches, now KActivities' (#242), and only ever deleted: the recents,
+ *  the [LaunchCounts] group, and 1.9's "id=count" launchCounts list. */
 inline QString hiddenAppsKey()
 {
     return QStringLiteral("hiddenApps");

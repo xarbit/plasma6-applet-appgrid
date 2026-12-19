@@ -119,11 +119,11 @@ private Q_SLOTS:
     }
 
     // What a launch does, with the start itself recorded instead of run: the
-    // app's key goes to the starter, then out as appLaunched (the recents
-    // and counts); an action under its own key; a document starts and counts
-    // nothing; what resolves to nothing starts nothing (review 2026-12-15,
+    // app's key goes to the starter, which tells KActivities under it (the
+    // recents and Most Used, #242); an action under its own key; a document
+    // starts; what resolves to nothing starts nothing (review 2026-12-15,
     // C5-SO).
-    void aLaunchStartsThenCountsTheApp()
+    void aLaunchStartsUnderTheAppsKey()
     {
         const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
         QVERIFY(QDir().mkpath(applications));
@@ -145,9 +145,6 @@ private Q_SLOTS:
         LaunchService service([&events](const AppResolver::Target &target, const QString &key) {
             events << (target.service ? QString(QStringLiteral("start ") + key) : QString(QStringLiteral("open ") + target.documentUrl.fileName()));
         });
-        connect(&service, &LaunchService::appLaunched, this, [&events](const QString &key) {
-            events << QStringLiteral("counted ") + key;
-        });
 
         QVERIFY(service.launch(id));
         QVERIFY(service.launch(id + QStringLiteral("?action=newWindow")));
@@ -160,12 +157,7 @@ private Q_SLOTS:
         QVERIFY(!service.launch(QStringLiteral("appgrid-test-nonexistent.desktop")));
 
         const QString action = id + QStringLiteral("?action=newWindow");
-        QCOMPARE(events,
-                 QStringList({QStringLiteral("start ") + id,
-                              QStringLiteral("counted ") + id,
-                              QStringLiteral("start ") + action,
-                              QStringLiteral("counted ") + action,
-                              QStringLiteral("open notes.txt")}));
+        QCOMPARE(events, QStringList({QStringLiteral("start ") + id, QStringLiteral("start ") + action, QStringLiteral("open notes.txt")}));
     }
 
     // A document is no app: nothing is counted.
@@ -209,17 +201,19 @@ private Q_SLOTS:
         QVERIFY(AppResolver::actionData(QStringLiteral("/nonexistent/appgrid-test/notes.txt")).isEmpty());
     }
 
-    void unresolvableLaunchRecordsNothing()
+    void unresolvableLaunchStartsNothing()
     {
-        LaunchService service;
-        QSignalSpy launched(&service, &LaunchService::appLaunched);
+        int started = 0;
+        LaunchService service([&started](const AppResolver::Target &, const QString &) {
+            ++started;
+        });
         QVERIFY(!service.launch(QString()));
         QVERIFY(!service.launch(QStringLiteral("appgrid-test-nonexistent.desktop")));
         QTRY_VERIFY(!AppResolver::resolve(QStringLiteral("/nonexistent/appgrid-test/notes.txt")).isValid());
         QVERIFY(!service.launch(QStringLiteral("/nonexistent/appgrid-test/notes.txt")));
         QVERIFY(!service.launchAction(QStringLiteral("appgrid-test-nonexistent.desktop"), QStringLiteral("x")));
         QVERIFY(!service.launchAction(QString(), QStringLiteral("x")));
-        QCOMPARE(launched.count(), 0);
+        QCOMPARE(started, 0);
         QVERIFY(service.appActions(QStringLiteral("appgrid-test-nonexistent.desktop")).isEmpty());
     }
 

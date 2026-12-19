@@ -51,7 +51,7 @@ inline constexpr int TierNoMatch = 5; // matches no field (the filter drops it)
 /** What orders two results of the same search, apart from their names. */
 struct ResultRank {
     int relevance = TierNoMatch;
-    // Launch count, or the frecency score when that ranking is enabled.
+    // How much it was used lately (KActivities), when that ranking is on.
     int usage = 0;
     // Starred in AppGrid's favourites.
     bool isFavorite = false;

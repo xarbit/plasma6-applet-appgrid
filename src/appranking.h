@@ -15,13 +15,11 @@
 #include <QString>
 #include <QStringList>
 
-class LaunchBookkeeping;
-
 /**
  * The order AppFilterModel sorts its rows in: the favourites in their own
  * order, search results by relevance (SearchRanking), otherwise by name,
- * or launch count. Holds what ranks the apps besides the rows
- * themselves (favourites, default and preferred apps, frecency) and a cache
+ * or by use (KActivities' scores, #242). Holds what ranks the apps besides
+ * the rows themselves (favourites, default and preferred apps, use) and a cache
  * of each row's sort inputs, so a re-sort per keystroke compares cached
  * integers and short strings instead of re-reading and re-folding roles.
  */
@@ -63,19 +61,17 @@ public:
         return m_useFrecency;
     }
 
-    /** Drop the cached row inputs: the query, the launch counts or the rows
-     *  changed. */
+    /** Drop the cached row inputs: the query or the rows changed. */
     void invalidate();
 
     /** Whether the source row @p left sorts before @p right. */
-    [[nodiscard]] bool lessThan(const QModelIndex &left, const QModelIndex &right, const Order &order, const LaunchBookkeeping &book) const;
+    [[nodiscard]] bool lessThan(const QModelIndex &left, const QModelIndex &right, const Order &order) const;
 
 private:
     struct RowScore {
         QString sid;
         QString name;
         int relevance = SearchRanking::TierNoMatch;
-        int launchCount = 0;
         bool isDefault = false; // a mimeapps.list default for some type
         bool isPreferred = false; // a role default (browser/mail/file-mgr/terminal) — ranks above isDefault
         bool isFavorite = false; // starred in AppGrid's favourites — ranks above isPreferred
@@ -83,7 +79,7 @@ private:
     // By value, not by reference: the cache is a QHash and a later insert can
     // rehash it (was issue #202). The contents are implicitly shared QStrings
     // and scalars, so the copy is cheap.
-    [[nodiscard]] RowScore rowScore(const QModelIndex &sourceIndex, const AppSearch::Query &query, const LaunchBookkeeping &book) const;
+    [[nodiscard]] RowScore rowScore(const QModelIndex &sourceIndex, const AppSearch::Query &query) const;
 
     FavoriteOrder m_favorites;
     QStringList m_defaultApps;
@@ -91,8 +87,10 @@ private:
     // The role defaults (browser / mail / file manager via KApplicationTrader,
     // terminal via kdeglobals); they outrank the mimeapps defaults.
     QSet<QString> m_preferred;
+    // How much each app was used lately (KActivities, #242): Most Used sorts
+    // by it; search breaks ties by it when m_useFrecency is on. Looked up live,
+    // never cached per row.
     QHash<QString, int> m_frecency;
-    // Substitute the frecency scores for the launch counts in search ranking.
     bool m_useFrecency = false;
     // Source row → cached sort inputs. lessThan() is handed source indices,
     // and the source row is stable across a re-sort, so sorting alone never

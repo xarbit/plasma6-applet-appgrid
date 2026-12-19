@@ -2,8 +2,7 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Verifies filterAcceptsRow logic: category, hidden, favorites-only,
-    and recents-from-grid hiding.
+    Verifies filterAcceptsRow logic: category, hidden, favorites-only.
 */
 
 #include <QFile>
@@ -28,9 +27,6 @@ private Q_SLOTS:
     void favoritesOnlyRejectsEmptyStorageId();
     void aFavoriteOutsideTheMenuShowsOnlyAmongFavorites();
     void aFavoriteOutsideTheMenuIsFoundBySearch();
-    void recentsHiddenFromAllViewInAlphabetical();
-    void recentsVisibleInMostUsed();
-    void recentsShownWhenCategoryActive();
 
 private:
     QStringList visibleStorageIds() const;
@@ -50,10 +46,8 @@ void TestFilter::init()
     m_filter.setFilterCategory(QString());
     m_filter.setHiddenApps({});
     m_filter.setFavoriteApps({});
-    m_filter.setRecentApps({});
     m_filter.setShowFavoritesOnly(false);
     m_filter.setSortMode(AppFilterModel::Alphabetical);
-    m_filter.setLaunchCountsMap({});
     m_filter.setSearchShowsHidden(false);
 }
 
@@ -198,43 +192,6 @@ void TestFilter::favoritesOnlyRejectsEmptyStorageId()
     m_filter.setFavoriteApps({QStringLiteral("fav")});
     m_filter.setShowFavoritesOnly(true);
     QCOMPARE(visibleStorageIds(), QStringList{QStringLiteral("fav")});
-}
-
-void TestFilter::recentsHiddenFromAllViewInAlphabetical()
-{
-    m_source.setApps({
-        {QStringLiteral("A"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
-        {QStringLiteral("B"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
-        {QStringLiteral("C"), {}, {}, {}, {}, QStringLiteral("c"), {}, {}, {}},
-    });
-    m_filter.setSortMode(AppFilterModel::Alphabetical);
-    m_filter.setRecentApps({QStringLiteral("b")});
-    QCOMPARE(visibleStorageIds(), (QStringList{QStringLiteral("a"), QStringLiteral("c")}));
-}
-
-void TestFilter::recentsVisibleInMostUsed()
-{
-    m_source.setApps({
-        {QStringLiteral("A"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
-        {QStringLiteral("B"), {}, {}, {}, {}, QStringLiteral("b"), {}, {}, {}},
-    });
-    m_filter.setSortMode(AppFilterModel::MostUsed);
-    m_filter.setRecentApps({QStringLiteral("b")});
-    QCOMPARE(m_filter.count(), 2); // recents NOT filtered when sortMode != Alphabetical
-}
-
-void TestFilter::recentsShownWhenCategoryActive()
-{
-    // The recents-from-grid hide only applies in the unfiltered All view; with
-    // a category filter active a recent app still shows (guard requires an
-    // empty filterCategory).
-    m_source.setApps({
-        {QStringLiteral("Kate"), {}, {}, {QStringLiteral("Dev")}, {}, QStringLiteral("kate"), {}, {}, {}},
-    });
-    m_filter.setSortMode(AppFilterModel::Alphabetical);
-    m_filter.setRecentApps({QStringLiteral("kate")});
-    m_filter.setFilterCategory(QStringLiteral("Dev"));
-    QCOMPARE(m_filter.count(), 1);
 }
 
 QTEST_MAIN(TestFilter)

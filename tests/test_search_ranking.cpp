@@ -38,8 +38,7 @@ private Q_SLOTS:
     void midwordSubstringCannotBeatGeneric();
     void midwordSubstringStaysBelowKeywordEvenWhenUsed();
     void zeroCountDoesNotCrossTier();
-    void frecencyTiebreakReplacesLaunchCount();
-    void frecencyFallsBackToLaunchCountWhenMapEmpty();
+    void usageTiebreakFollowsTheSetting();
     void categoryMatchLandsInTier3();
     void pluralQueryReachesSingularCategory();
 
@@ -57,6 +56,17 @@ private Q_SLOTS:
     void roleDefaultBeatsUsageInSameTier();
 
 private:
+    // How much each app was used lately (KActivities' scores, #242), with
+    // the search tie-break on - as the launcher has it by default.
+    void setUsage(const QVariantMap &used)
+    {
+        QHash<QString, int> scores;
+        for (auto it = used.cbegin(); it != used.cend(); ++it) {
+            scores.insert(it.key(), it.value().toInt());
+        }
+        m_filter.setFrecencyScores(scores);
+        m_filter.setSearchUsesFrecency(true);
+    }
     QString nameAt(int proxyRow) const;
     StubAppModel m_source;
     AppFilterModel m_filter;
@@ -74,10 +84,8 @@ void TestSearchRanking::init()
     m_filter.setFilterCategory(QString());
     m_filter.setHiddenApps({});
     m_filter.setFavoriteApps({});
-    m_filter.setRecentApps({});
     m_filter.setShowFavoritesOnly(false);
     m_filter.setSortMode(AppFilterModel::Alphabetical);
-    m_filter.setLaunchCountsMap({});
     m_filter.setDefaultApps({});
     // State a test sets and another must not inherit (review 2026-12-14,
     // B10-DS).
@@ -176,7 +184,7 @@ void TestSearchRanking::genericBeatsKeyword()
     QCOMPARE(nameAt(0), QStringLiteral("Foo")); // generic beats keyword
 }
 
-// Launch counts break ties while searching; a launch made with the results
+// Use breaks ties while searching; a launch made with the results
 // open (the launcher stays up, e.g. a multi-launch) must reorder them, not
 // wait for the next keystroke.
 void TestSearchRanking::launchDuringSearchReorders()
@@ -189,7 +197,7 @@ void TestSearchRanking::launchDuringSearchReorders()
     QCOMPARE(nameAt(0), QStringLiteral("Editor A"));
     QVariantMap counts;
     counts[QStringLiteral("b")] = 5;
-    m_filter.setLaunchCountsMap(counts);
+    setUsage(counts);
     QCOMPARE(nameAt(0), QStringLiteral("Editor B"));
 }
 
@@ -204,14 +212,14 @@ void TestSearchRanking::launchCountTiebreaksWithinTier()
     counts[QStringLiteral("b")] = 50;
     counts[QStringLiteral("a")] = 10;
     counts[QStringLiteral("c")] = 0;
-    m_filter.setLaunchCountsMap(counts);
+    setUsage(counts);
     m_filter.setSearchText(QStringLiteral("editor"));
     QCOMPARE(m_filter.count(), 3);
     QCOMPARE(nameAt(0), QStringLiteral("Editor B")); // highest launch count first
     QCOMPARE(nameAt(1), QStringLiteral("Editor A"));
     QCOMPARE(nameAt(2), QStringLiteral("Editor C"));
     m_filter.setSearchText(QString());
-    m_filter.setLaunchCountsMap({});
+    setUsage({});
 }
 
 void TestSearchRanking::emptySearchUsesAlphabetical()
@@ -275,7 +283,7 @@ void TestSearchRanking::mostUsedJumpsOneTierUp()
 
     QVariantMap counts;
     counts[QStringLiteral("rhythmbox.desktop")] = 50;
-    m_filter.setLaunchCountsMap(counts);
+    setUsage(counts);
     QCOMPARE(nameAt(0), QStringLiteral("Rhythmbox"));
     QCOMPARE(nameAt(1), QStringLiteral("VLC Media Player"));
 }
@@ -312,7 +320,7 @@ void TestSearchRanking::keywordCannotLeapPastGenericMatch()
     QVariantMap counts;
     counts[QStringLiteral("discover.desktop")] = 500;
     counts[QStringLiteral("steam.desktop")] = 0;
-    m_filter.setLaunchCountsMap(counts);
+    setUsage(counts);
     m_filter.setSearchText(QStringLiteral("games"));
     QCOMPARE(nameAt(0), QStringLiteral("Steam"));
     QCOMPARE(nameAt(1), QStringLiteral("Discover"));
@@ -329,7 +337,7 @@ void TestSearchRanking::mostUsedCannotJumpTwoTiers()
     QVariantMap counts;
     counts[QStringLiteral("mathbox.desktop")] = 500;
     counts[QStringLiteral("calc-pro.desktop")] = 0;
-    m_filter.setLaunchCountsMap(counts);
+    setUsage(counts);
     m_filter.setSearchText(QStringLiteral("calc"));
     QCOMPARE(nameAt(0), QStringLiteral("Calc-Pro"));
     QCOMPARE(nameAt(1), QStringLiteral("MathBox"));
@@ -347,7 +355,7 @@ void TestSearchRanking::mostUsedCannotDethronePrefix()
     QVariantMap counts;
     counts[QStringLiteral("spotter.desktop")] = 500;
     counts[QStringLiteral("terminal.desktop")] = 0;
-    m_filter.setLaunchCountsMap(counts);
+    setUsage(counts);
     m_filter.setSearchText(QStringLiteral("ter"));
     QCOMPARE(nameAt(0), QStringLiteral("Terminal"));
     QCOMPARE(nameAt(1), QStringLiteral("Spotter"));
@@ -400,7 +408,7 @@ void TestSearchRanking::midwordSubstringStaysBelowKeywordEvenWhenUsed()
     QVariantMap counts;
     counts[QStringLiteral("ghostwriter.desktop")] = 500;
     counts[QStringLiteral("ghostty.desktop")] = 0;
-    m_filter.setLaunchCountsMap(counts);
+    setUsage(counts);
     m_filter.setSearchText(QStringLiteral("ter"));
     QCOMPARE(nameAt(0), QStringLiteral("Ghostty"));
     QCOMPARE(nameAt(1), QStringLiteral("ghostwriter"));
@@ -425,47 +433,19 @@ void TestSearchRanking::zeroCountDoesNotCrossTier()
     QCOMPARE(nameAt(0), QStringLiteral("Alacritty")); // generic tier 2 beats keyword tier 3
 }
 
-void TestSearchRanking::frecencyTiebreakReplacesLaunchCount()
+void TestSearchRanking::usageTiebreakFollowsTheSetting()
 {
-    // Same tier (both prefix). Launch counts say A wins; flipping the
-    // opt-in frecency map should make B win since the search tiebreak now
-    // reads frecency scores instead of launch counts.
+    // Same tier (both prefix): the more used wins only with the setting on;
+    // off, the names decide.
     m_source.setApps({
         {QStringLiteral("Kate-A"), {}, {}, {}, {}, QStringLiteral("kate-a.desktop"), {}, {}, {}},
         {QStringLiteral("Kate-B"), {}, {}, {}, {}, QStringLiteral("kate-b.desktop"), {}, {}, {}},
     });
-    QVariantMap counts;
-    counts[QStringLiteral("kate-a.desktop")] = 50;
-    counts[QStringLiteral("kate-b.desktop")] = 0;
-    m_filter.setLaunchCountsMap(counts);
+    m_filter.setFrecencyScores({{QStringLiteral("kate-b.desktop"), 100}});
     m_filter.setSearchText(QStringLiteral("kate"));
     QCOMPARE(nameAt(0), QStringLiteral("Kate-A"));
-
-    QHash<QString, int> frec;
-    frec.insert(QStringLiteral("kate-a.desktop"), 0);
-    frec.insert(QStringLiteral("kate-b.desktop"), 100);
-    m_filter.setFrecencyScores(frec);
     m_filter.setSearchUsesFrecency(true);
     QCOMPARE(nameAt(0), QStringLiteral("Kate-B"));
-}
-
-void TestSearchRanking::frecencyFallsBackToLaunchCountWhenMapEmpty()
-{
-    // Frecency toggled on but no scores fetched yet (KAStats may not have
-    // populated). Ranking must keep using launch counts instead of treating
-    // every app as zero-frecency.
-    m_source.setApps({
-        {QStringLiteral("Kate-A"), {}, {}, {}, {}, QStringLiteral("kate-a.desktop"), {}, {}, {}},
-        {QStringLiteral("Kate-B"), {}, {}, {}, {}, QStringLiteral("kate-b.desktop"), {}, {}, {}},
-    });
-    QVariantMap counts;
-    counts[QStringLiteral("kate-a.desktop")] = 50;
-    counts[QStringLiteral("kate-b.desktop")] = 0;
-    m_filter.setLaunchCountsMap(counts);
-    m_filter.setSearchUsesFrecency(true);
-    m_filter.setFrecencyScores({});
-    m_filter.setSearchText(QStringLiteral("kate"));
-    QCOMPARE(nameAt(0), QStringLiteral("Kate-A"));
 }
 
 void TestSearchRanking::categoryMatchLandsInTier3()
@@ -703,7 +683,7 @@ void TestSearchRanking::favoriteRanksFirstInTier()
     });
     QVariantMap counts;
     counts[QStringLiteral("b")] = 50;
-    m_filter.setLaunchCountsMap(counts);
+    setUsage(counts);
     m_filter.setSearchText(QStringLiteral("editor"));
     QCOMPARE(nameAt(0), QStringLiteral("Editor B")); // most used
 
@@ -712,7 +692,7 @@ void TestSearchRanking::favoriteRanksFirstInTier()
     m_filter.setFavoriteApps({});
     QCOMPARE(nameAt(0), QStringLiteral("Editor B"));
     m_filter.setSearchText(QString());
-    m_filter.setLaunchCountsMap({});
+    setUsage({});
 }
 
 // Usage beats a mime default in the same tier (the default only breaks ties).
@@ -724,12 +704,12 @@ void TestSearchRanking::usageBeatsMimeDefaultInSameTier()
     });
     QVariantMap counts;
     counts[QStringLiteral("firefly.desktop")] = 5;
-    m_filter.setLaunchCountsMap(counts);
+    setUsage(counts);
     m_filter.setDefaultApps({QStringLiteral("firefox.desktop")});
     m_filter.setSearchText(QStringLiteral("fire"));
     QCOMPARE(nameAt(0), QStringLiteral("FireFly"));
     m_filter.setSearchText(QString());
-    m_filter.setLaunchCountsMap({});
+    setUsage({});
     m_filter.setDefaultApps({});
 }
 
@@ -743,14 +723,14 @@ void TestSearchRanking::roleDefaultBeatsUsageInSameTier()
     });
     QVariantMap counts;
     counts[QStringLiteral("ghostty.desktop")] = 72;
-    m_filter.setLaunchCountsMap(counts);
+    setUsage(counts);
     m_filter.setSearchText(QStringLiteral("terminal"));
     QCOMPARE(nameAt(0), QStringLiteral("Ghostty")); // most used
     m_filter.setPreferredApps({QStringLiteral("konsole.desktop")});
     QCOMPARE(nameAt(0), QStringLiteral("Konsole")); // the default terminal
     m_filter.setPreferredApps({});
     m_filter.setSearchText(QString());
-    m_filter.setLaunchCountsMap({});
+    setUsage({});
 }
 
 QTEST_MAIN(TestSearchRanking)

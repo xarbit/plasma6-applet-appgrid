@@ -7,7 +7,6 @@
 
 #include "appmodel.h"
 #include "appsearch.h"
-#include "launchbookkeeping.h"
 
 #include <limits>
 
@@ -128,7 +127,7 @@ void AppRanking::invalidate()
     m_cache.clear();
 }
 
-AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const AppSearch::Query &query, const LaunchBookkeeping &book) const
+AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const AppSearch::Query &query) const
 {
     const int sourceRow = sourceIndex.row();
     const auto cached = m_cache.constFind(sourceRow);
@@ -139,7 +138,6 @@ AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const 
     RowScore s;
     s.sid = sourceIndex.data(AppModel::StorageIdRole).toString();
     s.name = sourceIndex.data(AppModel::NameRole).toString();
-    s.launchCount = book.launchCount(s.sid);
     s.isDefault = m_defaultSet.contains(s.sid);
     s.isPreferred = m_preferred.contains(s.sid);
     s.isFavorite = m_favorites.contains(s.sid);
@@ -151,10 +149,10 @@ AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const 
     return *m_cache.insert(sourceRow, s);
 }
 
-bool AppRanking::lessThan(const QModelIndex &left, const QModelIndex &right, const Order &order, const LaunchBookkeeping &book) const
+bool AppRanking::lessThan(const QModelIndex &left, const QModelIndex &right, const Order &order) const
 {
-    const RowScore l = rowScore(left, order.query, book);
-    const RowScore r = rowScore(right, order.query, book);
+    const RowScore l = rowScore(left, order.query);
+    const RowScore r = rowScore(right, order.query);
 
     // The favourites view keeps the favourites' own order, unless the user
     // opted into alphabetical.
@@ -170,19 +168,18 @@ bool AppRanking::lessThan(const QModelIndex &left, const QModelIndex &right, con
     // When searching, rank by match relevance first (SearchRanking::compare);
     // a tie falls through to the name below.
     if (!order.query.isEmpty()) {
-        // Frecency (when opted in) stands in for the launch count everywhere
-        // the search ranking reads it. Looked up per comparison by the cached
-        // sid, so it stays live without being cached itself.
-        const bool frecency = m_useFrecency && !m_frecency.isEmpty();
+        // Use (when opted in) breaks ties between equal matches.
         const auto rank = [&](const RowScore &s) {
-            return SearchRanking::ResultRank{s.relevance, frecency ? m_frecency.value(s.sid, 0) : s.launchCount, s.isFavorite, s.isPreferred, s.isDefault};
+            return SearchRanking::ResultRank{s.relevance, m_useFrecency ? m_frecency.value(s.sid, 0) : 0, s.isFavorite, s.isPreferred, s.isDefault};
         };
         if (const int result = SearchRanking::compare(rank(l), rank(r)); result != 0) {
             return result < 0;
         }
     } else if (order.sortMode == MostUsed) {
-        if (l.launchCount != r.launchCount) {
-            return l.launchCount > r.launchCount;
+        const int usedLeft = m_frecency.value(l.sid, 0);
+        const int usedRight = m_frecency.value(r.sid, 0);
+        if (usedLeft != usedRight) {
+            return usedLeft > usedRight;
         }
     }
 

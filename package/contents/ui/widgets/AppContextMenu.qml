@@ -77,6 +77,8 @@ Item {
     required property var launchService
     required property var systemActions
     required property var runner
+    // How the apps were used (AppUsage): Forget on the recents row (#242).
+    property var appUsage: null
 
     // Folders available at all (feature enabled + model present + editable).
     readonly property bool _canFolder: foldersEnabled && !!favoritesGroupedModel && favoritesGroupedModel.editable
@@ -96,7 +98,7 @@ Item {
         return _canCreateFolder ? favoritesGroupedModel.favoriteFolders.map(f => ({ id: f.id, name: f.name })) : []
     }
 
-    function showForApp(storageId, desktopFile, selectedSids, canSelect = true) {
+    function showForApp(storageId, desktopFile, selectedSids, canSelect = true, fromRecents = false) {
         if (!storageId)
             return
         const sids = selectedSids || []
@@ -133,7 +135,8 @@ Item {
             activities: activities,
             linkedActivities: linked,
             isFile: launchService.isFile(storageId),
-            openWith: launchService.openWithFor(storageId) || []
+            openWith: launchService.openWithFor(storageId) || [],
+            canForget: fromRecents && !!appUsage
         }, _t), storageId)
     }
 
@@ -205,6 +208,8 @@ Item {
             closeRequested()
             break
         case "properties": launchService.showProperties(sid); break
+        case "forget": appUsage.forget(sid); break
+        case "forgetAll": appUsage.forgetAll(); break
         case "favorite":
             _setFavorite(c.kind === "runner" ? c.favoriteId : FavoriteId.toPrefixed(sid), arg !== "remove")
             break

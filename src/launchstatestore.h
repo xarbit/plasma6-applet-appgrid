@@ -6,7 +6,7 @@
 #pragma once
 
 #include "favoritesfolderlogic.h"
-#include "launchbookkeeping.h"
+#include "hiddenapps.h"
 
 #include <KConfigWatcher>
 #include <KSharedConfig>
@@ -19,8 +19,7 @@ class QTimer;
 /**
  * @brief The single, shared persistence for per-user launch state.
  *
- * Hidden apps, the recents list and the
- * per-app launch counts are user-global data — "which apps I've hidden", not a
+ * Hidden apps and the favourites' arrangement are user-global data — "which apps I've hidden", not a
  * property of one panel icon. Historically each surface persisted them in its
  * own config (every panel applet in its own desktop-appletsrc entry, the daemon
  * in appgridrc), so the panel and center variants drifted apart.
@@ -29,8 +28,10 @@ class QTimer;
  * reading and writing the same ones, split the KDE way:
  *  - configuration, what the user set up: the hidden apps and the favourites
  *    folders, in appgridrc (~/.config);
- *  - state, what use accumulates: the recents and the launch counts, in
- *    appgridstaterc (~/.local/state, KSharedConfig::openStateConfig).
+ *  - state, what use leaves behind: the new-app baseline and the hints
+ *    learnt, in appgridstaterc (~/.local/state,
+ *    KSharedConfig::openStateConfig). How much the apps were used is
+ *    KActivities' (AppUsage, #242), not here.
  * A KConfigWatcher (on the state file, opened by its absolute path, a
  * KDirWatch) on each re-reads it when another process or applet
  * instance changes it, so a hide in one launcher shows up live in the rest.
@@ -44,11 +45,6 @@ class LaunchStateStore : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QStringList hiddenApps READ hiddenApps WRITE setHiddenApps NOTIFY hiddenAppsChanged)
-    // Read-only to QML: only the owner records launches; a client writing a
-    // stale copy back would drop the launches made since (review 2026-12-13,
-    // C17-DS).
-    Q_PROPERTY(QStringList recentApps READ recentApps NOTIFY recentAppsChanged)
-    Q_PROPERTY(QVariantMap launchCounts READ launchCounts NOTIFY launchCountsChanged)
     // The user has swiped out of a folder once, or closed the hint telling
     // them they can: the hint is not shown again, in any launcher.
     Q_PROPERTY(bool swipeBackLearned READ swipeBackLearned NOTIFY swipeBackLearnedChanged)
@@ -62,8 +58,6 @@ public:
     ~LaunchStateStore() override;
 
     [[nodiscard]] QStringList hiddenApps() const;
-    [[nodiscard]] QStringList recentApps() const;
-    [[nodiscard]] QVariantMap launchCounts() const;
     [[nodiscard]] bool swipeBackLearned() const
     {
         return m_swipeBackLearned;
@@ -79,30 +73,15 @@ public:
     }
 
     void setHiddenApps(const QStringList &list);
-    void setRecentApps(const QStringList &list);
-    void setLaunchCounts(const QVariantMap &counts);
 
-    /** The hidden / recent / launch-count state with its fast lookups, for
-     *  the filter and sort hot paths. */
-    [[nodiscard]] const LaunchBookkeeping &book() const
+    /** The hidden apps with their fast lookup, for the filter hot path. */
+    [[nodiscard]] const HiddenApps &hidden() const
     {
-        return m_book;
+        return m_hidden;
     }
     /** Hide @p storageId; no-op if empty or already hidden. */
     void hide(const QString &storageId);
     void unhide(const QString &storageId);
-    /** @p key (an app, or one of its actions) was launched: it goes to the
-     *  front of the recents and its count goes up. The recents keep the last
-     *  RecentHistoryLength launches, whatever a view shows of them. */
-    void recordLaunch(const QString &key);
-
-    /** The most recents a row shows (the setting's range ends there). */
-    static constexpr int RecentRowMax = 30;
-    /** How many recent launches are kept: more than a row shows, as some of
-     *  them are not shown (hidden, uninstalled, favourites left out) - at
-     *  the row's maximum a full row came out short (review 2026-12-14 second
-     *  round, C14-DS). */
-    static constexpr int RecentHistoryLength = 2 * RecentRowMax;
     /** The arrangement the user edited: stored and saved together, so no half
      *  of it is ever written alone - and at once, not after the debounce:
      *  another launcher process reads it before its own next edit (#243). */
@@ -133,23 +112,15 @@ public:
 
 Q_SIGNALS:
     void hiddenAppsChanged();
-    void recentAppsChanged();
-    void launchCountsChanged();
     void swipeBackLearnedChanged();
-    // The recents and/or the launch counts changed, once per event: a launch
-    // changes both, a save from another process either or both. What the
-    // views react to - recentAppsChanged and launchCountsChanged stay the
-    // properties' notifiers - so one event is one re-filter, not two (review
-    // 2026-12-14, B6-GLM).
-    void usageChanged(bool recents, bool counts);
     // The stored arrangement changed: loaded for another activity, or saved by
     // another launcher (not for setFavoriteArrangement() itself).
     void favoriteArrangementChanged();
 
 private:
-    // One-time moves of an older layout: the recents and launch counts out of
-    // appgridrc into the state file, the folders out of JSON strings into
-    // their own groups.
+    // One-time tidy of older layouts: the recents and launch counts AppGrid
+    // kept before KActivities was its record (#242) go, the folders move out
+    // of JSON strings into their own groups.
     void migrate();
     void load();
     // Read folders + layout for the current activity: global defs from [General]
@@ -163,9 +134,6 @@ private:
     // Re-read after an external change and emit only the keys that moved.
     void reloadFromExternalChange();
 
-    // The pre-release form of the launch counts, a "storageId=count" list.
-    [[nodiscard]] static QVariantMap countsFromList(const QStringList &list);
-
     KSharedConfig::Ptr m_config;
     KSharedConfig::Ptr m_state;
     // Follow @p config's changes by another process: KConfigWatcher, or the
@@ -177,7 +145,7 @@ private:
     // Coalesces the per-group configChanged burst into a single reparse+reload.
     QTimer *m_reloadTimer = nullptr;
 
-    LaunchBookkeeping m_book;
+    HiddenApps m_hidden;
     FavoritesFolderLogic::Layout m_arrangement;
     bool m_swipeBackLearned = false;
     // Current activity id; folders/layout are scoped to it. Empty = the shared
@@ -186,13 +154,10 @@ private:
     bool m_scopeKnown = true;
 
     // What this process last read from or wrote to the file. save() writes
-    // only what differs from it - the hidden apps, the recents and each
-    // launch count per key; the folders as one set, rewritten whole when any
+    // only what differs from it - the hidden apps; the folders as one set, rewritten whole when any
     // of them changed: the other launcher shares the file, and rewriting an
     // unchanged key would put back its old value over the other process's
     // change.
     QStringList m_savedHidden;
-    QStringList m_savedRecent;
-    QHash<QString, int> m_savedCounts;
     FavoritesFolderLogic::Layout m_savedArrangement;
 };

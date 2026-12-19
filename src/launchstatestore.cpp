@@ -8,7 +8,6 @@
 #include "configsync.h"
 
 #include "favoritesfolderlogic.h"
-#include "keyvaluelist.h"
 
 #include <KConfigGroup>
 #include <KDirWatch>
@@ -17,15 +16,15 @@
 #include <QTimer>
 
 #include <algorithm>
-#include <optional>
 
 namespace
 {
 const QString kGroup = QStringLiteral("General");
 const QString kHiddenKey = AppGridFiles::hiddenAppsKey();
+// What AppGrid kept of its own launches before KActivities was the record
+// (#242): the recents list, and the launch counts - one [LaunchCounts] entry
+// per app, or before that a "storageId=count" list in one key.
 const QString kRecentKey = AppGridFiles::recentAppsKey();
-// Launch counts: [LaunchCounts] in the state file, one entry per app
-// (<storageId>=<count>). Before, a "storageId=count" list in one key.
 const QString kCountsGroup = AppGridFiles::launchCountsGroup();
 const QString kLegacyCountsKey = AppGridFiles::legacyLaunchCountsKey();
 const QString kLayoutKey = QStringLiteral("favoriteLayout");
@@ -167,51 +166,21 @@ LaunchStateStore::~LaunchStateStore()
 
 QStringList LaunchStateStore::hiddenApps() const
 {
-    return m_book.hidden();
-}
-
-QStringList LaunchStateStore::recentApps() const
-{
-    return m_book.recent();
-}
-
-QVariantMap LaunchStateStore::launchCounts() const
-{
-    return m_book.launchCountsMap();
+    return m_hidden.list();
 }
 
 void LaunchStateStore::setHiddenApps(const QStringList &list)
 {
-    if (!m_book.setHidden(list)) {
+    if (!m_hidden.set(list)) {
         return;
     }
     scheduleSave();
     Q_EMIT hiddenAppsChanged();
 }
 
-void LaunchStateStore::setRecentApps(const QStringList &list)
-{
-    if (!m_book.setRecent(list)) {
-        return;
-    }
-    scheduleSave();
-    Q_EMIT recentAppsChanged();
-    Q_EMIT usageChanged(true, false);
-}
-
-void LaunchStateStore::setLaunchCounts(const QVariantMap &counts)
-{
-    if (!m_book.setLaunchCountsFromMap(counts)) {
-        return;
-    }
-    scheduleSave();
-    Q_EMIT launchCountsChanged();
-    Q_EMIT usageChanged(false, true);
-}
-
 void LaunchStateStore::hide(const QString &storageId)
 {
-    if (!m_book.hide(storageId)) {
+    if (!m_hidden.hide(storageId)) {
         return;
     }
     scheduleSave();
@@ -220,26 +189,11 @@ void LaunchStateStore::hide(const QString &storageId)
 
 void LaunchStateStore::unhide(const QString &storageId)
 {
-    if (!m_book.unhide(storageId)) {
+    if (!m_hidden.unhide(storageId)) {
         return;
     }
     scheduleSave();
     Q_EMIT hiddenAppsChanged();
-}
-
-void LaunchStateStore::recordLaunch(const QString &key)
-{
-    if (key.isEmpty()) {
-        return;
-    }
-    // The count first, so a "Most used" sort reacting to the recents change
-    // already sees this launch.
-    m_book.bumpLaunch(key);
-    m_book.recordRecent(key, RecentHistoryLength);
-    scheduleSave();
-    Q_EMIT launchCountsChanged();
-    Q_EMIT recentAppsChanged();
-    Q_EMIT usageChanged(true, true);
 }
 
 void LaunchStateStore::setFavoriteArrangement(const FavoritesFolderLogic::Layout &arrangement)
@@ -261,35 +215,20 @@ void LaunchStateStore::refresh()
 void LaunchStateStore::migrate()
 {
     bool changed = false;
-    // The recents and launch counts are state: out of appgridrc, into the
-    // state file - unless that already has them (another launcher was first).
-    if (m_state != m_config) {
-        KConfigGroup from = m_config->group(kGroup);
-        KConfigGroup to = m_state->group(kGroup);
+    // AppGrid's own recents and launch counts, wherever an older version
+    // kept them: KActivities has every launch, AppGrid's too (#242).
+    for (const KSharedConfig::Ptr &file : {m_config, m_state}) {
+        KConfigGroup general = file->group(kGroup);
         for (const QString &key : {kRecentKey, kLegacyCountsKey}) {
-            if (!from.hasKey(key)) {
-                continue;
+            if (general.hasKey(key)) {
+                general.deleteEntry(key, kWriteFlags);
+                changed = true;
             }
-            if (!to.hasKey(key)) {
-                to.writeEntry(key, from.readEntry(key, QStringList()), kWriteFlags);
-            }
-            from.deleteEntry(key, kWriteFlags);
+        }
+        if (file->hasGroup(kCountsGroup)) {
+            file->deleteGroup(kCountsGroup, kWriteFlags);
             changed = true;
         }
-    }
-    // The launch counts of a pre-release: a "storageId=count" list, each
-    // pair an entry of its own group now.
-    KConfigGroup stateGeneral = m_state->group(kGroup);
-    if (stateGeneral.hasKey(kLegacyCountsKey)) {
-        KConfigGroup counts = m_state->group(kCountsGroup);
-        if (counts.keyList().isEmpty()) {
-            const QVariantMap legacy = countsFromList(stateGeneral.readEntry(kLegacyCountsKey, QStringList()));
-            for (auto it = legacy.cbegin(); it != legacy.cend(); ++it) {
-                counts.writeEntry(it.key(), it.value().toInt(), kWriteFlags);
-            }
-        }
-        stateGeneral.deleteEntry(kLegacyCountsKey, kWriteFlags);
-        changed = true;
     }
     // The folders of a 2.0 pre-release: JSON strings in one key, at the top
     // level and per activity. Each becomes its own group.
@@ -320,18 +259,9 @@ void LaunchStateStore::load()
 {
     const KConfigGroup group = m_config->group(kGroup);
     const KConfigGroup stateGroup = m_state->group(kGroup);
-    m_book.setHidden(group.readEntry(kHiddenKey, QStringList()));
-    m_book.setRecent(stateGroup.readEntry(kRecentKey, QStringList()));
+    m_hidden.set(group.readEntry(kHiddenKey, QStringList()));
     m_swipeBackLearned = stateGroup.readEntry(kSwipeBackLearnedKey, false);
-    QVariantMap counts;
-    const QMap<QString, QString> entries = m_state->group(kCountsGroup).entryMap();
-    for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
-        counts.insert(it.key(), it.value().toInt());
-    }
-    m_book.setLaunchCountsFromMap(counts);
-    m_savedHidden = m_book.hidden();
-    m_savedRecent = m_book.recent();
-    m_savedCounts = m_book.launchCounts();
+    m_savedHidden = m_hidden.list();
     loadFolders();
 }
 
@@ -450,33 +380,10 @@ void LaunchStateStore::save()
     // Only what changed here: sync() then merges the keys we left alone from
     // disk, so the other launcher's concurrent change to them survives.
     KConfigGroup group = m_config->group(kGroup);
-    KConfigGroup stateGroup = m_state->group(kGroup);
-    const QStringList hidden = m_book.hidden();
-    if (hidden != m_savedHidden) {
-        group.writeEntry(kHiddenKey, hidden, kWriteFlags);
-        m_savedHidden = hidden;
-    }
-    const QStringList recent = m_book.recent();
-    if (recent != m_savedRecent) {
-        stateGroup.writeEntry(kRecentKey, recent, kWriteFlags);
-        m_savedRecent = recent;
-    }
-    // Per app, only the counts that changed here: another launcher's launch
-    // of a different app, saved meanwhile, stays.
-    const QHash<QString, int> &counts = m_book.launchCounts();
-    if (counts != m_savedCounts) {
-        KConfigGroup countsGroup = m_state->group(kCountsGroup);
-        for (auto it = counts.cbegin(); it != counts.cend(); ++it) {
-            if (m_savedCounts.value(it.key()) != it.value()) {
-                countsGroup.writeEntry(it.key(), it.value(), kWriteFlags);
-            }
-        }
-        for (auto it = m_savedCounts.cbegin(); it != m_savedCounts.cend(); ++it) {
-            if (!counts.contains(it.key())) {
-                countsGroup.deleteEntry(it.key(), kWriteFlags);
-            }
-        }
-        m_savedCounts = counts;
+    const QStringList hiddenNow = m_hidden.list();
+    if (hiddenNow != m_savedHidden) {
+        group.writeEntry(kHiddenKey, hiddenNow, kWriteFlags);
+        m_savedHidden = hiddenNow;
     }
     if (m_scopeKnown && m_arrangement != m_savedArrangement) {
         saveFolders();
@@ -497,9 +404,7 @@ void LaunchStateStore::reloadFromExternalChange()
         save();
     }
 
-    const QStringList hidden = m_book.hidden();
-    const QStringList recent = m_book.recent();
-    const QHash<QString, int> counts = m_book.launchCounts();
+    const QStringList hiddenBefore = m_hidden.list();
     const FavoritesFolderLogic::Layout arrangement = m_arrangement;
     const bool swipeBackLearnedBefore = m_swipeBackLearned;
 
@@ -519,19 +424,8 @@ void LaunchStateStore::reloadFromExternalChange()
         m_arrangement = arrangement;
     }
 
-    if (m_book.hidden() != hidden) {
+    if (m_hidden.list() != hiddenBefore) {
         Q_EMIT hiddenAppsChanged();
-    }
-    const bool recentsChanged = m_book.recent() != recent;
-    const bool countsChanged = m_book.launchCounts() != counts;
-    if (recentsChanged) {
-        Q_EMIT recentAppsChanged();
-    }
-    if (countsChanged) {
-        Q_EMIT launchCountsChanged();
-    }
-    if (recentsChanged || countsChanged) {
-        Q_EMIT usageChanged(recentsChanged, countsChanged);
     }
     if (m_arrangement != arrangement) {
         Q_EMIT favoriteArrangementChanged();
@@ -552,11 +446,4 @@ void LaunchStateStore::learnSwipeBack()
     m_state->group(kGroup).writeEntry(kSwipeBackLearnedKey, true, kWriteFlags);
     ConfigSync::now(*m_state);
     Q_EMIT swipeBackLearnedChanged();
-}
-
-QVariantMap LaunchStateStore::countsFromList(const QStringList &list)
-{
-    return KeyValueList::fromList<QVariantMap>(list, [](const QString &value) {
-        return std::optional<int>(value.toInt());
-    });
 }

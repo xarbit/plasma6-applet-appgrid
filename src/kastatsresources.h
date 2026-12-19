@@ -50,6 +50,11 @@ public:
     {
         return m_model != nullptr;
     }
+    /** Forget the use of @p gone, in the query's activities and agents. */
+    void forget(const QStringList &gone);
+    /** Forget the use of every resource the query matches. */
+    void forgetAll();
+
     /** The query's resources, in its order: best-first for a scored one. */
     [[nodiscard]] QStringList resources() const
     {

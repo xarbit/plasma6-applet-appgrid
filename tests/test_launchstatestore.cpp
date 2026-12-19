@@ -29,10 +29,8 @@ private Q_SLOTS:
     void cleanupTestCase();
     void init();
     void setters_emitAndDedup();
-    void hideUnhideAndRecordLaunch();
-    void recentsKeepTheHistoryLength();
+    void hideAndUnhide();
     void pendingChangesSaveOnDestruction();
-    void launchCounts_roundtripThroughFile();
     void persists_acrossInstances();
     void favoriteFolders_roundtripThroughFile();
     void perActivityFolders_globalAndLocal();
@@ -41,15 +39,13 @@ private Q_SLOTS:
     void anUnknownScopeWritesNoFolders();
     void switchingActivitySavesTheOutgoingEdit();
     void aHideInOneLauncherReachesTheOther();
-    void aLaunchInOneLauncherReachesTheOther();
     void aPruneInOneLauncherReachesTheOther();
     void saveKeepsTheOtherProcesssChange();
-    void launchesInTwoProcessesBothCount();
     void aFolderSaveKeepsTheOtherLaunchersFolder();
     void anEditIsSavedAtOnceAndRefreshReadsIt();
     void anEditHeldWhileTheScopeIsUnknownSurvivesARefresh();
     void stateGoesToTheStateFile();
-    void migrateMovesStateOutOfTheConfig();
+    void migrateDropsTheOwnUsageRecords();
     void migrateConvertsJsonFolders();
     void theSwipeBackHintIsLearnedForGood();
     void theSwipeBackHintIsLearnedInEveryLauncher();
@@ -126,53 +122,25 @@ void TestLaunchStateStore::setters_emitAndDedup()
     QCOMPARE(spy.count(), 1);
 }
 
-void TestLaunchStateStore::hideUnhideAndRecordLaunch()
+void TestLaunchStateStore::hideAndUnhide()
 {
     auto cfg = freshConfig();
     {
         LaunchStateStore store(cfg);
         QSignalSpy hidden(&store, &LaunchStateStore::hiddenAppsChanged);
-        QSignalSpy recent(&store, &LaunchStateStore::recentAppsChanged);
-        QSignalSpy counts(&store, &LaunchStateStore::launchCountsChanged);
-
         store.hide(QStringLiteral("a.desktop"));
         store.hide(QStringLiteral("a.desktop"));
         store.hide(QString());
         QCOMPARE(hidden.count(), 1);
-        QVERIFY(store.book().isHidden(QStringLiteral("a.desktop")));
+        QVERIFY(store.hidden().isHidden(QStringLiteral("a.desktop")));
         store.unhide(QStringLiteral("a.desktop"));
         store.unhide(QStringLiteral("a.desktop"));
         QCOMPARE(hidden.count(), 2);
         store.hide(QStringLiteral("b.desktop"));
-
-        store.recordLaunch(QStringLiteral("x.desktop"));
-        store.recordLaunch(QStringLiteral("y.desktop"));
-        store.recordLaunch(QStringLiteral("x.desktop"));
-        store.recordLaunch(QStringLiteral("z.desktop"));
-        QCOMPARE(store.recentApps(), (QStringList{QStringLiteral("z.desktop"), QStringLiteral("x.desktop"), QStringLiteral("y.desktop")}));
-        QCOMPARE(store.book().launchCount(QStringLiteral("x.desktop")), 2);
-        QCOMPARE(recent.count(), 4);
-        QCOMPARE(counts.count(), 4);
-        store.recordLaunch(QString());
-        QCOMPARE(counts.count(), 4);
         QTest::qWait(700); // the debounced save
     }
     LaunchStateStore reread(cfg);
     QCOMPARE(reread.hiddenApps(), QStringList{QStringLiteral("b.desktop")});
-    QCOMPARE(reread.book().launchCount(QStringLiteral("x.desktop")), 2);
-}
-
-// The history does not depend on what a view shows: it keeps the last
-// RecentHistoryLength launches, newest first (#216).
-void TestLaunchStateStore::recentsKeepTheHistoryLength()
-{
-    LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
-    for (int i = 1; i <= LaunchStateStore::RecentHistoryLength + 5; ++i) {
-        store.recordLaunch(QStringLiteral("app-%1.desktop").arg(i));
-    }
-    QCOMPARE(store.recentApps().size(), LaunchStateStore::RecentHistoryLength);
-    QCOMPARE(store.recentApps().first(), QStringLiteral("app-%1.desktop").arg(LaunchStateStore::RecentHistoryLength + 5));
-    QCOMPARE(store.recentApps().last(), QStringLiteral("app-6.desktop"));
 }
 
 void TestLaunchStateStore::pendingChangesSaveOnDestruction()
@@ -180,39 +148,11 @@ void TestLaunchStateStore::pendingChangesSaveOnDestruction()
     auto cfg = freshConfig();
     {
         LaunchStateStore store(cfg);
-        store.recordLaunch(QStringLiteral("x.desktop"));
+        store.hide(QStringLiteral("x.desktop"));
         // Gone before the debounced save fires.
     }
     LaunchStateStore reread(cfg);
-    QCOMPARE(reread.recentApps(), QStringList{QStringLiteral("x.desktop")});
-}
-
-void TestLaunchStateStore::launchCounts_roundtripThroughFile()
-{
-    auto cfg = freshConfig();
-    {
-        LaunchStateStore store(cfg);
-        // An app action's key carries a '=' of its own.
-        store.setLaunchCounts({{QStringLiteral("a.desktop"), 3}, {QStringLiteral("b.desktop?action=new-window"), 1}});
-        QTest::qWait(700); // let the debounced save fire
-    }
-    // On disk: an entry per app in [LaunchCounts].
-    const KConfigGroup counts = cfg->group(QStringLiteral("LaunchCounts"));
-    QCOMPARE(counts.readEntry("a.desktop", 0), 3);
-    QCOMPARE(counts.readEntry("b.desktop?action=new-window", 0), 1);
-    QVERIFY(!cfg->group(QStringLiteral("General")).hasKey("launchCounts"));
-
-    // Read back from the file itself, not the shared in-memory copy.
-    cfg->reparseConfiguration();
-    LaunchStateStore reopened(cfg);
-    QCOMPARE(reopened.launchCounts().value(QStringLiteral("a.desktop")).toInt(), 3);
-    QCOMPARE(reopened.launchCounts().value(QStringLiteral("b.desktop?action=new-window")).toInt(), 1);
-    QCOMPARE(reopened.launchCounts().size(), 2);
-
-    // A count gone from the store is gone from the file.
-    reopened.setLaunchCounts({{QStringLiteral("a.desktop"), 3}});
-    QTest::qWait(700);
-    QVERIFY(!cfg->group(QStringLiteral("LaunchCounts")).hasKey("b.desktop?action=new-window"));
+    QCOMPARE(reread.hiddenApps(), QStringList{QStringLiteral("x.desktop")});
 }
 
 void TestLaunchStateStore::persists_acrossInstances()
@@ -221,12 +161,10 @@ void TestLaunchStateStore::persists_acrossInstances()
     {
         LaunchStateStore store(cfg);
         store.setHiddenApps({QStringLiteral("x.desktop")});
-        store.setRecentApps({QStringLiteral("y.desktop")});
         QTest::qWait(700);
     }
     LaunchStateStore reopened(cfg);
     QCOMPARE(reopened.hiddenApps(), QStringList{QStringLiteral("x.desktop")});
-    QCOMPARE(reopened.recentApps(), QStringList{QStringLiteral("y.desktop")});
 }
 
 void TestLaunchStateStore::favoriteFolders_roundtripThroughFile()
@@ -393,26 +331,6 @@ void TestLaunchStateStore::aHideInOneLauncherReachesTheOther()
     QCOMPARE(hiddenChanged.count(), 1);
 }
 
-// The state file (launch counts, recents) is opened by its absolute path
-// (openStateConfig), which KConfigWatcher cannot watch ("Watching absolute
-// paths is not supported"): a launch in the daemon never reached a Panel
-// widget's recents until it restarted. Found reading CI's warnings,
-// 2026-12-14.
-void TestLaunchStateStore::aLaunchInOneLauncherReachesTheOther()
-{
-    if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
-        QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
-    }
-    auto panelState = freshStateConfig();
-    QVERIFY(panelState);
-    auto daemonState = KSharedConfig::openConfig(panelState->name(), KConfig::NoGlobals);
-    QVERIFY(panelState.data() != daemonState.data());
-    LaunchStateStore panel(freshConfig(), panelState);
-    LaunchStateStore daemon(freshConfig(), daemonState);
-    panel.recordLaunch(QStringLiteral("a.desktop"));
-    QTRY_COMPARE_WITH_TIMEOUT(daemon.recentApps(), QStringList{QStringLiteral("a.desktop")}, 5000);
-}
-
 // A removed activity's folders, dropped by one launcher, are dropped in the
 // other too: the delete notifies, as every other write does (review
 // 2026-12-14 second round, C11-DS). Both open the file by name, as the
@@ -479,7 +397,7 @@ void TestLaunchStateStore::saveKeepsTheOtherProcesssChange()
         LaunchStateStore panel(panelConfig);
         LaunchStateStore daemon(daemonConfig);
         panel.setHiddenApps({QStringLiteral("hidden.desktop")});
-        daemon.recordLaunch(QStringLiteral("launched.desktop"));
+        daemon.learnSwipeBack();
         // Both save when they go: the daemon first (made last, destroyed
         // first), then the panel.
     }
@@ -489,7 +407,7 @@ void TestLaunchStateStore::saveKeepsTheOtherProcesssChange()
     KConfig file(path, KConfig::SimpleConfig);
     const KConfigGroup general = file.group(QStringLiteral("General"));
     QCOMPARE(general.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("hidden.desktop")});
-    QCOMPARE(general.readEntry("recentApps", QStringList()), QStringList{QStringLiteral("launched.desktop")});
+    QVERIFY(general.readEntry("SwipeBackLearned", false));
 }
 
 // A folder save deletes the folders this launcher removed, not every group it
@@ -544,19 +462,19 @@ void TestLaunchStateStore::stateGoesToTheStateFile()
     {
         LaunchStateStore store(KSharedConfig::openConfig(configPath, KConfig::SimpleConfig), KSharedConfig::openConfig(statePath, KConfig::SimpleConfig));
         store.hide(QStringLiteral("hidden.desktop"));
-        store.recordLaunch(QStringLiteral("launched.desktop"));
+        store.learnSwipeBack();
     }
     const KConfig config(configPath, KConfig::SimpleConfig);
     const KConfig state(statePath, KConfig::SimpleConfig);
     QCOMPARE(config.group(QStringLiteral("General")).readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("hidden.desktop")});
-    QVERIFY(!config.group(QStringLiteral("General")).hasKey("recentApps"));
-    QVERIFY(!config.group(QStringLiteral("General")).hasKey("launchCounts"));
-    QCOMPARE(state.group(QStringLiteral("General")).readEntry("recentApps", QStringList()), QStringList{QStringLiteral("launched.desktop")});
-    QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("launched.desktop", 0), 1);
+    QVERIFY(!config.group(QStringLiteral("General")).hasKey("SwipeBackLearned"));
+    QVERIFY(state.group(QStringLiteral("General")).readEntry("SwipeBackLearned", false));
     QVERIFY(!state.group(QStringLiteral("General")).hasKey("hiddenApps"));
 }
 
-void TestLaunchStateStore::migrateMovesStateOutOfTheConfig()
+// The recents and launch counts older versions kept, wherever they kept
+// them, go: KActivities is the record (#242). The hidden apps stay.
+void TestLaunchStateStore::migrateDropsTheOwnUsageRecords()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -567,22 +485,21 @@ void TestLaunchStateStore::migrateMovesStateOutOfTheConfig()
         KConfigGroup general = config.group(QStringLiteral("General"));
         general.writeEntry("hiddenApps", QStringList{QStringLiteral("h.desktop")});
         general.writeEntry("recentApps", QStringList{QStringLiteral("old.desktop")});
-        general.writeEntry("launchCounts", QStringList{QStringLiteral("old.desktop=3"), QStringLiteral("x.desktop?action=a=2")});
-        // Another launcher already moved the recents, and launched since.
+        general.writeEntry("launchCounts", QStringList{QStringLiteral("old.desktop=3")});
         KConfig state(statePath, KConfig::SimpleConfig);
         state.group(QStringLiteral("General")).writeEntry("recentApps", QStringList{QStringLiteral("new.desktop")});
+        state.group(QStringLiteral("General")).writeEntry("launchCounts", QStringList{QStringLiteral("new.desktop=1")});
+        state.group(QStringLiteral("LaunchCounts")).writeEntry("new.desktop", 4);
     }
     LaunchStateStore store(KSharedConfig::openConfig(configPath, KConfig::SimpleConfig), KSharedConfig::openConfig(statePath, KConfig::SimpleConfig));
     QCOMPARE(store.hiddenApps(), QStringList{QStringLiteral("h.desktop")});
-    QCOMPARE(store.recentApps(), QStringList{QStringLiteral("new.desktop")});
-    QCOMPARE(store.book().launchCount(QStringLiteral("old.desktop")), 3);
-    QCOMPARE(store.book().launchCount(QStringLiteral("x.desktop?action=a")), 2);
-    const KConfig state(statePath, KConfig::SimpleConfig);
-    QVERIFY(!state.group(QStringLiteral("General")).hasKey("launchCounts"));
-    QCOMPARE(state.group(QStringLiteral("LaunchCounts")).readEntry("old.desktop", 0), 3);
     const KConfig config(configPath, KConfig::SimpleConfig);
-    QVERIFY(!config.group(QStringLiteral("General")).hasKey("recentApps"));
-    QVERIFY(!config.group(QStringLiteral("General")).hasKey("launchCounts"));
+    const KConfig state(statePath, KConfig::SimpleConfig);
+    for (const KConfig *file : {&config, &state}) {
+        QVERIFY(!file->group(QStringLiteral("General")).hasKey("recentApps"));
+        QVERIFY(!file->group(QStringLiteral("General")).hasKey("launchCounts"));
+        QVERIFY(!file->hasGroup(QStringLiteral("LaunchCounts")));
+    }
     QVERIFY(config.group(QStringLiteral("General")).hasKey("hiddenApps"));
 }
 
@@ -651,29 +568,6 @@ void TestLaunchStateStore::migrateConvertsJsonFolders()
     store.setActivity(QStringLiteral("act-A"));
     QCOMPARE(store.favoriteArrangement().folders.size(), 2);
     QCOMPARE(store.favoriteArrangement().tokens, (QStringList{QStringLiteral("folder:f6"), QStringLiteral("folder:f5")}));
-}
-
-// Each app's count is an entry of its own: the panel launching one app and
-// the daemon another, both counts survive both saves.
-void TestLaunchStateStore::launchesInTwoProcessesBothCount()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QString path = dir.filePath(QStringLiteral("appgridstaterc"));
-    auto panelState = KSharedConfig::openConfig(path, KConfig::SimpleConfig);
-    auto daemonState = KSharedConfig::openConfig(path, KConfig::NoGlobals);
-    QVERIFY(panelState.data() != daemonState.data());
-    {
-        LaunchStateStore panel(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig), panelState);
-        LaunchStateStore daemon(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig), daemonState);
-        panel.recordLaunch(QStringLiteral("a.desktop"));
-        daemon.recordLaunch(QStringLiteral("b.desktop"));
-    }
-    panelState.reset();
-    daemonState.reset();
-    const KConfig file(path, KConfig::SimpleConfig);
-    QCOMPARE(file.group(QStringLiteral("LaunchCounts")).readEntry("a.desktop", 0), 1);
-    QCOMPARE(file.group(QStringLiteral("LaunchCounts")).readEntry("b.desktop", 0), 1);
 }
 
 // QA 2026-12-15, QA14: the hint "swipe or Esc to go back" goes for good once

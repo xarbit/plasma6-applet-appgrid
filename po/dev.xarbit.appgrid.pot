@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-18 19:39+0100\n"
+"POT-Creation-Date: 2026-12-18 21:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -497,8 +497,7 @@ msgstr ""
 msgid ""
 "Uses system-wide KActivities frecency (frequency + recency) data so apps "
 "you've launched a lot lately surface above equally-ranked alternatives. "
-"Affects only search results — the app grid keeps its own predictable "
-"ordering."
+"Affects only search results; the Most Used grid always sorts by this data."
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:87
@@ -734,168 +733,178 @@ msgctxt "@title:menu"
 msgid "Open With"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:111
-#: package/contents/ui/js/menuentries.js:210
+#: package/contents/ui/js/menuentries.js:112
+#: package/contents/ui/js/menuentries.js:218
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:111
-#: package/contents/ui/js/menuentries.js:210
+#: package/contents/ui/js/menuentries.js:112
+#: package/contents/ui/js/menuentries.js:218
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:114
+#: package/contents/ui/js/menuentries.js:115
 msgctxt "@action:inmenu"
 msgid "Remove from Folder"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:116
-#: package/contents/ui/js/menuentries.js:170
+#: package/contents/ui/js/menuentries.js:117
+#: package/contents/ui/js/menuentries.js:178
 msgctxt "@action:inmenu"
 msgid "Remove from Selection"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:116
+#: package/contents/ui/js/menuentries.js:117
 msgctxt "@action:inmenu"
 msgid "Add to Selection"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:121
+#: package/contents/ui/js/menuentries.js:122
 msgctxt "@action:inmenu"
 msgid "Pin to Task Manager"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:123
+#: package/contents/ui/js/menuentries.js:124
 msgctxt "@action:inmenu"
 msgid "Add to Desktop"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:127
+#: package/contents/ui/js/menuentries.js:128
 msgctxt "@action:inmenu"
 msgid "Edit Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:129
+#: package/contents/ui/js/menuentries.js:130
 msgctxt "@action:inmenu"
 msgid "Manage in Discover…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:136
+#: package/contents/ui/js/menuentries.js:137
 msgctxt "@action:inmenu"
 msgid "Properties"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:137
+#: package/contents/ui/js/menuentries.js:138
 msgctxt "@action:inmenu"
 msgid "Unhide Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:137
+#: package/contents/ui/js/menuentries.js:138
 msgctxt "@action:inmenu"
 msgid "Hide Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:149
+#: package/contents/ui/js/menuentries.js:144
+msgctxt "@action:inmenu"
+msgid "Forget Application"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:145
+msgctxt "@action:inmenu"
+msgid "Forget All Applications"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:157
 msgctxt "@action:inmenu"
 msgid "Add %1 to Favorites"
 msgid_plural "Add %1 to Favorites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:152
+#: package/contents/ui/js/menuentries.js:160
 msgctxt "@action:inmenu"
 msgid "Remove %1 from Favorites"
 msgid_plural "Remove %1 from Favorites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:159
+#: package/contents/ui/js/menuentries.js:167
 msgctxt "@action:inmenu"
 msgid "Pin %1 to Task Manager"
 msgid_plural "Pin %1 to Task Manager"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:161
+#: package/contents/ui/js/menuentries.js:169
 msgctxt "@action:inmenu"
 msgid "Add %1 to Desktop"
 msgid_plural "Add %1 to Desktop"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:162
+#: package/contents/ui/js/menuentries.js:170
 msgctxt "@action:inmenu"
 msgid "Launch %1 application"
 msgid_plural "Launch %1 applications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:167
+#: package/contents/ui/js/menuentries.js:175
 msgctxt "@action:inmenu"
 msgid "Copy %1 path"
 msgid_plural "Copy %1 paths"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:168
+#: package/contents/ui/js/menuentries.js:176
 msgctxt "@action:inmenu"
 msgid "Hide %1 application"
 msgid_plural "Hide %1 applications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:177
-#: package/contents/ui/js/menuentries.js:194
+#: package/contents/ui/js/menuentries.js:185
+#: package/contents/ui/js/menuentries.js:202
 msgctxt "@action:inmenu"
 msgid "Open Folder"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:178
-#: package/contents/ui/js/menuentries.js:193
+#: package/contents/ui/js/menuentries.js:186
+#: package/contents/ui/js/menuentries.js:201
 msgctxt "@action:inmenu"
 msgid "Launch All"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:179
+#: package/contents/ui/js/menuentries.js:187
 msgctxt "@action:inmenu"
 msgid "Rename Folder…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:181
+#: package/contents/ui/js/menuentries.js:189
 msgctxt "@option:check"
 msgid "Show in all activities"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:183
+#: package/contents/ui/js/menuentries.js:191
 msgctxt "@action:inmenu"
 msgid "Ungroup Folder"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:193
+#: package/contents/ui/js/menuentries.js:201
 msgctxt "@action:inmenu"
 msgid "Launch %1 App"
 msgid_plural "Launch %1 Apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:196
+#: package/contents/ui/js/menuentries.js:204
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:201
+#: package/contents/ui/js/menuentries.js:209
 msgctxt "@action:inmenu"
 msgid "Create Folder…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:222
+#: package/contents/ui/js/menuentries.js:230
 msgctxt "@action:inmenu"
 msgid "Edit \"%1\" in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:223
+#: package/contents/ui/js/menuentries.js:231
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr ""
@@ -1100,8 +1109,8 @@ msgstr ""
 msgid "More options"
 msgstr ""
 
-#: package/contents/ui/widgets/AppContextMenu.qml:247
-#: package/contents/ui/widgets/AppContextMenu.qml:263
+#: package/contents/ui/widgets/AppContextMenu.qml:252
+#: package/contents/ui/widgets/AppContextMenu.qml:268
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:180
 msgid "New Folder"
 msgstr ""
@@ -1316,7 +1325,7 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: src/standalone/main.cpp:78
+#: src/standalone/main.cpp:82
 msgid "A modern centered application grid launcher for KDE Plasma"
 msgstr ""
 

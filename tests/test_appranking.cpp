@@ -4,11 +4,10 @@
 
     AppRanking: the favourites keep their order, a search ranks by relevance
     with favourites, preferred and default apps and usage as tie-breaks, and
-    the sort modes order by name, launch count or category.
+    the sort modes order by name or by use (KActivities' scores, #242).
 */
 
 #include "appranking.h"
-#include "launchbookkeeping.h"
 #include "stubappmodel.h"
 
 #include <QTest>
@@ -19,11 +18,10 @@ class TestAppRanking : public QObject
 
 private:
     StubAppModel m_model;
-    LaunchBookkeeping m_book;
 
     bool before(const AppRanking &ranking, int left, int right, const AppRanking::Order &order)
     {
-        return ranking.lessThan(m_model.index(left, 0), m_model.index(right, 0), order, m_book);
+        return ranking.lessThan(m_model.index(left, 0), m_model.index(right, 0), order);
     }
 
 private Q_SLOTS:
@@ -35,18 +33,22 @@ private Q_SLOTS:
             {QStringLiteral("Beta"), {}, {}, {QStringLiteral("Games")}, {}, QStringLiteral("b"), {}, {}, {}},
             {QStringLiteral("Terminal Tool"), {}, {}, {QStringLiteral("System")}, QStringLiteral("Terminal"), QStringLiteral("t"), {}, {}, {}},
         });
-        m_book = LaunchBookkeeping();
     }
 
     void sortModes()
     {
         AppRanking ranking;
         QVERIFY(before(ranking, 0, 1, {}));
-        m_book.bumpLaunch(QStringLiteral("b"));
-        ranking.invalidate(); // the counts changed, as the model tells it
         AppRanking::Order mostUsed;
         mostUsed.sortMode = AppRanking::MostUsed;
+        QVERIFY(before(ranking, 0, 1, mostUsed)); // no use: by name
+        // Most used first, read live: no invalidate() needed, the scores are
+        // not cached per row.
+        QVERIFY(ranking.setFrecencyScores({{QStringLiteral("b"), 3}, {QStringLiteral("a"), 1}}));
         QVERIFY(before(ranking, 1, 0, mostUsed));
+        QVERIFY(before(ranking, 1, 0, mostUsed));
+        // The search setting does not touch the Most Used sort.
+        QVERIFY(!ranking.useFrecency());
     }
 
     void favouritesKeepTheirOrder()
@@ -81,7 +83,7 @@ private Q_SLOTS:
         QVERIFY(before(ranking, 1, 0, search));
     }
 
-    void frecencyStandsInForLaunchCounts()
+    void useBreaksSearchTiesWhenOn()
     {
         m_model.setApps({
             {QStringLiteral("Tea"), {}, {}, {}, {}, QStringLiteral("x"), {}, {}, {}},
@@ -90,12 +92,10 @@ private Q_SLOTS:
         AppRanking ranking;
         AppRanking::Order search;
         search.query = AppSearch::Query::of(QStringLiteral("t"));
-        m_book.bumpLaunch(QStringLiteral("x"));
-        QVERIFY(before(ranking, 0, 1, search));
-        QVERIFY(ranking.setFrecencyScores({{QStringLiteral("y"), 5}}));
-        QVERIFY(before(ranking, 0, 1, search)); // frecency not in use yet
+        QVERIFY(ranking.setFrecencyScores({{QStringLiteral("x"), 1}, {QStringLiteral("y"), 5}}));
+        QVERIFY(before(ranking, 0, 1, search)); // off: by name
         QVERIFY(ranking.setUseFrecency(true));
-        QVERIFY(before(ranking, 1, 0, search));
+        QVERIFY(before(ranking, 1, 0, search)); // on: the more used first
     }
 };
 

@@ -5,12 +5,14 @@
     The app-id list models. HiddenAppsModel: one row per hidden app from the
     store, following it live; the filter narrows by name or id without
     touching the store; unhide and unhide-all change the store.
-    RecentAppsModel: the recents, most recent first, following the store,
-    without apps that do not resolve (uninstalled) or are hidden; the store
-    keeps them, so an app that comes back shows again.
+    RecentAppsModel: the recents, most recent first, following AppUsage
+    (KActivities, #242), without apps that do not resolve (uninstalled) or
+    are hidden; KActivities keeps them, so an app that comes back shows
+    again.
 */
 
 #include "appresolver.h"
+#include "appusage.h"
 #include "hiddenappsmodel.h"
 #include "installsource.h"
 #include "launchstatestore.h"
@@ -34,6 +36,7 @@ class TestAppIdsModels : public QObject
 private:
     QString m_recentDesktopFile;
     QString m_otherDesktopFile;
+    QString m_spelledDesktopFile;
 
     static QStringList ids(const AppIdsModel &model)
     {
@@ -64,6 +67,11 @@ private Q_SLOTS:
         QVERIFY(other.open(QIODevice::WriteOnly | QIODevice::Truncate));
         other.write("[Desktop Entry]\nType=Application\nName=AppGrid Test Other\nExec=true\n");
         other.close();
+        m_spelledDesktopFile = dir + QStringLiteral("/org.kde.appgrid-test-spelled.desktop");
+        QFile spelled(m_spelledDesktopFile);
+        QVERIFY(spelled.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        spelled.write("[Desktop Entry]\nType=Application\nName=AppGrid Test Spelled\nExec=true\n");
+        spelled.close();
         KSycoca::self()->ensureCacheValid();
     }
 
@@ -71,6 +79,7 @@ private Q_SLOTS:
     {
         QFile::remove(m_recentDesktopFile);
         QFile::remove(m_otherDesktopFile);
+        QFile::remove(m_spelledDesktopFile);
     }
 
     void followsTheStore()
@@ -138,62 +147,73 @@ private Q_SLOTS:
         QCOMPARE(count.count(), 1);
     }
 
-    void recentsFollowTheStore()
+    void recentsFollowTheUsage()
     {
         const QString recent = QStringLiteral("appgrid-test-recent.desktop");
         const QString other = QStringLiteral("appgrid-test-other.desktop");
-        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        AppUsage usage;
         RecentAppsModel model;
         // The model contract, checked on every change (review 2026-12-14, A6-DS).
         QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
-        model.setLaunchState(&store);
+        model.setUsage(&usage);
         QCOMPARE(model.rowCount(), 0);
-        store.recordLaunch(recent);
-        store.recordLaunch(QStringLiteral("appgrid-test-missing.desktop"));
-        store.recordLaunch(other);
-        // Most recent first; the id nothing resolves is not shown, but stored.
+        usage.setRecent({other, QStringLiteral("appgrid-test-missing.desktop"), recent});
+        // Most recent first; the id nothing resolves is not shown.
         QCOMPARE(ids(model), QStringList({other, recent}));
         QCOMPARE(model.storageIdAt(1), recent);
         QCOMPARE(model.storageIdAt(2), QString());
-        QCOMPARE(store.recentApps().size(), 3);
-        model.setLaunchState(nullptr);
+        model.setUsage(nullptr);
         QCOMPARE(model.rowCount(), 0);
     }
 
-    // A hidden app leaves the row (it would offer "Unhide Application" there)
-    // and comes back when unhidden.
-    // The limit is what the row shows; the store's history stays whole.
+    // KActivities may hold the other spelling of a KDE app's id: the row
+    // shows the app as the menu has it, once (#242).
+    void aRecentInTheOtherSpellingShowsAsTheMenusApp()
+    {
+        const QString spelled = QStringLiteral("org.kde.appgrid-test-spelled.desktop");
+        AppUsage usage;
+        RecentAppsModel model;
+        model.setUsage(&usage);
+        usage.setRecent({QStringLiteral("appgrid-test-spelled.desktop")});
+        QCOMPARE(ids(model), QStringList{spelled});
+        // Both spellings recorded: the app once.
+        usage.setRecent({QStringLiteral("appgrid-test-spelled.desktop"), spelled});
+        QCOMPARE(ids(model), QStringList{spelled});
+    }
+
+    // The limit is what the row shows; the history stays whole.
     void limitCutsTheRowNotTheHistory()
     {
         const QString recent = QStringLiteral("appgrid-test-recent.desktop");
         const QString other = QStringLiteral("appgrid-test-other.desktop");
-        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        AppUsage usage;
         RecentAppsModel model;
         // The model contract, checked on every change (review 2026-12-14, A6-DS).
         QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
-        model.setLaunchState(&store);
-        store.recordLaunch(recent);
-        store.recordLaunch(other);
+        model.setUsage(&usage);
+        usage.setRecent({other, recent});
         QSignalSpy limit(&model, &RecentAppsModel::limitChanged);
         model.setLimit(1);
         QCOMPARE(ids(model), QStringList{other});
-        QCOMPARE(store.recentApps().size(), 2);
         model.setLimit(0);
         QCOMPARE(ids(model), (QStringList{other, recent}));
         QCOMPARE(limit.count(), 2);
     }
 
+    // A hidden app leaves the row (it would offer "Unhide Application" there)
+    // and comes back when unhidden.
     void hiddenRecentLeavesTheRow()
     {
         const QString recent = QStringLiteral("appgrid-test-recent.desktop");
         const QString other = QStringLiteral("appgrid-test-other.desktop");
         LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        AppUsage usage;
         RecentAppsModel model;
         // The model contract, checked on every change (review 2026-12-14, A6-DS).
         QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
+        model.setUsage(&usage);
         model.setLaunchState(&store);
-        store.recordLaunch(recent);
-        store.recordLaunch(other);
+        usage.setRecent({other, recent});
         QSignalSpy count(&model, &AppIdsModel::countChanged);
         store.setHiddenApps({other});
         QCOMPARE(ids(model), QStringList({recent}));
@@ -214,52 +234,19 @@ private Q_SLOTS:
         QVERIFY(!action.value(QStringLiteral("installSource")).toString().isEmpty());
     }
 
-    // Launches the row does not show (uninstalled here; hidden apps and
-    // favourites alike) do not push a shown one out of the history: it keeps
-    // more than any row shows (review 2026-12-14 second round, C14-DS - at
-    // 30 a full row came out short).
-    void unshownLaunchesLeaveTheRowFull()
-    {
-        const QString recent = QStringLiteral("appgrid-test-recent.desktop");
-        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
-        RecentAppsModel model;
-        model.setLaunchState(&store);
-        store.recordLaunch(recent);
-        for (int i = 0; i < LaunchStateStore::RecentRowMax; ++i) {
-            store.recordLaunch(QStringLiteral("appgrid-test-gone-%1.desktop").arg(i));
-        }
-        QCOMPARE(ids(model), QStringList({recent}));
-    }
-
-    // A hidden app's jump-list action is hidden too: the hidden list holds the
-    // bare app id, the recent the action key (review 2026-12-14, C2-DS).
-    void hiddenAppsActionLeavesTheRow()
-    {
-        const QString action = QStringLiteral("appgrid-test-recent.desktop?action=new");
-        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
-        RecentAppsModel model;
-        // The model contract, checked on every change (review 2026-12-14, A6-DS).
-        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
-        model.setLaunchState(&store);
-        store.recordLaunch(action);
-        QCOMPARE(ids(model), QStringList({action}));
-        store.setHiddenApps({QStringLiteral("appgrid-test-recent.desktop")});
-        QCOMPARE(ids(model), QStringList());
-    }
-
     // The .desktop file of a recent app is removed (a browser deleting its web
     // app): once KSycoca has rebuilt and announced it, the app leaves the row,
     // so the tiles and the views' keyboard index (which count this model)
-    // agree. The store keeps it.
+    // agree. KActivities keeps it.
     void uninstalledRecentLeavesTheRow()
     {
         const QString id = QStringLiteral("appgrid-test-recent.desktop");
-        LaunchStateStore store(KSharedConfig::openConfig(QString(), KConfig::SimpleConfig));
+        AppUsage usage;
         RecentAppsModel model;
         // The model contract, checked on every change (review 2026-12-14, A6-DS).
         QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
-        model.setLaunchState(&store);
-        store.recordLaunch(id);
+        model.setUsage(&usage);
+        usage.setRecent({id});
         QCOMPARE(model.data(model.index(0), AppIdsModel::NameRole).toString(), QStringLiteral("AppGrid Test Recent"));
 
         // KSycoca compares directory times to the second; remove the file in a
@@ -272,7 +259,7 @@ private Q_SLOTS:
         };
         QTRY_VERIFY(rebuilt());
         QTRY_COMPARE(model.rowCount(), 0);
-        QCOMPARE(store.recentApps(), QStringList({id}));
+        QCOMPARE(usage.recent(), QStringList({id}));
     }
 };
 

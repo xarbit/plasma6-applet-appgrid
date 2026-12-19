@@ -25,9 +25,6 @@ AppGridController::AppGridController(QObject *parent)
     , m_favoritesGrouped(m_core->favoritesStore())
 {
     m_filterModel.setSourceModel(m_core->appModel());
-    // Every app launch, wherever it came from, counts towards recents and the
-    // launch counts.
-    connect(&m_launchService, &LaunchService::appLaunched, &m_filterModel, &AppFilterModel::recordRecentLaunch);
     // The runner first: both queue their work on an app-model change, and in
     // this order the runner's refilter (its de-duplication against the apps)
     // runs before the search model's sync, so a keystroke resets the list
@@ -36,13 +33,14 @@ AppGridController::AppGridController(QObject *parent)
     m_runner.setAppModel(&m_filterModel);
     m_searchModel.setAppModel(&m_filterModel);
     m_searchModel.setRunnerModel(m_runner.filterModel());
-    // The FrecencyProvider stays dormant until the settings turn the search
-    // bias on (setConfig). When active, every refresh of the KAStats ranking forwards
-    // directly into the filter model's tiebreak input.
-    FrecencyProvider *frecency = m_core->frecency();
-    connect(frecency, &FrecencyProvider::scoresChanged, this, [this, frecency]() {
-        m_filterModel.setFrecencyScores(frecency->scores());
-    });
+    // How much each app was used lately (KActivities, #242): the Most Used
+    // sort, and the search's tie-break when that is on.
+    AppUsage *usage = m_core->usage();
+    const auto syncScores = [this, usage]() {
+        m_filterModel.setFrecencyScores(usage->scores());
+    };
+    connect(usage, &AppUsage::scoresChanged, this, syncScores);
+    syncScores();
     // The default apps rank search results; the provider resolves them shortly
     // after startup and again whenever they change.
     DefaultAppsProvider *defaults = m_core->defaultApps();
@@ -58,9 +56,9 @@ AppGridController::AppGridController(QObject *parent)
 
 void AppGridController::wireLaunchState()
 {
-    // The store is the one owner of the hidden apps, recents and launch counts
-    // (appgridrc, shared by every variant + the daemon, re-read when another
-    // process changes it). The model reads and changes them there.
+    // The store is the one owner of the hidden apps (appgridrc, shared by
+    // every variant + the daemon, re-read when another process changes it).
+    // The model reads and changes them there.
     LaunchStateStore *state = m_core->launchState();
     m_filterModel.setLaunchState(state);
     NewAppsTracker *tracker = m_core->newApps();
@@ -107,6 +105,11 @@ void AppGridController::wireLaunchState()
 LaunchStateStore *AppGridController::launchState()
 {
     return m_core->launchState();
+}
+
+AppUsage *AppGridController::appUsage()
+{
+    return m_core->usage();
 }
 
 AppFilterModel *AppGridController::appsModel()
@@ -224,13 +227,7 @@ void AppGridController::setConfig(AppGridConfig *config)
 
 void AppGridController::setSearchUsesFrecency(bool enabled)
 {
-    // Order matters: flip the filter model's usage flag first, then drive the
-    // provider. On enable, the flag is already true when the provider's first
-    // scoresChanged arrives → one invalidate. On disable, the flag is already
-    // false when the provider's teardown clears its scores → no spurious
-    // invalidate from the cleared hash.
     m_filterModel.setSearchUsesFrecency(enabled);
-    m_core->frecency()->setEnabled(enabled);
 }
 
 void AppGridController::setSearchShowsHidden(bool enabled)

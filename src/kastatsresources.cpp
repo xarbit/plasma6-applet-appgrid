@@ -55,6 +55,20 @@ void KAStatsResources::stop()
     }
 }
 
+void KAStatsResources::forget(const QStringList &gone)
+{
+    if (m_model && !gone.isEmpty()) {
+        m_model->forgetResources(gone);
+    }
+}
+
+void KAStatsResources::forgetAll()
+{
+    if (m_model) {
+        m_model->forgetAllResources();
+    }
+}
+
 void KAStatsResources::fetchAll(QAbstractItemModel *model)
 {
     while (model->canFetchMore({})) {

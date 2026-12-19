@@ -2,10 +2,10 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Unit tests for FrecencyScoring::scoresFromResources — the pure rank-scoring
-    extracted from FrecencyProvider so it can be tested without a live KAStats
-    database. Pins rank ordering, the org.kde. dual-spelling indexing, the
-    never-demote-on-collision rule, and prefix filtering.
+    Unit tests for FrecencyScoring, the pure reading of KActivities resources
+    AppUsageProvider does, tested without a live KAStats database. Pins rank
+    ordering, the org.kde. dual-spelling indexing, the never-demote-on-
+    collision rule, prefix filtering, the used set and the recents.
 */
 
 #include <QTest>
@@ -46,6 +46,63 @@ private Q_SLOTS:
                                 QStringLiteral("foo.desktop"),
                                 QStringLiteral("org.kde.foo.desktop")}));
         QVERIFY(FrecencyScoring::usedFromResources({}).isEmpty());
+    }
+
+    // kactivitymanagerd stores a score as of the resource's last use; an
+    // app left for months kept its old score and outranked the one just
+    // launched (#242 hand test). Compared as of one time: by use, decayed.
+    void byScoreNowDecaysTheStaleScores()
+    {
+        constexpr qint64 day = 24 * 60 * 60;
+        const qint64 now = 1800000000;
+        const auto order = FrecencyScoring::byScoreNow({
+            {QStringLiteral("applications:stale.desktop"), 30.0, now - 71 * day}, // ~3.3 now
+            {QStringLiteral("applications:week.desktop"), 20.0, now - 10 * day}, // ~14.6 now
+            {QStringLiteral("applications:fresh.desktop"), 5.0, now},
+            {QStringLiteral("applications:never.desktop"), 0.0, now},
+        });
+        QCOMPARE(order,
+                 (QStringList{QStringLiteral("applications:week.desktop"),
+                              QStringLiteral("applications:fresh.desktop"),
+                              QStringLiteral("applications:stale.desktop"),
+                              QStringLiteral("applications:never.desktop")}));
+        QVERIFY(FrecencyScoring::byScoreNow({}).isEmpty());
+    }
+
+    // kamd stores 0 for a use it has not counted yet - an app's first
+    // launch. It counts as one use at that time: above an old use that has
+    // faded below one, an old uncounted use faded with it.
+    void byScoreNowCountsAnUncountedUseAsOne()
+    {
+        constexpr qint64 day = 24 * 60 * 60;
+        const qint64 now = 1800000000;
+        const auto order = FrecencyScoring::byScoreNow({
+            {QStringLiteral("applications:oldzero.desktop"), 0.0, now - 100 * day}, // ~0.04 now
+            {QStringLiteral("applications:faded.desktop"), 2.0, now - 40 * day}, // ~0.57 now
+            {QStringLiteral("applications:first.desktop"), 0.0, now}, // 1
+        });
+        QCOMPARE(order,
+                 (QStringList{QStringLiteral("applications:first.desktop"),
+                              QStringLiteral("applications:faded.desktop"),
+                              QStringLiteral("applications:oldzero.desktop")}));
+    }
+
+    // The recents row's list (#242): in KActivities' order, each app once -
+    // an action launch as its app, either KDE spelling as the one first
+    // seen - and nothing that is no app.
+    void recentFromResourcesKeepsOrderOncePerApp()
+    {
+        const QStringList recent = FrecencyScoring::recentFromResources({
+            QStringLiteral("applications:foo.desktop?action=new"),
+            QStringLiteral("applications:kate.desktop"),
+            QStringLiteral("file:///home/u/notes.txt"),
+            QStringLiteral("applications:foo.desktop"),
+            QStringLiteral("applications:org.kde.kate.desktop"),
+            QStringLiteral("applications:"),
+            QStringLiteral("applications:bar.desktop"),
+        });
+        QCOMPARE(recent, (QStringList{QStringLiteral("foo.desktop"), QStringLiteral("kate.desktop"), QStringLiteral("bar.desktop")}));
+        QVERIFY(FrecencyScoring::recentFromResources({}).isEmpty());
     }
 };
 

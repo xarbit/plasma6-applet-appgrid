@@ -283,4 +283,26 @@ TestCase {
         compare(calls.join("; "), "copy /x/j.desktop")
         menu.close()
     }
+
+    // Opened on the recents row, the menu can forget the app's use, or every
+    // app's, in KActivities - as Kickoff's (#242). Anywhere else it cannot.
+    function test_theRecentsRowCanForget() {
+        var menu = createTemporaryObject(menuComponent, testCase, {
+            appUsage: {
+                forget: sid => testCase.calls.push("forget " + sid),
+                forgetAll: () => testCase.calls.push("forgetAll")
+            }
+        })
+        menu.showForApp("a", "", [])
+        verify(ids(menu.entries).indexOf("forget") < 0, "not on the grid")
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        menu.showForApp("a", "", [], true, true)
+        verify(ids(menu.entries).endsWith("--- forget forgetAll"), ids(menu.entries))
+        calls = []
+        menu.run("forget", undefined)
+        menu.run("forgetAll", undefined)
+        compare(calls.join("; "), "forget a; forgetAll")
+        menu.close()
+    }
 }

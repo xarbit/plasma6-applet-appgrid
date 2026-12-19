@@ -10,7 +10,7 @@
 
 /**
  * The "key=value" StringList on-disk form AppGrid persists small maps in
- * (launch counts, first-seen dates). One definition of the format so the
+ * (first-seen dates). One definition of the format so the
  * stores that use it can't drift: split on the LAST '=' (values may contain
  * '='), drop entries with no key, and drop values the parser rejects.
  */

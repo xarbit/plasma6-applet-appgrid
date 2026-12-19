@@ -70,8 +70,8 @@ QtObject {
             return
         }
         // A runner row that is an installed app (KRunner's services runner):
-        // launched as the app, so it counts in the recents and launch counts
-        // like any other launch (review 2026-12-13, B2-DS). A jump-list
+        // launched as the app, so KActivities counts it (the recents, Most
+        // Used) like any other launch (review 2026-12-13, B2-DS). A jump-list
         // action row stays the runner's.
         if (item.storageId && item.isRunnerAction !== true) {
             if (_launchOneBySid(item.storageId))
@@ -86,7 +86,7 @@ QtObject {
     }
 
     // One launch step, shared by every path: the launch service starts it and
-    // records an app launch (KActivities, recents, launch counts). False when
+    // reports an app launch to KActivities (the recents, Most Used). False when
     // the id resolves to nothing (the app was removed since the row was built):
     // the launcher then stays open rather than close on nothing (review
     // 2026-12-13, C8-DS).

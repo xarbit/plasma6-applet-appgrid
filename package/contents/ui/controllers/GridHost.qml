@@ -22,12 +22,15 @@ QtObject {
     property var appsModel: null
     // FavoritesManager: favourites and their folders.
     property var favoritesManager: null
-    // The controller's LaunchStateStore: recents, hidden apps, launch counts.
+    // The controller's LaunchStateStore: the hidden apps.
     property var launchState: null
+    // The controller's AppUsage: how the apps were used (KActivities, #242).
+    property var appUsage: null
     // The Recently Used row as shown: the recents without uninstalled or
     // hidden apps. One instance, so the header's tiles and every grid's
     // keyboard index count the same list.
     readonly property RecentAppsModel recentApps: RecentAppsModel {
+        usage: host.appUsage
         launchState: host.launchState
         // A chosen number; 0 (as many as fit) keeps them all, and the row
         // shows what fits (RecentAppsHeader).
@@ -58,6 +61,7 @@ QtObject {
     signal bulkLaunchRequested(var sids)
     // Alt+Left / Alt+Right: the previous or next category.
     signal categoryNavRequested(int direction)
-    // The app menu for @p storageId, with the grid's selection.
-    signal appMenuRequested(string storageId, string desktopFile, var selectedSids)
+    // The app menu for @p storageId, with the grid's selection; opened on the
+    // recents row, it can forget the app's use (#242).
+    signal appMenuRequested(string storageId, string desktopFile, var selectedSids, bool fromRecents)
 }
