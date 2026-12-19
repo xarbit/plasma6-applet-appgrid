@@ -10,6 +10,8 @@
 import QtQuick
 import QtTest
 
+import "../../package/contents/ui/controllers"
+
 import "../../package/contents/ui/widgets"
 
 TestCase {
@@ -75,6 +77,71 @@ TestCase {
         button.contextMenuRequested("Games")
         compare(stripSpy.count, 1)
         compare(stripSpy.signalArguments[0][0], "Games")
+    }
+
+    // An app or a category tile dropped on a tab: asked first (the tab
+    // shows it takes it), then handed on with what the drag carries; the
+    // tab does not open on the hover. Without the bar's callbacks, no drop.
+    property var dropCalls: []
+    Item {
+        id: dragItem
+        width: 10; height: 10
+        Drag.dragType: Drag.Internal
+        Drag.hotSpot: Qt.point(5, 5)
+    }
+    DragSource { id: dragSource }
+    function tabOf(bar, key) {
+        const queue = [bar]
+        while (queue.length > 0) {
+            const it = queue.shift()
+            if (it.modelData === key && it.hasOwnProperty("bar"))
+                return it
+            for (let i = 0; i < it.children.length; ++i)
+                queue.push(it.children[i])
+        }
+        return null
+    }
+    function test_aDropOnATab() {
+        // In the window's scene: a drag reaches only what is shown.
+        var bar = createTemporaryObject(barComponent, testCase.parent)
+        bar.refreshCategories()
+        categorySpy.target = bar
+        categorySpy.clear()
+        dragItem.parent = testCase.parent
+        dropCalls = []
+        bar.canDropOnCategory = (key, sids, folderId) => key === "Games" && sids.length > 0
+        bar.dropOnCategory = (key, sids, folderId) => { dropCalls.push(key + " " + sids.join(",") + " [" + folderId + "]"); return true }
+        const tab = tabOf(bar, "Games")
+        verify(tab)
+        dragSource.sourceStorageIds = ["a.desktop", "b.desktop"]
+        dragItem.Drag.source = dragSource
+        const at = tab.mapToItem(dragItem.parent, tab.width / 2, tab.height / 2)
+        dragItem.x = at.x - 5
+        dragItem.y = at.y - 5
+        dragItem.Drag.active = true
+        tryVerify(() => tab.checked, 1000, "the tab shows it takes the drop")
+        compare(categorySpy.count, 0, "and does not open")
+        // Passed on without a drop: no longer lit.
+        dragItem.x = at.x - 5 + tab.width * 3
+        tryVerify(() => !tab.checked, 1000, "left: not lit")
+        dragItem.x = at.x - 5
+        tryVerify(() => tab.checked, 1000)
+        compare(dragItem.Drag.drop(), Qt.MoveAction)
+        dragItem.Drag.active = false
+        compare(dropCalls, ["Games a.desktop,b.desktop []"])
+        verify(!tab.checked)
+        // One it refuses: not taken, nothing handed on.
+        const all = tabOf(bar, "All")
+        const there = all.mapToItem(dragItem.parent, all.width / 2, all.height / 2)
+        dragItem.x = there.x - 5
+        dragItem.y = there.y - 5
+        dragItem.Drag.active = true
+        verify(!all.checked)
+        compare(dragItem.Drag.drop(), Qt.IgnoreAction)
+        dragItem.Drag.active = false
+        compare(dropCalls.length, 1)
+        dragSource.sourceStorageIds = []
+        dragItem.parent = testCase
     }
 
     // A finger has no right button: a long press on a category tab opens

@@ -143,6 +143,8 @@ TestCase {
         function deleteGroup(path) { calls.push("delete " + path) }
         function moveGroup(path, into) { calls.push("move " + path + " " + into) }
         function placeGroup(path, before) { calls.push("place " + path + " " + before) }
+        function acceptsApps(path) { return path !== "Lost/" }
+        function moveApps(sids, from, to) { calls.push("apps " + sids.join(",") + " " + from + " " + to); return true }
         function createGroup(parent, name, sids, icon) { calls.push("create " + parent + " " + name + " " + sids.length + " " + icon) }
     }
     // The dialogs, answering at once: what they were asked is kept.
@@ -218,6 +220,35 @@ TestCase {
         menus.showForCategory("Help", tabs)
         verify(!menuMenu.entries.find(r => r.id === "moveRight").enabled, "the last: not right")
         menus.close()
+    }
+
+    // Dropped on a tab: an app moves there from the group shown, a
+    // category tile into it - not where it is already, not into Lost &
+    // Found, not a category into itself or one inside it; only while the
+    // grid shows the menu's groups and the menu is arranged here.
+    function test_aDropOnATab() {
+        treeStub.calls = []
+        var menus = createTemporaryObject(menusComponent, testCase,
+                                          { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub, menuGroupsShown: true,
+                                            appsModel: { categoryMenuPath: key => key === "Other" ? "" : key, categoryName: key => key } })
+        verify(menus.canDropOnCategory("Office", ["chess"], ""))
+        verify(!menus.canDropOnCategory("Games", ["chess"], ""), "where it is shown")
+        verify(!menus.canDropOnCategory("Lost", ["chess"], ""), "Lost & Found takes no app")
+        verify(!menus.canDropOnCategory("Other", ["chess"], ""), "no group of the menu")
+        verify(!menus.canDropOnCategory("Office", [], ""), "nothing dragged")
+        verify(menus.canDropOnCategory("Office", [], "Games/Arcade/"))
+        verify(!menus.canDropOnCategory("Games", [], "Games/Arcade/"), "where it is already")
+        verify(!menus.canDropOnCategory("Games", [], "Games/"), "into itself")
+        verify(menus.dropOnCategory("Office", ["chess", "pac"], ""))
+        verify(menus.dropOnCategory("Office", [], "Games/Arcade/"))
+        verify(!menus.dropOnCategory("Games", ["chess"], ""))
+        compare(treeStub.calls, ["apps chess,pac Games/ Office/", "move Games/Arcade/ Office/"])
+        menus.menuGroupsShown = false
+        verify(!menus.canDropOnCategory("Office", ["chess"], ""), "the groups not shown: from where unknown")
+        menus.menuGroupsShown = true
+        treeStub.editable = false
+        verify(!menus.canDropOnCategory("Office", ["chess"], ""), "not arranged here")
+        treeStub.editable = true
     }
 
     // Not arranged in AppGrid: the menu as it was, no empty-space menu.

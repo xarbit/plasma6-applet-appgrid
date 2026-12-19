@@ -422,6 +422,9 @@ TestCase {
         compare(menus._menuContext.left, "Office/")
         compare(menus._menuContext.right, "Help/")
         menus.close()
+        // And its drops go to the menus' rules.
+        verify(bar.canDropOnCategory && bar.dropOnCategory)
+        compare(bar.canDropOnCategory("Games", ["x"], ""), menus.canDropOnCategory("Games", ["x"], ""))
         p.destroy()
         appsModelStub.categoryList = []
         appsModelStub.menuPaths = {}

@@ -126,6 +126,34 @@ Item {
                        "category:" + key)
     }
 
+    // The group of the tab of @p key, as the tree names it ("Games/").
+    function _categoryPath(key) {
+        const path = appsModel ? appsModel.categoryMenuPath(key) : ""
+        return path === "" || path.endsWith("/") ? path : path + "/"
+    }
+
+    // An app or a category dropped on a tab: what its menu's Move to
+    // Category / Move to would do. Only while the grid shows the menu's
+    // groups (from where it is shown, the open group) and the menu is
+    // arranged here; not into the category it is in, nor a category into
+    // itself, one inside it or where it is already.
+    // @p sids the apps dragged, @p folderId a category tile dragged (or "").
+    function canDropOnCategory(key, sids, folderId) {
+        const path = _categoryPath(key)
+        if (!menuGroupsShown || !_menuModel || !_menuModel.editable || path === "")
+            return false
+        if (folderId)
+            return path.indexOf(folderId) !== 0 && folderId.replace(/[^/]+\/$/, "") !== path
+        return (sids || []).length > 0 && _menuModel.acceptsApps(path) && _menuModel.currentPath !== path
+    }
+    function dropOnCategory(key, sids, folderId) {
+        if (!canDropOnCategory(key, sids, folderId))
+            return false
+        const path = _categoryPath(key)
+        return folderId ? _menuModel.moveGroup(folderId, path) !== ""
+                        : _menuModel.moveApps(sids, _menuModel.currentPath, path)
+    }
+
     function close() {
         appMenu.close()
         menuMenu.close()

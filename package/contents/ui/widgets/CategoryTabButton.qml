@@ -45,9 +45,10 @@ PlasmaComponents.ToolButton {
         iconSource: root.bar.appsModel
             ? root.bar.appsModel.categoryIcon(root.modelData) : ""
     }
-    checked: !root.bar.hover.wheelScrolling
-             && !root.bar.favoritesActive
-             && root.bar.currentTab === modelData
+    checked: dropArea.takesDrop
+             || (!root.bar.hover.wheelScrolling
+                 && !root.bar.favoritesActive
+                 && root.bar.currentTab === modelData)
     onClicked: {
         root.bar.selectCategory(modelData)
         root.bar.scrollToSelected()
@@ -72,6 +73,32 @@ PlasmaComponents.ToolButton {
     TapHandler {
         acceptedDevices: PointerDevice.TouchScreen
         onLongPressed: root.contextMenuRequested(root.modelData)
+    }
+
+    // An app or a category tile dropped here goes into the category
+    // (docs/menu-editing.md): the tab shows it will take it, and does not
+    // open on the hover - the grid stays where the drag began.
+    DropArea {
+        id: dropArea
+        objectName: "tabDropArea"
+        anchors.fill: parent
+        enabled: !!root.bar.canDropOnCategory
+        property bool takesDrop: false
+        function _args(drag) {
+            const source = drag.source
+            return source ? [source.draggedStorageIds || [], source.sourceFolderId || ""] : [[], ""]
+        }
+        onEntered: drag => {
+            const [sids, folderId] = _args(drag)
+            takesDrop = root.bar.canDropOnCategory(root.modelData, sids, folderId)
+            drag.accepted = takesDrop
+        }
+        onExited: takesDrop = false
+        onDropped: drop => {
+            const [sids, folderId] = _args(drop)
+            takesDrop = false
+            drop.accepted = root.bar.dropOnCategory(root.modelData, sids, folderId)
+        }
     }
 
     Accessible.name: root.label

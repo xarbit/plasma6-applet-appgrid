@@ -795,6 +795,8 @@ Item {
             appsModel: panel.appsModel
             isFavorite: sid => favorites.isFavorite(sid)
             onCategoryMenuRequested: name => menus.showForCategory(name, categoryBar.categoryList)
+            canDropOnCategory: (key, sids, folderId) => menus.canDropOnCategory(key, sids, folderId)
+            dropOnCategory: (key, sids, folderId) => menus.dropOnCategory(key, sids, folderId)
             favoritesFirst: config.startWithFavorites
             fontScale: panel.densityScale
             displayMode: config.categoryBarDisplay
