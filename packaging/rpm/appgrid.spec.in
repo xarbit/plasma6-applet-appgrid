@@ -82,7 +82,7 @@ fi
 %files -f dev.xarbit.appgrid.lang
 %license LICENSE
 %doc README.md
-%{_qt6_plugindir}/plasma/applets/dev.xarbit.appgrid.so
+%{_qt6_plugindir}/plasma/applets/dev.xarbit.appgrid.launcher.so
 %{_qt6_plugindir}/plasma/applets/dev.xarbit.appgrid.panel.so
 %{_bindir}/appgrid
 %{_libdir}/appgrid/
@@ -93,8 +93,9 @@ fi
 %config(noreplace) %{_sysconfdir}/xdg/autostart/dev.xarbit.appgrid.autostart.desktop
 %{_metainfodir}/dev.xarbit.appgrid.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/dev.xarbit.appgrid.svg
-%{_datadir}/icons/hicolor/scalable/apps/dev.xarbit.appgrid.applet.svg
-%{_datadir}/icons/hicolor/scalable/apps/dev.xarbit.appgrid.panel.applet.svg
+%{_datadir}/icons/hicolor/scalable/apps/dev.xarbit.appgrid.launcher.svg
+%{_datadir}/icons/hicolor/scalable/apps/dev.xarbit.appgrid.panel.svg
+%{_datadir}/plasma/shells/org.kde.plasma.desktop/contents/updates/dev.xarbit.appgrid-launcher-plugin-id.js
 %{_datadir}/icons/hicolor/scalable/actions/dev.xarbit.appgrid.swipe-back-symbolic.svg
 %{_datadir}/qlogging-categories6/appgrid.categories
 %{_datadir}/dev.xarbit.appgrid/

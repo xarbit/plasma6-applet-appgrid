@@ -55,6 +55,7 @@ ecm_add_tests(
     test_buspresence.cpp
     test_searchselection.cpp
     test_plasmaactions.cpp
+    test_updatescript.cpp
     test_appfields.cpp
     test_runner_filter.cpp
     test_runnerresults.cpp
@@ -74,6 +75,9 @@ target_link_libraries(test_unified_search KF6::Runner)
 target_link_libraries(test_documentinfo KF6::KIOCore)
 target_link_libraries(test_launchservice KF6::KIOGui)
 target_link_libraries(test_plasmaactions PW::KWorkspace Qt6::Qml)
+target_link_libraries(test_updatescript Qt6::Qml)
+# The update script and its stand-in Plasma, read from the source tree.
+target_compile_definitions(test_updatescript PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
 # Settings key parity reads the QML sources directly.
 target_compile_definitions(test_configkeys PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
@@ -296,12 +300,12 @@ endif()
 # Both applets load into one plasmashell: neither may register a QML module
 # from a static initializer (the second registration aborts plasmashell).
 find_program(NM_EXECUTABLE nm)
-if(NM_EXECUTABLE AND TARGET dev.xarbit.appgrid AND TARGET dev.xarbit.appgrid.panel)
+if(NM_EXECUTABLE AND TARGET dev.xarbit.appgrid.launcher AND TARGET dev.xarbit.appgrid.panel)
     # The shared core too: since it is a library of its own, a registration
     # in it would no longer show in the applets.
     add_test(NAME applets_register_no_static_qml_module
         COMMAND sh -c "! ${NM_EXECUTABLE} -CD \"$1\" \"$2\" \"$3\" | grep -q QQmlModuleRegistration" sh
-                $<TARGET_FILE:dev.xarbit.appgrid> $<TARGET_FILE:dev.xarbit.appgrid.panel> $<TARGET_FILE:appgrid_core>)
+                $<TARGET_FILE:dev.xarbit.appgrid.launcher> $<TARGET_FILE:dev.xarbit.appgrid.panel> $<TARGET_FILE:appgrid_core>)
 endif()
 
 # X-Plasma-API-Minimum-Version is the plasmoid API (6.0 for all of Plasma 6),

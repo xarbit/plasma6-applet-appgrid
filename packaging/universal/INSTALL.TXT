@@ -218,14 +218,14 @@ Quick reference:
   ~/.local/lib64/appgrid/libappgridcore.so
                                          (the core both widgets and the
                                           daemon load; lib/ on some builds)
-  ~/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so
+  ~/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.launcher.so
   ~/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so
   ~/.local/share/applications/dev.xarbit.appgrid.desktop
   ~/.local/share/kglobalaccel/dev.xarbit.appgrid.launcher.desktop
                                          (global shortcut)
   ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.svg
-  ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.applet.svg
-  ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.panel.applet.svg
+  ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.launcher.svg
+  ~/.local/share/icons/hicolor/scalable/apps/dev.xarbit.appgrid.panel.svg
   ~/.local/share/icons/hicolor/scalable/actions/dev.xarbit.appgrid.swipe-back-symbolic.svg
                                          (the widgets' pictures in the
                                           widget explorer)

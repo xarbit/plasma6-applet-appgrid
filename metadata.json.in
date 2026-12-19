@@ -11,7 +11,7 @@
     "Copyright": "2026 Jason Scurtu",
     "Description": "A standalone app grid in the middle of the screen",
     "FormFactors": ["desktop"],
-    "Icon": "dev.xarbit.appgrid.applet",
+    "Icon": "dev.xarbit.appgrid.launcher",
     "License": "GPL-2.0-or-later",
     "Name": "AppGrid Launcher",
     "Version": "@APPGRID_VERSION_STRING@",

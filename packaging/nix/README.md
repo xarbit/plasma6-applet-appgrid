@@ -14,7 +14,7 @@ workflows are supported.
 ```bash
 # Build into ./result
 nix build github:xarbit/plasma6-applet-appgrid
-ls result/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.so   # ← the plasmoid
+ls result/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.launcher.so   # ← the plasmoid
 
 # Build + run the C++/QML test suite
 nix flake check github:xarbit/plasma6-applet-appgrid

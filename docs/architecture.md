@@ -18,8 +18,8 @@ the QML on top. Reflects the code in `src/appgridcore.cpp`,
 
 | Front end | Plugin id / binary | Where the launcher runs |
 |-----------|--------------------|-------------------------|
-| **Center widget** | `dev.xarbit.appgrid` | In the daemon. The widget is only the panel icon: activating it toggles the daemon's window over D-Bus, starting the daemon if needed. |
-| **Panel widget** | `dev.xarbit.appgrid.panel` | In plasmashell, as the widget's own popup, like Kickoff. |
+| **AppGrid Launcher** | `dev.xarbit.appgrid.launcher` | In the daemon. The widget is only the panel icon: activating it toggles the daemon's window over D-Bus, starting the daemon if needed. Its plugin id was `dev.xarbit.appgrid` (the app's) before 2.0; a Plasma update script (`package/updates/`) moves existing widgets. |
+| **AppGrid Launcher Popup** | `dev.xarbit.appgrid.panel` | In plasmashell, as the widget's own popup, like Kickoff. |
 | **Daemon** | `appgrid` (`src/standalone/main.cpp`) | Its own process, a layer-shell window centred on a screen, like KRunner. Also opened by its global shortcut. |
 
 The daemon runs in its own process so KWin can animate its window with any
@@ -38,7 +38,7 @@ Every front end shows the same QML, `GridPanel`, driven by an
 | Target | What |
 |--------|------|
 | `appgrid_core` (`libappgridcore.so`) | Every model, store and service - no Plasma applet dependency. Shared, so the two widgets in one plasmashell load it once. |
-| `dev.xarbit.appgrid`, `dev.xarbit.appgrid.panel` | The two Plasma applets: a thin `AppGridPlugin` over the core, with the QML compiled in as resources. |
+| `dev.xarbit.appgrid.launcher`, `dev.xarbit.appgrid.panel` | The two Plasma applets: a thin `AppGridPlugin` over the core, with the QML compiled in as resources. |
 | `appgrid` | The daemon: `PlasmaWindow` + `SharedQmlEngine` hosting `GridPanel`, its settings window, the D-Bus surface. |
 
 ## The core: shared per process, a controller per view

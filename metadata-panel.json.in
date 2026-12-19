@@ -11,7 +11,7 @@
     "Copyright": "2026 Jason Scurtu",
     "Description": "An app grid that opens from the panel",
     "FormFactors": ["desktop"],
-    "Icon": "dev.xarbit.appgrid.panel.applet",
+    "Icon": "dev.xarbit.appgrid.panel",
     "License": "GPL-2.0-or-later",
     "Name": "AppGrid Launcher Popup",
     "Version": "@APPGRID_VERSION_STRING@",
