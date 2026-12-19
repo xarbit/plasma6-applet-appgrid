@@ -139,6 +139,11 @@ Kirigami.FormLayout {
         enabled: useExtraRunners.checked
         onClicked: KCM.KCMLauncher.openSystemSettings("kcm_plasmasearch")
     }
+    DisabledHint {
+        objectName: "searchPluginsHint"
+        visible: !useExtraRunners.checked
+        text: i18nd("dev.xarbit.appgrid", "Needs the plugins: turn on Use KDE search plugins above.")
+    }
 
     // -- Commands --
 

@@ -11,6 +11,7 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 
@@ -106,6 +107,11 @@ Kirigami.FormLayout {
         currentIndex: { void root.revision; return root.configuration.sortMode }
         onActivated: root.configuration.sortMode = currentIndex
     }
+    DisabledHint {
+        objectName: "sortModeHint"
+        visible: !sortMode.enabled
+        text: i18nd("dev.xarbit.appgrid", "Only with One grid: the sections and folders keep the order of the menu editor. Change Show as above.")
+    }
     QQC2.CheckBox {
         id: showCategoryBar
         objectName: "showCategoryBar"
@@ -141,6 +147,7 @@ Kirigami.FormLayout {
     }
     QQC2.CheckBox {
         id: hideEmptyCategories
+        Layout.leftMargin: Kirigami.Units.gridUnit
         text: i18nd("dev.xarbit.appgrid", "Hide empty categories")
         enabled: showCategoryBar.checked
         checked: { void root.revision; return root.configuration.hideEmptyCategories }
@@ -148,9 +155,15 @@ Kirigami.FormLayout {
     }
     QQC2.CheckBox {
         id: openCategoryOnHover
+        Layout.leftMargin: Kirigami.Units.gridUnit
         text: i18nd("dev.xarbit.appgrid", "Open categories on hover")
         enabled: showCategoryBar.checked
         checked: { void root.revision; return root.configuration.openCategoryOnHover }
         onToggled: root.configuration.openCategoryOnHover = checked
+    }
+    DisabledHint {
+        objectName: "categoryBarHint"
+        visible: !showCategoryBar.checked
+        text: i18nd("dev.xarbit.appgrid", "The tab style and these two need the category bar: turn on Show the category bar above.")
     }
 }

@@ -56,10 +56,16 @@ Item {
 
         QQC2.CheckBox {
             id: hideMenuButtonLabel
+            Layout.leftMargin: Kirigami.Units.gridUnit
             enabled: showActionLabels.checked
             text: i18nd("dev.xarbit.appgrid", "Hide label on the menu button")
             checked: { void root.revision; return root.configuration.hideMenuButtonLabel }
             onToggled: root.configuration.hideMenuButtonLabel = checked
+        }
+        DisabledHint {
+            objectName: "menuLabelHint"
+            visible: !hideMenuButtonLabel.enabled
+            text: i18nd("dev.xarbit.appgrid", "Needs labels: turn on Show labels on header buttons above.")
         }
 
         // Custom icon for the overflow (⋮) menu button — useful when every

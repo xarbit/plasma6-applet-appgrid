@@ -109,7 +109,7 @@ ColumnLayout {
                 visible: !actionRow.available
                 icon.name: "documentinfo"
                 display: QQC2.AbstractButton.IconOnly
-                QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Not available on this system, so the launcher hides it automatically.")
+                QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Not available on this system, so the launcher hides it automatically. Your system decides it: for example, Hibernate needs enough swap space set up.")
                 Accessible.name: QQC2.ToolTip.text
                 QQC2.ToolTip.visible: hovered
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay

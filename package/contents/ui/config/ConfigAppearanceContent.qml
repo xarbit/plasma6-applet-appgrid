@@ -11,6 +11,7 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
@@ -104,10 +105,16 @@ Kirigami.FormLayout {
 
     QQC2.CheckBox {
         id: shakeOnOpen
+        Layout.leftMargin: Kirigami.Units.gridUnit
         text: i18nd("dev.xarbit.appgrid", "Animate icons when the launcher opens")
         enabled: hoverAnimation.currentValue !== Const.HoverAnimation.None
         checked: { void root.revision; return root.configuration.shakeOnOpen }
         onToggled: root.configuration.shakeOnOpen = checked
+    }
+    DisabledHint {
+        objectName: "shakeOnOpenHint"
+        visible: !shakeOnOpen.enabled
+        text: i18nd("dev.xarbit.appgrid", "Needs an animation: choose one under Icon hover above.")
     }
 
     QQC2.Button {
