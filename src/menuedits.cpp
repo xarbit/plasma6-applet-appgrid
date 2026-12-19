@@ -252,6 +252,14 @@ std::optional<NewGroup> moveGroup(MenuDocument document, const QString &from, co
     return NewGroup{std::move(document), newPath};
 }
 
+MenuDocument setDirectory(MenuDocument document, const QString &path, const QString &directoryFile)
+{
+    const QString menuPath = MenuDocument::normalizedPath(path);
+    removeChildren(document.menus(menuPath), QStringLiteral("Directory"));
+    document.ensureMenu(menuPath).appendChild(textElement(document.root().ownerDocument(), QStringLiteral("Directory"), directoryFile));
+    return document;
+}
+
 MenuDocument deleteGroup(MenuDocument document, const QString &path)
 {
     const QString menuPath = MenuDocument::normalizedPath(path);

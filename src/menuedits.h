@@ -78,6 +78,11 @@ struct NewGroup {
  *  inside it, or @p from is the root. */
 [[nodiscard]] std::optional<NewGroup> moveGroup(MenuDocument document, const QString &from, const QString &into, const QSet<QString> &shown);
 
+/** @p path shown by @p directoryFile: a group that had no .directory file
+ *  of its own gets one to be renamed or given an icon. The file's earlier
+ *  <Directory>s for it go (the last one wins anyway). */
+[[nodiscard]] MenuDocument setDirectory(MenuDocument document, const QString &path, const QString &directoryFile);
+
 /** @p path deleted: <Deleted/> there, as kmenuedit; its apps leave the
  *  menu with it (verified). */
 [[nodiscard]] MenuDocument deleteGroup(MenuDocument document, const QString &path);

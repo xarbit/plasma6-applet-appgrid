@@ -185,22 +185,29 @@ below, and writes the rest back as it found it - what kmenuedit wrote
 Pure first, the file last, as the favourites (`favoritesfolderlogic` is
 pure, the store writes):
 
-- **`MenuDocument`** (`src/menudocument.{h,cpp}`): the menu file in memory
-  (`QDomDocument`, Qt6::Xml). Parse, serialise, find or create a `<Menu>`
-  by menu path ("Utilities/", "Games/Arcade/"). No file I/O.
-- **`MenuEdits`** (`src/menuedits.{h,cpp}`): the edits above as pure
-  functions on a `MenuDocument`: `moveApp`, `reorder`, `createGroup`,
-  `moveGroup`, `deleteGroup` (a rename or an icon changes no menu file:
-  `MenuStore` writes the `.directory`). Each returns the `.directory` files it
-  needs written; none reads KSycoca.
-- **`MenuStore`** (`src/menustore.{h,cpp}`, `QObject`, in `appgrid_core`):
-  one edit = read the file fresh, apply, write it atomically (`QSaveFile`),
-  write the `.directory` files, then the menu file (KSycoca sees only the
-  latter), ask KSycoca to rebuild and ask again after its ~1.5 s interval
-  (`KSycoca::ensureCacheValid()`; kmenuedit's
-  `KBuildSycocaProgressDialog` is a widgets dialog, not for a QML
-  launcher). The saved states and restoring them.
-  The only class that touches the files.
+- **`MenuDocument`** (`src/menudocument.{h,cpp}`, built): the menu file
+  in memory (`QDomDocument`, Qt6::Xml). Parse, serialise, every `<Menu>`
+  of a menu path ("Utilities/", "Games/Arcade/" - a file may hold one
+  more than once), find or make one, every `<Move>` with full paths. A
+  copy is a document of its own. No file I/O.
+- **`MenuEdits`** (`src/menuedits.{h,cpp}`, built): the edits above as
+  pure functions, a document in and the edited one out: `copyApp`,
+  `removeApp`, `moveApp`, `reorder`, `sortByName`, `freeName`,
+  `createGroup`, `moveGroup`, `setDirectory`, `deleteGroup`,
+  `restoreDefault`. What they cannot know - the names KDE shows in a
+  group, the `.directory` file names - the caller passes in. None reads
+  KSycoca or a file.
+- **`MenuStore`** (`src/menustore.{h,cpp}`, `QObject`, in `appgrid_core`;
+  built but the saved states): `edit()` reads the file fresh (none or
+  empty: a new one; not a menu document: refused, never written over),
+  applies a change and writes it atomically (`QSaveFile`); `setGroupLook()`
+  writes a group's `.directory` (the package's copied, Name= / Icon= set,
+  a rename dropping the Name[xx]=; a group without one gets a file of its
+  own), the menu file after it, and checks first that it can; then
+  KSycoca is asked to rebuild, and asked again after its ~1.5 s interval
+  (`KSycoca::ensureCacheValid()`; kmenuedit's `KBuildSycocaProgressDialog`
+  is a widgets dialog, not for a QML launcher). The saved states and
+  restoring them come next. The only class that touches the files.
 - **One edit API for all three arrangements**: the calls go to
   `MenuStore` by menu path and app id, so the flat grid, the sections
   (`CategoryRowsModel`) and the groups call the same ones; each view only
@@ -253,7 +260,8 @@ user picks one knowingly.
 - **Saved:** when the setting is first switched on (the menu before
   AppGrid changed anything - kept for good, never replaced or counted
   among the 20), and before each AppGrid edit, at most one a minute, the last
-  20 kept. In `$XDG_DATA_HOME/appgrid/menu-states/<date-time>/`.
+  20 kept. In `$XDG_DATA_HOME/dev.xarbit.appgrid/menu-states/<date-time>/`,
+  beside AppGrid's other data.
 - **Restore an earlier menu…** lists them ("19 December 18:40", the
   first marked "before AppGrid's first change"). Picking one asks first:
   "Undoes every change made to the menu after this, in AppGrid and in the

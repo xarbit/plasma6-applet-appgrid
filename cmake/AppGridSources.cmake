@@ -111,6 +111,8 @@ set(APPGRID_COMMON_SOURCES
     src/menudocument.cpp
     src/menuedits.cpp
     src/menuedits.h
+    src/menustore.cpp
+    src/menustore.h
     src/menudocument.h
     src/menuscanner.cpp
     src/menuscanner.h

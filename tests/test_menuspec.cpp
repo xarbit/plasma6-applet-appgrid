@@ -12,6 +12,7 @@
 
 #include "menuedits.h"
 #include "menuscanner.h"
+#include "menustore.h"
 
 #include <KSycoca>
 #include <QDir>
@@ -155,7 +156,7 @@ private Q_SLOTS:
                         "<Include><And><Category>Game</Category><Not><Category>ArcadeGame</Category></Not></And></Include>"
                         "<Menu><Name>Arcade</Name><Include><Category>ArcadeGame</Category></Include></Menu></Menu>"
                         "<Menu><Name>Graphics</Name><Include><Category>Graphics</Category></Include></Menu>"
-                        "<MergeFile>appgrid-menuspec-user.menu</MergeFile>"
+                        "<MergeFile>applications-kmenuedit.menu</MergeFile>"
                         "</Menu>\n");
         writeFile(m_system.path() + QStringLiteral("/data/desktop-directories/spec-utilities.directory"),
                   "[Desktop Entry]\nType=Directory\nName=Utilities\nName[de]=Dienstprogramme\nIcon=applications-utilities\n");
@@ -172,7 +173,7 @@ private Q_SLOTS:
 
         const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
         const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
-        m_userMenu = config + QStringLiteral("/menus/appgrid-menuspec-user.menu");
+        m_userMenu = config + QStringLiteral("/menus/applications-kmenuedit.menu");
         m_userDirectories = data + QStringLiteral("/desktop-directories");
         QDir(m_userDirectories).removeRecursively();
         QVERIFY(QDir().mkpath(m_userDirectories));
@@ -348,6 +349,47 @@ private Q_SLOTS:
         QCOMPARE(placesOf(QStringLiteral("spec-chess.desktop")), QStringList{QStringLiteral("Games/")});
         // The app moved into it is back where it came from.
         QCOMPARE(placesOf(QStringLiteral("spec-tool.desktop")), QStringList{QStringLiteral("Utilities/")});
+    }
+
+    // MenuStore's writes are seen by KSycoca on their own: AppGrid reads
+    // the menu only when databaseChanged says so, so the test waits for the
+    // signal and does not read meanwhile (a read makes KSycoca check too).
+    // Two edits within KSycoca's interval: the second is seen by the
+    // store asking again after it.
+    void theStoreIsSeenOnItsOwn()
+    {
+        MenuStore store;
+        QCOMPARE(store.menuFile(), m_userMenu);
+        QTest::qWait(s_checkInterval);
+        QSignalSpy changed(KSycoca::self(), &KSycoca::databaseChanged);
+        QVERIFY(store.edit([](MenuDocument document) {
+            return std::optional(MenuEdits::removeApp(std::move(document), QStringLiteral("spec-tool.desktop"), QStringLiteral("Utilities/")));
+        }));
+        QVERIFY(store.edit([](MenuDocument document) {
+            return std::optional(MenuEdits::removeApp(std::move(document), QStringLiteral("spec-calc.desktop"), QStringLiteral("Utilities/")));
+        }));
+        QTRY_COMPARE_WITH_TIMEOUT(changed.count(), 2, 6000);
+        const auto utilities = appsByFolder().value(QStringLiteral("Utilities/"));
+        QVERIFY2(!utilities.contains(QStringLiteral("spec-tool.desktop")) && !utilities.contains(QStringLiteral("spec-calc.desktop")),
+                 qPrintable(utilities.join(u',')));
+    }
+
+    // A rename alone - a .directory file KSycoca does not watch - is seen:
+    // the store writes the menu file after it.
+    void theStoresRenameIsSeen()
+    {
+        MenuStore store;
+        QTest::qWait(s_checkInterval);
+        QSignalSpy changed(KSycoca::self(), &KSycoca::databaseChanged);
+        QVERIFY(store.setGroupLook(QStringLiteral("Utilities/"), QStringLiteral("spec-utilities.directory"), QStringLiteral("Werkzeug"), std::nullopt));
+        QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 6000);
+        QCOMPARE(captionOf(QStringLiteral("Utilities/")), QStringLiteral("Werkzeug"));
+
+        QTest::qWait(s_checkInterval);
+        changed.clear();
+        QVERIFY(store.setGroupLook(QStringLiteral("Graphics/"), QString(), QStringLiteral("Bilder"), QStringLiteral("image")));
+        QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 6000);
+        QCOMPARE(captionOf(QStringLiteral("Graphics/")), QStringLiteral("Bilder"));
     }
 
     // No <Layout> of its own: groups first, then apps, each by name; a

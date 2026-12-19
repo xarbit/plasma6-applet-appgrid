@@ -264,6 +264,16 @@ private Q_SLOTS:
         QVERIFY(twice->document.menus(QStringLiteral("Office/Games/")).isEmpty());
     }
 
+    void aGroupGetsADirectoryFile()
+    {
+        const MenuDocument before = parsed(
+            "<Menu><Menu><Name>Graphics</Name><Directory>old.directory</Directory></Menu>"
+            "<Menu><Name>Graphics</Name><Directory>older.directory</Directory></Menu></Menu>");
+        const MenuDocument after = MenuEdits::setDirectory(before, QStringLiteral("Graphics"), QStringLiteral("Graphics.directory"));
+        QCOMPARE(count(after, QStringLiteral("Graphics/"), QStringLiteral("Directory")), 1);
+        QCOMPARE(MenuDocument::childText(after.menu(QStringLiteral("Graphics/")), QStringLiteral("Directory")), QStringLiteral("Graphics.directory"));
+    }
+
     void deleteOnce()
     {
         const MenuDocument before = parsed("<Menu><Menu><Name>Games</Name><NotDeleted/></Menu></Menu>");
