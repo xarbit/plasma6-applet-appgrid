@@ -9,11 +9,12 @@
 */
 
 import org.kde.plasma.core as PlasmaCore
+import dev.xarbit.appgrid.models
 
 PlasmaCore.Action {
     text: i18ndc("dev.xarbit.appgrid", "@action:inmenu", "Edit Applications…")
     icon.name: "kmenuedit"
-    onTriggered: launcherActions.editMenuItem("")
+    onTriggered: menuEditor.open()
 
-    readonly property LauncherActions launcherActions: LauncherActions {}
+    readonly property MenuEditor menuEditor: MenuEditor {}
 }

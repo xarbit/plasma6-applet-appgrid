@@ -86,7 +86,7 @@ RowLayout {
     required property list<string> headerActions
     // Update-checker handle; null on distro packages and in tests.
     required property var updateChecker
-    // Bridge to Plasma's session/power SPI — see SessionActions.qml.
+    // The session actions (SessionControl): which can run, and running one.
     required property var sessionActions
 
     // Per-action presentation. Trigger + availability live in the functions
@@ -105,29 +105,19 @@ RowLayout {
 
     // Live availability per action id. A binding (not a function) so barItems /
     // menuItems re-evaluate when a session capability or the update state flips.
-    readonly property var _availability: ({
+    readonly property var _availability: Object.assign({}, sessionActions.availability, {
         "updateCheck": !!updateChecker && updateChecker.enabled === true && updateChecker.hasUpdate === true,
-        "sleep": sessionActions.canSuspend,
-        "hibernate": sessionActions.canHibernate,
-        "restart": sessionActions.canReboot,
-        "shutdown": sessionActions.canShutdown,
-        "lock": sessionActions.canLock,
-        "logout": sessionActions.canLogout,
-        "switchuser": sessionActions.canSwitchUser,
         "settings": actions.canConfigure
     })
 
     function _run(id) {
-        switch (id) {
-        case "updateCheck": if (updateChecker) updateChecker.openReleasePage(); break
-        case "sleep":      sessionActions.suspend(); break
-        case "hibernate":  sessionActions.hibernate(); break
-        case "restart":    sessionActions.reboot(); break
-        case "shutdown":   sessionActions.shutdown(); break
-        case "lock":       sessionActions.lock(); break
-        case "logout":     sessionActions.logout(); break
-        case "switchuser": sessionActions.switchUser(); break
-        case "settings":   actions.configureRequested(); break
+        if (id === "updateCheck") {
+            if (updateChecker)
+                updateChecker.openReleasePage()
+        } else if (id === "settings") {
+            actions.configureRequested()
+        } else {
+            sessionActions.run(id)
         }
         actions.actionTriggered()
     }

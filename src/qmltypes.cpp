@@ -8,6 +8,7 @@
 #include "abstractgroupedmodel.h"
 #include "appfiltermodel.h"
 #include "hiddenappsmodel.h"
+#include "plasmaactions.h"
 #include "recentappsmodel.h"
 #include "searchselection.h"
 
@@ -31,5 +32,7 @@ void AppGridQml::registerTypes()
         qmlRegisterType<HiddenAppsModel>(uri, 1, 0, "HiddenAppsModel");
         qmlRegisterType<RecentAppsModel>(uri, 1, 0, "RecentAppsModel");
         qmlRegisterType<SearchSelection>(uri, 1, 0, "SearchSelection");
+        qmlRegisterType<SessionControl>(uri, 1, 0, "SessionControl");
+        qmlRegisterType<MenuEditor>(uri, 1, 0, "MenuEditor");
     });
 }

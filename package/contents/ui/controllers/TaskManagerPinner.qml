@@ -8,6 +8,12 @@
     addToTaskManagerRequested (from the panel variant's own menu, or the
     daemon's request over D-Bus) and this turns it into the real addLauncher
     call.
+
+    The one private Plasma module AppGrid still imports, on purpose: no
+    public API pins a launcher. One could be built from libplasma's public
+    Containment and AppletQuickItem, but it would call the task manager's
+    internal addLauncher all the same - a contract Plasma keeps in step with
+    Kicker, not with us. Kicker's module is the steadier of the two.
 */
 
 import QtQuick

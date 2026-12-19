@@ -54,6 +54,7 @@ ecm_add_tests(
     test_plasmoidbus.cpp
     test_buspresence.cpp
     test_searchselection.cpp
+    test_plasmaactions.cpp
     test_appfields.cpp
     test_runner_filter.cpp
     test_runnerresults.cpp
@@ -72,6 +73,7 @@ target_link_libraries(test_runnerservice KF6::Runner)
 target_link_libraries(test_unified_search KF6::Runner)
 target_link_libraries(test_documentinfo KF6::KIOCore)
 target_link_libraries(test_launchservice KF6::KIOGui)
+target_link_libraries(test_plasmaactions PW::KWorkspace Qt6::Qml)
 
 # Settings key parity reads the QML sources directly.
 target_compile_definitions(test_configkeys PRIVATE APPGRID_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
