@@ -7,11 +7,11 @@
     search toggles the controller follows itself (AppGridController::setConfig);
     the recents cap reaches its row directly (GridHost).
 
-    The per-user launch state — hidden apps, recents, launch counts —
-    is NOT bridged here anymore: it lives in the shared LaunchStateStore
-    (hidden apps in appgridrc, recents and counts in appgridstaterc) and
-    AppGridController syncs it into the model directly in C++, so
-    every variant and the daemon share one list. See src/launchstatestore.h.
+    The per-user state is NOT bridged here: the hidden apps live in the
+    shared LaunchStateStore (appgridrc), how much and which apps were used
+    in KActivities (AppUsage, #242), and the C++ side syncs both into the
+    model, so every variant and the daemon share them. See
+    src/launchstatestore.h and docs/usage.md.
 
     `cfg` is the ConfigCache read surface. Kept injected so the panel doesn't
     reach globals and this tests with plain stubs.

@@ -65,8 +65,8 @@ Item {
     readonly property var updateChecker: plasmoidBridge && plasmoidBridge.isUniversalBuild ? plasmoidBridge.updateChecker : null
 
     // The settings object (Plasmoid.configuration, or the daemon's). Read
-    // only, through ConfigCache (`config`) below; launch state - recents,
-    // launch counts, hidden apps - is written by LaunchStateStore in C++.
+    // only, through ConfigCache (`config`) below; the hidden apps are
+    // written by LaunchStateStore in C++, the app usage is KActivities'.
     required property var configuration
 
     // Supplied by the plasmoid root, forwarded to the prefix views (`i:`). A
