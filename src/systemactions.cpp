@@ -84,17 +84,13 @@ QString validatedShell(const QString &shell)
     if (shell.isEmpty()) {
         return QStringLiteral("/bin/sh");
     }
-
     QFile file(QStringLiteral("/etc/shells"));
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        const QString contents = QString::fromUtf8(file.readAll());
-        if (LocalSystem::parseShells(contents).contains(shell)) {
-            return shell;
-        }
+    const QString contents = file.open(QIODevice::ReadOnly | QIODevice::Text) ? QString::fromUtf8(file.readAll()) : QString();
+    const QString admitted = LocalSystem::admittedShell(shell, contents);
+    if (admitted != shell) {
+        qCWarning(APPGRID) << "shell not in /etc/shells, falling back to /bin/sh:" << shell;
     }
-
-    qCWarning(APPGRID) << "shell not in /etc/shells, falling back to /bin/sh:" << shell;
-    return QStringLiteral("/bin/sh");
+    return admitted;
 }
 }
 

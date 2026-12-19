@@ -48,6 +48,18 @@ private Q_SLOTS:
         QCOMPARE(shells, QStringList({QStringLiteral("/bin/bash"), QStringLiteral("/usr/bin/zsh"), QStringLiteral("/bin/sh")}));
     }
 
+    // A command runs only in a shell /etc/shells lists: anything else - a
+    // path not listed, a commented-out line, nothing - is /bin/sh.
+    void admittedShell_onlyAListedOne()
+    {
+        const QString shells = QStringLiteral("# /etc/shells\n/bin/sh\n/usr/bin/zsh\n# /usr/bin/fish\n");
+        QCOMPARE(LocalSystem::admittedShell(QStringLiteral("/usr/bin/zsh"), shells), QStringLiteral("/usr/bin/zsh"));
+        QCOMPARE(LocalSystem::admittedShell(QStringLiteral("/tmp/evil"), shells), QStringLiteral("/bin/sh"));
+        QCOMPARE(LocalSystem::admittedShell(QStringLiteral("/usr/bin/fish"), shells), QStringLiteral("/bin/sh"));
+        QCOMPARE(LocalSystem::admittedShell(QString(), shells), QStringLiteral("/bin/sh"));
+        QCOMPARE(LocalSystem::admittedShell(QStringLiteral("/usr/bin/zsh"), QString()), QStringLiteral("/bin/sh"));
+    }
+
     void parseShells_emptyOnBlank()
     {
         QVERIFY(parseShells(QString()).isEmpty());

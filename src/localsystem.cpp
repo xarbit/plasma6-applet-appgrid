@@ -36,6 +36,14 @@ QStringList parseShells(const QString &contents)
     return shells;
 }
 
+QString admittedShell(const QString &shell, const QString &shellsContents)
+{
+    if (!shell.isEmpty() && parseShells(shellsContents).contains(shell)) {
+        return shell;
+    }
+    return QStringLiteral("/bin/sh");
+}
+
 QStringList terminalArgs(const QString &shell, const QString &command, const QString &prompt)
 {
     // $0 the shell (the child runs as it), $1 the prompt, $2 the command.

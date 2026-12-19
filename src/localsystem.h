@@ -19,6 +19,10 @@ namespace LocalSystem
  *  non-comment lines. The caller verifies each path actually exists. */
 [[nodiscard]] QStringList parseShells(const QString &contents);
 
+/** @p shell if /etc/shells (its @p shellsContents) lists it, else /bin/sh:
+ *  a command runs only in a shell the system admits. */
+[[nodiscard]] QString admittedShell(const QString &shell, const QString &shellsContents);
+
 /** The program and arguments that run @p command with @p shell in a
  *  terminal and keep it open: the command in a child shell of its own,
  *  then @p prompt, then `read _`. The command is an argument, never part of

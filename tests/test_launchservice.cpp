@@ -66,6 +66,22 @@ private Q_SLOTS:
         link.documentUrl = QUrl::fromLocalFile(QStringLiteral("/home/u/site.desktop"));
         link.desktopLink = QUrl(QStringLiteral("https://example.org/"));
         QCOMPARE(LaunchService::howToStart(link), LaunchService::How::OpenLink);
+        // An installed app starts as itself, or as the action asked for -
+        // whatever document the target also names.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile file(dir.filePath(QStringLiteral("appgrid-test-how.desktop")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(
+            "[Desktop Entry]\nType=Application\nName=How\nExec=true\nActions=newWindow;\n\n"
+            "[Desktop Action newWindow]\nName=New Window\nExec=true\n");
+        file.close();
+        AppResolver::Target installed = app;
+        installed.service = KService::Ptr(new KService(file.fileName()));
+        QVERIFY(installed.service->isValid());
+        QCOMPARE(LaunchService::howToStart(installed), LaunchService::How::Service);
+        installed.action = installed.service->actions().constFirst();
+        QCOMPARE(LaunchService::howToStart(installed), LaunchService::How::Action);
     }
 
     // KIO's own check, held here in case KIO ever changes it: an
@@ -158,6 +174,15 @@ private Q_SLOTS:
 
         const QString action = id + QStringLiteral("?action=newWindow");
         QCOMPARE(events, QStringList({QStringLiteral("start ") + id, QStringLiteral("start ") + action, QStringLiteral("open notes.txt")}));
+
+        // The jump list the menu offers, and starting one of it by name.
+        const QVariantList actions = service.appActions(id);
+        QCOMPARE(actions.size(), 1);
+        QCOMPARE(actions.constFirst().toMap().value(QStringLiteral("name")).toString(), QStringLiteral("newWindow"));
+        QCOMPARE(actions.constFirst().toMap().value(QStringLiteral("text")).toString(), QStringLiteral("New Window"));
+        events.clear();
+        QVERIFY(service.launchAction(id, QStringLiteral("newWindow")));
+        QCOMPARE(events, QStringList{QStringLiteral("start ") + action});
     }
 
     // A document is no app: nothing is counted.
