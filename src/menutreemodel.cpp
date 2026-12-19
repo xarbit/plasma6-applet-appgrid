@@ -495,3 +495,124 @@ bool MenuTreeModel::sortGroup(const QString &path)
         },
         [](MenuTree::Node &) { });
 }
+
+// --- Reordering by dragging ---
+
+std::pair<int, int> MenuTreeModel::kindRange(int row) const
+{
+    const QList<Row> &rows = visibleRows();
+    int folders = 0;
+    while (folders < rows.size() && rows.at(folders).type == Folder) {
+        ++folders;
+    }
+    return row < folders ? std::pair{0, folders} : std::pair{folders, static_cast<int>(rows.size())};
+}
+
+bool MenuTreeModel::beginDrag(int row)
+{
+    cancelDrag();
+    // Not where the rows mix two menus: the order of one would be written
+    // with the other's apps in it.
+    const bool mixed = m_rootApps == RootApps::Only || (m_rootApps == RootApps::Also && m_path == m_rootPath);
+    if (!isEditable() || mixed || row < 0 || row >= rowCount()) {
+        return false;
+    }
+    const Row &entry = visibleRows().at(row);
+    m_dragKey = entry.type == Folder ? entry.folderId : entry.favoriteId;
+    Q_EMIT draggingChanged();
+    return true;
+}
+
+int MenuTreeModel::dragRow() const
+{
+    if (m_dragKey.isEmpty()) {
+        return -1;
+    }
+    const QList<Row> &rows = visibleRows();
+    for (int row = 0; row < rows.size(); ++row) {
+        if (rows.at(row).folderId == m_dragKey || rows.at(row).favoriteId == m_dragKey) {
+            return row;
+        }
+    }
+    return -1;
+}
+
+void MenuTreeModel::dragTo(int row)
+{
+    const int from = dragRow();
+    if (from < 0 || row < 0 || row >= rowCount()) {
+        return;
+    }
+    const auto [first, end] = kindRange(from);
+    const int to = std::clamp(row, first, end - 1);
+    if (to != from) {
+        moveRowAt(from, to);
+    }
+}
+
+void MenuTreeModel::commitDrag()
+{
+    if (m_dragKey.isEmpty()) {
+        return;
+    }
+    m_dragKey.clear();
+    Q_EMIT draggingChanged();
+    QStringList order;
+    QStringList folders;
+    QStringList apps;
+    for (const Row &row : visibleRows()) {
+        if (row.type == Folder) {
+            folders << row.folderId;
+            order << row.folderId.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
+        } else {
+            apps << AppUrl::stripScheme(row.favoriteId);
+            order << apps.constLast();
+        }
+    }
+    const QString at = m_path;
+    const bool written = applyEdit(
+        [&](MenuDocument document) {
+            return MenuEdits::reorder(std::move(document), at, order);
+        },
+        [&](MenuTree::Node &root) {
+            // As KDE lays it out: what the order does not list (hidden apps,
+            // empty groups hidden) first, then the order.
+            MenuTree::Node *node = MenuTree::findNode(root, at);
+            if (!node) {
+                return;
+            }
+            std::stable_sort(node->folders.begin(), node->folders.end(), [&](const MenuTree::Node &a, const MenuTree::Node &b) {
+                return folders.indexOf(a.relPath) < folders.indexOf(b.relPath);
+            });
+            std::stable_sort(node->apps.begin(), node->apps.end(), [&](const MenuTree::AppLeaf &a, const MenuTree::AppLeaf &b) {
+                return apps.indexOf(a.storageId) < apps.indexOf(b.storageId);
+            });
+        });
+    if (!written) {
+        rebuildRows();
+    }
+}
+
+void MenuTreeModel::cancelDrag()
+{
+    if (m_dragKey.isEmpty()) {
+        return;
+    }
+    m_dragKey.clear();
+    rebuildRows();
+    Q_EMIT draggingChanged();
+}
+
+bool MenuTreeModel::moveEntry(int fromRow, int toRow)
+{
+    if (!beginDrag(fromRow)) {
+        return false;
+    }
+    dragTo(toRow);
+    if (dragRow() == fromRow) {
+        cancelDrag();
+        return false;
+    }
+    commitDrag();
+    return true;
+}

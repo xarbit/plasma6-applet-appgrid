@@ -15,6 +15,7 @@
 
 #include <functional>
 #include <optional>
+#include <utility>
 
 class MenuStore;
 
@@ -49,6 +50,8 @@ class MenuTreeModel : public AbstractGroupedModel
     // The setting "Arrange system categories with AppGrid": with a store,
     // the model is editable.
     Q_PROPERTY(bool allowEditing READ allowEditing WRITE setAllowEditing NOTIFY editableChanged)
+    // A reorder by dragging is under way (the favourites' protocol).
+    Q_PROPERTY(bool dragging READ isDragging NOTIFY draggingChanged)
 
 public:
     explicit MenuTreeModel(QObject *parent = nullptr);
@@ -111,6 +114,29 @@ public:
      *  user's language; shown when KSycoca has read it. */
     Q_INVOKABLE bool sortGroup(const QString &path);
 
+    // Reordering the folder shown, by dragging, as the favourites do: the
+    // rows move live, the order is written on commit (MenuEdits::reorder).
+    // The rows are its groups, then its apps: a group moves among the
+    // groups, an app among the apps. Not where the rows mix two menus (the
+    // root's apps joined to a category's floor).
+
+    /** Start dragging the row @p row; false when that cannot be reordered. */
+    Q_INVOKABLE bool beginDrag(int row);
+    /** Where the dragged row is now; -1 when none is. */
+    [[nodiscard]] Q_INVOKABLE int dragRow() const;
+    /** The dragged row to @p row, kept among its kind. */
+    Q_INVOKABLE void dragTo(int row);
+    /** The order written, and shown; the rows go back when it cannot be. */
+    Q_INVOKABLE void commitDrag();
+    /** The rows as they were. */
+    Q_INVOKABLE void cancelDrag();
+    /** One move by the keyboard: begin, to, commit. False when nothing moved. */
+    Q_INVOKABLE bool moveEntry(int fromRow, int toRow);
+    [[nodiscard]] bool isDragging() const
+    {
+        return !m_dragKey.isEmpty();
+    }
+
     [[nodiscard]] bool hideEmpty() const
     {
         return m_hideEmpty;
@@ -159,6 +185,7 @@ public:
 Q_SIGNALS:
     void pathChanged();
     void hideEmptyChanged();
+    void draggingChanged();
 
 private:
     // Rebuild the visible rows from the node at m_path: child folders become
@@ -175,6 +202,11 @@ private:
     // The leaf of @p storageId in the folder at @p path, for a copy elsewhere.
     [[nodiscard]] std::optional<MenuTree::AppLeaf> leafIn(const QString &path, const QString &storageId) const;
 
+    // The rows of the kind @p row is: [first, end).
+    [[nodiscard]] std::pair<int, int> kindRange(int row) const;
+
+    // The dragged row: its folderId or favoriteId; empty, none.
+    QString m_dragKey;
     QPointer<MenuStore> m_store;
     bool m_allowEditing = false;
     MenuTree::Node m_root;

@@ -296,6 +296,81 @@ private Q_SLOTS:
         QVERIFY(model.sortGroup(QStringLiteral("Games/")));
         QVERIFY(MenuDocument::parse(menuFile())->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Layout")).isNull());
     }
+
+    // Dragged: the rows move live, an app among the apps and a group among
+    // the groups; on commit the order is written and kept.
+    void theOrderByDragging()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QCOMPARE(model.createGroup(QStringLiteral("Games/"), QStringLiteral("Arcade")), QStringLiteral("Games/Arcade/"));
+        model.enterFolder(QStringLiteral("Games/"));
+        // Arcade, chess, pac.
+        QCOMPARE(rowsOf(model), (QStringList{QString(), QStringLiteral("chess.desktop"), QStringLiteral("pac.desktop")}));
+        QSignalSpy dragging(&model, &MenuTreeModel::draggingChanged);
+        QVERIFY(model.beginDrag(2));
+        QVERIFY(model.isDragging());
+        // Over the group: kept among the apps.
+        model.dragTo(0);
+        QCOMPARE(model.dragRow(), 1);
+        QCOMPARE(rowsOf(model), (QStringList{QString(), QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop")}));
+        model.commitDrag();
+        QVERIFY(!model.isDragging());
+        QCOMPARE(dragging.count(), 2);
+        const auto written = MenuDocument::parse(menuFile());
+        QStringList layout;
+        const QDomElement element = written->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Layout"));
+        for (QDomElement entry = element.firstChildElement(); !entry.isNull(); entry = entry.nextSiblingElement()) {
+            layout << (entry.tagName() == QLatin1String("Merge") ? entry.attribute(QStringLiteral("type")) : entry.text());
+        }
+        QCOMPARE(layout,
+                 (QStringList{QStringLiteral("menus"),
+                              QStringLiteral("Arcade"),
+                              QStringLiteral("files"),
+                              QStringLiteral("pac.desktop"),
+                              QStringLiteral("chess.desktop")}));
+        // Kept on the tree: a rebuild of the rows has the same order.
+        model.goBack();
+        model.enterFolder(QStringLiteral("Games/"));
+        QCOMPARE(rowsOf(model), (QStringList{QString(), QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop")}));
+    }
+
+    void aDragCancelledAndByKeys()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        model.enterFolder(QStringLiteral("Games/"));
+        QVERIFY(model.beginDrag(0));
+        model.dragTo(1);
+        model.cancelDrag();
+        QCOMPARE(rowsOf(model), (QStringList{QStringLiteral("chess.desktop"), QStringLiteral("pac.desktop")}));
+        QVERIFY(!QFile::exists(store.menuFile()));
+        QVERIFY(model.moveEntry(1, 0));
+        QCOMPARE(rowsOf(model), (QStringList{QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop")}));
+        QVERIFY(!model.moveEntry(0, 0));
+    }
+
+    // Not editable, or rows of two menus: nothing to drag.
+    void noDragWhereNoOrderCanBeWritten()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.enterFolder(QStringLiteral("Games/"));
+        QVERIFY(!model.beginDrag(0));
+        model.setAllowEditing(true);
+        model.setRootPath(QStringLiteral("Games/"), true);
+        QVERIFY(!model.beginDrag(0));
+        model.showRootApps();
+        QVERIFY(!model.beginDrag(0));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)
