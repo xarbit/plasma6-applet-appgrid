@@ -75,12 +75,16 @@ below, and writes the rest back as it found it - what kmenuedit wrote
 | Edit | In the menu file | Other files |
 |---|---|---|
 | Move app *a* from group *X* to *Y* | In *X*: `<Exclude><Filename>a</Filename></Exclude>`; in *Y*: `<Include><Filename>a</Filename></Include>`; each removes the opposite element for *a* in its menu, so a move back leaves no residue | - |
+| Copy app *a* into group *Y* (it stays where it is too) | In *Y*: `<Include><Filename>a</Filename></Include>`, any `<Exclude>` of *a* there removed, as kmenuedit's paste after *Copy* | - |
+| Remove app *a* from group *X* while it is in another group too | In *X*: `<Exclude><Filename>a</Filename></Exclude>`, any `<Include>` of *a* there removed. Offered only while *a* is in another group: removing an app from its last group is *Remove from the application menu* ([Later](#later)) | - |
+| Sort a group A–Z | That menu's `<Layout>` removed: KDE's default layout then applies (`<Merge type="menus"/>`, `<Merge type="files"/>`: groups, then apps, each by name), in the user's language, and apps installed later fall into place. kmenuedit's *Sort All by Name* instead writes a fixed order, groups and apps mixed, in the language it ran in | - |
 | Reorder inside a group (apps and sub-groups) | That menu's `<Layout>`, as kmenuedit writes it: `<Merge type="menus"/>` before the first group, `<Merge type="files"/>` before the first app, then `<Menuname>` / `<Filename>` in the new order - a group or app added later shows first among its kind | - |
 | Reorder the tabs | The root's `<Layout>` (`<Menuname>` per category), as kmenuedit writes it | - |
 | Create a group in *X* | `<Menu><Name>…</Name><Directory>….directory</Directory></Menu>` in *X*, then the move of its first apps. `<Name>`: the name given, made unique among *X*'s groups, as kmenuedit does | A new `.directory` with `Name=`, `Icon=`; its file name from the name, made unique (`Tools.directory`, `Tools-2.directory`), as kmenuedit names them |
 | Rename / set the icon of group or tab *X* | - | *X*'s `.directory` copied to the user's `desktop-directories` under the same name (if not there yet), `Name=` / `Icon=` set |
 | Move group *G* into group *Y* (a tab too: it becomes a sub-group) | In the root `<Menu>`: `<Move><Old>`*G*'s path`</Old><New>`*Y*'s path/*name*`</New></Move>`, full paths; `<NotDeleted/>` in the new place, as kmenuedit. *name* is *G*'s, made unique among *Y*'s groups (the spec merges two menus of one name). A later move of the same group rewrites that `<New>` instead of adding a second `<Move>`; moved back, the `<Move>` goes. *G* leaves its old parent's `<Layout>` | - |
 | Delete group or category *X* | `<Deleted/>` in *X*, as kmenuedit; nothing moved | - |
+| Restore one category or group *X* to the system's | The user file's `<Menu>` for *X* removed (its `<Include>`s, `<Exclude>`s, `<Layout>`, `<Deleted/>`), with its sub-groups' - the groups made inside it go too | *X*'s `.directory` copy removed where a package has one of that name (its rename and icon undone) |
 
 - This is what kmenuedit writes for the same edits (read from its source,
   `menufile.cpp`, `menuinfo.cpp`, `treeview.cpp`; no code taken over), so
@@ -104,8 +108,33 @@ below, and writes the rest back as it found it - what kmenuedit wrote
   the user's file adds to the moved menu (kmenuedit's `<Include>`s, its
   `<Layout>`) moves with it: the spec applies moves after merging. A group
   cannot be moved into itself or one of its sub-groups.
-- An app in several categories (by its `Categories=`) stays in the others
-  when it is moved out of one.
+- **Move and copy.** *Move to ▸* takes an app out of the group it is
+  shown in and puts it into another; *Copy to ▸* puts it into another
+  as well. Dragging moves; dragging with Ctrl held copies, as in Dolphin
+  (on touch: the menu).
+- **Also in.** An app can be in several groups: by its `Categories=` (a
+  system category), or copied. Its context menu then names them, *Also
+  in: Graphics, Office*, each opening that group, and offers *Remove from
+  This Group*. Moving it out of one group leaves it in the others.
+- **Several at once.** With apps selected (Shift and the arrows, or Ctrl
+  and a click), *Move to ▸*, *Copy to ▸* and *Remove from This Group*
+  act on all of them; one edit, one saved state.
+- **Restore one.** *Restore Default* in a category's or group's context
+  menu undoes what the user's file says about it alone - kmenuedit can
+  only restore everything. Apps moved out of it come back into it; where
+  they went, they stay (that is the other group's own entry), so they are
+  then in both, and its context menu says so. Groups made inside it go
+  (their apps come back to it); `<Move>`s stay - a group moved into it
+  or out of it stays where it was moved. The confirmation names what
+  goes. A group made in AppGrid or the Menu Editor has no default: it
+  offers *Delete* only.
+- **Paths after moves.** `MenuDocument` resolves the file's `<Move>`s, so
+  an edit always finds the menu a group is shown as: an edit to a moved
+  group is written at its new path (the spec merges a moved menu into
+  one there), and *Restore Default* of a moved group removes its
+  entries at the old path and the new one.
+- **Also in** comes from the menu walk AppGrid already does: it lists
+  every place of an app (`occurrences`).
 - An app excluded from every group lands in the menu's unallocated group
   (*Other*), as with kmenuedit.
 - Deleting: any group, a system category too, with `<Deleted/>` alone,
@@ -178,9 +207,9 @@ user picks one knowingly.
 
 - **A state** is the menu file (or "there was none") and the user's
   `desktop-directories` folder as they were at one moment.
-- **Saved:** when the setting is switched on (the menu before AppGrid
-  changed anything - kept until the setting is switched off and on
-  again), and before each AppGrid edit, at most one a minute, the last
+- **Saved:** when the setting is first switched on (the menu before
+  AppGrid changed anything - kept for good, never replaced or counted
+  among the 20), and before each AppGrid edit, at most one a minute, the last
   20 kept. In `$XDG_DATA_HOME/appgrid/menu-states/<date-time>/`.
 - **Restore an earlier menu…** lists them ("19 December 18:40", the
   first marked "before AppGrid's first change"). Picking one asks first:
@@ -219,6 +248,9 @@ Read from the spec and the installed files, not yet tried:
   kmenuedit's dialog does) is the fallback.
 - A `<Move>` in the merged file's root, with full paths, moves a system
   category (and the user's additions to it) for KSycoca and kmenuedit.
+- A menu without a `<Layout>` of its own shows its groups, then its
+  apps, each sorted by name (KServiceGroup's sorted entries), so sorting
+  can be "no layout".
 - Kiosk: whether KDE has a restriction for editing the menu (as for
   kmenuedit) that the setting must follow.
 - kmenuedit opens a file AppGrid wrote and keeps AppGrid's elements when
@@ -236,7 +268,11 @@ directory), never the owner's menu:
   `<Layout>` with `<Merge>`, comments, the DTD line): unedited, the same
   elements in the same order; a file kmenuedit wrote (it serialises with
   `QDomDocument` too) comes back unchanged.
-- `MenuEdits`: each edit alone and in sequence; an app or a group moved
+- `MenuEdits`: each edit alone and in sequence; copy leaves the app in
+  its group; remove is offered only for an app in another group too;
+  sorting removes only that menu's `<Layout>`; restoring one category
+  leaves the others' entries and the `<Move>`s, and finds a moved group
+  at both paths; an edit to a moved group lands at its new path; an app or a group moved
   and moved back leaves the file as before; a group moved twice has one
   `<Move>`; a name taken in the target is made unique; no move into its
   own sub-groups; delete writes only `<Deleted/>`.
@@ -251,8 +287,9 @@ directory), never the owner's menu:
 - `startCategory` follows a group moved in that launcher.
 - `MenuTreeModel`: an edit shows at once; a rebuild keeps the open group
   and the selection; a rebuild that disagrees wins.
-- QML: the gestures and the *Move to* menus call the store only with the
-  setting on; the setting is disabled outside *Groups by category*.
+- QML: the gestures and the *Move to* / *Copy to* menus call the store
+  only with the setting on; Ctrl copies; a selection moves as one edit;
+  *Also in* names the other groups; the setting is disabled outside *Groups by category*.
 
 ## Steps
 
@@ -260,8 +297,10 @@ directory), never the owner's menu:
 2. `MenuTreeModel` edits, the setting, the gestures in the category groups
    (moving groups into groups included).
 3. Tab rename, icon and order (dragging the tabs) in the category bar;
-   *New Group*; saved states and restore.
+   *New Group*; copy, *Also in*, several at once, sort A–Z; saved states
+   and restore, *Restore Default* for one category.
 4. Hand test against kmenuedit and Kickoff.
+5. Sorting out *Other* (below).
 
 ## Later
 
@@ -270,6 +309,14 @@ directory), never the owner's menu:
   `$XDG_DATA_HOME/applications/` with `NoDisplay=true`. Named apart from
   *Hide in AppGrid*, which only AppGrid follows.
 - Undo of the last edit (the newest saved state, restored).
+- **Sorting out *Other*** (step 5). Apps land in *Other* because no
+  category's rules take them, so the rules cannot suggest a place. A
+  suggestion would come from the app's freedesktop main category
+  (`Graphics`, `Office`, `Game` …) and the top-level group whose system
+  rules include that category: *Move to Graphics?* in the app's context
+  menu. Apps without a main category get no suggestion. To be designed
+  before it is built: where the rules are read (KServiceGroup does not
+  give them), and what shows when the user has moved that category.
 
 ## Decided
 
@@ -278,6 +325,10 @@ directory), never the owner's menu:
 - Groups can be moved into other groups, the tabs too, as in kmenuedit
   (`<Move>`; nested groups were asked for in #18); AppGrid carries its
   `startCategory` along.
+- Beyond kmenuedit: restoring one category, moving and copying several
+  apps at once, *Also in* with *Remove from This Group*, sorting a group
+  A–Z; later, suggestions for the apps in *Other*. Not a marker on
+  changed groups.
 - The tabs are reordered by dragging them in the category bar (step 3).
 - A new group: *New Group* in the context menu (an empty spot of the
   grid, and an app's *Move to New Group*), besides dropping an app on an
