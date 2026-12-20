@@ -525,6 +525,10 @@ Item {
         // the refresh as it appears. The views back to their top first, then
         // to the start tab, which may root or scroll them again (#222).
         _resetGridUiState()
+        // The sitting of menu edits ends: the next edit saves the menu
+        // before it (MenuStore::endEditPhase).
+        if (plasmoidBridge && plasmoidBridge.menuTreeModel)
+            plasmoidBridge.menuTreeModel.endEditPhase()
         // Kept at the top until the next open (settleTop in resetState):
         // what this close resets is laid out after it, the recents row
         // back once the search is cleared.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:59+0100\n"
+"POT-Creation-Date: 2026-12-20 13:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -796,42 +796,29 @@ msgstr ""
 msgid "Type here to add a text label"
 msgstr ""
 
-#: package/contents/ui/config/MenuStatesDialog.qml:31
+#: package/contents/ui/config/MenuStatesDialog.qml:32
 msgid "Restore an Earlier Menu"
 msgstr ""
 
-#: package/contents/ui/config/MenuStatesDialog.qml:41
-msgid "This is the menu as it is now."
-msgstr ""
-
-#: package/contents/ui/config/MenuStatesDialog.qml:49
+#: package/contents/ui/config/MenuStatesDialog.qml:46
 msgctxt "@item %1 is a date and time"
 msgid "%1 – before AppGrid’s first change"
 msgstr ""
 
-#: package/contents/ui/config/MenuStatesDialog.qml:57
-msgid "The menu as it was before AppGrid changed it."
-msgstr ""
-
-#: package/contents/ui/config/MenuStatesDialog.qml:58
-msgid "What was changed after it was not noted."
-msgstr ""
-
-#: package/contents/ui/config/MenuStatesDialog.qml:63
+#: package/contents/ui/config/MenuStatesDialog.qml:52
 msgctxt "@action:button"
 msgid "Restore"
 msgstr ""
 
-#: package/contents/ui/config/MenuStatesDialog.qml:79
+#: package/contents/ui/config/MenuStatesDialog.qml:68
 msgid ""
 "Choose a point to go back to: every change after it is undone, in every "
 "launcher. The menu as it is now is saved first, so you can come back to it "
 "the same way."
 msgstr ""
 
-#: package/contents/ui/config/MenuStatesDialog.qml:87
-msgid ""
-"No earlier menu is saved yet: one is, before AppGrid first changes the menu."
+#: package/contents/ui/config/MenuStatesDialog.qml:76
+msgid "No earlier menu that differs from the menu as it is now."
 msgstr ""
 
 #: package/contents/ui/config/PlacementSelector.qml:32
@@ -1343,11 +1330,11 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:509
+#: package/contents/ui/views/AppGridView.qml:514
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:521
+#: package/contents/ui/views/AppGridView.qml:526
 msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 
@@ -1765,191 +1752,7 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: src/menutreemodel.cpp:291
-msgctxt "@info %1 an app, %2 a category"
-msgid "Moved “%1” from the top level to “%2”"
-msgstr ""
-
-#: src/menutreemodel.cpp:292
-msgctxt "@info %2 a category"
-msgid "Moved %1 app from the top level to “%2”"
-msgid_plural "Moved %1 apps from the top level to “%2”"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/menutreemodel.cpp:298
-msgctxt "@info %1 an app, %2 a category"
-msgid "Moved “%1” from “%2” to the top level"
-msgstr ""
-
-#: src/menutreemodel.cpp:299
-msgctxt "@info %2 a category"
-msgid "Moved %1 app from “%2” to the top level"
-msgid_plural "Moved %1 apps from “%2” to the top level"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/menutreemodel.cpp:303
-msgctxt "@info %1 an app, %2 and %3 categories"
-msgid "Moved “%1” from “%2” to “%3”"
-msgstr ""
-
-#: src/menutreemodel.cpp:304
-msgctxt "@info %2 and %3 categories"
-msgid "Moved %1 app from “%2” to “%3”"
-msgid_plural "Moved %1 apps from “%2” to “%3”"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/menutreemodel.cpp:312
-msgctxt "@info %1 an app"
-msgid "Added “%1” to the top level"
-msgstr ""
-
-#: src/menutreemodel.cpp:313
-msgid "Added %1 app to the top level"
-msgid_plural "Added %1 apps to the top level"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/menutreemodel.cpp:317
-msgctxt "@info %1 an app, %2 a category"
-msgid "Added “%1” to “%2”"
-msgstr ""
-
-#: src/menutreemodel.cpp:318
-msgctxt "@info %2 a category"
-msgid "Added %1 app to “%2”"
-msgid_plural "Added %1 apps to “%2”"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/menutreemodel.cpp:445
-msgctxt "@info %1 an app"
-msgid "Moved “%1” to the top level, out of every other category"
-msgstr ""
-
-#: src/menutreemodel.cpp:447
-msgid "Moved %1 app to the top level, out of every other category"
-msgid_plural "Moved %1 apps to the top level, out of every other category"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/menutreemodel.cpp:451
-msgctxt "@info %1 an app, %2 a category"
-msgid "Moved “%1” to “%2”, out of every other category"
-msgstr ""
-
-#: src/menutreemodel.cpp:454
-msgctxt "@info %2 a category"
-msgid "Moved %1 app to “%2”, out of every other category"
-msgid_plural "Moved %1 apps to “%2”, out of every other category"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/menutreemodel.cpp:536
-msgctxt "@info %1 an app"
-msgid "Removed “%1” from the top level"
-msgstr ""
-
-#: src/menutreemodel.cpp:537
-msgid "Removed %1 app from the top level"
-msgid_plural "Removed %1 apps from the top level"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/menutreemodel.cpp:540
-msgctxt "@info %1 an app, %2 a category"
-msgid "Removed “%1” from “%2”"
-msgstr ""
-
-#: src/menutreemodel.cpp:541
-msgctxt "@info %2 a category"
-msgid "Removed %1 app from “%2”"
-msgid_plural "Removed %1 apps from “%2”"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/menutreemodel.cpp:621
-msgctxt "@info %1 a new category"
-msgid "Made the category “%1” on the top level"
-msgstr ""
-
-#: src/menutreemodel.cpp:622
-msgctxt "@info %1 a new category, %2 the one it is in"
-msgid "Made the category “%1” in “%2”"
-msgstr ""
-
-#: src/menutreemodel.cpp:665
-msgctxt "@info %1 and %2 a category's names"
-msgid "Renamed “%1” to “%2” and changed its icon"
-msgstr ""
-
-#: src/menutreemodel.cpp:666
-msgctxt "@info %1 and %2 a category's names"
-msgid "Renamed “%1” to “%2”"
-msgstr ""
-
-#: src/menutreemodel.cpp:667
-msgctxt "@info %1 a category"
-msgid "Changed the icon of “%1”"
-msgstr ""
-
-#: src/menutreemodel.cpp:715
-msgid "Restored the menu of %1"
-msgstr ""
-
-#: src/menutreemodel.cpp:800 src/menutreemodel.cpp:1141
-msgctxt "@info %1 a category"
-msgid "Reordered “%1”"
-msgstr ""
-
-#: src/menutreemodel.cpp:801 src/menutreemodel.cpp:1142
-msgctxt "@info"
-msgid "Reordered the top level"
-msgstr ""
-
-#: src/menutreemodel.cpp:897
-msgctxt "@info %1 a category, %2 the one it is in"
-msgid "Moved the category “%1” within “%2”"
-msgstr ""
-
-#: src/menutreemodel.cpp:898
-msgctxt "@info %1 a category"
-msgid "Moved the category “%1” within the top level"
-msgstr ""
-
-#: src/menutreemodel.cpp:922
-msgctxt "@info %1 a category, %2 the one it went into"
-msgid "Moved the category “%1” into “%2”"
-msgstr ""
-
-#: src/menutreemodel.cpp:923
-msgctxt "@info %1 a category"
-msgid "Moved the category “%1” to the top level"
-msgstr ""
-
-#: src/menutreemodel.cpp:973
-msgctxt "@info %1 a category"
-msgid "Deleted the category “%1”"
-msgstr ""
-
-#: src/menutreemodel.cpp:986
-msgctxt "@info %1 a category"
-msgid "Restored the category “%1” to its default"
-msgstr ""
-
-#: src/menutreemodel.cpp:1002
-msgctxt "@info %1 a category"
-msgid "Sorted “%1” A–Z"
-msgstr ""
-
-#: src/menutreemodel.cpp:1003
-msgctxt "@info"
-msgid "Sorted the top level A–Z"
-msgstr ""
-
-#: src/menutreemodel.cpp:1182
+#: src/menutreemodel.cpp:1059
 msgid "New Category"
 msgstr ""
 

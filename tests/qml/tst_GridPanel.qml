@@ -91,6 +91,8 @@ TestCase {
         property var entered: []
         function enterFolder(path) { entered.push(path) }
         function goBack() {}
+        property int phasesEnded: 0
+        function endEditPhase() { phasesEnded++ }
         function indexOfFolder(path) { return -1 }
         function folderAppIds(path) { return [] }
         property bool editable: false
@@ -961,6 +963,18 @@ TestCase {
         verify(grid.keyboardDriven, "Escape is a key")
         p.destroy()
         win.destroy()
+    }
+
+    // Closing ends the sitting of menu edits: the next edit saves the menu
+    // before it. Opening does not.
+    function test_closingEndsTheMenuEditSitting() {
+        var p = make()
+        menuTreeStub.phasesEnded = 0
+        p.resetState()
+        compare(menuTreeStub.phasesEnded, 0)
+        p.resetOnClose()
+        compare(menuTreeStub.phasesEnded, 1)
+        p.destroy()
     }
 
     // What the close reset put at the top is there when the launcher opens,

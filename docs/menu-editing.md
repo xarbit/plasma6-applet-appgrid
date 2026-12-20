@@ -352,25 +352,28 @@ user picks one knowingly.
 - **Saved:** before AppGrid's first edit ever (the menu before AppGrid
   changed anything - kept for good, never replaced or counted among the
   20; not when the setting is switched on, which the settings window may
-  still revert), and before each AppGrid edit, at most one a minute, the
-  last 20 kept. In `$XDG_DATA_HOME/dev.xarbit.appgrid/menu-states/<date-time>/`,
+  still revert), and before the first edit of each sitting, the last 20
+  kept. A sitting is the edits until the launcher closes or two minutes
+  pass with no edit (`MenuStore::kEditPhaseIdleMs`): many moves in a row
+  are one state, the menu before them. Every AppGrid on the machine
+  shares the sitting: its last edit's time is a file, `edit-phase`, in
+  the states folder; the launcher's close removes it. A restore is an
+  edit too: the menu before it is saved, whatever the sitting.
+  In `$XDG_DATA_HOME/dev.xarbit.appgrid/menu-states/<date-time>/`,
   beside AppGrid's other data.
 - **No two alike:** when a state is saved, an older one with the same
   menu file and `.directory` files goes, and is not counted - restores
   back and forth, or a change made and undone, would else fill the 20
-  with copies. The first state stays. The notes of the one that goes go
-  with it: what was changed after it, before the next state.
-- **What was changed** after a state, in the user's words: each AppGrid
-  edit notes itself with the newest state, the one it can be undone to
-  ("Moved Chess from Games to Office", "Renamed Games to Spiele",
-  "Restored the menu of …"), in a `changes` file beside it. The Menu
-  Editor's changes are not known to AppGrid, so not noted.
+  with copies. The first state stays.
 - **Restore an earlier menu…** (the Layout page, with the setting on or
   off) lists them newest first by date and time, the first marked
-  "before AppGrid's first change", each with what was changed after it
-  (for a state saved before AppGrid noted changes: that it was not
-  noted). The one that is the menu as it is now is marked so and cannot
-  be chosen: restoring it would change nothing.
+  "before AppGrid's first change" - no more: what a state is, is the
+  menu before a sitting. Not listed: a state that is the menu as it is
+  now (the live one) - restoring it would change nothing - except the
+  first state, listed always: the way back to before AppGrid never
+  leaves the list (restoring it while it is the live menu does nothing).
+  None is removed for it: a change undone by hand and edited on in the same sitting
+  needs it, and the next state saved alike takes its place.
   The dialog says what restoring one does - every change after it is
   undone, in every launcher, the current menu saved first - and is the
   confirmation itself: a restore can be undone the same way.
@@ -488,7 +491,7 @@ directory), never the owner's menu:
   restoring sends the apps it took in back; a name taken in the target is made unique; no move into its
   own sub-groups; delete writes only `<Deleted/>`.
 - `MenuStore`: atomic write, a broken file is not overwritten; states
-  saved before the first edit and before edits (one a minute, 20 kept); restore
+  saved before the first edit and before each sitting (20 kept); restore
   with and without an earlier menu file, saving the current state first;
   a Menu Editor edit after a state is undone only by restoring that
   state; foreign `.directory` files stay.

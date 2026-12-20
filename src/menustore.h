@@ -118,9 +118,6 @@ public:
         QDateTime when;
         /** The menu before AppGrid's first change: kept for good. */
         bool first = false;
-        /** What was changed after it, until the next state: each edit's
-         *  words (noteChange), oldest first. */
-        QStringList changes;
     };
 
     /** The saved states, newest first, the first one last. */
@@ -130,18 +127,20 @@ public:
      *  one would change nothing. Reads every state whole. */
     [[nodiscard]] QStringList currentStates() const;
 
-    /** @p text, what an edit just changed, in the user's words: kept with
-     *  the newest state - the one the edit can be undone to. */
-    void noteChange(const QString &text);
+    /** The edits of one sitting share the state saved before the first of
+     *  them: until the launcher closes (this) or kEditPhaseIdleMs pass with
+     *  no edit, the next edit saves none. Every AppGrid on the machine
+     *  shares the sitting (a file in the states folder). */
+    void endEditPhase();
+    static constexpr qint64 kEditPhaseIdleMs = 120'000;
 
     /** The menu before AppGrid changes anything: saved once, before its
      *  first edit, and never replaced. False when it could not be saved. */
     bool saveFirstState();
 
     /** The menu as it is now, as a state of its own. A state older than
-     *  another just like it goes, its notes with it - restores back and
-     *  forth, a change made and undone, keep one - then the oldest beyond
-     *  kKeptStates. */
+     *  another just like it goes - restores back and forth, a change made
+     *  and undone, keep one - then the oldest beyond kKeptStates. */
     bool saveState();
 
     /** The menu put back as it was in state @p id: the menu file (removed
@@ -149,7 +148,7 @@ public:
      *  is removed only if a package has one of its name (a rename) or no
      *  menu file names it any more - Wine's own, say, stay. The menu as it
      *  is now is saved first, so a restore can be undone the same way.
-     *  False, and nothing saved, for the state that is the menu now. */
+     *  The state that is the menu now: nothing written, nothing saved. */
     bool restoreState(const QString &id);
 
     [[nodiscard]] QString statesFolder() const;
@@ -170,9 +169,10 @@ private:
      *  ("Tools.directory", "Tools-2.directory"). */
     [[nodiscard]] static QString freeDirectoryFile(const QString &name);
     /** Before an edit: the first state before the first edit ever; then a
-     *  state, unless the newest is less than a minute old - the edits of a
-     *  minute share the state before the first of them. */
+     *  state before the first edit of a sitting (endEditPhase). */
     bool saveStateBeforeEdit();
+    // The sitting's mark: its time the last edit's.
+    [[nodiscard]] QString editPhaseFile() const;
     bool saveStateAs(const QString &id);
     [[nodiscard]] static bool hasFirstState(const QList<SavedState> &states);
     // What state @p id holds, and the menu now, as fingerprintOf hashes it.

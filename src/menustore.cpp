@@ -158,10 +158,8 @@ const QString kMenuCopy = QStringLiteral("applications-kmenuedit.menu");
 const QString kNoMenu = QStringLiteral("no-menu-file");
 const QString kDirectoryCopies = QStringLiteral("desktop-directories");
 const QString kPart = QStringLiteral(".part");
-// A state's notes: what was changed after it, one line each.
-const QString kChanges = QStringLiteral("changes");
-// The edits of a minute share the state saved before the first of them.
-constexpr qint64 kStateEveryMs = 60'000;
+// The mark of an edit sitting (MenuStore::endEditPhase), beside the states.
+const QString kEditPhase = QStringLiteral("edit-phase");
 
 QStringList directoryFiles(const QString &folder)
 {
@@ -383,12 +381,7 @@ QList<MenuStore::SavedState> MenuStore::savedStates() const
     QStringList ids = QDir(m_states).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name | QDir::Reversed);
     for (const QString &id : std::as_const(ids)) {
         if (!id.endsWith(kPart) && timeOf(id).isValid()) {
-            QFile notes(m_states + QLatin1Char('/') + id + QLatin1Char('/') + kChanges);
-            QStringList changes;
-            if (notes.open(QIODevice::ReadOnly | QIODevice::Text)) {
-                changes = QString::fromUtf8(notes.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
-            }
-            out.append({id, timeOf(id), id.startsWith(kFirstPrefix), changes});
+            out.append({id, timeOf(id), id.startsWith(kFirstPrefix)});
         }
     }
     // The first one last; the others newest first (their names sort by time).
@@ -398,20 +391,26 @@ QList<MenuStore::SavedState> MenuStore::savedStates() const
     return out;
 }
 
-void MenuStore::noteChange(const QString &text)
+namespace
 {
-    const QList<SavedState> states = savedStates();
-    const auto newest = std::max_element(states.cbegin(), states.cend(), [](const SavedState &a, const SavedState &b) {
-        return a.when < b.when;
-    });
-    const QString line = text.simplified();
-    if (newest == states.cend() || line.isEmpty()) {
-        return;
+// The sitting goes on: its mark's time @p now.
+void markEditPhase(const QString &file, const QDateTime &now)
+{
+    QFile mark(file);
+    if (!mark.open(QIODevice::WriteOnly) || !mark.setFileTime(now, QFileDevice::FileModificationTime)) {
+        qCWarning(APPGRID) << "menu editing: cannot mark the edit sitting in" << file;
     }
-    QFile notes(m_states + QLatin1Char('/') + newest->id + QLatin1Char('/') + kChanges);
-    if (!notes.open(QIODevice::Append | QIODevice::Text) || notes.write(line.toUtf8() + '\n') < 0) {
-        qCWarning(APPGRID) << "menu editing: cannot note a change in" << notes.fileName();
-    }
+}
+}
+
+QString MenuStore::editPhaseFile() const
+{
+    return m_states + QLatin1Char('/') + kEditPhase;
+}
+
+void MenuStore::endEditPhase()
+{
+    removeOrSay(editPhaseFile());
 }
 
 bool MenuStore::saveStateAs(const QString &id)
@@ -481,17 +480,22 @@ bool MenuStore::saveState()
 bool MenuStore::saveStateBeforeEdit()
 {
     // Before AppGrid's first edit ever: the first state, kept for good.
-    const QList<SavedState> states = savedStates();
-    if (!hasFirstState(states)) {
-        return saveFirstState();
+    // Else one before the first edit of a sitting: the last edit a while
+    // ago, or the launcher closed since. A mark "from the future" (the
+    // clock was set back) ends the sitting too.
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    const QFileInfo mark(editPhaseFile());
+    const qint64 idle = mark.exists() ? mark.lastModified().msecsTo(now) : -1;
+    bool saved = true;
+    if (!hasFirstState(savedStates())) {
+        saved = saveFirstState();
+    } else if (idle < 0 || idle >= kEditPhaseIdleMs) {
+        saved = saveState();
     }
-    // The newest: the first one when there is no other. One "from the
-    // future" (the clock was set back) is no reason to save none.
-    const qint64 age = states.isEmpty() ? -1 : states.constFirst().when.msecsTo(QDateTime::currentDateTimeUtc());
-    if (age >= 0 && age < kStateEveryMs) {
-        return true;
+    if (saved) {
+        markEditPhase(editPhaseFile(), now);
     }
-    return saveState();
+    return saved;
 }
 
 bool MenuStore::restoreState(const QString &id)
@@ -509,9 +513,10 @@ bool MenuStore::restoreState(const QString &id)
     if (!hadNoMenu && !QFileInfo::exists(source + QLatin1Char('/') + kMenuCopy)) {
         return false;
     }
-    // The menu as it is now: nothing to restore, and no state to save.
+    // The menu as it is now: nothing to restore, and no state to save -
+    // done (the first state is listed so, whatever the menu now).
     if (fingerprintOfState(id) == fingerprintNow()) {
-        return false;
+        return true;
     }
     const QByteArray menu = hadNoMenu ? QByteArray() : contentOf(source + QLatin1Char('/') + kMenuCopy);
     const QStringList saved = directoryFiles(source + QLatin1Char('/') + kDirectoryCopies);
@@ -544,6 +549,8 @@ bool MenuStore::restoreState(const QString &id)
             removeOrSay(m_directories + QLatin1Char('/') + name);
         }
     }
+    // A restore is an edit of the sitting: one more after it saves none.
+    markEditPhase(editPhaseFile(), QDateTime::currentDateTimeUtc());
     startRebuild();
     return true;
 }

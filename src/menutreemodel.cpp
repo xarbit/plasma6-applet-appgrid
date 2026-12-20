@@ -11,7 +11,6 @@
 #include "menustore.h"
 
 #include <KLocalizedString>
-#include <QLocale>
 
 #include <algorithm>
 #include <utility>
@@ -256,70 +255,7 @@ bool MenuTreeModel::sharesDirectoryFile(const MenuTree::Node &node) const
     return naming > 1;
 }
 
-QString MenuTreeModel::leafName(const QString &storageId) const
-{
-    const QStringList places = placesOf(storageId);
-    const auto leaf = places.isEmpty() ? std::nullopt : leafIn(places.constFirst(), storageId);
-    return leaf && !leaf->name.isEmpty() ? leaf->name : storageId;
-}
-
-QString MenuTreeModel::groupName(const QString &path) const
-{
-    const MenuTree::Node *node = MenuTree::findNode(m_root, path);
-    return node && !node->name.isEmpty() ? node->name : path;
-}
-
-QString MenuTreeModel::appsNote(const QStringList &storageIds, const KLocalizedString &one, const KLocalizedString &many, const QStringList &groupNames) const
-{
-    KLocalizedString note = storageIds.size() == 1 ? one.subs(leafName(storageIds.constFirst())) : many.subs(storageIds.size());
-    for (const QString &group : groupNames) {
-        note = note.subs(group);
-    }
-    return note.toString();
-}
-
-QString MenuTreeModel::groupNote(const QString &path, const KLocalizedString &named, const KLocalizedString &top) const
-{
-    return path.isEmpty() ? top.toString() : named.subs(groupName(path)).toString();
-}
-
-QString MenuTreeModel::movedNote(const QStringList &storageIds, const QString &from, const QString &to) const
-{
-    if (from.isEmpty()) {
-        return appsNote(
-            storageIds,
-            ki18ndc("dev.xarbit.appgrid", "@info %1 an app, %2 a category", "Moved “%1” from the top level to “%2”"),
-            ki18ndcp("dev.xarbit.appgrid", "@info %2 a category", "Moved %1 app from the top level to “%2”", "Moved %1 apps from the top level to “%2”"),
-            {groupName(to)});
-    }
-    if (to.isEmpty()) {
-        return appsNote(
-            storageIds,
-            ki18ndc("dev.xarbit.appgrid", "@info %1 an app, %2 a category", "Moved “%1” from “%2” to the top level"),
-            ki18ndcp("dev.xarbit.appgrid", "@info %2 a category", "Moved %1 app from “%2” to the top level", "Moved %1 apps from “%2” to the top level"),
-            {groupName(from)});
-    }
-    return appsNote(storageIds,
-                    ki18ndc("dev.xarbit.appgrid", "@info %1 an app, %2 and %3 categories", "Moved “%1” from “%2” to “%3”"),
-                    ki18ndcp("dev.xarbit.appgrid", "@info %2 and %3 categories", "Moved %1 app from “%2” to “%3”", "Moved %1 apps from “%2” to “%3”"),
-                    {groupName(from), groupName(to)});
-}
-
-QString MenuTreeModel::addedNote(const QStringList &storageIds, const QString &to) const
-{
-    if (to.isEmpty()) {
-        return appsNote(storageIds,
-                        ki18ndc("dev.xarbit.appgrid", "@info %1 an app", "Added “%1” to the top level"),
-                        ki18ndp("dev.xarbit.appgrid", "Added %1 app to the top level", "Added %1 apps to the top level"),
-                        {});
-    }
-    return appsNote(storageIds,
-                    ki18ndc("dev.xarbit.appgrid", "@info %1 an app, %2 a category", "Added “%1” to “%2”"),
-                    ki18ndcp("dev.xarbit.appgrid", "@info %2 a category", "Added %1 app to “%2”", "Added %1 apps to “%2”"),
-                    {groupName(to)});
-}
-
-bool MenuTreeModel::applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show, const QString &note)
+bool MenuTreeModel::applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show)
 {
     if (!isEditable()) {
         return false;
@@ -331,7 +267,6 @@ bool MenuTreeModel::applyEdit(const std::function<MenuDocument(MenuDocument)> &e
         })) {
         return false;
     }
-    m_store->noteChange(note);
     // Shown at once; KSycoca's rebuild replaces it moments later, and the
     // same rows then change nothing (setRows).
     show(m_root);
@@ -382,7 +317,6 @@ bool MenuTreeModel::moveApps(const QStringList &storageIds, const QString &from,
             return false;
         }
     }
-    const QString note = movedNote(storageIds, source, target);
     QStringList layout; // set by the edit, which reads the menu file
     return applyEdit(
         [&](MenuDocument document) {
@@ -401,8 +335,7 @@ bool MenuTreeModel::moveApps(const QStringList &storageIds, const QString &from,
             if (layout.isEmpty()) {
                 showByName(root, target);
             }
-        },
-        note);
+        });
 }
 
 bool MenuTreeModel::moveAppsUnder(const QStringList &storageIds, const QString &scope, const QString &to)
@@ -440,20 +373,6 @@ bool MenuTreeModel::moveAppsUnder(const QStringList &storageIds, const QString &
     if (leaving.isEmpty()) {
         return false;
     }
-    const QString note = target.isEmpty()
-        ? appsNote(storageIds,
-                   ki18ndc("dev.xarbit.appgrid", "@info %1 an app", "Moved “%1” to the top level, out of every other category"),
-                   ki18ndp("dev.xarbit.appgrid",
-                           "Moved %1 app to the top level, out of every other category",
-                           "Moved %1 apps to the top level, out of every other category"),
-                   {})
-        : appsNote(storageIds,
-                   ki18ndc("dev.xarbit.appgrid", "@info %1 an app, %2 a category", "Moved “%1” to “%2”, out of every other category"),
-                   ki18ndcp("dev.xarbit.appgrid",
-                            "@info %2 a category",
-                            "Moved %1 app to “%2”, out of every other category",
-                            "Moved %1 apps to “%2”, out of every other category"),
-                   {groupName(target)});
     QStringList layout; // set by the edit, which reads the menu file
     return applyEdit(
         [&](MenuDocument document) {
@@ -484,8 +403,7 @@ bool MenuTreeModel::moveAppsUnder(const QStringList &storageIds, const QString &
             if (layout.isEmpty()) {
                 showByName(root, target);
             }
-        },
-        note);
+        });
 }
 
 bool MenuTreeModel::copyApps(const QStringList &storageIds, const QString &to)
@@ -494,7 +412,6 @@ bool MenuTreeModel::copyApps(const QStringList &storageIds, const QString &to)
     if (storageIds.isEmpty() || !MenuTree::findNode(m_root, target) || !acceptsApps(target)) {
         return false;
     }
-    const QString note = addedNote(storageIds, target);
     QStringList layout; // set by the edit, which reads the menu file
     return applyEdit(
         [&](MenuDocument document) {
@@ -513,8 +430,7 @@ bool MenuTreeModel::copyApps(const QStringList &storageIds, const QString &to)
             if (layout.isEmpty()) {
                 showByName(root, target);
             }
-        },
-        note);
+        });
 }
 
 bool MenuTreeModel::removeApps(const QStringList &storageIds, const QString &from)
@@ -531,15 +447,6 @@ bool MenuTreeModel::removeApps(const QStringList &storageIds, const QString &fro
     if (elsewhere.isEmpty()) {
         return false;
     }
-    const QString note = source.isEmpty()
-        ? appsNote(elsewhere,
-                   ki18ndc("dev.xarbit.appgrid", "@info %1 an app", "Removed “%1” from the top level"),
-                   ki18ndp("dev.xarbit.appgrid", "Removed %1 app from the top level", "Removed %1 apps from the top level"),
-                   {})
-        : appsNote(elsewhere,
-                   ki18ndc("dev.xarbit.appgrid", "@info %1 an app, %2 a category", "Removed “%1” from “%2”"),
-                   ki18ndcp("dev.xarbit.appgrid", "@info %2 a category", "Removed %1 app from “%2”", "Removed %1 apps from “%2”"),
-                   {groupName(source)});
     return applyEdit(
         [&](MenuDocument document) {
             for (const QString &id : std::as_const(elsewhere)) {
@@ -551,8 +458,7 @@ bool MenuTreeModel::removeApps(const QStringList &storageIds, const QString &fro
             for (const QString &id : std::as_const(elsewhere)) {
                 MenuTree::removeApp(root, id, source);
             }
-        },
-        note);
+        });
 }
 
 QStringList MenuTreeModel::placesOf(const QString &storageId) const
@@ -616,10 +522,6 @@ QString MenuTreeModel::createGroup(const QString &parent, const QString &name, c
     if (!written) {
         return {};
     }
-    m_store->noteChange(
-        at.isEmpty()
-            ? i18ndc("dev.xarbit.appgrid", "@info %1 a new category", "Made the category “%1” on the top level", name.trimmed())
-            : i18ndc("dev.xarbit.appgrid", "@info %1 a new category, %2 the one it is in", "Made the category “%1” in “%2”", name.trimmed(), groupName(at)));
     MenuTree::Node group;
     group.relPath = path;
     group.name = name.trimmed();
@@ -660,11 +562,6 @@ bool MenuTreeModel::editGroup(const QString &path, const QString &name, const QS
     } else {
         return false;
     }
-    m_store->noteChange(
-        renamed && iconed
-            ? i18ndc("dev.xarbit.appgrid", "@info %1 and %2 a category's names", "Renamed “%1” to “%2” and changed its icon", node->name, *renamed)
-            : renamed ? i18ndc("dev.xarbit.appgrid", "@info %1 and %2 a category's names", "Renamed “%1” to “%2”", node->name, *renamed)
-                      : i18ndc("dev.xarbit.appgrid", "@info %1 a category", "Changed the icon of “%1”", node->name));
     if (renamed) {
         node->name = *renamed;
     }
@@ -694,26 +591,26 @@ QVariantList MenuTreeModel::savedStates() const
     }
     const QStringList current = m_store->currentStates();
     for (const MenuStore::SavedState &state : m_store->savedStates()) {
-        out.append(QVariantMap{{QStringLiteral("id"), state.id},
-                               {QStringLiteral("when"), state.when.toLocalTime()},
-                               {QStringLiteral("first"), state.first},
-                               {QStringLiteral("changes"), state.changes},
-                               {QStringLiteral("current"), current.contains(state.id)}});
+        // The first one always: the way back to before AppGrid, kept for
+        // good, listed for good.
+        if (state.first || !current.contains(state.id)) {
+            out.append(
+                QVariantMap{{QStringLiteral("id"), state.id}, {QStringLiteral("when"), state.when.toLocalTime()}, {QStringLiteral("first"), state.first}});
+        }
     }
     return out;
 }
 
+void MenuTreeModel::endEditPhase()
+{
+    if (m_store) {
+        m_store->endEditPhase();
+    }
+}
+
 bool MenuTreeModel::restoreState(const QString &id)
 {
-    const auto states = m_store ? m_store->savedStates() : QList<MenuStore::SavedState>();
-    const auto state = std::find_if(states.cbegin(), states.cend(), [&](const MenuStore::SavedState &s) {
-        return s.id == id;
-    });
-    if (state == states.cend() || !m_store->restoreState(id)) {
-        return false;
-    }
-    m_store->noteChange(i18nd("dev.xarbit.appgrid", "Restored the menu of %1", QLocale().toString(state->when.toLocalTime(), QLocale::ShortFormat)));
-    return true;
+    return m_store && m_store->restoreState(id);
 }
 
 namespace
@@ -795,10 +692,7 @@ bool MenuTreeModel::placeApps(const QString &path, const QStringList &storageIds
                     return apps.indexOf(a.storageId) < apps.indexOf(b.storageId);
                 });
             }
-        },
-        groupNote(at,
-                  ki18ndc("dev.xarbit.appgrid", "@info %1 a category", "Reordered “%1”"),
-                  ki18ndc("dev.xarbit.appgrid", "@info", "Reordered the top level")));
+        });
 }
 
 bool MenuTreeModel::putApps(const QStringList &storageIds, const QString &from, const QString &to, const QStringList &order, bool copy)
@@ -823,7 +717,6 @@ bool MenuTreeModel::putApps(const QStringList &storageIds, const QString &from, 
     }
     const QStringList apps = orderedApps(after, order);
     const QStringList layout = layoutOrder(*node, apps);
-    const QString note = copy ? addedNote(storageIds, target) : movedNote(storageIds, source, target);
     return applyEdit(
         [&](MenuDocument document) {
             for (const QString &id : storageIds) {
@@ -847,8 +740,7 @@ bool MenuTreeModel::putApps(const QStringList &storageIds, const QString &from, 
                     return apps.indexOf(a.storageId) < apps.indexOf(b.storageId);
                 });
             }
-        },
-        note);
+        });
 }
 
 bool MenuTreeModel::placeGroup(const QString &path, const QString &before)
@@ -892,10 +784,7 @@ bool MenuTreeModel::placeGroup(const QString &path, const QString &before)
                     return placed.indexOf(a.relPath) < placed.indexOf(b.relPath);
                 });
             }
-        },
-        groupNote(parent,
-                  ki18ndc("dev.xarbit.appgrid", "@info %1 a category, %2 the one it is in", "Moved the category “%1” within “%2”").subs(groupName(at)),
-                  ki18ndc("dev.xarbit.appgrid", "@info %1 a category", "Moved the category “%1” within the top level").subs(groupName(at))));
+        });
 }
 
 QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
@@ -917,10 +806,6 @@ QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
     if (!written) {
         return {};
     }
-    m_store->noteChange(
-        groupNote(target,
-                  ki18ndc("dev.xarbit.appgrid", "@info %1 a category, %2 the one it went into", "Moved the category “%1” into “%2”").subs(groupName(from)),
-                  ki18ndc("dev.xarbit.appgrid", "@info %1 a category", "Moved the category “%1” to the top level").subs(groupName(from))));
     std::optional<MenuTree::Node> group = MenuTree::takeFolder(m_root, from);
     if (group) {
         group->relPath = newPath;
@@ -969,8 +854,7 @@ bool MenuTreeModel::deleteGroup(const QString &path)
             MenuTree::takeFolder(root, at);
             // Open inside it: its parent shows.
             followFolder(at, QString());
-        },
-        i18ndc("dev.xarbit.appgrid", "@info %1 a category", "Deleted the category “%1”", groupName(at)));
+        });
     if (deleted) {
         Q_EMIT pathChanged();
     }
@@ -983,7 +867,6 @@ bool MenuTreeModel::restoreGroup(const QString &path)
     if (!isEditable() || !node || node->relPath.isEmpty() || !m_store->restoreGroup(node->relPath, node->directoryFile, sharesDirectoryFile(*node))) {
         return false;
     }
-    m_store->noteChange(i18ndc("dev.xarbit.appgrid", "@info %1 a category", "Restored the category “%1” to its default", groupName(node->relPath)));
     return true;
 }
 
@@ -997,10 +880,7 @@ bool MenuTreeModel::sortGroup(const QString &path)
         [&](MenuDocument document) {
             return MenuEdits::sortByName(std::move(document), at);
         },
-        [](MenuTree::Node &) { },
-        groupNote(at,
-                  ki18ndc("dev.xarbit.appgrid", "@info %1 a category", "Sorted “%1” A–Z"),
-                  ki18ndc("dev.xarbit.appgrid", "@info", "Sorted the top level A–Z")));
+        [](MenuTree::Node &) { });
 }
 
 // --- Reordering by dragging ---
@@ -1136,10 +1016,7 @@ void MenuTreeModel::commitDrag()
             std::stable_sort(shown->apps.begin(), shown->apps.end(), [&](const MenuTree::AppLeaf &a, const MenuTree::AppLeaf &b) {
                 return apps.indexOf(a.storageId) < apps.indexOf(b.storageId);
             });
-        },
-        groupNote(at,
-                  ki18ndc("dev.xarbit.appgrid", "@info %1 a category", "Reordered “%1”"),
-                  ki18ndc("dev.xarbit.appgrid", "@info", "Reordered the top level")));
+        });
     if (!written) {
         rebuildRows();
     }

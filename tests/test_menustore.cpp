@@ -248,7 +248,8 @@ private Q_SLOTS:
                  QByteArray("<Menu><!-- before AppGrid --></Menu>"));
     }
 
-    // Before an edit a state, but the edits of a minute share one.
+    // Before an edit a state, but the edits of a sitting share one: until
+    // the launcher closes (endEditPhase) or two minutes pass with no edit.
     void anEditSavesAState()
     {
         MenuStore store;
@@ -261,10 +262,33 @@ private Q_SLOTS:
         QVERIFY(store.edit(include(QStringLiteral("b.desktop"), QStringLiteral("Games/"))));
         QVERIFY(store.setGroupLook(QStringLiteral("Utilities/"), QStringLiteral("pkg-utilities.directory"), QStringLiteral("Werkzeug"), std::nullopt));
         QCOMPARE(store.savedStates().size(), 1);
+
+        // The launcher closed: the next edit saves the menu before it.
+        store.endEditPhase();
+        QVERIFY(store.edit(include(QStringLiteral("c.desktop"), QStringLiteral("Games/"))));
+        QCOMPARE(store.savedStates().size(), 2);
+        QVERIFY(readFile(store.statesFolder() + QLatin1Char('/') + store.savedStates().constFirst().id + QStringLiteral("/applications-kmenuedit.menu"))
+                    .contains("b.desktop"));
+        QVERIFY(store.edit(include(QStringLiteral("d.desktop"), QStringLiteral("Games/"))));
+        QCOMPARE(store.savedStates().size(), 2);
+
+        // The last edit long enough ago: the sitting is over too.
+        QFile mark(store.statesFolder() + QStringLiteral("/edit-phase"));
+        QVERIFY(mark.open(QIODevice::ReadWrite));
+        QVERIFY(mark.setFileTime(QDateTime::currentDateTimeUtc().addMSecs(-MenuStore::kEditPhaseIdleMs - 1000), QFileDevice::FileModificationTime));
+        mark.close();
+        QVERIFY(store.edit(include(QStringLiteral("e.desktop"), QStringLiteral("Games/"))));
+        QCOMPARE(store.savedStates().size(), 3);
+        // A mark "from the future" (the clock set back) ends it as well.
+        QVERIFY(mark.open(QIODevice::ReadWrite));
+        QVERIFY(mark.setFileTime(QDateTime::currentDateTimeUtc().addSecs(3600), QFileDevice::FileModificationTime));
+        mark.close();
+        QVERIFY(store.edit(include(QStringLiteral("f.desktop"), QStringLiteral("Games/"))));
+        QCOMPARE(store.savedStates().size(), 4);
     }
 
-    // A newest state "from the future" (the clock was set back) does not
-    // stop the next one being saved.
+    // A state "from the future" (the clock was set back) is no first state:
+    // the first edit still saves one.
     void aClockSetBack()
     {
         MenuStore store;
@@ -385,7 +409,7 @@ private Q_SLOTS:
                               QString()}));
         QCOMPARE(store.currentStates(), QStringList{states.at(1).id});
         // The menu now: nothing restored, nothing saved.
-        QVERIFY(!store.restoreState(states.at(1).id));
+        QVERIFY(store.restoreState(states.at(1).id));
         QCOMPARE(store.savedStates().size(), states.size());
 
         // Copies an AppGrid saved before this: gone with the next state.

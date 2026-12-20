@@ -2,11 +2,12 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    "Restore an earlier menu…" (docs/menu-editing.md): the menu's saved
-    states, newest first, each with what was changed after it in plain
-    words; the one chosen is put back - every change after it undone. The
-    menu as it is now is saved first, so a restore is undone the same way;
-    the dialog says so, and is the confirmation itself.
+    "Restore an earlier menu…" (docs/menu-editing.md): the menus saved
+    before each sitting of edits, newest first, by date and time; the one
+    chosen is put back - every change after it undone. The menu as it is
+    now is the live one, not listed (the first one is, always); it is saved
+    first, so a restore is
+    undone the same way. The dialog says so, and is the confirmation itself.
 
     `menuTree` (MenuTreeModel) gives savedStates() and restoreState(id).
 */
@@ -38,24 +39,12 @@ Kirigami.Dialog {
         chosenId = ""
     }
 
-    readonly property string currentText: i18nd("dev.xarbit.appgrid", "This is the menu as it is now.")
-
-    // When a state was saved, as the user reads a time.
-    function whenText(state) {
-        return Qt.formatDateTime(state.when, Qt.locale().dateTimeFormat(Locale.ShortFormat))
-    }
-    // Its heading: when, and what it is.
+    // When a state was saved, as the user reads a time; the first one
+    // marked.
     function titleText(state) {
-        return state.first ? i18ndc("dev.xarbit.appgrid", "@item %1 is a date and time", "%1 – before AppGrid’s first change", whenText(state))
-                           : whenText(state)
-    }
-    // What was changed after it, until the next one.
-    function changesText(state) {
-        if (state.changes.length > 0)
-            return state.changes.join("\n")
-        // None noted: saved by an AppGrid that kept no notes yet.
-        return state.first ? i18nd("dev.xarbit.appgrid", "The menu as it was before AppGrid changed it.")
-                           : i18nd("dev.xarbit.appgrid", "What was changed after it was not noted.")
+        const when = Qt.formatDateTime(state.when, Qt.locale().dateTimeFormat(Locale.ShortFormat))
+        return state.first ? i18ndc("dev.xarbit.appgrid", "@item %1 is a date and time", "%1 – before AppGrid’s first change", when)
+                           : when
     }
 
     customFooterActions: [
@@ -84,7 +73,7 @@ Kirigami.Dialog {
             Layout.fillWidth: true
             visible: dialog.states.length === 0
             wrapMode: Text.Wrap
-            text: i18nd("dev.xarbit.appgrid", "No earlier menu is saved yet: one is, before AppGrid first changes the menu.")
+            text: i18nd("dev.xarbit.appgrid", "No earlier menu that differs from the menu as it is now.")
         }
 
         QQC2.ScrollView {
@@ -98,36 +87,11 @@ Kirigami.Dialog {
                 clip: true
                 model: dialog.states
                 delegate: QQC2.ItemDelegate {
-                    id: row
                     required property var modelData
                     width: ListView.view.width
+                    text: dialog.titleText(modelData)
                     highlighted: dialog.chosenId === modelData.id
-                    // The menu as it is now: restoring it would change
-                    // nothing. Not chosen, still read and reached.
-                    onClicked: if (!modelData.current) dialog.chosenId = modelData.id
-                    Accessible.name: dialog.titleText(modelData) + ". " + (modelData.current ? dialog.currentText + " " : "") + dialog.changesText(modelData)
-                    contentItem: ColumnLayout {
-                        spacing: Kirigami.Units.smallSpacing
-                        QQC2.Label {
-                            Layout.fillWidth: true
-                            font.bold: true
-                            text: dialog.titleText(row.modelData)
-                        }
-                        QQC2.Label {
-                            objectName: "currentNote"
-                            Layout.fillWidth: true
-                            visible: row.modelData.current === true
-                            wrapMode: Text.Wrap
-                            font.italic: true
-                            text: dialog.currentText
-                        }
-                        QQC2.Label {
-                            Layout.fillWidth: true
-                            wrapMode: Text.Wrap
-                            opacity: 0.8
-                            text: dialog.changesText(row.modelData)
-                        }
-                    }
+                    onClicked: dialog.chosenId = modelData.id
                 }
             }
         }

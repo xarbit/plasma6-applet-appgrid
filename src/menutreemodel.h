@@ -17,7 +17,6 @@
 #include <optional>
 #include <utility>
 
-class KLocalizedString;
 class MenuStore;
 
 /**
@@ -153,18 +152,22 @@ public:
      *  the order already. */
     Q_INVOKABLE bool placeApps(const QString &path, const QStringList &storageIds);
     /** @p storageIds into the group at @p to - moved from @p from, or with
-     *  @p copy added - and put in the order @p order gives there: one edit,
-     *  one note (an app dragged into another section; review 2026-12-20,
-     *  K8 - it was two). */
+     *  @p copy added - and put in the order @p order gives there: one edit
+     *  (an app dragged into another section; review 2026-12-20, K8 - it
+     *  was two). */
     Q_INVOKABLE bool putApps(const QStringList &storageIds, const QString &from, const QString &to, const QStringList &order, bool copy);
 
     // The menu's saved states (MenuStore), for the settings' "Restore an
     // earlier menu…".
 
-    /** Newest first, the first one last: each {id, when (a QDateTime), first
-     *  (the menu before AppGrid's first change), changes (what was changed
-     *  after it, in the user's words, oldest first)}. Empty without a store. */
+    /** The menus to go back to, newest first, the first one last: each {id,
+     *  when (a QDateTime), first (the menu before AppGrid's first change)}.
+     *  Not the menu as it is now, the live one - but the first one always.
+     *  Empty without a store. */
     [[nodiscard]] Q_INVOKABLE QVariantList savedStates() const;
+    /** The launcher closed: the next edit saves the menu before it
+     *  (MenuStore::endEditPhase). */
+    Q_INVOKABLE void endEditPhase();
     /** The menu put back as it was in state @p id - every change after it
      *  undone; the menu as it was saved first, so this is undone the same
      *  way. Shown when KSycoca has read it. */
@@ -273,22 +276,7 @@ private:
     void rebuildRows();
 
     // One edit through the store, then @p show on the tree and the rows.
-    // @p note: what it changed, in the user's words, kept with the state it
-    // can be undone to (MenuStore::noteChange).
-    bool applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show, const QString &note);
-    // The notes, each a whole sentence for the translators (review
-    // 2026-12-20, U7): an app by its name, a group by its name; the top
-    // level and a count of apps have sentences of their own.
-    // appsNote: @p one names the one app (%1), @p many counts them (%1);
-    // @p groupNames fill the rest. groupNote: @p named takes the group at
-    // @p path next, @p top is said for the top level.
-    [[nodiscard]] QString leafName(const QString &storageId) const;
-    [[nodiscard]] QString groupName(const QString &path) const;
-    [[nodiscard]] QString
-    appsNote(const QStringList &storageIds, const KLocalizedString &one, const KLocalizedString &many, const QStringList &groupNames) const;
-    [[nodiscard]] QString groupNote(const QString &path, const KLocalizedString &named, const KLocalizedString &top) const;
-    [[nodiscard]] QString movedNote(const QStringList &storageIds, const QString &from, const QString &to) const;
-    [[nodiscard]] QString addedNote(const QStringList &storageIds, const QString &to) const;
+    bool applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show);
     // Whether @p node's .directory file names other groups too.
     [[nodiscard]] bool sharesDirectoryFile(const MenuTree::Node &node) const;
     // The names of the groups in the folder at @p path, as menu <Name>s.

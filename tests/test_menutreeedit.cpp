@@ -648,10 +648,10 @@ private Q_SLOTS:
         QVERIFY(!model.placeGroup(QStringLiteral("Games/A/"), QStringLiteral("Office/")));
     }
 
-    // Each edit says what it changed, kept with the state it can be undone
-    // to: the edits of a minute with the one state before them, in order;
-    // a restore says so with the state saved before it.
-    void theChangesAreNoted()
+    // The edits of a sitting share the state saved before the first of
+    // them; the launcher closed, the next edit saves another. The list is
+    // the menus to go back to: not the one that is the menu now.
+    void theEditsOfASittingShareAState()
     {
         MenuStore store;
         MenuTreeModel model;
@@ -660,32 +660,32 @@ private Q_SLOTS:
         model.setAllowEditing(true);
         QVERIFY(model.moveApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
         QVERIFY(model.editGroup(QStringLiteral("Games/"), QStringLiteral("Spiele"), QString()));
-        QVERIFY(model.copyApps({QStringLiteral("writer.desktop"), QStringLiteral("chess.desktop")}, QStringLiteral("Games/")));
-        QVERIFY(!model.sortGroup(QStringLiteral("Nowhere/")));
-        // The top level and one app have sentences of their own (review
-        // 2026-12-20, U7), not a phrase put in.
-        const QString made = model.createGroup(QString(), QStringLiteral("Neu"));
-        QVERIFY(!model.moveGroup(QStringLiteral("Office/"), made).isEmpty());
-        QVERIFY(!model.moveGroup(made + QStringLiteral("Office/"), QString()).isEmpty());
-        const QVariantList states = model.savedStates();
+        QVERIFY(model.copyApps({QStringLiteral("writer.desktop")}, QStringLiteral("Games/")));
+        QVariantList states = model.savedStates();
         QCOMPARE(states.size(), 1);
         const QVariantMap first = states.constFirst().toMap();
         QVERIFY(first.value(QStringLiteral("first")).toBool());
-        QCOMPARE(first.value(QStringLiteral("changes")).toStringList(),
-                 (QStringList{QStringLiteral("Moved “Chess” from “Games” to “Office”"),
-                              QStringLiteral("Renamed “Games” to “Spiele”"),
-                              QStringLiteral("Added 2 apps to “Spiele”"),
-                              QStringLiteral("Made the category “Neu” on the top level"),
-                              QStringLiteral("Moved the category “Office” into “Neu”"),
-                              QStringLiteral("Moved the category “Office” to the top level")}));
-        // Undone to it: the menu as it was saved first, which says so.
-        const QString id = first.value(QStringLiteral("id")).toString();
-        QVERIFY(model.restoreState(id));
-        const QVariantList after = model.savedStates();
-        QCOMPARE(after.size(), 2);
-        const QStringList restored = after.constFirst().toMap().value(QStringLiteral("changes")).toStringList();
-        QCOMPARE(restored.size(), 1);
-        QVERIFY2(restored.constFirst().startsWith(QStringLiteral("Restored the menu of ")), qPrintable(restored.constFirst()));
+        QCOMPARE(first.keys(), (QStringList{QStringLiteral("first"), QStringLiteral("id"), QStringLiteral("when")}));
+        model.endEditPhase();
+        QVERIFY(model.copyApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/")));
+        states = model.savedStates();
+        QCOMPARE(states.size(), 2);
+        // Back to the first: the menu before saved.
+        QVERIFY(model.restoreState(first.value(QStringLiteral("id")).toString()));
+        states = model.savedStates();
+        // The first one listed still, though it is the live menu now (owner
+        // 2026-12-20: it went from the list).
+        QCOMPARE(states.size(), 3);
+        QVERIFY(states.constLast().toMap().value(QStringLiteral("first")).toBool());
+        // The menu after the second sitting: the live one now, not listed.
+        QVERIFY(model.restoreState(states.constFirst().toMap().value(QStringLiteral("id")).toString()));
+        states = model.savedStates();
+        QVERIFY(states.constLast().toMap().value(QStringLiteral("first")).toBool());
+        // Restoring the first, the live menu: nothing to do, done.
+        QVERIFY(model.restoreState(first.value(QStringLiteral("id")).toString()));
+        const int listed = model.savedStates().size();
+        QVERIFY(model.restoreState(first.value(QStringLiteral("id")).toString()));
+        QCOMPARE(model.savedStates().size(), listed);
         QVERIFY(!model.restoreState(QStringLiteral("no-such-state")));
     }
 
@@ -704,8 +704,6 @@ private Q_SLOTS:
         // pac: in Games and Office. Under the whole menu, into Office alone.
         QVERIFY(model.moveAppsUnder({QStringLiteral("pac.desktop")}, QString(), QStringLiteral("Office/")));
         QCOMPARE(model.placesOf(QStringLiteral("pac.desktop")), QStringList{QStringLiteral("Office/")});
-        const QStringList notes = model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList();
-        QCOMPARE(notes.constLast(), QStringLiteral("Moved “Pac” to “Office”, out of every other category"));
         // Under Games only: Office, outside it, kept.
         QVERIFY(model.copyApps({QStringLiteral("pac.desktop")}, QStringLiteral("Games/")));
         model.createGroup(QStringLiteral("Games/"), QStringLiteral("Arcade"));
@@ -741,7 +739,6 @@ private Q_SLOTS:
                               QStringLiteral("pac.desktop"),
                               QStringLiteral("chess.desktop"),
                               QStringLiteral("files")}));
-        QCOMPARE(model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList().constLast(), QStringLiteral("Reordered “Games”"));
     }
 
     // Two groups named by one file (a package's "More" in two categories):
@@ -821,7 +818,7 @@ private Q_SLOTS:
     }
 
     // An app dragged into another section: moved (or added) and put in its
-    // place in one edit, one note (review 2026-12-20, K8).
+    // place in one edit (review 2026-12-20, K8).
     void appsArePutInOneEdit()
     {
         MenuStore store;
@@ -846,8 +843,6 @@ private Q_SLOTS:
             }
         }
         QCOMPARE(layout, (QStringList{QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop"), QStringLiteral("writer.desktop")}));
-        QCOMPARE(model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList(),
-                 QStringList{QStringLiteral("Moved “Chess” from “Games” to “Office”")});
         // Added: still where it was too.
         QVERIFY(model.putApps({QStringLiteral("writer.desktop")}, QString(), QStringLiteral("Games/"), {QStringLiteral("writer.desktop")}, true));
         QCOMPARE(model.placesOf(QStringLiteral("writer.desktop")), (QStringList{QStringLiteral("Games/"), QStringLiteral("Office/")}));
