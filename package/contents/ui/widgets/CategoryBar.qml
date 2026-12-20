@@ -307,14 +307,17 @@ RowLayout {
 
     // The selectable tab currently under the cursor, or "" if none.
     function hoveredTab() {
-        if (favButtonLeft.visible && favButtonLeft.hovered)
+        if (_favLeft && _favLeft.hovered || _favRight && _favRight.hovered)
             return favoritesTab
-        if (favButtonRight.visible && favButtonRight.hovered)
-            return favoritesTab
-        if (allButton.visible && allButton.hovered)
+        if (_all && _all.hovered)
             return allTab
         return tabStrip.hoveredCategory()
     }
+    // The anchor tabs, null while not shown (their Loaders below). Untyped:
+    // a Loader's item is a QObject to qmllint.
+    readonly property var _favLeft: favLeftLoader.item
+    readonly property var _favRight: favRightLoader.item
+    readonly property var _all: allLoader.item
 
     // Scroll the selected category's tab into view.
     function scrollToSelected() {
@@ -337,52 +340,69 @@ RowLayout {
 
     readonly property real scrollArrowWidth: categoryBar.buttonIconSize + Kirigami.Units.smallSpacing * 2
 
-    // -- Favorites (left) --
-    FavoritesTabButton {
-        id: favButtonLeft
-        visible: categoryBar.favoritesShown && categoryBar.favoritesFirst
+    // The anchor tabs (Favorites, All) exist only while shown (General -
+    // Features): off, no button is made at all.
+    component Favorites: FavoritesTabButton {
         bar: categoryBar
     }
 
-    // -- "All" button --
-    PlasmaComponents.ToolButton {
-        id: allButton
-        visible: categoryBar.showAllTab
-        // Keep focus on the search field so Alt+arrow nav survives a click (#174).
-        focusPolicy: Qt.NoFocus
-        Kirigami.MnemonicData.enabled: false
-        text: ""
+    // -- Favorites (left) --
+    Loader {
+        id: favLeftLoader
+        objectName: "favoritesTabLeft"
+        active: categoryBar.favoritesShown && categoryBar.favoritesFirst
+        visible: active
         Layout.preferredHeight: categoryBar.buttonHeight
-        // Anchor tab like Favorites: always icon-only, the glyph fills the
-        // button height (zero vertical padding); horizontal padding stays at
-        // the ToolButton default so both anchors match.
-        topPadding: 0
-        bottomPadding: 0
-        contentItem: CategoryTabContent {
-            bar: categoryBar
-            label: categoryBar.allLabel
-            iconSource: categoryBar.allIcon
-            isAnchor: true
-            mnemonic: false
-            iconSize: categoryBar.anchorIconSize
-        }
-        checked: !categoryBar.hover.wheelScrolling
-                 && !categoryBar.favoritesActive
-                 && categoryBar.currentTab === categoryBar.allTab
-        onClicked: {
-            categoryBar.selectAll()
-            tabStrip.scrollToStart()
-        }
-        onHoveredChanged: hovered ? categoryBar.hover.enter(categoryBar.allTab)
-                                  : categoryBar.hover.leave(categoryBar.allTab)
+        sourceComponent: Favorites {}
+    }
 
-        // Always icon-only, so it needs a tooltip like Favorites.
-        PlasmaComponents.ToolTip.text: categoryBar.anchorToolTip(categoryBar.allTab)
-        PlasmaComponents.ToolTip.visible: hovered
-        PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
+    // -- "All" button --
+    Loader {
+        id: allLoader
+        objectName: "allTab"
+        active: categoryBar.showAllTab
+        visible: active
+        Layout.preferredHeight: categoryBar.buttonHeight
+        sourceComponent: allButtonComponent
+    }
+    Component {
+        id: allButtonComponent
+        PlasmaComponents.ToolButton {
+            // Keep focus on the search field so Alt+arrow nav survives a click (#174).
+            focusPolicy: Qt.NoFocus
+            Kirigami.MnemonicData.enabled: false
+            text: ""
+            // Anchor tab like Favorites: always icon-only, the glyph fills the
+            // button height (zero vertical padding); horizontal padding stays at
+            // the ToolButton default so both anchors match.
+            topPadding: 0
+            bottomPadding: 0
+            contentItem: CategoryTabContent {
+                bar: categoryBar
+                label: categoryBar.allLabel
+                iconSource: categoryBar.allIcon
+                isAnchor: true
+                mnemonic: false
+                iconSize: categoryBar.anchorIconSize
+            }
+            checked: !categoryBar.hover.wheelScrolling
+                     && !categoryBar.favoritesActive
+                     && categoryBar.currentTab === categoryBar.allTab
+            onClicked: {
+                categoryBar.selectAll()
+                tabStrip.scrollToStart()
+            }
+            onHoveredChanged: hovered ? categoryBar.hover.enter(categoryBar.allTab)
+                                      : categoryBar.hover.leave(categoryBar.allTab)
 
-        Accessible.name: i18nd("dev.xarbit.appgrid", "All applications")
-        Accessible.role: Accessible.Button
+            // Always icon-only, so it needs a tooltip like Favorites.
+            PlasmaComponents.ToolTip.text: categoryBar.anchorToolTip(categoryBar.allTab)
+            PlasmaComponents.ToolTip.visible: hovered
+            PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
+
+            Accessible.name: i18nd("dev.xarbit.appgrid", "All applications")
+            Accessible.role: Accessible.Button
+        }
     }
 
     // -- Scrollable category tabs --
@@ -396,9 +416,12 @@ RowLayout {
     }
 
     // -- Favorites (right) --
-    FavoritesTabButton {
-        id: favButtonRight
-        visible: categoryBar.favoritesShown && !categoryBar.favoritesFirst
-        bar: categoryBar
+    Loader {
+        id: favRightLoader
+        objectName: "favoritesTabRight"
+        active: categoryBar.favoritesShown && !categoryBar.favoritesFirst
+        visible: active
+        Layout.preferredHeight: categoryBar.buttonHeight
+        sourceComponent: Favorites {}
     }
 }

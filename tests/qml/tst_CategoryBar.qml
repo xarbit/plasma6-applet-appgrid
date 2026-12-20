@@ -66,9 +66,24 @@ TestCase {
         verify(bar.orderedTabs.indexOf(bar.favoritesTab) >= 0)
         bar.favoritesShown = false
         compare(bar.orderedTabs.indexOf(bar.favoritesTab), -1)
-        verify(!findChild(bar, "favButtonLeft") || !findChild(bar, "favButtonLeft").visible)
+        // Not hidden: not made (the principle, owner 2026-12-20).
+        compare(findChild(bar, "favoritesTabLeft").item, null)
+        compare(findChild(bar, "favoritesTabRight").item, null)
         bar.favoritesFirst = true
         compare(bar.orderedTabs.indexOf(bar.favoritesTab), -1)
+        compare(findChild(bar, "favoritesTabLeft").item, null)
+        bar.favoritesShown = true
+        verify(findChild(bar, "favoritesTabLeft").item !== null, "made when shown")
+        compare(findChild(bar, "favoritesTabRight").item, null)
+    }
+
+    // No All tab (switched off, or the category sections): no button made.
+    function test_noAllButtonWithoutTheTab() {
+        var bar = make()
+        verify(findChild(bar, "allTab").item !== null)
+        bar.showAllTab = false
+        compare(findChild(bar, "allTab").item, null)
+        compare(bar.orderedTabs.indexOf(bar.allTab), -1)
     }
 
     function test_tabContextMenuGoesThroughTheStrip() {

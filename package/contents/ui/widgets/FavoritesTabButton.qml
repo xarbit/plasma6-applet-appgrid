@@ -4,7 +4,6 @@
 */
 
 import QtQuick
-import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
@@ -21,7 +20,6 @@ PlasmaComponents.ToolButton {
     // Keep focus on the search field so Alt+arrow nav survives a click (#174).
     focusPolicy: Qt.NoFocus
 
-    Layout.preferredHeight: root.bar.buttonHeight
 
     // Anchor tab: always icon-only, so drop the vertical padding and let the
     // glyph fill the button height (#171) at the shared anchor icon size.
