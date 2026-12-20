@@ -150,6 +150,14 @@ QStringList directoryFiles(const QString &folder)
     return QDir(folder).entryList({QStringLiteral("*.directory")}, QDir::Files, QDir::Name);
 }
 
+// @p path removed - or, when that fails, said in the log (K10).
+void removeOrSay(const QString &path)
+{
+    if (!QFile::remove(path) && QFileInfo::exists(path)) {
+        qCWarning(APPGRID) << "menu editing: cannot remove" << path;
+    }
+}
+
 QByteArray contentOf(const QString &path)
 {
     QFile file(path);
@@ -420,7 +428,7 @@ bool MenuStore::restoreState(const QString &id)
         }
     }
     if (hadNoMenu) {
-        QFile::remove(m_menuFile);
+        removeOrSay(m_menuFile);
     } else if (!writeAtomically(m_menuFile, menu)) {
         return false;
     }
@@ -433,7 +441,7 @@ bool MenuStore::restoreState(const QString &id)
         }
         const bool packaged = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("desktop-directories/") + name).size() > 1;
         if (packaged || !named.contains(name)) {
-            QFile::remove(m_directories + QLatin1Char('/') + name);
+            removeOrSay(m_directories + QLatin1Char('/') + name);
         }
     }
     startRebuild();
@@ -474,11 +482,13 @@ std::optional<MenuDocument> MenuStore::read() const
 bool MenuStore::edit(const Change &change)
 {
     auto current = read();
-    if (!current || !saveStateBeforeEdit()) {
+    if (!current) {
         return false;
     }
+    // The change first: one that gives nothing uses no saved state up
+    // (review 2026-12-20, K10). The state is the file as it is on disk.
     const auto edited = change(std::move(*current));
-    if (!edited || !writeAtomically(m_menuFile, edited->serialize())) {
+    if (!edited || !saveStateBeforeEdit() || !writeAtomically(m_menuFile, edited->serialize())) {
         return false;
     }
     startRebuild();
@@ -532,6 +542,10 @@ MenuStore::setGroupLook(const QString &path, const QString &directoryFile, const
         const bool named = !created.isEmpty() && edit([&](MenuDocument document) {
             return std::optional(MenuEdits::setDirectory(std::move(document), path, created));
         });
+        // The menu file not written: the file goes again, named by nothing.
+        if (!named && !created.isEmpty()) {
+            removeOrSay(m_directories + QLatin1Char('/') + created);
+        }
         return named ? std::optional(created) : std::nullopt;
     }
     // The user's copy if there is one, else the package's.
@@ -544,6 +558,7 @@ MenuStore::setGroupLook(const QString &path, const QString &directoryFile, const
     if (QFile file(source); !source.isEmpty() && file.open(QIODevice::ReadOnly)) {
         current = file.readAll();
     }
+    const bool hadCopy = source == local;
     if (!writeAtomically(local, directoryText(current, name, icon))) {
         return std::nullopt;
     }
@@ -551,6 +566,15 @@ MenuStore::setGroupLook(const QString &path, const QString &directoryFile, const
     const bool seen = edit([](MenuDocument document) {
         return std::optional(std::move(document));
     });
+    // Not written: the .directory back as it was - no change on disk that
+    // KSycoca is never told of (K10).
+    if (!seen) {
+        if (hadCopy) {
+            writeAtomically(local, current);
+        } else {
+            removeOrSay(local);
+        }
+    }
     return seen ? std::optional(directoryFile) : std::nullopt;
 }
 
@@ -565,17 +589,25 @@ bool MenuStore::restoreGroup(const QString &path, const QString &directoryFile, 
     // The user's copy of a package's file goes - unless other groups name
     // it too: theirs stays (review 2026-12-20, K3). One of a group made in
     // AppGrid or the Menu Editor stays (it has no package's to fall back to).
-    if (packaged && !shared) {
-        QFile::remove(m_directories + QLatin1Char('/') + directoryFile);
+    // Removed before the menu file is written (KSycoca sees the change by
+    // that alone), and put back when it is not (K10).
+    const QString userCopy = m_directories + QLatin1Char('/') + directoryFile;
+    const QByteArray removed = packaged && !shared ? contentOf(userCopy) : QByteArray();
+    const bool removing = packaged && !shared && QFileInfo::exists(userCopy);
+    if (removing) {
+        removeOrSay(userCopy);
     }
     const bool restored = edit([&path](MenuDocument document) {
         return std::optional(MenuEdits::restoreDefault(std::move(document), path));
     });
+    if (!restored && removing) {
+        writeAtomically(userCopy, removed);
+    }
     // A copy setGroupLookApart made, no menu names any more, goes; a group
     // made in AppGrid or the Menu Editor keeps its file.
     const QString local = m_directories + QLatin1Char('/') + directoryFile;
     if (restored && fileOfItsOwn && !packaged && contentOf(local).contains(kCopyOf) && !namedDirectories().contains(directoryFile)) {
-        QFile::remove(local);
+        removeOrSay(local);
     }
     return restored;
 }

@@ -15,6 +15,7 @@
 #include <QDir>
 #include <QFile>
 #include <QSaveFile>
+#include <QScopeGuard>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -125,6 +126,32 @@ private Q_SLOTS:
             return std::optional<MenuDocument>();
         }));
         QCOMPARE(readFile(store.menuFile()), QByteArray("<Menu/>"));
+        // Nor a state used up for it (review 2026-12-20, K10).
+        QVERIFY(store.savedStates().isEmpty());
+    }
+
+    // The menu file cannot be written (its folder read-only): a name or an
+    // icon written to the .directory before it is taken back, and a
+    // restore puts back the copy it removed - no half an edit on disk that
+    // KSycoca is never told of (review 2026-12-20, K10).
+    void aFailedMenuWriteTakesTheDirectoryBack()
+    {
+        MenuStore store;
+        writeFile(store.menuFile(), "<Menu><Name>Applications</Name></Menu>");
+        QVERIFY(store.setGroupLook(QStringLiteral("Utilities/"), QStringLiteral("pkg-utilities.directory"), QStringLiteral("Werkzeug"), std::nullopt));
+        const QString copy = store.directoriesFolder() + QStringLiteral("/pkg-utilities.directory");
+        const QByteArray renamed = readFile(copy);
+        const QString menus = QFileInfo(store.menuFile()).absolutePath();
+        QVERIFY(QFile::setPermissions(menus, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        const auto writable = qScopeGuard([&menus] {
+            QFile::setPermissions(menus, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        });
+        QVERIFY(!store.setGroupLook(QStringLiteral("Utilities/"), QStringLiteral("pkg-utilities.directory"), QStringLiteral("Tools"), std::nullopt));
+        QCOMPARE(readFile(copy), renamed);
+        QVERIFY(!store.setGroupLook(QStringLiteral("Games/"), QString(), QStringLiteral("Spiele"), std::nullopt));
+        QVERIFY(!QFile::exists(store.directoriesFolder() + QStringLiteral("/Spiele.directory")));
+        QVERIFY(!store.restoreGroup(QStringLiteral("Utilities/"), QStringLiteral("pkg-utilities.directory")));
+        QCOMPARE(readFile(copy), renamed);
     }
 
     // Renamed: the translations of the name go (they would show instead),
