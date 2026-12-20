@@ -132,6 +132,10 @@ public:
      *  OnlyUnallocated group) nor one holding it - the apps of no category
      *  would leave every menu, KDE's own included. */
     [[nodiscard]] Q_INVOKABLE bool canDeleteGroup(const QString &path) const;
+    /** Whether restoreGroup() has anything to undo at @p path. */
+    [[nodiscard]] Q_INVOKABLE bool isChangedGroup(const QString &path) const;
+    /** Whether sortGroup() would throw away an order set by hand at @p path. */
+    [[nodiscard]] Q_INVOKABLE bool hasOwnOrder(const QString &path) const;
     /** The group at @p path back to the system's (its name and icon too).
      *  Shown when KSycoca has read it: what the system gives it is KDE's. */
     Q_INVOKABLE bool restoreGroup(const QString &path);

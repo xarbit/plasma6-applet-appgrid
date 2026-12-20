@@ -345,7 +345,7 @@ function menuFolderMenu(s, t) {
 }
 
 // A category's edits, on its tile and its tab alike (docs/menu-editing.md).
-// @p e: { path, groups, own, deletable, left, right } - left / right, on a
+// @p e: { path, groups, own, deletable, changed, left, right } - left / right, on a
 // tab only: whether it can move that way along the bar.
 function categoryEditRows(e, t) {
     const rows = [action("editGroup", t.i18ndc(domain, "@action:inmenu", "Edit Category…"), "document-edit")]
@@ -356,8 +356,9 @@ function categoryEditRows(e, t) {
     rows.push(menuGroupMoveTarget(e, t))
     rows.push(action("sortGroup", t.i18ndc(domain, "@action:inmenu", "Sort A–Z"), "view-sort-ascending"))
     rows.push(separator())
+    // Off where nothing was changed: nothing to restore (U4).
     if (!e.own)
-        rows.push(action("restoreGroup", t.i18ndc(domain, "@action:inmenu", "Restore Default…"), "edit-undo"))
+        rows.push(action("restoreGroup", t.i18ndc(domain, "@action:inmenu", "Restore Default…"), "edit-undo", { enabled: e.changed !== false }))
     // Not Lost & Found: the apps of no category would leave the menu.
     if (e.deletable !== false)
         rows.push(action("deleteGroup", t.i18ndc(domain, "@action:inmenu", "Delete Category…"), "edit-delete"))

@@ -233,6 +233,10 @@ TestCase {
         const move = rows.find(r => r.text === "Move to").subActions
         compare(move.map(r => r.arg), ["", undefined, "Games/", "Office/", "Lost/"], "itself and those inside it not offered")
         compare(move.map(r => r.enabled), [true, undefined, false, true, true], "where it is now: off")
+        // Unchanged: nothing to restore, so off (U4).
+        const unchanged = MenuEntries.menuFolderMenu({ appCount: 1, edit: Object.assign({}, edit, { changed: false }) }, t)
+        verify(!unchanged.find(r => r.id === "restoreGroup").enabled)
+        verify(rows.find(r => r.id === "restoreGroup").enabled !== false)
         const own = MenuEntries.menuFolderMenu({ appCount: 1, edit: Object.assign({}, edit, { own: true }) }, t)
         verify(shape(own).indexOf("restoreGroup") < 0)
         const lostAndFound = MenuEntries.menuFolderMenu({ appCount: 1, edit: Object.assign({}, edit, { deletable: false }) }, t)

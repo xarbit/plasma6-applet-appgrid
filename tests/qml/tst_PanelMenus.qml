@@ -137,6 +137,9 @@ TestCase {
         function folderAppIds(path) { return ["chess"] }
         function isOwnGroup(path) { return false }
         function canDeleteGroup(path) { return path !== "Other/" }
+        function isChangedGroup(path) { return true }
+        property bool ownOrder: true
+        function hasOwnOrder(path) { return ownOrder }
         function appCount(path) { return 30 }
         function editGroup(path, name, icon) { calls.push("edit " + path + " " + name + " " + icon) }
         function sortGroup(path) { calls.push("sort " + path) }
@@ -151,7 +154,7 @@ TestCase {
         id: dialogsStub
         property var asked: []
         function askName(title, current, onName) { asked.push("name " + title + " [" + current + "]"); onName("Neu") }
-        function confirm(title, subtitle, onYes) { asked.push("confirm " + title + " | " + subtitle); onYes() }
+        function confirm(title, subtitle, onYes, actionText, actionIcon) { asked.push("confirm " + title + " | " + subtitle + " [" + actionText + "]"); onYes() }
         function editGroup(title, name, icon, iconsOf, onDone) { asked.push(title + " [" + name + "] [" + icon + "] " + iconsOf(6)); onDone("Neu", "joystick") }
     }
     function bridgeWith(tree) {
@@ -182,8 +185,22 @@ TestCase {
         menus._runMenuWith("deleteGroup", null)
         compare(treeStub.calls, ["edit Games Neu joystick", "sort Games", "move Games Office/", "restore Games", "delete Games"])
         compare(dialogsStub.asked[0], "Edit Category [Spiele] [games] kind6", "its name, its icon, the theme's icons by kind")
-        verify(dialogsStub.asked[2].indexOf("Delete \"Spiele\"?") === 8, dialogsStub.asked[2])
-        verify(dialogsStub.asked[2].indexOf("30 apps") >= 0, dialogsStub.asked[2])
+        // Named for what they do, not OK (U4); Sort asks as an order set by
+        // hand would go (U3).
+        verify(dialogsStub.asked[1].startsWith("confirm Sort “Spiele” A–Z?"), dialogsStub.asked[1])
+        verify(dialogsStub.asked[1].endsWith("[Sort A–Z]"), dialogsStub.asked[1])
+        verify(dialogsStub.asked[2].endsWith("[Restore Default]"), dialogsStub.asked[2])
+        verify(dialogsStub.asked[3].startsWith("confirm Delete “Spiele”?"), dialogsStub.asked[3])
+        verify(dialogsStub.asked[3].indexOf("30 apps") >= 0, dialogsStub.asked[3])
+        verify(dialogsStub.asked[3].endsWith("[Delete Category]"), dialogsStub.asked[3])
+        // No order of its own: nothing to lose, so no question.
+        treeStub.ownOrder = false
+        treeStub.calls = []
+        const before = dialogsStub.asked.length
+        menus._runMenuWith("sortGroup", null)
+        compare(treeStub.calls, ["sort Games"])
+        compare(dialogsStub.asked.length, before)
+        treeStub.ownOrder = true
         menus.close()
         treeStub.calls = []
         menus.showForMenuEmptyArea()

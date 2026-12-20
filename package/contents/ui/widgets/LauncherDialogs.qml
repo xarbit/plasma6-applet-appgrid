@@ -46,8 +46,10 @@ Item {
         renameFolderDialog.ask(title, current, onName)
     }
     // @p onAccepted() once the user says yes to @p title / @p subtitle.
-    function confirm(title, subtitle, onAccepted) {
-        confirmDialog.ask(title, subtitle, onAccepted)
+    // @p actionText / @p actionIcon: the button that does it - named for
+    // the act, not "OK" (KDE's HIG; review 2026-12-20, U4).
+    function confirm(title, subtitle, onAccepted, actionText, actionIcon) {
+        confirmDialog.ask(title, subtitle, onAccepted, actionText, actionIcon)
     }
     // A group's name and icon in one, headed @p title ("Edit Category", "New
     // Category"): @p iconsOf(context) the theme's icon names of a
@@ -139,13 +141,24 @@ Item {
         id: confirmDialog
         objectName: "confirmDialog"
         property var onYes: null
-        function ask(heading, text, callback) {
+        property string actionText: ""
+        property string actionIcon: ""
+        function ask(heading, text, callback, doText, doIcon) {
             title = heading
             subtitle = text
             onYes = callback
+            actionText = doText || ""
+            actionIcon = doIcon || ""
             open()
         }
-        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
+        standardButtons: Kirigami.Dialog.Cancel
+        customFooterActions: [
+            Kirigami.Action {
+                text: confirmDialog.actionText || i18ndc("dev.xarbit.appgrid", "@action:button", "OK")
+                icon.name: confirmDialog.actionIcon || "dialog-ok"
+                onTriggered: confirmDialog.accept()
+            }
+        ]
         onAccepted: {
             if (onYes)
                 onYes()

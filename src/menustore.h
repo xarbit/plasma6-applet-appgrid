@@ -100,6 +100,14 @@ public:
      *  restore. */
     [[nodiscard]] bool isOwnDirectoryFile(const QString &directoryFile) const;
 
+    /** Whether the user's menu changed the group at @p path: the menu file
+     *  says something there, or the user has a copy of its @p directoryFile
+     *  - what Restore Default would undo (review 2026-12-20, U4). */
+    [[nodiscard]] bool hasChanges(const QString &path, const QString &directoryFile) const;
+    /** Whether the user's menu sets an order of its own at @p path: what
+     *  Sort A-Z would throw away (review 2026-12-20, U3). */
+    [[nodiscard]] bool hasOwnOrder(const QString &path) const;
+
     [[nodiscard]] QString menuFile() const;
     [[nodiscard]] QString directoriesFolder() const;
 

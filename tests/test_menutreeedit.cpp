@@ -307,9 +307,14 @@ private Q_SLOTS:
         model.setTree(sample());
         model.setStore(&store);
         model.setAllowEditing(true);
+        // Untouched: nothing to restore (review 2026-12-20, U4).
+        QVERIFY(!model.isChangedGroup(QStringLiteral("Office/")));
         QVERIFY(model.renameGroup(QStringLiteral("Office/"), QStringLiteral("Work")));
+        QVERIFY(model.isChangedGroup(QStringLiteral("Office/")));
+        QVERIFY(!model.isChangedGroup(QStringLiteral("Games/")));
         QVERIFY(model.moveApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
         QVERIFY(model.restoreGroup(QStringLiteral("Office/")));
+        QVERIFY(!model.isChangedGroup(QStringLiteral("Office/")));
         QVERIFY(!QFile::exists(store.directoriesFolder() + QStringLiteral("/pkg-office.directory")));
         QVERIFY(MenuDocument::parse(menuFile())->menus(QStringLiteral("Office/")).isEmpty());
         const QString own = model.createGroup(QString(), QStringLiteral("Mine"));
@@ -339,9 +344,13 @@ private Q_SLOTS:
         model.dragTo(0);
         QCOMPARE(model.dragRow(), 1);
         QCOMPARE(rowsOf(model), (QStringList{QString(), QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop")}));
+        QVERIFY(!model.hasOwnOrder(QStringLiteral("Games/")));
         model.commitDrag();
         QVERIFY(!model.isDragging());
         QCOMPARE(dragging.count(), 2);
+        // An order set by hand: what Sort A-Z would throw away (U3).
+        QVERIFY(model.hasOwnOrder(QStringLiteral("Games/")));
+        QVERIFY(!model.hasOwnOrder(QStringLiteral("Office/")));
         const auto written = MenuDocument::parse(menuFile());
         QStringList layout;
         const QDomElement element = written->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Layout"));

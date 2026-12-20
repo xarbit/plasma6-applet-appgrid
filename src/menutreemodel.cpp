@@ -803,6 +803,17 @@ QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
     return newPath;
 }
 
+bool MenuTreeModel::isChangedGroup(const QString &path) const
+{
+    const MenuTree::Node *node = MenuTree::findNode(m_root, MenuDocument::normalizedPath(path));
+    return m_store && node && m_store->hasChanges(node->relPath, node->directoryFile);
+}
+
+bool MenuTreeModel::hasOwnOrder(const QString &path) const
+{
+    return m_store && m_store->hasOwnOrder(MenuDocument::normalizedPath(path));
+}
+
 bool MenuTreeModel::canDeleteGroup(const QString &path) const
 {
     const QString at = MenuDocument::normalizedPath(path);

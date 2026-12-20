@@ -119,6 +119,14 @@ TestCase {
         d.confirm("Delete?", "It goes.", () => ++said)
         confirmation.accept()
         compare(said, 1)
+        // The button says what it does, not OK (review 2026-12-20, U4).
+        compare(confirmation.customFooterActions[0].text, "OK")
+        confirmation.reject()
+        d.confirm("Delete?", "It goes.", () => ++said, "Delete Category", "edit-delete")
+        compare(confirmation.customFooterActions[0].text, "Delete Category")
+        compare(confirmation.customFooterActions[0].icon.name, "edit-delete")
+        confirmation.customFooterActions[0].trigger()
+        compare(said, 2)
     }
 
     // "Edit…": a group's name and icon in one dialog, inside the launcher -

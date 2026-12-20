@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 03:55+0100\n"
+"POT-Creation-Date: 2026-12-20 04:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -882,7 +882,7 @@ msgid "Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:80
-#: package/contents/ui/js/menuentries.js:375
+#: package/contents/ui/js/menuentries.js:376
 msgctxt "@action:inmenu"
 msgid "New Group"
 msgstr ""
@@ -964,13 +964,13 @@ msgid "Open With"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:223
-#: package/contents/ui/js/menuentries.js:384
+#: package/contents/ui/js/menuentries.js:385
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:223
-#: package/contents/ui/js/menuentries.js:384
+#: package/contents/ui/js/menuentries.js:385
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr ""
@@ -1168,27 +1168,27 @@ msgctxt "@action:inmenu"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:360
+#: package/contents/ui/js/menuentries.js:361
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:363
+#: package/contents/ui/js/menuentries.js:364
 msgctxt "@action:inmenu"
 msgid "Delete Category…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:369
+#: package/contents/ui/js/menuentries.js:370
 msgctxt "@action:inmenu"
 msgid "New Category…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:397
+#: package/contents/ui/js/menuentries.js:398
 msgctxt "@action:inmenu"
 msgid "Edit \"%1\" in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:398
+#: package/contents/ui/js/menuentries.js:399
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr ""
@@ -1362,33 +1362,61 @@ msgctxt "@title:window"
 msgid "Edit Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:157
-msgid "Restore \"%1\"?"
-msgstr ""
-
 #: package/contents/ui/views/PanelMenus.qml:158
-msgid ""
-"Its name, icon, apps and order go back to the system's, in every launcher. "
-"Categories made inside it are removed."
+msgctxt "@title:window %1 a category"
+msgid "Sort “%1” A–Z?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:163
-msgid "Delete \"%1\"?"
+#: package/contents/ui/views/PanelMenus.qml:159
+msgid ""
+"The order you set by hand goes: its apps and categories are listed "
+"alphabetically, in every launcher."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:165
+#: package/contents/ui/views/PanelMenus.qml:161
+msgctxt "@action:button"
+msgid "Sort A–Z"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:167
+msgctxt "@title:window %1 a category"
+msgid "Restore “%1” to Its Default?"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:168
 msgid ""
-"Its %1 app leaves the application menu, unless it is in another category "
-"too. It stays installed. You can bring the category back with Restore an "
-"earlier menu in the settings."
+"Its name, icon, apps and order become the system's again, in every launcher: "
+"apps moved in or out go back, and categories made inside it are removed."
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:170
+msgctxt "@action:button"
+msgid "Restore Default"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:174
+msgctxt "@title:window %1 a category"
+msgid "Delete “%1”?"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:176
+msgid ""
+"Its %1 app and the categories inside it leave the application menu, unless "
+"the app is in another category too. It stays installed. To bring the "
+"category back, use Restore an Earlier Menu in Settings › Layout."
 msgid_plural ""
-"Its %1 apps leave the application menu, unless they are in another category "
-"too. They stay installed. You can bring the category back with Restore an "
-"earlier menu in the settings."
+"Its %1 apps and the categories inside it leave the application menu, unless "
+"an app is in another category too. They stay installed. To bring the "
+"category back, use Restore an Earlier Menu in Settings › Layout."
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:172
+#: package/contents/ui/views/PanelMenus.qml:180
+msgctxt "@action:button"
+msgid "Delete Category"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:184
 msgctxt "@title:window"
 msgid "New Category"
 msgstr ""
@@ -1499,29 +1527,29 @@ msgid "More actions"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:40
-#: package/contents/ui/widgets/LauncherDialogs.qml:95
+#: package/contents/ui/widgets/LauncherDialogs.qml:97
 msgid "Rename Group"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:66
+#: package/contents/ui/widgets/LauncherDialogs.qml:68
 msgid "Launch all in group?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:67
+#: package/contents/ui/widgets/LauncherDialogs.qml:69
 msgid "Launch all selected?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:69
+#: package/contents/ui/widgets/LauncherDialogs.qml:71
 msgid "Open %1 application at once?"
 msgid_plural "Open %1 applications at once?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:80
+#: package/contents/ui/widgets/LauncherDialogs.qml:82
 msgid "Hide selected applications?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:82
+#: package/contents/ui/widgets/LauncherDialogs.qml:84
 msgid ""
 "Hide %1 application from AppGrid? You can unhide it later in Settings → "
 "Hidden Applications."
@@ -1531,92 +1559,97 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:124
-#: package/contents/ui/widgets/LauncherDialogs.qml:125
+#: package/contents/ui/widgets/LauncherDialogs.qml:126
+#: package/contents/ui/widgets/LauncherDialogs.qml:127
 msgid "Group name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:226
-#: package/contents/ui/widgets/LauncherDialogs.qml:227
+#: package/contents/ui/widgets/LauncherDialogs.qml:157
+msgctxt "@action:button"
+msgid "OK"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:239
+#: package/contents/ui/widgets/LauncherDialogs.qml:240
 msgid "Name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:244
+#: package/contents/ui/widgets/LauncherDialogs.qml:257
 msgid "Kind of icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:246
+#: package/contents/ui/widgets/LauncherDialogs.qml:259
 msgctxt "@item:inlistbox icons of every kind"
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:247
+#: package/contents/ui/widgets/LauncherDialogs.qml:260
 msgctxt "@item:inlistbox icon kind"
 msgid "Actions"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:248
+#: package/contents/ui/widgets/LauncherDialogs.qml:261
 msgctxt "@item:inlistbox icon kind"
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:249
+#: package/contents/ui/widgets/LauncherDialogs.qml:262
 msgctxt "@item:inlistbox icon kind"
 msgid "Categories"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:250
+#: package/contents/ui/widgets/LauncherDialogs.qml:263
 msgctxt "@item:inlistbox icon kind"
 msgid "Devices"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:251
+#: package/contents/ui/widgets/LauncherDialogs.qml:264
 msgctxt "@item:inlistbox icon kind"
 msgid "Emblems"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:252
+#: package/contents/ui/widgets/LauncherDialogs.qml:265
 msgctxt "@item:inlistbox icon kind"
 msgid "Emotes"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:253
+#: package/contents/ui/widgets/LauncherDialogs.qml:266
 msgctxt "@item:inlistbox icon kind"
 msgid "File Types"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:254
+#: package/contents/ui/widgets/LauncherDialogs.qml:267
 msgctxt "@item:inlistbox icon kind"
 msgid "Places"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:255
+#: package/contents/ui/widgets/LauncherDialogs.qml:268
 msgctxt "@item:inlistbox icon kind"
 msgid "Status"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:263
+#: package/contents/ui/widgets/LauncherDialogs.qml:276
 msgid "Search icons…"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:264
+#: package/contents/ui/widgets/LauncherDialogs.qml:277
 msgid "Search icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:271
+#: package/contents/ui/widgets/LauncherDialogs.qml:284
 msgid "Symbolic icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:280
+#: package/contents/ui/widgets/LauncherDialogs.qml:293
 msgctxt "@item:inmenu symbolic icons"
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:281
+#: package/contents/ui/widgets/LauncherDialogs.qml:294
 msgid "Only Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:282
+#: package/contents/ui/widgets/LauncherDialogs.qml:295
 msgid "No Symbolic"
 msgstr ""
 
@@ -1773,7 +1806,7 @@ msgstr ""
 msgid "Restored the menu of %1"
 msgstr ""
 
-#: src/menutreemodel.cpp:675 src/menutreemodel.cpp:997
+#: src/menutreemodel.cpp:675 src/menutreemodel.cpp:1008
 msgid "Reordered %1"
 msgstr ""
 
@@ -1785,19 +1818,19 @@ msgstr ""
 msgid "Moved the category %1 into %2"
 msgstr ""
 
-#: src/menutreemodel.cpp:832
+#: src/menutreemodel.cpp:843
 msgid "Deleted the category %1"
 msgstr ""
 
-#: src/menutreemodel.cpp:845
+#: src/menutreemodel.cpp:856
 msgid "Restored the category %1 to its default"
 msgstr ""
 
-#: src/menutreemodel.cpp:860
+#: src/menutreemodel.cpp:871
 msgid "Sorted %1 A–Z"
 msgstr ""
 
-#: src/menutreemodel.cpp:1037
+#: src/menutreemodel.cpp:1048
 msgid "New Category"
 msgstr ""
 

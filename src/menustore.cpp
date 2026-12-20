@@ -251,6 +251,27 @@ bool MenuStore::hasFirstState(const QList<SavedState> &states)
     });
 }
 
+bool MenuStore::hasChanges(const QString &path, const QString &directoryFile) const
+{
+    if (!directoryFile.isEmpty() && !directoryFile.contains(QLatin1Char('/')) && QFileInfo::exists(m_directories + QLatin1Char('/') + directoryFile)) {
+        return true;
+    }
+    const auto document = read();
+    return document && !document->menus(MenuDocument::normalizedPath(path)).isEmpty();
+}
+
+bool MenuStore::hasOwnOrder(const QString &path) const
+{
+    const auto document = read();
+    if (!document) {
+        return false;
+    }
+    const QList<QDomElement> menus = document->menus(MenuDocument::normalizedPath(path));
+    return std::any_of(menus.cbegin(), menus.cend(), [](const QDomElement &menu) {
+        return !menu.firstChildElement(QStringLiteral("Layout")).isNull();
+    });
+}
+
 bool MenuStore::isOwnDirectoryFile(const QString &directoryFile) const
 {
     if (directoryFile.isEmpty() || directoryFile.contains(QLatin1Char('/'))) {

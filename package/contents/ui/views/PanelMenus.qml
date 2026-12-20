@@ -95,7 +95,7 @@ Item {
         // Arranged in AppGrid: its edits (docs/menu-editing.md).
         const path = menuPath.endsWith("/") ? menuPath : menuPath + "/"
         const edit = _menuModel && _menuModel.editable && launcherDialogs
-            ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path),
+            ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path), changed: _menuModel.isChangedGroup(path),
                 deletable: _menuModel.canDeleteGroup(path) } : null
         menuMenu.popup(MenuEntries.menuFolderMenu({ appCount: _menuContext.appIds.length, canOpen: canOpen, edit: edit }, _t),
                        "menuFolder:" + menuPath)
@@ -118,7 +118,7 @@ Item {
         const around = editing ? editing.neighbours(key, tabs) : { left: "", right: "" }
         _menuContext = { kind: "category", key: key, path: path, tabs: tabs || [] }
         const edit = path !== "" && editing.editable && launcherDialogs
-            ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path),
+            ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path), changed: _menuModel.isChangedGroup(path),
                 deletable: _menuModel.canDeleteGroup(path), left: around.left !== "", right: around.right !== "" } : null
         menuMenu.popup(MenuEntries.categoryMenu({ categoryName: appsModel ? appsModel.categoryName(key) : key, edit: edit }, _t),
                        "category:" + key)
@@ -149,23 +149,35 @@ Item {
                                       (name, icon) => _menuModel.editGroup(c.path, name, icon))
             break
         }
-        case "sortGroup": _menuModel.sortGroup(c.path); break
+        case "sortGroup":
+            // Asks only when an order set by hand would go (U3).
+            if (!_menuModel.hasOwnOrder(c.path)) {
+                _menuModel.sortGroup(c.path)
+                break
+            }
+            launcherDialogs.confirm(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Sort “%1” A–Z?", _groupName(c.path)),
+                            i18nd("dev.xarbit.appgrid", "The order you set by hand goes: its apps and categories are listed alphabetically, in every launcher."),
+                            () => _menuModel.sortGroup(c.path),
+                            i18ndc("dev.xarbit.appgrid", "@action:button", "Sort A–Z"), "view-sort-ascending")
+            break
         // A tab along the bar.
         case "moveLeft": categoryEditing.moveAlong(c.key, c.tabs, -1); break
         case "moveRight": categoryEditing.moveAlong(c.key, c.tabs, 1); break
         case "restoreGroup":
-            launcherDialogs.confirm(i18nd("dev.xarbit.appgrid", "Restore \"%1\"?", _groupName(c.path)),
-                            i18nd("dev.xarbit.appgrid", "Its name, icon, apps and order go back to the system's, in every launcher. Categories made inside it are removed."),
-                            () => _menuModel.restoreGroup(c.path))
+            launcherDialogs.confirm(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Restore “%1” to Its Default?", _groupName(c.path)),
+                            i18nd("dev.xarbit.appgrid", "Its name, icon, apps and order become the system's again, in every launcher: apps moved in or out go back, and categories made inside it are removed."),
+                            () => _menuModel.restoreGroup(c.path),
+                            i18ndc("dev.xarbit.appgrid", "@action:button", "Restore Default"), "edit-undo")
             break
         case "deleteGroup": {
             const count = _menuModel.appCount(c.path)
-            launcherDialogs.confirm(i18nd("dev.xarbit.appgrid", "Delete \"%1\"?", _groupName(c.path)),
+            launcherDialogs.confirm(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Delete “%1”?", _groupName(c.path)),
                             i18ndp("dev.xarbit.appgrid",
-                                   "Its %1 app leaves the application menu, unless it is in another category too. It stays installed. You can bring the category back with Restore an earlier menu in the settings.",
-                                   "Its %1 apps leave the application menu, unless they are in another category too. They stay installed. You can bring the category back with Restore an earlier menu in the settings.",
+                                   "Its %1 app and the categories inside it leave the application menu, unless the app is in another category too. It stays installed. To bring the category back, use Restore an Earlier Menu in Settings › Layout.",
+                                   "Its %1 apps and the categories inside it leave the application menu, unless an app is in another category too. They stay installed. To bring the category back, use Restore an Earlier Menu in Settings › Layout.",
                                    count),
-                            () => _menuModel.deleteGroup(c.path))
+                            () => _menuModel.deleteGroup(c.path),
+                            i18ndc("dev.xarbit.appgrid", "@action:button", "Delete Category"), "edit-delete")
             break
         }
         case "newGroup":
