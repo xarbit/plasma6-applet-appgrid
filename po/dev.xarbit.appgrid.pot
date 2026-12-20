@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 15:32+0100\n"
+"POT-Creation-Date: 2026-12-20 16:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: package/contents/config/config.qml:17
-#: package/standalone/ConfigWindow.qml:314
+#: package/standalone/ConfigWindow.qml:315
 msgctxt "@title:group"
 msgid "General"
 msgstr ""
@@ -568,7 +568,7 @@ msgid "Open AppGrid Settings…"
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:32
-#: package/standalone/ConfigWindow.qml:318
+#: package/standalone/ConfigWindow.qml:319
 msgctxt "@title:group"
 msgid "Search"
 msgstr ""
@@ -1456,7 +1456,7 @@ msgstr ""
 
 #: package/contents/ui/widgets/AppContextMenu.qml:283
 #: package/contents/ui/widgets/AppContextMenu.qml:305
-#: package/contents/ui/widgets/FavoritesReorderArea.qml:204
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:211
 msgid "New Group"
 msgstr ""
 
@@ -1692,68 +1692,78 @@ msgstr ""
 msgid "Swipe right or press Esc to go back"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:65
+#: package/standalone/ConfigWindow.qml:66
 msgctxt "@title:window"
 msgid "Settings"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:252
+#: package/standalone/ConfigWindow.qml:253
 msgctxt "@action:button discard unsaved changes"
 msgid "Reset"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:261
+#: package/standalone/ConfigWindow.qml:262
 msgctxt "@action:button reset all settings to their defaults"
 msgid "Defaults"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:268
+#: package/standalone/ConfigWindow.qml:269
 msgctxt "@action:button apply and close"
 msgid "OK"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:273
+#: package/standalone/ConfigWindow.qml:274
 msgctxt "@action:button apply settings"
 msgid "Apply"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:279
+#: package/standalone/ConfigWindow.qml:280
 msgctxt "@action:button"
 msgid "Cancel"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:308
+#: package/standalone/ConfigWindow.qml:309
 msgid "Settings sections"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:315
-msgctxt "@title:group"
-msgid "Layout"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:316
 msgctxt "@title:group"
-msgid "Appearance"
+msgid "Layout"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:317
 msgctxt "@title:group"
-msgid "Favorites & Recent"
+msgid "Appearance"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:319
+#: package/standalone/ConfigWindow.qml:318
 msgctxt "@title:group"
-msgid "Header Actions"
+msgid "Favorites & Recent"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:320
 msgctxt "@title:group"
-msgid "Hidden Apps"
+msgid "Header Actions"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:321
 msgctxt "@title:group"
+msgid "Hidden Apps"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:322
+msgctxt "@title:group"
 msgid "About"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:527
+msgid "Copy System Information"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:532
+msgid ""
+"AppGrid's version and the system's - Plasma, Frameworks, Qt, the session, "
+"the screens - for a bug report"
 msgstr ""
 
 #: src/menuscanner.cpp:27

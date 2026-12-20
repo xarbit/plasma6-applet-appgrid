@@ -43,6 +43,7 @@ import org.kde.kirigami as Kirigami
 
 import "config"
 import "js/configbuffer.js" as ConfigBuffer
+import "js/sysinfoformat.js" as SysInfoFormat
 
 Kirigami.ApplicationWindow {
     id: win
@@ -511,7 +512,32 @@ Kirigami.ApplicationWindow {
                     // main.cpp). Manages its own scrolling, so it fills the stack
                     // page directly.
                     Kirigami.AboutPage {
+                        objectName: "aboutPage"
                         aboutData: win.aboutData
+                        // A bug report's first lines, in one click: the same
+                        // text the ?info view copies (QA 2026-12-20,
+                        // Kingproone). Its own bar: a page's actions show
+                        // only in a page row's title bar, and this page sits
+                        // in a StackLayout.
+                        header: QQC2.ToolBar {
+                            contentItem: RowLayout {
+                                Item { Layout.fillWidth: true }
+                                QQC2.ToolButton {
+                                    objectName: "copySystemInfo"
+                                    text: i18nd("dev.xarbit.appgrid", "Copy System Information")
+                                    icon.name: "edit-copy"
+                                    display: QQC2.AbstractButton.TextBesideIcon
+                                    QQC2.ToolTip.visible: hovered
+                                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                                    QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "AppGrid's version and the system's - Plasma, Frameworks, Qt, the session, the screens - for a bug report")
+                                    onClicked: {
+                                        const actions = win.appGridController.systemActions
+                                        const variant = win.openedFromPanel ? "Panel" : "Center"
+                                        actions.copyText(SysInfoFormat.clipboardText(actions.systemInfo(variant)))
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
