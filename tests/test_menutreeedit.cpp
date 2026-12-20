@@ -683,6 +683,50 @@ private Q_SLOTS:
         QVERIFY(model.restoreGroup(QStringLiteral("Games/More/")));
         QVERIFY(!QFile::exists(store.directoriesFolder() + QStringLiteral("/Games-More.directory")));
     }
+
+    // A drag let go where it began writes nothing (review 2026-12-20, K4);
+    // an app hidden in AppGrid keeps its place in the order written - for
+    // every other launcher (K7: it went first).
+    void aDragKeepsWhatIsNotShown()
+    {
+        using MenuTree::RawApp;
+        using MenuTree::RawFolder;
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(MenuTree::build({RawFolder{QStringLiteral("Games/"), QStringLiteral("Games"), QString()}},
+                                      {RawApp{QStringLiteral("Games/"), MenuTree::AppLeaf{QStringLiteral("a.desktop"), QStringLiteral("A")}},
+                                       RawApp{QStringLiteral("Games/"), MenuTree::AppLeaf{QStringLiteral("h.desktop"), QStringLiteral("H")}},
+                                       RawApp{QStringLiteral("Games/"), MenuTree::AppLeaf{QStringLiteral("b.desktop"), QStringLiteral("B")}},
+                                       RawApp{QStringLiteral("Games/"), MenuTree::AppLeaf{QStringLiteral("c.desktop"), QStringLiteral("C")}}}));
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        model.setHiddenApps({QStringLiteral("h.desktop")});
+        model.enterFolder(QStringLiteral("Games/"));
+        QCOMPARE(rowsOf(model), (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop")}));
+        // Where it began: nothing written.
+        QVERIFY(model.beginDrag(0));
+        model.dragTo(2);
+        model.dragTo(0);
+        model.commitDrag();
+        QVERIFY(!QFile::exists(store.menuFile()));
+        // c first: the hidden h keeps its place, after the first.
+        QVERIFY(model.beginDrag(2));
+        model.dragTo(0);
+        model.commitDrag();
+        const auto written = MenuDocument::parse(menuFile());
+        QStringList layout;
+        const QDomElement element = written->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Layout"));
+        for (QDomElement entry = element.firstChildElement(); !entry.isNull(); entry = entry.nextSiblingElement()) {
+            layout << (entry.tagName() == QLatin1String("Merge") ? entry.attribute(QStringLiteral("type")) : entry.text());
+        }
+        QCOMPARE(layout,
+                 (QStringList{QStringLiteral("menus"),
+                              QStringLiteral("files"),
+                              QStringLiteral("c.desktop"),
+                              QStringLiteral("h.desktop"),
+                              QStringLiteral("a.desktop"),
+                              QStringLiteral("b.desktop")}));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)

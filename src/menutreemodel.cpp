@@ -835,6 +835,24 @@ void MenuTreeModel::dragTo(int row)
     }
 }
 
+namespace
+{
+// @p all in their order, the ones @p shown lists put in its order on the
+// places they had: what is not shown (an app hidden in AppGrid, an empty
+// group hidden) stays where it was.
+QStringList reorderedShown(const QStringList &all, const QStringList &shown)
+{
+    QStringList out = all;
+    qsizetype next = 0;
+    for (QString &entry : out) {
+        if (shown.contains(entry)) {
+            entry = shown.at(next++);
+        }
+    }
+    return out;
+}
+}
+
 void MenuTreeModel::commitDrag()
 {
     if (m_dragKey.isEmpty()) {
@@ -842,34 +860,58 @@ void MenuTreeModel::commitDrag()
     }
     m_dragKey.clear();
     Q_EMIT draggingChanged();
-    QStringList order;
-    QStringList folders;
-    QStringList apps;
+    const QString at = m_path;
+    const MenuTree::Node *node = MenuTree::findNode(m_root, at);
+    if (!node) {
+        rebuildRows();
+        return;
+    }
+    QStringList shownFolders;
+    QStringList shownApps;
     for (const Row &row : visibleRows()) {
         if (row.type == Folder) {
-            folders << row.folderId;
-            order << row.folderId.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
+            shownFolders << row.folderId;
         } else {
-            apps << AppUrl::stripScheme(row.favoriteId);
-            order << apps.constLast();
+            shownApps << AppUrl::stripScheme(row.favoriteId);
         }
     }
-    const QString at = m_path;
+    // The whole group's order, not the shown one's alone: what AppGrid does
+    // not show keeps its place in every other launcher (review 2026-12-20,
+    // K7 - it went first there).
+    QStringList allFolders;
+    for (const MenuTree::Node &folder : node->folders) {
+        allFolders << folder.relPath;
+    }
+    QStringList allApps;
+    for (const MenuTree::AppLeaf &app : node->apps) {
+        allApps << app.storageId;
+    }
+    const QStringList folders = reorderedShown(allFolders, shownFolders);
+    const QStringList apps = reorderedShown(allApps, shownApps);
+    // Let go where it began: nothing to write (K4 - a fixed <Layout> put
+    // the apps installed later first).
+    if (folders == allFolders && apps == allApps) {
+        rebuildRows();
+        return;
+    }
+    QStringList order;
+    for (const QString &folder : folders) {
+        order << folder.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
+    }
+    order << apps;
     const bool written = applyEdit(
         [&](MenuDocument document) {
             return MenuEdits::reorder(std::move(document), at, order);
         },
         [&](MenuTree::Node &root) {
-            // As KDE lays it out: what the order does not list (hidden apps,
-            // empty groups hidden) first, then the order.
-            MenuTree::Node *node = MenuTree::findNode(root, at);
-            if (!node) {
+            MenuTree::Node *shown = MenuTree::findNode(root, at);
+            if (!shown) {
                 return;
             }
-            std::stable_sort(node->folders.begin(), node->folders.end(), [&](const MenuTree::Node &a, const MenuTree::Node &b) {
+            std::stable_sort(shown->folders.begin(), shown->folders.end(), [&](const MenuTree::Node &a, const MenuTree::Node &b) {
                 return folders.indexOf(a.relPath) < folders.indexOf(b.relPath);
             });
-            std::stable_sort(node->apps.begin(), node->apps.end(), [&](const MenuTree::AppLeaf &a, const MenuTree::AppLeaf &b) {
+            std::stable_sort(shown->apps.begin(), shown->apps.end(), [&](const MenuTree::AppLeaf &a, const MenuTree::AppLeaf &b) {
                 return apps.indexOf(a.storageId) < apps.indexOf(b.storageId);
             });
         },
