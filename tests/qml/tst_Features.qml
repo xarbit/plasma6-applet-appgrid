@@ -13,6 +13,7 @@ import QtTest
 import "../../package/contents/ui/js/features.js" as FeatureRules
 
 TestCase {
+    id: testCase
     name: "Features"
 
     Component {
@@ -30,8 +31,8 @@ TestCase {
         const c = Qt.createComponent("../../package/contents/ui/controllers/Features.qml")
         verify(c.status === Component.Ready, "component error: " + c.errorString())
         const p = props || {}
-        p.settings = configComponent.createObject(null, config || {})
-        return c.createObject(null, p)
+        p.settings = createTemporaryObject(configComponent, testCase, config || {})
+        return createTemporaryObject(c, testCase, p)
     }
 
     // All off: the categories are the tabs, so the bar shows whatever its
@@ -46,7 +47,6 @@ TestCase {
         f.favoritesModel = null
         verify(!f.recents, "neither All nor favourites")
         verify(!f.recentsOnFavorites)
-        f.destroy()
     }
 
     // The sections have no All (owner, 2026-12-20), whatever the switch;
@@ -60,7 +60,6 @@ TestCase {
         f.categorySections = false
         verify(f.allApps)
         verify(!f.recentsOnFavorites, "on All again")
-        f.destroy()
     }
 
     // A start category: with the bar, or in the sections - a scroll away -
@@ -74,7 +73,6 @@ TestCase {
         verify(!f.categoryStart, "the flat grid without the bar: no way back out")
         f.settings.enableAllApps = false
         verify(f.categoryStart, "the categories are the tabs")
-        f.destroy()
     }
 
     // The usage history switched off: no Recently Used row anywhere, and no
@@ -88,7 +86,6 @@ TestCase {
         verify(!f.recents)
         compare(f.sortMode, 0)
         compare(f.settings.sortMode, 1, "kept")
-        f.destroy()
     }
 
     // The launcher starts on the favourites only while they are there;
@@ -99,7 +96,6 @@ TestCase {
         verify(!f.startOnFavorites, "chosen, but no favourites")
         f.favoritesModel = ({})
         verify(f.startOnFavorites)
-        f.destroy()
         compare(FeatureRules.favoritesPage({ favorites: true }), true)
         compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: true, usageHistory: true }), true)
         compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: true, usageHistory: false }), false)
@@ -119,6 +115,5 @@ TestCase {
         verify(f.recentsOnFavorites)
         f.settings.showRecentApps = false
         verify(!f.recents)
-        f.destroy()
     }
 }

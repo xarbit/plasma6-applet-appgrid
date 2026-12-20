@@ -74,4 +74,25 @@ QtObject {
     property var headerActions: []
     property bool showActionLabels: false
     property bool checkForUpdates: false
+
+    // What each key held when made - its default, or what the test case set
+    // on it: restore() puts it back, so a test failing half way leaves the
+    // next nothing of its own (review 2026-12-20, R8).
+    property var _initial: ({})
+    Component.onCompleted: _initial = _values()
+    function _values() {
+        const values = {}
+        for (const key in this) {
+            if (key.startsWith("_") || key === "objectName" || typeof this[key] === "function")
+                continue
+            values[key] = this[key]
+        }
+        return values
+    }
+    function restore() {
+        for (const key in _initial) {
+            if (this[key] !== _initial[key])
+                this[key] = _initial[key]
+        }
+    }
 }

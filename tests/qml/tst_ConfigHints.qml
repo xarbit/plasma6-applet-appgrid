@@ -20,6 +20,10 @@ TestCase {
     when: windowShown
 
     ConfigStub { id: configStub }
+    // A test failing half way leaves the next nothing of its own.
+    function cleanup() {
+        configStub.restore()
+    }
 
     Component {
         id: layoutComponent
@@ -191,6 +195,7 @@ TestCase {
     // Switched off, a page says where it went; the recents' place and the
     // activity scope follow what is there (review 2026-12-20).
     function test_whatIsOffIsSaid() {
+        configStub.useExtraRunners = true
         const search = createTemporaryObject(searchComponent, testCase.parent)
         verify(!findChild(search, "searchPluginsOffNote").visible)
         configStub.useExtraRunners = false
@@ -216,6 +221,16 @@ TestCase {
         verify(!findChild(favorites, "hideFavoritesFromRecents").visible, "no recents section: none of it")
         configStub.enableUsageHistory = true
         configStub.enableAllApps = true
+    }
+
+    // The stub puts back what a test changed (cleanup()).
+    function test_theStubIsRestored() {
+        const before = configStub.useExtraRunners
+        configStub.useExtraRunners = !before
+        configStub.headerActions = ["x"]
+        configStub.restore()
+        compare(configStub.useExtraRunners, before)
+        compare(configStub.headerActions.length, 0)
     }
 
     function test_aCategoryFirstNeedsTheBar() {

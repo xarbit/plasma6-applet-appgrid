@@ -131,9 +131,12 @@ private Q_SLOTS:
         AppGridController again;
         AppGridConfig config;
         again.setConfig(&config);
+        // Gone again however the test ends: the next ones count folders.
+        const auto ungroupIt = qScopeGuard([&again, &id]() {
+            again.favoritesGroupedModel()->ungroupFolder(id);
+        });
         QTRY_VERIFY(again.favoritesModel()->enabled());
         QVERIFY2(again.favoritesGroupedModel()->indexOfFolder(id) >= 0, "the edit was kept");
-        again.favoritesGroupedModel()->ungroupFolder(id);
     }
 
     // The usage history switched off (General - Features): no history for

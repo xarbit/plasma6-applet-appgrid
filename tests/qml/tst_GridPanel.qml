@@ -139,6 +139,7 @@ TestCase {
     // next, also when it fails half way.
     function cleanup() {
         testCase.withFavorites = false
+        configStub.restore()
     }
     // The real category rows (main.cpp): twelve categories C0..C11.
     property bool withRows: false
