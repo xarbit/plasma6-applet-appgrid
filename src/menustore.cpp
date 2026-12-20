@@ -10,6 +10,7 @@
 
 #include <KSycoca>
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
 #include <QElapsedTimer>
@@ -181,6 +182,25 @@ QByteArray contentOf(const QString &path)
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
+// What a state holds, or the menu now, in one hash: @p menu the menu file
+// tagged with what it is ("menu" and its content, "none" there was none,
+// "missing"), then each .directory file in @p directories, name and
+// content. Each piece with its size first: no two inputs read alike.
+QByteArray fingerprintOf(const QByteArray &menu, const QString &directories)
+{
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    const auto add = [&hash](const QByteArray &piece) {
+        hash.addData(QByteArray::number(piece.size()).append(':'));
+        hash.addData(piece);
+    };
+    add(menu);
+    for (const QString &name : directoryFiles(directories)) {
+        add(name.toUtf8());
+        add(contentOf(directories + QLatin1Char('/') + name));
+    }
+    return hash.result();
+}
+
 // Every .directory a menu file names: the user's, the merged ones
 // (applications-merged: Wine's, say), the system's.
 QSet<QString> namedDirectories()
@@ -331,6 +351,32 @@ QString MenuStore::statesFolder() const
     return m_states;
 }
 
+QByteArray MenuStore::fingerprintOfState(const QString &id) const
+{
+    const QString folder = m_states + QLatin1Char('/') + id + QLatin1Char('/');
+    const QByteArray menu = QFileInfo::exists(folder + kNoMenu) ? QByteArray("none")
+        : QFileInfo::exists(folder + kMenuCopy)                 ? "menu" + contentOf(folder + kMenuCopy)
+                                                                : QByteArray("missing");
+    return fingerprintOf(menu, folder + kDirectoryCopies);
+}
+
+QByteArray MenuStore::fingerprintNow() const
+{
+    return fingerprintOf(QFileInfo::exists(m_menuFile) ? "menu" + contentOf(m_menuFile) : QByteArray("none"), m_directories);
+}
+
+QStringList MenuStore::currentStates() const
+{
+    const QByteArray now = fingerprintNow();
+    QStringList out;
+    for (const SavedState &state : savedStates()) {
+        if (fingerprintOfState(state.id) == now) {
+            out << state.id;
+        }
+    }
+    return out;
+}
+
 QList<MenuStore::SavedState> MenuStore::savedStates() const
 {
     QList<SavedState> out;
@@ -410,12 +456,19 @@ bool MenuStore::saveState()
     if (!saveStateAs(id)) {
         return false;
     }
+    // Newest first: of two alike the older goes, and is not counted.
     const QList<SavedState> states = savedStates();
+    QSet<QByteArray> seen;
     int kept = 0;
     for (const SavedState &state : states) {
-        if (!state.first && ++kept > kKeptStates) {
+        if (state.first) {
+            continue;
+        }
+        const QByteArray print = fingerprintOfState(state.id);
+        if (seen.contains(print) || ++kept > kKeptStates) {
             QDir(m_states + QLatin1Char('/') + state.id).removeRecursively();
         }
+        seen.insert(print);
     }
     // A state half written when AppGrid ended mid-save: never finished
     // under its unique name, so never named again - gone (K15).
@@ -454,6 +507,10 @@ bool MenuStore::restoreState(const QString &id)
     // state, nothing restored.
     const bool hadNoMenu = QFileInfo::exists(source + QLatin1Char('/') + kNoMenu);
     if (!hadNoMenu && !QFileInfo::exists(source + QLatin1Char('/') + kMenuCopy)) {
+        return false;
+    }
+    // The menu as it is now: nothing to restore, and no state to save.
+    if (fingerprintOfState(id) == fingerprintNow()) {
         return false;
     }
     const QByteArray menu = hadNoMenu ? QByteArray() : contentOf(source + QLatin1Char('/') + kMenuCopy);

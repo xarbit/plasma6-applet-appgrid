@@ -126,6 +126,10 @@ public:
     /** The saved states, newest first, the first one last. */
     [[nodiscard]] QList<SavedState> savedStates() const;
 
+    /** The ids of the states that are the menu as it is now: restoring
+     *  one would change nothing. Reads every state whole. */
+    [[nodiscard]] QStringList currentStates() const;
+
     /** @p text, what an edit just changed, in the user's words: kept with
      *  the newest state - the one the edit can be undone to. */
     void noteChange(const QString &text);
@@ -134,15 +138,18 @@ public:
      *  first edit, and never replaced. False when it could not be saved. */
     bool saveFirstState();
 
-    /** The menu as it is now, as a state of its own; the oldest beyond
-     *  kKeptStates go. */
+    /** The menu as it is now, as a state of its own. A state older than
+     *  another just like it goes, its notes with it - restores back and
+     *  forth, a change made and undone, keep one - then the oldest beyond
+     *  kKeptStates. */
     bool saveState();
 
     /** The menu put back as it was in state @p id: the menu file (removed
      *  when there was none), the state's .directory files; one made since
      *  is removed only if a package has one of its name (a rename) or no
      *  menu file names it any more - Wine's own, say, stay. The menu as it
-     *  is now is saved first, so a restore can be undone the same way. */
+     *  is now is saved first, so a restore can be undone the same way.
+     *  False, and nothing saved, for the state that is the menu now. */
     bool restoreState(const QString &id);
 
     [[nodiscard]] QString statesFolder() const;
@@ -168,6 +175,9 @@ private:
     bool saveStateBeforeEdit();
     bool saveStateAs(const QString &id);
     [[nodiscard]] static bool hasFirstState(const QList<SavedState> &states);
+    // What state @p id holds, and the menu now, as fingerprintOf hashes it.
+    [[nodiscard]] QByteArray fingerprintOfState(const QString &id) const;
+    [[nodiscard]] QByteArray fingerprintNow() const;
 
     QString m_menuFile;
     QString m_directories;

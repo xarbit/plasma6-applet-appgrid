@@ -38,16 +38,24 @@ Kirigami.Dialog {
         chosenId = ""
     }
 
+    readonly property string currentText: i18nd("dev.xarbit.appgrid", "This is the menu as it is now.")
+
     // When a state was saved, as the user reads a time.
     function whenText(state) {
         return Qt.formatDateTime(state.when, Qt.locale().dateTimeFormat(Locale.ShortFormat))
+    }
+    // Its heading: when, and what it is.
+    function titleText(state) {
+        return state.first ? i18ndc("dev.xarbit.appgrid", "@item %1 is a date and time", "%1 – before AppGrid’s first change", whenText(state))
+                           : whenText(state)
     }
     // What was changed after it, until the next one.
     function changesText(state) {
         if (state.changes.length > 0)
             return state.changes.join("\n")
+        // None noted: saved by an AppGrid that kept no notes yet.
         return state.first ? i18nd("dev.xarbit.appgrid", "The menu as it was before AppGrid changed it.")
-                           : i18nd("dev.xarbit.appgrid", "Nothing was changed after it.")
+                           : i18nd("dev.xarbit.appgrid", "What was changed after it was not noted.")
     }
 
     customFooterActions: [
@@ -94,16 +102,24 @@ Kirigami.Dialog {
                     required property var modelData
                     width: ListView.view.width
                     highlighted: dialog.chosenId === modelData.id
-                    onClicked: dialog.chosenId = modelData.id
-                    Accessible.name: dialog.whenText(modelData) + ". " + dialog.changesText(modelData)
+                    // The menu as it is now: restoring it would change
+                    // nothing. Not chosen, still read and reached.
+                    onClicked: if (!modelData.current) dialog.chosenId = modelData.id
+                    Accessible.name: dialog.titleText(modelData) + ". " + (modelData.current ? dialog.currentText + " " : "") + dialog.changesText(modelData)
                     contentItem: ColumnLayout {
                         spacing: Kirigami.Units.smallSpacing
                         QQC2.Label {
                             Layout.fillWidth: true
                             font.bold: true
-                            text: row.modelData.first
-                                  ? i18ndc("dev.xarbit.appgrid", "@item %1 is a date and time", "%1 – before AppGrid’s first change", dialog.whenText(row.modelData))
-                                  : dialog.whenText(row.modelData)
+                            text: dialog.titleText(row.modelData)
+                        }
+                        QQC2.Label {
+                            objectName: "currentNote"
+                            Layout.fillWidth: true
+                            visible: row.modelData.current === true
+                            wrapMode: Text.Wrap
+                            font.italic: true
+                            text: dialog.currentText
                         }
                         QQC2.Label {
                             Layout.fillWidth: true

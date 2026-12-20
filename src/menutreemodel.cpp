@@ -692,11 +692,13 @@ QVariantList MenuTreeModel::savedStates() const
     if (!m_store) {
         return out;
     }
+    const QStringList current = m_store->currentStates();
     for (const MenuStore::SavedState &state : m_store->savedStates()) {
         out.append(QVariantMap{{QStringLiteral("id"), state.id},
                                {QStringLiteral("when"), state.when.toLocalTime()},
                                {QStringLiteral("first"), state.first},
-                               {QStringLiteral("changes"), state.changes}});
+                               {QStringLiteral("changes"), state.changes},
+                               {QStringLiteral("current"), current.contains(state.id)}});
     }
     return out;
 }

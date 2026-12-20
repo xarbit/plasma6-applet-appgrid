@@ -355,6 +355,11 @@ user picks one knowingly.
   still revert), and before each AppGrid edit, at most one a minute, the
   last 20 kept. In `$XDG_DATA_HOME/dev.xarbit.appgrid/menu-states/<date-time>/`,
   beside AppGrid's other data.
+- **No two alike:** when a state is saved, an older one with the same
+  menu file and `.directory` files goes, and is not counted - restores
+  back and forth, or a change made and undone, would else fill the 20
+  with copies. The first state stays. The notes of the one that goes go
+  with it: what was changed after it, before the next state.
 - **What was changed** after a state, in the user's words: each AppGrid
   edit notes itself with the newest state, the one it can be undone to
   ("Moved Chess from Games to Office", "Renamed Games to Spiele",
@@ -362,7 +367,10 @@ user picks one knowingly.
   Editor's changes are not known to AppGrid, so not noted.
 - **Restore an earlier menu…** (the Layout page, with the setting on or
   off) lists them newest first by date and time, the first marked
-  "before AppGrid's first change", each with what was changed after it.
+  "before AppGrid's first change", each with what was changed after it
+  (for a state saved before AppGrid noted changes: that it was not
+  noted). The one that is the menu as it is now is marked so and cannot
+  be chosen: restoring it would change nothing.
   The dialog says what restoring one does - every change after it is
   undone, in every launcher, the current menu saved first - and is the
   confirmation itself: a restore can be undone the same way.

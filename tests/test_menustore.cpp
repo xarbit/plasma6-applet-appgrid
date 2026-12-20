@@ -279,6 +279,7 @@ private Q_SLOTS:
         MenuStore store;
         QVERIFY(store.saveFirstState());
         for (int i = 0; i < MenuStore::kKeptStates + 5; ++i) {
+            writeFile(store.menuFile(), "<Menu><!-- " + QByteArray::number(i) + " --></Menu>");
             QVERIFY(store.saveState());
         }
         const auto states = store.savedStates();
@@ -291,6 +292,7 @@ private Q_SLOTS:
         // One left half written by an AppGrid that ended mid-save: gone
         // with the next state (review 2026-12-20, K15).
         QVERIFY(QDir().mkpath(store.statesFolder() + QStringLiteral("/20261220-010101-001.part/desktop-directories")));
+        writeFile(store.menuFile(), "<Menu><!-- last --></Menu>");
         QVERIFY(store.saveState());
         QVERIFY(QDir(store.statesFolder()).entryList({QStringLiteral("*.part")}, QDir::Dirs).isEmpty());
     }
@@ -333,7 +335,10 @@ private Q_SLOTS:
         MenuStore store;
         QVERIFY(store.saveFirstState());
         QVERIFY(store.edit(include(QStringLiteral("a.desktop"), QStringLiteral("Games/"))));
+        const QByteArray menuWithApp = readFile(store.menuFile());
         for (int i = 0; i < MenuStore::kKeptStates; ++i) {
+            // Each its own: two alike would be one.
+            writeFile(store.menuFile(), menuWithApp + "<!-- " + QByteArray::number(i) + " -->");
             QVERIFY(store.saveState());
         }
         QVERIFY(store.edit(include(QStringLiteral("b.desktop"), QStringLiteral("Games/"))));
@@ -343,6 +348,64 @@ private Q_SLOTS:
         QVERIFY(store.restoreState(oldest));
         const QByteArray menu = readFile(store.menuFile());
         QVERIFY2(menu.contains("a.desktop") && !menu.contains("b.desktop"), menu.constData());
+    }
+
+    // Restores back and forth, a change made and undone: no two states
+    // alike, the newer kept; a state equal to the menu now is said to be,
+    // and restoring it does nothing. Copies saved before go with the next
+    // state.
+    void noTwoStatesAlike()
+    {
+        MenuStore store;
+        QVERIFY(store.saveFirstState());
+        writeFile(store.menuFile(), "<Menu><!-- a --></Menu>");
+        QVERIFY(store.saveState());
+        const QString a = store.savedStates().constFirst().id;
+        writeFile(store.menuFile(), "<Menu><!-- b --></Menu>");
+        QVERIFY(store.saveState());
+        writeFile(store.menuFile(), "<Menu><!-- c --></Menu>");
+        QCOMPARE(store.savedStates().size(), 3);
+        QVERIFY(store.currentStates().isEmpty());
+
+        // To a, back to c, to a again - each time the state saved before:
+        // c, a, c saved, and one of each kept.
+        QVERIFY(store.restoreState(a));
+        QVERIFY(store.restoreState(store.savedStates().constFirst().id));
+        QVERIFY(store.restoreState(store.savedStates().constFirst().id));
+        QCOMPARE(readFile(store.menuFile()), QByteArray("<Menu><!-- a --></Menu>"));
+        auto states = store.savedStates();
+        QStringList menus;
+        for (const auto &state : std::as_const(states)) {
+            menus << QString::fromUtf8(readFile(store.statesFolder() + QLatin1Char('/') + state.id + QStringLiteral("/applications-kmenuedit.menu")));
+        }
+        QCOMPARE(menus,
+                 (QStringList{QStringLiteral("<Menu><!-- c --></Menu>"),
+                              QStringLiteral("<Menu><!-- a --></Menu>"),
+                              QStringLiteral("<Menu><!-- b --></Menu>"),
+                              QString()}));
+        QCOMPARE(store.currentStates(), QStringList{states.at(1).id});
+        // The menu now: nothing restored, nothing saved.
+        QVERIFY(!store.restoreState(states.at(1).id));
+        QCOMPARE(store.savedStates().size(), states.size());
+
+        // Copies an AppGrid saved before this: gone with the next state.
+        const QString copy = QStringLiteral("20000101-000000-000");
+        QVERIFY(QDir().mkpath(store.statesFolder() + QLatin1Char('/') + copy + QStringLiteral("/desktop-directories")));
+        writeFile(store.statesFolder() + QLatin1Char('/') + copy + QStringLiteral("/applications-kmenuedit.menu"), "<Menu><!-- b --></Menu>");
+        QCOMPARE(store.savedStates().size(), states.size() + 1);
+        writeFile(store.menuFile(), "<Menu><!-- d --></Menu>");
+        QVERIFY(store.saveState());
+        states = store.savedStates();
+        QCOMPARE(states.size(), 5);
+        QVERIFY(std::none_of(states.cbegin(), states.cend(), [&](const MenuStore::SavedState &state) {
+            return state.id == copy;
+        }));
+
+        // A state that lost its menu copy is not the menu now, an empty file.
+        writeFile(store.menuFile(), "");
+        const QString broken = QStringLiteral("20000101-000000-001");
+        QVERIFY(QDir().mkpath(store.statesFolder() + QLatin1Char('/') + broken + QStringLiteral("/desktop-directories")));
+        QVERIFY(!store.currentStates().contains(broken));
     }
 
     // A state folder that holds neither the menu file's copy nor the mark
