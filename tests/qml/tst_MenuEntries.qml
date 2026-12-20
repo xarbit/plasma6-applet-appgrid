@@ -226,9 +226,9 @@ TestCase {
     function test_menuGroupEdits() {
         const edit = { path: "Games/Arcade/", groups: menuGroups, own: false }
         const rows = MenuEntries.menuFolderMenu({ appCount: 1, edit: edit }, t)
-        compare(shape(rows), "openFolder launchAll --- editGroup [Move to: moveGroup --- moveGroup moveGroup moveGroup] sortGroup"
+        compare(shape(rows), "openFolder launchAll --- editGroup [Move to: moveGroup --- moveGroup moveGroup moveGroup] sortGroup newGroup"
                 + " --- restoreGroup deleteGroup --- editMenu")
-        compare(rows.map(r => r.text).filter(x => x), ["Open Category", "Launch 1 App", "Edit Category…", "Move to", "Sort A–Z",
+        compare(rows.map(r => r.text).filter(x => x), ["Open Category", "Launch 1 App", "Edit Category…", "Move to", "Sort A–Z", "New Category Inside…",
                                                        "Restore Default…", "Delete Category…", "Edit in Menu Editor…"])
         const move = rows.find(r => r.text === "Move to").subActions
         compare(move.map(r => r.arg), ["", undefined, "Games/", "Office/", "Lost/"], "itself and those inside it not offered")
@@ -297,7 +297,7 @@ TestCase {
         const tab = MenuEntries.categoryMenu({ categoryName: "Games", edit: { path: "Games/", groups: menuGroups, own: true,
                                                                               left: false, right: true } }, t)
         compare(shape(tab).replace(/\[Move to: [^\]]*\]/, "[Move to]"),
-                "editGroup moveLeft moveRight [Move to] sortGroup --- deleteGroup --- editCategory editMenu")
+                "editGroup moveLeft moveRight [Move to] sortGroup newGroup --- deleteGroup --- editCategory editMenu")
         verify(!tab[1].enabled, "the first tab: not left")
         verify(tab[2].enabled)
         // A tile has no Left / Right.

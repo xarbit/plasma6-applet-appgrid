@@ -208,13 +208,15 @@ Item {
         }, _t), "folder:" + folderId)
     }
 
+    // Whether it had a menu to show.
     function showForEmptyArea() {
         if (!_canCreateFolder)
-            return
+            return false
         context = _contextOf("emptyArea", {})
         // A key, so the reopen guard covers it (review 2026-12-14 second
         // round, F22-GLM).
         menu.popup(MenuEntries.emptyAreaMenu(_t), "emptyArea")
+        return true
     }
 
     function close() {

@@ -83,7 +83,12 @@ Item {
     }
 
     function showForFolder(folderId) { appMenu.showForFolder(folderId) }
-    function showForEmptyArea() { appMenu.showForEmptyArea() }
+    // No favourites' group to make there: a category, arranged in AppGrid,
+    // on the top level - the flat grid's (review 2026-12-20, U1).
+    function showForEmptyArea() {
+        if (!appMenu.showForEmptyArea())
+            showForMenuEmptyArea("")
+    }
 
     // A menu-tree folder (#201): open it, launch the apps directly in it (not
     // its subfolders'), or edit it in kmenuedit, as the category bar offers.
@@ -102,10 +107,10 @@ Item {
     }
 
     // The empty space of the group shown, arranged in AppGrid: a new group.
-    function showForMenuEmptyArea() {
+    function showForMenuEmptyArea(path) {
         if (!_menuModel || !_menuModel.editable || !launcherDialogs)
             return
-        _menuContext = { kind: "menuEmptyArea", path: _menuModel.currentPath }
+        _menuContext = { kind: "menuEmptyArea", path: path !== undefined ? path : _menuModel.currentPath }
         menuMenu.popup(MenuEntries.menuEmptyAreaMenu(_t), "menuEmptyArea")
     }
 
@@ -180,10 +185,7 @@ Item {
                             i18ndc("dev.xarbit.appgrid", "@action:button", "Delete Category"), "edit-delete")
             break
         }
-        case "newGroup":
-            launcherDialogs.editGroup(i18ndc("dev.xarbit.appgrid", "@title:window", "New Category"), "", "", _themeIcons,
-                                      (name, icon) => _menuModel.createGroup(c.path, name, [], icon))
-            break
+        case "newGroup": _newGroupIn(c.path); break
         }
     }
 
@@ -204,9 +206,16 @@ Item {
     }
 
     // The menu's own: a group moved by its "Move to" (the arg is where).
+    function _newGroupIn(parent) {
+        launcherDialogs.editGroup(i18ndc("dev.xarbit.appgrid", "@title:window", "New Category"), "", "", _themeIcons,
+                                  (name, icon) => _menuModel.createGroup(parent, name, [], icon))
+    }
+
     function _runMenuWith(id, arg) {
         if (id === "moveGroup" && _menuModel)
             _menuModel.moveGroup(_menuContext.path, arg)
+        else if (id === "newGroup" && arg !== null && arg !== undefined)
+            _newGroupIn(arg)
         else
             _runMenu(id)
     }

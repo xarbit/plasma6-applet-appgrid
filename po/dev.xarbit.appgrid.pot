@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 04:05+0100\n"
+"POT-Creation-Date: 2026-12-20 04:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -882,7 +882,7 @@ msgid "Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:80
-#: package/contents/ui/js/menuentries.js:376
+#: package/contents/ui/js/menuentries.js:381
 msgctxt "@action:inmenu"
 msgid "New Group"
 msgstr ""
@@ -964,13 +964,13 @@ msgid "Open With"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:223
-#: package/contents/ui/js/menuentries.js:385
+#: package/contents/ui/js/menuentries.js:390
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:223
-#: package/contents/ui/js/menuentries.js:385
+#: package/contents/ui/js/menuentries.js:390
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr ""
@@ -1169,26 +1169,32 @@ msgid "Sort A–Z"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:361
-msgctxt "@action:inmenu"
-msgid "Restore Default…"
-msgstr ""
-
-#: package/contents/ui/js/menuentries.js:364
-msgctxt "@action:inmenu"
-msgid "Delete Category…"
-msgstr ""
-
-#: package/contents/ui/js/menuentries.js:370
+#: package/contents/ui/js/menuentries.js:375
 msgctxt "@action:inmenu"
 msgid "New Category…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:398
+#: package/contents/ui/js/menuentries.js:362
+msgctxt "@action:inmenu a category made inside this one"
+msgid "New Category Inside…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:366
+msgctxt "@action:inmenu"
+msgid "Restore Default…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:369
+msgctxt "@action:inmenu"
+msgid "Delete Category…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:403
 msgctxt "@action:inmenu"
 msgid "Edit \"%1\" in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:399
+#: package/contents/ui/js/menuentries.js:404
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr ""
@@ -1357,49 +1363,49 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:147
+#: package/contents/ui/views/PanelMenus.qml:152
 msgctxt "@title:window"
 msgid "Edit Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:158
+#: package/contents/ui/views/PanelMenus.qml:163
 msgctxt "@title:window %1 a category"
 msgid "Sort “%1” A–Z?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:159
+#: package/contents/ui/views/PanelMenus.qml:164
 msgid ""
 "The order you set by hand goes: its apps and categories are listed "
 "alphabetically, in every launcher."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:161
+#: package/contents/ui/views/PanelMenus.qml:166
 msgctxt "@action:button"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:167
+#: package/contents/ui/views/PanelMenus.qml:172
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:168
+#: package/contents/ui/views/PanelMenus.qml:173
 msgid ""
 "Its name, icon, apps and order become the system's again, in every launcher: "
 "apps moved in or out go back, and categories made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:170
+#: package/contents/ui/views/PanelMenus.qml:175
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:174
+#: package/contents/ui/views/PanelMenus.qml:179
 msgctxt "@title:window %1 a category"
 msgid "Delete “%1”?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:176
+#: package/contents/ui/views/PanelMenus.qml:181
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
@@ -1411,12 +1417,12 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:180
+#: package/contents/ui/views/PanelMenus.qml:185
 msgctxt "@action:button"
 msgid "Delete Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:184
+#: package/contents/ui/views/PanelMenus.qml:210
 msgctxt "@title:window"
 msgid "New Category"
 msgstr ""
@@ -1457,8 +1463,8 @@ msgstr ""
 msgid "More options"
 msgstr ""
 
-#: package/contents/ui/widgets/AppContextMenu.qml:281
-#: package/contents/ui/widgets/AppContextMenu.qml:303
+#: package/contents/ui/widgets/AppContextMenu.qml:283
+#: package/contents/ui/widgets/AppContextMenu.qml:305
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:204
 msgid "New Group"
 msgstr ""

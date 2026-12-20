@@ -184,6 +184,11 @@ TestCase {
         menus._runMenuWith("restoreGroup", null)
         menus._runMenuWith("deleteGroup", null)
         compare(treeStub.calls, ["edit Games Neu joystick", "sort Games", "move Games Office/", "restore Games", "delete Games"])
+        // A section's or tile's new category: inside it (U1).
+        treeStub.calls = []
+        menus._runMenuWith("newGroup", menuMenu.entries.find(r => r.id === "newGroup").arg)
+        compare(treeStub.calls, ["create Games/ Neu 0 joystick"])
+        treeStub.calls = []
         compare(dialogsStub.asked[0], "Edit Category [Spiele] [games] kind6", "its name, its icon, the theme's icons by kind")
         // Named for what they do, not OK (U4); Sort asks as an order set by
         // hand would go (U3).
@@ -208,6 +213,14 @@ TestCase {
         menus._runMenuWith("newGroup", null)
         compare(treeStub.calls, ["create Games/ Neu 0 joystick"], "a name and an icon")
         compare(dialogsStub.asked[dialogsStub.asked.length - 1], "New Category [] [] kind6")
+        menus.close()
+        // The flat grid's empty space, no favourites' group to make there:
+        // a category on the top level, wherever the tree stands (U1).
+        treeStub.calls = []
+        menus.showForEmptyArea()
+        compare(menuMenu.entries.map(r => r.id), ["newGroup"])
+        menus._runMenuWith("newGroup", null)
+        compare(treeStub.calls, ["create  Neu 0 joystick"])
         menus.close()
     }
 
@@ -240,6 +253,11 @@ TestCase {
         menus._runMenuWith("editGroup", null)
         menus._runMenuWith("moveGroup", "Office/")
         compare(treeStub.calls, ["place Games/ Office/", "place Help/ Games/", "edit Games/ Neu joystick", "move Games/ Office/"])
+        // A tab's new category: one more on the bar (U1).
+        treeStub.calls = []
+        const tabNew = menuMenu.entries.find(r => r.id === "newGroup")
+        menus._runMenuWith("newGroup", tabNew.arg)
+        compare(treeStub.calls, ["create  Neu 0 joystick"])
         menus.showForCategory("Office", tabs)
         verify(!menuMenu.entries.find(r => r.id === "moveLeft").enabled, "the first: not left")
         menus.showForCategory("Help", tabs)

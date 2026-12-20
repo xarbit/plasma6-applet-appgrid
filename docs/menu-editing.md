@@ -523,6 +523,8 @@ directory), never the owner's menu:
   A–Z; later, suggestions for the apps in *Other*. Not a marker on
   changed groups.
 - The tabs are reordered by dragging them in the category bar (step 3).
-- A new group: *New Category…* in the context menu (an empty spot of the
-  grid, and an app's *Move to New Group*), besides dropping an app on an
-  app as in the favourites.
+- A new group: *New Category…* in the context menu - a tab's (one more
+  on the bar), an empty spot of the grid (where the grid stands; the
+  flat grid's: on the top level), *New Category Inside…* on a section
+  header or a category tile - besides dropping an app on an app as in
+  the favourites (review 2026-12-20, U1).

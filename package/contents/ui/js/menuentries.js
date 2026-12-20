@@ -355,6 +355,11 @@ function categoryEditRows(e, t) {
     }
     rows.push(menuGroupMoveTarget(e, t))
     rows.push(action("sortGroup", t.i18ndc(domain, "@action:inmenu", "Sort A–Z"), "view-sort-ascending"))
+    // A tab's: one more on the bar; a section's or tile's: one inside it
+    // (review 2026-12-20, U1). The arg: where it is made.
+    rows.push(e.left !== undefined
+              ? action("newGroup", t.i18ndc(domain, "@action:inmenu", "New Category…"), "folder-new", { arg: "" })
+              : action("newGroup", t.i18ndc(domain, "@action:inmenu a category made inside this one", "New Category Inside…"), "folder-new", { arg: e.path }))
     rows.push(separator())
     // Off where nothing was changed: nothing to restore (U4).
     if (!e.own)
