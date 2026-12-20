@@ -5,6 +5,8 @@
 
 #include "runnerservice.h"
 
+#include "memorytrim.h"
+
 #include "runnerresults.h"
 
 #include <KConfigGroup>
@@ -131,7 +133,10 @@ void RunnerService::release()
     }
     m_filterModel.setSourceModel(nullptr);
     // Its runner manager and every runner it loaded with it - later, not
-    // here: this may run from within one of its own signals.
+    // here: this may run from within one of its own signals. Gone, their
+    // memory goes back to the system: the trim after the window hid ran
+    // long before (MemoryTrim).
+    connect(m_results, &QObject::destroyed, this, &MemoryTrim::now);
     m_results->deleteLater();
     m_results = nullptr;
     Q_EMIT busyChanged();

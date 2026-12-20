@@ -16,6 +16,7 @@
 #include "appgridcontroller.h"
 #include "appgridstandalone.h"
 #include "configautosave.h"
+#include "memorytrim.h"
 #include "plasmoidclient.h"
 #include "qmltypes.h"
 #include "residentquitguard.h"
@@ -42,9 +43,6 @@
 #include <QWindow>
 
 #include <csignal>
-#ifdef __GLIBC__
-#include <malloc.h>
-#endif
 
 #include <memory>
 
@@ -286,14 +284,11 @@ int main(int argc, char *argv[])
     // until trimmed; the daemon stays resident, so without this its
     // footprint only grows with use (review 2026-12-18). Not on hide itself:
     // a quick reopen pays nothing.
-#ifdef __GLIBC__
     constexpr int kTrimDelayMs = 10000;
     QTimer trimAfterHide;
     trimAfterHide.setSingleShot(true);
     trimAfterHide.setInterval(kTrimDelayMs);
-    QObject::connect(&trimAfterHide, &QTimer::timeout, &app, []() {
-        malloc_trim(0);
-    });
+    QObject::connect(&trimAfterHide, &QTimer::timeout, &app, &MemoryTrim::now);
     if (auto *window = qobject_cast<QWindow *>(rootObject.get())) {
         QObject::connect(window, &QWindow::visibleChanged, &trimAfterHide, [&trimAfterHide](bool visible) {
             if (visible) {
@@ -303,7 +298,6 @@ int main(int argc, char *argv[])
             }
         });
     }
-#endif
 
     // Settings window, in its own engine (see SettingsWindow). Declared after the
     // QApplication so it is torn down before it — a clean QQC2 window teardown.

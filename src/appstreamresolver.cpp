@@ -5,6 +5,8 @@
 
 #include "appstreamresolver.h"
 
+#include "memorytrim.h"
+
 #include "appgrid_debug.h"
 
 #include <AppStreamQt/component-box.h>
@@ -18,10 +20,6 @@
 #include <QPointer>
 
 #include <utility>
-
-#ifdef __GLIBC__
-#include <malloc.h>
-#endif
 
 namespace
 {
@@ -76,9 +74,7 @@ void resolveAsync(const QString &desktopId, QObject *context, std::function<void
     // goes, but that glibc keeps in the daemon's footprint until trimmed.
     QObject::connect(s_pool, &QObject::destroyed, [] {
         --s_poolsAlive;
-#ifdef __GLIBC__
-        malloc_trim(0);
-#endif
+        MemoryTrim::now();
     });
     QObject::connect(s_pool, &AppStream::Pool::loadFinished, s_pool, [](bool success) {
         AppStream::Pool *pool = std::exchange(s_pool, nullptr);

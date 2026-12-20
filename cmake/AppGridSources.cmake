@@ -42,6 +42,7 @@ set(APPGRID_COMMON_SOURCES
     src/favoritesstore.cpp
     src/favoritesstore.h
     src/appstreamresolver.cpp
+    src/memorytrim.h
     src/appstreamresolver.h
     src/appmodel.cpp
     src/appmodel.h
