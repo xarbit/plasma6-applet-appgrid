@@ -54,6 +54,20 @@ private Q_SLOTS:
         QVERIFY(!actions.canManageInDiscover(QString()));
     }
 
+    // Discover switched off (General - Features): not there, whatever is
+    // installed - nothing of it is looked up or loaded.
+    void discoverSwitchedOffIsNotThere()
+    {
+        SystemActions actions;
+        const bool installed = actions.isDiscoverAvailable();
+        actions.setDiscoverEnabled(false);
+        QVERIFY(!actions.isDiscoverAvailable());
+        QVERIFY(!actions.canManageInDiscover(QStringLiteral("org.kde.dolphin.desktop")));
+        actions.openInDiscover(QStringLiteral("org.kde.dolphin.desktop"));
+        actions.setDiscoverEnabled(true);
+        QCOMPARE(actions.isDiscoverAvailable(), installed);
+    }
+
     // A launcher of that name already on the desktop may be the user's own
     // edited copy: adding the app again must not delete it.
     void addToDesktopKeepsAnExistingFile()

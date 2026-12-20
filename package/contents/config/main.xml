@@ -116,6 +116,10 @@
       <label>Compact mode: hide the app grid and category bar until the user types something.</label>
       <default>false</default>
     </entry>
+    <entry name="enableDiscover" type="Bool">
+      <label>Whether "Manage in Discover" is offered. Off, nothing of Discover's (AppStream's catalogue) is ever loaded.</label>
+      <default>true</default>
+    </entry>
     <entry name="startTab" type="Int">
       <label>The tab the launcher opens on (#222): 0=all applications, 1=the favorites (also placed first, with the recently used row), 2=the category in startCategory.</label>
       <default>0</default>

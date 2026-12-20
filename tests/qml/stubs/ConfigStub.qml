@@ -50,6 +50,7 @@ QtObject {
     property int categoryView: 0
     property bool showRecentApps: false
     property bool hideGridWhenEmpty: false
+    property bool enableDiscover: true
     property int startTab: 0
     property string startCategory: ""
     property bool hideFavoritesFromRecents: false

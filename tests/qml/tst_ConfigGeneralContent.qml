@@ -100,6 +100,22 @@ TestCase {
 
     // Favorites, then a category (the step that came out as All), and back -
     // every choice sticks at once.
+    // General - Features: each switch shows the setting and writes it.
+    function test_theFeatureSwitches_data() {
+        return ["enableDiscover"].map(key => ({ tag: key, key: key }))
+    }
+    function test_theFeatureSwitches(data) {
+        const page = createTemporaryObject(pageComponent, testCase)
+        const box = findChild(page, data.key)
+        verify(box)
+        verify(box.checked, "on by default")
+        box.toggle()
+        box.toggled()
+        compare(configStub[data.key], false)
+        configStub[data.key] = true
+        verify(box.checked)
+    }
+
     function test_eachChoiceTakes() {
         configStub.startTab = 0
         configStub.startCategory = ""

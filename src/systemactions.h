@@ -68,8 +68,11 @@ public:
      *  Desktop" that would do nothing (review 2026-12-13, D13-DS). */
     [[nodiscard]] Q_INVOKABLE bool isOnDesktop(const QString &desktopFile) const;
 
-    /** True if KDE Discover is installed. */
+    /** True if KDE Discover is installed and switched on (General -
+     *  Features): off, nothing of Discover's - not even this lookup, nor
+     *  AppStream's catalogue - is asked for. */
     [[nodiscard]] bool isDiscoverAvailable() const;
+    void setDiscoverEnabled(bool enabled);
     /** True if a Discover backend owns the installed copy of @p storageId. */
     [[nodiscard]] Q_INVOKABLE bool canManageInDiscover(const QString &storageId) const;
     /** Open Discover on the app @p storageId. */
@@ -101,6 +104,7 @@ Q_SIGNALS:
     void directoryListed(const QString &path, const QVariantList &entries);
 
 private:
+    bool m_discoverEnabled = true;
     void startDirectoryListing(const QString &path, const QString &dir, const QString &filter, bool fallBackToParent);
 
     // The file browser's listing in flight; killed when a newer one starts.

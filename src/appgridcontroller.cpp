@@ -239,6 +239,9 @@ void AppGridController::setConfig(AppGridConfig *config)
         setActivityScopingEnabled(m_config->enableActivities());
         DocumentInfo::instance()->setWebIconsEnabled(m_config->loadWebIcons());
         m_runner.setExtraRunners(m_config->useExtraRunners());
+        // General - Features: what the launcher has at all, given to what
+        // owns each - read here and nowhere else.
+        m_systemActions.setDiscoverEnabled(m_config->enableDiscover());
     };
     apply();
     connect(config, &AppGridConfig::checkForUpdatesChanged, this, apply);
@@ -248,6 +251,7 @@ void AppGridController::setConfig(AppGridConfig *config)
     connect(config, &AppGridConfig::enableActivitiesChanged, this, apply);
     connect(config, &AppGridConfig::loadWebIconsChanged, this, apply);
     connect(config, &AppGridConfig::useExtraRunnersChanged, this, apply);
+    connect(config, &AppGridConfig::enableDiscoverChanged, this, apply);
 }
 
 void AppGridController::setSearchUsesFrecency(bool enabled)

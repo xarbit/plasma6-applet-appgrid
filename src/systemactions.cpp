@@ -203,7 +203,12 @@ QStringList SystemActions::availableShells() const
 
 bool SystemActions::isDiscoverAvailable() const
 {
-    return static_cast<bool>(KService::serviceByDesktopName(QStringLiteral("org.kde.discover")));
+    return m_discoverEnabled && static_cast<bool>(KService::serviceByDesktopName(QStringLiteral("org.kde.discover")));
+}
+
+void SystemActions::setDiscoverEnabled(bool enabled)
+{
+    m_discoverEnabled = enabled;
 }
 
 bool SystemActions::canManageInDiscover(const QString &storageId) const

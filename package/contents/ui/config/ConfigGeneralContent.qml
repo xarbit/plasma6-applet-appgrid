@@ -165,6 +165,22 @@ Kirigami.FormLayout {
         }
     }
 
+    // -- Features --
+    // What the launcher has at all: off, a feature is gone - its menu
+    // entries and settings hidden, nothing of it loaded (owner, 2026-12-20).
+    // The switches are read in one place: AppGridController::setConfig.
+    Item {
+        Kirigami.FormData.isSection: true
+        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Features")
+    }
+    QQC2.CheckBox {
+        id: enableDiscover
+        objectName: "enableDiscover"
+        text: i18nd("dev.xarbit.appgrid", "Manage apps in Discover")
+        checked: { void root.revision; return root.configuration.enableDiscover }
+        onToggled: root.configuration.enableDiscover = checked
+    }
+
     // -- Opening --
     Item {
         Kirigami.FormData.isSection: true
