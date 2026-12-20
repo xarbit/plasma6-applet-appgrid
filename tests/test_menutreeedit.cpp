@@ -558,6 +558,39 @@ private Q_SLOTS:
         QCOMPARE(order(), (QStringList{QStringLiteral("Office/"), QStringLiteral("Games/"), QStringLiteral("Games/B/"), QStringLiteral("Games/A/")}));
         QVERIFY(!model.placeGroup(QStringLiteral("Games/A/"), QStringLiteral("Office/")));
     }
+
+    // Each edit says what it changed, kept with the state it can be undone
+    // to: the edits of a minute with the one state before them, in order;
+    // a restore says so with the state saved before it.
+    void theChangesAreNoted()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(model.moveApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
+        QVERIFY(model.editGroup(QStringLiteral("Games/"), QStringLiteral("Spiele"), QString()));
+        QVERIFY(model.copyApps({QStringLiteral("writer.desktop"), QStringLiteral("chess.desktop")}, QStringLiteral("Games/")));
+        QVERIFY(!model.sortGroup(QStringLiteral("Nowhere/")));
+        const QVariantList states = model.savedStates();
+        QCOMPARE(states.size(), 1);
+        const QVariantMap first = states.constFirst().toMap();
+        QVERIFY(first.value(QStringLiteral("first")).toBool());
+        QCOMPARE(first.value(QStringLiteral("changes")).toStringList(),
+                 (QStringList{QStringLiteral("Moved Chess from Games to Office"),
+                              QStringLiteral("Renamed Games to Spiele"),
+                              QStringLiteral("Added 2 apps to Spiele")}));
+        // Undone to it: the menu as it was saved first, which says so.
+        const QString id = first.value(QStringLiteral("id")).toString();
+        QVERIFY(model.restoreState(id));
+        const QVariantList after = model.savedStates();
+        QCOMPARE(after.size(), 2);
+        const QStringList restored = after.constFirst().toMap().value(QStringLiteral("changes")).toStringList();
+        QCOMPARE(restored.size(), 1);
+        QVERIFY2(restored.constFirst().startsWith(QStringLiteral("Restored the menu of ")), qPrintable(restored.constFirst()));
+        QVERIFY(!model.restoreState(QStringLiteral("no-such-state")));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)

@@ -11,6 +11,7 @@
 #include "menustore.h"
 
 #include <KLocalizedString>
+#include <QLocale>
 
 #include <algorithm>
 #include <utility>
@@ -239,7 +240,27 @@ void MenuTreeModel::setAllowEditing(bool allow)
     Q_EMIT editableChanged();
 }
 
-bool MenuTreeModel::applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show)
+QString MenuTreeModel::appsWord(const QStringList &storageIds) const
+{
+    if (storageIds.size() != 1) {
+        return i18ndp("dev.xarbit.appgrid", "%1 app", "%1 apps", storageIds.size());
+    }
+    const QString &id = storageIds.constFirst();
+    const QStringList places = placesOf(id);
+    const auto leaf = places.isEmpty() ? std::nullopt : leafIn(places.constFirst(), id);
+    return leaf && !leaf->name.isEmpty() ? leaf->name : id;
+}
+
+QString MenuTreeModel::groupWord(const QString &path) const
+{
+    if (path.isEmpty()) {
+        return i18ndc("dev.xarbit.appgrid", "@item the top of the application menu", "the top level");
+    }
+    const MenuTree::Node *node = MenuTree::findNode(m_root, path);
+    return node && !node->name.isEmpty() ? node->name : path;
+}
+
+bool MenuTreeModel::applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show, const QString &note)
 {
     if (!isEditable()) {
         return false;
@@ -249,6 +270,7 @@ bool MenuTreeModel::applyEdit(const std::function<MenuDocument(MenuDocument)> &e
         })) {
         return false;
     }
+    m_store->noteChange(note);
     // Shown at once; KSycoca's rebuild replaces it moments later, and the
     // same rows then change nothing (setRows).
     show(m_root);
@@ -282,6 +304,7 @@ bool MenuTreeModel::moveApps(const QStringList &storageIds, const QString &from,
             return false;
         }
     }
+    const QString note = i18nd("dev.xarbit.appgrid", "Moved %1 from %2 to %3", appsWord(storageIds), groupWord(source), groupWord(target));
     return applyEdit(
         [&](MenuDocument document) {
             for (const QString &id : storageIds) {
@@ -295,7 +318,8 @@ bool MenuTreeModel::moveApps(const QStringList &storageIds, const QString &from,
                 MenuTree::removeApp(root, id, source);
                 MenuTree::addApp(root, leaf.value_or(MenuTree::AppLeaf{id, id}), target);
             }
-        });
+        },
+        note);
 }
 
 bool MenuTreeModel::copyApps(const QStringList &storageIds, const QString &to)
@@ -304,6 +328,7 @@ bool MenuTreeModel::copyApps(const QStringList &storageIds, const QString &to)
     if (storageIds.isEmpty() || !MenuTree::findNode(m_root, target) || !acceptsApps(target)) {
         return false;
     }
+    const QString note = i18nd("dev.xarbit.appgrid", "Added %1 to %2", appsWord(storageIds), groupWord(target));
     return applyEdit(
         [&](MenuDocument document) {
             for (const QString &id : storageIds) {
@@ -317,7 +342,8 @@ bool MenuTreeModel::copyApps(const QStringList &storageIds, const QString &to)
                 const auto leaf = places.isEmpty() ? std::nullopt : leafIn(places.constFirst(), id);
                 MenuTree::addApp(root, leaf.value_or(MenuTree::AppLeaf{id, id}), target);
             }
-        });
+        },
+        note);
 }
 
 bool MenuTreeModel::removeApps(const QStringList &storageIds, const QString &from)
@@ -334,6 +360,7 @@ bool MenuTreeModel::removeApps(const QStringList &storageIds, const QString &fro
     if (elsewhere.isEmpty()) {
         return false;
     }
+    const QString note = i18nd("dev.xarbit.appgrid", "Took %1 out of %2", appsWord(elsewhere), groupWord(source));
     return applyEdit(
         [&](MenuDocument document) {
             for (const QString &id : std::as_const(elsewhere)) {
@@ -345,7 +372,8 @@ bool MenuTreeModel::removeApps(const QStringList &storageIds, const QString &fro
             for (const QString &id : std::as_const(elsewhere)) {
                 MenuTree::removeApp(root, id, source);
             }
-        });
+        },
+        note);
 }
 
 QStringList MenuTreeModel::placesOf(const QString &storageId) const
@@ -409,6 +437,7 @@ QString MenuTreeModel::createGroup(const QString &parent, const QString &name, c
     if (!written) {
         return {};
     }
+    m_store->noteChange(i18nd("dev.xarbit.appgrid", "Made the category %1 in %2", name.trimmed(), groupWord(at)));
     MenuTree::Node group;
     group.relPath = path;
     group.name = name.trimmed();
@@ -438,6 +467,9 @@ bool MenuTreeModel::editGroup(const QString &path, const QString &name, const QS
     if (!m_store->setGroupLook(node->relPath, node->directoryFile, renamed, iconed)) {
         return false;
     }
+    m_store->noteChange(renamed && iconed ? i18nd("dev.xarbit.appgrid", "Renamed %1 to %2 and changed its icon", node->name, *renamed)
+                            : renamed     ? i18nd("dev.xarbit.appgrid", "Renamed %1 to %2", node->name, *renamed)
+                                          : i18nd("dev.xarbit.appgrid", "Changed the icon of %1", node->name));
     if (renamed) {
         node->name = *renamed;
     }
@@ -457,6 +489,34 @@ bool MenuTreeModel::renameGroup(const QString &path, const QString &name)
 bool MenuTreeModel::setGroupIcon(const QString &path, const QString &icon)
 {
     return editGroup(path, QString(), icon);
+}
+
+QVariantList MenuTreeModel::savedStates() const
+{
+    QVariantList out;
+    if (!m_store) {
+        return out;
+    }
+    for (const MenuStore::SavedState &state : m_store->savedStates()) {
+        out.append(QVariantMap{{QStringLiteral("id"), state.id},
+                               {QStringLiteral("when"), state.when.toLocalTime()},
+                               {QStringLiteral("first"), state.first},
+                               {QStringLiteral("changes"), state.changes}});
+    }
+    return out;
+}
+
+bool MenuTreeModel::restoreState(const QString &id)
+{
+    const auto states = m_store ? m_store->savedStates() : QList<MenuStore::SavedState>();
+    const auto state = std::find_if(states.cbegin(), states.cend(), [&](const MenuStore::SavedState &s) {
+        return s.id == id;
+    });
+    if (state == states.cend() || !m_store->restoreState(id)) {
+        return false;
+    }
+    m_store->noteChange(i18nd("dev.xarbit.appgrid", "Restored the menu of %1", QLocale().toString(state->when.toLocalTime(), QLocale::ShortFormat)));
+    return true;
 }
 
 bool MenuTreeModel::placeGroup(const QString &path, const QString &before)
@@ -500,7 +560,8 @@ bool MenuTreeModel::placeGroup(const QString &path, const QString &before)
                     return placed.indexOf(a.relPath) < placed.indexOf(b.relPath);
                 });
             }
-        });
+        },
+        i18nd("dev.xarbit.appgrid", "Moved the category %1 in the order of %2", groupWord(at), groupWord(parent)));
 }
 
 QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
@@ -522,6 +583,7 @@ QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
     if (!written) {
         return {};
     }
+    m_store->noteChange(i18nd("dev.xarbit.appgrid", "Moved the category %1 into %2", groupWord(from), groupWord(target)));
     std::optional<MenuTree::Node> group = MenuTree::takeFolder(m_root, from);
     if (group) {
         group->relPath = newPath;
@@ -558,7 +620,8 @@ bool MenuTreeModel::deleteGroup(const QString &path)
             MenuTree::takeFolder(root, at);
             // Open inside it: its parent shows.
             followFolder(at, QString());
-        });
+        },
+        i18nd("dev.xarbit.appgrid", "Deleted the category %1", groupWord(at)));
     if (deleted) {
         Q_EMIT pathChanged();
     }
@@ -568,7 +631,11 @@ bool MenuTreeModel::deleteGroup(const QString &path)
 bool MenuTreeModel::restoreGroup(const QString &path)
 {
     const MenuTree::Node *node = MenuTree::findNode(m_root, MenuDocument::normalizedPath(path));
-    return isEditable() && node && !node->relPath.isEmpty() && m_store->restoreGroup(node->relPath, node->directoryFile);
+    if (!isEditable() || !node || node->relPath.isEmpty() || !m_store->restoreGroup(node->relPath, node->directoryFile)) {
+        return false;
+    }
+    m_store->noteChange(i18nd("dev.xarbit.appgrid", "Restored the category %1 to its default", groupWord(node->relPath)));
+    return true;
 }
 
 bool MenuTreeModel::sortGroup(const QString &path)
@@ -581,7 +648,8 @@ bool MenuTreeModel::sortGroup(const QString &path)
         [&](MenuDocument document) {
             return MenuEdits::sortByName(std::move(document), at);
         },
-        [](MenuTree::Node &) { });
+        [](MenuTree::Node &) { },
+        i18nd("dev.xarbit.appgrid", "Sorted %1 A–Z", groupWord(at)));
 }
 
 // --- Reordering by dragging ---
@@ -675,7 +743,8 @@ void MenuTreeModel::commitDrag()
             std::stable_sort(node->apps.begin(), node->apps.end(), [&](const MenuTree::AppLeaf &a, const MenuTree::AppLeaf &b) {
                 return apps.indexOf(a.storageId) < apps.indexOf(b.storageId);
             });
-        });
+        },
+        i18nd("dev.xarbit.appgrid", "Reordered %1", groupWord(at)));
     if (!written) {
         rebuildRows();
     }

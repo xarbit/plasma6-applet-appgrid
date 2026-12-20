@@ -27,6 +27,9 @@ Kirigami.FormLayout {
     // 2026-12-15, F19-SO).
     required property var ranges
     property int revision: 0
+    // The menu tree (MenuTreeModel), for "Restore an earlier menu…"; null
+    // where the host has none - then it is not offered.
+    property var menuTree: null
 
     // -- Size --
 
@@ -117,6 +120,21 @@ Kirigami.FormLayout {
     SettingNote {
         objectName: "arrangeSystemCategoriesDescription"
         text: i18nd("dev.xarbit.appgrid", "Changes your KDE application menu: Kickoff, Kicker and the Menu Editor show the same categories.")
+    }
+    // The menu as it was before a change: offered while there is one, with
+    // the setting on or off - turned off, it is still the way back.
+    QQC2.Button {
+        id: restoreMenu
+        objectName: "restoreMenu"
+        visible: !!root.menuTree
+        text: i18ndc("dev.xarbit.appgrid", "@action:button", "Restore an Earlier Menu…")
+        icon.name: "edit-undo-history"
+        onClicked: menuStates.open()
+    }
+    MenuStatesDialog {
+        id: menuStates
+        objectName: "menuStates"
+        menuTree: root.menuTree
     }
     QQC2.ComboBox {
         id: sortMode

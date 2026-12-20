@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 01:00+0100\n"
+"POT-Creation-Date: 2026-12-20 01:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -408,148 +408,153 @@ msgctxt "@action:button %1 is an app's id"
 msgid "Remove %1 from the list"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:35
+#: package/contents/ui/config/ConfigLayoutContent.qml:38
 msgctxt "@title:group"
 msgid "Size"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:40
+#: package/contents/ui/config/ConfigLayoutContent.qml:43
 msgid "Icons per row:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:48
+#: package/contents/ui/config/ConfigLayoutContent.qml:51
 msgid "Visible rows:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:55
+#: package/contents/ui/config/ConfigLayoutContent.qml:58
 msgid "Icon size:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:56
+#: package/contents/ui/config/ConfigLayoutContent.qml:59
 msgid "Small"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:56
+#: package/contents/ui/config/ConfigLayoutContent.qml:59
 msgid "Medium"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:56
+#: package/contents/ui/config/ConfigLayoutContent.qml:59
 msgid "Large"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:65
+#: package/contents/ui/config/ConfigLayoutContent.qml:68
 msgid "Scale the whole launcher with the icon size"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:69
+#: package/contents/ui/config/ConfigLayoutContent.qml:72
 msgid ""
 "The search field, the category buttons and the search results grow and "
 "shrink with the icons. Off, only the app icons change size."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:75
+#: package/contents/ui/config/ConfigLayoutContent.qml:78
 msgid "Reduce grid spacing"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:79
+#: package/contents/ui/config/ConfigLayoutContent.qml:82
 msgid ""
 "Pack the app grid more tightly by using a narrower cell width. Long single-"
 "word names may wrap to a second line sooner."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:88
+#: package/contents/ui/config/ConfigLayoutContent.qml:91
 msgctxt "@title:group"
 msgid "Categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:93
+#: package/contents/ui/config/ConfigLayoutContent.qml:96
 msgid "Arrange apps:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:94
+#: package/contents/ui/config/ConfigLayoutContent.qml:97
 msgctxt "@item:inlistbox how the apps show"
 msgid "All apps in one grid"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:95
+#: package/contents/ui/config/ConfigLayoutContent.qml:98
 msgctxt "@item:inlistbox how the apps show"
 msgid "Sections by category"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:96
+#: package/contents/ui/config/ConfigLayoutContent.qml:99
 msgctxt "@item:inlistbox how the apps show"
 msgid "Groups by category"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:103
+#: package/contents/ui/config/ConfigLayoutContent.qml:106
 msgid "The category tabs filter the grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:104
+#: package/contents/ui/config/ConfigLayoutContent.qml:107
 msgid "Every category under its own heading, one below the other."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:105
+#: package/contents/ui/config/ConfigLayoutContent.qml:108
 msgid "One tile per category; open it to see its apps."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:112
+#: package/contents/ui/config/ConfigLayoutContent.qml:115
 msgid "Arrange system categories with AppGrid"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:119
+#: package/contents/ui/config/ConfigLayoutContent.qml:122
 msgid ""
 "Changes your KDE application menu: Kickoff, Kicker and the Menu Editor show "
 "the same categories."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:124
+#: package/contents/ui/config/ConfigLayoutContent.qml:130
+msgctxt "@action:button"
+msgid "Restore an Earlier Menu…"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:142
 msgid "Sort order:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:127
+#: package/contents/ui/config/ConfigLayoutContent.qml:145
 msgid "Alphabetical"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:127
+#: package/contents/ui/config/ConfigLayoutContent.qml:145
 msgid "Most Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:134
+#: package/contents/ui/config/ConfigLayoutContent.qml:152
 msgid ""
 "Only with all apps in one grid: the sections and groups keep the order of "
 "the menu editor. Change Arrange apps above."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:139
+#: package/contents/ui/config/ConfigLayoutContent.qml:157
 msgid "Show the category bar"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:146
+#: package/contents/ui/config/ConfigLayoutContent.qml:164
 msgid "Tab style:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:154
+#: package/contents/ui/config/ConfigLayoutContent.qml:172
 msgid "Default"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:155
+#: package/contents/ui/config/ConfigLayoutContent.qml:173
 msgid "Icon and text"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:156
+#: package/contents/ui/config/ConfigLayoutContent.qml:174
 msgid "Icon only"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:172
+#: package/contents/ui/config/ConfigLayoutContent.qml:190
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:180
+#: package/contents/ui/config/ConfigLayoutContent.qml:198
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:188
+#: package/contents/ui/config/ConfigLayoutContent.qml:206
 msgid ""
 "The tab style and these two need the category bar: turn on Show the category "
 "bar above."
@@ -801,6 +806,40 @@ msgstr ""
 
 #: package/contents/ui/config/LauncherLabelField.qml:29
 msgid "Type here to add a text label"
+msgstr ""
+
+#: package/contents/ui/config/MenuStatesDialog.qml:29
+msgid "Restore an Earlier Menu"
+msgstr ""
+
+#: package/contents/ui/config/MenuStatesDialog.qml:47
+msgid "The menu as it was before AppGrid changed it."
+msgstr ""
+
+#: package/contents/ui/config/MenuStatesDialog.qml:48
+msgid "Nothing was changed after it."
+msgstr ""
+
+#: package/contents/ui/config/MenuStatesDialog.qml:53
+msgctxt "@action:button"
+msgid "Restore"
+msgstr ""
+
+#: package/contents/ui/config/MenuStatesDialog.qml:69
+msgid ""
+"Choose a point to go back to: every change after it is undone, in every "
+"launcher. The menu as it is now is saved first, so you can come back to it "
+"the same way."
+msgstr ""
+
+#: package/contents/ui/config/MenuStatesDialog.qml:77
+msgid ""
+"No earlier menu is saved yet: one is, before AppGrid first changes the menu."
+msgstr ""
+
+#: package/contents/ui/config/MenuStatesDialog.qml:103
+msgctxt "@item %1 is a date and time"
+msgid "%1 - before AppGrid's first change"
 msgstr ""
 
 #: package/contents/ui/config/PlacementSelector.qml:32
@@ -1379,7 +1418,7 @@ msgstr ""
 #: package/contents/ui/widgets/AppContextMenu.qml:277
 #: package/contents/ui/widgets/AppContextMenu.qml:298
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:202
-#: src/menutreemodel.cpp:717
+#: src/menutreemodel.cpp:786
 msgid "New Group"
 msgstr ""
 
@@ -1672,6 +1711,73 @@ msgstr ""
 
 #: src/menuscanner.cpp:27
 msgid "Other"
+msgstr ""
+
+#: src/menutreemodel.cpp:246
+msgid "%1 app"
+msgid_plural "%1 apps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/menutreemodel.cpp:257
+msgctxt "@item the top of the application menu"
+msgid "the top level"
+msgstr ""
+
+#: src/menutreemodel.cpp:307
+msgid "Moved %1 from %2 to %3"
+msgstr ""
+
+#: src/menutreemodel.cpp:331
+msgid "Added %1 to %2"
+msgstr ""
+
+#: src/menutreemodel.cpp:363
+msgid "Took %1 out of %2"
+msgstr ""
+
+#: src/menutreemodel.cpp:440
+msgid "Made the category %1 in %2"
+msgstr ""
+
+#: src/menutreemodel.cpp:470
+msgid "Renamed %1 to %2 and changed its icon"
+msgstr ""
+
+#: src/menutreemodel.cpp:471
+msgid "Renamed %1 to %2"
+msgstr ""
+
+#: src/menutreemodel.cpp:472
+msgid "Changed the icon of %1"
+msgstr ""
+
+#: src/menutreemodel.cpp:518
+msgid "Restored the menu of %1"
+msgstr ""
+
+#: src/menutreemodel.cpp:564
+msgid "Moved the category %1 in the order of %2"
+msgstr ""
+
+#: src/menutreemodel.cpp:586
+msgid "Moved the category %1 into %2"
+msgstr ""
+
+#: src/menutreemodel.cpp:624
+msgid "Deleted the category %1"
+msgstr ""
+
+#: src/menutreemodel.cpp:637
+msgid "Restored the category %1 to its default"
+msgstr ""
+
+#: src/menutreemodel.cpp:652
+msgid "Sorted %1 A–Z"
+msgstr ""
+
+#: src/menutreemodel.cpp:747
+msgid "Reordered %1"
 msgstr ""
 
 #: src/standalone/main.cpp:82

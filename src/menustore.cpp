@@ -136,6 +136,8 @@ const QString kMenuCopy = QStringLiteral("applications-kmenuedit.menu");
 const QString kNoMenu = QStringLiteral("no-menu-file");
 const QString kDirectoryCopies = QStringLiteral("desktop-directories");
 const QString kPart = QStringLiteral(".part");
+// A state's notes: what was changed after it, one line each.
+const QString kChanges = QStringLiteral("changes");
 // The edits of a minute share the state saved before the first of them.
 constexpr qint64 kStateEveryMs = 60'000;
 
@@ -285,7 +287,12 @@ QList<MenuStore::SavedState> MenuStore::savedStates() const
     QStringList ids = QDir(m_states).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name | QDir::Reversed);
     for (const QString &id : std::as_const(ids)) {
         if (!id.endsWith(kPart) && timeOf(id).isValid()) {
-            out.append({id, timeOf(id), id.startsWith(kFirstPrefix)});
+            QFile notes(m_states + QLatin1Char('/') + id + QLatin1Char('/') + kChanges);
+            QStringList changes;
+            if (notes.open(QIODevice::ReadOnly | QIODevice::Text)) {
+                changes = QString::fromUtf8(notes.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+            }
+            out.append({id, timeOf(id), id.startsWith(kFirstPrefix), changes});
         }
     }
     // The first one last; the others newest first (their names sort by time).
@@ -293,6 +300,22 @@ QList<MenuStore::SavedState> MenuStore::savedStates() const
         return !state.first;
     });
     return out;
+}
+
+void MenuStore::noteChange(const QString &text)
+{
+    const QList<SavedState> states = savedStates();
+    const auto newest = std::max_element(states.cbegin(), states.cend(), [](const SavedState &a, const SavedState &b) {
+        return a.when < b.when;
+    });
+    const QString line = text.simplified();
+    if (newest == states.cend() || line.isEmpty()) {
+        return;
+    }
+    QFile notes(m_states + QLatin1Char('/') + newest->id + QLatin1Char('/') + kChanges);
+    if (!notes.open(QIODevice::Append | QIODevice::Text) || notes.write(line.toUtf8() + '\n') < 0) {
+        qCWarning(APPGRID) << "menu editing: cannot note a change in" << notes.fileName();
+    }
 }
 
 bool MenuStore::saveStateAs(const QString &id)

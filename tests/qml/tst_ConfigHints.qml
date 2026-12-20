@@ -55,6 +55,23 @@ TestCase {
         return label
     }
 
+    // "Restore an earlier menu…": only where the host gives the menu tree;
+    // it opens the states.
+    function test_theMenuCanBeRestored() {
+        // In the window's scene: visible is the item's own there.
+        const none = createTemporaryObject(layoutComponent, testCase.parent)
+        verify(!findChild(none, "restoreMenu").visible, "no menu tree: not offered")
+        const tree = { savedStates: () => [], restoreState: id => false }
+        const page = createTemporaryObject(layoutComponent, testCase.parent, { menuTree: tree })
+        const button = findChild(page, "restoreMenu")
+        verify(button.visible)
+        button.clicked()
+        const dialog = findChild(page, "menuStates")
+        tryCompare(dialog, "opened", true)
+        compare(dialog.menuTree, tree)
+        dialog.close()
+    }
+
     function test_theSortWaitsForOneGrid() {
         configStub.categoryView = 0
         const label = hint(layoutComponent, "sortModeHint")

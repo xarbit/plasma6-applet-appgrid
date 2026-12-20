@@ -137,6 +137,18 @@ public:
      *  Left / Move Right and its drag. Nothing when it is there already. */
     Q_INVOKABLE bool placeGroup(const QString &path, const QString &before);
 
+    // The menu's saved states (MenuStore), for the settings' "Restore an
+    // earlier menu…".
+
+    /** Newest first, the first one last: each {id, when (a QDateTime), first
+     *  (the menu before AppGrid's first change), changes (what was changed
+     *  after it, in the user's words, oldest first)}. Empty without a store. */
+    [[nodiscard]] Q_INVOKABLE QVariantList savedStates() const;
+    /** The menu put back as it was in state @p id - every change after it
+     *  undone; the menu as it was saved first, so this is undone the same
+     *  way. Shown when KSycoca has read it. */
+    Q_INVOKABLE bool restoreState(const QString &id);
+
     // Reordering the folder shown, by dragging, as the favourites do: the
     // rows move live, the order is written on commit (MenuEdits::reorder).
     // The rows are its groups, then its apps: a group moves among the
@@ -238,7 +250,13 @@ private:
     void rebuildRows();
 
     // One edit through the store, then @p show on the tree and the rows.
-    bool applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show);
+    // @p note: what it changed, in the user's words, kept with the state it
+    // can be undone to (MenuStore::noteChange).
+    bool applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show, const QString &note);
+    // The notes' words: an app by its name (several by their count), a
+    // group by its name ("the top level" for the root).
+    [[nodiscard]] QString appsWord(const QStringList &storageIds) const;
+    [[nodiscard]] QString groupWord(const QString &path) const;
     // The names of the groups in the folder at @p path, as menu <Name>s.
     [[nodiscard]] QSet<QString> groupNamesIn(const QString &path) const;
     // The folder shown, and the floor, after the folder at @p from went to

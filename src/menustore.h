@@ -96,10 +96,17 @@ public:
         QDateTime when;
         /** The menu before AppGrid's first change: kept for good. */
         bool first = false;
+        /** What was changed after it, until the next state: each edit's
+         *  words (noteChange), oldest first. */
+        QStringList changes;
     };
 
     /** The saved states, newest first, the first one last. */
     [[nodiscard]] QList<SavedState> savedStates() const;
+
+    /** @p text, what an edit just changed, in the user's words: kept with
+     *  the newest state - the one the edit can be undone to. */
+    void noteChange(const QString &text);
 
     /** The menu before AppGrid changes anything: saved once, before its
      *  first edit, and never replaced. False when it could not be saved. */
