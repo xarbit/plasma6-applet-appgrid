@@ -299,6 +299,9 @@ RowLayout {
         onHoveredChanged: hoverSelect.crossBar(hovered)
     }
 
+    // The tab of category @p name, or null (not shown, or All / Favorites).
+    function tabItem(name) { return tabStrip.tabItem(name) }
+
     // The selectable tab currently under the cursor, or "" if none.
     function hoveredTab() {
         if (favButtonLeft.visible && favButtonLeft.hovered)

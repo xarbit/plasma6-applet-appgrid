@@ -116,8 +116,11 @@ Item {
 
     // A tab of the category bar, by key, @p tabs the bar's categories in
     // order: its edits while the menu is arranged here (categoryEditing),
-    // and kmenuedit.
-    function showForCategory(key, tabs) {
+    // and kmenuedit. @p at: the tab, to open below it (from the keyboard),
+    // else where the pointer is.
+    function showForCategory(key, tabs, at) {
+        if (at)
+            _pointer = at.mapToItem(menus, 0, at.height)
         const editing = categoryEditing
         const path = editing ? editing.groupOf(key) : ""
         const around = editing ? editing.neighbours(key, tabs) : { left: "", right: "" }

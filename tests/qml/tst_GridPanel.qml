@@ -454,6 +454,36 @@ TestCase {
         appsModelStub.menuPaths = {}
     }
 
+    // From the keyboard: Alt+Menu / Alt+Shift+F10 open the current tab's
+    // menu below the tab; All has none (review 2026-12-20, U2).
+    function test_aTabsMenuFromTheKeyboard() {
+        configStub.showCategoryBar = true
+        appsModelStub.categoryList = ["Office", "Games", "Help"]
+        appsModelStub.menuPaths = { Office: "Office/", Games: "Games/", Help: "Help/" }
+        var p = make()
+        const bar = findChild(p, "categoryBar")
+        const menus = findChild(p, "panelMenus")
+        bar.refreshCategories()
+        compare(findChild(p, "tabMenuShortcut").sequences, ["Alt+Menu", "Alt+Shift+F10"])
+        menus._menuContext = {}
+        p.openCurrentTabMenu()
+        compare(menus._menuContext.key, undefined, "All: no menu")
+        bar.selectTab("Games")
+        p.openCurrentTabMenu()
+        compare(menus._menuContext.key, "Games")
+        compare(menus._menuContext.tabs, ["Office", "Games", "Help"])
+        const tab = bar.tabItem("Games")
+        verify(tab)
+        const below = tab.mapToItem(menus, 0, tab.height)
+        compare(menus._pointer.x, below.x)
+        compare(menus._pointer.y, below.y)
+        menus.close()
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.showCategoryBar = false
+    }
+
     // The flat grid's apps for the menu's edits: All the whole menu, a
     // tab its category, the favourites none of the menu's.
     function test_theFlatGridsScope() {

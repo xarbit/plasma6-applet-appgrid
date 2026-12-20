@@ -711,6 +711,23 @@ Item {
         enabled: panel.visible && categoryBar.visible
         onActivated: panel.navigateCategory(1)
     }
+    // Alt+Menu / Alt+Shift+F10: the current tab's menu, at the tab - the
+    // menu key as the grid takes it, with the tabs' Alt (review
+    // 2026-12-20, U2: the tabs never take focus). Nothing on All or the
+    // favourites: they have none.
+    Shortcut {
+        objectName: "tabMenuShortcut"
+        sequences: ["Alt+Menu", "Alt+Shift+F10"]
+        enabled: panel.visible && categoryBar.visible
+        onActivated: panel.openCurrentTabMenu()
+    }
+    function openCurrentTabMenu() {
+        const tab = categoryBar.tabItem(categoryBar.currentTab)
+        if (tab) {
+            categoryBar.scrollToSelected()
+            menus.showForCategory(categoryBar.currentTab, categoryBar.categoryList, tab)
+        }
+    }
     Shortcut {
         objectName: "previousTabShortcut"
         sequences: ["Ctrl+Shift+Tab", "Ctrl+Shift+Backtab", "Ctrl+PgUp"]

@@ -178,6 +178,12 @@ Item {
         }
     }
 
+    // The tab of category @p name, or null.
+    function tabItem(name) {
+        const index = shownCategories.indexOf(name)
+        return index >= 0 && index < catRepeater.count ? catRepeater.itemAt(index) : null
+    }
+
     // The category whose tab is under the pointer, or "".
     function hoveredCategory() {
         const names = shownCategories
