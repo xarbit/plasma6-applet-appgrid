@@ -10,6 +10,7 @@
     writes that file and reads the menu back through MenuScanner::scan.
 */
 
+#include "appmodel.h"
 #include "menuedits.h"
 #include "menuscanner.h"
 #include "menustore.h"
@@ -451,6 +452,77 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 8000);
         QCOMPARE(captionOf(QStringLiteral("Utilities/")), QStringLiteral("Dienstprogramme"));
         QVERIFY(appsByFolder().value(QStringLiteral("Utilities/")).contains(QStringLiteral("spec-tool.desktop")));
+        QDir(store.statesFolder()).removeRecursively();
+    }
+
+    // A restore to before there was a menu file of the user's (as before
+    // AppGrid's first change): the file goes, and KDE reads the menu
+    // without it.
+    void aRestoreToNoMenuFileAsKdeReadsIt()
+    {
+        QFile::remove(m_userMenu);
+        QTest::qWait(s_checkInterval);
+        KSycoca::self()->ensureCacheValid();
+        MenuStore store;
+        QDir(store.statesFolder()).removeRecursively();
+        QVERIFY(store.saveFirstState());
+        const QString first = store.savedStates().constFirst().id;
+        QVERIFY(store.edit([](MenuDocument document) {
+            return std::optional(MenuEdits::removeApp(std::move(document), QStringLiteral("spec-tool.desktop"), QStringLiteral("Utilities/")));
+        }));
+        QTRY_VERIFY_WITH_TIMEOUT(!appsByFolder().value(QStringLiteral("Utilities/")).contains(QStringLiteral("spec-tool.desktop")), 8000);
+
+        QTest::qWait(s_checkInterval);
+        QSignalSpy rebuilt(&store, &MenuStore::rebuilt);
+        QVERIFY(store.restoreState(first));
+        QVERIFY(!QFileInfo::exists(m_userMenu));
+        QTRY_VERIFY_WITH_TIMEOUT(!rebuilt.isEmpty(), 8000);
+        QVERIFY(appsByFolder().value(QStringLiteral("Utilities/")).contains(QStringLiteral("spec-tool.desktop")));
+        QDir(store.statesFolder()).removeRecursively();
+    }
+
+    // A restore reaches the app model though KSycoca says nothing:
+    // databaseChanged comes from KDirWatch ~500 ms after the new file, and
+    // not at all when a read opened it in between (seen live: a restore
+    // showed only once AppGrid started again). Here it is not listened to
+    // at all, which stands for its loss; the store's rebuilt() brings the
+    // restore - only once - and tells the process's other stores (other
+    // launchers' applets) too.
+    void aRestoreReachesTheAppsThoughKSycocaSaysNothing()
+    {
+        AppModel apps;
+        QVERIFY(QMetaObject::invokeMethod(&apps, "reload"));
+        QVERIFY(disconnect(KSycoca::self(), nullptr, &apps, nullptr));
+        MenuStore store;
+        connect(&store, &MenuStore::rebuilt, &apps, &AppModel::reloadIfStale);
+        const MenuStore another;
+        const auto inUtilities = [&apps]() {
+            const auto &all = apps.occurrences();
+            return std::any_of(all.cbegin(), all.cend(), [](const AppEntry &app) {
+                return app.storageId == QLatin1String("spec-tool.desktop") && app.folders.contains(QLatin1String("Utilities/"));
+            });
+        };
+        QVERIFY(inUtilities());
+        QDir(store.statesFolder()).removeRecursively();
+        QVERIFY(store.saveFirstState());
+        const QString first = store.savedStates().constFirst().id;
+        QTest::qWait(s_checkInterval);
+        QVERIFY(store.edit([](MenuDocument document) {
+            return std::optional(MenuEdits::removeApp(std::move(document), QStringLiteral("spec-tool.desktop"), QStringLiteral("Utilities/")));
+        }));
+        QTRY_VERIFY_WITH_TIMEOUT(!inUtilities(), 8000);
+
+        QTest::qWait(s_checkInterval);
+        QSignalSpy reset(&apps, &QAbstractItemModel::modelReset);
+        QSignalSpy rebuilt(&store, &MenuStore::rebuilt);
+        QSignalSpy anotherRebuilt(&another, &MenuStore::rebuilt);
+        QVERIFY(store.restoreState(first));
+        QTRY_VERIFY_WITH_TIMEOUT(inUtilities(), 8000);
+        QCOMPARE(rebuilt.count(), 1);
+        QCOMPARE(anotherRebuilt.count(), 1);
+        // The same database again: nothing read.
+        apps.reloadIfStale();
+        QCOMPARE(reset.count(), 1);
         QDir(store.statesFolder()).removeRecursively();
     }
 

@@ -94,6 +94,7 @@ void AppGridController::wireLaunchState()
         m_menuTreeModel.setTree(MenuTreeSource::fromScan(apps->menuFolders(), apps->occurrences()));
     };
     connect(apps, &QAbstractItemModel::modelReset, this, syncMenu);
+    connect(&m_menuStore, &MenuStore::rebuilt, apps, &AppModel::reloadIfStale);
     if (apps->rowCount() > 0) {
         syncMenu();
     }

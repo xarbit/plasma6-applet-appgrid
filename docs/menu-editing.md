@@ -265,7 +265,9 @@ pure, the store writes):
   machine - a stutter right as an app is dropped. It is asked for on a
   thread of its own (one, so a round waits out the ~1.5 s interval of the
   one before; edits meanwhile make one more round), and the UI thread then
-  only opens the new database and says `databaseChanged`, once.
+  only opens the new database. After the interval every store says
+  `rebuilt()`, and the app model reads the menu again unless it already
+  read that database (`AppModel::reloadIfStale`, the file's time).
   `tests/test_menurebuild.cpp`: 3000 apps, ~80 ms rebuilt on the UI
   thread, the UI thread's longest stop through `MenuStore` ~12 ms. The
   application ending meanwhile (the daemon or plasmashell quitting right
@@ -412,6 +414,18 @@ Pinned by `tests/test_menuspec.cpp`: a system menu shaped as
   - It looks at most every ~1.5 s: a second write right after a first is
     seen only by a check after that. `MenuStore` checks again once the
     interval has passed; the edit shows at once anyway (*Shown at once*).
+- **`databaseChanged` can be lost** (KService 6, `slotDatabaseChanged`).
+  It comes from KDirWatch ~500 ms after the new database file. A read of
+  KSycoca in that time opens the file quietly, and the signal then finds
+  nothing new and is not sent. So a restore, with no shown-at-once view
+  to cover it, stayed unseen until AppGrid was started again.
+  `MenuStore::rebuilt()`, sent to every store of the process (each
+  launcher's; the panel's applets share plasmashell), stands in for it
+  for the app model, and through it the menu tree and the sections. The
+  other listeners in the process (favourites, default apps, names and
+  icons) do not follow a menu file. Other processes - Kickoff,
+  kmenuedit's - depend on their next start or the next change
+  (`aRestoreReachesTheAppsThoughKSycocaSaysNothing`).
 - **A `.directory` file alone is not seen**: KSycoca does not watch
   `desktop-directories`. `MenuStore` writes the `.directory` files first
   and the menu file last, always, as kmenuedit's save writes both.

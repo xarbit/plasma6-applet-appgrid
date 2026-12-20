@@ -150,6 +150,13 @@ public:
     /** The states kept besides the first. */
     static constexpr int kKeptStates = 20;
 
+Q_SIGNALS:
+    /** A menu any store of this process wrote is in the KSycoca database
+     *  on disk, and this thread's next KSycoca read opens it.
+     *  KSycoca::databaseChanged may never come: a KSycoca read in the
+     *  ~500 ms before KDirWatch tells of the new file opens it quietly. */
+    void rebuilt();
+
 private:
     [[nodiscard]] std::optional<MenuDocument> read() const;
     /** A .directory file name free in every data dir, made from @p name

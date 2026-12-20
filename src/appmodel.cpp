@@ -18,6 +18,7 @@
 #include <KService>
 #include <KSycoca>
 
+#include <QFileInfo>
 #include <QTimer>
 
 #include <algorithm>
@@ -219,6 +220,8 @@ void AppModel::reload()
 {
     // reload() is for app-list changes (KSycoca databaseChanged). Icon-theme /
     // icon-file refresh lives in AppFilterModel::iconGeneration.
+    // Before the read: a database written while it runs is another.
+    m_readDatabase = QFileInfo(KSycoca::absoluteFilePath()).lastModified();
     beginResetModel();
     m_apps.clear();
     m_categories.clear();
@@ -226,6 +229,13 @@ void AppModel::reload()
     m_placed.clear();
     loadApplications();
     endResetModel();
+}
+
+void AppModel::reloadIfStale()
+{
+    if (QFileInfo(KSycoca::absoluteFilePath()).lastModified() != m_readDatabase) {
+        reload();
+    }
 }
 
 QStringList AppModel::storageIds() const

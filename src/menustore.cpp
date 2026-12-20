@@ -16,6 +16,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
+#include <QPointer>
 #include <QSaveFile>
 #include <QSet>
 #include <QStandardPaths>
@@ -43,6 +44,10 @@ constexpr int kIntervalMs = 2000;
 struct Rebuild {
     bool running = false;
     bool again = false;
+    // The process's stores (each launcher has one: the panel's applets
+    // share plasmashell), all told when a round is in - KSycoca is the
+    // process's, and so is a lost databaseChanged.
+    QList<QPointer<MenuStore>> stores;
 };
 
 Rebuild &rebuildState()
@@ -78,9 +83,14 @@ QThreadPool *rebuildPool()
 
 // Back on the UI thread: another round if one was asked for meanwhile, else
 // the UI thread's KSycoca opens the new database (nothing is newer than it:
-// no rebuild) and says databaseChanged - asked again after the interval, in
-// case its own check was too soon after an earlier one.
-void rebuilt()
+// no rebuild) - asked again after the interval, in case its own check was
+// too soon after an earlier one; by then its next read opens the new
+// database, and every store is told. Not left to KSycoca::databaseChanged
+// alone: it comes from KDirWatch ~500 ms after the file, and not at all
+// when a read of KSycoca opened the file in between (KService 6,
+// slotDatabaseChanged) - a restore showed nothing until AppGrid was
+// started again.
+void finishRebuild()
 {
     Rebuild &state = rebuildState();
     state.running = false;
@@ -91,8 +101,15 @@ void rebuilt()
     }
     KSycoca::self()->ensureCacheValid();
     QTimer::singleShot(kIntervalMs, QCoreApplication::instance(), [] {
-        if (!rebuildState().running) {
-            KSycoca::self()->ensureCacheValid();
+        if (rebuildState().running) {
+            return;
+        }
+        KSycoca::self()->ensureCacheValid();
+        const QList<QPointer<MenuStore>> stores = rebuildState().stores;
+        for (const QPointer<MenuStore> &store : stores) {
+            if (store) {
+                Q_EMIT store->rebuilt();
+            }
         }
     });
 }
@@ -122,7 +139,7 @@ void startRebuild()
         since.restart();
         // Gone when the application ended meanwhile: nothing to tell.
         if (QCoreApplication *application = QCoreApplication::instance()) {
-            QMetaObject::invokeMethod(application, &rebuilt, Qt::QueuedConnection);
+            QMetaObject::invokeMethod(application, &finishRebuild, Qt::QueuedConnection);
         }
     });
 }
@@ -242,6 +259,11 @@ MenuStore::MenuStore(QObject *parent)
     , m_directories(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/desktop-directories"))
     , m_states(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QLatin1Char('/') + QLatin1String(APPGRID_APP_ID "/menu-states"))
 {
+    QList<QPointer<MenuStore>> &stores = rebuildState().stores;
+    stores.removeIf([](const QPointer<MenuStore> &store) {
+        return !store;
+    });
+    stores.append(this);
 }
 
 bool MenuStore::hasFirstState(const QList<SavedState> &states)

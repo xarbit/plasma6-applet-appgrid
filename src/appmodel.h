@@ -10,6 +10,7 @@
 #include "menutree.h" // MenuTree::RawFolder
 
 #include <QAbstractListModel>
+#include <QDateTime>
 #include <QList>
 #include <QSet>
 #include <QString>
@@ -151,6 +152,11 @@ public:
      *  Kickoff's do (#224). */
     void setFavoriteApps(const QStringList &favorites);
 
+    /** Read again when the KSycoca database file is another than the one
+     *  last read: for MenuStore::rebuilt, as KSycoca's databaseChanged
+     *  may never come. */
+    void reloadIfStale();
+
 private Q_SLOTS:
     void reload();
 
@@ -174,6 +180,8 @@ private:
     QVector<AppEntry> m_occurrences;
     // Set once the first load ran; setFavoriteApps() only reloads after that.
     bool m_loaded = false;
+    // The database file's time when it was read last (reloadIfStale).
+    QDateTime m_readDatabase;
     QStringList m_favoriteApps;
     // Storage ids the menu lists, and the favourites it leaves out.
     QSet<QString> m_placed;
