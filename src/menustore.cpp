@@ -15,6 +15,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QSaveFile>
 #include <QSet>
 #include <QStandardPaths>
@@ -393,18 +394,31 @@ bool MenuStore::restoreState(const QString &id)
     if (!timeOf(id).isValid() || id.contains(QLatin1Char('/')) || !QFileInfo(source).isDir()) {
         return false;
     }
+    // Read whole before the menu as it is now is saved: that save prunes the
+    // oldest kept state, which may be this one (review 2026-12-20, K1).
+    // Neither the menu file's copy nor the mark that there was none: no
+    // state, nothing restored.
+    const bool hadNoMenu = QFileInfo::exists(source + QLatin1Char('/') + kNoMenu);
+    if (!hadNoMenu && !QFileInfo::exists(source + QLatin1Char('/') + kMenuCopy)) {
+        return false;
+    }
+    const QByteArray menu = hadNoMenu ? QByteArray() : contentOf(source + QLatin1Char('/') + kMenuCopy);
+    const QStringList saved = directoryFiles(source + QLatin1Char('/') + kDirectoryCopies);
+    QHash<QString, QByteArray> copies;
+    for (const QString &name : saved) {
+        copies.insert(name, contentOf(source + QLatin1Char('/') + kDirectoryCopies + QLatin1Char('/') + name));
+    }
     if (!saveState()) {
         return false;
     }
-    const QStringList saved = directoryFiles(source + QLatin1Char('/') + kDirectoryCopies);
     for (const QString &name : saved) {
-        if (!writeAtomically(m_directories + QLatin1Char('/') + name, contentOf(source + QLatin1Char('/') + kDirectoryCopies + QLatin1Char('/') + name))) {
+        if (!writeAtomically(m_directories + QLatin1Char('/') + name, copies.value(name))) {
             return false;
         }
     }
-    if (QFileInfo::exists(source + QLatin1Char('/') + kNoMenu)) {
+    if (hadNoMenu) {
         QFile::remove(m_menuFile);
-    } else if (!writeAtomically(m_menuFile, contentOf(source + QLatin1Char('/') + kMenuCopy))) {
+    } else if (!writeAtomically(m_menuFile, menu)) {
         return false;
     }
     // Made since: a rename's copy goes (a package has one of its name), and

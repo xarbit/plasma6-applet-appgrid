@@ -293,6 +293,40 @@ private Q_SLOTS:
         QVERIFY(readFile(store.directoriesFolder() + QStringLiteral("/pkg-utilities.directory")).contains("Name=Werkzeug"));
     }
 
+    // The oldest of the kept states restored: the state saved before the
+    // restore prunes it - after it is read (review 2026-12-20, K1: it was
+    // read after, and the menu file was written empty).
+    void theOldestKeptStateIsRestoredWhole()
+    {
+        MenuStore store;
+        QVERIFY(store.saveFirstState());
+        QVERIFY(store.edit(include(QStringLiteral("a.desktop"), QStringLiteral("Games/"))));
+        for (int i = 0; i < MenuStore::kKeptStates; ++i) {
+            QVERIFY(store.saveState());
+        }
+        QVERIFY(store.edit(include(QStringLiteral("b.desktop"), QStringLiteral("Games/"))));
+        const auto states = store.savedStates();
+        QCOMPARE(states.size(), MenuStore::kKeptStates + 1);
+        const QString oldest = states.at(states.size() - 2).id;
+        QVERIFY(store.restoreState(oldest));
+        const QByteArray menu = readFile(store.menuFile());
+        QVERIFY2(menu.contains("a.desktop") && !menu.contains("b.desktop"), menu.constData());
+    }
+
+    // A state folder that holds neither the menu file's copy nor the mark
+    // that there was none is no state: nothing restored from it.
+    void anIncompleteStateIsNotRestored()
+    {
+        MenuStore store;
+        QVERIFY(store.saveFirstState());
+        QVERIFY(store.edit(include(QStringLiteral("a.desktop"), QStringLiteral("Games/"))));
+        QVERIFY(store.saveState());
+        const QString id = store.savedStates().constFirst().id;
+        QVERIFY(QFile::remove(store.statesFolder() + QLatin1Char('/') + id + QStringLiteral("/applications-kmenuedit.menu")));
+        QVERIFY(!store.restoreState(id));
+        QVERIFY(readFile(store.menuFile()).contains("a.desktop"));
+    }
+
     void anUnknownStateIsNotRestored()
     {
         MenuStore store;
