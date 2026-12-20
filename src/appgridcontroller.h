@@ -119,6 +119,11 @@ public:
      *  launcher: KDE's own chooser is a window of its own, which shows
      *  behind the launcher's overlay. */
     [[nodiscard]] Q_INVOKABLE QStringList themeIconNames(int context) const;
+    /** The launcher opened: the apps read again if KDE's menu database
+     *  changed since they were - an app removed or added while it was
+     *  closed. KSycoca's databaseChanged, which they follow, can be lost
+     *  (docs/menu-editing.md); this does not wait for it. */
+    Q_INVOKABLE void refreshApps();
 
 private:
     // Applied from the settings (setConfig) - not set from outside, which

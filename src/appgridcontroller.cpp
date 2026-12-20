@@ -124,6 +124,14 @@ LaunchStateStore *AppGridController::launchState()
     return m_core->launchState();
 }
 
+void AppGridController::refreshApps()
+{
+    // KSycoca's own check first: a database rebuilt on disk is opened by
+    // the next read, which the stamp below then compares with.
+    KSycoca::self()->ensureCacheValid();
+    m_core->appModel()->reloadIfStale();
+}
+
 AppUsage *AppGridController::appUsage()
 {
     return m_core->usage();

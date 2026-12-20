@@ -23,6 +23,7 @@ TestCase {
     // launchService.launch spy.
     property var launchedSids: []
     property var listedPaths: []
+    property int appRefreshes: 0
     property var ranCommands: []
 
     // The settings, as GridPanel's ConfigCache reads them.
@@ -170,6 +171,7 @@ TestCase {
             searchModel: searchModel || searchModelStub,
             runnerSourceModel: runnerStub,
             menuTreeModel: menuTreeStub,
+            refreshApps: function() { testCase.appRefreshes++ },
             categoryRowsModel: testCase.withRows ? testCategoryRows : null,
             favoritesModel: testCase.withFavorites ? favoritesStub : null,
             favoritesGroupedModel: testCase.withFavorites ? testFavoritesGrouped : null,
@@ -963,6 +965,18 @@ TestCase {
         verify(grid.keyboardDriven, "Escape is a key")
         p.destroy()
         win.destroy()
+    }
+
+    // Each open reads the apps again if KDE's menu database changed while
+    // closed (an app removed, KSycoca's word of it lost); a close does not.
+    function test_openingRefreshesTheApps() {
+        var p = make()
+        testCase.appRefreshes = 0
+        p.resetOnClose()
+        compare(testCase.appRefreshes, 0)
+        p.resetState()
+        compare(testCase.appRefreshes, 1)
+        p.destroy()
     }
 
     // Closing ends the sitting of menu edits: the next edit saves the menu

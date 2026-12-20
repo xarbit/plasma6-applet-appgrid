@@ -621,6 +621,10 @@ Item {
         // Most Used sorted from the first frame, not while seen (#242).
         if (plasmoidBridge && plasmoidBridge.appUsage)
             plasmoidBridge.appUsage.refresh()
+        // An app removed or added while closed, though KSycoca's word of it
+        // was lost: the apps read again if the menu database changed.
+        if (plasmoidBridge && plasmoidBridge.refreshApps)
+            plasmoidBridge.refreshApps()
 
         focusSearchField()
     }

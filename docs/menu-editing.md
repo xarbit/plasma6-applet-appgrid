@@ -642,7 +642,11 @@ Pinned by `tests/test_menuspec.cpp`: a system menu shaped as
   other listeners in the process (favourites, default apps, names and
   icons) do not follow a menu file. Other processes - Kickoff,
   kmenuedit's - depend on their next start or the next change
-  (`aRestoreReachesTheAppsThoughKSycocaSaysNothing`).
+  (`aRestoreReachesTheAppsThoughKSycocaSaysNothing`). A change from
+  outside - an app installed or removed, `kbuildsycoca6` run by hand -
+  has no store to stand in: each open of the launcher reads the apps
+  again if the database changed since (`AppGridController::refreshApps`,
+  one look at the file's date).
 - **A `.directory` file alone is not seen**: KSycoca does not watch
   `desktop-directories`. `MenuStore` writes the `.directory` files first
   and the menu file last, always, as kmenuedit's save writes both.
