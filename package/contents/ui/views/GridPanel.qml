@@ -808,8 +808,8 @@ Item {
             appsModel: panel.appsModel
             isFavorite: sid => favorites.isFavorite(sid)
             onCategoryMenuRequested: name => menus.showForCategory(name, categoryBar.categoryList)
-            canDropOnCategory: (key, sids, folderId, scope) => tabEditing.canDrop(key, sids, folderId, scope)
-            dropOnCategory: (key, sids, folderId, scope) => tabEditing.drop(key, sids, folderId, scope)
+            categoryDropAction: (key, sids, folderId, scope, copy) => tabEditing.dropAction(key, sids, folderId, scope, copy)
+            dropOnCategory: (key, sids, folderId, scope, copy) => tabEditing.drop(key, sids, folderId, scope, copy)
             tabsMovable: tabEditing.editable
             menuGroups: tabEditing.categories
             onCategoryMoved: (name, before) => tabEditing.moveTab(name, before)

@@ -591,6 +591,30 @@ private Q_SLOTS:
         QVERIFY2(restored.constFirst().startsWith(QStringLiteral("Restored the menu of ")), qPrintable(restored.constFirst()));
         QVERIFY(!model.restoreState(QStringLiteral("no-such-state")));
     }
+
+    // "Move from Both Categories to": an app in several groups under the
+    // scope ends in the target alone there - one edit; others outside the
+    // scope kept; already so: nothing written.
+    void anAppIsMovedOutOfAllUnderTheScope()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(!model.moveAppsUnder({QStringLiteral("chess.desktop")}, QString(), QStringLiteral("Games/")));
+        QVERIFY(!QFile::exists(store.menuFile()));
+        // pac: in Games and Office. Under the whole menu, into Office alone.
+        QVERIFY(model.moveAppsUnder({QStringLiteral("pac.desktop")}, QString(), QStringLiteral("Office/")));
+        QCOMPARE(model.placesOf(QStringLiteral("pac.desktop")), QStringList{QStringLiteral("Office/")});
+        const QStringList notes = model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList();
+        QCOMPARE(notes.constLast(), QStringLiteral("Moved Pac to Office alone"));
+        // Under Games only: Office, outside it, kept.
+        QVERIFY(model.copyApps({QStringLiteral("pac.desktop")}, QStringLiteral("Games/")));
+        model.createGroup(QStringLiteral("Games/"), QStringLiteral("Arcade"));
+        QVERIFY(model.moveAppsUnder({QStringLiteral("pac.desktop")}, QStringLiteral("Games/"), QStringLiteral("Games/Arcade/")));
+        QCOMPARE(model.placesOf(QStringLiteral("pac.desktop")), (QStringList{QStringLiteral("Games/Arcade/"), QStringLiteral("Office/")}));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)

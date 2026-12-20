@@ -119,8 +119,14 @@ TestCase {
         categorySpy.clear()
         dragItem.parent = testCase.parent
         dropCalls = []
-        bar.canDropOnCategory = (key, sids, folderId, scope) => key === "Games" && sids.length > 0
-        bar.dropOnCategory = (key, sids, folderId, scope) => { dropCalls.push(key + " " + sids.join(",") + " [" + folderId + "] " + scope); return true }
+        // Games moves, with Ctrl adds; Favorites (a category of that name)
+        // adds, as for an app in several.
+        bar.categoryDropAction = (key, sids, folderId, scope, copy) =>
+            sids.length === 0 ? "" : key === "Games" ? (copy ? "add" : "move") : key === "Favorites" ? "add" : ""
+        bar.dropOnCategory = (key, sids, folderId, scope, copy) => {
+            dropCalls.push(key + " " + sids.join(",") + " [" + folderId + "] " + scope + (copy ? " copy" : ""))
+            return true
+        }
         const tab = tabOf(bar, "Games")
         verify(tab)
         dragSource.sourceStorageIds = ["a.desktop", "b.desktop"]
@@ -151,6 +157,26 @@ TestCase {
         compare(dragItem.Drag.drop(), Qt.IgnoreAction)
         dragItem.Drag.active = false
         compare(dropCalls.length, 1)
+        // Ctrl (Plasma's copy action): added, the drop says copy.
+        dragItem.Drag.proposedAction = Qt.CopyAction
+        dragItem.x = at.x - 5
+        dragItem.y = at.y - 5
+        dragItem.Drag.active = true
+        tryVerify(() => tab.checked)
+        compare(findChild(tab, "tabDropArea").offered, Qt.CopyAction, "the pointer shows the copy mark")
+        compare(dragItem.Drag.drop(), Qt.CopyAction)
+        dragItem.Drag.active = false
+        compare(dropCalls[1], "Games a.desktop,b.desktop [] Office/ copy")
+        // A tab that adds without Ctrl: the drop says copy too.
+        dragItem.Drag.proposedAction = Qt.MoveAction
+        const help = tabOf(bar, "Favorites")
+        const atHelp = help.mapToItem(dragItem.parent, help.width / 2, help.height / 2)
+        dragItem.x = atHelp.x - 5
+        dragItem.y = atHelp.y - 5
+        dragItem.Drag.active = true
+        tryVerify(() => help.checked)
+        compare(dragItem.Drag.drop(), Qt.CopyAction, "added: KDE's copy mark")
+        dragItem.Drag.active = false
         dragSource.sourceStorageIds = []
         dragSource.sourceMenuScope = undefined
         dragItem.parent = testCase

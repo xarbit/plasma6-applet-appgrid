@@ -322,6 +322,67 @@ bool MenuTreeModel::moveApps(const QStringList &storageIds, const QString &from,
         note);
 }
 
+bool MenuTreeModel::moveAppsUnder(const QStringList &storageIds, const QString &scope, const QString &to)
+{
+    const QString under = MenuDocument::normalizedPath(scope);
+    const QString target = MenuDocument::normalizedPath(to);
+    if (storageIds.isEmpty() || !MenuTree::findNode(m_root, target) || !acceptsApps(target)) {
+        return false;
+    }
+    // Per app: the groups under the scope it leaves, and whether it is in
+    // the target already.
+    struct Leaving {
+        QString id;
+        QStringList from;
+        bool inTarget = false;
+    };
+    QList<Leaving> leaving;
+    for (const QString &id : storageIds) {
+        Leaving app{id, {}, false};
+        for (const QString &place : placesOf(id)) {
+            if (place == target) {
+                app.inTarget = true;
+            } else if (place.startsWith(under)) {
+                app.from << place;
+            }
+        }
+        if (!app.from.isEmpty() || !app.inTarget) {
+            leaving << app;
+        }
+    }
+    if (leaving.isEmpty()) {
+        return false;
+    }
+    const QString note = i18nd("dev.xarbit.appgrid", "Moved %1 to %2 alone", appsWord(storageIds), groupWord(target));
+    return applyEdit(
+        [&](MenuDocument document) {
+            for (const Leaving &app : std::as_const(leaving)) {
+                for (const QString &place : app.from) {
+                    document = MenuEdits::removeApp(std::move(document), app.id, place);
+                }
+                if (!app.inTarget) {
+                    document = MenuEdits::copyApp(std::move(document), app.id, target);
+                }
+            }
+            return document;
+        },
+        [&](MenuTree::Node &root) {
+            for (const Leaving &app : std::as_const(leaving)) {
+                std::optional<MenuTree::AppLeaf> leaf;
+                for (const QString &place : app.from) {
+                    if (!leaf) {
+                        leaf = leafIn(place, app.id);
+                    }
+                    MenuTree::removeApp(root, app.id, place);
+                }
+                if (!app.inTarget) {
+                    MenuTree::addApp(root, leaf.value_or(MenuTree::AppLeaf{app.id, app.id}), target);
+                }
+            }
+        },
+        note);
+}
+
 bool MenuTreeModel::copyApps(const QStringList &storageIds, const QString &to)
 {
     const QString target = MenuDocument::normalizedPath(to);

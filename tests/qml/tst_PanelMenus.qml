@@ -249,6 +249,7 @@ TestCase {
         verify(appMenu.menuEdits)
         menus.showForApp("pac", "", [], true, false, "Games/")
         compare(appMenu.menuFrom, "Games/Arcade/", "a section's scope wins")
+        compare(appMenu.menuScope, "Games/", "and where it looked")
         menus.showForApp("pac", "", [], true, true)
         verify(!appMenu.menuEdits, "the recents row")
         menus.categoryEditing = null

@@ -147,6 +147,13 @@ function menuAppRows(m, t) {
     if (several)
         return rows
     if (!known) {
+        // In several where it is shown: moved out of all of them, said
+        // outright - there, it is then in the one chosen alone.
+        const under = m.scope === null || m.scope === undefined ? [] : places.filter(p => p.indexOf(m.scope) === 0)
+        if (under.length > 1)
+            rows.splice(0, 0, menuGroupTarget(m, t, "menuMoveAll", t.i18ndcp(domain, "@title:menu an app in several categories, moved to one",
+                                                                             "Move from %1 Category to", "Move from All %1 Categories to", under.length),
+                                              "go-jump", []))
         // Where it is, to go there - and move it from there.
         if (places.length > 0)
             rows.push({ text: t.i18ndc(domain, "@title:menu the categories an app is in", "Listed In"), icon: "folder-open", subActions: open(places) })

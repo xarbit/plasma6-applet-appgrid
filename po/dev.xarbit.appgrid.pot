@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 01:34+0100\n"
+"POT-Creation-Date: 2026-12-20 01:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -261,13 +261,13 @@ msgid "Open on tab:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:188
-#: package/contents/ui/widgets/CategoryBar.qml:377
+#: package/contents/ui/widgets/CategoryBar.qml:378
 msgid "All applications"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:189
 #: package/contents/ui/views/AppGridView.qml:30
-#: package/contents/ui/widgets/CategoryBar.qml:158
+#: package/contents/ui/widgets/CategoryBar.qml:159
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
 #: package/contents/ui/widgets/RecentAppsHeader.qml:244
 #: src/unifiedsearchmodel.cpp:399
@@ -882,7 +882,7 @@ msgid "Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:80
-#: package/contents/ui/js/menuentries.js:367
+#: package/contents/ui/js/menuentries.js:374
 msgctxt "@action:inmenu"
 msgid "New Group"
 msgstr ""
@@ -916,267 +916,274 @@ msgctxt "@title:menu"
 msgid "Add to Category"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:152
+#: package/contents/ui/js/menuentries.js:155
+msgctxt "@title:menu an app in several categories, moved to one"
+msgid "Move from %1 Category to"
+msgid_plural "Move from All %1 Categories to"
+msgstr[0] ""
+msgstr[1] ""
+
+#: package/contents/ui/js/menuentries.js:159
 msgctxt "@title:menu the categories an app is in"
 msgid "Listed In"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:158
+#: package/contents/ui/js/menuentries.js:165
 msgctxt "@action:inmenu"
 msgid "Remove from This Category"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:159
+#: package/contents/ui/js/menuentries.js:166
 msgctxt "@title:menu"
 msgid "Also In"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:169
+#: package/contents/ui/js/menuentries.js:176
 msgctxt "@option:check"
 msgid "On All Activities"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:172
+#: package/contents/ui/js/menuentries.js:179
 msgctxt "@item:inmenu a Plasma activity that has no name"
 msgid "Activity"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:175
+#: package/contents/ui/js/menuentries.js:182
 msgctxt "@title:menu"
 msgid "Show in Favorites"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:196
+#: package/contents/ui/js/menuentries.js:203
 msgctxt "@title:menu"
 msgid "Open With"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:215
-#: package/contents/ui/js/menuentries.js:376
+#: package/contents/ui/js/menuentries.js:222
+#: package/contents/ui/js/menuentries.js:383
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:215
-#: package/contents/ui/js/menuentries.js:376
+#: package/contents/ui/js/menuentries.js:222
+#: package/contents/ui/js/menuentries.js:383
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:218
+#: package/contents/ui/js/menuentries.js:225
 msgctxt "@action:inmenu"
 msgid "Remove from Group"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:225
-#: package/contents/ui/js/menuentries.js:287
+#: package/contents/ui/js/menuentries.js:232
+#: package/contents/ui/js/menuentries.js:294
 msgctxt "@action:inmenu"
 msgid "Remove from Selection"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:225
+#: package/contents/ui/js/menuentries.js:232
 msgctxt "@action:inmenu"
 msgid "Add to Selection"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:228
+#: package/contents/ui/js/menuentries.js:235
 msgctxt "@action:inmenu"
 msgid "Pin to Task Manager"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:230
+#: package/contents/ui/js/menuentries.js:237
 msgctxt "@action:inmenu"
 msgid "Add to Desktop"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:234
+#: package/contents/ui/js/menuentries.js:241
 msgctxt "@action:inmenu"
 msgid "Edit Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:236
+#: package/contents/ui/js/menuentries.js:243
 msgctxt "@action:inmenu"
 msgid "Manage in Discover…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:239
+#: package/contents/ui/js/menuentries.js:246
 msgctxt "@action:inmenu"
 msgid "Properties"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:240
+#: package/contents/ui/js/menuentries.js:247
 msgctxt "@action:inmenu"
 msgid "Unhide Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:240
+#: package/contents/ui/js/menuentries.js:247
 msgctxt "@action:inmenu"
 msgid "Hide Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:244
+#: package/contents/ui/js/menuentries.js:251
 msgctxt "@action:inmenu"
 msgid "Forget Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:245
+#: package/contents/ui/js/menuentries.js:252
 msgctxt "@action:inmenu"
 msgid "Forget All Applications"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:255
+#: package/contents/ui/js/menuentries.js:262
 msgctxt "@title:menu a section of a menu: the favourites' entries"
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:256
+#: package/contents/ui/js/menuentries.js:263
 msgctxt "@title:menu a section of a menu: the application menu's entries"
 msgid "Application Menu"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:266
+#: package/contents/ui/js/menuentries.js:273
 msgctxt "@action:inmenu"
 msgid "Add %1 to Favorites"
 msgid_plural "Add %1 to Favorites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:269
+#: package/contents/ui/js/menuentries.js:276
 msgctxt "@action:inmenu"
 msgid "Remove %1 from Favorites"
 msgid_plural "Remove %1 from Favorites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:278
+#: package/contents/ui/js/menuentries.js:285
 msgctxt "@action:inmenu"
 msgid "Launch %1 application"
 msgid_plural "Launch %1 applications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:280
+#: package/contents/ui/js/menuentries.js:287
 msgctxt "@action:inmenu"
 msgid "Pin %1 to Task Manager"
 msgid_plural "Pin %1 to Task Manager"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:282
+#: package/contents/ui/js/menuentries.js:289
 msgctxt "@action:inmenu"
 msgid "Add %1 to Desktop"
 msgid_plural "Add %1 to Desktop"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:285
+#: package/contents/ui/js/menuentries.js:292
 msgctxt "@action:inmenu"
 msgid "Copy %1 path"
 msgid_plural "Copy %1 paths"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:286
+#: package/contents/ui/js/menuentries.js:293
 msgctxt "@action:inmenu"
 msgid "Hide %1 application"
 msgid_plural "Hide %1 applications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:294
+#: package/contents/ui/js/menuentries.js:301
 msgctxt "@action:inmenu"
 msgid "Open Group"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:295
-#: package/contents/ui/js/menuentries.js:327
+#: package/contents/ui/js/menuentries.js:302
+#: package/contents/ui/js/menuentries.js:334
 msgctxt "@action:inmenu"
 msgid "Launch All"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:296
+#: package/contents/ui/js/menuentries.js:303
 msgctxt "@action:inmenu"
 msgid "Rename Group…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:298
+#: package/contents/ui/js/menuentries.js:305
 msgctxt "@option:check"
 msgid "Show in all activities"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:300
+#: package/contents/ui/js/menuentries.js:307
 msgctxt "@action:inmenu"
 msgid "Ungroup"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:311
+#: package/contents/ui/js/menuentries.js:318
 msgctxt "@item:inmenu the top of the application menu"
 msgid "Top Level"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:315
+#: package/contents/ui/js/menuentries.js:322
 msgctxt "@title:menu"
 msgid "Move to"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:327
+#: package/contents/ui/js/menuentries.js:334
 msgctxt "@action:inmenu"
 msgid "Launch %1 App"
 msgid_plural "Launch %1 Apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:328
+#: package/contents/ui/js/menuentries.js:335
 msgctxt "@action:inmenu"
 msgid "Open Category"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:335
+#: package/contents/ui/js/menuentries.js:342
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:343
+#: package/contents/ui/js/menuentries.js:350
 msgctxt "@action:inmenu"
 msgid "Edit Category…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:345
+#: package/contents/ui/js/menuentries.js:352
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Left"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:346
+#: package/contents/ui/js/menuentries.js:353
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Right"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:349
+#: package/contents/ui/js/menuentries.js:356
 msgctxt "@action:inmenu"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:352
+#: package/contents/ui/js/menuentries.js:359
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:355
+#: package/contents/ui/js/menuentries.js:362
 msgctxt "@action:inmenu"
 msgid "Delete Category…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:361
+#: package/contents/ui/js/menuentries.js:368
 msgctxt "@action:inmenu"
 msgid "New Category…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:389
+#: package/contents/ui/js/menuentries.js:396
 msgctxt "@action:inmenu"
 msgid "Edit \"%1\" in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:390
+#: package/contents/ui/js/menuentries.js:397
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr ""
@@ -1345,25 +1352,25 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:146
+#: package/contents/ui/views/PanelMenus.qml:147
 msgid "Edit Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:156
+#: package/contents/ui/views/PanelMenus.qml:157
 msgid "Restore \"%1\"?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:157
+#: package/contents/ui/views/PanelMenus.qml:158
 msgid ""
 "Its name, icon, apps and order go back to the system's, in every launcher. "
 "Categories made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:162
+#: package/contents/ui/views/PanelMenus.qml:163
 msgid "Delete \"%1\"?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:164
+#: package/contents/ui/views/PanelMenus.qml:165
 msgid ""
 "Its %1 app leaves the application menu, unless it is in another category "
 "too. It stays installed. You can bring the category back with Restore an "
@@ -1375,7 +1382,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:171
+#: package/contents/ui/views/PanelMenus.qml:172
 msgid "New Category"
 msgstr ""
 
@@ -1415,10 +1422,10 @@ msgstr ""
 msgid "More options"
 msgstr ""
 
-#: package/contents/ui/widgets/AppContextMenu.qml:277
-#: package/contents/ui/widgets/AppContextMenu.qml:298
+#: package/contents/ui/widgets/AppContextMenu.qml:281
+#: package/contents/ui/widgets/AppContextMenu.qml:303
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:202
-#: src/menutreemodel.cpp:786
+#: src/menutreemodel.cpp:847
 msgid "New Group"
 msgstr ""
 
@@ -1441,11 +1448,11 @@ msgstr ""
 msgid "Source: %1"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryBar.qml:157
+#: package/contents/ui/widgets/CategoryBar.qml:158
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryBar.qml:187
+#: package/contents/ui/widgets/CategoryBar.qml:188
 msgctxt "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut"
 msgid "%1 (Alt+%2)"
 msgstr ""
@@ -1728,55 +1735,59 @@ msgstr ""
 msgid "Moved %1 from %2 to %3"
 msgstr ""
 
-#: src/menutreemodel.cpp:331
+#: src/menutreemodel.cpp:356
+msgid "Moved %1 to %2 alone"
+msgstr ""
+
+#: src/menutreemodel.cpp:392
 msgid "Added %1 to %2"
 msgstr ""
 
-#: src/menutreemodel.cpp:363
+#: src/menutreemodel.cpp:424
 msgid "Took %1 out of %2"
 msgstr ""
 
-#: src/menutreemodel.cpp:440
+#: src/menutreemodel.cpp:501
 msgid "Made the category %1 in %2"
 msgstr ""
 
-#: src/menutreemodel.cpp:470
+#: src/menutreemodel.cpp:531
 msgid "Renamed %1 to %2 and changed its icon"
 msgstr ""
 
-#: src/menutreemodel.cpp:471
+#: src/menutreemodel.cpp:532
 msgid "Renamed %1 to %2"
 msgstr ""
 
-#: src/menutreemodel.cpp:472
+#: src/menutreemodel.cpp:533
 msgid "Changed the icon of %1"
 msgstr ""
 
-#: src/menutreemodel.cpp:518
+#: src/menutreemodel.cpp:579
 msgid "Restored the menu of %1"
 msgstr ""
 
-#: src/menutreemodel.cpp:564
+#: src/menutreemodel.cpp:625
 msgid "Moved the category %1 in the order of %2"
 msgstr ""
 
-#: src/menutreemodel.cpp:586
+#: src/menutreemodel.cpp:647
 msgid "Moved the category %1 into %2"
 msgstr ""
 
-#: src/menutreemodel.cpp:624
+#: src/menutreemodel.cpp:685
 msgid "Deleted the category %1"
 msgstr ""
 
-#: src/menutreemodel.cpp:637
+#: src/menutreemodel.cpp:698
 msgid "Restored the category %1 to its default"
 msgstr ""
 
-#: src/menutreemodel.cpp:652
+#: src/menutreemodel.cpp:713
 msgid "Sorted %1 A–Z"
 msgstr ""
 
-#: src/menutreemodel.cpp:747
+#: src/menutreemodel.cpp:808
 msgid "Reordered %1"
 msgstr ""
 

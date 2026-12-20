@@ -59,7 +59,7 @@ shows the thing they change. The category bar is the same in all three.
 |---|---|---|---|
 | **Category tabs**: rename, icon, reorder (drag, *Move Left* / *Move Right*), *New Category*, delete, *Restore Default* | ✓ | ✓ | ✓ |
 | **An app**: *Move to Category ▸* / *Add to Category ▸* a category or group, *Remove from This Category*, *Also in* (*Listed In* where its category is not one) | ✓ (from the category tab it is shown under) | ✓ (from its section or sub-section) | ✓ |
-| Dropping an app on a tab: move there (Ctrl: copy, not yet); a group tile too | ✓ an app, from its category under the tab (not one in several there) | ✓ an app, from its section's | ✓ |
+| Dropping an app on a tab: move there (Ctrl: add); a group tile too | ✓ an app, from its category under the tab (in several there: added) | ✓ an app, from its section's | ✓ |
 | **Order of the apps** in a category or group, *Sort A–Z* | - (the flat grid has its own sort, A–Z or Most Used) | ✓ by the menus at first (*Move Earlier* / *Move Later*), dragging later | ✓ dragging, as the favourites |
 | **Sub-groups**: create, rename, icon, delete, move into another group | Through *Move to ▸* only (the grid does not show them) | ✓ on the section and sub-section headers' context menu | ✓ on the group tiles, dragging |
 | Creating a group by dropping an app on an app | - | - | ✓ as the favourites |
@@ -68,9 +68,10 @@ shows the thing they change. The category bar is the same in all three.
   selected tab (under *All apps*, in the whole menu) - the tab's category
   itself or one inside it, which the flat grid does not show; in the
   sections, the one under its section or sub-section (deeper ones fold
-  into a sub-section). In several there, it is not moved - out of which?
-  - only added (*Add to Category ▸*), and *Listed In ▸* opens where it
-  is, to move it from there. A selection moves when all of it is in one.
+  into a sub-section). In several there, *Move from All 2 Categories to ▸*
+  moves it out of all of them into the one chosen, said outright; *Add
+  to Category ▸* adds it, and *Listed In ▸* opens where it is. A
+  selection moves when all of it is in one.
   *Add to Category ▸* is off where it is already.
 - Deleting the category whose tab is selected selects the first tab, as
   when a category disappears today.
@@ -82,7 +83,13 @@ shows the thing they change. The category bar is the same in all three.
 - A tab takes an app dropped on it from where its menu's *Move to
   Category* would take it (`CategoryEditing.originOf`: the group open,
   the category under the flat grid's tab, a section's - the drag carries
-  that one, `DragSource.sourceMenuScope`); not one in several there. A
+  that one, `DragSource.sourceMenuScope`). One in several there is added
+  instead - out of which? - and so is any with Ctrl; the pointer shows
+  KDE's copy mark then. A drop has no "move out of all": under Wayland a
+  drag target learns of Ctrl and Shift only as Plasma's copy and move
+  actions, and Shift arrives as the default move. That is the app's
+  menu's, said outright: *Move from All 2 Categories to ▸* (there, it is
+  then in the one chosen alone; `MenuTreeModel::moveAppsUnder`). A
   category tile, while the grid shows the menu's groups. It does not open on hover meanwhile
   (open-on-hover, `CategoryHoverSelect`, #176): the tab lights as a
   target instead, and only where the drop would be taken.

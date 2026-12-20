@@ -83,6 +83,12 @@ public:
     /** @p storageIds out of the folder at @p from and into the one at @p to;
      *  nothing when one of them is not in @p from. */
     Q_INVOKABLE bool moveApps(const QStringList &storageIds, const QString &from, const QString &to);
+    /** @p storageIds into the folder at @p to, and out of every other one
+     *  under @p scope (it and those inside it; "": the whole menu) they are
+     *  in - one edit: "Move from Both Categories to" where an app shown
+     *  once is in several (All apps, a tab, a section). There, it is then
+     *  in @p to alone. Nothing when that changes nothing. */
+    Q_INVOKABLE bool moveAppsUnder(const QStringList &storageIds, const QString &scope, const QString &to);
     /** @p storageIds into the folder at @p to as well. */
     Q_INVOKABLE bool copyApps(const QStringList &storageIds, const QString &to);
     /** @p storageIds out of the folder at @p from - only those in another

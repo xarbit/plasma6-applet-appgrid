@@ -64,9 +64,10 @@ Item {
     // Where its menu edits start: CategoryEditing.originOf.
     function showForApp(storageId, desktopFile, selectedSids, canSelect = true, fromRecents = false, scope = undefined) {
         const sids = (selectedSids || []).length >= 2 && selectedSids.indexOf(storageId) >= 0 ? selectedSids : [storageId]
-        const origin = fromRecents || !categoryEditing ? { edits: false, from: null } : categoryEditing.originOf(sids, scope)
+        const origin = fromRecents || !categoryEditing ? { edits: false, from: null, scope: null } : categoryEditing.originOf(sids, scope)
         appMenu.menuEdits = origin.edits
         appMenu.menuFrom = origin.from
+        appMenu.menuScope = origin.scope
         appMenu.showForApp(storageId, desktopFile, selectedSids, canSelect, fromRecents)
     }
 

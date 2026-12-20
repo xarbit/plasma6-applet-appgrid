@@ -70,51 +70,64 @@ QtObject {
 
     // Where the menu's edits of the apps @p sids start, shown under
     // @p scope (a section's or sub-section's menu path; undefined: the flat
-    // grid's): { edits, from } - from the category they are all in, or
-    // null: in several there, or not all in one (then they are added, not
-    // moved). The menu's groups shown: the group open, as they are in it.
-    // Nowhere of the menu's (null scope): no edits.
+    // grid's): { edits, from, scope } - from the category they are all in,
+    // or null: in several there, or not all in one (then they are added,
+    // or moved out of all of them outright); scope, where it looked (null:
+    // the group open). The menu's groups shown: the group open, as they are
+    // in it. Nowhere of the menu's (null scope): no edits.
     function originOf(sids, scope) {
         if (!editable)
-            return { edits: false, from: null }
+            return { edits: false, from: null, scope: null }
         if (menuGroupsShown) {
             const inIt = sids.every(sid => menuTree.placesOf(sid).indexOf(menuTree.currentPath) >= 0)
-            return { edits: inIt, from: inIt ? menuTree.currentPath : null }
+            return { edits: inIt, from: inIt ? menuTree.currentPath : null, scope: null }
         }
         const under = scope === undefined ? flatScope : scope
         if (under === null || under === undefined)
-            return { edits: false, from: null }
+            return { edits: false, from: null, scope: null }
         let from = undefined
         for (const sid of sids) {
             const places = menuTree.placesOf(sid).filter(p => p.indexOf(under) === 0)
             if (places.length !== 1 || (from !== undefined && from !== places[0]))
-                return { edits: true, from: null }
+                return { edits: true, from: null, scope: under }
             from = places[0]
         }
-        return { edits: true, from: from }
+        return { edits: true, from: from, scope: under }
     }
 
-    // An app or a category tile dropped on the tab of @p key: what Move to
-    // Category / a category's Move to would do - an app from the category
-    // it is in where it was dragged (originOf; @p scope as there), one in
-    // several there not (out of which?); a category tile while the grid
-    // shows the menu's groups. Not into the category it is in, nor a
-    // category into itself, one inside it or where it is already.
+    // What an app or a category tile dropped on the tab of @p key does:
+    // "move", "add" or "" (not taken).
+    //   * an app, from the category it is in where it was dragged
+    //     (originOf; @p scope as there): moved - or added, with @p copy
+    //     (Ctrl), or where it is in several there (out of which?); not
+    //     where it is already. Moving it out of all of them is its menu's,
+    //     said outright ("Move from Both Categories to").
+    //   * a category tile, while the grid shows the menu's groups: moved,
+    //     not into itself, one inside it or where it is already.
     // @p sids the apps dragged, @p folderId a category tile dragged (or "").
-    function canDrop(key, sids, folderId, scope) {
+    function dropAction(key, sids, folderId, scope, copy) {
         const path = groupOf(key)
         if (!editable || path === "")
-            return false
+            return ""
         if (folderId)
-            return menuGroupsShown && path.indexOf(folderId) !== 0 && folderId.replace(/[^/]+\/$/, "") !== path
-        const from = (sids || []).length > 0 ? originOf(sids, scope).from : null
-        return from !== null && from !== path && menuTree.acceptsApps(path)
+            return menuGroupsShown && path.indexOf(folderId) !== 0 && folderId.replace(/[^/]+\/$/, "") !== path ? "move" : ""
+        const apps = sids || []
+        const origin = apps.length > 0 ? originOf(apps, scope) : { edits: false, from: null }
+        if (!origin.edits || !menuTree.acceptsApps(path))
+            return ""
+        if (copy || origin.from === null)
+            return apps.every(sid => menuTree.placesOf(sid).indexOf(path) >= 0) ? "" : "add"
+        return origin.from !== path ? "move" : ""
     }
-    function drop(key, sids, folderId, scope) {
-        if (!canDrop(key, sids, folderId, scope))
-            return false
+    function drop(key, sids, folderId, scope, copy) {
+        const action = dropAction(key, sids, folderId, scope, copy)
         const path = groupOf(key)
-        return folderId ? menuTree.moveGroup(folderId, path) !== ""
-                        : menuTree.moveApps(sids, originOf(sids, scope).from, path)
+        if (action === "move" && folderId)
+            return menuTree.moveGroup(folderId, path) !== ""
+        if (action === "move")
+            return menuTree.moveApps(sids, originOf(sids, scope).from, path)
+        if (action === "add")
+            return menuTree.copyApps(sids, path)
+        return false
     }
 }

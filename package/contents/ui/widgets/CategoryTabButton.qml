@@ -7,7 +7,7 @@
     finger's long press), and arms open-on-hover. While the menu is arranged
     in AppGrid it also moves along the bar (CategoryTabMover; the strip
     makes room and places it) and takes an app or a category tile dropped
-    on it (the bar's canDropOnCategory / dropOnCategory).
+    on it (the bar's categoryDropAction / dropOnCategory).
 */
 
 pragma ComponentBehavior: Bound
@@ -122,31 +122,50 @@ PlasmaComponents.ToolButton {
     }
 
     // An app or a category tile dropped here goes into the category
-    // (docs/menu-editing.md): the tab shows it will take it, and does not
-    // open on the hover - the grid stays where the drag began.
+    // (docs/menu-editing.md): the tab shows it will take it - the pointer
+    // KDE's copy mark where it is added, not moved (Ctrl, or an app in
+    // several categories there) - and does not open on the hover; the grid
+    // stays where the drag began.
     DropArea {
         id: dropArea
         objectName: "tabDropArea"
         anchors.fill: parent
-        enabled: !!root.bar.canDropOnCategory
+        enabled: !!root.bar.categoryDropAction
         property bool takesDrop: false
+        // What it offers the drag now - the pointer shows it (copy: the "+").
+        property int offered: Qt.IgnoreAction
         // What the drag carries: its apps, a category tile, and the menu
-        // path it was shown under where its view knows one (a section's).
+        // path it was shown under where its view knows one (a section's);
+        // Ctrl: Plasma's copy action, the one way a modifier reaches a drag
+        // target under Wayland.
         function _args(drag) {
             const source = drag.source
-            return source ? [source.draggedStorageIds || [], source.sourceFolderId || "", source.sourceMenuScope]
-                          : [[], "", undefined]
+            const copy = drag.proposedAction === Qt.CopyAction
+            return source ? [source.draggedStorageIds || [], source.sourceFolderId || "", source.sourceMenuScope, copy]
+                          : [[], "", undefined, copy]
         }
-        onEntered: drag => {
-            const [sids, folderId, scope] = _args(drag)
-            takesDrop = root.bar.canDropOnCategory(root.modelData, sids, folderId, scope)
-            drag.accepted = takesDrop
+        function _offer(drag) {
+            const [sids, folderId, scope, copy] = _args(drag)
+            const action = root.bar.categoryDropAction(root.modelData, sids, folderId, scope, copy)
+            takesDrop = action !== ""
+            offered = !takesDrop ? Qt.IgnoreAction : action === "add" ? Qt.CopyAction : Qt.MoveAction
+            if (takesDrop)
+                drag.accept(offered)
+            else
+                drag.accepted = false
         }
+        onEntered: drag => _offer(drag)
+        // A modifier pressed or let go over it: offered anew.
+        onPositionChanged: drag => _offer(drag)
         onExited: takesDrop = false
         onDropped: drop => {
-            const [sids, folderId, scope] = _args(drop)
+            const [sids, folderId, scope, copy] = _args(drop)
             takesDrop = false
-            drop.accepted = root.bar.dropOnCategory(root.modelData, sids, folderId, scope)
+            const action = root.bar.categoryDropAction(root.modelData, sids, folderId, scope, copy)
+            if (action !== "" && root.bar.dropOnCategory(root.modelData, sids, folderId, scope, copy))
+                drop.accept(action === "add" ? Qt.CopyAction : Qt.MoveAction)
+            else
+                drop.accepted = false
         }
     }
 

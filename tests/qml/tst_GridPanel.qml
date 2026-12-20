@@ -431,8 +431,8 @@ TestCase {
         compare(menus.categoryEditing.neighbours("Games", menus._menuContext.tabs), { left: "Office/", right: "Help/" })
         menus.close()
         // And its drops go to the menus' rules.
-        verify(bar.canDropOnCategory && bar.dropOnCategory)
-        compare(bar.canDropOnCategory("Games", ["x"], ""), menus.categoryEditing.canDrop("Games", ["x"], ""))
+        verify(bar.categoryDropAction && bar.dropOnCategory)
+        compare(bar.categoryDropAction("Games", ["x"], "", undefined, false), menus.categoryEditing.dropAction("Games", ["x"], "", undefined, false))
         // A tab dragged along: to the menus, while the menu is arranged.
         verify(!bar.tabsMovable)
         compare(bar.menuGroups, null, "not arranged: the apps' model alone")
@@ -452,7 +452,7 @@ TestCase {
     // tab its category, the favourites none of the menu's.
     function test_theFlatGridsScope() {
         appsModelStub.categoryList = ["Games", "Office"]
-        appsModelStub.menuPaths = { Games: "Games", Office: "Office/" }
+        appsModelStub.menuPaths = { Games: "Games", Office: "Office/", Help: "Help/" }
         var p = make()
         p.resetState()
         const menus = findChild(p, "panelMenus")
@@ -472,8 +472,9 @@ TestCase {
         compare(appMenu.menuFrom, "Games/Arcade/", "none given: the tab's")
         menus.close()
         // A drop on a tab goes by the scope the drag carries.
-        verify(bar.canDropOnCategory("Games", ["x.desktop"], "", "Office/"), "from Office, under the scope given")
-        verify(!bar.canDropOnCategory("Games", ["x.desktop"], "", ""), "under All: in two, out of which?")
+        compare(bar.categoryDropAction("Games", ["x.desktop"], "", "Office/", false), "move", "from Office, under the scope given")
+        compare(bar.categoryDropAction("Help", ["x.desktop"], "", "", false), "add", "under All: in two, added")
+        compare(bar.categoryDropAction("Help", ["x.desktop"], "", "Office/", true), "add", "Ctrl: added")
         menuTreeStub.editable = false
         bar.favoritesToggled(true)
         tryCompare(menus.categoryEditing, "flatScope", null)

@@ -52,7 +52,7 @@ Item {
             isFavorite: false, isHidden: false, linkedActivities: [],
             sourceIndex: -1, favoriteId: "",                  // runner
             folderId: "", members: [], isGlobal: false,       // folder
-            menuFrom: null                                    // app, selection: its menu group
+            menuFrom: null, menuScope: null                   // app, selection: its menu group, where it looked
         }, fields)
     }
 
@@ -64,6 +64,10 @@ Item {
     property var menuTree: null
     property bool menuEdits: false
     property var menuFrom: null
+    // Where it looked for menuFrom (a tab's, a section's; "" all of the
+    // menu; null the group open): an app in several there is moved out of
+    // all of them outright ("Move from All 2 Categories to").
+    property var menuScope: null
 
     property var appletInterface: null
     property var appsModel: null
@@ -111,7 +115,7 @@ Item {
     function _menuState(sids) {
         if (!menuEdits || !menuTree || !menuTree.editable)
             return null
-        return { from: menuFrom, groups: menuTree.groups(),
+        return { from: menuFrom, scope: menuScope, groups: menuTree.groups(),
                  places: sids.length === 1 ? menuTree.placesOf(sids[0]) : [],
                  rootName: appsModel ? appsModel.categoryName("Other") : "" }
     }
@@ -136,7 +140,7 @@ Item {
         const isHidden = appsModel ? appsModel.isHidden(storageId) : false
         context = _contextOf("app", { storageId: storageId, desktopFile: desktopFile,
                                       isFavorite: isFavorite, isHidden: isHidden, linkedActivities: linked,
-                                      menuFrom: menuFrom })
+                                      menuFrom: menuFrom, menuScope: menuScope })
         menu.popup(MenuEntries.appMenu({
             jumpActions: launchService.appActions(storageId) || [],
             isFavorite: isFavorite,
@@ -288,6 +292,7 @@ Item {
         case "openFolder": openFolderRequested(c.folderId); break
         // The menu's groups (docs/menu-editing.md): the app, or the selection.
         case "menuMove": menuTree.moveApps(_menuApps(c), c.menuFrom, arg); break
+        case "menuMoveAll": menuTree.moveAppsUnder(_menuApps(c), c.menuScope, arg); break
         case "menuCopy": menuTree.copyApps(_menuApps(c), arg); break
         case "menuRemove": menuTree.removeApps(_menuApps(c), c.menuFrom); break
         case "openMenuGroup": openMenuGroupRequested(arg); break

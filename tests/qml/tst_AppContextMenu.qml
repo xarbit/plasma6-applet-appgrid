@@ -320,6 +320,7 @@ TestCase {
         }
         function placesOf(sid) { return sid === "pac" ? ["Games/", "Office/"] : ["Games/"] }
         function moveApps(sids, from, to) { testCase.calls.push("move " + sids.join(",") + " " + from + " " + to); return true }
+        function moveAppsUnder(sids, scope, to) { testCase.calls.push("moveAll " + sids.join(",") + " [" + scope + "] " + to); return true }
         function copyApps(sids, to) { testCase.calls.push("copy " + sids.join(",") + " " + to); return true }
         function removeApps(sids, from) { testCase.calls.push("remove " + sids.join(",") + " " + from); return true }
     }
@@ -344,6 +345,18 @@ TestCase {
         compare(calls.join("; "), "move a,b Games/ Office/")
         menu.close()
     }
+    // In several where it is shown: moved out of all of them, under the
+    // scope it was shown in.
+    function test_movedOutOfAll() {
+        var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuEdits: true, menuFrom: null, menuScope: "" })
+        calls = []
+        menu.showForApp("pac", "", [])
+        verify(ids(menu.entries).indexOf("[Move from All 2 Categories to]") >= 0, ids(menu.entries))
+        menu.run("menuMoveAll", "Games/")
+        compare(calls.join("; "), "moveAll pac [] Games/")
+        menu.close()
+    }
+
     function test_noMenuRowsElsewhere() {
         var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuEdits: false, menuFrom: "Games/" })
         menu.showForApp("pac", "", [])

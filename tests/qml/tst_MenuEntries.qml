@@ -185,6 +185,18 @@ TestCase {
         compare(add[0].subActions[0].enabled, true, "Spiele: not in it")
         compare(add[0].subActions[2].subActions[0].enabled, false, "Arcade: in it already")
         compare(add[1].enabled, false, "Office: in it already")
+        verify(shape(rows).indexOf("menuMoveAll") < 0, "no scope given: not offered")
+        // Shown where it is in both: moved out of both, said outright.
+        const all = MenuEntries.appMenu(app({ menu: { from: null, scope: "", groups: menuGroups, places: ["Games/Arcade/", "Office/"], rootName: "Other" } }), t)
+        const moveAll = all.find(r => r.text === "Move from All 2 Categories to")
+        verify(moveAll, shape(all))
+        compare(moveAll.subActions[0].subActions[0].id, "menuMoveAll")
+        verify(moveAll.subActions[1].enabled, "into one of them too: there alone")
+        const beforeAdd = all.indexOf(moveAll) < all.findIndex(r => r.text === "Add to Category")
+        verify(beforeAdd, "first, as Move to Category stands")
+        // Under a tab with one of them: not several there.
+        const one = MenuEntries.appMenu(app({ menu: { from: null, scope: "Office/", groups: menuGroups, places: ["Games/Arcade/", "Office/"], rootName: "Other" } }), t)
+        verify(shape(one).indexOf("menuMoveAll") < 0)
         // Where it is known, Add is off there too.
         const known = MenuEntries.appMenu(app({ menu: { from: "Games/", groups: menuGroups, places: ["Games/"], rootName: "Other" } }), t)
         compare(known.find(r => r.text === "Add to Category").subActions[0].subActions[0].enabled, false)
