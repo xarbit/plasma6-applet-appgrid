@@ -57,6 +57,9 @@ ListView {
     readonly property DragSource dragSource: categoryGrid.host.dragSource
 
     model: rowsModel
+    // Rows pushed on by rows made or gone (an app dragged into a new row):
+    // as the grids' tiles move.
+    displaced: TileMove {}
     reuseItems: true
     boundsBehavior: Flickable.StopAtBounds
     maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
@@ -362,8 +365,20 @@ ListView {
 
     // One row: a category header (with the divider closing the previous
     // category), a subfolder's sub-header, or up to itemsPerRow app cells.
+    // Where each app was last shown (contentItem coordinates), by storage
+    // id. The cells stay and their apps change, so while an app is dragged
+    // along, a cell taking another app slides it in from there - the grids'
+    // TileMove, which moves their tiles themselves.
+    property var _shownAt: ({})
+
     delegate: Item {
         id: rowItem
+
+        // Back in the pool, to be another row: its cells' apps change
+        // without moving - no slide.
+        property bool pooled: false
+        ListView.onPooled: pooled = true
+        ListView.onReused: Qt.callLater(() => rowItem.pooled = false)
 
         required property bool isHeader
         required property bool isSubheader
@@ -465,6 +480,40 @@ ListView {
                     }
                     readonly property var appData: app || ({})
                     readonly property int flatIndex: rowItem.firstIndex + cell.index
+
+                    // Another app here while one is dragged along: slid in
+                    // from where it was (_shownAt).
+                    readonly property string _sid: appData.storageId || ""
+                    function _here() {
+                        return Qt.point(rowItem.x + cell.x, rowItem.y + cell.y)
+                    }
+                    function _remember() {
+                        if (_sid)
+                            categoryGrid._shownAt[_sid] = _here()
+                    }
+                    on_SidChanged: {
+                        const was = _sid ? categoryGrid._shownAt[_sid] : undefined
+                        const now = _here()
+                        if (was && !rowItem.pooled && categoryGrid.rowsModel && categoryGrid.rowsModel.dragging
+                                && (was.x !== now.x || was.y !== now.y)) {
+                            slideIn.stop()
+                            slide.x = was.x - now.x
+                            slide.y = was.y - now.y
+                            slideIn.start()
+                        }
+                        _remember()
+                    }
+                    Component.onCompleted: _remember()
+                    Connections {
+                        target: rowItem
+                        function onYChanged() { cell._remember() }
+                    }
+                    transform: Translate { id: slide }
+                    ParallelAnimation {
+                        id: slideIn
+                        NumberAnimation { target: slide; property: "x"; to: 0; duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: slide; property: "y"; to: 0; duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic }
+                    }
 
                     width: categoryGrid.cellWidth
                     height: categoryGrid.cellHeight

@@ -78,7 +78,10 @@ shows the thing they change. The category bar is the same in all three.
 - In the sections an app is dragged along, live: the others make room
   where it would go, across rows and sections (`CategoryRowsModel`'s drag
   session; the rows change in place, never reset, so the list keeps its
-  place and the dragged cell), and the list scrolls at its ends
+  place and the dragged cell). The apps slide to their new places as the
+  grids' tiles do (`TileMove`): the cells stay and their apps change, so
+  a cell slides its new app in from where it was shown; rows pushed on
+  slide too. The list scrolls at its ends
   (`EdgeAutoScroller`). Let go, the menu is edited from what is shown
   (`CategoryEditing.sectionDrop`): in its group, that order
   (`MenuTreeModel::placeApps`); into another, moved there - added with

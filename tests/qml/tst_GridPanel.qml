@@ -684,9 +684,17 @@ TestCase {
                 const to = cell.mapToItem(testCase.parent, cell.width / 2, cell.height / 2)
                 sectionDragItem.x = to.x - 5
                 sectionDragItem.y = to.y - 5
-                // Live: the others moved up, it is where it would go.
+                // Live: the others moved up, it is where it would go - and
+                // c0-1 slides into the first place from the second, as the
+                // grids' tiles move (TileMove).
                 tryVerify(() => testCategoryRows.dragIndex() === 2, 1000, "where it would go: " + testCategoryRows.dragIndex())
                 compare(testCategoryRows.storageIdAt(0), "c0-1.desktop")
+                const shownX = () => first.mapToItem(testCase.parent, 0, 0).x
+                // The slot (the cell around the app's), where it rests.
+                const slot = first.parent
+                const placeX = slot.parent.mapToItem(testCase.parent, slot.x, 0).x
+                verify(shownX() > placeX + 1, "still on its way from the right: " + shownX() + " " + placeX)
+                tryVerify(() => Math.abs(shownX() - placeX) < 0.5, 1000, "slid home")
                 then()
                 sectionDragItem.Drag.active = false
             }
@@ -696,12 +704,18 @@ TestCase {
             compare(menuTreeStub.orders, ["C0/ c0-1.desktop,c0-2.desktop,c0-0.desktop"])
             verify(!testCategoryRows.dragging)
             compare(testCategoryRows.storageIdAt(0), "c0-0.desktop", "put back")
+            // Slid home, as it slid away.
+            const home = first.parent
+            verify(first.mapToItem(testCase.parent, 0, 0).x > home.parent.mapToItem(testCase.parent, home.x, 0).x + 1, "sliding home")
+            // Once the apps have slid home (TileMove).
+            wait(500)
             // Taken: the order stays as shown.
             menuTreeStub.ordersTaken = true
             menuTreeStub.orders = []
             dragTo(third, () => compare(sectionDragItem.Drag.drop(), Qt.MoveAction))
             compare(menuTreeStub.orders, ["C0/ c0-1.desktop,c0-2.desktop,c0-0.desktop"])
             compare(testCategoryRows.storageIdAt(2), "c0-0.desktop", "as it was let go")
+            wait(500)
             // Back to the start, for the tests after this one (the rows are
             // shared): dragged to the front.
             const back = sections.menuScopeAt(2)

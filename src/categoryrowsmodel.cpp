@@ -474,10 +474,12 @@ void CategoryRowsModel::cancelDrag()
     if (!m_dragging) {
         return;
     }
+    // Laid out back while still dragging: the view slides the apps home,
+    // as it slid them away.
     m_groups = std::move(m_dragBase);
     m_dragBase.clear();
-    m_dragging = false;
     layoutGroups();
+    m_dragging = false;
     Q_EMIT draggingChanged();
     if (std::exchange(m_refreshWaiting, false)) {
         m_refreshTimer.start();
