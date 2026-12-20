@@ -40,9 +40,16 @@ ecm_add_tests(
     test_frecency_scoring.cpp
     test_hiddenapps.cpp
     test_launchstatestore.cpp
+    test_menudocument.cpp
+    test_menuedits.cpp
+    test_menustore.cpp
+    test_menurebuild.cpp
+    test_menurebuildexit.cpp
     test_menutree.cpp
+    test_menutreeedit.cpp
     test_menuscanner.cpp
     test_menuwalk.cpp
+    test_menuspec.cpp
     test_sharedsettings.cpp
     test_newappstracker.cpp
     test_installsource.cpp
@@ -131,6 +138,8 @@ if(DBUS_RUN_SESSION)
     add_test(NAME daemon_quits_at_start COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-quits-at-start.sh $<TARGET_FILE:appgrid>)
     set_tests_properties(daemon_quits_at_start PROPERTIES TIMEOUT 60)
     add_test(NAME test_plasmoidbus_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_plasmoidbus>)
+    # The wrapper clears what an interrupted run left running.
+    add_test(NAME run_with_activities_reaps COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities-reaps.sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh)
 endif()
 
 # The plasmoid's way to the daemon must never wait on it (D2): a fake daemon
@@ -369,7 +378,7 @@ endif()
 # random (review 2026-12-13, A15). One lock runs them one at a time; the rest
 # stay parallel.
 set_tests_properties(
-    test_appidsmodels test_appmodel test_categoryrefresh test_launchservice test_launchstatestore test_menuwalk
+    test_appidsmodels test_appmodel test_categoryrefresh test_launchservice test_launchstatestore test_menuwalk test_menuspec test_menustore test_menurebuild test_menurebuildexit test_menutreeedit
     test_newappstracker test_runnerservice test_sharedsettings test_systemactions
     PROPERTIES RESOURCE_LOCK qttest-home)
 if(TEST test_updatechecker)

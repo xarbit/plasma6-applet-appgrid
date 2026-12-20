@@ -68,7 +68,7 @@ include(cmake/AppGridVersion.cmake)
 set(APPGRID_APP_ID "dev.xarbit.appgrid")
 
 
-find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Quick Qml Gui DBus)
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Quick Qml Gui DBus Xml)
 # Widgets is needed only by the standalone executable: a QApplication gets the
 # KDE platform style and palette. The plasmoid runs inside the Plasma shell.
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Widgets)
@@ -120,6 +120,9 @@ set(APPGRID_CORE_PUBLIC_LIBS
     Qt6::Quick
     Qt6::Gui
     Qt6::DBus
+    # The user's menu file (MenuDocument): QDomDocument, as KService reads
+    # the menus with it - no library the launcher did not load already.
+    Qt6::Xml
     KF6::ConfigCore
     # KConfigSkeleton, the base of the generated AppGridConfig.
     KF6::ConfigGui

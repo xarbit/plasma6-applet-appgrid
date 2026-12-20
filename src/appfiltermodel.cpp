@@ -11,6 +11,7 @@
 #include "categoryqueries.h"
 #include "favoriteid.h"
 #include "launchstatestore.h"
+#include "menuscanner.h"
 
 #include <KIconLoader>
 #include <KSharedConfig>
@@ -433,6 +434,12 @@ QString AppFilterModel::categoryMenuPath(const QString &key) const
 {
     auto *model = qobject_cast<AppModel *>(sourceModel());
     return model ? model->categoryMenuPath(key) : QString();
+}
+
+QString AppFilterModel::rootAppsKey() const
+{
+    auto *model = qobject_cast<AppModel *>(sourceModel());
+    return model ? model->rootAppsKey() : MenuScanner::rootCategoryKey();
 }
 
 bool AppFilterModel::categoryHoldsRootApps(const QString &key) const

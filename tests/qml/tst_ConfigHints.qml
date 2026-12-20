@@ -55,6 +55,23 @@ TestCase {
         return label
     }
 
+    // "Restore an earlier menu…": only where the host gives the menu tree;
+    // it opens the states.
+    function test_theMenuCanBeRestored() {
+        // In the window's scene: visible is the item's own there.
+        const none = createTemporaryObject(layoutComponent, testCase.parent)
+        verify(!findChild(none, "restoreMenu").visible, "no menu tree: not offered")
+        const tree = { savedStates: () => [], restoreState: id => false }
+        const page = createTemporaryObject(layoutComponent, testCase.parent, { menuTree: tree })
+        const button = findChild(page, "restoreMenu")
+        verify(button.visible)
+        button.clicked()
+        const dialog = findChild(page, "menuStates")
+        tryCompare(dialog, "opened", true)
+        compare(dialog.menuTree, tree)
+        dialog.close()
+    }
+
     function test_theSortWaitsForOneGrid() {
         configStub.categoryView = 0
         const label = hint(layoutComponent, "sortModeHint")
@@ -71,22 +88,6 @@ TestCase {
         configStub.showCategoryBar = false
         verify(label.visible)
         configStub.showCategoryBar = true
-    }
-
-    // The reason is on other pages: the hint names them.
-    function test_theRecentsSayWhyAndWhere() {
-        configStub.categoryView = 0
-        configStub.sortMode = 0
-        configStub.startTab = 0
-        const label = hint(favoritesComponent, "recentsUnavailable")
-        verify(!label.visible)
-        configStub.sortMode = 1
-        verify(label.visible)
-        verify(label.text.indexOf("Layout") >= 0, label.text)
-        configStub.categoryView = 2
-        verify(label.text.indexOf("Arrange apps") >= 0, label.text)
-        configStub.sortMode = 0
-        configStub.categoryView = 0
     }
 
     function test_theRowsSettingsWaitForTheRow() {

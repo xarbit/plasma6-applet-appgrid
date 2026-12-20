@@ -17,6 +17,7 @@ class TestAppModelHelpers : public QObject
 private Q_SLOTS:
     void categoryKeysAreStable();
     void theRootAppsCategoryIsTheirs();
+    void anEmptyCategoryIsOneToo();
 };
 
 // A category is keyed by its top-level menu folder, which does not follow the
@@ -57,6 +58,32 @@ void TestAppModelHelpers::theRootAppsCategoryIsTheirs()
     placed.categories = {QStringLiteral("Development")};
     QCOMPARE(AppModel::rootAppsCategory({placed, rooted}), QStringLiteral("Sonstiges"));
     QVERIFY(AppModel::rootAppsCategory({placed}).isEmpty());
+}
+
+// A top-level folder no app is in yet that the user made (one just made)
+// is a category too, where the menu has it; sub-folders and a system one
+// with no app are not (review 2026-12-20, U6).
+void TestAppModelHelpers::anEmptyCategoryIsOneToo()
+{
+    const QString own = QStringLiteral("own.directory");
+    const QList<MenuTree::RawFolder> folders{{QStringLiteral("New/"), QStringLiteral("New"), QString(), own},
+                                             {QStringLiteral("Games/"), QStringLiteral("Games"), QString()},
+                                             {QStringLiteral("Games/Empty/"), QStringLiteral("Empty"), QString(), own},
+                                             {QStringLiteral("Mine/"), QStringLiteral("Mine"), QString(), own},
+                                             {QStringLiteral("Science/"), QStringLiteral("Science"), QString(), QStringLiteral("kf6-science.directory")},
+                                             {QStringLiteral("Office/"), QStringLiteral("Office"), QString()},
+                                             {QStringLiteral("Last/"), QStringLiteral("Last"), QString(), own}};
+    const auto isOwn = [&own](const QString &file) {
+        return file == own;
+    };
+    QCOMPARE(AppModel::withEmptyCategories({QStringLiteral("Games"), QStringLiteral("Office"), QStringLiteral("Other")}, folders, isOwn),
+             (QStringList{QStringLiteral("New"),
+                          QStringLiteral("Games"),
+                          QStringLiteral("Mine"),
+                          QStringLiteral("Office"),
+                          QStringLiteral("Last"),
+                          QStringLiteral("Other")}));
+    QCOMPARE(AppModel::withEmptyCategories({QStringLiteral("Games")}, {}, isOwn), QStringList{QStringLiteral("Games")});
 }
 
 QTEST_MAIN(TestAppModelHelpers)

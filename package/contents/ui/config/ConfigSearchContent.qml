@@ -139,7 +139,7 @@ Kirigami.FormLayout {
         enabled: useExtraRunners.checked
         onClicked: KCM.KCMLauncher.openSystemSettings("kcm_plasmasearch")
     }
-    DisabledHint {
+    SettingNote {
         objectName: "searchPluginsHint"
         visible: !useExtraRunners.checked
         text: i18nd("dev.xarbit.appgrid", "Needs the plugins: turn on Use KDE search plugins above.")
@@ -175,12 +175,7 @@ Kirigami.FormLayout {
             root.configuration.terminalShell = index === 0 ? "" : shells[index - 1] || ""
         }
     }
-    QQC2.Label {
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-        wrapMode: Text.WordWrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
+    SettingNote {
         text: i18nd("dev.xarbit.appgrid", "Runs what you type after t: (in a terminal) or : (directly), and your own header actions.")
     }
 }

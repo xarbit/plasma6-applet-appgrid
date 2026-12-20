@@ -58,6 +58,107 @@ const Node *findNode(const Node &root, const QString &relPath)
     return nullptr;
 }
 
+Node *findNode(Node &root, const QString &relPath)
+{
+    if (root.relPath == relPath) {
+        return &root;
+    }
+    for (auto &child : root.folders) {
+        if (Node *hit = findNode(child, relPath)) {
+            return hit;
+        }
+    }
+    return nullptr;
+}
+
+QStringList placesOf(const Node &root, const QString &storageId)
+{
+    QStringList out;
+    const auto walk = [&](const auto &self, const Node &node) -> void {
+        if (std::any_of(node.apps.cbegin(), node.apps.cend(), [&](const AppLeaf &leaf) {
+                return leaf.storageId == storageId;
+            })) {
+            out << node.relPath;
+        }
+        for (const Node &child : node.folders) {
+            self(self, child);
+        }
+    };
+    walk(walk, root);
+    return out;
+}
+
+bool removeApp(Node &root, const QString &storageId, const QString &from)
+{
+    Node *node = findNode(root, from);
+    if (!node) {
+        return false;
+    }
+    const auto at = std::find_if(node->apps.begin(), node->apps.end(), [&](const AppLeaf &leaf) {
+        return leaf.storageId == storageId;
+    });
+    if (at == node->apps.end()) {
+        return false;
+    }
+    node->apps.erase(at);
+    return true;
+}
+
+bool addApp(Node &root, const AppLeaf &app, const QString &to)
+{
+    Node *node = findNode(root, to);
+    if (!node) {
+        return false;
+    }
+    if (std::none_of(node->apps.cbegin(), node->apps.cend(), [&](const AppLeaf &leaf) {
+            return leaf.storageId == app.storageId;
+        })) {
+        node->apps.push_back(app);
+    }
+    return true;
+}
+
+void rePath(Node &node, const QString &relPath)
+{
+    node.relPath = relPath;
+    // Each by its own name: the node's old path may be gone already.
+    for (Node &child : node.folders) {
+        rePath(child, relPath + child.relPath.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/'));
+    }
+}
+
+bool addFolder(Node &root, Node folder, const QString &parent)
+{
+    Node *into = findNode(root, parent);
+    if (!into) {
+        return false;
+    }
+    const QString name = folder.relPath.section(QLatin1Char('/'), -2, -2);
+    rePath(folder, parent + name + QLatin1Char('/'));
+    into->folders.push_back(std::move(folder));
+    return true;
+}
+
+std::optional<Node> takeFolder(Node &root, const QString &path)
+{
+    if (path.isEmpty()) {
+        return std::nullopt;
+    }
+    Node *parent = findNode(root, parentPath(path));
+    if (!parent) {
+        return std::nullopt;
+    }
+    const auto at = std::find_if(parent->folders.begin(), parent->folders.end(), [&](const Node &child) {
+        return child.relPath == path;
+    });
+    if (at == parent->folders.end()) {
+        return std::nullopt;
+    }
+    Node taken = std::move(*at);
+    parent->folders.erase(at);
+    return taken;
+}
+
 Node build(const QList<RawFolder> &folders, const QList<RawApp> &apps)
 {
     Node root; // empty relPath, no name/icon
@@ -77,6 +178,7 @@ Node build(const QList<RawFolder> &folders, const QList<RawApp> &apps)
         node.relPath = f.relPath;
         node.name = f.name;
         node.icon = f.icon;
+        node.directoryFile = f.directoryFile;
         parent->folders.push_back(std::move(node));
     }
 

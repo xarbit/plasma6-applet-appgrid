@@ -35,7 +35,15 @@ class AbstractGroupedModel : public QAbstractListModel
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Owned by the launcher controller")
-    Q_PROPERTY(bool editable READ isEditable CONSTANT)
+    // Whether the UI may create / rename / reorder / move against this source:
+    // the favourites always; the menu tree while arranging the system
+    // categories is on (docs/menu-editing.md).
+    Q_PROPERTY(bool editable READ isEditable NOTIFY editableChanged)
+    // A reorder by dragging is under way (beginDrag until commit or cancel).
+    Q_PROPERTY(bool dragging READ isDragging NOTIFY draggingChanged)
+    // Whether a group can hold groups: the menu's can, at any depth; the
+    // favourites' are one level.
+    Q_PROPERTY(bool nestedGroups READ nestedGroups CONSTANT)
 
 public:
     enum EntryType {
@@ -92,6 +100,46 @@ public:
     {
         return false;
     }
+    [[nodiscard]] virtual bool isDragging() const
+    {
+        return false;
+    }
+    [[nodiscard]] virtual bool nestedGroups() const
+    {
+        return false;
+    }
+
+    // The edits the grid's gestures make (FavoritesReorderArea), the same for
+    // every editable grouped model: the favourites' groups and the menu's
+    // (docs/menu-editing.md). Read-only, they do nothing.
+
+    /** Start dragging the entry at visible row @p row; false when it cannot move. */
+    Q_INVOKABLE virtual bool beginDrag(int row);
+    /** The dragged entry to visible row @p row (live, animated). */
+    Q_INVOKABLE virtual void dragTo(int row);
+    /** The visible row of the dragged entry, or -1. */
+    [[nodiscard]] Q_INVOKABLE virtual int dragRow() const;
+    /** Keep the dragged entry where it is now. */
+    Q_INVOKABLE virtual void commitDrag();
+    /** The rows as they were. */
+    Q_INVOKABLE virtual void cancelDrag();
+    /** One move by the keyboard; whether it moved. */
+    Q_INVOKABLE virtual bool moveEntry(int fromRow, int toRow);
+    /** @p sid into the group @p folderId. */
+    Q_INVOKABLE virtual void addToFolder(const QString &folderId, const QString &sid);
+    /** A new group of @p sids, named @p name; its id, or empty. */
+    Q_INVOKABLE virtual QString createFolderFromMembers(const QStringList &sids, const QString &name = {});
+    /** Whether an app may be put into the group @p folderId (dropped,
+     *  moved, copied): not into the menu's "Lost & Found", which keeps only
+     *  apps no other group took. */
+    [[nodiscard]] Q_INVOKABLE virtual bool acceptsApps(const QString &folderId) const;
+    /** The group @p folderId into the group @p intoFolderId (nestedGroups
+     *  only); whether it moved. */
+    Q_INVOKABLE virtual bool moveFolderInto(const QString &folderId, const QString &intoFolderId);
+
+Q_SIGNALS:
+    void editableChanged();
+    void draggingChanged();
 
 protected:
     struct Row {

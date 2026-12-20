@@ -136,3 +136,28 @@ function ensureVisibleTarget(itemX, itemWidth, contentX, flickWidth, viewportAft
 function iconRowMinWidth(count, tabWidth, spacing) {
     return count > 0 ? count * tabWidth + (count - 1) * spacing : 0
 }
+
+// A tab dragged along the bar (docs/menu-editing.md), shown at index
+// `from` of `rects` (the tabs in the order shown; null: not realised, not
+// counted), its middle now at `x`: the place it would go - how many of the
+// other tabs' middles lie before `x`. The strip makes room there, and the
+// tab lands there (tabDropBefore): one rule for both.
+function dropSlot(rects, from, x) {
+    let slot = 0
+    for (let i = 0; i < rects.length; i++) {
+        if (i !== from && rects[i] && rects[i].x + rects[i].width / 2 < x)
+            slot++
+    }
+    return slot
+}
+
+// The tab the dragged one (`self`) goes before when let go at `x`, in the
+// bar's order, or "" for last. `rects` / `keys` in the order shown. Right
+// to left the order shown is the bar's reversed: "before" is the tab to the
+// left of its place.
+function tabDropBefore(rects, keys, x, self, rightToLeft) {
+    const from = keys.indexOf(self)
+    const others = keys.filter((k, i) => i !== from && rects[i])
+    const slot = dropSlot(rects, from, x)
+    return (rightToLeft ? others[slot - 1] : others[slot]) || ""
+}

@@ -114,6 +114,52 @@ QString AbstractGroupedModel::folderName(const QString &folderId) const
     return {};
 }
 
+bool AbstractGroupedModel::beginDrag(int /*row*/)
+{
+    return false;
+}
+
+void AbstractGroupedModel::dragTo(int /*row*/)
+{
+}
+
+int AbstractGroupedModel::dragRow() const
+{
+    return -1;
+}
+
+void AbstractGroupedModel::commitDrag()
+{
+}
+
+void AbstractGroupedModel::cancelDrag()
+{
+}
+
+bool AbstractGroupedModel::moveEntry(int /*fromRow*/, int /*toRow*/)
+{
+    return false;
+}
+
+void AbstractGroupedModel::addToFolder(const QString & /*folderId*/, const QString & /*sid*/)
+{
+}
+
+QString AbstractGroupedModel::createFolderFromMembers(const QStringList & /*sids*/, const QString & /*name*/)
+{
+    return {};
+}
+
+bool AbstractGroupedModel::acceptsApps(const QString & /*folderId*/) const
+{
+    return true;
+}
+
+bool AbstractGroupedModel::moveFolderInto(const QString & /*folderId*/, const QString & /*intoFolderId*/)
+{
+    return false;
+}
+
 QString AbstractGroupedModel::folderOfMember(const QString &sid) const
 {
     for (const Row &row : m_rows) {

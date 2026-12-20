@@ -12,6 +12,12 @@
     without this the row showed only from the second open. A view the user
     has scrolled down is left where it is.
 
+    A view put at its top while the launcher closes is pinned there until
+    it opens (pin, settle): what the close resets - the search cleared,
+    the grid's model back, the row shown again - can lay the view out
+    after it was put there, with the row still nothing high, and it opened
+    at the first row of apps with the row above it.
+
     Only the header's own growth moves it: the list's origin also moves while
     a jump far down lays the rows out, before the view knows it left the top,
     and following that took a tab's jump in the category sections back to the
@@ -28,13 +34,32 @@ QtObject {
     // this follows.
     required property Item header
 
-    // Whether the view shows its top, as of the last scroll.
+    // Whether the view shows its top, as of the last scroll: at originY,
+    // or no further down than the header's foot - a header growing moves
+    // contentY itself, before this hears of it, and a tab's rows coming
+    // back with the row left the grid a part of the header down (QA
+    // 2026-12-20). Measured from originY, a view far down whose origin
+    // moved is not taken for one at its top.
     property bool atTop: true
+    // Put at its top by pin(), to be there again at settle().
+    property bool pinned: false
+
+    // The view to its top, and kept there until settle().
+    function pin() {
+        pinned = true
+        _toTop()
+    }
+    // The view laid out (the launcher opening): at its top if pinned.
+    function settle() {
+        if (pinned)
+            _toTop()
+        pinned = false
+    }
 
     property Connections _view: Connections {
         target: root.view
         function onContentYChanged() {
-            root.atTop = Math.abs(root.view.contentY - root.view.originY) < 1
+            root.atTop = root.view.contentY - root.view.originY < (root.header ? root.header.height : 0) + 1
         }
     }
     // The header grew or shrank: once the view has laid it out (originY

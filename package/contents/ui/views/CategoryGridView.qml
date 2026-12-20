@@ -17,6 +17,7 @@ import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
 import "../widgets"
+import "../js/categorytabs.js" as CategoryTabs
 import "../js/gridmetrics.js" as GridMetrics
 import "../js/constants.js" as Const
 
@@ -39,6 +40,9 @@ ListView {
     // CategoryRowsModel from the controller: the apps grouped by category, as
     // rows. null leaves the view empty (e.g. tests without the C++ plugin).
     property var rowsModel: null
+    // The tabs' edits (CategoryEditing): an app dragged along the sections
+    // is reordered or moved in the menu while it is arranged here.
+    property var editing: null
     // Columns of app cells per row; the cells take the view's width.
     property int columns: categoryGrid.host.columns
     readonly property real cellWidth: Math.floor(width / columns)
@@ -53,6 +57,9 @@ ListView {
     readonly property DragSource dragSource: categoryGrid.host.dragSource
 
     model: rowsModel
+    // Rows pushed on by rows made or gone (an app dragged into a new row):
+    // as the grids' tiles move.
+    displaced: TileMove {}
     reuseItems: true
     boundsBehavior: Flickable.StopAtBounds
     maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
@@ -133,6 +140,11 @@ ListView {
     }
     readonly property alias selection: gridSelection
 
+    // The launcher closing: to the top, there still when it opens
+    // (StayAtTop.pin, settle).
+    function pinTop() { stayAtTop.pin() }
+    function settleTop() { stayAtTop.settle() }
+
     // Reset to a clean, unselected, scrolled-to-top state. Used after
     // search/filter changes and before re-showing the panel.
     function resetView() {
@@ -145,6 +157,7 @@ ListView {
     // At the top, the list stays there when the recents row above it comes
     // or goes (a cold start fills it after the first layout).
     StayAtTop {
+        id: stayAtTop
         view: categoryGrid
         header: categoryGrid.headerItem
     }
@@ -271,6 +284,18 @@ ListView {
         else if (appIndex >= 0 && appIndex < itemCount)
             categoryGrid.host.launchAppRequested(rowsModel.proxyIndexAt(appIndex))
     }
+    // The menu path the app at @p flatIndex is shown under: its
+    // sub-section's folder, else its section's category's - null for a
+    // category that is no group of the menu.
+    function menuScopeAt(flatIndex) {
+        const folder = rowsModel ? rowsModel.folderAt(flatIndex) : ""
+        if (folder)
+            return folder
+        const category = rowsModel ? rowsModel.categoryAt(rowsModel.rowForFlatIndex(flatIndex)) : ""
+        const path = category && appsModel ? CategoryTabs.groupPath(appsModel.categoryMenuPath(category)) : ""
+        return path || null
+    }
+
     // The highlighted recent's or app's context menu, as a right click opens
     // it: the menu key (review 2026-12-15, F12-SO).
     function _openCurrentMenu() {
@@ -279,7 +304,7 @@ ListView {
         if (appIndex < 0 || appIndex >= itemCount || !rowsModel)
             return false
         const app = rowsModel.appAt(appIndex)
-        categoryGrid.host.appMenuRequested(app.storageId, app.desktopFile, categoryGrid.selection.sidList(), false)
+        categoryGrid.host.appMenuRequested(app.storageId, app.desktopFile, categoryGrid.selection.sidList(), false, menuScopeAt(appIndex))
         return true
     }
     function activateCurrent() {
@@ -333,7 +358,7 @@ ListView {
         multiSelectionIcons: categoryGrid.selection.selectedIcons
         onRecentLaunched: function(storageId) { categoryGrid.host.launchRequested(storageId) }
         onContextMenuRequested: function(storageId, desktopFile) {
-            categoryGrid.host.appMenuRequested(storageId, desktopFile, categoryGrid.selection.sidList(), true)
+            categoryGrid.host.appMenuRequested(storageId, desktopFile, categoryGrid.selection.sidList(), true, undefined)
         }
         tryModifierClick: function(recentIdx, mouse) {
             if (!categoryGrid.selection.applyRecentClickModifiers(mouse, recentIdx)) return false
@@ -346,8 +371,20 @@ ListView {
 
     // One row: a category header (with the divider closing the previous
     // category), a subfolder's sub-header, or up to itemsPerRow app cells.
+    // Where each app was last shown (contentItem coordinates), by storage
+    // id. The cells stay and their apps change, so while an app is dragged
+    // along, a cell taking another app slides it in from there - the grids'
+    // TileMove, which moves their tiles themselves.
+    property var _shownAt: ({})
+
     delegate: Item {
         id: rowItem
+
+        // Back in the pool, to be another row: its cells' apps change
+        // without moving - no slide.
+        property bool pooled: false
+        ListView.onPooled: pooled = true
+        ListView.onReused: Qt.callLater(() => rowItem.pooled = false)
 
         required property bool isHeader
         required property bool isSubheader
@@ -438,10 +475,51 @@ ListView {
                     required property int index
                     // The app in this cell (AppFields::Item); a short last row
                     // leaves the rest empty.
-                    readonly property var app: cell.index < rowItem.cells && categoryGrid.rowsModel
-                                               ? categoryGrid.rowsModel.appAt(cell.flatIndex) : undefined
+                    readonly property var app: {
+                        const rows = categoryGrid.rowsModel
+                        if (cell.index >= rowItem.cells || !rows)
+                            return undefined
+                        // Read again when another app may be here (a drag
+                        // along the sections): appAt() is not watched.
+                        void rows.revision
+                        return rows.appAt(cell.flatIndex)
+                    }
                     readonly property var appData: app || ({})
                     readonly property int flatIndex: rowItem.firstIndex + cell.index
+
+                    // Another app here while one is dragged along: slid in
+                    // from where it was (_shownAt).
+                    readonly property string _sid: appData.storageId || ""
+                    function _here() {
+                        return Qt.point(rowItem.x + cell.x, rowItem.y + cell.y)
+                    }
+                    function _remember() {
+                        if (_sid)
+                            categoryGrid._shownAt[_sid] = _here()
+                    }
+                    on_SidChanged: {
+                        const was = _sid ? categoryGrid._shownAt[_sid] : undefined
+                        const now = _here()
+                        if (was && !rowItem.pooled && categoryGrid.rowsModel && categoryGrid.rowsModel.dragging
+                                && (was.x !== now.x || was.y !== now.y)) {
+                            slideIn.stop()
+                            slide.x = was.x - now.x
+                            slide.y = was.y - now.y
+                            slideIn.start()
+                        }
+                        _remember()
+                    }
+                    Component.onCompleted: _remember()
+                    Connections {
+                        target: rowItem
+                        function onYChanged() { cell._remember() }
+                    }
+                    transform: Translate { id: slide }
+                    ParallelAnimation {
+                        id: slideIn
+                        NumberAnimation { target: slide; property: "x"; to: 0; duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: slide; property: "y"; to: 0; duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic }
+                    }
 
                     width: categoryGrid.cellWidth
                     height: categoryGrid.cellHeight
@@ -467,6 +545,7 @@ ListView {
                         installSource: cell.appData.installSource || ""
                         storageId: cell.appData.storageId || ""
                         desktopFile: cell.appData.desktopFile || ""
+                        menuScope: categoryGrid.menuScopeAt(cell.flatIndex)
 
                         onClicked: function(mouse) {
                             const sid = cell.appData.storageId || ""
@@ -474,7 +553,8 @@ ListView {
                                 // Selection persists — menu shows
                                 // "Add to selection" / "Remove from
                                 // selection" based on popup item.
-                                categoryGrid.host.appMenuRequested(sid, cell.appData.desktopFile || "", categoryGrid.selection.sidList(), false)
+                                categoryGrid.host.appMenuRequested(sid, cell.appData.desktopFile || "", categoryGrid.selection.sidList(), false,
+                                                                   categoryGrid.menuScopeAt(cell.flatIndex))
                                 return
                             }
                             if (categoryGrid.multiSelectActive) {
@@ -488,5 +568,13 @@ ListView {
                 }
             }
         }
+    }
+
+    // An app dragged along the sections, live (#241).
+    SectionsReorderArea {
+        objectName: "sectionsReorderArea"
+        parent: categoryGrid
+        view: categoryGrid
+        editing: categoryGrid.editing
     }
 }

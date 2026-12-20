@@ -86,7 +86,9 @@ private Q_SLOTS:
         writeMenu();
         m_applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
         QVERIFY(QDir().mkpath(m_applications));
-        m_directories = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/desktop-directories");
+        // The system's, as a package installs it: one in the user's own
+        // folder alone is a category the user made (AppModel, U6).
+        m_directories = m_dataDirs.path() + QStringLiteral("/desktop-directories");
         QVERIFY(QDir().mkpath(m_directories));
         nameGames("Games");
         writeApp(QStringLiteral("appgrid-category-tool.desktop"), "Utility;");

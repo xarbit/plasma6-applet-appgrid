@@ -80,6 +80,11 @@ class CategoryRowsModel : public QAbstractListModel
     Q_PROPERTY(bool active READ isActive WRITE setActive NOTIFY activeChanged)
     Q_PROPERTY(int columns READ columns WRITE setColumns NOTIFY columnsChanged)
     Q_PROPERTY(int itemCount READ itemCount NOTIFY sectionsChanged)
+    // Bumped whenever an item may be another: the cells read theirs through
+    // appAt(), which a binding cannot watch.
+    Q_PROPERTY(int revision READ revision NOTIFY revisionChanged)
+    // An app dragged along the sections (beginDrag … commitDrag).
+    Q_PROPERTY(bool dragging READ isDragging NOTIFY draggingChanged)
 
 public:
     enum Roles {
@@ -120,6 +125,9 @@ public:
 
     /** The app at @p flatIndex, or an empty one (proxyIndex -1). */
     Q_INVOKABLE AppFields::Item appAt(int flatIndex) const;
+    /** The sub-section the app at @p flatIndex is shown in: its folder's
+     *  menu path - empty for the category's own apps, or none there. */
+    Q_INVOKABLE QString folderAt(int flatIndex) const;
     /** The storage id of the app at @p flatIndex, or an empty string. */
     Q_INVOKABLE QString storageIdAt(int flatIndex) const;
     /** The source row of the app at @p flatIndex, or -1. */
@@ -135,11 +143,41 @@ public:
     /** Up/Down from @p flatIndex by rows, see CategoryRows::verticalTarget. */
     Q_INVOKABLE int verticalTarget(int flatIndex, bool down) const;
 
+    [[nodiscard]] int revision() const;
+    [[nodiscard]] bool isDragging() const;
+
+    // Dragging an app along the sections (docs/menu-editing.md), as the
+    // grids' grouped models do: the rows follow the pointer on a copy of
+    // the grouping, the source's changes wait; a commit keeps what is shown
+    // until the menu, edited from what it says, comes back the same.
+
+    /** The app at @p flatIndex picked up. False while one is. */
+    Q_INVOKABLE bool beginDrag(int flatIndex);
+    /** Over the row at @p row, @p column cells in (an item row's; past its
+     *  last: after it): the app taken there - before the item there, into
+     *  a header's section or a sub-header's group first. */
+    Q_INVOKABLE void dragTo(int row, int column);
+    /** Where the dragged app is now, or -1. */
+    [[nodiscard]] Q_INVOKABLE int dragIndex() const;
+    /** What the drag changed so far - {storageId, fromCategory, fromFolder,
+     *  toCategory, toFolder, order (the storage ids of the group it is in
+     *  now, in order), moved (whether it is anywhere else)} - empty when
+     *  none is dragged. The menu is edited from it, then the drag committed
+     *  - or cancelled, when the edit cannot be made. */
+    [[nodiscard]] Q_INVOKABLE QVariantMap dragResult() const;
+    /** Let go: what is shown stays, until the source, edited from it, comes
+     *  back the same. */
+    Q_INVOKABLE void commitDrag();
+    /** Put back as it was; the source's changes meanwhile follow. */
+    Q_INVOKABLE void cancelDrag();
+
 Q_SIGNALS:
     void activeChanged();
     void columnsChanged();
     /** The grouping changed (not just the column count). */
     void sectionsChanged();
+    void revisionChanged();
+    void draggingChanged();
 
 private:
     // One group of items: a category's own apps, or one subfolder's.
@@ -154,6 +192,15 @@ private:
 
     void refresh();
     void setGroups(QStringList categories, QList<GroupData> groups);
+    // m_groups laid out anew: the starts, the rows, the revision.
+    void layoutGroups();
+    // @p rows in place of m_rows: the rows both share at the start and at
+    // the end stay, those between are removed or inserted, then every row
+    // says it changed - no reset, which would rebuild the view and lose its
+    // place (and the cell a drag began from).
+    void applyRows(QList<CategoryRows::Row> rows);
+    // The group holding the item at @p flatIndex, or -1.
+    [[nodiscard]] int groupAt(int flatIndex) const;
     void rebuildRows();
 
     QPointer<QAbstractItemModel> m_source;
@@ -171,4 +218,13 @@ private:
     QList<int> m_groupStarts;
     int m_itemCount = 0;
     QList<CategoryRows::Row> m_rows;
+    int m_revision = 0;
+    // A drag: the grouping it began from, the app and where it is now.
+    bool m_dragging = false;
+    bool m_refreshWaiting = false;
+    QList<GroupData> m_dragBase;
+    AppFields::Item m_dragItem;
+    int m_dragFromGroup = -1;
+    int m_dragGroup = -1;
+    int m_dragOffset = -1;
 };

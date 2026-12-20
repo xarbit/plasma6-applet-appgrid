@@ -79,9 +79,10 @@ GridView {
     // The create-folder menu, for empty space at @p scenePosition:
     // favourites-editable, and only at the top level - no nesting inside an
     // open folder (#18) - and not over the recents row above, which has its
-    // own tiles and is not the grid.
+    // own tiles and is not the grid. Where groups hold groups (the menu's,
+    // nestedGroups) inside an open group too.
     function _emptyAreaMenuAt(scenePosition) {
-        if (!_groupedGrid || !groupEditable || groupedModel.canGoBack)
+        if (!_groupedGrid || !groupEditable || (groupedModel.canGoBack && !groupedModel.nestedGroups))
             return
         const header = headerItem
         if (header && header.visible && header.contains(header.mapFromItem(null, scenePosition.x, scenePosition.y)))
@@ -97,9 +98,14 @@ GridView {
         currentIndex = -1
         recentIndex = -1
     }
+    // The launcher closing: to the top, there still when it opens
+    // (StayAtTop.pin, settle).
+    function pinTop() { stayAtTop.pin() }
+    function settleTop() { stayAtTop.settle() }
     // At the top, the grid stays there when the recents row above it comes
     // or goes (a cold start fills it after the first layout).
     StayAtTop {
+        id: stayAtTop
         view: gridView
         header: gridView.headerItem
     }
@@ -191,7 +197,8 @@ GridView {
     ]
     opacity: 1 - 0.6 * _swipeProgress
     // Favourites grouping is editable (reorder, drag-to-folder, create folder);
-    // the menu tree is read-only. Gates those mutations.
+    // the menu tree is, while its categories are arranged in AppGrid
+    // (docs/menu-editing.md). Gates those mutations.
     property bool groupEditable: true
     // Shared DragSource from the plasmoid root.
     readonly property DragSource dragSource: host.dragSource
@@ -212,8 +219,7 @@ GridView {
         recentCount: host.recentApps.count,
         insideFolder: _groupedGrid && groupedModel.canGoBack,
         startWithFavorites: startWithFavorites,
-        favoritesActive: favoritesActive,
-        mostUsed: !!appsModel && appsModel.sortMode === AppFilterModel.MostUsed
+        favoritesActive: favoritesActive
     })
 
     // Keyboard navigation index for recent items in header (-1 = not in recents)
@@ -458,7 +464,7 @@ GridView {
         multiSelectionIcons: gridView.selection.selectedIcons
         onRecentLaunched: function(storageId) { gridView.host.launchRequested(storageId) }
         onContextMenuRequested: function(storageId, desktopFile) {
-            gridView.host.appMenuRequested(storageId, desktopFile, gridView.selection.sidList(), true)
+            gridView.host.appMenuRequested(storageId, desktopFile, gridView.selection.sidList(), true, undefined)
         }
         tryModifierClick: function(recentIdx, mouse) {
             if (!gridView.selection.applyRecentClickModifiers(mouse, recentIdx)) return false
@@ -526,8 +532,9 @@ GridView {
         parent: gridView
         grid: gridView
         edgeScroller: autoScroller
-        // Off for a read-only grouped grid (the menu tree): no reorder / fold.
-        enabled: gridView.groupEditable && gridView.sharedFavoritesModel !== null
+        // Off for a read-only grouped grid (the menu tree while its categories
+        // are not arranged in AppGrid): no reorder / fold.
+        enabled: gridView.groupEditable && (gridView.sharedFavoritesModel !== null || gridView.groupedModel !== null)
     }
 
     EdgeAutoScroller {

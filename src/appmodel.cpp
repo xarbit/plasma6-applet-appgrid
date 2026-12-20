@@ -12,11 +12,13 @@
 
 #include "appmodelassembly.h"
 #include "menuscanner.h"
+#include "menustore.h"
 
 #include <KLocalizedString>
 #include <KService>
 #include <KSycoca>
 
+#include <QFileInfo>
 #include <QTimer>
 
 #include <algorithm>
@@ -124,7 +126,7 @@ void AppModel::loadApplications()
 
     auto assembled = AppModelAssembly::assemble(m_occurrences);
     m_apps = std::move(assembled.apps);
-    m_categories = std::move(assembled.categories);
+    m_categories = withEmptyCategories(std::move(assembled.categories), m_menuFolders, &MenuStore::isOwnDirectoryFile);
     for (const AppEntry &app : std::as_const(m_apps)) {
         m_placed.insert(app.storageId);
     }
@@ -218,6 +220,8 @@ void AppModel::reload()
 {
     // reload() is for app-list changes (KSycoca databaseChanged). Icon-theme /
     // icon-file refresh lives in AppFilterModel::iconGeneration.
+    // Before the read: a database written while it runs is another.
+    m_readDatabase = QFileInfo(KSycoca::absoluteFilePath()).lastModified();
     beginResetModel();
     m_apps.clear();
     m_categories.clear();
@@ -225,6 +229,13 @@ void AppModel::reload()
     m_placed.clear();
     loadApplications();
     endResetModel();
+}
+
+void AppModel::reloadIfStale()
+{
+    if (QFileInfo(KSycoca::absoluteFilePath()).lastModified() != m_readDatabase) {
+        reload();
+    }
 }
 
 QStringList AppModel::storageIds() const
@@ -300,6 +311,29 @@ QString AppModel::categoryMenuPath(const QString &key) const
 bool AppModel::categoryHoldsRootApps(const QString &key) const
 {
     return !key.isEmpty() && key == m_rootAppsCategory && !categoryMenuPath(key).isEmpty();
+}
+
+QString AppModel::rootAppsKey() const
+{
+    return m_rootAppsCategory.isEmpty() ? MenuScanner::rootCategoryKey() : m_rootAppsCategory;
+}
+
+QStringList AppModel::withEmptyCategories(QStringList categories, const QList<MenuTree::RawFolder> &folders, const std::function<bool(const QString &)> &isOwn)
+{
+    qsizetype next = 0;
+    for (const MenuTree::RawFolder &folder : folders) {
+        const QString key = MenuScanner::categoryOf(folder.relPath);
+        if (folder.relPath != key + QLatin1Char('/')) {
+            continue;
+        }
+        const qsizetype at = categories.indexOf(key);
+        if (at >= 0) {
+            next = at + 1;
+        } else if (isOwn(folder.directoryFile)) {
+            categories.insert(next++, key);
+        }
+    }
+    return categories;
 }
 
 QString AppModel::rootAppsCategory(const QVector<AppEntry> &apps)

@@ -11,6 +11,7 @@
 #include <KLocalizedString>
 #include <KServiceGroup>
 
+#include <QFileInfo>
 #include <QString>
 
 #include <functional>
@@ -30,6 +31,13 @@ QString categoryOf(const QString &relPath)
 {
     const QString top = relPath.section(QLatin1Char('/'), 0, 0);
     return top.isEmpty() ? rootCategoryKey() : top;
+}
+
+QString categoryAfterMove(const QString &category, const QString &from, const QString &to)
+{
+    // Only a top-level group is a category; one inside it moving leaves it.
+    const bool topLevel = from.count(QLatin1Char('/')) == 1 && from.endsWith(QLatin1Char('/'));
+    return topLevel && categoryOf(from) == category && !to.isEmpty() ? categoryOf(to) : category;
 }
 
 std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &relPath)
@@ -106,6 +114,11 @@ RawScan scan()
                 folder.relPath = subGroup->relPath();
                 folder.name = caption;
                 folder.icon = IconName::safe(subGroup->icon());
+                // Absolute or relative to the apps resource: the name is the key.
+                // A group without one gets "<path>/.directory", a file that
+                // is no one's.
+                const QString directory = QFileInfo(subGroup->directoryEntryPath()).fileName();
+                folder.directoryFile = directory == QLatin1String(".directory") ? QString() : directory;
                 out.folders.append(folder);
 
                 walk(subGroup, subGroup->relPath());

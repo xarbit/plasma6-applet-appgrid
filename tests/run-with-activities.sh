@@ -7,6 +7,21 @@
 # kactivitymanagerd, which inherits these paths, so the user's favourites
 # database and session bus are never touched.
 set -eu
+# Processes a run before this one left behind: one stopped mid-way (a test
+# timing out, a run interrupted) never reaches the clean-up below, and the
+# kactivitymanagerd its bus activated lives on, handed to the service
+# manager. Theirs carry this script's mark and a throwaway home that is gone
+# by now; a run still going (ctest -j) has its home, and stays.
+for env in /proc/[0-9]*/environ; do
+    # Not ours, or gone meanwhile: unreadable (2> before <, or the shell
+    # reports it).
+    vars=$(tr "\0" "\n" 2>/dev/null < "$env") || continue
+    printf '%s\n' "$vars" | grep -qxF "APPGRID_TEST_PRIVATE_BUS=1" || continue
+    home=$(printf '%s\n' "$vars" | sed -n 's/^XDG_DATA_HOME=//p')
+    [ -n "$home" ] && [ ! -e "$home" ] || continue
+    pid=${env#/proc/}; pid=${pid%/environ}
+    kill "$pid" 2>/dev/null || true
+done
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
 export XDG_DATA_HOME="$d/data" XDG_CONFIG_HOME="$d/config" XDG_CACHE_HOME="$d/cache" XDG_STATE_HOME="$d/state"
@@ -24,7 +39,7 @@ dbus-run-session -- sh -c '
 for env in /proc/[0-9]*/environ; do
     pid=${env#/proc/}; pid=${pid%/environ}
     [ "$pid" = "$$" ] && continue
-    if tr "\0" "\n" < "$env" 2>/dev/null | grep -qxF "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS"; then
+    if tr "\0" "\n" 2>/dev/null < "$env" | grep -qxF "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS"; then
         kill "$pid" 2>/dev/null || true
     fi
 done

@@ -65,7 +65,8 @@ TestCase {
     }
 
     function ids(rows) {
-        return rows.map(r => r.type === "separator" ? "---" : r.subActions ? "[" + r.text + "]" : r.id).join(" ")
+        return rows.map(r => r.type === "separator" ? "---" : r.type === "section" ? "## " + r.text
+                        : r.subActions ? "[" + r.text + "]" : r.id).join(" ")
     }
 
     function test_removeFromFolderFollowsTheFolderOnOpen() {
@@ -123,7 +124,7 @@ TestCase {
         compare(menu.context.folderId, "")
         compare(menu.context.sourceIndex, -1)
         // The stub's apps have no .desktop file: nothing to copy a path of.
-        compare(ids(menu.entries), "addFavorites removeFavorites launch [Add to Favorites Group] --- hide --- selection")
+        compare(ids(menu.entries), "addFavorites removeFavorites [Add to Favorites Group] --- launch --- hide --- selection")
         menu.close()
         managerStub.favouriteSids = []
     }
@@ -132,7 +133,7 @@ TestCase {
         var menu = createTemporaryObject(menuComponent, testCase, { foldersEnabled: false })
         testCase.folderOf = { a: "f1" }
         menu.showForApp("a", "", [])
-        compare(ids(menu.entries), "favorite selection --- edit --- hide")
+        compare(ids(menu.entries), "favorite --- selection edit --- hide")
         menu.close()
         testCase.folderOf = {}
     }
@@ -211,7 +212,7 @@ TestCase {
         var menu = createTemporaryObject(fullMenuComponent, testCase)
         calls = []
         menu.showForApp("j", "/x/j.desktop", [])
-        compare(ids(menu.entries), "jumpAction favorite selection --- pin addToDesktop edit discover [Add to Favorites Group] --- hide")
+        compare(ids(menu.entries), "jumpAction --- favorite [Add to Favorites Group] --- selection pin addToDesktop edit discover --- hide")
         for (const r of menu.entries) {
             if (r.id && ["jumpAction", "pin", "addToDesktop", "edit", "discover"].indexOf(r.id) >= 0)
                 menu.run(r.id, r.arg)
@@ -303,6 +304,69 @@ TestCase {
         menu.run("forget", undefined)
         menu.run("forgetAll", undefined)
         compare(calls.join("; "), "forget a; forgetAll")
+        menu.close()
+    }
+
+    // The menu's groups, while arranged in AppGrid (docs/menu-editing.md):
+    // an app shown in one (menuFrom) is moved, copied, taken out; "Also In"
+    // opens the other group. Not from the menu's groups (menuFrom null), or
+    // the menu not editable: none of it.
+    QtObject {
+        id: menuTreeStub
+        property bool editable: true
+        function groups() {
+            return [{ path: "Games/", name: "Games", depth: 1, takesApps: true },
+                    { path: "Office/", name: "Office", depth: 1, takesApps: true }]
+        }
+        function placesOf(sid) { return sid === "pac" ? ["Games/", "Office/"] : ["Games/"] }
+        function moveApps(sids, from, to) { testCase.calls.push("move " + sids.join(",") + " " + from + " " + to); return true }
+        function moveAppsUnder(sids, scope, to) { testCase.calls.push("moveAll " + sids.join(",") + " [" + scope + "] " + to); return true }
+        function copyApps(sids, to) { testCase.calls.push("copy " + sids.join(",") + " " + to); return true }
+        function removeApps(sids, from) { testCase.calls.push("remove " + sids.join(",") + " " + from); return true }
+    }
+    function test_theMenusGroups() {
+        var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuEdits: true, menuFrom: "Games/" })
+        let opened = ""
+        menu.openMenuGroupRequested.connect(path => opened = path)
+        calls = []
+        menu.showForApp("pac", "/x/pac.desktop", [])
+        verify(ids(menu.entries).indexOf("## Application Menu [Move to Category] [Add to Category] menuRemove [Also In]") >= 0, ids(menu.entries))
+        menu.run("menuMove", "Office/")
+        menu.run("menuCopy", "Office/")
+        menu.run("menuRemove", null)
+        menu.run("openMenuGroup", "Office/")
+        compare(calls.join("; "), "move pac Games/ Office/; copy pac Office/; remove pac Games/")
+        compare(opened, "Office/")
+        // A selection: all of it, from the group.
+        calls = []
+        menu.showForApp("a", "", ["a", "b"])
+        verify(ids(menu.entries).indexOf("[Move 2 to Category] [Add 2 to Category]") >= 0, ids(menu.entries))
+        menu.run("menuMove", "Office/")
+        compare(calls.join("; "), "move a,b Games/ Office/")
+        menu.close()
+    }
+    // In several where it is shown: moved out of all of them, under the
+    // scope it was shown in.
+    function test_movedOutOfAll() {
+        var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuEdits: true, menuFrom: null, menuScope: "" })
+        calls = []
+        menu.showForApp("pac", "", [])
+        verify(ids(menu.entries).indexOf("[Move from All 2 Categories to]") >= 0, ids(menu.entries))
+        menu.run("menuMoveAll", "Games/")
+        compare(calls.join("; "), "moveAll pac [] Games/")
+        menu.close()
+    }
+
+    function test_noMenuRowsElsewhere() {
+        var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuEdits: false, menuFrom: "Games/" })
+        menu.showForApp("pac", "", [])
+        verify(ids(menu.entries).indexOf("Move to") < 0 && ids(menu.entries).indexOf("##") < 0, ids(menu.entries))
+        menu.close()
+        menuTreeStub.editable = false
+        menu.menuEdits = true
+        menu.showForApp("pac", "", [])
+        verify(ids(menu.entries).indexOf("Move to") < 0 && ids(menu.entries).indexOf("##") < 0, ids(menu.entries))
+        menuTreeStub.editable = true
         menu.close()
     }
 }

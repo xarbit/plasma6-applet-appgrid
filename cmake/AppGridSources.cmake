@@ -108,6 +108,12 @@ set(APPGRID_COMMON_SOURCES
     src/abstractgroupedmodel.h
     src/favoritesgroupedmodel.cpp
     src/favoritesgroupedmodel.h
+    src/menudocument.cpp
+    src/menudocument.h
+    src/menuedits.cpp
+    src/menuedits.h
+    src/menustore.cpp
+    src/menustore.h
     src/menuscanner.cpp
     src/menuscanner.h
     src/menutree.cpp

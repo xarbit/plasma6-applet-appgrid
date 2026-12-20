@@ -64,6 +64,7 @@ TestCase {
         // The category the menu-root apps joined, if any.
         property string rootAppsIn: ""
         function categoryHoldsRootApps(name) { return name !== "" && name === rootAppsIn }
+        function rootAppsKey() { return rootAppsIn || "Other" }
         function categoryIcon(name) { return "" }
         function categoryName(key) { return key }
         function isNewApp(sid) { return false }
@@ -87,10 +88,25 @@ TestCase {
         property var rootPaths: []
         property bool withRootApps: false
         function setRootPath(path, withRoot) { rootPaths.push(path); currentPath = path; withRootApps = !!withRoot }
-        function enterFolder(path) {}
+        property var entered: []
+        function enterFolder(path) { entered.push(path) }
         function goBack() {}
+        property int phasesEnded: 0
+        function endEditPhase() { phasesEnded++ }
         function indexOfFolder(path) { return -1 }
         function folderAppIds(path) { return [] }
+        property bool editable: false
+        property var categories: [{ path: "Help/", name: "Hilfe", icon: "" }]
+        property var placed: []
+        function placeGroup(path, before) { placed.push(path + ">" + before); return true }
+        // Where each app is: given by a test, else two groups each.
+        property var places: null
+        function placesOf(sid) { return places ? places[sid] || [] : ["Games/Arcade/", "Office/"] }
+        property var orders: []
+        property bool ordersTaken: true
+        function placeApps(path, order) { orders.push(path + " " + order.join(",")); return ordersTaken }
+        function groups() { return [] }
+        function acceptsApps(path) { return true }
     }
 
     QtObject {
@@ -396,6 +412,193 @@ TestCase {
         configStub.showCategoryBar = false
     }
 
+    // The menus get the panel's dialogs: a group's name, a yes, an icon. A
+    // property named like the dialogs' id bound to itself (qmllint's
+    // id-shadows-member) and the group edits never showed.
+    function test_theMenusHaveTheDialogs() {
+        var p = make()
+        const menus = findChild(p, "panelMenus")
+        const dialogs = findChild(p, "launcherDialogs")
+        verify(menus && dialogs)
+        compare(menus.launcherDialogs, dialogs)
+        p.destroy()
+    }
+
+    // A tab's menu knows the bar's tabs: its neighbours, for Move Left /
+    // Move Right.
+    function test_aTabsMenuKnowsItsNeighbours() {
+        appsModelStub.categoryList = ["Office", "Games", "Help"]
+        appsModelStub.menuPaths = { Office: "Office/", Games: "Games/", Help: "Help/" }
+        var p = make()
+        const bar = findChild(p, "categoryBar")
+        const menus = findChild(p, "panelMenus")
+        bar.refreshCategories()
+        bar.categoryMenuRequested("Games")
+        compare(menus._menuContext.tabs, ["Office", "Games", "Help"])
+        verify(menus.categoryEditing, "the tab's edits")
+        compare(menus.categoryEditing.neighbours("Games", menus._menuContext.tabs), { left: "Office/", right: "Help/" })
+        menus.close()
+        // And its drops go to the menus' rules.
+        verify(bar.categoryDropAction && bar.dropOnCategory)
+        compare(bar.categoryDropAction("Games", ["x"], "", undefined, false), menus.categoryEditing.dropAction("Games", ["x"], "", undefined, false))
+        // A tab dragged along: to the menus, while the menu is arranged.
+        verify(!bar.tabsMovable)
+        compare(bar.menuGroups, null, "not arranged: the apps' model alone")
+        menuTreeStub.editable = true
+        verify(bar.tabsMovable)
+        compare(bar.menuGroups, menuTreeStub.categories, "arranged: the tree's, at once")
+        menuTreeStub.placed = []
+        bar.categoryMoved("Games", "Office")
+        compare(menuTreeStub.placed, ["Games/>Office/"])
+        menuTreeStub.editable = false
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+    }
+
+    // While the menu is arranged here, empty categories show: a category
+    // just made is empty (review 2026-12-20, U6).
+    function test_emptyCategoriesShowWhileArranged() {
+        configStub.showCategoryBar = true
+        configStub.hideEmptyCategories = true
+        var p = make()
+        const bar = findChild(p, "categoryBar")
+        verify(bar.hideEmptyCategories)
+        menuTreeStub.editable = true
+        verify(!bar.hideEmptyCategories, "arranged: shown")
+        menuTreeStub.editable = false
+        verify(bar.hideEmptyCategories)
+        p.destroy()
+        configStub.showCategoryBar = false
+    }
+
+    // From the keyboard: Alt+Menu / Alt+Shift+F10 open the current tab's
+    // menu below the tab; All has none (review 2026-12-20, U2).
+    function test_aTabsMenuFromTheKeyboard() {
+        configStub.showCategoryBar = true
+        appsModelStub.categoryList = ["Office", "Games", "Help"]
+        appsModelStub.menuPaths = { Office: "Office/", Games: "Games/", Help: "Help/" }
+        var p = make()
+        const bar = findChild(p, "categoryBar")
+        const menus = findChild(p, "panelMenus")
+        bar.refreshCategories()
+        compare(findChild(p, "tabMenuShortcut").sequences, ["Alt+Menu", "Alt+Shift+F10"])
+        menus._menuContext = {}
+        p.openCurrentTabMenu()
+        compare(menus._menuContext.key, undefined, "All: no menu")
+        bar.selectTab("Games")
+        p.openCurrentTabMenu()
+        compare(menus._menuContext.key, "Games")
+        compare(menus._menuContext.tabs, ["Office", "Games", "Help"])
+        const tab = bar.tabItem("Games")
+        verify(tab)
+        const below = tab.mapToItem(menus, 0, tab.height)
+        compare(menus._pointer.x, below.x)
+        compare(menus._pointer.y, below.y)
+        menus.close()
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.showCategoryBar = false
+    }
+
+    // The flat grid's apps for the menu's edits: All the whole menu, a
+    // tab its category, the favourites none of the menu's.
+    function test_theFlatGridsScope() {
+        appsModelStub.categoryList = ["Games", "Office"]
+        appsModelStub.menuPaths = { Games: "Games", Office: "Office/", Help: "Help/" }
+        var p = make()
+        p.resetState()
+        const menus = findChild(p, "panelMenus")
+        const bar = findChild(p, "categoryBar")
+        tryCompare(menus.categoryEditing, "flatScope", "")
+        bar.categorySelected("Games")
+        tryCompare(menus.categoryEditing, "flatScope", "Games/")
+        // A grid's own scope (a section's) reaches the menus, before the
+        // flat grid's.
+        const host = findChild(p, "gridHost")
+        const appMenu = findChild(menus, "appMenu")
+        verify(host && appMenu)
+        menuTreeStub.editable = true
+        host.appMenuRequested("x.desktop", "", [], false, "Office/")
+        compare(appMenu.menuFrom, "Office/")
+        host.appMenuRequested("x.desktop", "", [], false, undefined)
+        compare(appMenu.menuFrom, "Games/Arcade/", "none given: the tab's")
+        menus.close()
+        // A drop on a tab goes by the scope the drag carries.
+        compare(bar.categoryDropAction("Games", ["x.desktop"], "", "Office/", false), "move", "from Office, under the scope given")
+        compare(bar.categoryDropAction("Help", ["x.desktop"], "", "", false), "add", "under All: in two, added")
+        compare(bar.categoryDropAction("Help", ["x.desktop"], "", "Office/", true), "add", "Ctrl: added")
+        menuTreeStub.editable = false
+        bar.favoritesToggled(true)
+        tryCompare(menus.categoryEditing, "flatScope", null)
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+    }
+
+    // The category folders have the Recently Used row too, for All: not
+    // under a category's tab. In an open folder AppGridView's rule hides
+    // it; with "Start with favorites" it is the favourites' row, never in
+    // the folders.
+    function test_theFoldersHaveTheRecents() {
+        configStub.showCategoryBar = true
+        configStub.categoryView = 2
+        configStub.showRecentApps = true
+        appsModelStub.categoryList = ["Games"]
+        appsModelStub.menuPaths = { Games: "Games/" }
+        var p = make()
+        p.resetState()
+        const grid = findChild(p, "menuFolderView").grid
+        verify(grid.showRecentApps, "All's top level")
+        verify(!grid.startWithFavorites)
+        findChild(p, "categoryBar").selectTab("Games")
+        verify(!grid.showRecentApps, "a category's tab")
+        p.resetState()
+        verify(grid.showRecentApps)
+        configStub.showRecentApps = false
+        verify(!grid.showRecentApps, "the setting off")
+        configStub.startTab = 1
+        verify(grid.startWithFavorites)
+        p.destroy()
+        configStub.startTab = 0
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.categoryView = 0
+        configStub.showCategoryBar = false
+    }
+
+    // "Also In" opens a group of the menu: its category's tab - the root's
+    // apps under "Other" - then the group, when it is below the category.
+    function test_aMenuGroupIsOpened() {
+        configStub.showCategoryBar = true
+        configStub.categoryView = 2
+        appsModelStub.categoryList = ["Games", "Office"]
+        appsModelStub.menuPaths = { Games: "Games/", Office: "Office/" }
+        var p = make()
+        p.resetState()
+        menuTreeStub.entered = []
+        menuTreeStub.rootPaths = []
+        p.openMenuGroup("Games/Arcade/")
+        compare(findChild(p, "categoryBar").currentTab, "Games")
+        compare(menuTreeStub.rootPaths, ["Games/"])
+        compare(menuTreeStub.entered, ["Games/Arcade/"])
+        menuTreeStub.entered = []
+        p.openMenuGroup("Office/")
+        compare(findChild(p, "categoryBar").currentTab, "Office")
+        compare(menuTreeStub.entered, [], "the category itself: its tab is enough")
+        // The root's apps: under the category they joined, else Other (K15).
+        appsModelStub.rootAppsIn = "Office"
+        p.openMenuGroup("")
+        compare(findChild(p, "categoryBar").currentTab, "Office")
+        appsModelStub.rootAppsIn = ""
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.categoryView = 0
+        configStub.showCategoryBar = false
+    }
+
     // With the categories grouped into folders the start category roots the
     // folder tree, on open and again after a close (#222).
     function test_startCategoryRootsTheFolderTree() {
@@ -510,6 +713,163 @@ TestCase {
         }
     }
 
+    // An app dragged along the sections, while the menu is arranged here:
+    // the apps make room live; let go, its group's order is made in the
+    // menu - and refused there, it goes back (#241).
+    Item {
+        id: sectionDragItem
+        width: 10; height: 10
+        Drag.dragType: Drag.Internal
+        Drag.hotSpot: Qt.point(5, 5)
+    }
+    function test_anAppIsDraggedAlongTheSections() {
+        testCase.withRows = true
+        configStub.categoryView = 1
+        configStub.showCategoryBar = true
+        const keys = []
+        for (let i = 0; i < 12; ++i)
+            keys.push("C" + i)
+        appsModelStub.categoryList = keys
+        appsModelStub.menuPaths = { C0: "C0" }
+        menuTreeStub.places = { "c0-0.desktop": ["C0/"], "c0-1.desktop": ["C0/"], "c0-2.desktop": ["C0/"] }
+        menuTreeStub.orders = []
+        menuTreeStub.editable = true
+        var p = make()
+        try {
+            p.parent = testCase.parent
+            p.appletInterface = ({ dragSource: hostDragSource })
+            p.resetState()
+            const sections = findChild(p, "categoryGridView")
+            tryVerify(() => sections.visible && sections.count > 0)
+            waitForRendering(sections)
+            const cellOf = name => {
+                const queue = [sections.contentItem]
+                while (queue.length > 0) {
+                    const it = queue.shift()
+                    if (it.appName === name && it.visible)
+                        return it
+                    for (let i = 0; i < it.children.length; ++i)
+                        queue.push(it.children[i])
+                }
+                return null
+            }
+            let first = null
+            tryVerify(() => (first = cellOf("c0-0.desktop")) !== null, 2000)
+            // C0's apps where their slots are: no slide running.
+            const appsAtRest = () => ["c0-0.desktop", "c0-1.desktop", "c0-2.desktop"].every(name => {
+                const app = cellOf(name)
+                const slot = app ? app.parent : null
+                if (!slot)
+                    return false
+                const shown = app.mapToItem(testCase.parent, 0, 0)
+                const place = slot.parent.mapToItem(testCase.parent, slot.x, slot.y)
+                return Math.abs(shown.x - place.x) < 0.5 && Math.abs(shown.y - place.y) < 0.5
+            })
+            const third = cellOf("c0-2.desktop")
+            const dragTo = (cell, then) => {
+                hostDragSource.sourceItem = first
+                hostDragSource.sourceStorageId = "c0-0.desktop"
+                sectionDragItem.parent = testCase.parent
+                sectionDragItem.Drag.source = hostDragSource
+                const from = first.mapToItem(testCase.parent, first.width / 2, first.height / 2)
+                sectionDragItem.x = from.x - 5
+                sectionDragItem.y = from.y - 5
+                sectionDragItem.Drag.active = true
+                tryVerify(() => testCategoryRows.dragging, 1000, "picked up")
+                const to = cell.mapToItem(testCase.parent, cell.width / 2, cell.height / 2)
+                sectionDragItem.x = to.x - 5
+                sectionDragItem.y = to.y - 5
+                // Live: the others moved up, it is where it would go - and
+                // c0-1 slides into the first place from the second, as the
+                // grids' tiles move (TileMove).
+                tryVerify(() => testCategoryRows.dragIndex() === 2, 1000, "where it would go: " + testCategoryRows.dragIndex())
+                compare(testCategoryRows.storageIdAt(0), "c0-1.desktop")
+                const shownX = () => first.mapToItem(testCase.parent, 0, 0).x
+                // The slot (the cell around the app's), where it rests.
+                const slot = first.parent
+                const placeX = slot.parent.mapToItem(testCase.parent, slot.x, 0).x
+                verify(shownX() > placeX + 1, "still on its way from the right: " + shownX() + " " + placeX)
+                tryVerify(() => Math.abs(shownX() - placeX) < 0.5, 1000, "slid home")
+                then()
+                sectionDragItem.Drag.active = false
+            }
+            // Refused by the menu: back where it was.
+            menuTreeStub.ordersTaken = false
+            dragTo(third, () => compare(sectionDragItem.Drag.drop(), Qt.IgnoreAction))
+            compare(menuTreeStub.orders, ["C0/ c0-1.desktop,c0-2.desktop,c0-0.desktop"])
+            verify(!testCategoryRows.dragging)
+            compare(testCategoryRows.storageIdAt(0), "c0-0.desktop", "put back")
+            // Slid home, as it slid away.
+            const home = first.parent
+            verify(first.mapToItem(testCase.parent, 0, 0).x > home.parent.mapToItem(testCase.parent, home.x, 0).x + 1, "sliding home")
+            // Once the apps have slid home (TileMove).
+            tryVerify(appsAtRest, 1000, "slid home")
+            // Taken: the order stays as shown.
+            menuTreeStub.ordersTaken = true
+            menuTreeStub.orders = []
+            dragTo(third, () => compare(sectionDragItem.Drag.drop(), Qt.MoveAction))
+            compare(menuTreeStub.orders, ["C0/ c0-1.desktop,c0-2.desktop,c0-0.desktop"])
+            compare(testCategoryRows.storageIdAt(2), "c0-0.desktop", "as it was let go")
+            tryVerify(appsAtRest, 1000, "slid to their places")
+            // Back to the start, for the tests after this one (the rows are
+            // shared): dragged to the front.
+            const back = sections.menuScopeAt(2)
+            verify(back === "C0/")
+            first = cellOf("c0-0.desktop")
+            hostDragSource.sourceItem = first
+            sectionDragItem.Drag.source = hostDragSource
+            const at = first.mapToItem(testCase.parent, first.width / 2, first.height / 2)
+            sectionDragItem.x = at.x - 5
+            sectionDragItem.y = at.y - 5
+            sectionDragItem.Drag.active = true
+            tryVerify(() => testCategoryRows.dragging)
+            const front = cellOf("c0-1.desktop").mapToItem(testCase.parent, 2, first.height / 2)
+            sectionDragItem.x = front.x - 5
+            sectionDragItem.y = front.y - 5
+            tryVerify(() => testCategoryRows.dragIndex() === 0, 1000, "back in front")
+            sectionDragItem.Drag.drop()
+            sectionDragItem.Drag.active = false
+            compare(testCategoryRows.storageIdAt(0), "c0-0.desktop")
+            // The menu no longer arranged here mid-drag: put back, the
+            // sections follow the source again (K11).
+            tryVerify(() => Math.abs(first.mapToItem(testCase.parent, 0, 0).x - first.parent.parent.mapToItem(testCase.parent, first.parent.x, 0).x) < 0.5)
+            hostDragSource.sourceItem = first
+            sectionDragItem.Drag.source = hostDragSource
+            sectionDragItem.x = at.x - 5
+            sectionDragItem.y = at.y - 5
+            sectionDragItem.Drag.active = true
+            tryVerify(() => testCategoryRows.dragging)
+            menuTreeStub.editable = false
+            verify(!testCategoryRows.dragging, "turned off: put back")
+            sectionDragItem.Drag.active = false
+            menuTreeStub.editable = true
+            // And gone mid-drag.
+            sectionDragItem.Drag.active = true
+            tryVerify(() => testCategoryRows.dragging)
+            sectionDragItem.Drag.active = false
+            testCategoryRows.beginDrag(0)
+            verify(testCategoryRows.dragging)
+            p.destroy()
+            tryVerify(() => !testCategoryRows.dragging, 1000, "gone: put back")
+            p = null
+        } finally {
+            if (testCategoryRows.dragging)
+                testCategoryRows.cancelDrag()
+            hostDragSource.sourceItem = null
+            hostDragSource.sourceStorageId = ""
+            sectionDragItem.parent = testCase
+            if (p)
+                p.destroy()
+            appsModelStub.categoryList = []
+            appsModelStub.menuPaths = {}
+            menuTreeStub.places = null
+            menuTreeStub.editable = false
+            configStub.showCategoryBar = false
+            configStub.categoryView = 0
+            testCase.withRows = false
+        }
+    }
+
     // In the sections the tabs follow the scrolling: no All tab, the section
     // at the top marked, the first at the top - and following moves nothing.
     // A tab picked near the end stays marked, though its short section
@@ -536,17 +896,24 @@ TestCase {
             compare(first.storageId, "c0-0.desktop")
             compare(first.name, "c0-0.desktop")
             compare(first.proxyIndex, 0)
+            let cell = null
             tryVerify(() => {
                 const queue = [sections.contentItem]
                 while (queue.length > 0) {
                     const it = queue.shift()
-                    if (it.appName === "c0-1.desktop" && it.visible)
+                    if (it.appName === "c0-1.desktop" && it.visible) {
+                        cell = it
                         return true
+                    }
                     for (let i = 0; i < it.children.length; ++i)
                         queue.push(it.children[i])
                 }
                 return false
             }, 2000, "a cell shows its app")
+            // It carries the menu path it is shown under, for a drag onto
+            // a tab: its section's - none here, C0 is no group of the menu
+            // (null; a cell not told is undefined).
+            verify(cell.menuScope === null && sections.menuScopeAt(cell.cellIndex) === null, String(cell.menuScope))
             compare(bar.currentTab, "C0", "the top: the first category")
 
             // Scrolled by hand to C5's header: C5 marked, the list stays.
@@ -594,6 +961,40 @@ TestCase {
         verify(!grid.keyboardDriven, "a scroll is a pointer")
         keyClick(Qt.Key_Escape)
         verify(grid.keyboardDriven, "Escape is a key")
+        p.destroy()
+        win.destroy()
+    }
+
+    // Closing ends the sitting of menu edits: the next edit saves the menu
+    // before it. Opening does not.
+    function test_closingEndsTheMenuEditSitting() {
+        var p = make()
+        menuTreeStub.phasesEnded = 0
+        p.resetState()
+        compare(menuTreeStub.phasesEnded, 0)
+        p.resetOnClose()
+        compare(menuTreeStub.phasesEnded, 1)
+        p.destroy()
+    }
+
+    // What the close reset put at the top is there when the launcher opens,
+    // whatever moved it in between (the recents row came back after the
+    // search was cleared, and the grid opened at the apps below it).
+    function test_theGridOpensAtTheTopTheCloseLeftItAt() {
+        var win = Qt.createQmlObject("import QtQuick; Window { width: 600; height: 800; visible: true }", testCase)
+        var p = make()
+        p.parent = win.contentItem
+        waitForRendering(p)
+        var grid = findChild(p, "appGrid")
+        p.resetOnClose()
+        // What the reset's relayout did, not a scroll of the user's.
+        grid.contentY = grid.originY + 40
+        p.resetState()
+        compare(grid.contentY, grid.originY)
+        // Opened without a close (a second open call): a scroll stays.
+        grid.contentY = grid.originY + 40
+        p.resetState()
+        compare(grid.contentY, grid.originY + 40)
         p.destroy()
         win.destroy()
     }
@@ -873,6 +1274,25 @@ TestCase {
         mouseClick(s.grid, tile.x, tile.y, Qt.RightButton)
         compare(emptyAreaSpy.count, 2, "a tile is no empty space")
         keyClick(Qt.Key_Escape) // the tile's menu
+        dropFavorites(s)
+    }
+
+    // Inside a favourites group: no empty-space menu - their groups are one
+    // level (#18); only groups that hold groups (the menu's) have one there.
+    function test_noEmptySpaceMenuInsideAFavouritesGroup() {
+        var s = makeFavorites()
+        const id = testFavoritesGrouped.createEmptyFolder("Empty")
+        testFavoritesGrouped.enterFolder(id)
+        verify(!testFavoritesGrouped.nestedGroups)
+        emptyAreaSpy.target = s.grid
+        emptyAreaSpy.clear()
+        // What a right click there asks (the open group shows elsewhere).
+        s.grid._emptyAreaMenuAt(s.grid.mapToItem(null, s.grid.width / 2, s.grid.height - 5))
+        compare(emptyAreaSpy.count, 0)
+        testFavoritesGrouped.resetToRoot()
+        s.grid._emptyAreaMenuAt(s.grid.mapToItem(null, s.grid.width / 2, s.grid.height - 5))
+        compare(emptyAreaSpy.count, 1, "at the top level it opens")
+        testFavoritesGrouped.ungroupFolder(id)
         dropFavorites(s)
     }
 

@@ -10,10 +10,13 @@
 #include "menutree.h" // MenuTree::RawFolder
 
 #include <QAbstractListModel>
+#include <QDateTime>
 #include <QList>
 #include <QSet>
 #include <QString>
 #include <QVector>
+
+#include <functional>
 
 /** Data for a single installed application. */
 struct AppEntry {
@@ -96,6 +99,9 @@ public:
     /** Category @p key holds the menu-root apps beside its menu folder's own:
      *  rooted at the folder, they show too (review 2026-12-15, A2-SO). */
     [[nodiscard]] Q_INVOKABLE bool categoryHoldsRootApps(const QString &key) const;
+    /** The tab the menu-root apps are under: the category they joined
+     *  (categoryHoldsRootApps), else "Other" (review 2026-12-20, K15). */
+    [[nodiscard]] Q_INVOKABLE QString rootAppsKey() const;
 
     /** Storage ids of every app the menu lists, in model order. The new-app
      *  tracker diffs this against its stored baseline. */
@@ -130,6 +136,14 @@ public:
      *  folder's they joined (MenuScanner::shareRootCategory); empty with no
      *  root apps. */
     [[nodiscard]] static QString rootAppsCategory(const QVector<AppEntry> &apps);
+    /** @p categories (the apps' own, in the menu's order) with the
+     *  top-level folders of @p folders no app is in yet that the user made
+     *  (@p isOwn of their .directory file) - a category just made - each
+     *  after the folder before it (review 2026-12-20, U6: else it had no
+     *  tab at all, whatever "Hide empty categories" said). A system
+     *  folder with no app stays out, as Kickoff leaves it out. */
+    [[nodiscard]] static QStringList
+    withEmptyCategories(QStringList categories, const QList<MenuTree::RawFolder> &folders, const std::function<bool(const QString &)> &isOwn);
 
     /** The favourite storage ids. A favourite the menu doesn't list (an app
      *  with no categories under a menu file without a catch-all, or one the
@@ -137,6 +151,11 @@ public:
      *  OutsideMenuRole, so the favourites can show and launch it the way
      *  Kickoff's do (#224). */
     void setFavoriteApps(const QStringList &favorites);
+
+    /** Read again when the KSycoca database file is another than the one
+     *  last read: for MenuStore::rebuilt, as KSycoca's databaseChanged
+     *  may never come. */
+    void reloadIfStale();
 
 private Q_SLOTS:
     void reload();
@@ -161,6 +180,8 @@ private:
     QVector<AppEntry> m_occurrences;
     // Set once the first load ran; setFavoriteApps() only reloads after that.
     bool m_loaded = false;
+    // The database file's time when it was read last (reloadIfStale).
+    QDateTime m_readDatabase;
     QStringList m_favoriteApps;
     // Storage ids the menu lists, and the favourites it leaves out.
     QSet<QString> m_placed;

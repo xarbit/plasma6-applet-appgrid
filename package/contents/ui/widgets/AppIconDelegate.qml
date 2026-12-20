@@ -39,6 +39,10 @@ GridCell {
     // a text/uri-list MIME entry so external targets (taskbar, panel,
     // Dolphin, desktop) accept the dropped app.
     property string desktopFile: ""
+    // The menu path the app is shown under, where its view knows one (the
+    // category sections' section or sub-section); undefined elsewhere. A
+    // drag carries it (DragSource.sourceMenuScope).
+    property var menuScope: undefined
 
     // Parallel lists of storageIds and file:// URLs for the active multi-
     // selection. Populated by the owning GridView only when `selected` is

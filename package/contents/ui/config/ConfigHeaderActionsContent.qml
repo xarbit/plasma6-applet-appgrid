@@ -63,7 +63,7 @@ Item {
             checked: { void root.revision; return root.configuration.hideMenuButtonLabel }
             onToggled: root.configuration.hideMenuButtonLabel = checked
         }
-        DisabledHint {
+        SettingNote {
             objectName: "menuLabelHint"
             visible: !hideMenuButtonLabel.enabled
             text: i18nd("dev.xarbit.appgrid", "Needs labels: turn on Show labels on header buttons above.")
@@ -103,11 +103,9 @@ Item {
             type: Kirigami.Heading.Type.Primary
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Built-in Actions")
         }
-        QQC2.Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            font: Kirigami.Theme.smallFont
-            opacity: 0.7
+        SettingNote {
+            // Laid out by its own columns: no width cap.
+            Layout.maximumWidth: -1
             text: i18nd("dev.xarbit.appgrid",
                 "Bar actions appear directly in the launcher header; Menu actions go behind a single ⋮ button (hidden when empty); Off hides the action.")
         }
@@ -129,11 +127,9 @@ Item {
             type: Kirigami.Heading.Type.Primary
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Custom Actions")
         }
-        QQC2.Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            font: Kirigami.Theme.smallFont
-            opacity: 0.7
+        SettingNote {
+            // Laid out by its own columns: no width cap.
+            Layout.maximumWidth: -1
             text: i18nd("dev.xarbit.appgrid",
                 "Run your own command from the header — for example to restart the shell. Enable \"In terminal\" for commands that need a terminal window; it uses the launcher's configured shell.")
         }

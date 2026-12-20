@@ -67,4 +67,22 @@ TestCase {
         compare(gridStub.menus, ["f1"])
         cell.bounceFeedback() // a folder has nothing to bounce, and does not throw
     }
+
+    // A member that names no icon (a .desktop without Icon=) shows the
+    // fallback in the preview, as its own cell does; past the members, none.
+    function test_aMemberWithoutAnIconShowsTheFallback() {
+        // Under the window: under the invisible test case nothing is visible.
+        const cell = createTemporaryObject(folderComponent, testCase.parent, {
+            model: ({ index: 3, folderId: "f1", display: "Games", memberIcons: ["", "kate"] })
+        })
+        verify(cell)
+        const first = findChild(cell, "previewIcon0")
+        const second = findChild(cell, "previewIcon1")
+        const third = findChild(cell, "previewIcon2")
+        verify(first && second && third)
+        verify(first.visible, "a member without an icon still shows")
+        verify(String(first.source).length > 0, "with the fallback")
+        compare(String(second.source), "kate")
+        verify(!third.visible, "no member there")
+    }
 }

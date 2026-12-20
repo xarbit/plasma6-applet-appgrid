@@ -248,4 +248,24 @@ TestCase {
     function test_ensureVisibleNullWhenInView() {
         compare(CategoryScroll.ensureVisibleTarget(120, 100, 100, 250, 250, 5), null)
     }
+
+    // A tab let go along the bar: before the first tab whose middle is
+    // past the point, last past them all; itself not counted. Right to
+    // left (the order shown reversed): before the one to its left.
+    function test_tabDropBefore() {
+        const rects = [{ x: 0, width: 100 }, { x: 100, width: 100 }, { x: 200, width: 100 }]
+        const keys = ["A", "B", "C"]
+        compare(CategoryScroll.tabDropBefore(rects, keys, 20, "C", false), "A")
+        compare(CategoryScroll.tabDropBefore(rects, keys, 160, "A", false), "C")
+        compare(CategoryScroll.tabDropBefore(rects, keys, 290, "A", false), "")
+        compare(CategoryScroll.tabDropBefore(rects, keys, 140, "B", false), "C", "itself not counted")
+        // Shown C B A: let go right of C, left of B - C is before it.
+        compare(CategoryScroll.tabDropBefore(rects, ["C", "B", "A"], 120, "A", true), "C")
+        compare(CategoryScroll.tabDropBefore(rects, ["C", "B", "A"], 10, "A", true), "", "leftmost: last")
+        compare(CategoryScroll.tabDropBefore([null, rects[1]], ["A", "B"], 10, "C", false), "B", "an unrealised tab skipped")
+        // The place itself: the others' middles before it.
+        compare(CategoryScroll.dropSlot(rects, 0, 160), 1)
+        compare(CategoryScroll.dropSlot(rects, 0, 290), 2, "itself not counted")
+        compare(CategoryScroll.dropSlot([null, rects[1], rects[2]], 2, 290), 1, "an unrealised tab not counted")
+    }
 }

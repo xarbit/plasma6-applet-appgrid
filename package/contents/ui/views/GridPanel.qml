@@ -246,6 +246,7 @@ Item {
     // What every grid reads from the panel, and where its requests go.
     GridHost {
         id: gridHost
+        objectName: "gridHost"
         appsModel: panel.appsModel
         favoritesManager: favorites
         launchState: panel.plasmoidBridge ? panel.plasmoidBridge.launchState : null
@@ -260,8 +261,8 @@ Item {
         onLaunchRequested: storageId => launcher.launchAppByStorageId(storageId)
         onBulkLaunchRequested: sids => launcher.requestBulkLaunch(sids)
         onCategoryNavRequested: direction => panel.navigateCategory(direction)
-        onAppMenuRequested: (storageId, desktopFile, selectedSids, fromRecents) =>
-            menus.showForApp(storageId, desktopFile, selectedSids, true, fromRecents)
+        onAppMenuRequested: (storageId, desktopFile, selectedSids, fromRecents, menuScope) =>
+            menus.showForApp(storageId, desktopFile, selectedSids, true, fromRecents, menuScope)
     }
 
     // How every view draws its cells and rows, from the settings.
@@ -524,6 +525,16 @@ Item {
         // the refresh as it appears. The views back to their top first, then
         // to the start tab, which may root or scroll them again (#222).
         _resetGridUiState()
+        // The sitting of menu edits ends: the next edit saves the menu
+        // before it (MenuStore::endEditPhase).
+        if (plasmoidBridge && plasmoidBridge.menuTreeModel)
+            plasmoidBridge.menuTreeModel.endEditPhase()
+        // Kept at the top until the next open (settleTop in resetState):
+        // what this close resets is laid out after it, the recents row
+        // back once the search is cleared.
+        appGridPane.grid.pinTop()
+        categoryGridView.pinTop()
+        menuFolderView.grid.pinTop()
         _applyStartState()
     }
 
@@ -565,6 +576,16 @@ Item {
         }
     }
 
+    // A group of the menu ("Also In"): its category's tab - the root's apps
+    // are under "Other" - then the group itself, when it is below it.
+    function openMenuGroup(path) {
+        const top = path.split("/")[0]
+        current.selectCategory(top !== "" ? top : appsModel.rootAppsKey())
+        const tree = panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
+        if (tree && path !== "" && path !== top + "/")
+            tree.enterFolder(path)
+    }
+
     // Pure UI-state reset (scroll, selection, category view). Close-only: running
     // it on open would visibly jump the grid as the popup appears.
     function _resetGridUiState() {
@@ -587,6 +608,12 @@ Item {
         // visible refresh. Default apps refresh on KSycoca/kdeglobals, not here (#200).
         syncModelFromConfig()
         _applyStartState()
+        // The views at the top the close put them at, now that what it
+        // reset is laid out: the recents row in view. Before the start
+        // category's scroll, which is queued.
+        appGridPane.grid.settleTop()
+        categoryGridView.settleTop()
+        menuFolderView.grid.settleTop()
         // A file favourite deleted or trashed while closed leaves, one
         // restored returns: asked of KIO in the background (#243).
         if (plasmoidBridge && plasmoidBridge.favoritesModel)
@@ -606,6 +633,18 @@ Item {
     // Launch routing (single + bulk, the bulk confirm threshold) lives in the
     // coordinator; the panel keeps the UI side effects it signals — the
     // search-field paste and the confirm dialog.
+    // The category tabs' edits while the menu is arranged here (#241).
+    CategoryEditing {
+        id: tabEditing
+        appsModel: panel.appsModel
+        menuTree: panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
+        menuGroupsShown: visibility.menuFolderVisible
+        // The flat grid's apps are the selected tab's category's (All: the
+        // whole menu); none of the menu's where it shows favourites.
+        flatScope: visibility.appGridVisible && !panel.isFavoritesActive
+                   ? (current.category ? groupOf(current.category) || null : "") : null
+    }
+
     LaunchCoordinator {
         id: launcher
         appsModel: panel.appsModel
@@ -687,6 +726,23 @@ Item {
         sequences: ["Ctrl+Tab", "Ctrl+PgDown"]
         enabled: panel.visible && categoryBar.visible
         onActivated: panel.navigateCategory(1)
+    }
+    // Alt+Menu / Alt+Shift+F10: the current tab's menu, at the tab - the
+    // menu key as the grid takes it, with the tabs' Alt (review
+    // 2026-12-20, U2: the tabs never take focus). Nothing on All or the
+    // favourites: they have none.
+    Shortcut {
+        objectName: "tabMenuShortcut"
+        sequences: ["Alt+Menu", "Alt+Shift+F10"]
+        enabled: panel.visible && categoryBar.visible
+        onActivated: panel.openCurrentTabMenu()
+    }
+    function openCurrentTabMenu() {
+        const tab = categoryBar.tabItem(categoryBar.currentTab)
+        if (tab) {
+            categoryBar.scrollToSelected()
+            menus.showForCategory(categoryBar.currentTab, categoryBar.categoryList, tab)
+        }
     }
     Shortcut {
         objectName: "previousTabShortcut"
@@ -784,11 +840,18 @@ Item {
             Layout.leftMargin: Kirigami.Units.smallSpacing
             appsModel: panel.appsModel
             isFavorite: sid => favorites.isFavorite(sid)
-            onCategoryMenuRequested: name => menus.showForCategory(name)
+            onCategoryMenuRequested: name => menus.showForCategory(name, categoryBar.categoryList)
+            categoryDropAction: (key, sids, folderId, scope, copy) => tabEditing.dropAction(key, sids, folderId, scope, copy)
+            dropOnCategory: (key, sids, folderId, scope, copy) => tabEditing.drop(key, sids, folderId, scope, copy)
+            tabsMovable: tabEditing.editable
+            menuGroups: tabEditing.categories
+            onCategoryMoved: (name, before) => tabEditing.moveTab(name, before)
             favoritesFirst: config.startWithFavorites
             fontScale: panel.densityScale
             displayMode: config.categoryBarDisplay
-            hideEmptyCategories: config.hideEmptyCategories
+            // Shown while the menu is arranged here: a category just made
+            // is empty (review 2026-12-20, U6).
+            hideEmptyCategories: config.hideEmptyCategories && !tabEditing.editable
             openOnHover: config.openCategoryOnHover
             // The bar shows the view state and asks to change it. Leaving
             // favourites goes through categorySelected (All or a category), so
@@ -887,10 +950,10 @@ Item {
                 visible: visibility.categorySectionsVisible
                 host: gridHost
                 rowsModel: panel.plasmoidBridge ? panel.plasmoidBridge.categoryRowsModel : null
+                editing: tabEditing
                 onFolderContextRequested: path => menus.showForMenuFolder(path, false)
                 // The one tested rule, as the app grid uses it (review
-                // 2026-12-13, F16-GLM, F17-MI); the sections never sort Most
-                // Used and have no folders.
+                // 2026-12-13, F16-GLM, F17-MI); the sections have no folders.
                 showRecents: RecentsRow.shown({
                     enabled: config.showRecentApps,
                     searching: panel.isSearching,
@@ -898,25 +961,40 @@ Item {
                     recentCount: gridHost.recentApps.count,
                     insideFolder: false,
                     startWithFavorites: config.startWithFavorites,
-                    favoritesActive: panel.isFavoritesActive,
-                    mostUsed: false
+                    favoritesActive: panel.isFavoritesActive
                 })
+            }
+
+            // Arranging the system categories (docs/menu-editing.md): the
+            // menu tree carries the edits in every arrangement, so the
+            // setting goes to it whether or not the folders show.
+            Binding {
+                target: panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
+                property: "allowEditing"
+                value: config.arrangeSystemCategories
+                when: !!panel.plasmoidBridge && !!panel.plasmoidBridge.menuTreeModel
             }
 
             // -- Menu folder tree (Show apps: In Category Folders, #201) --
             MenuFolderView {
                 id: menuFolderView
+                objectName: "menuFolderView"
                 anchors.fill: parent
                 visible: visibility.menuFolderVisible
                 // Only in the category folders: elsewhere the hidden view keeps
                 // no bindings on the tree.
                 menuModel: panel.categoryFolders && panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
                 host: gridHost
-                hideEmpty: config.hideEmptyCategories
+                hideEmpty: config.hideEmptyCategories && !tabEditing.editable
+                // For All only: the tab the view state holds, whichever
+                // arrangement it was picked in.
+                showRecentApps: config.showRecentApps && current.category === ""
+                startWithFavorites: config.startWithFavorites
                 canPageBack: panel.canPageBack
                 canPageForward: panel.canPageForward
                 onPageRequested: step => panel.pageBySwipe(step)
                 onFolderContextRequested: function(menuPath) { menus.showForMenuFolder(menuPath) }
+                onEmptyAreaContextRequested: menus.showForMenuEmptyArea()
             }
 
             // -- App grid (favourites / all / category) --
@@ -948,6 +1026,7 @@ Item {
 
     PanelMenus {
         id: menus
+        objectName: "panelMenus"
         anchors.fill: parent
         plasmoidBridge: panel.plasmoidBridge
         cfg: config
@@ -957,6 +1036,9 @@ Item {
         favoritesManager: favorites
         appletInterface: panel.appletInterface
         selectionView: panel.activeMultiSelectView
+        launcherDialogs: dialogs
+        categoryEditing: tabEditing
+        onOpenMenuGroupRequested: path => panel.openMenuGroup(path)
         onBulkLaunchRequested: (sids, fromFolder) => launcher.requestBulkLaunch(sids, fromFolder)
         onBulkHideRequested: sids => dialogs.confirmBulkHide(sids)
         onRenameFolderRequested: folderId => dialogs.renameFolder(folderId)
@@ -966,6 +1048,7 @@ Item {
     // Confirmations and the folder rename.
     LauncherDialogs {
         id: dialogs
+        objectName: "launcherDialogs"
         anchors.fill: parent
         favoritesGroupedModel: panel.favoritesGroupedModel
         onBulkLaunchAccepted: sids => launcher.runBulkLaunch(sids)

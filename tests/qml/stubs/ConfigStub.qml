@@ -43,6 +43,7 @@ QtObject {
     property int gridRows: 4
     property bool showCategoryBar: false
     property bool hideEmptyCategories: false
+    property bool arrangeSystemCategories: false
     property int sortMode: 0
     property int categoryView: 0
     property bool showRecentApps: false

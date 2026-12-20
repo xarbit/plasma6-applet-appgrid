@@ -73,11 +73,9 @@ ColumnLayout {
     }
 
     // -- Header: info, filter, Unhide All ----------------------------------
-    QQC2.Label {
-        Layout.fillWidth: true
-        wrapMode: Text.WordWrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
+    SettingNote {
+        // Laid out by its own columns: no width cap.
+        Layout.maximumWidth: -1
         text: i18nd("dev.xarbit.appgrid", "Right-click any app in the grid to hide it, or type h: in the search bar.")
     }
 

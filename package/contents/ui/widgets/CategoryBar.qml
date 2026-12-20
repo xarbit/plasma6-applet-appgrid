@@ -14,6 +14,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
+import "../js/categorytabs.js" as CategoryTabs
 import "../js/categoryscroll.js" as CategoryScroll
 import "../js/categorybardisplay.js" as Display
 
@@ -25,6 +26,20 @@ RowLayout {
     // Predicate(sid)->bool injected from the boundary: is the app already a
     // favourite? Used by the Favorites-tab drag-hover to forbid re-adding one.
     property var isFavorite: null
+    // (key, sids, folderId, scope, copy), injected: what an app drag (sids)
+    // or a category tile's (folderId) dropped on the tab of @p key does -
+    // "move", "add" or "" - and drop it; scope: the menu path the apps were
+    // shown under, where the view knows one; copy: Ctrl held. Null: the
+    // tabs take no drop.
+    property var categoryDropAction: null
+    property var dropOnCategory: null
+    // Whether a tab can be dragged along the bar (categoryMoved).
+    property bool tabsMovable: false
+    // The menu tree's categories while the menu is arranged here
+    // (MenuTreeModel.categories), null else: the tabs' order, names and
+    // icons follow an edit at once, before KSycoca has read it.
+    property var menuGroups: null
+    onMenuGroupsChanged: refreshCategories()
     property bool favoritesActive: false
     property bool favoritesFirst: false
 
@@ -95,6 +110,8 @@ RowLayout {
     signal categorySelected(string key)
     // A category tab's menu (its menu folder, for the menu editor).
     signal categoryMenuRequested(string name)
+    // A tab dragged along the bar: @p name goes before @p before ("" last).
+    signal categoryMoved(string name, string before)
 
     // The selected tab, bound by the host from its view state: the bar only shows
     // and navigates it, and asks for a change through favoritesToggled /
@@ -118,7 +135,18 @@ RowLayout {
         else
             cats = categoryBar.appsModel ? categoryBar.appsModel.categories() : []
 
-        categoryList = cats
+        // The same tabs again change nothing: QML tells an equal list as no
+        // change, and the tabs stay (tested: a tab's own click asks too).
+        categoryList = CategoryTabs.arrange(cats, key => categoryBar.appsModel ? categoryBar.appsModel.categoryMenuPath(key) : "",
+                                            menuGroups)
+    }
+    // The tree's group of a tab, while the menu is arranged here.
+    function _groupOf(id) {
+        return CategoryTabs.groupOf(id, key => appsModel ? appsModel.categoryMenuPath(key) : "", menuGroups)
+    }
+    function tabIcon(id) {
+        const group = _groupOf(id)
+        return group && group.icon ? group.icon : appsModel ? appsModel.categoryIcon(id) : ""
     }
 
     // -- Mnemonic system --
@@ -137,8 +165,12 @@ RowLayout {
     readonly property string allTab: "\u0001all"
     readonly property string favoritesTab: "\u0001favorites"
     function tabLabel(id) {
-        return id === allTab ? allLabel : id === favoritesTab ? favoritesLabel
-            : appsModel ? appsModel.categoryName(id) : id
+        if (id === allTab)
+            return allLabel
+        if (id === favoritesTab)
+            return favoritesLabel
+        const group = _groupOf(id)
+        return group && group.name ? group.name : appsModel ? appsModel.categoryName(id) : id
     }
 
     MnemonicResolver {
@@ -267,6 +299,9 @@ RowLayout {
         onHoveredChanged: hoverSelect.crossBar(hovered)
     }
 
+    // The tab of category @p name, or null (not shown, or All / Favorites).
+    function tabItem(name) { return tabStrip.tabItem(name) }
+
     // The selectable tab currently under the cursor, or "" if none.
     function hoveredTab() {
         if (favButtonLeft.visible && favButtonLeft.hovered)
@@ -354,6 +389,7 @@ RowLayout {
         bar: categoryBar
         Layout.fillWidth: true
         onContextMenuRequested: name => categoryBar.categoryMenuRequested(name)
+        onTabMoved: (name, before) => categoryBar.categoryMoved(name, before)
     }
 
     // -- Favorites (right) --

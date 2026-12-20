@@ -283,6 +283,18 @@ private Q_SLOTS:
         QVERIFY(IconName::safe(QStringLiteral("ftp://example.org/x.png")).isEmpty());
     }
 
+    // The theme's icon files as the names a chooser lists: each once,
+    // sorted, the extension and the folder gone.
+    void iconNamesFromTheThemesFiles()
+    {
+        QCOMPARE(IconName::fromPaths({QStringLiteral("/usr/share/icons/breeze/apps/48/kate.svg"),
+                                      QStringLiteral("/usr/share/icons/hicolor/32x32/apps/kate.png"),
+                                      QStringLiteral("/usr/share/icons/breeze/places/32/folder.svg"),
+                                      QStringLiteral("/usr/share/icons/hicolor/32x32/apps/org.kde.dolphin.png"),
+                                      QString()}),
+                 (QStringList{QStringLiteral("folder"), QStringLiteral("kate"), QStringLiteral("org.kde.dolphin")}));
+    }
+
     // Resolved on the GUI thread, where the resolver and its KIO lookups
     // live: it ran in a worker thread, which made the document cache's
     // singleton and its jobs there (review 2026-12-15, A9-SO). A watchdog

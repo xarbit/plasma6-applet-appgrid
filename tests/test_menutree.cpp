@@ -53,6 +53,9 @@ private Q_SLOTS:
     void parentPath_strips_one_level();
     void build_nests_regardless_of_input_order();
     void build_keeps_orphans_and_unknown_apps();
+    void build_keeps_the_directory_files();
+    void edits_move_an_app_in_the_tree();
+    void edits_move_a_folder_in_the_tree();
     void previewMembers_gathers_subtree_capped();
     void model_lists_current_level();
     void model_navigates_in_and_out();
@@ -370,6 +373,55 @@ void TestMenuTree::model_aFolderTheRootAppsJoinShowsThem()
     QCOMPARE(model.data(model.index(alone, 0), MenuTreeModel::FavoriteIdRole).toString(), QStringLiteral("applications:rootapp.desktop"));
     model.setRootPath(QStringLiteral("Education/"));
     QCOMPARE(model.rowCount(), alone);
+}
+
+// A folder's .directory file name reaches its node: a rename writes a copy
+// of it (docs/menu-editing.md).
+void TestMenuTree::build_keeps_the_directory_files()
+{
+    RawFolder named = folder(QStringLiteral("Utilities/"), QStringLiteral("Utilities"));
+    named.directoryFile = QStringLiteral("kf6-utilities.directory");
+    const Node root = build({named, folder(QStringLiteral("Graphics/"), QStringLiteral("Graphics"))}, {});
+    QCOMPARE(findNode(root, QStringLiteral("Utilities/"))->directoryFile, QStringLiteral("kf6-utilities.directory"));
+    QVERIFY(findNode(root, QStringLiteral("Graphics/"))->directoryFile.isEmpty());
+}
+
+// An edit shown at once: an app out of one folder and into another, once;
+// where an app is, in the tree's order.
+void TestMenuTree::edits_move_an_app_in_the_tree()
+{
+    Node root = sampleTree();
+    QCOMPARE(placesOf(root, QStringLiteral("edu.desktop")), QStringList{QStringLiteral("Education/")});
+    QVERIFY(removeApp(root, QStringLiteral("edu.desktop"), QStringLiteral("Education/")));
+    QVERIFY(!removeApp(root, QStringLiteral("edu.desktop"), QStringLiteral("Education/")));
+    QVERIFY(addApp(root, AppLeaf{QStringLiteral("edu.desktop"), QStringLiteral("Edu")}, QStringLiteral("Education/Science/")));
+    QVERIFY(addApp(root, AppLeaf{QStringLiteral("edu.desktop"), QStringLiteral("Edu")}, QStringLiteral("Education/Science/")));
+    QCOMPARE(findNode(root, QStringLiteral("Education/Science/"))->apps.size(), 3u);
+    QCOMPARE(findNode(root, QStringLiteral("Education/Science/"))->apps.back().name, QStringLiteral("Edu"));
+    QVERIFY(addApp(root, AppLeaf{QStringLiteral("edu.desktop"), QStringLiteral("Edu")}, QString()));
+    QCOMPARE(placesOf(root, QStringLiteral("edu.desktop")), (QStringList{QString(), QStringLiteral("Education/Science/")}));
+    QVERIFY(!addApp(root, AppLeaf{QStringLiteral("x.desktop"), QStringLiteral("X")}, QStringLiteral("Nowhere/")));
+}
+
+// A folder taken out with all in it, and put elsewhere under a path of
+// its own - its folders' paths following.
+void TestMenuTree::edits_move_a_folder_in_the_tree()
+{
+    Node root = sampleTree();
+    QVERIFY(!takeFolder(root, QString()));
+    QVERIFY(!takeFolder(root, QStringLiteral("Nowhere/")));
+    std::optional<Node> education = takeFolder(root, QStringLiteral("Education/"));
+    QVERIFY(education);
+    QVERIFY(!findNode(root, QStringLiteral("Education/")));
+    QVERIFY(!findNode(root, QStringLiteral("Education/Science/")));
+    root.folders.push_back(Node{QStringLiteral("Work/"), QStringLiteral("Work"), QString(), QString(), {}, {}});
+    education->relPath = QStringLiteral("Work/Learning/");
+    QVERIFY(addFolder(root, std::move(*education), QStringLiteral("Work/")));
+    const Node *science = findNode(root, QStringLiteral("Work/Learning/Science/"));
+    QVERIFY(science);
+    QCOMPARE(science->apps.size(), 2u);
+    QCOMPARE(findNode(root, QStringLiteral("Work/Learning/"))->name, QStringLiteral("Education"));
+    QVERIFY(!addFolder(root, Node{QStringLiteral("X/"), {}, {}, {}, {}, {}}, QStringLiteral("Nowhere/")));
 }
 
 QTEST_MAIN(TestMenuTree)

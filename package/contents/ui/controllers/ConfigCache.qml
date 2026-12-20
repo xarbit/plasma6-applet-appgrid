@@ -49,6 +49,7 @@ QtObject {
     readonly property int gridRows: source.gridRows
     readonly property bool showCategoryBar: source.showCategoryBar
     readonly property bool hideEmptyCategories: source.hideEmptyCategories
+    readonly property bool arrangeSystemCategories: source.arrangeSystemCategories
     readonly property bool openCategoryOnHover: source.openCategoryOnHover
     readonly property int categoryBarDisplay: source.categoryBarDisplay
     readonly property int sortMode: source.sortMode

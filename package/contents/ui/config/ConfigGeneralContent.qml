@@ -232,7 +232,7 @@ Kirigami.FormLayout {
                 : tab === 2 ? Math.max(0, indexOfValue(root.configuration.startCategory)) : 0
         })
     }
-    DisabledHint {
+    SettingNote {
         objectName: "startCategoryHint"
         visible: !root.configuration.showCategoryBar
         text: i18nd("dev.xarbit.appgrid", "A category can be the first tab only with the category bar: turn it on under Layout → Categories.")

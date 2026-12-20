@@ -55,6 +55,15 @@ private Q_SLOTS:
         QCOMPARE(MenuScanner::categoryOf(QStringLiteral("Games/")), QStringLiteral("Games"));
         QCOMPARE(MenuScanner::categoryOf(QStringLiteral("Games/Arcade/")), QStringLiteral("Games"));
         QCOMPARE(MenuScanner::categoryOf(QString()), QStringLiteral("Other"));
+        // The start category after a move (K5): the one its group is in now,
+        // where it was that group; else as it was.
+        QCOMPARE(MenuScanner::categoryAfterMove(QStringLiteral("Games"), QStringLiteral("Games/"), QStringLiteral("Utilities/Games/")),
+                 QStringLiteral("Utilities"));
+        QCOMPARE(MenuScanner::categoryAfterMove(QStringLiteral("Games"), QStringLiteral("Games/Arcade/"), QStringLiteral("Office/Arcade/")),
+                 QStringLiteral("Games"));
+        QCOMPARE(MenuScanner::categoryAfterMove(QStringLiteral("Office"), QStringLiteral("Games/"), QStringLiteral("Utilities/Games/")),
+                 QStringLiteral("Office"));
+        QCOMPARE(MenuScanner::categoryAfterMove(QStringLiteral("Games"), QStringLiteral("Games/"), QStringLiteral("Games-2/")), QStringLiteral("Games-2"));
         const auto service = serviceFrom(QStringLiteral("grouped.desktop"), "Exec=true\n");
         QCOMPARE(MenuScanner::entryFor(service, QStringLiteral("Games/Arcade/"))->categories, QStringList{QStringLiteral("Games")});
         QCOMPARE(MenuScanner::entryFor(service, QString())->categories, QStringList{QStringLiteral("Other")});

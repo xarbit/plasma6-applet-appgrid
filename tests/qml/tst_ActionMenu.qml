@@ -31,6 +31,7 @@ TestCase {
     readonly property var entries: [
         { id: "a", text: "A", icon: "", enabled: true, arg: null },
         { type: "separator" },
+        { type: "section", text: "Heading" },
         { text: "More", icon: "", subActions: [{ id: "b", text: "B", icon: "", enabled: true, arg: 7 }] }
     ]
 
@@ -45,9 +46,15 @@ TestCase {
         menu.popup(entries, "k")
         tryVerify(() => menu.opened)
         const rows = rowsOf(menu)
-        compare(rows.count, 3)
+        compare(rows.count, 4)
         verify(rows.objectAt(1).separator)
-        const more = rows.objectAt(2)
+        // A heading: a section with its text, chosen by nothing.
+        const heading = rows.objectAt(2)
+        verify(heading.section && !heading.separator)
+        compare(heading.text, "Heading")
+        heading.clicked()
+        compare(triggeredSpy.count, 0, "a heading runs nothing")
+        const more = rows.objectAt(3)
         verify(more.subMenu, "a submenu row")
         compare(more.subRows.count, 1)
 

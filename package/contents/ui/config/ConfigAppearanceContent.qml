@@ -111,7 +111,7 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.shakeOnOpen }
         onToggled: root.configuration.shakeOnOpen = checked
     }
-    DisabledHint {
+    SettingNote {
         objectName: "shakeOnOpenHint"
         visible: !shakeOnOpen.enabled
         text: i18nd("dev.xarbit.appgrid", "Needs an animation: choose one under Icon hover above.")

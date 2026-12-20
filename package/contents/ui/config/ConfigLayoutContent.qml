@@ -27,6 +27,9 @@ Kirigami.FormLayout {
     // 2026-12-15, F19-SO).
     required property var ranges
     property int revision: 0
+    // The menu tree (MenuTreeModel), for "Restore an earlier menu…"; null
+    // where the host has none - then it is not offered.
+    property var menuTree: null
 
     // -- Size --
 
@@ -98,16 +101,40 @@ Kirigami.FormLayout {
         onActivated: root.configuration.categoryView = currentIndex
     }
     // What the chosen arrangement looks like: the names alone did not say.
-    QQC2.Label {
+    SettingNote {
         objectName: "categoryViewDescription"
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-        wrapMode: Text.WordWrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
         text: [i18nd("dev.xarbit.appgrid", "The category tabs filter the grid."),
                i18nd("dev.xarbit.appgrid", "Every category under its own heading, one below the other."),
                i18nd("dev.xarbit.appgrid", "One tile per category; open it to see its apps.")][Math.max(0, categoryView.currentIndex)] ?? ""
+    }
+    // Edit the KDE menu's categories in AppGrid (docs/menu-editing.md): in
+    // every arrangement, each offering what it shows.
+    QQC2.CheckBox {
+        id: arrangeSystemCategories
+        objectName: "arrangeSystemCategories"
+        text: i18nd("dev.xarbit.appgrid", "Arrange system categories with AppGrid")
+        checked: { void root.revision; return root.configuration.arrangeSystemCategories }
+        onToggled: root.configuration.arrangeSystemCategories = checked
+    }
+    // Always shown: what it changes reaches beyond AppGrid.
+    SettingNote {
+        objectName: "arrangeSystemCategoriesDescription"
+        text: i18nd("dev.xarbit.appgrid", "Edits are made in your KDE application menu itself, so Kickoff, Kicker and the Menu Editor change too. Restore an Earlier Menu takes them back.")
+    }
+    // The menu as it was before a change: offered while there is one, with
+    // the setting on or off - turned off, it is still the way back.
+    QQC2.Button {
+        id: restoreMenu
+        objectName: "restoreMenu"
+        visible: !!root.menuTree
+        text: i18ndc("dev.xarbit.appgrid", "@action:button", "Restore an Earlier Menu…")
+        icon.name: "edit-undo-history"
+        onClicked: menuStates.open()
+    }
+    MenuStatesDialog {
+        id: menuStates
+        objectName: "menuStates"
+        menuTree: root.menuTree
     }
     QQC2.ComboBox {
         id: sortMode
@@ -119,7 +146,7 @@ Kirigami.FormLayout {
         currentIndex: { void root.revision; return root.configuration.sortMode }
         onActivated: root.configuration.sortMode = currentIndex
     }
-    DisabledHint {
+    SettingNote {
         objectName: "sortModeHint"
         visible: !sortMode.enabled
         text: i18nd("dev.xarbit.appgrid", "Only with all apps in one grid: the sections and groups keep the order of the menu editor. Change Arrange apps above.")
@@ -173,7 +200,7 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.openCategoryOnHover }
         onToggled: root.configuration.openCategoryOnHover = checked
     }
-    DisabledHint {
+    SettingNote {
         objectName: "categoryBarHint"
         visible: !showCategoryBar.checked
         text: i18nd("dev.xarbit.appgrid", "The tab style and these two need the category bar: turn on Show the category bar above.")

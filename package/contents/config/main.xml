@@ -218,6 +218,10 @@
       <label>Whether to hide categories with no applications from the category bar.</label>
       <default>true</default>
     </entry>
+    <entry name="arrangeSystemCategories" type="Bool">
+      <label>Whether the KDE menu's categories are edited in AppGrid: apps moved between groups, groups made, renamed and moved (docs/menu-editing.md). The edits go into the menu every launcher reads.</label>
+      <default>false</default>
+    </entry>
     <entry name="openCategoryOnHover" type="Bool">
       <label>Whether dwelling on a category bar tab selects it without a click.</label>
       <default>false</default>

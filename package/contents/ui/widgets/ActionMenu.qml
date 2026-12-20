@@ -121,6 +121,8 @@ Item {
             text: modelData.text ?? ""
             icon: modelData.icon ?? ""
             separator: modelData.type === "separator"
+            // A heading: a separator with its text, as QMenu::addSection.
+            section: modelData.type === "section"
             enabled: modelData.enabled ?? true
             checkable: modelData.checkable ?? false
             checked: modelData.checked ?? false
@@ -133,7 +135,7 @@ Item {
                 onObjectRemoved: (index, object) => row.subMenu.removeMenuItem(object as PlasmaExtras.MenuItem)
             }
 
-            onClicked: if (!isSubmenu && !separator) root.triggered(modelData.id, modelData.arg)
+            onClicked: if (!isSubmenu && !separator && !section) root.triggered(modelData.id, modelData.arg)
         }
     }
 }

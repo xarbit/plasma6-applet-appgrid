@@ -49,6 +49,10 @@ Item {
     // this to skip internal reorder for multi-drags (drag-out only) and the
     // drop target sees the full URL list via Drag.mimeData "text/uri-list".
     property list<string> sourceStorageIds: []
+    // The menu path the dragged app was shown under, where its view knows
+    // one (the category sections); undefined elsewhere - for a drop on a
+    // category tab (CategoryEditing.canDrop).
+    property var sourceMenuScope: undefined
     // Every app the drag carries: the multi-selection, or the one app
     // dragged; none for a folder. The one spelling of it (review
     // 2026-12-15, F25-SO).
@@ -152,6 +156,7 @@ Item {
         source.sourceStorageId = delegate.storageId || ""
         source.sourceFolderId = delegate.folderId || ""
         source.sourceStorageIds = sids
+        source.sourceMenuScope = delegate.menuScope
         source.Drag.imageSource = imageUrl
         source.Drag.mimeData = mimeData
         source.Drag.active = true
@@ -197,6 +202,7 @@ Item {
         source.sourceStorageId = ""
         source.sourceFolderId = ""
         source.sourceStorageIds = []
+        source.sourceMenuScope = undefined
         source.dropWillRemove = false
         source.blockedOnFavoritesTab = false
         source.foldTargetStorageId = ""

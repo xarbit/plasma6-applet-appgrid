@@ -40,6 +40,13 @@ Item {
     signal closeRequested()
 
     readonly property var _menuModel: plasmoidBridge ? plasmoidBridge.menuTreeModel : null
+    // The launcher's dialogs (LauncherDialogs): a group's name, a yes before
+    // a group is deleted or restored, an icon.
+    property var launcherDialogs: null
+    // The category tabs' edits (CategoryEditing): a tab's menu offers them.
+    property var categoryEditing: null
+    // "Also In": the host opens the menu's group at @p path.
+    signal openMenuGroupRequested(string path)
 
     // Where the panel was last pressed - a right click, a long press, a
     // touch. Only a PointHandler: it watches without taking the press. A
@@ -52,7 +59,15 @@ Item {
         onPointChanged: if (active) menus._pointer = point.position
     }
 
-    function showForApp(storageId, desktopFile, selectedSids, canSelect = true, fromRecents = false) {
+    // @p scope: the menu path the app was shown under - a section's or
+    // sub-section's (the category sections); undefined: the flat grid's.
+    // Where its menu edits start: CategoryEditing.originOf.
+    function showForApp(storageId, desktopFile, selectedSids, canSelect = true, fromRecents = false, scope = undefined) {
+        const sids = (selectedSids || []).length >= 2 && selectedSids.indexOf(storageId) >= 0 ? selectedSids : [storageId]
+        const origin = fromRecents || !categoryEditing ? { edits: false, from: null, scope: null } : categoryEditing.originOf(sids, scope)
+        appMenu.menuEdits = origin.edits
+        appMenu.menuFrom = origin.from
+        appMenu.menuScope = origin.scope
         appMenu.showForApp(storageId, desktopFile, selectedSids, canSelect, fromRecents)
     }
 
@@ -68,7 +83,12 @@ Item {
     }
 
     function showForFolder(folderId) { appMenu.showForFolder(folderId) }
-    function showForEmptyArea() { appMenu.showForEmptyArea() }
+    // No favourites' group to make there: a category, arranged in AppGrid,
+    // on the top level - the flat grid's (review 2026-12-20, U1).
+    function showForEmptyArea() {
+        if (!appMenu.showForEmptyArea())
+            showForMenuEmptyArea("")
+    }
 
     // A menu-tree folder (#201): open it, launch the apps directly in it (not
     // its subfolders'), or edit it in kmenuedit, as the category bar offers.
@@ -77,13 +97,42 @@ Item {
     function showForMenuFolder(menuPath, canOpen = true) {
         _menuContext = { kind: "menuFolder", path: menuPath,
                          appIds: _menuModel ? _menuModel.folderAppIds(menuPath) : [] }
-        menuMenu.popup(MenuEntries.menuFolderMenu({ appCount: _menuContext.appIds.length, canOpen: canOpen }, _t), "menuFolder:" + menuPath)
+        // Arranged in AppGrid: its edits (docs/menu-editing.md).
+        const path = menuPath.endsWith("/") ? menuPath : menuPath + "/"
+        const edit = _menuModel && _menuModel.editable && launcherDialogs
+            ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path), changed: _menuModel.isChangedGroup(path),
+                deletable: _menuModel.canDeleteGroup(path) } : null
+        menuMenu.popup(MenuEntries.menuFolderMenu({ appCount: _menuContext.appIds.length, canOpen: canOpen, edit: edit }, _t),
+                       "menuFolder:" + menuPath)
     }
 
-    // A category tab, by key: edit it, or the whole menu, in kmenuedit.
-    function showForCategory(key) {
-        _menuContext = { kind: "category", key: key }
-        menuMenu.popup(MenuEntries.categoryMenu({ categoryName: appsModel ? appsModel.categoryName(key) : key }, _t), "category:" + key)
+    // The empty space of the group shown, arranged in AppGrid: a new group.
+    function showForMenuEmptyArea(path) {
+        if (!_menuModel || !_menuModel.editable || !launcherDialogs)
+            return
+        _menuContext = { kind: "menuEmptyArea", path: path !== undefined ? path : _menuModel.currentPath }
+        menuMenu.popup(MenuEntries.menuEmptyAreaMenu(_t), "menuEmptyArea")
+    }
+
+    // A tab of the category bar, by key, @p tabs the bar's categories in
+    // order: its edits while the menu is arranged here (categoryEditing),
+    // and kmenuedit. @p at: the tab, to open below it (from the keyboard),
+    // else where the pointer is.
+    function showForCategory(key, tabs, at) {
+        if (at)
+            _pointer = at.mapToItem(menus, 0, at.height)
+        const editing = categoryEditing
+        const path = editing ? editing.groupOf(key) : ""
+        const near = editing ? editing.neighbours(key, tabs) : { left: "", right: "" }
+        // Left / right as the bar shows them: a mirrored one has the
+        // earlier tab on the right (review 2026-12-20, U8).
+        const around = mirrored ? { left: near.right, right: near.left } : near
+        _menuContext = { kind: "category", key: key, path: path, tabs: tabs || [] }
+        const edit = path !== "" && editing.editable && launcherDialogs
+            ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path), changed: _menuModel.isChangedGroup(path),
+                deletable: _menuModel.canDeleteGroup(path), left: around.left !== "", right: around.right !== "" } : null
+        menuMenu.popup(MenuEntries.categoryMenu({ categoryName: appsModel ? appsModel.categoryName(key) : key, edit: edit }, _t),
+                       "category:" + key)
     }
 
     function close() {
@@ -95,6 +144,9 @@ Item {
     // 2026-12-14, F17-GLM).
     readonly property var _t: ({ i18ndc: i18ndc, i18ndcp: i18ndcp })
     property var _menuContext: ({})
+    // A right-to-left bar: its tabs run the other way.
+    // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
+    property bool mirrored: Qt.application.layoutDirection === Qt.RightToLeft // qmllint disable missing-property
 
     function _runMenu(id) {
         const c = _menuContext
@@ -103,7 +155,82 @@ Item {
         case "launchAll": bulkLaunchRequested(c.appIds, true); break
         case "editMenu": launcherActions.editMenuItem(c.kind === "menuFolder" ? c.path : ""); break
         case "editCategory": launcherActions.editMenuItem(appsModel ? appsModel.categoryMenuPath(c.key) : ""); break
+        // A group of the menu, arranged in AppGrid (docs/menu-editing.md).
+        case "editGroup": {
+            const group = _group(c.path)
+            // Named in the title; a system one's translations go with a
+            // new name, which it says (review 2026-12-20, U11).
+            launcherDialogs.editGroup(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Edit Category “%1”", _groupName(c.path)),
+                                      group ? group.name : c.path,
+                                      group ? group.icon : "", _themeIcons,
+                                      (name, icon) => _menuModel.editGroup(c.path, name, icon),
+                                      _menuModel.isOwnGroup(c.path) ? "" : i18nd("dev.xarbit.appgrid", "A new name replaces the category’s translated names in every language."))
+            break
         }
+        case "sortGroup":
+            // Asks only when an order set by hand would go (U3).
+            if (!_menuModel.hasOwnOrder(c.path)) {
+                _menuModel.sortGroup(c.path)
+                break
+            }
+            launcherDialogs.confirm(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Sort “%1” A–Z?", _groupName(c.path)),
+                            i18nd("dev.xarbit.appgrid", "The order you set by hand goes: its apps and categories are listed alphabetically, in every launcher."),
+                            () => _menuModel.sortGroup(c.path),
+                            i18ndc("dev.xarbit.appgrid", "@action:button", "Sort A–Z"), "view-sort-ascending")
+            break
+        // A tab along the bar.
+        case "moveLeft": categoryEditing.moveAlong(c.key, c.tabs, mirrored ? 1 : -1); break
+        case "moveRight": categoryEditing.moveAlong(c.key, c.tabs, mirrored ? -1 : 1); break
+        case "restoreGroup":
+            launcherDialogs.confirm(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Restore “%1” to Its Default?", _groupName(c.path)),
+                            i18nd("dev.xarbit.appgrid", "Its name, icon, apps and order become the system's again, in every launcher: apps moved in or out go back, and categories made inside it are removed."),
+                            () => _menuModel.restoreGroup(c.path),
+                            i18ndc("dev.xarbit.appgrid", "@action:button", "Restore Default"), "edit-undo")
+            break
+        case "deleteGroup": {
+            const count = _menuModel.appCount(c.path)
+            launcherDialogs.confirm(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Delete “%1”?", _groupName(c.path)),
+                            i18ndp("dev.xarbit.appgrid",
+                                   "Its %1 app and the categories inside it leave the application menu, unless the app is in another category too. It stays installed. To bring the category back, use Restore an Earlier Menu in Settings › Layout.",
+                                   "Its %1 apps and the categories inside it leave the application menu, unless an app is in another category too. They stay installed. To bring the category back, use Restore an Earlier Menu in Settings › Layout.",
+                                   count),
+                            () => _menuModel.deleteGroup(c.path),
+                            i18ndc("dev.xarbit.appgrid", "@action:button", "Delete Category"), "edit-delete")
+            break
+        }
+        case "newGroup": _newGroupIn(c.path); break
+        }
+    }
+
+    // The theme's icons of a kind, for a group's icon.
+    function _themeIcons(context) {
+        return plasmoidBridge.themeIconNames(context)
+    }
+
+    // A group of the menu ({path, name, icon, …}, MenuTreeModel::groups),
+    // and the name it shows.
+    function _group(path) {
+        const at = path.endsWith("/") ? path : path + "/"
+        return _menuModel ? _menuModel.groups().find(g => g.path === at) || null : null
+    }
+    function _groupName(path) {
+        const group = _group(path)
+        return group ? group.name : path
+    }
+
+    // The menu's own: a group moved by its "Move to" (the arg is where).
+    function _newGroupIn(parent) {
+        launcherDialogs.editGroup(i18ndc("dev.xarbit.appgrid", "@title:window", "New Category"), "", "", _themeIcons,
+                                  (name, icon) => _menuModel.createGroup(parent, name, [], icon))
+    }
+
+    function _runMenuWith(id, arg) {
+        if (id === "moveGroup" && _menuModel)
+            _menuModel.moveGroup(_menuContext.path, arg)
+        else if (id === "newGroup" && arg !== null && arg !== undefined)
+            _newGroupIn(arg)
+        else
+            _runMenu(id)
     }
 
     // The menu tree's and the category bar's menus.
@@ -112,11 +239,12 @@ Item {
         objectName: "menuMenu"
         anchorItem: menus
         anchorPoint: menus._pointer
-        onTriggered: id => menus._runMenu(id)
+        onTriggered: (id, arg) => menus._runMenuWith(id, arg)
     }
 
     AppContextMenu {
         id: appMenu
+        objectName: "appMenu"
         anchorItem: menus
         anchorPoint: menus._pointer
         appsModel: menus.appsModel
@@ -128,6 +256,8 @@ Item {
         appletInterface: menus.appletInterface
         onOpenFolderRequested: folderId => { if (menus._favoritesGroupedModel) menus._favoritesGroupedModel.enterFolder(folderId) }
         onRenameFolderRequested: folderId => menus.renameFolderRequested(folderId)
+        menuTree: menus._menuModel
+        onOpenMenuGroupRequested: path => menus.openMenuGroupRequested(path)
         onFolderLaunchRequested: sids => menus.bulkLaunchRequested(sids, true)
 
         launcherActions: menus.launcherActions

@@ -16,6 +16,7 @@
 #include "favoritesgroupedmodel.h"
 #include "launchservice.h"
 #include "launchstatestore.h"
+#include "menustore.h"
 #include "menutreemodel.h"
 #include "plasmoidclient.h"
 #include "runnerservice.h"
@@ -113,6 +114,11 @@ public:
     /** The categories the launcher shows, in the menu's order, each as
      *  {name, icon, key} - for the settings' start tab (#222). */
     [[nodiscard]] Q_INVOKABLE QVariantList categoryList() const;
+    /** The icon theme's icon names of @p context (a KIconLoader::Context;
+     *  Any for one it does not know), for choosing a group's icon inside the
+     *  launcher: KDE's own chooser is a window of its own, which shows
+     *  behind the launcher's overlay. */
+    [[nodiscard]] Q_INVOKABLE QStringList themeIconNames(int context) const;
 
 private:
     // Applied from the settings (setConfig) - not set from outside, which
@@ -141,6 +147,9 @@ private:
     // A view of the core's FavoritesStore.
     FavoritesGroupedModel m_favoritesGrouped;
     CategoryRowsModel m_categoryRows;
+    // Writes the menu edits (docs/menu-editing.md); before the model that
+    // holds it.
+    MenuStore m_menuStore;
     MenuTreeModel m_menuTreeModel;
     RunnerService m_runner;
     UnifiedSearchModel m_searchModel;

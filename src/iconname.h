@@ -5,7 +5,11 @@
 
 #pragma once
 
+#include <QFileInfo>
 #include <QString>
+#include <QStringList>
+
+#include <algorithm>
 
 namespace IconName
 {
@@ -22,5 +26,21 @@ namespace IconName
         return icon;
     }
     return {};
+}
+
+/** The icon names of the theme's icon files @p paths (KIconLoader's
+ *  queryIcons gives files): each once, sorted, the way a chooser lists
+ *  them. */
+[[nodiscard]] inline QStringList fromPaths(const QStringList &paths)
+{
+    QStringList names;
+    names.reserve(paths.size());
+    for (const QString &path : paths) {
+        names << QFileInfo(path).completeBaseName();
+    }
+    names.removeAll(QString());
+    std::sort(names.begin(), names.end());
+    names.erase(std::unique(names.begin(), names.end()), names.end());
+    return names;
 }
 }

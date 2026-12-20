@@ -54,6 +54,8 @@ TestCase {
         property var dragSource: ownDrag
         property var sharedFavoritesModel: favorites
         property var favoritesGroupedModel: grouped
+        // As the favourites' AppGridView has it (AppGridPane).
+        property var groupedModel: grouped
         property bool favoritesActive: true
     }
 

@@ -94,4 +94,96 @@ TestCase {
         rename.accept()
         compare(foldersStub.renamed.join(","), "f1=Games")
     }
+
+    // A name asked for anything, titled for it; a yes before a change of the
+    // menu, nothing on Cancel.
+    function test_askNameAndConfirm() {
+        var d = make()
+        var named = []
+        d.askName("New Group", "", name => named.push(name))
+        var ask = dialog(d, "renameFolderDialog")
+        compare(ask.title, "New Group")
+        var field = findChild(ask.contentItem, "nameField") || ask.contentItem
+        compare(field.text, "")
+        field.text = "Retro"
+        ask.accept()
+        compare(named, ["Retro"])
+
+        var said = 0
+        d.confirm("Delete?", "It goes.", () => ++said)
+        var confirmation = dialog(d, "confirmDialog")
+        compare(confirmation.title, "Delete?")
+        compare(confirmation.subtitle, "It goes.")
+        confirmation.reject()
+        compare(said, 0)
+        d.confirm("Delete?", "It goes.", () => ++said)
+        confirmation.accept()
+        compare(said, 1)
+        // The button says what it does, not OK (review 2026-12-20, U4).
+        compare(confirmation.customFooterActions[0].text, "OK")
+        confirmation.reject()
+        d.confirm("Delete?", "It goes.", () => ++said, "Delete Category", "edit-delete")
+        compare(confirmation.customFooterActions[0].text, "Delete Category")
+        compare(confirmation.customFooterActions[0].icon.name, "edit-delete")
+        confirmation.customFooterActions[0].trigger()
+        compare(said, 2)
+    }
+
+    // "Edit…": a group's name and icon in one dialog, inside the launcher -
+    // the theme's icons by kind, searched by name, symbolic ones or not; the
+    // chosen one marked; no OK without a name.
+    function test_editAGroup() {
+        var d = make()
+        var done = []
+        const iconsOf = context => context === 0 ? ["applications-games", "games", "games-symbolic", "QtCreator"] : ["kind" + context]
+        d.editGroup("Edit Group", "Games", "games", iconsOf, (name, icon) => done.push(name + "|" + icon))
+        var edit = dialog(d, "editGroupDialog")
+        verify(edit)
+        tryCompare(edit, "opened", true)
+        compare(edit.title, "Edit Group")
+        var name = findChild(edit.contentItem, "editNameField")
+        var search = findChild(edit.contentItem, "iconSearchField")
+        var kind = findChild(edit.contentItem, "iconContext")
+        verify(name && search && kind)
+        compare(name.text, "Games")
+        compare(edit.chosenIcon, "games")
+        // The chosen one current, in view; arrows choose; the cell says it
+        // is selected (review 2026-12-20, U10).
+        const grid = findChild(edit.contentItem, "iconGrid")
+        compare(grid.currentIndex, 1)
+        verify(grid.activeFocusOnTab)
+        grid.forceActiveFocus()
+        grid.moveCurrentIndexRight()
+        compare(edit.chosenIcon, "games-symbolic")
+        tryVerify(() => grid.currentItem && grid.currentItem.Accessible.selected)
+        grid.moveCurrentIndexLeft()
+        compare(edit.chosenIcon, "games")
+        name.forceActiveFocus()
+        compare(findChild(edit.contentItem, "editGroupNote").visible, false, "no note asked")
+        compare(edit.shownIcons.length, 4, "every kind at first")
+        edit.symbolic = 1
+        compare(edit.shownIcons, ["games-symbolic"], "only symbolic")
+        edit.symbolic = 2
+        compare(edit.shownIcons.length, 3, "no symbolic")
+        edit.symbolic = 0
+        search.text = "creator"
+        compare(edit.shownIcons, ["QtCreator"], "by name, case aside")
+        edit.chosenIcon = edit.shownIcons[0]
+        kind.currentIndex = kind.indexOfValue(6)
+        kind.activated(kind.currentIndex)
+        search.text = ""
+        compare(edit.shownIcons, ["kind6"], "the kind chosen: Categories")
+        name.text = "  "
+        verify(!edit.standardButton(Kirigami.Dialog.Ok).enabled, "no name, no OK")
+        name.text = "Spiele"
+        edit.accept()
+        compare(done, ["Spiele|QtCreator"])
+        // A note under the name, where one is given (U11).
+        d.editGroup("Edit", "Games", "games", iconsOf, () => {}, "Translations go.")
+        tryCompare(edit, "opened", true)
+        const note = findChild(edit.contentItem, "editGroupNote")
+        verify(note.visible)
+        compare(note.text, "Translations go.")
+        edit.reject()
+    }
 }

@@ -61,6 +61,9 @@ TestCase {
         property var dragSource: ownDrag
         property var sharedFavoritesModel: favorites
         property var favoritesGroupedModel: null
+        // The grid's grouped model, as the favourites' AppGridView has it
+        // (AppGridPane): the one the gestures edit.
+        property var groupedModel: null
         property var model: null
         property bool favoritesActive: true
     }
@@ -71,6 +74,7 @@ TestCase {
                                       ["folder:f1", "folder:f2", "app:c.desktop", "app:d.desktop"],
                                       ["a.desktop", "b.desktop", "c.desktop", "d.desktop", "e.desktop"])
         grid.favoritesGroupedModel = gm
+        grid.groupedModel = gm
         grid.model = gm
         ownDrag.sourceStorageId = ""
         ownDrag.sourceStorageIds = []

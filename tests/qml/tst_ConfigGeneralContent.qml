@@ -27,6 +27,7 @@ TestCase {
         // The pages' tests start from these, not the schema's defaults.
         showCategoryBar: true
         hideEmptyCategories: true
+        arrangeSystemCategories: false
         showRecentApps: true
         iconSize: 1
         gridColumns: 7
@@ -177,6 +178,31 @@ TestCase {
     // One setting shows the apps flat, under category titles or in category
     // folders; the sort is the flat grid's, so it waits while a category
     // view shows (owner's decision 2026-12-15).
+    // Arranging the system categories: in every arrangement (each offers
+    // what it shows), its reach said under it whatever the choice.
+    function test_arrangingTheSystemCategories() {
+        // Under the window: a page under the invisible test case is never visible.
+        const page = createTemporaryObject(layoutComponent, testCase.parent)
+        const box = findChild(page, "arrangeSystemCategories")
+        const description = findChild(page, "arrangeSystemCategoriesDescription")
+        verify(box, "the box")
+        verify(description, "the description")
+        configStub.arrangeSystemCategories = false
+        page.revision++
+        verify(!box.checked, "off by default")
+        for (let view = 0; view < 3; ++view) {
+            configStub.categoryView = view
+            verify(box.enabled, "arrangement " + view)
+            verify(description.visible, "described in arrangement " + view)
+            verify(description.text.indexOf("Kickoff") >= 0, description.text)
+        }
+        configStub.categoryView = 0
+        mouseClick(box)
+        verify(configStub.arrangeSystemCategories, "switched on")
+        mouseClick(box)
+        verify(!configStub.arrangeSystemCategories, "switched off")
+    }
+
     function test_theViewIsOneSettingAndTheSortIsTheFlatGrids() {
         const page = createTemporaryObject(layoutComponent, testCase)
         const view = findChild(page, "categoryView")
@@ -202,21 +228,20 @@ TestCase {
         configStub.categoryView = 0
     }
 
-    // "Show recently used" is offered where the row can show: the category
-    // titles have it whatever the (flat grid's) sort says. At the defaults
-    // (Most used) it was greyed out there, the row shown, and no way to
-    // turn it off (review 2026-12-15, F11-SO).
-    function test_recentsAreOfferedWhereTheRowShows() {
-        // On its own page now: it follows the settings, not the Layout
-        // page's boxes.
+    // "Show recently used" is offered in every arrangement and sort: the
+    // row shows in all of them (review 2026-12-15, F11-SO: greyed out with
+    // the row shown, there was no way to turn it off).
+    function test_recentsAreOfferedEverywhere() {
         const page = createTemporaryObject(favoritesComponent, testCase)
         const recents = findChild(page, "showRecentApps")
         verify(recents)
-        configStub.sortMode = 1
-        configStub.categoryView = 1
-        verify(recents.enabled, "the titles show the row")
-        configStub.categoryView = 0
-        verify(!recents.enabled, "flat, Most used: the frequent apps are at the top")
+        for (const sort of [0, 1]) {
+            for (const view of [0, 1, 2]) {
+                configStub.sortMode = sort
+                configStub.categoryView = view
+                verify(recents.enabled, "sort " + sort + ", arrangement " + view)
+            }
+        }
         configStub.sortMode = 0
         configStub.categoryView = 0
     }

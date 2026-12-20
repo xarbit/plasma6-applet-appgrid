@@ -19,7 +19,12 @@ TestCase {
     width: 400
     height: 400
 
-    GridHost { id: host }
+    GridHost { id: host; appsModel: appsStub }
+    // The category's menu path: where an app of its own is shown.
+    QtObject {
+        id: appsStub
+        function categoryMenuPath(name) { return name === "Games" ? "Games" : "" }
+    }
     // The search field, which keeps focus after a pick in the bar.
     TextInput { id: field }
 
@@ -35,6 +40,9 @@ TestCase {
         function proxyIndexAt(i) { return 40 + i }
         function storageIdAt(i) { return "app" + i + ".desktop" }
         function appAt(i) { return ({ storageId: "app" + i + ".desktop", name: "App " + i, proxyIndex: 40 + i, desktopFile: "/apps/app" + i + ".desktop" }) }
+        // app2 in a sub-section.
+        function folderAt(i) { return i === 2 ? "Games/Arcade/" : "" }
+        function rowForFlatIndex(i) { return 1 }
     }
 
     // A favourites manager that records the toggles.
@@ -143,8 +151,11 @@ TestCase {
         compare(menuSpy.count, 1)
         compare(menuSpy.signalArguments[0][0], "app2.desktop")
         compare(menuSpy.signalArguments[0][1], "/apps/app2.desktop")
+        compare(menuSpy.signalArguments[0][4], "Games/Arcade/", "shown under its sub-section")
+        v.appIndex = 1
         keyClick(Qt.Key_F10, Qt.ShiftModifier)
         compare(menuSpy.count, 2)
+        compare(menuSpy.signalArguments[1][4], "Games/", "under its category, as the menu names it")
     }
 
     // Review 2026-12-14 (second round), F15-GLM: Ctrl+D toggles the
