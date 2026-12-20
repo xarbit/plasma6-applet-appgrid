@@ -724,7 +724,7 @@ directory), never the owner's menu:
 4. The sections view: its sub-section headers' menu, *Move Earlier* /
    *Move Later*.
 5. Hand test against kmenuedit and Kickoff.
-6. Later: dragging inside the sections view; sorting out *Other*.
+6. Dragging inside the sections view. Later: sorting out *Other*.
 
 ## Later
 
