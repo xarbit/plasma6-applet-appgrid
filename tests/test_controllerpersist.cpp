@@ -110,7 +110,10 @@ private Q_SLOTS:
             "<Menu><Name>AppGridTestOne</Name><Include><Category>X-AppGridTestOne</Category></Include></Menu>"
             "<Menu><Name>AppGridTestTwo</Name><Include><Category>X-AppGridTestTwo</Category></Include></Menu>");
         install("appgrid-test-one.desktop", "X-AppGridTestOne");
-        KSycoca::self()->ensureCacheValid();
+        // Until KSycoca has the menu and the app: the controller reads them as
+        // they are then. (Its KRunner results, made with it until they became
+        // lazy, had KSycoca check by the way, and this test leaned on it.)
+        QTRY_VERIFY((KSycoca::self()->ensureCacheValid(), KService::serviceByStorageId(QStringLiteral("appgrid-test-one.desktop"))));
 
         AppGridController controller;
         const auto names = [&controller] {

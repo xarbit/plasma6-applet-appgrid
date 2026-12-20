@@ -15,16 +15,22 @@
 
 RunnerService::RunnerService(QObject *parent)
     : QObject(parent)
-    , m_results(new KRunner::ResultsModel(this))
 {
-    m_filterModel.setSourceModel(m_results);
     m_queryDebounce.setSingleShot(true);
     m_queryDebounce.setInterval(QueryDebounceMs);
     connect(&m_queryDebounce, &QTimer::timeout, this, &RunnerService::applyQuery);
-    // A runner that wants its answer in the field (the calculator, in its
-    // run()) asks KRunner for it: no list of runner ids here (review
-    // 2026-12-14, B2-GLM).
-    connect(m_results, &KRunner::ResultsModel::queryStringChangeRequested, this, &RunnerService::queryStringChangeRequested);
+    m_release.setSingleShot(true);
+    m_release.setInterval(ReleaseAfterMs);
+    // Not while a search shows its results: their rows would go with them,
+    // the text still in the field. Once it is cleared (as the launcher's
+    // close does), the next timeout lets them go.
+    connect(&m_release, &QTimer::timeout, this, [this] {
+        if (searching()) {
+            m_release.start();
+        } else {
+            release();
+        }
+    });
 
     // Order runner results by the user's configured plugin arrangement
     // (krunnerrc [Plugins][Favorites]), the same way KRunner/Kickoff do, and
@@ -44,12 +50,12 @@ void RunnerService::setQuery(const QString &text, bool inPrefix)
     m_queryInPrefix = inPrefix;
     if (!searching()) {
         m_queryDebounce.stop();
-        m_results->setQueryString(QString());
+        applyQuery();
         return;
     }
-    // Leading edge: KRunner idle, so this query goes now; later keystrokes
-    // ride the trailing debounce.
-    if (m_results->queryString().isEmpty()) {
+    // Leading edge: KRunner idle (or not made yet), so this query goes now;
+    // later keystrokes ride the trailing debounce.
+    if (!m_results || m_results->queryString().isEmpty()) {
         m_queryDebounce.stop();
         applyQuery();
     } else {
@@ -57,24 +63,83 @@ void RunnerService::setQuery(const QString &text, bool inPrefix)
     }
 }
 
-void RunnerService::setExtraRunners(bool enabled)
+void RunnerService::setEnabled(bool enabled)
 {
-    if (m_extraRunners == enabled) {
+    if (m_enabled == enabled) {
         return;
     }
-    m_extraRunners = enabled;
+    m_enabled = enabled;
     m_queryDebounce.stop();
-    applyQuery();
+    if (enabled) {
+        applyQuery();
+    } else {
+        release();
+    }
+}
+
+void RunnerService::setReleaseAfter(int ms)
+{
+    m_release.setInterval(ms);
+}
+
+void RunnerService::setAllowedRunners(const QStringList &ids)
+{
+    m_allowedRunners = ids;
 }
 
 bool RunnerService::searching() const
 {
-    return m_extraRunners && !m_queryInPrefix && !m_queryText.trimmed().isEmpty();
+    return m_enabled && !m_queryInPrefix && !m_queryText.trimmed().isEmpty();
 }
 
 void RunnerService::applyQuery()
 {
-    m_results->setQueryString(searching() ? m_queryText : QString());
+    if (searching()) {
+        results()->setQueryString(m_queryText);
+    } else if (m_results) {
+        m_results->setQueryString(QString());
+    }
+    // A minute after the last query, whatever it was: the runners go.
+    if (m_results) {
+        m_release.start();
+    }
+}
+
+KRunner::ResultsModel *RunnerService::results()
+{
+    if (!m_results) {
+        m_results = new KRunner::ResultsModel(this);
+        if (!m_allowedRunners.isEmpty()) {
+            m_results->runnerManager()->setAllowedRunners(m_allowedRunners);
+        }
+        // A runner that wants its answer in the field (the calculator, in
+        // its run()) asks KRunner for it: no list of runner ids here
+        // (review 2026-12-14, B2-GLM).
+        connect(m_results, &KRunner::ResultsModel::queryStringChangeRequested, this, &RunnerService::queryStringChangeRequested);
+        connect(m_results, &KRunner::ResultsModel::queryingChanged, this, &RunnerService::busyChanged);
+        applyRunnerFavorites();
+        m_filterModel.setSourceModel(m_results);
+    }
+    return m_results;
+}
+
+void RunnerService::release()
+{
+    m_release.stop();
+    if (!m_results) {
+        return;
+    }
+    m_filterModel.setSourceModel(nullptr);
+    // Its runner manager and every runner it loaded with it - later, not
+    // here: this may run from within one of its own signals.
+    m_results->deleteLater();
+    m_results = nullptr;
+    Q_EMIT busyChanged();
+}
+
+bool RunnerService::busy() const
+{
+    return m_results && m_results->querying();
 }
 
 void RunnerService::setAppModel(AppFilterModel *apps)
@@ -94,6 +159,9 @@ RunnerFilterModel *RunnerService::filterModel()
 
 void RunnerService::applyRunnerFavorites()
 {
+    if (!m_results) {
+        return;
+    }
     m_results->setFavoriteIds(RunnerResults::readRunnerFavorites(m_krunnerConfig));
 }
 
@@ -108,19 +176,19 @@ QModelIndex RunnerService::sourceIndex(int row) const
 bool RunnerService::run(int row)
 {
     const auto index = sourceIndex(row);
-    return index.isValid() && m_results->run(index);
+    return index.isValid() && m_results && m_results->run(index);
 }
 
 bool RunnerService::runAction(int row, int actionIndex)
 {
     const auto index = sourceIndex(row);
-    return index.isValid() && m_results->runAction(index, actionIndex);
+    return index.isValid() && m_results && m_results->runAction(index, actionIndex);
 }
 
 QString RunnerService::favoriteId(int row) const
 {
     const auto index = sourceIndex(row);
-    if (!index.isValid()) {
+    if (!index.isValid() || !m_results) {
         return {};
     }
     const auto match = m_results->getQueryMatch(index);

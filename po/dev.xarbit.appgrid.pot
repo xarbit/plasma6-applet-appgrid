@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:53+0100\n"
+"POT-Creation-Date: 2026-12-20 17:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -252,61 +252,71 @@ msgctxt "@title:group"
 msgid "Features"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:179
+#: package/contents/ui/config/ConfigGeneralContent.qml:181
+msgid "KDE search results (files, calculator, settings…)"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:184
+msgid ""
+"KDE's search plugins, as KRunner runs them: the calculator, unit conversion, "
+"files, bookmarks, web shortcuts. Which of them run is chosen under Search."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:191
 msgid "Manage apps in Discover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:187
+#: package/contents/ui/config/ConfigGeneralContent.qml:199
 msgctxt "@title:group"
 msgid "Opening"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:197
+#: package/contents/ui/config/ConfigGeneralContent.qml:209
 msgid "Open on tab:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:204
+#: package/contents/ui/config/ConfigGeneralContent.qml:216
 #: package/contents/ui/widgets/CategoryBar.qml:381
 msgid "All applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:205
+#: package/contents/ui/config/ConfigGeneralContent.qml:217
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:159
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
 #: package/contents/ui/widgets/RecentAppsHeader.qml:247
-#: src/unifiedsearchmodel.cpp:399
+#: src/unifiedsearchmodel.cpp:408
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:254
+#: package/contents/ui/config/ConfigGeneralContent.qml:266
 msgid ""
 "A category can be the first tab only with the category bar: turn it on under "
 "Layout → Categories."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:260
+#: package/contents/ui/config/ConfigGeneralContent.qml:272
 msgid "Compact mode:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:261
+#: package/contents/ui/config/ConfigGeneralContent.qml:273
 msgid "Hide app grid until I start typing"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:264
+#: package/contents/ui/config/ConfigGeneralContent.qml:276
 msgid "Press the Down arrow key to show the grid without typing."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:273
+#: package/contents/ui/config/ConfigGeneralContent.qml:285
 msgctxt "@title:group"
 msgid "Updates"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:279
+#: package/contents/ui/config/ConfigGeneralContent.qml:291
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:282
+#: package/contents/ui/config/ConfigGeneralContent.qml:294
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
@@ -653,44 +663,29 @@ msgid ""
 "hide the badges; the shortcuts still work."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:124
+#: package/contents/ui/config/ConfigSearchContent.qml:126
 msgctxt "@title:group"
 msgid "Plugins"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:128
-msgid "Use KDE search plugins (KRunner)"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:131
-msgid ""
-"Includes the calculator, unit conversion, file search, bookmarks, web "
-"shortcuts and other KRunner plugins. Use \"Configure Search Plugins\" to "
-"choose which are active."
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:137
+#: package/contents/ui/config/ConfigSearchContent.qml:133
 msgid "Configure Search Plugins…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:145
-msgid "Needs the plugins: turn on Use KDE search plugins above."
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:152
+#: package/contents/ui/config/ConfigSearchContent.qml:142
 msgctxt "@title:group"
 msgid "Commands"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:161
+#: package/contents/ui/config/ConfigSearchContent.qml:151
 msgid "Shell for commands:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:169
+#: package/contents/ui/config/ConfigSearchContent.qml:159
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:179
+#: package/contents/ui/config/ConfigSearchContent.qml:169
 msgid ""
 "Runs what you type after t: (in a terminal) or : (directly), and your own "
 "header actions."
@@ -1343,7 +1338,7 @@ msgstr ""
 msgid "Include this info when reporting issues on GitHub"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:31 src/unifiedsearchmodel.cpp:383
+#: package/contents/ui/views/AppGridView.qml:31 src/unifiedsearchmodel.cpp:392
 msgid "Applications"
 msgstr ""
 
@@ -1857,11 +1852,11 @@ msgctxt "@info shown in a terminal after a command finished"
 msgid "[Press Enter to close]"
 msgstr ""
 
-#: src/unifiedsearchmodel.cpp:386
+#: src/unifiedsearchmodel.cpp:395
 msgid "Plasma Plugins"
 msgstr ""
 
-#: src/unifiedsearchmodel.cpp:394
+#: src/unifiedsearchmodel.cpp:403
 msgid "Plasma Plugins (%1)"
 msgstr ""
 

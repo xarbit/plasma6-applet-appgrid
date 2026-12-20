@@ -96,8 +96,17 @@ void UnifiedSearchModel::setRunnerModel(RunnerFilterModel *model)
         return;
     }
     connectSourceSignals(model);
+    // KRunner's results come and go (RunnerService makes them for a query
+    // and lets them go unused): their roles are read again each time - read
+    // once, before the first query, they were none, and a runner row lost
+    // its subtext, category, urls and actions.
+    connect(model, &QAbstractProxyModel::sourceModelChanged, this, &UnifiedSearchModel::readRunnerRoles);
+    readRunnerRoles();
+}
 
-    const auto roles = model->roleNames();
+void UnifiedSearchModel::readRunnerRoles()
+{
+    const auto roles = m_runnerModel ? m_runnerModel->roleNames() : QHash<int, QByteArray>();
     m_runnerSubtextRole = roles.key(QByteArrayLiteral("subtext"), -1);
     m_runnerCategoryRole = roles.key(QByteArrayLiteral("category"), -1);
     m_runnerUrlsRole = roles.key(QByteArrayLiteral("urls"), -1);

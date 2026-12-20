@@ -60,14 +60,15 @@ private Q_SLOTS:
             QSKIP("queries KRunner: run through run-with-activities.sh");
         }
         RunnerService service;
-        KRunner::ResultsModel *results = service.resultsModel();
         // No runner allowed: the query string is all this test reads, and
         // no installed runner may run - a D-Bus one would be asked on the
         // session bus.
-        results->runnerManager()->setAllowedRunners({QStringLiteral("appgrid-test-no-runner")});
+        service.setAllowedRunners({QStringLiteral("appgrid-test-no-runner")});
         service.setQuery(QStringLiteral("fire"), false);
-        QCOMPARE(results->queryString(), QString()); // extra runners off
-        service.setExtraRunners(true);
+        QVERIFY2(!service.resultsModel(), "KDE's search off: nothing made");
+        service.setEnabled(true);
+        KRunner::ResultsModel *results = service.resultsModel();
+        QVERIFY(results);
         QCOMPARE(results->queryString(), QStringLiteral("fire")); // at once, with text in the field
 
         service.setQuery(QString(), false);
@@ -89,9 +90,35 @@ private Q_SLOTS:
         QTest::qWait(RunnerService::QueryDebounceMs * 2);
         QCOMPARE(results->queryString(), QString()); // a prefix, a blank: no runner
 
+        // Switched off: the results and their runners go at once.
         service.setQuery(QStringLiteral("fire"), false);
-        service.setExtraRunners(false);
-        QCOMPARE(results->queryString(), QString());
+        service.setEnabled(false);
+        QVERIFY(!service.resultsModel());
+        QVERIFY(!service.busy());
+    }
+
+    // Not searched for a while: the runners go, and the next query makes
+    // them again (owner 2026-12-20: no memory for an unused search).
+    void theRunnersGoWhenNotUsed()
+    {
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("queries KRunner: run through run-with-activities.sh");
+        }
+        RunnerService service;
+        service.setAllowedRunners({QStringLiteral("appgrid-test-no-runner")});
+        service.setReleaseAfter(100);
+        service.setEnabled(true);
+        service.setQuery(QStringLiteral("fire"), false);
+        QVERIFY(service.resultsModel());
+        // Not while the search shows its results: they would go with them.
+        QTest::qWait(400);
+        QVERIFY(service.resultsModel());
+        // Cleared (as the launcher's close clears it): then they go.
+        service.setQuery(QString(), false);
+        QTRY_VERIFY_WITH_TIMEOUT(!service.resultsModel(), 2000);
+        service.setQuery(QStringLiteral("fired"), false);
+        QTRY_VERIFY(service.resultsModel());
+        QTRY_COMPARE(service.resultsModel()->queryString(), QStringLiteral("fired"));
     }
 
     void aRowOutsideTheResultsIsNothing()

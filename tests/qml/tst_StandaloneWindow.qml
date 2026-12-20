@@ -49,7 +49,6 @@ TestCase {
         id: controller
         property var appsModel: null
         property var searchModel: null
-        property var runnerSourceModel: null
         property var menuTreeModel: null
         property var favoritesModel: null
         property var favoritesGroupedModel: null

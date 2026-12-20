@@ -457,10 +457,10 @@ void TestUnifiedSearch::runnerActionsUnwrapsAndSkipsEmpty()
     rich.setRows({
         {QStringLiteral("calc"), {QVariant::fromValue(empty), QVariant::fromValue(valid)}},
     });
+    // The runner filter's source swapped, as KRunner's results come and go
+    // (RunnerService): its roles are read again on their own - no second
+    // setRunnerModel (the source from init() had no "actions" role).
     m_runnerFilter.setSourceModel(&rich);
-    // Re-resolve the actions role: setRunnerModel cached it against the empty
-    // QStringListModel from init(), which had no "actions" role.
-    m_unified.setRunnerModel(&m_runnerFilter);
     settle();
 
     // Row 0 is the runner row (no apps). The empty action is skipped; the valid

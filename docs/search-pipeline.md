@@ -38,6 +38,17 @@ storage id is dropped as that app's copy; other rows - a window or a file named
 like an app, another build of an app with the same name - stay.
 `UnifiedSearchModel` is a thin concatenator — it does not re-rank.
 
+KDE's search costs memory only while it is used. `RunnerService` makes the
+`KRunner::ResultsModel` - and with it the runner manager - for the first
+query, and lets it go, every runner it loaded with it, a minute after the
+last query (`RunnerService::ReleaseAfterMs`) - not while a search shows its
+results; once the field is cleared, as the launcher's close clears it - or
+at once when it is switched off (*General → Features*, the
+`useExtraRunners` key). `UnifiedSearchModel` reads the runner roles again
+each time the results come back. Which runners load is
+the user's choice in *System Settings → Search*, as for Kickoff; the Search
+page's "Configure Search Plugins…" opens it.
+
 ## Design goal
 
 When you open the launcher, you probably want to launch an app. The pipeline is

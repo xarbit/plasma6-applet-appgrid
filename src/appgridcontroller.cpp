@@ -13,7 +13,6 @@
 #include "menutreesource.h"
 
 #include <KIconLoader>
-#include <KRunner/ResultsModel>
 #include <KSycoca>
 #include <QWindow>
 
@@ -167,11 +166,6 @@ QAbstractItemModel *AppGridController::runnerModel()
     return m_runner.filterModel();
 }
 
-QObject *AppGridController::runnerSourceModel()
-{
-    return m_runner.resultsModel();
-}
-
 RunnerService *AppGridController::runner()
 {
     return &m_runner;
@@ -238,9 +232,9 @@ void AppGridController::setConfig(AppGridConfig *config)
         setSearchDescribesByGenericName(m_config->searchDescribesByGenericName());
         setActivityScopingEnabled(m_config->enableActivities());
         DocumentInfo::instance()->setWebIconsEnabled(m_config->loadWebIcons());
-        m_runner.setExtraRunners(m_config->useExtraRunners());
         // General - Features: what the launcher has at all, given to what
         // owns each - read here and nowhere else.
+        m_runner.setEnabled(m_config->useExtraRunners());
         m_systemActions.setDiscoverEnabled(m_config->enableDiscover());
     };
     apply();

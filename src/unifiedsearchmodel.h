@@ -113,6 +113,8 @@ Q_SIGNALS:
 private Q_SLOTS:
     void onSourceChanged();
     void doReset();
+    // The runner model's roles, by name: again whenever its source changes.
+    void readRunnerRoles();
 
 private:
     // Raw KRunner ActionsRole list (QVariant-wrapped KRunner::Action) for a

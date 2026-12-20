@@ -102,13 +102,14 @@ TestCase {
     // every choice sticks at once.
     // General - Features: each switch shows the setting and writes it.
     function test_theFeatureSwitches_data() {
-        return ["enableDiscover"].map(key => ({ tag: key, key: key }))
+        return ["useExtraRunners", "enableDiscover"].map(key => ({ tag: key, key: key }))
     }
     function test_theFeatureSwitches(data) {
+        configStub[data.key] = true
         const page = createTemporaryObject(pageComponent, testCase)
         const box = findChild(page, data.key)
         verify(box)
-        verify(box.checked, "on by default")
+        verify(box.checked, "shows the setting")
         box.toggle()
         box.toggled()
         compare(configStub[data.key], false)

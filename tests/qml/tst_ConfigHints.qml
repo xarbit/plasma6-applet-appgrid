@@ -108,12 +108,13 @@ TestCase {
         configStub.hoverAnimation = 1
     }
 
-    function test_thePluginSettingsWaitForThePlugins() {
+    // KDE's search off (General - Features): its plugin button goes with it.
+    function test_thePluginButtonGoesWithTheSearch() {
         configStub.useExtraRunners = true
-        const label = hint(searchComponent, "searchPluginsHint")
-        verify(!label.visible)
+        const button = hint(searchComponent, "searchPlugins")
+        verify(button.visible)
         configStub.useExtraRunners = false
-        verify(label.visible)
+        verify(!button.visible)
         configStub.useExtraRunners = true
     }
 

@@ -61,7 +61,6 @@ Item {
     required property var plasmoidBridge
     readonly property var appsModel: plasmoidBridge ? plasmoidBridge.appsModel : null
     readonly property var searchModel: plasmoidBridge ? plasmoidBridge.searchModel : null
-    readonly property var runnerSourceModel: plasmoidBridge ? plasmoidBridge.runnerSourceModel : null
     // Null on distro packages, which have no update checker.
     readonly property var updateChecker: plasmoidBridge && plasmoidBridge.isUniversalBuild ? plasmoidBridge.updateChecker : null
 
@@ -516,7 +515,7 @@ Item {
 
     // Back to the just-opened state on every show or hide: no menu open, the
     // search input empty (SearchBar.onTextChanged propagates the empty string
-    // into appsModel and runnerSourceModel) and the compact grid collapsed.
+    // into appsModel and the runners) and the compact grid collapsed.
     function _resetSession() {
         menus.close()
         headerActions.closeMenus()
@@ -942,7 +941,7 @@ Item {
                 model: panel._searchApplied ? panel.searchModel : null
                 cellStyle: look
                 showShortcuts: config.showSearchShortcuts
-                runnersBusy: !!panel.runnerSourceModel && !!panel.runnerSourceModel.querying
+                runnersBusy: !!panel.plasmoidBridge && !!panel.plasmoidBridge.runner && panel.plasmoidBridge.runner.busy
                 searchField: searchBar.field
                 favoritesManager: favorites
                 plasmoidBridge: panel.plasmoidBridge

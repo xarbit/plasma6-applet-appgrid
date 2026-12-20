@@ -57,10 +57,6 @@ class AppGridController : public QObject
     Q_PROPERTY(MenuTreeModel *menuTreeModel READ menuTreeModel CONSTANT)
     Q_PROPERTY(CategoryRowsModel *categoryRowsModel READ categoryRowsModel CONSTANT)
     Q_PROPERTY(QAbstractItemModel *runnerModel READ runnerModel CONSTANT)
-    // Opaque QObject* — QML uses it only via the dynamic queryString
-    // property, no static KRunner type knowledge needed across the QML/C++
-    // boundary; keeps <KRunner/ResultsModel> out of this header.
-    Q_PROPERTY(QObject *runnerSourceModel READ runnerSourceModel CONSTANT)
     Q_PROPERTY(UnifiedSearchModel *searchModel READ searchModel CONSTANT)
     Q_PROPERTY(RunnerService *runner READ runner CONSTANT)
     Q_PROPERTY(PlasmoidClient *plasmoidClient READ plasmoidClient CONSTANT)
@@ -93,7 +89,6 @@ public:
     [[nodiscard]] LaunchStateStore *launchState();
     [[nodiscard]] AppUsage *appUsage();
     [[nodiscard]] QAbstractItemModel *runnerModel();
-    [[nodiscard]] QObject *runnerSourceModel();
     [[nodiscard]] UnifiedSearchModel *searchModel();
     [[nodiscard]] RunnerService *runner();
     [[nodiscard]] PlasmoidClient *plasmoidClient();

@@ -118,31 +118,21 @@ Kirigami.FormLayout {
     }
 
     // -- Plugins --
-
+    // KDE's search is switched on and off with the features (General); here
+    // only which of its plugins run, in KDE's own settings, as Kickoff has
+    // it - shown while it is on.
     Item {
         Kirigami.FormData.isSection: true
         Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Plugins")
+        visible: searchPlugins.visible
     }
-    QQC2.CheckBox {
-        id: useExtraRunners
-        text: i18nd("dev.xarbit.appgrid", "Use KDE search plugins (KRunner)")
-        checked: { void root.revision; return root.configuration.useExtraRunners }
-        onToggled: root.configuration.useExtraRunners = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Includes the calculator, unit conversion, file search, bookmarks, web shortcuts and other KRunner plugins. Use \"Configure Search Plugins\" to choose which are active.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    }
-
     QQC2.Button {
+        id: searchPlugins
+        objectName: "searchPlugins"
+        visible: { void root.revision; return root.configuration.useExtraRunners }
         text: i18nd("dev.xarbit.appgrid", "Configure Search Plugins…")
         icon.name: "settings-configure"
-        enabled: useExtraRunners.checked
         onClicked: KCM.KCMLauncher.openSystemSettings("kcm_plasmasearch")
-    }
-    SettingNote {
-        objectName: "searchPluginsHint"
-        visible: !useExtraRunners.checked
-        text: i18nd("dev.xarbit.appgrid", "Needs the plugins: turn on Use KDE search plugins above.")
     }
 
     // -- Commands --

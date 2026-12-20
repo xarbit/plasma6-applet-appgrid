@@ -115,11 +115,6 @@ TestCase {
         function get(i) { return ({}) }
     }
 
-    QtObject {
-        id: runnerStub
-        property string queryString: ""
-    }
-
     // A search result list with one app, for the Enter tests.
     ListModel {
         id: searchResultsStub
@@ -158,7 +153,8 @@ TestCase {
                 setQuery: function(text, inPrefix) {},
                 run: function(idx) { return false },
                 runAction: function(idx, actIdx) { return false },
-                favoriteId: function(idx) { return "" }
+                favoriteId: function(idx) { return "" },
+                busy: false
             }),
             systemActions: ({
                 runInTerminal: function(cmd, shell) { testCase.ranCommands.push("t " + cmd) },
@@ -169,7 +165,6 @@ TestCase {
             }),
             appsModel: appsModelStub,
             searchModel: searchModel || searchModelStub,
-            runnerSourceModel: runnerStub,
             menuTreeModel: menuTreeStub,
             refreshApps: function() { testCase.appRefreshes++ },
             categoryRowsModel: testCase.withRows ? testCategoryRows : null,

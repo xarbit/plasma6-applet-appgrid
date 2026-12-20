@@ -173,6 +173,18 @@ Kirigami.FormLayout {
         Kirigami.FormData.isSection: true
         Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Features")
     }
+    // KDE's search (KRunner's plugins): its key stays useExtraRunners, as
+    // the Search page had it. Off, no runner is loaded at all.
+    QQC2.CheckBox {
+        id: useExtraRunners
+        objectName: "useExtraRunners"
+        text: i18nd("dev.xarbit.appgrid", "KDE search results (files, calculator, settings…)")
+        checked: { void root.revision; return root.configuration.useExtraRunners }
+        onToggled: root.configuration.useExtraRunners = checked
+        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "KDE's search plugins, as KRunner runs them: the calculator, unit conversion, files, bookmarks, web shortcuts. Which of them run is chosen under Search.")
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    }
     QQC2.CheckBox {
         id: enableDiscover
         objectName: "enableDiscover"
