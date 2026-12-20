@@ -44,8 +44,8 @@ Settings → Layout → Categories, under *Arrange apps*:
   section).
 - Under it, always shown: "Changes your KDE application menu: Kickoff,
   Kicker and the Menu Editor show the same categories."
-- **Restore an earlier menu…**: a list of the saved states, by date
-  (see [Saved states](#saved-states)).
+- **Restore an earlier menu…**: the saved menus, by date (see
+  [Saved states](#saved-states)).
 
 The setting is per launcher (it allows editing from that launcher); what
 is edited is shared by all.
@@ -149,6 +149,45 @@ shows the thing they change. The category bar is the same in all three.
   are never changed.
 - **App files are not touched** in this step: moving an app changes the
   menu file only, not its `.desktop` file.
+
+## Public API only, and what it limits
+
+AppGrid edits the menu through what KDE and freedesktop.org publish, and
+nothing else - no Menu Editor code, no private KService headers, no
+private D-Bus calls:
+
+- **Reading:** `KServiceGroup`, `KService` and `KSycoca` (KService 6),
+  as Kickoff reads the menu.
+- **Writing:** the files themselves, as the
+  [Desktop Menu Specification](https://specifications.freedesktop.org/menu-spec/latest/)
+  and the [Desktop Entry Specification](https://specifications.freedesktop.org/desktop-entry-spec/latest/)
+  define them: the user's menu file and `.directory` files, in the places
+  the Menu Editor writes (the schema below). KDE has no public API that
+  edits the menu; the Menu Editor writes these files too.
+- **Rebuilding:** `KSycoca::ensureCacheValid()`, the public call that
+  rebuilds the database when the files are newer, on a worker thread;
+  `KSycoca::databaseChanged` for the other processes.
+
+What that leaves out, and what AppGrid does instead:
+
+- **No hurrying KSycoca** (KDE's menu database). `ensureCacheValid()`
+  checks at most once per ~1.5 s, so a second edit within that is
+  rebuilt after it - the store asks again after about 2 s; the tree
+  shows an edit at once meanwhile (*Shown at once*).
+- **No telling the other launchers directly.** They learn of a rebuilt
+  menu from `databaseChanged`, which KService can miss sending ("can be
+  lost", under [What KDE does](#what-kde-does-verified-step-1)): every
+  AppGrid in the process reloads on its own store's word; Kickoff and
+  the others see the change at their next read or start.
+- **No lock with the Menu Editor.** It has no shared lock or reload
+  signal: an open Menu Editor that saves writes over what AppGrid changed
+  meanwhile ([Limits](#limits)).
+- **No transactions, no undo, no record of who changed what.** The menu
+  is a file anyone may write, so AppGrid saves whole copies of it and a
+  restore puts the whole menu back ([Saved states](#saved-states)) -
+  the Menu Editor's later edits included.
+- **No removing an app from the menu for all launchers** in this step:
+  that writes the app's `.desktop` file, a later step ([Later](#later)).
 
 ## The schema: what AppGrid writes
 
@@ -335,60 +374,132 @@ One word for each thing, the same verbs for both (UX review
 - **Unknown stays.** Elements AppGrid does not edit are written back
   unchanged; a file that does not parse is not written over (the edit
   fails, the views stay as they were, a warning is logged).
-- **Saved states, written whole.** A state is written into a temporary
-  folder and renamed into place, so a crash or a second AppGrid never
-  leaves half a state.
+- **Saved menus, written whole** ([Saved states](#saved-states)): a
+  crash or a second AppGrid never leaves half of one.
 
 ### Saved states
 
-AppGrid and the Menu Editor edit the same files, so a backup of "what
-AppGrid wrote" cannot be told apart from what the Menu Editor wrote
-after it: restoring it would silently undo the Menu Editor's work. So
-AppGrid saves whole states of the user's menu, with their date, and the
-user picks one knowingly.
+> **In short.** AppGrid saves a copy of your menu before it first
+> changes it, and again before each round of editing - a round ends when
+> you close the launcher, or after two minutes without an edit. The last
+> 20 are kept, plus the one from before AppGrid ever changed the menu,
+> which is never deleted. To go back: Settings → Layout → *Restore an
+> earlier menu…*, pick a date, confirm. Going back undoes every change
+> made after that date - the Menu Editor's too. Your menu as it is now is
+> saved first, so a restore can be undone the same way.
 
-- **A state** is the menu file (or "there was none") and the user's
-  `desktop-directories` folder as they were at one moment.
-- **Saved:** before AppGrid's first edit ever (the menu before AppGrid
-  changed anything - kept for good, never replaced or counted among the
-  20; not when the setting is switched on, which the settings window may
-  still revert), and before the first edit of each sitting, the last 20
-  kept. A sitting is the edits until the launcher closes or two minutes
-  pass with no edit (`MenuStore::kEditPhaseIdleMs`): many moves in a row
-  are one state, the menu before them. Every AppGrid on the machine
-  shares the sitting: its last edit's time is a file, `edit-phase`, in
-  the states folder; the launcher's close removes it. A restore is an
-  edit too: the menu before it is saved, whatever the sitting.
-  In `$XDG_DATA_HOME/dev.xarbit.appgrid/menu-states/<date-time>/`,
-  beside AppGrid's other data.
-- **No two alike:** when a state is saved, an older one with the same
-  menu file and `.directory` files goes, and is not counted - restores
-  back and forth, or a change made and undone, would else fill the 20
-  with copies. The first state stays.
-- **Restore an earlier menu…** (the Layout page, with the setting on or
-  off) lists them newest first by date and time, the first marked
-  "before AppGrid's first change" - no more: what a state is, is the
-  menu before a sitting. Not listed: a state that is the menu as it is
-  now (the live one) - restoring it would change nothing - except the
-  first state, listed always: the way back to before AppGrid never
-  leaves the list (restoring it while it is the live menu does nothing).
-  None is removed for it: a change undone by hand and edited on in the same sitting
-  needs it, and the next state saved alike takes its place.
-  The dialog says what restoring one does - every change after it is
-  undone, in every launcher, the current menu saved first - and is the
-  confirmation itself: a restore can be undone the same way.
-- **What a restore writes:** the menu file as it was (or removes it); the
-  `.directory` files of the state as they were. A `.directory` file made
-  after the state is removed only if a package has one of the same name
-  (it is a rename) or no menu file names it any more (the user's, those
-  in `applications-merged`, the system's); others (Wine's own, for
-  example) stay.
-- **No edit without a way back:** an edit whose state cannot be saved is
-  not made. A state is named by its UTC time ("first-" before the first
-  one's); only such a name is restored. A newest state "from the future"
-  (the clock set back) does not stop the next one.
-- **Not touched:** `$XDG_DATA_HOME/applications` (apps' `.desktop`
-  files): kmenuedit's *Restore to System Menu* empties it and
+Why whole copies: AppGrid and the Menu Editor edit the same files, so a
+backup of "what AppGrid wrote" cannot be told apart from what the Menu
+Editor wrote after it; restoring it would silently undo the Menu
+Editor's work. A **saved menu** (a *state* in the code and in the
+journal's warnings) is the menu file - or that there was none - and the
+user's `desktop-directories` folder as they were at one moment.
+
+#### Editing, and a round of editing
+
+- **Editing is on** while *Arrange system categories with AppGrid* is
+  on ([the setting](#the-setting)). There is no edit mode to enter or
+  leave and nothing to save at the end: each gesture of
+  [the table](#what-each-arrangement-offers) writes the menu at once.
+  With the setting off AppGrid makes no edits; *Restore an earlier
+  menu…* still works, and writes the menu.
+- **A round of editing** (a *sitting* in the code) begins with the first
+  edit after the last round ended. It ends when the launcher closes, or
+  when two minutes have passed since the last edit
+  (`MenuStore::kEditPhaseIdleMs`) - checked at the next edit, which
+  matters for a launcher that stays open, such as a pinned one. All the
+  edits of one round are undone by one saved menu.
+- **One round for the whole computer:** every AppGrid - the panel
+  widgets, the standalone launcher - edits the same menu, so they share
+  the round. Its last edit's time is the date of a file, `edit-phase`, in
+  the saved menus' folder; closing a launcher removes it.
+- **A restore is an edit** too: the menu before it is saved first,
+  whatever the round, so a restore is undone the same way.
+
+#### The saved menus
+
+- **The first one** (`first-<date-time>`) is the menu before AppGrid's
+  first edit ever. It is saved once, never replaced, never deleted, not
+  counted among the others, and always listed: the way back to the menu
+  as it was before AppGrid. Switching the setting on saves none - the
+  settings window may still revert it.
+- **One before each round:** the menu as it was before the round's
+  first edit. The last 20 are kept, the oldest going first.
+- **No two alike:** when one is saved, an older one with the same menu
+  file and `.directory` files goes, and is not counted - restores back
+  and forth would else fill the 20 with copies. Never the first one.
+- **No edit without a way back:** an edit whose saved menu cannot be
+  written is not made. A saved menu is written whole into a temporary
+  folder and renamed into place, named by its UTC time ("first-" before
+  the first one's); only such a name is restored.
+
+#### Restore an earlier menu…
+
+On the Layout page, with the setting on or off.
+
+- **The list:** the saved menus, newest first, by date and time only;
+  the first one marked "before AppGrid's first change".
+- **Left out:** a saved menu that is exactly the menu as it is now -
+  restoring it would change nothing. It is not deleted: if you edit on in
+  the same round, it is that round's way back, and it shows again. The
+  first one is listed always. (A menu that only *looks* the same need
+  not be exactly the same: moving an app back leaves both moves written
+  in the file, so the saved menu from before stays listed; restoring it
+  is harmless.)
+- **Restore:** the chosen saved menu is put back - every change after
+  it undone, in every launcher. The menu as it is now is saved first.
+  The dialog says so and is the confirmation itself. Choosing the one
+  that is the menu now (the first one, listed always) does nothing.
+- **What it writes:** the menu file as it was (or removes it), and the
+  saved `.directory` files as they were. A `.directory` file made since
+  is removed only if a package has one of the same name (it is a rename)
+  or no menu file names it any more (the user's, those in
+  `applications-merged`, the system's); others - Wine's own, say - stay.
+
+#### Examples
+
+- **Arranging for a while:** you open the launcher, move twenty apps,
+  rename a category, close it. One saved menu, from before the first
+  move; restoring it undoes all of it.
+- **Two rounds:** the first day you move twenty apps; the next day you
+  make a group. Two saved menus: the newer one (from before the group)
+  undoes the group only, the older one (from before the first move)
+  undoes both days.
+- **Back to before AppGrid:** restore the first one. The menu before the
+  restore is saved, so you can have it back the same way; the first one
+  stays listed, though it is now your menu.
+
+#### Good to know
+
+- **Going back undoes everything after that date**, not only AppGrid's
+  edits: a change made in the Menu Editor, or by a package that wrote
+  your menu, goes too. AppGrid cannot tell them apart (see above).
+- **Only the last 20 rounds** can be undone one by one; older ones go.
+  The first one is kept for good.
+- **A round can end sooner than you expect:** when the launcher closes
+  for another reason, when another AppGrid launcher closes (they share
+  one round), or after two minutes without an edit. The only cost is one
+  saved menu more, never one too few.
+- **The list can show 19 of 20:** a saved menu left out because it is
+  your menu now still counts.
+- **A clock set back** ends the round: one saved menu more, never an
+  edit without one.
+- **Other launchers may show an edit later:** see
+  [Public API only](#public-api-only-and-what-it-limits).
+
+#### Design notes
+
+- **Two launchers saving at the same millisecond** (a rare race on the
+  temporary folder): one or both of those edits are refused - nothing
+  written, nothing lost; doing the edit again works.
+- **"The menu as it is now" compares the files**, byte for byte
+  (`MenuStore::fingerprintOf`): the menu file and every `.directory`
+  file. A restore leaves a `.directory` file made since that a menu still
+  names (Wine's, say), so the saved menu then differs by that file and is
+  listed, though the menu looks the same; restoring it again changes
+  nothing and saves one more.
+- **Not touched:** `$XDG_DATA_HOME/applications` (the apps' `.desktop`
+  files). The Menu Editor's *Restore to System Menu* empties it and
   `desktop-directories` whole; AppGrid never does.
 
 ### Limits
@@ -410,6 +521,100 @@ user picks one knowingly.
 - **Two AppGrids editing at the same moment** (the daemon and a panel
   popup): each write is read-change-write in one go, so they only clash
   within milliseconds; the later write wins.
+
+## Troubleshooting
+
+The paths below are the defaults: with `XDG_CONFIG_HOME` or
+`XDG_DATA_HOME` set, use those folders instead of `~/.config` and
+`~/.local/share`. The journal's warnings say "state" for a saved menu.
+
+| What | Where |
+|---|---|
+| Your menu file (AppGrid's and the Menu Editor's edits) | `~/.config/menus/applications-kmenuedit.menu` |
+| Group names and icons | `~/.local/share/desktop-directories/*.directory` |
+| Saved menus, and the round's `edit-phase` file | `~/.local/share/dev.xarbit.appgrid/menu-states/` |
+| AppGrid's warnings (`menu editing: …`) | the journal, category `dev.xarbit.appgrid` |
+
+These only read, unless said otherwise:
+
+```sh
+# The menu as KDE builds it, changing nothing: one line per app, its
+# menu path and its id. Where one app is:
+kbuildsycoca6 --menutest
+kbuildsycoca6 --menutest | grep org.kde.kate.desktop
+
+# Is your menu file well-formed? (no output: yes)
+xmllint --noout ~/.config/menus/applications-kmenuedit.menu
+
+# AppGrid's warnings since boot: a file it could not read or write, a
+# saved menu it could not save.
+journalctl --user -b | grep "menu editing"
+
+# The saved menus: first-… is the one from before AppGrid.
+ls ~/.local/share/dev.xarbit.appgrid/menu-states/
+
+# A saved menu's menu file against yours. Group names and icons are in
+# <saved>/desktop-directories/ and not compared; one saved when there was
+# no menu file holds "no-menu-file" instead.
+diff -u ~/.local/share/dev.xarbit.appgrid/menu-states/<saved>/applications-kmenuedit.menu \
+        ~/.config/menus/applications-kmenuedit.menu
+
+# Writes: rebuild KDE's menu database now (what every launcher reads);
+# --noincremental re-reads everything, if it seems stuck.
+kbuildsycoca6
+kbuildsycoca6 --noincremental
+```
+
+**An edit shows in AppGrid, not in Kickoff.** Kickoff missed KDE's
+notice ([Public API only](#public-api-only-and-what-it-limits)).
+1. Run `kbuildsycoca6`, then reopen Kickoff.
+2. Still old: restart the desktop shell -
+   `systemctl --user restart plasma-plasmashell.service` (your panels and
+   desktop close and come back).
+
+**An edit shows nowhere, or is refused.** The menu file could not be
+written, or it is not a menu file (AppGrid then leaves it as it is), or
+the saved menu before it could not be saved (disk full, folder not
+writable) - AppGrid makes no edit without one.
+1. `journalctl --user -b | grep "menu editing"` says which.
+2. `xmllint --noout` on the menu file.
+
+**Edits came undone after using the Menu Editor.** It was open and saved
+its older copy ([Limits](#limits)). Close the Menu Editor while arranging
+in AppGrid, and restore the saved menu from before.
+
+**A restore did more, or less, than expected.** A restore puts back the
+whole menu of that date, everything after it undone. Compare with
+`diff -u` (above) before restoring; to undo a restore, restore the saved
+menu from just before it.
+
+**A restore does nothing, the dialog stays open.** The saved menu is
+incomplete, or the menu as it is now could not be saved first. See the
+journal.
+
+**No new saved menu after many edits.** One round: the launcher was not
+closed, and no two minutes passed between edits. By design; closing the
+launcher ends the round.
+
+**A saved menu is missing from the list, or the list is empty.** It is
+exactly your menu as it is now ("No earlier menu that differs from the
+menu as it is now"): left out, not deleted. `ls` the folder: it is there.
+
+**A renamed group, or its icon, is back as it was.** Its copy in
+`desktop-directories` went - a restore, or the Menu Editor's *Restore to
+System Menu*. Rename it again.
+
+**The menu looks wrong everywhere, and no saved menu helps.**
+**Last resort - this drops all your menu arrangements, AppGrid's and the
+Menu Editor's.** First try restoring *before AppGrid's first change*. If
+that does not help:
+1. `mv -n ~/.config/menus/applications-kmenuedit.menu ~/applications-kmenuedit.menu.bak`
+   (`-n`: an older `.bak` is not overwritten).
+2. `kbuildsycoca6`: KDE shows its own menu again.
+3. To undo: `mv ~/applications-kmenuedit.menu.bak ~/.config/menus/applications-kmenuedit.menu`,
+   then `kbuildsycoca6`.
+
+Renamed groups stay as they are (their copies in `desktop-directories`).
 
 ## What KDE does (verified, step 1)
 
@@ -491,7 +696,7 @@ directory), never the owner's menu:
   restoring sends the apps it took in back; a name taken in the target is made unique; no move into its
   own sub-groups; delete writes only `<Deleted/>`.
 - `MenuStore`: atomic write, a broken file is not overwritten; states
-  saved before the first edit and before each sitting (20 kept); restore
+  saved before the first edit and before each round of editing (20 kept); restore
   with and without an earlier menu file, saving the current state first;
   a Menu Editor edit after a state is undone only by restoring that
   state; foreign `.directory` files stay.
