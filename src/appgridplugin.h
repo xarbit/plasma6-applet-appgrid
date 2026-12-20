@@ -6,6 +6,7 @@
 #pragma once
 
 #include <Plasma/Applet>
+#include <QTimer>
 #include <QVariantMap>
 
 #include "appgridcontroller.h"
@@ -84,6 +85,11 @@ public:
     /** Open the standalone daemon's settings window (launching the daemon first
      *  if it is not running). Wired to the panel icon's "Configure AppGrid…". */
     Q_INVOKABLE void configureStandaloneWindow();
+    /** The panel popup opened (@p shown) or closed: closed a while, what
+     *  the session freed goes back to the system (MemoryTrim) - the
+     *  daemon's trim after its window hid, here in plasmashell. Reopened
+     *  in time, nothing: a quick reopen pays nothing. */
+    Q_INVOKABLE void popupShown(bool shown);
 
     /** One-shot, the first time any applet runs 2.0: move this applet's 1.9
      *  config out - the settings and hidden apps into appgridrc
@@ -120,4 +126,6 @@ private:
     AppGridPlasmoidService *m_plasmoidService = nullptr;
     // Reaches the standalone daemon (center variant).
     StandaloneClient m_standalone;
+    // The trim a while after the popup closed (popupShown).
+    QTimer m_trimAfterClose;
 };

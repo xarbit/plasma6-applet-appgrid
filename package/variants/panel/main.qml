@@ -156,6 +156,8 @@ PlasmoidItem {
             Connections {
                 target: appgrid
                 function onExpandedChanged() {
+                    // Closed a while: plasmashell gives back what the popup freed.
+                    Plasmoid.popupShown(appgrid.expanded)
                     if (appgrid.expanded) {
                         panel._onOpened()
                     } else {

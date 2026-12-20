@@ -12,6 +12,7 @@
 #include "appgridconstants.h"
 #include "appletmigration.h"
 #include "dbusnames.h"
+#include "memorytrim.h"
 #include "plasmoidadaptor.h"
 #include "plasmoidservice.h"
 #include "qmltypes.h"
@@ -37,6 +38,10 @@ AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const
 {
     // The shared QML names the C++ enums; register them before it loads.
     AppGridQml::registerTypes();
+    // As the daemon after its window hid (src/standalone/main.cpp).
+    m_trimAfterClose.setSingleShot(true);
+    m_trimAfterClose.setInterval(MemoryTrim::AfterHideMs);
+    connect(&m_trimAfterClose, &QTimer::timeout, this, &MemoryTrim::now);
     // Do NOT prune/sync this applet's config here: config() is plasmashell's
     // appletsrc, and writing+syncing it from the constructor (before the shell
     // finishes restoring its containments) persists a partial file and resets
@@ -193,6 +198,15 @@ void AppGridPlugin::openSettingsFromConfigure()
     configure->setShortcut(plasmaConfigure->shortcut());
     connect(configure, &QAction::triggered, this, &AppGridPlugin::configureStandaloneWindow);
     setInternalAction(QStringLiteral("configure"), configure);
+}
+
+void AppGridPlugin::popupShown(bool shown)
+{
+    if (shown) {
+        m_trimAfterClose.stop();
+    } else {
+        m_trimAfterClose.start();
+    }
 }
 
 void AppGridPlugin::configureStandaloneWindow()

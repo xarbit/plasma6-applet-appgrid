@@ -284,10 +284,9 @@ int main(int argc, char *argv[])
     // until trimmed; the daemon stays resident, so without this its
     // footprint only grows with use (review 2026-12-18). Not on hide itself:
     // a quick reopen pays nothing.
-    constexpr int kTrimDelayMs = 10000;
     QTimer trimAfterHide;
     trimAfterHide.setSingleShot(true);
-    trimAfterHide.setInterval(kTrimDelayMs);
+    trimAfterHide.setInterval(MemoryTrim::AfterHideMs);
     QObject::connect(&trimAfterHide, &QTimer::timeout, &app, &MemoryTrim::now);
     if (auto *window = qobject_cast<QWindow *>(rootObject.get())) {
         QObject::connect(window, &QWindow::visibleChanged, &trimAfterHide, [&trimAfterHide](bool visible) {
