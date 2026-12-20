@@ -267,6 +267,8 @@ private:
     // The notes' words: an app by its name (several by their count), a
     // group by its name ("the top level" for the root).
     [[nodiscard]] QString appsWord(const QStringList &storageIds) const;
+    // Whether @p node's .directory file names other groups too.
+    [[nodiscard]] bool sharesDirectoryFile(const MenuTree::Node &node) const;
     [[nodiscard]] QString groupWord(const QString &path) const;
     // The names of the groups in the folder at @p path, as menu <Name>s.
     [[nodiscard]] QSet<QString> groupNamesIn(const QString &path) const;

@@ -240,6 +240,22 @@ void MenuTreeModel::setAllowEditing(bool allow)
     Q_EMIT editableChanged();
 }
 
+bool MenuTreeModel::sharesDirectoryFile(const MenuTree::Node &node) const
+{
+    if (node.directoryFile.isEmpty()) {
+        return false;
+    }
+    int naming = 0;
+    const auto walk = [&](const auto &self, const MenuTree::Node &at) -> void {
+        for (const MenuTree::Node &child : at.folders) {
+            naming += child.directoryFile == node.directoryFile ? 1 : 0;
+            self(self, child);
+        }
+    };
+    walk(walk, m_root);
+    return naming > 1;
+}
+
 QString MenuTreeModel::appsWord(const QStringList &storageIds) const
 {
     if (storageIds.size() != 1) {
@@ -525,7 +541,15 @@ bool MenuTreeModel::editGroup(const QString &path, const QString &name, const QS
     if (!renamed && !iconed) {
         return false;
     }
-    if (!m_store->setGroupLook(node->relPath, node->directoryFile, renamed, iconed)) {
+    // Its file names other groups too (a package's "More" in several
+    // categories): one of its own, the others keep theirs (K3).
+    if (sharesDirectoryFile(*node)) {
+        const QString own = m_store->setGroupLookApart(node->relPath, node->directoryFile, renamed, iconed);
+        if (own.isEmpty()) {
+            return false;
+        }
+        node->directoryFile = own;
+    } else if (!m_store->setGroupLook(node->relPath, node->directoryFile, renamed, iconed)) {
         return false;
     }
     m_store->noteChange(renamed && iconed ? i18nd("dev.xarbit.appgrid", "Renamed %1 to %2 and changed its icon", node->name, *renamed)
@@ -736,7 +760,7 @@ bool MenuTreeModel::deleteGroup(const QString &path)
 bool MenuTreeModel::restoreGroup(const QString &path)
 {
     const MenuTree::Node *node = MenuTree::findNode(m_root, MenuDocument::normalizedPath(path));
-    if (!isEditable() || !node || node->relPath.isEmpty() || !m_store->restoreGroup(node->relPath, node->directoryFile)) {
+    if (!isEditable() || !node || node->relPath.isEmpty() || !m_store->restoreGroup(node->relPath, node->directoryFile, sharesDirectoryFile(*node))) {
         return false;
     }
     m_store->noteChange(i18nd("dev.xarbit.appgrid", "Restored the category %1 to its default", groupWord(node->relPath)));

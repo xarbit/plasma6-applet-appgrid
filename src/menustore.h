@@ -56,6 +56,14 @@ public:
      *  instead. A group without one gets a file of its own. */
     bool setGroupLook(const QString &path, const QString &directoryFile, const std::optional<QString> &name, const std::optional<QString> &icon);
 
+    /** As setGroupLook, for a group whose @p directoryFile names other
+     *  groups too - a package's "More" in several categories: a file of
+     *  its own, its text taken from the shared one, with @p name and / or
+     *  @p icon, named for this group alone (<Directory>); the others keep
+     *  theirs (review 2026-12-20, K3). Its name, or empty when nothing
+     *  could be written. */
+    QString setGroupLookApart(const QString &path, const QString &directoryFile, const std::optional<QString> &name, const std::optional<QString> &icon);
+
     /** A new group's .directory: a file name made from @p name, free in
      *  every data dir ("Tools.directory", "Tools-2.directory"), written with
      *  @p name and @p icon - the state before it saved first, as before
@@ -67,7 +75,10 @@ public:
      *  about it (MenuEdits::restoreDefault), and the user's copy of its
      *  @p directoryFile where a package has one of that name - its rename
      *  and icon. One edit. */
-    bool restoreGroup(const QString &path, const QString &directoryFile);
+    /** @p shared: other groups name @p directoryFile too - the user's copy
+     *  of it stays theirs. A file of the group's own no menu names after it
+     *  goes. */
+    bool restoreGroup(const QString &path, const QString &directoryFile, bool shared = false);
 
     /** A .directory file's text with Name= and / or Icon= set: the rest as
      *  it was; setting the name drops every Name[xx]=. Missing keys are
@@ -130,6 +141,9 @@ public:
 
 private:
     [[nodiscard]] std::optional<MenuDocument> read() const;
+    /** A .directory file name free in every data dir, made from @p name
+     *  ("Tools.directory", "Tools-2.directory"). */
+    [[nodiscard]] static QString freeDirectoryFile(const QString &name);
     /** Before an edit: the first state before the first edit ever; then a
      *  state, unless the newest is less than a minute old - the edits of a
      *  minute share the state before the first of them. */

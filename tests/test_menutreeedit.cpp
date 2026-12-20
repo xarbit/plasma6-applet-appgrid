@@ -71,6 +71,11 @@ private Q_SLOTS:
         QFile package(m_system.path() + QStringLiteral("/data/desktop-directories/pkg-office.directory"));
         QVERIFY(package.open(QIODevice::WriteOnly));
         package.write("[Desktop Entry]\nType=Directory\nName=Office\nName[de]=Büro\n");
+        package.close();
+        // One file for several groups, as a package's "More".
+        QFile more(m_system.path() + QStringLiteral("/data/desktop-directories/pkg-more.directory"));
+        QVERIFY(more.open(QIODevice::WriteOnly));
+        more.write("[Desktop Entry]\nType=Directory\nName=More\nIcon=more\n");
     }
 
     void init()
@@ -645,6 +650,38 @@ private Q_SLOTS:
                               QStringLiteral("pac.desktop"),
                               QStringLiteral("chess.desktop")}));
         QCOMPARE(model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList().constLast(), QStringLiteral("Reordered Games"));
+    }
+
+    // Two groups named by one file (a package's "More" in two categories):
+    // editing one gives it a file of its own, the other keeps the shared
+    // one; restored, its own file goes and it shows the shared one again
+    // (review 2026-12-20, K3 - every "More" was renamed).
+    void aSharedDirectoryFileIsNotEditedForAll()
+    {
+        using MenuTree::RawFolder;
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(
+            MenuTree::build({RawFolder{QStringLiteral("Games/"), QStringLiteral("Games"), QString()},
+                             RawFolder{QStringLiteral("Games/More/"), QStringLiteral("More"), QStringLiteral("more"), QStringLiteral("pkg-more.directory")},
+                             RawFolder{QStringLiteral("Office/"), QStringLiteral("Office"), QString()},
+                             RawFolder{QStringLiteral("Office/More/"), QStringLiteral("More"), QStringLiteral("more"), QStringLiteral("pkg-more.directory")}},
+                            {}));
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(model.editGroup(QStringLiteral("Games/More/"), QStringLiteral("Mehr Spiele"), QString()));
+        QVERIFY2(!QFile::exists(store.directoriesFolder() + QStringLiteral("/pkg-more.directory")), "the shared file untouched");
+        QFile own(store.directoriesFolder() + QStringLiteral("/Games-More.directory"));
+        QVERIFY(own.open(QIODevice::ReadOnly));
+        const QByteArray text = own.readAll();
+        own.close();
+        QVERIFY2(text.contains("Name=Mehr Spiele") && text.contains("Icon=more"), text.constData());
+        const auto written = MenuDocument::parse(menuFile());
+        QCOMPARE(MenuDocument::childText(written->menu(QStringLiteral("Games/More/")), QStringLiteral("Directory")), QStringLiteral("Games-More.directory"));
+        QVERIFY(written->menu(QStringLiteral("Office/More/")).isNull());
+        // Restored: the shared file again, its own gone.
+        QVERIFY(model.restoreGroup(QStringLiteral("Games/More/")));
+        QVERIFY(!QFile::exists(store.directoriesFolder() + QStringLiteral("/Games-More.directory")));
     }
 };
 

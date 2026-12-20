@@ -128,6 +128,9 @@ void startRebuild()
 }
 
 const QByteArray kGroup = "[Desktop Entry]";
+// A group's own copy of a .directory file other groups share
+// (setGroupLookApart): which one it copies.
+const QByteArray kCopyOf = "X-AppGrid-CopyOf=";
 
 // A saved state: a folder named by when it was saved, holding the menu
 // file's copy (or a marker that there was none) and desktop-directories.
@@ -548,20 +551,30 @@ bool MenuStore::setGroupLook(const QString &path, const QString &directoryFile, 
     });
 }
 
-bool MenuStore::restoreGroup(const QString &path, const QString &directoryFile)
+bool MenuStore::restoreGroup(const QString &path, const QString &directoryFile, bool shared)
 {
     if (!read() || !saveStateBeforeEdit()) {
         return false;
     }
-    // The user's copy of a package's file goes; one of a group made in
+    const bool fileOfItsOwn = !directoryFile.isEmpty() && !directoryFile.contains(QLatin1Char('/'));
+    const bool packaged =
+        fileOfItsOwn && QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("desktop-directories/") + directoryFile).size() > 1;
+    // The user's copy of a package's file goes - unless other groups name
+    // it too: theirs stays (review 2026-12-20, K3). One of a group made in
     // AppGrid or the Menu Editor stays (it has no package's to fall back to).
-    if (!directoryFile.isEmpty() && !directoryFile.contains(QLatin1Char('/'))
-        && QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("desktop-directories/") + directoryFile).size() > 1) {
+    if (packaged && !shared) {
         QFile::remove(m_directories + QLatin1Char('/') + directoryFile);
     }
-    return edit([&path](MenuDocument document) {
+    const bool restored = edit([&path](MenuDocument document) {
         return std::optional(MenuEdits::restoreDefault(std::move(document), path));
     });
+    // A copy setGroupLookApart made, no menu names any more, goes; a group
+    // made in AppGrid or the Menu Editor keeps its file.
+    const QString local = m_directories + QLatin1Char('/') + directoryFile;
+    if (restored && fileOfItsOwn && !packaged && contentOf(local).contains(kCopyOf) && !namedDirectories().contains(directoryFile)) {
+        QFile::remove(local);
+    }
+    return restored;
 }
 
 QString MenuStore::writeNewDirectory(const QString &name, const QString &icon)
@@ -571,6 +584,13 @@ QString MenuStore::writeNewDirectory(const QString &name, const QString &icon)
     if (!read() || !saveStateBeforeEdit()) {
         return {};
     }
+    const QString file = freeDirectoryFile(name);
+    const QByteArray text = directoryText(QByteArray(), name, icon.isEmpty() ? std::nullopt : std::optional(icon));
+    return writeAtomically(m_directories + QLatin1Char('/') + file, text) ? file : QString();
+}
+
+QString MenuStore::freeDirectoryFile(const QString &name)
+{
     QString base = QString::fromUtf8(oneLine(name));
     base.replace(QLatin1Char('/'), QLatin1Char('-'));
     if (base.isEmpty()) {
@@ -580,6 +600,39 @@ QString MenuStore::writeNewDirectory(const QString &name, const QString &icon)
     for (int n = 2; !QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("desktop-directories/") + file).isEmpty(); ++n) {
         file = base + QLatin1Char('-') + QString::number(n) + QStringLiteral(".directory");
     }
-    const QByteArray text = directoryText(QByteArray(), name, icon.isEmpty() ? std::nullopt : std::optional(icon));
-    return writeAtomically(m_directories + QLatin1Char('/') + file, text) ? file : QString();
+    return file;
+}
+
+QString MenuStore::setGroupLookApart(const QString &path, const QString &directoryFile, const std::optional<QString> &name, const std::optional<QString> &icon)
+{
+    if (directoryFile.contains(QLatin1Char('/')) || !read() || !saveStateBeforeEdit()) {
+        return {};
+    }
+    // The shared file's text - the user's copy if there is one, else the
+    // package's - so what is not changed (the translations of an
+    // unrenamed one) stays as it is shown.
+    QString source = m_directories + QLatin1Char('/') + directoryFile;
+    if (!QFileInfo::exists(source)) {
+        source = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("desktop-directories/") + directoryFile);
+    }
+    QByteArray current;
+    if (QFile file(source); !source.isEmpty() && file.open(QIODevice::ReadOnly)) {
+        current = file.readAll();
+    }
+    // Named for where it is: "Graphics-More.directory"; marked as the copy
+    // it is, which a restore takes away again.
+    QString own = freeDirectoryFile(MenuDocument::normalizedPath(path).chopped(1));
+    QByteArray text = directoryText(current, name, icon);
+    text += kCopyOf + directoryFile.toUtf8() + '\n';
+    if (!writeAtomically(m_directories + QLatin1Char('/') + own, text)) {
+        return {};
+    }
+    const bool written = edit([&](MenuDocument document) {
+        return std::optional(MenuEdits::setDirectory(std::move(document), path, own));
+    });
+    if (!written) {
+        QFile::remove(m_directories + QLatin1Char('/') + own);
+        return {};
+    }
+    return own;
 }
