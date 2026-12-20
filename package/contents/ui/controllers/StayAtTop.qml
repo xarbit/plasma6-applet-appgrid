@@ -34,7 +34,12 @@ QtObject {
     // this follows.
     required property Item header
 
-    // Whether the view shows its top, as of the last scroll.
+    // Whether the view shows its top, as of the last scroll: at originY,
+    // or no further down than the header's foot - a header growing moves
+    // contentY itself, before this hears of it, and a tab's rows coming
+    // back with the row left the grid a part of the header down (QA
+    // 2026-12-20). Measured from originY, a view far down whose origin
+    // moved is not taken for one at its top.
     property bool atTop: true
     // Put at its top by pin(), to be there again at settle().
     property bool pinned: false
@@ -54,7 +59,7 @@ QtObject {
     property Connections _view: Connections {
         target: root.view
         function onContentYChanged() {
-            root.atTop = Math.abs(root.view.contentY - root.view.originY) < 1
+            root.atTop = root.view.contentY - root.view.originY < (root.header ? root.header.height : 0) + 1
         }
     }
     // The header grew or shrank: once the view has laid it out (originY

@@ -114,4 +114,50 @@ TestCase {
         grid.stay.settle()
         compare(grid.contentY, 300)
     }
+
+    Component {
+        id: filteredComponent
+        GridView {
+            id: fgrid
+            property real headerHeight: 0
+            anchors.fill: parent
+            cellWidth: 100
+            cellHeight: 100
+            model: ListModel { id: rows }
+            function fill(n) {
+                rows.clear()
+                for (let i = 0; i < n; ++i)
+                    rows.append({ n: i })
+            }
+            delegate: Rectangle { width: 100; height: 100 }
+            header: Item { width: fgrid.width; height: fgrid.headerHeight }
+            StayAtTop { view: fgrid; header: fgrid.headerItem }
+        }
+    }
+
+    // A category's tab hides the row and filters the grid; back on All the
+    // row and the rows come back, in either order: the row in view. The
+    // row first, the grid itself moved contentY before StayAtTop heard of
+    // it, and it took that for a scroll (QA 2026-12-20).
+    function test_backOnAllTheRowIsInView_data() {
+        return [{ tag: "row first", rowFirst: true }, { tag: "rows first", rowFirst: false }]
+    }
+    function test_backOnAllTheRowIsInView(data) {
+        const grid = createTemporaryObject(filteredComponent, stage)
+        grid.fill(40)
+        grid.headerHeight = 120
+        waitForRendering(grid)
+        tryVerify(() => headerShown(grid), 1000)
+        grid.headerHeight = 0
+        grid.fill(6)
+        waitForRendering(grid)
+        if (data.rowFirst) {
+            grid.headerHeight = 120
+            grid.fill(40)
+        } else {
+            grid.fill(40)
+            grid.headerHeight = 120
+        }
+        tryVerify(() => headerShown(grid), 1000, "contentY " + grid.contentY + " originY " + grid.originY)
+    }
 }
