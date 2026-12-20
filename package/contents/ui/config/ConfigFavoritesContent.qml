@@ -113,11 +113,18 @@ Kirigami.FormLayout {
     }
     QQC2.CheckBox {
         id: showRecentApps
-        visible: root.recentsOn
         objectName: "showRecentApps"
+        visible: root.recentsOn
         text: i18nd("dev.xarbit.appgrid", "Show recently used applications")
         checked: { void root.revision; return root.configuration.showRecentApps }
         onToggled: root.configuration.showRecentApps = checked
+    }
+    // Where the row goes (js/features.js recentsOnFavorites; review
+    // 2026-12-20, UX N7).
+    SettingNote {
+        objectName: "recentsPlaceNote"
+        visible: root.recentsOn && showRecentApps.checked
+        text: i18nd("dev.xarbit.appgrid", "The row shows above All applications, or on Favorites when AppGrid opens there or has no All applications tab.")
     }
     // 0 = as many as fit the row; more than fit and the row scrolls (#216).
     QQC2.SpinBox {

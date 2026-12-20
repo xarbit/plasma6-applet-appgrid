@@ -168,6 +168,12 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.showCategoryBar }
         onToggled: root.configuration.showCategoryBar = checked
     }
+    // Why the switch is not there (review 2026-12-20, UX N1).
+    SettingNote {
+        objectName: "categoryBarForcedNote"
+        visible: root.barForced
+        text: i18nd("dev.xarbit.appgrid", "The category bar always shows while the All applications tab is off.")
+    }
     QQC2.ComboBox {
         id: categoryBarDisplay
         objectName: "categoryBarDisplay"

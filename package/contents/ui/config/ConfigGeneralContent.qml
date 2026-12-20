@@ -192,9 +192,12 @@ Kirigami.FormLayout {
     SettingNote {
         text: i18nd("dev.xarbit.appgrid", "Turn off anything you don't need. AppGrid then doesn't load it.")
     }
+    // The tabs.
     QQC2.CheckBox {
         id: enableAllApps
         objectName: "enableAllApps"
+        // Read with it by a screen reader (review 2026-12-20, UX N5).
+        Accessible.description: enableAllAppsDescription.text
         text: i18nd("dev.xarbit.appgrid", "All applications tab")
         // Not with the category sections: they have no All tab.
         enabled: !root.sections
@@ -202,6 +205,7 @@ Kirigami.FormLayout {
         onToggled: root.configuration.enableAllApps = checked
     }
     SettingNote {
+        id: enableAllAppsDescription
         objectName: "enableAllAppsDescription"
         text: root.sections
             ? i18nd("dev.xarbit.appgrid", "The category sections already list every app, so they have no All applications tab. To use it, pick another arrangement under Layout.")
@@ -210,13 +214,62 @@ Kirigami.FormLayout {
     QQC2.CheckBox {
         id: enableFavorites
         objectName: "enableFavorites"
+        // Read with it by a screen reader (review 2026-12-20, UX N5).
+        Accessible.description: enableFavoritesDescription.text
         text: i18nd("dev.xarbit.appgrid", "Favorites")
         checked: { void root.revision; return root.configuration.enableFavorites }
         onToggled: root.configuration.enableFavorites = checked
     }
     SettingNote {
+        id: enableFavoritesDescription
         objectName: "enableFavoritesDescription"
         text: i18nd("dev.xarbit.appgrid", "Keep the apps, files and links you use most in one place. It is the same list Kickoff uses. When off, the Favorites tab and all favorite options disappear. Your favorites are not deleted.")
+    }
+    // The search.
+    // KDE's search (KRunner's plugins): its key stays useExtraRunners, as
+    // the Search page had it. Off, no runner is loaded at all.
+    QQC2.CheckBox {
+        id: useExtraRunners
+        objectName: "useExtraRunners"
+        // Read with it by a screen reader (review 2026-12-20, UX N5).
+        Accessible.description: useExtraRunnersDescription.text
+        text: i18nd("dev.xarbit.appgrid", "Search beyond apps (KRunner)")
+        checked: { void root.revision; return root.configuration.useExtraRunners }
+        onToggled: root.configuration.useExtraRunners = checked
+    }
+    SettingNote {
+        id: useExtraRunnersDescription
+        objectName: "useExtraRunnersDescription"
+        text: i18nd("dev.xarbit.appgrid", "Search also finds files, settings, calculations, web shortcuts and more, using the same plugins as KRunner. You can choose them on the Search page. When off, search only finds apps.")
+    }
+    QQC2.CheckBox {
+        id: enableSearchCommands
+        objectName: "enableSearchCommands"
+        // Read with it by a screen reader (review 2026-12-20, UX N5).
+        Accessible.description: enableSearchCommandsDescription.text
+        text: i18nd("dev.xarbit.appgrid", "Search commands")
+        checked: { void root.revision; return root.configuration.enableSearchCommands }
+        onToggled: root.configuration.enableSearchCommands = checked
+    }
+    SettingNote {
+        id: enableSearchCommandsDescription
+        objectName: "enableSearchCommandsDescription"
+        text: i18nd("dev.xarbit.appgrid", "Type t: to run a command in a terminal, : to run it directly, / to browse your files, or ? to see all commands. When off, everything you type is searched.")
+    }
+    // What AppGrid learns from use.
+    QQC2.CheckBox {
+        id: enableUsageHistory
+        objectName: "enableUsageHistory"
+        // Read with it by a screen reader (review 2026-12-20, UX N5).
+        Accessible.description: enableUsageHistoryDescription.text
+        text: i18nd("dev.xarbit.appgrid", "Learn from app usage")
+        checked: { void root.revision; return root.configuration.enableUsageHistory }
+        onToggled: root.configuration.enableUsageHistory = checked
+    }
+    SettingNote {
+        id: enableUsageHistoryDescription
+        objectName: "enableUsageHistoryDescription"
+        text: i18nd("dev.xarbit.appgrid", "Shows a row of recently used apps, offers the Most Used sort order and lists the apps you use often first in search. When off, AppGrid stops recording which apps you open.")
     }
     // The recents need All or the favourites (js/features.js): said where
     // they go (review 2026-12-20, UX S4).
@@ -225,77 +278,52 @@ Kirigami.FormLayout {
         visible: { void root.revision; return root.configuration.enableUsageHistory && !root.configuration.enableFavorites && !root.allAppsThere }
         text: i18nd("dev.xarbit.appgrid", "Without the All applications tab and Favorites, there is no row of recently used apps.")
     }
-    QQC2.CheckBox {
-        id: enableUsageHistory
-        objectName: "enableUsageHistory"
-        text: i18nd("dev.xarbit.appgrid", "Learn from app usage")
-        checked: { void root.revision; return root.configuration.enableUsageHistory }
-        onToggled: root.configuration.enableUsageHistory = checked
-    }
-    SettingNote {
-        objectName: "enableUsageHistoryDescription"
-        text: i18nd("dev.xarbit.appgrid", "Shows a row of recently used apps, offers the Most Used sort order and lists the apps you use often first in search. When off, AppGrid stops recording which apps you open.")
-    }
-    // KDE's search (KRunner's plugins): its key stays useExtraRunners, as
-    // the Search page had it. Off, no runner is loaded at all.
-    QQC2.CheckBox {
-        id: useExtraRunners
-        objectName: "useExtraRunners"
-        text: i18nd("dev.xarbit.appgrid", "Search beyond apps (KRunner)")
-        checked: { void root.revision; return root.configuration.useExtraRunners }
-        onToggled: root.configuration.useExtraRunners = checked
-    }
-    SettingNote {
-        objectName: "useExtraRunnersDescription"
-        text: i18nd("dev.xarbit.appgrid", "Search also finds files, settings, calculations, web shortcuts and more, using the same plugins as KRunner. You can choose them on the Search page. When off, search only finds apps.")
-    }
-    QQC2.CheckBox {
-        id: enableSearchCommands
-        objectName: "enableSearchCommands"
-        text: i18nd("dev.xarbit.appgrid", "Search commands")
-        checked: { void root.revision; return root.configuration.enableSearchCommands }
-        onToggled: root.configuration.enableSearchCommands = checked
-    }
-    SettingNote {
-        objectName: "enableSearchCommandsDescription"
-        text: i18nd("dev.xarbit.appgrid", "Type t: to run a command in a terminal, : to run it directly, / to browse your files, or ? to see all commands. When off, everything you type is searched.")
-    }
     // Its key stays showNewAppBadge, as the Appearance page had it.
     QQC2.CheckBox {
         id: showNewAppBadge
         objectName: "showNewAppBadge"
+        // Read with it by a screen reader (review 2026-12-20, UX N5).
+        Accessible.description: showNewAppBadgeDescription.text
         text: i18nd("dev.xarbit.appgrid", "New app badges")
         checked: { void root.revision; return root.configuration.showNewAppBadge }
         onToggled: root.configuration.showNewAppBadge = checked
     }
     SettingNote {
+        id: showNewAppBadgeDescription
         objectName: "showNewAppBadgeDescription"
         text: i18nd("dev.xarbit.appgrid", "Marks apps you installed in the last few days until you first open them. When off, nothing is marked, and apps installed in the meantime are not marked later.")
     }
+    // The system.
     QQC2.CheckBox {
         id: enableDiscover
         objectName: "enableDiscover"
+        // Read with it by a screen reader (review 2026-12-20, UX N5).
+        Accessible.description: enableDiscoverDescription.text
         text: i18nd("dev.xarbit.appgrid", "Software management (Discover)")
         checked: { void root.revision; return root.configuration.enableDiscover }
         onToggled: root.configuration.enableDiscover = checked
     }
     SettingNote {
+        id: enableDiscoverDescription
         objectName: "enableDiscoverDescription"
-        text: i18nd("dev.xarbit.appgrid", "Adds \"Manage in Discover…\" to each app's menu, so you can update or uninstall it. When off, the option is gone.")
+        text: i18nd("dev.xarbit.appgrid", "Adds \"Manage in Discover…\" to the menu of the apps Discover can manage, so you can update or uninstall them. When off, the option is gone.")
     }
     // Edit the KDE menu's categories in AppGrid (docs/menu-editing.md): in
     // every arrangement, each offering what it shows. Off by default.
     QQC2.CheckBox {
         id: arrangeSystemCategories
         objectName: "arrangeSystemCategories"
+        // Read with it by a screen reader (review 2026-12-20, UX N5).
+        Accessible.description: arrangeSystemCategoriesDescription.text
         text: i18nd("dev.xarbit.appgrid", "Edit the application menu")
         checked: { void root.revision; return root.configuration.arrangeSystemCategories }
         onToggled: root.configuration.arrangeSystemCategories = checked
     }
     // Always shown: what it changes reaches beyond AppGrid.
     SettingNote {
+        id: arrangeSystemCategoriesDescription
         objectName: "arrangeSystemCategoriesDescription"
-        text: i18nd("dev.xarbit.appgrid", "Move, rename and group your application menu's categories directly in AppGrid. The changes apply system-wide, so Kickoff, Kicker and the Menu Editor show them too. You can undo them with Restore an Earlier Menu on the Layout page. When off, AppGrid shows the menu as it is.")
+        text: i18nd("dev.xarbit.appgrid", "Move, rename and group the application menu's categories in AppGrid. Kickoff, Kicker and the Menu Editor show the changes too; Restore an Earlier Menu on the Layout page undoes them. When off, AppGrid shows the menu as it is.")
     }
 
     // -- Opening --

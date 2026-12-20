@@ -43,7 +43,7 @@ Kirigami.FormLayout {
     QQC2.CheckBox {
         id: showSectionTitles
         objectName: "showSectionTitles"
-        text: i18nd("dev.xarbit.appgrid", "Show section titles (Recently Used, All Apps)")
+        text: i18nd("dev.xarbit.appgrid", "Show section titles")
         checked: { void root.revision; return root.configuration.showSectionTitles }
         onToggled: root.configuration.showSectionTitles = checked
     }

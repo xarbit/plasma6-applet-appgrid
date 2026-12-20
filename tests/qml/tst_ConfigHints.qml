@@ -223,6 +223,24 @@ TestCase {
         configStub.enableAllApps = true
     }
 
+    // Where a switch went, said (review 2026-12-20, UX N1, N7); each core
+    // feature's note is read with its switch (N5).
+    function test_theNotesOfTheUxReview() {
+        configStub.enableAllApps = false
+        const layout = createTemporaryObject(layoutComponent, testCase.parent)
+        verify(findChild(layout, "categoryBarForcedNote").visible)
+        configStub.enableAllApps = true
+        verify(!findChild(layout, "categoryBarForcedNote").visible)
+
+        configStub.showRecentApps = true
+        const favorites = createTemporaryObject(favoritesComponent, testCase.parent)
+        verify(findChild(favorites, "recentsPlaceNote").visible)
+
+        const general = createTemporaryObject(generalComponent, testCase.parent)
+        const box = findChild(general, "enableFavorites")
+        compare(box.Accessible.description, findChild(general, "enableFavoritesDescription").text)
+    }
+
     // The stub puts back what a test changed (cleanup()).
     function test_theStubIsRestored() {
         const before = configStub.useExtraRunners
