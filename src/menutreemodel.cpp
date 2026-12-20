@@ -604,6 +604,47 @@ bool MenuTreeModel::restoreState(const QString &id)
     return true;
 }
 
+namespace
+{
+// A group's apps @p current in the order @p wanted gives (those it does
+// not list after them, as they were).
+QStringList orderedApps(const QStringList &current, const QStringList &wanted)
+{
+    QStringList apps;
+    for (const QString &id : wanted) {
+        if (current.contains(id) && !apps.contains(id)) {
+            apps << id;
+        }
+    }
+    for (const QString &id : current) {
+        if (!apps.contains(id)) {
+            apps << id;
+        }
+    }
+    return apps;
+}
+
+// The <Layout> order of @p node with @p apps: its groups as they are, then
+// the apps.
+QStringList layoutOrder(const MenuTree::Node &node, const QStringList &apps)
+{
+    QStringList order;
+    for (const MenuTree::Node &folder : node.folders) {
+        order << folder.relPath.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
+    }
+    return order << apps;
+}
+
+QStringList appIdsOf(const MenuTree::Node &node)
+{
+    QStringList ids;
+    for (const MenuTree::AppLeaf &app : node.apps) {
+        ids << app.storageId;
+    }
+    return ids;
+}
+}
+
 bool MenuTreeModel::placeApps(const QString &path, const QStringList &storageIds)
 {
     const QString at = MenuDocument::normalizedPath(path);
@@ -611,29 +652,12 @@ bool MenuTreeModel::placeApps(const QString &path, const QStringList &storageIds
     if (!node) {
         return false;
     }
-    QStringList current;
-    for (const MenuTree::AppLeaf &app : node->apps) {
-        current << app.storageId;
-    }
-    QStringList apps;
-    for (const QString &id : storageIds) {
-        if (current.contains(id) && !apps.contains(id)) {
-            apps << id;
-        }
-    }
-    for (const QString &id : std::as_const(current)) {
-        if (!apps.contains(id)) {
-            apps << id;
-        }
-    }
+    const QStringList current = appIdsOf(*node);
+    const QStringList apps = orderedApps(current, storageIds);
     if (apps == current) {
         return false;
     }
-    QStringList order;
-    for (const MenuTree::Node &folder : node->folders) {
-        order << folder.relPath.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
-    }
-    order << apps;
+    const QStringList order = layoutOrder(*node, apps);
     return applyEdit(
         [&](MenuDocument document) {
             return MenuEdits::reorder(std::move(document), at, order);
@@ -646,6 +670,57 @@ bool MenuTreeModel::placeApps(const QString &path, const QStringList &storageIds
             }
         },
         i18nd("dev.xarbit.appgrid", "Reordered %1", groupWord(at)));
+}
+
+bool MenuTreeModel::putApps(const QStringList &storageIds, const QString &from, const QString &to, const QStringList &order, bool copy)
+{
+    const QString source = MenuDocument::normalizedPath(from);
+    const QString target = MenuDocument::normalizedPath(to);
+    const MenuTree::Node *node = MenuTree::findNode(m_root, target);
+    if (storageIds.isEmpty() || (!copy && source == target) || !node || !acceptsApps(target)) {
+        return false;
+    }
+    for (const QString &id : storageIds) {
+        if (!copy && !leafIn(source, id)) {
+            return false;
+        }
+    }
+    // The target's apps once they are in it, in the order shown.
+    QStringList after = appIdsOf(*node);
+    for (const QString &id : storageIds) {
+        if (!after.contains(id)) {
+            after << id;
+        }
+    }
+    const QStringList apps = orderedApps(after, order);
+    const QStringList layout = layoutOrder(*node, apps);
+    const QString note = copy ? i18nd("dev.xarbit.appgrid", "Added %1 to %2", appsWord(storageIds), groupWord(target))
+                              : i18nd("dev.xarbit.appgrid", "Moved %1 from %2 to %3", appsWord(storageIds), groupWord(source), groupWord(target));
+    return applyEdit(
+        [&](MenuDocument document) {
+            for (const QString &id : storageIds) {
+                document = copy ? MenuEdits::copyApp(std::move(document), id, target) : MenuEdits::moveApp(std::move(document), id, source, target);
+            }
+            return MenuEdits::reorder(std::move(document), target, layout);
+        },
+        [&](MenuTree::Node &root) {
+            for (const QString &id : storageIds) {
+                const QStringList places = MenuTree::placesOf(root, id);
+                const auto leaf = copy ? (places.isEmpty() ? std::nullopt : leafIn(places.constFirst(), id)) : leafIn(source, id);
+                if (!copy) {
+                    MenuTree::removeApp(root, id, source);
+                }
+                if (!places.contains(target)) {
+                    MenuTree::addApp(root, leaf.value_or(MenuTree::AppLeaf{id, id}), target);
+                }
+            }
+            if (MenuTree::Node *shown = MenuTree::findNode(root, target)) {
+                std::stable_sort(shown->apps.begin(), shown->apps.end(), [&](const MenuTree::AppLeaf &a, const MenuTree::AppLeaf &b) {
+                    return apps.indexOf(a.storageId) < apps.indexOf(b.storageId);
+                });
+            }
+        },
+        note);
 }
 
 bool MenuTreeModel::placeGroup(const QString &path, const QString &before)

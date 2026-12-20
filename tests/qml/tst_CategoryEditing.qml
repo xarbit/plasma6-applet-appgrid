@@ -31,6 +31,7 @@ TestCase {
         function moveApps(sids, from, to) { calls.push("apps " + sids.join(",") + " " + from + " " + to); return true }
         function copyApps(sids, to) { calls.push("add " + sids.join(",") + " " + to); return true }
         function placeApps(path, order) { calls.push("order " + path + " " + order.join(",")); return true }
+        function putApps(sids, from, to, order, copy) { calls.push((copy ? "put+ " : "put ") + sids.join(",") + " " + from + ">" + to + " " + order.join(",")); return true }
         function moveGroup(path, into) { calls.push("move " + path + " " + into); return into + "x/" }
         function placeGroup(path, before) { calls.push("place " + path + " " + before); return true }
     }
@@ -177,10 +178,10 @@ TestCase {
         verify(drop("arcade", ["Games", ""], ["Help", ""]), "under Games in one: moved from it")
         verify(drop("twice", ["Games", ""], ["Help", ""]), "in two under Games: added")
         compare(treeStub.calls, ["order Games/ chess,x",
-                                 "apps board Games/Board/ Office/", "order Office/ board,x",
-                                 "add board Office/", "order Office/ board,x",
-                                 "apps arcade Games/Arcade/ Help/", "order Help/ arcade,x",
-                                 "add twice Help/", "order Help/ twice,x"])
+                                 "put board Games/Board/>Office/ board,x",
+                                 "put+ board Games/Board/>Office/ board,x",
+                                 "put arcade Games/Arcade/>Help/ arcade,x",
+                                 "put+ twice >Help/ twice,x"])
         treeStub.calls = []
         verify(!drop("deep", ["Games", "Games/Board/"], ["Games", "Games/Board/"]), "folded into the sub-section: no order there")
         verify(!drop("chess", ["Games", ""], ["Lost", ""]), "Lost & Found takes no app")

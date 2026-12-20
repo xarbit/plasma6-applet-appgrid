@@ -153,9 +153,7 @@ QtObject {
             return from === to && menuTree.placeApps(to, result.order)
         if (!menuTree.acceptsApps(to))
             return false
-        const placed = copy || from === null ? menuTree.copyApps(sids, to) : menuTree.moveApps(sids, from, to)
-        if (placed)
-            menuTree.placeApps(to, result.order)
-        return placed
+        // One edit: moved (or added) and put in its place.
+        return menuTree.putApps(sids, from === null ? "" : from, to, result.order, copy || from === null)
     }
 }

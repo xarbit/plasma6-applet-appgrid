@@ -147,6 +147,11 @@ public:
      *  in theirs - an app dragged along the sections. Nothing when that is
      *  the order already. */
     Q_INVOKABLE bool placeApps(const QString &path, const QStringList &storageIds);
+    /** @p storageIds into the group at @p to - moved from @p from, or with
+     *  @p copy added - and put in the order @p order gives there: one edit,
+     *  one note (an app dragged into another section; review 2026-12-20,
+     *  K8 - it was two). */
+    Q_INVOKABLE bool putApps(const QStringList &storageIds, const QString &from, const QString &to, const QStringList &order, bool copy);
 
     // The menu's saved states (MenuStore), for the settings' "Restore an
     // earlier menu…".

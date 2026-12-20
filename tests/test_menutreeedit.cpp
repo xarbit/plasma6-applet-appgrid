@@ -745,6 +745,40 @@ private Q_SLOTS:
                               QStringLiteral("a.desktop"),
                               QStringLiteral("b.desktop")}));
     }
+
+    // An app dragged into another section: moved (or added) and put in its
+    // place in one edit, one note (review 2026-12-20, K8).
+    void appsArePutInOneEdit()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(model.putApps({QStringLiteral("chess.desktop")},
+                              QStringLiteral("Games/"),
+                              QStringLiteral("Office/"),
+                              {QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop"), QStringLiteral("writer.desktop")},
+                              false));
+        model.enterFolder(QStringLiteral("Office/"));
+        QCOMPARE(rowsOf(model), (QStringList{QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop"), QStringLiteral("writer.desktop")}));
+        QCOMPARE(model.placesOf(QStringLiteral("chess.desktop")), QStringList{QStringLiteral("Office/")});
+        // Written as shown, for every launcher.
+        QStringList layout;
+        const QDomElement element = MenuDocument::parse(menuFile())->menu(QStringLiteral("Office/")).firstChildElement(QStringLiteral("Layout"));
+        for (QDomElement entry = element.firstChildElement(); !entry.isNull(); entry = entry.nextSiblingElement()) {
+            if (entry.tagName() != QLatin1String("Merge")) {
+                layout << entry.text();
+            }
+        }
+        QCOMPARE(layout, (QStringList{QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop"), QStringLiteral("writer.desktop")}));
+        QCOMPARE(model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList(),
+                 QStringList{QStringLiteral("Moved Chess from Games to Office")});
+        // Added: still where it was too.
+        QVERIFY(model.putApps({QStringLiteral("writer.desktop")}, QString(), QStringLiteral("Games/"), {QStringLiteral("writer.desktop")}, true));
+        QCOMPARE(model.placesOf(QStringLiteral("writer.desktop")), (QStringList{QStringLiteral("Games/"), QStringLiteral("Office/")}));
+        QVERIFY(!model.putApps({QStringLiteral("nowhere.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/"), {}, false));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)
