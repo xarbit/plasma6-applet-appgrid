@@ -11,7 +11,7 @@
 #include <QAbstractListModel>
 #include <QVector>
 
-#include "appmodel.h"
+#include "apps/appmodel.h"
 
 struct StubApp {
     QString name;

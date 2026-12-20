@@ -7,7 +7,7 @@
     no QML, no plasmashell process.
 */
 
-#include "updatechecker.h"
+#include "system/updatechecker.h"
 
 #include <QCoreApplication>
 #include <QFile>

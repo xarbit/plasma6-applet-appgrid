@@ -7,7 +7,7 @@
     category lookups the view navigates with.
 */
 
-#include "categoryrowsmodel.h"
+#include "menu/categoryrowsmodel.h"
 #include "stubappmodel.h"
 
 #include <QAbstractItemModelTester>

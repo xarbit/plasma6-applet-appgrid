@@ -10,13 +10,13 @@
     (A2-DS).
 */
 
-#include "appgridfavoritesmodel.h"
-#include "appresolver.h"
-#include "defaultappsresolver.h"
-#include "documentinfo.h"
-#include "favoritekey.h"
-#include "iconname.h"
-#include "launchservice.h"
+#include "apps/appresolver.h"
+#include "apps/defaultappsresolver.h"
+#include "core/iconname.h"
+#include "favorites/appgridfavoritesmodel.h"
+#include "favorites/documentinfo.h"
+#include "favorites/favoritekey.h"
+#include "system/launchservice.h"
 
 #include <QDir>
 #include <QElapsedTimer>

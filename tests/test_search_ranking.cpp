@@ -9,8 +9,8 @@
 
 #include <algorithm>
 
-#include "appfiltermodel.h"
-#include "searchranking.h"
+#include "apps/appfiltermodel.h"
+#include "search/searchranking.h"
 #include "stubappmodel.h"
 
 class TestSearchRanking : public QObject

@@ -9,8 +9,8 @@
     the user's own menu. What KSycoca then reads is test_menuspec's.
 */
 
-#include "menuedits.h"
-#include "menustore.h"
+#include "menu/menuedits.h"
+#include "menu/menustore.h"
 
 #include <QDir>
 #include <QFile>

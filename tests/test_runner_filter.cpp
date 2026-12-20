@@ -12,8 +12,8 @@
 #include <QTest>
 #include <QUrl>
 
-#include "appfiltermodel.h"
-#include "runnerfiltermodel.h"
+#include "apps/appfiltermodel.h"
+#include "search/runnerfiltermodel.h"
 #include "stubappmodel.h"
 
 // Minimal KRunner-shaped source exposing a "urls" role (QList<QUrl>) alongside

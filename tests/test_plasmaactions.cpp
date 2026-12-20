@@ -16,8 +16,8 @@
 
 #include <memory>
 
-#include "plasmaactions.h"
-#include "qmltypes.h"
+#include "core/qmltypes.h"
+#include "system/plasmaactions.h"
 
 class TestPlasmaActions : public QObject
 {

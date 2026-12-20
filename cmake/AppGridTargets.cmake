@@ -49,10 +49,15 @@ kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconf
 if(BUILD_TESTING)
 qt_policy(SET QTP0001 NEW)
 add_library(appgrid_qml_lint STATIC
-    src/abstractgroupedmodel.h src/appfiltermodel.h src/hiddenappsmodel.h src/recentappsmodel.h src/searchselection.h src/plasmaactions.h
+    src/apps/abstractgroupedmodel.h src/apps/appfiltermodel.h src/state/hiddenappsmodel.h src/usage/recentappsmodel.h src/search/searchselection.h src/system/plasmaactions.h
     # Their bases and property types, so qmllint can follow them.
-    src/appidsmodel.h src/filterproxymodel.h src/launchstatestore.h)
+    src/apps/appidsmodel.h src/apps/filterproxymodel.h src/state/launchstatestore.h)
 set_target_properties(appgrid_qml_lint PROPERTIES AUTOMOC ON)
+# Qt's type registrations include each header by its bare name: the folders
+# they are in, for this lint-only target alone.
+target_include_directories(appgrid_qml_lint PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/apps ${CMAKE_CURRENT_SOURCE_DIR}/src/state ${CMAKE_CURRENT_SOURCE_DIR}/src/usage
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/search ${CMAKE_CURRENT_SOURCE_DIR}/src/system)
 target_link_libraries(appgrid_qml_lint PRIVATE appgrid_core PW::KWorkspace)
 qt_add_qml_module(appgrid_qml_lint
     URI dev.xarbit.appgrid.models
@@ -84,8 +89,8 @@ endfunction()
 appgrid_strict_warnings(appgrid_core)
 
 # The applet code both plasmoid variants share; the daemon has no applet.
-set(APPGRID_APPLET_SOURCES src/appgridplugin.cpp src/appgridplugin.h src/plasmoidservice.cpp src/plasmoidservice.h)
-qt_add_dbus_adaptor(APPGRID_APPLET_SOURCES ${APPGRID_DBUS_PLASMOID_XML} plasmoidservice.h AppGridPlasmoidService plasmoidadaptor PlasmoidAdaptor)
+set(APPGRID_APPLET_SOURCES src/plugin/appgridplugin.cpp src/plugin/appgridplugin.h src/plugin/plasmoidservice.cpp src/plugin/plasmoidservice.h)
+qt_add_dbus_adaptor(APPGRID_APPLET_SOURCES ${APPGRID_DBUS_PLASMOID_XML} plugin/plasmoidservice.h AppGridPlasmoidService plasmoidadaptor PlasmoidAdaptor)
 
 # Build an AppGrid variant as a compiled-QML Plasma applet (#173): the QML is
 # baked into the .so as PLAIN qrc resources at the root Plasma::Applet::qrcPath()
@@ -165,15 +170,15 @@ appgrid_add_compiled_applet(
     TARGET dev.xarbit.appgrid.launcher
     VARIANT center
     METADATA metadata.json.in
-    SOURCES src/appgridplugin_register.cpp)
+    SOURCES src/plugin/appgridplugin_register.cpp)
 
 # --- Panel plasmoid (native Plasma popup near panel icon) ---
 appgrid_add_compiled_applet(
     TARGET dev.xarbit.appgrid.panel
     VARIANT panel
     METADATA metadata-panel.json.in
-    SOURCES src/appgridpanelplugin.cpp src/appgridpanelplugin.h
-            src/popupsizepolicy.cpp src/popupsizepolicy.h)
+    SOURCES src/plugin/appgridpanelplugin.cpp src/plugin/appgridpanelplugin.h
+            src/plugin/popupsizepolicy.cpp src/plugin/popupsizepolicy.h)
 
 # --- Standalone executable (own process → KWin window open/close effects) ---
 # A plasmoid window lives in plasmashell, which KWin's Glide/Scale effects

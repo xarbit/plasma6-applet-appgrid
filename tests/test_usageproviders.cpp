@@ -20,8 +20,8 @@
 #include <QTest>
 #include <QUrl>
 
-#include "appusage.h"
-#include "usedapps.h"
+#include "usage/appusage.h"
+#include "usage/usedapps.h"
 
 namespace
 {

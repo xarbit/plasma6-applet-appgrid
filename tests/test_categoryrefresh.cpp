@@ -8,8 +8,8 @@
     categories as they were must not.
 */
 
-#include "appfiltermodel.h"
-#include "appmodel.h"
+#include "apps/appfiltermodel.h"
+#include "apps/appmodel.h"
 
 #include <KService>
 #include <KSycoca>

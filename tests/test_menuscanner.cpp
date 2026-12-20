@@ -8,7 +8,7 @@
     must not.
 */
 
-#include "menuscanner.h"
+#include "menu/menuscanner.h"
 
 #include <KService>
 #include <QFile>

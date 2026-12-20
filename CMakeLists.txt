@@ -64,7 +64,7 @@ include(cmake/AppGridVersion.cmake)
 
 # Single source for the application id. Feeds both the KDE translation domain
 # (so C++ can use plain i18n()) and the AppGrid::ApplicationId constant
-# (KActivities agent id) — see src/appgridconstants.h.
+# (KActivities agent id) — see src/core/appgridconstants.h.
 set(APPGRID_APP_ID "dev.xarbit.appgrid")
 
 

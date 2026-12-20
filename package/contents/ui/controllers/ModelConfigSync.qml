@@ -11,7 +11,7 @@
     shared LaunchStateStore (appgridrc), how much and which apps were used
     in KActivities (AppUsage, #242), and the C++ side syncs both into the
     model, so every variant and the daemon share them. See
-    src/launchstatestore.h and docs/usage.md.
+    src/state/launchstatestore.h and docs/usage.md.
 
     `cfg` is the ConfigCache read surface. Kept injected so the panel doesn't
     reach globals and this tests with plain stubs.

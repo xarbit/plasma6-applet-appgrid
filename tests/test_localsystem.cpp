@@ -16,7 +16,7 @@
 #include <QTest>
 #include <QVariantMap>
 
-#include "localsystem.h"
+#include "system/localsystem.h"
 
 using namespace LocalSystem;
 

@@ -16,8 +16,8 @@
     No KActivities, no KService: a fake backend, an injected menu.
 */
 
-#include "favoritesfolderlogic.h"
-#include "favoritesstore.h"
+#include "favorites/favoritesfolderlogic.h"
+#include "favorites/favoritesstore.h"
 
 #include <QSignalSpy>
 

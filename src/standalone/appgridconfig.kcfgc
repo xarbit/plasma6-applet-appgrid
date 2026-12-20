@@ -6,4 +6,4 @@ GenerateProperties=true
 DefaultValueGetters=true
 ItemAccessors=true
 Inherits=AppGridConfigBase
-IncludeFiles=appgridconfigbase.h
+IncludeFiles=state/appgridconfigbase.h

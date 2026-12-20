@@ -10,7 +10,7 @@
 
 #include <QTest>
 
-#include "frecencyscoring.h"
+#include "usage/frecencyscoring.h"
 
 class TestFrecencyScoring : public QObject
 {

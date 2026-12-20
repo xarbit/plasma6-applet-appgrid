@@ -11,9 +11,9 @@
 #include <QSignalSpy>
 #include <QTest>
 
-#include "appfiltermodel.h"
-#include "categoryqueries.h"
-#include "launchstatestore.h"
+#include "apps/appfiltermodel.h"
+#include "menu/categoryqueries.h"
+#include "state/launchstatestore.h"
 #include "stubappmodel.h"
 
 class TestAppFilterModel : public QObject

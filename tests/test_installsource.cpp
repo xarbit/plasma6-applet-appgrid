@@ -6,7 +6,7 @@
     installed path and the keys Flatpak and snapd write into it.
 */
 
-#include "installsource.h"
+#include "apps/installsource.h"
 
 #include <QFile>
 #include <QJsonArray>

@@ -8,7 +8,7 @@
 
 #include <QTest>
 
-#include "categoryqueries.h"
+#include "menu/categoryqueries.h"
 #include "stubappmodel.h"
 
 class TestCategoryQueries : public QObject

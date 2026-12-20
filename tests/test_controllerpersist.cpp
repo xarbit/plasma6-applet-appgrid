@@ -7,18 +7,18 @@
     them. Runs through run-with-activities.sh (private bus, throwaway home).
 */
 
-#include "appfiltermodel.h"
 #include "appgridconfig.h"
-#include "appgridcontroller.h"
-#include "appgridcore.h"
-#include "appgridfavoritesmodel.h"
-#include "appgridfiles.h"
-#include "configsync.h"
-#include "favoritesgroupedmodel.h"
-#include "favoritesstore.h"
-#include "launchstatestore.h"
-#include "menutreemodel.h"
-#include "newappstracker.h"
+#include "apps/appfiltermodel.h"
+#include "core/appgridcontroller.h"
+#include "core/appgridcore.h"
+#include "core/appgridfiles.h"
+#include "favorites/appgridfavoritesmodel.h"
+#include "favorites/favoritesgroupedmodel.h"
+#include "favorites/favoritesstore.h"
+#include "menu/menutreemodel.h"
+#include "state/configsync.h"
+#include "state/launchstatestore.h"
+#include "usage/newappstracker.h"
 
 #include <KConfig>
 #include <KConfigGroup>

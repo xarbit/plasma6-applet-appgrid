@@ -11,11 +11,11 @@
 */
 
 #include "appgridconfig.h"
-#include "appgridcontroller.h"
-#include "appletmigration.h"
-#include "configsync.h"
-#include "favoritesgroupedmodel.h"
-#include "launchstatestore.h"
+#include "core/appgridcontroller.h"
+#include "favorites/favoritesgroupedmodel.h"
+#include "state/appletmigration.h"
+#include "state/configsync.h"
+#include "state/launchstatestore.h"
 
 #include <KConfig>
 #include <KConfigGroup>

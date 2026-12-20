@@ -14,7 +14,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
-#include "discoverbackends.h"
+#include "system/discoverbackends.h"
 
 class TestDiscoverBackends : public QObject
 {

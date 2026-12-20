@@ -3,9 +3,9 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "abstractgroupedmodel.h"
-#include "menutree.h"
-#include "menutreemodel.h"
+#include "apps/abstractgroupedmodel.h"
+#include "menu/menutree.h"
+#include "menu/menutreemodel.h"
 
 #include <QAbstractItemModelTester>
 #include <QSignalSpy>

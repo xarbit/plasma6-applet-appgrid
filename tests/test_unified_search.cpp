@@ -19,12 +19,12 @@
 
 #include <KRunner/Action>
 
-#include "appfiltermodel.h"
-#include "appmodel.h"
-#include "runnerfiltermodel.h"
-#include "searchselection.h"
+#include "apps/appfiltermodel.h"
+#include "apps/appmodel.h"
+#include "search/runnerfiltermodel.h"
+#include "search/searchselection.h"
+#include "search/unifiedsearchmodel.h"
 #include "stubappmodel.h"
-#include "unifiedsearchmodel.h"
 
 // KRunner-shaped source exposing an "actions" role: a QVariantList of
 // QVariant-wrapped KRunner::Action, exactly as ResultsModel hands them over.

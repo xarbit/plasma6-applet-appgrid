@@ -7,7 +7,7 @@
     once the asking object is gone.
 */
 
-#include "appstreamresolver.h"
+#include "system/appstreamresolver.h"
 
 #include <KService>
 

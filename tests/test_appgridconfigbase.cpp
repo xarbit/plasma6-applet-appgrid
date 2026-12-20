@@ -7,8 +7,8 @@
     a read changes them, and the pre-release JSON form turned into groups.
 */
 
-#include "appgridconfigbase.h"
-#include "configsync.h"
+#include "state/appgridconfigbase.h"
+#include "state/configsync.h"
 
 #include <KConfig>
 #include <KConfigGroup>

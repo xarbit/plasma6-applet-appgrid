@@ -14,7 +14,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
-#include "defaultappsresolver.h"
+#include "apps/defaultappsresolver.h"
 
 using namespace DefaultAppsResolver;
 

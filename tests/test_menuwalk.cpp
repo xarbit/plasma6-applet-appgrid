@@ -9,11 +9,11 @@
     and that hidden apps never come out.
 */
 
-#include "appfiltermodel.h"
-#include "appmodel.h"
-#include "appmodelassembly.h"
-#include "categoryrowsmodel.h"
-#include "menuscanner.h"
+#include "apps/appfiltermodel.h"
+#include "apps/appmodel.h"
+#include "apps/appmodelassembly.h"
+#include "menu/categoryrowsmodel.h"
+#include "menu/menuscanner.h"
 
 #include <KSycoca>
 #include <QDir>

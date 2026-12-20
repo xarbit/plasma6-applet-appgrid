@@ -7,8 +7,8 @@
     Also the flags a plasmoid starts the daemon with on its own behalf.
 */
 
-#include "appletmigration.h"
-#include "standaloneclient.h"
+#include "state/appletmigration.h"
+#include "system/standaloneclient.h"
 
 #include <KConfig>
 #include <KConfigGroup>

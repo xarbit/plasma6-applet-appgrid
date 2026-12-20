@@ -7,7 +7,7 @@
     resolveAction() against a KService built from a temporary .desktop file.
 */
 
-#include "appactionid.h"
+#include "apps/appactionid.h"
 
 #include <KService>
 

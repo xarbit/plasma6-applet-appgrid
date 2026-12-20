@@ -10,12 +10,12 @@
     writes that file and reads the menu back through MenuScanner::scan.
 */
 
-#include "appmodel.h"
-#include "menuedits.h"
-#include "menuscanner.h"
-#include "menustore.h"
-#include "menutreemodel.h"
-#include "menutreesource.h"
+#include "apps/appmodel.h"
+#include "menu/menuedits.h"
+#include "menu/menuscanner.h"
+#include "menu/menustore.h"
+#include "menu/menutreemodel.h"
+#include "menu/menutreesource.h"
 
 #include <KSycoca>
 #include <QDir>

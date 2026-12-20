@@ -7,11 +7,11 @@
     D-Bus side needs a center plasmoid on the bus and is not exercised.
 */
 
-#include "appgridfiles.h"
-#include "dbusnames.h"
-#include "plasmoidclient.h"
-#include "widgetsettings.h"
-#include "windowconfigurator.h"
+#include "core/appgridfiles.h"
+#include "core/dbusnames.h"
+#include "plugin/windowconfigurator.h"
+#include "state/widgetsettings.h"
+#include "system/plasmoidclient.h"
 
 #include <QDBusConnection>
 #include <QRegularExpression>

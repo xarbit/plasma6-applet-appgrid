@@ -8,11 +8,11 @@
     keys. A model drifting from it fails here.
 */
 
-#include "appfields.h"
-#include "appidsmodel.h"
-#include "appmodel.h"
-#include "favoritesgroupedmodel.h"
-#include "recentappsmodel.h"
+#include "apps/appfields.h"
+#include "apps/appidsmodel.h"
+#include "apps/appmodel.h"
+#include "favorites/favoritesgroupedmodel.h"
+#include "usage/recentappsmodel.h"
 
 #include <QTest>
 

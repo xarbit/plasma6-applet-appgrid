@@ -5,7 +5,7 @@
 
 #include "standaloneoptions.h"
 
-#include "standalonecli.h"
+#include "system/standalonecli.h"
 
 #include <KLocalizedString>
 

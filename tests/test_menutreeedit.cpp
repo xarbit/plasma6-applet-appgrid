@@ -9,10 +9,10 @@
     same way is test_menuspec's.
 */
 
-#include "menudocument.h"
-#include "menustore.h"
-#include "menutree.h"
-#include "menutreemodel.h"
+#include "menu/menudocument.h"
+#include "menu/menustore.h"
+#include "menu/menutree.h"
+#include "menu/menutreemodel.h"
 
 #include <QDir>
 #include <QFile>

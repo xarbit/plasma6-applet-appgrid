@@ -10,8 +10,8 @@
     touches KSycoca on the UI thread. Passes by ending cleanly.
 */
 
-#include "menuedits.h"
-#include "menustore.h"
+#include "menu/menuedits.h"
+#include "menu/menustore.h"
 
 #include <QDir>
 #include <QSaveFile>

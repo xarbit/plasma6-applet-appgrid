@@ -15,7 +15,7 @@
 #include <QTest>
 #include <QUrl>
 
-#include "runnerresults.h"
+#include "search/runnerresults.h"
 
 using namespace RunnerResults;
 

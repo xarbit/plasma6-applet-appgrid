@@ -7,7 +7,7 @@
 
 #include <QTest>
 
-#include "appfiltermodel.h"
+#include "apps/appfiltermodel.h"
 #include "stubappmodel.h"
 
 class TestSort : public QObject

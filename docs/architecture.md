@@ -9,9 +9,9 @@ SPDX-License-Identifier: GPL-2.0-or-later
 > 1.9.x is built differently; see its `maintenance/1.9.x` branch.
 
 How AppGrid is put together: its processes, the C++ core they share, and
-the QML on top. Reflects the code in `src/appgridcore.cpp`,
-`src/appgridcontroller.cpp`, `src/appgridplugin.cpp`, `src/standalone/`,
-`src/plasmoidclient.cpp`, `src/standaloneclient.cpp`, `src/sharedsettings.cpp`,
+the QML on top. Reflects the code in `src/core/appgridcore.cpp`,
+`src/core/appgridcontroller.cpp`, `src/plugin/appgridplugin.cpp`, `src/standalone/`,
+`src/system/plasmoidclient.cpp`, `src/system/standaloneclient.cpp`, `src/state/sharedsettings.cpp`,
 `cmake/AppGridTargets.cmake` and `package/`.
 
 ## Three front ends, one launcher
@@ -102,6 +102,25 @@ the view goes. `setConfig` reads the settings and hands them on.
 activation inversion that suppresses the native popup for the center
 widget, the in-process Task Manager pin, the containment's screen, the
 panel button's appearance, and the one-shot migrations of old settings.
+
+## The C++ sources
+
+`src/`, by topic, as KDE applications lay theirs out; an include names the
+folder, from `src/` (`#include "favorites/favoritesstore.h"`).
+
+| Directory | Holds |
+|-----------|-------|
+| `core/` | `AppGridCore`, `AppGridController`, `ControllerFeatures`, the QML type registration, shared constants and small helpers |
+| `apps/` | The installed apps: `AppModel`, `AppFilterModel`, their fields, lookup, ranking and search, the default apps |
+| `favorites/` | `FavoritesFeature`, `FavoritesStore`, the KActivities favourites, the grouped model, file and web-link info |
+| `usage/` | The usage history (`AppUsage`), the badge's `UsedApps` and `NewAppsTracker`, KActivities queries, the recents |
+| `menu/` | The KDE menu: scan, tree, edits and their store, the category sections |
+| `search/` | KRunner (`RunnerService`), the unified search model, search ranking and selection |
+| `system/` | What acts on the rest of the desktop: launching, Discover, D-Bus clients of the daemon and the widgets, the update check |
+| `state/` | `LaunchStateStore`, hidden apps, the settings shared by every front end, migrations |
+| `plugin/` | The Plasma applets: `AppGridPlugin`, the panel popup's size policy, the window placement |
+| `standalone/` | The `appgrid` daemon |
+| `dbus/` | The D-Bus interfaces (XML) |
 
 ## Between processes
 

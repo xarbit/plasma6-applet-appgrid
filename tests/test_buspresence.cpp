@@ -8,7 +8,7 @@
     run-with-activities.sh (private bus).
 */
 
-#include "buspresence.h"
+#include "system/buspresence.h"
 
 #include <QCoreApplication>
 #include <QDBusConnection>

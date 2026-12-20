@@ -8,9 +8,9 @@
     goes through, up to KDE saying databaseChanged with the edit in it.
 */
 
-#include "menuedits.h"
-#include "menuscanner.h"
-#include "menustore.h"
+#include "menu/menuedits.h"
+#include "menu/menuscanner.h"
+#include "menu/menustore.h"
 
 #include <KSycoca>
 #include <QDir>

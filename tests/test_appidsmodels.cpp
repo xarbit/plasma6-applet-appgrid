@@ -11,12 +11,12 @@
     again.
 */
 
-#include "appresolver.h"
-#include "appusage.h"
-#include "hiddenappsmodel.h"
-#include "installsource.h"
-#include "launchstatestore.h"
-#include "recentappsmodel.h"
+#include "apps/appresolver.h"
+#include "apps/installsource.h"
+#include "state/hiddenappsmodel.h"
+#include "state/launchstatestore.h"
+#include "usage/appusage.h"
+#include "usage/recentappsmodel.h"
 
 #include <KService>
 #include <KSharedConfig>

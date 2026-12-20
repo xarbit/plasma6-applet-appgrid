@@ -7,7 +7,7 @@
     too) element for element - and the <Menu> of a menu path found or made.
 */
 
-#include "menudocument.h"
+#include "menu/menudocument.h"
 
 #include <QTest>
 

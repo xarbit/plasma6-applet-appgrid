@@ -6,7 +6,7 @@
     apps, then a group per subfolder - each in the menu editor's order.
 */
 
-#include "categorylayout.h"
+#include "menu/categorylayout.h"
 
 #include <QTest>
 

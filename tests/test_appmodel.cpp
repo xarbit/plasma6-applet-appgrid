@@ -14,9 +14,9 @@
     setThemeName hammer doesn't return.
 */
 
-#include "appfiltermodel.h"
-#include "appmodel.h"
-#include "documentinfo.h"
+#include "apps/appfiltermodel.h"
+#include "apps/appmodel.h"
+#include "favorites/documentinfo.h"
 
 #include <KSycoca>
 #include <QAbstractItemModelTester>

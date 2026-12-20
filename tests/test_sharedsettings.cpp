@@ -7,8 +7,8 @@
 */
 
 #include "appgridconfig.h"
-#include "configsync.h"
-#include "sharedsettings.h"
+#include "state/configsync.h"
+#include "state/sharedsettings.h"
 
 #include <KConfig>
 #include <KConfigGroup>

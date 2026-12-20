@@ -14,8 +14,8 @@
 #include <QSignalSpy>
 #include <QTest>
 
-#include "favoritesfolderlogic.h"
-#include "favoritesgroupedmodel.h"
+#include "favorites/favoritesfolderlogic.h"
+#include "favorites/favoritesgroupedmodel.h"
 
 namespace
 {

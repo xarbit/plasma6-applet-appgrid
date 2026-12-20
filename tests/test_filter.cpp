@@ -9,7 +9,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
-#include "appfiltermodel.h"
+#include "apps/appfiltermodel.h"
 #include "stubappmodel.h"
 
 class TestFilter : public QObject

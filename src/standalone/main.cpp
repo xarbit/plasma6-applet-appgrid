@@ -13,17 +13,17 @@
 #include "appgridconfig.h"
 
 #include "appgrid_debug.h"
-#include "appgridcontroller.h"
 #include "appgridstandalone.h"
 #include "configautosave.h"
-#include "memorytrim.h"
-#include "plasmoidclient.h"
-#include "qmltypes.h"
+#include "core/appgridcontroller.h"
+#include "core/memorytrim.h"
+#include "core/qmltypes.h"
+#include "plugin/windowconfigurator.h"
 #include "residentquitguard.h"
 #include "settingswindow.h"
-#include "sharedsettings.h"
 #include "standaloneoptions.h"
-#include "windowconfigurator.h"
+#include "state/sharedsettings.h"
+#include "system/plasmoidclient.h"
 
 #include <KAboutData>
 #include <KLocalizedQmlContext>

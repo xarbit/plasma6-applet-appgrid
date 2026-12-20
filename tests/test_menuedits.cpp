@@ -7,7 +7,7 @@
     and that the document it was given stays as it was.
 */
 
-#include "menuedits.h"
+#include "menu/menuedits.h"
 
 #include <QTest>
 

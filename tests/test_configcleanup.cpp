@@ -13,7 +13,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
-#include "configcleanup.h"
+#include "state/configcleanup.h"
 
 using namespace ConfigCleanup;
 

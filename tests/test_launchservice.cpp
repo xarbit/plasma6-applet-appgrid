@@ -7,8 +7,8 @@
     and refusing what resolves to nothing (no launch, nothing recorded).
 */
 
-#include "appresolver.h"
-#include "launchservice.h"
+#include "apps/appresolver.h"
+#include "system/launchservice.h"
 
 #include <KApplicationTrader>
 #include <KIO/ApplicationLauncherJob>

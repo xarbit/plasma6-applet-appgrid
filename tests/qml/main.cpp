@@ -3,14 +3,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "appusage.h"
-#include "categoryrowsmodel.h"
-#include "favoritesfolderlogic.h"
-#include "favoritesgroupedmodel.h"
-#include "launchstatestore.h"
-#include "qmltypes.h"
+#include "core/qmltypes.h"
+#include "favorites/favoritesfolderlogic.h"
+#include "favorites/favoritesgroupedmodel.h"
+#include "menu/categoryrowsmodel.h"
+#include "state/launchstatestore.h"
 #include "stubappmodel.h"
-#include "systemactions.h"
+#include "system/systemactions.h"
+#include "usage/appusage.h"
 
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>

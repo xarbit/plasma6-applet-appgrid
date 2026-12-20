@@ -7,7 +7,7 @@
     the sort modes order by name or by use (KActivities' scores, #242).
 */
 
-#include "appranking.h"
+#include "apps/appranking.h"
 #include "stubappmodel.h"
 
 #include <QTest>

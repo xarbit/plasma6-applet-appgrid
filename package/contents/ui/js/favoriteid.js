@@ -19,7 +19,7 @@ const PREFERRED = "preferred://"
 // An id that carries a scheme (preferred://) or is a local path (a file
 // favourite, stored bare) is returned unchanged. `null` / `undefined` / empty
 // become the bare scheme. The same rule as C++ AppUrl::toFavoriteId
-// (src/appurl.h): tests/qml/favoriteid_cases.js holds both to one table.
+// (src/apps/appurl.h): tests/qml/favoriteid_cases.js holds both to one table.
 function toPrefixed(id) {
     if (!id) return SCHEME
     const complete = id.startsWith(SCHEME) || id.startsWith(PREFERRED) || isDocument(id)

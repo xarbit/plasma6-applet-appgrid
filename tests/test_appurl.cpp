@@ -12,8 +12,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
-#include "appurl.h"
-#include "favoriteid.h"
+#include "apps/appurl.h"
+#include "favorites/favoriteid.h"
 
 using namespace AppUrl;
 

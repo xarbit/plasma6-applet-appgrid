@@ -101,13 +101,13 @@ find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Network)
 if(APPGRID_UNIVERSAL_BUILD)
     ecm_add_test(test_updatechecker.cpp LINK_LIBRARIES appgrid_core Qt6::Test)
 else()
-    ecm_add_test(test_updatechecker.cpp ${CMAKE_SOURCE_DIR}/src/updatechecker.cpp ${CMAKE_SOURCE_DIR}/src/updatechecker.h
+    ecm_add_test(test_updatechecker.cpp ${CMAKE_SOURCE_DIR}/src/system/updatechecker.cpp ${CMAKE_SOURCE_DIR}/src/system/updatechecker.h
         TEST_NAME test_updatechecker
         LINK_LIBRARIES appgrid_core Qt6::Network Qt6::Test)
 endif()
 
 # PopupSizePolicy belongs to the panel applet, not the core.
-ecm_add_test(test_popup_size_policy.cpp ${CMAKE_SOURCE_DIR}/src/popupsizepolicy.cpp
+ecm_add_test(test_popup_size_policy.cpp ${CMAKE_SOURCE_DIR}/src/plugin/popupsizepolicy.cpp
     TEST_NAME test_popup_size_policy
     LINK_LIBRARIES Qt6::Test Qt6::Core)
 target_include_directories(test_popup_size_policy PRIVATE ${CMAKE_SOURCE_DIR}/src)

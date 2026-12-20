@@ -12,8 +12,8 @@
 */
 
 #include "appgridbuildid.h"
-#include "dbusnames.h"
-#include "standaloneclient.h"
+#include "core/dbusnames.h"
+#include "system/standaloneclient.h"
 
 #include <QCoreApplication>
 #include <QDBusConnection>

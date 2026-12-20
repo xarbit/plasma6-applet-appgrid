@@ -9,7 +9,7 @@
 #include <QStandardPaths>
 #include <QTest>
 
-#include "runnerservice.h"
+#include "search/runnerservice.h"
 
 #include <KRunner/ResultsModel>
 #include <KRunner/RunnerManager>

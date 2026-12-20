@@ -6,12 +6,12 @@
 #include "settingswindow.h"
 
 #include "appgrid_debug.h"
-#include "appgridfiles.h"
-#include "memorytrim.h"
+#include "core/appgridfiles.h"
+#include "core/memorytrim.h"
 
 #include "appgridconfig.h"
-#include "appgridcontroller.h"
-#include "sharedsettings.h"
+#include "core/appgridcontroller.h"
+#include "state/sharedsettings.h"
 
 #include <KAboutData>
 #include <KLocalizedQmlContext>

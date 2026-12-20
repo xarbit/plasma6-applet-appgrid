@@ -7,12 +7,12 @@
 
 #include "appgridbuildid.h"
 
-#include "applauncher.h"
-#include "dbusnames.h"
+#include "core/dbusnames.h"
 #include "standaloneadaptor.h"
-#include "standalonecli.h"
-#include "standaloneclient.h"
 #include "standaloneinterface.h"
+#include "system/applauncher.h"
+#include "system/standalonecli.h"
+#include "system/standaloneclient.h"
 
 #include <KIO/CommandLauncherJob>
 #include <QDBusConnection>

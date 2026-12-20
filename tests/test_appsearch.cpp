@@ -6,8 +6,8 @@
     inline completion, and the storage-id / haystack lookups over a model.
 */
 
-#include "approwindex.h"
-#include "appsearch.h"
+#include "apps/approwindex.h"
+#include "apps/appsearch.h"
 #include "stubappmodel.h"
 
 #include <QTest>

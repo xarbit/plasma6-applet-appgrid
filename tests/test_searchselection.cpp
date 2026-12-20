@@ -9,7 +9,7 @@
     list does.
 */
 
-#include "searchselection.h"
+#include "search/searchselection.h"
 
 #include <QAbstractListModel>
 #include <QSignalSpy>

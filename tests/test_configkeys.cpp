@@ -23,7 +23,7 @@ namespace
 const QString kConfigDir = QStringLiteral(APPGRID_SOURCE_DIR "/package/contents/ui/config");
 const QString kSchema = QStringLiteral(APPGRID_SOURCE_DIR "/package/contents/config/main.xml");
 // The settings main.xml cannot describe, items of their own on the same config.
-const QString kConfigBase = QStringLiteral(APPGRID_SOURCE_DIR "/src/appgridconfigbase.h");
+const QString kConfigBase = QStringLiteral(APPGRID_SOURCE_DIR "/src/state/appgridconfigbase.h");
 
 QString readFile(const QString &path)
 {

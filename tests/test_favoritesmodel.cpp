@@ -8,11 +8,11 @@
     bus and a throwaway XDG home - never against the user's session.
 */
 
-#include "appgridfavoritesmodel.h"
-#include "appusage.h"
-#include "favoritekey.h"
-#include "favoritesstore.h"
-#include "recentappsmodel.h"
+#include "favorites/appgridfavoritesmodel.h"
+#include "favorites/favoritekey.h"
+#include "favorites/favoritesstore.h"
+#include "usage/appusage.h"
+#include "usage/recentappsmodel.h"
 
 #include <KService>
 #include <KSharedConfig>

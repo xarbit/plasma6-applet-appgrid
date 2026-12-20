@@ -8,7 +8,7 @@
     state file - and the moves of the older layouts into it.
 */
 
-#include "configsync.h"
+#include "state/configsync.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -19,7 +19,7 @@
 
 #include <KSharedConfig>
 
-#include "launchstatestore.h"
+#include "state/launchstatestore.h"
 
 class TestLaunchStateStore : public QObject
 {

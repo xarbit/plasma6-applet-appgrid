@@ -9,11 +9,11 @@ SPDX-License-Identifier: GPL-2.0-or-later
 > documented on its `maintenance/1.9.x` branch.
 
 What AppGrid reads, writes, and intentionally ignores from the
-freedesktop / XDG specs. Reflects the code in `src/appmodel.cpp`,
-`src/menuscanner.cpp`, `src/appfiltermodel.cpp`,
-`src/menutree*.cpp`, `src/defaultappsresolver.cpp`, `src/appstreamresolver.cpp`,
-`src/discoverbackends.cpp`, `src/launchstatestore.cpp`, `src/newappstracker.cpp`
-and `src/appgridplugin.cpp`.
+freedesktop / XDG specs. Reflects the code in `src/apps/appmodel.cpp`,
+`src/menu/menuscanner.cpp`, `src/apps/appfiltermodel.cpp`,
+`src/menutree*.cpp`, `src/apps/defaultappsresolver.cpp`, `src/system/appstreamresolver.cpp`,
+`src/system/discoverbackends.cpp`, `src/state/launchstatestore.cpp`, `src/usage/newappstracker.cpp`
+and `src/plugin/appgridplugin.cpp`.
 
 ## Followed
 
@@ -22,7 +22,7 @@ and `src/appgridplugin.cpp`.
 | [Desktop Entry Specification](https://specifications.freedesktop.org/desktop-entry-spec/latest/) | Reads `.desktop` files via `KSycoca` / `KService`. Honors `Name`, `Exec`, `Icon`, `Comment`, `GenericName`, `Keywords`, `Categories`, `Actions`, `OnlyShowIn` / `NotShowIn`, `NoDisplay`, `Hidden`, `TryExec`. No keys of its own; of the vendor ones it reads `X-SnapInstanceName`, to tell a Snap (the install source), and `X-AppStream-Component`, the app's AppStream id for "Manage in Discover". Translations are pulled from the matching `Name[lang]` / `Comment[lang]` entries. |
 | `.desktop` **Actions** (jumplist) | Surfaced in the right-click context menu. Each action is launched via `KIO::ApplicationLauncherJob`. |
 | [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) | The launcher's settings, hidden apps, favourite folders and the favourites' order live in `$XDG_CONFIG_HOME/appgridrc`; what use leaves behind (the apps already seen for the new-app badge, whether the swipe back was learnt) in `$XDG_STATE_HOME/appgridstaterc` (`KSharedConfig::openStateConfig`). Both are shared by the daemon and both widgets, each following the other's saves; only each widget's panel button (icon, label) and the Panel widget's popup size are in Plasma's `plasma-org.kde.plasma.desktop-appletsrc`. Favourites themselves are KActivities links, shared with Kickoff; which apps were used, how much and last come from KActivities too ([usage.md](usage.md)). |
-| [AppStream](https://specifications.freedesktop.org/appstream-spec/latest/) | "Manage in Discover" opens `appstream://<component-id>`. The component id is the one the `.desktop` file declares (`X-AppStream-Component`), else resolved via `AppStreamResolver` (`src/appstreamresolver.cpp`), which loads one pool at a time off the GUI thread (`loadAsync`), shared by the lookups waiting on it, and frees it after. The matching Discover backend is picked by `DiscoverBackends` (`src/discoverbackends.cpp`) from the app's install source. |
+| [AppStream](https://specifications.freedesktop.org/appstream-spec/latest/) | "Manage in Discover" opens `appstream://<component-id>`. The component id is the one the `.desktop` file declares (`X-AppStream-Component`), else resolved via `AppStreamResolver` (`src/system/appstreamresolver.cpp`), which loads one pool at a time off the GUI thread (`loadAsync`), shared by the lookups waiting on it, and frees it after. The matching Discover backend is picked by `DiscoverBackends` (`src/system/discoverbackends.cpp`) from the app's install source. |
 | `mimeapps.list` defaults | The grid's *Default app* tier-promotion (browser, mail, etc.) reads every `mimeapps.list` of the XDG mime-apps spec, the desktop-specific `kde-mimeapps.list` first in each directory (`DefaultAppsResolver::loadMimeAppsDefaults`); per MIME type the most important file that names a default wins, as the spec says, then nudges those apps up within the same relevance tier. |
 
 ## Intentionally not surfaced

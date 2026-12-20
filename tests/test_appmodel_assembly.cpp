@@ -11,8 +11,8 @@
 #include <QScopeGuard>
 #include <QTest>
 
-#include "appmodelassembly.h"
-#include "menuscanner.h"
+#include "apps/appmodelassembly.h"
+#include "menu/menuscanner.h"
 
 namespace
 {

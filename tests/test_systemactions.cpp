@@ -7,8 +7,8 @@
     bug report carries.
 */
 
-#include "appresolver.h"
-#include "systemactions.h"
+#include "apps/appresolver.h"
+#include "system/systemactions.h"
 
 #include <QClipboard>
 #include <QDir>

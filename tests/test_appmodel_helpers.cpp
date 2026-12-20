@@ -8,8 +8,8 @@
 
 #include <QTest>
 
-#include "appmodel.h"
-#include "menuscanner.h"
+#include "apps/appmodel.h"
+#include "menu/menuscanner.h"
 
 class TestAppModelHelpers : public QObject
 {

@@ -8,7 +8,7 @@
     usage fed through a plain UsedApps instead of KActivities.
 */
 
-#include "configsync.h"
+#include "state/configsync.h"
 #include <QDir>
 #include <QFile>
 #include <QSignalSpy>
@@ -20,8 +20,8 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
-#include "newappstracker.h"
-#include "usedapps.h"
+#include "usage/newappstracker.h"
+#include "usage/usedapps.h"
 
 class TestNewAppsTracker : public QObject
 {

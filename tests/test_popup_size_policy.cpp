@@ -9,7 +9,7 @@
 
 #include <QTest>
 
-#include "popupsizepolicy.h"
+#include "plugin/popupsizepolicy.h"
 
 using RA = PopupSizePolicy::RestoreAction;
 
