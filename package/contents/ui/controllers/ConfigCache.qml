@@ -69,9 +69,9 @@ QtObject {
     readonly property bool enableDiscover: source.enableDiscover
     readonly property int startTab: source.startTab || 0
     readonly property string startCategory: source.startCategory
-    // The favourites start: placed first, with the recents row.
-    // Only while the favourites are there (General - Features).
-    readonly property bool startWithFavorites: startTab === 1 && enableFavorites
+    // The favourites start: placed first, with the recents row - as
+    // stored; whether they are there is Features.startOnFavorites.
+    readonly property bool startWithFavorites: startTab === 1
 
     // --- Favorites ---
 

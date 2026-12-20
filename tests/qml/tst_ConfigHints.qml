@@ -188,6 +188,36 @@ TestCase {
         configStub.enableSearchCommands = true
     }
 
+    // Switched off, a page says where it went; the recents' place and the
+    // activity scope follow what is there (review 2026-12-20).
+    function test_whatIsOffIsSaid() {
+        const search = createTemporaryObject(searchComponent, testCase.parent)
+        verify(!findChild(search, "searchPluginsOffNote").visible)
+        configStub.useExtraRunners = false
+        verify(findChild(search, "searchPluginsOffNote").visible)
+        configStub.useExtraRunners = true
+
+        const general = createTemporaryObject(generalComponent, testCase.parent)
+        verify(!findChild(general, "noRecentsNote").visible)
+        configStub.enableAllApps = false
+        configStub.enableFavorites = false
+        verify(findChild(general, "noRecentsNote").visible)
+        configStub.enableUsageHistory = false
+        verify(!findChild(general, "noRecentsNote").visible, "no history: nothing to say about its row")
+        configStub.enableUsageHistory = true
+
+        const favorites = createTemporaryObject(favoritesComponent, testCase.parent)
+        const scope = findChild(favorites, "enableActivities")
+        verify(scope.visible, "the recents are scoped too")
+        configStub.enableUsageHistory = false
+        verify(!scope.visible)
+        configStub.enableFavorites = true
+        verify(scope.visible)
+        verify(!findChild(favorites, "hideFavoritesFromRecents").visible, "no recents section: none of it")
+        configStub.enableUsageHistory = true
+        configStub.enableAllApps = true
+    }
+
     function test_aCategoryFirstNeedsTheBar() {
         configStub.showCategoryBar = true
         const label = hint(generalComponent, "startCategoryHint")

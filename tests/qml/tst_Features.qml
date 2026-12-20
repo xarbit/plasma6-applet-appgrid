@@ -10,6 +10,8 @@
 import QtQuick
 import QtTest
 
+import "../../package/contents/ui/js/features.js" as FeatureRules
+
 TestCase {
     name: "Features"
 
@@ -87,6 +89,22 @@ TestCase {
         compare(f.sortMode, 0)
         compare(f.settings.sortMode, 1, "kept")
         f.destroy()
+    }
+
+    // The launcher starts on the favourites only while they are there;
+    // the Favorites & Recent page shows while it has the favourites or a
+    // place for the recents (review 2026-12-20).
+    function test_startAndThePage() {
+        const f = build({ startWithFavorites: true }, { appUsage: ({}) })
+        verify(!f.startOnFavorites, "chosen, but no favourites")
+        f.favoritesModel = ({})
+        verify(f.startOnFavorites)
+        f.destroy()
+        compare(FeatureRules.favoritesPage({ favorites: true }), true)
+        compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: true, usageHistory: true }), true)
+        compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: true, usageHistory: false }), false)
+        compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: false, usageHistory: true }), false)
+        compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: true, sections: true, usageHistory: true }), false)
     }
 
     // With All: the bar as set, the recents on All unless the launcher

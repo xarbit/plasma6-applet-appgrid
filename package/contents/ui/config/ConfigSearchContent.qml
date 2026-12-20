@@ -128,7 +128,12 @@ Kirigami.FormLayout {
     Item {
         Kirigami.FormData.isSection: true
         Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Plugins")
-        visible: searchPlugins.visible
+    }
+    // Off: where it went, not a gap (review 2026-12-20, UX S2).
+    SettingNote {
+        objectName: "searchPluginsOffNote"
+        visible: !searchPlugins.visible
+        text: i18nd("dev.xarbit.appgrid", "Search beyond apps is off, so the search finds apps only. You can turn it on under General.")
     }
     QQC2.Button {
         id: searchPlugins

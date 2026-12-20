@@ -43,6 +43,8 @@ import org.kde.kirigami as Kirigami
 
 import "config"
 import "js/configbuffer.js" as ConfigBuffer
+import "js/constants.js" as Const
+import "js/features.js" as FeatureRules
 import "js/sysinfoformat.js" as SysInfoFormat
 
 Kirigami.ApplicationWindow {
@@ -87,6 +89,15 @@ Kirigami.ApplicationWindow {
     // Bumped to force the Content bindings (which read through it) to re-read
     // appGridConfig after a bulk restore / load-defaults.
     property int revision: 0
+    // The Favorites & Recent page has something to show (js/features.js):
+    // without, its entry goes (review 2026-12-20, UX S1).
+    readonly property bool favoritesPageShown: {
+        void win.revision
+        const c = win.appGridConfigBuffer
+        return !c || FeatureRules.favoritesPage({ enableAllApps: c.enableAllApps, favorites: c.enableFavorites,
+                                                   usageHistory: c.enableUsageHistory,
+                                                   sections: c.categoryView === Const.CategoryView.Titles })
+    }
 
     // Keys we buffer for Reset/Cancel: every setting of the schema but the
     // panel button's, read from the generated config. (Hidden apps are not
@@ -318,6 +329,24 @@ Kirigami.ApplicationWindow {
                     anchors.topMargin: Kirigami.Units.smallSpacing
                     currentIndex: 0
                     keyNavigationEnabled: true
+                    function shownAt(i) {
+                        return !model[i] || model[i].page !== "favorites" || win.favoritesPageShown
+                    }
+                    // Up/Down step over an entry not shown; a page that goes
+                    // while open leaves for General.
+                    property int _last: 0
+                    onCurrentIndexChanged: {
+                        if (!shownAt(currentIndex))
+                            currentIndex = Math.max(0, Math.min(count - 1, currentIndex + (currentIndex > _last ? 1 : -1)))
+                        _last = currentIndex
+                    }
+                    Connections {
+                        target: win
+                        function onFavoritesPageShownChanged() {
+                            if (!sidebar.shownAt(sidebar.currentIndex))
+                                sidebar.currentIndex = 0
+                        }
+                    }
                     // Reachable by Tab, Up/Down picks the section (review
                     // 2026-12-14, Z3-DS).
                     activeFocusOnTab: true
@@ -331,7 +360,7 @@ Kirigami.ApplicationWindow {
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "General"), iconName: "preferences-system-symbolic" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Layout"), iconName: "view-grid" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Appearance"), iconName: "draw-brush" },
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites & Recent"), iconName: "bookmarks" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites & Recent"), iconName: "bookmarks", page: "favorites" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Search"), iconName: "system-search" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Header Actions"), iconName: "view-list-details" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Hidden Apps"), iconName: "view-hidden" },
@@ -345,6 +374,9 @@ Kirigami.ApplicationWindow {
                         required property int index
                         required property var modelData
                         width: ListView.view.width
+                        // A page with nothing to show has no entry.
+                        visible: sidebar.shownAt(catDelegate.index)
+                        height: visible ? implicitHeight : 0
                         hoverEnabled: true
                         highlighted: ListView.isCurrentItem
                         // The list holds the focus, not each row.

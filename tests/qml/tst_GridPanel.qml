@@ -135,6 +135,11 @@ TestCase {
         function recheckFiles() { ++rechecks }
     }
     property bool withFavorites: false
+    // A test that gives the bridge favourites does not leave them to the
+    // next, also when it fails half way.
+    function cleanup() {
+        testCase.withFavorites = false
+    }
     // The real category rows (main.cpp): twelve categories C0..C11.
     property bool withRows: false
 
@@ -389,6 +394,8 @@ TestCase {
         ]
     }
     function test_startsOnTheFavoritesWithOrWithoutTheBar(data) {
+        // Starting on the favourites needs them there (Features.startOnFavorites).
+        testCase.withFavorites = true
         configStub.showCategoryBar = data.bar
         configStub.startTab = data.favorites ? 1 : 0
         var p = make()
@@ -413,6 +420,8 @@ TestCase {
         ]
     }
     function test_startsOnTheStartCategory(data) {
+        // Starting on the favourites needs them there (Features.startOnFavorites).
+        testCase.withFavorites = true
         configStub.showCategoryBar = !data.noBar
         configStub.startTab = data.favorites ? 1 : data.start !== "" ? 2 : 0
         configStub.startCategory = data.start

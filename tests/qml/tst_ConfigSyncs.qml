@@ -22,7 +22,7 @@ TestCase {
     }
     QtObject {
         id: cfg
-        property int sortMode: 2
+        property int sortMode: 1
         property bool sortFavoritesAlphabetically: true
         property bool searchShowsHidden: true
     }
@@ -33,9 +33,9 @@ TestCase {
         // No searchShowsHidden here: writing it would throw - the search
         // toggle is the controller's.
         // The sort as there is one (Features.sortMode), live too.
-        const s = createTemporaryObject(c, testCase, { appsModel: model, cfg: cfg, sortMode: 2 })
+        const s = createTemporaryObject(c, testCase, { appsModel: model, cfg: cfg, sortMode: 1 })
         s.sync()
-        compare(model.sortMode, 2)
+        compare(model.sortMode, 1)
         s.sortMode = 0
         compare(model.sortMode, 0, "the usage history gone: alphabetical at once")
         compare(model.sortFavoritesAlphabetically, true)

@@ -54,6 +54,10 @@ public:
      *  refresh() counts what is installed then as seen - nothing flags
      *  (owner, 2026-12-20). */
     void forget();
+    /** @p storageId was opened from AppGrid: no longer new, for good - as
+     *  KActivities' use would say, which with the usage history off is not
+     *  told (review 2026-12-20, S1). */
+    void markOpened(const QString &storageId);
 
 Q_SIGNALS:
     void newAppsChanged();

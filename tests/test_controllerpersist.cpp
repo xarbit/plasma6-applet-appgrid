@@ -187,10 +187,10 @@ private Q_SLOTS:
         QVERIFY(!held.expired());
         // The apps load on their own: the first pass with them seeds. A
         // machine with none installed has nothing to see.
-        QTest::qWaitFor([]() {
+        const bool appsThere = QTest::qWaitFor([]() {
             return !AppGridCore::shared()->appModel()->storageIds().isEmpty();
         });
-        if (AppGridCore::shared()->appModel()->storageIds().isEmpty()) {
+        if (!appsThere) {
             QSKIP("no apps installed: nothing for the tracker to see");
         }
         const KSharedConfig::Ptr state = KSharedConfig::openStateConfig(AppGridFiles::state());
@@ -211,6 +211,40 @@ private Q_SLOTS:
         }
         state->reparseConfiguration();
         QVERIFY2(state->hasGroup(QStringLiteral("NewApps")), "closed, not switched off: kept");
+    }
+
+    // The badge on, the usage history off: AppGrid tells KActivities
+    // nothing, yet an app opened from it is no longer new (review
+    // 2026-12-20, S1) - and stays so.
+    void anAppOpenedIsNoLongerNewWithoutTheHistory()
+    {
+        const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
+        QVERIFY(QDir().mkpath(applications));
+        AppGridController controller;
+        AppGridConfig config;
+        config.setEnableUsageHistory(false);
+        controller.setConfig(&config);
+        QVERIFY(!controller.launchService()->reportsUse());
+        if (!QTest::qWaitFor([]() {
+                return !AppGridCore::shared()->appModel()->storageIds().isEmpty();
+            })) {
+            QSKIP("no apps installed: no baseline to be new against");
+        }
+        const QString id = QStringLiteral("appgrid-newly-installed.desktop");
+        QFile app(applications + QLatin1Char('/') + id);
+        const auto removeIt = qScopeGuard([&app]() {
+            QFile::remove(app.fileName());
+        });
+        QVERIFY(app.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        app.write("[Desktop Entry]\nType=Application\nName=Newly Installed\nExec=true\nCategories=Utility;\n");
+        app.close();
+        KSycoca::self()->ensureCacheValid();
+        // As the launcher does on open: the apps read again.
+        QTRY_VERIFY_WITH_TIMEOUT((controller.refreshApps(), controller.appsModel()->isNewApp(id)), 10000);
+        Q_EMIT controller.launchService()->appLaunched(id);
+        QVERIFY(!controller.appsModel()->isNewApp(id));
+        AppGridCore::shared()->newApps()->refresh(AppGridCore::shared()->appModel()->storageIds());
+        QVERIFY2(!controller.appsModel()->isNewApp(id), "not new again on the next pass");
     }
 
     // Two views, one with the favourites, one without (two Panel widgets):

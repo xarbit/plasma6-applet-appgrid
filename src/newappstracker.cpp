@@ -183,6 +183,18 @@ void NewAppsTracker::forget()
     recompute();
 }
 
+void NewAppsTracker::markOpened(const QString &storageId)
+{
+    if (!m_firstSeen.remove(storageId)) {
+        return;
+    }
+    // Out of the dates, still in the baseline: never new again.
+    KConfigGroup dates = m_config->group(kGroup).group(kFirstSeenGroup);
+    dates.deleteEntry(storageId);
+    ConfigSync::now(dates);
+    recompute();
+}
+
 void NewAppsTracker::recompute()
 {
     const QDate today = QDate::currentDate();

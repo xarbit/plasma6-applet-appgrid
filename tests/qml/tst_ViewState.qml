@@ -59,7 +59,7 @@ TestCase {
     // for the filter and for the views that follow categoryShown - on a
     // reset, and when the categories are only read later.
     function test_withoutAllNoneIsTheFirstCategory() {
-        var f = build({ allApps: false })
+        var f = build({ noneShowsAll: false })
         var shown = []
         f.state.categoryShown.connect(key => shown.push(key))
         f.state.reset(false, "")
@@ -73,10 +73,10 @@ TestCase {
         compare(f.model.filterCategory, "Development")
         compare(shown[shown.length - 1], "Development")
         // All on again: none is All.
-        f.state.allApps = true
+        f.state.noneShowsAll = true
         compare(f.model.filterCategory, "")
         compare(shown[shown.length - 1], "")
-        f.state.allApps = false
+        f.state.noneShowsAll = false
         compare(f.model.filterCategory, "Development")
         // The favourites are not a category: they stay.
         f.state.selectFavorites(true)

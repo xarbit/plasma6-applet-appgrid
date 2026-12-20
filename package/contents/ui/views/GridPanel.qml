@@ -116,7 +116,7 @@ Item {
         categoryFilters: !panel.categoryFolders && !panel.categorySections
         // None picked shows everything - but where the categories are the
         // tabs, the first.
-        allApps: !features.categoriesAreTheTabs
+        noneShowsAll: !features.categoriesAreTheTabs
         firstCategory: categoryBar.categoryList.length > 0 ? categoryBar.categoryList[0] : ""
     }
 
@@ -459,7 +459,7 @@ Item {
     // of it.
     readonly property var shownFavorites: features.favorites ? favorites : null
     // Switched off while on their tab: back to the start tab, which is not
-    // the favourites now (ConfigCache.startWithFavorites).
+    // the favourites now (Features.startOnFavorites).
     onShownFavoritesChanged: if (!shownFavorites && current.favorites) _applyStartState()
 
     // Favourites folders (issue #18). The C++ grouped model (shared by both
@@ -577,7 +577,7 @@ Item {
     // The start tab, and the category bar scrolled to it (#222).
     // A start category only with the category bar, the way back out of it.
     function _applyStartState() {
-        current.reset(config.startWithFavorites,
+        current.reset(features.startOnFavorites,
                       config.startTab === 2 && features.categoryStart ? config.startCategory : "")
         categoryBar.scrollToSelected()
     }
@@ -883,7 +883,7 @@ Item {
             tabsMovable: tabEditing.editable
             menuGroups: tabEditing.categories
             onCategoryMoved: (name, before) => tabEditing.moveTab(name, before)
-            favoritesFirst: config.startWithFavorites
+            favoritesFirst: features.startOnFavorites
             fontScale: panel.densityScale
             displayMode: config.categoryBarDisplay
             // Shown while the menu is arranged here: a category just made

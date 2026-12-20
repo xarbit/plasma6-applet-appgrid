@@ -5,12 +5,15 @@
 
 #pragma once
 
+#include <KService>
 #include <QObject>
+
 #include <QPointer>
 #include <QStringList>
 #include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
+#include <functional>
 
 namespace AppGrid
 {
@@ -44,7 +47,12 @@ class SystemActions : public QObject
     Q_OBJECT
 
 public:
+    /** What opens an app in Discover - looked up, then started; a test
+     *  records it instead (as LaunchService's Starter). */
+    using DiscoverOpener = std::function<void(const KService::Ptr &service, QObject *context)>;
+
     explicit SystemActions(QObject *parent = nullptr);
+    explicit SystemActions(DiscoverOpener opener, QObject *parent = nullptr);
 
     /** Run @p command in the user's terminal emulator with @p shell (one of
      *  /etc/shells, else /bin/sh); the terminal stays open afterwards. */
@@ -104,6 +112,7 @@ Q_SIGNALS:
     void directoryListed(const QString &path, const QVariantList &entries);
 
 private:
+    DiscoverOpener m_openDiscover;
     bool m_discoverEnabled = true;
     void startDirectoryListing(const QString &path, const QString &dir, const QString &filter, bool fallBackToParent);
 

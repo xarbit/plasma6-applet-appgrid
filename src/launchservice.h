@@ -94,6 +94,11 @@ public:
         return m_reportsUse;
     }
 
+Q_SIGNALS:
+    /** An app was started (by launch() or launchAction()): its storage id,
+     *  whether or not KActivities is told (setReportsUse). */
+    void appLaunched(const QString &storageId);
+
 private:
     Starter m_starter;
     bool m_reportsUse = true;

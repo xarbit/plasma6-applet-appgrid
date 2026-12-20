@@ -16,6 +16,7 @@
 #include <KAboutData>
 #include <KLocalizedQmlContext>
 
+#include <QCoreApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 
@@ -114,7 +115,7 @@ void SettingsWindow::destroy()
     }
     // Gone, its memory goes back to the system: the window's engine, its
     // pages and their icons are the settings' whole footprint (MemoryTrim).
-    QObject::connect(m_engine, &QObject::destroyed, &MemoryTrim::now);
+    QObject::connect(m_engine, &QObject::destroyed, QCoreApplication::instance(), &MemoryTrim::now);
     m_engine->deleteLater();
     m_engine = nullptr;
 }

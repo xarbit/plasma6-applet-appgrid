@@ -67,6 +67,19 @@ AppGridController::AppGridController(QObject *parent)
     wireLaunchState();
 }
 
+AppGridController::~AppGridController()
+{
+    // The handles go first, while every model is alive, and nothing of
+    // the shared core reaches this view as they go: the last view letting
+    // go of the history empties the scores, whose signal reached
+    // syncScores() mid-destruction (review 2026-12-20, S2). Let go, not
+    // switched off: the badge forgets nothing.
+    disconnect(m_core->usage(), nullptr, this, nullptr);
+    dropNewApps();
+    m_usageHistory.reset();
+    m_favorites.reset();
+}
+
 void AppGridController::wireLaunchState()
 {
     // The store is the one owner of the hidden apps (appgridrc, shared by
@@ -146,16 +159,27 @@ void AppGridController::setNewAppBadgeEnabled(bool enabled)
         connect(m_newApps.get(), &NewAppsTracker::newAppsChanged, this, [this]() {
             m_filterModel.setNewApps(m_newApps->newApps());
         });
+        // Opened from here: no longer new, KActivities told or not (review
+        // 2026-12-20, S1).
+        connect(&m_launchService, &LaunchService::appLaunched, m_newApps.get(), &NewAppsTracker::markOpened);
         m_filterModel.setNewApps(m_newApps->newApps());
         return;
     }
-    disconnect(m_newApps.get(), nullptr, this, nullptr);
     // The last view with the badge switched it off: what it saw is
     // forgotten, so on again it starts fresh (owner, 2026-12-20). Not on
     // teardown: quitting is no switch.
     if (m_newApps.use_count() == 1) {
         m_newApps->forget();
     }
+    dropNewApps();
+}
+
+void AppGridController::dropNewApps()
+{
+    if (!m_newApps) {
+        return;
+    }
+    disconnect(m_newApps.get(), nullptr, this, nullptr);
     m_newApps.reset();
     m_filterModel.setNewApps({});
 }
@@ -273,11 +297,15 @@ void AppGridController::setConfig(AppGridConfig *config)
     }
     m_config = config;
     if (!config) {
-        // No settings, no favourites and no history (the header's promise).
+        // No settings, no features (the header's promise) - let go, not
+        // switched off: the badge's baseline is kept (review 2026-12-20,
+        // S8).
         setFavoritesEnabled(false);
         setUsageHistoryEnabled(false);
-        setNewAppBadgeEnabled(false);
+        dropNewApps();
         m_launchService.setReportsUse(false);
+        m_runner.setEnabled(false);
+        m_systemActions.setDiscoverEnabled(false);
         return;
     }
     const auto apply = [this]() {
@@ -290,7 +318,9 @@ void AppGridController::setConfig(AppGridConfig *config)
         setSearchUsesFrecency(m_config->searchUsesFrecency());
         setSearchShowsHidden(m_config->searchShowsHidden());
         setSearchDescribesByGenericName(m_config->searchDescribesByGenericName());
-        setActivityScopingEnabled(m_config->enableActivities());
+        // It scopes the favourites' groups and the recents: nothing to scope
+        // with neither (review 2026-12-20, S3).
+        setActivityScopingEnabled(m_config->enableActivities() && (m_config->enableFavorites() || m_config->enableUsageHistory()));
         // A web link's icon is a favourite's: none fetched without them.
         DocumentInfo::instance()->setWebIconsEnabled(m_config->loadWebIcons() && m_config->enableFavorites());
         // General - Features: what the launcher has at all, given to what

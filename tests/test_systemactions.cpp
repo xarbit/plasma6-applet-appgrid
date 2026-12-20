@@ -7,6 +7,7 @@
     bug report carries.
 */
 
+#include "appresolver.h"
 #include "systemactions.h"
 
 #include <QClipboard>
@@ -58,14 +59,25 @@ private Q_SLOTS:
     // installed - nothing of it is looked up or loaded.
     void discoverSwitchedOffIsNotThere()
     {
-        SystemActions actions;
+        // Opening recorded, never done: no Discover, no AppStream pool here
+        // (review 2026-12-20, S7).
+        QStringList opened;
+        SystemActions actions([&opened](const KService::Ptr &service, QObject *) {
+            opened << service->storageId();
+        });
         const bool installed = actions.isDiscoverAvailable();
+        const QString app = QStringLiteral("org.kde.dolphin.desktop");
         actions.setDiscoverEnabled(false);
         QVERIFY(!actions.isDiscoverAvailable());
-        QVERIFY(!actions.canManageInDiscover(QStringLiteral("org.kde.dolphin.desktop")));
-        actions.openInDiscover(QStringLiteral("org.kde.dolphin.desktop"));
+        QVERIFY(!actions.canManageInDiscover(app));
+        actions.openInDiscover(app);
+        QVERIFY2(opened.isEmpty(), "switched off: nothing opened");
         actions.setDiscoverEnabled(true);
         QCOMPARE(actions.isDiscoverAvailable(), installed);
+        if (installed && AppResolver::serviceOf(app)) {
+            actions.openInDiscover(app);
+            QCOMPARE(opened, QStringList{app});
+        }
     }
 
     // A launcher of that name already on the desktop may be the user's own

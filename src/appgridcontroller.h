@@ -76,6 +76,7 @@ class AppGridController : public QObject
 
 public:
     explicit AppGridController(QObject *parent = nullptr);
+    ~AppGridController() override;
 
     [[nodiscard]] AppFilterModel *appsModel();
     /** The KActivities favourites, shared with Kicker/Kickoff; null while
@@ -161,6 +162,8 @@ private:
     void syncScores();
     // From the settings only, as the history.
     void setNewAppBadgeEnabled(bool enabled);
+    // Let go of the badge's tracker, not switched off: nothing forgotten.
+    void dropNewApps();
     // From the settings only: on, made (or the process's taken); off, let go.
     void setFavoritesEnabled(bool enabled);
     // Their ids into the search's ranking: none without them.
@@ -181,9 +184,7 @@ private:
 #endif
     QPointer<AppGridConfig> m_config;
     // The usage history - recents, scores - while this view has it on.
-    // Last, so it goes first: the last handle turns the history off, which
-    // empties the scores, and syncScores() must still find the models
-    // (review of 2026-12-20).
+    // Let go first, in the destructor.
     std::shared_ptr<AppUsage> m_usageHistory;
     // The new-app badge's tracker while this view shows the badge.
     std::shared_ptr<NewAppsTracker> m_newApps;

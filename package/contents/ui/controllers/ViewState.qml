@@ -43,9 +43,10 @@ QtObject {
     // The selected category filters the grid (flat sorts); false in By
     // Category and the folder tree, where it scrolls or roots instead.
     property bool categoryFilters: true
-    // There is an All tab (Features.allApps); without one, the first
-    // category stands for none.
-    property bool allApps: true
+    // None picked shows every app: true with an All tab and in the
+    // category sections; false where the categories are the tabs
+    // (Features.categoriesAreTheTabs), and the first stands for none.
+    property bool noneShowsAll: true
     // The first category tab (CategoryBar.categoryList).
     property string firstCategory: ""
 
@@ -64,7 +65,7 @@ QtObject {
     // before this binding follows them.
     readonly property string shownCategory: _shown()
     function _shown() {
-        return category !== "" || allApps ? category : firstCategory
+        return category !== "" || noneShowsAll ? category : firstCategory
     }
 
     // A category (empty: All) was chosen or started on.
@@ -116,8 +117,8 @@ QtObject {
 
     // All switched on or off, or the categories just read without it: what
     // none chosen shows changed.
-    onAllAppsChanged: _noneChanged()
-    onFirstCategoryChanged: if (!allApps) _noneChanged()
+    onNoneShowsAllChanged: _noneChanged()
+    onFirstCategoryChanged: if (!noneShowsAll) _noneChanged()
     function _noneChanged() {
         if (category !== "" || favorites)
             return

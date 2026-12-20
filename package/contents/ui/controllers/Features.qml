@@ -59,5 +59,6 @@ QtObject {
     readonly property bool categoryStart: FeatureRules.categoryStart(_state)
     readonly property bool recents: FeatureRules.recents(_state)
     readonly property int sortMode: FeatureRules.sortMode(_state, !!settings && settings.sortMode || 0)
+    readonly property bool startOnFavorites: FeatureRules.startOnFavorites(_state, !!settings && settings.startWithFavorites)
     readonly property bool recentsOnFavorites: FeatureRules.recentsOnFavorites(_state, !!settings && settings.startWithFavorites)
 }

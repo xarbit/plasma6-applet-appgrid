@@ -242,8 +242,9 @@ Item {
             closeRequested()
             break
         case "properties": launchService.showProperties(sid); break
-        case "forget": appUsage.forget(sid); break
-        case "forgetAll": appUsage.forgetAll(); break
+        // The history may have gone while the menu was open.
+        case "forget": if (appUsage) appUsage.forget(sid); break
+        case "forgetAll": if (appUsage) appUsage.forgetAll(); break
         case "favorite":
             _setFavorite(c.kind === "runner" ? c.favoriteId : FavoriteId.toPrefixed(sid), arg !== "remove")
             break

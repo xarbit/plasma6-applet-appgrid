@@ -190,12 +190,12 @@ Kirigami.FormLayout {
         Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Enable/Disable Core Features")
     }
     SettingNote {
-        text: i18nd("dev.xarbit.appgrid", "Turn off anything you don't need. AppGrid then doesn't load it at all.")
+        text: i18nd("dev.xarbit.appgrid", "Turn off anything you don't need. AppGrid then doesn't load it.")
     }
     QQC2.CheckBox {
         id: enableAllApps
         objectName: "enableAllApps"
-        text: i18nd("dev.xarbit.appgrid", "All Applications tab")
+        text: i18nd("dev.xarbit.appgrid", "All applications tab")
         // Not with the category sections: they have no All tab.
         enabled: !root.sections
         checked: { void root.revision; return root.configuration.enableAllApps }
@@ -204,8 +204,8 @@ Kirigami.FormLayout {
     SettingNote {
         objectName: "enableAllAppsDescription"
         text: root.sections
-            ? i18nd("dev.xarbit.appgrid", "The category sections already show all your apps, so there is no separate tab for them. Recently used apps appear under Favorites.")
-            : i18nd("dev.xarbit.appgrid", "A tab with every app you have installed. When off, AppGrid opens on a category and always shows the category bar. Search still finds all your apps.")
+            ? i18nd("dev.xarbit.appgrid", "The category sections already list every app, so they have no All applications tab. To use it, pick another arrangement under Layout.")
+            : i18nd("dev.xarbit.appgrid", "A tab with every app you have installed. When off, AppGrid opens on a category and always shows the category bar, and recently used apps move to Favorites. Search still finds all your apps.")
     }
     QQC2.CheckBox {
         id: enableFavorites
@@ -216,7 +216,14 @@ Kirigami.FormLayout {
     }
     SettingNote {
         objectName: "enableFavoritesDescription"
-        text: i18nd("dev.xarbit.appgrid", "Keep the apps, files and links you use most in one place, shared with Kickoff. When off, the Favorites tab and all favorite options disappear. Your favorites are not deleted.")
+        text: i18nd("dev.xarbit.appgrid", "Keep the apps, files and links you use most in one place. It is the same list Kickoff uses. When off, the Favorites tab and all favorite options disappear. Your favorites are not deleted.")
+    }
+    // The recents need All or the favourites (js/features.js): said where
+    // they go (review 2026-12-20, UX S4).
+    SettingNote {
+        objectName: "noRecentsNote"
+        visible: { void root.revision; return root.configuration.enableUsageHistory && !root.configuration.enableFavorites && !root.allAppsThere }
+        text: i18nd("dev.xarbit.appgrid", "Without the All applications tab and Favorites, there is no row of recently used apps.")
     }
     QQC2.CheckBox {
         id: enableUsageHistory
@@ -227,7 +234,7 @@ Kirigami.FormLayout {
     }
     SettingNote {
         objectName: "enableUsageHistoryDescription"
-        text: i18nd("dev.xarbit.appgrid", "Shows your recently used apps, can sort by most used, and puts your usual apps first when you search. When off, AppGrid no longer keeps track of the apps you open.")
+        text: i18nd("dev.xarbit.appgrid", "Shows a row of recently used apps, offers the Most Used sort order and lists the apps you use often first in search. When off, AppGrid stops recording which apps you open.")
     }
     // KDE's search (KRunner's plugins): its key stays useExtraRunners, as
     // the Search page had it. Off, no runner is loaded at all.
@@ -251,7 +258,7 @@ Kirigami.FormLayout {
     }
     SettingNote {
         objectName: "enableSearchCommandsDescription"
-        text: i18nd("dev.xarbit.appgrid", "Type t: to run a command in a terminal, : to run it directly, / to browse your files, or ? to see all commands. When off, everything you type is simply searched.")
+        text: i18nd("dev.xarbit.appgrid", "Type t: to run a command in a terminal, : to run it directly, / to browse your files, or ? to see all commands. When off, everything you type is searched.")
     }
     // Its key stays showNewAppBadge, as the Appearance page had it.
     QQC2.CheckBox {
@@ -263,7 +270,7 @@ Kirigami.FormLayout {
     }
     SettingNote {
         objectName: "showNewAppBadgeDescription"
-        text: i18nd("dev.xarbit.appgrid", "Marks apps you installed in the last few days until you first open them. When off, nothing is marked, and turning it back on starts fresh.")
+        text: i18nd("dev.xarbit.appgrid", "Marks apps you installed in the last few days until you first open them. When off, nothing is marked, and apps installed in the meantime are not marked later.")
     }
     QQC2.CheckBox {
         id: enableDiscover
@@ -274,7 +281,7 @@ Kirigami.FormLayout {
     }
     SettingNote {
         objectName: "enableDiscoverDescription"
-        text: i18nd("dev.xarbit.appgrid", "Adds Manage in Discover… to each app's menu, so you can update or uninstall it. When off, the option is gone.")
+        text: i18nd("dev.xarbit.appgrid", "Adds \"Manage in Discover…\" to each app's menu, so you can update or uninstall it. When off, the option is gone.")
     }
     // Edit the KDE menu's categories in AppGrid (docs/menu-editing.md): in
     // every arrangement, each offering what it shows. Off by default.
@@ -328,7 +335,8 @@ Kirigami.FormLayout {
             id: startRow
             required property var modelData
             required property int index
-            readonly property bool firstCategory: startRow.index === startTab.firstCategoryRow
+            // A line under the fixed rows - none above the first row.
+            readonly property bool firstCategory: startRow.index === startTab.firstCategoryRow && startTab.firstCategoryRow > 0
             width: ListView.view ? ListView.view.width : implicitWidth
             text: startRow.modelData.text
             icon.name: startRow.modelData.icon

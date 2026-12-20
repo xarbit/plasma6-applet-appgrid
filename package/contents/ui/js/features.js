@@ -49,7 +49,18 @@ function sortMode(s, stored) {
     return s.usageHistory ? stored : 0
 }
 
+// The launcher opens on the favourites: chosen, and they are there.
+function startOnFavorites(s, startWithFavorites) {
+    return s.favorites && startWithFavorites
+}
+
 // It is the Favorites tab's when the launcher starts there or has no All.
 function recentsOnFavorites(s, startWithFavorites) {
-    return s.favorites && (startWithFavorites || !allApps(s))
+    return s.favorites && (startOnFavorites(s, startWithFavorites) || !allApps(s))
+}
+
+// The Favorites & Recent settings page has something to show: the
+// favourites, or a place for the Recently Used row.
+function favoritesPage(s) {
+    return s.favorites || recents(Object.assign({}, s, { showRecentApps: true }))
 }

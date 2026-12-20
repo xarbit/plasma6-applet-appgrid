@@ -103,6 +103,9 @@ bool LaunchService::launch(const QString &id)
     }
     // No key, no report (setReportsUse).
     m_starter(target, m_reportsUse ? launchKey(target) : QString());
+    if (target.service) {
+        Q_EMIT appLaunched(target.service->storageId());
+    }
     return true;
 }
 

@@ -29,6 +29,7 @@ Kirigami.FormLayout {
     // The favourites' settings, only while they are there (General -
     // Features); the recents below stay.
     readonly property bool favoritesOn: { void root.revision; return root.configuration.enableFavorites }
+    readonly property bool historyOn: { void root.revision; return root.configuration.enableUsageHistory }
 
     // -- Favorites --
 
@@ -38,22 +39,22 @@ Kirigami.FormLayout {
         Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites")
     }
     QQC2.CheckBox {
-        visible: root.favoritesOn
         id: favoriteFoldersEnabled
+        visible: root.favoritesOn
         text: i18nd("dev.xarbit.appgrid", "Enable groups in favorites")
         checked: { void root.revision; return root.configuration.favoriteFoldersEnabled }
         onToggled: root.configuration.favoriteFoldersEnabled = checked
     }
     QQC2.CheckBox {
-        visible: root.favoritesOn
         id: sortFavoritesAlphabetically
+        visible: root.favoritesOn
         text: i18nd("dev.xarbit.appgrid", "Sort favorites alphabetically")
         checked: { void root.revision; return root.configuration.sortFavoritesAlphabetically }
         onToggled: root.configuration.sortFavoritesAlphabetically = checked
     }
     QQC2.CheckBox {
-        visible: root.favoritesOn
         id: hideLabelsOnFavorites
+        visible: root.favoritesOn
         text: i18nd("dev.xarbit.appgrid", "Hide app labels on favorites tab")
         // Not tied to the category bar: the favourites are reachable without
         // it, as the start tab (review 2026-12-13, F1-13).
@@ -61,20 +62,26 @@ Kirigami.FormLayout {
         onToggled: root.configuration.hideLabelsOnFavorites = checked
     }
     QQC2.CheckBox {
-        visible: root.favoritesOn
         id: enableActivities
-        text: i18nd("dev.xarbit.appgrid", "Scope favorites and groups per activity")
+        objectName: "enableActivities"
+        // It scopes the recents too: there while either is (review
+        // 2026-12-20, S3).
+        visible: root.favoritesOn || root.historyOn
+        text: root.favoritesOn ? i18nd("dev.xarbit.appgrid", "Scope favorites and groups per activity")
+                               : i18nd("dev.xarbit.appgrid", "Scope recently used apps per activity")
         checked: { void root.revision; return root.configuration.enableActivities }
         onToggled: root.configuration.enableActivities = checked
     }
     SettingNote {
-        visible: root.favoritesOn
-        text: i18nd("dev.xarbit.appgrid",
-            "Off keeps favorites and groups global. Turning it off later does not delete per-activity data, it just hides it until enabled again.")
+        visible: root.favoritesOn || root.historyOn
+        text: root.favoritesOn
+            ? i18nd("dev.xarbit.appgrid",
+                "Off keeps favorites and groups global. Turning it off later does not delete per-activity data, it just hides it until enabled again.")
+            : i18nd("dev.xarbit.appgrid", "Off, the recently used apps are the same in every activity.")
     }
     QQC2.CheckBox {
-        visible: root.favoritesOn
         id: loadWebIcons
+        visible: root.favoritesOn
         text: i18nd("dev.xarbit.appgrid", "Load icons of web link favorites from their websites")
         checked: { void root.revision; return root.configuration.loadWebIcons }
         onToggled: root.configuration.loadWebIcons = checked
@@ -130,7 +137,8 @@ Kirigami.FormLayout {
     }
     QQC2.CheckBox {
         id: hideFavoritesFromRecents
-        visible: root.favoritesOn
+        objectName: "hideFavoritesFromRecents"
+        visible: root.recentsOn && root.favoritesOn
         Layout.leftMargin: Kirigami.Units.gridUnit
         text: i18nd("dev.xarbit.appgrid", "Leave favorites out of recently used")
         enabled: showRecentApps.checked

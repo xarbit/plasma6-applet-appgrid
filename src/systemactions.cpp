@@ -94,8 +94,33 @@ QString validatedShell(const QString &shell)
 }
 }
 
+namespace
+{
+// X-AppStream-Component wins if the .desktop declares one. Otherwise ask
+// the AppStream pool, off the GUI thread: cold, or while AppStream rebuilds
+// its cache, the load takes seconds, and in the Panel variant this runs in
+// plasmashell. Discover opens when the id is known.
+void lookUpAndOpenInDiscover(const KService::Ptr &service, QObject *context)
+{
+    const QString declared = AppStreamResolver::declaredComponent(*service);
+    if (!declared.isEmpty()) {
+        launchDiscoverFor(service, declared);
+        return;
+    }
+    AppStreamResolver::resolveAsync(service->desktopEntryName() + QLatin1String(".desktop"), context, [service](const QString &appId) {
+        launchDiscoverFor(service, appId);
+    });
+}
+}
+
 SystemActions::SystemActions(QObject *parent)
+    : SystemActions(lookUpAndOpenInDiscover, parent)
+{
+}
+
+SystemActions::SystemActions(DiscoverOpener opener, QObject *parent)
     : QObject(parent)
+    , m_openDiscover(std::move(opener))
 {
 }
 
@@ -240,19 +265,7 @@ void SystemActions::openInDiscover(const QString &storageId)
     if (!service) {
         return;
     }
-
-    // X-AppStream-Component wins if the .desktop declares one. Otherwise ask
-    // the AppStream pool, off the GUI thread: cold, or while AppStream rebuilds
-    // its cache, the load takes seconds, and in the Panel variant this runs in
-    // plasmashell. Discover opens when the id is known.
-    const QString declared = AppStreamResolver::declaredComponent(*service);
-    if (!declared.isEmpty()) {
-        launchDiscoverFor(service, declared);
-        return;
-    }
-    AppStreamResolver::resolveAsync(service->desktopEntryName() + QLatin1String(".desktop"), this, [service](const QString &appId) {
-        launchDiscoverFor(service, appId);
-    });
+    m_openDiscover(service, this);
 }
 
 void SystemActions::openFile(const QString &path)
