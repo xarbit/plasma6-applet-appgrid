@@ -6,8 +6,8 @@
 #include "settingswindow.h"
 
 #include "appgrid_debug.h"
-#include "core/appgridfiles.h"
-#include "core/memorytrim.h"
+#include "common/appgridfiles.h"
+#include "common/memorytrim.h"
 
 #include "appgridconfig.h"
 #include "core/appgridcontroller.h"

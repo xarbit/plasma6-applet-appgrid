@@ -9,7 +9,7 @@
     so this is pure — no KService, no KActivities.
 */
 
-#include "favorites/favoriteid.h"
+#include "apps/favoriteid.h"
 
 #include <QTest>
 #include <QUrl>

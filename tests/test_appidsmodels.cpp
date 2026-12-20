@@ -12,8 +12,8 @@
 */
 
 #include "apps/appresolver.h"
+#include "apps/hiddenappsmodel.h"
 #include "apps/installsource.h"
-#include "state/hiddenappsmodel.h"
 #include "state/launchstatestore.h"
 #include "usage/appusage.h"
 #include "usage/recentappsmodel.h"

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "favorites/webicons.h"
+#include "apps/webicons.h"
 
 #include <QElapsedTimer>
 #include <QHash>

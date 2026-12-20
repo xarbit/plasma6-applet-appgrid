@@ -4,10 +4,10 @@
 */
 
 #include "usage/newappstracker.h"
-#include "core/appgridfiles.h"
+#include "common/appgridfiles.h"
 #include "state/configsync.h"
 
-#include "core/keyvaluelist.h"
+#include "common/keyvaluelist.h"
 
 #include <KConfigGroup>
 #include <QFile>

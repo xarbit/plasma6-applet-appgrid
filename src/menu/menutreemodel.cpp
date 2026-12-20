@@ -6,7 +6,7 @@
 #include "menu/menutreemodel.h"
 
 #include "apps/appurl.h"
-#include "core/iconname.h"
+#include "common/iconname.h"
 #include "menu/menuedits.h"
 #include "menu/menustore.h"
 

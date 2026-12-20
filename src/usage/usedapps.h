@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "usage/kastatsresources.h"
+#include "common/kastatsresources.h"
 
 #include <QObject>
 #include <QSet>

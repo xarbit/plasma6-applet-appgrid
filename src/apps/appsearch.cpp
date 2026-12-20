@@ -10,7 +10,7 @@
 #include <algorithm>
 
 #include "apps/appmodel.h"
-#include "search/searchranking.h"
+#include "apps/searchranking.h"
 
 #include <QAbstractItemModel>
 

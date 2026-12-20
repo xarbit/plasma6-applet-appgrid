@@ -8,7 +8,7 @@
     where a running plasmashell owns the name, it skips.
 */
 
-#include "core/dbusnames.h"
+#include "common/dbusnames.h"
 #include "system/plasmoidbus.h"
 
 #include <QDBusConnection>

@@ -12,7 +12,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 Where AppGrid learns which apps were used, how much and last, and what it
 does about the quirks of that source. Reflects the code in
 `src/usage/appusage.cpp`, `src/usage/usedapps.cpp`, `src/usage/frecencyscoring.cpp`,
-`src/usage/kastatsresources.cpp`, `src/usage/recentappsmodel.cpp`, `src/usage/newappstracker.cpp`, `src/system/launchservice.cpp`
+`src/common/kastatsresources.cpp`, `src/usage/recentappsmodel.cpp`, `src/usage/newappstracker.cpp`, `src/system/launchservice.cpp`
 and `package/contents/ui/views/GridPanel.qml` (`resetState`).
 
 ## Switched off: "Usage history"

@@ -11,9 +11,9 @@ SPDX-License-Identifier: GPL-2.0-or-later
 Which favourites there are, how AppGrid arranges them, and how an edit
 travels. Reflects the code in `src/favorites/favoritesstore.cpp`,
 `src/favorites/appgridfavoritesmodel.cpp`, `src/favorites/favoritesgroupedmodel.cpp`,
-`src/favorites/favoritesfolderlogic.cpp`, `src/favorites/favoriteid.cpp`, `src/favorites/favoritekey.h`,
-`src/state/launchstatestore.cpp`, `src/core/appgridcore.cpp`, `src/favorites/documentinfo.cpp`
-and `src/favorites/webicons.cpp`.
+`src/state/favoritesfolderlogic.cpp`, `src/apps/favoriteid.cpp`, `src/favorites/favoritekey.h`,
+`src/state/launchstatestore.cpp`, `src/core/appgridcore.cpp`, `src/apps/documentinfo.cpp`
+and `src/apps/webicons.cpp`.
 
 ## Two stores, each the truth of its part
 

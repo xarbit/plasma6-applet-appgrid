@@ -7,8 +7,8 @@
     D-Bus side needs a center plasmoid on the bus and is not exercised.
 */
 
-#include "core/appgridfiles.h"
-#include "core/dbusnames.h"
+#include "common/appgridfiles.h"
+#include "common/dbusnames.h"
 #include "plugin/windowconfigurator.h"
 #include "state/widgetsettings.h"
 #include "system/plasmoidclient.h"

@@ -9,9 +9,9 @@
 
 #include "appgridconfig.h"
 #include "apps/appfiltermodel.h"
+#include "common/appgridfiles.h"
 #include "core/appgridcontroller.h"
 #include "core/appgridcore.h"
-#include "core/appgridfiles.h"
 #include "favorites/appgridfavoritesmodel.h"
 #include "favorites/favoritesgroupedmodel.h"
 #include "favorites/favoritesstore.h"

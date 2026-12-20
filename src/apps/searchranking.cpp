@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "search/searchranking.h"
+#include "apps/searchranking.h"
 
 #include <cstdlib>
 

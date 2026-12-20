@@ -12,9 +12,9 @@
 
 #include "apps/appresolver.h"
 #include "apps/defaultappsresolver.h"
-#include "core/iconname.h"
+#include "apps/documentinfo.h"
+#include "common/iconname.h"
 #include "favorites/appgridfavoritesmodel.h"
-#include "favorites/documentinfo.h"
 #include "favorites/favoritekey.h"
 #include "system/launchservice.h"
 

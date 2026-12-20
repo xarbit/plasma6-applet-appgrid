@@ -12,7 +12,7 @@
 #include <QSet>
 #include <QTest>
 
-#include "favorites/favoritesfolderlogic.h"
+#include "state/favoritesfolderlogic.h"
 
 using namespace FavoritesFolderLogic;
 

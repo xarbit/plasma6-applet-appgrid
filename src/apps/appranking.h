@@ -6,8 +6,8 @@
 #pragma once
 
 #include "apps/appsearch.h"
-#include "favorites/favoriteorder.h"
-#include "search/searchranking.h"
+#include "apps/favoriteorder.h"
+#include "apps/searchranking.h"
 
 #include <QHash>
 #include <QModelIndex>

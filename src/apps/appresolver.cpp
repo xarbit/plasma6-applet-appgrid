@@ -5,15 +5,15 @@
 
 #include "apps/appresolver.h"
 #include "apps/appfields.h"
-#include "core/iconname.h"
+#include "common/iconname.h"
 
 #include "apps/defaultappsresolver.h"
-#include "favorites/documentinfo.h"
+#include "apps/documentinfo.h"
 
 #include "apps/appactionid.h"
 #include "apps/appurl.h"
+#include "apps/favoriteid.h"
 #include "apps/installsource.h"
-#include "favorites/favoriteid.h"
 
 #include <QDir>
 #include <QFileInfo>

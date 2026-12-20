@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "favorites/documentinfo.h"
+#include "apps/documentinfo.h"
 
 #include <KFileItem>
 #include <KIO/StatJob>

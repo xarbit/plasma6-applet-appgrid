@@ -10,7 +10,7 @@
 #include <algorithm>
 
 #include "apps/appfiltermodel.h"
-#include "search/searchranking.h"
+#include "apps/searchranking.h"
 #include "stubappmodel.h"
 
 class TestSearchRanking : public QObject

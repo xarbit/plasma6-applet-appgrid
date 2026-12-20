@@ -7,7 +7,7 @@
     depends on the machine, so what the scope is with it on isn't asserted.
 */
 
-#include "usage/activityscope.h"
+#include "favorites/activityscope.h"
 
 #include <QSignalSpy>
 #include <QTest>

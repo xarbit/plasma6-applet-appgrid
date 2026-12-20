@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "favorites/favoriteid.h"
+#include "apps/favoriteid.h"
 
 #include "apps/appactionid.h"
 #include "apps/appurl.h"

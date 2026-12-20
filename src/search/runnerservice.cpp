@@ -5,7 +5,7 @@
 
 #include "search/runnerservice.h"
 
-#include "core/memorytrim.h"
+#include "common/memorytrim.h"
 
 #include "search/runnerresults.h"
 

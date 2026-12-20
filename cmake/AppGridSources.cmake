@@ -10,8 +10,8 @@
 # Everything except the per-variant plugin register (appgridplugin_register.cpp
 # for center, appgridpanelplugin.* for panel), which the calls add inline.
 set(APPGRID_COMMON_SOURCES
-    src/usage/activityscope.cpp
-    src/usage/activityscope.h
+    src/favorites/activityscope.cpp
+    src/favorites/activityscope.h
     src/apps/appactionid.cpp
     src/state/appgridconfigbase.cpp
     src/state/appgridconfigbase.h
@@ -19,12 +19,12 @@ set(APPGRID_COMMON_SOURCES
     src/system/applauncher.h
     src/apps/appresolver.cpp
     src/apps/appresolver.h
-    src/favorites/documentinfo.cpp
-    src/favorites/webicons.cpp
-    src/favorites/webicons.h
-    src/favorites/documentinfo.h
-    src/core/iconname.h
-    src/core/appgridfiles.h
+    src/apps/documentinfo.cpp
+    src/apps/webicons.cpp
+    src/apps/webicons.h
+    src/apps/documentinfo.h
+    src/common/iconname.h
+    src/common/appgridfiles.h
     src/system/launchservice.cpp
     src/system/launchservice.h
     src/apps/appactionid.h
@@ -35,8 +35,8 @@ set(APPGRID_COMMON_SOURCES
     src/favorites/activitynames.cpp
     src/favorites/appgridfavoritesmodel.cpp
     src/favorites/appgridfavoritesmodel.h
-    src/favorites/favoriteid.cpp
-    src/favorites/favoriteid.h
+    src/apps/favoriteid.cpp
+    src/apps/favoriteid.h
     src/favorites/favoritekey.cpp
     src/favorites/favoritekey.h
     src/favorites/controllerfavorites.cpp
@@ -48,7 +48,7 @@ set(APPGRID_COMMON_SOURCES
     src/favorites/favoritesstore.cpp
     src/favorites/favoritesstore.h
     src/system/appstreamresolver.cpp
-    src/core/memorytrim.h
+    src/common/memorytrim.h
     src/system/appstreamresolver.h
     src/apps/appmodel.cpp
     src/apps/appmodel.h
@@ -82,8 +82,8 @@ set(APPGRID_COMMON_SOURCES
     src/core/qmltypes.h
     src/system/discoverbackends.cpp
     src/system/discoverbackends.h
-    src/state/hiddenappsmodel.cpp
-    src/state/hiddenappsmodel.h
+    src/apps/hiddenappsmodel.cpp
+    src/apps/hiddenappsmodel.h
     src/apps/installsource.cpp
     src/usage/recentappsmodel.cpp
     src/usage/recentappsmodel.h
@@ -99,18 +99,18 @@ set(APPGRID_COMMON_SOURCES
     src/system/standaloneclient.cpp
     src/system/standaloneclient.h
     src/search/runnerresults.h
-    src/search/searchranking.cpp
-    src/search/searchranking.h
+    src/apps/searchranking.cpp
+    src/apps/searchranking.h
     src/state/hiddenapps.cpp
     src/state/hiddenapps.h
-    src/favorites/favoriteorder.h
+    src/apps/favoriteorder.h
     src/state/launchstatestore.cpp
     src/state/sharedsettings.cpp
     src/state/sharedsettings.h
     src/state/launchstatestore.h
-    src/core/keyvaluelist.h
-    src/favorites/favoritesfolderlogic.cpp
-    src/favorites/favoritesfolderlogic.h
+    src/common/keyvaluelist.h
+    src/state/favoritesfolderlogic.cpp
+    src/state/favoritesfolderlogic.h
     src/apps/abstractgroupedmodel.cpp
     src/apps/abstractgroupedmodel.h
     src/favorites/favoritesgroupedmodel.cpp
@@ -138,8 +138,8 @@ set(APPGRID_COMMON_SOURCES
     src/usage/appsquery.h
     src/usage/usedapps.cpp
     src/usage/usedapps.h
-    src/usage/kastatsresources.cpp
-    src/usage/kastatsresources.h
+    src/common/kastatsresources.cpp
+    src/common/kastatsresources.h
     src/usage/newappstracker.cpp
     src/usage/newappstracker.h
     src/plugin/windowconfigurator.cpp

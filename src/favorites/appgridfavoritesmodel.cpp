@@ -7,15 +7,15 @@
 
 #include "apps/appactionid.h"
 
-#include "usage/kastatsresources.h"
+#include "common/kastatsresources.h"
 
 #include "favorites/activitynames.h"
 
-#include "favorites/documentinfo.h"
+#include "apps/documentinfo.h"
 
 #include "apps/appresolver.h"
 #include "apps/appurl.h"
-#include "favorites/favoriteid.h"
+#include "apps/favoriteid.h"
 
 #include <KSycoca>
 

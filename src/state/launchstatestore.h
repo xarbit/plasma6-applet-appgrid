@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "favorites/favoritesfolderlogic.h"
+#include "state/favoritesfolderlogic.h"
 #include "state/hiddenapps.h"
 
 #include <KConfigWatcher>

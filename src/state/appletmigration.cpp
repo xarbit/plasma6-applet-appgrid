@@ -6,7 +6,7 @@
 #include "state/appletmigration.h"
 #include "state/configsync.h"
 
-#include "core/appgridfiles.h"
+#include "common/appgridfiles.h"
 #include "state/configcleanup.h"
 
 #include <KConfig>

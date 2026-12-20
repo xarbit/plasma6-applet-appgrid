@@ -7,7 +7,7 @@
 
 #include <QTest>
 
-#include "favorites/favoriteorder.h"
+#include "apps/favoriteorder.h"
 #include "state/hiddenapps.h"
 
 class TestHiddenApps : public QObject

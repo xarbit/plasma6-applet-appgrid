@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "favorites/favoritesfolderlogic.h"
+#include "state/favoritesfolderlogic.h"
 
 #include <QJsonDocument>
 #include <QJsonObject>

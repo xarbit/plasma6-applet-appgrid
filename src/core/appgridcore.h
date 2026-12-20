@@ -7,9 +7,9 @@
 
 #include "apps/appmodel.h"
 #include "apps/defaultappsprovider.h"
+#include "favorites/activityscope.h"
 #include "favorites/favoritesfeature.h"
 #include "state/launchstatestore.h"
-#include "usage/activityscope.h"
 #include "usage/appusage.h"
 #include "usage/newappstracker.h"
 

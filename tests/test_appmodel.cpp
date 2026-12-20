@@ -16,7 +16,7 @@
 
 #include "apps/appfiltermodel.h"
 #include "apps/appmodel.h"
-#include "favorites/documentinfo.h"
+#include "apps/documentinfo.h"
 
 #include <KSycoca>
 #include <QAbstractItemModelTester>

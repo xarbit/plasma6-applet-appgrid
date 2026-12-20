@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "state/hiddenappsmodel.h"
+#include "apps/hiddenappsmodel.h"
 
 HiddenAppsModel::HiddenAppsModel(QObject *parent)
     : AppIdsModel(parent)

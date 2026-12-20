@@ -7,8 +7,8 @@
 
 #include "apps/abstractgroupedmodel.h"
 #include "apps/appfiltermodel.h"
+#include "apps/hiddenappsmodel.h"
 #include "search/searchselection.h"
-#include "state/hiddenappsmodel.h"
 #include "system/plasmaactions.h"
 #include "usage/recentappsmodel.h"
 

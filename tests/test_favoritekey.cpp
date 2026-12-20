@@ -10,7 +10,7 @@
     one form. The menu-id lookup is injected: pure, no KService.
 */
 
-#include "favorites/favoriteid.h"
+#include "apps/favoriteid.h"
 #include "favorites/favoritekey.h"
 
 #include <QHash>

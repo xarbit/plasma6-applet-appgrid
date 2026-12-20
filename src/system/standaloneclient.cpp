@@ -7,7 +7,7 @@
 
 #include "appgrid_debug.h"
 #include "appgridbuildid.h"
-#include "core/dbusnames.h"
+#include "common/dbusnames.h"
 #include "standaloneinterface.h"
 #include "system/applauncher.h"
 #include "system/standalonecli.h"

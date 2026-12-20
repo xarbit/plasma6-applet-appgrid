@@ -5,10 +5,10 @@
 
 #include "core/appgridcontroller.h"
 #include "appgridconfig.h"
-#include "favorites/documentinfo.h"
+#include "apps/documentinfo.h"
 
 #include "apps/appmodelassembly.h"
-#include "core/iconname.h"
+#include "common/iconname.h"
 #include "menu/menuscanner.h"
 #include "menu/menutreesource.h"
 

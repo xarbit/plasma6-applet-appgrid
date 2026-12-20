@@ -5,7 +5,7 @@
 
 #include "system/plasmoidbus.h"
 
-#include "core/dbusnames.h"
+#include "common/dbusnames.h"
 
 #include <QDBusConnection>
 #include <QList>

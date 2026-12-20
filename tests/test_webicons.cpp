@@ -7,7 +7,7 @@
     the host. Fetching runs in test_documentinfo, against a local server.
 */
 
-#include "favorites/webicons.h"
+#include "apps/webicons.h"
 
 #include <QBuffer>
 #include <QImage>

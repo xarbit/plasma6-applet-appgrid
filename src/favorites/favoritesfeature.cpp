@@ -5,7 +5,7 @@
 
 #include "favorites/favoritesfeature.h"
 
-#include "core/appgridconstants.h"
+#include "common/appgridconstants.h"
 #include "state/launchstatestore.h"
 
 FavoritesFeature::FavoritesFeature(LaunchStateStore *launchState)

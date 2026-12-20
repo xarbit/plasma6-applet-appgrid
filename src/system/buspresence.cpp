@@ -5,7 +5,7 @@
 
 #include "system/buspresence.h"
 
-#include "core/dbusnames.h"
+#include "common/dbusnames.h"
 
 #include <QDBusConnection>
 #include <QDBusMessage>

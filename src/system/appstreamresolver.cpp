@@ -5,7 +5,7 @@
 
 #include "system/appstreamresolver.h"
 
-#include "core/memorytrim.h"
+#include "common/memorytrim.h"
 
 #include "appgrid_debug.h"
 

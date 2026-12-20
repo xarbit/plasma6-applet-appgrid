@@ -4,14 +4,14 @@
 */
 
 #include "plugin/appgridplugin.h"
-#include "core/appgridfiles.h"
+#include "common/appgridfiles.h"
 #include "state/widgetsettings.h"
 #include "system/plasmoidbus.h"
 
 #include "appgridconfig.h"
-#include "core/appgridconstants.h"
-#include "core/dbusnames.h"
-#include "core/memorytrim.h"
+#include "common/appgridconstants.h"
+#include "common/dbusnames.h"
+#include "common/memorytrim.h"
 #include "core/qmltypes.h"
 #include "plasmoidadaptor.h"
 #include "plugin/plasmoidservice.h"

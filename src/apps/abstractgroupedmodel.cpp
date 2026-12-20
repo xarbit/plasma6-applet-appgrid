@@ -5,7 +5,7 @@
 
 #include "apps/abstractgroupedmodel.h"
 
-#include "favorites/documentinfo.h"
+#include "apps/documentinfo.h"
 
 #include "apps/appurl.h"
 

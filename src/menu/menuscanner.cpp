@@ -4,7 +4,7 @@
 */
 
 #include "menu/menuscanner.h"
-#include "core/iconname.h"
+#include "common/iconname.h"
 
 #include "apps/installsource.h"
 

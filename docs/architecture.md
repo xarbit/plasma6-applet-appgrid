@@ -110,17 +110,22 @@ folder, from `src/` (`#include "favorites/favoritesstore.h"`).
 
 | Directory | Holds |
 |-----------|-------|
-| `core/` | `AppGridCore`, `AppGridController`, `ControllerFeatures`, the QML type registration, shared constants and small helpers |
-| `apps/` | The installed apps: `AppModel`, `AppFilterModel`, their fields, lookup, ranking and search, the default apps |
-| `favorites/` | `FavoritesFeature`, `FavoritesStore`, the KActivities favourites, the grouped model, file and web-link info |
-| `usage/` | The usage history (`AppUsage`), the badge's `UsedApps` and `NewAppsTracker`, KActivities queries, the recents |
+| `common/` | Constants, file and D-Bus names, small helpers, the KActivities query reader: what every layer uses |
+| `state/` | Storage: `LaunchStateStore`, hidden apps, the favourites' arrangement and its folder format, the settings every front end shares, migrations |
+| `apps/` | The installed apps and any entry (app, file, web link): `AppModel`, `AppFilterModel`, ids, fields, lookup, file and web-link info, ranking and search, the default apps, the hidden-apps list |
 | `menu/` | The KDE menu: scan, tree, edits and their store, the category sections |
-| `search/` | KRunner (`RunnerService`), the unified search model, search ranking and selection |
+| `favorites/` | `FavoritesFeature`, `FavoritesStore`, the KActivities favourites, the grouped model, the activity scope |
+| `usage/` | The usage history (`AppUsage`), the badge's `UsedApps` and `NewAppsTracker`, the recents |
+| `search/` | KRunner (`RunnerService`), the unified search model and its selection |
 | `system/` | What acts on the rest of the desktop: launching, Discover, D-Bus clients of the daemon and the widgets, the update check |
-| `state/` | `LaunchStateStore`, hidden apps, the settings shared by every front end, migrations |
+| `core/` | `AppGridCore`, `AppGridController`, `ControllerFeatures`, the QML type registration: what wires the rest together |
 | `plugin/` | The Plasma applets: `AppGridPlugin`, the panel popup's size policy, the window placement |
 | `standalone/` | The `appgrid` daemon |
 | `dbus/` | The D-Bus interfaces (XML) |
+
+Each layer uses only those listed above it, with one exception: `apps/` and
+`menu/` use each other - the app list is built from the menu's scan, and
+the menu's views and edits show apps.
 
 ## Between processes
 

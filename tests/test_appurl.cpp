@@ -13,7 +13,7 @@
 #include <QTest>
 
 #include "apps/appurl.h"
-#include "favorites/favoriteid.h"
+#include "apps/favoriteid.h"
 
 using namespace AppUrl;
 

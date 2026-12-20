@@ -14,9 +14,9 @@
 
 #include "appgrid_debug.h"
 #include "appgridstandalone.h"
+#include "common/memorytrim.h"
 #include "configautosave.h"
 #include "core/appgridcontroller.h"
-#include "core/memorytrim.h"
 #include "core/qmltypes.h"
 #include "plugin/windowconfigurator.h"
 #include "residentquitguard.h"

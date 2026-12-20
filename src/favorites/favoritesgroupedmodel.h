@@ -6,8 +6,8 @@
 #pragma once
 
 #include "apps/abstractgroupedmodel.h"
-#include "favorites/favoritesfolderlogic.h"
 #include "favorites/favoritesstore.h"
+#include "state/favoritesfolderlogic.h"
 
 #include <QVariantList>
 

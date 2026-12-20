@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "usage/activityscope.h"
+#include "favorites/activityscope.h"
 
 #include <PlasmaActivities/Consumer>
 

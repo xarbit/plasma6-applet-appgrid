@@ -4,9 +4,9 @@
 */
 
 #include "core/qmltypes.h"
-#include "favorites/favoritesfolderlogic.h"
 #include "favorites/favoritesgroupedmodel.h"
 #include "menu/categoryrowsmodel.h"
+#include "state/favoritesfolderlogic.h"
 #include "state/launchstatestore.h"
 #include "stubappmodel.h"
 #include "system/systemactions.h"

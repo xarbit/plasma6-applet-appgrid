@@ -4,10 +4,10 @@
 */
 
 #include "state/launchstatestore.h"
-#include "core/appgridfiles.h"
+#include "common/appgridfiles.h"
 #include "state/configsync.h"
 
-#include "favorites/favoritesfolderlogic.h"
+#include "state/favoritesfolderlogic.h"
 
 #include <KConfigGroup>
 #include <KDirWatch>

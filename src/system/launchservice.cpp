@@ -4,13 +4,13 @@
 */
 
 #include "system/launchservice.h"
-#include "core/iconname.h"
+#include "common/iconname.h"
 
 #include "apps/appactionid.h"
 #include "apps/appresolver.h"
 #include "apps/appurl.h"
-#include "core/appgridconstants.h"
-#include "favorites/documentinfo.h"
+#include "apps/documentinfo.h"
+#include "common/appgridconstants.h"
 #include "system/applauncher.h"
 
 #include <KApplicationTrader>

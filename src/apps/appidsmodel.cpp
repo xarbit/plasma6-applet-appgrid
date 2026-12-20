@@ -5,7 +5,7 @@
 
 #include "apps/appidsmodel.h"
 
-#include "favorites/documentinfo.h"
+#include "apps/documentinfo.h"
 
 #include <KSycoca>
 

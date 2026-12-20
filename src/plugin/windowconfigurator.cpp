@@ -5,7 +5,7 @@
 
 #include "plugin/windowconfigurator.h"
 
-#include "core/dbusnames.h"
+#include "common/dbusnames.h"
 #include "plasmoidinterface.h"
 #include "system/plasmoidclient.h"
 

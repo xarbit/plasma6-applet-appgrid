@@ -9,8 +9,8 @@
     (run-with-activities.sh).
 */
 
-#include "favorites/documentinfo.h"
-#include "favorites/webicons.h"
+#include "apps/documentinfo.h"
+#include "apps/webicons.h"
 
 #include <KDirNotify>
 

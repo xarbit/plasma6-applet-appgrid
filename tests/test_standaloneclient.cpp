@@ -12,7 +12,7 @@
 */
 
 #include "appgridbuildid.h"
-#include "core/dbusnames.h"
+#include "common/dbusnames.h"
 #include "system/standaloneclient.h"
 
 #include <QCoreApplication>

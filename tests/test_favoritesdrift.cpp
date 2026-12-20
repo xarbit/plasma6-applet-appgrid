@@ -16,11 +16,11 @@
 */
 
 #include "appgridconfig.h"
+#include "apps/documentinfo.h"
+#include "apps/webicons.h"
 #include "core/appgridcontroller.h"
 #include "favorites/appgridfavoritesmodel.h"
-#include "favorites/documentinfo.h"
 #include "favorites/favoritesgroupedmodel.h"
-#include "favorites/webicons.h"
 
 #include <PlasmaActivities/Stats/Query>
 #include <PlasmaActivities/Stats/ResultModel>

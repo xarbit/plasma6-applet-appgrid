@@ -5,8 +5,8 @@
 
 #include "state/widgetsettings.h"
 
-#include "core/appgridfiles.h"
-#include "core/iconname.h"
+#include "common/appgridfiles.h"
+#include "common/iconname.h"
 
 namespace
 {

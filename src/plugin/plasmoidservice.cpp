@@ -4,7 +4,7 @@
 */
 
 #include "plugin/plasmoidservice.h"
-#include "core/appgridfiles.h"
+#include "common/appgridfiles.h"
 #include "state/widgetsettings.h"
 
 #include "apps/appurl.h"

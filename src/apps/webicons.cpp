@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "favorites/webicons.h"
+#include "apps/webicons.h"
 
 #include <KIO/TransferJob>
 

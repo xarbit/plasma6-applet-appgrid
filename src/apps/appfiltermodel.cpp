@@ -8,7 +8,7 @@
 #include "apps/appactionid.h"
 #include "apps/appmodel.h"
 #include "apps/appresolver.h"
-#include "favorites/favoriteid.h"
+#include "apps/favoriteid.h"
 #include "menu/categoryqueries.h"
 #include "menu/menuscanner.h"
 #include "state/launchstatestore.h"

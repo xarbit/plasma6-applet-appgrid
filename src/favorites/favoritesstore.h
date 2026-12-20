@@ -6,7 +6,7 @@
 #pragma once
 
 #include "favorites/favoritekey.h"
-#include "favorites/favoritesfolderlogic.h"
+#include "state/favoritesfolderlogic.h"
 
 #include <QDeadlineTimer>
 #include <QHash>

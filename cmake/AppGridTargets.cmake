@@ -49,7 +49,7 @@ kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconf
 if(BUILD_TESTING)
 qt_policy(SET QTP0001 NEW)
 add_library(appgrid_qml_lint STATIC
-    src/apps/abstractgroupedmodel.h src/apps/appfiltermodel.h src/state/hiddenappsmodel.h src/usage/recentappsmodel.h src/search/searchselection.h src/system/plasmaactions.h
+    src/apps/abstractgroupedmodel.h src/apps/appfiltermodel.h src/apps/hiddenappsmodel.h src/usage/recentappsmodel.h src/search/searchselection.h src/system/plasmaactions.h
     # Their bases and property types, so qmllint can follow them.
     src/apps/appidsmodel.h src/apps/filterproxymodel.h src/state/launchstatestore.h)
 set_target_properties(appgrid_qml_lint PROPERTIES AUTOMOC ON)

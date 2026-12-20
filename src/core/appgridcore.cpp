@@ -5,7 +5,7 @@
 
 #include "core/appgridcore.h"
 
-#include "core/appgridfiles.h"
+#include "common/appgridfiles.h"
 #include "state/configcleanup.h"
 #include "state/configsync.h"
 

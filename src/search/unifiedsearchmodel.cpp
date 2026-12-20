@@ -5,10 +5,10 @@
 
 #include "search/unifiedsearchmodel.h"
 
-#include "core/iconname.h"
+#include "common/iconname.h"
 
 #include "apps/appmodel.h"
-#include "favorites/favoriteid.h"
+#include "apps/favoriteid.h"
 #include "search/runnerresults.h"
 
 #include <KLocalizedString>
