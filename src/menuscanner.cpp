@@ -33,6 +33,13 @@ QString categoryOf(const QString &relPath)
     return top.isEmpty() ? rootCategoryKey() : top;
 }
 
+QString categoryAfterMove(const QString &category, const QString &from, const QString &to)
+{
+    // Only a top-level group is a category; one inside it moving leaves it.
+    const bool topLevel = from.count(QLatin1Char('/')) == 1 && from.endsWith(QLatin1Char('/'));
+    return topLevel && categoryOf(from) == category && !to.isEmpty() ? categoryOf(to) : category;
+}
+
 std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &relPath)
 {
     if (!service || !service->isApplication() || service->noDisplay()) {

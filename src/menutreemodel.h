@@ -253,6 +253,8 @@ public:
 Q_SIGNALS:
     void pathChanged();
     void categoriesChanged();
+    /** The group at @p from moved to @p to (moveGroup), in the user's menu. */
+    void groupMoved(const QString &from, const QString &to);
     void hideEmptyChanged();
 
 private:

@@ -66,6 +66,20 @@ private Q_SLOTS:
         QVERIFY(!controller.appsModel()->searchShowsHidden());
     }
 
+    // The category the launcher opens on follows its group moved in AppGrid
+    // (review 2026-12-20, K5): moved into Utilities, it opens there.
+    void theStartCategoryFollowsAMove()
+    {
+        AppGridController controller;
+        AppGridConfig config;
+        config.setStartCategory(QStringLiteral("Games"));
+        controller.setConfig(&config);
+        Q_EMIT controller.menuTreeModel()->groupMoved(QStringLiteral("Office/"), QStringLiteral("Utilities/Office/"));
+        QCOMPARE(config.startCategory(), QStringLiteral("Games"));
+        Q_EMIT controller.menuTreeModel()->groupMoved(QStringLiteral("Games/"), QStringLiteral("Utilities/Games/"));
+        QCOMPARE(config.startCategory(), QStringLiteral("Utilities"));
+    }
+
     // The settings' category list is the menu's, and follows the installed
     // apps: a menu group a new app fills is in it (the KDE menu's categories
     // are the only ones, owner's decision 2026-12-15).

@@ -5,8 +5,8 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 # Arranging the system categories (design)
 
-> **Applies to AppGrid 2.0 and later** (Plasma 6.8+). A design, not yet
-> built: it says what will be, and is updated as it is built.
+> **Applies to AppGrid 2.0 and later** (Plasma 6.8+). Built as it says,
+> but for what [Later](#later) holds; kept up to date with the code.
 
 With **Arrange system categories with AppGrid** on, the categories are
 edited in AppGrid, in whichever way the apps are arranged - each

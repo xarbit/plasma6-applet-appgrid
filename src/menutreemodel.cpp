@@ -721,6 +721,7 @@ QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
     followFolder(from, newPath);
     rebuildRows();
     Q_EMIT pathChanged();
+    Q_EMIT groupMoved(from, newPath);
     return newPath;
 }
 

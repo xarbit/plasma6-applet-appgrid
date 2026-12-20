@@ -27,6 +27,19 @@ AppGridController::AppGridController(QObject *parent)
     , m_favoritesGrouped(m_core->favoritesStore())
 {
     m_menuTreeModel.setStore(&m_menuStore);
+    // The category the launcher opens on follows its group moved in AppGrid
+    // (docs/menu-editing.md; review 2026-12-20, K5).
+    connect(&m_menuTreeModel, &MenuTreeModel::groupMoved, this, [this](const QString &from, const QString &to) {
+        if (!m_config) {
+            return;
+        }
+        const QString start = m_config->startCategory();
+        const QString followed = MenuScanner::categoryAfterMove(start, from, to);
+        if (followed != start) {
+            m_config->setStartCategory(followed);
+            m_config->save();
+        }
+    });
     m_filterModel.setSourceModel(m_core->appModel());
     // The runner first: both queue their work on an app-model change, and in
     // this order the runner's refilter (its de-duplication against the apps)

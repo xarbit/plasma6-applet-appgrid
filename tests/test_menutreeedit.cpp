@@ -515,6 +515,24 @@ private Q_SLOTS:
     // A tab's Move Left / Move Right and its drag: a group placed before a
     // sibling (or last), the parent's order written as KDE's <Layout> and
     // shown at once; nothing when it is there already, or not a sibling.
+    // A group moved says where from and where to: the launcher's start
+    // category follows it (K5).
+    void aMoveIsTold()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QSignalSpy moved(&model, &MenuTreeModel::groupMoved);
+        QCOMPARE(model.moveGroup(QStringLiteral("Games/"), QStringLiteral("Office/")), QStringLiteral("Office/Games/"));
+        QCOMPARE(moved.count(), 1);
+        QCOMPARE(moved.at(0).at(0).toString(), QStringLiteral("Games/"));
+        QCOMPARE(moved.at(0).at(1).toString(), QStringLiteral("Office/Games/"));
+        QVERIFY(model.moveGroup(QStringLiteral("Nowhere/"), QStringLiteral("Office/")).isEmpty());
+        QCOMPARE(moved.count(), 1);
+    }
+
     void aGroupIsPlaced()
     {
         MenuStore store;

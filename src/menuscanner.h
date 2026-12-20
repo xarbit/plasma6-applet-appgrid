@@ -64,6 +64,13 @@ void shareRootCategory(RawScan &raw);
  *  rootCategoryKey() at the menu's root. */
 [[nodiscard]] QString categoryOf(const QString &relPath);
 
+/** The category @p category (a key, as categoryOf gives) after the group
+ *  at @p from moved to @p to: the one it is in now where it was that
+ *  category itself, a top-level group - "Utilities" after "Games/" went to
+ *  "Utilities/Games/"; else as it was. For the category the launcher opens
+ *  on (startCategory), which follows a move made in AppGrid. */
+[[nodiscard]] QString categoryAfterMove(const QString &category, const QString &from, const QString &to);
+
 /** The shown name of the root apps' category: "Other", translated. */
 [[nodiscard]] QString rootCategoryLabel();
 
