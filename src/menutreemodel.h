@@ -298,6 +298,10 @@ private:
     void followFolder(const QString &from, const QString &to);
     // The leaf of @p storageId in the folder at @p path, for a copy elsewhere.
     [[nodiscard]] std::optional<MenuTree::AppLeaf> leafIn(const QString &path, const QString &storageId) const;
+    // The <Layout> of the group at @p target with @p storageIds after its
+    // apps, as they are shown once added; empty when the group has no layout
+    // of its own in @p document, for KDE then sorts it by name.
+    [[nodiscard]] QStringList layoutWith(const MenuDocument &document, const QString &target, const QStringList &storageIds) const;
 
     // The rows of the kind @p row is: [first, end).
     [[nodiscard]] std::pair<int, int> kindRange(int row) const;

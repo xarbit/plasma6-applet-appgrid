@@ -7,6 +7,8 @@
 
 #include <QDomImplementation>
 
+#include <algorithm>
+
 namespace
 {
 const QString kMenu = QStringLiteral("Menu");
@@ -74,6 +76,14 @@ QDomElement MenuDocument::root() const
 QDomElement MenuDocument::menu(const QString &path) const
 {
     return menus(path).value(0);
+}
+
+bool MenuDocument::hasLayout(const QString &path) const
+{
+    const QList<QDomElement> all = menus(path);
+    return std::any_of(all.cbegin(), all.cend(), [](const QDomElement &element) {
+        return !element.firstChildElement(QStringLiteral("Layout")).isNull();
+    });
 }
 
 QList<QDomElement> MenuDocument::menus(const QString &path) const

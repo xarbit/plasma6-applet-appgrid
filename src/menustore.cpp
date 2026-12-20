@@ -285,13 +285,7 @@ bool MenuStore::hasChanges(const QString &path, const QString &directoryFile) co
 bool MenuStore::hasOwnOrder(const QString &path) const
 {
     const auto document = read();
-    if (!document) {
-        return false;
-    }
-    const QList<QDomElement> menus = document->menus(MenuDocument::normalizedPath(path));
-    return std::any_of(menus.cbegin(), menus.cend(), [](const QDomElement &menu) {
-        return !menu.firstChildElement(QStringLiteral("Layout")).isNull();
-    });
+    return document && document->hasLayout(MenuDocument::normalizedPath(path));
 }
 
 bool MenuStore::isOwnDirectoryFile(const QString &directoryFile)

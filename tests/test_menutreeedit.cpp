@@ -166,6 +166,61 @@ private Q_SLOTS:
         QVERIFY(rowsOf(model).contains(QStringLiteral("chess.desktop")));
     }
 
+    // Where KDE puts an app new to a group, it is shown at once: by name in
+    // a group with no order of its own, after the others in one with an
+    // order, which then lists it.
+    void anAppNewToAGroupIsShownWhereKdePutsIt()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(model.copyApps({QStringLiteral("chess.desktop")}, QStringLiteral("Office/")));
+        model.enterFolder(QStringLiteral("Office/"));
+        QCOMPARE(rowsOf(model), (QStringList{QStringLiteral("chess.desktop"), QStringLiteral("pac.desktop"), QStringLiteral("writer.desktop")}));
+        QVERIFY(!model.hasOwnOrder(QStringLiteral("Office/")));
+        QVERIFY(model.placeApps(QStringLiteral("Games/"), {QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop")}));
+        QVERIFY(model.moveAppsUnder({QStringLiteral("writer.desktop")}, QString(), QStringLiteral("Games/")));
+        model.goBack();
+        model.enterFolder(QStringLiteral("Games/"));
+        QCOMPARE(rowsOf(model), (QStringList{QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop"), QStringLiteral("writer.desktop")}));
+        const auto written = MenuDocument::parse(menuFile());
+        QVERIFY(written);
+        QStringList layout;
+        const QDomElement element = written->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Layout"));
+        for (QDomElement entry = element.firstChildElement(); !entry.isNull(); entry = entry.nextSiblingElement()) {
+            layout << (entry.tagName() == QLatin1String("Merge") ? entry.attribute(QStringLiteral("type")) : entry.text());
+        }
+        QCOMPARE(layout,
+                 (QStringList{QStringLiteral("menus"),
+                              QStringLiteral("pac.desktop"),
+                              QStringLiteral("chess.desktop"),
+                              QStringLiteral("writer.desktop"),
+                              QStringLiteral("files")}));
+        // Moved into an ordered group: after its apps too. Already there: not
+        // listed twice.
+        QVERIFY(model.placeApps(QStringLiteral("Office/"), {QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop")}));
+        QVERIFY(model.moveApps({QStringLiteral("writer.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
+        QVERIFY(model.copyApps({QStringLiteral("chess.desktop"), QStringLiteral("writer.desktop")}, QStringLiteral("Office/")));
+        model.goBack();
+        model.enterFolder(QStringLiteral("Office/"));
+        QCOMPARE(rowsOf(model), (QStringList{QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop"), QStringLiteral("writer.desktop")}));
+        const auto again = MenuDocument::parse(menuFile());
+        QVERIFY(again);
+        QStringList office;
+        const QDomElement officeLayout = again->menu(QStringLiteral("Office/")).firstChildElement(QStringLiteral("Layout"));
+        for (QDomElement entry = officeLayout.firstChildElement(); !entry.isNull(); entry = entry.nextSiblingElement()) {
+            office << (entry.tagName() == QLatin1String("Merge") ? entry.attribute(QStringLiteral("type")) : entry.text());
+        }
+        QCOMPARE(office,
+                 (QStringList{QStringLiteral("menus"),
+                              QStringLiteral("pac.desktop"),
+                              QStringLiteral("chess.desktop"),
+                              QStringLiteral("writer.desktop"),
+                              QStringLiteral("files")}));
+    }
+
     // Out of a folder only while the app is in another: out of its last it
     // would leave the menu.
     void anAppIsRemovedOnlyWhileElsewhereToo()
@@ -360,9 +415,9 @@ private Q_SLOTS:
         QCOMPARE(layout,
                  (QStringList{QStringLiteral("menus"),
                               QStringLiteral("Arcade"),
-                              QStringLiteral("files"),
                               QStringLiteral("pac.desktop"),
-                              QStringLiteral("chess.desktop")}));
+                              QStringLiteral("chess.desktop"),
+                              QStringLiteral("files")}));
         // Kept on the tree: a rebuild of the rows has the same order.
         model.goBack();
         model.enterFolder(QStringLiteral("Games/"));
@@ -683,9 +738,9 @@ private Q_SLOTS:
         QCOMPARE(layout,
                  (QStringList{QStringLiteral("menus"),
                               QStringLiteral("Arcade"),
-                              QStringLiteral("files"),
                               QStringLiteral("pac.desktop"),
-                              QStringLiteral("chess.desktop")}));
+                              QStringLiteral("chess.desktop"),
+                              QStringLiteral("files")}));
         QCOMPARE(model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList().constLast(), QStringLiteral("Reordered “Games”"));
     }
 
@@ -758,11 +813,11 @@ private Q_SLOTS:
         }
         QCOMPARE(layout,
                  (QStringList{QStringLiteral("menus"),
-                              QStringLiteral("files"),
                               QStringLiteral("c.desktop"),
                               QStringLiteral("h.desktop"),
                               QStringLiteral("a.desktop"),
-                              QStringLiteral("b.desktop")}));
+                              QStringLiteral("b.desktop"),
+                              QStringLiteral("files")}));
     }
 
     // An app dragged into another section: moved (or added) and put in its

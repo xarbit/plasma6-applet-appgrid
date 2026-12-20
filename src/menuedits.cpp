@@ -132,7 +132,6 @@ MenuDocument reorder(MenuDocument document, const QString &path, const QStringLi
         return element;
     };
     bool groups = false;
-    bool apps = false;
     for (const QString &entry : order) {
         if (entry.endsWith(QLatin1Char('/'))) {
             if (!groups) {
@@ -141,21 +140,16 @@ MenuDocument reorder(MenuDocument document, const QString &path, const QStringLi
             }
             layout.appendChild(textElement(dom, kMenuname, bare(entry)));
         } else {
-            if (!apps) {
-                apps = true;
-                layout.appendChild(merge(QStringLiteral("files")));
-            }
             layout.appendChild(textElement(dom, kFilename, entry));
         }
     }
     // A layout without a <Merge> of a kind hides what it does not list of
-    // that kind: groups and apps added later must still show.
+    // that kind: groups and apps added later must still show. The apps it
+    // does not list come after those it does.
     if (!groups) {
         layout.insertBefore(merge(QStringLiteral("menus")), layout.firstChild());
     }
-    if (!apps) {
-        layout.appendChild(merge(QStringLiteral("files")));
-    }
+    layout.appendChild(merge(QStringLiteral("files")));
     document.ensureMenu(menuPath).appendChild(layout);
     return document;
 }

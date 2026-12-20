@@ -58,6 +58,10 @@ public:
      *  any of them. In the file's order. */
     [[nodiscard]] QList<QDomElement> menus(const QString &path) const;
 
+    /** Whether one of menus(@p path) has a <Layout>: the group keeps an
+     *  order of its own, else KDE sorts it by name. */
+    [[nodiscard]] bool hasLayout(const QString &path) const;
+
     /** menu(), or made: the missing <Menu><Name>…</Name></Menu> added under
      *  the first menu of each name on the way.
      *  A name holds no '/': a new group's is made so first (MenuEdits). */

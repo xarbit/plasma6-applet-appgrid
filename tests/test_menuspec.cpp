@@ -526,6 +526,70 @@ private Q_SLOTS:
         QDir(store.statesFolder()).removeRecursively();
     }
 
+    // Many quick edits, as a user drags one app after another: moves and
+    // reorders every 150-400 ms, over several of KSycoca's intervals. Each
+    // edit is shown at once; no menu KSycoca reads back meanwhile is behind
+    // what was shown (KSycoca rebuilds a read that finds newer files), and
+    // the end is the menu shown last, as KDE reads it.
+    void manyQuickEditsAsKdeReadsThem()
+    {
+        AppModel apps;
+        MenuStore store;
+        MenuTreeModel model;
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(QMetaObject::invokeMethod(&apps, "reload"));
+        QTest::qWait(s_checkInterval);
+        model.setTree(MenuTreeSource::fromScan(apps.menuFolders(), apps.occurrences()));
+        const QString utilities = QStringLiteral("Utilities/");
+        const QString graphics = QStringLiteral("Graphics/");
+        const auto shownNow = [&]() {
+            return QStringList{model.folderAppIds(utilities).join(u','), model.folderAppIds(graphics).join(u',')};
+        };
+        QStringList shown = shownNow();
+        QStringList behind;
+        connect(&apps, &QAbstractItemModel::modelReset, &model, [&]() {
+            model.setTree(MenuTreeSource::fromScan(apps.menuFolders(), apps.occurrences()));
+            if (shownNow() != shown) {
+                behind << shownNow().join(u'|') + QStringLiteral(" shown ") + shown.join(u'|');
+            }
+        });
+        connect(&store, &MenuStore::rebuilt, &apps, &AppModel::reloadIfStale);
+
+        const QString calc = QStringLiteral("spec-calc.desktop");
+        const QString tool = QStringLiteral("spec-tool.desktop");
+        const QString viewer = QStringLiteral("spec-viewer.desktop");
+        const QString paint = QStringLiteral("spec-paint.desktop");
+        const QList<int> pauses{150, 400, 250, 150, 300, 400, 150, 250, 350, 200, 150, 400, 300, 150, 250, 400, 200, 150};
+        for (int i = 0; i < pauses.size(); ++i) {
+            const bool calcInUtilities = model.folderAppIds(utilities).contains(calc);
+            switch (i % 3) {
+            case 0:
+                QVERIFY(calcInUtilities ? model.moveApps({calc}, utilities, graphics) : model.moveApps({calc}, graphics, utilities));
+                break;
+            case 1: {
+                QStringList order = model.folderAppIds(utilities);
+                std::reverse(order.begin(), order.end());
+                QVERIFY(model.placeApps(utilities, order));
+                break;
+            }
+            default: {
+                QStringList order = model.folderAppIds(graphics);
+                std::rotate(order.begin(), order.begin() + 1, order.end());
+                QVERIFY(model.placeApps(graphics, order));
+                break;
+            }
+            }
+            shown = shownNow();
+            QTest::qWait(pauses.at(i));
+        }
+        QTRY_COMPARE_WITH_TIMEOUT((QStringList{appsByFolder().value(utilities).join(u','), appsByFolder().value(graphics).join(u',')}), shown, 10000);
+        QTest::qWait(3 * s_checkInterval);
+        QCOMPARE(shownNow(), shown);
+        QVERIFY2(behind.isEmpty(), qPrintable(behind.join(QStringLiteral("; "))));
+        QDir(store.statesFolder()).removeRecursively();
+    }
+
     // A group made through the model, as KDE reads it: under its name, with
     // the app moved in; then renamed.
     void aModelsGroupAsKdeReadsIt()
@@ -537,7 +601,8 @@ private Q_SLOTS:
         model.setStore(&store);
         model.setAllowEditing(true);
         QTest::qWait(s_checkInterval);
-        QSignalSpy changed(KSycoca::self(), &KSycoca::databaseChanged);
+        // Not KSycoca's databaseChanged: a read in its window loses it.
+        QSignalSpy changed(&store, &MenuStore::rebuilt);
         const QString path = model.createGroup(QStringLiteral("Utilities/"), QStringLiteral("Werkbank"), {QStringLiteral("spec-tool.desktop")});
         QCOMPARE(path, QStringLiteral("Utilities/Werkbank/"));
         QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 8000);

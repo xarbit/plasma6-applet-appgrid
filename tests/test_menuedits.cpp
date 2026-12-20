@@ -118,8 +118,9 @@ private Q_SLOTS:
         QCOMPARE(count(back, QStringLiteral("Office/"), QStringLiteral("Include")), 0);
     }
 
-    // As kmenuedit writes it: a <Merge> before the first group and the first
-    // app; a kind the order does not have still merged; old layouts gone.
+    // A <Merge> of the groups before the first group, of the apps last: an
+    // app the layout does not list comes after the listed ones. A kind the
+    // order does not have is still merged; old layouts gone.
     void reorderWritesOneLayout()
     {
         const MenuDocument before = parsed(
@@ -133,13 +134,13 @@ private Q_SLOTS:
         QCOMPARE(layout(after, QStringLiteral("Games/")),
                  (QStringList{QStringLiteral("Merge:menus"),
                               QStringLiteral("Menuname:Arcade"),
-                              QStringLiteral("Merge:files"),
                               QStringLiteral("Filename:b.desktop"),
                               QStringLiteral("Menuname:Board"),
-                              QStringLiteral("Filename:a.desktop")}));
+                              QStringLiteral("Filename:a.desktop"),
+                              QStringLiteral("Merge:files")}));
         const MenuDocument appsOnly = MenuEdits::reorder(MenuDocument(), QStringLiteral("Games/"), {QStringLiteral("b.desktop")});
         QCOMPARE(layout(appsOnly, QStringLiteral("Games/")),
-                 (QStringList{QStringLiteral("Merge:menus"), QStringLiteral("Merge:files"), QStringLiteral("Filename:b.desktop")}));
+                 (QStringList{QStringLiteral("Merge:menus"), QStringLiteral("Filename:b.desktop"), QStringLiteral("Merge:files")}));
         const MenuDocument groupsOnly = MenuEdits::reorder(MenuDocument(), QStringLiteral("Games/"), {QStringLiteral("Arcade/")});
         QCOMPARE(layout(groupsOnly, QStringLiteral("Games/")),
                  (QStringList{QStringLiteral("Merge:menus"), QStringLiteral("Menuname:Arcade"), QStringLiteral("Merge:files")}));

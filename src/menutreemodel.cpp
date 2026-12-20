@@ -324,6 +324,8 @@ bool MenuTreeModel::applyEdit(const std::function<MenuDocument(MenuDocument)> &e
     if (!isEditable()) {
         return false;
     }
+    // The edit runs once, before the show: some set there what the show
+    // does (the target's <Layout>, moveApps).
     if (!m_store->edit([&edit](MenuDocument document) {
             return std::optional(edit(std::move(document)));
         })) {
@@ -349,6 +351,23 @@ std::optional<MenuTree::AppLeaf> MenuTreeModel::leafIn(const QString &path, cons
     return std::nullopt;
 }
 
+namespace
+{
+// A group without a layout in the user's file as KDE sorts it: by name,
+// case aside - the system menu's <DefaultLayout> merges the files by name,
+// and its own <Layout>s list only apps long gone (KOffice's).
+// ponytail: localeAwareCompare, not KService's own sort key; a name the two
+// order apart shows elsewhere until KSycoca's rebuild.
+void showByName(MenuTree::Node &root, const QString &path)
+{
+    if (MenuTree::Node *node = MenuTree::findNode(root, path)) {
+        std::stable_sort(node->apps.begin(), node->apps.end(), [](const MenuTree::AppLeaf &a, const MenuTree::AppLeaf &b) {
+            return QString::localeAwareCompare(a.name.toLower(), b.name.toLower()) < 0;
+        });
+    }
+}
+}
+
 bool MenuTreeModel::moveApps(const QStringList &storageIds, const QString &from, const QString &to)
 {
     const QString source = MenuDocument::normalizedPath(from);
@@ -364,18 +383,23 @@ bool MenuTreeModel::moveApps(const QStringList &storageIds, const QString &from,
         }
     }
     const QString note = movedNote(storageIds, source, target);
+    QStringList layout; // set by the edit, which reads the menu file
     return applyEdit(
         [&](MenuDocument document) {
+            layout = layoutWith(document, target, storageIds);
             for (const QString &id : storageIds) {
                 document = MenuEdits::moveApp(std::move(document), id, source, target);
             }
-            return document;
+            return layout.isEmpty() ? document : MenuEdits::reorder(std::move(document), target, layout);
         },
         [&](MenuTree::Node &root) {
             for (const QString &id : storageIds) {
                 const auto leaf = leafIn(source, id);
                 MenuTree::removeApp(root, id, source);
                 MenuTree::addApp(root, leaf.value_or(MenuTree::AppLeaf{id, id}), target);
+            }
+            if (layout.isEmpty()) {
+                showByName(root, target);
             }
         },
         note);
@@ -396,6 +420,7 @@ bool MenuTreeModel::moveAppsUnder(const QStringList &storageIds, const QString &
         bool inTarget = false;
     };
     QList<Leaving> leaving;
+    QStringList arriving;
     for (const QString &id : storageIds) {
         Leaving app{id, {}, false};
         for (const QString &place : placesOf(id)) {
@@ -407,6 +432,9 @@ bool MenuTreeModel::moveAppsUnder(const QStringList &storageIds, const QString &
         }
         if (!app.from.isEmpty() || !app.inTarget) {
             leaving << app;
+        }
+        if (!app.inTarget) {
+            arriving << id;
         }
     }
     if (leaving.isEmpty()) {
@@ -426,8 +454,10 @@ bool MenuTreeModel::moveAppsUnder(const QStringList &storageIds, const QString &
                             "Moved %1 app to “%2”, out of every other category",
                             "Moved %1 apps to “%2”, out of every other category"),
                    {groupName(target)});
+    QStringList layout; // set by the edit, which reads the menu file
     return applyEdit(
         [&](MenuDocument document) {
+            layout = layoutWith(document, target, arriving);
             for (const Leaving &app : std::as_const(leaving)) {
                 for (const QString &place : app.from) {
                     document = MenuEdits::removeApp(std::move(document), app.id, place);
@@ -436,7 +466,7 @@ bool MenuTreeModel::moveAppsUnder(const QStringList &storageIds, const QString &
                     document = MenuEdits::copyApp(std::move(document), app.id, target);
                 }
             }
-            return document;
+            return layout.isEmpty() ? document : MenuEdits::reorder(std::move(document), target, layout);
         },
         [&](MenuTree::Node &root) {
             for (const Leaving &app : std::as_const(leaving)) {
@@ -451,6 +481,9 @@ bool MenuTreeModel::moveAppsUnder(const QStringList &storageIds, const QString &
                     MenuTree::addApp(root, leaf.value_or(MenuTree::AppLeaf{app.id, app.id}), target);
                 }
             }
+            if (layout.isEmpty()) {
+                showByName(root, target);
+            }
         },
         note);
 }
@@ -462,18 +495,23 @@ bool MenuTreeModel::copyApps(const QStringList &storageIds, const QString &to)
         return false;
     }
     const QString note = addedNote(storageIds, target);
+    QStringList layout; // set by the edit, which reads the menu file
     return applyEdit(
         [&](MenuDocument document) {
+            layout = layoutWith(document, target, storageIds);
             for (const QString &id : storageIds) {
                 document = MenuEdits::copyApp(std::move(document), id, target);
             }
-            return document;
+            return layout.isEmpty() ? document : MenuEdits::reorder(std::move(document), target, layout);
         },
         [&](MenuTree::Node &root) {
             for (const QString &id : storageIds) {
                 const QStringList places = MenuTree::placesOf(root, id);
                 const auto leaf = places.isEmpty() ? std::nullopt : leafIn(places.constFirst(), id);
                 MenuTree::addApp(root, leaf.value_or(MenuTree::AppLeaf{id, id}), target);
+            }
+            if (layout.isEmpty()) {
+                showByName(root, target);
             }
         },
         note);
@@ -715,6 +753,21 @@ QStringList appIdsOf(const MenuTree::Node &node)
     }
     return ids;
 }
+}
+
+QStringList MenuTreeModel::layoutWith(const MenuDocument &document, const QString &target, const QStringList &storageIds) const
+{
+    const MenuTree::Node *node = MenuTree::findNode(m_root, target);
+    if (!node || !document.hasLayout(target)) {
+        return {};
+    }
+    QStringList apps = appIdsOf(*node);
+    for (const QString &id : storageIds) {
+        if (!apps.contains(id)) {
+            apps << id;
+        }
+    }
+    return layoutOrder(*node, apps);
 }
 
 bool MenuTreeModel::placeApps(const QString &path, const QStringList &storageIds)

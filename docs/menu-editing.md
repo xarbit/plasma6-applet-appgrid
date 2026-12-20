@@ -163,9 +163,10 @@ below, and writes the rest back as it found it - what kmenuedit wrote
 |---|---|---|
 | Move app *a* from group *X* to *Y* | In *X*: `<Exclude><Filename>a</Filename></Exclude>`; in *Y*: `<Include><Filename>a</Filename></Include>`; each removes the opposite element for *a* in its menu; moved back, *a* is `<Include>`d in *X* and `<Exclude>`d in *Y* - the file cannot tell what their own rules take, so both stay, true and harmless | - |
 | Copy app *a* into group *Y* (it stays where it is too) | In *Y*: `<Include><Filename>a</Filename></Include>`, any `<Exclude>` of *a* there removed, as kmenuedit's paste after *Copy* | - |
+| Where a moved or copied app shows in *Y* | *Y* without a `<Layout>` of its own: by name, where KDE sorts it (in the user's language; a name the two collations order apart shows elsewhere until the rebuild). With one: after *Y*'s apps, *Y*'s `<Layout>` rewritten (as *Reorder*) to list it there, so it shows there at once and after KSycoca's rebuild alike | - |
 | Remove app *a* from group *X* while it is in another group too | In *X*: `<Exclude><Filename>a</Filename></Exclude>`, any `<Include>` of *a* there removed. Offered only while *a* is in another group: removing an app from its last group is *Remove from the application menu* ([Later](#later)) | - |
 | Sort a group A–Z | That menu's `<Layout>` removed: KDE's default layout then applies (`<Merge type="menus"/>`, `<Merge type="files"/>`: groups, then apps, each by name), in the user's language, and apps installed later fall into place. kmenuedit's *Sort All by Name* instead writes a fixed order, groups and apps mixed, in the language it ran in | - |
-| Reorder inside a group (apps and sub-groups) | That menu's `<Layout>`, as kmenuedit writes it: `<Merge type="menus"/>` before the first group, `<Merge type="files"/>` before the first app, then `<Menuname>` / `<Filename>` in the new order - a group or app added later shows first among its kind | - |
+| Reorder inside a group (apps and sub-groups) | That menu's `<Layout>`: `<Merge type="menus"/>` before the first group, then `<Menuname>` / `<Filename>` in the new order, `<Merge type="files"/>` last - a group added later shows first among the groups, an app installed later after the listed apps. kmenuedit writes the files' `<Merge>` before the first app instead, which puts a new app first | - |
 | Reorder the tabs | The root's `<Layout>` (`<Menuname>` per category), as kmenuedit writes it | - |
 | Create a group in *X* | `<Menu><Name>…</Name><Directory>….directory</Directory></Menu>` in *X*, then the move of its first apps. `<Name>`: the name given, made unique among *X*'s groups, as kmenuedit does | A new `.directory` with `Name=`, `Icon=`; its file name from the name, made unique (`Tools.directory`, `Tools-2.directory`), as kmenuedit names them |
 | Rename / set the icon of group or tab *X* | - (a shared file: *X*'s own `<Directory>`) | *X*'s `.directory` copied to the user's `desktop-directories` under the same name (if not there yet), `Name=` / `Icon=` set. A file other groups share too (a package's `kf5-more.directory` names six "More"): a copy of *X*'s own instead, `Graphics-More.directory`, marked `X-AppGrid-CopyOf=`, which *Restore Default* takes away again |
@@ -450,7 +451,7 @@ Pinned by `tests/test_menuspec.cpp`: a system menu shaped as
   its sub-menus, its caption and what the user's file adds to it.
 - **Order:** without a `<Layout>` of its own a menu shows its groups,
   then its apps, each by name; with one, the listed ones in its order,
-  the unlisted at the `<Merge>`s.
+  the unlisted at the `<Merge>`s, each kind by name.
 - **Kiosk:** neither kmenuedit nor Kickoff / Kicker checks a restriction
   for editing the menu; there is none to follow.
 
