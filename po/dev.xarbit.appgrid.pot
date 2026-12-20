@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 04:11+0100\n"
+"POT-Creation-Date: 2026-12-20 04:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -261,7 +261,7 @@ msgid "Open on tab:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:188
-#: package/contents/ui/widgets/CategoryBar.qml:378
+#: package/contents/ui/widgets/CategoryBar.qml:381
 msgid "All applications"
 msgstr ""
 
@@ -1363,49 +1363,49 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:152
+#: package/contents/ui/views/PanelMenus.qml:161
 msgctxt "@title:window"
 msgid "Edit Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:163
+#: package/contents/ui/views/PanelMenus.qml:172
 msgctxt "@title:window %1 a category"
 msgid "Sort “%1” A–Z?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:164
+#: package/contents/ui/views/PanelMenus.qml:173
 msgid ""
 "The order you set by hand goes: its apps and categories are listed "
 "alphabetically, in every launcher."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:166
+#: package/contents/ui/views/PanelMenus.qml:175
 msgctxt "@action:button"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:172
+#: package/contents/ui/views/PanelMenus.qml:181
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:173
+#: package/contents/ui/views/PanelMenus.qml:182
 msgid ""
 "Its name, icon, apps and order become the system's again, in every launcher: "
 "apps moved in or out go back, and categories made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:175
+#: package/contents/ui/views/PanelMenus.qml:184
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:179
+#: package/contents/ui/views/PanelMenus.qml:188
 msgctxt "@title:window %1 a category"
 msgid "Delete “%1”?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:181
+#: package/contents/ui/views/PanelMenus.qml:190
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
@@ -1417,12 +1417,12 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:185
+#: package/contents/ui/views/PanelMenus.qml:194
 msgctxt "@action:button"
 msgid "Delete Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:210
+#: package/contents/ui/views/PanelMenus.qml:219
 msgctxt "@title:window"
 msgid "New Category"
 msgstr ""
@@ -1497,11 +1497,11 @@ msgctxt "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut"
 msgid "%1 (Alt+%2)"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryTabStrip.qml:340
+#: package/contents/ui/widgets/CategoryTabStrip.qml:346
 msgid "Scroll categories left"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryTabStrip.qml:349
+#: package/contents/ui/widgets/CategoryTabStrip.qml:355
 msgid "Scroll categories right"
 msgstr ""
 
@@ -1765,78 +1765,191 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: src/menutreemodel.cpp:262
-msgid "%1 app"
-msgid_plural "%1 apps"
+#: src/menutreemodel.cpp:291
+msgctxt "@info %1 an app, %2 a category"
+msgid "Moved “%1” from the top level to “%2”"
+msgstr ""
+
+#: src/menutreemodel.cpp:292
+msgctxt "@info %2 a category"
+msgid "Moved %1 app from the top level to “%2”"
+msgid_plural "Moved %1 apps from the top level to “%2”"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/menutreemodel.cpp:273
-msgctxt "@item the top of the application menu"
-msgid "the top level"
+#: src/menutreemodel.cpp:298
+msgctxt "@info %1 an app, %2 a category"
+msgid "Moved “%1” from “%2” to the top level"
 msgstr ""
 
-#: src/menutreemodel.cpp:323 src/menutreemodel.cpp:701
-msgid "Moved %1 from %2 to %3"
+#: src/menutreemodel.cpp:299
+msgctxt "@info %2 a category"
+msgid "Moved %1 app from “%2” to the top level"
+msgid_plural "Moved %1 apps from “%2” to the top level"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/menutreemodel.cpp:303
+msgctxt "@info %1 an app, %2 and %3 categories"
+msgid "Moved “%1” from “%2” to “%3”"
 msgstr ""
 
-#: src/menutreemodel.cpp:372
-msgid "Moved %1 to %2 alone"
+#: src/menutreemodel.cpp:304
+msgctxt "@info %2 and %3 categories"
+msgid "Moved %1 app from “%2” to “%3”"
+msgid_plural "Moved %1 apps from “%2” to “%3”"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/menutreemodel.cpp:312
+msgctxt "@info %1 an app"
+msgid "Added “%1” to the top level"
 msgstr ""
 
-#: src/menutreemodel.cpp:408 src/menutreemodel.cpp:700
-msgid "Added %1 to %2"
+#: src/menutreemodel.cpp:313
+msgid "Added %1 app to the top level"
+msgid_plural "Added %1 apps to the top level"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/menutreemodel.cpp:317
+msgctxt "@info %1 an app, %2 a category"
+msgid "Added “%1” to “%2”"
 msgstr ""
 
-#: src/menutreemodel.cpp:440
-msgid "Took %1 out of %2"
+#: src/menutreemodel.cpp:318
+msgctxt "@info %2 a category"
+msgid "Added %1 app to “%2”"
+msgid_plural "Added %1 apps to “%2”"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/menutreemodel.cpp:417
+msgctxt "@info %1 an app"
+msgid "Moved “%1” to the top level, out of every other category"
 msgstr ""
 
-#: src/menutreemodel.cpp:517
-msgid "Made the category %1 in %2"
+#: src/menutreemodel.cpp:419
+msgid "Moved %1 app to the top level, out of every other category"
+msgid_plural "Moved %1 apps to the top level, out of every other category"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/menutreemodel.cpp:423
+msgctxt "@info %1 an app, %2 a category"
+msgid "Moved “%1” to “%2”, out of every other category"
 msgstr ""
 
-#: src/menutreemodel.cpp:558
-msgid "Renamed %1 to %2 and changed its icon"
+#: src/menutreemodel.cpp:426
+msgctxt "@info %2 a category"
+msgid "Moved %1 app to “%2”, out of every other category"
+msgid_plural "Moved %1 apps to “%2”, out of every other category"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/menutreemodel.cpp:498
+msgctxt "@info %1 an app"
+msgid "Removed “%1” from the top level"
 msgstr ""
 
-#: src/menutreemodel.cpp:559
-msgid "Renamed %1 to %2"
+#: src/menutreemodel.cpp:499
+msgid "Removed %1 app from the top level"
+msgid_plural "Removed %1 apps from the top level"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/menutreemodel.cpp:502
+msgctxt "@info %1 an app, %2 a category"
+msgid "Removed “%1” from “%2”"
 msgstr ""
 
-#: src/menutreemodel.cpp:560
-msgid "Changed the icon of %1"
+#: src/menutreemodel.cpp:503
+msgctxt "@info %2 a category"
+msgid "Removed %1 app from “%2”"
+msgid_plural "Removed %1 apps from “%2”"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/menutreemodel.cpp:583
+msgctxt "@info %1 a new category"
+msgid "Made the category “%1” on the top level"
 msgstr ""
 
-#: src/menutreemodel.cpp:606
+#: src/menutreemodel.cpp:584
+msgctxt "@info %1 a new category, %2 the one it is in"
+msgid "Made the category “%1” in “%2”"
+msgstr ""
+
+#: src/menutreemodel.cpp:627
+msgctxt "@info %1 and %2 a category's names"
+msgid "Renamed “%1” to “%2” and changed its icon"
+msgstr ""
+
+#: src/menutreemodel.cpp:628
+msgctxt "@info %1 and %2 a category's names"
+msgid "Renamed “%1” to “%2”"
+msgstr ""
+
+#: src/menutreemodel.cpp:629
+msgctxt "@info %1 a category"
+msgid "Changed the icon of “%1”"
+msgstr ""
+
+#: src/menutreemodel.cpp:675
 msgid "Restored the menu of %1"
 msgstr ""
 
-#: src/menutreemodel.cpp:675 src/menutreemodel.cpp:1008
-msgid "Reordered %1"
+#: src/menutreemodel.cpp:745 src/menutreemodel.cpp:1086
+msgctxt "@info %1 a category"
+msgid "Reordered “%1”"
 msgstr ""
 
-#: src/menutreemodel.cpp:771
-msgid "Moved the category %1 in the order of %2"
+#: src/menutreemodel.cpp:746 src/menutreemodel.cpp:1087
+msgctxt "@info"
+msgid "Reordered the top level"
 msgstr ""
 
-#: src/menutreemodel.cpp:793
-msgid "Moved the category %1 into %2"
+#: src/menutreemodel.cpp:842
+msgctxt "@info %1 a category, %2 the one it is in"
+msgid "Moved the category “%1” within “%2”"
 msgstr ""
 
 #: src/menutreemodel.cpp:843
-msgid "Deleted the category %1"
+msgctxt "@info %1 a category"
+msgid "Moved the category “%1” within the top level"
 msgstr ""
 
-#: src/menutreemodel.cpp:856
-msgid "Restored the category %1 to its default"
+#: src/menutreemodel.cpp:867
+msgctxt "@info %1 a category, %2 the one it went into"
+msgid "Moved the category “%1” into “%2”"
 msgstr ""
 
-#: src/menutreemodel.cpp:871
-msgid "Sorted %1 A–Z"
+#: src/menutreemodel.cpp:868
+msgctxt "@info %1 a category"
+msgid "Moved the category “%1” to the top level"
 msgstr ""
 
-#: src/menutreemodel.cpp:1048
+#: src/menutreemodel.cpp:918
+msgctxt "@info %1 a category"
+msgid "Deleted the category “%1”"
+msgstr ""
+
+#: src/menutreemodel.cpp:931
+msgctxt "@info %1 a category"
+msgid "Restored the category “%1” to its default"
+msgstr ""
+
+#: src/menutreemodel.cpp:947
+msgctxt "@info %1 a category"
+msgid "Sorted “%1” A–Z"
+msgstr ""
+
+#: src/menutreemodel.cpp:948
+msgctxt "@info"
+msgid "Sorted the top level A–Z"
+msgstr ""
+
+#: src/menutreemodel.cpp:1127
 msgid "New Category"
 msgstr ""
 

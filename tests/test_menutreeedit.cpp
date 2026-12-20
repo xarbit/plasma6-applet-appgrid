@@ -607,14 +607,22 @@ private Q_SLOTS:
         QVERIFY(model.editGroup(QStringLiteral("Games/"), QStringLiteral("Spiele"), QString()));
         QVERIFY(model.copyApps({QStringLiteral("writer.desktop"), QStringLiteral("chess.desktop")}, QStringLiteral("Games/")));
         QVERIFY(!model.sortGroup(QStringLiteral("Nowhere/")));
+        // The top level and one app have sentences of their own (review
+        // 2026-12-20, U7), not a phrase put in.
+        const QString made = model.createGroup(QString(), QStringLiteral("Neu"));
+        QVERIFY(!model.moveGroup(QStringLiteral("Office/"), made).isEmpty());
+        QVERIFY(!model.moveGroup(made + QStringLiteral("Office/"), QString()).isEmpty());
         const QVariantList states = model.savedStates();
         QCOMPARE(states.size(), 1);
         const QVariantMap first = states.constFirst().toMap();
         QVERIFY(first.value(QStringLiteral("first")).toBool());
         QCOMPARE(first.value(QStringLiteral("changes")).toStringList(),
-                 (QStringList{QStringLiteral("Moved Chess from Games to Office"),
-                              QStringLiteral("Renamed Games to Spiele"),
-                              QStringLiteral("Added 2 apps to Spiele")}));
+                 (QStringList{QStringLiteral("Moved “Chess” from “Games” to “Office”"),
+                              QStringLiteral("Renamed “Games” to “Spiele”"),
+                              QStringLiteral("Added 2 apps to “Spiele”"),
+                              QStringLiteral("Made the category “Neu” on the top level"),
+                              QStringLiteral("Moved the category “Office” into “Neu”"),
+                              QStringLiteral("Moved the category “Office” to the top level")}));
         // Undone to it: the menu as it was saved first, which says so.
         const QString id = first.value(QStringLiteral("id")).toString();
         QVERIFY(model.restoreState(id));
@@ -642,7 +650,7 @@ private Q_SLOTS:
         QVERIFY(model.moveAppsUnder({QStringLiteral("pac.desktop")}, QString(), QStringLiteral("Office/")));
         QCOMPARE(model.placesOf(QStringLiteral("pac.desktop")), QStringList{QStringLiteral("Office/")});
         const QStringList notes = model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList();
-        QCOMPARE(notes.constLast(), QStringLiteral("Moved Pac to Office alone"));
+        QCOMPARE(notes.constLast(), QStringLiteral("Moved “Pac” to “Office”, out of every other category"));
         // Under Games only: Office, outside it, kept.
         QVERIFY(model.copyApps({QStringLiteral("pac.desktop")}, QStringLiteral("Games/")));
         model.createGroup(QStringLiteral("Games/"), QStringLiteral("Arcade"));
@@ -678,7 +686,7 @@ private Q_SLOTS:
                               QStringLiteral("files"),
                               QStringLiteral("pac.desktop"),
                               QStringLiteral("chess.desktop")}));
-        QCOMPARE(model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList().constLast(), QStringLiteral("Reordered Games"));
+        QCOMPARE(model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList().constLast(), QStringLiteral("Reordered “Games”"));
     }
 
     // Two groups named by one file (a package's "More" in two categories):
@@ -784,7 +792,7 @@ private Q_SLOTS:
         }
         QCOMPARE(layout, (QStringList{QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop"), QStringLiteral("writer.desktop")}));
         QCOMPARE(model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList(),
-                 QStringList{QStringLiteral("Moved Chess from Games to Office")});
+                 QStringList{QStringLiteral("Moved “Chess” from “Games” to “Office”")});
         // Added: still where it was too.
         QVERIFY(model.putApps({QStringLiteral("writer.desktop")}, QString(), QStringLiteral("Games/"), {QStringLiteral("writer.desktop")}, true));
         QCOMPARE(model.placesOf(QStringLiteral("writer.desktop")), (QStringList{QStringLiteral("Games/"), QStringLiteral("Office/")}));

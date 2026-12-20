@@ -17,6 +17,7 @@
 #include <optional>
 #include <utility>
 
+class KLocalizedString;
 class MenuStore;
 
 /**
@@ -275,12 +276,21 @@ private:
     // @p note: what it changed, in the user's words, kept with the state it
     // can be undone to (MenuStore::noteChange).
     bool applyEdit(const std::function<MenuDocument(MenuDocument)> &edit, const std::function<void(MenuTree::Node &)> &show, const QString &note);
-    // The notes' words: an app by its name (several by their count), a
-    // group by its name ("the top level" for the root).
-    [[nodiscard]] QString appsWord(const QStringList &storageIds) const;
+    // The notes, each a whole sentence for the translators (review
+    // 2026-12-20, U7): an app by its name, a group by its name; the top
+    // level and a count of apps have sentences of their own.
+    // appsNote: @p one names the one app (%1), @p many counts them (%1);
+    // @p groupNames fill the rest. groupNote: @p named takes the group at
+    // @p path next, @p top is said for the top level.
+    [[nodiscard]] QString leafName(const QString &storageId) const;
+    [[nodiscard]] QString groupName(const QString &path) const;
+    [[nodiscard]] QString
+    appsNote(const QStringList &storageIds, const KLocalizedString &one, const KLocalizedString &many, const QStringList &groupNames) const;
+    [[nodiscard]] QString groupNote(const QString &path, const KLocalizedString &named, const KLocalizedString &top) const;
+    [[nodiscard]] QString movedNote(const QStringList &storageIds, const QString &from, const QString &to) const;
+    [[nodiscard]] QString addedNote(const QStringList &storageIds, const QString &to) const;
     // Whether @p node's .directory file names other groups too.
     [[nodiscard]] bool sharesDirectoryFile(const MenuTree::Node &node) const;
-    [[nodiscard]] QString groupWord(const QString &path) const;
     // The names of the groups in the folder at @p path, as menu <Name>s.
     [[nodiscard]] QSet<QString> groupNamesIn(const QString &path) const;
     // The folder shown, and the floor, after the folder at @p from went to
