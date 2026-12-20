@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:35+0100\n"
+"POT-Creation-Date: 2026-12-20 20:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -53,71 +53,67 @@ msgid ""
 msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:68
-msgid "Show new app badge"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearanceContent.qml:74
 msgid "Drop shadow behind app icons"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:80
+#: package/contents/ui/config/ConfigAppearanceContent.qml:74
 msgid "Highlight icons on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:88
+#: package/contents/ui/config/ConfigAppearanceContent.qml:82
 msgctxt "@title:group"
 msgid "Animations"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:94
+#: package/contents/ui/config/ConfigAppearanceContent.qml:88
 msgid "Icon hover:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:99
+#: package/contents/ui/config/ConfigAppearanceContent.qml:93
 msgid "None"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:100
+#: package/contents/ui/config/ConfigAppearanceContent.qml:94
 msgid "Shake"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:101
+#: package/contents/ui/config/ConfigAppearanceContent.qml:95
 msgid "Grow"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:102
+#: package/contents/ui/config/ConfigAppearanceContent.qml:96
 msgid "Bounce"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:103
+#: package/contents/ui/config/ConfigAppearanceContent.qml:97
 msgid "Spin"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:104
+#: package/contents/ui/config/ConfigAppearanceContent.qml:98
 msgid "Shuffle"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:118
+#: package/contents/ui/config/ConfigAppearanceContent.qml:112
 msgid "Animate icons when the launcher opens"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:129
+#: package/contents/ui/config/ConfigAppearanceContent.qml:123
 msgid "Animate icons at AppGrid's own speed, not Plasma's"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:137
+#: package/contents/ui/config/ConfigAppearanceContent.qml:131
 msgid "Needs an animation: choose one under Icon hover above."
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:141
+#: package/contents/ui/config/ConfigAppearanceContent.qml:135
 msgid "System:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:142
+#: package/contents/ui/config/ConfigAppearanceContent.qml:136
 msgid "Configure Animations…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:146
+#: package/contents/ui/config/ConfigAppearanceContent.qml:140
 msgid ""
 "Open KDE's animation settings to change the system-wide animation speed (the "
 "slider that drives every Plasma animation, this launcher included)."
@@ -273,7 +269,7 @@ msgid ""
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:213
-#: package/contents/ui/config/ConfigGeneralContent.qml:307
+#: package/contents/ui/config/ConfigGeneralContent.qml:319
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:47
@@ -322,21 +318,31 @@ msgid ""
 "simply searched."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:259
+#: package/contents/ui/config/ConfigGeneralContent.qml:260
+msgid "New app badges"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:266
+msgid ""
+"Marks apps you installed in the last few days until you first open them. "
+"When off, nothing is marked, and turning it back on starts fresh."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:271
 msgid "Software management (Discover)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:265
+#: package/contents/ui/config/ConfigGeneralContent.qml:277
 msgid ""
 "Adds Manage in Discover… to each app's menu, so you can update or uninstall "
 "it. When off, the option is gone."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:272
+#: package/contents/ui/config/ConfigGeneralContent.qml:284
 msgid "Edit the application menu"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:279
+#: package/contents/ui/config/ConfigGeneralContent.qml:291
 msgid ""
 "Move, rename and group your application menu's categories directly in "
 "AppGrid. The changes apply system-wide, so Kickoff, Kicker and the Menu "
@@ -344,48 +350,48 @@ msgid ""
 "Layout page. When off, AppGrid shows the menu as it is."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:285
+#: package/contents/ui/config/ConfigGeneralContent.qml:297
 msgctxt "@title:group"
 msgid "Opening"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:295
+#: package/contents/ui/config/ConfigGeneralContent.qml:307
 msgid "Open on tab:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:305
+#: package/contents/ui/config/ConfigGeneralContent.qml:317
 #: package/contents/ui/widgets/CategoryBar.qml:403
 msgid "All applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:359
+#: package/contents/ui/config/ConfigGeneralContent.qml:371
 msgid ""
 "A category can be the first tab only with the category bar: turn it on under "
 "Layout → Categories."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:365
+#: package/contents/ui/config/ConfigGeneralContent.qml:377
 msgid "Compact mode:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:366
+#: package/contents/ui/config/ConfigGeneralContent.qml:378
 msgid "Hide app grid until I start typing"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:369
+#: package/contents/ui/config/ConfigGeneralContent.qml:381
 msgid "Press the Down arrow key to show the grid without typing."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:378
+#: package/contents/ui/config/ConfigGeneralContent.qml:390
 msgctxt "@title:group"
 msgid "Updates"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:384
+#: package/contents/ui/config/ConfigGeneralContent.qml:396
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:387
+#: package/contents/ui/config/ConfigGeneralContent.qml:399
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."

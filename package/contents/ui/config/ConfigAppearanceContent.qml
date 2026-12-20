@@ -64,12 +64,6 @@ Kirigami.FormLayout {
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
     QQC2.CheckBox {
-        id: showNewAppBadge
-        text: i18nd("dev.xarbit.appgrid", "Show new app badge")
-        checked: { void root.revision; return root.configuration.showNewAppBadge }
-        onToggled: root.configuration.showNewAppBadge = checked
-    }
-    QQC2.CheckBox {
         id: iconShadow
         text: i18nd("dev.xarbit.appgrid", "Drop shadow behind app icons")
         checked: { void root.revision; return root.configuration.iconShadow }

@@ -175,6 +175,14 @@ void NewAppsTracker::refresh(const QStringList &installedIds)
     recompute();
 }
 
+void NewAppsTracker::forget()
+{
+    m_config->deleteGroup(kGroup);
+    ConfigSync::now(*m_config);
+    m_firstSeen.clear();
+    recompute();
+}
+
 void NewAppsTracker::recompute()
 {
     const QDate today = QDate::currentDate();

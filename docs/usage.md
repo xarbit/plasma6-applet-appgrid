@@ -26,10 +26,21 @@ What kamd keeps is left as it is. The recents and scores queries run only
 while a launcher holds the history (`AppGridCore::usageHistory()`): two
 Panel widgets, one with it and one without, share it.
 
-The one query that stays is *used* - which apps were ever used - for the
-new-app badge, which has its own switch. With the history off, starting a
-new app from AppGrid no longer clears its badge; starting it elsewhere
-(KRunner, Kickoff, the task manager) still does.
+The *used* query - which apps were ever used - is not the history's: it
+belongs to the new-app badge and follows that switch. With the history
+off and the badge on, starting a new app from AppGrid no longer clears its
+badge; starting it elsewhere (KRunner, Kickoff, the task manager) still
+does.
+
+*New app badges* off, neither the *used* query nor the tracker of new apps
+runs (`AppGridCore::newApps()`, held by the launchers that show the badge).
+The last launcher to switch it off forgets what the tracker saw
+(`NewAppsTracker::forget`): on again, what is installed then counts as
+seen, and only apps installed from then on get the badge (owner,
+2026-12-20). A launcher merely closed forgets nothing. What it saw is in
+the state file every AppGrid process shares: another launcher with the
+badge still on - the daemon and a Panel widget set differently - starts
+over too and loses its current new apps; nothing worse.
 
 ## One record: KActivities
 
@@ -63,9 +74,9 @@ they are not moved into KActivities.
 
 | What | Query | Read | Used by |
 |------|-------|------|---------|
-| **used** - every app ever used | `HighScoredFirst`, all activities, limit 1000 | live (`KAStatsResources`) | the new-app badge: a used app is no longer new (`NewAppsTracker`) |
-| **recent** - most recent first | `RecentlyUsedFirst`, limit 100 | live (`KAStatsResources`) | the Recently Used row (`RecentAppsModel`) |
-| **scores** - how much lately | `HighScoredFirst`, limit 200 | on open (`KAStats::ResultSet`) | the Most Used sort; the search's usage tiebreak ([search-pipeline.md](search-pipeline.md)) |
+| **used** - every app ever used | `HighScoredFirst`, all activities, limit 1000 | live (`KAStatsResources`), while a launcher shows the badge | the new-app badge: a used app is no longer new (`NewAppsTracker`) |
+| **recent** - most recent first | `RecentlyUsedFirst`, limit 100 | live (`KAStatsResources`), with the history on | the Recently Used row (`RecentAppsModel`) |
+| **scores** - how much lately | `HighScoredFirst`, limit 200 | on open (`KAStats::ResultSet`), with the history on | the Most Used sort; the search's usage tiebreak ([search-pipeline.md](search-pipeline.md)) |
 
 The recents and the scores follow the favourites' activity setting
 (Settings → *Scope favorites and folders per activity*): off, every activity's use

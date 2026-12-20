@@ -159,6 +159,8 @@ private:
     void setUsageHistoryEnabled(bool enabled);
     // The scores into the filter model: none without the history.
     void syncScores();
+    // From the settings only, as the history.
+    void setNewAppBadgeEnabled(bool enabled);
     // From the settings only: on, made (or the process's taken); off, let go.
     void setFavoritesEnabled(bool enabled);
     // Their ids into the search's ranking: none without them.
@@ -183,4 +185,6 @@ private:
     // empties the scores, and syncScores() must still find the models
     // (review of 2026-12-20).
     std::shared_ptr<AppUsage> m_usageHistory;
+    // The new-app badge's tracker while this view shows the badge.
+    std::shared_ptr<NewAppsTracker> m_newApps;
 };

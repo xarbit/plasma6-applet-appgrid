@@ -26,17 +26,17 @@ std::shared_ptr<AppGridCore> AppGridCore::shared()
 }
 
 AppGridCore::AppGridCore()
-    : m_newAppsTracker(&m_usage)
 {
     // New-app badge: NewAppsTracker diffs the installed set against its persisted
     // baseline (Kickoff's model). Re-run the diff whenever the app list changes
     // (KSycoca → AppModel reset); the tracker also recomputes on its own when
     // KActivities usage changes.
-    const auto onAppListChanged = [this]() {
-        m_newAppsTracker.refresh(m_appModel.storageIds());
-    };
-    onAppListChanged();
-    connect(&m_appModel, &QAbstractItemModel::modelReset, this, onAppListChanged);
+    // Only while a launcher has the badge (newApps()).
+    connect(&m_appModel, &QAbstractItemModel::modelReset, this, [this]() {
+        if (const std::shared_ptr<NewAppsTracker> tracker = m_newApps.lock()) {
+            tracker->refresh(m_appModel.storageIds());
+        }
+    });
 
     // Per-activity folders: the store scopes them to the activity ActivityScope
     // reports (none while per-activity favourites are off) and drops the layouts
@@ -67,7 +67,7 @@ AppGridCore::~AppGridCore()
     // The members go before this object's QObject part: connections made
     // with this as their context would still fire while they are torn
     // down (review 2026-12-18). Cut them first.
-    for (const QObject *member : std::initializer_list<const QObject *>{&m_appModel, &m_launchState, &m_activityScope, &m_newAppsTracker}) {
+    for (const QObject *member : std::initializer_list<const QObject *>{&m_appModel, &m_launchState, &m_activityScope}) {
         disconnect(member, nullptr, this, nullptr);
     }
 }
@@ -97,6 +97,21 @@ std::shared_ptr<AppUsage> AppGridCore::usageHistory()
         m_usageHistory = history;
     }
     return history;
+}
+
+std::shared_ptr<NewAppsTracker> AppGridCore::newApps()
+{
+    std::shared_ptr<NewAppsTracker> tracker = m_newApps.lock();
+    if (!tracker) {
+        m_usage.setUsedEnabled(true);
+        tracker = std::shared_ptr<NewAppsTracker>(new NewAppsTracker(&m_usage), [this](NewAppsTracker *gone) {
+            delete gone;
+            m_usage.setUsedEnabled(false);
+        });
+        m_newApps = tracker;
+        tracker->refresh(m_appModel.storageIds());
+    }
+    return tracker;
 }
 
 void AppGridCore::setActivityScopingEnabled(bool enabled)

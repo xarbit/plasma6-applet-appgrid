@@ -12,11 +12,13 @@
 #include "appgridcontroller.h"
 #include "appgridcore.h"
 #include "appgridfavoritesmodel.h"
+#include "appgridfiles.h"
 #include "configsync.h"
 #include "favoritesgroupedmodel.h"
 #include "favoritesstore.h"
 #include "launchstatestore.h"
 #include "menutreemodel.h"
+#include "newappstracker.h"
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -167,6 +169,48 @@ private Q_SLOTS:
         // Without settings, nothing is reported.
         AppGridController none;
         QCOMPARE(none.launchService()->reportsUse(), false);
+    }
+
+    // The new-app badge switched off (General - Enable/Disable Core
+    // Features): no new apps for the view, and the tracker runs only while
+    // a view holds it. The last switched off forgets what it saw; a view
+    // merely closed does not.
+    void theNewAppBadgeGoesWithTheLastViewThatHasIt()
+    {
+        AppGridController one;
+        AppGridConfig oneConfig;
+        one.setConfig(&oneConfig);
+        AppGridController two;
+        AppGridConfig twoConfig;
+        two.setConfig(&twoConfig);
+        const std::weak_ptr<NewAppsTracker> held = AppGridCore::shared()->newApps();
+        QVERIFY(!held.expired());
+        // The apps load on their own: the first pass with them seeds. A
+        // machine with none installed has nothing to see.
+        QTest::qWaitFor([]() {
+            return !AppGridCore::shared()->appModel()->storageIds().isEmpty();
+        });
+        if (AppGridCore::shared()->appModel()->storageIds().isEmpty()) {
+            QSKIP("no apps installed: nothing for the tracker to see");
+        }
+        const KSharedConfig::Ptr state = KSharedConfig::openStateConfig(AppGridFiles::state());
+        QTRY_VERIFY2((state->reparseConfiguration(), state->hasGroup(QStringLiteral("NewApps"))), "the first pass seeded what it saw");
+        // Off in one view while the other shows it: kept, and still run.
+        oneConfig.setShowNewAppBadge(false);
+        QVERIFY(!held.expired());
+        state->reparseConfiguration();
+        QVERIFY2(state->hasGroup(QStringLiteral("NewApps")), "the other view still shows it: not forgotten");
+        twoConfig.setShowNewAppBadge(false);
+        QVERIFY2(held.expired(), "no view holds it");
+        state->reparseConfiguration();
+        QVERIFY2(!state->hasGroup(QStringLiteral("NewApps")), "forgotten: on again it starts fresh");
+        {
+            AppGridController shown;
+            AppGridConfig shownConfig;
+            shown.setConfig(&shownConfig);
+        }
+        state->reparseConfiguration();
+        QVERIFY2(state->hasGroup(QStringLiteral("NewApps")), "closed, not switched off: kept");
     }
 
     // Two views, one with the favourites, one without (two Panel widgets):

@@ -74,11 +74,6 @@ void AppGridController::wireLaunchState()
     // The model reads and changes them there.
     LaunchStateStore *state = m_core->launchState();
     m_filterModel.setLaunchState(state);
-    NewAppsTracker *tracker = m_core->newApps();
-    m_filterModel.setNewApps(tracker->newApps());
-    connect(tracker, &NewAppsTracker::newAppsChanged, &m_filterModel, [this, tracker]() {
-        m_filterModel.setNewApps(tracker->newApps());
-    });
     // The category sections group the filtered apps themselves, while they
     // are shown, after the menu: its categories and folders; the kmenuedit
     // folder tree (#201) from the same cached menu scan: no second
@@ -139,6 +134,30 @@ void AppGridController::setUsageHistoryEnabled(bool enabled)
     // Another view may hold the history: its scores are not this view's.
     syncScores();
     Q_EMIT appUsageChanged();
+}
+
+void AppGridController::setNewAppBadgeEnabled(bool enabled)
+{
+    if (enabled == (m_newApps != nullptr)) {
+        return;
+    }
+    if (enabled) {
+        m_newApps = m_core->newApps();
+        connect(m_newApps.get(), &NewAppsTracker::newAppsChanged, this, [this]() {
+            m_filterModel.setNewApps(m_newApps->newApps());
+        });
+        m_filterModel.setNewApps(m_newApps->newApps());
+        return;
+    }
+    disconnect(m_newApps.get(), nullptr, this, nullptr);
+    // The last view with the badge switched it off: what it saw is
+    // forgotten, so on again it starts fresh (owner, 2026-12-20). Not on
+    // teardown: quitting is no switch.
+    if (m_newApps.use_count() == 1) {
+        m_newApps->forget();
+    }
+    m_newApps.reset();
+    m_filterModel.setNewApps({});
 }
 
 void AppGridController::syncScores()
@@ -257,6 +276,7 @@ void AppGridController::setConfig(AppGridConfig *config)
         // No settings, no favourites and no history (the header's promise).
         setFavoritesEnabled(false);
         setUsageHistoryEnabled(false);
+        setNewAppBadgeEnabled(false);
         m_launchService.setReportsUse(false);
         return;
     }
@@ -278,6 +298,7 @@ void AppGridController::setConfig(AppGridConfig *config)
         m_runner.setEnabled(m_config->useExtraRunners());
         setFavoritesEnabled(m_config->enableFavorites());
         setUsageHistoryEnabled(m_config->enableUsageHistory());
+        setNewAppBadgeEnabled(m_config->showNewAppBadge());
         // Nor is AppGrid's own use told to KActivities without it.
         m_launchService.setReportsUse(m_config->enableUsageHistory());
         m_systemActions.setDiscoverEnabled(m_config->enableDiscover());
@@ -293,6 +314,7 @@ void AppGridController::setConfig(AppGridConfig *config)
     connect(config, &AppGridConfig::enableDiscoverChanged, this, apply);
     connect(config, &AppGridConfig::enableFavoritesChanged, this, apply);
     connect(config, &AppGridConfig::enableUsageHistoryChanged, this, apply);
+    connect(config, &AppGridConfig::showNewAppBadgeChanged, this, apply);
 }
 
 void AppGridController::setSearchUsesFrecency(bool enabled)

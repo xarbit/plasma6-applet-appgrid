@@ -41,6 +41,7 @@ private Q_SLOTS:
     void anUnwrittenMoveKeepsTheOldBaseline();
     void legacyFirstSeenListBecomesTheGroup();
     void twoTrackersKeepEachOthersNewApps();
+    void forgottenItStartsFresh();
 
 private:
     KSharedConfig::Ptr freshConfig();
@@ -276,6 +277,24 @@ void TestNewAppsTracker::twoTrackersKeepEachOthersNewApps()
     QCOMPARE(widget.newApps(), QSet<QString>{QStringLiteral("d")});
     cfg->reparseConfiguration();
     QCOMPARE(cfg->group(QStringLiteral("NewApps")).group(QStringLiteral("FirstSeen")).keyList(), QStringList{QStringLiteral("d")});
+}
+
+// The badge switched off forgets what it saw (owner, 2026-12-20): on
+// again, what is installed then counts as seen - nothing flags, also not
+// an app installed while it was off.
+void TestNewAppsTracker::forgottenItStartsFresh()
+{
+    auto cfg = freshConfig();
+    NewAppsTracker tracker(nullptr, cfg);
+    tracker.refresh({QStringLiteral("a")});
+    tracker.refresh({QStringLiteral("a"), QStringLiteral("b")});
+    QCOMPARE(tracker.newApps(), QSet<QString>{QStringLiteral("b")});
+    tracker.forget();
+    QVERIFY(tracker.newApps().isEmpty());
+    QVERIFY(!cfg->hasGroup(QStringLiteral("NewApps")));
+    NewAppsTracker again(nullptr, cfg);
+    again.refresh({QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c")});
+    QVERIFY(again.newApps().isEmpty());
 }
 
 QTEST_GUILESS_MAIN(TestNewAppsTracker)

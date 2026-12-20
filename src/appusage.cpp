@@ -77,10 +77,23 @@ void AppUsage::setRecent(QStringList next)
 AppUsageProvider::AppUsageProvider(QObject *parent)
     : AppUsage(parent)
 {
-    connect(&m_usedQuery, &KAStatsResources::changed, this, [this]() {
-        setUsed(FrecencyScoring::usedFromResources(m_usedQuery.resources()));
+}
+
+void AppUsageProvider::setUsedEnabled(bool enabled)
+{
+    if (enabled == (m_usedQuery != nullptr)) {
+        return;
+    }
+    if (!enabled) {
+        m_usedQuery.reset();
+        setUsed({});
+        return;
+    }
+    m_usedQuery = std::make_unique<KAStatsResources>();
+    connect(m_usedQuery.get(), &KAStatsResources::changed, this, [this]() {
+        setUsed(FrecencyScoring::usedFromResources(m_usedQuery->resources()));
     });
-    m_usedQuery.start(appsQuery(KASTerms::HighScoredFirst, KASTerms::Activity::any(), kUsedLimit));
+    m_usedQuery->start(appsQuery(KASTerms::HighScoredFirst, KASTerms::Activity::any(), kUsedLimit));
 }
 
 void AppUsageProvider::setHistoryEnabled(bool enabled)

@@ -70,10 +70,10 @@ public:
      *  recents and scores are read from KActivities while any launcher
      *  holds this, and not once the last lets go (General - Features). */
     [[nodiscard]] std::shared_ptr<AppUsage> usageHistory();
-    [[nodiscard]] NewAppsTracker *newApps()
-    {
-        return &m_newAppsTracker;
-    }
+    /** The new-app badge's tracker, for a launcher that has the badge
+     *  switched on: it, and the query of which apps were used, run while
+     *  any launcher holds this (General - Enable/Disable Core Features). */
+    [[nodiscard]] std::shared_ptr<NewAppsTracker> newApps();
     /** Per-activity favourites folders, recents and scores on or off (the
      *  launcher setting). */
     void setActivityScopingEnabled(bool enabled);
@@ -93,6 +93,6 @@ private:
     AppUsageProvider m_usage;
     // While a launcher holds the history (usageHistory()).
     std::weak_ptr<AppUsage> m_usageHistory;
-    // Declared after m_usage: the tracker subscribes to it on construction.
-    NewAppsTracker m_newAppsTracker;
+    // While a launcher holds it (newApps()); it reads m_usage.
+    std::weak_ptr<NewAppsTracker> m_newApps;
 };

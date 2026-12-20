@@ -253,6 +253,18 @@ Kirigami.FormLayout {
         objectName: "enableSearchCommandsDescription"
         text: i18nd("dev.xarbit.appgrid", "Type t: to run a command in a terminal, : to run it directly, / to browse your files, or ? to see all commands. When off, everything you type is simply searched.")
     }
+    // Its key stays showNewAppBadge, as the Appearance page had it.
+    QQC2.CheckBox {
+        id: showNewAppBadge
+        objectName: "showNewAppBadge"
+        text: i18nd("dev.xarbit.appgrid", "New app badges")
+        checked: { void root.revision; return root.configuration.showNewAppBadge }
+        onToggled: root.configuration.showNewAppBadge = checked
+    }
+    SettingNote {
+        objectName: "showNewAppBadgeDescription"
+        text: i18nd("dev.xarbit.appgrid", "Marks apps you installed in the last few days until you first open them. When off, nothing is marked, and turning it back on starts fresh.")
+    }
     QQC2.CheckBox {
         id: enableDiscover
         objectName: "enableDiscover"

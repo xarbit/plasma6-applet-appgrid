@@ -113,6 +113,9 @@ public:
      *  KActivities, or not: off, neither query runs and both are empty
      *  (General - Features; AppGridCore::usageHistory()). Off at first. */
     void setHistoryEnabled(bool enabled);
+    /** Read which apps were ever used (the new-app badge), or not: off,
+     *  that query does not run and none counts as used. Off at first. */
+    void setUsedEnabled(bool enabled);
 
     void refresh() override;
     void forget(const QString &storageId) override;
@@ -123,7 +126,8 @@ private:
     void readScores(); // refresh(), and when the history comes on
 
     bool m_scoped = false;
-    KAStatsResources m_usedQuery;
+    // While the new-app badge is on (setUsedEnabled), else none.
+    std::unique_ptr<KAStatsResources> m_usedQuery;
     // While the history is on (setHistoryEnabled), else none.
     std::unique_ptr<KAStatsResources> m_recentQuery;
     QStringList m_scoredResources; // best first, as last read
