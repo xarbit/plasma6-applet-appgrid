@@ -14,10 +14,6 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
-import dev.xarbit.appgrid.models
-
-import "../js/constants.js" as Const
-import "../js/recentsrow.js" as RecentsRow
 
 Kirigami.FormLayout {
     id: root
@@ -84,30 +80,15 @@ Kirigami.FormLayout {
         id: showRecentApps
         objectName: "showRecentApps"
         text: i18nd("dev.xarbit.appgrid", "Show recently used applications")
-        // Where the row can show at all (RecentsRow.possible). Read from
-        // the settings, which the Layout and General pages set.
-        enabled: {
-            void root.revision
-            return RecentsRow.possible({
-                folders: root.configuration.categoryView === Const.CategoryView.Folders,
-                startWithFavorites: root.configuration.startTab === 1
-            })
-        }
         checked: { void root.revision; return root.configuration.showRecentApps }
         onToggled: root.configuration.showRecentApps = checked
-    }
-    // Why it is greyed out, and where to change that: on other pages.
-    SettingNote {
-        objectName: "recentsUnavailable"
-        visible: !showRecentApps.enabled
-        text: i18nd("dev.xarbit.appgrid", "Not with groups by category. Change Arrange apps under Layout, or open on the Favorites tab under General.")
     }
     // 0 = as many as fit the row; more than fit and the row scrolls (#216).
     QQC2.SpinBox {
         id: recentAppsCount
         Layout.leftMargin: Kirigami.Units.gridUnit
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Number of apps:")
-        enabled: showRecentApps.checked && showRecentApps.enabled
+        enabled: showRecentApps.checked
         from: root.ranges.recentAppsCount.min; to: root.ranges.recentAppsCount.max
         textFromValue: (value, locale) => value === 0
                        ? i18ndc("dev.xarbit.appgrid", "@item:inrange as many recent apps as fit the row", "As many as fit")
@@ -121,13 +102,13 @@ Kirigami.FormLayout {
         id: hideFavoritesFromRecents
         Layout.leftMargin: Kirigami.Units.gridUnit
         text: i18nd("dev.xarbit.appgrid", "Leave favorites out of recently used")
-        enabled: showRecentApps.checked && showRecentApps.enabled
+        enabled: showRecentApps.checked
         checked: { void root.revision; return root.configuration.hideFavoritesFromRecents }
         onToggled: root.configuration.hideFavoritesFromRecents = checked
     }
     SettingNote {
         objectName: "recentsOffHint"
-        visible: showRecentApps.enabled && !showRecentApps.checked
+        visible: !showRecentApps.checked
         text: i18nd("dev.xarbit.appgrid", "These need the row: turn on Show recently used applications above.")
     }
 }

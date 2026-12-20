@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:45+0100\n"
+"POT-Creation-Date: 2026-12-20 11:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -115,73 +115,67 @@ msgid ""
 "slider that drives every Plasma animation, this launcher included)."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:34
+#: package/contents/ui/config/ConfigFavoritesContent.qml:30
 msgctxt "@title:group"
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:38
+#: package/contents/ui/config/ConfigFavoritesContent.qml:34
 msgid "Enable groups in favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:44
+#: package/contents/ui/config/ConfigFavoritesContent.qml:40
 msgid "Sort favorites alphabetically"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:50
+#: package/contents/ui/config/ConfigFavoritesContent.qml:46
 msgid "Hide app labels on favorites tab"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:58
+#: package/contents/ui/config/ConfigFavoritesContent.qml:54
 msgid "Scope favorites and groups per activity"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:64
+#: package/contents/ui/config/ConfigFavoritesContent.qml:60
 msgid ""
 "Off keeps favorites and groups global. Turning it off later does not delete "
 "per-activity data, it just hides it until enabled again."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:68
+#: package/contents/ui/config/ConfigFavoritesContent.qml:64
 msgid "Load icons of web link favorites from their websites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:74
+#: package/contents/ui/config/ConfigFavoritesContent.qml:70
 msgid ""
 "Asks each website for its icon and shows it on this computer. Off, web links "
 "show the browser icon and no website is contacted."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:81
+#: package/contents/ui/config/ConfigFavoritesContent.qml:77
 msgctxt "@title:group"
 msgid "Recently Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:86
+#: package/contents/ui/config/ConfigFavoritesContent.qml:82
 msgid "Show recently used applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:103
-msgid ""
-"Not with groups by category. Change Arrange apps under Layout, or open on "
-"the Favorites tab under General."
-msgstr ""
-
-#: package/contents/ui/config/ConfigFavoritesContent.qml:109
+#: package/contents/ui/config/ConfigFavoritesContent.qml:90
 msgid "Number of apps:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:113
-#: package/contents/ui/config/ConfigFavoritesContent.qml:115
+#: package/contents/ui/config/ConfigFavoritesContent.qml:94
+#: package/contents/ui/config/ConfigFavoritesContent.qml:96
 msgctxt "@item:inrange as many recent apps as fit the row"
 msgid "As many as fit"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:123
+#: package/contents/ui/config/ConfigFavoritesContent.qml:104
 msgid "Leave favorites out of recently used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:131
+#: package/contents/ui/config/ConfigFavoritesContent.qml:112
 msgid "These need the row: turn on Show recently used applications above."
 msgstr ""
 

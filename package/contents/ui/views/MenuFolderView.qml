@@ -34,6 +34,13 @@ Item {
     required property GridHost host
     // Drop folders with no app anywhere in their subtree ("hide empty categories").
     property bool hideEmpty: false
+    // The Recently Used row, as the app grid has it (RecentsRow.shown):
+    // the panel passes it on for All only - a category's tab roots the
+    // tree there, so no folder is open for the grid's own rule to see -
+    // and the grid hides it in an open folder. With "Start with
+    // favorites" it is the favourites' row, never here.
+    property bool showRecentApps: false
+    property bool startWithFavorites: false
 
     // A tab before / after the shown one: a sideways swipe at the top level
     // pages there (pageRequested: -1 back, +1 forward). The panel knows the
@@ -133,7 +140,8 @@ Item {
                 // The setting, through the model: off, kmenuedit owns authoring.
                 groupEditable: !!root.menuModel && root.menuModel.editable
                 favoritesActive: false
-                showRecentApps: false
+                showRecentApps: root.showRecentApps
+                startWithFavorites: root.startWithFavorites
                 hideLabelsOnFavorites: false
 
                 host: root.host

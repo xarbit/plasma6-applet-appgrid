@@ -43,19 +43,4 @@ TestCase {
         verify(!RecentsRow.shown(rowState({ enabled: false })))
         verify(!RecentsRow.shown(rowState({ recentCount: 0 })))
     }
-
-    // Whether the row can show anywhere with these settings: the settings
-    // page offers "Show recently used" only then. Any sort order; the menu
-    // folders have no row - with "Start with favorites" the favourites have
-    // it (review 2026-12-15, F11-SO).
-    function test_possibleWithTheSettings_data() {
-        return [
-            { tag: "one grid or titles", folders: false, favorites: false, possible: true },
-            { tag: "folders", folders: true, favorites: false, possible: false },
-            { tag: "folders, start with favorites", folders: true, favorites: true, possible: true },
-        ]
-    }
-    function test_possibleWithTheSettings(data) {
-        compare(RecentsRow.possible({ folders: data.folders, startWithFavorites: data.favorites }), data.possible)
-    }
 }

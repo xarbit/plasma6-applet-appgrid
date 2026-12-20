@@ -962,6 +962,7 @@ Item {
             // -- Menu folder tree (Show apps: In Category Folders, #201) --
             MenuFolderView {
                 id: menuFolderView
+                objectName: "menuFolderView"
                 anchors.fill: parent
                 visible: visibility.menuFolderVisible
                 // Only in the category folders: elsewhere the hidden view keeps
@@ -969,6 +970,10 @@ Item {
                 menuModel: panel.categoryFolders && panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
                 host: gridHost
                 hideEmpty: config.hideEmptyCategories && !tabEditing.editable
+                // For All only: the tab the view state holds, whichever
+                // arrangement it was picked in.
+                showRecentApps: config.showRecentApps && current.category === ""
+                startWithFavorites: config.startWithFavorites
                 canPageBack: panel.canPageBack
                 canPageForward: panel.canPageForward
                 onPageRequested: step => panel.pageBySwipe(step)

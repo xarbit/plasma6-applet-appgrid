@@ -90,26 +90,6 @@ TestCase {
         configStub.showCategoryBar = true
     }
 
-    // The reason is on other pages: the hint names them.
-    function test_theRecentsSayWhyAndWhere() {
-        configStub.categoryView = 0
-        configStub.sortMode = 0
-        configStub.startTab = 0
-        const label = hint(favoritesComponent, "recentsUnavailable")
-        verify(!label.visible)
-        // Any sort order: the last used are not the most used.
-        configStub.sortMode = 1
-        verify(!label.visible)
-        configStub.categoryView = 2
-        verify(label.visible)
-        verify(label.text.indexOf("Arrange apps") >= 0, label.text)
-        configStub.startTab = 1
-        verify(!label.visible)
-        configStub.startTab = 0
-        configStub.sortMode = 0
-        configStub.categoryView = 0
-    }
-
     function test_theRowsSettingsWaitForTheRow() {
         configStub.showRecentApps = true
         const label = hint(favoritesComponent, "recentsOffHint")

@@ -535,6 +535,37 @@ TestCase {
         appsModelStub.menuPaths = {}
     }
 
+    // The category folders have the Recently Used row too, for All: not
+    // under a category's tab. In an open folder AppGridView's rule hides
+    // it; with "Start with favorites" it is the favourites' row, never in
+    // the folders.
+    function test_theFoldersHaveTheRecents() {
+        configStub.showCategoryBar = true
+        configStub.categoryView = 2
+        configStub.showRecentApps = true
+        appsModelStub.categoryList = ["Games"]
+        appsModelStub.menuPaths = { Games: "Games/" }
+        var p = make()
+        p.resetState()
+        const grid = findChild(p, "menuFolderView").grid
+        verify(grid.showRecentApps, "All's top level")
+        verify(!grid.startWithFavorites)
+        findChild(p, "categoryBar").selectTab("Games")
+        verify(!grid.showRecentApps, "a category's tab")
+        p.resetState()
+        verify(grid.showRecentApps)
+        configStub.showRecentApps = false
+        verify(!grid.showRecentApps, "the setting off")
+        configStub.startTab = 1
+        verify(grid.startWithFavorites)
+        p.destroy()
+        configStub.startTab = 0
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.categoryView = 0
+        configStub.showCategoryBar = false
+    }
+
     // "Also In" opens a group of the menu: its category's tab - the root's
     // apps under "Other" - then the group, when it is below the category.
     function test_aMenuGroupIsOpened() {

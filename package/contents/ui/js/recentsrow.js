@@ -28,13 +28,3 @@ function shown(state) {
         return state.favoritesActive
     return !state.favoritesActive
 }
-
-// Whether the row can show anywhere with these settings - the settings
-// page offers "Show recently used" only then. @p settings:
-//   folders            the apps show in the menu's folders
-//   startWithFavorites the "Start with favorites" setting
-// The one grid and the category titles always have the row; the menu
-// folders none, so only the favourites can (review 2026-12-15, F11-SO).
-function possible(settings) {
-    return settings.startWithFavorites || !settings.folders
-}

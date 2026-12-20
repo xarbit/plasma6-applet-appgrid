@@ -228,23 +228,20 @@ TestCase {
         configStub.categoryView = 0
     }
 
-    // "Show recently used" is offered where the row can show: the category
-    // titles have it whatever the (flat grid's) sort says. At the defaults
-    // (Most used) it was greyed out there, the row shown, and no way to
-    // turn it off (review 2026-12-15, F11-SO).
-    function test_recentsAreOfferedWhereTheRowShows() {
-        // On its own page now: it follows the settings, not the Layout
-        // page's boxes.
+    // "Show recently used" is offered in every arrangement and sort: the
+    // row shows in all of them (review 2026-12-15, F11-SO: greyed out with
+    // the row shown, there was no way to turn it off).
+    function test_recentsAreOfferedEverywhere() {
         const page = createTemporaryObject(favoritesComponent, testCase)
         const recents = findChild(page, "showRecentApps")
         verify(recents)
-        configStub.sortMode = 1
-        configStub.categoryView = 1
-        verify(recents.enabled, "the titles show the row")
-        configStub.categoryView = 0
-        verify(recents.enabled, "flat, Most used: the last used are not the most used")
-        configStub.categoryView = 2
-        verify(!recents.enabled, "the menu folders have no row")
+        for (const sort of [0, 1]) {
+            for (const view of [0, 1, 2]) {
+                configStub.sortMode = sort
+                configStub.categoryView = view
+                verify(recents.enabled, "sort " + sort + ", arrangement " + view)
+            }
+        }
         configStub.sortMode = 0
         configStub.categoryView = 0
     }
