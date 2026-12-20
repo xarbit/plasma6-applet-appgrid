@@ -146,6 +146,12 @@ private Q_SLOTS:
         const auto writable = qScopeGuard([&menus] {
             QFile::setPermissions(menus, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
         });
+        // Root writes into a read-only folder all the same (the CI's
+        // container runs as root): no failed write to take back there.
+        if (QFile probe(menus + QStringLiteral("/probe")); probe.open(QIODevice::WriteOnly)) {
+            probe.remove();
+            QSKIP("the folder's permissions are not enforced (root): the menu write cannot be made to fail");
+        }
         QVERIFY(!store.setGroupLook(QStringLiteral("Utilities/"), QStringLiteral("pkg-utilities.directory"), QStringLiteral("Tools"), std::nullopt));
         QCOMPARE(readFile(copy), renamed);
         QVERIFY(!store.setGroupLook(QStringLiteral("Games/"), QString(), QStringLiteral("Spiele"), std::nullopt));
