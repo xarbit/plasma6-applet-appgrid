@@ -549,7 +549,10 @@ bool MenuTreeModel::editGroup(const QString &path, const QString &name, const QS
             return false;
         }
         node->directoryFile = own;
-    } else if (!m_store->setGroupLook(node->relPath, node->directoryFile, renamed, iconed)) {
+    } else if (const auto named = m_store->setGroupLook(node->relPath, node->directoryFile, renamed, iconed)) {
+        // A group without a file has one now: the next edit changes it (K9).
+        node->directoryFile = *named;
+    } else {
         return false;
     }
     m_store->noteChange(renamed && iconed ? i18nd("dev.xarbit.appgrid", "Renamed %1 to %2 and changed its icon", node->name, *renamed)

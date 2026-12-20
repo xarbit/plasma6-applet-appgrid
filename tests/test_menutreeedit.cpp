@@ -779,6 +779,26 @@ private Q_SLOTS:
         QCOMPARE(model.placesOf(QStringLiteral("writer.desktop")), (QStringList{QStringLiteral("Games/"), QStringLiteral("Office/")}));
         QVERIFY(!model.putApps({QStringLiteral("nowhere.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/"), {}, false));
     }
+
+    // A group without a .directory edited twice before KSycoca reads: the
+    // second edit changes the file the first made, no second one left
+    // named by nothing (review 2026-12-20, K9).
+    void aGroupWithoutAFileIsEditedTwice()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(model.editGroup(QStringLiteral("Games/"), QStringLiteral("Spiele"), QString()));
+        QVERIFY(model.editGroup(QStringLiteral("Games/"), QString(), QStringLiteral("joystick")));
+        const QStringList files = QDir(store.directoriesFolder()).entryList({QStringLiteral("*.directory")}, QDir::Files);
+        QCOMPARE(files, QStringList{QStringLiteral("Spiele.directory")});
+        QFile file(store.directoriesFolder() + QStringLiteral("/Spiele.directory"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray text = file.readAll();
+        QVERIFY2(text.contains("Name=Spiele") && text.contains("Icon=joystick"), text.constData());
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)

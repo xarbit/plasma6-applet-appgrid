@@ -53,8 +53,11 @@ public:
      *  @p directoryFile (a file name; empty when it has none) copied to the
      *  user's desktop-directories if it is not there yet, Name= / Icon= set
      *  - a rename drops the Name[xx]= translations, which would show
-     *  instead. A group without one gets a file of its own. */
-    bool setGroupLook(const QString &path, const QString &directoryFile, const std::optional<QString> &name, const std::optional<QString> &icon);
+     *  instead. A group without one gets a file of its own. The file that
+     *  names the group then (the new one for a group without), or nothing
+     *  when it could not be written. */
+    std::optional<QString>
+    setGroupLook(const QString &path, const QString &directoryFile, const std::optional<QString> &name, const std::optional<QString> &icon);
 
     /** As setGroupLook, for a group whose @p directoryFile names other
      *  groups too - a package's "More" in several categories: a file of

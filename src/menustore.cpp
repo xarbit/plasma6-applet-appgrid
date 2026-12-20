@@ -517,20 +517,22 @@ QByteArray MenuStore::directoryText(const QByteArray &current, const std::option
     return lines.join('\n') + '\n';
 }
 
-bool MenuStore::setGroupLook(const QString &path, const QString &directoryFile, const std::optional<QString> &name, const std::optional<QString> &icon)
+std::optional<QString>
+MenuStore::setGroupLook(const QString &path, const QString &directoryFile, const std::optional<QString> &name, const std::optional<QString> &icon)
 {
     // The menu file is written after the .directory: one that cannot be
     // written stops the edit before anything is. The state before it is
     // saved before the .directory changes.
     if (!read() || !saveStateBeforeEdit()) {
-        return false;
+        return std::nullopt;
     }
     if (directoryFile.isEmpty()) {
         const QString created =
             writeNewDirectory(name.value_or(MenuDocument::normalizedPath(path).section(QLatin1Char('/'), -2, -2)), icon.value_or(QString()));
-        return !created.isEmpty() && edit([&](MenuDocument document) {
+        const bool named = !created.isEmpty() && edit([&](MenuDocument document) {
             return std::optional(MenuEdits::setDirectory(std::move(document), path, created));
         });
+        return named ? std::optional(created) : std::nullopt;
     }
     // The user's copy if there is one, else the package's.
     const QString local = m_directories + QLatin1Char('/') + directoryFile;
@@ -543,12 +545,13 @@ bool MenuStore::setGroupLook(const QString &path, const QString &directoryFile, 
         current = file.readAll();
     }
     if (!writeAtomically(local, directoryText(current, name, icon))) {
-        return false;
+        return std::nullopt;
     }
     // KSycoca sees the change by the menu file only: written again as it is.
-    return edit([](MenuDocument document) {
+    const bool seen = edit([](MenuDocument document) {
         return std::optional(std::move(document));
     });
+    return seen ? std::optional(directoryFile) : std::nullopt;
 }
 
 bool MenuStore::restoreGroup(const QString &path, const QString &directoryFile, bool shared)
