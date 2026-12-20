@@ -483,7 +483,10 @@ directory), never the owner's menu:
 - **Remove from the application menu**: an app hidden in every launcher,
   as kmenuedit's *Hidden entry* - a copy of its `.desktop` file in
   `$XDG_DATA_HOME/applications/` with `NoDisplay=true`. Named apart from
-  *Hide in AppGrid*, which only AppGrid follows.
+  *Hide in AppGrid*, which only AppGrid follows. Not now (owner,
+  2026-12-20). When it comes: the saved states do not hold those copies,
+  so it needs its own way back (a list on the Layout page, *Restore* per
+  app; a copy the user had already loses only `NoDisplay`).
 - Undo of the last edit (the newest saved state, restored).
 - **Sorting out *Other*** (step 6). Apps land in *Other* because no
   category's rules take them, so the rules cannot suggest a place. A
@@ -493,6 +496,11 @@ directory), never the owner's menu:
   menu. Apps without a main category get no suggestion. To be designed
   before it is built: where the rules are read (KServiceGroup does not
   give them), and what shows when the user has moved that category.
+  Parked (owner, 2026-12-20): on his system *Other* holds only web apps,
+  or is gone - nothing to try it on. Proposed for then: *Move to
+  Graphics* in the app's menu, and *Sort Out Other…* on the category (a
+  list with each suggestion ticked, applied in one edit); the rules read
+  from the system's menu file with `MenuDocument`.
 
 ## Decided
 
