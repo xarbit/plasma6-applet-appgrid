@@ -17,7 +17,7 @@ and `package/contents/ui/views/GridPanel.qml` (`resetState`).
 
 ## Switched off: "Usage history"
 
-*General - Features - Usage history* off, AppGrid neither reads nor writes
+*General - Enable/Disable Core Features - Learn from app usage* off, AppGrid neither reads nor writes
 any of it: no Recently Used row (its settings go), no Most Used sort (the
 sort setting goes; a stored Most Used shows alphabetical, and comes back
 with the switch), no ranking by use in the search, no *Forget*, and its
@@ -101,7 +101,7 @@ The row shows above All, with either sort - the last used are not the most
 used - and in the category folders at the top level only; never under a
 category's tab, in an open folder or while searching. It is the
 favourites' instead when the launcher starts on them, when *All
-applications* is switched off (General - Features), and in the category
+Applications tab* is switched off (General - Enable/Disable Core Features), and in the category
 sections, which have no All; with neither All nor the favourites there is
 no row (`Features.qml`, `recentsrow.js`).
 

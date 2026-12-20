@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 > **Applies to AppGrid 2.0 and later** (Plasma 6.8+). Built as it says,
 > but for what [Later](#later) holds; kept up to date with the code.
 
-With **Arrange system categories with AppGrid** on, the categories are
+With **Edit the application menu** on, the categories are
 edited in AppGrid, in whichever way the apps are arranged - each
 arrangement offers what it shows ([the table](#what-each-arrangement-offers)),
 *Groups by category* all of it, as the favourites groups are: apps moved between
@@ -36,16 +36,19 @@ see [Later](#later).
 
 ## The setting
 
-Settings → Layout → Categories, under *Arrange apps*:
+Settings → General → *Enable/Disable Core Features*:
 
-- **Arrange system categories with AppGrid** (`arrangeSystemCategories`,
-  Bool, default off).
+- **Edit the application menu** (`arrangeSystemCategories`, Bool, default
+  off). Under it, always shown, what it does on and off: the edits are
+  made in KDE's menu itself, so Kickoff, Kicker and the Menu Editor change
+  too.
 - With every arrangement: each offers the edits it can show (the next
   section).
-- Under it, always shown: "Changes your KDE application menu: Kickoff,
-  Kicker and the Menu Editor show the same categories."
+
+Settings → Layout → Categories, with the categories:
+
 - **Restore an earlier menu…**: the saved menus, by date (see
-  [Saved states](#saved-states)).
+  [Saved states](#saved-states)) - the way back with editing on or off.
 
 The setting is per launcher (it allows editing from that launcher); what
 is edited is shared by all.
@@ -397,7 +400,7 @@ user's `desktop-directories` folder as they were at one moment.
 
 #### Editing, and a round of editing
 
-- **Editing is on** while *Arrange system categories with AppGrid* is
+- **Editing is on** while *Edit the application menu* is
   on ([the setting](#the-setting)). There is no edit mode to enter or
   leave and nothing to save at the end: each gesture of
   [the table](#what-each-arrangement-offers) writes the menu at once.

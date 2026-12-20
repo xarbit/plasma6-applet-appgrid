@@ -113,20 +113,8 @@ Kirigami.FormLayout {
                i18nd("dev.xarbit.appgrid", "Every category under its own heading, one below the other."),
                i18nd("dev.xarbit.appgrid", "One tile per category; open it to see its apps.")][Math.max(0, categoryView.currentIndex)] ?? ""
     }
-    // Edit the KDE menu's categories in AppGrid (docs/menu-editing.md): in
-    // every arrangement, each offering what it shows.
-    QQC2.CheckBox {
-        id: arrangeSystemCategories
-        objectName: "arrangeSystemCategories"
-        text: i18nd("dev.xarbit.appgrid", "Arrange system categories with AppGrid")
-        checked: { void root.revision; return root.configuration.arrangeSystemCategories }
-        onToggled: root.configuration.arrangeSystemCategories = checked
-    }
-    // Always shown: what it changes reaches beyond AppGrid.
-    SettingNote {
-        objectName: "arrangeSystemCategoriesDescription"
-        text: i18nd("dev.xarbit.appgrid", "Edits are made in your KDE application menu itself, so Kickoff, Kicker and the Menu Editor change too. Restore an Earlier Menu takes them back.")
-    }
+    // Editing the menu is a core feature (General): the way back stays
+    // here, with the categories, whether editing is on or off.
     // The menu as it was before a change: offered while there is one, with
     // the setting on or off - turned off, it is still the way back.
     QQC2.Button {

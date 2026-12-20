@@ -104,6 +104,18 @@ TestCase {
     function test_theFeatureSwitches_data() {
         return ["enableAllApps", "enableUsageHistory", "enableFavorites", "useExtraRunners", "enableDiscover"].map(key => ({ tag: key, key: key }))
     }
+    // Each core feature says what it does, and what goes without it, in a
+    // note always shown under it (owner, 2026-12-20).
+    function test_eachFeatureSaysWhatItDoes_data() {
+        return ["enableAllApps", "enableFavorites", "enableUsageHistory", "useExtraRunners", "enableDiscover",
+                "arrangeSystemCategories"].map(key => ({ tag: key, key: key }))
+    }
+    function test_eachFeatureSaysWhatItDoes(data) {
+        const page = createTemporaryObject(pageComponent, testCase)
+        const note = findChild(page, data.key + "Description")
+        verify(note, "described")
+        verify(note.text.indexOf("When off") >= 0, note.text)
+    }
     function test_theFeatureSwitches(data) {
         configStub[data.key] = true
         const page = createTemporaryObject(pageComponent, testCase)
@@ -222,7 +234,8 @@ TestCase {
     // what it shows), its reach said under it whatever the choice.
     function test_arrangingTheSystemCategories() {
         // Under the window: a page under the invisible test case is never visible.
-        const page = createTemporaryObject(layoutComponent, testCase.parent)
+        // A core feature now: on the General page.
+        const page = createTemporaryObject(pageComponent, testCase.parent)
         const box = findChild(page, "arrangeSystemCategories")
         const description = findChild(page, "arrangeSystemCategoriesDescription")
         verify(box, "the box")

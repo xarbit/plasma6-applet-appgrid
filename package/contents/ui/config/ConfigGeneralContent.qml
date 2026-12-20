@@ -179,40 +179,33 @@ Kirigami.FormLayout {
         }
     }
 
-    // -- Features --
+    // -- Core features --
     // What the launcher has at all: off, a feature is gone - its menu
     // entries and settings hidden, nothing of it loaded (owner, 2026-12-20).
-    // The switches are read in one place: AppGridController::setConfig.
+    // Each says what it is, what it does and what goes without it. The
+    // switches are read in one place: AppGridController::setConfig, and
+    // js/features.js for what follows from them.
     Item {
         Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Features")
+        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Enable/Disable Core Features")
+    }
+    SettingNote {
+        text: i18nd("dev.xarbit.appgrid", "Turn off anything you don't need. AppGrid then doesn't load it at all.")
     }
     QQC2.CheckBox {
         id: enableAllApps
         objectName: "enableAllApps"
-        text: i18nd("dev.xarbit.appgrid", "All applications")
+        text: i18nd("dev.xarbit.appgrid", "All Applications tab")
         // Not with the category sections: they have no All tab.
         enabled: !root.sections
         checked: { void root.revision; return root.configuration.enableAllApps }
         onToggled: root.configuration.enableAllApps = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Off, there is no tab with every app: the categories are the tabs, and the search still finds every app.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
     SettingNote {
-        objectName: "allAppsSectionsHint"
-        visible: root.sections
-        text: i18nd("dev.xarbit.appgrid", "The category sections show every app already: they have no All applications tab, and the recently used apps show with the favorites.")
-    }
-    QQC2.CheckBox {
-        id: enableUsageHistory
-        objectName: "enableUsageHistory"
-        text: i18nd("dev.xarbit.appgrid", "Usage history")
-        checked: { void root.revision; return root.configuration.enableUsageHistory }
-        onToggled: root.configuration.enableUsageHistory = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Off, AppGrid does not read which apps you used: no recently used row, no Most Used sort, no ranking by use. What KDE keeps is left as it is.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+        objectName: "enableAllAppsDescription"
+        text: root.sections
+            ? i18nd("dev.xarbit.appgrid", "The category sections already show all your apps, so there is no separate tab for them. Recently used apps appear under Favorites.")
+            : i18nd("dev.xarbit.appgrid", "A tab with every app you have installed. When off, AppGrid opens on a category and always shows the category bar. Search still finds all your apps.")
     }
     QQC2.CheckBox {
         id: enableFavorites
@@ -220,28 +213,59 @@ Kirigami.FormLayout {
         text: i18nd("dev.xarbit.appgrid", "Favorites")
         checked: { void root.revision; return root.configuration.enableFavorites }
         onToggled: root.configuration.enableFavorites = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Off, the favorites are nowhere: no tab, no menu entries, not in the search. They are kept, and back when this is turned on.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    }
+    SettingNote {
+        objectName: "enableFavoritesDescription"
+        text: i18nd("dev.xarbit.appgrid", "Keep the apps, files and links you use most in one place, shared with Kickoff. When off, the Favorites tab and all favorite options disappear. Your favorites are not deleted.")
+    }
+    QQC2.CheckBox {
+        id: enableUsageHistory
+        objectName: "enableUsageHistory"
+        text: i18nd("dev.xarbit.appgrid", "Learn from app usage")
+        checked: { void root.revision; return root.configuration.enableUsageHistory }
+        onToggled: root.configuration.enableUsageHistory = checked
+    }
+    SettingNote {
+        objectName: "enableUsageHistoryDescription"
+        text: i18nd("dev.xarbit.appgrid", "Shows your recently used apps, can sort by most used, and puts your usual apps first when you search. When off, AppGrid no longer keeps track of the apps you open.")
     }
     // KDE's search (KRunner's plugins): its key stays useExtraRunners, as
     // the Search page had it. Off, no runner is loaded at all.
     QQC2.CheckBox {
         id: useExtraRunners
         objectName: "useExtraRunners"
-        text: i18nd("dev.xarbit.appgrid", "KDE search results (files, calculator, settings…)")
+        text: i18nd("dev.xarbit.appgrid", "Search beyond apps (KRunner)")
         checked: { void root.revision; return root.configuration.useExtraRunners }
         onToggled: root.configuration.useExtraRunners = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "KDE's search plugins, as KRunner runs them: the calculator, unit conversion, files, bookmarks, web shortcuts. Which of them run is chosen under Search.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    }
+    SettingNote {
+        objectName: "useExtraRunnersDescription"
+        text: i18nd("dev.xarbit.appgrid", "Search also finds files, settings, calculations, web shortcuts and more, using the same plugins as KRunner. You can choose them on the Search page. When off, search only finds apps.")
     }
     QQC2.CheckBox {
         id: enableDiscover
         objectName: "enableDiscover"
-        text: i18nd("dev.xarbit.appgrid", "Manage apps in Discover")
+        text: i18nd("dev.xarbit.appgrid", "Software management (Discover)")
         checked: { void root.revision; return root.configuration.enableDiscover }
         onToggled: root.configuration.enableDiscover = checked
+    }
+    SettingNote {
+        objectName: "enableDiscoverDescription"
+        text: i18nd("dev.xarbit.appgrid", "Adds Manage in Discover… to each app's menu, so you can update or uninstall it. When off, the option is gone.")
+    }
+    // Edit the KDE menu's categories in AppGrid (docs/menu-editing.md): in
+    // every arrangement, each offering what it shows. Off by default.
+    QQC2.CheckBox {
+        id: arrangeSystemCategories
+        objectName: "arrangeSystemCategories"
+        text: i18nd("dev.xarbit.appgrid", "Edit the application menu")
+        checked: { void root.revision; return root.configuration.arrangeSystemCategories }
+        onToggled: root.configuration.arrangeSystemCategories = checked
+    }
+    // Always shown: what it changes reaches beyond AppGrid.
+    SettingNote {
+        objectName: "arrangeSystemCategoriesDescription"
+        text: i18nd("dev.xarbit.appgrid", "Move, rename and group your application menu's categories directly in AppGrid. The changes apply system-wide, so Kickoff, Kicker and the Menu Editor show them too. You can undo them with Restore an Earlier Menu on the Layout page. When off, AppGrid shows the menu as it is.")
     }
 
     // -- Opening --

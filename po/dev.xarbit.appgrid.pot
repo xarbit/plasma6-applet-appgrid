@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:13+0100\n"
+"POT-Creation-Date: 2026-12-20 20:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -247,41 +247,33 @@ msgctxt "@label:slider the launcher's vertical position"
 msgid "Bottom"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:188
+#: package/contents/ui/config/ConfigGeneralContent.qml:190
 msgctxt "@title:group"
-msgid "Features"
+msgid "Enable/Disable Core Features"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:193
-#: package/contents/ui/config/ConfigGeneralContent.qml:270
-#: package/contents/ui/widgets/CategoryBar.qml:403
-msgid "All applications"
+msgid "Turn off anything you don't need. AppGrid then doesn't load it at all."
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:198
-msgid ""
-"Off, there is no tab with every app: the categories are the tabs, and the "
-"search still finds every app."
+msgid "All Applications tab"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:205
+#: package/contents/ui/config/ConfigGeneralContent.qml:207
 msgid ""
-"The category sections show every app already: they have no All applications "
-"tab, and the recently used apps show with the favorites."
+"The category sections already show all your apps, so there is no separate "
+"tab for them. Recently used apps appear under Favorites."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:210
-msgid "Usage history"
+#: package/contents/ui/config/ConfigGeneralContent.qml:208
+msgid ""
+"A tab with every app you have installed. When off, AppGrid opens on a "
+"category and always shows the category bar. Search still finds all your apps."
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:213
-msgid ""
-"Off, AppGrid does not read which apps you used: no recently used row, no "
-"Most Used sort, no ranking by use. What KDE keeps is left as it is."
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:220
-#: package/contents/ui/config/ConfigGeneralContent.qml:272
+#: package/contents/ui/config/ConfigGeneralContent.qml:296
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:47
@@ -290,63 +282,99 @@ msgstr ""
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:223
+#: package/contents/ui/config/ConfigGeneralContent.qml:219
 msgid ""
-"Off, the favorites are nowhere: no tab, no menu entries, not in the search. "
-"They are kept, and back when this is turned on."
+"Keep the apps, files and links you use most in one place, shared with "
+"Kickoff. When off, the Favorites tab and all favorite options disappear. "
+"Your favorites are not deleted."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:232
-msgid "KDE search results (files, calculator, settings…)"
+#: package/contents/ui/config/ConfigGeneralContent.qml:224
+msgid "Learn from app usage"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:235
+#: package/contents/ui/config/ConfigGeneralContent.qml:230
 msgid ""
-"KDE's search plugins, as KRunner runs them: the calculator, unit conversion, "
-"files, bookmarks, web shortcuts. Which of them run is chosen under Search."
+"Shows your recently used apps, can sort by most used, and puts your usual "
+"apps first when you search. When off, AppGrid no longer keeps track of the "
+"apps you open."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:242
-msgid "Manage apps in Discover"
+#: package/contents/ui/config/ConfigGeneralContent.qml:237
+msgid "Search beyond apps (KRunner)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:250
+#: package/contents/ui/config/ConfigGeneralContent.qml:243
+msgid ""
+"Search also finds files, settings, calculations, web shortcuts and more, "
+"using the same plugins as KRunner. You can choose them on the Search page. "
+"When off, search only finds apps."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:248
+msgid "Software management (Discover)"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:254
+msgid ""
+"Adds Manage in Discover… to each app's menu, so you can update or uninstall "
+"it. When off, the option is gone."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:261
+msgid "Edit the application menu"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:268
+msgid ""
+"Move, rename and group your application menu's categories directly in "
+"AppGrid. The changes apply system-wide, so Kickoff, Kicker and the Menu "
+"Editor show them too. You can undo them with Restore an Earlier Menu on the "
+"Layout page. When off, AppGrid shows the menu as it is."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:274
 msgctxt "@title:group"
 msgid "Opening"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:260
+#: package/contents/ui/config/ConfigGeneralContent.qml:284
 msgid "Open on tab:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:324
+#: package/contents/ui/config/ConfigGeneralContent.qml:294
+#: package/contents/ui/widgets/CategoryBar.qml:403
+msgid "All applications"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:348
 msgid ""
 "A category can be the first tab only with the category bar: turn it on under "
 "Layout → Categories."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:330
+#: package/contents/ui/config/ConfigGeneralContent.qml:354
 msgid "Compact mode:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:331
+#: package/contents/ui/config/ConfigGeneralContent.qml:355
 msgid "Hide app grid until I start typing"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:334
+#: package/contents/ui/config/ConfigGeneralContent.qml:358
 msgid "Press the Down arrow key to show the grid without typing."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:343
+#: package/contents/ui/config/ConfigGeneralContent.qml:367
 msgctxt "@title:group"
 msgid "Updates"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:349
+#: package/contents/ui/config/ConfigGeneralContent.qml:373
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:352
+#: package/contents/ui/config/ConfigGeneralContent.qml:376
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
@@ -538,68 +566,58 @@ msgstr ""
 msgid "One tile per category; open it to see its apps."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:121
-msgid "Arrange system categories with AppGrid"
-msgstr ""
-
-#: package/contents/ui/config/ConfigLayoutContent.qml:128
-msgid ""
-"Edits are made in your KDE application menu itself, so Kickoff, Kicker and "
-"the Menu Editor change too. Restore an Earlier Menu takes them back."
-msgstr ""
-
-#: package/contents/ui/config/ConfigLayoutContent.qml:136
+#: package/contents/ui/config/ConfigLayoutContent.qml:124
 msgctxt "@action:button"
 msgid "Restore an Earlier Menu…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:151
+#: package/contents/ui/config/ConfigLayoutContent.qml:139
 msgid "Sort order:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:154
+#: package/contents/ui/config/ConfigLayoutContent.qml:142
 msgid "Alphabetical"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:154
+#: package/contents/ui/config/ConfigLayoutContent.qml:142
 msgid "Most Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:161
+#: package/contents/ui/config/ConfigLayoutContent.qml:149
 msgid ""
 "Only with all apps in one grid: the sections and groups keep the order of "
 "the menu editor. Change Arrange apps above."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:176
+#: package/contents/ui/config/ConfigLayoutContent.qml:164
 msgid "Show the category bar"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:183
+#: package/contents/ui/config/ConfigLayoutContent.qml:171
 msgid "Tab style:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:191
+#: package/contents/ui/config/ConfigLayoutContent.qml:179
 msgid "Default"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:192
+#: package/contents/ui/config/ConfigLayoutContent.qml:180
 msgid "Icon and text"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:193
+#: package/contents/ui/config/ConfigLayoutContent.qml:181
 msgid "Icon only"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:209
+#: package/contents/ui/config/ConfigLayoutContent.qml:197
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:217
+#: package/contents/ui/config/ConfigLayoutContent.qml:205
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:225
+#: package/contents/ui/config/ConfigLayoutContent.qml:213
 msgid ""
 "The tab style and these two need the category bar: turn on Show the category "
 "bar above."

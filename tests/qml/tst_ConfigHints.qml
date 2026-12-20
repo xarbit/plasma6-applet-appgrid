@@ -121,10 +121,10 @@ TestCase {
     // The category sections have no All (owner, 2026-12-20): the switch's
     // note says why it is greyed there.
     function test_theSectionsSayTheyHaveNoAll() {
-        const label = hint(generalComponent, "allAppsSectionsHint")
-        verify(!label.visible)
+        const label = hint(generalComponent, "enableAllAppsDescription")
+        verify(label.text.indexOf("sections") < 0)
         configStub.categoryView = 1
-        verify(label.visible)
+        verify(label.text.indexOf("sections") >= 0, label.text)
         configStub.categoryView = 0
     }
 

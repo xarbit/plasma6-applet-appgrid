@@ -25,7 +25,7 @@ and `src/webicons.cpp`.
 A favourite added in Kickoff shows in AppGrid and the reverse; folders are
 AppGrid's own. `FavoritesStore`, one per process in `FavoritesFeature`, joins
 the two: every view reads it and every change goes through it - nothing keeps
-a copy of the favourites (#243). Switched off (General - Features), the
+a copy of the favourites (#243). Switched off (General - Enable/Disable Core Features), the
 feature is not there at all: no query, no store, nothing in the views, the
 menus or the search; on again, it reads both sources anew.
 
