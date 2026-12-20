@@ -375,7 +375,14 @@ user picks one knowingly.
 - **The UI thread may still rebuild** if something reads KSycoca between
   a write and the rebuild's end (a launch looking an app up, say) and its
   own check finds the files newer than the database - KDE's own behaviour
-  for any change on disk, at most once per its interval.
+  for any change on disk, at most once per its interval. Two rebuilds in
+  one process are then serialized by KService itself (review 2026-12-20,
+  K6, read in KService 6's `kbuildsycoca.cpp`): `KBuildSycoca::recreate()`
+  takes a `QLockFile` on the database's `.lock` - created exclusively, so
+  a second thread waits as a second process would - before it touches its
+  file-static state, and the database is written whole (`QSaveFile`). Not
+  under the lock: two lazily filled static lists of resource folders,
+  filled at the launcher's start on the UI thread, before any edit.
 - **Two AppGrids editing at the same moment** (the daemon and a panel
   popup): each write is read-change-write in one go, so they only clash
   within milliseconds; the later write wins.

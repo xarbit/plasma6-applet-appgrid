@@ -96,6 +96,9 @@ public:
     /** Category @p key holds the menu-root apps beside its menu folder's own:
      *  rooted at the folder, they show too (review 2026-12-15, A2-SO). */
     [[nodiscard]] Q_INVOKABLE bool categoryHoldsRootApps(const QString &key) const;
+    /** The tab the menu-root apps are under: the category they joined
+     *  (categoryHoldsRootApps), else "Other" (review 2026-12-20, K15). */
+    [[nodiscard]] Q_INVOKABLE QString rootAppsKey() const;
 
     /** Storage ids of every app the menu lists, in model order. The new-app
      *  tracker diffs this against its stored baseline. */

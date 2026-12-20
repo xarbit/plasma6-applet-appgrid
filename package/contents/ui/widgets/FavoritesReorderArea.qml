@@ -199,7 +199,9 @@ DropArea {
         }
         const others = sids.filter(sid => sid !== targetSid)
         if (others.length > 0)
-            gm.createFolderFromMembers([targetSid].concat(others), i18nd("dev.xarbit.appgrid", "New Group"))
+            // The favourites' a group, the menu's (nestedGroups) a category:
+            // its own word for it.
+            gm.createFolderFromMembers([targetSid].concat(others), gm.nestedGroups ? "" : i18nd("dev.xarbit.appgrid", "New Group"))
     }
 
     // Favourite each dropped external URL (_externalIds) not yet one, after

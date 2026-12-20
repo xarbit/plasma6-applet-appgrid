@@ -144,7 +144,7 @@ Item {
         // A group of the menu, arranged in AppGrid (docs/menu-editing.md).
         case "editGroup": {
             const group = _group(c.path)
-            launcherDialogs.editGroup(i18nd("dev.xarbit.appgrid", "Edit Category"), group ? group.name : c.path,
+            launcherDialogs.editGroup(i18ndc("dev.xarbit.appgrid", "@title:window", "Edit Category"), group ? group.name : c.path,
                                       group ? group.icon : "", _themeIcons,
                                       (name, icon) => _menuModel.editGroup(c.path, name, icon))
             break
@@ -169,7 +169,7 @@ Item {
             break
         }
         case "newGroup":
-            launcherDialogs.editGroup(i18nd("dev.xarbit.appgrid", "New Category"), "", "", _themeIcons,
+            launcherDialogs.editGroup(i18ndc("dev.xarbit.appgrid", "@title:window", "New Category"), "", "", _themeIcons,
                                       (name, icon) => _menuModel.createGroup(c.path, name, [], icon))
             break
         }

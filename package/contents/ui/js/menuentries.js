@@ -84,7 +84,7 @@ function folderTarget(s, t) {
 // A group of the menu as its path reads: "Games › Arcade" - two groups of
 // one name in different places stay apart. @p groups: MenuTreeModel's
 // groups(); @p rootName: what the root's apps are under ("Other").
-function menuGroupLabel(groups, path, rootName) {
+function menuGroupLabel(groups, path, rootName, t) {
     if (!path)
         return plain(rootName)
     const names = []
@@ -94,7 +94,8 @@ function menuGroupLabel(groups, path, rootName) {
         const group = groups.find(g => g.path === at)
         names.push(group && group.name ? group.name : part)
     }
-    return plain(names.join(" › "))
+    // A category inside another, as the language reads it (K15).
+    return plain(names.reduce((outer, inner) => t.i18ndc(domain, "@item %1 a category, %2 one inside it", "%1 › %2", outer, inner)))
 }
 
 // The menu's categories as a tree of rows, as they nest: a category with
@@ -143,7 +144,7 @@ function menuAppRows(m, t) {
     rows.push(menuGroupTarget(m, t, "menuCopy", several ? t.i18ndcp(domain, "@title:menu", "Add %1 to Category", "Add %1 to Category", m.count)
                                                          : t.i18ndc(domain, "@title:menu", "Add to Category"), "list-add",
                               known ? places.concat([m.from]) : places))
-    const open = paths => paths.map(p => action("openMenuGroup", menuGroupLabel(m.groups, p, m.rootName), "folder-open", { arg: p }))
+    const open = paths => paths.map(p => action("openMenuGroup", menuGroupLabel(m.groups, p, m.rootName, t), "folder-open", { arg: p }))
     if (several)
         return rows
     if (!known) {

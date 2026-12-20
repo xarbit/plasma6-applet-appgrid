@@ -379,6 +379,11 @@ bool MenuStore::saveState()
             QDir(m_states + QLatin1Char('/') + state.id).removeRecursively();
         }
     }
+    // A state half written when AppGrid ended mid-save: never finished
+    // under its unique name, so never named again - gone (K15).
+    for (const QString &part : QDir(m_states).entryList({QStringLiteral("*") + kPart}, QDir::Dirs | QDir::NoDotAndDotDot)) {
+        QDir(m_states + QLatin1Char('/') + part).removeRecursively();
+    }
     return true;
 }
 

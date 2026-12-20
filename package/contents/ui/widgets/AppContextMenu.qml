@@ -117,7 +117,7 @@ Item {
             return null
         return { from: menuFrom, scope: menuScope, groups: menuTree.groups(),
                  places: sids.length === 1 ? menuTree.placesOf(sids[0]) : [],
-                 rootName: appsModel ? appsModel.categoryName("Other") : "" }
+                 rootName: appsModel ? appsModel.categoryName(appsModel.rootAppsKey()) : "" }
     }
 
     function _folders() {
@@ -309,12 +309,13 @@ Item {
         }
     }
 
-    // Do what the row said for an already-prefixed favourite id: the state
-    // may have moved since the menu opened (another launcher, Kickoff).
+    // The apps a menu edit acts on: the selection's, or the one app's.
     function _menuApps(c) {
         return c.kind === "selection" ? c.sids : [c.storageId]
     }
 
+    // Do what the row said for an already-prefixed favourite id: the state
+    // may have moved since the menu opened (another launcher, Kickoff).
     function _setFavorite(id, add) {
         if (!favoritesManager || !id)
             return

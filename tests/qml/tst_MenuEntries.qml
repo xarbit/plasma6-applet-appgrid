@@ -201,6 +201,15 @@ TestCase {
         const known = MenuEntries.appMenu(app({ menu: { from: "Games/", groups: menuGroups, places: ["Games/"], rootName: "Other" } }), t)
         compare(known.find(r => r.text === "Add to Category").subActions[0].subActions[0].enabled, false)
     }
+    // A category inside another reads as the language says it - a
+    // right-to-left one turns it round (review 2026-12-20, K15: " › " was
+    // fixed in code).
+    function test_aNestedCategorysNameIsTranslated() {
+        const rtl = ({ i18ndcp: t.i18ndcp,
+                       i18ndc: (domain, context, text, ...args) => text === "%1 › %2" ? args[1] + " ‹ " + args[0] : t.i18ndc(domain, context, text, ...args) })
+        const rows = MenuEntries.appMenu(app({ menu: { from: "Office/", groups: menuGroups, places: ["Office/", "Games/Arcade/"], rootName: "Other" } }), rtl)
+        compare(rows.find(r => r.text === "Also In").subActions[0].text, "Arcade ‹ Spiele")
+    }
     function test_menuSelection() {
         const base = { count: 3, favoriteCount: 0, favoritesLocked: false, canPin: false, canAddToDesktop: false,
                        canAddToFolder: false, folders: [], fileCount: 0,

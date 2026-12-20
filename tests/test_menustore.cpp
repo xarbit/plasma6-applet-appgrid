@@ -288,6 +288,11 @@ private Q_SLOTS:
             QVERIFY(states.at(i - 1).when >= states.at(i).when);
         }
         QVERIFY(!QDir(store.statesFolder()).entryList({QStringLiteral("*.part")}, QDir::Dirs).size());
+        // One left half written by an AppGrid that ended mid-save: gone
+        // with the next state (review 2026-12-20, K15).
+        QVERIFY(QDir().mkpath(store.statesFolder() + QStringLiteral("/20261220-010101-001.part/desktop-directories")));
+        QVERIFY(store.saveState());
+        QVERIFY(QDir(store.statesFolder()).entryList({QStringLiteral("*.part")}, QDir::Dirs).isEmpty());
     }
 
     // Back as it was: the menu file, the renamed group's name; what was

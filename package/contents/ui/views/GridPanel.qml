@@ -570,7 +570,7 @@ Item {
     // are under "Other" - then the group itself, when it is below it.
     function openMenuGroup(path) {
         const top = path.split("/")[0]
-        current.selectCategory(top !== "" ? top : "Other")
+        current.selectCategory(top !== "" ? top : appsModel.rootAppsKey())
         const tree = panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
         if (tree && path !== "" && path !== top + "/")
             tree.enterFolder(path)

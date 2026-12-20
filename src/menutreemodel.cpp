@@ -1033,7 +1033,8 @@ void MenuTreeModel::addToFolder(const QString &folderId, const QString &sid)
 
 QString MenuTreeModel::createFolderFromMembers(const QStringList &sids, const QString &name)
 {
-    return createGroup(m_path, name.isEmpty() ? i18nd("dev.xarbit.appgrid", "New Group") : name, sids);
+    // The menu's are categories (docs/menu-editing.md, Wording).
+    return createGroup(m_path, name.isEmpty() ? i18nd("dev.xarbit.appgrid", "New Category") : name, sids);
 }
 
 bool MenuTreeModel::moveFolderInto(const QString &folderId, const QString &intoFolderId)

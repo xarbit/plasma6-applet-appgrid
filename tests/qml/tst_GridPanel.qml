@@ -64,6 +64,7 @@ TestCase {
         // The category the menu-root apps joined, if any.
         property string rootAppsIn: ""
         function categoryHoldsRootApps(name) { return name !== "" && name === rootAppsIn }
+        function rootAppsKey() { return rootAppsIn || "Other" }
         function categoryIcon(name) { return "" }
         function categoryName(key) { return key }
         function isNewApp(sid) { return false }
@@ -507,6 +508,11 @@ TestCase {
         p.openMenuGroup("Office/")
         compare(findChild(p, "categoryBar").currentTab, "Office")
         compare(menuTreeStub.entered, [], "the category itself: its tab is enough")
+        // The root's apps: under the category they joined, else Other (K15).
+        appsModelStub.rootAppsIn = "Office"
+        p.openMenuGroup("")
+        compare(findChild(p, "categoryBar").currentTab, "Office")
+        appsModelStub.rootAppsIn = ""
         p.destroy()
         appsModelStub.categoryList = []
         appsModelStub.menuPaths = {}

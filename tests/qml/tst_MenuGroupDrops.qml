@@ -107,7 +107,7 @@ TestCase {
     function test_anAppOnAnAppMakesAGroup() {
         const area = make()
         ownFold(area, "chess.desktop", "", "pac.desktop")
-        compare(menu.log, ["create pac.desktop,chess.desktop New Group"])
+        compare(menu.log, ["create pac.desktop,chess.desktop "])
     }
 
     function test_anAppOnAGroupGoesIn() {
@@ -147,7 +147,7 @@ TestCase {
         ownDrag.sourceStorageId = "chess.desktop"
         verify(area._canFold)
         ownFold(area, "chess.desktop", "", "pac.desktop")
-        compare(menu.log, ["create pac.desktop,chess.desktop New Group"])
+        compare(menu.log, ["create pac.desktop,chess.desktop "])
     }
 
     function test_aReorderIsCommitted() {

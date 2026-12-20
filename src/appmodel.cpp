@@ -302,6 +302,11 @@ bool AppModel::categoryHoldsRootApps(const QString &key) const
     return !key.isEmpty() && key == m_rootAppsCategory && !categoryMenuPath(key).isEmpty();
 }
 
+QString AppModel::rootAppsKey() const
+{
+    return m_rootAppsCategory.isEmpty() ? MenuScanner::rootCategoryKey() : m_rootAppsCategory;
+}
+
 QString AppModel::rootAppsCategory(const QVector<AppEntry> &apps)
 {
     for (const AppEntry &app : apps) {
