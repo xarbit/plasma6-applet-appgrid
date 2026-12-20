@@ -28,6 +28,8 @@ QtObject {
     property string menuLabel: ""
     property int openOnScreen: 0
     property bool showDividers: true
+    property bool showSectionTitles: true
+    property bool iconsOwnSpeed: false
     property bool showScrollbars: true
     property bool independentTextSize: false
     property int verticalOffset: 0

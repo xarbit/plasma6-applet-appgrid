@@ -39,7 +39,9 @@ Item {
     // Plasma's animation speed, within bounds (QA9): every duration below is
     // its length at the default speed, times this (review 2026-12-13,
     // F22-GLM).
-    readonly property real speed: Motion.iconScale(Kirigami.Units.longDuration)
+    readonly property real speed: Motion.iconScale(Kirigami.Units.longDuration, ownSpeed)
+    // At AppGrid's own speed, not Plasma's (none still with animations off).
+    property bool ownSpeed: false
 
     // What the moments that pass move (scale, rotation).
     required property Item target

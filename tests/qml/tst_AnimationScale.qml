@@ -39,6 +39,21 @@ TestCase {
         compare(Motion.icon(100, data.longDuration), Math.round(100 * data.scale))
     }
 
+    // "Own speed": an icon's moment at AppGrid's default whatever Plasma's
+    // speed - and none, still, with Plasma's animations off.
+    function test_iconMomentsAtTheirOwnSpeed_data() {
+        return [
+            { tag: "much faster", longDuration: 25, scale: 1 },
+            { tag: "default", longDuration: 200, scale: 1 },
+            { tag: "much slower", longDuration: 1600, scale: 1 },
+            { tag: "animations off", longDuration: 0, scale: 0 },
+        ]
+    }
+    function test_iconMomentsAtTheirOwnSpeed(data) {
+        compare(Motion.iconScale(data.longDuration, true), data.scale)
+        compare(Motion.icon(Motion.SHUFFLE_FLIGHT, data.longDuration, true), Math.round(Motion.SHUFFLE_FLIGHT * data.scale))
+    }
+
     // A page's slide follows Plasma fully; with animations off nothing
     // runs.
     function test_pagesAndOff() {

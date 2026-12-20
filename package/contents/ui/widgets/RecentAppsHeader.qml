@@ -80,6 +80,8 @@ Column {
     spacing: Kirigami.Units.smallSpacing
 
     SectionLabel {
+        objectName: "recentsTitle"
+        visible: recentHeader.cellStyle.showSectionTitles
         leftPadding: Kirigami.Units.largeSpacing
         text: i18nd("dev.xarbit.appgrid", "Recently Used")
     }
@@ -238,7 +240,8 @@ Column {
     }
 
     SectionLabel {
-        visible: !recentHeader.hideBottomLabel
+        objectName: "gridTitle"
+        visible: !recentHeader.hideBottomLabel && recentHeader.cellStyle.showSectionTitles
         leftPadding: Kirigami.Units.largeSpacing
         text: recentHeader.favoritesActive
               ? i18nd("dev.xarbit.appgrid", "Favorites")

@@ -32,6 +32,11 @@ QtObject {
     property bool showTooltips: true
     property bool showNewAppBadge: true
     property bool showDividers: true
+    // "Recently Used" / "All Apps" / "Favorites" over the grid's parts.
+    property bool showSectionTitles: true
+    // The icons' moments at AppGrid's own speed, not Plasma's (none still
+    // with animations off).
+    property bool iconsOwnSpeed: false
     // The narrower (pre-#177) cell width, for a tighter grid.
     property bool reduceGridSpacing: false
     property bool showScrollbars: true

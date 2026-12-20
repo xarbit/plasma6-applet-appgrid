@@ -87,6 +87,7 @@ GridCell {
         id: motion
         target: tile
         hoverAnimation: root.cellStyle.hoverAnimation
+        ownSpeed: root.cellStyle.iconsOwnSpeed
         hovered: root.hovered
     }
 

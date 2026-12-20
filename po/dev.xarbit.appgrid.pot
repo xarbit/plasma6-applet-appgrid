@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 13:40+0100\n"
+"POT-Creation-Date: 2026-12-20 15:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,83 +33,91 @@ msgstr ""
 msgid "Show divider lines"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:43
+#: package/contents/ui/config/ConfigAppearanceContent.qml:46
+msgid "Show section titles (Recently Used, All Apps)"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:52
 msgid "Show scrollbars"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:49
+#: package/contents/ui/config/ConfigAppearanceContent.qml:58
 msgid "Show tooltips on app icons"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:53
+#: package/contents/ui/config/ConfigAppearanceContent.qml:62
 msgid ""
 "Hover-tooltips on grid + recents + by-category app icons. Other tooltips "
 "(header actions, More options, settings) are always shown — Qt/KDE has no "
 "system-wide tooltip toggle to follow."
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:59
+#: package/contents/ui/config/ConfigAppearanceContent.qml:68
 msgid "Show new app badge"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:65
+#: package/contents/ui/config/ConfigAppearanceContent.qml:74
 msgid "Drop shadow behind app icons"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:71
+#: package/contents/ui/config/ConfigAppearanceContent.qml:80
 msgid "Highlight icons on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:79
+#: package/contents/ui/config/ConfigAppearanceContent.qml:88
 msgctxt "@title:group"
 msgid "Animations"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:85
+#: package/contents/ui/config/ConfigAppearanceContent.qml:94
 msgid "Icon hover:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:90
+#: package/contents/ui/config/ConfigAppearanceContent.qml:99
 msgid "None"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:91
+#: package/contents/ui/config/ConfigAppearanceContent.qml:100
 msgid "Shake"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:92
+#: package/contents/ui/config/ConfigAppearanceContent.qml:101
 msgid "Grow"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:93
+#: package/contents/ui/config/ConfigAppearanceContent.qml:102
 msgid "Bounce"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:94
+#: package/contents/ui/config/ConfigAppearanceContent.qml:103
 msgid "Spin"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:95
+#: package/contents/ui/config/ConfigAppearanceContent.qml:104
 msgid "Shuffle"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:109
+#: package/contents/ui/config/ConfigAppearanceContent.qml:118
 msgid "Animate icons when the launcher opens"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:117
+#: package/contents/ui/config/ConfigAppearanceContent.qml:129
+msgid "Animate icons at AppGrid's own speed, not Plasma's"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:137
 msgid "Needs an animation: choose one under Icon hover above."
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:121
+#: package/contents/ui/config/ConfigAppearanceContent.qml:141
 msgid "System:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:122
+#: package/contents/ui/config/ConfigAppearanceContent.qml:142
 msgid "Configure Animations…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearanceContent.qml:126
+#: package/contents/ui/config/ConfigAppearanceContent.qml:146
 msgid ""
 "Open KDE's animation settings to change the system-wide animation speed (the "
 "slider that drives every Plasma animation, this launcher included)."
@@ -257,7 +265,7 @@ msgstr ""
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:159
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
-#: package/contents/ui/widgets/RecentAppsHeader.qml:244
+#: package/contents/ui/widgets/RecentAppsHeader.qml:247
 #: src/unifiedsearchmodel.cpp:399
 msgid "Favorites"
 msgstr ""
@@ -1650,20 +1658,20 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:84
-#: package/contents/ui/widgets/RecentAppsHeader.qml:179
+#: package/contents/ui/widgets/RecentAppsHeader.qml:86
+#: package/contents/ui/widgets/RecentAppsHeader.qml:181
 msgid "Recently Used"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:213
+#: package/contents/ui/widgets/RecentAppsHeader.qml:215
 msgid "Scroll recently used left"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:227
+#: package/contents/ui/widgets/RecentAppsHeader.qml:229
 msgid "Scroll recently used right"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:245
+#: package/contents/ui/widgets/RecentAppsHeader.qml:248
 msgid "All Apps"
 msgstr ""
 

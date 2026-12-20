@@ -36,6 +36,14 @@
       <label>Whether to show divider lines between UI sections.</label>
       <default>true</default>
     </entry>
+    <entry name="iconsOwnSpeed" type="Bool">
+      <label>Whether the icons' animations (hover, open, Shuffle) run at AppGrid's own speed instead of following Plasma's animation speed. With Plasma's animations off they stay off.</label>
+      <default>false</default>
+    </entry>
+    <entry name="showSectionTitles" type="Bool">
+      <label>Whether to show the titles over the grid's parts: "Recently Used", "All Apps", "Favorites". The category sections keep their categories' titles.</label>
+      <default>true</default>
+    </entry>
     <entry name="headerActions" type="StringList">
       <label>Header actions in display order as "id:placement" (placement = bar, menu, or off). Empty falls back to the built-in default; missing known ids are appended at their default placement.</label>
       <default>updateCheck:bar,sleep:bar,restart:bar,shutdown:bar,lock:menu,logout:menu,switchuser:menu</default>

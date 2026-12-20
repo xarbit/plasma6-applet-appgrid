@@ -45,6 +45,8 @@ Item {
     // Bumped on an icon-theme change (see ShadowedIcon.reloadToken).
     property int reloadToken: 0
     property int hoverAnimation: Const.HoverAnimation.None
+    // Its moments at AppGrid's own speed (IconMotion.ownSpeed).
+    property bool ownSpeed: false
     property bool hovered: false
     property int marker: AppIcon.Marker.None
 
@@ -68,6 +70,7 @@ Item {
         objectName: "iconMotion"
         target: icon
         hoverAnimation: root.hoverAnimation
+        ownSpeed: root.ownSpeed
         hovered: root.hovered
         onShuffleRequested: root.shuffleRequested()
     }

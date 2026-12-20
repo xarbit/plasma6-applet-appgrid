@@ -35,9 +35,13 @@ function on(longDuration) {
 // out - keep scale().
 var ICON_SPEED_MIN = 0.5
 var ICON_SPEED_MAX = 2
-function iconScale(longDuration) {
+// @p ownSpeed (the "own speed" setting): at the default speed whatever
+// Plasma's - but none with animations off, still.
+function iconScale(longDuration, ownSpeed) {
     if (!on(longDuration))
         return 0
+    if (ownSpeed)
+        return 1
     return Math.min(ICON_SPEED_MAX, Math.max(ICON_SPEED_MIN, scale(longDuration)))
 }
 
@@ -56,6 +60,6 @@ function page(ms, longDuration) {
 }
 
 // @p ms at the default speed, as an icon's moments go: within bounds.
-function icon(ms, longDuration) {
-    return Math.round(ms * iconScale(longDuration))
+function icon(ms, longDuration, ownSpeed) {
+    return Math.round(ms * iconScale(longDuration, ownSpeed))
 }

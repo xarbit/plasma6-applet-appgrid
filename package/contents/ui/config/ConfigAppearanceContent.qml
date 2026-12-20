@@ -38,6 +38,15 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.showDividers }
         onToggled: root.configuration.showDividers = checked
     }
+    // The categories' titles in the sections stay: they are what the view
+    // shows.
+    QQC2.CheckBox {
+        id: showSectionTitles
+        objectName: "showSectionTitles"
+        text: i18nd("dev.xarbit.appgrid", "Show section titles (Recently Used, All Apps)")
+        checked: { void root.revision; return root.configuration.showSectionTitles }
+        onToggled: root.configuration.showSectionTitles = checked
+    }
     QQC2.CheckBox {
         id: showScrollbars
         text: i18nd("dev.xarbit.appgrid", "Show scrollbars")
@@ -110,6 +119,17 @@ Kirigami.FormLayout {
         enabled: hoverAnimation.currentValue !== Const.HoverAnimation.None
         checked: { void root.revision; return root.configuration.shakeOnOpen }
         onToggled: root.configuration.shakeOnOpen = checked
+    }
+    // Plasma's speed scales them (within bounds) - this keeps AppGrid's
+    // own; with Plasma's animations off there are none either way.
+    QQC2.CheckBox {
+        id: iconsOwnSpeed
+        objectName: "iconsOwnSpeed"
+        Layout.leftMargin: Kirigami.Units.gridUnit
+        text: i18nd("dev.xarbit.appgrid", "Animate icons at AppGrid's own speed, not Plasma's")
+        enabled: hoverAnimation.currentValue !== Const.HoverAnimation.None
+        checked: { void root.revision; return root.configuration.iconsOwnSpeed }
+        onToggled: root.configuration.iconsOwnSpeed = checked
     }
     SettingNote {
         objectName: "shakeOnOpenHint"

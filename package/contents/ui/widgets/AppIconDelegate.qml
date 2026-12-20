@@ -192,6 +192,7 @@ GridCell {
         reloadToken: root.iconGeneration
         shadowEnabled: root.cellStyle.shadowEnabled
         hoverAnimation: root.cellStyle.hoverAnimation
+        ownSpeed: root.cellStyle.iconsOwnSpeed
         hovered: root.hovered
         // The panel's one Shuffle swaps this cell's icon with another's.
         onShuffleRequested: root.cellStyle.shuffle.shuffle(root)

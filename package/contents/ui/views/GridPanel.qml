@@ -276,6 +276,8 @@ Item {
         showTooltips: config.showTooltips
         showNewAppBadge: config.showNewAppBadge
         showDividers: config.showDividers
+        showSectionTitles: config.showSectionTitles
+        iconsOwnSpeed: config.iconsOwnSpeed
         reduceGridSpacing: config.reduceGridSpacing
         showScrollbars: config.showScrollbars
         shuffle.overlay: shuffleOverlay
@@ -283,6 +285,7 @@ Item {
     // The Shuffle's icons fly across it, over every grid.
     ShuffleOverlay {
         id: shuffleOverlay
+        ownSpeed: config.iconsOwnSpeed
         anchors.fill: parent
         z: 10
         iconSize: look.iconSize

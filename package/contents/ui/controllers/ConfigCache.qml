@@ -31,6 +31,8 @@ QtObject {
     readonly property string menuLabel: source.menuLabel
     readonly property int openOnScreen: source.openOnScreen
     readonly property bool showDividers: source.showDividers
+    readonly property bool showSectionTitles: source.showSectionTitles
+    readonly property bool iconsOwnSpeed: source.iconsOwnSpeed
     readonly property bool showScrollbars: source.showScrollbars
     readonly property int verticalOffset: source.verticalOffset
     readonly property bool showTooltips: source.showTooltips

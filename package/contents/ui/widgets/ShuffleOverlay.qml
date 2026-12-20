@@ -14,6 +14,8 @@ Item {
     id: overlay
 
     property real iconSize: Kirigami.Units.iconSizes.huge
+    // The flight at AppGrid's own speed, not Plasma's (Motion.iconScale).
+    property bool ownSpeed: false
 
     // The two cells swapped (IconShuffle's) and the icons they had; var:
     // an icon may be a QIcon (a favourite with no app entry).
@@ -91,7 +93,7 @@ Item {
         readonly property real midY: Math.min(fromY, toY) - overlay.iconSize * 0.6
         // An icon's moment: Plasma's speed within bounds (QA9), instant
         // with animations off.
-        readonly property int flight: Motion.icon(Motion.SHUFFLE_FLIGHT, Kirigami.Units.longDuration)
+        readonly property int flight: Motion.icon(Motion.SHUFFLE_FLIGHT, Kirigami.Units.longDuration, overlay.ownSpeed)
 
         // Icon A flies to B's position via arc
         SequentialAnimation {

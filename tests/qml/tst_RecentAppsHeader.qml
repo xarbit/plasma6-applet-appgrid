@@ -67,6 +67,22 @@ TestCase {
         return createTemporaryObject(headerComponent, stage, props || {})
     }
 
+    // "Show section titles" off: no "Recently Used", no "All Apps" or
+    // "Favorites" under the row - the row lower by them; on, both shown.
+    CellStyle { id: untitled; showSectionTitles: false }
+    function test_theTitlesFollowTheSetting() {
+        const titled = make()
+        const bare = make({ cellStyle: untitled })
+        waitForRendering(bare)
+        verify(findChild(titled, "recentsTitle").visible)
+        verify(findChild(titled, "gridTitle").visible)
+        verify(!findChild(bare, "recentsTitle").visible)
+        verify(!findChild(bare, "gridTitle").visible)
+        verify(bare.implicitHeight < titled.implicitHeight, bare.implicitHeight + " vs " + titled.implicitHeight)
+        // The sections hide the one under the row in any case.
+        verify(!findChild(make({ hideBottomLabel: true }), "gridTitle").visible)
+    }
+
     // The menu key on a highlighted recent opens its context menu, as a
     // right click does (review 2026-12-15, F12-SO).
     SignalSpy { id: recentMenuSpy; signalName: "contextMenuRequested" }
