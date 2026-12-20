@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:40+0100\n"
+"POT-Creation-Date: 2026-12-20 11:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -161,33 +161,27 @@ msgstr ""
 msgid "Show recently used applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:108
+#: package/contents/ui/config/ConfigFavoritesContent.qml:103
 msgid ""
 "Not with groups by category. Change Arrange apps under Layout, or open on "
 "the Favorites tab under General."
 msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:109
-msgid ""
-"Not with Most Used in one grid. Change the sort order under Layout, or open "
-"on the Favorites tab under General."
-msgstr ""
-
-#: package/contents/ui/config/ConfigFavoritesContent.qml:115
 msgid "Number of apps:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:119
-#: package/contents/ui/config/ConfigFavoritesContent.qml:121
+#: package/contents/ui/config/ConfigFavoritesContent.qml:113
+#: package/contents/ui/config/ConfigFavoritesContent.qml:115
 msgctxt "@item:inrange as many recent apps as fit the row"
 msgid "As many as fit"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:129
+#: package/contents/ui/config/ConfigFavoritesContent.qml:123
 msgid "Leave favorites out of recently used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:137
+#: package/contents/ui/config/ConfigFavoritesContent.qml:131
 msgid "These need the row: turn on Show recently used applications above."
 msgstr ""
 
@@ -1355,11 +1349,11 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:510
+#: package/contents/ui/views/AppGridView.qml:509
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:522
+#: package/contents/ui/views/AppGridView.qml:521
 msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 

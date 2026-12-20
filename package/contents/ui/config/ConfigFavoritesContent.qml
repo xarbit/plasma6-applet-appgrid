@@ -84,16 +84,12 @@ Kirigami.FormLayout {
         id: showRecentApps
         objectName: "showRecentApps"
         text: i18nd("dev.xarbit.appgrid", "Show recently used applications")
-        // Where the row can show at all (RecentsRow.possible): the sort is
-        // the flat grid's, so it does not grey this out for the category
-        // views (review 2026-12-15, F11-SO). Read from the settings, which
-        // the Layout and General pages set.
+        // Where the row can show at all (RecentsRow.possible). Read from
+        // the settings, which the Layout and General pages set.
         enabled: {
             void root.revision
             return RecentsRow.possible({
-                flat: root.configuration.categoryView === Const.CategoryView.Flat,
                 folders: root.configuration.categoryView === Const.CategoryView.Folders,
-                mostUsed: root.configuration.sortMode === AppFilterModel.MostUsed,
                 startWithFavorites: root.configuration.startTab === 1
             })
         }
@@ -104,9 +100,7 @@ Kirigami.FormLayout {
     SettingNote {
         objectName: "recentsUnavailable"
         visible: !showRecentApps.enabled
-        text: root.configuration.categoryView === Const.CategoryView.Folders
-            ? i18nd("dev.xarbit.appgrid", "Not with groups by category. Change Arrange apps under Layout, or open on the Favorites tab under General.")
-            : i18nd("dev.xarbit.appgrid", "Not with Most Used in one grid. Change the sort order under Layout, or open on the Favorites tab under General.")
+        text: i18nd("dev.xarbit.appgrid", "Not with groups by category. Change Arrange apps under Layout, or open on the Favorites tab under General.")
     }
     // 0 = as many as fit the row; more than fit and the row scrolls (#216).
     QQC2.SpinBox {

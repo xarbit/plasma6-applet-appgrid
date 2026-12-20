@@ -937,8 +937,7 @@ Item {
                 editing: tabEditing
                 onFolderContextRequested: path => menus.showForMenuFolder(path, false)
                 // The one tested rule, as the app grid uses it (review
-                // 2026-12-13, F16-GLM, F17-MI); the sections never sort Most
-                // Used and have no folders.
+                // 2026-12-13, F16-GLM, F17-MI); the sections have no folders.
                 showRecents: RecentsRow.shown({
                     enabled: config.showRecentApps,
                     searching: panel.isSearching,
@@ -946,8 +945,7 @@ Item {
                     recentCount: gridHost.recentApps.count,
                     insideFolder: false,
                     startWithFavorites: config.startWithFavorites,
-                    favoritesActive: panel.isFavoritesActive,
-                    mostUsed: false
+                    favoritesActive: panel.isFavoritesActive
                 })
             }
 

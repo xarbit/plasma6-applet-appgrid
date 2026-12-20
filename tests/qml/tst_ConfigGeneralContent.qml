@@ -242,7 +242,9 @@ TestCase {
         configStub.categoryView = 1
         verify(recents.enabled, "the titles show the row")
         configStub.categoryView = 0
-        verify(!recents.enabled, "flat, Most used: the frequent apps are at the top")
+        verify(recents.enabled, "flat, Most used: the last used are not the most used")
+        configStub.categoryView = 2
+        verify(!recents.enabled, "the menu folders have no row")
         configStub.sortMode = 0
         configStub.categoryView = 0
     }

@@ -214,8 +214,7 @@ GridView {
         recentCount: host.recentApps.count,
         insideFolder: _groupedGrid && groupedModel.canGoBack,
         startWithFavorites: startWithFavorites,
-        favoritesActive: favoritesActive,
-        mostUsed: !!appsModel && appsModel.sortMode === AppFilterModel.MostUsed
+        favoritesActive: favoritesActive
     })
 
     // Keyboard navigation index for recent items in header (-1 = not in recents)
