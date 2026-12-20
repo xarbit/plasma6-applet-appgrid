@@ -115,6 +115,12 @@ private:
     };
     QHash<QUrl, Entry> m_known;
     QSet<QUrl> m_pending;
+    // Asked again (revalidate()) while their stat was in flight: its answer
+    // may be from before the change, so each is asked once more when it
+    // lands - a file deleted right after it was favourited stayed.
+    QSet<QUrl> m_askAgain;
+    // A request answered (or failed): the next one, if one was asked for.
+    void done(const QUrl &url);
     // Web links' icons.
     WebIcons m_webIcons;
     bool m_webIconsEnabled = false;

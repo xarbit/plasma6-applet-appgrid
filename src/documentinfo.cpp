@@ -98,9 +98,16 @@ bool DocumentInfo::isWebLink(const QUrl &url)
     return url.scheme() == QLatin1String("http") || url.scheme() == QLatin1String("https");
 }
 
-void DocumentInfo::learnt(const QUrl &url, Info info)
+void DocumentInfo::done(const QUrl &url)
 {
     m_pending.remove(url);
+    if (m_askAgain.remove(url)) {
+        request(url);
+    }
+}
+
+void DocumentInfo::learnt(const QUrl &url, Info info)
+{
     Entry &entry = m_known[url];
     const bool same = entry.age.isValid() && entry.info == info;
     entry.info = std::move(info);
@@ -119,6 +126,7 @@ void DocumentInfo::learnt(const QUrl &url, Info info)
             },
             Qt::QueuedConnection);
     }
+    done(url);
 }
 
 DocumentInfo::Desktop DocumentInfo::readDesktop(const QString &path)
@@ -171,7 +179,12 @@ void DocumentInfo::revalidate(const QList<QUrl> &urls)
 {
     for (const QUrl &url : urls) {
         // Files only: a web link's favicon is not news on every open.
-        if (!isWebLink(url)) {
+        if (isWebLink(url)) {
+            continue;
+        }
+        if (m_pending.contains(url)) {
+            m_askAgain.insert(url);
+        } else {
             request(url);
         }
     }
@@ -207,10 +220,10 @@ void DocumentInfo::request(const QUrl &url)
         if (job->error() == KIO::ERR_DOES_NOT_EXIST) {
             info.exists = false;
         } else if (job->error()) {
-            m_pending.remove(url);
             if (m_known.contains(url)) {
                 m_known[url].age.start();
             }
+            done(url);
             return;
         } else {
             const KFileItem item(job->statResult(), url);
