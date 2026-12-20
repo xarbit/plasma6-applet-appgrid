@@ -159,6 +159,25 @@ TestCase {
         configStub.showRecentApps = true
     }
 
+    // Without the usage history there is no Most Used and no ranking by
+    // use: the sort and the search's switch go, and the recents' settings.
+    function test_withoutTheUsageHistory() {
+        const layout = createTemporaryObject(layoutComponent, testCase.parent)
+        const search = createTemporaryObject(searchComponent, testCase.parent)
+        const recentsHint = hint(favoritesComponent, "recentsOffHint")
+        configStub.showRecentApps = false
+        verify(findChild(layout, "sortMode").visible)
+        verify(findChild(search, "searchUsesFrecency").visible)
+        verify(recentsHint.visible)
+        configStub.enableUsageHistory = false
+        verify(!findChild(layout, "sortMode").visible)
+        verify(!findChild(layout, "sortModeHint").visible)
+        verify(!findChild(search, "searchUsesFrecency").visible)
+        verify(!recentsHint.visible)
+        configStub.enableUsageHistory = true
+        configStub.showRecentApps = true
+    }
+
     function test_aCategoryFirstNeedsTheBar() {
         configStub.showCategoryBar = true
         const label = hint(generalComponent, "startCategoryHint")

@@ -183,6 +183,14 @@ private Q_SLOTS:
         events.clear();
         QVERIFY(service.launchAction(id, QStringLiteral("newWindow")));
         QCOMPARE(events, QStringList{QStringLiteral("start ") + action});
+
+        // With the usage history off (General - Features) the app starts,
+        // but under no key: nothing is told to KActivities.
+        service.setReportsUse(false);
+        events.clear();
+        QVERIFY(service.launch(id));
+        QCOMPARE(events, QStringList{QStringLiteral("start ")});
+        service.setReportsUse(true);
     }
 
     // A document is no app: nothing is counted.

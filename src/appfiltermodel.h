@@ -110,6 +110,10 @@ public:
     // Used sort, and - with searchUsesFrecency (on by default) - the
     // tie-break between equal search matches.
     void setFrecencyScores(const QHash<QString, int> &scores);
+    [[nodiscard]] const QHash<QString, int> &frecencyScores() const
+    {
+        return m_ranking.frecencyScores();
+    }
     void setSearchUsesFrecency(bool enabled);
 
     [[nodiscard]] bool searchShowsHidden() const;

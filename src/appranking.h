@@ -55,6 +55,10 @@ public:
     bool setDefaultApps(const QStringList &apps);
     bool setPreferredApps(const QSet<QString> &apps);
     bool setFrecencyScores(const QHash<QString, int> &scores);
+    [[nodiscard]] const QHash<QString, int> &frecencyScores() const
+    {
+        return m_frecency;
+    }
     bool setUseFrecency(bool use);
     [[nodiscard]] bool useFrecency() const
     {

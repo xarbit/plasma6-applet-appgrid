@@ -169,6 +169,8 @@ TestCase {
             refreshApps: function() { testCase.appRefreshes++ },
             categoryRowsModel: testCase.withRows ? testCategoryRows : null,
             favoritesModel: testCase.withFavorites ? favoritesStub : null,
+            // The usage history on (General - Features).
+            appUsage: testUsage,
             favoritesGroupedModel: testCase.withFavorites ? testFavoritesGrouped : null,
             isUniversalBuild: false
         })

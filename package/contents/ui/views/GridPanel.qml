@@ -431,6 +431,7 @@ Item {
         id: modelSync
         appsModel: panel.appsModel
         cfg: config
+        sortMode: features.sortMode
     }
     function syncModelFromConfig() { modelSync.sync() }
 
@@ -442,6 +443,7 @@ Item {
         settings: config
         favoritesModel: panel.plasmoidBridge ? panel.plasmoidBridge.favoritesModel : null
         categorySections: panel.categorySections
+        appUsage: panel.plasmoidBridge ? panel.plasmoidBridge.appUsage : null
     }
 
     // -- KActivities-backed favorites (always the source of truth) --

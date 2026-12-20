@@ -13,6 +13,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <memory>
+
 /**
  * What the views know about how apps were used: which ever were (the "new
  * app" badge), how much lately (Most Used, search ranking) and which last
@@ -107,6 +109,10 @@ public:
 
     /** Scores and recents of the current activity only, not of all. */
     void setActivityScoped(bool scoped);
+    /** Read the usage history - the recents and the scores - from
+     *  KActivities, or not: off, neither query runs and both are empty
+     *  (General - Features; AppGridCore::usageHistory()). Off at first. */
+    void setHistoryEnabled(bool enabled);
 
     void refresh() override;
     void forget(const QString &storageId) override;
@@ -114,10 +120,11 @@ public:
 
 private:
     void restartScoped();
-    void readScores(); // refresh(), safe in the constructor
+    void readScores(); // refresh(), and when the history comes on
 
     bool m_scoped = false;
     KAStatsResources m_usedQuery;
-    KAStatsResources m_recentQuery;
+    // While the history is on (setHistoryEnabled), else none.
+    std::unique_ptr<KAStatsResources> m_recentQuery;
     QStringList m_scoredResources; // best first, as last read
 };

@@ -205,6 +205,16 @@ Kirigami.FormLayout {
         text: i18nd("dev.xarbit.appgrid", "The category sections show every app already: they have no All applications tab, and the recently used apps show with the favorites.")
     }
     QQC2.CheckBox {
+        id: enableUsageHistory
+        objectName: "enableUsageHistory"
+        text: i18nd("dev.xarbit.appgrid", "Usage history")
+        checked: { void root.revision; return root.configuration.enableUsageHistory }
+        onToggled: root.configuration.enableUsageHistory = checked
+        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Off, AppGrid does not read which apps you used: no recently used row, no Most Used sort, no ranking by use. What KDE keeps is left as it is.")
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    }
+    QQC2.CheckBox {
         id: enableFavorites
         objectName: "enableFavorites"
         text: i18nd("dev.xarbit.appgrid", "Favorites")

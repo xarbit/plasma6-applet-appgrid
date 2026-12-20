@@ -134,6 +134,41 @@ private Q_SLOTS:
         again.favoritesGroupedModel()->ungroupFolder(id);
     }
 
+    // The usage history switched off (General - Features): no history for
+    // the views, and the process reads it only while a view holds it - two
+    // Panel widgets, one with it and one without, share it right.
+    void theUsageHistoryGoesWithTheLastViewThatHasIt()
+    {
+        AppGridController one;
+        AppGridConfig oneConfig;
+        one.setConfig(&oneConfig);
+        AppGridController two;
+        AppGridConfig twoConfig;
+        twoConfig.setEnableUsageHistory(false);
+        two.setConfig(&twoConfig);
+        QVERIFY(one.appUsage());
+        QCOMPARE(two.appUsage(), nullptr);
+        QSignalSpy changed(&one, &AppGridController::appUsageChanged);
+        const std::weak_ptr<AppUsage> held = AppGridCore::shared()->usageHistory();
+        QVERIFY(!held.expired());
+        oneConfig.setEnableUsageHistory(false);
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(one.appUsage(), nullptr);
+        QVERIFY2(held.expired(), "no view holds it: its queries stop");
+        twoConfig.setEnableUsageHistory(true);
+        QVERIFY(two.appUsage());
+        // The other view's history is not this one's: no scores rank its
+        // search, nor sort it (review of 2026-12-20).
+        AppGridCore::shared()->usage()->setScores({{QStringLiteral("scored.desktop"), 5}});
+        QCOMPARE(two.appsModel()->frecencyScores().value(QStringLiteral("scored.desktop")), 5);
+        QVERIFY(one.appsModel()->frecencyScores().isEmpty());
+        QCOMPARE(one.launchService()->reportsUse(), false);
+        QCOMPARE(two.launchService()->reportsUse(), true);
+        // Without settings, nothing is reported.
+        AppGridController none;
+        QCOMPARE(none.launchService()->reportsUse(), false);
+    }
+
     // Two views, one with the favourites, one without (two Panel widgets):
     // the one with them keeps the process's; they go with the last.
     void theFavoritesGoWithTheLastViewThatHasThem()

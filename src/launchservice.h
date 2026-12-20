@@ -85,6 +85,16 @@ public:
      *  gone left the app to start. Empty for a document. */
     [[nodiscard]] static QString launchKey(const AppResolver::Target &target);
 
+    /** Tell KActivities of each launch (on by default), as Kicker and
+     *  Kickoff do; off with the usage history (General - Features): the
+     *  starter then gets no key to report. */
+    void setReportsUse(bool reports);
+    [[nodiscard]] bool reportsUse() const
+    {
+        return m_reportsUse;
+    }
+
 private:
     Starter m_starter;
+    bool m_reportsUse = true;
 };

@@ -66,7 +66,8 @@ class AppGridController : public QObject
     // The hidden apps (and the favourites folders).
     Q_PROPERTY(LaunchStateStore *launchState READ launchState CONSTANT)
     // How the apps were used (KActivities): the recents row, Forget (#242).
-    Q_PROPERTY(AppUsage *appUsage READ appUsage CONSTANT)
+    // Null while the usage history is switched off (General - Features).
+    Q_PROPERTY(AppUsage *appUsage READ appUsage NOTIFY appUsageChanged)
     // Drives QML's "Check for updates" visibility + i: view "Install" row.
     Q_PROPERTY(bool isUniversalBuild READ isUniversalBuild CONSTANT)
 #ifdef APPGRID_UNIVERSAL_BUILD
@@ -126,6 +127,8 @@ public:
 Q_SIGNALS:
     /** The favourites came or went (General - Features). */
     void favoritesChanged();
+    /** The usage history came or went (General - Features). */
+    void appUsageChanged();
 
 private:
     // Applied from the settings (setConfig) - not set from outside, which
@@ -152,6 +155,10 @@ private:
     std::shared_ptr<AppGridCore> m_core;
     // This view's favourites, while it has them on. Before the core goes.
     std::unique_ptr<ControllerFavorites> m_favorites;
+    // From the settings only, as the favourites.
+    void setUsageHistoryEnabled(bool enabled);
+    // The scores into the filter model: none without the history.
+    void syncScores();
     // From the settings only: on, made (or the process's taken); off, let go.
     void setFavoritesEnabled(bool enabled);
     // Their ids into the search's ranking: none without them.
@@ -171,4 +178,9 @@ private:
     UpdateChecker *m_updateChecker = nullptr;
 #endif
     QPointer<AppGridConfig> m_config;
+    // The usage history - recents, scores - while this view has it on.
+    // Last, so it goes first: the last handle turns the history off, which
+    // empties the scores, and syncScores() must still find the models
+    // (review of 2026-12-20).
+    std::shared_ptr<AppUsage> m_usageHistory;
 };

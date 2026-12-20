@@ -102,7 +102,7 @@ TestCase {
     // every choice sticks at once.
     // General - Features: each switch shows the setting and writes it.
     function test_theFeatureSwitches_data() {
-        return ["enableAllApps", "enableFavorites", "useExtraRunners", "enableDiscover"].map(key => ({ tag: key, key: key }))
+        return ["enableAllApps", "enableUsageHistory", "enableFavorites", "useExtraRunners", "enableDiscover"].map(key => ({ tag: key, key: key }))
     }
     function test_theFeatureSwitches(data) {
         configStub[data.key] = true

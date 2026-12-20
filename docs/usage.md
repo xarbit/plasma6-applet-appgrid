@@ -15,6 +15,22 @@ does about the quirks of that source. Reflects the code in
 `src/recentappsmodel.cpp`, `src/newappstracker.cpp`, `src/launchservice.cpp`
 and `package/contents/ui/views/GridPanel.qml` (`resetState`).
 
+## Switched off: "Usage history"
+
+*General - Features - Usage history* off, AppGrid neither reads nor writes
+any of it: no Recently Used row (its settings go), no Most Used sort (the
+sort setting goes; a stored Most Used shows alphabetical, and comes back
+with the switch), no ranking by use in the search, no *Forget*, and its
+own launches are not reported to KActivities (`LaunchService::setReportsUse`).
+What kamd keeps is left as it is. The recents and scores queries run only
+while a launcher holds the history (`AppGridCore::usageHistory()`): two
+Panel widgets, one with it and one without, share it.
+
+The one query that stays is *used* - which apps were ever used - for the
+new-app badge, which has its own switch. With the history off, starting a
+new app from AppGrid no longer clears its badge; starting it elsewhere
+(KRunner, Kickoff, the task manager) still does.
+
 ## One record: KActivities
 
 Since #242 AppGrid keeps no launch history of its own. kactivitymanagerd

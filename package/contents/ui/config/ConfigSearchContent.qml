@@ -75,6 +75,9 @@ Kirigami.FormLayout {
     }
     QQC2.CheckBox {
         id: searchUsesFrecency
+        objectName: "searchUsesFrecency"
+        // From the usage history: not there without it (General - Features).
+        visible: { void root.revision; return root.configuration.enableUsageHistory }
         text: i18nd("dev.xarbit.appgrid", "Show apps you use often first")
         checked: { void root.revision; return root.configuration.searchUsesFrecency }
         onToggled: root.configuration.searchUsesFrecency = checked

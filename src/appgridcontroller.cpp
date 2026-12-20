@@ -48,13 +48,12 @@ AppGridController::AppGridController(QObject *parent)
     m_searchModel.setAppModel(&m_filterModel);
     m_searchModel.setRunnerModel(m_runner.filterModel());
     // How much each app was used lately (KActivities, #242): the Most Used
-    // sort, and the search's tie-break when that is on.
-    AppUsage *usage = m_core->usage();
-    const auto syncScores = [this, usage]() {
-        m_filterModel.setFrecencyScores(usage->scores());
-    };
-    connect(usage, &AppUsage::scoresChanged, this, syncScores);
+    // sort, and the search's tie-break when that is on. None while no view
+    // holds the history (usageHistory()).
+    connect(m_core->usage(), &AppUsage::scoresChanged, this, &AppGridController::syncScores);
     syncScores();
+    // No settings, no history: nothing reported (setConfig).
+    m_launchService.setReportsUse(false);
     // The default apps rank search results; the provider resolves them shortly
     // after startup and again whenever they change.
     DefaultAppsProvider *defaults = m_core->defaultApps();
@@ -125,6 +124,28 @@ void AppGridController::setFavoritesEnabled(bool enabled)
     Q_EMIT favoritesChanged();
 }
 
+void AppGridController::setUsageHistoryEnabled(bool enabled)
+{
+    if (enabled == (m_usageHistory != nullptr)) {
+        return;
+    }
+    // Let go after QML has (appUsageChanged), as the favourites.
+    std::shared_ptr<AppUsage> gone;
+    if (enabled) {
+        m_usageHistory = m_core->usageHistory();
+    } else {
+        gone = std::move(m_usageHistory);
+    }
+    // Another view may hold the history: its scores are not this view's.
+    syncScores();
+    Q_EMIT appUsageChanged();
+}
+
+void AppGridController::syncScores()
+{
+    m_filterModel.setFrecencyScores(m_usageHistory ? m_usageHistory->scores() : QHash<QString, int>());
+}
+
 void AppGridController::syncFavorites()
 {
     // None without them: no favourite ranks higher, and no favourite file,
@@ -148,7 +169,7 @@ void AppGridController::refreshApps()
 
 AppUsage *AppGridController::appUsage()
 {
-    return m_core->usage();
+    return m_usageHistory.get();
 }
 
 AppFilterModel *AppGridController::appsModel()
@@ -233,8 +254,10 @@ void AppGridController::setConfig(AppGridConfig *config)
     }
     m_config = config;
     if (!config) {
-        // No settings, no favourites (the header's promise).
+        // No settings, no favourites and no history (the header's promise).
         setFavoritesEnabled(false);
+        setUsageHistoryEnabled(false);
+        m_launchService.setReportsUse(false);
         return;
     }
     const auto apply = [this]() {
@@ -254,6 +277,9 @@ void AppGridController::setConfig(AppGridConfig *config)
         // owns each - read here and nowhere else.
         m_runner.setEnabled(m_config->useExtraRunners());
         setFavoritesEnabled(m_config->enableFavorites());
+        setUsageHistoryEnabled(m_config->enableUsageHistory());
+        // Nor is AppGrid's own use told to KActivities without it.
+        m_launchService.setReportsUse(m_config->enableUsageHistory());
         m_systemActions.setDiscoverEnabled(m_config->enableDiscover());
     };
     apply();
@@ -266,6 +292,7 @@ void AppGridController::setConfig(AppGridConfig *config)
     connect(config, &AppGridConfig::useExtraRunnersChanged, this, apply);
     connect(config, &AppGridConfig::enableDiscoverChanged, this, apply);
     connect(config, &AppGridConfig::enableFavoritesChanged, this, apply);
+    connect(config, &AppGridConfig::enableUsageHistoryChanged, this, apply);
 }
 
 void AppGridController::setSearchUsesFrecency(bool enabled)

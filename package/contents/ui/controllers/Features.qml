@@ -15,7 +15,9 @@
       they show every app already (owner, 2026-12-20), and keep the bar
       optional - everything is a scroll away;
     - the Recently Used row: on All, or on the Favorites tab when the
-      launcher starts there or has no All; with neither, nowhere.
+      launcher starts there or has no All; with neither, nowhere;
+    - the usage history: whether the controller reads it (it does only
+      while it is on); without it no Recently Used row and no Most Used.
 
     The app list underneath stays whatever is switched off: the search and
     the categories read it.
@@ -34,6 +36,8 @@ QtObject {
     property var favoritesModel: null
     // A section per category (the categoryView setting).
     property bool categorySections: false
+    // The controller's usage history, null without it.
+    property var appUsage: null
 
     // --- What there is ---
 
@@ -43,12 +47,15 @@ QtObject {
         showCategoryBar: !!settings && settings.showCategoryBar,
         showRecentApps: !!settings && settings.showRecentApps,
         favorites: favorites,
-        sections: categorySections
+        sections: categorySections,
+        usageHistory: usageHistory
     })
+    readonly property bool usageHistory: !!appUsage
     readonly property bool allApps: FeatureRules.allApps(_state)
     readonly property bool categoriesAreTheTabs: FeatureRules.categoriesAreTheTabs(_state)
     readonly property bool categoryBar: FeatureRules.categoryBar(_state)
     readonly property bool categoryStart: FeatureRules.categoryStart(_state)
     readonly property bool recents: FeatureRules.recents(_state)
+    readonly property int sortMode: FeatureRules.sortMode(_state, !!settings && settings.sortMode || 0)
     readonly property bool recentsOnFavorites: FeatureRules.recentsOnFavorites(_state, !!settings && settings.startWithFavorites)
 }

@@ -145,6 +145,9 @@ Kirigami.FormLayout {
     QQC2.ComboBox {
         id: sortMode
         objectName: "sortMode"
+        // Alphabetical or Most Used, which needs the usage history: without
+        // it, no choice (General - Features).
+        visible: root.usageHistory
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Sort order:")
         // The flat grid's: the category views follow the menu editor's order.
         enabled: categoryView.currentIndex === Const.CategoryView.Flat
@@ -154,9 +157,10 @@ Kirigami.FormLayout {
     }
     SettingNote {
         objectName: "sortModeHint"
-        visible: !sortMode.enabled
+        visible: root.usageHistory && !sortMode.enabled
         text: i18nd("dev.xarbit.appgrid", "Only with all apps in one grid: the sections and groups keep the order of the menu editor. Change Arrange apps above.")
     }
+    readonly property bool usageHistory: { void root.revision; return root.configuration.enableUsageHistory }
     // Without All the bar always shows where a tab filters or roots the
     // view (Features.categoryBar): no choice. The sections keep it.
     readonly property bool barForced: {

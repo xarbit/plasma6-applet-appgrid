@@ -32,9 +32,12 @@ TestCase {
         verify(c.status === Component.Ready, c.errorString())
         // No searchShowsHidden here: writing it would throw - the search
         // toggle is the controller's.
-        const s = createTemporaryObject(c, testCase, { appsModel: model, cfg: cfg })
+        // The sort as there is one (Features.sortMode), live too.
+        const s = createTemporaryObject(c, testCase, { appsModel: model, cfg: cfg, sortMode: 2 })
         s.sync()
         compare(model.sortMode, 2)
+        s.sortMode = 0
+        compare(model.sortMode, 0, "the usage history gone: alphabetical at once")
         compare(model.sortFavoritesAlphabetically, true)
     }
 }

@@ -59,11 +59,17 @@ public:
     {
         return &m_defaultApps;
     }
-    /** How the apps were used, from KActivities (#242). */
+    /** How the apps were used, from KActivities (#242): which ever were
+     *  (the new-app badge). The history - recents and scores - only while
+     *  held (usageHistory()). */
     [[nodiscard]] AppUsage *usage()
     {
         return &m_usage;
     }
+    /** The usage history, for a launcher that has it switched on: its
+     *  recents and scores are read from KActivities while any launcher
+     *  holds this, and not once the last lets go (General - Features). */
+    [[nodiscard]] std::shared_ptr<AppUsage> usageHistory();
     [[nodiscard]] NewAppsTracker *newApps()
     {
         return &m_newAppsTracker;
@@ -85,6 +91,8 @@ private:
     // favourites are on); the store itself stays KConfig-only.
     ActivityScope m_activityScope;
     AppUsageProvider m_usage;
+    // While a launcher holds the history (usageHistory()).
+    std::weak_ptr<AppUsage> m_usageHistory;
     // Declared after m_usage: the tracker subscribes to it on construction.
     NewAppsTracker m_newAppsTracker;
 };

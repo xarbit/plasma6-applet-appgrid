@@ -3,6 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+#include "appusage.h"
 #include "categoryrowsmodel.h"
 #include "favoritesfolderlogic.h"
 #include "favoritesgroupedmodel.h"
@@ -223,6 +224,8 @@ public Q_SLOTS:
         engine->rootContext()->setContextProperty(QStringLiteral("realSystemActions"), new SystemActions(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("rebuildingModel"), new ResettingListModel(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("touchpad"), new TouchpadInput(engine));
+        // A controller's usage history, empty: a bridge that has it on.
+        engine->rootContext()->setContextProperty(QStringLiteral("testUsage"), new AppUsage(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("layoutDirection"), new LayoutDirection(engine));
         // A real favourites grid model, for the panel's folder tests: a
         // folder of two apps, then two apps.

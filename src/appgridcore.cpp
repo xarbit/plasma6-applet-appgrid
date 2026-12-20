@@ -84,6 +84,21 @@ std::shared_ptr<FavoritesFeature> AppGridCore::favorites()
     return favorites;
 }
 
+std::shared_ptr<AppUsage> AppGridCore::usageHistory()
+{
+    // ponytail: a handle on m_usage, not an object of its own - the history
+    // is two of its queries; the last handle gone turns them off.
+    std::shared_ptr<AppUsage> history = m_usageHistory.lock();
+    if (!history) {
+        m_usage.setHistoryEnabled(true);
+        history = std::shared_ptr<AppUsage>(&m_usage, [](AppUsage *usage) {
+            static_cast<AppUsageProvider *>(usage)->setHistoryEnabled(false);
+        });
+        m_usageHistory = history;
+    }
+    return history;
+}
+
 void AppGridCore::setActivityScopingEnabled(bool enabled)
 {
     m_activityScope.setEnabled(enabled);

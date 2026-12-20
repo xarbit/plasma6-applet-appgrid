@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 19:27+0100\n"
+"POT-Creation-Date: 2026-12-20 20:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -160,30 +160,30 @@ msgid ""
 "show the browser icon and no website is contacted."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:104
+#: package/contents/ui/config/ConfigFavoritesContent.qml:105
 msgctxt "@title:group"
 msgid "Recently Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:110
+#: package/contents/ui/config/ConfigFavoritesContent.qml:111
 msgid "Show recently used applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:119
+#: package/contents/ui/config/ConfigFavoritesContent.qml:120
 msgid "Number of apps:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:123
-#: package/contents/ui/config/ConfigFavoritesContent.qml:125
+#: package/contents/ui/config/ConfigFavoritesContent.qml:124
+#: package/contents/ui/config/ConfigFavoritesContent.qml:126
 msgctxt "@item:inrange as many recent apps as fit the row"
 msgid "As many as fit"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:134
+#: package/contents/ui/config/ConfigFavoritesContent.qml:135
 msgid "Leave favorites out of recently used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:142
+#: package/contents/ui/config/ConfigFavoritesContent.qml:143
 msgid "These need the row: turn on Show recently used applications above."
 msgstr ""
 
@@ -253,8 +253,8 @@ msgid "Features"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:193
-#: package/contents/ui/config/ConfigGeneralContent.qml:260
-#: package/contents/ui/widgets/CategoryBar.qml:384
+#: package/contents/ui/config/ConfigGeneralContent.qml:270
+#: package/contents/ui/widgets/CategoryBar.qml:403
 msgid "All applications"
 msgstr ""
 
@@ -271,72 +271,82 @@ msgid ""
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:210
-#: package/contents/ui/config/ConfigGeneralContent.qml:262
+msgid "Usage history"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:213
+msgid ""
+"Off, AppGrid does not read which apps you used: no recently used row, no "
+"Most Used sort, no ranking by use. What KDE keeps is left as it is."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:220
+#: package/contents/ui/config/ConfigGeneralContent.qml:272
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
-#: package/contents/ui/widgets/FavoritesTabButton.qml:49
+#: package/contents/ui/widgets/FavoritesTabButton.qml:47
 #: package/contents/ui/widgets/RecentAppsHeader.qml:247
 #: src/unifiedsearchmodel.cpp:408
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:213
+#: package/contents/ui/config/ConfigGeneralContent.qml:223
 msgid ""
 "Off, the favorites are nowhere: no tab, no menu entries, not in the search. "
 "They are kept, and back when this is turned on."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:222
+#: package/contents/ui/config/ConfigGeneralContent.qml:232
 msgid "KDE search results (files, calculator, settings…)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:225
+#: package/contents/ui/config/ConfigGeneralContent.qml:235
 msgid ""
 "KDE's search plugins, as KRunner runs them: the calculator, unit conversion, "
 "files, bookmarks, web shortcuts. Which of them run is chosen under Search."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:232
+#: package/contents/ui/config/ConfigGeneralContent.qml:242
 msgid "Manage apps in Discover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:240
+#: package/contents/ui/config/ConfigGeneralContent.qml:250
 msgctxt "@title:group"
 msgid "Opening"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:250
+#: package/contents/ui/config/ConfigGeneralContent.qml:260
 msgid "Open on tab:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:314
+#: package/contents/ui/config/ConfigGeneralContent.qml:324
 msgid ""
 "A category can be the first tab only with the category bar: turn it on under "
 "Layout → Categories."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:320
+#: package/contents/ui/config/ConfigGeneralContent.qml:330
 msgid "Compact mode:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:321
+#: package/contents/ui/config/ConfigGeneralContent.qml:331
 msgid "Hide app grid until I start typing"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:324
+#: package/contents/ui/config/ConfigGeneralContent.qml:334
 msgid "Press the Down arrow key to show the grid without typing."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:333
+#: package/contents/ui/config/ConfigGeneralContent.qml:343
 msgctxt "@title:group"
 msgid "Updates"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:339
+#: package/contents/ui/config/ConfigGeneralContent.qml:349
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:342
+#: package/contents/ui/config/ConfigGeneralContent.qml:352
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
@@ -543,53 +553,53 @@ msgctxt "@action:button"
 msgid "Restore an Earlier Menu…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:148
+#: package/contents/ui/config/ConfigLayoutContent.qml:151
 msgid "Sort order:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:151
+#: package/contents/ui/config/ConfigLayoutContent.qml:154
 msgid "Alphabetical"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:151
+#: package/contents/ui/config/ConfigLayoutContent.qml:154
 msgid "Most Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:158
+#: package/contents/ui/config/ConfigLayoutContent.qml:161
 msgid ""
 "Only with all apps in one grid: the sections and groups keep the order of "
 "the menu editor. Change Arrange apps above."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:172
+#: package/contents/ui/config/ConfigLayoutContent.qml:176
 msgid "Show the category bar"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:179
+#: package/contents/ui/config/ConfigLayoutContent.qml:183
 msgid "Tab style:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:187
+#: package/contents/ui/config/ConfigLayoutContent.qml:191
 msgid "Default"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:188
+#: package/contents/ui/config/ConfigLayoutContent.qml:192
 msgid "Icon and text"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:189
+#: package/contents/ui/config/ConfigLayoutContent.qml:193
 msgid "Icon only"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:205
+#: package/contents/ui/config/ConfigLayoutContent.qml:209
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:213
+#: package/contents/ui/config/ConfigLayoutContent.qml:217
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:221
+#: package/contents/ui/config/ConfigLayoutContent.qml:225
 msgid ""
 "The tab style and these two need the category bar: turn on Show the category "
 "bar above."
@@ -640,72 +650,72 @@ msgctxt "@title:group"
 msgid "Results"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:78
+#: package/contents/ui/config/ConfigSearchContent.qml:81
 msgid "Show apps you use often first"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:82
+#: package/contents/ui/config/ConfigSearchContent.qml:85
 msgid ""
 "Among equally good matches, the apps you used most lately - from AppGrid, "
 "Kickoff, KRunner or the task manager - come first. Only the search results; "
 "the Most Used grid always sorts this way."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:89
+#: package/contents/ui/config/ConfigSearchContent.qml:92
 msgid "Describe apps by their type (for example \"Web Browser\")"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:93
+#: package/contents/ui/config/ConfigSearchContent.qml:96
 msgid ""
 "Below each app in the search results, show its generic name (\"Web "
 "Browser\") rather than its comment, which can be a long sentence. Where an "
 "app has no generic name, the comment is shown."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:100
+#: package/contents/ui/config/ConfigSearchContent.qml:103
 msgid "Show hidden applications in search results"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:104
+#: package/contents/ui/config/ConfigSearchContent.qml:107
 msgid ""
 "Hidden apps stay out of the grid (right-click → Hide Application) and, by "
 "default, also out of search results. Turn this on to keep a hidden app "
 "findable by name without un-hiding it from the grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:111
+#: package/contents/ui/config/ConfigSearchContent.qml:114
 msgid "Show the Alt+number badge on search results"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:115
+#: package/contents/ui/config/ConfigSearchContent.qml:118
 msgid ""
 "Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to "
 "hide the badges; the shortcuts still work."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:126
+#: package/contents/ui/config/ConfigSearchContent.qml:129
 msgctxt "@title:group"
 msgid "Plugins"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:133
+#: package/contents/ui/config/ConfigSearchContent.qml:136
 msgid "Configure Search Plugins…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:142
+#: package/contents/ui/config/ConfigSearchContent.qml:145
 msgctxt "@title:group"
 msgid "Commands"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:151
+#: package/contents/ui/config/ConfigSearchContent.qml:154
 msgid "Shell for commands:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:159
+#: package/contents/ui/config/ConfigSearchContent.qml:162
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:169
+#: package/contents/ui/config/ConfigSearchContent.qml:172
 msgid ""
 "Runs what you type after t: (in a terminal) or : (directly), and your own "
 "header actions."

@@ -80,10 +80,25 @@ AppUsageProvider::AppUsageProvider(QObject *parent)
     connect(&m_usedQuery, &KAStatsResources::changed, this, [this]() {
         setUsed(FrecencyScoring::usedFromResources(m_usedQuery.resources()));
     });
-    connect(&m_recentQuery, &KAStatsResources::changed, this, [this]() {
-        setRecent(FrecencyScoring::recentFromResources(m_recentQuery.resources()));
-    });
     m_usedQuery.start(appsQuery(KASTerms::HighScoredFirst, KASTerms::Activity::any(), kUsedLimit));
+}
+
+void AppUsageProvider::setHistoryEnabled(bool enabled)
+{
+    if (enabled == (m_recentQuery != nullptr)) {
+        return;
+    }
+    if (!enabled) {
+        m_recentQuery.reset();
+        m_scoredResources.clear();
+        setRecent({});
+        setScores({});
+        return;
+    }
+    m_recentQuery = std::make_unique<KAStatsResources>();
+    connect(m_recentQuery.get(), &KAStatsResources::changed, this, [this]() {
+        setRecent(FrecencyScoring::recentFromResources(m_recentQuery->resources()));
+    });
     restartScoped();
 }
 
@@ -100,14 +115,19 @@ void AppUsageProvider::setActivityScoped(bool scoped)
 
 void AppUsageProvider::restartScoped()
 {
+    if (!m_recentQuery) {
+        return;
+    }
     const KASTerms::Activity activity = m_scoped ? KASTerms::Activity::current() : KASTerms::Activity::any();
-    m_recentQuery.start(appsQuery(KASTerms::RecentlyUsedFirst, activity, kRecentLimit));
+    m_recentQuery->start(appsQuery(KASTerms::RecentlyUsedFirst, activity, kRecentLimit));
     readScores();
 }
 
 void AppUsageProvider::refresh()
 {
-    readScores();
+    if (m_recentQuery) {
+        readScores();
+    }
 }
 
 void AppUsageProvider::readScores()
@@ -129,16 +149,21 @@ void AppUsageProvider::forget(const QString &storageId)
     // actions - in the scope the lists show.
     const QString other = FrecencyScoring::otherKdeSpelling(storageId);
     QStringList resources;
-    for (const QString &resource : m_scoredResources + m_recentQuery.resources()) {
+    if (!m_recentQuery) {
+        return;
+    }
+    for (const QString &resource : m_scoredResources + m_recentQuery->resources()) {
         const QString sid = AppActionId::parse(resource).storageId;
         if ((sid == storageId || sid == other) && !resources.contains(resource)) {
             resources.append(resource);
         }
     }
-    m_recentQuery.forget(resources);
+    m_recentQuery->forget(resources);
 }
 
 void AppUsageProvider::forgetAll()
 {
-    m_recentQuery.forgetAll();
+    if (m_recentQuery) {
+        m_recentQuery->forgetAll();
+    }
 }

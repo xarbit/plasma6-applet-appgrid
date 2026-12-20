@@ -93,6 +93,7 @@ Kirigami.FormLayout {
         // The row's own switch aside: whether it has a place (js/features.js).
         return FeatureRules.recents({ showRecentApps: true, enableAllApps: root.configuration.enableAllApps,
                                       favorites: root.configuration.enableFavorites,
+                                      usageHistory: root.configuration.enableUsageHistory,
                                       sections: root.configuration.categoryView === Const.CategoryView.Titles })
     }
 

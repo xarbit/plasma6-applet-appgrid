@@ -24,6 +24,10 @@ QtObject {
 
     property var appsModel: null
     property var cfg: null // read surface (ConfigCache)
+    // The sort as there is one (Features.sortMode): Most Used needs the
+    // usage history. Applied now when it changes, not only on open.
+    property int sortMode: 0
+    onSortModeChanged: if (appsModel) appsModel.sortMode = sortMode
 
     // Push config -> model. The controller feeds the favourites (from its
     // KActivities model) and the launch state (from its LaunchStateStore)
@@ -31,7 +35,7 @@ QtObject {
     function sync() {
         if (!appsModel || !cfg)
             return
-        appsModel.sortMode = cfg.sortMode
+        appsModel.sortMode = sortMode
         appsModel.sortFavoritesAlphabetically = cfg.sortFavoritesAlphabetically
     }
 }

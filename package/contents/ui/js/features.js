@@ -8,7 +8,8 @@
     own (tst_Features).
 
     @p s: { enableAllApps, showCategoryBar, showRecentApps,
-            favorites (they are there), sections (the category sections) }
+            favorites (they are there), sections (the category sections),
+            usageHistory (it is read) }
 */
 
 .pragma library
@@ -37,9 +38,15 @@ function categoryStart(s) {
     return categoryBar(s) || s.sections
 }
 
-// The Recently Used row lives on All or on the favourites.
+// The Recently Used row: from the usage history, on All or on the
+// favourites.
 function recents(s) {
-    return s.showRecentApps && (allApps(s) || s.favorites)
+    return s.showRecentApps && s.usageHistory && (allApps(s) || s.favorites)
+}
+
+// The Most Used sort, from the usage history; without it, alphabetical.
+function sortMode(s, stored) {
+    return s.usageHistory ? stored : 0
 }
 
 // It is the Favorites tab's when the launcher starts there or has no All.

@@ -53,7 +53,9 @@ void startAndReport(const AppResolver::Target &target, const QString &key)
     // The convention Kicker, Kickoff and friends use: the resource is
     // "applications:<id>", tagged with our agent so tools can attribute the
     // launch to AppGrid.
-    KActivities::ResourceInstance::notifyAccessed(QUrl(AppUrl::Scheme + key), QString(AppGrid::ApplicationId));
+    if (!key.isEmpty()) {
+        KActivities::ResourceInstance::notifyAccessed(QUrl(AppUrl::Scheme + key), QString(AppGrid::ApplicationId));
+    }
 }
 }
 
@@ -99,8 +101,8 @@ bool LaunchService::launch(const QString &id)
     if (!target.isValid()) {
         return false;
     }
-    const QString key = launchKey(target);
-    m_starter(target, key);
+    // No key, no report (setReportsUse).
+    m_starter(target, m_reportsUse ? launchKey(target) : QString());
     return true;
 }
 
@@ -110,6 +112,11 @@ bool LaunchService::launchAction(const QString &storageId, const QString &action
         return false;
     }
     return launch(AppActionId::compose(AppActionId::parse(storageId).storageId, actionName));
+}
+
+void LaunchService::setReportsUse(bool reports)
+{
+    m_reportsUse = reports;
 }
 
 QVariantList LaunchService::appActions(const QString &storageId) const
