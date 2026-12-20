@@ -8,7 +8,8 @@
 // The rules every animation's timing follows (QA 2026-12-15): whether
 // animations run, and how Plasma's speed scales AppGrid's own durations.
 // Plasma's speed comes in as Kirigami.Units.longDuration - 200 ms at the
-// default speed, 0 with animations off - which a library cannot read itself.
+// default speed, 1 at "Instant" (not 0: Kirigami's floor) - which a library
+// cannot read itself.
 //
 // The durations themselves live with what they move: Kirigami's
 // (shortDuration, longDuration) in the shared behaviours (FadeBehavior,
@@ -22,27 +23,23 @@ function scale(longDuration) {
     return longDuration / 200
 }
 
-// Animations on at all (Plasma's speed above "instant").
+// Animations on at all: Plasma's speed above "Instant", for which Kirigami
+// gives a longDuration of 1 - read as "on", the icons' moments still played
+// at "Instant" (QA 2026-12-20, Kingproone).
 function on(longDuration) {
-    return longDuration > 0
+    return longDuration > 1
 }
 
 // An icon's moment - a shake, a pop, a bounce, a spin, the Shuffle's
-// flight - follows Plasma's speed within bounds: half to twice the default.
-// Unbounded, Plasma's fastest settings made a shake a few milliseconds
-// nobody saw, and its slowest a crawl; with animations off it is none (QA
-// 2026-12-14, QA9). The moves that explain where things go - a page sliding
-// out - keep scale().
-var ICON_SPEED_MIN = 0.5
-var ICON_SPEED_MAX = 2
-// @p ownSpeed (the "own speed" setting): at the default speed whatever
-// Plasma's - but none with animations off, still.
+// flight - follows Plasma's speed as every move does, and is none with
+// animations off. (Bounded to half to twice the default from QA9 on, it
+// kept playing, slowed, where Plasma said "Instant": the bounds went, QA
+// 2026-12-20.) @p ownSpeed (the "own speed" setting): at the default speed
+// whatever Plasma's - but none with animations off, still.
 function iconScale(longDuration, ownSpeed) {
     if (!on(longDuration))
         return 0
-    if (ownSpeed)
-        return 1
-    return Math.min(ICON_SPEED_MAX, Math.max(ICON_SPEED_MIN, scale(longDuration)))
+    return ownSpeed ? 1 : scale(longDuration)
 }
 
 // AppGrid's own durations, in ms at the default speed.
@@ -59,7 +56,7 @@ function page(ms, longDuration) {
     return Math.round(ms * scale(longDuration))
 }
 
-// @p ms at the default speed, as an icon's moments go: within bounds.
+// @p ms at the default speed, as an icon's moments go.
 function icon(ms, longDuration, ownSpeed) {
     return Math.round(ms * iconScale(longDuration, ownSpeed))
 }

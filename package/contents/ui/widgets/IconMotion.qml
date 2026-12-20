@@ -36,7 +36,7 @@ import "../js/motion.js" as Motion
 Item {
     id: root
 
-    // Plasma's animation speed, within bounds (QA9): every duration below is
+    // Plasma's animation speed (Motion.iconScale): every duration below is
     // its length at the default speed, times this (review 2026-12-13,
     // F22-GLM).
     readonly property real speed: Motion.iconScale(Kirigami.Units.longDuration, ownSpeed)

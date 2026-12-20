@@ -91,8 +91,8 @@ Item {
         property real toX: 0
         property real toY: 0
         readonly property real midY: Math.min(fromY, toY) - overlay.iconSize * 0.6
-        // An icon's moment: Plasma's speed within bounds (QA9), instant
-        // with animations off.
+        // An icon's moment: Plasma's speed (Motion.iconScale), none with
+        // animations off.
         readonly property int flight: Motion.icon(Motion.SHUFFLE_FLIGHT, Kirigami.Units.longDuration, overlay.ownSpeed)
 
         // Icon A flies to B's position via arc

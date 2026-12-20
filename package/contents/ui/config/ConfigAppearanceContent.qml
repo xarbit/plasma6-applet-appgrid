@@ -120,7 +120,7 @@ Kirigami.FormLayout {
         checked: { void root.revision; return root.configuration.shakeOnOpen }
         onToggled: root.configuration.shakeOnOpen = checked
     }
-    // Plasma's speed scales them (within bounds) - this keeps AppGrid's
+    // Plasma's speed scales them - this keeps AppGrid's
     // own; with Plasma's animations off there are none either way.
     QQC2.CheckBox {
         id: iconsOwnSpeed
