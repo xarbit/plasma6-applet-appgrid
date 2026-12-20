@@ -18,6 +18,18 @@
     after it was put there, with the row still nothing high, and it opened
     at the first row of apps with the row above it.
 
+    A list whose rows differ in height (the category sections: headers,
+    sub-headers, rows of apps) lays out the rows above the view from
+    guesses; scrolled up fast with the wheel (Kirigami.WheelHandler sets
+    contentY itself), it reached its top with the first row far below the
+    header - a gap that stayed, and the rows at the top not made (QA
+    2026-12-20). At its top with the first row not right under the header,
+    or above its origin, the view lays the rows out from the first again
+    (positionViewAtBeginning). Scrolled up and come to rest inside the
+    header, it snaps to the top; down from it, it scrolls freely, and a jump
+    to the first row (a tab, a key) stops at the header's foot, not inside
+    it, and stays there.
+
     Only the header's own growth moves it: the list's origin also moves while
     a jump far down lays the rows out, before the view knows it left the top,
     and following that took a tab's jump in the category sections back to the
@@ -43,6 +55,12 @@ QtObject {
     property bool atTop: true
     // Put at its top by pin(), to be there again at settle().
     property bool pinned: false
+    // The last scroll went up (contentY fell).
+    property bool _up: false
+    property real _lastY: view ? view.contentY : 0
+    // The view as the ListView or GridView it is (count, itemAtIndex,
+    // positionViewAtBeginning): their common base is not a QML type.
+    readonly property var _itemView: view
 
     // The view to its top, and kept there until settle().
     function pin() {
@@ -59,7 +77,17 @@ QtObject {
     property Connections _view: Connections {
         target: root.view
         function onContentYChanged() {
-            root.atTop = root.view.contentY - root.view.originY < (root.header ? root.header.height : 0) + 1
+            const y = root.view.contentY
+            root._up = y < root._lastY
+            root._lastY = y
+            root.atTop = y - root.view.originY < (root.header ? root.header.height : 0) + 1
+            if (root.atTop)
+                Qt.callLater(root._settleFirstRow)
+        }
+        // A flick or a drag that came to rest in the header.
+        function onMovementEnded() {
+            if (root.atTop)
+                Qt.callLater(root._settleFirstRow)
         }
     }
     // The header grew or shrank: once the view has laid it out (originY
@@ -74,5 +102,20 @@ QtObject {
     function _toTop() {
         if (root.view)
             root.view.contentY = root.view.originY
+    }
+    // At the top, the first row right under the header - or the rows laid
+    // out from it again: also when the view went above its origin and the
+    // first row is not even made yet, and when it came up into the header
+    // (it snaps to the top). Not while a finger or a flick moves the view.
+    function _settleFirstRow() {
+        const v = root._itemView
+        if (!v || v.count === 0 || v.moving)
+            return
+        const first = v.itemAtIndex(0)
+        const headerFoot = root.header ? root.header.y + root.header.height : v.originY
+        const displaced = v.contentY < v.originY - 1 || (first && Math.abs(first.y - headerFoot) > 1)
+        const insideHeader = v.contentY > v.originY + 1 && v.contentY < headerFoot - 1
+        if (displaced || (root._up && insideHeader))
+            v.positionViewAtBeginning()
     }
 }
