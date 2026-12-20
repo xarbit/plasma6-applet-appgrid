@@ -84,13 +84,19 @@ part of its own, made by the core for the first view that asks
 
 `AppGridController` is one view. It owns what a view has of its own - the
 search and category filter (`AppFilterModel`, `UnifiedSearchModel`), its
-favourites (`ControllerFavorites`: the process's `FavoritesFeature` and its
-own `FavoritesGroupedModel` - the open folder, a drag; none with the
-favourites off), the category rows, the menu tree's open
+favourites tab (through `ControllerFeatures`: its own `FavoritesGroupedModel`
+over the process's `FavoritesFeature` - the open folder, a drag; none with
+the favourites off), the category rows, the menu tree's open
 path - and the services a view calls: `LaunchService`, `RunnerService`
 (KRunner), `PlasmoidClient`, `SystemActions`. QML reaches it as
 `plasmoidBridge`. It has no Plasma applet dependency, so the applet and the
 daemon drive it alike.
+
+Its share of the switched features is `ControllerFeatures`: it takes or
+lets go of the favourites, the usage history and the new-app badge as the
+settings say (`apply()`), feeds the view's filter model from them
+(favourite ids, scores, new apps), and lets go of them in a set order when
+the view goes. `setConfig` reads the settings and hands them on.
 
 `AppGridPlugin` adds only what needs a live applet and corona: the
 activation inversion that suppresses the native popup for the center

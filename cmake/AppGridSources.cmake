@@ -41,6 +41,8 @@ set(APPGRID_COMMON_SOURCES
     src/favoritekey.h
     src/controllerfavorites.cpp
     src/controllerfavorites.h
+    src/controllerfeatures.cpp
+    src/controllerfeatures.h
     src/favoritesfeature.cpp
     src/favoritesfeature.h
     src/favoritesstore.cpp

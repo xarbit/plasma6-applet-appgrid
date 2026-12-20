@@ -212,6 +212,15 @@ private Q_SLOTS:
         }
         state->reparseConfiguration();
         QVERIFY2(state->hasGroup(QStringLiteral("NewApps")), "closed, not switched off: kept");
+        // Without settings (no switch either): let go, nothing forgotten.
+        {
+            AppGridController bare;
+            AppGridConfig bareConfig;
+            bare.setConfig(&bareConfig);
+            bare.setConfig(nullptr);
+        }
+        state->reparseConfiguration();
+        QVERIFY2(state->hasGroup(QStringLiteral("NewApps")), "no settings, not switched off: kept");
     }
 
     // The badge on, the usage history off: AppGrid tells KActivities
@@ -242,6 +251,17 @@ private Q_SLOTS:
         KSycoca::self()->ensureCacheValid();
         // As the launcher does on open: the apps read again.
         QTRY_VERIFY_WITH_TIMEOUT((controller.refreshApps(), controller.appsModel()->isNewApp(id)), 10000);
+        // A view that let the badge go no longer tells it what it opens,
+        // while another still shows it (review of R2).
+        {
+            AppGridController other;
+            AppGridConfig otherConfig;
+            otherConfig.setEnableUsageHistory(false);
+            other.setConfig(&otherConfig);
+            otherConfig.setShowNewAppBadge(false);
+            Q_EMIT other.launchService()->appLaunched(id);
+            QVERIFY2(controller.appsModel()->isNewApp(id), "not this view's to say");
+        }
         Q_EMIT controller.launchService()->appLaunched(id);
         QVERIFY(!controller.appsModel()->isNewApp(id));
         AppGridCore::shared()->newApps()->refresh(AppGridCore::shared()->appModel()->storageIds());

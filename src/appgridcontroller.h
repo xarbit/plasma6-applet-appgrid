@@ -13,7 +13,8 @@
 #include "appgridcore.h"
 #include "appgridfavoritesmodel.h"
 #include "categoryrowsmodel.h"
-#include "controllerfavorites.h"
+#include "controllerfeatures.h"
+#include "favoritesgroupedmodel.h"
 #include "launchservice.h"
 #include "launchstatestore.h"
 #include "menustore.h"
@@ -36,7 +37,8 @@ class QWindow;
  * is the AppGridCore every controller in it shares (#243); a controller
  * holds what a view has of its own: the search and category filter, the
  * favourites' open folder and drag, the category rows, the menu tree's
- * open path, and the search. Launching (launchService),
+ * open path, and the search; its share of the switched features is
+ * ControllerFeatures'. Launching (launchService),
  * KRunner search (runner), the calls to the center plasmoid (plasmoidClient)
  * and the actions on the rest of the system (systemActions) are services it
  * owns and exposes. It carries no Plasma::Applet dependency,
@@ -76,7 +78,6 @@ class AppGridController : public QObject
 
 public:
     explicit AppGridController(QObject *parent = nullptr);
-    ~AppGridController() override;
 
     [[nodiscard]] AppFilterModel *appsModel();
     /** The KActivities favourites, shared with Kicker/Kickoff; null while
@@ -154,20 +155,6 @@ private:
     // The process's core, shared with every other view in it. Declared
     // first: it outlives this view's models over it.
     std::shared_ptr<AppGridCore> m_core;
-    // This view's favourites, while it has them on. Before the core goes.
-    std::unique_ptr<ControllerFavorites> m_favorites;
-    // From the settings only, as the favourites.
-    void setUsageHistoryEnabled(bool enabled);
-    // The scores into the filter model: none without the history.
-    void syncScores();
-    // From the settings only, as the history.
-    void setNewAppBadgeEnabled(bool enabled);
-    // Let go of the badge's tracker, not switched off: nothing forgotten.
-    void dropNewApps();
-    // From the settings only: on, made (or the process's taken); off, let go.
-    void setFavoritesEnabled(bool enabled);
-    // Their ids into the search's ranking: none without them.
-    void syncFavorites();
     AppFilterModel m_filterModel;
     CategoryRowsModel m_categoryRows;
     // Writes the menu edits (docs/menu-editing.md); before the model that
@@ -183,9 +170,7 @@ private:
     UpdateChecker *m_updateChecker = nullptr;
 #endif
     QPointer<AppGridConfig> m_config;
-    // The usage history - recents, scores - while this view has it on.
-    // Let go first, in the destructor.
-    std::shared_ptr<AppUsageProvider> m_usageHistory;
-    // The new-app badge's tracker while this view shows the badge.
-    std::shared_ptr<NewAppsTracker> m_newApps;
+    // The switched features for this view. After the models and the
+    // launch service it feeds, so it goes first.
+    ControllerFeatures m_features{*m_core, m_filterModel, m_launchService};
 };

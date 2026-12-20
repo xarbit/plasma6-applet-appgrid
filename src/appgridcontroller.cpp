@@ -47,12 +47,10 @@ AppGridController::AppGridController(QObject *parent)
     m_runner.setAppModel(&m_filterModel);
     m_searchModel.setAppModel(&m_filterModel);
     m_searchModel.setRunnerModel(m_runner.filterModel());
-    // How much each app was used lately (KActivities, #242): the Most Used
-    // sort, and the search's tie-break when that is on - from the history
-    // while this view holds it (setUsageHistoryEnabled).
-    syncScores();
-    // No settings, no history: nothing reported (setConfig).
-    m_launchService.setReportsUse(false);
+    // The switched features - favourites, usage history, new-app badge -
+    // are ControllerFeatures': it tells when one comes or goes.
+    connect(&m_features, &ControllerFeatures::favoritesChanged, this, &AppGridController::favoritesChanged);
+    connect(&m_features, &ControllerFeatures::appUsageChanged, this, &AppGridController::appUsageChanged);
     // The default apps rank search results; the provider resolves them shortly
     // after startup and again whenever they change.
     DefaultAppsProvider *defaults = m_core->defaultApps();
@@ -64,16 +62,6 @@ AppGridController::AppGridController(QObject *parent)
     connect(defaults, &DefaultAppsProvider::changed, this, syncDefaults);
     syncDefaults();
     wireLaunchState();
-}
-
-AppGridController::~AppGridController()
-{
-    // The features go first, in a set order, while every model is alive
-    // (review 2026-12-20, S2). Let go, not switched off: the badge forgets
-    // nothing.
-    dropNewApps();
-    m_usageHistory.reset();
-    m_favorites.reset();
 }
 
 void AppGridController::wireLaunchState()
@@ -107,94 +95,6 @@ void AppGridController::wireLaunchState()
     connect(state, &LaunchStateStore::hiddenAppsChanged, this, syncHidden);
 }
 
-void AppGridController::setFavoritesEnabled(bool enabled)
-{
-    if (enabled == (m_favorites != nullptr)) {
-        return;
-    }
-    // Let go after QML has (favoritesChanged): its views drop the models
-    // before they are gone.
-    std::unique_ptr<ControllerFavorites> gone;
-    if (enabled) {
-        // The favourites as KActivities lists them rank search results and
-        // make the favourites tab's search.
-        m_favorites = std::make_unique<ControllerFavorites>(m_core->favorites(), [this]() {
-            syncFavorites();
-        });
-    } else {
-        gone = std::move(m_favorites);
-    }
-    syncFavorites();
-    Q_EMIT favoritesChanged();
-}
-
-void AppGridController::setUsageHistoryEnabled(bool enabled)
-{
-    if (enabled == (m_usageHistory != nullptr)) {
-        return;
-    }
-    // Let go after QML has (appUsageChanged), as the favourites.
-    std::shared_ptr<AppUsageProvider> gone;
-    if (enabled) {
-        m_usageHistory = m_core->usageHistory();
-        connect(m_usageHistory.get(), &AppUsage::scoresChanged, this, &AppGridController::syncScores);
-    } else {
-        disconnect(m_usageHistory.get(), nullptr, this, nullptr);
-        gone = std::move(m_usageHistory);
-    }
-    // Another view may hold the history: its scores are not this view's.
-    syncScores();
-    Q_EMIT appUsageChanged();
-}
-
-void AppGridController::setNewAppBadgeEnabled(bool enabled)
-{
-    if (enabled == (m_newApps != nullptr)) {
-        return;
-    }
-    if (enabled) {
-        m_newApps = m_core->newApps();
-        connect(m_newApps.get(), &NewAppsTracker::newAppsChanged, this, [this]() {
-            m_filterModel.setNewApps(m_newApps->newApps());
-        });
-        // Opened from here: no longer new, KActivities told or not (review
-        // 2026-12-20, S1).
-        connect(&m_launchService, &LaunchService::appLaunched, m_newApps.get(), &NewAppsTracker::markOpened);
-        m_filterModel.setNewApps(m_newApps->newApps());
-        return;
-    }
-    // The last view with the badge switched it off: what it saw is
-    // forgotten, so on again it starts fresh (owner, 2026-12-20). Not on
-    // teardown: quitting is no switch.
-    if (m_newApps.use_count() == 1) {
-        m_newApps->forget();
-    }
-    dropNewApps();
-}
-
-void AppGridController::dropNewApps()
-{
-    if (!m_newApps) {
-        return;
-    }
-    disconnect(m_newApps.get(), nullptr, this, nullptr);
-    m_newApps.reset();
-    m_filterModel.setNewApps({});
-}
-
-void AppGridController::syncScores()
-{
-    m_filterModel.setFrecencyScores(m_usageHistory ? m_usageHistory->scores() : QHash<QString, int>());
-}
-
-void AppGridController::syncFavorites()
-{
-    // None without them: no favourite ranks higher, and no favourite file,
-    // link or app outside the menu is in the search (AppFilterModel,
-    // AppModel).
-    m_filterModel.setFavoriteApps(m_favorites ? m_favorites->model()->favoriteIds() : QStringList());
-}
-
 LaunchStateStore *AppGridController::launchState()
 {
     return m_core->launchState();
@@ -210,7 +110,7 @@ void AppGridController::refreshApps()
 
 AppUsage *AppGridController::appUsage()
 {
-    return m_usageHistory.get();
+    return m_features.appUsage();
 }
 
 AppFilterModel *AppGridController::appsModel()
@@ -220,12 +120,12 @@ AppFilterModel *AppGridController::appsModel()
 
 AppGridFavoritesModel *AppGridController::favoritesModel()
 {
-    return m_favorites ? m_favorites->model() : nullptr;
+    return m_features.favoritesModel();
 }
 
 FavoritesGroupedModel *AppGridController::favoritesGroupedModel()
 {
-    return m_favorites ? m_favorites->grouped() : nullptr;
+    return m_features.favoritesGroupedModel();
 }
 
 CategoryRowsModel *AppGridController::categoryRowsModel()
@@ -298,10 +198,7 @@ void AppGridController::setConfig(AppGridConfig *config)
         // No settings, no features (the header's promise) - let go, not
         // switched off: the badge's baseline is kept (review 2026-12-20,
         // S8).
-        setFavoritesEnabled(false);
-        setUsageHistoryEnabled(false);
-        dropNewApps();
-        m_launchService.setReportsUse(false);
+        m_features.release();
         m_runner.setEnabled(false);
         m_systemActions.setDiscoverEnabled(false);
         return;
@@ -324,11 +221,7 @@ void AppGridController::setConfig(AppGridConfig *config)
         // General - Features: what the launcher has at all, given to what
         // owns each - read here and nowhere else.
         m_runner.setEnabled(m_config->useExtraRunners());
-        setFavoritesEnabled(m_config->enableFavorites());
-        setUsageHistoryEnabled(m_config->enableUsageHistory());
-        setNewAppBadgeEnabled(m_config->showNewAppBadge());
-        // Nor is AppGrid's own use told to KActivities without it.
-        m_launchService.setReportsUse(m_config->enableUsageHistory());
+        m_features.apply(*m_config);
         m_systemActions.setDiscoverEnabled(m_config->enableDiscover());
     };
     apply();
