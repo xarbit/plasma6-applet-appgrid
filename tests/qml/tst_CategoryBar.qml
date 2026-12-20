@@ -136,24 +136,28 @@ TestCase {
         dragItem.x = at.x - 5
         dragItem.y = at.y - 5
         dragItem.Drag.active = true
-        tryVerify(() => tab.checked, 1000, "the tab shows it takes the drop")
+        tryVerify(() => tab.dropTarget, 1000, "the tab shows it takes the drop")
+        // Marked as the drop's, not as selected (U5).
+        verify(!tab.checked, "not the selected look")
+        verify(findChild(tab, "tabDropMark").visible)
+        verify(!findChild(tab, "tabDropAdds").visible, "moved: no +")
         compare(categorySpy.count, 0, "and does not open")
         // Passed on without a drop: no longer lit.
         dragItem.x = at.x - 5 + tab.width * 3
-        tryVerify(() => !tab.checked, 1000, "left: not lit")
+        tryVerify(() => !tab.dropTarget, 1000, "left: not lit")
         dragItem.x = at.x - 5
-        tryVerify(() => tab.checked, 1000)
+        tryVerify(() => tab.dropTarget, 1000)
         compare(dragItem.Drag.drop(), Qt.MoveAction)
         dragItem.Drag.active = false
         compare(dropCalls, ["Games a.desktop,b.desktop [] Office/"], "with the scope the drag carries")
-        verify(!tab.checked)
+        verify(!tab.dropTarget)
         // One it refuses: not taken, nothing handed on.
         const all = tabOf(bar, "All")
         const there = all.mapToItem(dragItem.parent, all.width / 2, all.height / 2)
         dragItem.x = there.x - 5
         dragItem.y = there.y - 5
         dragItem.Drag.active = true
-        verify(!all.checked)
+        verify(!all.dropTarget)
         compare(dragItem.Drag.drop(), Qt.IgnoreAction)
         dragItem.Drag.active = false
         compare(dropCalls.length, 1)
@@ -162,8 +166,9 @@ TestCase {
         dragItem.x = at.x - 5
         dragItem.y = at.y - 5
         dragItem.Drag.active = true
-        tryVerify(() => tab.checked)
+        tryVerify(() => tab.dropTarget)
         compare(findChild(tab, "tabDropArea").offered, Qt.CopyAction, "the pointer shows the copy mark")
+        verify(findChild(tab, "tabDropAdds").visible, "added: the +")
         compare(dragItem.Drag.drop(), Qt.CopyAction)
         dragItem.Drag.active = false
         compare(dropCalls[1], "Games a.desktop,b.desktop [] Office/ copy")
@@ -174,7 +179,7 @@ TestCase {
         dragItem.x = atHelp.x - 5
         dragItem.y = atHelp.y - 5
         dragItem.Drag.active = true
-        tryVerify(() => help.checked)
+        tryVerify(() => help.dropTarget)
         compare(dragItem.Drag.drop(), Qt.CopyAction, "added: KDE's copy mark")
         dragItem.Drag.active = false
         dragSource.sourceStorageIds = []

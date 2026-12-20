@@ -58,8 +58,8 @@ QtObject {
 
     // Move Left / Move Right (@p step -1 / 1) along the bar's order @p tabs:
     // before its left neighbour, or its right one before it.
-    // ponytail: left is the one before in the bar's order; a right-to-left
-    // bar shows it on the right - swap the step there if asked.
+    // @p step -1: the one before in the bar's order, on the left of a
+    // left-to-right bar (PanelMenus turns it round for a mirrored one).
     function moveAlong(key, tabs, step) {
         const at = (tabs || []).indexOf(key)
         const other = at >= 0 ? tabs[at + step] : undefined

@@ -262,6 +262,15 @@ TestCase {
         verify(!menuMenu.entries.find(r => r.id === "moveLeft").enabled, "the first: not left")
         menus.showForCategory("Help", tabs)
         verify(!menuMenu.entries.find(r => r.id === "moveRight").enabled, "the last: not right")
+        // Right to left: the first tab is on the right - it moves left, and
+        // Move Left takes it later in the order (U8).
+        menus.mirrored = true
+        menus.showForCategory("Office", tabs)
+        verify(menuMenu.entries.find(r => r.id === "moveLeft").enabled, "mirrored: the first can go left")
+        verify(!menuMenu.entries.find(r => r.id === "moveRight").enabled, "mirrored: the first, not right")
+        treeStub.calls = []
+        menus._runMenuWith("moveLeft", null)
+        compare(treeStub.calls, ["place Games/ Office/"], "Office after Games: Games before it")
         menus.close()
     }
 

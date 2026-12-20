@@ -123,7 +123,10 @@ Item {
             _pointer = at.mapToItem(menus, 0, at.height)
         const editing = categoryEditing
         const path = editing ? editing.groupOf(key) : ""
-        const around = editing ? editing.neighbours(key, tabs) : { left: "", right: "" }
+        const near = editing ? editing.neighbours(key, tabs) : { left: "", right: "" }
+        // Left / right as the bar shows them: a mirrored one has the
+        // earlier tab on the right (review 2026-12-20, U8).
+        const around = mirrored ? { left: near.right, right: near.left } : near
         _menuContext = { kind: "category", key: key, path: path, tabs: tabs || [] }
         const edit = path !== "" && editing.editable && launcherDialogs
             ? { path: path, groups: _menuModel.groups(), own: _menuModel.isOwnGroup(path), changed: _menuModel.isChangedGroup(path),
@@ -141,6 +144,9 @@ Item {
     // 2026-12-14, F17-GLM).
     readonly property var _t: ({ i18ndc: i18ndc, i18ndcp: i18ndcp })
     property var _menuContext: ({})
+    // A right-to-left bar: its tabs run the other way.
+    // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
+    property bool mirrored: Qt.application.layoutDirection === Qt.RightToLeft // qmllint disable missing-property
 
     function _runMenu(id) {
         const c = _menuContext
@@ -169,8 +175,8 @@ Item {
                             i18ndc("dev.xarbit.appgrid", "@action:button", "Sort A–Z"), "view-sort-ascending")
             break
         // A tab along the bar.
-        case "moveLeft": categoryEditing.moveAlong(c.key, c.tabs, -1); break
-        case "moveRight": categoryEditing.moveAlong(c.key, c.tabs, 1); break
+        case "moveLeft": categoryEditing.moveAlong(c.key, c.tabs, mirrored ? 1 : -1); break
+        case "moveRight": categoryEditing.moveAlong(c.key, c.tabs, mirrored ? -1 : 1); break
         case "restoreGroup":
             launcherDialogs.confirm(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Restore “%1” to Its Default?", _groupName(c.path)),
                             i18nd("dev.xarbit.appgrid", "Its name, icon, apps and order become the system's again, in every launcher: apps moved in or out go back, and categories made inside it are removed."),

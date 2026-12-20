@@ -58,10 +58,14 @@ PlasmaComponents.ToolButton {
         label: root.label
         iconSource: root.bar.tabIcon(root.modelData)
     }
-    checked: dropArea.takesDrop
-             || (!root.bar.hover.wheelScrolling
-                 && !root.bar.favoritesActive
-                 && root.bar.currentTab === modelData)
+    // The selected tab only: a drop target has its own mark (U5).
+    checked: !root.bar.hover.wheelScrolling
+             && !root.bar.favoritesActive
+             && root.bar.currentTab === modelData
+    // A drag over it that it takes, and whether it adds (the "+") rather
+    // than moves.
+    readonly property bool dropTarget: dropArea.takesDrop
+    readonly property bool dropAdds: dropTarget && dropArea.offered === Qt.CopyAction
     onClicked: activate()
     // Selected: by a click, a tap or the keyboard.
     function activate() {
@@ -167,6 +171,29 @@ PlasmaComponents.ToolButton {
             else
                 drop.accepted = false
         }
+    }
+
+    // Where a drop goes: an outline, not the selected look - a drag over
+    // the bar showed two lit tabs, "where I am" and "where it goes" alike
+    // (review 2026-12-20, U5); the "+" where it is added, as the pointer's
+    // copy mark says.
+    Rectangle {
+        objectName: "tabDropMark"
+        anchors.fill: parent
+        visible: root.dropTarget
+        color: "transparent"
+        radius: Kirigami.Units.smallSpacing
+        border.width: 2
+        border.color: Kirigami.Theme.highlightColor
+    }
+    Kirigami.Icon {
+        objectName: "tabDropAdds"
+        visible: root.dropAdds
+        source: "list-add"
+        width: Kirigami.Units.iconSizes.small
+        height: width
+        anchors.top: parent.top
+        anchors.right: parent.right
     }
 
     Accessible.name: root.label

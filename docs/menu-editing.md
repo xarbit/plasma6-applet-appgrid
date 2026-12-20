@@ -102,8 +102,11 @@ shows the thing they change. The category bar is the same in all three.
   menu's, said outright: *Move from All 2 Categories to ▸* (there, it is
   then in the one chosen alone; `MenuTreeModel::moveAppsUnder`). A
   category tile, while the grid shows the menu's groups. It does not open on hover meanwhile
-  (open-on-hover, `CategoryHoverSelect`, #176): the tab lights as a
-  target instead, and only where the drop would be taken.
+  (open-on-hover, `CategoryHoverSelect`, #176): the tab is outlined as
+  a target instead - not drawn selected - with a "+" where the app is
+  added, and only where the drop would be taken (review 2026-12-20, U5).
+  Why one is refused is not said: a tooltip under a drag is not shown
+  reliably under Wayland.
 - A tab is dragged along the bar: the mouse at once, a finger after a
   long press lifts it (a swipe still flicks the bar). The other tabs make
   room where it would go; it lands there, as KDE's root `<Layout>`.
