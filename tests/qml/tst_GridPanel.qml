@@ -670,6 +670,16 @@ TestCase {
             }
             let first = null
             tryVerify(() => (first = cellOf("c0-0.desktop")) !== null, 2000)
+            // C0's apps where their slots are: no slide running.
+            const appsAtRest = () => ["c0-0.desktop", "c0-1.desktop", "c0-2.desktop"].every(name => {
+                const app = cellOf(name)
+                const slot = app ? app.parent : null
+                if (!slot)
+                    return false
+                const shown = app.mapToItem(testCase.parent, 0, 0)
+                const place = slot.parent.mapToItem(testCase.parent, slot.x, slot.y)
+                return Math.abs(shown.x - place.x) < 0.5 && Math.abs(shown.y - place.y) < 0.5
+            })
             const third = cellOf("c0-2.desktop")
             const dragTo = (cell, then) => {
                 hostDragSource.sourceItem = first
@@ -708,14 +718,14 @@ TestCase {
             const home = first.parent
             verify(first.mapToItem(testCase.parent, 0, 0).x > home.parent.mapToItem(testCase.parent, home.x, 0).x + 1, "sliding home")
             // Once the apps have slid home (TileMove).
-            wait(500)
+            tryVerify(appsAtRest, 1000, "slid home")
             // Taken: the order stays as shown.
             menuTreeStub.ordersTaken = true
             menuTreeStub.orders = []
             dragTo(third, () => compare(sectionDragItem.Drag.drop(), Qt.MoveAction))
             compare(menuTreeStub.orders, ["C0/ c0-1.desktop,c0-2.desktop,c0-0.desktop"])
             compare(testCategoryRows.storageIdAt(2), "c0-0.desktop", "as it was let go")
-            wait(500)
+            tryVerify(appsAtRest, 1000, "slid to their places")
             // Back to the start, for the tests after this one (the rows are
             // shared): dragged to the front.
             const back = sections.menuScopeAt(2)

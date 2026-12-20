@@ -65,6 +65,12 @@ private Q_SLOTS:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
+        // The system's menu files the test's own, for every test: none of
+        // the host's (/etc/xdg/menus) read, whatever runs first (review
+        // 2026-12-20, K13). Its own prefix: not the session's (plasma-).
+        QVERIFY(QDir().mkpath(m_system.path() + QStringLiteral("/config/menus")));
+        qputenv("XDG_CONFIG_DIRS", (m_system.path() + QStringLiteral("/config")).toUtf8());
+        qputenv("XDG_MENU_PREFIX", "appgrid-menutreeedit-");
         // A package's .directory for Office, translated.
         qputenv("XDG_DATA_DIRS", (m_system.path() + QStringLiteral("/data")).toUtf8());
         QVERIFY(QDir().mkpath(m_system.path() + QStringLiteral("/data/desktop-directories")));
@@ -416,10 +422,6 @@ private Q_SLOTS:
     // copied in - it would leave the menu - and says so to the gestures.
     void noAppIntoAMenuThatTakesNone()
     {
-        qputenv("XDG_CONFIG_DIRS", (m_system.path() + QStringLiteral("/config")).toUtf8());
-        // Its own: not the session's (plasma-).
-        qputenv("XDG_MENU_PREFIX", "appgrid-menutreeedit-");
-        QVERIFY(QDir().mkpath(m_system.path() + QStringLiteral("/config/menus")));
         QFile system(m_system.path() + QStringLiteral("/config/menus/appgrid-menutreeedit-applications.menu"));
         QVERIFY(system.open(QIODevice::WriteOnly));
         system.write("<Menu><Name>Applications</Name><Menu><Name>Office</Name><OnlyUnallocated/></Menu></Menu>");

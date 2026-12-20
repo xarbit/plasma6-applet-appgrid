@@ -270,13 +270,18 @@ TestCase {
         // On the tab shown at the left edge, whatever the scrolling left
         // there: the gap between two tabs picks up nothing. Once the tabs
         // that made room have slid back (here no tree rebuilds them).
-        wait(500)
+        tryVerify(() => strip.shownCategories.every(key => {
+            const tab = tabOf(bar, key)
+            return Math.abs(tab.mapToItem(bar, 0, 0).x - tab.parent.mapToItem(bar, tab.x, 0).x) < 0.5
+        }), 1000, "slid back")
         const scrolled = flick.contentX
         const edgeTab = strip.shownCategories.map(k => tabOf(bar, k)).find(t => t.x + t.width > scrolled + 3)
         const left = edgeTab.mapToItem(bar, Math.max(0, scrolled - edgeTab.x) + 3, 0).x
         mousePress(bar, left, from.y)
         mouseMove(bar, left + Application.styleHints.startDragDistance + 2, from.y)
         verify(strip.movingKey !== "", "picked up")
+        // A while, held still: nothing may scroll meanwhile (a check that
+        // something does not happen has to watch for a time).
         wait(300)
         compare(flick.contentX, scrolled, "not towards the edge: no scroll")
         mouseRelease(bar, left + Application.styleHints.startDragDistance + 2, from.y)

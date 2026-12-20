@@ -20,7 +20,9 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+
 #include <QTimer>
+#include <limits>
 
 namespace
 {
@@ -102,28 +104,34 @@ private Q_SLOTS:
             QSKIP(qPrintable(QStringLiteral("a rebuild of %1 apps takes %2 ms here: too fast to tell a stop from none").arg(kApps).arg(rebuild)));
         }
 
-        // The same through MenuStore: the UI thread ticks meanwhile.
-        QTest::qWait(kInterval);
+        // The same through MenuStore: the UI thread ticks meanwhile. Three
+        // rounds, the best one counts: one stop of a loaded machine (a CI
+        // runner) is not the rebuild's (review 2026-12-20, K13).
         MenuStore store;
-        QElapsedTimer sinceTick;
-        qint64 longestStop = 0;
-        QTimer tick;
-        tick.setInterval(5);
-        connect(&tick, &QTimer::timeout, this, [&] {
-            longestStop = std::max(longestStop, sinceTick.restart());
-        });
-        QSignalSpy changed(KSycoca::self(), &KSycoca::databaseChanged);
-        sinceTick.start();
-        tick.start();
-        QVERIFY(store.edit([](MenuDocument document) {
-            return std::optional(MenuEdits::removeApp(std::move(document), QStringLiteral("rebuild-2.desktop"), QStringLiteral("Utilities/")));
-        }));
-        QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 10000);
-        tick.stop();
-        QVERIFY(!inUtilities(QStringLiteral("rebuild-2.desktop")));
-        qInfo() << "rebuild on the UI thread:" << rebuild << "ms; longest UI stop through MenuStore:" << longestStop << "ms";
-        QVERIFY2(longestStop < rebuild / 2,
-                 qPrintable(QStringLiteral("the UI thread stopped for %1 ms; a rebuild on it takes %2 ms").arg(longestStop).arg(rebuild)));
+        qint64 bestStop = std::numeric_limits<qint64>::max();
+        for (int round = 2; round <= 4; ++round) {
+            QTest::qWait(kInterval);
+            QElapsedTimer sinceTick;
+            qint64 longestStop = 0;
+            QTimer tick;
+            tick.setInterval(5);
+            connect(&tick, &QTimer::timeout, this, [&] {
+                longestStop = std::max(longestStop, sinceTick.restart());
+            });
+            QSignalSpy changed(KSycoca::self(), &KSycoca::databaseChanged);
+            const QString app = QStringLiteral("rebuild-%1.desktop").arg(round);
+            sinceTick.start();
+            tick.start();
+            QVERIFY(store.edit([&app](MenuDocument document) {
+                return std::optional(MenuEdits::removeApp(std::move(document), app, QStringLiteral("Utilities/")));
+            }));
+            QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 10000);
+            tick.stop();
+            QVERIFY(!inUtilities(app));
+            bestStop = std::min(bestStop, longestStop);
+        }
+        qInfo() << "rebuild on the UI thread:" << rebuild << "ms; longest UI stop through MenuStore, best of three:" << bestStop << "ms";
+        QVERIFY2(bestStop < rebuild / 2, qPrintable(QStringLiteral("the UI thread stopped for %1 ms; a rebuild on it takes %2 ms").arg(bestStop).arg(rebuild)));
     }
 };
 
