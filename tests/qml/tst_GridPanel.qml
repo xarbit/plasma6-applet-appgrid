@@ -98,6 +98,7 @@ TestCase {
         function placeGroup(path, before) { placed.push(path + ">" + before); return true }
         function placesOf(sid) { return ["Games/Arcade/", "Office/"] }
         function groups() { return [] }
+        function acceptsApps(path) { return true }
     }
 
     QtObject {
@@ -456,9 +457,9 @@ TestCase {
         p.resetState()
         const menus = findChild(p, "panelMenus")
         const bar = findChild(p, "categoryBar")
-        tryCompare(menus, "flatScope", "")
+        tryCompare(menus.categoryEditing, "flatScope", "")
         bar.categorySelected("Games")
-        tryCompare(menus, "flatScope", "Games/")
+        tryCompare(menus.categoryEditing, "flatScope", "Games/")
         // A grid's own scope (a section's) reaches the menus, before the
         // flat grid's.
         const host = findChild(p, "gridHost")
@@ -470,9 +471,12 @@ TestCase {
         host.appMenuRequested("x.desktop", "", [], false, undefined)
         compare(appMenu.menuFrom, "Games/Arcade/", "none given: the tab's")
         menus.close()
+        // A drop on a tab goes by the scope the drag carries.
+        verify(bar.canDropOnCategory("Games", ["x.desktop"], "", "Office/"), "from Office, under the scope given")
+        verify(!bar.canDropOnCategory("Games", ["x.desktop"], "", ""), "under All: in two, out of which?")
         menuTreeStub.editable = false
         bar.favoritesToggled(true)
-        tryCompare(menus, "flatScope", null)
+        tryCompare(menus.categoryEditing, "flatScope", null)
         p.destroy()
         appsModelStub.categoryList = []
         appsModelStub.menuPaths = {}
@@ -644,17 +648,24 @@ TestCase {
             compare(first.storageId, "c0-0.desktop")
             compare(first.name, "c0-0.desktop")
             compare(first.proxyIndex, 0)
+            let cell = null
             tryVerify(() => {
                 const queue = [sections.contentItem]
                 while (queue.length > 0) {
                     const it = queue.shift()
-                    if (it.appName === "c0-1.desktop" && it.visible)
+                    if (it.appName === "c0-1.desktop" && it.visible) {
+                        cell = it
                         return true
+                    }
                     for (let i = 0; i < it.children.length; ++i)
                         queue.push(it.children[i])
                 }
                 return false
             }, 2000, "a cell shows its app")
+            // It carries the menu path it is shown under, for a drag onto
+            // a tab: its section's - none here, C0 is no group of the menu
+            // (null; a cell not told is undefined).
+            verify(cell.menuScope === null && sections.menuScopeAt(cell.cellIndex) === null, String(cell.menuScope))
             compare(bar.currentTab, "C0", "the top: the first category")
 
             // Scrolled by hand to C5's header: C5 marked, the list stays.

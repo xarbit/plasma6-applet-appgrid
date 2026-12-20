@@ -623,6 +623,10 @@ Item {
         appsModel: panel.appsModel
         menuTree: panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
         menuGroupsShown: visibility.menuFolderVisible
+        // The flat grid's apps are the selected tab's category's (All: the
+        // whole menu); none of the menu's where it shows favourites.
+        flatScope: visibility.appGridVisible && !panel.isFavoritesActive
+                   ? (current.category ? groupOf(current.category) || null : "") : null
     }
 
     LaunchCoordinator {
@@ -804,8 +808,8 @@ Item {
             appsModel: panel.appsModel
             isFavorite: sid => favorites.isFavorite(sid)
             onCategoryMenuRequested: name => menus.showForCategory(name, categoryBar.categoryList)
-            canDropOnCategory: (key, sids, folderId) => tabEditing.canDrop(key, sids, folderId)
-            dropOnCategory: (key, sids, folderId) => tabEditing.drop(key, sids, folderId)
+            canDropOnCategory: (key, sids, folderId, scope) => tabEditing.canDrop(key, sids, folderId, scope)
+            dropOnCategory: (key, sids, folderId, scope) => tabEditing.drop(key, sids, folderId, scope)
             tabsMovable: tabEditing.editable
             menuGroups: tabEditing.categories
             onCategoryMoved: (name, before) => tabEditing.moveTab(name, before)
@@ -993,13 +997,8 @@ Item {
         favoritesManager: favorites
         appletInterface: panel.appletInterface
         selectionView: panel.activeMultiSelectView
-        menuGroupsShown: visibility.menuFolderVisible
         launcherDialogs: dialogs
         categoryEditing: tabEditing
-        // The flat grid's apps are the selected tab's category's (All: the
-        // whole menu); none of the menu's where it shows favourites.
-        flatScope: visibility.appGridVisible && !panel.isFavoritesActive
-                   ? (current.category ? tabEditing.groupOf(current.category) || null : "") : null
         onOpenMenuGroupRequested: path => panel.openMenuGroup(path)
         onBulkLaunchRequested: (sids, fromFolder) => launcher.requestBulkLaunch(sids, fromFolder)
         onBulkHideRequested: sids => dialogs.confirmBulkHide(sids)

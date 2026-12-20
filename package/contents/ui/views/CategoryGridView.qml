@@ -480,6 +480,7 @@ ListView {
                         installSource: cell.appData.installSource || ""
                         storageId: cell.appData.storageId || ""
                         desktopFile: cell.appData.desktopFile || ""
+                        menuScope: categoryGrid.menuScopeAt(cell.flatIndex)
 
                         onClicked: function(mouse) {
                             const sid = cell.appData.storageId || ""

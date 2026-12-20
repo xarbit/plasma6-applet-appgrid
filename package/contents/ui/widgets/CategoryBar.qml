@@ -26,9 +26,10 @@ RowLayout {
     // Predicate(sid)->bool injected from the boundary: is the app already a
     // favourite? Used by the Favorites-tab drag-hover to forbid re-adding one.
     property var isFavorite: null
-    // (key, sids, folderId) -> bool, injected: may an app drag (sids) or a
-    // category tile's (folderId) be dropped on the tab of @p key, and drop
-    // it. Null: the tabs take no drop.
+    // (key, sids, folderId, scope) -> bool, injected: may an app drag (sids)
+    // or a category tile's (folderId) be dropped on the tab of @p key, and
+    // drop it; scope: the menu path the apps were shown under, where the
+    // view knows one. Null: the tabs take no drop.
     property var canDropOnCategory: null
     property var dropOnCategory: null
     // Whether a tab can be dragged along the bar (categoryMoved).

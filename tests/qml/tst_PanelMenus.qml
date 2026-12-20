@@ -230,42 +230,19 @@ TestCase {
         menus.close()
     }
 
-    // Where an app's menu edits start: the group open, while the menu's
-    // groups are shown; else the category it is in under where it is
-    // shown - a section's path, or the flat grid's tab ("" for All). In
-    // several there, or a selection across them: none (added, not moved).
-    // Nowhere of the menu's (favourites, recents): no edits.
+    // An app's menu edits start where CategoryEditing says (its tests),
+    // from the flat grid's scope unless the view gives one; the recents row
+    // and a host without it have none.
     QtObject {
         id: placesTree
         property bool editable: true
         property string currentPath: "Games/"
-        function placesOf(sid) {
-            return { chess: ["Games/Board/"], pac: ["Games/Arcade/", "Office/"], kate: ["Office/"], snake: ["Games/Arcade/"] }[sid] || []
-        }
+        function placesOf(sid) { return sid === "pac" ? ["Games/Arcade/", "Office/"] : [] }
         function groups() { return [] }
     }
-    function test_whereAnAppsEditsStart() {
-        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridgeWith(placesTree) })
-        const origin = (sids, scope) => menus._menuOrigin(sids, scope)
-        compare(origin(["chess"], ""), { edits: true, from: "Games/Board/" }, "All: its one category")
-        compare(origin(["pac"], ""), { edits: true, from: null }, "All: in two")
-        compare(origin(["pac"], "Office/"), { edits: true, from: "Office/" }, "a tab: the one under it")
-        compare(origin(["pac"], "Games/"), { edits: true, from: "Games/Arcade/" }, "a section: deeper is under it")
-        compare(origin(["pac", "snake"], "Games/"), { edits: true, from: "Games/Arcade/" }, "a selection all in one")
-        compare(origin(["chess", "snake"], "Games/"), { edits: true, from: null }, "a selection across two")
-        compare(origin(["kate"], "Games/"), { edits: true, from: null }, "none under the tab")
-        compare(origin(["chess"], null), { edits: false, from: null }, "nowhere of the menu's")
-        menus.menuGroupsShown = true
-        compare(origin(["chess"], ""), { edits: false, from: null }, "groups shown: not in the one open")
-        placesTree.currentPath = "Games/Board/"
-        compare(origin(["chess"], ""), { edits: true, from: "Games/Board/" })
-        placesTree.currentPath = "Games/"
-        menus.menuGroupsShown = false
-        placesTree.editable = false
-        compare(origin(["chess"], ""), { edits: false, from: null }, "not arranged here")
-        placesTree.editable = true
-        // The flat grid's scope when none is given; recents: none.
-        menus.flatScope = "Office/"
+    function test_anAppsMenuEditsStartWhereShown() {
+        const editing = createTemporaryObject(editingComponent, testCase, { menuTree: placesTree, flatScope: "Office/" })
+        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridgeWith(placesTree), categoryEditing: editing })
         const appMenu = findChild(menus, "appMenu")
         menus.showForApp("pac", "", [])
         compare(appMenu.menuFrom, "Office/")
@@ -274,6 +251,9 @@ TestCase {
         compare(appMenu.menuFrom, "Games/Arcade/", "a section's scope wins")
         menus.showForApp("pac", "", [], true, true)
         verify(!appMenu.menuEdits, "the recents row")
+        menus.categoryEditing = null
+        menus.showForApp("pac", "", [])
+        verify(!appMenu.menuEdits, "no edits without it")
         menus.close()
     }
 
@@ -300,7 +280,8 @@ TestCase {
                          launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] }),
                          systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} }),
                          runner: ({ favoriteId: row => "", runAction: (row, action) => false }) }
-        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridge, menuGroupsShown: true })
+        const editing = createTemporaryObject(editingComponent, testCase, { menuTree: tree, menuGroupsShown: true })
+        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridge, categoryEditing: editing })
         const appMenu = findChild(menus, "appMenu")
         verify(appMenu)
         menus.showForApp("chess", "", [])
@@ -312,12 +293,12 @@ TestCase {
         menus.showForApp("chess", "", [], true, true)
         compare(appMenu.menuFrom, null, "from the recents row")
         menus.close()
-        menus.menuGroupsShown = false
+        editing.menuGroupsShown = false
         menus.showForApp("chess", "", [])
         compare(appMenu.menuFrom, null, "another grid shown")
         menus.close()
         tree.editable = false
-        menus.menuGroupsShown = true
+        editing.menuGroupsShown = true
         menus.showForApp("chess", "", [])
         compare(appMenu.menuFrom, null, "not arranged")
         menus.close()

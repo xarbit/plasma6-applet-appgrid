@@ -59,7 +59,7 @@ shows the thing they change. The category bar is the same in all three.
 |---|---|---|---|
 | **Category tabs**: rename, icon, reorder (drag, *Move Left* / *Move Right*), *New Category*, delete, *Restore Default* | ✓ | ✓ | ✓ |
 | **An app**: *Move to Category ▸* / *Add to Category ▸* a category or group, *Remove from This Category*, *Also in* (*Listed In* where its category is not one) | ✓ (from the category tab it is shown under) | ✓ (from its section or sub-section) | ✓ |
-| Dropping an app on a tab: move there (Ctrl: copy, not yet); a group tile too | later (the app's group is not known there yet) | later | ✓ |
+| Dropping an app on a tab: move there (Ctrl: copy, not yet); a group tile too | ✓ an app, from its category under the tab (not one in several there) | ✓ an app, from its section's | ✓ |
 | **Order of the apps** in a category or group, *Sort A–Z* | - (the flat grid has its own sort, A–Z or Most Used) | ✓ by the menus at first (*Move Earlier* / *Move Later*), dragging later | ✓ dragging, as the favourites |
 | **Sub-groups**: create, rename, icon, delete, move into another group | Through *Move to ▸* only (the grid does not show them) | ✓ on the section and sub-section headers' context menu | ✓ on the group tiles, dragging |
 | Creating a group by dropping an app on an app | - | - | ✓ as the favourites |
@@ -79,8 +79,11 @@ shows the thing they change. The category bar is the same in all three.
   first, dragging in a later step. It shows a category's first-level
   sub-groups as sub-sections and folds deeper ones into them: those are
   reached through *Move to ▸* only.
-- A tab takes a drop while the grid shows the menu's groups: the group
-  shown is where the app comes from. It does not open on hover meanwhile
+- A tab takes an app dropped on it from where its menu's *Move to
+  Category* would take it (`CategoryEditing.originOf`: the group open,
+  the category under the flat grid's tab, a section's - the drag carries
+  that one, `DragSource.sourceMenuScope`); not one in several there. A
+  category tile, while the grid shows the menu's groups. It does not open on hover meanwhile
   (open-on-hover, `CategoryHoverSelect`, #176): the tab lights as a
   target instead, and only where the drop would be taken.
 - A tab is dragged along the bar: the mouse at once, a finger after a

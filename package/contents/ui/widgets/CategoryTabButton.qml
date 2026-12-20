@@ -130,20 +130,23 @@ PlasmaComponents.ToolButton {
         anchors.fill: parent
         enabled: !!root.bar.canDropOnCategory
         property bool takesDrop: false
+        // What the drag carries: its apps, a category tile, and the menu
+        // path it was shown under where its view knows one (a section's).
         function _args(drag) {
             const source = drag.source
-            return source ? [source.draggedStorageIds || [], source.sourceFolderId || ""] : [[], ""]
+            return source ? [source.draggedStorageIds || [], source.sourceFolderId || "", source.sourceMenuScope]
+                          : [[], "", undefined]
         }
         onEntered: drag => {
-            const [sids, folderId] = _args(drag)
-            takesDrop = root.bar.canDropOnCategory(root.modelData, sids, folderId)
+            const [sids, folderId, scope] = _args(drag)
+            takesDrop = root.bar.canDropOnCategory(root.modelData, sids, folderId, scope)
             drag.accepted = takesDrop
         }
         onExited: takesDrop = false
         onDropped: drop => {
-            const [sids, folderId] = _args(drop)
+            const [sids, folderId, scope] = _args(drop)
             takesDrop = false
-            drop.accepted = root.bar.dropOnCategory(root.modelData, sids, folderId)
+            drop.accepted = root.bar.dropOnCategory(root.modelData, sids, folderId, scope)
         }
     }
 

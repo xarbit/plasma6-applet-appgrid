@@ -102,6 +102,15 @@ TestCase {
         }
         return null
     }
+    // A drag carries the menu path its app was shown under (a section's),
+    // and lets go of it at its end.
+    function test_aDragCarriesItsScope() {
+        dragSource._activate({ storageId: "a.desktop", folderId: "", menuScope: "Games/" }, {}, "", [])
+        compare(dragSource.sourceMenuScope, "Games/")
+        dragSource.endDrag()
+        compare(dragSource.sourceMenuScope, undefined)
+    }
+
     function test_aDropOnATab() {
         // In the window's scene: a drag reaches only what is shown.
         var bar = createTemporaryObject(barComponent, testCase.parent)
@@ -110,11 +119,12 @@ TestCase {
         categorySpy.clear()
         dragItem.parent = testCase.parent
         dropCalls = []
-        bar.canDropOnCategory = (key, sids, folderId) => key === "Games" && sids.length > 0
-        bar.dropOnCategory = (key, sids, folderId) => { dropCalls.push(key + " " + sids.join(",") + " [" + folderId + "]"); return true }
+        bar.canDropOnCategory = (key, sids, folderId, scope) => key === "Games" && sids.length > 0
+        bar.dropOnCategory = (key, sids, folderId, scope) => { dropCalls.push(key + " " + sids.join(",") + " [" + folderId + "] " + scope); return true }
         const tab = tabOf(bar, "Games")
         verify(tab)
         dragSource.sourceStorageIds = ["a.desktop", "b.desktop"]
+        dragSource.sourceMenuScope = "Office/"
         dragItem.Drag.source = dragSource
         const at = tab.mapToItem(dragItem.parent, tab.width / 2, tab.height / 2)
         dragItem.x = at.x - 5
@@ -129,7 +139,7 @@ TestCase {
         tryVerify(() => tab.checked, 1000)
         compare(dragItem.Drag.drop(), Qt.MoveAction)
         dragItem.Drag.active = false
-        compare(dropCalls, ["Games a.desktop,b.desktop []"])
+        compare(dropCalls, ["Games a.desktop,b.desktop [] Office/"], "with the scope the drag carries")
         verify(!tab.checked)
         // One it refuses: not taken, nothing handed on.
         const all = tabOf(bar, "All")
@@ -142,6 +152,7 @@ TestCase {
         dragItem.Drag.active = false
         compare(dropCalls.length, 1)
         dragSource.sourceStorageIds = []
+        dragSource.sourceMenuScope = undefined
         dragItem.parent = testCase
     }
 
@@ -230,8 +241,13 @@ TestCase {
         compare(movedSpy.count, 1)
         compare(movedSpy.signalArguments[0][1], expected, "it lands where the pointer is in the scrolled row")
         // Picked up right at the left edge, held still: no scrolling back.
+        // On the tab shown at the left edge, whatever the scrolling left
+        // there: the gap between two tabs picks up nothing. Once the tabs
+        // that made room have slid back (here no tree rebuilds them).
+        wait(500)
         const scrolled = flick.contentX
-        const left = flick.mapToItem(bar, 3, 0).x
+        const edgeTab = strip.shownCategories.map(k => tabOf(bar, k)).find(t => t.x + t.width > scrolled + 3)
+        const left = edgeTab.mapToItem(bar, Math.max(0, scrolled - edgeTab.x) + 3, 0).x
         mousePress(bar, left, from.y)
         mouseMove(bar, left + Application.styleHints.startDragDistance + 2, from.y)
         verify(strip.movingKey !== "", "picked up")
