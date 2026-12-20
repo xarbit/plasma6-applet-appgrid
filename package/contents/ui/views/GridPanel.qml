@@ -254,7 +254,7 @@ Item {
         dragSource: panel.dragSource
         searchField: searchBar.field
         cellStyle: look
-        columns: config.gridColumns
+        columns: panel.sizeColumns
         recentAppsCount: config.recentAppsCount
         hideFavoriteRecents: config.hideFavoritesFromRecents
         onLaunchAppRequested: index => launcher.launchApp(index)
@@ -347,11 +347,17 @@ Item {
                                           Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing, densityScale)
 
     readonly property real panelMargin: Kirigami.Units.largeSpacing
-    readonly property real panelWidth: estCellWidth * config.gridColumns + panelMargin * 2
+    // The columns and rows the settings set size the launcher window; the
+    // panel popup starts at the defaults and keeps the size it is dragged
+    // to (Plasma's), so its settings do not offer them.
+    property bool sizedBySettings: true
+    readonly property int sizeColumns: sizedBySettings ? config.gridColumns : Const.POPUP_COLUMNS
+    readonly property int sizeRows: sizedBySettings ? config.gridRows : Const.POPUP_ROWS
+    readonly property real panelWidth: estCellWidth * sizeColumns + panelMargin * 2
     // Each full-height body view carries this as Layout.preferredHeight, so the
     // panel sizes to header(natural) + rows*cell — visible-rows honoured whatever
     // header chrome shows (#205).
-    readonly property real bodyHeight: estCellHeight * config.gridRows
+    readonly property real bodyHeight: estCellHeight * sizeRows
     // The category bar block: the bar and its two dividers (half a pixel each,
     // which the layout rounds up to a whole one), each followed by the layout
     // spacing. While the bar is on in the settings but hidden (searching, a

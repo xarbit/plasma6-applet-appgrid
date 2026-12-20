@@ -27,6 +27,9 @@ Kirigami.FormLayout {
     // 2026-12-15, F19-SO).
     required property var ranges
     property int revision: 0
+    // The window's columns and rows: not for a Panel widget's popup, which
+    // keeps the size it is dragged to.
+    property bool gridSizeSettings: true
     // The menu tree (MenuTreeModel), for "Restore an earlier menu…"; null
     // where the host has none - then it is not offered.
     property var menuTree: null
@@ -40,6 +43,7 @@ Kirigami.FormLayout {
     QQC2.SpinBox {
         id: gridColumns
         objectName: "gridColumns"
+        visible: root.gridSizeSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icons per row:")
         from: root.ranges.gridColumns.min; to: root.ranges.gridColumns.max
         value: { void root.revision; return root.configuration.gridColumns }
@@ -48,6 +52,7 @@ Kirigami.FormLayout {
     QQC2.SpinBox {
         id: gridRows
         objectName: "gridRows"
+        visible: root.gridSizeSettings
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Visible rows:")
         from: root.ranges.gridRows.min; to: root.ranges.gridRows.max
         value: { void root.revision; return root.configuration.gridRows }

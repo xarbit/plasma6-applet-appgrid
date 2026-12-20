@@ -428,6 +428,7 @@ Kirigami.ApplicationWindow {
                                 configuration: win.appGridConfigBuffer
                                 ranges: win.configRanges
                                 revision: win.revision
+                                gridSizeSettings: !win.openedFromPanel
                                 menuTree: win.appGridController ? win.appGridController.menuTreeModel : null
                             }
                         }

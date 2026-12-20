@@ -6,9 +6,9 @@
     on, its vertical position, compact mode (all on the General page) - are
     not offered when a Panel widget opened the settings: Plasma places its
     popup and always shows the grid. Opened from anywhere else, they are.
-    The grid's columns and rows (the Layout page) show either way: the Panel
-    widget's popup lays out the columns and sizes its body to the rows
-    (#205).
+    The grid's columns and rows (the Layout page) too: they size the
+    launcher window, and the popup starts at the defaults and keeps the size
+    it is dragged to (QA 2026-12-20, Kingproone).
 */
 
 import QtQuick
@@ -70,10 +70,10 @@ TestCase {
 
     function test_windowOnlySettings(data) {
         const general = createTemporaryObject(generalComponent, testCase.parent, { launcherWindowSettings: data.window })
-        const layout = createTemporaryObject(layoutComponent, testCase.parent)
+        const layout = createTemporaryObject(layoutComponent, testCase.parent, { gridSizeSettings: data.window })
         verify(general && layout)
-        verify(findChild(layout, "gridColumns").visible, "the popup lays out the columns")
-        verify(findChild(layout, "gridRows").visible, "the popup sizes its body to the rows")
+        compare(findChild(layout, "gridColumns").visible, data.window)
+        compare(findChild(layout, "gridRows").visible, data.window)
         compare(findChild(general, "openOnScreen").visible, data.window)
         compare(findChild(general, "verticalOffset").visible, data.window)
         compare(findChild(general, "hideGridWhenEmpty").visible, data.window)

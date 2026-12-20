@@ -109,6 +109,9 @@ PlasmoidItem {
             configuration: Plasmoid.launcherConfig
             plasmoidBridge: Plasmoid.controller
             sysInfoProvider: () => Plasmoid.systemInfo()
+            // The popup's size is its own (Plasma keeps what it is dragged
+            // to): the defaults to start, not the window's columns and rows.
+            sizedBySettings: false
             opacity: 1.0
             onCloseRequested: appgrid.expanded = false
             onLaunchCloseRequested: appgrid.expanded = false

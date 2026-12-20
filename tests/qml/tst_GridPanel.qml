@@ -967,6 +967,25 @@ TestCase {
         win.destroy()
     }
 
+    // The launcher window sizes to the settings' columns and rows; the panel
+    // popup starts at the defaults whatever they say - it keeps the size it
+    // is dragged to (QA 2026-12-20, Kingproone).
+    function test_thePopupStartsAtTheDefaultSize() {
+        configStub.gridColumns = 8
+        configStub.gridRows = 6
+        var p = make()
+        compare(p.sizeColumns, 8)
+        compare(p.sizeRows, 6)
+        const windowWidth = p.panelWidth
+        p.sizedBySettings = false
+        compare(p.sizeColumns, Const.POPUP_COLUMNS)
+        compare(p.sizeRows, Const.POPUP_ROWS)
+        verify(p.panelWidth < windowWidth)
+        p.destroy()
+        configStub.gridColumns = 6
+        configStub.gridRows = 4
+    }
+
     // Each open reads the apps again if KDE's menu database changed while
     // closed (an app removed, KSycoca's word of it lost); a close does not.
     function test_openingRefreshesTheApps() {

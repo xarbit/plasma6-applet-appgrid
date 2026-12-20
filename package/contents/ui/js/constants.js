@@ -14,6 +14,12 @@ var DEFAULT_ICON = "application-x-executable"
 // constants, 500, 500 and 600). Not scaled with the animation speed: with
 // animations off that would be no pause at all.
 var DRAG_DWELL_MS = 500
+// The panel popup's first size, in icons per row and rows: main.xml's
+// defaults of gridColumns and gridRows. The settings' columns and rows size
+// the launcher window; the popup keeps the size it is dragged to (Plasma),
+// so they are not offered for it (QA 2026-12-20, Kingproone).
+var POPUP_COLUMNS = 5
+var POPUP_ROWS = 4
 
 // Dimmed secondary text: the lowest opacity that keeps it readable (WCAG AA on
 // the Breeze themes; review 2026-12-14, Z5-DS and second round, F15-DS).
