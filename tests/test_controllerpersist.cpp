@@ -25,6 +25,7 @@
 #include <KSycoca>
 #include <QDir>
 #include <QFile>
+#include <QPointer>
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -90,14 +91,70 @@ private Q_SLOTS:
         // Gone again however the test ends: the next ones count favourites.
         const auto removeIt = qScopeGuard([&controller, &config, &id]() {
             config.setEnableFavorites(true);
+            QTRY_VERIFY(controller.favoritesModel() && controller.favoritesModel()->enabled());
             controller.favoritesGroupedModel()->removeFavorite(id);
         });
         QTRY_VERIFY(controller.appsModel()->favoriteApps().contains(id));
+        const QPointer<AppGridFavoritesModel> before = controller.favoritesModel();
+        QSignalSpy changed(&controller, &AppGridController::favoritesChanged);
         config.setEnableFavorites(false);
+        QCOMPARE(changed.count(), 1);
         QVERIFY(controller.appsModel()->favoriteApps().isEmpty());
-        QVERIFY(controller.favoritesModel()->favoriteIds().contains(id));
+        // Not there at all: no models, and the process's let go - no
+        // KActivities client runs for them.
+        QCOMPARE(controller.favoritesModel(), nullptr);
+        QCOMPARE(controller.favoritesGroupedModel(), nullptr);
+        QVERIFY(before.isNull());
         config.setEnableFavorites(true);
-        QVERIFY(controller.appsModel()->favoriteApps().contains(id));
+        QCOMPARE(changed.count(), 2);
+        // Kept, read again.
+        QTRY_VERIFY(controller.appsModel()->favoriteApps().contains(id));
+    }
+
+    // A view with the favourites, their last holder, closed right after an
+    // edit: it goes cleanly, and the edit is kept (review of 2026-12-20). A
+    // smoke test: whether the feature's model resets while it goes, which
+    // ~ControllerFavorites guards against, is KActivities' to decide.
+    void aViewGoesRightAfterAnEdit()
+    {
+        QString id;
+        {
+            AppGridController controller;
+            AppGridConfig config;
+            controller.setConfig(&config);
+            QTRY_VERIFY(controller.favoritesModel()->enabled());
+            id = controller.favoritesGroupedModel()->createEmptyFolder(QStringLiteral("Gone with it"));
+            QVERIFY(!id.isEmpty());
+        }
+        AppGridController again;
+        AppGridConfig config;
+        again.setConfig(&config);
+        QTRY_VERIFY(again.favoritesModel()->enabled());
+        QVERIFY2(again.favoritesGroupedModel()->indexOfFolder(id) >= 0, "the edit was kept");
+        again.favoritesGroupedModel()->ungroupFolder(id);
+    }
+
+    // Two views, one with the favourites, one without (two Panel widgets):
+    // the one with them keeps the process's; they go with the last.
+    void theFavoritesGoWithTheLastViewThatHasThem()
+    {
+        AppGridController one;
+        AppGridConfig oneConfig;
+        one.setConfig(&oneConfig);
+        AppGridController two;
+        AppGridConfig twoConfig;
+        twoConfig.setEnableFavorites(false);
+        two.setConfig(&twoConfig);
+        QCOMPARE(two.favoritesModel(), nullptr);
+        const QPointer<AppGridFavoritesModel> shared = one.favoritesModel();
+        QVERIFY(shared);
+        twoConfig.setEnableFavorites(true);
+        QCOMPARE(two.favoritesModel(), shared.data());
+        QVERIFY(two.favoritesGroupedModel() != one.favoritesGroupedModel());
+        oneConfig.setEnableFavorites(false);
+        QVERIFY2(shared, "the other view still has them");
+        twoConfig.setEnableFavorites(false);
+        QVERIFY2(shared.isNull(), "gone with the last");
     }
 
     // The category the launcher opens on follows its group moved in AppGrid
@@ -150,6 +207,8 @@ private Q_SLOTS:
         QTRY_VERIFY((KSycoca::self()->ensureCacheValid(), KService::serviceByStorageId(QStringLiteral("appgrid-test-one.desktop"))));
 
         AppGridController controller;
+        AppGridConfig config; // the favourites on, as by default
+        controller.setConfig(&config);
         const auto names = [&controller] {
             QStringList out;
             for (const QVariant &entry : controller.categoryList()) {
@@ -183,6 +242,8 @@ private Q_SLOTS:
     void reorderReachesTheFile()
     {
         AppGridController controller;
+        AppGridConfig config; // the favourites on, as by default
+        controller.setConfig(&config);
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
         grouped->store()->setMembers({QStringLiteral("a.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
         QCOMPARE(grouped->layout().tokens, (QStringList{QStringLiteral("folder:f1"), QStringLiteral("folder:f2"), QStringLiteral("app:a.desktop")}));
@@ -208,6 +269,8 @@ private Q_SLOTS:
     void hidingReachesTheGroupedViews()
     {
         AppGridController controller;
+        AppGridConfig config; // the favourites on, as by default
+        controller.setConfig(&config);
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
         grouped->store()->setMembers({QStringLiteral("a.desktop"), QStringLiteral("c.desktop"), QStringLiteral("d.desktop")});
         QCOMPARE(grouped->folderOfMember(QStringLiteral("c.desktop")), QStringLiteral("f1"));
@@ -224,6 +287,8 @@ private Q_SLOTS:
     void unfavouritingLeavesNoFolderMember()
     {
         AppGridController controller;
+        AppGridConfig config; // the favourites on, as by default
+        controller.setConfig(&config);
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
         QTRY_VERIFY(controller.favoritesModel()->enabled());
         const auto membersOfF1 = [grouped]() {
@@ -267,6 +332,8 @@ private Q_SLOTS:
         };
         {
             AppGridController controller;
+            AppGridConfig config; // the favourites on, as by default
+            controller.setConfig(&config);
             FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
             QTRY_VERIFY(controller.favoritesModel()->enabled());
             controller.favoritesModel()->addFavorite(url);
@@ -279,6 +346,8 @@ private Q_SLOTS:
         }
         {
             AppGridController controller;
+            AppGridConfig config; // the favourites on, as by default
+            controller.setConfig(&config);
             FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
             QTRY_VERIFY(controller.favoritesModel()->enabled());
             QTRY_COMPARE(grouped->folderOfMember(path), QStringLiteral("f2"));
@@ -290,6 +359,8 @@ private Q_SLOTS:
         }
         {
             AppGridController controller;
+            AppGridConfig config; // the favourites on, as by default
+            controller.setConfig(&config);
             FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
             QTRY_VERIFY(controller.favoritesModel()->enabled());
             QTest::qWait(500);
@@ -312,6 +383,8 @@ private Q_SLOTS:
         };
         QVERIFY(write());
         AppGridController controller;
+        AppGridConfig config; // the favourites on, as by default
+        controller.setConfig(&config);
         AppGridFavoritesModel *favorites = controller.favoritesModel();
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
         QTRY_VERIFY(favorites->enabled());
@@ -351,6 +424,8 @@ private Q_SLOTS:
             return rc.group(QStringLiteral("FavoriteFolders")).group(QStringLiteral("f1")).readEntry("Members", QStringList());
         };
         AppGridController controller;
+        AppGridConfig config; // the favourites on, as by default
+        controller.setConfig(&config);
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
         QTRY_VERIFY(controller.favoritesModel()->enabled());
         QVERIFY(!controller.favoritesModel()->isFavorite(path));
@@ -374,6 +449,8 @@ private Q_SLOTS:
     void aReorderIsAppGridsKActivitiesOrder()
     {
         AppGridController controller;
+        AppGridConfig config; // the favourites on, as by default
+        controller.setConfig(&config);
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
         AppGridFavoritesModel *favorites = controller.favoritesModel();
         QTRY_VERIFY(favorites->enabled());
@@ -413,6 +490,8 @@ private Q_SLOTS:
     void anEditHereKeepsAnotherProcesssEdit()
     {
         AppGridController controller;
+        AppGridConfig config; // the favourites on, as by default
+        controller.setConfig(&config);
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
         QTRY_VERIFY(controller.favoritesModel()->enabled());
         const QString rc = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/appgridrc");
@@ -440,9 +519,13 @@ private Q_SLOTS:
         std::weak_ptr<AppGridCore> core;
         {
             AppGridController one;
+            AppGridConfig oneConfig; // the favourites on, as by default
+            one.setConfig(&oneConfig);
             QTRY_VERIFY(one.menuTreeModel()->rowCount() > 0);
             // Made after the menu scan: it has the menu all the same.
             AppGridController two;
+            AppGridConfig twoConfig; // the favourites on, as by default
+            two.setConfig(&twoConfig);
             QCOMPARE(two.menuTreeModel()->rowCount(), one.menuTreeModel()->rowCount());
             QCOMPARE(two.categoryList(), one.categoryList());
             core = AppGridCore::shared();
@@ -473,6 +556,8 @@ private Q_SLOTS:
     void mirroringTheOrderIsOneUpdate()
     {
         AppGridController controller;
+        AppGridConfig config; // the favourites on, as by default
+        controller.setConfig(&config);
         FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
         AppGridFavoritesModel *favorites = controller.favoritesModel();
         QTRY_VERIFY(favorites->enabled());

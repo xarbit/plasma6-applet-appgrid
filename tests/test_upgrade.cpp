@@ -128,6 +128,8 @@ private Q_SLOTS:
 
         {
             AppGridController controller;
+            AppGridConfig launcherConfig; // the favourites on, as by default
+            controller.setConfig(&launcherConfig);
             LaunchStateStore *store = controller.launchState();
             QVERIFY(store->hiddenApps().isEmpty());
             appletHandsOver(applet);
@@ -161,6 +163,8 @@ private Q_SLOTS:
         // Restart: the applet hands over again (it does on every start). The
         // emptied list stays empty, the folder is there, in its own group.
         AppGridController controller;
+        AppGridConfig launcherConfig; // the favourites on, as by default
+        controller.setConfig(&launcherConfig);
         appletHandsOver(applet);
         QTest::qWait(200);
         QVERIFY(controller.launchState()->hiddenApps().isEmpty());
@@ -204,6 +208,8 @@ private Q_SLOTS:
         KSharedConfig::openConfig(QStringLiteral("appgridrc"))->reparseConfiguration();
 
         AppGridController controller;
+        AppGridConfig launcherConfig; // the favourites on, as by default
+        controller.setConfig(&launcherConfig);
         AppGridConfig settings; // as the daemon opens its settings
         // A 1.9 applet still around hands over nothing: that was done.
         KConfig appletrc(QString(), KConfig::SimpleConfig);
@@ -297,6 +303,8 @@ private Q_SLOTS:
         // Two starts, each with an applet handing over (it does every time).
         for (int start = 0; start < 2; ++start) {
             AppGridController controller;
+            AppGridConfig launcherConfig; // the favourites on, as by default
+            controller.setConfig(&launcherConfig);
             AppGridConfig settings;
             KConfig appletrc(QString(), KConfig::SimpleConfig);
             general(appletrc).writeEntry("hiddenApps", QStringList{QStringLiteral("other.desktop")});

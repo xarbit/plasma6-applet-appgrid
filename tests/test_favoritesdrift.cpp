@@ -15,6 +15,7 @@
     throwaway home).
 */
 
+#include "appgridconfig.h"
 #include "appgridcontroller.h"
 #include "appgridfavoritesmodel.h"
 #include "documentinfo.h"
@@ -81,6 +82,8 @@ int runPeer(int argc, char **argv)
     // the first KIO job to finish would quit it (Qt's quit lock).
     QCoreApplication::setQuitLockEnabled(false);
     AppGridController controller;
+    AppGridConfig config; // the favourites on, as by default
+    controller.setConfig(&config);
     FavoritesGroupedModel *grouped = controller.favoritesGroupedModel();
     QByteArray pending;
     const auto handle = [&](const QString &line) {
@@ -145,6 +148,8 @@ class TestFavoritesDrift : public QObject
     Q_OBJECT
 
     QProcess m_peer;
+    // Declared first: it outlives the controller that follows it.
+    AppGridConfig m_hereConfig; // the favourites on, as by default
     std::unique_ptr<AppGridController> m_here;
 
     QString ask(const QString &command)
@@ -209,6 +214,7 @@ private Q_SLOTS:
             QSKIP("two launchers on one kactivitymanagerd: run through run-with-activities.sh");
         }
         m_here = std::make_unique<AppGridController>();
+        m_here->setConfig(&m_hereConfig);
         m_peer.setProcessChannelMode(QProcess::ForwardedErrorChannel);
         m_peer.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--peer")});
         QVERIFY(m_peer.waitForStarted());
@@ -335,6 +341,7 @@ private Q_SLOTS:
         QTRY_VERIFY(grouped()->indexOfApp(amazon) >= 0);
         m_here.reset();
         m_here = std::make_unique<AppGridController>();
+        m_here->setConfig(&m_hereConfig);
         QTRY_VERIFY(m_here->favoritesModel()->enabled());
         QTRY_COMPARE(m_here->favoritesModel()->count(), 2);
         QTRY_VERIFY(grouped()->indexOfApp(google) >= 0);

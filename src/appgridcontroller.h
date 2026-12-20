@@ -13,7 +13,7 @@
 #include "appgridcore.h"
 #include "appgridfavoritesmodel.h"
 #include "categoryrowsmodel.h"
-#include "favoritesgroupedmodel.h"
+#include "controllerfavorites.h"
 #include "launchservice.h"
 #include "launchstatestore.h"
 #include "menustore.h"
@@ -52,8 +52,9 @@ class AppGridController : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(AppFilterModel *appsModel READ appsModel CONSTANT)
-    Q_PROPERTY(AppGridFavoritesModel *favoritesModel READ favoritesModel CONSTANT)
-    Q_PROPERTY(FavoritesGroupedModel *favoritesGroupedModel READ favoritesGroupedModel CONSTANT)
+    // Null while the favourites are switched off (General - Features).
+    Q_PROPERTY(AppGridFavoritesModel *favoritesModel READ favoritesModel NOTIFY favoritesChanged)
+    Q_PROPERTY(FavoritesGroupedModel *favoritesGroupedModel READ favoritesGroupedModel NOTIFY favoritesChanged)
     Q_PROPERTY(MenuTreeModel *menuTreeModel READ menuTreeModel CONSTANT)
     Q_PROPERTY(CategoryRowsModel *categoryRowsModel READ categoryRowsModel CONSTANT)
     Q_PROPERTY(QAbstractItemModel *runnerModel READ runnerModel CONSTANT)
@@ -76,9 +77,11 @@ public:
     explicit AppGridController(QObject *parent = nullptr);
 
     [[nodiscard]] AppFilterModel *appsModel();
-    /** The KActivities favourites, shared with Kicker/Kickoff. */
+    /** The KActivities favourites, shared with Kicker/Kickoff; null while
+     *  the settings have them off, or before there are settings. */
     [[nodiscard]] AppGridFavoritesModel *favoritesModel();
-    /** The favourites folder grouping model (issue #18), shared by both variants. */
+    /** This view's favourites tab, with its folders (issue #18); null as
+     *  favoritesModel(). */
     [[nodiscard]] FavoritesGroupedModel *favoritesGroupedModel();
     /** The read-only kmenuedit folder tree of the category folders (issue #201). */
     [[nodiscard]] MenuTreeModel *menuTreeModel();
@@ -120,6 +123,10 @@ public:
      *  (docs/menu-editing.md); this does not wait for it. */
     Q_INVOKABLE void refreshApps();
 
+Q_SIGNALS:
+    /** The favourites came or went (General - Features). */
+    void favoritesChanged();
+
 private:
     // Applied from the settings (setConfig) - not set from outside, which
     // would go out of step with them (review 2026-12-15, D11-SO).
@@ -143,9 +150,13 @@ private:
     // The process's core, shared with every other view in it. Declared
     // first: it outlives this view's models over it.
     std::shared_ptr<AppGridCore> m_core;
+    // This view's favourites, while it has them on. Before the core goes.
+    std::unique_ptr<ControllerFavorites> m_favorites;
+    // From the settings only: on, made (or the process's taken); off, let go.
+    void setFavoritesEnabled(bool enabled);
+    // Their ids into the search's ranking: none without them.
+    void syncFavorites();
     AppFilterModel m_filterModel;
-    // A view of the core's FavoritesStore.
-    FavoritesGroupedModel m_favoritesGrouped;
     CategoryRowsModel m_categoryRows;
     // Writes the menu edits (docs/menu-editing.md); before the model that
     // holds it.
@@ -154,10 +165,6 @@ private:
     RunnerService m_runner;
     UnifiedSearchModel m_searchModel;
     PlasmoidClient m_plasmoidClient;
-    // The favourites there at all (General - Features): off, the models
-    // get none - no ranking, no favourite files in the search.
-    bool m_favoritesEnabled = true;
-    void syncFavorites();
     SystemActions m_systemActions;
     LaunchService m_launchService;
 #ifdef APPGRID_UNIVERSAL_BUILD

@@ -981,23 +981,45 @@ TestCase {
         configStub.gridRows = 4
     }
 
-    // The favourites switched off (General - Features): no view, menu or
-    // drop target gets them, the bar shows no Favorites tab, and the
-    // launcher does not open on them.
+    // The favourites switched off (General - Features): the controller has
+    // none, so no view, menu or drop target gets them, the bar shows no
+    // Favorites tab, and the launcher does not open on them.
     function test_noFavoritesWhenSwitchedOff() {
-        var p = make()
-        const host = findChild(p, "gridHost")
-        verify(host.favoritesManager !== null)
+        testCase.withFavorites = true
+        var on = make()
+        verify(findChild(on, "gridHost").favoritesManager !== null)
+        verify(findChild(on, "categoryBar").favoritesShown)
+        on.destroy()
+        testCase.withFavorites = false
         configStub.enableFavorites = false
-        compare(host.favoritesManager, null)
-        verify(!findChild(p, "categoryBar").favoritesShown)
         configStub.startTab = 1
-        p.resetState()
-        verify(!p.isFavoritesActive, "the start tab is not the favourites")
+        var off = make()
+        compare(findChild(off, "gridHost").favoritesManager, null)
+        verify(!findChild(off, "categoryBar").favoritesShown)
+        off.resetState()
+        verify(!off.isFavoritesActive, "the start tab is not the favourites")
+        off.destroy()
         configStub.startTab = 0
         configStub.enableFavorites = true
-        verify(host.favoritesManager !== null)
-        p.destroy()
+    }
+
+    // Switched off while the Favorites tab is open: the controller's
+    // models go (its favoritesChanged), the panel lets go of them and falls
+    // back to the start tab; on again, they are back.
+    function test_theFavoritesGoWhileShown() {
+        const s = makeFavorites()
+        verify(s.panel.isFavoritesActive)
+        const withThem = s.panel.plasmoidBridge
+        configStub.startTab = 0
+        s.panel.plasmoidBridge = Object.assign({}, withThem, { favoritesModel: null, favoritesGroupedModel: null })
+        compare(findChild(s.panel, "gridHost").favoritesManager, null)
+        verify(!s.panel.isFavoritesActive, "back on the start tab")
+        verify(!findChild(s.panel, "categoryBar").favoritesShown)
+        compare(s.panel.gridModel, s.panel.appsModel)
+        s.panel.plasmoidBridge = withThem
+        verify(findChild(s.panel, "gridHost").favoritesManager !== null)
+        verify(findChild(s.panel, "categoryBar").favoritesShown)
+        dropFavorites(s)
     }
 
     // Each open reads the apps again if KDE's menu database changed while

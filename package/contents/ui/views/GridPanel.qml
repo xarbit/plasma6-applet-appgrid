@@ -439,10 +439,11 @@ Item {
         favoritesGroupedModel: panel.favoritesGroupedModel
     }
     // The favourites as every view, menu and drop target gets them: none
-    // with them switched off (General - Features), which their checks for a
-    // manager take as "no favourites" - no entries, no Ctrl+D, no drop. The
-    // one place the switch reaches them.
-    readonly property var shownFavorites: config.enableFavorites ? favorites : null
+    // while the controller has none - switched off (General - Features), it
+    // does not make them at all. Their checks for a manager take that as "no
+    // favourites": no entries, no Ctrl+D, no drop. The one place QML learns
+    // of it.
+    readonly property var shownFavorites: favorites.sharedFavoritesModel ? favorites : null
     // Switched off while on their tab: back to the start tab, which is not
     // the favourites now (ConfigCache.startWithFavorites).
     onShownFavoritesChanged: if (!shownFavorites && current.favorites) _applyStartState()

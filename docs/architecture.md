@@ -48,7 +48,7 @@ Every front end shows the same QML, `GridPanel`, driven by an
   ┌─────────────────────────────────────────────────────────────┐
   │ AppGridCore  - once                                         │
   │   AppModel (one menu scan)        LaunchStateStore          │
-  │   AppGridFavoritesModel           AppUsageProvider          │
+  │   FavoritesFeature (while on)     AppUsageProvider          │
   │   ActivityScope  NewAppsTracker   DefaultAppsProvider       │
   └──────────────┬───────────────────────────┬──────────────────┘
                  │                           │
@@ -65,13 +65,20 @@ Every front end shows the same QML, `GridPanel`, driven by an
 
 `AppGridCore` holds what a process knows once: the installed apps, the
 hidden apps and the favourites' arrangement, the favourites, the app usage,
-the activities. The favourites are an `AppGridFavoritesModel` over a
-`FavoritesStore` (KActivities links plus AppGrid's order and folders). Two
-Panel widgets in one plasmashell share the core.
+the activities. Two Panel widgets in one plasmashell share the core.
+
+The favourites are one part, `FavoritesFeature`: an `AppGridFavoritesModel`
+(KActivities links) over a `FavoritesStore` (AppGrid's order and folders).
+It is there only while a view has them switched on (General - Features):
+`AppGridCore::favorites()` makes it for the first controller that asks and
+it goes with the last that holds it. Switched off, no KActivities client
+and no store run; what is stored stays in KActivities and `appgridrc`.
 
 `AppGridController` is one view. It owns what a view has of its own - the
-search and category filter (`AppFilterModel`, `UnifiedSearchModel`), the
-open favourites folder and a drag, the category rows, the menu tree's open
+search and category filter (`AppFilterModel`, `UnifiedSearchModel`), its
+favourites (`ControllerFavorites`: the process's `FavoritesFeature` and its
+own `FavoritesGroupedModel` - the open folder, a drag; none with the
+favourites off), the category rows, the menu tree's open
 path - and the services a view calls: `LaunchService`, `RunnerService`
 (KRunner), `PlasmoidClient`, `SystemActions`. QML reaches it as
 `plasmoidBridge`. It has no Plasma applet dependency, so the applet and the

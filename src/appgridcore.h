@@ -6,16 +6,14 @@
 #pragma once
 
 #include "activityscope.h"
-#include "appgridfavoritesmodel.h"
 #include "appmodel.h"
 #include "appusage.h"
 #include "defaultappsprovider.h"
-#include "favoritesstore.h"
+#include "favoritesfeature.h"
 #include "launchstatestore.h"
 #include "newappstracker.h"
 
 #include <QObject>
-#include <QTimer>
 
 #include <memory>
 
@@ -25,8 +23,8 @@
  *
  * Every launcher view in a process - the daemon's window, each Panel
  * widget in plasmashell - is an AppGridController over this one core: one
- * menu scan, one LaunchStateStore, one KActivities client, one
- * FavoritesStore. Two widgets in one plasmashell had a copy each, kept in
+ * menu scan, one LaunchStateStore, one FavoritesFeature (while a view has
+ * the favourites on). Two widgets in one plasmashell had a copy each, kept in
  * step only through the files. What a view has of its own - the search,
  * the open folder, a drag - stays in its controller.
  *
@@ -53,16 +51,10 @@ public:
     {
         return &m_launchState;
     }
-    /** The KActivities favourites, shared with Kicker/Kickoff. */
-    [[nodiscard]] AppGridFavoritesModel *favorites()
-    {
-        return &m_favorites;
-    }
-    /** The favourites' one source of truth in the process. */
-    [[nodiscard]] FavoritesStore *favoritesStore()
-    {
-        return &m_favoritesStore;
-    }
+    /** The favourites, for a launcher that has them switched on: the ones
+     *  there, or made now. They go with the last holder - with none, no
+     *  KActivities client and no store run (General - Features). */
+    [[nodiscard]] std::shared_ptr<FavoritesFeature> favorites();
     [[nodiscard]] DefaultAppsProvider *defaultApps()
     {
         return &m_defaultApps;
@@ -82,25 +74,17 @@ public:
 
 private:
     AppGridCore();
-    // KActivities' list into the store (not while mirrorOrder() moves rows).
-    void syncMembers();
-    // The arrangement into AppGrid's own KActivities order.
-    void mirrorOrder();
 
     AppModel m_appModel;
     // Resolves the default apps off the constructor and on change only.
     DefaultAppsProvider m_defaultApps;
     LaunchStateStore m_launchState;
-    AppGridFavoritesModel m_favorites;
-    // KActivities, through m_favorites, says which there are; m_launchState
-    // how they are arranged.
-    FavoritesStore m_favoritesStore{&m_favorites};
+    // While a launcher holds them (favorites()).
+    std::weak_ptr<FavoritesFeature> m_favorites;
     // The activity the store scopes the folders to (none unless per-activity
     // favourites are on); the store itself stays KConfig-only.
     ActivityScope m_activityScope;
     AppUsageProvider m_usage;
     // Declared after m_usage: the tracker subscribes to it on construction.
     NewAppsTracker m_newAppsTracker;
-    QTimer m_orderMirror;
-    bool m_mirroringOrder = false;
 };

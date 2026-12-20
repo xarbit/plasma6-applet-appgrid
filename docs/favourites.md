@@ -23,9 +23,11 @@ and `src/webicons.cpp`.
 | **How** AppGrid arranges them: folders and order | `appgridrc` (`LaunchStateStore`) | every AppGrid front end |
 
 A favourite added in Kickoff shows in AppGrid and the reverse; folders are
-AppGrid's own. `FavoritesStore`, one per process in `AppGridCore`, joins the
-two: every view reads it and every change goes through it - nothing keeps a
-copy of the favourites (#243).
+AppGrid's own. `FavoritesStore`, one per process in `FavoritesFeature`, joins
+the two: every view reads it and every change goes through it - nothing keeps
+a copy of the favourites (#243). Switched off (General - Features), the
+feature is not there at all: no query, no store, nothing in the views, the
+menus or the search; on again, it reads both sources anew.
 
 ### KActivities
 
@@ -42,7 +44,7 @@ keep a jump-list action as its own favourite (#64): Kicker stores
 
 The order KActivities keeps (per client, `dev.xarbit.appgrid.favorites`) is
 mirrored from AppGrid's arrangement after each edit - once per burst, on the
-next pass, by `AppGridCore::mirrorOrder`, the only writer of it. AppGrid
+next pass, by `FavoritesFeature::mirrorOrder`, the only writer of it. AppGrid
 reads its own order from `appgridrc`, not from there.
 
 A favourite whose app is uninstalled is filtered out, its link kept: it

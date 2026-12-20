@@ -23,7 +23,6 @@
 AppGridController::AppGridController(QObject *parent)
     : QObject(parent)
     , m_core(AppGridCore::shared())
-    , m_favoritesGrouped(m_core->favoritesStore())
 {
     m_menuTreeModel.setStore(&m_menuStore);
     // The category the launcher opens on follows its group moved in AppGrid
@@ -103,23 +102,35 @@ void AppGridController::wireLaunchState()
     };
     syncHidden();
     connect(state, &LaunchStateStore::hiddenAppsChanged, this, syncHidden);
-    // The favourites as KActivities lists them rank search results and
-    // make the favourites tab's search.
-    AppGridFavoritesModel *favorites = m_core->favorites();
+}
+
+void AppGridController::setFavoritesEnabled(bool enabled)
+{
+    if (enabled == (m_favorites != nullptr)) {
+        return;
+    }
+    // Let go after QML has (favoritesChanged): its views drop the models
+    // before they are gone.
+    std::unique_ptr<ControllerFavorites> gone;
+    if (enabled) {
+        // The favourites as KActivities lists them rank search results and
+        // make the favourites tab's search.
+        m_favorites = std::make_unique<ControllerFavorites>(m_core->favorites(), [this]() {
+            syncFavorites();
+        });
+    } else {
+        gone = std::move(m_favorites);
+    }
     syncFavorites();
-    connect(favorites, &AppGridFavoritesModel::enabledChanged, this, &AppGridController::syncFavorites);
-    connect(favorites, &QAbstractItemModel::rowsInserted, this, &AppGridController::syncFavorites);
-    connect(favorites, &QAbstractItemModel::rowsRemoved, this, &AppGridController::syncFavorites);
-    connect(favorites, &QAbstractItemModel::rowsMoved, this, &AppGridController::syncFavorites);
-    connect(favorites, &QAbstractItemModel::modelReset, this, &AppGridController::syncFavorites);
-    connect(favorites, &QAbstractItemModel::layoutChanged, this, &AppGridController::syncFavorites);
+    Q_EMIT favoritesChanged();
 }
 
 void AppGridController::syncFavorites()
 {
-    // Off, none: no favourite ranks higher, and no favourite file, link or
-    // app outside the menu is in the search (AppFilterModel, AppModel).
-    m_filterModel.setFavoriteApps(m_favoritesEnabled ? m_core->favorites()->favoriteIds() : QStringList());
+    // None without them: no favourite ranks higher, and no favourite file,
+    // link or app outside the menu is in the search (AppFilterModel,
+    // AppModel).
+    m_filterModel.setFavoriteApps(m_favorites ? m_favorites->model()->favoriteIds() : QStringList());
 }
 
 LaunchStateStore *AppGridController::launchState()
@@ -147,12 +158,12 @@ AppFilterModel *AppGridController::appsModel()
 
 AppGridFavoritesModel *AppGridController::favoritesModel()
 {
-    return m_core->favorites();
+    return m_favorites ? m_favorites->model() : nullptr;
 }
 
 FavoritesGroupedModel *AppGridController::favoritesGroupedModel()
 {
-    return &m_favoritesGrouped;
+    return m_favorites ? m_favorites->grouped() : nullptr;
 }
 
 CategoryRowsModel *AppGridController::categoryRowsModel()
@@ -222,6 +233,8 @@ void AppGridController::setConfig(AppGridConfig *config)
     }
     m_config = config;
     if (!config) {
+        // No settings, no favourites (the header's promise).
+        setFavoritesEnabled(false);
         return;
     }
     const auto apply = [this]() {
@@ -240,10 +253,7 @@ void AppGridController::setConfig(AppGridConfig *config)
         // General - Features: what the launcher has at all, given to what
         // owns each - read here and nowhere else.
         m_runner.setEnabled(m_config->useExtraRunners());
-        if (m_favoritesEnabled != m_config->enableFavorites()) {
-            m_favoritesEnabled = m_config->enableFavorites();
-            syncFavorites();
-        }
+        setFavoritesEnabled(m_config->enableFavorites());
         m_systemActions.setDiscoverEnabled(m_config->enableDiscover());
     };
     apply();
