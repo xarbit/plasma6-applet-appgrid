@@ -130,12 +130,21 @@ if(NOT DBUS_RUN_SESSION)
     message(WARNING "dbus-run-session not found: the private-bus tests (favourites, standalone client, upgrades) are skipped")
 endif()
 if(DBUS_RUN_SESSION)
+    # The daemon the tests start, under a name of its own (a link to it):
+    # "appgrid-test" in a process list, not the owner's "appgrid" - nor hit
+    # by his `pkill -x appgrid`.
+    set(APPGRID_TEST_DAEMON ${CMAKE_BINARY_DIR}/bin/appgrid-test)
+    add_custom_command(OUTPUT ${APPGRID_TEST_DAEMON}
+                       COMMAND ${CMAKE_COMMAND} -E create_symlink $<TARGET_FILE_NAME:appgrid> ${APPGRID_TEST_DAEMON}
+                       DEPENDS appgrid
+                       VERBATIM)
+    add_custom_target(appgrid_test_daemon ALL DEPENDS ${APPGRID_TEST_DAEMON})
     # Through run-with-activities.sh: a throwaway XDG home too, and every
     # service the bus activated (kactivitymanagerd on the user's real
     # favourites database, otherwise) is stopped afterwards.
     add_test(NAME test_standalone_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standalone>)
     # The daemon itself, stopped while it starts up.
-    add_test(NAME daemon_quits_at_start COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-quits-at-start.sh $<TARGET_FILE:appgrid>)
+    add_test(NAME daemon_quits_at_start COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-quits-at-start.sh ${APPGRID_TEST_DAEMON})
     set_tests_properties(daemon_quits_at_start PROPERTIES TIMEOUT 60)
     add_test(NAME test_plasmoidbus_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_plasmoidbus>)
     # The wrapper clears what an interrupted run left running.
@@ -152,11 +161,11 @@ if(DBUS_RUN_SESSION)
     add_test(NAME test_standaloneclient_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standaloneclient>)
     # The daemon itself, replacing one that does not let go of its name.
     add_test(NAME daemon_replace_forwards COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-replace-forwards.sh
-                                                  $<TARGET_FILE:appgrid> $<TARGET_FILE:test_standaloneclient>)
+                                                  ${APPGRID_TEST_DAEMON} $<TARGET_FILE:test_standaloneclient>)
     set_tests_properties(daemon_replace_forwards PROPERTIES TIMEOUT 60)
     # And one that does: it is asked to quit (review 2026-12-15, D3-OP).
     add_test(NAME daemon_replace_takes_over COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-replace-takes-over.sh
-                                                    $<TARGET_FILE:appgrid> $<TARGET_FILE:test_standaloneclient>)
+                                                    ${APPGRID_TEST_DAEMON} $<TARGET_FILE:test_standaloneclient>)
     set_tests_properties(daemon_replace_takes_over PROPERTIES TIMEOUT 60)
 endif()
 
