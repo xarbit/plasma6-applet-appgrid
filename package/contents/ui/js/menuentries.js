@@ -152,7 +152,7 @@ function menuAppRows(m, t) {
         // outright - there, it is then in the one chosen alone.
         const under = m.scope === null || m.scope === undefined ? [] : places.filter(p => p.indexOf(m.scope) === 0)
         if (under.length > 1)
-            rows.splice(0, 0, menuGroupTarget(m, t, "menuMoveAll", t.i18ndcp(domain, "@title:menu an app in several categories, moved to one",
+            rows.splice(0, 0, menuGroupTarget(m, t, "menuMoveAll", t.i18ndcp(domain, "@title:menu an app in several categories, moved to one; %1 is never 1",
                                                                              "Move from %1 Category to", "Move from All %1 Categories to", under.length),
                                               "go-jump", []))
         // Where it is, to go there - and move it from there.
@@ -400,9 +400,12 @@ function runnerMenu(s, t) {
 // categoryEditRows'), and the KDE Menu Editor for it or the whole menu.
 // @p s: { categoryName, edit }
 function categoryMenu(s, t) {
-    const editor = [action("editCategory", t.i18ndc(domain, "@action:inmenu", "Edit \"%1\" in Menu Editor…", plain(s.categoryName)), "kmenuedit"),
-                    action("editMenu", t.i18ndc(domain, "@action:inmenu", "Open Menu Editor…"), "kmenuedit")]
-    return s.edit ? joined([categoryEditRows(s.edit, t), editor]) : editor
+    const editMenu = action("editMenu", t.i18ndc(domain, "@action:inmenu", "Open Menu Editor…"), "kmenuedit")
+    // Arranged here, Edit Category... does what the Menu Editor's row did:
+    // one Edit fewer (review 2026-12-20, U9).
+    if (s.edit)
+        return joined([categoryEditRows(s.edit, t), [editMenu]])
+    return [action("editCategory", t.i18ndc(domain, "@action:inmenu", "Edit “%1” in Menu Editor…", plain(s.categoryName)), "kmenuedit"), editMenu]
 }
 
 // The header's overflow menu: the built-in actions placed there, then the

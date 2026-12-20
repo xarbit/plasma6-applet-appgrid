@@ -147,6 +147,19 @@ TestCase {
         verify(name && search && kind)
         compare(name.text, "Games")
         compare(edit.chosenIcon, "games")
+        // The chosen one current, in view; arrows choose; the cell says it
+        // is selected (review 2026-12-20, U10).
+        const grid = findChild(edit.contentItem, "iconGrid")
+        compare(grid.currentIndex, 1)
+        verify(grid.activeFocusOnTab)
+        grid.forceActiveFocus()
+        grid.moveCurrentIndexRight()
+        compare(edit.chosenIcon, "games-symbolic")
+        tryVerify(() => grid.currentItem && grid.currentItem.Accessible.selected)
+        grid.moveCurrentIndexLeft()
+        compare(edit.chosenIcon, "games")
+        name.forceActiveFocus()
+        compare(findChild(edit.contentItem, "editGroupNote").visible, false, "no note asked")
         compare(edit.shownIcons.length, 4, "every kind at first")
         edit.symbolic = 1
         compare(edit.shownIcons, ["games-symbolic"], "only symbolic")
@@ -165,5 +178,12 @@ TestCase {
         name.text = "Spiele"
         edit.accept()
         compare(done, ["Spiele|QtCreator"])
+        // A note under the name, where one is given (U11).
+        d.editGroup("Edit", "Games", "games", iconsOf, () => {}, "Translations go.")
+        tryCompare(edit, "opened", true)
+        const note = findChild(edit.contentItem, "editGroupNote")
+        verify(note.visible)
+        compare(note.text, "Translations go.")
+        edit.reject()
     }
 }

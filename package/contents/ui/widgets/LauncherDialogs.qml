@@ -56,8 +56,9 @@ Item {
     // KIconLoader::Context to choose from, @p onDone(name, icon) on OK - no
     // OK without a name. Inside the launcher: KDE's own icon chooser is a
     // window of its own and shows behind the launcher's overlay.
-    function editGroup(title, name, icon, iconsOf, onDone) {
-        editGroupDialog.ask(title, name, icon, iconsOf, onDone)
+    // @p note: said under the name, where a rename has more to it.
+    function editGroup(title, name, icon, iconsOf, onDone, note) {
+        editGroupDialog.ask(title, name, icon, iconsOf, onDone, note)
     }
 
     Kirigami.PromptDialog {
@@ -174,6 +175,7 @@ Item {
         property var iconsOf: null
         property var allIcons: []
         property string chosenIcon: ""
+        property string note: ""
         // 0 all, 1 only symbolic, 2 no symbolic.
         property int symbolic: 0
         // The icons whose name holds what is typed, case aside.
@@ -198,10 +200,18 @@ Item {
         function loadIcons() {
             allIcons = iconsOf ? iconsOf(iconContext.currentValue) || [] : []
         }
+        // The chosen icon current and in view, where it is shown (U10).
+        function showChosen() {
+            iconGrid.currentIndex = shownIcons.indexOf(chosenIcon)
+            if (iconGrid.currentIndex >= 0)
+                iconGrid.positionViewAtIndex(iconGrid.currentIndex, GridView.Contain)
+        }
+        onShownIconsChanged: showChosen()
         onOpened: updateOk()
-        function ask(heading, name, icon, icons, callback) {
+        function ask(heading, name, icon, icons, callback, aside) {
             title = heading
             onDone = callback
+            note = aside || ""
             iconsOf = icons
             chosenIcon = icon || ""
             symbolic = 0
@@ -210,6 +220,7 @@ Item {
             iconContext.currentIndex = 0
             loadIcons()
             open()
+            showChosen()
             editName.forceActiveFocus()
             editName.selectAll()
         }
@@ -244,6 +255,15 @@ Item {
                             editGroupDialog.accept()
                     }
                 }
+            }
+            PlasmaComponents.Label {
+                objectName: "editGroupNote"
+                Layout.fillWidth: true
+                visible: editGroupDialog.note !== ""
+                text: editGroupDialog.note
+                wrapMode: Text.Wrap
+                font: Kirigami.Theme.smallFont
+                opacity: 0.8
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -319,14 +339,33 @@ Item {
                     cellWidth: width / Math.max(1, Math.floor(width / minCell))
                     cellHeight: Kirigami.Units.iconSizes.large + Kirigami.Units.gridUnit * 2.5
                     model: editGroupDialog.shownIcons
+                    // One tab stop, the arrows choose (U10); the cells take
+                    // no focus of their own.
+                    activeFocusOnTab: true
+                    keyNavigationEnabled: true
+                    onCurrentIndexChanged: {
+                        if (activeFocus && currentIndex >= 0)
+                            editGroupDialog.chosenIcon = editGroupDialog.shownIcons[currentIndex]
+                    }
+                    Keys.onReturnPressed: editName.accepted()
+                    Keys.onEnterPressed: editName.accepted()
+                    Accessible.role: Accessible.List
+                    Accessible.name: i18nd("dev.xarbit.appgrid", "Icons")
                     delegate: PlasmaComponents.ItemDelegate {
                         id: iconCell
+                        required property int index
                         required property string modelData
                         width: iconGrid.cellWidth
                         height: iconGrid.cellHeight
+                        focusPolicy: Qt.NoFocus
                         highlighted: modelData === editGroupDialog.chosenIcon
+                        Accessible.role: Accessible.ListItem
                         Accessible.name: modelData
-                        onClicked: editGroupDialog.chosenIcon = modelData
+                        Accessible.selected: highlighted
+                        onClicked: {
+                            editGroupDialog.chosenIcon = modelData
+                            iconGrid.currentIndex = index
+                        }
                         contentItem: ColumnLayout {
                             spacing: Kirigami.Units.smallSpacing
                             Kirigami.Icon {

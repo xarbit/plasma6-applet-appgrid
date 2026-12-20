@@ -102,7 +102,7 @@ Kirigami.Dialog {
                             Layout.fillWidth: true
                             font.bold: true
                             text: row.modelData.first
-                                  ? i18ndc("dev.xarbit.appgrid", "@item %1 is a date and time", "%1 - before AppGrid's first change", dialog.whenText(row.modelData))
+                                  ? i18ndc("dev.xarbit.appgrid", "@item %1 is a date and time", "%1 – before AppGrid’s first change", dialog.whenText(row.modelData))
                                   : dialog.whenText(row.modelData)
                         }
                         QQC2.Label {

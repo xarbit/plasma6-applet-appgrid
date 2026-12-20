@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 04:28+0100\n"
+"POT-Creation-Date: 2026-12-20 04:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -499,8 +499,8 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:122
 msgid ""
-"Changes your KDE application menu: Kickoff, Kicker and the Menu Editor show "
-"the same categories."
+"Edits are made in your KDE application menu itself, so Kickoff, Kicker and "
+"the Menu Editor change too. Restore an Earlier Menu takes them back."
 msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:130
@@ -839,7 +839,7 @@ msgstr ""
 
 #: package/contents/ui/config/MenuStatesDialog.qml:105
 msgctxt "@item %1 is a date and time"
-msgid "%1 - before AppGrid's first change"
+msgid "%1 – before AppGrid’s first change"
 msgstr ""
 
 #: package/contents/ui/config/PlacementSelector.qml:32
@@ -922,7 +922,7 @@ msgid "Add to Category"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:156
-msgctxt "@title:menu an app in several categories, moved to one"
+msgctxt "@title:menu an app in several categories, moved to one; %1 is never 1"
 msgid "Move from %1 Category to"
 msgid_plural "Move from All %1 Categories to"
 msgstr[0] ""
@@ -1191,12 +1191,12 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:403
 msgctxt "@action:inmenu"
-msgid "Edit \"%1\" in Menu Editor…"
+msgid "Open Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:404
+#: package/contents/ui/js/menuentries.js:408
 msgctxt "@action:inmenu"
-msgid "Open Menu Editor…"
+msgid "Edit “%1” in Menu Editor…"
 msgstr ""
 
 #: package/contents/ui/prefix/PrefixCommandView.qml:35
@@ -1363,49 +1363,53 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:161
-msgctxt "@title:window"
-msgid "Edit Category"
+#: package/contents/ui/views/PanelMenus.qml:163
+msgctxt "@title:window %1 a category"
+msgid "Edit Category “%1”"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:172
+#: package/contents/ui/views/PanelMenus.qml:167
+msgid "A new name replaces the category’s translated names in every language."
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:176
 msgctxt "@title:window %1 a category"
 msgid "Sort “%1” A–Z?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:173
+#: package/contents/ui/views/PanelMenus.qml:177
 msgid ""
 "The order you set by hand goes: its apps and categories are listed "
 "alphabetically, in every launcher."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:175
+#: package/contents/ui/views/PanelMenus.qml:179
 msgctxt "@action:button"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:181
+#: package/contents/ui/views/PanelMenus.qml:185
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:182
+#: package/contents/ui/views/PanelMenus.qml:186
 msgid ""
 "Its name, icon, apps and order become the system's again, in every launcher: "
 "apps moved in or out go back, and categories made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:184
+#: package/contents/ui/views/PanelMenus.qml:188
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:188
+#: package/contents/ui/views/PanelMenus.qml:192
 msgctxt "@title:window %1 a category"
 msgid "Delete “%1”?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:190
+#: package/contents/ui/views/PanelMenus.qml:194
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
@@ -1417,12 +1421,12 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:194
+#: package/contents/ui/views/PanelMenus.qml:198
 msgctxt "@action:button"
 msgid "Delete Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:219
+#: package/contents/ui/views/PanelMenus.qml:223
 msgctxt "@title:window"
 msgid "New Category"
 msgstr ""
@@ -1533,29 +1537,29 @@ msgid "More actions"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:40
-#: package/contents/ui/widgets/LauncherDialogs.qml:97
+#: package/contents/ui/widgets/LauncherDialogs.qml:98
 msgid "Rename Group"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:68
+#: package/contents/ui/widgets/LauncherDialogs.qml:69
 msgid "Launch all in group?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:69
+#: package/contents/ui/widgets/LauncherDialogs.qml:70
 msgid "Launch all selected?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:71
+#: package/contents/ui/widgets/LauncherDialogs.qml:72
 msgid "Open %1 application at once?"
 msgid_plural "Open %1 applications at once?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:82
+#: package/contents/ui/widgets/LauncherDialogs.qml:83
 msgid "Hide selected applications?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:84
+#: package/contents/ui/widgets/LauncherDialogs.qml:85
 msgid ""
 "Hide %1 application from AppGrid? You can unhide it later in Settings → "
 "Hidden Applications."
@@ -1565,98 +1569,102 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:126
 #: package/contents/ui/widgets/LauncherDialogs.qml:127
+#: package/contents/ui/widgets/LauncherDialogs.qml:128
 msgid "Group name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:157
+#: package/contents/ui/widgets/LauncherDialogs.qml:158
 msgctxt "@action:button"
 msgid "OK"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:239
-#: package/contents/ui/widgets/LauncherDialogs.qml:240
+#: package/contents/ui/widgets/LauncherDialogs.qml:250
+#: package/contents/ui/widgets/LauncherDialogs.qml:251
 msgid "Name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:257
+#: package/contents/ui/widgets/LauncherDialogs.qml:277
 msgid "Kind of icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:259
+#: package/contents/ui/widgets/LauncherDialogs.qml:279
 msgctxt "@item:inlistbox icons of every kind"
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:260
+#: package/contents/ui/widgets/LauncherDialogs.qml:280
 msgctxt "@item:inlistbox icon kind"
 msgid "Actions"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:261
+#: package/contents/ui/widgets/LauncherDialogs.qml:281
 msgctxt "@item:inlistbox icon kind"
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:262
+#: package/contents/ui/widgets/LauncherDialogs.qml:282
 msgctxt "@item:inlistbox icon kind"
 msgid "Categories"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:263
+#: package/contents/ui/widgets/LauncherDialogs.qml:283
 msgctxt "@item:inlistbox icon kind"
 msgid "Devices"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:264
+#: package/contents/ui/widgets/LauncherDialogs.qml:284
 msgctxt "@item:inlistbox icon kind"
 msgid "Emblems"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:265
+#: package/contents/ui/widgets/LauncherDialogs.qml:285
 msgctxt "@item:inlistbox icon kind"
 msgid "Emotes"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:266
+#: package/contents/ui/widgets/LauncherDialogs.qml:286
 msgctxt "@item:inlistbox icon kind"
 msgid "File Types"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:267
+#: package/contents/ui/widgets/LauncherDialogs.qml:287
 msgctxt "@item:inlistbox icon kind"
 msgid "Places"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:268
+#: package/contents/ui/widgets/LauncherDialogs.qml:288
 msgctxt "@item:inlistbox icon kind"
 msgid "Status"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:276
+#: package/contents/ui/widgets/LauncherDialogs.qml:296
 msgid "Search icons…"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:277
+#: package/contents/ui/widgets/LauncherDialogs.qml:297
 msgid "Search icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:284
+#: package/contents/ui/widgets/LauncherDialogs.qml:304
 msgid "Symbolic icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:293
+#: package/contents/ui/widgets/LauncherDialogs.qml:313
 msgctxt "@item:inmenu symbolic icons"
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:294
+#: package/contents/ui/widgets/LauncherDialogs.qml:314
 msgid "Only Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:295
+#: package/contents/ui/widgets/LauncherDialogs.qml:315
 msgid "No Symbolic"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:353
+msgid "Icons"
 msgstr ""
 
 #: package/contents/ui/widgets/NewAppBadge.qml:20

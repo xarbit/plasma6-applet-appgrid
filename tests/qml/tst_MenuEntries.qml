@@ -291,13 +291,13 @@ TestCase {
 
     function test_categoryAndHeaderMenus() {
         const cat = MenuEntries.categoryMenu({ categoryName: "R&D" }, t)
-        compare(cat[0].text, "Edit \"R&&D\" in Menu Editor…")
+        compare(cat[0].text, "Edit “R&&D” in Menu Editor…")
         compare(shape(cat), "editCategory editMenu")
         // Arranged here: its edits first, Move Left / Right along the bar.
         const tab = MenuEntries.categoryMenu({ categoryName: "Games", edit: { path: "Games/", groups: menuGroups, own: true,
                                                                               left: false, right: true } }, t)
         compare(shape(tab).replace(/\[Move to: [^\]]*\]/, "[Move to]"),
-                "editGroup moveLeft moveRight [Move to] sortGroup newGroup --- deleteGroup --- editCategory editMenu")
+                "editGroup moveLeft moveRight [Move to] sortGroup newGroup --- deleteGroup --- editMenu", "arranged: Edit Category, not the Menu Editor's row too (U9)")
         verify(!tab[1].enabled, "the first tab: not left")
         verify(tab[2].enabled)
         // A tile has no Left / Right.

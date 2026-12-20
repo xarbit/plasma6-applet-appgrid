@@ -119,7 +119,7 @@ Kirigami.FormLayout {
     // Always shown: what it changes reaches beyond AppGrid.
     SettingNote {
         objectName: "arrangeSystemCategoriesDescription"
-        text: i18nd("dev.xarbit.appgrid", "Changes your KDE application menu: Kickoff, Kicker and the Menu Editor show the same categories.")
+        text: i18nd("dev.xarbit.appgrid", "Edits are made in your KDE application menu itself, so Kickoff, Kicker and the Menu Editor change too. Restore an Earlier Menu takes them back.")
     }
     // The menu as it was before a change: offered while there is one, with
     // the setting on or off - turned off, it is still the way back.

@@ -158,9 +158,13 @@ Item {
         // A group of the menu, arranged in AppGrid (docs/menu-editing.md).
         case "editGroup": {
             const group = _group(c.path)
-            launcherDialogs.editGroup(i18ndc("dev.xarbit.appgrid", "@title:window", "Edit Category"), group ? group.name : c.path,
+            // Named in the title; a system one's translations go with a
+            // new name, which it says (review 2026-12-20, U11).
+            launcherDialogs.editGroup(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Edit Category “%1”", _groupName(c.path)),
+                                      group ? group.name : c.path,
                                       group ? group.icon : "", _themeIcons,
-                                      (name, icon) => _menuModel.editGroup(c.path, name, icon))
+                                      (name, icon) => _menuModel.editGroup(c.path, name, icon),
+                                      _menuModel.isOwnGroup(c.path) ? "" : i18nd("dev.xarbit.appgrid", "A new name replaces the category’s translated names in every language."))
             break
         }
         case "sortGroup":

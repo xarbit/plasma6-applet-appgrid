@@ -155,7 +155,7 @@ TestCase {
         property var asked: []
         function askName(title, current, onName) { asked.push("name " + title + " [" + current + "]"); onName("Neu") }
         function confirm(title, subtitle, onYes, actionText, actionIcon) { asked.push("confirm " + title + " | " + subtitle + " [" + actionText + "]"); onYes() }
-        function editGroup(title, name, icon, iconsOf, onDone) { asked.push(title + " [" + name + "] [" + icon + "] " + iconsOf(6)); onDone("Neu", "joystick") }
+        function editGroup(title, name, icon, iconsOf, onDone, note) { asked.push(title + " [" + name + "] [" + icon + "] " + iconsOf(6) + (note ? " | " + note : "")); onDone("Neu", "joystick") }
     }
     function bridgeWith(tree) {
         return { menuTreeModel: tree,
@@ -189,7 +189,8 @@ TestCase {
         menus._runMenuWith("newGroup", menuMenu.entries.find(r => r.id === "newGroup").arg)
         compare(treeStub.calls, ["create Games/ Neu 0 joystick"])
         treeStub.calls = []
-        compare(dialogsStub.asked[0], "Edit Category [Spiele] [games] kind6", "its name, its icon, the theme's icons by kind")
+        compare(dialogsStub.asked[0], "Edit Category “Spiele” [Spiele] [games] kind6 | A new name replaces the category’s translated names in every language.",
+                "named; its name, its icon, the theme's icons by kind; a system one's translations go with a new name")
         // Named for what they do, not OK (U4); Sort asks as an order set by
         // hand would go (U3).
         verify(dialogsStub.asked[1].startsWith("confirm Sort “Spiele” A–Z?"), dialogsStub.asked[1])
@@ -245,7 +246,7 @@ TestCase {
         const tabs = ["Office", "Games", "Help"]
         menus.showForCategory("Games", tabs)
         const ids = menuMenu.entries.map(r => r.id)
-        verify(ids.indexOf("editGroup") >= 0 && ids.indexOf("editCategory") >= 0, ids)
+        verify(ids.indexOf("editGroup") >= 0 && ids.indexOf("editCategory") < 0 && ids.indexOf("editMenu") >= 0, ids)
         verify(menuMenu.entries.find(r => r.id === "moveLeft").enabled)
         verify(menuMenu.entries.find(r => r.id === "moveRight").enabled)
         menus._runMenuWith("moveLeft", null)
