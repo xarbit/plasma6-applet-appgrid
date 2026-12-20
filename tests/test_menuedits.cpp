@@ -252,6 +252,26 @@ private Q_SLOTS:
     }
 
     // Moved on into a taken name: what goes along takes the new name.
+    // A group moved into a moved group goes along when that one moves on or
+    // back: its <Move> follows (review 2026-12-20, K2 - it was left at the
+    // old place, and KDE made a "Games" there again for it).
+    void aGroupInsideAMovedGroupGoesAlong()
+    {
+        auto once = MenuEdits::moveGroup(MenuDocument(), QStringLiteral("Games/"), QStringLiteral("Utilities/"), {});
+        QVERIFY(once);
+        auto inside = MenuEdits::moveGroup(once->document, QStringLiteral("Office/"), once->path, {});
+        QVERIFY(inside);
+        QCOMPARE(inside->path, QStringLiteral("Utilities/Games/Office/"));
+        // On to Graphics: Office with it.
+        const auto on = MenuEdits::moveGroup(inside->document, once->path, QStringLiteral("Graphics/"), {});
+        QVERIFY(on);
+        QCOMPARE(moves(on->document), (QStringList{QStringLiteral("Games/ > Graphics/Games/"), QStringLiteral("Office/ > Graphics/Games/Office/")}));
+        // Back to the top: Office inside it there.
+        const auto back = MenuEdits::moveGroup(inside->document, once->path, QString(), {});
+        QVERIFY(back);
+        QCOMPARE(moves(back->document), QStringList{QStringLiteral("Office/ > Games/Office/")});
+    }
+
     void aGroupMovedOnIntoATakenName()
     {
         auto once = MenuEdits::moveGroup(MenuDocument(), QStringLiteral("Games/"), QStringLiteral("Utilities/"), {});

@@ -238,6 +238,17 @@ std::optional<NewGroup> moveGroup(MenuDocument document, const QString &from, co
             menu.replaceChild(textElement(dom, kName, name), menu.firstChildElement(kName));
             target.appendChild(menu);
         }
+        // A group moved into it after it was moved: that <Move> names a
+        // place under where it was, applied after the rewritten one - it
+        // follows it (review 2026-12-20, K2: KDE made the old place again).
+        for (QDomElement later = earlier.nextSiblingElement(kMove); !later.isNull(); later = later.nextSiblingElement(kMove)) {
+            for (const QString &end : {QStringLiteral("Old"), QStringLiteral("New")}) {
+                const QString at = MenuDocument::normalizedPath(MenuDocument::childText(later, end));
+                if (at.startsWith(fromPath)) {
+                    later.replaceChild(textElement(dom, end, bare(newPath + at.mid(fromPath.size()))), later.firstChildElement(end));
+                }
+            }
+        }
         if (origin == newPath) {
             document.root().removeChild(earlier);
         } else {

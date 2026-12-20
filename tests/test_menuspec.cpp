@@ -370,6 +370,25 @@ private Q_SLOTS:
         QCOMPARE(placesOf(QStringLiteral("spec-tool.desktop")), QStringList{QStringLiteral("Utilities/")});
     }
 
+    // A group moved into a moved group, which then goes back: as KDE reads
+    // it, the group inside it went along - no "Games" made again where it
+    // was (review 2026-12-20, K2).
+    void aGroupInsideAMovedGroupAsKdeReadsIt()
+    {
+        auto games = MenuEdits::moveGroup(MenuDocument(), QStringLiteral("Games/"), QStringLiteral("Utilities/"), {});
+        QVERIFY(games);
+        auto graphics = MenuEdits::moveGroup(games->document, QStringLiteral("Graphics/"), games->path, {});
+        QVERIFY(graphics);
+        auto back = MenuEdits::moveGroup(graphics->document, games->path, QString(), {});
+        QVERIFY(back);
+        writeFile(m_userMenu, back->document.serialize());
+        QVERIFY(rebuild() > 0);
+        const auto paths = folderPaths();
+        QVERIFY2(paths.contains(QStringLiteral("Games/Graphics/")), qPrintable(paths.join(u',')));
+        QVERIFY2(!paths.contains(QStringLiteral("Utilities/Games/")), qPrintable(paths.join(u',')));
+        QVERIFY(appsByFolder().value(QStringLiteral("Games/Graphics/")).contains(QStringLiteral("spec-viewer.desktop")));
+    }
+
     // MenuStore's writes are seen by KSycoca on their own: AppGrid reads
     // the menu only when databaseChanged says so, so the test waits for the
     // signal and does not read meanwhile (a read makes KSycoca check too).
