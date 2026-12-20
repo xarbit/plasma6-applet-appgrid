@@ -735,13 +735,36 @@ TestCase {
             sectionDragItem.Drag.drop()
             sectionDragItem.Drag.active = false
             compare(testCategoryRows.storageIdAt(0), "c0-0.desktop")
+            // The menu no longer arranged here mid-drag: put back, the
+            // sections follow the source again (K11).
+            tryVerify(() => Math.abs(first.mapToItem(testCase.parent, 0, 0).x - first.parent.parent.mapToItem(testCase.parent, first.parent.x, 0).x) < 0.5)
+            hostDragSource.sourceItem = first
+            sectionDragItem.Drag.source = hostDragSource
+            sectionDragItem.x = at.x - 5
+            sectionDragItem.y = at.y - 5
+            sectionDragItem.Drag.active = true
+            tryVerify(() => testCategoryRows.dragging)
+            menuTreeStub.editable = false
+            verify(!testCategoryRows.dragging, "turned off: put back")
+            sectionDragItem.Drag.active = false
+            menuTreeStub.editable = true
+            // And gone mid-drag.
+            sectionDragItem.Drag.active = true
+            tryVerify(() => testCategoryRows.dragging)
+            sectionDragItem.Drag.active = false
+            testCategoryRows.beginDrag(0)
+            verify(testCategoryRows.dragging)
+            p.destroy()
+            tryVerify(() => !testCategoryRows.dragging, 1000, "gone: put back")
+            p = null
         } finally {
             if (testCategoryRows.dragging)
                 testCategoryRows.cancelDrag()
             hostDragSource.sourceItem = null
             hostDragSource.sourceStorageId = ""
             sectionDragItem.parent = testCase
-            p.destroy()
+            if (p)
+                p.destroy()
             appsModelStub.categoryList = []
             appsModelStub.menuPaths = {}
             menuTreeStub.places = null

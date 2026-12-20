@@ -91,6 +91,16 @@ DropArea {
         }
     }
 
+    // Gone or turned off mid-drag (the arrangement changed, the menu no
+    // longer arranged here): put back, or the sections would wait for the
+    // drag's end for good (review 2026-12-20, K11).
+    function _cancel() {
+        if (_rows && _rows.dragging)
+            _rows.cancelDrag()
+    }
+    onEnabledChanged: if (!enabled) _cancel()
+    Component.onDestruction: _cancel()
+
     // A drag that ends elsewhere, or is called off: put back.
     Connections {
         target: area._source
