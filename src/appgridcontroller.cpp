@@ -106,16 +106,20 @@ void AppGridController::wireLaunchState()
     // The favourites as KActivities lists them rank search results and
     // make the favourites tab's search.
     AppGridFavoritesModel *favorites = m_core->favorites();
-    const auto syncFavorites = [this, favorites]() {
-        m_filterModel.setFavoriteApps(favorites->favoriteIds());
-    };
     syncFavorites();
-    connect(favorites, &AppGridFavoritesModel::enabledChanged, this, syncFavorites);
-    connect(favorites, &QAbstractItemModel::rowsInserted, this, syncFavorites);
-    connect(favorites, &QAbstractItemModel::rowsRemoved, this, syncFavorites);
-    connect(favorites, &QAbstractItemModel::rowsMoved, this, syncFavorites);
-    connect(favorites, &QAbstractItemModel::modelReset, this, syncFavorites);
-    connect(favorites, &QAbstractItemModel::layoutChanged, this, syncFavorites);
+    connect(favorites, &AppGridFavoritesModel::enabledChanged, this, &AppGridController::syncFavorites);
+    connect(favorites, &QAbstractItemModel::rowsInserted, this, &AppGridController::syncFavorites);
+    connect(favorites, &QAbstractItemModel::rowsRemoved, this, &AppGridController::syncFavorites);
+    connect(favorites, &QAbstractItemModel::rowsMoved, this, &AppGridController::syncFavorites);
+    connect(favorites, &QAbstractItemModel::modelReset, this, &AppGridController::syncFavorites);
+    connect(favorites, &QAbstractItemModel::layoutChanged, this, &AppGridController::syncFavorites);
+}
+
+void AppGridController::syncFavorites()
+{
+    // Off, none: no favourite ranks higher, and no favourite file, link or
+    // app outside the menu is in the search (AppFilterModel, AppModel).
+    m_filterModel.setFavoriteApps(m_favoritesEnabled ? m_core->favorites()->favoriteIds() : QStringList());
 }
 
 LaunchStateStore *AppGridController::launchState()
@@ -231,10 +235,15 @@ void AppGridController::setConfig(AppGridConfig *config)
         setSearchShowsHidden(m_config->searchShowsHidden());
         setSearchDescribesByGenericName(m_config->searchDescribesByGenericName());
         setActivityScopingEnabled(m_config->enableActivities());
-        DocumentInfo::instance()->setWebIconsEnabled(m_config->loadWebIcons());
+        // A web link's icon is a favourite's: none fetched without them.
+        DocumentInfo::instance()->setWebIconsEnabled(m_config->loadWebIcons() && m_config->enableFavorites());
         // General - Features: what the launcher has at all, given to what
         // owns each - read here and nowhere else.
         m_runner.setEnabled(m_config->useExtraRunners());
+        if (m_favoritesEnabled != m_config->enableFavorites()) {
+            m_favoritesEnabled = m_config->enableFavorites();
+            syncFavorites();
+        }
         m_systemActions.setDiscoverEnabled(m_config->enableDiscover());
     };
     apply();
@@ -246,6 +255,7 @@ void AppGridController::setConfig(AppGridConfig *config)
     connect(config, &AppGridConfig::loadWebIconsChanged, this, apply);
     connect(config, &AppGridConfig::useExtraRunnersChanged, this, apply);
     connect(config, &AppGridConfig::enableDiscoverChanged, this, apply);
+    connect(config, &AppGridConfig::enableFavoritesChanged, this, apply);
 }
 
 void AppGridController::setSearchUsesFrecency(bool enabled)

@@ -62,11 +62,13 @@ QtObject {
     readonly property bool loadWebIcons: source.loadWebIcons
     readonly property bool hideGridWhenEmpty: source.hideGridWhenEmpty
     // The start tab (#222): 0 All, 1 Favorites, 2 startCategory.
+    readonly property bool enableFavorites: source.enableFavorites
     readonly property bool enableDiscover: source.enableDiscover
     readonly property int startTab: source.startTab || 0
     readonly property string startCategory: source.startCategory
     // The favourites start: placed first, with the recents row.
-    readonly property bool startWithFavorites: startTab === 1
+    // Only while the favourites are there (General - Features).
+    readonly property bool startWithFavorites: startTab === 1 && enableFavorites
 
     // --- Favorites ---
 

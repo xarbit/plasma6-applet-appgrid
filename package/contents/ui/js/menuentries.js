@@ -211,7 +211,8 @@ function openWithTarget(s, t) {
 //         activities (shown when more than one), linkedActivities,
 //         isFile, openWith: [{ name, icon, entryPath }],
 //         canForget (opened on the recents row),
-//         menu (the menu's groups, while arranged in AppGrid: menuAppRows) }
+//         menu (the menu's groups, while arranged in AppGrid: menuAppRows),
+//         favorites (false: switched off - none of their rows) }
 function appMenu(s, t) {
     const top = []
     if (s.isFile && s.openWith && s.openWith.length > 0)
@@ -220,14 +221,7 @@ function appMenu(s, t) {
         top.push(action("jumpAction", plain(a.text), a.icon, { arg: a.name }))
     // arg: what the row said when shown - not a toggle of whatever is true
     // when it is chosen (review 2026-12-13, F28-DS).
-    const favorites = [action("favorite", s.isFavorite ? t.i18ndc(domain, "@action:inmenu", "Remove from Favorites") : t.i18ndc(domain, "@action:inmenu", "Add to Favorites"),
-                              s.isFavorite ? "bookmark-remove" : "bookmark-new", { enabled: !s.favoritesLocked, arg: s.isFavorite ? "remove" : "add" })]
-    if (s.inFolder)
-        favorites.push(action("removeFromFolder", t.i18ndc(domain, "@action:inmenu", "Remove from Group"), "folder-remove"))
-    if (s.canAddToFolder)
-        favorites.push(folderTarget(s, t))
-    if (s.activities.length > 1)
-        favorites.push(activityTarget(s, t))
+    const favorites = s.favorites === false ? [] : favoriteRows(s, t)
     const menu = s.menu ? menuAppRows(Object.assign({ count: 1 }, s.menu), t) : []
     // What it does: selected with others, pinned, edited.
     const app = !s.canSelect ? [] : [action("selection", s.isSelected ? t.i18ndc(domain, "@action:inmenu", "Remove from Selection") : t.i18ndc(domain, "@action:inmenu", "Add to Selection"),
@@ -254,30 +248,37 @@ function appMenu(s, t) {
     return joined([top].concat(headedBlocks(favorites, menu, t), [app, end, forget]))
 }
 
+// An app's favourite rows: in or out, its group, its activities.
+function favoriteRows(s, t) {
+    const rows = [action("favorite", s.isFavorite ? t.i18ndc(domain, "@action:inmenu", "Remove from Favorites") : t.i18ndc(domain, "@action:inmenu", "Add to Favorites"),
+                         s.isFavorite ? "bookmark-remove" : "bookmark-new", { enabled: !s.favoritesLocked, arg: s.isFavorite ? "remove" : "add" })]
+    if (s.inFolder)
+        rows.push(action("removeFromFolder", t.i18ndc(domain, "@action:inmenu", "Remove from Group"), "folder-remove"))
+    if (s.canAddToFolder)
+        rows.push(folderTarget(s, t))
+    if (s.activities.length > 1)
+        rows.push(activityTarget(s, t))
+    return rows
+}
+
 // The favourites' rows and the menu's, apart: while the menu's categories
 // are edited here too, each under its heading - "Remove from Group" and
 // "Remove from This Category" act on different things.
 function headedBlocks(favorites, menu, t) {
     if (menu.length === 0)
         return [favorites]
+    if (favorites.length === 0)
+        return [menu]
     return [{ heading: t.i18ndc(domain, "@title:menu a section of a menu: the favourites' entries", "Favorites"), rows: favorites },
             { heading: t.i18ndc(domain, "@title:menu a section of a menu: the application menu's entries", "Application Menu"), rows: menu }]
 }
 
 // A multi-selection of @p s.count apps, @p s.favoriteCount of them favourites.
 // @p s: { count, favoriteCount, favoritesLocked, canPin, canAddToDesktop,
-//         canAddToFolder, folders, menu (as appMenu's) }
+//         canAddToFolder, folders, menu (as appMenu's), favorites (as
+//         appMenu's) }
 function selectionMenu(s, t) {
-    const nonFavorites = s.count - s.favoriteCount
-    const favorites = []
-    if (nonFavorites > 0)
-        favorites.push(action("addFavorites", t.i18ndcp(domain, "@action:inmenu", "Add %1 to Favorites", "Add %1 to Favorites", nonFavorites), "bookmark-new",
-                              { enabled: !s.favoritesLocked }))
-    if (s.favoriteCount > 0)
-        favorites.push(action("removeFavorites", t.i18ndcp(domain, "@action:inmenu", "Remove %1 from Favorites", "Remove %1 from Favorites", s.favoriteCount),
-                              "bookmark-remove", { enabled: !s.favoritesLocked }))
-    if (s.canAddToFolder)
-        favorites.push(folderTarget({ folders: s.folders, currentFolderId: "" }, t))
+    const favorites = s.favorites === false ? [] : selectionFavoriteRows(s, t)
     const menu = s.menu ? menuAppRows(Object.assign({ count: s.count }, s.menu), t) : []
     // Pin, Add to Desktop and Copy Paths act on the selected apps that have a
     // .desktop file, so they count those - "Pin 3" pinned 2 when a selected
@@ -294,6 +295,21 @@ function selectionMenu(s, t) {
     end.push(action("hide", t.i18ndcp(domain, "@action:inmenu", "Hide %1 application", "Hide %1 applications", s.count), "view-hidden"))
     const selection = [action("selection", t.i18ndc(domain, "@action:inmenu", "Remove from Selection"), "edit-select-none")]
     return joined(headedBlocks(favorites, menu, t).concat([apps, end, selection]))
+}
+
+// A selection's favourite rows: add the others, remove the favourites, a group.
+function selectionFavoriteRows(s, t) {
+    const nonFavorites = s.count - s.favoriteCount
+    const rows = []
+    if (nonFavorites > 0)
+        rows.push(action("addFavorites", t.i18ndcp(domain, "@action:inmenu", "Add %1 to Favorites", "Add %1 to Favorites", nonFavorites), "bookmark-new",
+                         { enabled: !s.favoritesLocked }))
+    if (s.favoriteCount > 0)
+        rows.push(action("removeFavorites", t.i18ndcp(domain, "@action:inmenu", "Remove %1 from Favorites", "Remove %1 from Favorites", s.favoriteCount),
+                         "bookmark-remove", { enabled: !s.favoritesLocked }))
+    if (s.canAddToFolder)
+        rows.push(folderTarget({ folders: s.folders, currentFolderId: "" }, t))
+    return rows
 }
 
 // A favourites group (#18; "folder" in the code).

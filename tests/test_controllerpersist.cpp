@@ -25,6 +25,7 @@
 #include <KSycoca>
 #include <QDir>
 #include <QFile>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
@@ -64,6 +65,39 @@ private Q_SLOTS:
         QVERIFY(controller.appsModel()->searchShowsHidden());
         config.setSearchShowsHidden(false);
         QVERIFY(!controller.appsModel()->searchShowsHidden());
+    }
+
+    // The favourites switched off (General - Features): the search ranks
+    // none and lists no favourite outside the menu; on again, they are back
+    // - kept, not removed.
+    void noFavoritesInTheSearchWhenSwitchedOff()
+    {
+        // An installed app: a dead favourite is never listed.
+        const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications");
+        QVERIFY(QDir().mkpath(applications));
+        QFile app(applications + QStringLiteral("/appgrid-off-test.desktop"));
+        QVERIFY(app.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        app.write("[Desktop Entry]\nType=Application\nName=Off Test\nExec=true\n");
+        app.close();
+        KSycoca::self()->ensureCacheValid();
+        QTRY_VERIFY(KService::serviceByStorageId(QStringLiteral("appgrid-off-test.desktop")));
+        AppGridController controller;
+        AppGridConfig config;
+        controller.setConfig(&config);
+        QTRY_VERIFY(controller.favoritesModel()->enabled());
+        const QString id = QStringLiteral("appgrid-off-test.desktop");
+        controller.favoritesGroupedModel()->addFavorites({id});
+        // Gone again however the test ends: the next ones count favourites.
+        const auto removeIt = qScopeGuard([&controller, &config, &id]() {
+            config.setEnableFavorites(true);
+            controller.favoritesGroupedModel()->removeFavorite(id);
+        });
+        QTRY_VERIFY(controller.appsModel()->favoriteApps().contains(id));
+        config.setEnableFavorites(false);
+        QVERIFY(controller.appsModel()->favoriteApps().isEmpty());
+        QVERIFY(controller.favoritesModel()->favoriteIds().contains(id));
+        config.setEnableFavorites(true);
+        QVERIFY(controller.appsModel()->favoriteApps().contains(id));
     }
 
     // The category the launcher opens on follows its group moved in AppGrid

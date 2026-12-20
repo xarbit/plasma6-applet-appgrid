@@ -344,7 +344,8 @@ ListView {
                 return (resultDelegate.model.storageId || "").length > 0 ? FavoriteId.toPrefixed(resultDelegate.model.storageId) : ""
             return listView.plasmoidBridge ? listView.plasmoidBridge.runner.favoriteId(resultDelegate.model.sourceIndex) : ""
         }
-        readonly property bool favoritable: favoriteId.length > 0
+        // Not with the favourites switched off (no manager): no star.
+        readonly property bool favoritable: favoriteId.length > 0 && !!listView.favoritesManager
         readonly property bool isFavorite: {
             void listView._favRevision // re-evaluate when favourites change
             return favoritable && listView.favoritesManager

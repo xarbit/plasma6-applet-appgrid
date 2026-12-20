@@ -247,7 +247,7 @@ Item {
         id: gridHost
         objectName: "gridHost"
         appsModel: panel.appsModel
-        favoritesManager: favorites
+        favoritesManager: panel.shownFavorites
         launchState: panel.plasmoidBridge ? panel.plasmoidBridge.launchState : null
         appUsage: panel.plasmoidBridge ? panel.plasmoidBridge.appUsage : null
         dragSource: panel.dragSource
@@ -255,7 +255,7 @@ Item {
         cellStyle: look
         columns: panel.sizeColumns
         recentAppsCount: config.recentAppsCount
-        hideFavoriteRecents: config.hideFavoritesFromRecents
+        hideFavoriteRecents: config.hideFavoritesFromRecents && !!panel.shownFavorites
         onLaunchAppRequested: index => launcher.launchApp(index)
         onLaunchRequested: storageId => launcher.launchAppByStorageId(storageId)
         onBulkLaunchRequested: sids => launcher.requestBulkLaunch(sids)
@@ -438,6 +438,14 @@ Item {
         sharedFavoritesModel: panel.plasmoidBridge ? panel.plasmoidBridge.favoritesModel : null
         favoritesGroupedModel: panel.favoritesGroupedModel
     }
+    // The favourites as every view, menu and drop target gets them: none
+    // with them switched off (General - Features), which their checks for a
+    // manager take as "no favourites" - no entries, no Ctrl+D, no drop. The
+    // one place the switch reaches them.
+    readonly property var shownFavorites: config.enableFavorites ? favorites : null
+    // Switched off while on their tab: back to the start tab, which is not
+    // the favourites now (ConfigCache.startWithFavorites).
+    onShownFavoritesChanged: if (!shownFavorites && current.favorites) _applyStartState()
 
     // Favourites folders (issue #18). The C++ grouped model (shared by both
     // variants via the bridge) composes KAStats favourites with the folder layout.
@@ -508,9 +516,9 @@ Item {
         // Only while the favourites grid is on screen (its whole purpose): in
         // any other view, dragging an app that happens to be a favourite must
         // not arm a red ✕ across the grid.
-        enabled: favorites.sharedFavoritesModel !== null && panel.isFavoritesActive
+        enabled: !!panel.shownFavorites && favorites.sharedFavoritesModel !== null && panel.isFavoritesActive
         dragSource: panel.dragSource
-        favoritesManager: favorites
+        favoritesManager: panel.shownFavorites
     }
 
     // Back to the just-opened state on every show or hide: no menu open, the
@@ -851,7 +859,8 @@ Item {
             visible: visibility.catBarVisible
             Layout.leftMargin: Kirigami.Units.smallSpacing
             appsModel: panel.appsModel
-            isFavorite: sid => favorites.isFavorite(sid)
+            isFavorite: sid => !!panel.shownFavorites && favorites.isFavorite(sid)
+            favoritesShown: !!panel.shownFavorites
             onCategoryMenuRequested: name => menus.showForCategory(name, categoryBar.categoryList)
             categoryDropAction: (key, sids, folderId, scope, copy) => tabEditing.dropAction(key, sids, folderId, scope, copy)
             dropOnCategory: (key, sids, folderId, scope, copy) => tabEditing.drop(key, sids, folderId, scope, copy)
@@ -943,7 +952,7 @@ Item {
                 showShortcuts: config.showSearchShortcuts
                 runnersBusy: !!panel.plasmoidBridge && !!panel.plasmoidBridge.runner && panel.plasmoidBridge.runner.busy
                 searchField: searchBar.field
-                favoritesManager: favorites
+                favoritesManager: panel.shownFavorites
                 plasmoidBridge: panel.plasmoidBridge
                 onLaunched: index => launcher.launchSearchResult(index)
                 onContextMenuRequested: function(index, storageId, desktopFile) {
@@ -1045,7 +1054,7 @@ Item {
         launcherActions: actions
         appsModel: panel.appsModel
         searchModel: panel.searchModel
-        favoritesManager: favorites
+        favoritesManager: panel.shownFavorites
         appletInterface: panel.appletInterface
         selectionView: panel.activeMultiSelectView
         launcherDialogs: dialogs

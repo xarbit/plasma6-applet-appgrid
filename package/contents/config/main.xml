@@ -116,6 +116,10 @@
       <label>Compact mode: hide the app grid and category bar until the user types something.</label>
       <default>false</default>
     </entry>
+    <entry name="enableFavorites" type="Bool">
+      <label>Whether the favourites are there at all: their tab, their menu entries, their place in the search and its ranking, their settings. Off, the stored favourites are kept, not removed.</label>
+      <default>true</default>
+    </entry>
     <entry name="enableDiscover" type="Bool">
       <label>Whether "Manage in Discover" is offered. Off, nothing of Discover's (AppStream's catalogue) is ever loaded.</label>
       <default>true</default>

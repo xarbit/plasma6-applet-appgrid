@@ -59,6 +59,18 @@ TestCase {
 
     // A tab's context-menu request reaches the bar through the strip's own
     // signal (the strip used to reach into the bar's menu id instead).
+    // The favourites switched off (General - Features): no Favorites tab,
+    // and none to step to or reach by its Alt letter.
+    function test_noFavoritesTabWhenSwitchedOff() {
+        var bar = make()
+        verify(bar.orderedTabs.indexOf(bar.favoritesTab) >= 0)
+        bar.favoritesShown = false
+        compare(bar.orderedTabs.indexOf(bar.favoritesTab), -1)
+        verify(!findChild(bar, "favButtonLeft") || !findChild(bar, "favButtonLeft").visible)
+        bar.favoritesFirst = true
+        compare(bar.orderedTabs.indexOf(bar.favoritesTab), -1)
+    }
+
     function test_tabContextMenuGoesThroughTheStrip() {
         var bar = make()
         var strip = findChild(bar, "categoryTabStrip")

@@ -981,6 +981,25 @@ TestCase {
         configStub.gridRows = 4
     }
 
+    // The favourites switched off (General - Features): no view, menu or
+    // drop target gets them, the bar shows no Favorites tab, and the
+    // launcher does not open on them.
+    function test_noFavoritesWhenSwitchedOff() {
+        var p = make()
+        const host = findChild(p, "gridHost")
+        verify(host.favoritesManager !== null)
+        configStub.enableFavorites = false
+        compare(host.favoritesManager, null)
+        verify(!findChild(p, "categoryBar").favoritesShown)
+        configStub.startTab = 1
+        p.resetState()
+        verify(!p.isFavoritesActive, "the start tab is not the favourites")
+        configStub.startTab = 0
+        configStub.enableFavorites = true
+        verify(host.favoritesManager !== null)
+        p.destroy()
+    }
+
     // Each open reads the apps again if KDE's menu database changed while
     // closed (an app removed, KSycoca's word of it lost); a close does not.
     function test_openingRefreshesTheApps() {

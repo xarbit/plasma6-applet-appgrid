@@ -143,6 +143,8 @@ Item {
                                       menuFrom: menuFrom, menuScope: menuScope })
         menu.popup(MenuEntries.appMenu({
             jumpActions: launchService.appActions(storageId) || [],
+            // No manager: the favourites are switched off (GridPanel).
+            favorites: !!favoritesManager,
             isFavorite: isFavorite,
             favoritesLocked: _favsLocked,
             inFolder: _canFolder && favoritesGroupedModel.folderOfMember(storageId).length > 0,
@@ -173,6 +175,7 @@ Item {
         context = _contextOf("selection", { storageId: storageId, sids: sids, menuFrom: menuFrom })
         menu.popup(MenuEntries.selectionMenu({
             count: sids.length,
+            favorites: !!favoritesManager,
             fileCount: _desktopFiles(context).length,
             favoriteCount: favoriteCount,
             favoritesLocked: _favsLocked,

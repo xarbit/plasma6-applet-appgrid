@@ -42,6 +42,8 @@ RowLayout {
     onMenuGroupsChanged: refreshCategories()
     property bool favoritesActive: false
     property bool favoritesFirst: false
+    // The Favorites tab there at all (General - Features).
+    property bool favoritesShown: true
 
     // Caller-supplied font multiplier applied to All + category buttons
     // so they stay in proportion with the user's icon-size preference.
@@ -175,7 +177,8 @@ RowLayout {
 
     MnemonicResolver {
         id: mnemonicResolver
-        names: (categoryBar.showAllTab ? [categoryBar.allTab] : []).concat(categoryBar.categoryList).concat([categoryBar.favoritesTab])
+        names: (categoryBar.showAllTab ? [categoryBar.allTab] : []).concat(categoryBar.categoryList)
+            .concat(categoryBar.favoritesShown ? [categoryBar.favoritesTab] : [])
         labelOf: categoryBar.tabLabel
     }
 
@@ -193,12 +196,12 @@ RowLayout {
     // of truth for what Alt+Left/Right steps through.
     readonly property var orderedTabs: {
         var tabs = []
-        if (favoritesFirst) tabs.push(favoritesTab)
+        if (favoritesShown && favoritesFirst) tabs.push(favoritesTab)
         // All, where there is one: not in the category sections.
         if (showAllTab)
             tabs.push(allTab)
         tabs = tabs.concat(categoryList)
-        if (!favoritesFirst) tabs.push(favoritesTab)
+        if (favoritesShown && !favoritesFirst) tabs.push(favoritesTab)
         return tabs
     }
 
@@ -337,7 +340,7 @@ RowLayout {
     // -- Favorites (left) --
     FavoritesTabButton {
         id: favButtonLeft
-        visible: categoryBar.favoritesFirst
+        visible: categoryBar.favoritesShown && categoryBar.favoritesFirst
         bar: categoryBar
     }
 
@@ -395,7 +398,7 @@ RowLayout {
     // -- Favorites (right) --
     FavoritesTabButton {
         id: favButtonRight
-        visible: !categoryBar.favoritesFirst
+        visible: categoryBar.favoritesShown && !categoryBar.favoritesFirst
         bar: categoryBar
     }
 }

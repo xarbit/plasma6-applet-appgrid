@@ -154,6 +154,10 @@ private:
     RunnerService m_runner;
     UnifiedSearchModel m_searchModel;
     PlasmoidClient m_plasmoidClient;
+    // The favourites there at all (General - Features): off, the models
+    // get none - no ranking, no favourite files in the search.
+    bool m_favoritesEnabled = true;
+    void syncFavorites();
     SystemActions m_systemActions;
     LaunchService m_launchService;
 #ifdef APPGRID_UNIVERSAL_BUILD

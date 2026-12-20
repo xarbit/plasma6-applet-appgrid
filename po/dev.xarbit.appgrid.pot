@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 17:15+0100\n"
+"POT-Creation-Date: 2026-12-20 18:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: package/contents/config/config.qml:17
-#: package/standalone/ConfigWindow.qml:315
+#: package/standalone/ConfigWindow.qml:331
 msgctxt "@title:group"
 msgid "General"
 msgstr ""
@@ -123,67 +123,67 @@ msgid ""
 "slider that drives every Plasma animation, this launcher included)."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:30
+#: package/contents/ui/config/ConfigFavoritesContent.qml:35
 msgctxt "@title:group"
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:34
+#: package/contents/ui/config/ConfigFavoritesContent.qml:40
 msgid "Enable groups in favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:40
+#: package/contents/ui/config/ConfigFavoritesContent.qml:47
 msgid "Sort favorites alphabetically"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:46
+#: package/contents/ui/config/ConfigFavoritesContent.qml:54
 msgid "Hide app labels on favorites tab"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:54
+#: package/contents/ui/config/ConfigFavoritesContent.qml:63
 msgid "Scope favorites and groups per activity"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:60
+#: package/contents/ui/config/ConfigFavoritesContent.qml:70
 msgid ""
 "Off keeps favorites and groups global. Turning it off later does not delete "
 "per-activity data, it just hides it until enabled again."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:64
+#: package/contents/ui/config/ConfigFavoritesContent.qml:75
 msgid "Load icons of web link favorites from their websites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:70
+#: package/contents/ui/config/ConfigFavoritesContent.qml:82
 msgid ""
 "Asks each website for its icon and shows it on this computer. Off, web links "
 "show the browser icon and no website is contacted."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:77
+#: package/contents/ui/config/ConfigFavoritesContent.qml:89
 msgctxt "@title:group"
 msgid "Recently Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:82
+#: package/contents/ui/config/ConfigFavoritesContent.qml:94
 msgid "Show recently used applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:90
+#: package/contents/ui/config/ConfigFavoritesContent.qml:102
 msgid "Number of apps:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:94
-#: package/contents/ui/config/ConfigFavoritesContent.qml:96
+#: package/contents/ui/config/ConfigFavoritesContent.qml:106
+#: package/contents/ui/config/ConfigFavoritesContent.qml:108
 msgctxt "@item:inrange as many recent apps as fit the row"
 msgid "As many as fit"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:104
+#: package/contents/ui/config/ConfigFavoritesContent.qml:117
 msgid "Leave favorites out of recently used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:112
+#: package/contents/ui/config/ConfigFavoritesContent.qml:125
 msgid "These need the row: turn on Show recently used applications above."
 msgstr ""
 
@@ -252,71 +252,78 @@ msgctxt "@title:group"
 msgid "Features"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:181
-msgid "KDE search results (files, calculator, settings…)"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:184
-msgid ""
-"KDE's search plugins, as KRunner runs them: the calculator, unit conversion, "
-"files, bookmarks, web shortcuts. Which of them run is chosen under Search."
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:191
-msgid "Manage apps in Discover"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:199
-msgctxt "@title:group"
-msgid "Opening"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:209
-msgid "Open on tab:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:216
-#: package/contents/ui/widgets/CategoryBar.qml:381
-msgid "All applications"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:217
+#: package/contents/ui/config/ConfigGeneralContent.qml:179
+#: package/contents/ui/config/ConfigGeneralContent.qml:229
 #: package/contents/ui/views/AppGridView.qml:30
-#: package/contents/ui/widgets/CategoryBar.qml:159
+#: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
 #: package/contents/ui/widgets/RecentAppsHeader.qml:247
 #: src/unifiedsearchmodel.cpp:408
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:266
+#: package/contents/ui/config/ConfigGeneralContent.qml:182
+msgid ""
+"Off, the favorites are nowhere: no tab, no menu entries, not in the search. "
+"They are kept, and back when this is turned on."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:191
+msgid "KDE search results (files, calculator, settings…)"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:194
+msgid ""
+"KDE's search plugins, as KRunner runs them: the calculator, unit conversion, "
+"files, bookmarks, web shortcuts. Which of them run is chosen under Search."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:201
+msgid "Manage apps in Discover"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:209
+msgctxt "@title:group"
+msgid "Opening"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:219
+msgid "Open on tab:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:226
+#: package/contents/ui/widgets/CategoryBar.qml:384
+msgid "All applications"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:278
 msgid ""
 "A category can be the first tab only with the category bar: turn it on under "
 "Layout → Categories."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:272
+#: package/contents/ui/config/ConfigGeneralContent.qml:284
 msgid "Compact mode:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:273
+#: package/contents/ui/config/ConfigGeneralContent.qml:285
 msgid "Hide app grid until I start typing"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:276
+#: package/contents/ui/config/ConfigGeneralContent.qml:288
 msgid "Press the Down arrow key to show the grid without typing."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:285
+#: package/contents/ui/config/ConfigGeneralContent.qml:297
 msgctxt "@title:group"
 msgid "Updates"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:291
+#: package/contents/ui/config/ConfigGeneralContent.qml:303
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:294
+#: package/contents/ui/config/ConfigGeneralContent.qml:306
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
@@ -587,7 +594,7 @@ msgid "Open AppGrid Settings…"
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:32
-#: package/standalone/ConfigWindow.qml:319
+#: package/standalone/ConfigWindow.qml:335
 msgctxt "@title:group"
 msgid "Search"
 msgstr ""
@@ -873,7 +880,7 @@ msgid "Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:80
-#: package/contents/ui/js/menuentries.js:381
+#: package/contents/ui/js/menuentries.js:397
 msgctxt "@action:inmenu"
 msgid "New Group"
 msgstr ""
@@ -954,238 +961,238 @@ msgctxt "@title:menu"
 msgid "Open With"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:223
-#: package/contents/ui/js/menuentries.js:390
-msgctxt "@action:inmenu"
-msgid "Remove from Favorites"
-msgstr ""
-
-#: package/contents/ui/js/menuentries.js:223
-#: package/contents/ui/js/menuentries.js:390
-msgctxt "@action:inmenu"
-msgid "Add to Favorites"
-msgstr ""
-
-#: package/contents/ui/js/menuentries.js:226
-msgctxt "@action:inmenu"
-msgid "Remove from Group"
-msgstr ""
-
-#: package/contents/ui/js/menuentries.js:233
-#: package/contents/ui/js/menuentries.js:295
+#: package/contents/ui/js/menuentries.js:227
+#: package/contents/ui/js/menuentries.js:296
 msgctxt "@action:inmenu"
 msgid "Remove from Selection"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:233
+#: package/contents/ui/js/menuentries.js:227
 msgctxt "@action:inmenu"
 msgid "Add to Selection"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:236
+#: package/contents/ui/js/menuentries.js:230
 msgctxt "@action:inmenu"
 msgid "Pin to Task Manager"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:238
+#: package/contents/ui/js/menuentries.js:232
 msgctxt "@action:inmenu"
 msgid "Add to Desktop"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:242
+#: package/contents/ui/js/menuentries.js:236
 msgctxt "@action:inmenu"
 msgid "Edit Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:244
+#: package/contents/ui/js/menuentries.js:238
 msgctxt "@action:inmenu"
 msgid "Manage in Discover…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:247
+#: package/contents/ui/js/menuentries.js:241
 msgctxt "@action:inmenu"
 msgid "Properties"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:248
+#: package/contents/ui/js/menuentries.js:242
 msgctxt "@action:inmenu"
 msgid "Unhide Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:248
+#: package/contents/ui/js/menuentries.js:242
 msgctxt "@action:inmenu"
 msgid "Hide Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:252
+#: package/contents/ui/js/menuentries.js:246
 msgctxt "@action:inmenu"
 msgid "Forget Application"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:253
+#: package/contents/ui/js/menuentries.js:247
 msgctxt "@action:inmenu"
 msgid "Forget All Applications"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:263
+#: package/contents/ui/js/menuentries.js:253
+#: package/contents/ui/js/menuentries.js:406
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:253
+#: package/contents/ui/js/menuentries.js:406
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:256
+msgctxt "@action:inmenu"
+msgid "Remove from Group"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:272
 msgctxt "@title:menu a section of a menu: the favourites' entries"
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:264
+#: package/contents/ui/js/menuentries.js:273
 msgctxt "@title:menu a section of a menu: the application menu's entries"
 msgid "Application Menu"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:274
-msgctxt "@action:inmenu"
-msgid "Add %1 to Favorites"
-msgid_plural "Add %1 to Favorites"
-msgstr[0] ""
-msgstr[1] ""
-
-#: package/contents/ui/js/menuentries.js:277
-msgctxt "@action:inmenu"
-msgid "Remove %1 from Favorites"
-msgid_plural "Remove %1 from Favorites"
-msgstr[0] ""
-msgstr[1] ""
-
-#: package/contents/ui/js/menuentries.js:286
+#: package/contents/ui/js/menuentries.js:287
 msgctxt "@action:inmenu"
 msgid "Launch %1 application"
 msgid_plural "Launch %1 applications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:288
+#: package/contents/ui/js/menuentries.js:289
 msgctxt "@action:inmenu"
 msgid "Pin %1 to Task Manager"
 msgid_plural "Pin %1 to Task Manager"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:290
+#: package/contents/ui/js/menuentries.js:291
 msgctxt "@action:inmenu"
 msgid "Add %1 to Desktop"
 msgid_plural "Add %1 to Desktop"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:293
+#: package/contents/ui/js/menuentries.js:294
 msgctxt "@action:inmenu"
 msgid "Copy %1 path"
 msgid_plural "Copy %1 paths"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:294
+#: package/contents/ui/js/menuentries.js:295
 msgctxt "@action:inmenu"
 msgid "Hide %1 application"
 msgid_plural "Hide %1 applications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:302
+#: package/contents/ui/js/menuentries.js:305
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] ""
+msgstr[1] ""
+
+#: package/contents/ui/js/menuentries.js:308
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] ""
+msgstr[1] ""
+
+#: package/contents/ui/js/menuentries.js:318
 msgctxt "@action:inmenu"
 msgid "Open Group"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:303
-#: package/contents/ui/js/menuentries.js:335
+#: package/contents/ui/js/menuentries.js:319
+#: package/contents/ui/js/menuentries.js:351
 msgctxt "@action:inmenu"
 msgid "Launch All"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:304
+#: package/contents/ui/js/menuentries.js:320
 msgctxt "@action:inmenu"
 msgid "Rename Group…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:306
+#: package/contents/ui/js/menuentries.js:322
 msgctxt "@option:check"
 msgid "Show in all activities"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:308
+#: package/contents/ui/js/menuentries.js:324
 msgctxt "@action:inmenu"
 msgid "Ungroup"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:319
+#: package/contents/ui/js/menuentries.js:335
 msgctxt "@item:inmenu the top of the application menu"
 msgid "Top Level"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:323
+#: package/contents/ui/js/menuentries.js:339
 msgctxt "@title:menu"
 msgid "Move to"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:335
+#: package/contents/ui/js/menuentries.js:351
 msgctxt "@action:inmenu"
 msgid "Launch %1 App"
 msgid_plural "Launch %1 Apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/js/menuentries.js:336
+#: package/contents/ui/js/menuentries.js:352
 msgctxt "@action:inmenu"
 msgid "Open Category"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:343
+#: package/contents/ui/js/menuentries.js:359
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:351
+#: package/contents/ui/js/menuentries.js:367
 msgctxt "@action:inmenu"
 msgid "Edit Category…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:353
+#: package/contents/ui/js/menuentries.js:369
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Left"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:354
+#: package/contents/ui/js/menuentries.js:370
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Right"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:357
+#: package/contents/ui/js/menuentries.js:373
 msgctxt "@action:inmenu"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:361
-#: package/contents/ui/js/menuentries.js:375
+#: package/contents/ui/js/menuentries.js:377
+#: package/contents/ui/js/menuentries.js:391
 msgctxt "@action:inmenu"
 msgid "New Category…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:362
+#: package/contents/ui/js/menuentries.js:378
 msgctxt "@action:inmenu a category made inside this one"
 msgid "New Category Inside…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:366
+#: package/contents/ui/js/menuentries.js:382
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:369
+#: package/contents/ui/js/menuentries.js:385
 msgctxt "@action:inmenu"
 msgid "Delete Category…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:403
+#: package/contents/ui/js/menuentries.js:419
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:408
+#: package/contents/ui/js/menuentries.js:424
 msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr ""
@@ -1446,20 +1453,20 @@ msgctxt ""
 msgid "Alt+%1: %2"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:469
+#: package/contents/ui/views/SearchResultsList.qml:470
 msgid "Remove from Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:470
+#: package/contents/ui/views/SearchResultsList.qml:471
 msgid "Add to Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:493
+#: package/contents/ui/views/SearchResultsList.qml:494
 msgid "More options"
 msgstr ""
 
-#: package/contents/ui/widgets/AppContextMenu.qml:283
-#: package/contents/ui/widgets/AppContextMenu.qml:305
+#: package/contents/ui/widgets/AppContextMenu.qml:286
+#: package/contents/ui/widgets/AppContextMenu.qml:308
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:211
 msgid "New Group"
 msgstr ""
@@ -1483,11 +1490,11 @@ msgstr ""
 msgid "Source: %1"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryBar.qml:158
+#: package/contents/ui/widgets/CategoryBar.qml:160
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryBar.qml:188
+#: package/contents/ui/widgets/CategoryBar.qml:191
 msgctxt "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut"
 msgid "%1 (Alt+%2)"
 msgstr ""
@@ -1696,75 +1703,75 @@ msgstr ""
 msgid "Swipe right or press Esc to go back"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:66
+#: package/standalone/ConfigWindow.qml:80
 msgctxt "@title:window"
 msgid "Settings"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:253
+#: package/standalone/ConfigWindow.qml:268
 msgctxt "@action:button discard unsaved changes"
 msgid "Reset"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:262
+#: package/standalone/ConfigWindow.qml:278
 msgctxt "@action:button reset all settings to their defaults"
 msgid "Defaults"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:269
+#: package/standalone/ConfigWindow.qml:285
 msgctxt "@action:button apply and close"
 msgid "OK"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:274
+#: package/standalone/ConfigWindow.qml:290
 msgctxt "@action:button apply settings"
 msgid "Apply"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:280
+#: package/standalone/ConfigWindow.qml:296
 msgctxt "@action:button"
 msgid "Cancel"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:309
+#: package/standalone/ConfigWindow.qml:325
 msgid "Settings sections"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:316
+#: package/standalone/ConfigWindow.qml:332
 msgctxt "@title:group"
 msgid "Layout"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:317
+#: package/standalone/ConfigWindow.qml:333
 msgctxt "@title:group"
 msgid "Appearance"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:318
+#: package/standalone/ConfigWindow.qml:334
 msgctxt "@title:group"
 msgid "Favorites & Recent"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:320
+#: package/standalone/ConfigWindow.qml:336
 msgctxt "@title:group"
 msgid "Header Actions"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:321
+#: package/standalone/ConfigWindow.qml:337
 msgctxt "@title:group"
 msgid "Hidden Apps"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:322
+#: package/standalone/ConfigWindow.qml:338
 msgctxt "@title:group"
 msgid "About"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:528
+#: package/standalone/ConfigWindow.qml:576
 msgid "Copy System Information"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:533
+#: package/standalone/ConfigWindow.qml:581
 msgid ""
 "AppGrid's version and the system's - Plasma, Frameworks, Qt, the session, "
 "the screens - for a bug report"
@@ -1778,46 +1785,46 @@ msgstr ""
 msgid "New Category"
 msgstr ""
 
-#: src/standalone/main.cpp:82
+#: src/standalone/main.cpp:80
 msgid "A modern centered application grid launcher for KDE Plasma"
 msgstr ""
 
-#: src/standalone/main.cpp:94
+#: src/standalone/main.cpp:92
 msgctxt "@info:credit"
 msgid "Code, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:95
+#: src/standalone/main.cpp:93
 msgctxt "@info:credit"
 msgid "Russian translation"
 msgstr ""
 
-#: src/standalone/main.cpp:96
+#: src/standalone/main.cpp:94
 msgctxt "@info:credit"
 msgid "Code, documentation"
 msgstr ""
 
-#: src/standalone/main.cpp:97
+#: src/standalone/main.cpp:95
 msgctxt "@info:credit"
 msgid "German translation, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:98
+#: src/standalone/main.cpp:96
 msgctxt "@info:credit"
 msgid "Packaging"
 msgstr ""
 
-#: src/standalone/main.cpp:99
+#: src/standalone/main.cpp:97
 msgctxt "@info:credit"
 msgid "Code"
 msgstr ""
 
-#: src/standalone/main.cpp:100
+#: src/standalone/main.cpp:98
 msgctxt "@info:credit"
 msgid "Documentation, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:101
+#: src/standalone/main.cpp:99
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
 msgstr ""

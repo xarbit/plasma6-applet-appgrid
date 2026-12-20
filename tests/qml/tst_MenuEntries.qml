@@ -55,6 +55,19 @@ TestCase {
         compare(shape(MenuEntries.appMenu(app(), t)), "favorite --- edit --- hide")
     }
 
+    // The favourites switched off (General - Features): none of their rows,
+    // for one app or a selection, and no heading over the menu's rows.
+    function test_noFavoriteRowsWhenSwitchedOff() {
+        compare(shape(MenuEntries.appMenu(app({ favorites: false, isFavorite: true, inFolder: true, canAddToFolder: true,
+                                                activities: [{ id: "a", name: "A" }, { id: "b", name: "B" }] }), t)),
+                "edit --- hide")
+        compare(shape(MenuEntries.selectionMenu({ favorites: false, count: 3, favoriteCount: 1, canAddToFolder: true, folders: [],
+                                                  canPin: false, canAddToDesktop: false }, t)),
+                "launch --- copyPaths hide --- selection")
+        const withMenu = MenuEntries.appMenu(app({ favorites: false, menu: { from: "", scope: "", groups: menuGroups, places: [], rootName: "" } }), t)
+        verify(!withMenu.some(r => r.type === "section"), "no heading without the favourites' block")
+    }
+
     function test_appMenuEverything() {
         const rows = MenuEntries.appMenu(app({
             jumpActions: [{ name: "new", text: "New Window", icon: "" }],

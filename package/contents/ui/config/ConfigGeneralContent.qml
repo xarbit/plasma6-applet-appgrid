@@ -173,6 +173,16 @@ Kirigami.FormLayout {
         Kirigami.FormData.isSection: true
         Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Features")
     }
+    QQC2.CheckBox {
+        id: enableFavorites
+        objectName: "enableFavorites"
+        text: i18nd("dev.xarbit.appgrid", "Favorites")
+        checked: { void root.revision; return root.configuration.enableFavorites }
+        onToggled: root.configuration.enableFavorites = checked
+        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Off, the favorites are nowhere: no tab, no menu entries, not in the search. They are kept, and back when this is turned on.")
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    }
     // KDE's search (KRunner's plugins): its key stays useExtraRunners, as
     // the Search page had it. Off, no runner is loaded at all.
     QQC2.CheckBox {
@@ -213,8 +223,10 @@ Kirigami.FormLayout {
         textRole: "text"
         valueRole: "value"
         // The tabs with the icons the category bar gives them.
-        model: [{ value: "", text: i18nd("dev.xarbit.appgrid", "All applications"), icon: "applications-all-symbolic" },
-                { value: favoritesValue, text: i18nd("dev.xarbit.appgrid", "Favorites"), icon: "bookmarks-symbolic" }].concat(
+        model: [{ value: "", text: i18nd("dev.xarbit.appgrid", "All applications"), icon: "applications-all-symbolic" }].concat(
+            // Not with the favourites switched off (General - Features).
+            root.configuration.enableFavorites
+                ? [{ value: favoritesValue, text: i18nd("dev.xarbit.appgrid", "Favorites"), icon: "bookmarks-symbolic" }] : [],
             (root.configuration.showCategoryBar && root.categoryList ? root.categoryList() : [])
                 // The key, not the shown name: a translated name lapsed when
                 // the language changed (review 2026-12-13, Z1-DS).
