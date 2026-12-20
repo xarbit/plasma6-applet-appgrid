@@ -102,12 +102,12 @@ TestCase {
     // every choice sticks at once.
     // General - Features: each switch shows the setting and writes it.
     function test_theFeatureSwitches_data() {
-        return ["enableAllApps", "enableUsageHistory", "enableFavorites", "useExtraRunners", "enableDiscover"].map(key => ({ tag: key, key: key }))
+        return ["enableAllApps", "enableUsageHistory", "enableFavorites", "useExtraRunners", "enableSearchCommands", "enableDiscover"].map(key => ({ tag: key, key: key }))
     }
     // Each core feature says what it does, and what goes without it, in a
     // note always shown under it (owner, 2026-12-20).
     function test_eachFeatureSaysWhatItDoes_data() {
-        return ["enableAllApps", "enableFavorites", "enableUsageHistory", "useExtraRunners", "enableDiscover",
+        return ["enableAllApps", "enableFavorites", "enableUsageHistory", "useExtraRunners", "enableSearchCommands", "enableDiscover",
                 "arrangeSystemCategories"].map(key => ({ tag: key, key: key }))
     }
     function test_eachFeatureSaysWhatItDoes(data) {

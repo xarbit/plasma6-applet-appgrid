@@ -243,6 +243,17 @@ Kirigami.FormLayout {
         text: i18nd("dev.xarbit.appgrid", "Search also finds files, settings, calculations, web shortcuts and more, using the same plugins as KRunner. You can choose them on the Search page. When off, search only finds apps.")
     }
     QQC2.CheckBox {
+        id: enableSearchCommands
+        objectName: "enableSearchCommands"
+        text: i18nd("dev.xarbit.appgrid", "Search commands")
+        checked: { void root.revision; return root.configuration.enableSearchCommands }
+        onToggled: root.configuration.enableSearchCommands = checked
+    }
+    SettingNote {
+        objectName: "enableSearchCommandsDescription"
+        text: i18nd("dev.xarbit.appgrid", "Type t: to run a command in a terminal, : to run it directly, / to browse your files, or ? to see all commands. When off, everything you type is simply searched.")
+    }
+    QQC2.CheckBox {
         id: enableDiscover
         objectName: "enableDiscover"
         text: i18nd("dev.xarbit.appgrid", "Software management (Discover)")

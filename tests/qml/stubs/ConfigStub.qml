@@ -51,6 +51,7 @@ QtObject {
     property bool showRecentApps: false
     property bool hideGridWhenEmpty: false
     property bool enableAllApps: true
+    property bool enableSearchCommands: true
     property bool enableUsageHistory: true
     property bool enableFavorites: true
     property bool enableDiscover: true

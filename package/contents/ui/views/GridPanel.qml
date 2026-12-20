@@ -324,7 +324,7 @@ Item {
     }
 
     // -- Prefix mode detection --
-    PrefixDetector { id: prefixDetector; input: searchBar.text }
+    PrefixDetector { id: prefixDetector; input: searchBar.text; enabled: features.searchCommands }
     readonly property string prefixMode: prefixDetector.mode
     readonly property bool isPrefixMode: prefixDetector.isPrefixMode
     readonly property string prefixArgument: prefixDetector.argument
@@ -815,10 +815,11 @@ Item {
                 fontScale: panel.densityScale
                 completion: panel.searchCompletion
                 placeholder: config.searchPlaceholder
+                commandsShown: features.searchCommands
 
                 // Classify the new text here: panel.isPrefixMode is a
                 // binding on the same text and may not have updated yet.
-                onTextChanged: searchPipeline.setText(text, PrefixModes.modeFor(text) !== PrefixModes.NONE)
+                onTextChanged: searchPipeline.setText(text, prefixDetector.modeOf(text) !== PrefixModes.NONE)
                 onAltLetterPressed: function(key) {
                     if (categoryBar.visible)
                         categoryBar.selectByMnemonic(key)

@@ -124,6 +124,10 @@
       <label>Whether AppGrid reads how the apps were used from KActivities: the Recently Used row, the Most Used sort and the search's ranking by use. Off, none of it is read; what KActivities keeps is left as it is.</label>
       <default>true</default>
     </entry>
+    <entry name="enableSearchCommands" type="Bool">
+      <label>Whether the search field takes commands: t: and : run them, / browses files, ? lists them all. Off, whatever is typed is searched.</label>
+      <default>true</default>
+    </entry>
     <entry name="enableFavorites" type="Bool">
       <label>Whether the favourites are there at all: their tab, their menu entries, their place in the search and its ranking, their settings. Off, the stored favourites are kept, not removed.</label>
       <default>true</default>

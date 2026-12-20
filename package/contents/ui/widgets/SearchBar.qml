@@ -34,6 +34,8 @@ RowLayout {
     // The text the empty field shows, as the user set it (#212); empty: the
     // default.
     property string placeholder: ""
+    // The search commands are there: the default placeholder names ?.
+    property bool commandsShown: true
 
     // Dimmed text colour shared by the placeholder and the completion ghost.
     readonly property color _dimTextColor: ThemeColors.tint(Kirigami.Theme.textColor, 0.4)
@@ -95,7 +97,9 @@ RowLayout {
     PlasmaComponents.TextField {
         id: textField
         Layout.fillWidth: true
-        placeholderText: searchBar.placeholder || i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
+        placeholderText: searchBar.placeholder
+            || (searchBar.commandsShown ? i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
+                                        : i18nd("dev.xarbit.appgrid", "Search apps"))
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * searchBar.fontScale
         background: Item {}
         // Room for the clear button while it shows, so the text and the ghost

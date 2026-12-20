@@ -214,6 +214,23 @@ TestCase {
         configStub.showCategoryBar = false
     }
 
+    // The search commands switched off: "t:ls" and "/" are searched, the
+    // placeholder does not offer ? (General - Enable/Disable Core Features).
+    function test_withoutCommandsEverythingIsSearched() {
+        configStub.enableSearchCommands = false
+        var p = make()
+        const bar = findChild(p, "searchBar")
+        verify(!bar.commandsShown, "the placeholder does not offer ?")
+        bar.text = "t:ls"
+        verify(!p.isPrefixMode)
+        tryCompare(appsModelStub, "searchText", "t:ls")
+        bar.text = "/"
+        verify(!p.isPrefixMode)
+        bar.text = ""
+        p.destroy()
+        configStub.enableSearchCommands = true
+    }
+
     // The decoupling milestone: GridPanel constructs with no Plasmoid.
     // With the real lister: "/" shows the root's entries in the browser.
     function test_slashListsTheRootWithTheRealLister() {

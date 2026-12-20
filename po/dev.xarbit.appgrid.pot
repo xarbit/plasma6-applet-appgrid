@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:27+0100\n"
+"POT-Creation-Date: 2026-12-20 20:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -273,7 +273,7 @@ msgid ""
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:213
-#: package/contents/ui/config/ConfigGeneralContent.qml:296
+#: package/contents/ui/config/ConfigGeneralContent.qml:307
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:47
@@ -312,20 +312,31 @@ msgid ""
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:248
-msgid "Software management (Discover)"
+msgid "Search commands"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:254
+msgid ""
+"Type t: to run a command in a terminal, : to run it directly, / to browse "
+"your files, or ? to see all commands. When off, everything you type is "
+"simply searched."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:259
+msgid "Software management (Discover)"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:265
 msgid ""
 "Adds Manage in Discover… to each app's menu, so you can update or uninstall "
 "it. When off, the option is gone."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:261
+#: package/contents/ui/config/ConfigGeneralContent.qml:272
 msgid "Edit the application menu"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:268
+#: package/contents/ui/config/ConfigGeneralContent.qml:279
 msgid ""
 "Move, rename and group your application menu's categories directly in "
 "AppGrid. The changes apply system-wide, so Kickoff, Kicker and the Menu "
@@ -333,48 +344,48 @@ msgid ""
 "Layout page. When off, AppGrid shows the menu as it is."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:274
+#: package/contents/ui/config/ConfigGeneralContent.qml:285
 msgctxt "@title:group"
 msgid "Opening"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:284
+#: package/contents/ui/config/ConfigGeneralContent.qml:295
 msgid "Open on tab:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:294
+#: package/contents/ui/config/ConfigGeneralContent.qml:305
 #: package/contents/ui/widgets/CategoryBar.qml:403
 msgid "All applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:348
+#: package/contents/ui/config/ConfigGeneralContent.qml:359
 msgid ""
 "A category can be the first tab only with the category bar: turn it on under "
 "Layout → Categories."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:354
+#: package/contents/ui/config/ConfigGeneralContent.qml:365
 msgid "Compact mode:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:355
+#: package/contents/ui/config/ConfigGeneralContent.qml:366
 msgid "Hide app grid until I start typing"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:358
+#: package/contents/ui/config/ConfigGeneralContent.qml:369
 msgid "Press the Down arrow key to show the grid without typing."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:367
+#: package/contents/ui/config/ConfigGeneralContent.qml:378
 msgctxt "@title:group"
 msgid "Updates"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:373
+#: package/contents/ui/config/ConfigGeneralContent.qml:384
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:376
+#: package/contents/ui/config/ConfigGeneralContent.qml:387
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
@@ -648,95 +659,104 @@ msgstr ""
 msgid "Placeholder text:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:48
-#: package/contents/ui/widgets/SearchBar.qml:98
+#: package/contents/ui/config/ConfigSearchContent.qml:49
+#: package/contents/ui/widgets/SearchBar.qml:101
 msgid "Search apps or type ? for commands"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:61
+#: package/contents/ui/config/ConfigSearchContent.qml:49
+#: package/contents/ui/widgets/SearchBar.qml:102
+msgid "Search apps"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:62
 msgid "Show inline completion as you type"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:65
+#: package/contents/ui/config/ConfigSearchContent.qml:66
 msgid ""
 "Greys the rest of the best matching term after what you've typed (e.g. "
 "\"te\" → \"terminal\"); press Tab to accept it."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:74
+#: package/contents/ui/config/ConfigSearchContent.qml:75
 msgctxt "@title:group"
 msgid "Results"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:81
+#: package/contents/ui/config/ConfigSearchContent.qml:82
 msgid "Show apps you use often first"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:85
+#: package/contents/ui/config/ConfigSearchContent.qml:86
 msgid ""
 "Among equally good matches, the apps you used most lately - from AppGrid, "
 "Kickoff, KRunner or the task manager - come first. Only the search results; "
 "the Most Used grid always sorts this way."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:92
+#: package/contents/ui/config/ConfigSearchContent.qml:93
 msgid "Describe apps by their type (for example \"Web Browser\")"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:96
+#: package/contents/ui/config/ConfigSearchContent.qml:97
 msgid ""
 "Below each app in the search results, show its generic name (\"Web "
 "Browser\") rather than its comment, which can be a long sentence. Where an "
 "app has no generic name, the comment is shown."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:103
+#: package/contents/ui/config/ConfigSearchContent.qml:104
 msgid "Show hidden applications in search results"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:107
+#: package/contents/ui/config/ConfigSearchContent.qml:108
 msgid ""
 "Hidden apps stay out of the grid (right-click → Hide Application) and, by "
 "default, also out of search results. Turn this on to keep a hidden app "
 "findable by name without un-hiding it from the grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:114
+#: package/contents/ui/config/ConfigSearchContent.qml:115
 msgid "Show the Alt+number badge on search results"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:118
+#: package/contents/ui/config/ConfigSearchContent.qml:119
 msgid ""
 "Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to "
 "hide the badges; the shortcuts still work."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:129
+#: package/contents/ui/config/ConfigSearchContent.qml:130
 msgctxt "@title:group"
 msgid "Plugins"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:136
+#: package/contents/ui/config/ConfigSearchContent.qml:137
 msgid "Configure Search Plugins…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:145
+#: package/contents/ui/config/ConfigSearchContent.qml:146
 msgctxt "@title:group"
 msgid "Commands"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:154
+#: package/contents/ui/config/ConfigSearchContent.qml:155
 msgid "Shell for commands:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:162
+#: package/contents/ui/config/ConfigSearchContent.qml:163
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:172
+#: package/contents/ui/config/ConfigSearchContent.qml:175
 msgid ""
 "Runs what you type after t: (in a terminal) or : (directly), and your own "
 "header actions."
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:176
+msgid "Runs your own header actions."
 msgstr ""
 
 #: package/contents/ui/config/CustomHeaderActionsEditor.qml:128
@@ -1727,12 +1747,12 @@ msgstr ""
 msgid "All Apps"
 msgstr ""
 
-#: package/contents/ui/widgets/SearchBar.qml:194
+#: package/contents/ui/widgets/SearchBar.qml:198
 msgid "Search applications"
 msgstr ""
 
-#: package/contents/ui/widgets/SearchBar.qml:207
-#: package/contents/ui/widgets/SearchBar.qml:210
+#: package/contents/ui/widgets/SearchBar.qml:211
+#: package/contents/ui/widgets/SearchBar.qml:214
 msgid "Clear search"
 msgstr ""
 

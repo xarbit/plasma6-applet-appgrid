@@ -45,7 +45,8 @@ Kirigami.FormLayout {
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Placeholder text:")
         Layout.fillWidth: true
         Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-        placeholderText: i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
+        placeholderText: { void root.revision; return root.configuration.enableSearchCommands
+            ? i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands") : i18nd("dev.xarbit.appgrid", "Search apps") }
         text: { void root.revision; return root.configuration.searchPlaceholder }
         onTextChanged: root.configuration.searchPlaceholder = text
         rightActions: Kirigami.Action {
@@ -169,6 +170,9 @@ Kirigami.FormLayout {
         }
     }
     SettingNote {
-        text: i18nd("dev.xarbit.appgrid", "Runs what you type after t: (in a terminal) or : (directly), and your own header actions.")
+        objectName: "terminalShellNote"
+        text: { void root.revision; return root.configuration.enableSearchCommands
+            ? i18nd("dev.xarbit.appgrid", "Runs what you type after t: (in a terminal) or : (directly), and your own header actions.")
+            : i18nd("dev.xarbit.appgrid", "Runs your own header actions.") }
     }
 }

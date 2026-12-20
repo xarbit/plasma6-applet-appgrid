@@ -162,7 +162,7 @@ The app list (`AppFilterModel`) is the base every view reads; the views
 are its consumers, each reading it only while it shows - the flat grid
 hidden behind the category sections or folders holds none. What the
 launcher has (General - Enable/Disable Core Features: All applications, the favourites, the
-Recently Used row) follows one rule, `js/features.js`: the views read it
+Recently Used row, the search commands) follows one rule, `js/features.js`: the views read it
 through `controllers/Features.qml`, the settings pages directly, so they
 offer only what there is; the favourites themselves exist only
 while switched on (`FavoritesFeature`). `ViewState` holds the selected

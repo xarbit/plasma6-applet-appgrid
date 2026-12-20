@@ -20,6 +20,19 @@ TestCase {
         return c.createObject(null, { input: input })
     }
 
+    // The search commands switched off: nothing typed is one, also asked
+    // of a text before the input follows (modeOf).
+    function test_switchedOffNothingIsACommand() {
+        var d = detector("t:ls -la")
+        d.enabled = false
+        compare(d.mode, "")
+        verify(!d.isPrefixMode)
+        compare(d.modeOf("/"), "")
+        d.enabled = true
+        compare(d.modeOf("/"), "files")
+        d.destroy()
+    }
+
     // A prefixed input drives all three derived properties.
     function test_prefixInputBindsModeArgumentAndFlag() {
         var d = detector("t:ls -la")

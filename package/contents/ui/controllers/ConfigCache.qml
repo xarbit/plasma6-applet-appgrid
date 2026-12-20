@@ -63,6 +63,7 @@ QtObject {
     readonly property bool hideGridWhenEmpty: source.hideGridWhenEmpty
     // The start tab (#222): 0 All, 1 Favorites, 2 startCategory.
     readonly property bool enableAllApps: source.enableAllApps
+    readonly property bool enableSearchCommands: source.enableSearchCommands
     readonly property bool enableUsageHistory: source.enableUsageHistory
     readonly property bool enableFavorites: source.enableFavorites
     readonly property bool enableDiscover: source.enableDiscover

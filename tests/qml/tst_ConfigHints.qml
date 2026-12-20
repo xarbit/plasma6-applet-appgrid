@@ -178,6 +178,16 @@ TestCase {
         configStub.showRecentApps = true
     }
 
+    // Without the search commands the shell runs the header actions only,
+    // and the note says so.
+    function test_theShellWithoutCommands() {
+        const label = hint(searchComponent, "terminalShellNote")
+        verify(label.text.indexOf("t:") >= 0)
+        configStub.enableSearchCommands = false
+        verify(label.text.indexOf("t:") < 0, label.text)
+        configStub.enableSearchCommands = true
+    }
+
     function test_aCategoryFirstNeedsTheBar() {
         configStub.showCategoryBar = true
         const label = hint(generalComponent, "startCategoryHint")
