@@ -48,6 +48,20 @@ import "js/sysinfoformat.js" as SysInfoFormat
 Kirigami.ApplicationWindow {
     id: win
 
+    // A settings page, built the first time it is shown and kept: opening
+    // the settings builds the page shown, not all eight - the Hidden Apps
+    // page lists every app with its icon (owner 2026-12-20: the settings
+    // made the memory shoot up).
+    component LazyPage: Loader {
+        active: StackLayout.isCurrentItem || item !== null
+    }
+    // The Hidden Apps page, once it was opened (null before): nothing to
+    // commit or restore on a page never shown.
+    // (The loader's item is a QObject to qmllint: read through an untyped
+    // one.)
+    readonly property var _hiddenAppsItem: hiddenAppsLoader.item
+    readonly property var hiddenApps: _hiddenAppsItem ? _hiddenAppsItem.page : null
+
     // Injected from C++ as this root's initial properties (main.cpp,
     // setInitialProperties). Declared `required` so a missing or renamed
     // injection fails loudly at QML load rather than silently resolving to
@@ -150,7 +164,7 @@ Kirigami.ApplicationWindow {
     // Reads both sides + revision so it re-evaluates on any change.
     readonly property bool dirty: {
         void win.revision   // re-check after a bulk copy
-        return hiddenAppsPage.unhiddenHere.length > 0
+        return (!!win.hiddenApps && win.hiddenApps.unhiddenHere.length > 0)
             || ConfigBuffer.isDirty(win.appGridConfigBuffer, win.appGridConfig, _editableKeys)
             || (hasTargetWidget && ConfigBuffer.isDirty(widgetBuffer, win._widgetBaseline, _widgetKeys))
     }
@@ -207,7 +221,8 @@ Kirigami.ApplicationWindow {
         ConfigBuffer.applyChanged(win.appGridConfigBuffer, win.appGridConfig, win._liveBaseline, _editableKeys)
         win.appGridConfig.save()
         _applyWidgetToPlasmoid()
-        hiddenAppsPage.commitUnhidden()
+        if (win.hiddenApps)
+            win.hiddenApps.commitUnhidden()
         _syncFromLive()   // re-baseline + refresh `dirty` (now false)
     }
 
@@ -220,8 +235,8 @@ Kirigami.ApplicationWindow {
     onVisibleChanged: {
         if (visible)
             _syncFromLive()
-        else
-            hiddenAppsPage.restoreUnhidden()
+        else if (win.hiddenApps)
+            win.hiddenApps.restoreUnhidden()
     }
 
     // The target widget switched (Configure opened from another widget while
@@ -254,7 +269,8 @@ Kirigami.ApplicationWindow {
                     icon.name: "edit-undo"
                     enabled: win.dirty
                     onClicked: {
-                        hiddenAppsPage.restoreUnhidden()
+                        if (win.hiddenApps)
+                            win.hiddenApps.restoreUnhidden()
                         win._syncFromLive()
                     }
                 }
@@ -389,106 +405,130 @@ Kirigami.ApplicationWindow {
                     currentIndex: sidebar.currentIndex
 
                     // ---- General ----
-                    QQC2.ScrollView {
-                        contentWidth: availableWidth
-                        ColumnLayout {
-                            width: parent.width
-                            ConfigGeneralContent {
-                                Layout.fillWidth: true
-                                Layout.margins: Kirigami.Units.largeSpacing
-                                configuration: win.appGridConfigBuffer
-                                ranges: win.configRanges
-                                // The target widget's button and shortcut: shown and
-                                // edited only when a widget opened the settings,
-                                // round-tripping over D-Bus via widgetBuffer.
-                                showWidgetSettings: win.hasTargetWidget
-                                widgetConfiguration: widgetBuffer
-                                shortcutText: sequence => win.appGridController.plasmoidClient.shortcutText(sequence)
-                                // The widget's own: the label is off on a vertical
-                                // panel (review 2026-12-14, F18-DS).
-                                formFactor: win.appGridController.plasmoidClient.targetWidgetFormFactor
-                                location: 0
-                                categoryList: () => win.appGridController.categoryList()
-                                isUniversalBuild: win.appGridController.isUniversalBuild
-                                defaultIcon: "dev.xarbit.appgrid"
-                                launcherWindowSettings: !win.openedFromPanel
-                                revision: win.revision
+                    LazyPage {
+                        sourceComponent: Component {
+                            QQC2.ScrollView {
+                                contentWidth: availableWidth
+                                ColumnLayout {
+                                    width: parent.width
+                                    ConfigGeneralContent {
+                                        Layout.fillWidth: true
+                                        Layout.margins: Kirigami.Units.largeSpacing
+                                        configuration: win.appGridConfigBuffer
+                                        ranges: win.configRanges
+                                        // The target widget's button and shortcut: shown and
+                                        // edited only when a widget opened the settings,
+                                        // round-tripping over D-Bus via widgetBuffer.
+                                        showWidgetSettings: win.hasTargetWidget
+                                        widgetConfiguration: widgetBuffer
+                                        shortcutText: sequence => win.appGridController.plasmoidClient.shortcutText(sequence)
+                                        // The widget's own: the label is off on a vertical
+                                        // panel (review 2026-12-14, F18-DS).
+                                        formFactor: win.appGridController.plasmoidClient.targetWidgetFormFactor
+                                        location: 0
+                                        categoryList: () => win.appGridController.categoryList()
+                                        isUniversalBuild: win.appGridController.isUniversalBuild
+                                        defaultIcon: "dev.xarbit.appgrid"
+                                        launcherWindowSettings: !win.openedFromPanel
+                                        revision: win.revision
+                                    }
+                                }
                             }
                         }
                     }
 
                     // ---- Layout ----
-                    QQC2.ScrollView {
-                        contentWidth: availableWidth
-                        ColumnLayout {
-                            width: parent.width
-                            ConfigLayoutContent {
-                                Layout.fillWidth: true
-                                Layout.margins: Kirigami.Units.largeSpacing
-                                configuration: win.appGridConfigBuffer
-                                ranges: win.configRanges
-                                revision: win.revision
-                                gridSizeSettings: !win.openedFromPanel
-                                menuTree: win.appGridController ? win.appGridController.menuTreeModel : null
+                    LazyPage {
+                        sourceComponent: Component {
+                            QQC2.ScrollView {
+                                contentWidth: availableWidth
+                                ColumnLayout {
+                                    width: parent.width
+                                    ConfigLayoutContent {
+                                        Layout.fillWidth: true
+                                        Layout.margins: Kirigami.Units.largeSpacing
+                                        configuration: win.appGridConfigBuffer
+                                        ranges: win.configRanges
+                                        revision: win.revision
+                                        gridSizeSettings: !win.openedFromPanel
+                                        menuTree: win.appGridController ? win.appGridController.menuTreeModel : null
+                                    }
+                                }
                             }
                         }
                     }
 
                     // ---- Appearance ----
-                    QQC2.ScrollView {
-                        contentWidth: availableWidth
-                        ColumnLayout {
-                            width: parent.width
-                            ConfigAppearanceContent {
-                                Layout.fillWidth: true
-                                Layout.margins: Kirigami.Units.largeSpacing
-                                configuration: win.appGridConfigBuffer
-                                revision: win.revision
+                    LazyPage {
+                        sourceComponent: Component {
+                            QQC2.ScrollView {
+                                contentWidth: availableWidth
+                                ColumnLayout {
+                                    width: parent.width
+                                    ConfigAppearanceContent {
+                                        Layout.fillWidth: true
+                                        Layout.margins: Kirigami.Units.largeSpacing
+                                        configuration: win.appGridConfigBuffer
+                                        revision: win.revision
+                                    }
+                                }
                             }
                         }
                     }
 
                     // ---- Favorites & Recent ----
-                    QQC2.ScrollView {
-                        contentWidth: availableWidth
-                        ColumnLayout {
-                            width: parent.width
-                            ConfigFavoritesContent {
-                                Layout.fillWidth: true
-                                Layout.margins: Kirigami.Units.largeSpacing
-                                configuration: win.appGridConfigBuffer
-                                ranges: win.configRanges
-                                revision: win.revision
+                    LazyPage {
+                        sourceComponent: Component {
+                            QQC2.ScrollView {
+                                contentWidth: availableWidth
+                                ColumnLayout {
+                                    width: parent.width
+                                    ConfigFavoritesContent {
+                                        Layout.fillWidth: true
+                                        Layout.margins: Kirigami.Units.largeSpacing
+                                        configuration: win.appGridConfigBuffer
+                                        ranges: win.configRanges
+                                        revision: win.revision
+                                    }
+                                }
                             }
                         }
                     }
 
                     // ---- Search ----
-                    QQC2.ScrollView {
-                        contentWidth: availableWidth
-                        ColumnLayout {
-                            width: parent.width
-                            ConfigSearchContent {
-                                Layout.fillWidth: true
-                                Layout.margins: Kirigami.Units.largeSpacing
-                                configuration: win.appGridConfigBuffer
-                                availableShells: win.appGridController.systemActions.availableShells()
-                                revision: win.revision
+                    LazyPage {
+                        sourceComponent: Component {
+                            QQC2.ScrollView {
+                                contentWidth: availableWidth
+                                ColumnLayout {
+                                    width: parent.width
+                                    ConfigSearchContent {
+                                        Layout.fillWidth: true
+                                        Layout.margins: Kirigami.Units.largeSpacing
+                                        configuration: win.appGridConfigBuffer
+                                        availableShells: win.appGridController.systemActions.availableShells()
+                                        revision: win.revision
+                                    }
+                                }
                             }
                         }
                     }
 
                     // ---- Header Actions ----
-                    QQC2.ScrollView {
-                        contentWidth: availableWidth
-                        ColumnLayout {
-                            width: parent.width
-                            ConfigHeaderActionsContent {
-                                Layout.fillWidth: true
-                                Layout.margins: Kirigami.Units.largeSpacing
-                                configuration: win.appGridConfigBuffer
-                                isUniversalBuild: win.appGridController.isUniversalBuild
-                                revision: win.revision
+                    LazyPage {
+                        sourceComponent: Component {
+                            QQC2.ScrollView {
+                                contentWidth: availableWidth
+                                ColumnLayout {
+                                    width: parent.width
+                                    ConfigHeaderActionsContent {
+                                        Layout.fillWidth: true
+                                        Layout.margins: Kirigami.Units.largeSpacing
+                                        configuration: win.appGridConfigBuffer
+                                        isUniversalBuild: win.appGridController.isUniversalBuild
+                                        revision: win.revision
+                                    }
+                                }
                             }
                         }
                     }
@@ -496,15 +536,21 @@ Kirigami.ApplicationWindow {
                     // ---- Hidden Apps ----
                     // Self-scrolling body, so it fills the stack page directly
                     // (no outer ScrollView — it manages its own list view).
-                    Item {
-                        ConfigHiddenAppsContent {
-                            id: hiddenAppsPage
-                            anchors.fill: parent
-                            anchors.margins: Kirigami.Units.largeSpacing
-                            // The shared store (appgridrc) the launcher reads:
-                            // edits apply live, like the grid's right-click "Hide";
-                            // Cancel / Reset hide again what was unhidden here.
-                            launchState: win.appGridController.launchState
+                    LazyPage {
+                        id: hiddenAppsLoader
+                        sourceComponent: Component {
+                            Item {
+                                property alias page: hiddenAppsPage
+                                ConfigHiddenAppsContent {
+                                    id: hiddenAppsPage
+                                    anchors.fill: parent
+                                    anchors.margins: Kirigami.Units.largeSpacing
+                                    // The shared store (appgridrc) the launcher reads:
+                                    // edits apply live, like the grid's right-click "Hide";
+                                    // Cancel / Reset hide again what was unhidden here.
+                                    launchState: win.appGridController.launchState
+                                }
+                            }
                         }
                     }
 
@@ -512,29 +558,33 @@ Kirigami.ApplicationWindow {
                     // Standard KDE about page, fed the app's KAboutData (set up in
                     // main.cpp). Manages its own scrolling, so it fills the stack
                     // page directly.
-                    Kirigami.AboutPage {
-                        objectName: "aboutPage"
-                        aboutData: win.aboutData
-                        // A bug report's first lines, in one click: the same
-                        // text the ?info view copies (QA 2026-12-20,
-                        // Kingproone). Its own bar: a page's actions show
-                        // only in a page row's title bar, and this page sits
-                        // in a StackLayout.
-                        header: QQC2.ToolBar {
-                            contentItem: RowLayout {
-                                Item { Layout.fillWidth: true }
-                                QQC2.ToolButton {
-                                    objectName: "copySystemInfo"
-                                    text: i18nd("dev.xarbit.appgrid", "Copy System Information")
-                                    icon.name: "edit-copy"
-                                    display: QQC2.AbstractButton.TextBesideIcon
-                                    QQC2.ToolTip.visible: hovered
-                                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                                    QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "AppGrid's version and the system's - Plasma, Frameworks, Qt, the session, the screens - for a bug report")
-                                    onClicked: {
-                                        const actions = win.appGridController.systemActions
-                                        const variant = win.openedFromPanel ? "Panel" : "Center"
-                                        actions.copyText(SysInfoFormat.clipboardText(actions.systemInfo(variant)))
+                    LazyPage {
+                        sourceComponent: Component {
+                            Kirigami.AboutPage {
+                                objectName: "aboutPage"
+                                aboutData: win.aboutData
+                                // A bug report's first lines, in one click: the same
+                                // text the ?info view copies (QA 2026-12-20,
+                                // Kingproone). Its own bar: a page's actions show
+                                // only in a page row's title bar, and this page sits
+                                // in a StackLayout.
+                                header: QQC2.ToolBar {
+                                    contentItem: RowLayout {
+                                        Item { Layout.fillWidth: true }
+                                        QQC2.ToolButton {
+                                            objectName: "copySystemInfo"
+                                            text: i18nd("dev.xarbit.appgrid", "Copy System Information")
+                                            icon.name: "edit-copy"
+                                            display: QQC2.AbstractButton.TextBesideIcon
+                                            QQC2.ToolTip.visible: hovered
+                                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                                            QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "AppGrid's version and the system's - Plasma, Frameworks, Qt, the session, the screens - for a bug report")
+                                            onClicked: {
+                                                const actions = win.appGridController.systemActions
+                                                const variant = win.openedFromPanel ? "Panel" : "Center"
+                                                actions.copyText(SysInfoFormat.clipboardText(actions.systemInfo(variant)))
+                                            }
+                                        }
                                     }
                                 }
                             }

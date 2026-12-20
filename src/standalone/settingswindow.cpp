@@ -4,8 +4,10 @@
 */
 
 #include "settingswindow.h"
+
 #include "appgrid_debug.h"
 #include "appgridfiles.h"
+#include "memorytrim.h"
 
 #include "appgridconfig.h"
 #include "appgridcontroller.h"
@@ -110,6 +112,9 @@ void SettingsWindow::destroy()
     if (!m_engine) {
         return;
     }
+    // Gone, its memory goes back to the system: the window's engine, its
+    // pages and their icons are the settings' whole footprint (MemoryTrim).
+    QObject::connect(m_engine, &QObject::destroyed, &MemoryTrim::now);
     m_engine->deleteLater();
     m_engine = nullptr;
 }
