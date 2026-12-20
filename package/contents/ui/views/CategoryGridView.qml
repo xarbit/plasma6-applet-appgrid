@@ -40,6 +40,9 @@ ListView {
     // CategoryRowsModel from the controller: the apps grouped by category, as
     // rows. null leaves the view empty (e.g. tests without the C++ plugin).
     property var rowsModel: null
+    // The tabs' edits (CategoryEditing): an app dragged along the sections
+    // is reordered or moved in the menu while it is arranged here.
+    property var editing: null
     // Columns of app cells per row; the cells take the view's width.
     property int columns: categoryGrid.host.columns
     readonly property real cellWidth: Math.floor(width / columns)
@@ -451,8 +454,15 @@ ListView {
                     required property int index
                     // The app in this cell (AppFields::Item); a short last row
                     // leaves the rest empty.
-                    readonly property var app: cell.index < rowItem.cells && categoryGrid.rowsModel
-                                               ? categoryGrid.rowsModel.appAt(cell.flatIndex) : undefined
+                    readonly property var app: {
+                        const rows = categoryGrid.rowsModel
+                        if (cell.index >= rowItem.cells || !rows)
+                            return undefined
+                        // Read again when another app may be here (a drag
+                        // along the sections): appAt() is not watched.
+                        void rows.revision
+                        return rows.appAt(cell.flatIndex)
+                    }
                     readonly property var appData: app || ({})
                     readonly property int flatIndex: rowItem.firstIndex + cell.index
 
@@ -503,5 +513,13 @@ ListView {
                 }
             }
         }
+    }
+
+    // An app dragged along the sections, live (#241).
+    SectionsReorderArea {
+        objectName: "sectionsReorderArea"
+        parent: categoryGrid
+        view: categoryGrid
+        editing: categoryGrid.editing
     }
 }

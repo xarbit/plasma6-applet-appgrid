@@ -23,12 +23,14 @@ TestCase {
         property var categories: [{ path: "Games/", name: "Games", icon: "" }]
         function placesOf(sid) {
             return { chess: ["Games/"], pac: ["Games/"], board: ["Games/Board/"], arcade: ["Games/Arcade/", "Office/"],
-                     kate: ["Office/"], snake: ["Games/Arcade/"] }[sid] || []
+                     kate: ["Office/"], snake: ["Games/Arcade/"], deep: ["Games/Board/Chess/"],
+                     twice: ["Games/Arcade/", "Games/Board/"] }[sid] || []
         }
         property var calls: []
         function acceptsApps(path) { return path !== "Lost/" }
         function moveApps(sids, from, to) { calls.push("apps " + sids.join(",") + " " + from + " " + to); return true }
         function copyApps(sids, to) { calls.push("add " + sids.join(",") + " " + to); return true }
+        function placeApps(path, order) { calls.push("order " + path + " " + order.join(",")); return true }
         function moveGroup(path, into) { calls.push("move " + path + " " + into); return into + "x/" }
         function placeGroup(path, before) { calls.push("place " + path + " " + before); return true }
     }
@@ -159,5 +161,33 @@ TestCase {
         editing.menuGroupsShown = true
         treeStub.editable = false
         compare(act("Office", ["chess"]), "", "not arranged here")
+    }
+
+    // An app dragged along the sections and let go: within its group, the
+    // order; into another, moved there (added with Ctrl, or where it is in
+    // several) and put in its place; one folded into the sub-section it is
+    // shown in has no order there; nothing moved, nothing made.
+    function test_aSectionDrop() {
+        const editing = make({ menuGroupsShown: false })
+        const drop = (sid, from, to, copy) => editing.sectionDrop({ storageId: sid, fromCategory: from[0], fromFolder: from[1],
+                                                                   toCategory: to[0], toFolder: to[1], order: [sid, "x"], moved: true }, !!copy)
+        verify(drop("chess", ["Games", ""], ["Games", ""]))
+        verify(drop("board", ["Games", "Games/Board/"], ["Office", ""]))
+        verify(drop("board", ["Games", "Games/Board/"], ["Office", ""], true))
+        verify(drop("arcade", ["Games", ""], ["Help", ""]), "under Games in one: moved from it")
+        verify(drop("twice", ["Games", ""], ["Help", ""]), "in two under Games: added")
+        compare(treeStub.calls, ["order Games/ chess,x",
+                                 "apps board Games/Board/ Office/", "order Office/ board,x",
+                                 "add board Office/", "order Office/ board,x",
+                                 "apps arcade Games/Arcade/ Help/", "order Help/ arcade,x",
+                                 "add twice Help/", "order Help/ twice,x"])
+        treeStub.calls = []
+        verify(!drop("deep", ["Games", "Games/Board/"], ["Games", "Games/Board/"]), "folded into the sub-section: no order there")
+        verify(!drop("chess", ["Games", ""], ["Lost", ""]), "Lost & Found takes no app")
+        verify(!editing.sectionDrop({ storageId: "chess", fromCategory: "Games", fromFolder: "", toCategory: "Office", toFolder: "", order: [], moved: false }, false),
+               "nothing moved")
+        compare(treeStub.calls, [])
+        treeStub.editable = false
+        verify(!drop("chess", ["Games", ""], ["Office", ""]), "not arranged here")
     }
 }

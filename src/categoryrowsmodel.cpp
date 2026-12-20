@@ -262,6 +262,11 @@ int CategoryRowsModel::flatIndexOfCategory(const QString &category) const
 void CategoryRowsModel::refresh()
 {
     m_refreshTimer.stop();
+    // Not under a drag: its rows stay; after it.
+    if (m_dragging) {
+        m_refreshWaiting = true;
+        return;
+    }
     if (!m_active || !m_source) {
         setGroups({}, {});
         return;
@@ -307,18 +312,25 @@ void CategoryRowsModel::setGroups(QStringList categories, QList<GroupData> group
     }
     m_categories = std::move(categories);
     m_groups = std::move(groups);
+    layoutGroups();
+    Q_EMIT sectionsChanged();
+}
+
+void CategoryRowsModel::layoutGroups()
+{
     m_sectionGroups.clear();
     m_groupStarts.clear();
     m_itemCount = 0;
     for (int i = 0; i < m_groups.size(); ++i) {
-        if (m_sectionGroups.size() <= m_groups.at(i).section) {
+        while (m_sectionGroups.size() <= m_groups.at(i).section) {
             m_sectionGroups.append(i);
         }
         m_groupStarts.append(m_itemCount);
         m_itemCount += m_groups.at(i).items.size();
     }
     rebuildRows();
-    Q_EMIT sectionsChanged();
+    ++m_revision;
+    Q_EMIT revisionChanged();
 }
 
 void CategoryRowsModel::rebuildRows()
@@ -327,7 +339,147 @@ void CategoryRowsModel::rebuildRows()
     for (const GroupData &group : std::as_const(m_groups)) {
         sections[group.section].append({int(group.items.size()), !group.folder.isEmpty()});
     }
-    beginResetModel();
-    m_rows = CategoryRows::build(sections, m_columns);
-    endResetModel();
+    applyRows(CategoryRows::build(sections, m_columns));
+}
+
+void CategoryRowsModel::applyRows(QList<CategoryRows::Row> rows)
+{
+    const qsizetype before = m_rows.size();
+    const qsizetype after = rows.size();
+    qsizetype head = 0;
+    while (head < before && head < after && m_rows.at(head) == rows.at(head)) {
+        ++head;
+    }
+    qsizetype tail = 0;
+    while (tail < before - head && tail < after - head && m_rows.at(before - 1 - tail) == rows.at(after - 1 - tail)) {
+        ++tail;
+    }
+    // Between them: as many changed in place as both have, the rest gone or
+    // new at their end.
+    const qsizetype oldMiddle = before - head - tail;
+    const qsizetype newMiddle = after - head - tail;
+    if (oldMiddle > newMiddle) {
+        beginRemoveRows({}, int(head + newMiddle), int(head + oldMiddle - 1));
+        m_rows = std::move(rows);
+        endRemoveRows();
+    } else if (newMiddle > oldMiddle) {
+        beginInsertRows({}, int(head + oldMiddle), int(head + newMiddle - 1));
+        m_rows = std::move(rows);
+        endInsertRows();
+    } else {
+        m_rows = std::move(rows);
+    }
+    // A row the same in shape may hold another group's (its title, its
+    // folder): every row says so; the views keep their delegates.
+    if (!m_rows.isEmpty()) {
+        Q_EMIT dataChanged(index(0), index(int(m_rows.size()) - 1));
+    }
+}
+
+int CategoryRowsModel::revision() const
+{
+    return m_revision;
+}
+
+bool CategoryRowsModel::isDragging() const
+{
+    return m_dragging;
+}
+
+bool CategoryRowsModel::beginDrag(int flatIndex)
+{
+    const int group = groupAt(flatIndex);
+    if (m_dragging || group < 0) {
+        return false;
+    }
+    m_dragBase = m_groups;
+    m_dragItem = appAt(flatIndex);
+    m_dragFromGroup = group;
+    m_dragGroup = group;
+    m_dragOffset = flatIndex - m_groupStarts.at(group);
+    m_dragging = true;
+    Q_EMIT draggingChanged();
+    return true;
+}
+
+void CategoryRowsModel::dragTo(int row, int column)
+{
+    if (!m_dragging || row < 0 || row >= m_rows.size()) {
+        return;
+    }
+    const CategoryRows::Row &over = m_rows.at(row);
+    // A header: its section's first group; else the row's own.
+    const int group = m_sectionGroups.at(over.section) + (over.kind == CategoryRows::Kind::Header ? 0 : over.group);
+    if (group >= m_groups.size()) {
+        return;
+    }
+    int offset = over.kind == CategoryRows::Kind::Items ? over.first + std::clamp(column, 0, over.count) : 0;
+    // Further on in its own group: the items after it moved up one, so it
+    // takes the place of the one it is over.
+    if (group == m_dragGroup && offset > m_dragOffset) {
+        offset = std::min<int>(offset, int(m_groups.at(group).items.size()) - 1);
+    }
+    if (group == m_dragGroup && offset == m_dragOffset) {
+        return;
+    }
+    m_groups[m_dragGroup].items.removeAt(m_dragOffset);
+    offset = std::clamp(offset, 0, int(m_groups.at(group).items.size()));
+    m_groups[group].items.insert(offset, m_dragItem);
+    m_dragGroup = group;
+    m_dragOffset = offset;
+    layoutGroups();
+}
+
+int CategoryRowsModel::dragIndex() const
+{
+    return m_dragging ? m_groupStarts.at(m_dragGroup) + m_dragOffset : -1;
+}
+
+QVariantMap CategoryRowsModel::dragResult() const
+{
+    if (!m_dragging) {
+        return {};
+    }
+    const GroupData &from = m_dragBase.at(m_dragFromGroup);
+    const GroupData &to = m_groups.at(m_dragGroup);
+    QStringList order;
+    for (const AppFields::Item &item : to.items) {
+        order << item.storageId;
+    }
+    return {{QStringLiteral("storageId"), m_dragItem.storageId},
+            {QStringLiteral("fromCategory"), m_categories.value(from.section)},
+            {QStringLiteral("fromFolder"), from.folder},
+            {QStringLiteral("toCategory"), m_categories.value(to.section)},
+            {QStringLiteral("toFolder"), to.folder},
+            {QStringLiteral("order"), order},
+            {QStringLiteral("moved"), m_groups != m_dragBase}};
+}
+
+void CategoryRowsModel::commitDrag()
+{
+    if (!m_dragging) {
+        return;
+    }
+    m_dragging = false;
+    m_dragBase.clear();
+    Q_EMIT draggingChanged();
+    // What is shown stays; the source, edited from it, comes back the same.
+    if (std::exchange(m_refreshWaiting, false)) {
+        m_refreshTimer.start();
+    }
+}
+
+void CategoryRowsModel::cancelDrag()
+{
+    if (!m_dragging) {
+        return;
+    }
+    m_groups = std::move(m_dragBase);
+    m_dragBase.clear();
+    m_dragging = false;
+    layoutGroups();
+    Q_EMIT draggingChanged();
+    if (std::exchange(m_refreshWaiting, false)) {
+        m_refreshTimer.start();
+    }
 }

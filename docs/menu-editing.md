@@ -60,7 +60,7 @@ shows the thing they change. The category bar is the same in all three.
 | **Category tabs**: rename, icon, reorder (drag, *Move Left* / *Move Right*), *New Category*, delete, *Restore Default* | ✓ | ✓ | ✓ |
 | **An app**: *Move to Category ▸* / *Add to Category ▸* a category or group, *Remove from This Category*, *Also in* (*Listed In* where its category is not one) | ✓ (from the category tab it is shown under) | ✓ (from its section or sub-section) | ✓ |
 | Dropping an app on a tab: move there (Ctrl: add); a group tile too | ✓ an app, from its category under the tab (in several there: added) | ✓ an app, from its section's | ✓ |
-| **Order of the apps** in a category or group, *Sort A–Z* | - (the flat grid has its own sort, A–Z or Most Used) | ✓ by the menus at first (*Move Earlier* / *Move Later*), dragging later | ✓ dragging, as the favourites |
+| **Order of the apps** in a category or group, *Sort A–Z* | - (the flat grid has its own sort, A–Z or Most Used) | ✓ dragging, live, as the favourites; into another section or sub-section too (moved, Ctrl: added) | ✓ dragging, as the favourites |
 | **Sub-groups**: create, rename, icon, delete, move into another group | Through *Move to ▸* only (the grid does not show them) | ✓ on the section and sub-section headers' context menu | ✓ on the group tiles, dragging |
 | Creating a group by dropping an app on an app | - | - | ✓ as the favourites |
 
@@ -75,11 +75,19 @@ shows the thing they change. The category bar is the same in all three.
   *Add to Category ▸* is off where it is already.
 - Deleting the category whose tab is selected selects the first tab, as
   when a category disappears today.
-- The sections view has no dragging inside the grid today (only dragging
-  out, to the desktop or a panel); reordering there comes by the menus
-  first, dragging in a later step. It shows a category's first-level
-  sub-groups as sub-sections and folds deeper ones into them: those are
-  reached through *Move to ▸* only.
+- In the sections an app is dragged along, live: the others make room
+  where it would go, across rows and sections (`CategoryRowsModel`'s drag
+  session; the rows change in place, never reset, so the list keeps its
+  place and the dragged cell), and the list scrolls at its ends
+  (`EdgeAutoScroller`). Let go, the menu is edited from what is shown
+  (`CategoryEditing.sectionDrop`): in its group, that order
+  (`MenuTreeModel::placeApps`); into another, moved there - added with
+  Ctrl, or where it is in several there - and put in its place. What the
+  menu cannot take goes back. The sections fold groups below a category's
+  first level into its sub-sections: an app of such a group is moved, not
+  reordered where it is shown (its group's order is not shown). Dragging
+  out, to the desktop or a panel, stays as it was; a multi-selection is
+  not reordered.
 - A tab takes an app dropped on it from where its menu's *Move to
   Category* would take it (`CategoryEditing.originOf`: the group open,
   the category under the flat grid's tab, a section's - the drag carries

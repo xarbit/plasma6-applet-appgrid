@@ -915,6 +915,7 @@ Item {
                 visible: visibility.categorySectionsVisible
                 host: gridHost
                 rowsModel: panel.plasmoidBridge ? panel.plasmoidBridge.categoryRowsModel : null
+                editing: tabEditing
                 onFolderContextRequested: path => menus.showForMenuFolder(path, false)
                 // The one tested rule, as the app grid uses it (review
                 // 2026-12-13, F16-GLM, F17-MI); the sections never sort Most

@@ -212,14 +212,18 @@ private Q_SLOTS:
         QSignalSpy reset(&model, &QAbstractItemModel::modelReset);
         QSignalSpy columns(&model, &CategoryRowsModel::columnsChanged);
         QSignalSpy sections(&model, &CategoryRowsModel::sectionsChanged);
+        QSignalSpy removed(&model, &QAbstractItemModel::rowsRemoved);
         model.setColumns(5);
         QCOMPARE(model.rowCount(), 4);
-        QCOMPARE(reset.count(), 1);
+        // Rows removed, not a reset: a view keeps its place and its
+        // delegates (a drag's cell among them).
+        QCOMPARE(reset.count(), 0);
+        QVERIFY(removed.count() >= 1);
         QCOMPARE(columns.count(), 1);
         QCOMPARE(sections.count(), 0); // same grouping, only new rows
 
         model.setColumns(5);
-        QCOMPARE(reset.count(), 1);
+        QCOMPARE(removed.count(), 1);
     }
 
     void sourceChangeRegroupsOnce()
@@ -350,6 +354,84 @@ private Q_SLOTS:
         QCOMPARE(model.categoryAt(1), QStringLiteral("C"));
         QCOMPARE(model.categoryAt(3), QStringLiteral("A"));
         QCOMPARE(model.categoryAt(4), QString());
+    }
+
+    // An app dragged along the sections: the rows follow it - within its
+    // group it takes the place of the one it is over, into another group
+    // where it is let go - without a reset; let go, what changed; the
+    // source's changes wait for the end. The model contract holds all along.
+    void anAppIsDraggedAlong()
+    {
+        StubAppModel source;
+        source.setApps(sampleApps());
+        CategoryRowsModel model;
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
+        model.setSourceModel(&source);
+        model.setColumns(3);
+        model.setActive(true);
+        // A: a0 a1 a2 / a3 a4; C: c0 c1 - rows 0 (A), 1, 2, 3 (C), 4.
+        QCOMPARE(model.rowCount(), 5);
+        QSignalSpy reset(&model, &QAbstractItemModel::modelReset);
+        QSignalSpy sections(&model, &CategoryRowsModel::sectionsChanged);
+        QSignalSpy revision(&model, &CategoryRowsModel::revisionChanged);
+        QVERIFY(model.beginDrag(1));
+        QVERIFY(model.isDragging());
+        QVERIFY(!model.beginDrag(2));
+        model.dragTo(2, 1); // over a4
+        QCOMPARE(model.dragIndex(), 4);
+        QCOMPARE(idsOf(model.index(1, 0)), (QStringList{QStringLiteral("a0"), QStringLiteral("a2"), QStringLiteral("a3")}));
+        QCOMPARE(idsOf(model.index(2, 0)), (QStringList{QStringLiteral("a4"), QStringLiteral("a1")}));
+        QVERIFY(revision.count() >= 1);
+        // Past the end of its row, last already: nothing laid out anew (a
+        // pointer moving there would re-read every cell at every step).
+        const auto laidOut = revision.count();
+        model.dragTo(2, 5);
+        QCOMPARE(model.dragIndex(), 4);
+        QCOMPARE(revision.count(), laidOut);
+        // The source changes meanwhile: it waits.
+        QVector<StubApp> more = sampleApps();
+        more.append(app(QStringLiteral("c2"), {QStringLiteral("C")}));
+        source.setApps(more);
+        QCoreApplication::processEvents();
+        QCOMPARE(model.itemCount(), 7);
+        model.dragTo(4, 0); // C, first
+        QCOMPARE(model.dragIndex(), 4);
+        QCOMPARE(idsOf(model.index(4, 0)), (QStringList{QStringLiteral("a1"), QStringLiteral("c0"), QStringLiteral("c1")}));
+        QCOMPARE(reset.count(), 0);
+        QCOMPARE(sections.count(), 0);
+        const QVariantMap done = model.dragResult();
+        QVERIFY(model.isDragging());
+        model.commitDrag();
+        QVERIFY(!model.isDragging());
+        QCOMPARE(done.value(QStringLiteral("storageId")).toString(), QStringLiteral("a1"));
+        QCOMPARE(done.value(QStringLiteral("fromCategory")).toString(), QStringLiteral("A"));
+        QCOMPARE(done.value(QStringLiteral("toCategory")).toString(), QStringLiteral("C"));
+        QCOMPARE(done.value(QStringLiteral("order")).toStringList(), (QStringList{QStringLiteral("a1"), QStringLiteral("c0"), QStringLiteral("c1")}));
+        QVERIFY(done.value(QStringLiteral("moved")).toBool());
+        QVERIFY(model.dragResult().isEmpty());
+        // Then the source's: c2 there.
+        QTRY_COMPARE(model.itemCount(), 8);
+    }
+
+    // Cancelled, or let go where it began: as it was.
+    void aDragIsCancelled()
+    {
+        StubAppModel source;
+        source.setApps(sampleApps());
+        CategoryRowsModel model;
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
+        model.setSourceModel(&source);
+        model.setColumns(3);
+        model.setActive(true);
+        QVERIFY(model.beginDrag(0));
+        model.dragTo(4, 1);
+        model.cancelDrag();
+        QVERIFY(!model.isDragging());
+        QCOMPARE(idsOf(model.index(1, 0)), (QStringList{QStringLiteral("a0"), QStringLiteral("a1"), QStringLiteral("a2")}));
+        QVERIFY(model.beginDrag(0));
+        model.dragTo(1, 0);
+        QVERIFY(!model.dragResult().value(QStringLiteral("moved")).toBool());
+        model.commitDrag();
     }
 };
 

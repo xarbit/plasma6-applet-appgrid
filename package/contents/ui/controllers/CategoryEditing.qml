@@ -130,4 +130,32 @@ QtObject {
             return menuTree.copyApps(sids, path)
         return false
     }
+
+    // An app dragged along the category sections and let go
+    // (CategoryRowsModel.dragResult: where it was, where it is, the order
+    // there), made in the menu: within its group, that order; into another
+    // group, moved there from the one it is in - added with @p copy (Ctrl)
+    // or where it is in several there - and put in its place. One shown
+    // in a sub-section but in a group folded into it is in no order shown:
+    // moved, not reordered there. False when nothing is made: the sections
+    // then put it back.
+    function sectionDrop(result, copy) {
+        if (!editable || !result || !result.moved)
+            return false
+        const groupPath = (folder, category) => folder ? CategoryTabs.groupPath(folder) : groupOf(category)
+        const shownIn = groupPath(result.fromFolder, result.fromCategory)
+        const to = groupPath(result.toFolder, result.toCategory)
+        if (shownIn === "" || to === "")
+            return false
+        const sids = [result.storageId]
+        const from = originOf(sids, shownIn).from
+        if (to === shownIn)
+            return from === to && menuTree.placeApps(to, result.order)
+        if (!menuTree.acceptsApps(to))
+            return false
+        const placed = copy || from === null ? menuTree.copyApps(sids, to) : menuTree.moveApps(sids, from, to)
+        if (placed)
+            menuTree.placeApps(to, result.order)
+        return placed
+    }
 }

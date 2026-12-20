@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 01:49+0100\n"
+"POT-Creation-Date: 2026-12-20 02:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1425,7 +1425,7 @@ msgstr ""
 #: package/contents/ui/widgets/AppContextMenu.qml:281
 #: package/contents/ui/widgets/AppContextMenu.qml:303
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:202
-#: src/menutreemodel.cpp:847
+#: src/menutreemodel.cpp:891
 msgid "New Group"
 msgstr ""
 
@@ -1767,28 +1767,28 @@ msgstr ""
 msgid "Restored the menu of %1"
 msgstr ""
 
-#: src/menutreemodel.cpp:625
+#: src/menutreemodel.cpp:624 src/menutreemodel.cpp:852
+msgid "Reordered %1"
+msgstr ""
+
+#: src/menutreemodel.cpp:669
 msgid "Moved the category %1 in the order of %2"
 msgstr ""
 
-#: src/menutreemodel.cpp:647
+#: src/menutreemodel.cpp:691
 msgid "Moved the category %1 into %2"
 msgstr ""
 
-#: src/menutreemodel.cpp:685
+#: src/menutreemodel.cpp:729
 msgid "Deleted the category %1"
 msgstr ""
 
-#: src/menutreemodel.cpp:698
+#: src/menutreemodel.cpp:742
 msgid "Restored the category %1 to its default"
 msgstr ""
 
-#: src/menutreemodel.cpp:713
+#: src/menutreemodel.cpp:757
 msgid "Sorted %1 A–Z"
-msgstr ""
-
-#: src/menutreemodel.cpp:808
-msgid "Reordered %1"
 msgstr ""
 
 #: src/standalone/main.cpp:82

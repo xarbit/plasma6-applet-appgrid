@@ -142,6 +142,11 @@ public:
      *  (empty: last), the others of its parent kept in order - a tab's Move
      *  Left / Move Right and its drag. Nothing when it is there already. */
     Q_INVOKABLE bool placeGroup(const QString &path, const QString &before);
+    /** The apps of the group at @p path in the order @p storageIds gives
+     *  (those it does not list after them, as they were), its groups kept
+     *  in theirs - an app dragged along the sections. Nothing when that is
+     *  the order already. */
+    Q_INVOKABLE bool placeApps(const QString &path, const QStringList &storageIds);
 
     // The menu's saved states (MenuStore), for the settings' "Restore an
     // earlier menu…".

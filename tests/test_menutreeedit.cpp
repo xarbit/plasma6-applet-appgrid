@@ -615,6 +615,37 @@ private Q_SLOTS:
         QVERIFY(model.moveAppsUnder({QStringLiteral("pac.desktop")}, QStringLiteral("Games/"), QStringLiteral("Games/Arcade/")));
         QCOMPARE(model.placesOf(QStringLiteral("pac.desktop")), (QStringList{QStringLiteral("Games/Arcade/"), QStringLiteral("Office/")}));
     }
+
+    // An app dragged along the sections: its group's apps in the order
+    // given, the rest after them, its groups kept first in theirs; already
+    // so: nothing written.
+    void aGroupsAppsArePlaced()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(!model.placeApps(QStringLiteral("Games/"), {QStringLiteral("chess.desktop")}));
+        QVERIFY(!QFile::exists(store.menuFile()));
+        model.createGroup(QStringLiteral("Games/"), QStringLiteral("Arcade"));
+        QVERIFY(model.placeApps(QStringLiteral("Games/"), {QStringLiteral("pac.desktop"), QStringLiteral("nowhere.desktop")}));
+        model.enterFolder(QStringLiteral("Games/"));
+        QCOMPARE(rowsOf(model), (QStringList{QString(), QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop")}));
+        const auto written = MenuDocument::parse(menuFile());
+        QStringList layout;
+        const QDomElement element = written->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Layout"));
+        for (QDomElement entry = element.firstChildElement(); !entry.isNull(); entry = entry.nextSiblingElement()) {
+            layout << (entry.tagName() == QLatin1String("Merge") ? entry.attribute(QStringLiteral("type")) : entry.text());
+        }
+        QCOMPARE(layout,
+                 (QStringList{QStringLiteral("menus"),
+                              QStringLiteral("Arcade"),
+                              QStringLiteral("files"),
+                              QStringLiteral("pac.desktop"),
+                              QStringLiteral("chess.desktop")}));
+        QCOMPARE(model.savedStates().constFirst().toMap().value(QStringLiteral("changes")).toStringList().constLast(), QStringLiteral("Reordered Games"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestMenuTreeEdit)

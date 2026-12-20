@@ -580,6 +580,50 @@ bool MenuTreeModel::restoreState(const QString &id)
     return true;
 }
 
+bool MenuTreeModel::placeApps(const QString &path, const QStringList &storageIds)
+{
+    const QString at = MenuDocument::normalizedPath(path);
+    const MenuTree::Node *node = MenuTree::findNode(m_root, at);
+    if (!node) {
+        return false;
+    }
+    QStringList current;
+    for (const MenuTree::AppLeaf &app : node->apps) {
+        current << app.storageId;
+    }
+    QStringList apps;
+    for (const QString &id : storageIds) {
+        if (current.contains(id) && !apps.contains(id)) {
+            apps << id;
+        }
+    }
+    for (const QString &id : std::as_const(current)) {
+        if (!apps.contains(id)) {
+            apps << id;
+        }
+    }
+    if (apps == current) {
+        return false;
+    }
+    QStringList order;
+    for (const MenuTree::Node &folder : node->folders) {
+        order << folder.relPath.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
+    }
+    order << apps;
+    return applyEdit(
+        [&](MenuDocument document) {
+            return MenuEdits::reorder(std::move(document), at, order);
+        },
+        [&](MenuTree::Node &root) {
+            if (MenuTree::Node *shown = MenuTree::findNode(root, at)) {
+                std::stable_sort(shown->apps.begin(), shown->apps.end(), [&](const MenuTree::AppLeaf &a, const MenuTree::AppLeaf &b) {
+                    return apps.indexOf(a.storageId) < apps.indexOf(b.storageId);
+                });
+            }
+        },
+        i18nd("dev.xarbit.appgrid", "Reordered %1", groupWord(at)));
+}
+
 bool MenuTreeModel::placeGroup(const QString &path, const QString &before)
 {
     const QString at = MenuDocument::normalizedPath(path);

@@ -96,7 +96,12 @@ TestCase {
         property var categories: [{ path: "Help/", name: "Hilfe", icon: "" }]
         property var placed: []
         function placeGroup(path, before) { placed.push(path + ">" + before); return true }
-        function placesOf(sid) { return ["Games/Arcade/", "Office/"] }
+        // Where each app is: given by a test, else two groups each.
+        property var places: null
+        function placesOf(sid) { return places ? places[sid] || [] : ["Games/Arcade/", "Office/"] }
+        property var orders: []
+        property bool ordersTaken: true
+        function placeApps(path, order) { orders.push(path + " " + order.join(",")); return ordersTaken }
         function groups() { return [] }
         function acceptsApps(path) { return true }
     }
@@ -617,6 +622,116 @@ TestCase {
         } finally {
             p.destroy()
             appsModelStub.categoryList = []
+            configStub.showCategoryBar = false
+            configStub.categoryView = 0
+            testCase.withRows = false
+        }
+    }
+
+    // An app dragged along the sections, while the menu is arranged here:
+    // the apps make room live; let go, its group's order is made in the
+    // menu - and refused there, it goes back (#241).
+    Item {
+        id: sectionDragItem
+        width: 10; height: 10
+        Drag.dragType: Drag.Internal
+        Drag.hotSpot: Qt.point(5, 5)
+    }
+    function test_anAppIsDraggedAlongTheSections() {
+        testCase.withRows = true
+        configStub.categoryView = 1
+        configStub.showCategoryBar = true
+        const keys = []
+        for (let i = 0; i < 12; ++i)
+            keys.push("C" + i)
+        appsModelStub.categoryList = keys
+        appsModelStub.menuPaths = { C0: "C0" }
+        menuTreeStub.places = { "c0-0.desktop": ["C0/"], "c0-1.desktop": ["C0/"], "c0-2.desktop": ["C0/"] }
+        menuTreeStub.orders = []
+        menuTreeStub.editable = true
+        var p = make()
+        try {
+            p.parent = testCase.parent
+            p.appletInterface = ({ dragSource: hostDragSource })
+            p.resetState()
+            const sections = findChild(p, "categoryGridView")
+            tryVerify(() => sections.visible && sections.count > 0)
+            waitForRendering(sections)
+            const cellOf = name => {
+                const queue = [sections.contentItem]
+                while (queue.length > 0) {
+                    const it = queue.shift()
+                    if (it.appName === name && it.visible)
+                        return it
+                    for (let i = 0; i < it.children.length; ++i)
+                        queue.push(it.children[i])
+                }
+                return null
+            }
+            let first = null
+            tryVerify(() => (first = cellOf("c0-0.desktop")) !== null, 2000)
+            const third = cellOf("c0-2.desktop")
+            const dragTo = (cell, then) => {
+                hostDragSource.sourceItem = first
+                hostDragSource.sourceStorageId = "c0-0.desktop"
+                sectionDragItem.parent = testCase.parent
+                sectionDragItem.Drag.source = hostDragSource
+                const from = first.mapToItem(testCase.parent, first.width / 2, first.height / 2)
+                sectionDragItem.x = from.x - 5
+                sectionDragItem.y = from.y - 5
+                sectionDragItem.Drag.active = true
+                tryVerify(() => testCategoryRows.dragging, 1000, "picked up")
+                const to = cell.mapToItem(testCase.parent, cell.width / 2, cell.height / 2)
+                sectionDragItem.x = to.x - 5
+                sectionDragItem.y = to.y - 5
+                // Live: the others moved up, it is where it would go.
+                tryVerify(() => testCategoryRows.dragIndex() === 2, 1000, "where it would go: " + testCategoryRows.dragIndex())
+                compare(testCategoryRows.storageIdAt(0), "c0-1.desktop")
+                then()
+                sectionDragItem.Drag.active = false
+            }
+            // Refused by the menu: back where it was.
+            menuTreeStub.ordersTaken = false
+            dragTo(third, () => compare(sectionDragItem.Drag.drop(), Qt.IgnoreAction))
+            compare(menuTreeStub.orders, ["C0/ c0-1.desktop,c0-2.desktop,c0-0.desktop"])
+            verify(!testCategoryRows.dragging)
+            compare(testCategoryRows.storageIdAt(0), "c0-0.desktop", "put back")
+            // Taken: the order stays as shown.
+            menuTreeStub.ordersTaken = true
+            menuTreeStub.orders = []
+            dragTo(third, () => compare(sectionDragItem.Drag.drop(), Qt.MoveAction))
+            compare(menuTreeStub.orders, ["C0/ c0-1.desktop,c0-2.desktop,c0-0.desktop"])
+            compare(testCategoryRows.storageIdAt(2), "c0-0.desktop", "as it was let go")
+            // Back to the start, for the tests after this one (the rows are
+            // shared): dragged to the front.
+            const back = sections.menuScopeAt(2)
+            verify(back === "C0/")
+            first = cellOf("c0-0.desktop")
+            hostDragSource.sourceItem = first
+            sectionDragItem.Drag.source = hostDragSource
+            const at = first.mapToItem(testCase.parent, first.width / 2, first.height / 2)
+            sectionDragItem.x = at.x - 5
+            sectionDragItem.y = at.y - 5
+            sectionDragItem.Drag.active = true
+            tryVerify(() => testCategoryRows.dragging)
+            const front = cellOf("c0-1.desktop").mapToItem(testCase.parent, 2, first.height / 2)
+            sectionDragItem.x = front.x - 5
+            sectionDragItem.y = front.y - 5
+            tryVerify(() => testCategoryRows.dragIndex() === 0, 1000, "back in front")
+            sectionDragItem.Drag.drop()
+            sectionDragItem.Drag.active = false
+            compare(testCategoryRows.storageIdAt(0), "c0-0.desktop")
+        } finally {
+            if (testCategoryRows.dragging)
+                testCategoryRows.cancelDrag()
+            hostDragSource.sourceItem = null
+            hostDragSource.sourceStorageId = ""
+            sectionDragItem.parent = testCase
+            p.destroy()
+            appsModelStub.categoryList = []
+            appsModelStub.menuPaths = {}
+            menuTreeStub.places = null
+            menuTreeStub.editable = false
             configStub.showCategoryBar = false
             configStub.categoryView = 0
             testCase.withRows = false
