@@ -22,6 +22,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kquickcontrols as KQuickControls
 
+import "../js/constants.js" as Const
+import "../js/features.js" as FeatureRules
 
 Kirigami.FormLayout {
     id: root
@@ -37,6 +39,18 @@ Kirigami.FormLayout {
     // () -> the categories, in order, as {name, icon, key}, for the start
     // category (AppGridController.categoryList); null: none offered (#222).
     property var categoryList: null
+    // The category sections have no All (Features.allApps): they show
+    // every app already.
+    readonly property bool sections: { void root.revision; return root.configuration.categoryView === Const.CategoryView.Titles }
+    // The rule the launcher follows (js/features.js).
+    readonly property var features: {
+        void root.revision
+        return { enableAllApps: root.configuration.enableAllApps, showCategoryBar: root.configuration.showCategoryBar,
+                 sections: root.sections }
+    }
+    readonly property bool allAppsThere: FeatureRules.allApps(features)
+    // A category can be the start tab (FeatureRules.categoryStart).
+    readonly property bool categoriesOffered: FeatureRules.categoryStart(features)
     property bool isUniversalBuild: false
     property string defaultIcon: "dev.xarbit.appgrid"
     // The target widget's own settings - its panel button's icon and text label
@@ -174,6 +188,23 @@ Kirigami.FormLayout {
         Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Features")
     }
     QQC2.CheckBox {
+        id: enableAllApps
+        objectName: "enableAllApps"
+        text: i18nd("dev.xarbit.appgrid", "All applications")
+        // Not with the category sections: they have no All tab.
+        enabled: !root.sections
+        checked: { void root.revision; return root.configuration.enableAllApps }
+        onToggled: root.configuration.enableAllApps = checked
+        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Off, there is no tab with every app: the categories are the tabs, and the search still finds every app.")
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    }
+    SettingNote {
+        objectName: "allAppsSectionsHint"
+        visible: root.sections
+        text: i18nd("dev.xarbit.appgrid", "The category sections show every app already: they have no All applications tab, and the recently used apps show with the favorites.")
+    }
+    QQC2.CheckBox {
         id: enableFavorites
         objectName: "enableFavorites"
         text: i18nd("dev.xarbit.appgrid", "Favorites")
@@ -223,16 +254,19 @@ Kirigami.FormLayout {
         textRole: "text"
         valueRole: "value"
         // The tabs with the icons the category bar gives them.
-        model: [{ value: "", text: i18nd("dev.xarbit.appgrid", "All applications"), icon: "applications-all-symbolic" }].concat(
-            // Not with the favourites switched off (General - Features).
+        // All and the favourites only while they are there (General -
+        // Features); without All the bar always shows, so its categories.
+        readonly property var fixedRows: (root.allAppsThere
+                ? [{ value: "", text: i18nd("dev.xarbit.appgrid", "All applications"), icon: "applications-all-symbolic" }] : []).concat(
             root.configuration.enableFavorites
-                ? [{ value: favoritesValue, text: i18nd("dev.xarbit.appgrid", "Favorites"), icon: "bookmarks-symbolic" }] : [],
-            (root.configuration.showCategoryBar && root.categoryList ? root.categoryList() : [])
+                ? [{ value: favoritesValue, text: i18nd("dev.xarbit.appgrid", "Favorites"), icon: "bookmarks-symbolic" }] : [])
+        model: fixedRows.concat(
+            (root.categoriesOffered && root.categoryList ? root.categoryList() : [])
                 // The key, not the shown name: a translated name lapsed when
                 // the language changed (review 2026-12-13, Z1-DS).
                 .map(category => ({ value: category.key, text: category.name, icon: category.icon })))
-        // The two fixed tabs, then a line, then the categories.
-        readonly property int firstCategoryRow: 2
+        // The fixed tabs, then a line, then the categories.
+        readonly property int firstCategoryRow: fixedRows.length
         delegate: QQC2.ItemDelegate {
             id: startRow
             required property var modelData
@@ -268,13 +302,15 @@ Kirigami.FormLayout {
             // them, not only the stored choice (review 2026-12-13, F12-GLM).
             void model
             const tab = root.configuration.startTab
-            return tab === 1 ? 1
-                : tab === 2 ? Math.max(0, indexOfValue(root.configuration.startCategory)) : 0
+            const row = indexOfValue(tab === 1 ? favoritesValue : tab === 2 ? root.configuration.startCategory : "")
+            // Not there: All, or without it the first category - where the
+            // launcher opens then (ViewState).
+            return row >= 0 ? row : root.allAppsThere ? 0 : Math.min(firstCategoryRow, count - 1)
         })
     }
     SettingNote {
         objectName: "startCategoryHint"
-        visible: !root.configuration.showCategoryBar
+        visible: !root.categoriesOffered
         text: i18nd("dev.xarbit.appgrid", "A category can be the first tab only with the category bar: turn it on under Layout → Categories.")
     }
     QQC2.CheckBox {

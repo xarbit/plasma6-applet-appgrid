@@ -15,6 +15,9 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 
+import "../js/constants.js" as Const
+import "../js/features.js" as FeatureRules
+
 Kirigami.FormLayout {
     id: root
 
@@ -82,14 +85,27 @@ Kirigami.FormLayout {
             "Asks each website for its icon and shows it on this computer. Off, web links show the browser icon and no website is contacted.")
     }
 
+    // The recents live on All or on the favourites (Features.recents):
+    // with neither, no row and no settings for it. The category sections
+    // have no All.
+    readonly property bool recentsOn: {
+        void root.revision
+        // The row's own switch aside: whether it has a place (js/features.js).
+        return FeatureRules.recents({ showRecentApps: true, enableAllApps: root.configuration.enableAllApps,
+                                      favorites: root.configuration.enableFavorites,
+                                      sections: root.configuration.categoryView === Const.CategoryView.Titles })
+    }
+
     // -- Recently Used --
 
     Item {
+        visible: root.recentsOn
         Kirigami.FormData.isSection: true
         Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Recently Used")
     }
     QQC2.CheckBox {
         id: showRecentApps
+        visible: root.recentsOn
         objectName: "showRecentApps"
         text: i18nd("dev.xarbit.appgrid", "Show recently used applications")
         checked: { void root.revision; return root.configuration.showRecentApps }
@@ -98,6 +114,7 @@ Kirigami.FormLayout {
     // 0 = as many as fit the row; more than fit and the row scrolls (#216).
     QQC2.SpinBox {
         id: recentAppsCount
+        visible: root.recentsOn
         Layout.leftMargin: Kirigami.Units.gridUnit
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Number of apps:")
         enabled: showRecentApps.checked
@@ -121,7 +138,7 @@ Kirigami.FormLayout {
     }
     SettingNote {
         objectName: "recentsOffHint"
-        visible: !showRecentApps.checked
+        visible: root.recentsOn && !showRecentApps.checked
         text: i18nd("dev.xarbit.appgrid", "These need the row: turn on Show recently used applications above.")
     }
 }

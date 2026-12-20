@@ -14,17 +14,18 @@
 //   filtered           a category is picked
 //   recentCount        recents there are to show
 //   insideFolder       a folder is open in the grid (#18)
-//   startWithFavorites the "Start with favorites" setting
+//   onFavorites        the recents belong to the Favorites tab
+//                      (Features.recentsOnFavorites)
 //   favoritesActive    the Favorites tab is shown
 //
-// With startWithFavorites on, the recents belong to the Favorites tab;
-// off, to All, whatever its sort: the last used are not the most used.
+// On the Favorites tab, or on All, whatever its sort: the last used are
+// not the most used.
 // Never while searching, filtered, inside a folder - the folder is what
 // the grid shows - or with nothing to show.
 function shown(state) {
     if (!state.enabled || state.searching || state.filtered || state.insideFolder || state.recentCount === 0)
         return false
-    if (state.startWithFavorites)
+    if (state.onFavorites)
         return state.favoritesActive
     return !state.favoritesActive
 }

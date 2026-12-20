@@ -55,6 +55,36 @@ TestCase {
         compare(f.state.category, "Development")
     }
 
+    // Without All (General - Features): none chosen is the first category,
+    // for the filter and for the views that follow categoryShown - on a
+    // reset, and when the categories are only read later.
+    function test_withoutAllNoneIsTheFirstCategory() {
+        var f = build({ allApps: false })
+        var shown = []
+        f.state.categoryShown.connect(key => shown.push(key))
+        f.state.reset(false, "")
+        compare(f.model.filterCategory, "", "no categories yet")
+        f.state.firstCategory = "Development"
+        compare(f.model.filterCategory, "Development")
+        compare(shown[shown.length - 1], "Development")
+        f.state.selectCategory("Games")
+        compare(f.model.filterCategory, "Games")
+        f.state.selectCategory("")
+        compare(f.model.filterCategory, "Development")
+        compare(shown[shown.length - 1], "Development")
+        // All on again: none is All.
+        f.state.allApps = true
+        compare(f.model.filterCategory, "")
+        compare(shown[shown.length - 1], "")
+        f.state.allApps = false
+        compare(f.model.filterCategory, "Development")
+        // The favourites are not a category: they stay.
+        f.state.selectFavorites(true)
+        compare(f.model.showFavoritesOnly, true)
+        compare(f.model.filterCategory, "")
+        f.state.destroy(); f.model.destroy()
+    }
+
     function test_categoryDoesNotFilterSectionsOrFolders() {
         var f = build({ categoryFilters: false })
         f.state.selectCategory("Development")

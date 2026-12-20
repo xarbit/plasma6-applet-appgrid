@@ -116,6 +116,10 @@
       <label>Compact mode: hide the app grid and category bar until the user types something.</label>
       <default>false</default>
     </entry>
+    <entry name="enableAllApps" type="Bool">
+      <label>Whether there is an All applications tab: off, the categories are the tabs (the category bar always shows) and the Recently Used row goes to the favourites. The search still finds every app.</label>
+      <default>true</default>
+    </entry>
     <entry name="enableFavorites" type="Bool">
       <label>Whether the favourites are there at all: their tab, their menu entries, their place in the search and its ranking, their settings. Off, the stored favourites are kept, not removed.</label>
       <default>true</default>

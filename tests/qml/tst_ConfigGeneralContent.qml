@@ -102,7 +102,7 @@ TestCase {
     // every choice sticks at once.
     // General - Features: each switch shows the setting and writes it.
     function test_theFeatureSwitches_data() {
-        return ["enableFavorites", "useExtraRunners", "enableDiscover"].map(key => ({ tag: key, key: key }))
+        return ["enableAllApps", "enableFavorites", "useExtraRunners", "enableDiscover"].map(key => ({ tag: key, key: key }))
     }
     function test_theFeatureSwitches(data) {
         configStub[data.key] = true
@@ -160,6 +160,29 @@ TestCase {
         configStub.showCategoryBar = true
     }
 
+    // Without All - switched off, or the category sections, which have none
+    // (owner, 2026-12-20) - the box offers the favourites and the
+    // categories, the bar or not, and a stored "All" shows as the first
+    // category, where the launcher opens then. In the sections the switch
+    // is greyed (its note: tst_ConfigHints).
+    function test_withoutAllTheBoxOffersTheCategories() {
+        configStub.startTab = 0
+        configStub.showCategoryBar = false
+        configStub.enableAllApps = false
+        const page = createTemporaryObject(pageComponent, testCase)
+        const box = startBox(page)
+        compare(box.count, 3, "Favorites, Games, Office")
+        compare(box.currentValue, "Games")
+        configStub.enableAllApps = true
+        configStub.categoryView = 1
+        compare(box.count, 3, "the sections: no All either")
+        verify(!findChild(page, "enableAllApps").enabled)
+        configStub.categoryView = 0
+        verify(findChild(page, "enableAllApps").enabled)
+        compare(box.count, 2, "All and Favorites: the bar is off")
+        configStub.showCategoryBar = true
+    }
+
     // The rows change under a stored category (a category the menu gained
     // ahead of it): the box still shows that category (review 2026-12-13,
     // F12-GLM).
@@ -185,7 +208,7 @@ TestCase {
         const box = startBox(page)
         choose(box, "Games")
         compare(configStub.startCategory, "Games")
-        compare(box.currentText, "Spiele")
+        compare(box.currentValue, "Games")
         configStub.startCategory = "Office"
         compare(box.currentText, "Büro")
         configStub.startTab = 0

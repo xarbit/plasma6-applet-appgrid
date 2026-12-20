@@ -18,7 +18,7 @@ TestCase {
     // The favourites tab with "Start with favorites": the row shows.
     function rowState(overrides) {
         return Object.assign({ enabled: true, searching: false, filtered: false, recentCount: 3,
-                               insideFolder: false, startWithFavorites: true, favoritesActive: true }, overrides || {})
+                               insideFolder: false, onFavorites: true, favoritesActive: true }, overrides || {})
     }
 
     function test_withTheFavourites() {
@@ -27,14 +27,14 @@ TestCase {
     }
 
     function test_withAll() {
-        const all = { startWithFavorites: false, favoritesActive: false }
+        const all = { onFavorites: false, favoritesActive: false }
         verify(RecentsRow.shown(rowState(all)))
         verify(!RecentsRow.shown(rowState(Object.assign({}, all, { favoritesActive: true }))), "not in Favorites")
     }
 
     function test_neverInsideAFolder() {
         verify(!RecentsRow.shown(rowState({ insideFolder: true })))
-        verify(!RecentsRow.shown(rowState({ startWithFavorites: false, favoritesActive: false, insideFolder: true })))
+        verify(!RecentsRow.shown(rowState({ onFavorites: false, favoritesActive: false, insideFolder: true })))
     }
 
     function test_neverWhileSearchingFilteredDisabledOrEmpty() {

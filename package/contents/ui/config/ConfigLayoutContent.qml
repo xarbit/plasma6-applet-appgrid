@@ -16,6 +16,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 import "../js/constants.js" as Const
+import "../js/features.js" as FeatureRules
 
 Kirigami.FormLayout {
     id: root
@@ -156,9 +157,18 @@ Kirigami.FormLayout {
         visible: !sortMode.enabled
         text: i18nd("dev.xarbit.appgrid", "Only with all apps in one grid: the sections and groups keep the order of the menu editor. Change Arrange apps above.")
     }
+    // Without All the bar always shows where a tab filters or roots the
+    // view (Features.categoryBar): no choice. The sections keep it.
+    readonly property bool barForced: {
+        void root.revision
+        return FeatureRules.categoriesAreTheTabs({ enableAllApps: root.configuration.enableAllApps,
+                                                   sections: root.configuration.categoryView === Const.CategoryView.Titles })
+    }
+    readonly property bool barShown: { void root.revision; return root.configuration.showCategoryBar || root.barForced }
     QQC2.CheckBox {
         id: showCategoryBar
         objectName: "showCategoryBar"
+        visible: !root.barForced
         text: i18nd("dev.xarbit.appgrid", "Show the category bar")
         checked: { void root.revision; return root.configuration.showCategoryBar }
         onToggled: root.configuration.showCategoryBar = checked
@@ -167,7 +177,7 @@ Kirigami.FormLayout {
         id: categoryBarDisplay
         objectName: "categoryBarDisplay"
         Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Tab style:")
-        enabled: showCategoryBar.checked
+        enabled: root.barShown
         textRole: "text"
         valueRole: "value"
         // Values are stable enum ids (1 = legacy "Text only", folded into
@@ -193,7 +203,7 @@ Kirigami.FormLayout {
         id: hideEmptyCategories
         Layout.leftMargin: Kirigami.Units.gridUnit
         text: i18nd("dev.xarbit.appgrid", "Hide empty categories")
-        enabled: showCategoryBar.checked
+        enabled: root.barShown
         checked: { void root.revision; return root.configuration.hideEmptyCategories }
         onToggled: root.configuration.hideEmptyCategories = checked
     }
@@ -201,13 +211,13 @@ Kirigami.FormLayout {
         id: openCategoryOnHover
         Layout.leftMargin: Kirigami.Units.gridUnit
         text: i18nd("dev.xarbit.appgrid", "Open categories on hover")
-        enabled: showCategoryBar.checked
+        enabled: root.barShown
         checked: { void root.revision; return root.configuration.openCategoryOnHover }
         onToggled: root.configuration.openCategoryOnHover = checked
     }
     SettingNote {
         objectName: "categoryBarHint"
-        visible: !showCategoryBar.checked
+        visible: !root.barShown
         text: i18nd("dev.xarbit.appgrid", "The tab style and these two need the category bar: turn on Show the category bar above.")
     }
 }

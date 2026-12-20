@@ -62,6 +62,7 @@ QtObject {
     readonly property bool loadWebIcons: source.loadWebIcons
     readonly property bool hideGridWhenEmpty: source.hideGridWhenEmpty
     // The start tab (#222): 0 All, 1 Favorites, 2 startCategory.
+    readonly property bool enableAllApps: source.enableAllApps
     readonly property bool enableFavorites: source.enableFavorites
     readonly property bool enableDiscover: source.enableDiscover
     readonly property int startTab: source.startTab || 0

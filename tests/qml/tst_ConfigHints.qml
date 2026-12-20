@@ -118,6 +118,47 @@ TestCase {
         configStub.useExtraRunners = true
     }
 
+    // The category sections have no All (owner, 2026-12-20): the switch's
+    // note says why it is greyed there.
+    function test_theSectionsSayTheyHaveNoAll() {
+        const label = hint(generalComponent, "allAppsSectionsHint")
+        verify(!label.visible)
+        configStub.categoryView = 1
+        verify(label.visible)
+        configStub.categoryView = 0
+    }
+
+    // Without All the bar always shows where the tabs pick the view: its
+    // switch goes, and what needs it is on - not in the sections.
+    function test_withoutAllTheBarIsNoChoice() {
+        configStub.showCategoryBar = false
+        configStub.enableAllApps = false
+        const page = createTemporaryObject(layoutComponent, testCase.parent)
+        verify(!findChild(page, "showCategoryBar").visible)
+        verify(!findChild(page, "categoryBarHint").visible, "nothing waits for the bar")
+        configStub.categoryView = 1
+        verify(findChild(page, "showCategoryBar").visible, "the sections keep the choice")
+        configStub.categoryView = 0
+        configStub.enableAllApps = true
+        verify(findChild(page, "showCategoryBar").visible)
+        configStub.showCategoryBar = true
+    }
+
+    // The recents live on All or on the favourites: with neither, their
+    // settings go too.
+    function test_noRecentsWithoutAllOrFavorites() {
+        configStub.showRecentApps = false
+        const label = hint(favoritesComponent, "recentsOffHint")
+        verify(label.visible)
+        configStub.enableAllApps = false
+        verify(label.visible, "the favourites hold them")
+        configStub.enableFavorites = false
+        verify(!label.visible)
+        configStub.enableAllApps = true
+        configStub.enableFavorites = true
+        configStub.showRecentApps = true
+    }
+
     function test_aCategoryFirstNeedsTheBar() {
         configStub.showCategoryBar = true
         const label = hint(generalComponent, "startCategoryHint")

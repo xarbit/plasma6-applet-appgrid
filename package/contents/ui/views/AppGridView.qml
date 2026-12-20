@@ -205,7 +205,8 @@ GridView {
 
     // Config toggles
     property bool showRecentApps: true
-    property bool startWithFavorites: false
+    // The recents belong to the Favorites tab (Features.recentsOnFavorites).
+    property bool recentsOnFavorites: false
     property bool favoritesActive: false
     property bool hideLabelsOnFavorites: false
 
@@ -218,7 +219,7 @@ GridView {
         filtered: !!appsModel && !!appsModel.filterCategory,
         recentCount: host.recentApps.count,
         insideFolder: _groupedGrid && groupedModel.canGoBack,
-        startWithFavorites: startWithFavorites,
+        onFavorites: recentsOnFavorites,
         favoritesActive: favoritesActive
     })
 

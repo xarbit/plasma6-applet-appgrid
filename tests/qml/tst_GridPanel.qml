@@ -499,6 +499,22 @@ TestCase {
         configStub.showCategoryBar = false
     }
 
+    // Without All the flat grid shows the first category, and the menu's
+    // edits there are that category's - not the whole menu's (review
+    // 2026-12-20).
+    function test_withoutAllTheFlatGridsScopeIsTheFirstCategory() {
+        configStub.enableAllApps = false
+        appsModelStub.categoryList = ["Games", "Office"]
+        appsModelStub.menuPaths = { Games: "Games", Office: "Office/" }
+        var p = make()
+        p.resetState()
+        tryCompare(findChild(p, "panelMenus").categoryEditing, "flatScope", "Games/")
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+        configStub.enableAllApps = true
+    }
+
     // The flat grid's apps for the menu's edits: All the whole menu, a
     // tab its category, the favourites none of the menu's.
     function test_theFlatGridsScope() {
@@ -548,15 +564,17 @@ TestCase {
         p.resetState()
         const grid = findChild(p, "menuFolderView").grid
         verify(grid.showRecentApps, "All's top level")
-        verify(!grid.startWithFavorites)
+        verify(!grid.recentsOnFavorites)
         findChild(p, "categoryBar").selectTab("Games")
         verify(!grid.showRecentApps, "a category's tab")
         p.resetState()
         verify(grid.showRecentApps)
         configStub.showRecentApps = false
         verify(!grid.showRecentApps, "the setting off")
+        // Starting on the favourites, without them: the recents stay on All
+        // (Features.recentsOnFavorites).
         configStub.startTab = 1
-        verify(grid.startWithFavorites)
+        verify(!grid.recentsOnFavorites)
         p.destroy()
         configStub.startTab = 0
         appsModelStub.categoryList = []
@@ -1020,6 +1038,39 @@ TestCase {
         verify(findChild(s.panel, "gridHost").favoritesManager !== null)
         verify(findChild(s.panel, "categoryBar").favoritesShown)
         dropFavorites(s)
+    }
+
+    // All switched off (General - Features): the categories are the tabs -
+    // no All tab, the bar shows whatever its own setting, and the launcher
+    // opens on the first category, which the grid filters to.
+    function test_withoutAllTheCategoriesAreTheTabs() {
+        configStub.enableAllApps = false
+        configStub.showCategoryBar = false
+        appsModelStub.categoryList = ["Games", "Office"]
+        var p = make()
+        p.resetState()
+        const bar = findChild(p, "categoryBar")
+        verify(bar.visible, "the bar is the way to a category")
+        verify(!bar.showAllTab)
+        compare(bar.currentTab, "Games")
+        compare(appsModelStub.filterCategory, "Games")
+        bar.selectTab("Office")
+        compare(appsModelStub.filterCategory, "Office")
+        p.destroy()
+        appsModelStub.categoryList = []
+        configStub.enableAllApps = true
+    }
+
+    // Each view reads the app list only while it shows: the flat grid,
+    // hidden behind the category sections, holds none (10-12 MB measured).
+    function test_aHiddenGridHoldsNoApps() {
+        configStub.categoryView = 1
+        var p = make()
+        p.resetState()
+        compare(findChild(p, "appGrid").model, null)
+        configStub.categoryView = 0
+        verify(findChild(p, "appGrid").model !== null)
+        p.destroy()
     }
 
     // Each open reads the apps again if KDE's menu database changed while

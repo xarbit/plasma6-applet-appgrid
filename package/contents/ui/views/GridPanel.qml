@@ -114,13 +114,17 @@ Item {
         // Only the flat grid filters on a tab: the sections scroll to it,
         // the folders open it.
         categoryFilters: !panel.categoryFolders && !panel.categorySections
+        // None picked shows everything - but where the categories are the
+        // tabs, the first.
+        allApps: !features.categoriesAreTheTabs
+        firstCategory: categoryBar.categoryList.length > 0 ? categoryBar.categoryList[0] : ""
     }
 
     VisibilityState {
         id: visibility
         sizeToContent: panel.sizeToContent
         hideGridWhenEmpty: panel.effectiveHideGridWhenEmpty
-        showCategoryBar: config.showCategoryBar
+        showCategoryBar: features.categoryBar
         isSearching: panel._searchApplied
         isPrefixMode: panel.isPrefixMode
         isFavoritesActive: panel.isFavoritesActive
@@ -432,6 +436,14 @@ Item {
 
     Component.onCompleted: syncModelFromConfig()
 
+    // What the launcher has (General - Features): what each view reads.
+    Features {
+        id: features
+        settings: config
+        favoritesModel: panel.plasmoidBridge ? panel.plasmoidBridge.favoritesModel : null
+        categorySections: panel.categorySections
+    }
+
     // -- KActivities-backed favorites (always the source of truth) --
     FavoritesManager {
         id: favorites
@@ -443,7 +455,7 @@ Item {
     // does not make them at all. Their checks for a manager take that as "no
     // favourites": no entries, no Ctrl+D, no drop. The one place QML learns
     // of it.
-    readonly property var shownFavorites: favorites.sharedFavoritesModel ? favorites : null
+    readonly property var shownFavorites: features.favorites ? favorites : null
     // Switched off while on their tab: back to the start tab, which is not
     // the favourites now (ConfigCache.startWithFavorites).
     onShownFavoritesChanged: if (!shownFavorites && current.favorites) _applyStartState()
@@ -564,7 +576,7 @@ Item {
     // A start category only with the category bar, the way back out of it.
     function _applyStartState() {
         current.reset(config.startWithFavorites,
-                      config.startTab === 2 && config.showCategoryBar ? config.startCategory : "")
+                      config.startTab === 2 && features.categoryStart ? config.startCategory : "")
         categoryBar.scrollToSelected()
     }
 
@@ -663,7 +675,7 @@ Item {
         // The flat grid's apps are the selected tab's category's (All: the
         // whole menu); none of the menu's where it shows favourites.
         flatScope: visibility.appGridVisible && !panel.isFavoritesActive
-                   ? (current.category ? groupOf(current.category) || null : "") : null
+                   ? (current.shownCategory ? groupOf(current.shownCategory) || null : "") : null
     }
 
     LaunchCoordinator {
@@ -882,7 +894,7 @@ Item {
             selectedCategory: current.category
             // The sections are all of the apps already: their tabs follow
             // the scrolling instead.
-            showAllTab: !panel.categorySections
+            showAllTab: features.allApps
             onFavoritesToggled: function(active) {
                 current.selectFavorites(active)
                 searchBar.field.forceActiveFocus()
@@ -916,7 +928,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredHeight: panel.bodyHeight
-                + (config.showCategoryBar && !visibility.catBarVisible ? panel.catBarBlockHeight : 0)
+                + (features.categoryBar && !visibility.catBarVisible ? panel.catBarBlockHeight : 0)
             visible: visibility.bodyVisible
 
             // -- Prefix mode view --
@@ -977,12 +989,12 @@ Item {
                 // The one tested rule, as the app grid uses it (review
                 // 2026-12-13, F16-GLM, F17-MI); the sections have no folders.
                 showRecents: RecentsRow.shown({
-                    enabled: config.showRecentApps,
+                    enabled: features.recents,
                     searching: panel.isSearching,
                     filtered: false,
                     recentCount: gridHost.recentApps.count,
                     insideFolder: false,
-                    startWithFavorites: config.startWithFavorites,
+                    onFavorites: features.recentsOnFavorites,
                     favoritesActive: panel.isFavoritesActive
                 })
             }
@@ -1010,8 +1022,8 @@ Item {
                 hideEmpty: config.hideEmptyCategories && !tabEditing.editable
                 // For All only: the tab the view state holds, whichever
                 // arrangement it was picked in.
-                showRecentApps: config.showRecentApps && current.category === ""
-                startWithFavorites: config.startWithFavorites
+                showRecentApps: features.recents && current.shownCategory === ""
+                recentsOnFavorites: features.recentsOnFavorites
                 canPageBack: panel.canPageBack
                 canPageForward: panel.canPageForward
                 onPageRequested: step => panel.pageBySwipe(step)
@@ -1026,8 +1038,13 @@ Item {
                 visible: panel.showAppGrid
                 cfg: config
                 host: gridHost
-                model: panel._searchApplied ? null : panel.gridModel
+                // The app list only while shown, as the other views: hidden
+                // behind the category sections or folders it built a grid
+                // nobody saw (10-12 MB measured, 2026-12-20).
+                model: panel._searchApplied || !panel.showAppGrid ? null : panel.gridModel
                 favoritesActive: panel.isFavoritesActive
+                showRecentApps: features.recents
+                recentsOnFavorites: features.recentsOnFavorites
                 canPageBack: panel.canPageBack
                 canPageForward: panel.canPageForward
                 onPageRequested: step => panel.pageBySwipe(step)

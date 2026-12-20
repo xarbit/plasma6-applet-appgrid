@@ -27,6 +27,10 @@ ColumnLayout {
     readonly property var sharedFavoritesModel: host.favoritesManager ? host.favoritesManager.sharedFavoritesModel : null
     readonly property var favoritesGroupedModel: host.favoritesManager ? host.favoritesManager.favoritesGroupedModel : null
     property bool favoritesActive: false
+    // The Recently Used row (Features.recents), and whether it is the
+    // Favorites tab's (Features.recentsOnFavorites).
+    property bool showRecentApps: false
+    property bool recentsOnFavorites: false
 
     readonly property alias grid: appGrid
     // The swipe out of the open folder, for the panel's edges (QA8).
@@ -119,8 +123,8 @@ ColumnLayout {
             bottomMargin: drillHost.hintRoom
             adaptiveColumns: true
             sortFavoritesAlphabetically: pane.cfg.sortFavoritesAlphabetically
-            showRecentApps: pane.cfg.showRecentApps
-            startWithFavorites: pane.cfg.startWithFavorites
+            showRecentApps: pane.showRecentApps
+            recentsOnFavorites: pane.recentsOnFavorites
             favoritesActive: pane.favoritesActive
             hideLabelsOnFavorites: pane.cfg.hideLabelsOnFavorites
 

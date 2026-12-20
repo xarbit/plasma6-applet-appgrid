@@ -81,11 +81,13 @@ installed, hidden in AppGrid, already listed, and - with *Leave favorites
 out of recently used* on - the favourites. *Recently used shown:*
 limits the row (default: as many as fit). It follows KActivities live.
 
-The row shows above All in every arrangement and with either sort - the
-last used are not the most used - and in the category folders at the top
-level only; never under a category's tab, in an open folder or while
-searching. With *Start with favorites* it is the favourites' instead
-(`recentsrow.js`).
+The row shows above All, with either sort - the last used are not the most
+used - and in the category folders at the top level only; never under a
+category's tab, in an open folder or while searching. It is the
+favourites' instead when the launcher starts on them, when *All
+applications* is switched off (General - Features), and in the category
+sections, which have no All; with neither All nor the favourites there is
+no row (`Features.qml`, `recentsrow.js`).
 
 ## kamd's quirks, and what AppGrid does about them
 

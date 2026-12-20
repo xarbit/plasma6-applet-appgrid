@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 18:26+0100\n"
+"POT-Creation-Date: 2026-12-20 19:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -123,137 +123,155 @@ msgid ""
 "slider that drives every Plasma animation, this launcher included)."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:35
+#: package/contents/ui/config/ConfigFavoritesContent.qml:38
 msgctxt "@title:group"
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:40
+#: package/contents/ui/config/ConfigFavoritesContent.qml:43
 msgid "Enable groups in favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:47
+#: package/contents/ui/config/ConfigFavoritesContent.qml:50
 msgid "Sort favorites alphabetically"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:54
+#: package/contents/ui/config/ConfigFavoritesContent.qml:57
 msgid "Hide app labels on favorites tab"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:63
+#: package/contents/ui/config/ConfigFavoritesContent.qml:66
 msgid "Scope favorites and groups per activity"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:70
+#: package/contents/ui/config/ConfigFavoritesContent.qml:73
 msgid ""
 "Off keeps favorites and groups global. Turning it off later does not delete "
 "per-activity data, it just hides it until enabled again."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:75
+#: package/contents/ui/config/ConfigFavoritesContent.qml:78
 msgid "Load icons of web link favorites from their websites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:82
+#: package/contents/ui/config/ConfigFavoritesContent.qml:85
 msgid ""
 "Asks each website for its icon and shows it on this computer. Off, web links "
 "show the browser icon and no website is contacted."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:89
+#: package/contents/ui/config/ConfigFavoritesContent.qml:104
 msgctxt "@title:group"
 msgid "Recently Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:94
+#: package/contents/ui/config/ConfigFavoritesContent.qml:110
 msgid "Show recently used applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:102
+#: package/contents/ui/config/ConfigFavoritesContent.qml:119
 msgid "Number of apps:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:106
-#: package/contents/ui/config/ConfigFavoritesContent.qml:108
+#: package/contents/ui/config/ConfigFavoritesContent.qml:123
+#: package/contents/ui/config/ConfigFavoritesContent.qml:125
 msgctxt "@item:inrange as many recent apps as fit the row"
 msgid "As many as fit"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:117
+#: package/contents/ui/config/ConfigFavoritesContent.qml:134
 msgid "Leave favorites out of recently used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:125
+#: package/contents/ui/config/ConfigFavoritesContent.qml:142
 msgid "These need the row: turn on Show recently used applications above."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:66
+#: package/contents/ui/config/ConfigGeneralContent.qml:80
 msgctxt "@title:group"
 msgid "Panel Button"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:70
+#: package/contents/ui/config/ConfigGeneralContent.qml:84
 msgid "Icon:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:79
+#: package/contents/ui/config/ConfigGeneralContent.qml:93
 msgid "Text label:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:91
+#: package/contents/ui/config/ConfigGeneralContent.qml:105
 msgid "Shortcut:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:111
+#: package/contents/ui/config/ConfigGeneralContent.qml:125
 msgctxt "@title:group"
 msgid "Window"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:117
+#: package/contents/ui/config/ConfigGeneralContent.qml:131
 msgid "Screen:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:120
+#: package/contents/ui/config/ConfigGeneralContent.qml:134
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Active screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:121
+#: package/contents/ui/config/ConfigGeneralContent.qml:135
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Screen with the panel"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:122
+#: package/contents/ui/config/ConfigGeneralContent.qml:136
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Primary screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:131
+#: package/contents/ui/config/ConfigGeneralContent.qml:145
 msgid "Vertical position:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:151
+#: package/contents/ui/config/ConfigGeneralContent.qml:165
 msgctxt "@label:slider the launcher's vertical position"
 msgid "Top"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:157
+#: package/contents/ui/config/ConfigGeneralContent.qml:171
 msgctxt "@label:slider the launcher's vertical position"
 msgid "Center"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:162
+#: package/contents/ui/config/ConfigGeneralContent.qml:176
 msgctxt "@label:slider the launcher's vertical position"
 msgid "Bottom"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:174
+#: package/contents/ui/config/ConfigGeneralContent.qml:188
 msgctxt "@title:group"
 msgid "Features"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:179
-#: package/contents/ui/config/ConfigGeneralContent.qml:229
+#: package/contents/ui/config/ConfigGeneralContent.qml:193
+#: package/contents/ui/config/ConfigGeneralContent.qml:260
+#: package/contents/ui/widgets/CategoryBar.qml:384
+msgid "All applications"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:198
+msgid ""
+"Off, there is no tab with every app: the categories are the tabs, and the "
+"search still finds every app."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:205
+msgid ""
+"The category sections show every app already: they have no All applications "
+"tab, and the recently used apps show with the favorites."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:210
+#: package/contents/ui/config/ConfigGeneralContent.qml:262
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:49
@@ -262,68 +280,63 @@ msgstr ""
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:182
+#: package/contents/ui/config/ConfigGeneralContent.qml:213
 msgid ""
 "Off, the favorites are nowhere: no tab, no menu entries, not in the search. "
 "They are kept, and back when this is turned on."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:191
+#: package/contents/ui/config/ConfigGeneralContent.qml:222
 msgid "KDE search results (files, calculator, settings…)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:194
+#: package/contents/ui/config/ConfigGeneralContent.qml:225
 msgid ""
 "KDE's search plugins, as KRunner runs them: the calculator, unit conversion, "
 "files, bookmarks, web shortcuts. Which of them run is chosen under Search."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:201
+#: package/contents/ui/config/ConfigGeneralContent.qml:232
 msgid "Manage apps in Discover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:209
+#: package/contents/ui/config/ConfigGeneralContent.qml:240
 msgctxt "@title:group"
 msgid "Opening"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:219
+#: package/contents/ui/config/ConfigGeneralContent.qml:250
 msgid "Open on tab:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:226
-#: package/contents/ui/widgets/CategoryBar.qml:384
-msgid "All applications"
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneralContent.qml:278
+#: package/contents/ui/config/ConfigGeneralContent.qml:314
 msgid ""
 "A category can be the first tab only with the category bar: turn it on under "
 "Layout → Categories."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:284
+#: package/contents/ui/config/ConfigGeneralContent.qml:320
 msgid "Compact mode:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:285
+#: package/contents/ui/config/ConfigGeneralContent.qml:321
 msgid "Hide app grid until I start typing"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:288
+#: package/contents/ui/config/ConfigGeneralContent.qml:324
 msgid "Press the Down arrow key to show the grid without typing."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:297
+#: package/contents/ui/config/ConfigGeneralContent.qml:333
 msgctxt "@title:group"
 msgid "Updates"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:303
+#: package/contents/ui/config/ConfigGeneralContent.qml:339
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:306
+#: package/contents/ui/config/ConfigGeneralContent.qml:342
 msgid ""
 "Anonymous request once per day to %1. Shows an indicator near the session "
 "buttons when a new version is available; no automatic install."
@@ -430,153 +443,153 @@ msgctxt "@action:button %1 is an app's id"
 msgid "Remove %1 from the list"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:41
+#: package/contents/ui/config/ConfigLayoutContent.qml:42
 msgctxt "@title:group"
 msgid "Size"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:47
+#: package/contents/ui/config/ConfigLayoutContent.qml:48
 msgid "Icons per row:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:56
+#: package/contents/ui/config/ConfigLayoutContent.qml:57
 msgid "Visible rows:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:63
+#: package/contents/ui/config/ConfigLayoutContent.qml:64
 msgid "Icon size:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:64
+#: package/contents/ui/config/ConfigLayoutContent.qml:65
 msgid "Small"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:64
+#: package/contents/ui/config/ConfigLayoutContent.qml:65
 msgid "Medium"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:64
+#: package/contents/ui/config/ConfigLayoutContent.qml:65
 msgid "Large"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:73
+#: package/contents/ui/config/ConfigLayoutContent.qml:74
 msgid "Scale the whole launcher with the icon size"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:77
+#: package/contents/ui/config/ConfigLayoutContent.qml:78
 msgid ""
 "The search field, the category buttons and the search results grow and "
 "shrink with the icons. Off, only the app icons change size."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:83
+#: package/contents/ui/config/ConfigLayoutContent.qml:84
 msgid "Reduce grid spacing"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:87
+#: package/contents/ui/config/ConfigLayoutContent.qml:88
 msgid ""
 "Pack the app grid more tightly by using a narrower cell width. Long single-"
 "word names may wrap to a second line sooner."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:96
+#: package/contents/ui/config/ConfigLayoutContent.qml:97
 msgctxt "@title:group"
 msgid "Categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:101
-msgid "Arrange apps:"
-msgstr ""
-
 #: package/contents/ui/config/ConfigLayoutContent.qml:102
-msgctxt "@item:inlistbox how the apps show"
-msgid "All apps in one grid"
+msgid "Arrange apps:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:103
 msgctxt "@item:inlistbox how the apps show"
-msgid "Sections by category"
+msgid "All apps in one grid"
 msgstr ""
 
 #: package/contents/ui/config/ConfigLayoutContent.qml:104
 msgctxt "@item:inlistbox how the apps show"
+msgid "Sections by category"
+msgstr ""
+
+#: package/contents/ui/config/ConfigLayoutContent.qml:105
+msgctxt "@item:inlistbox how the apps show"
 msgid "Groups by category"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:111
+#: package/contents/ui/config/ConfigLayoutContent.qml:112
 msgid "The category tabs filter the grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:112
+#: package/contents/ui/config/ConfigLayoutContent.qml:113
 msgid "Every category under its own heading, one below the other."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:113
+#: package/contents/ui/config/ConfigLayoutContent.qml:114
 msgid "One tile per category; open it to see its apps."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:120
+#: package/contents/ui/config/ConfigLayoutContent.qml:121
 msgid "Arrange system categories with AppGrid"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:127
+#: package/contents/ui/config/ConfigLayoutContent.qml:128
 msgid ""
 "Edits are made in your KDE application menu itself, so Kickoff, Kicker and "
 "the Menu Editor change too. Restore an Earlier Menu takes them back."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:135
+#: package/contents/ui/config/ConfigLayoutContent.qml:136
 msgctxt "@action:button"
 msgid "Restore an Earlier Menu…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:147
+#: package/contents/ui/config/ConfigLayoutContent.qml:148
 msgid "Sort order:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:150
+#: package/contents/ui/config/ConfigLayoutContent.qml:151
 msgid "Alphabetical"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:150
+#: package/contents/ui/config/ConfigLayoutContent.qml:151
 msgid "Most Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:157
+#: package/contents/ui/config/ConfigLayoutContent.qml:158
 msgid ""
 "Only with all apps in one grid: the sections and groups keep the order of "
 "the menu editor. Change Arrange apps above."
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:162
+#: package/contents/ui/config/ConfigLayoutContent.qml:172
 msgid "Show the category bar"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:169
+#: package/contents/ui/config/ConfigLayoutContent.qml:179
 msgid "Tab style:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:177
+#: package/contents/ui/config/ConfigLayoutContent.qml:187
 msgid "Default"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:178
+#: package/contents/ui/config/ConfigLayoutContent.qml:188
 msgid "Icon and text"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:179
+#: package/contents/ui/config/ConfigLayoutContent.qml:189
 msgid "Icon only"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:195
+#: package/contents/ui/config/ConfigLayoutContent.qml:205
 msgid "Hide empty categories"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:203
+#: package/contents/ui/config/ConfigLayoutContent.qml:213
 msgid "Open categories on hover"
 msgstr ""
 
-#: package/contents/ui/config/ConfigLayoutContent.qml:211
+#: package/contents/ui/config/ConfigLayoutContent.qml:221
 msgid ""
 "The tab style and these two need the category bar: turn on Show the category "
 "bar above."
@@ -1349,11 +1362,11 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:514
+#: package/contents/ui/views/AppGridView.qml:515
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:526
+#: package/contents/ui/views/AppGridView.qml:527
 msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 

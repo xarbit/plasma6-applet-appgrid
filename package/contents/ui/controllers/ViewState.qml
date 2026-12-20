@@ -20,6 +20,10 @@
     view follows the same event: the folder tree roots there, the category
     sections scroll there. The start category is checked here: one the apps model
     does not have opens on All.
+
+    Without All (General - Features), no category is the first one
+    (shownCategory): the filter, the folder tree and the sections go there,
+    as the category bar marks its first tab.
 */
 
 import QtQuick
@@ -39,6 +43,11 @@ QtObject {
     // The selected category filters the grid (flat sorts); false in By
     // Category and the folder tree, where it scrolls or roots instead.
     property bool categoryFilters: true
+    // There is an All tab (Features.allApps); without one, the first
+    // category stands for none.
+    property bool allApps: true
+    // The first category tab (CategoryBar.categoryList).
+    property string firstCategory: ""
 
     // --- State ---
 
@@ -50,6 +59,13 @@ QtObject {
     // A lone space is none - it dropped the Favorites tab's filter and showed
     // every app (review 2026-12-14, B2-DS). The one rule: SearchText.
     readonly property bool searching: SearchText.isSearch(searchText) && !isPrefixMode
+    // The category shown: the chosen one, or without All the first. For
+    // readers outside; inside, _shown() - a handler of its inputs may run
+    // before this binding follows them.
+    readonly property string shownCategory: _shown()
+    function _shown() {
+        return category !== "" || allApps ? category : firstCategory
+    }
 
     // A category (empty: All) was chosen or started on.
     signal categoryShown(string key)
@@ -69,7 +85,7 @@ QtObject {
         favorites = false
         category = key
         _push()
-        categoryShown(key)
+        categoryShown(_shown())
     }
 
     // The category sections scrolled to @p key: the tab follows, and nothing
@@ -95,7 +111,18 @@ QtObject {
         category = !startWithFavorites && known ? start : ""
         searchText = ""
         _push()
-        categoryShown(category)
+        categoryShown(_shown())
+    }
+
+    // All switched on or off, or the categories just read without it: what
+    // none chosen shows changed.
+    onAllAppsChanged: _noneChanged()
+    onFirstCategoryChanged: if (!allApps) _noneChanged()
+    function _noneChanged() {
+        if (category !== "" || favorites)
+            return
+        _push()
+        categoryShown(_shown())
     }
 
     onCategoryFiltersChanged: _push()
@@ -109,7 +136,7 @@ QtObject {
             return
         const relaxed = searching && searchAll
         appsModel.setSearchState(isPrefixMode ? "" : searchText,
-                                 relaxed || favorites || !categoryFilters ? "" : category,
+                                 relaxed || favorites || !categoryFilters ? "" : _shown(),
                                  favorites && !relaxed)
     }
 }

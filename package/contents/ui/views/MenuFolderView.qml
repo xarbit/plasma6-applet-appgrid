@@ -37,10 +37,10 @@ Item {
     // The Recently Used row, as the app grid has it (RecentsRow.shown):
     // the panel passes it on for All only - a category's tab roots the
     // tree there, so no folder is open for the grid's own rule to see -
-    // and the grid hides it in an open folder. With "Start with
-    // favorites" it is the favourites' row, never here.
+    // and the grid hides it in an open folder. On the favourites
+    // (Features.recentsOnFavorites), never here.
     property bool showRecentApps: false
-    property bool startWithFavorites: false
+    property bool recentsOnFavorites: false
 
     // A tab before / after the shown one: a sideways swipe at the top level
     // pages there (pageRequested: -1 back, +1 forward). The panel knows the
@@ -141,7 +141,7 @@ Item {
                 groupEditable: !!root.menuModel && root.menuModel.editable
                 favoritesActive: false
                 showRecentApps: root.showRecentApps
-                startWithFavorites: root.startWithFavorites
+                recentsOnFavorites: root.recentsOnFavorites
                 hideLabelsOnFavorites: false
 
                 host: root.host
