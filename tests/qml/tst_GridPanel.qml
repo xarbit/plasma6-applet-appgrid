@@ -963,6 +963,28 @@ TestCase {
         win.destroy()
     }
 
+    // What the close reset put at the top is there when the launcher opens,
+    // whatever moved it in between (the recents row came back after the
+    // search was cleared, and the grid opened at the apps below it).
+    function test_theGridOpensAtTheTopTheCloseLeftItAt() {
+        var win = Qt.createQmlObject("import QtQuick; Window { width: 600; height: 800; visible: true }", testCase)
+        var p = make()
+        p.parent = win.contentItem
+        waitForRendering(p)
+        var grid = findChild(p, "appGrid")
+        p.resetOnClose()
+        // What the reset's relayout did, not a scroll of the user's.
+        grid.contentY = grid.originY + 40
+        p.resetState()
+        compare(grid.contentY, grid.originY)
+        // Opened without a close (a second open call): a scroll stays.
+        grid.contentY = grid.originY + 40
+        p.resetState()
+        compare(grid.contentY, grid.originY + 40)
+        p.destroy()
+        win.destroy()
+    }
+
     // The panel on its Favorites tab, with the real grouped model, in a
     // window (input needs one).
     function makeFavorites() {

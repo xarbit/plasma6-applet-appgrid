@@ -41,7 +41,9 @@ TestCase {
             model: 40
             delegate: Rectangle { width: 100; height: 100 }
             header: Item { width: grid.width; height: grid.headerHeight }
+            property alias stay: stay
             StayAtTop {
+                id: stay
                 view: grid
                 header: grid.headerItem
                 Component.onCompleted: if (!grid.keepTop) view = null
@@ -81,5 +83,35 @@ TestCase {
         tryCompare(grid, "originY", -120)
         wait(0) // as above
         compare(grid.contentY, 400)
+    }
+
+    // Put at its top on close, the view is there when the launcher opens,
+    // whatever laid it out in between: a search cleared with the recents
+    // row still nothing high left it at the first row of apps, the row
+    // above it (reset drift). Settled once: a scroll later is the user's.
+    function test_aViewPinnedOnCloseOpensAtItsTop() {
+        const grid = createTemporaryObject(gridComponent, stage)
+        grid.headerHeight = 120
+        waitForRendering(grid)
+        grid.stay.pin()
+        verify(headerShown(grid))
+        // What the reset's relayout did: the apps' first row at the top.
+        grid.contentY = 0
+        verify(!headerShown(grid))
+        grid.stay.settle()
+        verify(headerShown(grid), "contentY " + grid.contentY + " originY " + grid.originY)
+        grid.contentY = 300
+        grid.stay.settle()
+        compare(grid.contentY, 300)
+    }
+
+    // Not pinned (not reset since it was scrolled): left where it is.
+    function test_aViewNotPinnedIsLeftWhereItIs() {
+        const grid = createTemporaryObject(gridComponent, stage)
+        grid.headerHeight = 120
+        waitForRendering(grid)
+        grid.contentY = 300
+        grid.stay.settle()
+        compare(grid.contentY, 300)
     }
 }

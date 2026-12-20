@@ -140,6 +140,11 @@ ListView {
     }
     readonly property alias selection: gridSelection
 
+    // The launcher closing: to the top, there still when it opens
+    // (StayAtTop.pin, settle).
+    function pinTop() { stayAtTop.pin() }
+    function settleTop() { stayAtTop.settle() }
+
     // Reset to a clean, unselected, scrolled-to-top state. Used after
     // search/filter changes and before re-showing the panel.
     function resetView() {
@@ -152,6 +157,7 @@ ListView {
     // At the top, the list stays there when the recents row above it comes
     // or goes (a cold start fills it after the first layout).
     StayAtTop {
+        id: stayAtTop
         view: categoryGrid
         header: categoryGrid.headerItem
     }

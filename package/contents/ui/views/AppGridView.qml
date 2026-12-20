@@ -98,9 +98,14 @@ GridView {
         currentIndex = -1
         recentIndex = -1
     }
+    // The launcher closing: to the top, there still when it opens
+    // (StayAtTop.pin, settle).
+    function pinTop() { stayAtTop.pin() }
+    function settleTop() { stayAtTop.settle() }
     // At the top, the grid stays there when the recents row above it comes
     // or goes (a cold start fills it after the first layout).
     StayAtTop {
+        id: stayAtTop
         view: gridView
         header: gridView.headerItem
     }

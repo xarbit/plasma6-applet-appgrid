@@ -12,6 +12,12 @@
     without this the row showed only from the second open. A view the user
     has scrolled down is left where it is.
 
+    A view put at its top while the launcher closes is pinned there until
+    it opens (pin, settle): what the close resets - the search cleared,
+    the grid's model back, the row shown again - can lay the view out
+    after it was put there, with the row still nothing high, and it opened
+    at the first row of apps with the row above it.
+
     Only the header's own growth moves it: the list's origin also moves while
     a jump far down lays the rows out, before the view knows it left the top,
     and following that took a tab's jump in the category sections back to the
@@ -30,6 +36,20 @@ QtObject {
 
     // Whether the view shows its top, as of the last scroll.
     property bool atTop: true
+    // Put at its top by pin(), to be there again at settle().
+    property bool pinned: false
+
+    // The view to its top, and kept there until settle().
+    function pin() {
+        pinned = true
+        _toTop()
+    }
+    // The view laid out (the launcher opening): at its top if pinned.
+    function settle() {
+        if (pinned)
+            _toTop()
+        pinned = false
+    }
 
     property Connections _view: Connections {
         target: root.view

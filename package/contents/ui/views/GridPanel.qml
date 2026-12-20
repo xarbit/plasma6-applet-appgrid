@@ -525,6 +525,12 @@ Item {
         // the refresh as it appears. The views back to their top first, then
         // to the start tab, which may root or scroll them again (#222).
         _resetGridUiState()
+        // Kept at the top until the next open (settleTop in resetState):
+        // what this close resets is laid out after it, the recents row
+        // back once the search is cleared.
+        appGridPane.grid.pinTop()
+        categoryGridView.pinTop()
+        menuFolderView.grid.pinTop()
         _applyStartState()
     }
 
@@ -598,6 +604,12 @@ Item {
         // visible refresh. Default apps refresh on KSycoca/kdeglobals, not here (#200).
         syncModelFromConfig()
         _applyStartState()
+        // The views at the top the close put them at, now that what it
+        // reset is laid out: the recents row in view. Before the start
+        // category's scroll, which is queued.
+        appGridPane.grid.settleTop()
+        categoryGridView.settleTop()
+        menuFolderView.grid.settleTop()
         // A file favourite deleted or trashed while closed leaves, one
         // restored returns: asked of KIO in the background (#243).
         if (plasmoidBridge && plasmoidBridge.favoritesModel)
