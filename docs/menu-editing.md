@@ -58,17 +58,20 @@ shows the thing they change. The category bar is the same in all three.
 | | All apps in one grid | Sections by category | Groups by category |
 |---|---|---|---|
 | **Category tabs**: rename, icon, reorder (drag, *Move Left* / *Move Right*), *New Category*, delete, *Restore Default* | ✓ | ✓ | ✓ |
-| **An app**: *Move to Category ▸* / *Add to Category ▸* a category or group, *Remove from This Category*, *Also in* | ✓ (from the category tab it is shown under) | ✓ (from its section or sub-section) | ✓ |
+| **An app**: *Move to Category ▸* / *Add to Category ▸* a category or group, *Remove from This Category*, *Also in* (*Listed In* where its category is not one) | ✓ (from the category tab it is shown under) | ✓ (from its section or sub-section) | ✓ |
 | Dropping an app on a tab: move there (Ctrl: copy, not yet); a group tile too | later (the app's group is not known there yet) | later | ✓ |
 | **Order of the apps** in a category or group, *Sort A–Z* | - (the flat grid has its own sort, A–Z or Most Used) | ✓ by the menus at first (*Move Earlier* / *Move Later*), dragging later | ✓ dragging, as the favourites |
 | **Sub-groups**: create, rename, icon, delete, move into another group | Through *Move to ▸* only (the grid does not show them) | ✓ on the section and sub-section headers' context menu | ✓ on the group tiles, dragging |
 | Creating a group by dropping an app on an app | - | - | ✓ as the favourites |
 
-- In the flat grid, an app's group is the one it sits in under the
-  selected tab - the category itself or one of its sub-groups, which the
-  flat grid does not show (its menu path says which). Under *All apps*
-  it may be in several, so *Move to ▸* asks from which (*Also in* lists
-  them).
+- In the flat grid, an app's category is the one it sits in under the
+  selected tab (under *All apps*, in the whole menu) - the tab's category
+  itself or one inside it, which the flat grid does not show; in the
+  sections, the one under its section or sub-section (deeper ones fold
+  into a sub-section). In several there, it is not moved - out of which?
+  - only added (*Add to Category ▸*), and *Listed In ▸* opens where it
+  is, to move it from there. A selection moves when all of it is in one.
+  *Add to Category ▸* is off where it is already.
 - Deleting the category whose tab is selected selects the first tab, as
   when a category disappears today.
 - The sections view has no dragging inside the grid today (only dragging

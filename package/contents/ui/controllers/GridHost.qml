@@ -62,6 +62,9 @@ QtObject {
     // Alt+Left / Alt+Right: the previous or next category.
     signal categoryNavRequested(int direction)
     // The app menu for @p storageId, with the grid's selection; opened on the
-    // recents row, it can forget the app's use (#242).
-    signal appMenuRequested(string storageId, string desktopFile, var selectedSids, bool fromRecents)
+    // recents row, it can forget the app's use (#242). @p menuScope: the
+    // menu path it is shown under where the view knows one (a section's,
+    // a sub-section's), else undefined - the menu's edits start there
+    // (docs/menu-editing.md).
+    signal appMenuRequested(string storageId, string desktopFile, var selectedSids, bool fromRecents, var menuScope)
 }

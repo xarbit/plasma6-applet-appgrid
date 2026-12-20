@@ -296,6 +296,12 @@ private Q_SLOTS:
         QCOMPARE(subheader.data(CategoryRowsModel::FolderRole).toString(), QStringLiteral("Edu/Math/"));
         QCOMPARE(idsOf(model.index(3, 0)), QStringList{QStringLiteral("math")});
         QCOMPARE(model.storageIdAt(1), QStringLiteral("math"));
+        // Where each is shown: the category's own apps in none, a
+        // sub-section's in its folder (an app's menu edits start there).
+        QCOMPARE(model.folderAt(0), QString());
+        QCOMPARE(model.folderAt(1), QStringLiteral("Edu/Math/"));
+        QCOMPARE(model.folderAt(2), QString());
+        QCOMPARE(model.folderAt(-1), QString());
     }
 
     // A cell's app is a value with its fields, its id and its row in the

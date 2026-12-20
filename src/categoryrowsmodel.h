@@ -120,6 +120,9 @@ public:
 
     /** The app at @p flatIndex, or an empty one (proxyIndex -1). */
     Q_INVOKABLE AppFields::Item appAt(int flatIndex) const;
+    /** The sub-section the app at @p flatIndex is shown in: its folder's
+     *  menu path - empty for the category's own apps, or none there. */
+    Q_INVOKABLE QString folderAt(int flatIndex) const;
     /** The storage id of the app at @p flatIndex, or an empty string. */
     Q_INVOKABLE QString storageIdAt(int flatIndex) const;
     /** The source row of the app at @p flatIndex, or -1. */
@@ -154,6 +157,8 @@ private:
 
     void refresh();
     void setGroups(QStringList categories, QList<GroupData> groups);
+    // The group holding the item at @p flatIndex, or -1.
+    [[nodiscard]] int groupAt(int flatIndex) const;
     void rebuildRows();
 
     QPointer<QAbstractItemModel> m_source;

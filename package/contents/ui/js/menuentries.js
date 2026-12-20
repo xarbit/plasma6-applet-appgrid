@@ -118,29 +118,45 @@ function menuGroupTree(groups, rowOf, parent) {
 }
 
 // "Move to Category" / "Add to Category" (docs/menu-editing.md): every
-// category, nested as the menu; the one the apps are in off; none that
-// takes no app (Lost & Found: one moved in would leave the menu).
-// @p s: { groups, from }; @p id: the row's id, its arg the category's path.
-function menuGroupTarget(s, t, id, title, icon) {
+// category, nested as the menu; @p off those where it is already (off);
+// none that takes no app (Lost & Found: one moved in would leave the menu).
+// @p s: { groups }; @p id: the row's id, its arg the category's path.
+function menuGroupTarget(s, t, id, title, icon, off) {
     const rows = menuGroupTree(s.groups, g => g.takesApps
-        ? action(id, plain(g.name), "folder", { arg: g.path, enabled: g.path !== s.from }) : null)
+        ? action(id, plain(g.name), "folder", { arg: g.path, enabled: off.indexOf(g.path) < 0 }) : null)
     return { text: title, icon: icon, subActions: rows }
 }
 
 // The menu's edits of an app or a selection, while its categories are
-// arranged in AppGrid. @p m: { from, groups, places, rootName, count }.
+// arranged in AppGrid. @p m: { from, groups, places, rootName, count }:
+// from the category it is shown in - null where that is not one (an app
+// in several categories under "All apps" or a tab): then it cannot be
+// moved (out of which?), only added, and where it is is listed.
 function menuAppRows(m, t) {
     const several = m.count > 1
-    const rows = [menuGroupTarget(m, t, "menuMove", several ? t.i18ndcp(domain, "@title:menu", "Move %1 to Category", "Move %1 to Category", m.count)
-                                                             : t.i18ndc(domain, "@title:menu", "Move to Category"), "go-jump"),
-                  menuGroupTarget(m, t, "menuCopy", several ? t.i18ndcp(domain, "@title:menu", "Add %1 to Category", "Add %1 to Category", m.count)
-                                                             : t.i18ndc(domain, "@title:menu", "Add to Category"), "list-add")]
+    const known = m.from !== null && m.from !== undefined
+    const places = m.places || []
+    const rows = []
+    if (known)
+        rows.push(menuGroupTarget(m, t, "menuMove", several ? t.i18ndcp(domain, "@title:menu", "Move %1 to Category", "Move %1 to Category", m.count)
+                                                             : t.i18ndc(domain, "@title:menu", "Move to Category"), "go-jump", [m.from]))
+    rows.push(menuGroupTarget(m, t, "menuCopy", several ? t.i18ndcp(domain, "@title:menu", "Add %1 to Category", "Add %1 to Category", m.count)
+                                                         : t.i18ndc(domain, "@title:menu", "Add to Category"), "list-add",
+                              known ? places.concat([m.from]) : places))
+    const open = paths => paths.map(p => action("openMenuGroup", menuGroupLabel(m.groups, p, m.rootName), "folder-open", { arg: p }))
+    if (several)
+        return rows
+    if (!known) {
+        // Where it is, to go there - and move it from there.
+        if (places.length > 0)
+            rows.push({ text: t.i18ndc(domain, "@title:menu the categories an app is in", "Listed In"), icon: "folder-open", subActions: open(places) })
+        return rows
+    }
     // In another category too: out of this one, and where else it is.
-    const elsewhere = (m.places || []).filter(p => p !== m.from)
-    if (!several && elsewhere.length > 0) {
+    const elsewhere = places.filter(p => p !== m.from)
+    if (elsewhere.length > 0) {
         rows.push(action("menuRemove", t.i18ndc(domain, "@action:inmenu", "Remove from This Category"), "folder-remove"))
-        rows.push({ text: t.i18ndc(domain, "@title:menu", "Also In"), icon: "folder-open",
-                    subActions: elsewhere.map(p => action("openMenuGroup", menuGroupLabel(m.groups, p, m.rootName), "folder-open", { arg: p })) })
+        rows.push({ text: t.i18ndc(domain, "@title:menu", "Also In"), icon: "folder-open", subActions: open(elsewhere) })
     }
     return rows
 }

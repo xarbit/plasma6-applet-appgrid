@@ -230,6 +230,53 @@ TestCase {
         menus.close()
     }
 
+    // Where an app's menu edits start: the group open, while the menu's
+    // groups are shown; else the category it is in under where it is
+    // shown - a section's path, or the flat grid's tab ("" for All). In
+    // several there, or a selection across them: none (added, not moved).
+    // Nowhere of the menu's (favourites, recents): no edits.
+    QtObject {
+        id: placesTree
+        property bool editable: true
+        property string currentPath: "Games/"
+        function placesOf(sid) {
+            return { chess: ["Games/Board/"], pac: ["Games/Arcade/", "Office/"], kate: ["Office/"], snake: ["Games/Arcade/"] }[sid] || []
+        }
+        function groups() { return [] }
+    }
+    function test_whereAnAppsEditsStart() {
+        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridgeWith(placesTree) })
+        const origin = (sids, scope) => menus._menuOrigin(sids, scope)
+        compare(origin(["chess"], ""), { edits: true, from: "Games/Board/" }, "All: its one category")
+        compare(origin(["pac"], ""), { edits: true, from: null }, "All: in two")
+        compare(origin(["pac"], "Office/"), { edits: true, from: "Office/" }, "a tab: the one under it")
+        compare(origin(["pac"], "Games/"), { edits: true, from: "Games/Arcade/" }, "a section: deeper is under it")
+        compare(origin(["pac", "snake"], "Games/"), { edits: true, from: "Games/Arcade/" }, "a selection all in one")
+        compare(origin(["chess", "snake"], "Games/"), { edits: true, from: null }, "a selection across two")
+        compare(origin(["kate"], "Games/"), { edits: true, from: null }, "none under the tab")
+        compare(origin(["chess"], null), { edits: false, from: null }, "nowhere of the menu's")
+        menus.menuGroupsShown = true
+        compare(origin(["chess"], ""), { edits: false, from: null }, "groups shown: not in the one open")
+        placesTree.currentPath = "Games/Board/"
+        compare(origin(["chess"], ""), { edits: true, from: "Games/Board/" })
+        placesTree.currentPath = "Games/"
+        menus.menuGroupsShown = false
+        placesTree.editable = false
+        compare(origin(["chess"], ""), { edits: false, from: null }, "not arranged here")
+        placesTree.editable = true
+        // The flat grid's scope when none is given; recents: none.
+        menus.flatScope = "Office/"
+        const appMenu = findChild(menus, "appMenu")
+        menus.showForApp("pac", "", [])
+        compare(appMenu.menuFrom, "Office/")
+        verify(appMenu.menuEdits)
+        menus.showForApp("pac", "", [], true, false, "Games/")
+        compare(appMenu.menuFrom, "Games/Arcade/", "a section's scope wins")
+        menus.showForApp("pac", "", [], true, true)
+        verify(!appMenu.menuEdits, "the recents row")
+        menus.close()
+    }
+
     // Not arranged in AppGrid: the menu as it was, no empty-space menu.
     function test_noEditsWhenNotArranged() {
         treeStub.editable = false

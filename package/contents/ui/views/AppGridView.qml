@@ -460,7 +460,7 @@ GridView {
         multiSelectionIcons: gridView.selection.selectedIcons
         onRecentLaunched: function(storageId) { gridView.host.launchRequested(storageId) }
         onContextMenuRequested: function(storageId, desktopFile) {
-            gridView.host.appMenuRequested(storageId, desktopFile, gridView.selection.sidList(), true)
+            gridView.host.appMenuRequested(storageId, desktopFile, gridView.selection.sidList(), true, undefined)
         }
         tryModifierClick: function(recentIdx, mouse) {
             if (!gridView.selection.applyRecentClickModifiers(mouse, recentIdx)) return false

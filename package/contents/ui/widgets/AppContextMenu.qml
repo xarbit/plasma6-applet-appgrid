@@ -57,10 +57,12 @@ Item {
     }
 
     // The menu's groups (MenuTreeModel), while arranged in AppGrid: an app
-    // shown in one of them (menuFrom, its path; null elsewhere) is moved,
-    // copied or taken out from the menu (docs/menu-editing.md). Set by the
+    // shown where its category is known (menuEdits) is added to another,
+    // and moved or taken out from the one it is in (menuFrom, its path;
+    // null: not one - in several there) (docs/menu-editing.md). Set by the
     // host for each menu it opens.
     property var menuTree: null
+    property bool menuEdits: false
     property var menuFrom: null
 
     property var appletInterface: null
@@ -107,7 +109,7 @@ Item {
     // The menu rows' state (MenuEntries.menuAppRows) for the apps @p sids,
     // or null: not from a group of an editable menu.
     function _menuState(sids) {
-        if (menuFrom === null || !menuTree || !menuTree.editable)
+        if (!menuEdits || !menuTree || !menuTree.editable)
             return null
         return { from: menuFrom, groups: menuTree.groups(),
                  places: sids.length === 1 ? menuTree.placesOf(sids[0]) : [],

@@ -96,6 +96,8 @@ TestCase {
         property var categories: [{ path: "Help/", name: "Hilfe", icon: "" }]
         property var placed: []
         function placeGroup(path, before) { placed.push(path + ">" + before); return true }
+        function placesOf(sid) { return ["Games/Arcade/", "Office/"] }
+        function groups() { return [] }
     }
 
     QtObject {
@@ -440,6 +442,37 @@ TestCase {
         bar.categoryMoved("Games", "Office")
         compare(menuTreeStub.placed, ["Games/>Office/"])
         menuTreeStub.editable = false
+        p.destroy()
+        appsModelStub.categoryList = []
+        appsModelStub.menuPaths = {}
+    }
+
+    // The flat grid's apps for the menu's edits: All the whole menu, a
+    // tab its category, the favourites none of the menu's.
+    function test_theFlatGridsScope() {
+        appsModelStub.categoryList = ["Games", "Office"]
+        appsModelStub.menuPaths = { Games: "Games", Office: "Office/" }
+        var p = make()
+        p.resetState()
+        const menus = findChild(p, "panelMenus")
+        const bar = findChild(p, "categoryBar")
+        tryCompare(menus, "flatScope", "")
+        bar.categorySelected("Games")
+        tryCompare(menus, "flatScope", "Games/")
+        // A grid's own scope (a section's) reaches the menus, before the
+        // flat grid's.
+        const host = findChild(p, "gridHost")
+        const appMenu = findChild(menus, "appMenu")
+        verify(host && appMenu)
+        menuTreeStub.editable = true
+        host.appMenuRequested("x.desktop", "", [], false, "Office/")
+        compare(appMenu.menuFrom, "Office/")
+        host.appMenuRequested("x.desktop", "", [], false, undefined)
+        compare(appMenu.menuFrom, "Games/Arcade/", "none given: the tab's")
+        menus.close()
+        menuTreeStub.editable = false
+        bar.favoritesToggled(true)
+        tryCompare(menus, "flatScope", null)
         p.destroy()
         appsModelStub.categoryList = []
         appsModelStub.menuPaths = {}

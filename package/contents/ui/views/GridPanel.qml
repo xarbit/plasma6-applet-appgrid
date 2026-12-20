@@ -246,6 +246,7 @@ Item {
     // What every grid reads from the panel, and where its requests go.
     GridHost {
         id: gridHost
+        objectName: "gridHost"
         appsModel: panel.appsModel
         favoritesManager: favorites
         launchState: panel.plasmoidBridge ? panel.plasmoidBridge.launchState : null
@@ -260,8 +261,8 @@ Item {
         onLaunchRequested: storageId => launcher.launchAppByStorageId(storageId)
         onBulkLaunchRequested: sids => launcher.requestBulkLaunch(sids)
         onCategoryNavRequested: direction => panel.navigateCategory(direction)
-        onAppMenuRequested: (storageId, desktopFile, selectedSids, fromRecents) =>
-            menus.showForApp(storageId, desktopFile, selectedSids, true, fromRecents)
+        onAppMenuRequested: (storageId, desktopFile, selectedSids, fromRecents, menuScope) =>
+            menus.showForApp(storageId, desktopFile, selectedSids, true, fromRecents, menuScope)
     }
 
     // How every view draws its cells and rows, from the settings.
@@ -995,6 +996,10 @@ Item {
         menuGroupsShown: visibility.menuFolderVisible
         launcherDialogs: dialogs
         categoryEditing: tabEditing
+        // The flat grid's apps are the selected tab's category's (All: the
+        // whole menu); none of the menu's where it shows favourites.
+        flatScope: visibility.appGridVisible && !panel.isFavoritesActive
+                   ? (current.category ? tabEditing.groupOf(current.category) || null : "") : null
         onOpenMenuGroupRequested: path => panel.openMenuGroup(path)
         onBulkLaunchRequested: (sids, fromFolder) => launcher.requestBulkLaunch(sids, fromFolder)
         onBulkHideRequested: sids => dialogs.confirmBulkHide(sids)

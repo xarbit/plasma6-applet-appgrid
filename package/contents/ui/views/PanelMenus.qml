@@ -62,12 +62,44 @@ Item {
         onPointChanged: if (active) menus._pointer = point.position
     }
 
-    function showForApp(storageId, desktopFile, selectedSids, canSelect = true, fromRecents = false) {
-        // From a group of the menu being arranged: the one it is in, shown.
-        const tree = _menuModel
-        appMenu.menuFrom = menuGroupsShown && !fromRecents && tree && tree.editable
-                && tree.placesOf(storageId).indexOf(tree.currentPath) >= 0 ? tree.currentPath : null
+    // Where the flat grid's apps are, in the menu: the selected tab's
+    // category ("" for All), null where the grid is no list of the menu's
+    // apps (the favourites). Bound by the host.
+    property var flatScope: null
+
+    // @p scope: the menu path the app was shown under - a section's or
+    // sub-section's (the category sections); undefined: the flat grid's.
+    function showForApp(storageId, desktopFile, selectedSids, canSelect = true, fromRecents = false, scope = undefined) {
+        const sids = (selectedSids || []).length >= 2 && selectedSids.indexOf(storageId) >= 0 ? selectedSids : [storageId]
+        const origin = fromRecents ? { edits: false, from: null } : _menuOrigin(sids, scope === undefined ? flatScope : scope)
+        appMenu.menuEdits = origin.edits
+        appMenu.menuFrom = origin.from
         appMenu.showForApp(storageId, desktopFile, selectedSids, canSelect, fromRecents)
+    }
+
+    // The menu's edits for the apps @p sids shown under @p scope, while the
+    // menu is arranged here (docs/menu-editing.md): { edits, from } - from
+    // the category they are all in, or null: in several there, or not all
+    // in one (then they are added, not moved). The menu's groups shown: the
+    // group open, as they are in it.
+    function _menuOrigin(sids, scope) {
+        const tree = _menuModel
+        if (!tree || !tree.editable)
+            return { edits: false, from: null }
+        if (menuGroupsShown) {
+            const inIt = sids.every(sid => tree.placesOf(sid).indexOf(tree.currentPath) >= 0)
+            return { edits: inIt, from: inIt ? tree.currentPath : null }
+        }
+        if (scope === null || scope === undefined)
+            return { edits: false, from: null }
+        let from = undefined
+        for (const sid of sids) {
+            const under = tree.placesOf(sid).filter(p => p.indexOf(scope) === 0)
+            if (under.length !== 1 || (from !== undefined && from !== under[0]))
+                return { edits: true, from: null }
+            from = under[0]
+        }
+        return { edits: true, from: from }
     }
 
     // A row of the search results that a KRunner runner gave, by its row

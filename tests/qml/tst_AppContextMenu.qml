@@ -324,7 +324,7 @@ TestCase {
         function removeApps(sids, from) { testCase.calls.push("remove " + sids.join(",") + " " + from); return true }
     }
     function test_theMenusGroups() {
-        var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuFrom: "Games/" })
+        var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuEdits: true, menuFrom: "Games/" })
         let opened = ""
         menu.openMenuGroupRequested.connect(path => opened = path)
         calls = []
@@ -345,12 +345,12 @@ TestCase {
         menu.close()
     }
     function test_noMenuRowsElsewhere() {
-        var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuFrom: null })
+        var menu = createTemporaryObject(menuComponent, testCase, { menuTree: menuTreeStub, menuEdits: false, menuFrom: "Games/" })
         menu.showForApp("pac", "", [])
         verify(ids(menu.entries).indexOf("Move to") < 0 && ids(menu.entries).indexOf("##") < 0, ids(menu.entries))
         menu.close()
         menuTreeStub.editable = false
-        menu.menuFrom = "Games/"
+        menu.menuEdits = true
         menu.showForApp("pac", "", [])
         verify(ids(menu.entries).indexOf("Move to") < 0 && ids(menu.entries).indexOf("##") < 0, ids(menu.entries))
         menuTreeStub.editable = true

@@ -186,15 +186,26 @@ int CategoryRowsModel::itemCount() const
     return m_itemCount;
 }
 
-AppFields::Item CategoryRowsModel::appAt(int flatIndex) const
+int CategoryRowsModel::groupAt(int flatIndex) const
 {
     if (flatIndex < 0 || flatIndex >= m_itemCount) {
-        return {};
+        return -1;
     }
     // The last group starting at or before flatIndex holds it.
     const auto next = std::upper_bound(m_groupStarts.cbegin(), m_groupStarts.cend(), flatIndex);
-    const int group = int(std::distance(m_groupStarts.cbegin(), next)) - 1;
-    return m_groups.at(group).items.at(flatIndex - m_groupStarts.at(group));
+    return int(std::distance(m_groupStarts.cbegin(), next)) - 1;
+}
+
+AppFields::Item CategoryRowsModel::appAt(int flatIndex) const
+{
+    const int group = groupAt(flatIndex);
+    return group < 0 ? AppFields::Item() : m_groups.at(group).items.at(flatIndex - m_groupStarts.at(group));
+}
+
+QString CategoryRowsModel::folderAt(int flatIndex) const
+{
+    const int group = groupAt(flatIndex);
+    return group < 0 ? QString() : m_groups.at(group).folder;
 }
 
 QString CategoryRowsModel::storageIdAt(int flatIndex) const

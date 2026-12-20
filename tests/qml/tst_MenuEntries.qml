@@ -171,6 +171,24 @@ TestCase {
         compare(also.map(r => r.text), ["Other", "Spiele"])
         compare(also.map(r => r.arg), ["", "Games/"])
     }
+    // Shown where its category is not one - under "All apps" or a tab, in
+    // several there: added, not moved (out of which?); where it is listed,
+    // to go there; Add to Category off where it is already.
+    function test_menuFromNowhere() {
+        const rows = MenuEntries.appMenu(app({ menu: { from: null, groups: menuGroups, places: ["Games/Arcade/", "Office/"], rootName: "Other" } }), t)
+        verify(shape(rows).indexOf("menuMove") < 0, "no move")
+        verify(shape(rows).indexOf("menuRemove") < 0, "nothing to remove from")
+        const listed = rows.find(r => r.text === "Listed In").subActions
+        compare(listed.map(r => r.arg), ["Games/Arcade/", "Office/"])
+        compare(listed.map(r => r.text), ["Spiele › Arcade", "Büro && Co"])
+        const add = rows.find(r => r.text === "Add to Category").subActions
+        compare(add[0].subActions[0].enabled, true, "Spiele: not in it")
+        compare(add[0].subActions[2].subActions[0].enabled, false, "Arcade: in it already")
+        compare(add[1].enabled, false, "Office: in it already")
+        // Where it is known, Add is off there too.
+        const known = MenuEntries.appMenu(app({ menu: { from: "Games/", groups: menuGroups, places: ["Games/"], rootName: "Other" } }), t)
+        compare(known.find(r => r.text === "Add to Category").subActions[0].subActions[0].enabled, false)
+    }
     function test_menuSelection() {
         const base = { count: 3, favoriteCount: 0, favoritesLocked: false, canPin: false, canAddToDesktop: false,
                        canAddToFolder: false, folders: [], fileCount: 0,

@@ -17,6 +17,7 @@ import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
 import "../widgets"
+import "../js/categorytabs.js" as CategoryTabs
 import "../js/gridmetrics.js" as GridMetrics
 import "../js/constants.js" as Const
 
@@ -271,6 +272,18 @@ ListView {
         else if (appIndex >= 0 && appIndex < itemCount)
             categoryGrid.host.launchAppRequested(rowsModel.proxyIndexAt(appIndex))
     }
+    // The menu path the app at @p flatIndex is shown under: its
+    // sub-section's folder, else its section's category's - null for a
+    // category that is no group of the menu.
+    function menuScopeAt(flatIndex) {
+        const folder = rowsModel ? rowsModel.folderAt(flatIndex) : ""
+        if (folder)
+            return folder
+        const category = rowsModel ? rowsModel.categoryAt(rowsModel.rowForFlatIndex(flatIndex)) : ""
+        const path = category && appsModel ? CategoryTabs.groupPath(appsModel.categoryMenuPath(category)) : ""
+        return path || null
+    }
+
     // The highlighted recent's or app's context menu, as a right click opens
     // it: the menu key (review 2026-12-15, F12-SO).
     function _openCurrentMenu() {
@@ -279,7 +292,7 @@ ListView {
         if (appIndex < 0 || appIndex >= itemCount || !rowsModel)
             return false
         const app = rowsModel.appAt(appIndex)
-        categoryGrid.host.appMenuRequested(app.storageId, app.desktopFile, categoryGrid.selection.sidList(), false)
+        categoryGrid.host.appMenuRequested(app.storageId, app.desktopFile, categoryGrid.selection.sidList(), false, menuScopeAt(appIndex))
         return true
     }
     function activateCurrent() {
@@ -333,7 +346,7 @@ ListView {
         multiSelectionIcons: categoryGrid.selection.selectedIcons
         onRecentLaunched: function(storageId) { categoryGrid.host.launchRequested(storageId) }
         onContextMenuRequested: function(storageId, desktopFile) {
-            categoryGrid.host.appMenuRequested(storageId, desktopFile, categoryGrid.selection.sidList(), true)
+            categoryGrid.host.appMenuRequested(storageId, desktopFile, categoryGrid.selection.sidList(), true, undefined)
         }
         tryModifierClick: function(recentIdx, mouse) {
             if (!categoryGrid.selection.applyRecentClickModifiers(mouse, recentIdx)) return false
@@ -474,7 +487,8 @@ ListView {
                                 // Selection persists — menu shows
                                 // "Add to selection" / "Remove from
                                 // selection" based on popup item.
-                                categoryGrid.host.appMenuRequested(sid, cell.appData.desktopFile || "", categoryGrid.selection.sidList(), false)
+                                categoryGrid.host.appMenuRequested(sid, cell.appData.desktopFile || "", categoryGrid.selection.sidList(), false,
+                                                                   categoryGrid.menuScopeAt(cell.flatIndex))
                                 return
                             }
                             if (categoryGrid.multiSelectActive) {
