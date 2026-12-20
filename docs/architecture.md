@@ -48,8 +48,9 @@ Every front end shows the same QML, `GridPanel`, driven by an
   ┌─────────────────────────────────────────────────────────────┐
   │ AppGridCore  - once                                         │
   │   AppModel (one menu scan)        LaunchStateStore          │
-  │   FavoritesFeature (while on)     AppUsageProvider          │
-  │   ActivityScope  NewAppsTracker   DefaultAppsProvider       │
+  │   ActivityScope                   DefaultAppsProvider       │
+  │   while on: FavoritesFeature  AppUsageProvider (history)    │
+  │             NewAppsTracker (+ UsedApps)                     │
   └──────────────┬───────────────────────────┬──────────────────┘
                  │                           │
        AppGridController             AppGridController
@@ -75,6 +76,11 @@ it for the first controller that asks and it goes with the last that holds
 it - every view reads the same settings, but follows a change on its own,
 one after the other. Switched off, no KActivities client and no store run;
 what is stored stays in KActivities and `appgridrc`.
+
+The usage history (`AppUsageProvider`) and the new-app badge
+(`NewAppsTracker`, owning its `UsedApps`) are made the same way: each a
+part of its own, made by the core for the first view that asks
+(`acquire()`), gone with the last.
 
 `AppGridController` is one view. It owns what a view has of its own - the
 search and category filter (`AppFilterModel`, `UnifiedSearchModel`), its

@@ -7,7 +7,6 @@
 #include "appgridfiles.h"
 #include "configsync.h"
 
-#include "appusage.h"
 #include "keyvaluelist.h"
 
 #include <KConfigGroup>
@@ -93,19 +92,21 @@ QHash<QString, QDate> readFirstSeen(const KConfigGroup &group)
 }
 }
 
-NewAppsTracker::NewAppsTracker(AppUsage *usedApps, const KSharedConfig::Ptr &config, QObject *parent)
+NewAppsTracker::NewAppsTracker(std::unique_ptr<UsedApps> usedApps, const KSharedConfig::Ptr &config, QObject *parent)
     : QObject(parent)
-    , m_usedApps(usedApps)
+    , m_usedApps(std::move(usedApps))
     // The state file, shared with the launch state's recents; written without
     // Notify, so its syncs never wake the launch-state watchers.
     , m_config(config ? config : openState())
 {
     m_firstSeen = readFirstSeen(m_config->group(kGroup));
     if (m_usedApps) {
-        connect(m_usedApps, &AppUsage::usedAppsChanged, this, &NewAppsTracker::recompute);
+        connect(m_usedApps.get(), &UsedApps::usedAppsChanged, this, &NewAppsTracker::recompute);
     }
     recompute();
 }
+
+NewAppsTracker::~NewAppsTracker() = default;
 
 void NewAppsTracker::refresh(const QStringList &installedIds)
 {

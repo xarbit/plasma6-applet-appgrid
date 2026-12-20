@@ -133,6 +133,9 @@ set(APPGRID_COMMON_SOURCES
     src/unifiedsearchmodel.h
     src/appusage.cpp
     src/appusage.h
+    src/appsquery.h
+    src/usedapps.cpp
+    src/usedapps.h
     src/kastatsresources.cpp
     src/kastatsresources.h
     src/newappstracker.cpp

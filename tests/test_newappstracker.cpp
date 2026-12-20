@@ -5,7 +5,7 @@
     Unit tests for NewAppsTracker: the Kickoff-style new-app detection — a
     persisted installed-apps baseline plus per-app FirstSeen, with a recency
     window - and the rule that a launched app stops being new, with the
-    usage fed through a plain AppUsage instead of KActivities.
+    usage fed through a plain UsedApps instead of KActivities.
 */
 
 #include "configsync.h"
@@ -20,8 +20,8 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
-#include "appusage.h"
 #include "newappstracker.h"
+#include "usedapps.h"
 
 class TestNewAppsTracker : public QObject
 {
@@ -169,8 +169,9 @@ void TestNewAppsTracker::unchangedRefreshDoesNotReemit()
 void TestNewAppsTracker::launchedAppIsNoLongerNew()
 {
     auto cfg = freshConfig();
-    AppUsage used;
-    NewAppsTracker tracker(&used, cfg);
+    auto owned = std::make_unique<UsedApps>();
+    UsedApps &used = *owned;
+    NewAppsTracker tracker(std::move(owned), cfg);
     tracker.refresh({QStringLiteral("a")});
     tracker.refresh({QStringLiteral("a"), QStringLiteral("d")});
     QCOMPARE(tracker.newApps(), QSet<QString>{QStringLiteral("d")});

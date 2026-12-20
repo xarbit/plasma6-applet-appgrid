@@ -48,9 +48,8 @@ AppGridController::AppGridController(QObject *parent)
     m_searchModel.setAppModel(&m_filterModel);
     m_searchModel.setRunnerModel(m_runner.filterModel());
     // How much each app was used lately (KActivities, #242): the Most Used
-    // sort, and the search's tie-break when that is on. None while no view
-    // holds the history (usageHistory()).
-    connect(m_core->usage(), &AppUsage::scoresChanged, this, &AppGridController::syncScores);
+    // sort, and the search's tie-break when that is on - from the history
+    // while this view holds it (setUsageHistoryEnabled).
     syncScores();
     // No settings, no history: nothing reported (setConfig).
     m_launchService.setReportsUse(false);
@@ -69,12 +68,9 @@ AppGridController::AppGridController(QObject *parent)
 
 AppGridController::~AppGridController()
 {
-    // The handles go first, while every model is alive, and nothing of
-    // the shared core reaches this view as they go: the last view letting
-    // go of the history empties the scores, whose signal reached
-    // syncScores() mid-destruction (review 2026-12-20, S2). Let go, not
-    // switched off: the badge forgets nothing.
-    disconnect(m_core->usage(), nullptr, this, nullptr);
+    // The features go first, in a set order, while every model is alive
+    // (review 2026-12-20, S2). Let go, not switched off: the badge forgets
+    // nothing.
     dropNewApps();
     m_usageHistory.reset();
     m_favorites.reset();
@@ -138,10 +134,12 @@ void AppGridController::setUsageHistoryEnabled(bool enabled)
         return;
     }
     // Let go after QML has (appUsageChanged), as the favourites.
-    std::shared_ptr<AppUsage> gone;
+    std::shared_ptr<AppUsageProvider> gone;
     if (enabled) {
         m_usageHistory = m_core->usageHistory();
+        connect(m_usageHistory.get(), &AppUsage::scoresChanged, this, &AppGridController::syncScores);
     } else {
+        disconnect(m_usageHistory.get(), nullptr, this, nullptr);
         gone = std::move(m_usageHistory);
     }
     // Another view may hold the history: its scores are not this view's.

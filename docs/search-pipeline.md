@@ -171,7 +171,7 @@ promotes. Every other one is closed:
 
 The Search config offers *"Prefer frequently-used apps in search results
 (KActivities)"*. The scores come from `AppUsageProvider` (one per process,
-in `AppGridCore`) as a `storage-id → rank` map, best used highest; how it
+in `AppGridCore`, while the usage history is on) as a `storage-id → rank` map, best used highest; how it
 reads and orders them is in [usage.md](usage.md). They follow the
 favourites' activity setting: every activity's use, or the current one's.
 

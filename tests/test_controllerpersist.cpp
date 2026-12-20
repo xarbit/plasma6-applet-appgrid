@@ -152,7 +152,7 @@ private Q_SLOTS:
         QVERIFY(one.appUsage());
         QCOMPARE(two.appUsage(), nullptr);
         QSignalSpy changed(&one, &AppGridController::appUsageChanged);
-        const std::weak_ptr<AppUsage> held = AppGridCore::shared()->usageHistory();
+        const std::weak_ptr<AppUsageProvider> held = AppGridCore::shared()->usageHistory();
         QVERIFY(!held.expired());
         oneConfig.setEnableUsageHistory(false);
         QCOMPARE(changed.count(), 1);
@@ -162,7 +162,7 @@ private Q_SLOTS:
         QVERIFY(two.appUsage());
         // The other view's history is not this one's: no scores rank its
         // search, nor sort it (review of 2026-12-20).
-        AppGridCore::shared()->usage()->setScores({{QStringLiteral("scored.desktop"), 5}});
+        AppGridCore::shared()->usageHistory()->setScores({{QStringLiteral("scored.desktop"), 5}});
         QCOMPARE(two.appsModel()->frecencyScores().value(QStringLiteral("scored.desktop")), 5);
         QVERIFY(one.appsModel()->frecencyScores().isEmpty());
         QCOMPARE(one.launchService()->reportsUse(), false);
@@ -246,6 +246,20 @@ private Q_SLOTS:
         QVERIFY(!controller.appsModel()->isNewApp(id));
         AppGridCore::shared()->newApps()->refresh(AppGridCore::shared()->appModel()->storageIds());
         QVERIFY2(!controller.appsModel()->isNewApp(id), "not new again on the next pass");
+    }
+
+    // The activity setting reaches the history: one made after it is
+    // scoped from the start, one held follows a change (review of R1).
+    void theHistoryFollowsTheActivitySetting()
+    {
+        AppGridController controller;
+        AppGridConfig config;
+        config.setEnableActivities(true);
+        controller.setConfig(&config);
+        const std::shared_ptr<AppUsageProvider> history = AppGridCore::shared()->usageHistory();
+        QVERIFY(history->isActivityScoped());
+        config.setEnableActivities(false);
+        QVERIFY(!history->isActivityScoped());
     }
 
     // Two views in one process (two Panel widgets) follow a change one

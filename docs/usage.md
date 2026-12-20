@@ -11,8 +11,8 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 Where AppGrid learns which apps were used, how much and last, and what it
 does about the quirks of that source. Reflects the code in
-`src/appusage.cpp`, `src/frecencyscoring.cpp`, `src/kastatsresources.cpp`,
-`src/recentappsmodel.cpp`, `src/newappstracker.cpp`, `src/launchservice.cpp`
+`src/appusage.cpp`, `src/usedapps.cpp`, `src/frecencyscoring.cpp`,
+`src/kastatsresources.cpp`, `src/recentappsmodel.cpp`, `src/newappstracker.cpp`, `src/launchservice.cpp`
 and `package/contents/ui/views/GridPanel.qml` (`resetState`).
 
 ## Switched off: "Usage history"
@@ -70,9 +70,11 @@ they are not moved into KActivities.
 
 ## What AppGrid reads
 
-`AppUsage` is what the views see; `AppUsageProvider`, one per process in
-`AppGridCore`, fills it from three KAStats queries over the
-`applications:` resources of every agent (`Agent::any()`):
+Three KAStats queries over the `applications:` resources of every agent
+(`Agent::any()`), each in the part that needs it, which exists only while
+its switch is on (`AppGridCore::usageHistory()`, `newApps()`): `AppUsage`
+is the history the views see, filled by `AppUsageProvider`; `UsedApps`,
+filled by `UsedAppsProvider`, is the badge's, owned by `NewAppsTracker`:
 
 | What | Query | Read | Used by |
 |------|-------|------|---------|

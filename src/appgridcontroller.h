@@ -185,7 +185,7 @@ private:
     QPointer<AppGridConfig> m_config;
     // The usage history - recents, scores - while this view has it on.
     // Let go first, in the destructor.
-    std::shared_ptr<AppUsage> m_usageHistory;
+    std::shared_ptr<AppUsageProvider> m_usageHistory;
     // The new-app badge's tracker while this view shows the badge.
     std::shared_ptr<NewAppsTracker> m_newApps;
 };

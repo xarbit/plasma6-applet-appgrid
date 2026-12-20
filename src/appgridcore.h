@@ -59,17 +59,11 @@ public:
     {
         return &m_defaultApps;
     }
-    /** How the apps were used, from KActivities (#242): which ever were
-     *  (the new-app badge). The history - recents and scores - only while
-     *  held (usageHistory()). */
-    [[nodiscard]] AppUsage *usage()
-    {
-        return &m_usage;
-    }
-    /** The usage history, for a launcher that has it switched on: its
-     *  recents and scores are read from KActivities while any launcher
-     *  holds this, and not once the last lets go (General - Features). */
-    [[nodiscard]] std::shared_ptr<AppUsage> usageHistory();
+    /** The usage history - recents and scores, from KActivities (#242) -
+     *  for a launcher that has it switched on: there while any launcher
+     *  holds it, gone with the last (General - Enable/Disable Core
+     *  Features). */
+    [[nodiscard]] std::shared_ptr<AppUsageProvider> usageHistory();
     /** The new-app badge's tracker, for a launcher that has the badge
      *  switched on: it, and the query of which apps were used, run while
      *  any launcher holds this (General - Enable/Disable Core Features). */
@@ -90,9 +84,9 @@ private:
     // The activity the store scopes the folders to (none unless per-activity
     // favourites are on); the store itself stays KConfig-only.
     ActivityScope m_activityScope;
-    AppUsageProvider m_usage;
-    // While a launcher holds the history (usageHistory()).
-    std::weak_ptr<AppUsage> m_usageHistory;
-    // While a launcher holds it (newApps()); it reads m_usage.
+    // The features, each there while a launcher holds it.
+    std::weak_ptr<AppUsageProvider> m_usageHistory;
     std::weak_ptr<NewAppsTracker> m_newApps;
+    // Per-activity recents and scores: for the history when it is made.
+    bool m_activityScoped = false;
 };

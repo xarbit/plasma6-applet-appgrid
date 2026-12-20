@@ -21,6 +21,7 @@
 #include <QUrl>
 
 #include "appusage.h"
+#include "usedapps.h"
 
 namespace
 {
@@ -88,12 +89,11 @@ private Q_SLOTS:
     void aLaunchMakesTheAppUsedScoredAndRecent()
     {
         AppUsageProvider usage;
-        usage.setUsedEnabled(true);
-        usage.setHistoryEnabled(true);
+        UsedAppsProvider used;
         const QString id = uniqueId(QStringLiteral("usage"));
-        QVERIFY(!usage.isUsed(id));
+        QVERIFY(!used.isUsed(id));
         launch(id);
-        QTRY_VERIFY_WITH_TIMEOUT(usage.isUsed(id), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(used.isUsed(id), 10000);
         QTRY_VERIFY_WITH_TIMEOUT(!usage.recent().isEmpty() && usage.recent().first() == id, 10000);
         QVERIFY(usage.isRecent(id));
         // Not while the launcher is seen: a quick reopen watched the grid
@@ -101,42 +101,6 @@ private Q_SLOTS:
         QTest::qWait(1000);
         QVERIFY(!usage.scores().contains(id));
         QVERIFY(scoresOnOpen(usage).value(id) > 0);
-    }
-
-    // The new-app badge switched off: which apps were ever used is not
-    // read; on again, it is.
-    void noUsedAppsWhileTheBadgeIsOff()
-    {
-        AppUsageProvider usage;
-        const QString id = uniqueId(QStringLiteral("nobadge"));
-        launch(id);
-        QTest::qWait(1000);
-        QVERIFY(!usage.isUsed(id));
-        usage.setUsedEnabled(true);
-        QTRY_VERIFY_WITH_TIMEOUT(usage.isUsed(id), 10000);
-        usage.setUsedEnabled(false);
-        QVERIFY(!usage.isUsed(id));
-    }
-
-    // The history switched off (General - Features): neither the recents
-    // nor the scores are read - the badge's "used" is its own - and
-    // on again they are back.
-    void noHistoryWhileSwitchedOff()
-    {
-        AppUsageProvider usage;
-        usage.setUsedEnabled(true);
-        const QString id = uniqueId(QStringLiteral("nohistory"));
-        launch(id);
-        QTRY_VERIFY_WITH_TIMEOUT(usage.isUsed(id), 10000);
-        usage.refresh();
-        QVERIFY(usage.recent().isEmpty());
-        QVERIFY(usage.scores().isEmpty());
-        usage.setHistoryEnabled(true);
-        QTRY_VERIFY_WITH_TIMEOUT(usage.isRecent(id), 10000);
-        QTRY_VERIFY_WITH_TIMEOUT((usage.refresh(), usage.scores().value(id) > 0), 10000);
-        usage.setHistoryEnabled(false);
-        QVERIFY(usage.recent().isEmpty());
-        QVERIFY(usage.scores().isEmpty());
     }
 
     // An app's score is its use from every launcher. KAStats' live model
@@ -152,8 +116,6 @@ private Q_SLOTS:
         QVERIFY(storeScore(activity, QStringLiteral("org.kde.krunner"), much, 1.0));
         QVERIFY(storeScore(activity, QStringLiteral("org.kde.libtaskmanager"), less, 10.0));
         AppUsageProvider usage;
-        usage.setUsedEnabled(true);
-        usage.setHistoryEnabled(true);
         QTRY_VERIFY_WITH_TIMEOUT(usage.scores().value(much) > usage.scores().value(less), 10000);
 
         launch(much); // AppGrid's first: a row of its own, no score yet
@@ -167,8 +129,6 @@ private Q_SLOTS:
     void forgetTakesOneAppOut()
     {
         AppUsageProvider usage;
-        usage.setUsedEnabled(true);
-        usage.setHistoryEnabled(true);
         const QString gone = uniqueId(QStringLiteral("forget"));
         const QString kept = uniqueId(QStringLiteral("kept"));
         launch(kept);
@@ -193,10 +153,9 @@ private Q_SLOTS:
         }
         QTest::qWait(3000); // the reports are D-Bus calls: until kamd has them
         AppUsageProvider usage; // a launcher started now
-        usage.setUsedEnabled(true);
-        usage.setHistoryEnabled(true);
+        UsedAppsProvider used;
         for (const QString &id : std::as_const(ids)) {
-            QTRY_VERIFY2_WITH_TIMEOUT(usage.isUsed(id), qPrintable(id), 10000);
+            QTRY_VERIFY2_WITH_TIMEOUT(used.isUsed(id), qPrintable(id), 10000);
             QTRY_VERIFY2_WITH_TIMEOUT(scoresOnOpen(usage).value(id) > 0, qPrintable(id), 10000);
         }
     }
@@ -210,8 +169,7 @@ private Q_SLOTS:
         const QString id = uniqueId(QStringLiteral("elsewhere"));
         launch(id);
         AppUsageProvider usage;
-        usage.setUsedEnabled(true);
-        usage.setHistoryEnabled(true);
+        UsedAppsProvider used;
         QTRY_VERIFY_WITH_TIMEOUT(usage.isRecent(id), 10000);
 
         KActivities::Controller controller;
@@ -227,7 +185,7 @@ private Q_SLOTS:
         usage.setActivityScoped(true);
         QTRY_VERIFY_WITH_TIMEOUT(!usage.isRecent(id), 10000);
         QVERIFY(!usage.scores().contains(id));
-        QVERIFY(usage.isUsed(id));
+        QVERIFY(used.isUsed(id));
         usage.setActivityScoped(false);
         QTRY_VERIFY_WITH_TIMEOUT(usage.isRecent(id), 10000);
 
@@ -241,8 +199,6 @@ private Q_SLOTS:
     void forgetAllEmptiesTheRecents()
     {
         AppUsageProvider usage;
-        usage.setUsedEnabled(true);
-        usage.setHistoryEnabled(true);
         launch(uniqueId(QStringLiteral("all")));
         QTRY_VERIFY_WITH_TIMEOUT(!usage.recent().isEmpty(), 10000);
         usage.forgetAll();

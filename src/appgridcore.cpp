@@ -12,6 +12,24 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
+namespace
+{
+// A feature of the process (#243), there while a launcher holds it: the one
+// held, or a new one from @p make. ponytail: a weak_ptr, as shared() - the
+// last holder letting go takes it, and nothing of it runs (General -
+// Enable/Disable Core Features).
+template<class T, class Make>
+std::shared_ptr<T> acquire(std::weak_ptr<T> &held, Make make)
+{
+    if (std::shared_ptr<T> feature = held.lock()) {
+        return feature;
+    }
+    std::shared_ptr<T> feature = make();
+    held = feature;
+    return feature;
+}
+}
+
 std::shared_ptr<AppGridCore> AppGridCore::shared()
 {
     // ponytail: a weak_ptr, not a static instance - the core follows its
@@ -74,48 +92,32 @@ AppGridCore::~AppGridCore()
 
 std::shared_ptr<FavoritesFeature> AppGridCore::favorites()
 {
-    // ponytail: a weak_ptr, as shared() - the favourites follow the
-    // launchers that have them on, across the process's widgets.
-    std::shared_ptr<FavoritesFeature> favorites = m_favorites.lock();
-    if (!favorites) {
-        favorites = std::make_shared<FavoritesFeature>(&m_launchState);
-        m_favorites = favorites;
-    }
-    return favorites;
+    return acquire(m_favorites, [this]() {
+        return std::make_shared<FavoritesFeature>(&m_launchState);
+    });
 }
 
-std::shared_ptr<AppUsage> AppGridCore::usageHistory()
+std::shared_ptr<AppUsageProvider> AppGridCore::usageHistory()
 {
-    // ponytail: a handle on m_usage, not an object of its own - the history
-    // is two of its queries; the last handle gone turns them off.
-    std::shared_ptr<AppUsage> history = m_usageHistory.lock();
-    if (!history) {
-        m_usage.setHistoryEnabled(true);
-        history = std::shared_ptr<AppUsage>(&m_usage, [](AppUsage *usage) {
-            static_cast<AppUsageProvider *>(usage)->setHistoryEnabled(false);
-        });
-        m_usageHistory = history;
-    }
-    return history;
+    return acquire(m_usageHistory, [this]() {
+        return std::make_shared<AppUsageProvider>(m_activityScoped);
+    });
 }
 
 std::shared_ptr<NewAppsTracker> AppGridCore::newApps()
 {
-    std::shared_ptr<NewAppsTracker> tracker = m_newApps.lock();
-    if (!tracker) {
-        m_usage.setUsedEnabled(true);
-        tracker = std::shared_ptr<NewAppsTracker>(new NewAppsTracker(&m_usage), [this](NewAppsTracker *gone) {
-            delete gone;
-            m_usage.setUsedEnabled(false);
-        });
-        m_newApps = tracker;
+    return acquire(m_newApps, [this]() {
+        auto tracker = std::make_shared<NewAppsTracker>(std::make_unique<UsedAppsProvider>());
         tracker->refresh(m_appModel.storageIds());
-    }
-    return tracker;
+        return tracker;
+    });
 }
 
 void AppGridCore::setActivityScopingEnabled(bool enabled)
 {
     m_activityScope.setEnabled(enabled);
-    m_usage.setActivityScoped(enabled);
+    m_activityScoped = enabled;
+    if (const std::shared_ptr<AppUsageProvider> history = m_usageHistory.lock()) {
+        history->setActivityScoped(enabled);
+    }
 }
