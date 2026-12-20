@@ -98,7 +98,7 @@ public:
     /** Whether @p directoryFile is one of the user's own, no package's: a
      *  group made in AppGrid or the Menu Editor, which has no default to
      *  restore. */
-    [[nodiscard]] bool isOwnDirectoryFile(const QString &directoryFile) const;
+    [[nodiscard]] static bool isOwnDirectoryFile(const QString &directoryFile);
 
     /** Whether the user's menu changed the group at @p path: the menu file
      *  says something there, or the user has a copy of its @p directoryFile

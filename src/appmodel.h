@@ -15,6 +15,8 @@
 #include <QString>
 #include <QVector>
 
+#include <functional>
+
 /** Data for a single installed application. */
 struct AppEntry {
     QString name;
@@ -133,6 +135,14 @@ public:
      *  folder's they joined (MenuScanner::shareRootCategory); empty with no
      *  root apps. */
     [[nodiscard]] static QString rootAppsCategory(const QVector<AppEntry> &apps);
+    /** @p categories (the apps' own, in the menu's order) with the
+     *  top-level folders of @p folders no app is in yet that the user made
+     *  (@p isOwn of their .directory file) - a category just made - each
+     *  after the folder before it (review 2026-12-20, U6: else it had no
+     *  tab at all, whatever "Hide empty categories" said). A system
+     *  folder with no app stays out, as Kickoff leaves it out. */
+    [[nodiscard]] static QStringList
+    withEmptyCategories(QStringList categories, const QList<MenuTree::RawFolder> &folders, const std::function<bool(const QString &)> &isOwn);
 
     /** The favourite storage ids. A favourite the menu doesn't list (an app
      *  with no categories under a menu file without a catch-all, or one the

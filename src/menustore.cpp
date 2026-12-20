@@ -272,13 +272,14 @@ bool MenuStore::hasOwnOrder(const QString &path) const
     });
 }
 
-bool MenuStore::isOwnDirectoryFile(const QString &directoryFile) const
+bool MenuStore::isOwnDirectoryFile(const QString &directoryFile)
 {
     if (directoryFile.isEmpty() || directoryFile.contains(QLatin1Char('/'))) {
         return false;
     }
+    const QString own = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/desktop-directories/") + directoryFile;
     const QStringList found = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("desktop-directories/") + directoryFile);
-    return found.size() == 1 && found.constFirst() == m_directories + QLatin1Char('/') + directoryFile;
+    return found.size() == 1 && found.constFirst() == own;
 }
 
 QSet<QString> MenuStore::unallocatedMenus() const

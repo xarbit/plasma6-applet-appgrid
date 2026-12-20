@@ -454,6 +454,22 @@ TestCase {
         appsModelStub.menuPaths = {}
     }
 
+    // While the menu is arranged here, empty categories show: a category
+    // just made is empty (review 2026-12-20, U6).
+    function test_emptyCategoriesShowWhileArranged() {
+        configStub.showCategoryBar = true
+        configStub.hideEmptyCategories = true
+        var p = make()
+        const bar = findChild(p, "categoryBar")
+        verify(bar.hideEmptyCategories)
+        menuTreeStub.editable = true
+        verify(!bar.hideEmptyCategories, "arranged: shown")
+        menuTreeStub.editable = false
+        verify(bar.hideEmptyCategories)
+        p.destroy()
+        configStub.showCategoryBar = false
+    }
+
     // From the keyboard: Alt+Menu / Alt+Shift+F10 open the current tab's
     // menu below the tab; All has none (review 2026-12-20, U2).
     function test_aTabsMenuFromTheKeyboard() {

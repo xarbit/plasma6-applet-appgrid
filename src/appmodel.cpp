@@ -12,6 +12,7 @@
 
 #include "appmodelassembly.h"
 #include "menuscanner.h"
+#include "menustore.h"
 
 #include <KLocalizedString>
 #include <KService>
@@ -124,7 +125,7 @@ void AppModel::loadApplications()
 
     auto assembled = AppModelAssembly::assemble(m_occurrences);
     m_apps = std::move(assembled.apps);
-    m_categories = std::move(assembled.categories);
+    m_categories = withEmptyCategories(std::move(assembled.categories), m_menuFolders, &MenuStore::isOwnDirectoryFile);
     for (const AppEntry &app : std::as_const(m_apps)) {
         m_placed.insert(app.storageId);
     }
@@ -305,6 +306,24 @@ bool AppModel::categoryHoldsRootApps(const QString &key) const
 QString AppModel::rootAppsKey() const
 {
     return m_rootAppsCategory.isEmpty() ? MenuScanner::rootCategoryKey() : m_rootAppsCategory;
+}
+
+QStringList AppModel::withEmptyCategories(QStringList categories, const QList<MenuTree::RawFolder> &folders, const std::function<bool(const QString &)> &isOwn)
+{
+    qsizetype next = 0;
+    for (const MenuTree::RawFolder &folder : folders) {
+        const QString key = MenuScanner::categoryOf(folder.relPath);
+        if (folder.relPath != key + QLatin1Char('/')) {
+            continue;
+        }
+        const qsizetype at = categories.indexOf(key);
+        if (at >= 0) {
+            next = at + 1;
+        } else if (isOwn(folder.directoryFile)) {
+            categories.insert(next++, key);
+        }
+    }
+    return categories;
 }
 
 QString AppModel::rootAppsCategory(const QVector<AppEntry> &apps)

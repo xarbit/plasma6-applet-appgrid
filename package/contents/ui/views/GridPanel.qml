@@ -833,7 +833,9 @@ Item {
             favoritesFirst: config.startWithFavorites
             fontScale: panel.densityScale
             displayMode: config.categoryBarDisplay
-            hideEmptyCategories: config.hideEmptyCategories
+            // Shown while the menu is arranged here: a category just made
+            // is empty (review 2026-12-20, U6).
+            hideEmptyCategories: config.hideEmptyCategories && !tabEditing.editable
             openOnHover: config.openCategoryOnHover
             // The bar shows the view state and asks to change it. Leaving
             // favourites goes through categorySelected (All or a category), so
@@ -968,7 +970,7 @@ Item {
                 // no bindings on the tree.
                 menuModel: panel.categoryFolders && panel.plasmoidBridge ? panel.plasmoidBridge.menuTreeModel : null
                 host: gridHost
-                hideEmpty: config.hideEmptyCategories
+                hideEmpty: config.hideEmptyCategories && !tabEditing.editable
                 canPageBack: panel.canPageBack
                 canPageForward: panel.canPageForward
                 onPageRequested: step => panel.pageBySwipe(step)

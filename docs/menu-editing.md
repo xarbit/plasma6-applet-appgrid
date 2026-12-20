@@ -118,6 +118,11 @@ shows the thing they change. The category bar is the same in all three.
   the same by the keyboard: Alt+Menu or Alt+Shift+F10 opens the current
   tab's menu below it - the tabs take no focus, Alt is their key (review
   2026-12-20, U2). (`CategoryTabMover`, `CategoryEditing`.)
+- A category no app is in yet - one just made - has its tab too: the
+  tabs came from the apps' categories alone, so it had none, whatever
+  *Hide empty categories* said. That setting hides it as before, except
+  while the menu is arranged here (review 2026-12-20, U6;
+  `AppModel::withEmptyCategories`). The sections show no empty one.
 - The tabs follow an edit at once - order, name, icon, a deleted one
   gone - from the menu tree (`MenuTreeModel.categories`); the apps' model
   follows when KSycoca has read it (its own check, ~1.5 s, cannot be
