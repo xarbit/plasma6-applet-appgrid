@@ -67,12 +67,14 @@ Every front end shows the same QML, `GridPanel`, driven by an
 hidden apps and the favourites' arrangement, the favourites, the app usage,
 the activities. Two Panel widgets in one plasmashell share the core.
 
-The favourites are one part, `FavoritesFeature`: an `AppGridFavoritesModel`
-(KActivities links) over a `FavoritesStore` (AppGrid's order and folders).
-It is there only while a view has them switched on (General - Enable/Disable Core Features):
-`AppGridCore::favorites()` makes it for the first controller that asks and
-it goes with the last that holds it. Switched off, no KActivities client
-and no store run; what is stored stays in KActivities and `appgridrc`.
+The favourites are one part, `FavoritesFeature`: an
+`AppGridFavoritesModel` (KActivities links) over a `FavoritesStore`
+(AppGrid's order and folders). It is there only while they are switched on
+(General - Enable/Disable Core Features): `AppGridCore::favorites()` makes
+it for the first controller that asks and it goes with the last that holds
+it - every view reads the same settings, but follows a change on its own,
+one after the other. Switched off, no KActivities client and no store run;
+what is stored stays in KActivities and `appgridrc`.
 
 `AppGridController` is one view. It owns what a view has of its own - the
 search and category filter (`AppFilterModel`, `UnifiedSearchModel`), its

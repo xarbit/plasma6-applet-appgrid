@@ -23,8 +23,10 @@ sort setting goes; a stored Most Used shows alphabetical, and comes back
 with the switch), no ranking by use in the search, no *Forget*, and its
 own launches are not reported to KActivities (`LaunchService::setReportsUse`).
 What kamd keeps is left as it is. The recents and scores queries run only
-while a launcher holds the history (`AppGridCore::usageHistory()`): two
-Panel widgets, one with it and one without, share it.
+while a launcher holds the history (`AppGridCore::usageHistory()`). Every
+AppGrid front end reads the same settings (`appgridrc`), but each view
+follows a change on its own, one after the other: the history stays until
+the last view in the process lets go.
 
 The *used* query - which apps were ever used - is not the history's: it
 belongs to the new-app badge and follows that switch. With the history
@@ -38,9 +40,9 @@ The last launcher to switch it off forgets what the tracker saw
 (`NewAppsTracker::forget`): on again, what is installed then counts as
 seen, and only apps installed from then on get the badge (owner,
 2026-12-20). A launcher merely closed forgets nothing. What it saw is in
-the state file every AppGrid process shares: another launcher with the
-badge still on - the daemon and a Panel widget set differently - starts
-over too and loses its current new apps; nothing worse.
+the state file every AppGrid process shares; the settings are shared too,
+so the daemon and a Panel widget switch it off together, and the first
+to forget leaves the other an empty list - the same fresh start.
 
 ## One record: KActivities
 

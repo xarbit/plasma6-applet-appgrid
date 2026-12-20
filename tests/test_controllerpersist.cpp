@@ -137,8 +137,9 @@ private Q_SLOTS:
     }
 
     // The usage history switched off (General - Features): no history for
-    // the views, and the process reads it only while a view holds it - two
-    // Panel widgets, one with it and one without, share it right.
+    // the views, and the process reads it only while a view holds it. The
+    // views share the settings but follow a change one after the other:
+    // the history stays until the last lets go.
     void theUsageHistoryGoesWithTheLastViewThatHasIt()
     {
         AppGridController one;
@@ -247,8 +248,9 @@ private Q_SLOTS:
         QVERIFY2(!controller.appsModel()->isNewApp(id), "not new again on the next pass");
     }
 
-    // Two views, one with the favourites, one without (two Panel widgets):
-    // the one with them keeps the process's; they go with the last.
+    // Two views in one process (two Panel widgets) follow a change one
+    // after the other: the favourites stay while one still has them, and
+    // go with the last.
     void theFavoritesGoWithTheLastViewThatHasThem()
     {
         AppGridController one;
