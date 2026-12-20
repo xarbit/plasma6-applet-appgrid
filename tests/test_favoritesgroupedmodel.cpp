@@ -100,6 +100,7 @@ private Q_SLOTS:
     void aFavouriteThatNeverArrivesLeavesTheFolder();
     void folderEditsKeepTheirPlaces();
     void groupingOffFoldsOutAndMembersDoNotMove();
+    void groupingOffMakesNoGroup();
     void enterFolderGoBackAndAVanishedFolder();
     void aDocumentInEitherSpellingIsOneFavourite();
     void aStoredLayoutWithTwoSpellingsIsOneEntry();
@@ -406,6 +407,23 @@ void TestFavoritesGroupedModel::groupingOffFoldsOutAndMembersDoNotMove()
     QCOMPARE(rows(m), (QStringList{sid("y"), sid("x"), sid("a"), sid("b")}));
     m.setGroupingEnabled(true);
     QCOMPARE(rows(m), (QStringList{sid("y"), sid("x"), sid("[f1]")}));
+}
+
+// Groups off: none is made, from apps held on each other or empty - made,
+// it went into the layout unseen and came up when groups were turned on
+// (QA 2026-12-20, Kingproone).
+void TestFavoritesGroupedModel::groupingOffMakesNoGroup()
+{
+    Grouped g;
+    FavoritesGroupedModel &m = g.model;
+    g.store.setMembers({sid("a"), sid("b"), sid("c")});
+    m.setGroupingEnabled(false);
+    QVERIFY(m.createFolderFromMembers({sid("a"), sid("b")}, QStringLiteral("G")).isEmpty());
+    QVERIFY(m.createEmptyFolder(QStringLiteral("E")).isEmpty());
+    QCOMPARE(rows(m), (QStringList{sid("a"), sid("b"), sid("c")}));
+    m.setGroupingEnabled(true);
+    QCOMPARE(rows(m), (QStringList{sid("a"), sid("b"), sid("c")}));
+    QVERIFY(!m.createFolderFromMembers({sid("a"), sid("b")}, QStringLiteral("G")).isEmpty());
 }
 
 void TestFavoritesGroupedModel::enterFolderGoBackAndAVanishedFolder()

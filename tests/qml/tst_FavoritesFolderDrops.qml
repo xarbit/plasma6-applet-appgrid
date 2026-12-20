@@ -210,6 +210,26 @@ TestCase {
         compare(groupedModels.log, [])
     }
 
+    // Held on an app with the favourites' groups off: no group to make,
+    // the drop reorders (QA 2026-12-20, Kingproone: one was made, unseen).
+    function test_noGroupFromAnAppWithGroupsOff() {
+        const s = make()
+        const rowOf = id => {
+            for (let i = 0; i < s.gm.rowCount(); ++i) {
+                if (s.gm.favoriteIdAt(i) === id)
+                    return i
+            }
+            return -1
+        }
+        ownDrag.sourceStorageId = "d.desktop"
+        s.area._armFold(rowOf("applications:c.desktop"))
+        compare(ownDrag.foldTargetStorageId, "c.desktop", "groups on: a group is offered")
+        s.gm.groupingEnabled = false
+        s.area._armFold(rowOf("applications:c.desktop"))
+        compare(ownDrag.foldTargetStorageId, "", "groups off: none")
+        s.gm.groupingEnabled = true
+    }
+
     function test_noFolderTargetInsideAnOpenFolder() {
         const s = make()
         s.gm.enterFolder("f1")

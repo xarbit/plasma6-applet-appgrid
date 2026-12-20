@@ -126,6 +126,12 @@ FavoritesGroupedModel::Layout FavoritesGroupedModel::seen() const
 
 QString FavoritesGroupedModel::createFolderFromMembers(const QStringList &sids, const QString &name)
 {
+    // Groups off: no group is shown, so none is made - made, it went into
+    // the layout unseen, its apps with it, and came up when the setting was
+    // turned on (QA 2026-12-20, Kingproone).
+    if (!m_groupingEnabled) {
+        return {};
+    }
     QList<FavoriteKey> keys;
     for (const QString &sid : sids) {
         keys.append(keyOf(sid));

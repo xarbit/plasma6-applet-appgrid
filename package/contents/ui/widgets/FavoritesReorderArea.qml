@@ -108,6 +108,13 @@ DropArea {
         }
         // 1 === AbstractGroupedModel.Folder
         const intoFolder = gm.entryTypeAt(index) === AbstractGroupedModel.Folder
+        // The favourites' groups off: an app held on another reorders, it
+        // makes no group nobody would see (QA 2026-12-20, Kingproone).
+        if (!intoFolder && gm.groupingEnabled === false) {
+            _source.foldTargetStorageId = ""
+            _source.foldTargetFolderId = ""
+            return
+        }
         // A group folds into a group only, never with an app into a new one.
         if (_folderSource && (!intoFolder || gm.folderIdAt(index) === _source.sourceFolderId)) {
             _source.foldTargetStorageId = ""
