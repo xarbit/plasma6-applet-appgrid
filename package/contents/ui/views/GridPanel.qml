@@ -277,7 +277,6 @@ Item {
         shadowEnabled: config.iconShadow
         hoverHighlight: config.hoverHighlight
         showTooltips: config.showTooltips
-        showNewAppBadge: config.showNewAppBadge
         showDividers: config.showDividers
         showSectionTitles: config.showSectionTitles
         iconsOwnSpeed: config.iconsOwnSpeed

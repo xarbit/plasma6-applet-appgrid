@@ -31,8 +31,9 @@ AppIconDelegate {
 
     isNew: {
         void view._newAppsRevision // re-evaluate when the used apps change
-        return newBadgeAllowed && view.cellStyle.showNewAppBadge && view.appsModel
-            ? view.appsModel.isNewApp(storageId) : false
+        // The switch is the controller's: switched off, it has no new apps
+        // (review 2026-12-20, R4).
+        return newBadgeAllowed && view.appsModel ? view.appsModel.isNewApp(storageId) : false
     }
 
     // Selection visuals: `selected` reads the grid's selection map, so toggling

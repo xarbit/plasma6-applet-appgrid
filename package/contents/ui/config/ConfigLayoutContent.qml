@@ -151,12 +151,15 @@ Kirigami.FormLayout {
     readonly property bool usageHistory: { void root.revision; return root.configuration.enableUsageHistory }
     // Without All the bar always shows where a tab filters or roots the
     // view (Features.categoryBar): no choice. The sections keep it.
-    readonly property bool barForced: {
+    // The launcher's rule (js/features.js), not one of its own (review
+    // 2026-12-20, R5).
+    readonly property var _rule: {
         void root.revision
-        return FeatureRules.categoriesAreTheTabs({ enableAllApps: root.configuration.enableAllApps,
-                                                   sections: root.configuration.categoryView === Const.CategoryView.Titles })
+        return { enableAllApps: root.configuration.enableAllApps, showCategoryBar: root.configuration.showCategoryBar,
+                 sections: root.configuration.categoryView === Const.CategoryView.Titles }
     }
-    readonly property bool barShown: { void root.revision; return root.configuration.showCategoryBar || root.barForced }
+    readonly property bool barForced: FeatureRules.categoriesAreTheTabs(_rule)
+    readonly property bool barShown: FeatureRules.categoryBar(_rule)
     QQC2.CheckBox {
         id: showCategoryBar
         objectName: "showCategoryBar"

@@ -30,7 +30,6 @@ QtObject {
     // Highlight the cell under the mouse (the keyboard cursor always shows).
     property bool hoverHighlight: true
     property bool showTooltips: true
-    property bool showNewAppBadge: true
     property bool showDividers: true
     // "Recently Used" / "All Apps" / "Favorites" over the grid's parts.
     property bool showSectionTitles: true

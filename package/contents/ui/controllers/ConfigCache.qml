@@ -36,8 +36,10 @@ QtObject {
     readonly property bool showScrollbars: source.showScrollbars
     readonly property int verticalOffset: source.verticalOffset
     readonly property bool showTooltips: source.showTooltips
-    readonly property bool hoverHighlight: source.hoverHighlight
+    // Read for the schema's sake (test_configkeys); the switch itself is
+    // the controller's, which sends no new apps while it is off.
     readonly property bool showNewAppBadge: source.showNewAppBadge
+    readonly property bool hoverHighlight: source.hoverHighlight
     readonly property bool iconShadow: source.iconShadow
     readonly property int iconSize: source.iconSize
     readonly property bool independentTextSize: source.independentTextSize
