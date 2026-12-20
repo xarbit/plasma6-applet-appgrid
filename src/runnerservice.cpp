@@ -33,17 +33,6 @@ RunnerService::RunnerService(QObject *parent)
             release();
         }
     });
-
-    // Order runner results by the user's configured plugin arrangement
-    // (krunnerrc [Plugins][Favorites]), the same way KRunner/Kickoff do, and
-    // keep it in sync when that config changes (#180). The watcher reparses the
-    // shared config before emitting, so re-reading it picks up the change.
-    m_krunnerConfig = KSharedConfig::openConfig(QStringLiteral("krunnerrc"));
-    applyRunnerFavorites();
-    m_krunnerWatcher = KConfigWatcher::create(m_krunnerConfig);
-    connect(m_krunnerWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &, const QByteArrayList &) {
-        applyRunnerFavorites();
-    });
 }
 
 void RunnerService::setQuery(const QString &text, bool inPrefix)
@@ -87,6 +76,9 @@ void RunnerService::setReleaseAfter(int ms)
 void RunnerService::setAllowedRunners(const QStringList &ids)
 {
     m_allowedRunners = ids;
+    if (m_results) {
+        m_results->runnerManager()->setAllowedRunners(m_allowedRunners);
+    }
 }
 
 bool RunnerService::searching() const
@@ -119,6 +111,17 @@ KRunner::ResultsModel *RunnerService::results()
         // (review 2026-12-14, B2-GLM).
         connect(m_results, &KRunner::ResultsModel::queryStringChangeRequested, this, &RunnerService::queryStringChangeRequested);
         connect(m_results, &KRunner::ResultsModel::queryingChanged, this, &RunnerService::busyChanged);
+        // Order runner results by the user's configured plugin arrangement
+        // (krunnerrc [Plugins][Favorites]), the same way KRunner/Kickoff do,
+        // and keep it in sync when that config changes (#180) - watched
+        // only while there are results (review 2026-12-20, R7). The
+        // watcher reparses the shared config before emitting, so re-reading
+        // it picks up the change.
+        m_krunnerConfig = KSharedConfig::openConfig(QStringLiteral("krunnerrc"));
+        m_krunnerWatcher = KConfigWatcher::create(m_krunnerConfig);
+        connect(m_krunnerWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &, const QByteArrayList &) {
+            applyRunnerFavorites();
+        });
         applyRunnerFavorites();
         m_filterModel.setSourceModel(m_results);
     }
@@ -132,6 +135,8 @@ void RunnerService::release()
         return;
     }
     m_filterModel.setSourceModel(nullptr);
+    m_krunnerWatcher.reset();
+    m_krunnerConfig.reset();
     // Its runner manager and every runner it loaded with it - later, not
     // here: this may run from within one of its own signals. Gone, their
     // memory goes back to the system: the trim after the window hid ran

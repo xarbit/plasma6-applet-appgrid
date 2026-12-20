@@ -62,8 +62,8 @@ public:
      *  runner go at once; on, the query is applied - at once, with text in
      *  the field (review 2026-12-13, E2-DS). */
     void setEnabled(bool enabled);
-    /** The runners allowed to load (empty: the user's selection). For the
-     *  tests, which must run none. */
+    /** The runners allowed to load (empty: the user's selection), now and
+     *  in the results made later. For the tests, which must run none. */
     void setAllowedRunners(const QStringList &ids);
     /** The debounce of the keystrokes after the first, in ms. */
     static constexpr int QueryDebounceMs = 50;
