@@ -9,6 +9,7 @@
 
 import QtQuick
 import QtTest
+import org.kde.plasma.components as PlasmaComponents
 
 TestCase {
     id: testCase
@@ -113,5 +114,21 @@ TestCase {
         compare(session.ran, ["lock"])
         s._run("settings")
         compare(session.ran, ["lock"])
+    }
+
+    // A label of the user's own shows as typed, on the button and in its
+    // tooltip: no markup (review 2026-12-21, Z1).
+    function test_aCustomLabelIsNoMarkup() {
+        const s = make()
+        s.customHeaderActions = [{ id: "custom-1", label: "<b>Q&A</b>", icon: "system-run", command: "true",
+                                   runInTerminal: false, placement: "bar" }]
+        compare(s._keyButtons().length, 3)
+        const button = s._keyButtons()[2]
+        compare(button.Accessible.name, "<b>Q&A</b>")
+        verify(!button.PlasmaComponents.ToolTip.text.includes("<b>"))
+        verify(button.PlasmaComponents.ToolTip.text.includes("&lt;b&gt;Q&amp;A"))
+        s.showActionLabels = true
+        verify(button.text.length > 0)
+        verify(!button.text.includes("<b>"))
     }
 }

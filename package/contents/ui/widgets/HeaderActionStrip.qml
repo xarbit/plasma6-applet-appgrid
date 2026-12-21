@@ -213,11 +213,12 @@ RowLayout {
 
             Layout.alignment: Qt.AlignVCenter
             icon.name: modelData.icon
-            text: actions.showActionLabels ? _label : ""
+            // The user's text, never markup (review 2026-12-21, Z1).
+            text: actions.showActionLabels ? RichText.neutralize(_label) : ""
             display: actions.showActionLabels ? PlasmaComponents.AbstractButton.TextBesideIcon
                                               : PlasmaComponents.AbstractButton.IconOnly
 
-            PlasmaComponents.ToolTip.text: customBarButton._label
+            PlasmaComponents.ToolTip.text: RichText.plainAsRich(customBarButton._label)
             PlasmaComponents.ToolTip.visible: hovered && !actions.showActionLabels
             PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
