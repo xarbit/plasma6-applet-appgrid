@@ -91,6 +91,38 @@ private Q_SLOTS:
         QVERIFY(AppSearch::completion(model, QString(), 25).isEmpty());
     }
 
+    // "web" is the first word of a kind of app: the whole term. A sentence
+    // in that place is none.
+    void completionTakesAWholeTerm()
+    {
+        StubAppModel model;
+        model.setApps({
+            {QStringLiteral("Writer"), {}, {}, {}, QStringLiteral("Web pages written to a USB drive"), QStringLiteral("w"), {}, {}, {}},
+            {QStringLiteral("Falkon"), {}, {}, {}, QStringLiteral("Web Browser"), QStringLiteral("f"), {}, {}, {}},
+        });
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("web"), 25), QStringLiteral("Web Browser"));
+        QVERIFY(AppSearch::completion(model, QStringLiteral("web"), 1).isEmpty());
+    }
+
+    // The word most rows share, wherever a search finds it: the category and
+    // the comment too. A better row counts more, a row once.
+    void completionTakesTheWordTheRowsShare()
+    {
+        const QStringList internet{QStringLiteral("Internet")};
+        StubAppModel model;
+        model.setApps({
+            {QStringLiteral("Updater"), {}, {}, {}, {}, QStringLiteral("u"), {}, QStringLiteral("An interactive updater"), {}},
+            {QStringLiteral("Designer"), {}, {}, {}, QStringLiteral("Interface Designer"), QStringLiteral("d"), {QStringLiteral("interface")}, {}, {}},
+            {QStringLiteral("Falkon"), {}, {}, internet, {}, QStringLiteral("f"), {}, {}, {}},
+            {QStringLiteral("KMail"), {}, {}, internet, {}, QStringLiteral("k"), {}, {}, {}},
+            {QStringLiteral("Ecosia"), {}, {}, {}, {}, QStringLiteral("e"), {}, QStringLiteral("Access the Internet"), {}},
+            {QStringLiteral("Steam"), {}, {}, internet, {}, QStringLiteral("s"), {}, {}, {}},
+            {QStringLiteral("Brave"), {}, {}, internet, {}, QStringLiteral("b"), {}, {}, {}},
+        });
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("inter"), 25), QStringLiteral("Internet"));
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("inter"), 3), QStringLiteral("interactive"));
+    }
+
     void rowIndexFollowsTheModel()
     {
         StubAppModel model;

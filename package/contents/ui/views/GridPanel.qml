@@ -144,11 +144,11 @@ Item {
     }
 
     // Inline-completion suffix for the search field, shown ghosted and accepted
-    // with Tab. Completes the typed text to the best matching *word* across the
-    // ranked apps' name / generic name / keywords (AppFilterModel.completionFor)
-    // — so "te" completes to "terminal" even when the top result is an app
-    // named "Ghostty" that matched via its terminal keyword. Empty in prefix
-    // mode or when nothing matches.
+    // with Tab. Completes the typed text to the best matching name, term or
+    // word of the ranked apps (AppFilterModel.completionFor) — so "te"
+    // completes to "terminal" even when the top result is an app named
+    // "Ghostty" that matched via its terminal keyword. Empty for a command or
+    // when nothing matches.
     readonly property string searchCompletion: {
         if (!config.searchInlineCompletion || !showSearchResults || panel.isCommand || !panel.appsModel)
             return ""

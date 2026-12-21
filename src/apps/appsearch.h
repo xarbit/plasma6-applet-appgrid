@@ -57,6 +57,7 @@ struct Query {
 
 /** The inline completion for @p query from the first @p scanLimit rows of
  *  @p ranked (best first): the first name that starts with it, else the
- *  first word of a name, generic name or keyword that does. Empty if none. */
+ *  first generic name with it as its first word, else the word the rows
+ *  share most in any text that is searched. Empty if none. */
 [[nodiscard]] QString completion(const QAbstractItemModel &ranked, const QString &query, int scanLimit);
 }

@@ -5,7 +5,9 @@
 
 #include "apps/appsearch.h"
 
+#include <QHash>
 #include <QRegularExpression>
+#include <QSet>
 
 #include <algorithm>
 
@@ -24,6 +26,24 @@ const QRegularExpression &whitespace()
     static const QRegularExpression re(QStringLiteral("\\s+"));
     return re;
 }
+
+// The texts of a row a query is matched against. The completion offers words
+// from the same ones, so what it offers is always found.
+QStringList searchedFields(const QModelIndex &index)
+{
+    QStringList fields{index.data(AppModel::NameRole).toString(), index.data(AppModel::GenericNameRole).toString()};
+    fields += index.data(AppModel::KeywordsRole).toStringList();
+    fields += index.data(AppModel::CategoryNamesRole).toStringList();
+    fields += index.data(AppModel::CommentRole).toString();
+    // Not the install source: "System" is on nearly every app, so "sys"
+    // matched all of them, and relevance() - which reads exactly these
+    // fields - left the rest at the bottom as no match (review
+    // 2026-12-13, A3-DS).
+    return fields;
+}
+
+// A generic name of more words is a sentence, not a term to complete to.
+constexpr int kMaxTermWords = 3;
 }
 
 Query Query::of(const QString &text)
@@ -56,18 +76,7 @@ bool Query::matches(const QString &rowText) const
 
 QString haystack(const QModelIndex &index)
 {
-    const QStringList parts{
-        index.data(AppModel::NameRole).toString(),
-        index.data(AppModel::GenericNameRole).toString(),
-        index.data(AppModel::KeywordsRole).toStringList().join(QLatin1Char('\n')),
-        index.data(AppModel::CategoryNamesRole).toStringList().join(QLatin1Char('\n')),
-        index.data(AppModel::CommentRole).toString(),
-        // Not the install source: "System" is on nearly every app, so "sys"
-        // matched all of them, and relevance() - which reads exactly these
-        // fields - left the rest at the bottom as no match (review
-        // 2026-12-13, A3-DS).
-    };
-    return parts.join(QLatin1Char('\n')).toCaseFolded();
+    return searchedFields(index).join(QLatin1Char('\n')).toCaseFolded();
 }
 
 int relevance(const QModelIndex &index, const Query &query)
@@ -123,23 +132,45 @@ QString completion(const QAbstractItemModel &ranked, const QString &query, int s
         }
     }
 
-    // Pass 2: no name prefix-matched — complete to the best matching *word*
-    // across name / generic name / keywords, so a fuzzy top hit (a terminal
-    // named "Ghostty") still completes "te" → "terminal" from its term.
+    // Pass 2: a kind of app whose first word is the query — the whole term
+    // ("web" → "Web Browser").
     for (int i = 0; i < limit; ++i) {
-        const auto index = ranked.index(i, 0);
-        QStringList fields{
-            index.data(AppModel::NameRole).toString(),
-            index.data(AppModel::GenericNameRole).toString(),
-        };
-        fields += index.data(AppModel::KeywordsRole).toStringList();
-        for (const auto &field : std::as_const(fields)) {
+        const QString term = ranked.index(i, 0).data(AppModel::GenericNameRole).toString();
+        if (term.toCaseFolded().startsWith(folded + QLatin1Char(' ')) && term.split(whitespace(), Qt::SkipEmptyParts).size() <= kMaxTermWords) {
+            return term;
+        }
+    }
+
+    // Pass 3: the word most of the rows share, a better row counting more.
+    // The first one found was the word of whatever app came first: "inter"
+    // gave a GUI designer's "Interface" above fourteen apps for the Internet.
+    struct Candidate {
+        QString word;
+        double weight = 0;
+    };
+    QHash<QString, Candidate> candidates;
+    Candidate best;
+    for (int i = 0; i < limit; ++i) {
+        QSet<QString> inThisRow;
+        const QStringList fields = searchedFields(ranked.index(i, 0));
+        for (const QString &field : fields) {
             const QString word = SearchRanking::completionWord(field, query);
-            if (!word.isEmpty()) {
-                return word;
+            const QString key = word.toCaseFolded();
+            if (word.isEmpty() || inThisRow.contains(key)) {
+                continue;
+            }
+            inThisRow.insert(key);
+            Candidate &candidate = candidates[key];
+            if (candidate.word.isEmpty()) {
+                candidate.word = word;
+            }
+            candidate.weight += 1.0 / (i + 1);
+            // Of equals the one found first stays.
+            if (candidate.weight > best.weight) {
+                best = candidate;
             }
         }
     }
-    return {};
+    return best.word;
 }
 }
