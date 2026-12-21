@@ -5,8 +5,7 @@
     What stands beside the search field: the header's actions, unless they
     have a bar of their own (#221), making room on search for the current
     result's icon. The search field reads `animRunning` (hide its clear button
-    mid-animation) and `actionsImplicitHeight` (pin the row's height so it
-    doesn't shrink when the strip hides).
+    mid-animation), its row `fixedHeight`.
 */
 
 import QtQuick
@@ -26,10 +25,12 @@ Item {
     property Component strip: null
     readonly property ActionStrip stripItem: stripLoader.item as ActionStrip
 
-    // Mid-animation flag (search field hides its X while the slot resizes) and
-    // the strip's intrinsic height (valid even while the strip is hidden).
+    // Mid-animation flag (search field hides its X while the slot resizes).
     readonly property alias animRunning: slotAnim.running
-    readonly property real actionsImplicitHeight: stripItem ? stripItem.implicitHeight : 0
+    // As high as the higher of the strip and the icon, whichever shows, and
+    // also while neither does: the row keeps this much from the start, or the
+    // field moves down as the icon comes with the first letter.
+    readonly property real fixedHeight: Math.max(stripItem ? stripItem.implicitHeight : 0, _iconReservation)
 
     // Animates its allocated width between the strip's natural width (idle)
     // and the search-result icon's width (searching). Behavior on
@@ -39,7 +40,7 @@ Item {
     // Empty it takes no spacing beside the search field either.
     readonly property bool _iconShown: showSearchResults && currentResultIcon !== ""
     visible: !!strip || _iconShown
-    Layout.preferredHeight: Math.max(actionsImplicitHeight, Kirigami.Units.iconSizes.medium)
+    Layout.preferredHeight: fixedHeight
     readonly property real _iconReservation: Kirigami.Units.iconSizes.medium * densityScale
     Layout.preferredWidth: isSearching
         ? (_iconShown ? _iconReservation : 0)

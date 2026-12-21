@@ -112,6 +112,7 @@ TestCase {
     QtObject {
         id: searchModelStub
         function get(i) { return ({}) }
+        function iconNameAt(i) { return "kate" }
     }
 
     // A search result list with one app, for the Enter tests.
@@ -259,6 +260,31 @@ TestCase {
             findChild(p, "searchBar").text = ""
             tryVerify(() => findChild(p, "categoryBar").enabled)
         }
+        p.destroy()
+    }
+
+    // The text itself stays put at the first letter, as the result's icon
+    // comes beside it: with the actions there and with nothing there, at
+    // every size of icons.
+    function test_theTextStaysAtTheFirstLetter_data() {
+        const rows = []
+        for (const beside of [true, false])
+            for (const size of [32, 48, 64, 96])
+                rows.push({ tag: (beside ? "actions beside, " : "their own bar, ") + size, beside: beside, size: size })
+        return rows
+    }
+    function test_theTextStaysAtTheFirstLetter(data) {
+        configStub.actionsBesideSearch = data.beside
+        configStub.headerActions = ["settings"]
+        configStub.iconSize = data.size
+        const p = makeInWindow()
+        const bar = findChild(p, "searchBar")
+        const at = () => [topOf(p, "searchRow"), findChild(p, "searchRow").height, bar.field.mapToItem(p, 0, 0).y, bar.field.height, p.implicitHeight].join(" ")
+        const before = at()
+        bar.text = "k"
+        tryVerify(() => p.currentResultIcon !== "")
+        waitForRendering(p, 200)
+        compare(at(), before)
         p.destroy()
     }
 

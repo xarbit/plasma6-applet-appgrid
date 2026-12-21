@@ -367,7 +367,7 @@ Item {
         actions: !!panel.actionStrip && panel.actionStrip.hasActions
         bodyShown: visibility.bodyVisible
         heights: ({
-            search: Math.max(searchBar.implicitHeight, searchBarSlot.actionsImplicitHeight),
+            search: Math.max(searchBar.implicitHeight, searchBarSlot.fixedHeight),
             categories: categoryBar.implicitHeight,
             actions: actionBar.implicitHeight
         })
@@ -853,9 +853,9 @@ Item {
             Layout.row: bars.rowOf("search")
             Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
-            // Pin the row height so it does not shrink when the power
-            // buttons hide on search — implicitHeight ignores hidden
-            // children, so derive it from both regardless of visibility.
+            // Pinned, so that the field stays where it is when the actions
+            // hide and the result's icon comes (SearchBarSlot.fixedHeight) —
+            // implicitHeight ignores hidden children.
             Layout.preferredHeight: bars.heights.search
 
             SearchBar {
