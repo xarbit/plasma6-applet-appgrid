@@ -49,7 +49,7 @@ kconfig_add_kcfg_files(appgrid_core GENERATE_MOC ${CMAKE_BINARY_DIR}/appgridconf
 if(BUILD_TESTING)
 qt_policy(SET QTP0001 NEW)
 add_library(appgrid_qml_lint STATIC
-    src/apps/abstractgroupedmodel.h src/apps/appfiltermodel.h src/apps/hiddenappsmodel.h src/usage/recentappsmodel.h src/search/searchselection.h src/system/plasmaactions.h
+    src/apps/abstractgroupedmodel.h src/apps/appfiltermodel.h src/apps/hiddenappsmodel.h src/usage/recentappsmodel.h src/search/searchselection.h src/system/plasmaactions.h src/ui/iconshadow.h
     # Their bases and property types, so qmllint can follow them.
     src/apps/appidsmodel.h src/apps/filterproxymodel.h src/state/launchstatestore.h)
 set_target_properties(appgrid_qml_lint PROPERTIES AUTOMOC ON)
@@ -57,11 +57,12 @@ set_target_properties(appgrid_qml_lint PROPERTIES AUTOMOC ON)
 # they are in, for this lint-only target alone.
 target_include_directories(appgrid_qml_lint PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/apps ${CMAKE_CURRENT_SOURCE_DIR}/src/state ${CMAKE_CURRENT_SOURCE_DIR}/src/usage
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/search ${CMAKE_CURRENT_SOURCE_DIR}/src/system)
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/search ${CMAKE_CURRENT_SOURCE_DIR}/src/system ${CMAKE_CURRENT_SOURCE_DIR}/src/ui)
 target_link_libraries(appgrid_qml_lint PRIVATE appgrid_core PW::KWorkspace)
 qt_add_qml_module(appgrid_qml_lint
     URI dev.xarbit.appgrid.models
     VERSION 1.0
+    DEPENDENCIES QtQuick # IconShadow is an Item
     NO_PLUGIN
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/dev/xarbit/appgrid/models)
 endif()

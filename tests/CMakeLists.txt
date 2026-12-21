@@ -237,6 +237,7 @@ ecm_add_test(test_windowconfigurator.cpp
     ${CMAKE_SOURCE_DIR}/src/standalone/windowconfigurator.cpp
     TEST_NAME test_windowconfigurator
     LINK_LIBRARIES appgrid_core LayerShellQt::Interface PW::KWorkspace Qt6::Test)
+ecm_add_test(test_iconshadow.cpp LINK_LIBRARIES appgrid_core Qt6::Quick Qt6::Test)
 
 # --- clang-format check ---
 # Mirrors the CI clang-format step so `ctest --preset ci` fails locally
@@ -379,7 +380,7 @@ if(Qt6QuickTest_FOUND)
 
     # A cell's gestures under real window input (QTest through the window
     # system), which the QML TestCase's mouse helpers do not reproduce.
-    ecm_add_test(test_cellgestures.cpp LINK_LIBRARIES Qt6::Quick Qt6::Qml Qt6::Test)
+    ecm_add_test(test_cellgestures.cpp LINK_LIBRARIES appgrid_core Qt6::Quick Qt6::Qml Qt6::Test)
     target_compile_definitions(test_cellgestures PRIVATE
         APPGRID_UI_DIR="${CMAKE_SOURCE_DIR}/package/contents/ui")
 else()

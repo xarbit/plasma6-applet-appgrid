@@ -9,6 +9,8 @@
     reached an app cell, and no mouse long press opened its menu.
 */
 
+#include "core/qmltypes.h"
+
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -70,6 +72,11 @@ private:
     }
 
 private Q_SLOTS:
+    void initTestCase()
+    {
+        AppGridQml::registerTypes();
+    }
+
     void init()
     {
         const bool folder = QByteArray(QTest::currentDataTag()) == "folder";

@@ -2,11 +2,9 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    ShadowedIcon: with the shadow on, the crisp icon draws on top of the
-    MultiEffect; grown (the Grow hover), it is drawn larger, not scaled. The effect's output is not aligned to device pixels, so at
-    a fractional scale its copy of the icon is soft; the icon above it must
-    stay visible, or every grid icon goes soft (measured on a GPU at scale
-    1.5 and 1.75; the offscreen test renderer draws no effects at all).
+    ShadowedIcon: the crisp icon draws on top of its shadow; grown (the Grow
+    hover), it is drawn larger, not scaled. The shadow's own look:
+    test_iconshadow.
 */
 
 import QtQuick
