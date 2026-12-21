@@ -15,6 +15,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "packaging" / "universal"
 
@@ -131,6 +132,53 @@ class InstallerTest(unittest.TestCase):
                 module.safe_extra("/etc/xdg/plasma-workspace/env/appgrid-user-local.sh")
             with self.assertRaises(SystemExit):
                 module.safe_extra(str(self.home / "cfg/autostart/other.desktop"))
+
+    # Cut short, the env script is the old one: it is read at every login (review 2026-12-21, G4).
+    def test_a_failed_write_keeps_the_old_text(self):
+        target = self.home / "script.sh"
+        target.write_text("old")
+        with mock.patch.object(self.install.os, "replace", side_effect=OSError("cut")):
+            with self.assertRaises(OSError):
+                self.install.replace_text(target, "new")
+        self.assertEqual(target.read_text(), "old")
+        self.assertEqual([p.name for p in self.home.iterdir() if "appgrid-new" in p.name], [])
+        # A link is replaced, not written through.
+        elsewhere = self.home / "elsewhere"
+        elsewhere.write_text("mine")
+        link = self.home / "link"
+        link.symlink_to(elsewhere)
+        self.install.replace_text(link, "new", 0o600)
+        self.assertEqual(elsewhere.read_text(), "mine")
+        self.assertEqual((link.read_text(), link.is_symlink(), link.stat().st_mode & 0o777), ("new", False, 0o600))
+
+    # An upgrade cut short while it copies has deleted nothing of the old
+    # install yet (review 2026-12-21, G3) - but what stands where a new
+    # directory goes.
+    def test_the_old_files_go_after_the_copy(self):
+        prefix = self.install.USER_PREFIX
+        for rel in ("share/old", "share/thing"):
+            (prefix / rel).parent.mkdir(parents=True, exist_ok=True)
+            (prefix / rel).write_text("a")
+        existing = ("1.0.0", {"share/old", "share/thing"}, set())
+        new = {"share/thing/inside"}
+
+        def cut(*, dry_run):
+            self.assertTrue((prefix / "share/old").exists(), "still there while the new ones are copied")
+            self.assertFalse((prefix / "share/thing").exists(), "in the way of a directory")
+            raise KeyboardInterrupt
+        with mock.patch.object(self.install, "install_payload", side_effect=cut):
+            with self.assertRaises(KeyboardInterrupt):
+                self.install.put_payload(existing, new, set())
+        self.assertTrue((prefix / "share/old").exists())
+
+        def copy(*, dry_run):
+            (prefix / "share/thing").mkdir()
+            (prefix / "share/thing/inside").write_text("b")
+            return [Path("share/thing/inside")]
+        with mock.patch.object(self.install, "install_payload", side_effect=copy):
+            self.install.put_payload(existing, new, set())
+        self.assertFalse((prefix / "share/old").exists())
+        self.assertTrue((prefix / "share/thing/inside").exists(), "the new directory stays")
 
     # --- the env script: written on every install, new only the first time ---
 

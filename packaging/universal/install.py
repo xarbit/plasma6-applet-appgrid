@@ -523,7 +523,7 @@ def verify_sha256sums(payloads: list[Path]) -> None:
     if not SHA256SUMS_FILE.is_file():
         die(f"missing SHA256SUMS in this package ({SHA256SUMS_FILE}). "
             f"Refusing to install without an integrity manifest. If you "
-            f"built this tarball yourself, re-run packages/universal/"
+            f"built this tarball yourself, re-run packaging/universal/"
             f"build-package.sh which generates SHA256SUMS; if you "
             f"downloaded it, the tarball is corrupt or tampered.")
     listed_paths: set[str] = set()
@@ -589,6 +589,20 @@ def replace_file(src: Path, target: Path) -> None:
         staged.unlink(missing_ok=True)
 
 
+def replace_text(target: Path, text: str, mode: int = 0o644) -> None:
+    """Write @p text to @p target as replace_file() puts a file: beside it,
+    then renamed over it. Cut short, the old one is whole; a link there is
+    replaced, not written through."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    staged = target.with_name(f".{target.name}.appgrid-new")
+    try:
+        staged.write_text(text)
+        staged.chmod(mode)
+        os.replace(staged, target)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
 def install_payload(*, dry_run: bool) -> list[Path]:
     """Copy PAYLOAD_DIR/* into USER_PREFIX/*. Refuse symlinks (escape vector
     via shutil.copy2 following them) and traversal paths."""
@@ -622,9 +636,8 @@ def write_plasma_env() -> tuple[Path, bool]:
     caller can tell first-install from upgrade (first install requires a
     full log-out to source QT_PLUGIN_PATH; upgrade just needs plasmashell)."""
     was_new = not PLASMA_ENV_FILE.exists()
-    PLASMA_ENV_DIR.mkdir(parents=True, exist_ok=True)
-    PLASMA_ENV_FILE.write_text(PLASMA_ENV_CONTENT)
-    PLASMA_ENV_FILE.chmod(0o600)
+    # Sourced at every login: never half written.
+    replace_text(PLASMA_ENV_FILE, PLASMA_ENV_CONTENT, 0o600)
     return PLASMA_ENV_FILE, was_new
 
 
@@ -682,6 +695,23 @@ def remove_orphans(existing_rel: set[str], existing_abs: set[str],
             target.unlink()
         removed += 1
     return removed
+
+
+def put_payload(existing, new_rel: set[str], new_abs: set[str]) -> list[Path]:
+    """Copy the new files, then delete what the old install had and this one
+    has not. In that order an upgrade cut short leaves the old one whole, or
+    a mix of the two - never the old one with files missing (review
+    2026-12-21, G3). Only an old file in the way of a new directory goes
+    first."""
+    if not existing:
+        return install_payload(dry_run=False)
+    _, old_rel, old_abs = existing
+    in_the_way = {old for old in old_rel - new_rel
+                  if any(new.startswith(old + "/") for new in new_rel)}
+    remove_orphans(in_the_way, set(), set(), set(), dry_run=False)
+    installed = install_payload(dry_run=False)
+    remove_orphans(old_rel - in_the_way, old_abs, new_rel, new_abs, dry_run=False)
+    return installed
 
 
 def refresh_service_cache() -> None:
@@ -823,11 +853,7 @@ def main() -> int:
         return 0
 
     write_manifest_before_copy(existing, new_rel_paths, new_abs_paths, new_version)
-    if existing:
-        old_version, old_rel, old_abs = existing
-        remove_orphans(old_rel, old_abs, new_rel_paths, new_abs_paths, dry_run=False)
-
-    installed = install_payload(dry_run=False)
+    installed = put_payload(existing, new_rel_paths, new_abs_paths)
     env_script, env_was_new = write_plasma_env()
     write_manifest(installed, extras=[env_script], version=new_version)
     refresh_service_cache()
