@@ -102,6 +102,15 @@ TestCase {
         verify(!win.mainItem.forceCompact)
     }
 
+    // The bars' dividers cross the frame's padding to the window's edges.
+    function test_theDividersReachTheWindowsEdges() {
+        const win = open({ appGridAutoShow: true })
+        verify(win.leftPadding > 0, "the frame has a padding")
+        const line = findChild(win.mainItem, "divider_search")
+        tryVerify(() => Math.abs(line.width - win.width) < 1.5, 1000, "width")
+        fuzzyCompare(line.mapToItem(null, 0, 0).x, 0, 0.5)
+    }
+
     // Started by the compact shortcut (--compact): it opens collapsed.
     function test_autoShowCompactOpensCollapsed() {
         const win = open({ appGridAutoShow: true, appGridStartCompact: true })

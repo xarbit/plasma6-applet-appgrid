@@ -69,15 +69,9 @@ function beyondSearch(list, part) {
 }
 
 // Which of @p shown (parts from top to bottom) have a divider after them:
-// each but the last. None between the search field and the apps.
-function dividers(shown) {
-    return shown.filter(function (part, i) {
-        if (i === shown.length - 1)
-            return false;
-        var next = shown[i + 1];
-        return !((part === "search" && next === "apps") || (part === "apps" && next === "search"));
-    });
-}
+// each but the last, the search field too where it stands alone (owner,
+// 2026-12-21).
+function dividers(shown) { return shown.slice(0, -1); }
 
 // How much @p shown takes beside the apps: the bars (@p heights by part),
 // the dividers and the spacing between all of it.

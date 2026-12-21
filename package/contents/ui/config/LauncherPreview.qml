@@ -194,8 +194,12 @@ Item {
         required property string after
         Layout.row: bars.rowOf(after) + 1
         Layout.fillWidth: true
+        // From edge to edge, as in the launcher.
+        Layout.leftMargin: -column.x
+        Layout.rightMargin: -column.x
         visible: bars.dividers.includes(after)
         opacity: preview.look.dividers ? 1 : 0
+        antialiasing: true // drawn small, else gone
     }
 
     IconMotion {
@@ -237,12 +241,7 @@ Item {
                 sourceComponent: preview.searchBar ?? field
                 Component {
                     id: field
-                    QQC2.TextField {
-                        focusPolicy: Qt.NoFocus
-                        readOnly: true
-                        Accessible.ignored: true
-                        placeholderText: i18nd("dev.xarbit.appgrid", "Search apps")
-                    }
+                    PreviewSearchField {}
                 }
             }
 

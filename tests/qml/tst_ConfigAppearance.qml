@@ -286,7 +286,10 @@ TestCase {
         mousePress(page, at.x, at.y)
         for (let moved = 0; moved <= way; moved += 4)
             mouseMove(page, at.x, y(moved))
-        mouseRelease(page, at.x, y(way))
+        // Held there, and not quite still: it stays past the line.
+        wait(50)
+        mouseMove(page, at.x, y(way - 2))
+        mouseRelease(page, at.x, y(way - 2))
         const stored = configStub.barPlacement
         compare(stored.indexOf(data.bar) < stored.indexOf("apps"), data.up, stored.join(" "))
     }

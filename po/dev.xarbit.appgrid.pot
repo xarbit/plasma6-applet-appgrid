@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 15:56+0100\n"
+"POT-Creation-Date: 2026-12-21 16:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -985,14 +985,14 @@ msgid "Placeholder text:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:57
-#: package/contents/ui/config/PreviewSearchBar.qml:47
+#: package/contents/ui/config/PreviewSearchBar.qml:41
 #: package/contents/ui/widgets/SearchBar.qml:101
 msgid "Search apps or type ? for commands"
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:57
-#: package/contents/ui/config/LauncherPreview.qml:244
-#: package/contents/ui/config/PreviewSearchBar.qml:47
+#: package/contents/ui/config/PreviewSearchBar.qml:41
+#: package/contents/ui/config/PreviewSearchField.qml:18
 #: package/contents/ui/widgets/SearchBar.qml:102
 msgid "Search apps"
 msgstr ""
@@ -1110,7 +1110,7 @@ msgid "Work"
 msgstr ""
 
 #: package/contents/ui/config/FavoritesPreview.qml:116
-#: package/contents/ui/config/LauncherPreview.qml:331
+#: package/contents/ui/config/LauncherPreview.qml:330
 #: package/contents/ui/widgets/RecentAppsHeader.qml:86
 #: package/contents/ui/widgets/RecentAppsHeader.qml:181
 msgid "Recently Used"
@@ -1161,7 +1161,7 @@ msgctxt "@info:whatsthis"
 msgid "Preview of the launcher"
 msgstr ""
 
-#: package/contents/ui/config/LauncherPreview.qml:341
+#: package/contents/ui/config/LauncherPreview.qml:340
 #: package/contents/ui/widgets/RecentAppsHeader.qml:248
 msgid "All Apps"
 msgstr ""
@@ -1243,12 +1243,12 @@ msgctxt "@title:group"
 msgid "Preview"
 msgstr ""
 
-#: package/contents/ui/config/ReorderGrip.qml:36
+#: package/contents/ui/config/ReorderGrip.qml:64
 msgctxt "@action:button %1 is a list row's name"
 msgid "Reorder %1"
 msgstr ""
 
-#: package/contents/ui/config/ReorderGrip.qml:38
+#: package/contents/ui/config/ReorderGrip.qml:66
 msgctxt "@info:whatsthis %1 is a row's place in a list of %2"
 msgid "%1 of %2. Up and Down move it."
 msgstr ""

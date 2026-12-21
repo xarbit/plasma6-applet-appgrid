@@ -45,19 +45,19 @@ TestCase {
     function test_whatShowsAndItsDividers_data() {
         return [
             { tag: "as ever", props: {}, shown: "search categories apps", dividers: "search categories" },
-            { tag: "no category bar", props: { categories: false, categoriesShown: false }, shown: "search apps", dividers: "" },
-            { tag: "searching", props: { categoriesShown: false }, shown: "search apps", dividers: "" },
+            { tag: "no category bar", props: { categories: false, categoriesShown: false }, shown: "search apps", dividers: "search" },
+            { tag: "searching", props: { categoriesShown: false }, shown: "search apps", dividers: "search" },
             { tag: "actions below", props: { actionsBeside: false, actions: true }, shown: "search categories apps actions", dividers: "search categories apps" },
             { tag: "no action to show", props: { actionsBeside: false }, shown: "search categories apps", dividers: "search categories" },
             { tag: "all below", props: { stored: ["apps", "categories", "search", "actions"], actionsBeside: false, actions: true },
               shown: "apps categories search actions", dividers: "apps categories search" },
             // Beyond the search field the category bar stays while searching.
             { tag: "searching, the bar above the field", props: { stored: ["categories", "search", "apps"], categoriesShown: false },
-              shown: "categories search apps", dividers: "categories" },
+              shown: "categories search apps", dividers: "categories search" },
             { tag: "searching, the bar below the field", props: { stored: ["apps", "search", "categories"], categoriesShown: false },
-              shown: "apps search categories", dividers: "search" },
+              shown: "apps search categories", dividers: "apps search" },
             { tag: "searching, the bar on the other side", props: { stored: ["categories", "apps", "search"], categoriesShown: false },
-              shown: "apps search", dividers: "" },
+              shown: "apps search", dividers: "apps" },
             { tag: "compact, closed", props: { stored: ["categories", "apps", "search"], searchFirst: true, categoriesShown: false, bodyShown: false },
               shown: "search", dividers: "" },
             { tag: "compact, open", props: { stored: ["categories", "apps", "search"], searchFirst: true },
@@ -79,7 +79,7 @@ TestCase {
         compare(bars.fullHeight, 40 + 30 + 2 + 4 * 8)
         compare(bars.shownHeight, bars.fullHeight)
         bars.categoriesShown = false
-        compare(bars.shownHeight, 40 + 8)
+        compare(bars.shownHeight, 40 + 1 + 2 * 8)
         compare(bars.fullHeight, 40 + 30 + 2 + 4 * 8)
     }
 

@@ -326,6 +326,15 @@ TestCase {
         p.destroy()
     }
 
+    // The bars' dividers run from edge to edge.
+    function test_theDividersReachTheEdges() {
+        const p = makeInWindow()
+        const line = findChild(p, "divider_search")
+        tryVerify(() => line.width === p.width)
+        compare(line.mapToItem(p, 0, 0).x, 0)
+        p.destroy()
+    }
+
     // Compact mode keeps the search field at the top: the apps open below.
     function test_compactKeepsTheFieldOnTop() {
         configStub.barPlacement = ["categories", "apps", "search"]

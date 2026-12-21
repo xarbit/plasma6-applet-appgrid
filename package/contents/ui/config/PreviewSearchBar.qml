@@ -8,7 +8,6 @@
 */
 
 import QtQuick
-import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
@@ -33,20 +32,14 @@ RowLayout {
 
     spacing: Kirigami.Units.largeSpacing
 
-    QQC2.TextField {
-        objectName: "previewField"
+    PreviewSearchField {
         Layout.fillWidth: true
-        Layout.minimumWidth: 0
-        readOnly: true
-        focusPolicy: Qt.NoFocus
-        hoverEnabled: false
-        Accessible.ignored: true
-        placeholderText: {
+        textScale: searchBar._textScale
+        text: {
             void searchBar.revision
             return searchBar.configuration.searchPlaceholder || (searchBar.configuration.enableSearchCommands
                 ? i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands") : i18nd("dev.xarbit.appgrid", "Search apps"))
         }
-        font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * searchBar._textScale
     }
     PreviewStrip {
         id: strip

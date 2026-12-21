@@ -13,6 +13,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.core as PlasmaCore
 import dev.xarbit.appgrid.models
 
 import "../controllers"
@@ -802,11 +803,19 @@ Item {
         onActivated: panel.navigateCategory(-1)
     }
 
-    // One line of a bar's divider.
+    // The window both hosts show the panel in, for the padding its frame
+    // leaves around it; null elsewhere (a desktop widget, the tests).
+    readonly property PlasmaCore.Window _frame: Window.window as PlasmaCore.Window
+
+    // A bar's divider, from edge to edge of the window: past the panel's
+    // margin and the frame's padding (owner, 2026-12-21).
     component BarDivider: HorizontalDivider {
         required property string after
+        objectName: "divider_" + after
         Layout.row: bars.rowOf(after) + 1
         Layout.fillWidth: true
+        Layout.leftMargin: -panel.panelMargin - (panel._frame?.leftPadding ?? 0)
+        Layout.rightMargin: -panel.panelMargin - (panel._frame?.rightPadding ?? 0)
         visible: bars.dividers.includes(after)
         opacity: look.showDividers ? 1 : 0
     }
