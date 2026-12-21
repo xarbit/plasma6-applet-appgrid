@@ -71,7 +71,8 @@ TestCase {
     }
 
     function test_theIconSizeStartsWithTheDefault() {
-        const page = make()
+        const page = make({ height: 1800 }) // all of it in view
+        waitForRendering(page, 200)
         const buttons = [2, 1, 0].map(size => findChild(page, "iconSize" + size))
         verify(buttons[0].x < buttons[1].x && buttons[1].x < buttons[2].x, "Large, Medium, Small")
         verify(buttons[0].checked)
@@ -159,5 +160,134 @@ TestCase {
         const label = findChild(findChild(page, "launcherPreview"), "previewTabLabel")
         compare(label.text, "<b>Games</b>")
         compare(label.textFormat, Text.PlainText)
+    }
+
+    // --- where the bars stand (#221) ---
+
+    function topOf(page, name) {
+        const item = findChild(findChild(page, "launcherPreview"), name)
+        return item.mapToItem(page, 0, 0).y
+    }
+
+    // Moved past the line by keyboard: stored, and the preview has it there.
+    function test_aBarMovesPastTheLine() {
+        const page = make()
+        const list = findChild(page, "placementList")
+        const keys = () => { const out = []; for (let i = 0; i < list.count; ++i) out.push(list.itemAtIndex(i).key); return out.join(" ") }
+        tryVerify(() => list.itemAtIndex(2) !== null)
+        compare(keys(), "search categories apps", "beside the search field the actions have no row of their own")
+        verify(topOf(page, "previewSearchBar") < topOf(page, "previewApps"))
+        const grip = findChild(page, "grip_search")
+        grip.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Down)
+        compare(configStub.barPlacement, ["categories", "search", "apps", "actions"])
+        keyClick(Qt.Key_Down)
+        compare(configStub.barPlacement, ["categories", "apps", "search", "actions"])
+        verify(grip.activeFocus, "still the same row")
+        tryVerify(() => topOf(page, "previewSearchBar") > topOf(page, "previewApps"))
+        // At the end it stays.
+        keyClick(Qt.Key_Down)
+        compare(configStub.barPlacement, ["categories", "apps", "search", "actions"])
+        // Compact mode says what it does with it.
+        const note = findChild(page, "compactPlacementNote")
+        verify(!note.visible)
+        configStub.hideGridWhenEmpty = true
+        verify(note.visible)
+    }
+
+    // In a bar of their own the actions have a row, moved as the others.
+    function test_theActionsGetTheirOwnBar() {
+        const page = make()
+        const list = findChild(page, "placementList")
+        tryVerify(() => findChild(page, "actionsPlace") !== null)
+        const box = findChild(page, "actionsPlace")
+        compare(box.currentIndex, 0)
+        verify(!findChild(findChild(page, "launcherPreview"), "previewActionBar").visible)
+        box.forceActiveFocus(Qt.TabFocusReason)
+        const search = findChild(page, "grip_search")
+        keyClick(Qt.Key_Down)
+        tryCompare(configStub, "actionsBesideSearch", false)
+        tryVerify(() => list.count === 4 && findChild(page, "grip_actions") !== null)
+        verify(findChild(findChild(page, "launcherPreview"), "previewActionBar").visible)
+        tryVerify(() => topOf(page, "previewActionBar") > topOf(page, "previewApps"))
+        compare(findChild(page, "actionsPlace").currentIndex, 1)
+        verify(findChild(page, "actionsPlace").activeFocus, "the focus went with it")
+        compare(findChild(page, "grip_search"), search, "the other rows are the same")
+        const grip = findChild(page, "grip_actions")
+        for (let i = 0; i < 3; ++i) {
+            grip.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Up)
+        }
+        compare(configStub.barPlacement, ["actions", "search", "categories", "apps"])
+        tryVerify(() => topOf(page, "previewActionBar") < topOf(page, "previewSearchBar"))
+        // Switched off, and on again.
+        const shown = findChild(page, "showActions")
+        shown.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Space)
+        compare(configStub.showActions, false)
+        verify(!shown.checked)
+        verify(!findChild(findChild(page, "launcherPreview"), "previewActionBar").visible)
+        keyClick(Qt.Key_Space)
+        compare(configStub.showActions, true)
+        verify(shown.checked)
+        verify(findChild(findChild(page, "launcherPreview"), "previewActionBar").visible)
+    }
+
+    // Reset and Defaults: read again, after the user changed it here too.
+    function test_thePlacementIsReadAgain() {
+        // As the window's buffer: no signal of its own, the revision says it.
+        const buffer = {}
+        for (const key in configStub) {
+            if (typeof configStub[key] !== "function")
+                buffer[key] = configStub[key]
+        }
+        const page = make()
+        page.configuration = buffer // not as made with: that is a copy
+        const list = findChild(page, "placementList")
+        const keys = () => { const out = []; for (let i = 0; i < list.count; ++i) out.push(list.itemAtIndex(i)?.key); return out.join(" ") }
+        tryVerify(() => keys() === "search categories apps")
+        buffer.barPlacement = ["actions", "apps", "search", "categories"]
+        buffer.actionsBesideSearch = false
+        buffer.showActions = false
+        page.revision++
+        tryVerify(() => keys() === "actions apps search categories")
+        compare(findChild(page, "actionsPlace").currentIndex, 1)
+        verify(!findChild(page, "showActions").checked)
+        buffer.barPlacement = []
+        buffer.actionsBesideSearch = true
+        page.revision++
+        tryVerify(() => keys() === "search categories apps")
+    }
+
+    // Past the line from either side, also where it is the first or the last
+    // row: the dragged bar's middle never gets over it there (owner,
+    // 2026-12-21: all below the line, none came up again).
+    function test_aBarDraggedPastTheLine_data() {
+        return [
+            { tag: "the actions, up over one bar", order: ["search", "categories", "apps", "actions"], bar: "actions", up: true },
+            { tag: "all below, the first up", order: ["apps", "search", "categories", "actions"], bar: "search", up: true },
+            { tag: "all below, the last up", order: ["apps", "search", "categories", "actions"], bar: "actions", up: true },
+            { tag: "all below, the high row up", order: ["apps", "search", "categories"], beside: true, bar: "search", up: true },
+            { tag: "all above, the last down", order: ["search", "categories", "actions", "apps"], bar: "actions", up: false },
+            { tag: "all above, the high row down", order: ["categories", "search", "apps"], beside: true, bar: "search", up: false },
+        ]
+    }
+    function test_aBarDraggedPastTheLine(data) {
+        configStub.actionsBesideSearch = !!data.beside
+        configStub.barPlacement = data.order
+        const page = make({ height: 1600 })
+        const list = findChild(page, "placementList")
+        tryVerify(() => list.itemAtIndex(list.count - 1) !== null)
+        waitForRendering(page, 200)
+        const grip = findChild(page, "grip_" + data.bar)
+        const at = grip.mapToItem(page, 5, 5)
+        const way = data.tag.startsWith("the actions") ? list.itemAtIndex(0).height * 1.6 : list.height
+        const y = moved => at.y + (data.up ? -moved : moved)
+        mousePress(page, at.x, at.y)
+        for (let moved = 0; moved <= way; moved += 4)
+            mouseMove(page, at.x, y(moved))
+        mouseRelease(page, at.x, y(way))
+        const stored = configStub.barPlacement
+        compare(stored.indexOf(data.bar) < stored.indexOf("apps"), data.up, stored.join(" "))
     }
 }

@@ -816,6 +816,7 @@ Item {
         ActionStrip {
             objectName: "actionStrip"
             ownBar: !bars.actionsBeside
+            alignment: config.actionsAlignment
             room: ownBar ? headerRow.width
                          : HeaderLogic.room(headerRow.width, headerRow.spacing, Kirigami.Units.gridUnit * 10)
             showActionLabels: config.showActionLabels

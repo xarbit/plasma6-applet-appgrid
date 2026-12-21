@@ -359,9 +359,9 @@ Kirigami.ApplicationWindow {
                         // One style of icon: the monochrome action icons.
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "General"), iconName: "preferences-system-symbolic" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Appearance"), iconName: "draw-brush" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Actions"), iconName: "system-shutdown-symbolic" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites & Recent"), iconName: "bookmarks", page: "favorites" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Search"), iconName: "system-search" },
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Header"), iconName: "view-list-details" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Hidden Apps"), iconName: "view-hidden" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "About"), iconName: "help-about-symbolic" }
                     ]
@@ -483,6 +483,20 @@ Kirigami.ApplicationWindow {
                         }
                     }
 
+                    // ---- Actions ----
+                    // It scrolls itself, its preview held at the top.
+                    LazyPage {
+                        sourceComponent: Component {
+                            ConfigActionsContent {
+                                configuration: win.appGridConfigBuffer
+                                isUniversalBuild: win.appGridController.isUniversalBuild
+                                ranges: win.configRanges
+                                popup: win.openedFromPanel
+                                revision: win.revision
+                            }
+                        }
+                    }
+
                     // ---- Favorites & Recent ----
                     // It scrolls itself, its preview held at the top.
                     LazyPage {
@@ -501,20 +515,6 @@ Kirigami.ApplicationWindow {
                         sourceComponent: Component {
                             ConfigSearchContent {
                                 configuration: win.appGridConfigBuffer
-                                revision: win.revision
-                            }
-                        }
-                    }
-
-                    // ---- Header ----
-                    // It scrolls itself, its preview held at the top.
-                    LazyPage {
-                        sourceComponent: Component {
-                            ConfigHeaderContent {
-                                configuration: win.appGridConfigBuffer
-                                isUniversalBuild: win.appGridController.isUniversalBuild
-                                ranges: win.configRanges
-                                popup: win.openedFromPanel
                                 revision: win.revision
                             }
                         }

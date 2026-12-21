@@ -89,4 +89,12 @@ TestCase {
         bars.searchFirst = true
         verify(!bars.searchBelow, "compact mode keeps it at the top")
     }
+
+    // Moved while the actions stand beside the search field: they keep the
+    // place they had.
+    function test_movedWithoutTheActions() {
+        compare(Placement.moved(["actions", "search", "categories", "apps"], ["categories", "search", "apps"]).join(" "), "actions categories search apps")
+        compare(Placement.moved([], ["categories", "apps", "search"]).join(" "), "categories apps search actions")
+        compare(Placement.moved([], ["actions", "apps", "search", "categories"]).join(" "), "actions apps search categories")
+    }
 }

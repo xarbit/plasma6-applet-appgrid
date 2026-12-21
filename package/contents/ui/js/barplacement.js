@@ -43,6 +43,16 @@ function parts(s) {
     return list;
 }
 
+// The stored order once the bars were moved while the actions stood beside
+// the search field, and so in no place of their own: they keep the one they
+// had, for when they leave it.
+function moved(before, now) {
+    var out = now.slice();
+    if (out.indexOf("actions") < 0)
+        out.splice(order(before).indexOf("actions"), 0, "actions");
+    return order(out);
+}
+
 // The search field stands below the apps.
 function searchBelow(list) {
     return list.indexOf("search") > list.indexOf("apps");

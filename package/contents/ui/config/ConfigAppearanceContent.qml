@@ -2,9 +2,9 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Plasmoid-free body of the Appearance settings page: how the launcher's
-    grid is arranged and how large it is, how it looks and moves, over a
-    preview of it (owner, 2026-12-21: the Layout page is part of it). Hosts
+    Plasmoid-free body of the Appearance settings page: where the launcher's
+    bars stand, how its grid is arranged and how large it is, how it looks
+    and moves, over a preview of it (owner, 2026-12-21: the Layout page is part of it). Hosts
     inject `configuration` (read/write) and give it their page: it scrolls
     itself (PreviewPage). Value bindings depend on `revision` so a host can
     force a re-read after revert / load-defaults.
@@ -20,6 +20,7 @@ import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import dev.xarbit.appgrid.models
 
+import "../js/barplacement.js" as Placement
 import "../js/constants.js" as Const
 import "../js/features.js" as FeatureRules
 
@@ -54,7 +55,7 @@ PreviewPage {
     readonly property bool barForced: FeatureRules.categoriesAreTheTabs(_rule)
     readonly property bool barShown: FeatureRules.categoryBar(_rule)
 
-    // Which session actions the preview's header shows.
+    // Which session actions the preview shows.
     SessionControl { id: session }
 
     // Asked anew each time the page is opened: the menu may have changed.
@@ -69,6 +70,7 @@ PreviewPage {
             rows: root.gridSizeSettings ? c.gridRows : Const.POPUP_ROWS,
             iconSize: c.iconSize, independentTextSize: c.independentTextSize, reduceGridSpacing: c.reduceGridSpacing,
             bar: root.barShown, barDisplay: c.categoryBarDisplay, allTab: FeatureRules.allApps(root._rule), favoritesTab: c.enableFavorites,
+            placement: c.barPlacement, actionsBeside: c.actionsBesideSearch, actions: c.showActions && !c.actionsBesideSearch,
             dividers: c.showDividers, titles: c.showSectionTitles, scrollbars: c.showScrollbars,
             shadow: c.iconShadow, highlight: c.hoverHighlight,
             recents: FeatureRules.recents(Object.assign({ showRecentApps: c.showRecentApps, usageHistory: c.enableUsageHistory,
@@ -85,12 +87,58 @@ PreviewPage {
         anchors.fill: parent
         look: root._look
         categories: root._categories
-        header: PreviewHeader {
+        searchBar: PreviewSearchBar {
+            configuration: root.configuration
+            revision: root.revision
+            rowWidth: launcherPreview.rowWidth
+            availability: session.availability
+            actionsShown: root._look.actionsBeside && root.configuration.showActions
+        }
+        actionBar: PreviewStrip {
+            ownBar: true
             configuration: root.configuration
             revision: root.revision
             rowWidth: launcherPreview.rowWidth
             availability: session.availability
         }
+    }
+
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group where the launcher's bars stand", "Placement")
+        iconName: "distribute-vertical-equal"
+    }
+    PlacementList {
+        objectName: "placement"
+        Layout.fillWidth: true
+        placement: root._look.placement
+        actionsBeside: root._look.actionsBeside
+        actionsShown: { void root.revision; return root.configuration.showActions }
+        categoriesShown: root.barShown
+        categoriesForced: root.barForced
+        onPlaced: placement => root.configuration.barPlacement = placement
+        onActionsBesideRequested: beside => root.configuration.actionsBesideSearch = beside
+        onActionsShownRequested: shown => root.configuration.showActions = shown
+        onCategoriesShownRequested: shown => root.configuration.showCategoryBar = shown
+    }
+    SettingNote {
+        Layout.maximumWidth: -1
+        horizontalAlignment: Text.AlignHCenter
+        text: i18nd("dev.xarbit.appgrid", "Above the line stands at the top, below it at the bottom.")
+    }
+    // Why the switch is greyed out (review 2026-12-20, UX N1).
+    SettingNote {
+        objectName: "categoryBarForcedNote"
+        Layout.maximumWidth: -1
+        horizontalAlignment: Text.AlignHCenter
+        visible: root.barForced
+        text: i18nd("dev.xarbit.appgrid", "The category bar always shows while the All applications tab is off.")
+    }
+    SettingNote {
+        objectName: "compactPlacementNote"
+        Layout.maximumWidth: -1
+        horizontalAlignment: Text.AlignHCenter
+        visible: { void root.revision; return root.configuration.hideGridWhenEmpty && Placement.searchBelow(Placement.order(root._look.placement)) }
+        text: i18nd("dev.xarbit.appgrid", "In compact mode the search field stays at the top.")
     }
 
     SectionTitle {
@@ -172,30 +220,13 @@ PreviewPage {
         }
         Gap { visible: root.gridSizeSettings }
         // The default first.
-        RowLayout {
+        ButtonChoice {
             objectName: "iconSize"
             Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icon size:")
-            spacing: Kirigami.Units.smallSpacing
-            Repeater {
-                model: [{ value: 2, text: i18nd("dev.xarbit.appgrid", "Large") }, { value: 1, text: i18nd("dev.xarbit.appgrid", "Medium") },
-                        { value: 0, text: i18nd("dev.xarbit.appgrid", "Small") }]
-                delegate: QQC2.Button {
-                    id: sizeButton
-                    required property var modelData
-                    objectName: "iconSize" + modelData.value
-                    text: modelData.text
-                    checkable: true
-                    checked: { void root.revision; return root.configuration.iconSize === modelData.value }
-                    Accessible.role: Accessible.RadioButton
-                    Accessible.checkable: true
-                    Accessible.checked: checked
-                    onClicked: {
-                        root.configuration.iconSize = modelData.value
-                        // A click toggles `checked` itself and ends its binding.
-                        checked = Qt.binding(() => { void root.revision; return root.configuration.iconSize === sizeButton.modelData.value })
-                    }
-                }
-            }
+            options: [{ value: 2, text: i18nd("dev.xarbit.appgrid", "Large") }, { value: 1, text: i18nd("dev.xarbit.appgrid", "Medium") },
+                      { value: 0, text: i18nd("dev.xarbit.appgrid", "Small") }]
+            value: { void root.revision; return root.configuration.iconSize }
+            onPicked: value => root.configuration.iconSize = value
         }
         QQC2.CheckBox {
             id: scaleWholeLauncher
@@ -231,23 +262,14 @@ PreviewPage {
             currentIndex: { void root.revision; return root.configuration.sortMode }
             onActivated: root.configuration.sortMode = currentIndex
         }
-        Gap {}
-        QQC2.CheckBox {
-            id: showCategoryBar
-            objectName: "showCategoryBar"
-            visible: !root.barForced
-            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Category bar:")
-            text: i18nd("dev.xarbit.appgrid", "Show the category bar")
-            checked: { void root.revision; return root.configuration.showCategoryBar }
-            onToggled: root.configuration.showCategoryBar = checked
-        }
-        // Why the switch is not there (review 2026-12-20, UX N1).
-        SettingNote {
-            objectName: "categoryBarForcedNote"
-            visible: root.barForced
-            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Category bar:")
-            text: i18nd("dev.xarbit.appgrid", "The category bar always shows while the All applications tab is off.")
-        }
+    }
+
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Category Bar")
+        iconName: "view-list-icons-symbolic"
+    }
+    Kirigami.FormLayout {
+        Layout.fillWidth: true
         QQC2.ComboBox {
             id: categoryBarDisplay
             objectName: "categoryBarDisplay"
@@ -293,7 +315,7 @@ PreviewPage {
         SettingNote {
             objectName: "categoryBarHint"
             visible: !root.barShown
-            text: i18nd("dev.xarbit.appgrid", "The tab style and these two need the category bar: turn on Show the category bar above.")
+            text: i18nd("dev.xarbit.appgrid", "These need the category bar: switch it on under Placement above.")
         }
     }
 
