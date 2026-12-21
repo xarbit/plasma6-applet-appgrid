@@ -25,12 +25,8 @@ Item {
     required property bool showScrollbars
 
     // Per-mode dependencies, forwarded to the individual prefix views.
-    // The controller's LaunchStateStore, for the hidden apps (h:).
-    required property var launchState
     // Lists directories for the file browser (f:): SystemActions.
     required property var files
-    required property var sysInfoProvider
-    required property var updateChecker
 
     signal fileOpened()
     signal directoryNavigated(string path)
@@ -44,13 +40,10 @@ Item {
             browser.activateCurrent()
     }
     // Down (or Enter) from the search field into the shown mode's content:
-    // the file list, the hidden-apps list, the info page's copy button, the
-    // help page (review 2026-12-13, F1-05). False when the mode has none.
+    // the file list, the help page (review 2026-12-13, F1-05). False when the mode has none.
     function focusContent() {
         switch (prefixView.mode) {
         case PrefixModes.FILES: (fileLoader.item as Prefix.PrefixFileBrowser)?.focusList(); return true
-        case PrefixModes.HIDDEN: (hiddenLoader.item as Prefix.PrefixHiddenView)?.focusList(); return true
-        case PrefixModes.INFO: (infoLoader.item as Prefix.PrefixInfoView)?.focusFirst(); return true
         case PrefixModes.HELP: (helpLoader.item as Prefix.PrefixHelpView)?.forceActiveFocus(); return true
         }
         return false
@@ -78,35 +71,6 @@ Item {
         sourceComponent: Prefix.PrefixCommandView {
             mode: prefixView.mode
             argument: prefixView.argument
-        }
-    }
-
-    // -- System info --
-    // PrefixInfoView reads /proc and os-release once when built, which must
-    // stay off the other prefixes and the launcher's open path (#200).
-    Loader {
-        id: infoLoader
-        anchors.fill: parent
-        active: prefixView.mode === PrefixModes.INFO
-        sourceComponent: Prefix.PrefixInfoView {
-            returnFocusTo: prefixView.searchField
-            fieldBelow: prefixView.fieldBelow
-            showScrollbars: prefixView.showScrollbars
-            sysInfoProvider: prefixView.sysInfoProvider
-            updateChecker: prefixView.updateChecker
-            clipboard: prefixView.files
-        }
-    }
-
-    // -- Hidden apps --
-    Loader {
-        id: hiddenLoader
-        anchors.fill: parent
-        active: prefixView.mode === PrefixModes.HIDDEN
-        sourceComponent: Prefix.PrefixHiddenView {
-            searchField: prefixView.searchField
-            fieldBelow: prefixView.fieldBelow
-            launchState: prefixView.launchState
         }
     }
 

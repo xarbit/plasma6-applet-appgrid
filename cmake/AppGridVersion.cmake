@@ -6,7 +6,7 @@
 # functions are this file's, and CMAKE_CURRENT_SOURCE_DIR is the project's
 # root (review 2026-12-14 second round, R4-DS (G): one 729-line file).
 
-# Resolved version baked into the binary (update checker + i: view):
+# Resolved version baked into the binary (update checker + About):
 #   1. APPGRID_VERSION_OVERRIDE wins (CI injects exact tag here).
 #   2. On a release tag → CMAKE_PROJECT_VERSION (clean "2.0.0").
 #   3. Local dev → "${BASE}-dev.<N>+self.g<sha>". The +self.g… build-metadata

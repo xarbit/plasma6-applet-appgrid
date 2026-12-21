@@ -184,8 +184,7 @@ TestCase {
             width: 600,
             height: 800,
             configuration: configStub,
-            plasmoidBridge: bridgeStub,
-            sysInfoProvider: () => ({})
+            plasmoidBridge: bridgeStub
         })
         verify(obj !== null, "GridPanel create returned null")
         return obj

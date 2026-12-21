@@ -13,21 +13,9 @@ TestCase {
     id: testCase
     name: "PrefixTitles"
 
-    QtObject {
-        id: checker
-        property bool hasUpdate: false
-        property string latestVersion: ""
-        property bool checking: false
-        signal checkFinished(bool ok)
-        function checkNow() {}
-        function openReleasePage() {}
-    }
-
     function test_theTitleIsAHeading_data() {
         return [
-            { tag: "hidden", file: "PrefixHiddenView.qml", props: { launchState: null } },
             { tag: "help", file: "PrefixHelpView.qml", props: { showScrollbars: false } },
-            { tag: "info", file: "PrefixInfoView.qml", props: { showScrollbars: false, sysInfoProvider: () => ({}), updateChecker: checker } },
         ]
     }
     function test_theTitleIsAHeading(data) {

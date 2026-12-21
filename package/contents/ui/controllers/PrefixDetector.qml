@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Pure-logic component that classifies the search bar input into a
-    prefix mode (terminal/command/files/info/hidden/help) and extracts
+    prefix mode (terminal/command/files/help) and extracts
     the trimmed argument. Used by GridPanel; covered by tst_PrefixDetector.qml.
 */
 

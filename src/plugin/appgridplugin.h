@@ -66,9 +66,6 @@ public:
      *  daemon's "open on the panel's screen" target. Empty if unknown. */
     [[nodiscard]] QString panelScreenName();
 
-    /** System info for the i: view, tagged "Panel": only the Panel widget
-     *  shows a launcher (the center one hands it to the daemon). */
-    Q_INVOKABLE QVariantMap systemInfo();
     /** The Panel widget (Plasma's popup), not the center one (the daemon's
      *  window). */
     [[nodiscard]] bool isPanelVariant() const

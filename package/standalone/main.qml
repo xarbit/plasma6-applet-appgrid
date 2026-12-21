@@ -96,7 +96,6 @@ PlasmaCore.Window {
         appletInterface: win.appletInterface
         configuration: win.appGridConfig
         plasmoidBridge: win.appGridController
-        sysInfoProvider: () => win.appGridController.systemActions.systemInfo("Standalone")
         onCloseRequested: win.closeWindow()
         onLaunchCloseRequested: win.closeWindowAfterLaunch()
 

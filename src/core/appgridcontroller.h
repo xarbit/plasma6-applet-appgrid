@@ -70,7 +70,7 @@ class AppGridController : public QObject
     // How the apps were used (KActivities): the recents row, Forget (#242).
     // Null while the usage history is switched off (General - Features).
     Q_PROPERTY(AppUsage *appUsage READ appUsage NOTIFY appUsageChanged)
-    // Drives QML's "Check for updates" visibility + i: view "Install" row.
+    // Drives QML's "Check for updates" visibility + About's "Installed as".
     Q_PROPERTY(bool isUniversalBuild READ isUniversalBuild CONSTANT)
 #ifdef APPGRID_UNIVERSAL_BUILD
     Q_PROPERTY(UpdateChecker *updateChecker READ updateChecker CONSTANT)

@@ -2,8 +2,8 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Both hidden-apps lists (the h: view and the settings page) load on their
-    own model, and show their empty state with no launch state given.
+    The settings' Hidden Apps page: it loads with no launch state given, and
+    shows the apps again.
 */
 
 import QtQuick
@@ -38,10 +38,6 @@ TestCase {
                 return hit
         }
         return null
-    }
-
-    function test_prefixView() {
-        load("../../package/contents/ui/prefix/PrefixHiddenView.qml")
     }
 
     function test_settingsPage() {
@@ -114,35 +110,6 @@ TestCase {
         compare(count.text, "Hidden apps")
         page.restoreUnhidden()
         compare(memoryLaunchState.hiddenApps.length, 2, "Cancel hides them again")
-        memoryLaunchState.hiddenApps = []
-    }
-
-    // The h: list takes the keyboard: focusList() puts the cursor on the
-    // first app, Return unhides it, Up at the top goes back to the field
-    // (review 2026-12-13, F1-05).
-    TextInput { id: field }
-    function test_prefixListTakesTheKeyboard() {
-        memoryLaunchState.hiddenApps = ["org.kde.dolphin.desktop", "org.kde.konsole.desktop"]
-        var c = Qt.createComponent("../../package/contents/ui/prefix/PrefixHiddenView.qml")
-        verify(c.status === Component.Ready, c.errorString())
-        var view = createTemporaryObject(c, testCase.parent, { launchState: memoryLaunchState, searchField: field })
-        var list = findChild(view, "hiddenList")
-        verify(list)
-        if (list.count === 0)
-            skip("the two apps are not installed here")
-        // Each unhide button says which app (review 2026-12-14 second
-        // round, F14-DS).
-        tryVerify(() => list.itemAtIndex(0) !== null)
-        const first = list.itemAtIndex(0)
-        compare(findVisual(first, "unhideButton").Accessible.name, "Unhide " + first.name)
-        view.focusList()
-        verify(list.activeFocus)
-        compare(list.currentIndex, 0)
-        keyClick(Qt.Key_Return)
-        compare(memoryLaunchState.hiddenApps.length, 1, "Return unhid the current app")
-        list.currentIndex = 0
-        keyClick(Qt.Key_Up)
-        verify(field.activeFocus)
         memoryLaunchState.hiddenApps = []
     }
 }

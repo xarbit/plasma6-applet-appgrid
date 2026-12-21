@@ -2,8 +2,7 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Formats the system-info block for PrefixInfoView's "Copy to Clipboard"
-    button. Plain text, deliberately untranslated (it's a bug-report payload),
+    Formats the system-info block for the About page's Copy button. Plain text, deliberately untranslated (it's a bug-report payload),
     one "Label: value" per line. Pure string assembly.
 */
 

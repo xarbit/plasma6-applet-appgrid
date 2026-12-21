@@ -105,7 +105,7 @@ subject (`fix(search): … (#151)`) when applicable.
 Please use the issue templates under
 [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/). They prompt for
 the things triage almost always needs — AppGrid version (Settings →
-`i:` view), Plasma version, distro, install method, and reproducer
+About, in 1.9 `i:` in the search bar), Plasma version, distro, install method, and reproducer
 steps. Triage labels follow `bug`, `enhancement`, `upstream-limitation`,
 `regression`, `needs-info`.
 

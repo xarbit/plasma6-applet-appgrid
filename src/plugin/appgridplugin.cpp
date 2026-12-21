@@ -177,11 +177,6 @@ QString AppGridPlugin::panelScreenName()
     return {};
 }
 
-QVariantMap AppGridPlugin::systemInfo()
-{
-    return controller()->systemActions()->systemInfo(QStringLiteral("Panel"));
-}
-
 void AppGridPlugin::openSettingsFromConfigure()
 {
     // "Configure AppGrid…" (the context menu, the panel's edit mode) opens the

@@ -40,8 +40,6 @@ ScrollableColumn {
             { prefix: PrefixModes.PREFIX.HOME, icon: "folder-home", title: i18nd("dev.xarbit.appgrid", "Browse Home"), example: "Documents" },
 
             { section: i18nd("dev.xarbit.appgrid", "Tools") },
-            { prefix: PrefixModes.PREFIX.INFO, icon: "documentinfo", title: i18nd("dev.xarbit.appgrid", "System Info"), example: "" },
-            { prefix: PrefixModes.PREFIX.HIDDEN, icon: "view-hidden", title: i18nd("dev.xarbit.appgrid", "Hidden Apps"), example: "" },
             { prefix: PrefixModes.PREFIX.HELP, icon: "help-hint", title: i18nd("dev.xarbit.appgrid", "This Help"), example: null }
         ]
 

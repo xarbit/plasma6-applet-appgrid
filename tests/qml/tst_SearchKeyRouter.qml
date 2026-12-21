@@ -114,7 +114,7 @@ TestCase {
         r.accept()
         r.moveDown()
         compare(calls.join(","), "openFile,focusContent")
-        // h:, i:, ?: Enter and Down go into the page (review 2026-12-13,
+        // ?: Enter and Down go into the page (review 2026-12-13,
         // F1-05; they took no keys).
         r.prefixMode = "help"
         r.accept()

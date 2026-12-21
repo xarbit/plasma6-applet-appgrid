@@ -13,8 +13,6 @@
 var TERMINAL = "terminal"
 var COMMAND  = "command"
 var FILES    = "files"
-var INFO     = "info"
-var HIDDEN   = "hidden"
 var HELP     = "help"
 var NONE     = ""
 
@@ -26,8 +24,6 @@ var PREFIX = {
     COMMAND:  ":",
     FILES:    "/",
     HOME:     "~/",
-    INFO:     "i:",
-    HIDDEN:   "h:",
     HELP:     "?",
 }
 var TRIGGERS = [
@@ -35,8 +31,6 @@ var TRIGGERS = [
     { prefix: PREFIX.COMMAND,  mode: COMMAND },
     { prefix: PREFIX.FILES,    mode: FILES },
     { prefix: PREFIX.HOME,     mode: FILES },
-    { prefix: PREFIX.INFO,     mode: INFO },
-    { prefix: PREFIX.HIDDEN,   mode: HIDDEN },
     { prefix: PREFIX.HELP,     mode: HELP },
 ]
 

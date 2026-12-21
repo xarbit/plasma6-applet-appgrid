@@ -594,7 +594,7 @@ Kirigami.ApplicationWindow {
                                         Layout.margins: Kirigami.Units.largeSpacing
                                         aboutData: win.aboutData
                                         systemInfo: info
-                                        // The same text the ?info view copies (QA
+                                        // The text a bug report wants (QA
                                         // 2026-12-20, Kingproone).
                                         onCopyRequested: win.appGridController.systemActions.copyText(SysInfoFormat.clipboardText(info))
                                     }

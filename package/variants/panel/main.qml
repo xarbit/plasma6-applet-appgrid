@@ -19,7 +19,7 @@ import "widgets"
 import "views" as Views
 
 // This file talks to the applet's own C++ type (AppGridPlugin: controller,
-// launcherConfig, systemInfo, ...) and its config map, whose keys exist only
+// launcherConfig, ...) and its config map, whose keys exist only
 // at run time: qmllint sees Plasma::Applet and an empty map, so it cannot
 // check members here. The rest of the package is checked.
 // qmllint disable missing-property
@@ -108,7 +108,6 @@ PlasmoidItem {
             appletInterface: appgrid
             configuration: Plasmoid.launcherConfig
             plasmoidBridge: Plasmoid.controller
-            sysInfoProvider: () => Plasmoid.systemInfo()
             // The popup's size is its own (Plasma keeps what it is dragged
             // to): the defaults to start, not the window's columns and rows.
             sizedBySettings: false

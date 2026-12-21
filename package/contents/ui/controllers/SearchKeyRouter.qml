@@ -61,7 +61,7 @@ QtObject {
             if (prefixView)
                 prefixView.activateFileCurrent()
         } else if (_inPrefixMode) {
-            // h:, i:, ?: Enter goes into the page, as Down does.
+            // ?: Enter goes into the page, as Down does.
             if (prefixView && prefixView.focusContent)
                 prefixView.focusContent()
         } else if (resultsShown) {
@@ -78,7 +78,7 @@ QtObject {
         if (fieldBelow && !resultsShown)
             return
         if (_inPrefixMode && prefixView && prefixView.focusContent && prefixView.focusContent()) {
-            // The file list, h:, i:, ?: into the page.
+            // The file list and the ? page: into it.
         } else if (collapsed) {
             // The first Down reveals the compact grid, keeping focus here; the
             // next one moves into it.

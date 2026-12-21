@@ -12,14 +12,11 @@
 #include <QPointer>
 
 /**
- * The hidden apps, for the lists that show them (the settings page and the
- * h: view): one row per hidden app, optionally narrowed to the ones whose
+ * The hidden apps, for the settings page: one row per hidden app, optionally narrowed to the ones whose
  * name or id contains filter. Follows the launch state store live, also when
  * another launcher hides or unhides one. An uninstalled app's name is its id,
  * and it says so (InstalledRole, "installed").
- *
- * Each list creates its own (a QML type), given the controller's store, so
- * one list's filter doesn't narrow the other.
+ * The page creates its own (a QML type), given the controller's store.
  */
 class HiddenAppsModel : public AppIdsModel
 {

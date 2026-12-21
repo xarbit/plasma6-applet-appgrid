@@ -2,7 +2,7 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    The prefix switcher must load: every prefix mode (/ and f:, h:, i:, the
+    The prefix switcher must load: every prefix mode (/, the
     help and command views) lives inside it, so a load error takes them all
     out at once.
 */
@@ -34,7 +34,7 @@ TestCase {
         verify(c.status === Component.Ready, "PrefixModeView load error: " + c.errorString())
         var v = c.createObject(testCase.parent, {
             width: 400, height: 400, showScrollbars: false,
-            launchState: null, files: lister, sysInfoProvider: null, updateChecker: null, searchField: field,
+            files: lister, searchField: field,
             mode: mode, argument: argument
         })
         verify(v !== null)
@@ -79,13 +79,16 @@ TestCase {
     function test_onlyThePrefixPageIsBuilt() {
         var v = make("help", "")
         compare(pages(v).length, 1)
-        v.mode = "hidden"
+        v.mode = "files"
         compare(pages(v).length, 1)
-        verify(pages(v)[0].hasOwnProperty("launchState"))
+        verify(pages(v)[0].hasOwnProperty("files"))
+        // h: and i: are the settings' now (Hidden Apps, About).
+        v.mode = "hidden"
+        compare(pages(v).length, 0)
         v.destroy()
     }
 
-    // The ? and i: pages take the keyboard: Down from the field goes in,
+    // The ? page takes the keyboard: Down from the field goes in,
     // Up at the top (or typing) comes back (review 2026-12-13, F1-05).
     function test_helpTakesTheKeyboard() {
         var v = make("help", "")
@@ -103,19 +106,10 @@ TestCase {
         v.destroy()
     }
 
-    function test_infoFocusesItsCopyButton() {
-        var v = make("info", "")
-        field.forceActiveFocus()
-        tryVerify(() => v.focusContent() && !field.activeFocus)
-        keyClick(Qt.Key_Up)
-        verify(field.activeFocus)
-        v.destroy()
-    }
-
     // With the search field below the launcher's apps (#221) Down past the
     // end of a page goes back to it; above them Down stays.
     function test_downAtTheEndWithTheFieldBelow_data() {
-        return [{ tag: "the files", mode: "files" }, { tag: "the info", mode: "info" }, { tag: "the help", mode: "help" }]
+        return [{ tag: "the files", mode: "files" }, { tag: "the help", mode: "help" }]
     }
     function test_downAtTheEndWithTheFieldBelow(data) {
         const v = make(data.mode, data.mode === "files" ? "/" : "")

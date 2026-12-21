@@ -68,11 +68,6 @@ Item {
     // written by LaunchStateStore in C++, the app usage is KActivities'.
     required property var configuration
 
-    // Supplied by the plasmoid root, forwarded to the prefix views (`i:`). A
-    // function returning the system-info map, not the map itself, so the
-    // /proc + os-release reads only run when the i: info view opens (#200).
-    required property var sysInfoProvider
-
     // -- Configuration (single source of truth for all config reads) --
     ConfigCache { id: config; source: panel.configuration }
 
@@ -1013,10 +1008,7 @@ Item {
                     searchField: searchBar.field
                     fieldBelow: bars.searchBelow
                     showScrollbars: look.showScrollbars
-                    launchState: panel.plasmoidBridge ? panel.plasmoidBridge.launchState : null
                     files: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
-                    sysInfoProvider: panel.sysInfoProvider
-                    updateChecker: panel.updateChecker
                     onFileOpened: panel.closeRequested()
                     onDirectoryNavigated: function(path) {
                         searchBar.text = path

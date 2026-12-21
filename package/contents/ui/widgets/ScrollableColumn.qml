@@ -37,7 +37,7 @@ Flickable {
 
     // Keyboard: the arrows and page keys scroll; Up at the top, or typing,
     // goes back to @p returnFocusTo, the search field (review 2026-12-13,
-    // F1-05: the ? and i: pages took no keys).
+    // F1-05: the ? page took no keys).
     property Item returnFocusTo: null
     // It stands below: Down at the end goes back to it, too (#221).
     property bool fieldBelow: false

@@ -23,11 +23,12 @@ TestCase {
     }
 
     function test_modeForInfo() {
-        compare(PrefixModes.modeFor("i:kate"), PrefixModes.INFO)
+        // The settings show both: About and Hidden Apps.
+        compare(PrefixModes.modeFor("i:kate"), PrefixModes.NONE)
     }
 
     function test_modeForHidden() {
-        compare(PrefixModes.modeFor("h:daemon"), PrefixModes.HIDDEN)
+        compare(PrefixModes.modeFor("h:daemon"), PrefixModes.NONE)
     }
 
     function test_modeForHelp() {
@@ -88,8 +89,6 @@ TestCase {
 
     function test_argumentForArgumentlessModesEmpty() {
         compare(PrefixModes.argumentFor("?help", PrefixModes.HELP), "")
-        compare(PrefixModes.argumentFor("i:kate", PrefixModes.INFO), "")
-        compare(PrefixModes.argumentFor("h:x", PrefixModes.HIDDEN), "")
         compare(PrefixModes.argumentFor("plain", PrefixModes.NONE), "")
     }
 

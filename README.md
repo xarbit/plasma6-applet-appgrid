@@ -74,7 +74,7 @@ Full docs live on the website: **[appgrid.xarbit.dev/docs](https://appgrid.xarbi
 
 ## Contributing
 
-- **Bugs / ideas** — [open an issue](https://github.com/xarbit/plasma6-applet-appgrid/issues) with steps to reproduce and your Plasma version (`i:` in the search bar copies your system info)
+- **Bugs / ideas** — [open an issue](https://github.com/xarbit/plasma6-applet-appgrid/issues) with steps to reproduce and your Plasma version (Settings → About → *Copy* gives your system info; in 1.9 `i:` in the search bar)
 - **Translations** — `.po` files live in [`po/`](po/); add or improve a language and open a PR
 - **Code** — fork, branch, PR. Keep changes focused; test against both AppGrid Center and AppGrid Panel
 - **Packaging** — if you maintain AppGrid for a distro not listed above, open an issue and I'll add it
