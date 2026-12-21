@@ -137,6 +137,13 @@ PreviewPage {
     Kirigami.FormLayout {
         id: gridForm
         Layout.fillWidth: true
+        Layout.topMargin: Kirigami.Units.largeSpacing * 2
+
+        // Room between the rows that belong together (owner, 2026-12-21).
+        component Gap: Item {
+            Kirigami.FormData.isSection: true
+            implicitHeight: Kirigami.Units.largeSpacing
+        }
 
         RowLayout {
             visible: root.gridSizeSettings
@@ -163,6 +170,7 @@ PreviewPage {
             }
             QQC2.Label { text: i18ndc("dev.xarbit.appgrid", "@label after a number of rows", "rows") }
         }
+        Gap { visible: root.gridSizeSettings }
         // The default first.
         RowLayout {
             objectName: "iconSize"
@@ -210,6 +218,7 @@ PreviewPage {
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
+        Gap { visible: sortMode.visible }
         QQC2.ComboBox {
             id: sortMode
             objectName: "sortMode"
@@ -222,6 +231,7 @@ PreviewPage {
             currentIndex: { void root.revision; return root.configuration.sortMode }
             onActivated: root.configuration.sortMode = currentIndex
         }
+        Gap {}
         QQC2.CheckBox {
             id: showCategoryBar
             objectName: "showCategoryBar"
@@ -295,7 +305,7 @@ PreviewPage {
         Layout.alignment: Qt.AlignHCenter
         columns: root.width > Kirigami.Units.gridUnit * 28 ? 2 : 1
         columnSpacing: Kirigami.Units.gridUnit * 2
-        rowSpacing: Kirigami.Units.smallSpacing
+        rowSpacing: Kirigami.Units.largeSpacing
         QQC2.CheckBox {
             id: showDividers
             text: i18nd("dev.xarbit.appgrid", "Divider lines")
