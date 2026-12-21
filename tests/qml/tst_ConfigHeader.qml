@@ -31,7 +31,7 @@ TestCase {
 
     Component {
         id: pageComponent
-        ConfigHeaderContent { configuration: configStub; ranges: ConfigRanges.ranges; width: 680 }
+        ConfigHeaderContent { configuration: configStub; ranges: ConfigRanges.ranges; width: 680; height: 900 }
     }
 
     function record(id) {

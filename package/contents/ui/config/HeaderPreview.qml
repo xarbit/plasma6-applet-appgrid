@@ -44,14 +44,18 @@ Item {
         _look.textScale, _look.reduced)
     readonly property real _fit: Math.min(1, width / frame.width)
 
-    implicitHeight: frame.height * _fit
+    readonly property real _fullHeight: column.implicitHeight + 2 * Kirigami.Units.largeSpacing
+    implicitHeight: _fullHeight * _fit
+    // Scrolled, the header alone: its menu is cut off.
+    readonly property real compactHeight: (row.height + 2 * Kirigami.Units.largeSpacing) * _fit
     Accessible.role: Accessible.Graphic
     Accessible.name: i18ndc("dev.xarbit.appgrid", "@info:whatsthis", "Preview of the launcher's header")
 
     Rectangle {
         id: frame
         width: preview._rowWidth + 2 * Kirigami.Units.largeSpacing
-        height: column.implicitHeight + 2 * Kirigami.Units.largeSpacing
+        height: preview.height > 0 ? Math.min(preview._fullHeight, preview.height / preview._fit) : preview._fullHeight
+        clip: true
         x: (preview.width - width * preview._fit) / 2
         scale: preview._fit
         transformOrigin: Item.TopLeft
@@ -107,6 +111,8 @@ Item {
             Rectangle {
                 Layout.alignment: Qt.AlignRight
                 visible: strip.menuEntries.length > 0
+                // None of its edge where only the header is left.
+                opacity: preview.height > preview.compactHeight + 1 ? 1 : 0
                 implicitWidth: entries.implicitWidth + 2 * Kirigami.Units.largeSpacing
                 implicitHeight: entries.implicitHeight + 2 * Kirigami.Units.smallSpacing
                 radius: Kirigami.Units.cornerRadius

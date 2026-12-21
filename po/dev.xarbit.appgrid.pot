@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:29+0100\n"
+"POT-Creation-Date: 2026-12-21 13:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -471,79 +471,74 @@ msgctxt "@action:button"
 msgid "Restore an Earlier Menu…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:66
-msgctxt "@title:group"
-msgid "Preview"
-msgstr ""
-
-#: package/contents/ui/config/ConfigHeaderContent.qml:80
+#: package/contents/ui/config/ConfigHeaderContent.qml:70
 msgctxt "@info the launcher's width"
 msgid "At %1 icon per row"
 msgid_plural "At %1 icons per row"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:92
+#: package/contents/ui/config/ConfigHeaderContent.qml:82
 msgid "Placeholder text:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:96
-#: package/contents/ui/config/HeaderPreview.qml:84
+#: package/contents/ui/config/ConfigHeaderContent.qml:86
+#: package/contents/ui/config/HeaderPreview.qml:88
 #: package/contents/ui/widgets/SearchBar.qml:101
 msgid "Search apps or type ? for commands"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:96
-#: package/contents/ui/config/HeaderPreview.qml:84
+#: package/contents/ui/config/ConfigHeaderContent.qml:86
+#: package/contents/ui/config/HeaderPreview.qml:88
 #: package/contents/ui/widgets/SearchBar.qml:102
 msgid "Search apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:108
+#: package/contents/ui/config/ConfigHeaderContent.qml:98
 msgid "Buttons in the header:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:112
+#: package/contents/ui/config/ConfigHeaderContent.qml:102
 msgctxt "@option:check how many buttons the header shows"
 msgid "As many as fit"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:124
+#: package/contents/ui/config/ConfigHeaderContent.qml:114
 msgid "Buttons in the header, at most"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:128
+#: package/contents/ui/config/ConfigHeaderContent.qml:118
 msgctxt "@label after a number of buttons"
 msgid "at most"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:134
+#: package/contents/ui/config/ConfigHeaderContent.qml:124
 msgid ""
 "The search field keeps its room. A wider launcher shows more buttons; the "
 "rest go into the menu."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:135
+#: package/contents/ui/config/ConfigHeaderContent.qml:125
 msgid "Many buttons squeeze the search field. The rest go into the menu."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:140
+#: package/contents/ui/config/ConfigHeaderContent.qml:130
 msgid "Labels:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:141
+#: package/contents/ui/config/ConfigHeaderContent.qml:131
 msgid "Show labels on header buttons"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:148
+#: package/contents/ui/config/ConfigHeaderContent.qml:138
 msgid "Except on the menu button"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:154
+#: package/contents/ui/config/ConfigHeaderContent.qml:144
 msgid "Menu button icon:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderContent.qml:166
+#: package/contents/ui/config/ConfigHeaderContent.qml:156
 msgid "Reset to default"
 msgstr ""
 
@@ -963,7 +958,7 @@ msgctxt "@action:button %1 is a header action's name"
 msgid "Remove %1"
 msgstr ""
 
-#: package/contents/ui/config/HeaderPreview.qml:49
+#: package/contents/ui/config/HeaderPreview.qml:52
 msgctxt "@info:whatsthis"
 msgid "Preview of the launcher's header"
 msgstr ""
@@ -1021,6 +1016,11 @@ msgstr ""
 
 #: package/contents/ui/config/MenuStatesDialog.qml:77
 msgid "No earlier menu that differs from the menu as it is now."
+msgstr ""
+
+#: package/contents/ui/config/PreviewPage.qml:104
+msgctxt "@title:group"
+msgid "Preview"
 msgstr ""
 
 #: package/contents/ui/controllers/EditApplicationsAction.qml:15
@@ -1932,11 +1932,11 @@ msgctxt "@title:group"
 msgid "About"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:610
+#: package/standalone/ConfigWindow.qml:603
 msgid "Copy System Information"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:615
+#: package/standalone/ConfigWindow.qml:608
 msgid ""
 "AppGrid's version and the system's - Plasma, Frameworks, Qt, the session, "
 "the screens - for a bug report"

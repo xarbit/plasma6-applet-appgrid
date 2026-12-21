@@ -547,22 +547,15 @@ Kirigami.ApplicationWindow {
                     }
 
                     // ---- Header ----
+                    // It scrolls itself, its preview held at the top.
                     LazyPage {
                         sourceComponent: Component {
-                            QQC2.ScrollView {
-                                contentWidth: availableWidth
-                                ColumnLayout {
-                                    width: parent.width
-                                    ConfigHeaderContent {
-                                        Layout.fillWidth: true
-                                        Layout.margins: Kirigami.Units.largeSpacing
-                                        configuration: win.appGridConfigBuffer
-                                        isUniversalBuild: win.appGridController.isUniversalBuild
-                                        ranges: win.configRanges
-                                        popup: win.openedFromPanel
-                                        revision: win.revision
-                                    }
-                                }
+                            ConfigHeaderContent {
+                                configuration: win.appGridConfigBuffer
+                                isUniversalBuild: win.appGridController.isUniversalBuild
+                                ranges: win.configRanges
+                                popup: win.openedFromPanel
+                                revision: win.revision
                             }
                         }
                     }
