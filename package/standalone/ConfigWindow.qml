@@ -496,19 +496,12 @@ Kirigami.ApplicationWindow {
                     }
 
                     // ---- Search ----
+                    // It scrolls itself, its preview held at the top.
                     LazyPage {
                         sourceComponent: Component {
-                            QQC2.ScrollView {
-                                contentWidth: availableWidth
-                                ColumnLayout {
-                                    width: parent.width
-                                    ConfigSearchContent {
-                                        Layout.fillWidth: true
-                                        Layout.margins: Kirigami.Units.largeSpacing
-                                        configuration: win.appGridConfigBuffer
-                                        revision: win.revision
-                                    }
-                                }
+                            ConfigSearchContent {
+                                configuration: win.appGridConfigBuffer
+                                revision: win.revision
                             }
                         }
                     }

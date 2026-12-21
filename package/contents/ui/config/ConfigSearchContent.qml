@@ -2,48 +2,42 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Plasmoid-free body of the Search settings page: what is searched, the
-    results and KDE's search plugins. Hosts inject
-    `configuration` (read/write) and place this FormLayout inside their own
-    scrollable page.
+    Plasmoid-free body of the Search settings page: what a search shows, and
+    KDE's search plugins, over a preview of one. Hosts inject `configuration`
+    (read/write) and give it their page: it scrolls itself (PreviewPage).
     Value bindings depend on `revision` so a host can force a re-read after
     revert / load-defaults.
 */
 
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 
-Kirigami.FormLayout {
+PreviewPage {
     id: root
 
     // -- Injected context --------------------------------------------------
     property var configuration
     property int revision: 0
 
-    // -- Search --
+    // From the usage history: not there without it (General - Features).
+    readonly property bool historyOn: { void root.revision; return root.configuration.enableUsageHistory }
+    // KDE's search is switched on and off with the features (General).
+    readonly property bool beyondApps: { void root.revision; return root.configuration.useExtraRunners }
 
-    SectionTitle {
-        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Search")
-        iconName: "search-symbolic"
-    }
-    QQC2.CheckBox {
-        id: searchAll
-        text: i18nd("dev.xarbit.appgrid", "Search all apps, not only the open tab")
-        checked: { void root.revision; return root.configuration.searchAll }
-        onToggled: root.configuration.searchAll = checked
-    }
-    QQC2.CheckBox {
-        id: searchInlineCompletion
-        text: i18nd("dev.xarbit.appgrid", "Show inline completion as you type")
-        checked: { void root.revision; return root.configuration.searchInlineCompletion }
-        onToggled: root.configuration.searchInlineCompletion = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "Greys the rest of the best matching term after what you've typed (e.g. \"te\" → \"terminal\"); press Tab to accept it.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    compactHeight: Kirigami.Units.gridUnit * 8
+    preview: SearchPreview {
+        objectName: "searchPreview"
+        anchors.fill: parent
+        look: {
+            void root.revision
+            const c = root.configuration
+            return { completion: c.searchInlineCompletion, often: root.historyOn && c.searchUsesFrecency, byType: c.searchDescribesByGenericName,
+                     hidden: c.searchShowsHidden, numbers: c.showSearchShortcuts, beyond: root.beyondApps }
+        }
     }
 
     // -- Results --
@@ -52,73 +46,119 @@ Kirigami.FormLayout {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Results")
         iconName: "view-list-details-symbolic"
     }
-    QQC2.CheckBox {
-        id: searchUsesFrecency
-        objectName: "searchUsesFrecency"
-        // From the usage history: not there without it (General - Features).
-        visible: { void root.revision; return root.configuration.enableUsageHistory }
-        text: i18nd("dev.xarbit.appgrid", "Show apps you use often first")
-        checked: { void root.revision; return root.configuration.searchUsesFrecency }
-        onToggled: root.configuration.searchUsesFrecency = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "Among equally good matches, the apps you used most lately - from AppGrid, Kickoff, KRunner or the task manager - come first. Only the search results; the Most Used grid always sorts this way.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+    GridLayout {
+        Layout.alignment: Qt.AlignHCenter
+        columns: root.width > Kirigami.Units.gridUnit * 28 ? 2 : 1
+        columnSpacing: Kirigami.Units.gridUnit * 2
+        rowSpacing: Kirigami.Units.largeSpacing
+        QQC2.CheckBox {
+            id: searchInlineCompletion
+            objectName: "searchInlineCompletion"
+            text: i18nd("dev.xarbit.appgrid", "Complete as I type")
+            checked: { void root.revision; return root.configuration.searchInlineCompletion }
+            onToggled: root.configuration.searchInlineCompletion = checked
+            QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Greys the rest of the best matching term after what you've typed (e.g. \"te\" → \"terminal\"); press Tab to accept it.")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
+        QQC2.CheckBox {
+            id: showSearchShortcuts
+            objectName: "showSearchShortcuts"
+            text: i18nd("dev.xarbit.appgrid", "Alt+number on each result")
+            checked: { void root.revision; return root.configuration.showSearchShortcuts }
+            onToggled: root.configuration.showSearchShortcuts = checked
+            QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to hide the badges; the shortcuts still work.")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
+        QQC2.CheckBox {
+            id: searchUsesFrecency
+            objectName: "searchUsesFrecency"
+            visible: root.historyOn
+            text: i18nd("dev.xarbit.appgrid", "Often used apps first")
+            checked: { void root.revision; return root.configuration.searchUsesFrecency }
+            onToggled: root.configuration.searchUsesFrecency = checked
+            QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Among equally good matches, the apps you used most lately - from AppGrid, Kickoff, KRunner or the task manager - come first. Only the search results; the Most Used grid always sorts this way.")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
+        QQC2.CheckBox {
+            id: searchShowsHidden
+            objectName: "searchShowsHidden"
+            text: i18nd("dev.xarbit.appgrid", "Hidden apps too")
+            checked: { void root.revision; return root.configuration.searchShowsHidden }
+            onToggled: root.configuration.searchShowsHidden = checked
+            QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Hidden apps stay out of the grid (right-click → Hide Application) and, by default, also out of search results. Turn this on to keep a hidden app findable by name without un-hiding it from the grid.")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
+        QQC2.CheckBox {
+            id: searchAll
+            objectName: "searchAll"
+            text: i18nd("dev.xarbit.appgrid", "All apps, not only the open tab")
+            checked: { void root.revision; return root.configuration.searchAll }
+            onToggled: root.configuration.searchAll = checked
+        }
+    }
+    Kirigami.FormLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        ColumnLayout {
+            id: about
+            readonly property bool byType: { void root.revision; return root.configuration.searchDescribesByGenericName }
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Describe apps by:")
+            Kirigami.FormData.buddyFor: byDescription
+            spacing: Kirigami.Units.smallSpacing
+            RadioChoice {
+                id: byDescription
+                objectName: "describeByDescription"
+                text: i18ndc("dev.xarbit.appgrid", "@option:radio describe apps by", "Their description")
+                chosen: !about.byType
+                onPicked: root.configuration.searchDescribesByGenericName = false
+            }
+            RadioChoice {
+                objectName: "describeByType"
+                text: i18ndc("dev.xarbit.appgrid", "@option:radio describe apps by", "What they are, for example \"Web Browser\"")
+                chosen: about.byType
+                onPicked: root.configuration.searchDescribesByGenericName = true
+                QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "An app that does not say what it is shows its description.")
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
+        }
     }
 
-    QQC2.CheckBox {
-        id: searchDescribesByGenericName
-        text: i18nd("dev.xarbit.appgrid", "Describe apps by their type (for example \"Web Browser\")")
-        checked: { void root.revision; return root.configuration.searchDescribesByGenericName }
-        onToggled: root.configuration.searchDescribesByGenericName = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "Below each app in the search results, show its generic name (\"Web Browser\") rather than its comment, which can be a long sentence. Where an app has no generic name, the comment is shown.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    }
+    // -- Beyond apps --
+    // Only which of KDE's plugins run, in KDE's own settings, as Kickoff has
+    // it.
 
-    QQC2.CheckBox {
-        id: searchShowsHidden
-        text: i18nd("dev.xarbit.appgrid", "Show hidden applications in search results")
-        checked: { void root.revision; return root.configuration.searchShowsHidden }
-        onToggled: root.configuration.searchShowsHidden = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "Hidden apps stay out of the grid (right-click → Hide Application) and, by default, also out of search results. Turn this on to keep a hidden app findable by name without un-hiding it from the grid.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    }
-
-    QQC2.CheckBox {
-        id: showSearchShortcuts
-        text: i18nd("dev.xarbit.appgrid", "Show the Alt+number badge on search results")
-        checked: { void root.revision; return root.configuration.showSearchShortcuts }
-        onToggled: root.configuration.showSearchShortcuts = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-            "Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to hide the badges; the shortcuts still work.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    }
-
-    // -- Plugins --
-    // KDE's search is switched on and off with the features (General); here
-    // only which of its plugins run, in KDE's own settings, as Kickoff has
-    // it - shown while it is on.
     SectionTitle {
-        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Plugins")
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Beyond Apps")
         iconName: "plugins-symbolic"
     }
-    // Off: where it went, not a gap (review 2026-12-20, UX S2).
-    SettingNote {
-        objectName: "searchPluginsOffNote"
-        visible: !searchPlugins.visible
-        text: i18nd("dev.xarbit.appgrid", "Search beyond apps is off, so the search finds apps only. You can turn it on under General.")
-    }
-    QQC2.Button {
-        id: searchPlugins
-        objectName: "searchPlugins"
-        visible: { void root.revision; return root.configuration.useExtraRunners }
-        text: i18nd("dev.xarbit.appgrid", "Configure Search Plugins…")
-        icon.name: "settings-configure"
-        onClicked: KCM.KCMLauncher.openSystemSettings("kcm_plasmasearch")
+    ColumnLayout {
+        Layout.alignment: Qt.AlignHCenter
+        spacing: Kirigami.Units.largeSpacing
+        SettingNote {
+            visible: root.beyondApps
+            horizontalAlignment: Text.AlignHCenter
+            text: i18nd("dev.xarbit.appgrid", "Files, settings, calculations and more, found by KRunner's plugins.")
+        }
+        // Off: where it went, not a gap (review 2026-12-20, UX S2).
+        SettingNote {
+            objectName: "searchPluginsOffNote"
+            visible: !root.beyondApps
+            horizontalAlignment: Text.AlignHCenter
+            text: i18nd("dev.xarbit.appgrid", "Search beyond apps is off, so the search finds apps only. You can turn it on under General.")
+        }
+        QQC2.Button {
+            id: searchPlugins
+            objectName: "searchPlugins"
+            Layout.alignment: Qt.AlignHCenter
+            visible: root.beyondApps
+            text: i18nd("dev.xarbit.appgrid", "Configure Search Plugins…")
+            icon.name: "settings-configure"
+            onClicked: KCM.KCMLauncher.openSystemSettings("kcm_plasmasearch")
+        }
     }
 }
