@@ -155,7 +155,7 @@ TestCase {
                 openWithFor: function(sid) { return [] }
             }),
             runner: ({
-                setQuery: function(text, inPrefix) {},
+                setQuery: function(text, isCommand) {},
                 run: function(idx) { return false },
                 runAction: function(idx, actIdx) { return false },
                 favoriteId: function(idx) { return "" },
@@ -379,18 +379,16 @@ TestCase {
         p.destroy()
     }
 
-    // The search commands switched off: "t:ls" and "?" are searched, the
-    // placeholder does not offer ? (General - Optional Features).
+    // The search commands switched off: "t:ls" is searched, the
+    // placeholder does not offer t: (General - Optional Features).
     function test_withoutCommandsEverythingIsSearched() {
         configStub.enableSearchCommands = false
         var p = make()
         const bar = findChild(p, "searchBar")
-        verify(!bar.commandsShown, "the placeholder does not offer ?")
+        verify(!bar.commandsShown, "the placeholder does not offer t:")
         bar.text = "t:ls"
-        verify(!p.isPrefixMode)
+        verify(!p.isCommand)
         tryCompare(appsModelStub, "searchText", "t:ls")
-        bar.text = "?"
-        verify(!p.isPrefixMode)
         bar.text = ""
         p.destroy()
         configStub.enableSearchCommands = true
@@ -1759,13 +1757,14 @@ TestCase {
         var bar = findChild(p, "searchBar")
         for (const bare of ["t:", "t:  "]) {
             bar.text = bare
-            tryCompare(p, "isPrefixMode", true)
+            tryCompare(p, "isCommand", true)
             bar.accepted()
         }
         compare(testCase.ranCommands.length, 0, "ran: " + JSON.stringify(testCase.ranCommands))
         compare(panelCloseSpy.count, 0)
         bar.text = "t:ls -a"
-        tryCompare(p, "prefixArgument", "ls -a")
+        tryCompare(p, "isCommand", true)
+        verify(findChild(p, "commandView").visible, "it says what Enter does")
         bar.accepted()
         compare(testCase.ranCommands, ["t ls -a"])
         compare(panelCloseSpy.count, 1)

@@ -149,9 +149,7 @@ QtObject {
     // Shift and keypad keys still type ("F", keypad digits). Returns true when
     // it forwarded.
     function forwardTyping(event) {
-        // Backspace does nothing from a grid, as before: only the ?
-        // page hands it to the field (typeIntoField deletes there).
-        if (event.key === Qt.Key_Backspace || !GridNav.typeIntoField(event, searchField))
+        if (!GridNav.typeIntoField(event, searchField))
             return false
         event.accepted = true
         return true

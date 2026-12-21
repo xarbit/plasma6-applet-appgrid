@@ -189,7 +189,6 @@ entry (`package/variants/center/main.qml`, `package/variants/panel/main.qml`,
 | `widgets/` | The pieces: tiles, header, category bar, dialogs, menus |
 | `controllers/` | Non-visual glue: config cache, launch routing, favourites, session actions |
 | `config/` | The settings pages |
-| `prefix/` | The prefix modes: terminal command, help |
 | `js/` | Pure helpers, unit-tested in `tests/qml/` |
 
 Logic lives in C++ (models, stores, ranking); QML composes and binds. What

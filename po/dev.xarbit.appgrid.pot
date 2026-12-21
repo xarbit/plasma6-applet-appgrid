@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:38+0100\n"
+"POT-Creation-Date: 2026-12-21 17:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -813,11 +813,11 @@ msgid ""
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:426
-msgid "Search commands"
+msgid "Terminal commands"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:429
-msgid "t: runs a command in the terminal, ? is the help."
+msgid "In the search, t: runs a command in the terminal: t:htop."
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:435
@@ -1048,44 +1048,40 @@ msgid ""
 "findable by name without un-hiding it from the grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:142
-msgid "All apps, not only the open tab"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearchContent.qml:153
+#: package/contents/ui/config/ConfigSearchContent.qml:146
 msgid "Describe apps by:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:159
+#: package/contents/ui/config/ConfigSearchContent.qml:152
 msgctxt "@option:radio describe apps by"
 msgid "Their description"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:165
+#: package/contents/ui/config/ConfigSearchContent.qml:158
 msgctxt "@option:radio describe apps by"
 msgid "What they are, for example \"Web Browser\""
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:168
+#: package/contents/ui/config/ConfigSearchContent.qml:161
 msgid "An app that does not say what it is shows its description."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:180
+#: package/contents/ui/config/ConfigSearchContent.qml:173
 msgctxt "@title:group"
 msgid "Beyond Apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:189
+#: package/contents/ui/config/ConfigSearchContent.qml:182
 msgid "Files, settings, calculations and more, found by KRunner's plugins."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:196
+#: package/contents/ui/config/ConfigSearchContent.qml:189
 msgid ""
 "Search beyond apps is off, so the search finds apps only. Turn it on under "
 "General → Optional Features."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:203
+#: package/contents/ui/config/ConfigSearchContent.qml:196
 msgid "Configure Search Plugins…"
 msgstr ""
 
@@ -1305,7 +1301,7 @@ msgid "Edit Applications…"
 msgstr ""
 
 #: package/contents/ui/controllers/SearchPlaceholder.qml:17
-msgid "Search apps or type ? for commands"
+msgid "Search apps, or t: to run a command"
 msgstr ""
 
 #: package/contents/ui/controllers/SearchPlaceholder.qml:18
@@ -1645,30 +1641,6 @@ msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:32
-msgid "Type a command to run in terminal"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixCommandView.qml:33
-msgid "Press Enter to run in terminal"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:26
-msgid "Quick Commands"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:34
-msgid "Terminal"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:35
-msgid "This Help"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:122
-msgid "Alt+1 – Alt+9 launches search results instantly"
-msgstr ""
-
 #: package/contents/ui/views/AppGridView.qml:507
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
@@ -1778,6 +1750,14 @@ msgstr ""
 
 #: package/contents/ui/views/SearchResultsList.qml:502
 msgid "More options"
+msgstr ""
+
+#: package/contents/ui/views/TerminalCommandView.qml:35
+msgid "Type a command to run in terminal"
+msgstr ""
+
+#: package/contents/ui/views/TerminalCommandView.qml:36
+msgid "Press Enter to run in terminal"
 msgstr ""
 
 #: package/contents/ui/widgets/ActionStrip.qml:92
@@ -2216,7 +2196,7 @@ msgid "Category filtering and KRunner search built in"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:30
-msgid "Run a command in the terminal from the search (t:, type ? for help)"
+msgid "Run a command in the terminal from the search (t:)"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:31

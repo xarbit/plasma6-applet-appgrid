@@ -24,11 +24,11 @@ TestCase {
 
     function test_placeholder() {
         const bar = createTemporaryObject(barComponent, testCase)
-        compare(bar.field.placeholderText, "Search apps or type ? for commands", "the default")
+        compare(bar.field.placeholderText, "Search apps, or t: to run a command", "the default")
         bar.placeholder = "Find something"
         compare(bar.field.placeholderText, "Find something", "the user's own")
         bar.placeholder = ""
-        compare(bar.field.placeholderText, "Search apps or type ? for commands", "cleared: the default again")
+        compare(bar.field.placeholderText, "Search apps, or t: to run a command", "cleared: the default again")
     }
 
     // The text stops before the clear button while it shows (review

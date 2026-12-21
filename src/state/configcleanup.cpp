@@ -37,6 +37,9 @@ void pruneObsoleteKeys(KConfigGroup &group)
         // AppGrid's own categories went: the KDE menu's are the only ones
         // (owner's decision, 2026-12-15).
         QStringLiteral("useSystemCategories"),
+        // Off, a search kept to the open tab, and an app that was installed
+        // was not found: it covers all of them (owner, 2026-12-21).
+        QStringLiteral("searchAll"),
         // 2.0 development builds' category switches, before "Show apps"
         // (categoryView) replaced them; never in a release (review
         // 2026-12-15, C7-OP).

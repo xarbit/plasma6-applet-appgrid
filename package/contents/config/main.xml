@@ -136,10 +136,6 @@
       <label>Whether to shake all icons when the grid opens.</label>
       <default>false</default>
     </entry>
-    <entry name="searchAll" type="Bool">
-      <label>Whether search covers all apps regardless of active category or favorites filter.</label>
-      <default>true</default>
-    </entry>
     <entry name="hideGridWhenEmpty" type="Bool">
       <label>Compact mode: hide the app grid and category bar until the user types something.</label>
       <default>false</default>
@@ -153,7 +149,7 @@
       <default>true</default>
     </entry>
     <entry name="enableSearchCommands" type="Bool">
-      <label>Whether the search field takes commands: t: runs one in the terminal, ? is the help. Off, whatever is typed is searched.</label>
+      <label>Whether t: in the search field runs a command in the terminal. Off, whatever is typed is searched.</label>
       <default>true</default>
     </entry>
     <entry name="enableFavorites" type="Bool">

@@ -1,6 +1,9 @@
 /*
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
+
+    Shown while the search field holds a command for the terminal (t:): the
+    command, and that Enter runs it.
 */
 
 import QtQuick

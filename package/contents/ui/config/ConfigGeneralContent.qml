@@ -423,10 +423,10 @@ PageColumn {
             configuration: root.configuration
             revision: root.revision
             key: "enableSearchCommands"
-            name: i18nd("dev.xarbit.appgrid", "Search commands")
+            name: i18nd("dev.xarbit.appgrid", "Terminal commands")
             iconName: "utilities-terminal-symbolic"
             technology: "KIO"
-            description: i18nd("dev.xarbit.appgrid", "t: runs a command in the terminal, ? is the help.")
+            description: i18nd("dev.xarbit.appgrid", "In the search, t: runs a command in the terminal: t:htop.")
         }
         FeatureSwitch {
             configuration: root.configuration

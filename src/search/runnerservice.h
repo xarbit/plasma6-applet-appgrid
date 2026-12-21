@@ -52,12 +52,12 @@ public:
     [[nodiscard]] RunnerFilterModel *filterModel();
 
     /** What the runners search for: @p text as the field holds it, and
-     *  whether that is a prefix command (t:, /, …) - those query no runner.
+     *  whether that is a command for the terminal (t:), which queries none.
      *  A fresh query's first character goes out at once, so results start
      *  landing; the keystrokes after it ride a short trailing debounce.
      *  Nothing is queried while the extra runners are off or the text is
      *  blank (review 2026-12-14, R1-DS (B): this was the QML pipeline's). */
-    Q_INVOKABLE void setQuery(const QString &text, bool inPrefix);
+    Q_INVOKABLE void setQuery(const QString &text, bool isCommand);
     /** KDE's search on (General - Features): off, the results and every
      *  runner go at once; on, the query is applied - at once, with text in
      *  the field (review 2026-12-13, E2-DS). */
@@ -103,7 +103,7 @@ private:
     void release();
 
     QString m_queryText;
-    bool m_queryInPrefix = false;
+    bool m_queryIsCommand = false;
     bool m_enabled = false;
     QStringList m_allowedRunners;
     QTimer m_queryDebounce;

@@ -35,10 +35,10 @@ RunnerService::RunnerService(QObject *parent)
     });
 }
 
-void RunnerService::setQuery(const QString &text, bool inPrefix)
+void RunnerService::setQuery(const QString &text, bool isCommand)
 {
     m_queryText = text;
-    m_queryInPrefix = inPrefix;
+    m_queryIsCommand = isCommand;
     if (!searching()) {
         m_queryDebounce.stop();
         applyQuery();
@@ -83,7 +83,7 @@ void RunnerService::setAllowedRunners(const QStringList &ids)
 
 bool RunnerService::searching() const
 {
-    return m_enabled && !m_queryInPrefix && !m_queryText.trimmed().isEmpty();
+    return m_enabled && !m_queryIsCommand && !m_queryText.trimmed().isEmpty();
 }
 
 void RunnerService::applyQuery()

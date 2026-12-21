@@ -140,25 +140,11 @@ function typedText(text, modifiers) {
     return c < 0x20 || c === 0x7f ? "" : text
 }
 
-
-// A key in a view that hands typing back to the search field (the ? page): Backspace deletes there, a typed character goes on there; focus
-// moves with it. True when the key was used.
+// Typing anywhere in the launcher goes on in the search field, at its caret,
+// and the focus with it. True when the key was used.
 function typeIntoField(event, field) {
-    if (!field)
-        return false
-    // Backspace deletes as it does in the field: what is selected, or the
-    // character before the caret. It took the last one wherever the caret
-    // was (review 2026-12-15, E3-SO).
-    if (event.key === Qt.Key_Backspace) {
-        field.forceActiveFocus()
-        if (field.selectedText.length > 0)
-            field.remove(field.selectionStart, field.selectionEnd)
-        else if (field.cursorPosition > 0)
-            field.remove(field.cursorPosition - 1, field.cursorPosition)
-        return true
-    }
     const typed = typedText(event.text, event.modifiers)
-    if (typed.length === 0)
+    if (!field || typed.length === 0)
         return false
     field.forceActiveFocus()
     field.insert(field.cursorPosition, typed)

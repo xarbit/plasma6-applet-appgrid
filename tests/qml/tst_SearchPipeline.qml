@@ -3,8 +3,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Coverage for SearchPipeline.qml: a burst of keystrokes filters the grid
-    once, and every change goes to the runner service with its prefix mode
-    (what that queries, and when, is test_runnerservice's).
+    once, and every change goes to the runner service, and whether it is a
+    command (what that queries, and when, is test_runnerservice's).
 */
 
 import QtQuick
@@ -27,7 +27,7 @@ TestCase {
         id: runnerComponent
         QtObject {
             property var queries: []
-            function setQuery(text, inPrefix) { queries = queries.concat([text + (inPrefix ? " (prefix)" : "")]) }
+            function setQuery(text, isCommand) { queries = queries.concat([text + (isCommand ? " (prefix)" : "")]) }
         }
     }
 
@@ -77,15 +77,15 @@ TestCase {
         compare(synced, 1)
     }
 
-    // Every change reaches the runners with its own prefix mode. Leaving a
+    // Every change reaches the runners as what it is. Leaving a
     // prefix ("t:" -> "t"): the text-changed handler runs before the
-    // isPrefixMode binding has caught up, so the caller passes the new
+    // isCommand binding has caught up, so the caller passes the new
     // text's mode and "t" goes out as a search.
     function test_everyChangeGoesToTheRunners() {
-        var s = build({ isPrefixMode: true })
+        var s = build({ isCommand: true })
         s.setText("t:ls")
         s.setText("t", false)
-        s.isPrefixMode = false
+        s.isCommand = false
         s.setText("")
         compare(s.runner.queries, ["t:ls (prefix)", "t", ""])
     }

@@ -9,7 +9,7 @@
       once per event-loop turn, so a burst of keystrokes filters once;
     - KRunner gets every change too; RunnerService decides what it queries
       and when (a fresh query at once, then a short debounce; nothing with
-      the extra runners off or in a prefix mode).
+      the extra runners off or a command).
 */
 
 import QtQuick
@@ -24,21 +24,21 @@ QtObject {
     property var runner: null
     // The search results (UnifiedSearchModel): flush() brings them up to date.
     property var searchModel: null
-    property bool isPrefixMode: false
+    property bool isCommand: false
 
     // The latest field text.
     property string text: ""
 
-    // inPrefix: the prefix mode of newText. Pass it from a text-changed
-    // handler, where the isPrefixMode binding still holds the previous text's
-    // mode; leaving a prefix ("t:" -> "t") would otherwise skip the runners.
-    function setText(newText, inPrefix) {
+    // @p itIs: newText is a command. Pass it from a text-changed handler,
+    // where the isCommand binding still holds the previous text's
+    // answer; leaving one ("t:" -> "t") would otherwise skip the runners.
+    function setText(newText, itIs) {
         text = newText
-        _textInPrefix = inPrefix === undefined ? isPrefixMode : inPrefix
+        _textIsCommand = itIs === undefined ? isCommand : itIs
         _gridPending = true
         Qt.callLater(_applyToGrid)
         if (runner)
-            runner.setQuery(newText, _textInPrefix)
+            runner.setQuery(newText, _textIsCommand)
     }
 
     // Filter the grid with the latest text now, if that is still pending. A
@@ -60,8 +60,8 @@ QtObject {
     // text unless the field happened to be cleared first.
     property bool _gridPending: false
 
-    // The prefix mode of `text`, fixed when setText() stores it.
-    property bool _textInPrefix: false
+    // Whether `text` is a command, fixed when setText() stores it.
+    property bool _textIsCommand: false
 
     function _applyToGrid() {
         if (!_gridPending || !viewState)

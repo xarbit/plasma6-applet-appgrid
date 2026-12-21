@@ -35,7 +35,7 @@ RowLayout {
     // The text the empty field shows, as the user set it (#212); empty: the
     // default.
     property string placeholder: ""
-    // The search commands are there: the default placeholder names ?.
+    // The search commands are there: the default placeholder names t:.
     property bool commandsShown: true
 
     SearchPlaceholder {

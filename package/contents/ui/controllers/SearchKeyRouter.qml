@@ -4,14 +4,13 @@
 
     Where the keys pressed in the search field go. The field keeps focus while
     the user types, so Enter, the arrows, Tab and the paging keys act on what
-    is shown below it: the search results, the shown grid, or a prefix mode's
-    view. Pure routing — what it cannot do itself (launch a result, run a
+    is shown below it: the search results, the shown grid, or run a
+    command. Pure routing — what it cannot do itself (launch a result, run a
     command, collapse the compact grid) it asks for with a signal.
 */
 
 import QtQuick
 
-import "../js/prefixmodes.js" as PrefixModes
 import "../js/searchresultnav.js" as SearchResultNav
 
 QtObject {
@@ -26,11 +25,9 @@ QtObject {
     // The search field stands below the grid (#221): Up enters it, Down does
     // nothing (reviews of 2026-12-21).
     property bool fieldBelow: false
-    // The prefix mode's view, when one is built.
-    property var prefixView: null
-    property string prefixMode: PrefixModes.NONE
-    readonly property bool _inPrefixMode: prefixMode !== PrefixModes.NONE
-    // The results list is shown (searching, outside a prefix mode).
+    // The field holds a command for the terminal (t:).
+    property bool isCommand: false
+    // The results list is shown (searching, no command).
     property bool resultsShown: false
     property bool searching: false
     // Compact mode: whether the grid may collapse under the field, whether it
@@ -55,12 +52,8 @@ QtObject {
 
     function accept() {
         _flush()
-        if (prefixMode === PrefixModes.TERMINAL) {
+        if (isCommand) {
             runRequested()
-        } else if (_inPrefixMode) {
-            // ?: Enter goes into the page, as Down does.
-            if (prefixView && prefixView.focusContent)
-                prefixView.focusContent()
         } else if (resultsShown) {
             if (results && results.count > 0)
                 launchResultRequested(Math.max(0, results.currentIndex))
@@ -74,9 +67,7 @@ QtObject {
         // Nothing is below a field at the bottom; Up and Tab go in.
         if (fieldBelow && !resultsShown)
             return
-        if (_inPrefixMode && prefixView && prefixView.focusContent && prefixView.focusContent()) {
-            // The ? page: into it.
-        } else if (collapsed) {
+        if (collapsed) {
             // The first Down reveals the compact grid, keeping focus here; the
             // next one moves into it.
             revealRequested(true)
@@ -91,9 +82,7 @@ QtObject {
             _step(-1, false)
         else if (collapsible && revealed && !searching)
             revealRequested(false)
-        else if (_inPrefixMode && fieldBelow && prefixView && prefixView.focusContent)
-            prefixView.focusContent()
-        else if (!_inPrefixMode && fieldBelow && keyView)
+        else if (!isCommand && fieldBelow && keyView)
             keyView.enterFromBelow()
     }
 
@@ -124,9 +113,9 @@ QtObject {
             launchResultRequested(number - 1)
     }
 
-    // A prefix mode's view keeps its own keys.
+    // A command has nothing to walk through.
     function _step(step, wrap) {
-        if (_inPrefixMode)
+        if (isCommand)
             return
         if (resultsShown) {
             if (!results)

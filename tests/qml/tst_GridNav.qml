@@ -166,25 +166,17 @@ TestCase {
         compare(GridNav.typedText(data.text, data.mods), data.typed)
     }
 
-    // Typing on a list or page goes into the search field at its caret, and
-    // Backspace deletes there too - before the caret, or what is selected -
-    // as in the field itself. It took the last character wherever the caret
-    // was (review 2026-12-15, E3-SO).
+    // Typing in a grid goes into the search field at its caret; Backspace
+    // types nothing.
     TextInput { id: typed }
-    function test_backspaceDeletesAtTheCaret() {
-        typed.text = "konsole"
+    function test_typingGoesToTheCaret() {
+        typed.text = "konole"
         typed.cursorPosition = 3
-        const back = { key: Qt.Key_Backspace, text: "\b", modifiers: Qt.NoModifier }
-        verify(GridNav.typeIntoField(back, typed))
-        compare(typed.text, "kosole")
-        compare(typed.cursorPosition, 2)
-        typed.select(0, 2)
-        verify(GridNav.typeIntoField(back, typed))
-        compare(typed.text, "sole", "a selection goes whole")
-        typed.cursorPosition = 0
-        verify(GridNav.typeIntoField(back, typed))
-        compare(typed.text, "sole", "nothing before the caret")
-        verify(GridNav.typeIntoField({ key: Qt.Key_K, text: "k", modifiers: Qt.NoModifier }, typed))
-        compare(typed.text, "ksole", "typed at the caret")
+        verify(GridNav.typeIntoField({ key: Qt.Key_S, text: "s", modifiers: Qt.NoModifier }, typed))
+        compare(typed.text, "konsole")
+        verify(typed.activeFocus)
+        verify(!GridNav.typeIntoField({ key: Qt.Key_Backspace, text: "\b", modifiers: Qt.NoModifier }, typed))
+        compare(typed.text, "konsole")
+        verify(!GridNav.typeIntoField({ key: Qt.Key_S, text: "s", modifiers: Qt.NoModifier }, null))
     }
 }

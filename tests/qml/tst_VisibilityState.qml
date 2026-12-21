@@ -45,11 +45,11 @@ TestCase {
         verify(v.searchResultsVisible)
     }
 
-    function test_searchResultsHiddenByPrefixMode() {
-        // Prefix mode (e.g. ":foo") outranks search results — the
+    function test_searchResultsHiddenByACommand() {
+        // A command ("t:foo") outranks search results — the
         // prefix view replaces both; the visibility object reports
         // search and grid both off.
-        var v = make({ isSearching: true, isPrefixMode: true })
+        var v = make({ isSearching: true, isCommand: true })
         verify(!v.searchResultsVisible)
         verify(!v.appGridVisible)
     }
@@ -103,7 +103,7 @@ TestCase {
         verify(!v.categorySectionsVisible)
         verify(!v.searchResultsVisible)
         verify(!v.bodyVisible, "compact: no body")
-        v.isPrefixMode = true
+        v.isCommand = true
         v.isSearching = true
         verify(v.bodyVisible, "a prefix view shows even in compact mode")
     }

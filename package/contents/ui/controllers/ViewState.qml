@@ -10,10 +10,10 @@
     - the favourites tab shows only favourites, a category filters the flat
       grid (the category sections scroll to it and the folder tree roots at
       it instead, so those leave the filter empty);
-    - with "Search across all apps" on, a search shows every app and the
-      selection comes back when the search is cleared — the selection itself
+    - a search shows every app, whatever tab is open, and the selection
+      comes back when the search is cleared — the selection itself
       never changes while searching, so there is nothing to save and restore;
-    - a prefix mode (t:, c:, …) pushes no search text.
+    - a command for the terminal (t:) pushes no search text.
 
     categoryShown(name) says where to go each time a category is chosen or
     the launcher starts on one (#222) - also the same one again - so every
@@ -36,10 +36,8 @@ QtObject {
     // --- Inputs ---
 
     property var appsModel: null
-    // "Search across all apps" (cfg.searchAll).
-    property bool searchAll: true
-    // The field holds a prefix-mode command, not a search.
-    property bool isPrefixMode: false
+    // The field holds a command for the terminal, not a search.
+    property bool isCommand: false
     // The selected category filters the grid (flat sorts); false in By
     // Category and the folder tree, where it scrolls or roots instead.
     property bool categoryFilters: true
@@ -59,7 +57,7 @@ QtObject {
 
     // A lone space is none - it dropped the Favorites tab's filter and showed
     // every app (review 2026-12-14, B2-DS). The one rule: SearchText.
-    readonly property bool searching: SearchText.isSearch(searchText) && !isPrefixMode
+    readonly property bool searching: SearchText.isSearch(searchText) && !isCommand
     // The category shown: the chosen one, or without All the first. For
     // readers outside; inside, _shown() - a handler of its inputs may run
     // before this binding follows them.
@@ -127,17 +125,15 @@ QtObject {
     }
 
     onCategoryFiltersChanged: _push()
-    onSearchAllChanged: _push()
-    onIsPrefixModeChanged: _push()
+    onIsCommandChanged: _push()
 
     // Text, category and favourites go to the model together, so it filters
     // once per change.
     function _push() {
         if (!appsModel)
             return
-        const relaxed = searching && searchAll
-        appsModel.setSearchState(isPrefixMode ? "" : searchText,
-                                 relaxed || favorites || !categoryFilters ? "" : _shown(),
-                                 favorites && !relaxed)
+        appsModel.setSearchState(isCommand ? "" : searchText,
+                                 searching || favorites || !categoryFilters ? "" : _shown(),
+                                 favorites && !searching)
     }
 }

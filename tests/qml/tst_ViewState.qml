@@ -122,7 +122,7 @@ TestCase {
 
     // --- search ---
 
-    function test_searchAllShowsEveryAppAndKeepsTheSelection() {
+    function test_aSearchShowsEveryAppAndKeepsTheSelection() {
         var f = build()
         f.state.selectCategory("Development")
         f.state.setSearchText("fire")
@@ -150,7 +150,7 @@ TestCase {
         compare(g.model.filterCategory, "Development")
     }
 
-    function test_searchAllKeepsTheFavoritesTab() {
+    function test_aSearchKeepsTheFavoritesTab() {
         var f = build()
         f.state.selectFavorites(true)
         f.state.setSearchText("fire")
@@ -160,18 +160,10 @@ TestCase {
         compare(f.model.showFavoritesOnly, true)
     }
 
-    function test_searchAllOffSearchesWithinTheSelection() {
-        var f = build({ searchAll: false })
-        f.state.selectCategory("Development")
-        f.state.setSearchText("fire")
-        compare(f.model.filterCategory, "Development")
-        compare(f.model.searchText, "fire")
-    }
+    // --- a command for the terminal ---
 
-    // --- prefix mode ---
-
-    function test_prefixModePushesNoSearch() {
-        var f = build({ isPrefixMode: true })
+    function test_aCommandPushesNoSearch() {
+        var f = build({ isCommand: true })
         f.state.selectCategory("Development")
         f.state.setSearchText(":echo hi")
         compare(f.model.searchText, "")
@@ -179,12 +171,12 @@ TestCase {
     }
 
     function test_prefixToNormalSearchRelaxesThenRestores() {
-        var f = build({ isPrefixMode: true })
+        var f = build({ isCommand: true })
         f.state.selectCategory("Development")
         f.state.setSearchText("?help")
         compare(f.model.filterCategory, "Development")
 
-        f.state.isPrefixMode = false
+        f.state.isCommand = false
         f.state.setSearchText("fire")
         compare(f.model.filterCategory, "")
         compare(f.model.searchText, "fire")

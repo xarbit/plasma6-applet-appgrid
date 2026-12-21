@@ -36,14 +36,10 @@ TestCase {
         function enterFromBelow() { testCase.calls.push("enterBelow") }
         function activateCurrent() { testCase.calls.push("activate") }
     }
-    QtObject {
-        id: filesStub
-        function focusContent() { testCase.calls.push("focusContent"); return true }
-    }
 
     Component {
         id: routerComponent
-        SearchKeyRouter { results: resultsStub; keyView: gridStub; prefixView: filesStub }
+        SearchKeyRouter { results: resultsStub; keyView: gridStub }
     }
 
     SignalSpy { id: launchSpy; signalName: "launchResultRequested" }
@@ -102,17 +98,17 @@ TestCase {
         compare(launchSpy.count, 0)
     }
 
-    function test_prefixModes() {
-        var r = make({ prefixMode: "terminal", searching: true })
+    // A command for the terminal: Enter runs it, the other keys do nothing.
+    function test_aCommand() {
+        const r = make({ isCommand: true, searching: true })
         r.accept()
         compare(runSpy.count, 1)
-        // ?: Enter and Down go into the page (review 2026-12-13,
-        // F1-05; they took no keys).
-        r.prefixMode = "help"
-        r.accept()
         r.moveDown()
-        compare(calls.join(","), "focusContent,focusContent")
-        compare(runSpy.count, 1)
+        r.tab()
+        r.fieldBelow = true
+        r.moveUp()
+        compare(calls.length, 0)
+        compare(launchSpy.count, 0)
     }
 
     // Each key first flushes the search still pending, then routes on its
@@ -156,9 +152,6 @@ TestCase {
         var r = make({ fieldBelow: true })
         r.moveUp()
         compare(calls.join(), "enterBelow")
-        r = make({ fieldBelow: true, prefixMode: "help" })
-        r.moveUp()
-        compare(calls.join(), "focusContent")
         r = make({ fieldBelow: true, resultsShown: true, searching: true })
         r.moveDown()
         compare(resultsStub.currentIndex, 1)
@@ -169,9 +162,6 @@ TestCase {
         compare(calls.join(), "", "nothing is below it")
         r.tab()
         compare(calls.join(), "enter", "Tab goes to the first app")
-        r = make({ fieldBelow: true, prefixMode: "help" })
-        r.moveDown()
-        compare(calls.join(), "")
         r = make()
         r.moveUp()
         compare(calls.join(), "", "above the grid Up goes nowhere")

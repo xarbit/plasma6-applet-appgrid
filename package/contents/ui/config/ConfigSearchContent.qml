@@ -136,13 +136,6 @@ PreviewPage {
             onToggled: root.configuration.searchShowsHidden = checked
             help: i18nd("dev.xarbit.appgrid", "Hidden apps stay out of the grid (right-click → Hide Application) and, by default, also out of search results. Turn this on to keep a hidden app findable by name without un-hiding it from the grid.")
         }
-        QQC2.CheckBox {
-            id: searchAll
-            objectName: "searchAll"
-            text: i18nd("dev.xarbit.appgrid", "All apps, not only the open tab")
-            checked: { void root.revision; return root.configuration.searchAll }
-            onToggled: root.configuration.searchAll = checked
-        }
     }
     Kirigami.FormLayout {
         Layout.fillWidth: true

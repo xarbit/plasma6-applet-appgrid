@@ -19,7 +19,7 @@ PlasmaComponents.ItemDelegate {
     id: root
 
     // The live search text and whether the unified results view owns the screen
-    // (search active, not a prefix mode) — the row only shows then.
+    // (search active, not a command) — the row only shows then.
     property string queryText: ""
     property bool resultsActive: false
     property real iconSize: Kirigami.Units.iconSizes.large

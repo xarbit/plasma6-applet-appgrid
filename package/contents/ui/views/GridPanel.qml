@@ -21,7 +21,6 @@ import "../widgets"
 import "../js/recentsrow.js" as RecentsRow
 import "../js/searchtext.js" as SearchText
 import "../js/constants.js" as Const
-import "../js/prefixmodes.js" as PrefixModes
 import "../js/headeractions.js" as HeaderLogic
 
 Item {
@@ -106,8 +105,7 @@ Item {
     ViewState {
         id: current
         appsModel: panel.appsModel
-        searchAll: config.searchAll
-        isPrefixMode: panel.isPrefixMode
+        isCommand: panel.isCommand
         // Only the flat grid filters on a tab: the sections scroll to it,
         // the folders open it.
         categoryFilters: !panel.categoryFolders && !panel.categorySections
@@ -123,7 +121,7 @@ Item {
         hideGridWhenEmpty: panel.effectiveHideGridWhenEmpty
         showCategoryBar: features.categoryBar
         isSearching: panel._searchApplied
-        isPrefixMode: panel.isPrefixMode
+        isCommand: panel.isCommand
         isFavoritesActive: panel.isFavoritesActive
         categorySections: panel.categorySections
         categoryFolders: panel.categoryFolders
@@ -152,7 +150,7 @@ Item {
     // named "Ghostty" that matched via its terminal keyword. Empty in prefix
     // mode or when nothing matches.
     readonly property string searchCompletion: {
-        if (!config.searchInlineCompletion || !showSearchResults || panel.isPrefixMode || !panel.appsModel)
+        if (!config.searchInlineCompletion || !showSearchResults || panel.isCommand || !panel.appsModel)
             return ""
         // Use the live field text (not the coalesced searchText): the ghost's
         // position tracks the caret every frame, so its content must update the
@@ -179,7 +177,7 @@ Item {
         viewState: current
         runner: panel.plasmoidBridge ? panel.plasmoidBridge.runner : null
         searchModel: panel.searchModel
-        isPrefixMode: panel.isPrefixMode
+        isCommand: panel.isCommand
     }
 
     // Whichever grid view currently owns a SelectionState — used to route
@@ -295,15 +293,14 @@ Item {
     }
 
     // The keys pressed in the search field, to the results, the shown grid
-    // or the prefix mode's view.
+    // or as a command to the terminal.
     SearchKeyRouter {
         id: searchKeys
         pipeline: searchPipeline
         results: searchResultsList
         keyView: panel.activeKeyView
         fieldBelow: bars.searchBelow
-        prefixView: prefixModeLoader.item
-        prefixMode: panel.prefixMode
+        isCommand: panel.isCommand
         resultsShown: panel.showSearchResults
         searching: panel.isSearching
         collapsible: panel.compactMode
@@ -312,19 +309,17 @@ Item {
         onLaunchResultRequested: index => launcher.launchSearchResult(index)
         onRunRequested: {
             // A bare "t:" runs nothing: stay open.
-            if (panel.prefixArgument.trim().length === 0)
+            if (terminalCommand.argument.length === 0)
                 return
-            panel.plasmoidBridge.systemActions.runInTerminal(panel.prefixArgument, config.terminalShell)
+            panel.plasmoidBridge.systemActions.runInTerminal(terminalCommand.argument, config.terminalShell)
             panel.closeRequested()
         }
         onRevealRequested: revealed => visibility.gridRevealed = revealed
     }
 
-    // -- Prefix mode detection --
-    PrefixDetector { id: prefixDetector; input: searchBar.text; enabled: features.searchCommands }
-    readonly property string prefixMode: prefixDetector.mode
-    readonly property bool isPrefixMode: prefixDetector.isPrefixMode
-    readonly property string prefixArgument: prefixDetector.argument
+    // -- A command for the terminal (t:) instead of a search --
+    TerminalCommand { id: terminalCommand; input: searchBar.text; enabled: features.searchCommands }
+    readonly property alias isCommand: terminalCommand.active
 
     // Raised by the "settings" header action; the host opens its settings
     // surface (the daemon's window, or the applet config for the panel variant).
@@ -878,9 +873,9 @@ Item {
                 placeholder: config.searchPlaceholder
                 commandsShown: features.searchCommands
 
-                // Classify the new text here: panel.isPrefixMode is a
+                // Classify the new text here: panel.isCommand is a
                 // binding on the same text and may not have updated yet.
-                onTextChanged: searchPipeline.setText(text, prefixDetector.modeOf(text) !== PrefixModes.NONE)
+                onTextChanged: searchPipeline.setText(text, terminalCommand.isCommand(text))
                 onAltLetterPressed: function(key) {
                     if (visibility.catBarVisible)
                         categoryBar.selectByMnemonic(key)
@@ -973,12 +968,12 @@ Item {
         AnswerToEverything {
             Layout.row: bars.rowOf("apps") - 1
             queryText: searchBar.text
-            resultsActive: panel.showSearchResults && !panel.isPrefixMode
+            resultsActive: panel.showSearchResults && !panel.isCommand
             iconSize: panel.gridIconSize
             systemActions: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
         }
 
-        // The body: one view at a time fills it (a prefix mode's, the search
+        // The body: one view at a time fills it (the command's, the search
         // results or a grid), and it sizes the panel to the visible rows (#205).
         // Hidden when none shows, so the compact panel collapses to the header.
         Item {
@@ -989,21 +984,14 @@ Item {
             Layout.preferredHeight: panel.bodyHeight + bars.fullHeight - bars.shownHeight
             visible: visibility.bodyVisible
 
-            // -- Prefix mode view --
-            // Built only when the user actually enters a prefix mode (#200). The
-            // five sub-views (file browser, terminal, info, help, hidden) are rare,
-            // so instantiating them eagerly only weighed down cold open.
+            // Built only while a command is typed.
             Loader {
-                id: prefixModeLoader
+                objectName: "commandView"
                 anchors.fill: parent
-                active: panel.isPrefixMode
+                active: panel.isCommand
                 visible: active
-                sourceComponent: PrefixModeView {
-                    mode: panel.prefixMode
-                    argument: panel.prefixArgument
-                    searchField: searchBar.field
-                    fieldBelow: bars.searchBelow
-                    showScrollbars: look.showScrollbars
+                sourceComponent: Item {
+                    TerminalCommandView { argument: terminalCommand.argument }
                 }
             }
 

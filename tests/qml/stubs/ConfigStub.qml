@@ -61,7 +61,6 @@ QtObject {
     property bool loadWebIcons: false
     property bool sortFavoritesAlphabetically: false
     property bool hideLabelsOnFavorites: false
-    property bool searchAll: false
     property bool useExtraRunners: false
     property bool searchUsesFrecency: false
     property bool searchShowsHidden: false

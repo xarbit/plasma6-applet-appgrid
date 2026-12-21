@@ -21,7 +21,7 @@ QtObject {
     property bool hideGridWhenEmpty: false
     property bool showCategoryBar: false
     property bool isSearching: false
-    property bool isPrefixMode: false
+    property bool isCommand: false
     property bool isFavoritesActive: false
     // A section per category (the categoryView setting).
     property bool categorySections: false
@@ -42,18 +42,18 @@ QtObject {
     readonly property bool emptyHidden: sizeToContent
                                         && hideGridWhenEmpty
                                         && !isSearching
-                                        && !isPrefixMode
+                                        && !isCommand
                                         && !gridRevealed
 
     readonly property bool catBarVisible: showCategoryBar
                                           && !isSearching
-                                          && !isPrefixMode
+                                          && !isCommand
                                           && !emptyHidden
 
     // Common gate: a grid is showable (not favourites / search / prefix / hidden).
     readonly property bool _gridShowable: !isFavoritesActive
                                           && !isSearching
-                                          && !isPrefixMode
+                                          && !isCommand
                                           && !emptyHidden
 
     // The kmenuedit folder tree: the categories as folders, All at the
@@ -64,15 +64,15 @@ QtObject {
     readonly property bool categorySectionsVisible: _gridShowable && categorySections && !categoryFolders
 
     readonly property bool appGridVisible: !isSearching
-                                           && !isPrefixMode
+                                           && !isCommand
                                            && !menuFolderVisible
                                            && !categorySectionsVisible
                                            && !emptyHidden
 
-    readonly property bool searchResultsVisible: isSearching && !isPrefixMode
+    readonly property bool searchResultsVisible: isSearching && !isCommand
 
     // Any body view shows (a prefix view, the results or a grid): the panel's
     // body takes its height then, and the compact panel collapses without it.
-    readonly property bool bodyVisible: isPrefixMode || searchResultsVisible || menuFolderVisible
+    readonly property bool bodyVisible: isCommand || searchResultsVisible || menuFolderVisible
                                         || categorySectionsVisible || appGridVisible
 }

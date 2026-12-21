@@ -34,7 +34,7 @@ TestCase {
     }
 
     function test_theBoxesWriteTheirKeys_data() {
-        return ["searchInlineCompletion", "showSearchShortcuts", "searchUsesFrecency", "searchShowsHidden", "searchAll", "searchShowIcons", "searchShowActions"].map(key => ({ tag: key }))
+        return ["searchInlineCompletion", "showSearchShortcuts", "searchUsesFrecency", "searchShowsHidden", "searchShowIcons", "searchShowActions"].map(key => ({ tag: key }))
     }
     function test_theBoxesWriteTheirKeys(data) {
         const box = findChild(make(), data.tag)
