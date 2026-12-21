@@ -17,6 +17,8 @@
 #include <QStandardPaths>
 #include <QTest>
 
+#include <memory>
+
 class TestSharedSettings : public QObject
 {
     Q_OBJECT
@@ -42,6 +44,33 @@ private Q_SLOTS:
 
         QTRY_COMPARE_WITH_TIMEOUT(settings.config()->gridColumns(), wanted, 5000);
         QVERIFY(changed.count() >= 1);
+    }
+
+    // The settings gone before what watches for them (the daemon at quit:
+    // its application outlives them): a write is nobody's (review
+    // 2026-12-21, D1).
+    void nothingIsReadIntoSettingsThatAreGone()
+    {
+        QObject owner;
+        int asked = 0;
+        const auto write = [](int columns) {
+            KConfig other(QStringLiteral("appgridrc"), KConfig::SimpleConfig);
+            other.group(QStringLiteral("General")).writeEntry("gridColumns", columns);
+            QVERIFY(ConfigSync::now(other));
+        };
+        auto config = std::make_unique<AppGridConfig>();
+        SharedSettings::follow(config.get(), &owner, [&asked]() {
+            ++asked;
+            return false;
+        });
+        write(6);
+        QTRY_VERIFY_WITH_TIMEOUT(asked > 0, 5000);
+        QTest::qWait(300); // the same write's last signal
+        config.reset();
+        asked = 0;
+        write(8);
+        QTest::qWait(1000);
+        QCOMPARE(asked, 0);
     }
 
     void reloadTakesInAMigration()

@@ -49,8 +49,10 @@ void SharedSettings::follow(AppGridConfig *config, QObject *owner, const std::fu
             reread(config);
         }
     };
-    QObject::connect(watch, &KDirWatch::dirty, owner, onWrite);
-    QObject::connect(watch, &KDirWatch::created, owner, onWrite);
+    // While the settings live: the watch, its owner's, may outlast them
+    // (review 2026-12-21, D1).
+    QObject::connect(watch, &KDirWatch::dirty, config, onWrite);
+    QObject::connect(watch, &KDirWatch::created, config, onWrite);
 }
 
 QVariantMap SharedSettings::ranges(const KCoreConfigSkeleton &config)
