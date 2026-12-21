@@ -118,6 +118,10 @@ function moveCursor(cursor, key, geometry) {
         }
         if (grid + columns < gridCount)
             return result(-1, grid + columns)
+        // A shorter last row below: its last cell first, as the category
+        // sections have it, before the grid is left.
+        if (fieldBelow && Math.floor(grid / columns) < Math.floor((gridCount - 1) / columns))
+            return result(-1, gridCount - 1)
         return fieldBelow ? exit : result(-1, grid)
     }
 

@@ -37,7 +37,7 @@ ActionStrip {
     buttonsAuto: { void revision; return configuration.headerButtonsAuto }
     buttonsMax: { void revision; return configuration.headerButtonsMax }
     menuButtonIcon: { void revision; return configuration.menuButtonIcon }
-    room: ownBar ? rowWidth : HeaderLogic.room(rowWidth, spacingBeside, Kirigami.Units.gridUnit * 10)
+    room: ownBar ? rowWidth : HeaderLogic.room(rowWidth, spacingBeside, Kirigami.Units.gridUnit)
     updateChecker: null
     // What can run; never run from here.
     sessionActions: ({ availability: strip.availability })

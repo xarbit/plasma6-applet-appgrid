@@ -150,7 +150,10 @@ RowLayout {
         const widths = []
         for (let i = 0; i < buttons.count; ++i)
             widths.push((buttons.itemAt(i) as StripButton)?.wanted ?? 0)
-        const fits = HeaderActions.fitting(_shown, widths, spacing, menuButton.wanted, room)
+        // What is left of an own bar is an item or two of the row, each with
+        // its spacing.
+        const fillers = !ownBar ? 0 : alignment === Const.Alignment.Center ? 2 : 1
+        const fits = HeaderActions.fitting(_shown, widths, spacing, menuButton.wanted, room - fillers * spacing)
         return stored.auto ? fits : Math.min(stored.max, fits)
     }
     readonly property var _split: HeaderActions.split(_shown, count)

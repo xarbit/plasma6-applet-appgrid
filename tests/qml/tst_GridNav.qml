@@ -63,7 +63,7 @@ TestCase {
         return [
             { tag: "down a row", geo: flat, from: [-1, 1], key: Qt.Key_Down, to: [-1, 5], exit: false },
             { tag: "down from the last row", geo: flat, from: [-1, 9], key: Qt.Key_Down, exit: true },
-            { tag: "down past a short last row", geo: flat, from: [-1, 7], key: Qt.Key_Down, exit: true },
+            { tag: "down to a short last row", geo: flat, from: [-1, 7], key: Qt.Key_Down, to: [-1, 9], exit: false },
             { tag: "up at the top", geo: flat, from: [-1, 1], key: Qt.Key_Up, to: [-1, 1], exit: false },
             { tag: "up at the recents", geo: recents, from: [2, -1], key: Qt.Key_Up, to: [2, -1], exit: false },
             { tag: "up into the recents", geo: recents, from: [-1, 2], key: Qt.Key_Up, to: [2, -1], exit: false },

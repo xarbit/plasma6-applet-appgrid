@@ -10,6 +10,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
+import "../controllers"
 import "../js/gridnav.js" as GridNav
 import "../js/themecolors.js" as ThemeColors
 import "../js/richtext.js" as RichText
@@ -36,6 +37,12 @@ RowLayout {
     property string placeholder: ""
     // The search commands are there: the default placeholder names ?.
     property bool commandsShown: true
+
+    SearchPlaceholder {
+        id: placeholderRule
+        own: searchBar.placeholder
+        commands: searchBar.commandsShown
+    }
 
     // Dimmed text colour shared by the placeholder and the completion ghost.
     readonly property color _dimTextColor: ThemeColors.tint(Kirigami.Theme.textColor, 0.4)
@@ -97,9 +104,7 @@ RowLayout {
     PlasmaComponents.TextField {
         id: textField
         Layout.fillWidth: true
-        placeholderText: searchBar.placeholder
-            || (searchBar.commandsShown ? i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands")
-                                        : i18nd("dev.xarbit.appgrid", "Search apps"))
+        placeholderText: placeholderRule.text
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * searchBar.fontScale
         background: Item {}
         // Room for the clear button while it shows, so the text and the ghost

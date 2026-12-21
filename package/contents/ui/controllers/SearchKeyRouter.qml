@@ -23,7 +23,8 @@ QtObject {
     // The shown grid, with enterFromSearch() / enterFromBelow() /
     // activateCurrent(), or null.
     property var keyView: null
-    // The search field stands below the grid (#221): Up enters it.
+    // The search field stands below the grid (#221): Up enters it, Down does
+    // nothing (reviews of 2026-12-21).
     property bool fieldBelow: false
     // The prefix mode's view, when one is built.
     property var prefixView: null
@@ -73,6 +74,9 @@ QtObject {
 
     function moveDown() {
         _flush()
+        // Nothing is below a field at the bottom; Up and Tab go in.
+        if (fieldBelow && !resultsShown)
+            return
         if (_inPrefixMode && prefixView && prefixView.focusContent && prefixView.focusContent()) {
             // The file list, h:, i:, ?: into the page.
         } else if (collapsed) {

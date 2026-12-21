@@ -266,6 +266,38 @@ TestCase {
         p.destroy()
     }
 
+    // The panel popup: a height of its own, which the bars share with the
+    // apps. There too the field stays where it is while one types.
+    function test_everyPlaceInThePopup() {
+        configStub.showCategoryBar = true
+        configStub.actionsBesideSearch = false
+        configStub.headerActions = ["settings"]
+        const p = makeInWindow({ sizeToContent: false })
+        const parts = ["search", "categories", "actions", "apps"]
+        for (const height of [420, 1100]) {
+            p.height = height
+            for (let i = 0; i < 24; ++i) {
+                const left = parts.slice()
+                const order = [left.splice(i % 4, 1)[0], left.splice(Math.floor(i / 4) % 3, 1)[0]].concat(i < 12 ? left : left.slice().reverse())
+                configStub.barPlacement = order
+                waitForRendering(p, 60)
+                const tag = height + " " + order.join(" ")
+                const field = topOf(p, "searchRow")
+                const high = findChild(p, "searchRow").height
+                findChild(p, "searchBar").text = "kate"
+                waitForRendering(p, 60)
+                compare(topOf(p, "searchRow"), field, tag)
+                compare(findChild(p, "searchRow").height, high, tag)
+                findChild(p, "searchBar").text = ""
+                waitForRendering(p, 60)
+            }
+        }
+        // And no compact mode, though the launcher window has it on.
+        configStub.hideGridWhenEmpty = true
+        verify(p.effectiveHideGridWhenEmpty && !p.compactMode)
+        p.destroy()
+    }
+
     // The actions beside the search field, in their own bar, or nowhere:
     // one strip, wherever it is.
     function test_theActionsPlace() {

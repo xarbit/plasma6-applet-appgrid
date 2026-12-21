@@ -62,6 +62,20 @@ TestCase {
         verify(read(["updateCheck", "sleep"], [], { universalBuild: false }).rows.every(r => r.id !== "updateCheck"))
     }
 
+    // A distribution's build has no update button; saving there keeps its
+    // place and whether it was on (review 2026-12-21).
+    function test_whatThisBuildHasNotIsKept() {
+        const saved = (list, change) => {
+            const s = read(list, [], { universalBuild: false })
+            return HeaderActions.serialize(change ? change(s.rows) : s.rows, s.absent).headerActions.join(" ")
+        }
+        const rest = " restart shutdown logout switchuser hibernate settings"
+        compare(saved(["sleep", "updateCheck:off", "lock"]), "sleep updateCheck:off lock" + rest)
+        compare(saved(["updateCheck", "sleep", "lock"]), "updateCheck sleep lock" + rest)
+        // It goes with the one it followed.
+        compare(saved(["sleep", "updateCheck", "lock"], rows => [rows[1], rows[0]].concat(rows.slice(2))), "lock sleep updateCheck" + rest)
+    }
+
     // --- 1.9's "id:bar", "id:menu" ---
 
     // In the order it showed: the bar's, the user's own after them, then the
@@ -142,11 +156,11 @@ TestCase {
     // The search field keeps its share, and a width of its own in a narrow
     // popup.
     function test_theSearchKeepsItsShare() {
-        const room = HeaderActions.room(1000, 10, 180)
+        const room = HeaderActions.room(1000, 10, 18)
         fuzzyCompare(room, 1000 * (1 - HeaderActions.SEARCH_SHARE) - 10, 0.001)
         verify(HeaderActions.SEARCH_SHARE > 0.5, "the search is the header's main part")
-        compare(HeaderActions.room(200, 10, 180), 10)
-        compare(HeaderActions.room(100, 10, 180), 0)
+        compare(HeaderActions.room(200, 10, 18), 10)
+        compare(HeaderActions.room(100, 10, 18), 0)
     }
 
     function test_theDefaultOrder() {

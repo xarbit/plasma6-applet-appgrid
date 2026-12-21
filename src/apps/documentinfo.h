@@ -86,6 +86,11 @@ public:
      *  grids' cached fields - does not call it again on its own (#243). Only
      *  those asked: not every file ever resolved (review 2026-12-18). */
     void revalidate(const QList<QUrl> &urls);
+    /** @p url is being looked up now (tests). */
+    [[nodiscard]] bool isPending(const QUrl &url) const
+    {
+        return m_pending.contains(url);
+    }
     /** How many files are known (tests). */
     [[nodiscard]] int knownCount() const
     {

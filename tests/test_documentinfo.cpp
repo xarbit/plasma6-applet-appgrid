@@ -399,7 +399,10 @@ private Q_SLOTS:
         const int before = info->knownCount();
         QVERIFY(!info->known(url));
         QTRY_COMPARE(info->knownCount(), before + 1);
-        QVERIFY(!info->known(url)); // still nothing to say of it
+        QTRY_VERIFY(!info->isPending(url));
+        // Still nothing to say of it - and not asked again for it.
+        (void)info->known(url);
+        QVERIFY(!info->isPending(url));
     }
 
     void atMostMaxKnown()

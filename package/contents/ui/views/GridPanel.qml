@@ -22,9 +22,7 @@ import "../js/recentsrow.js" as RecentsRow
 import "../js/searchtext.js" as SearchText
 import "../js/constants.js" as Const
 import "../js/prefixmodes.js" as PrefixModes
-import "../js/gridmetrics.js" as GridMetrics
 import "../js/headeractions.js" as HeaderLogic
-import "../js/scale.js" as Scale
 
 Item {
     id: panel
@@ -85,6 +83,9 @@ Item {
     // next normal open uses the user's chosen mode.
     property bool forceCompact: false
     readonly property bool effectiveHideGridWhenEmpty: config.hideGridWhenEmpty || forceCompact
+    // The launcher window's only: the panel popup, whose size is Plasma's,
+    // reads the same setting and has no compact mode.
+    readonly property bool compactMode: sizeToContent && effectiveHideGridWhenEmpty
 
     // How the apps show (the categoryView setting): one flat grid, a section
     // per category, or the categories as folders. The category views follow
@@ -229,7 +230,14 @@ Item {
                                        : null
 
     // -- Icon size mapping (0=Small/medium, 1=Medium/large, 2=Large/huge) --
-    readonly property real gridIconSize: GridMetrics.iconSize(config.iconSize, Kirigami.Units.iconSizes)
+    GridSizes {
+        id: sizes
+        preset: config.iconSize
+        independentTextSize: config.independentTextSize
+        reduceGridSpacing: config.reduceGridSpacing
+        columns: panel.sizeColumns
+    }
+    readonly property real gridIconSize: sizes.icon
 
     // -- Density scaler: drives content-sizing (fonts, secondary icons)
     // across the panel from the user's icon-size preference. Anchored at
@@ -242,7 +250,7 @@ Item {
     // stay fixed. independentTextSize pins this to 1.0 so the Size preset
     // changes only the app icons, not text/spacing (#167). The curve and
     // the #167 gate live in Scale.textScale (single, tested policy).
-    readonly property real densityScale: Scale.textScale(config.iconSize, config.independentTextSize)
+    readonly property real densityScale: sizes.textScale
 
     // What every grid reads from the panel, and where its requests go.
     GridHost {
@@ -304,7 +312,7 @@ Item {
         prefixMode: panel.prefixMode
         resultsShown: panel.showSearchResults
         searching: panel.isSearching
-        collapsible: panel.effectiveHideGridWhenEmpty
+        collapsible: panel.compactMode
         collapsed: visibility.emptyHidden
         revealed: visibility.gridRevealed
         onLaunchResultRequested: index => launcher.launchSearchResult(index)
@@ -342,11 +350,8 @@ Item {
     // grid cellWidth → grid width → panel width. estCellHeight must match
     // AppGridView.cellHeight with labels visible (gridUnit too small per
     // row would accumulate and clip the bottom row).
-    readonly property real estCellWidth: GridMetrics.labelledCellWidth(gridIconSize,
-                                         Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing,
-                                         densityScale, config.reduceGridSpacing)
-    readonly property real estCellHeight: GridMetrics.labelledCellHeight(gridIconSize,
-                                          Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing, densityScale)
+    readonly property real estCellWidth: sizes.cellWidth
+    readonly property real estCellHeight: sizes.cellHeight
 
     readonly property real panelMargin: Kirigami.Units.largeSpacing
     // The columns and rows the settings set size the launcher window; the
@@ -355,7 +360,7 @@ Item {
     property bool sizedBySettings: true
     readonly property int sizeColumns: sizedBySettings ? config.gridColumns : Const.POPUP_COLUMNS
     readonly property int sizeRows: sizedBySettings ? config.gridRows : Const.POPUP_ROWS
-    readonly property real panelWidth: estCellWidth * sizeColumns + panelMargin * 2
+    readonly property real panelWidth: sizes.rowWidth + panelMargin * 2
     // Each full-height body view carries this as Layout.preferredHeight, so the
     // panel sizes to header(natural) + rows*cell — visible-rows honoured whatever
     // header chrome shows (#205).
@@ -371,7 +376,7 @@ Item {
         actionsBeside: config.actionsBesideSearch
         // Compact mode is the search field alone until the apps show: they
         // open below it, wherever it stands otherwise (owner, 2026-12-21).
-        searchFirst: panel.sizeToContent && panel.effectiveHideGridWhenEmpty
+        searchFirst: panel.compactMode
         categories: features.categoryBar
         categoriesShown: visibility.catBarVisible
         actions: !!panel.actionStrip && panel.actionStrip.hasActions
@@ -416,7 +421,7 @@ Item {
     // mirroring the Down/Up-arrow behavior. Once typing starts, wheel
     // events fall through so the search results list can scroll.
     WheelHandler {
-        enabled: panel.effectiveHideGridWhenEmpty && !panel.isSearching
+        enabled: panel.compactMode && !panel.isSearching
                  && searchBar.field.activeFocus
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: function(event) {
@@ -827,7 +832,7 @@ Item {
             ownBar: !bars.actionsBeside
             alignment: config.actionsAlignment
             room: ownBar ? headerRow.width
-                         : HeaderLogic.room(headerRow.width, headerRow.spacing, Kirigami.Units.gridUnit * 10)
+                         : HeaderLogic.room(headerRow.width, headerRow.spacing, Kirigami.Units.gridUnit)
             showActionLabels: config.showActionLabels
             hideMenuButtonLabel: config.hideMenuButtonLabel
             headerActions: config.headerActions
