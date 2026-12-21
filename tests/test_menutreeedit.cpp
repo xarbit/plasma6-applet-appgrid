@@ -499,6 +499,8 @@ private Q_SLOTS:
         QVERIFY(model.acceptsApps(QStringLiteral("Games")));
         QVERIFY(!model.moveApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
         QVERIFY(!model.copyApps({QStringLiteral("chess.desktop")}, QStringLiteral("Office")));
+        // Nor into a new group inside it (review 2026-12-21, A1).
+        QVERIFY(model.createGroup(QStringLiteral("Office/"), QStringLiteral("Letters"), {QStringLiteral("writer.desktop")}).isEmpty());
         // Not deleted: the apps of no category would leave every menu.
         QVERIFY(!model.canDeleteGroup(QStringLiteral("Office")));
         QVERIFY(!model.deleteGroup(QStringLiteral("Office/")));

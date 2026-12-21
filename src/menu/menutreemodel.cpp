@@ -494,7 +494,10 @@ void MenuTreeModel::followFolder(const QString &from, const QString &to)
 QString MenuTreeModel::createGroup(const QString &parent, const QString &name, const QStringList &storageIds, const QString &icon)
 {
     const QString at = MenuDocument::normalizedPath(parent);
-    if (!isEditable() || name.trimmed().isEmpty() || !MenuTree::findNode(m_root, at)) {
+    // Not with apps where none goes, as every other way in: a new group
+    // inside the menu's "Lost & Found" takes them out of it (review
+    // 2026-12-21, A1). An empty one is only a group.
+    if (!isEditable() || name.trimmed().isEmpty() || !MenuTree::findNode(m_root, at) || (!storageIds.isEmpty() && !acceptsApps(at))) {
         return {};
     }
     QStringList members;

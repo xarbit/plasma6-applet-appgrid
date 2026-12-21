@@ -115,6 +115,13 @@ DropArea {
             _source.foldTargetFolderId = ""
             return
         }
+        // No new group where no app goes (the menu's "Lost & Found" open):
+        // it would be refused (review 2026-12-21, A1).
+        if (!intoFolder && _nested && !gm.acceptsApps(gm.currentPath)) {
+            _source.foldTargetStorageId = ""
+            _source.foldTargetFolderId = ""
+            return
+        }
         // A group folds into a group only, never with an app into a new one.
         if (_folderSource && (!intoFolder || gm.folderIdAt(index) === _source.sourceFolderId)) {
             _source.foldTargetStorageId = ""

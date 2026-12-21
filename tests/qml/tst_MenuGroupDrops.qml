@@ -61,7 +61,11 @@ TestCase {
         function folderOfMember(sid) { return "Games/" }
         // "Games/Arcade/" taking no app stands for the menu's "Lost & Found".
         property bool arcadeTakesApps: true
-        function acceptsApps(folderId) { return folderId !== "Games/Arcade/" || arcadeTakesApps }
+        // And the open one, "Games/", when it is that one.
+        property bool openTakesApps: true
+        function acceptsApps(folderId) {
+            return folderId === "Games/" ? openTakesApps : folderId !== "Games/Arcade/" || arcadeTakesApps
+        }
         function addToFolder(folderId, sid) { log.push("addToFolder " + folderId + " " + sid) }
         function createFolderFromMembers(sids, name) { log.push("create " + sids.join(",") + " " + name); return "Games/New Group/" }
         function moveFolderInto(folderId, into) { log.push("moveFolderInto " + folderId + " " + into); return true }
@@ -85,6 +89,7 @@ TestCase {
     function make() {
         menu.log = []
         menu.arcadeTakesApps = true
+        menu.openTakesApps = true
         menu.canGoBack = false
         menu.dragging = false
         ownDrag.sourceStorageId = ""
@@ -193,5 +198,17 @@ TestCase {
         ownDrag.sourceFolderId = "Games/Retro/"
         area._armFold(0)
         compare(ownDrag.foldTargetFolderId, "Games/Arcade/")
+    }
+
+    // Inside a group that takes no app no two apps make a new one (review
+    // 2026-12-21, A1).
+    function test_noNewGroupWhereNoAppGoes() {
+        const area = make()
+        ownDrag.sourceStorageId = "chess.desktop"
+        area._armFold(2)
+        compare(ownDrag.foldTargetStorageId, "pac.desktop")
+        menu.openTakesApps = false
+        area._armFold(2)
+        compare(ownDrag.foldTargetStorageId, "")
     }
 }
