@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:28+0100\n"
+"POT-Creation-Date: 2026-12-21 17:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -817,7 +817,7 @@ msgid "Search commands"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:429
-msgid "t: and : run a command, / browses your files, ? lists them all."
+msgid "t: runs a command in the terminal, ? is the help."
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:435
@@ -892,9 +892,7 @@ msgid "Default (/bin/sh)"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:522
-msgid ""
-"Runs what you type after t: (in a terminal) or : (directly), and your own "
-"actions."
+msgid "Runs what you type after t:, and your own actions."
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:523
@@ -1647,28 +1645,12 @@ msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:36
+#: package/contents/ui/prefix/PrefixCommandView.qml:32
 msgid "Type a command to run in terminal"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:37
-msgid "Type a command to execute"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixCommandView.qml:39
+#: package/contents/ui/prefix/PrefixCommandView.qml:33
 msgid "Press Enter to run in terminal"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixCommandView.qml:40
-msgid "Press Enter to execute"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixFileBrowser.qml:52
-msgid "Files"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixFileBrowser.qml:114
-msgid "Folder"
 msgstr ""
 
 #: package/contents/ui/prefix/PrefixHelpView.qml:26
@@ -1676,38 +1658,14 @@ msgid "Quick Commands"
 msgstr ""
 
 #: package/contents/ui/prefix/PrefixHelpView.qml:34
-msgid "Run"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:35
 msgid "Terminal"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:36
-msgid "Run Command"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:38
-msgid "Browse"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:39
-msgid "Browse Files"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:40
-msgid "Browse Home"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:42
-msgid "Tools"
-msgstr ""
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:43
+#: package/contents/ui/prefix/PrefixHelpView.qml:35
 msgid "This Help"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:130
+#: package/contents/ui/prefix/PrefixHelpView.qml:122
 msgid "Alt+1 – Alt+9 launches search results instantly"
 msgstr ""
 
@@ -2204,7 +2162,7 @@ msgctxt "@info:shell"
 msgid "The panel widget whose button the settings edit."
 msgstr ""
 
-#: src/system/systemactions.cpp:195
+#: src/system/systemactions.cpp:194
 msgctxt "@info shown in a terminal after a command finished"
 msgid "[Press Enter to close]"
 msgstr ""
@@ -2258,7 +2216,7 @@ msgid "Category filtering and KRunner search built in"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:30
-msgid "Quick commands: terminal, shell, file browser (type ? for help)"
+msgid "Run a command in the terminal from the search (t:, type ? for help)"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:31

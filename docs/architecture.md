@@ -168,7 +168,7 @@ once, asynchronously, then follows a `QDBusServiceWatcher`.
 | Favourites, app usage, activities | KActivities, KActivities Stats |
 | Search beyond apps | KRunner (`KRunner::ResultsModel`), in process |
 | Default apps | `KApplicationTrader`, `mimeapps.list` |
-| Files: favourites, the file browser prefix | KIO, `KFileItem`, `KDirNotify` |
+| Files: favourites | KIO, `KFileItem`, `KDirNotify` |
 | "Manage in Discover" | AppStream |
 | Settings | KConfig, KConfigXT |
 | Session and power actions | LibKWorkspace (`SessionManagement`, behind `SessionControl`) |
@@ -189,7 +189,7 @@ entry (`package/variants/center/main.qml`, `package/variants/panel/main.qml`,
 | `widgets/` | The pieces: tiles, header, category bar, dialogs, menus |
 | `controllers/` | Non-visual glue: config cache, launch routing, favourites, session actions |
 | `config/` | The settings pages |
-| `prefix/` | The prefix modes: command, file browser, help |
+| `prefix/` | The prefix modes: terminal command, help |
 | `js/` | Pure helpers, unit-tested in `tests/qml/` |
 
 Logic lives in C++ (models, stores, ranking); QML composes and binds. What

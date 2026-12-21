@@ -11,8 +11,6 @@
 .pragma library
 
 var TERMINAL = "terminal"
-var COMMAND  = "command"
-var FILES    = "files"
 var HELP     = "help"
 var NONE     = ""
 
@@ -21,16 +19,10 @@ var NONE     = ""
 // order does not decide a match.
 var PREFIX = {
     TERMINAL: "t:",
-    COMMAND:  ":",
-    FILES:    "/",
-    HOME:     "~/",
     HELP:     "?",
 }
 var TRIGGERS = [
     { prefix: PREFIX.TERMINAL, mode: TERMINAL },
-    { prefix: PREFIX.COMMAND,  mode: COMMAND },
-    { prefix: PREFIX.FILES,    mode: FILES },
-    { prefix: PREFIX.HOME,     mode: FILES },
     { prefix: PREFIX.HELP,     mode: HELP },
 ]
 
@@ -40,11 +32,9 @@ function modeFor(input) {
     return trigger ? trigger.mode : NONE
 }
 
-// Strip the trigger prefix and return the trimmed argument for the modes that
-// carry one (terminal/command/files); the rest have no argument.
+// What follows the trigger, trimmed: a command for the terminal; the help has
+// no argument.
 function argumentFor(input, mode) {
     if (mode === TERMINAL) return input.substring(PREFIX.TERMINAL.length).trim()
-    if (mode === COMMAND)  return input.substring(PREFIX.COMMAND.length).trim()
-    if (mode === FILES)    return input.trim()
     return ""
 }

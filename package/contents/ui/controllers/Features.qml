@@ -51,7 +51,7 @@ QtObject {
         usageHistory: usageHistory
     })
     readonly property bool usageHistory: !!appUsage
-    // Commands in the search field (t:, :, /, ?).
+    // Commands in the search field (t:, ?).
     readonly property bool searchCommands: !settings || settings.enableSearchCommands
     readonly property bool allApps: FeatureRules.allApps(_state)
     readonly property bool categoriesAreTheTabs: FeatureRules.categoriesAreTheTabs(_state)

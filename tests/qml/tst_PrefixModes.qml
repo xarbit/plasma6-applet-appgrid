@@ -22,30 +22,17 @@ TestCase {
         compare(PrefixModes.modeFor("t:htop"), PrefixModes.TERMINAL)
     }
 
-    function test_modeForInfo() {
-        // The settings show both: About and Hidden Apps.
-        compare(PrefixModes.modeFor("i:kate"), PrefixModes.NONE)
-    }
-
-    function test_modeForHidden() {
-        compare(PrefixModes.modeFor("h:daemon"), PrefixModes.NONE)
-    }
-
     function test_modeForHelp() {
         compare(PrefixModes.modeFor("?"), PrefixModes.HELP)
         compare(PrefixModes.modeFor("?anything"), PrefixModes.HELP)
     }
 
-    function test_modeForFilesAbsolute() {
-        compare(PrefixModes.modeFor("/usr/bin"), PrefixModes.FILES)
-    }
-
-    function test_modeForFilesHome() {
-        compare(PrefixModes.modeFor("~/Documents"), PrefixModes.FILES)
-    }
-
-    function test_modeForCommand() {
-        compare(PrefixModes.modeFor(":reboot"), PrefixModes.COMMAND)
+    // Once commands of their own, searched as any text since 2.0: the settings
+    // have the hidden apps and the system information, KRunner's plugins
+    // paths and commands.
+    function test_modeForNoneOnFormerTriggers() {
+        for (const text of ["i:", "h:", ":reboot", "/", "/usr/bin", "~/Documents"])
+            compare(PrefixModes.modeFor(text), PrefixModes.NONE, text)
     }
 
     function test_modeForNoneOnPlainText() {
@@ -56,35 +43,15 @@ TestCase {
         compare(PrefixModes.modeFor(""), PrefixModes.NONE)
     }
 
-    // A bare "~" without the slash is not a files trigger.
-    function test_modeForTildeWithoutSlashIsNone() {
-        compare(PrefixModes.modeFor("~user"), PrefixModes.NONE)
-    }
-
     // Help only triggers on a leading '?'; embedded '?' classifies as plain.
     function test_modeForEmbeddedQuestionMarkIsNone() {
         compare(PrefixModes.modeFor("foo?bar"), PrefixModes.NONE)
-    }
-
-    // Bare "/" opens the file browser at the filesystem root.
-    function test_modeForFilesRootPath() {
-        compare(PrefixModes.modeFor("/"), PrefixModes.FILES)
     }
 
     // --- argumentFor: strip the trigger, trim, only for arg-carrying modes ---
 
     function test_argumentForTerminalStripsAndTrims() {
         compare(PrefixModes.argumentFor("t:  htop ", PrefixModes.TERMINAL), "htop")
-    }
-
-    function test_argumentForCommandStripsAndTrims() {
-        compare(PrefixModes.argumentFor(":  reboot ", PrefixModes.COMMAND), "reboot")
-    }
-
-    // Files keeps the leading path (the "/" is part of the argument, not a
-    // strippable prefix); only surrounding whitespace is trimmed.
-    function test_argumentForFilesKeepsPath() {
-        compare(PrefixModes.argumentFor(" /usr/bin ", PrefixModes.FILES), "/usr/bin")
     }
 
     function test_argumentForArgumentlessModesEmpty() {
@@ -94,23 +61,12 @@ TestCase {
 
     function test_argumentForEmptyAfterTrigger() {
         compare(PrefixModes.argumentFor("t:", PrefixModes.TERMINAL), "")
-        compare(PrefixModes.argumentFor(":", PrefixModes.COMMAND), "")
     }
 
     // Everything after the trigger is preserved verbatim (only trimmed): a
-    // pipe / embedded '?' in a command, or an embedded ':' in a file path,
-    // must not re-classify or get mangled.
-    function test_argumentForCommandKeepsPipes() {
-        compare(PrefixModes.argumentFor(":ls -la | grep x", PrefixModes.COMMAND),
-                "ls -la | grep x")
-    }
-
-    function test_argumentForCommandKeepsEmbeddedQuestionMark() {
-        compare(PrefixModes.argumentFor(":echo what?", PrefixModes.COMMAND), "echo what?")
-    }
-
-    function test_argumentForFilesKeepsEmbeddedColon() {
-        compare(PrefixModes.argumentFor("/tmp/foo:bar", PrefixModes.FILES), "/tmp/foo:bar")
+    // pipe, an embedded '?' or ':' must not re-classify or get mangled.
+    function test_argumentKeepsPipesAndTheRest() {
+        compare(PrefixModes.argumentFor("t:ls -la | grep x?:y", PrefixModes.TERMINAL), "ls -la | grep x?:y")
     }
 
     // The ? help lists every trigger, and each row's example is one the

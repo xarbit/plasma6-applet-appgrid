@@ -44,8 +44,8 @@ QtObject {
     property var pipeline: null
 
     signal launchResultRequested(int index)
-    // A t: (inTerminal) or : command to run.
-    signal runRequested(bool inTerminal)
+    // The t: command, to run in the terminal.
+    signal runRequested()
     signal revealRequested(bool revealed)
 
     function _flush() {
@@ -55,11 +55,8 @@ QtObject {
 
     function accept() {
         _flush()
-        if (prefixMode === PrefixModes.TERMINAL || prefixMode === PrefixModes.COMMAND) {
-            runRequested(prefixMode === PrefixModes.TERMINAL)
-        } else if (prefixMode === PrefixModes.FILES) {
-            if (prefixView)
-                prefixView.activateFileCurrent()
+        if (prefixMode === PrefixModes.TERMINAL) {
+            runRequested()
         } else if (_inPrefixMode) {
             // ?: Enter goes into the page, as Down does.
             if (prefixView && prefixView.focusContent)
@@ -78,7 +75,7 @@ QtObject {
         if (fieldBelow && !resultsShown)
             return
         if (_inPrefixMode && prefixView && prefixView.focusContent && prefixView.focusContent()) {
-            // The file list and the ? page: into it.
+            // The ? page: into it.
         } else if (collapsed) {
             // The first Down reveals the compact grid, keeping focus here; the
             // next one moves into it.

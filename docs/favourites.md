@@ -73,8 +73,7 @@ same fact.
 ## The arrangement
 
 The interface calls a folder a **group** ("Create Group…", "Add to Group"):
-favourites can be real folders too, and the file browser shows those as
-folders. The code, the settings keys and the layout's tokens keep
+favourites can be real folders too. The code, the settings keys and the layout's tokens keep
 "folder".
 
 `FavoritesFolderLogic::Layout` is a top-level order of tokens plus the

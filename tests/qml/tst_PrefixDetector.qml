@@ -27,9 +27,9 @@ TestCase {
         d.enabled = false
         compare(d.mode, "")
         verify(!d.isPrefixMode)
-        compare(d.modeOf("/"), "")
+        compare(d.modeOf("?"), "")
         d.enabled = true
-        compare(d.modeOf("/"), "files")
+        compare(d.modeOf("?"), "help")
         d.destroy()
     }
 
@@ -54,9 +54,9 @@ TestCase {
     function test_inputChangeReclassifies() {
         var d = detector("firefox")
         compare(d.mode, "")
-        d.input = "/usr/bin"
-        compare(d.mode, "files")
-        compare(d.argument, "/usr/bin")
+        d.input = "t:htop"
+        compare(d.mode, "terminal")
+        compare(d.argument, "htop")
         d.destroy()
     }
 }

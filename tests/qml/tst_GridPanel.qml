@@ -22,7 +22,6 @@ TestCase {
 
     // launchService.launch spy.
     property var launchedSids: []
-    property var listedPaths: []
     property int appRefreshes: 0
     property var ranCommands: []
 
@@ -164,10 +163,8 @@ TestCase {
             }),
             systemActions: ({
                 runInTerminal: function(cmd, shell) { testCase.ranCommands.push("t " + cmd) },
-                runCommand: function(cmd, shell) { testCase.ranCommands.push(": " + cmd) },
                 canManageInDiscover: function(sid) { return false },
-                openInDiscover: function(sid) {},
-                requestDirectoryListing: function(path) { testCase.listedPaths.push(path) }
+                openInDiscover: function(sid) {}
             }),
             appsModel: appsModelStub,
             searchModel: searchModel || searchModelStub,
@@ -382,7 +379,7 @@ TestCase {
         p.destroy()
     }
 
-    // The search commands switched off: "t:ls" and "/" are searched, the
+    // The search commands switched off: "t:ls" and "?" are searched, the
     // placeholder does not offer ? (General - Optional Features).
     function test_withoutCommandsEverythingIsSearched() {
         configStub.enableSearchCommands = false
@@ -392,7 +389,7 @@ TestCase {
         bar.text = "t:ls"
         verify(!p.isPrefixMode)
         tryCompare(appsModelStub, "searchText", "t:ls")
-        bar.text = "/"
+        bar.text = "?"
         verify(!p.isPrefixMode)
         bar.text = ""
         p.destroy()
@@ -400,62 +397,6 @@ TestCase {
     }
 
     // The decoupling milestone: GridPanel constructs with no Plasmoid.
-    // With the real lister: "/" shows the root's entries in the browser.
-    function test_slashListsTheRootWithTheRealLister() {
-        var p = make()
-        p.plasmoidBridge = Object.assign({}, p.plasmoidBridge, { systemActions: realSystemActions })
-        findChild(p, "searchBar").text = "/"
-        tryVerify(function() {
-            var list = findChild(p, "fileList")
-            return list !== null && list.count > 3 && list.visible && list.height > 0
-        }, 5000, "file list not shown with entries")
-        p.destroy()
-    }
-
-    function test_typedSlashListsTheRoot_data() {
-        return [
-            { tag: "defaults", favorites: false, recents: false },
-            { tag: "favourites, recents", favorites: true, recents: true },
-        ]
-    }
-
-    // A typed "/" (a key event through the field, not an assignment).
-    function test_typedSlashListsTheRoot(data) {
-        configStub.startTab = data.favorites ? 1 : 0
-        configStub.showRecentApps = data.recents
-        var p = make()
-        p.parent = testCase.parent
-        p.plasmoidBridge = Object.assign({}, p.plasmoidBridge, { systemActions: realSystemActions })
-        var bar = findChild(p, "searchBar")
-        bar.field.forceActiveFocus()
-        keyClick("/")
-        tryCompare(bar, "text", "/")
-        tryVerify(function() {
-            var list = findChild(p, "fileList")
-            return list !== null && list.count > 3 && list.visible
-        }, 5000, "file list not shown with entries; text=" + bar.text)
-        var list = findChild(p, "fileList")
-        // Shown means a size too: a ListView beside a sibling in the
-        // ScrollView ended up 0x0.
-        verify(list.width > 0 && list.height > 0, "file list has no size: " + list.width + "x" + list.height)
-        bar.field.forceActiveFocus()
-        keyClick("u")
-        tryCompare(bar, "text", "/u")
-        p.destroy()
-        configStub.startTab = 0
-        configStub.showRecentApps = false
-    }
-
-    // Typing "/" opens the file browser, and it asks for the listing.
-    function test_slashOpensTheFileBrowser() {
-        testCase.listedPaths = []
-        var p = make()
-        findChild(p, "searchBar").text = "/"
-        tryVerify(function() { return testCase.listedPaths.indexOf("/") >= 0 }, 2000,
-                  "no listing requested for /: " + JSON.stringify(testCase.listedPaths))
-        p.destroy()
-    }
-
     function test_instantiatesFromStubs() {
         var p = make()
         verify(p, "panel instantiated")
@@ -1807,7 +1748,7 @@ TestCase {
         p.destroy()
     }
 
-    // A bare "t:" or ":" runs nothing and leaves the launcher open; with a
+    // A bare "t:" runs nothing and leaves the launcher open; with a
     // command, it runs and closes (review 2026-12-14, E8-GLM).
     SignalSpy { id: panelCloseSpy; signalName: "closeRequested" }
     function test_aBarePrefixRunsNothing() {
@@ -1816,7 +1757,7 @@ TestCase {
         panelCloseSpy.target = p
         panelCloseSpy.clear()
         var bar = findChild(p, "searchBar")
-        for (const bare of ["t:", "t:  ", ":"]) {
+        for (const bare of ["t:", "t:  "]) {
             bar.text = bare
             tryCompare(p, "isPrefixMode", true)
             bar.accepted()

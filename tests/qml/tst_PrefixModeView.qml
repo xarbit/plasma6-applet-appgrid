@@ -2,8 +2,8 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    The prefix switcher must load: every prefix mode (/, the
-    help and command views) lives inside it, so a load error takes them all
+    The prefix switcher must load: the help and
+    the terminal command lives inside it, so a load error takes them all
     out at once.
 */
 
@@ -18,14 +18,6 @@ TestCase {
     width: 400
     height: 400
 
-    QtObject {
-        id: lister
-        signal directoryListed(string path, var entries)
-        function requestDirectoryListing(path) {}
-        property var openedPaths: []
-        function openFile(path) { openedPaths = openedPaths.concat([path]) }
-    }
-
     // The search field the pages hand typing back to.
     PlasmaComponents.TextField { id: field }
 
@@ -34,7 +26,7 @@ TestCase {
         verify(c.status === Component.Ready, "PrefixModeView load error: " + c.errorString())
         var v = c.createObject(testCase.parent, {
             width: 400, height: 400, showScrollbars: false,
-            files: lister, searchField: field,
+            searchField: field,
             mode: mode, argument: argument
         })
         verify(v !== null)
@@ -51,39 +43,15 @@ TestCase {
         return out
     }
 
-    function test_loadsAndShowsTheFileBrowser() {
-        var v = make("files", "/")
-        var built = pages(v)
-        compare(built.length, 1, "only the file browser is built")
-        var browser = built[0]
-        verify(browser.hasOwnProperty("files"), "no file browser")
-        verify(browser.visible)
-        compare(browser.path, "/")
-        v.destroy()
-    }
-
-    // Enter in "/" reaches the browser in its Loader.
-    function test_enterOpensTheCurrentFile() {
-        var v = make("files", "/")
-        var opened = 0
-        v.fileOpened.connect(() => opened++)
-        lister.directoryListed("/", [{ name: "a.txt", path: "/a.txt", isDir: false, icon: "text-plain" }])
-        lister.openedPaths = []
-        v.activateFileCurrent()
-        compare(lister.openedPaths, ["/a.txt"])
-        compare(opened, 1)
-        v.destroy()
-    }
-
     // One page per prefix, not all five (review 2026-12-14, F17-DS).
     function test_onlyThePrefixPageIsBuilt() {
         var v = make("help", "")
         compare(pages(v).length, 1)
-        v.mode = "files"
+        v.mode = "terminal"
+        v.argument = "htop"
         compare(pages(v).length, 1)
-        verify(pages(v)[0].hasOwnProperty("files"))
-        // h: and i: are the settings' now (Hidden Apps, About).
-        v.mode = "hidden"
+        compare(pages(v)[0].argument, "htop")
+        v.mode = ""
         compare(pages(v).length, 0)
         v.destroy()
     }
@@ -108,13 +76,8 @@ TestCase {
 
     // With the search field below the launcher's apps (#221) Down past the
     // end of a page goes back to it; above them Down stays.
-    function test_downAtTheEndWithTheFieldBelow_data() {
-        return [{ tag: "the files", mode: "files" }, { tag: "the help", mode: "help" }]
-    }
-    function test_downAtTheEndWithTheFieldBelow(data) {
-        const v = make(data.mode, data.mode === "files" ? "/" : "")
-        if (data.mode === "files")
-            lister.directoryListed("/", [{ name: "a", path: "/a", isDir: false, icon: "" }, { name: "b", path: "/b", isDir: false, icon: "" }])
+    function test_downAtTheEndWithTheFieldBelow() {
+        const v = make("help", "")
         const down = () => { for (let i = 0; i < 60 && !field.activeFocus; ++i) keyClick(Qt.Key_Down) }
         for (const below of [false, true]) {
             v.fieldBelow = below

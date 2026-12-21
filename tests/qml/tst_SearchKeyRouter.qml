@@ -38,7 +38,6 @@ TestCase {
     }
     QtObject {
         id: filesStub
-        function activateFileCurrent() { testCase.calls.push("openFile") }
         function focusContent() { testCase.calls.push("focusContent"); return true }
     }
 
@@ -106,20 +105,14 @@ TestCase {
     function test_prefixModes() {
         var r = make({ prefixMode: "terminal", searching: true })
         r.accept()
-        compare(runSpy.signalArguments[0][0], true)
-        r.prefixMode = "command"
-        r.accept()
-        compare(runSpy.signalArguments[1][0], false)
-        r.prefixMode = "files"
-        r.accept()
-        r.moveDown()
-        compare(calls.join(","), "openFile,focusContent")
+        compare(runSpy.count, 1)
         // ?: Enter and Down go into the page (review 2026-12-13,
         // F1-05; they took no keys).
         r.prefixMode = "help"
         r.accept()
         r.moveDown()
-        compare(calls.join(","), "openFile,focusContent,focusContent,focusContent")
+        compare(calls.join(","), "focusContent,focusContent")
+        compare(runSpy.count, 1)
     }
 
     // Each key first flushes the search still pending, then routes on its
@@ -163,7 +156,7 @@ TestCase {
         var r = make({ fieldBelow: true })
         r.moveUp()
         compare(calls.join(), "enterBelow")
-        r = make({ fieldBelow: true, prefixMode: "files" })
+        r = make({ fieldBelow: true, prefixMode: "help" })
         r.moveUp()
         compare(calls.join(), "focusContent")
         r = make({ fieldBelow: true, resultsShown: true, searching: true })
@@ -176,7 +169,7 @@ TestCase {
         compare(calls.join(), "", "nothing is below it")
         r.tab()
         compare(calls.join(), "enter", "Tab goes to the first app")
-        r = make({ fieldBelow: true, prefixMode: "files" })
+        r = make({ fieldBelow: true, prefixMode: "help" })
         r.moveDown()
         compare(calls.join(), "")
         r = make()

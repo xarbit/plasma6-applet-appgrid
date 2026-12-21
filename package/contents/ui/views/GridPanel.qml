@@ -310,15 +310,11 @@ Item {
         collapsed: visibility.emptyHidden
         revealed: visibility.gridRevealed
         onLaunchResultRequested: index => launcher.launchSearchResult(index)
-        onRunRequested: function(inTerminal) {
-            // A bare "t:" or ":" runs nothing: stay open.
+        onRunRequested: {
+            // A bare "t:" runs nothing: stay open.
             if (panel.prefixArgument.trim().length === 0)
                 return
-            const system = panel.plasmoidBridge.systemActions
-            if (inTerminal)
-                system.runInTerminal(panel.prefixArgument, config.terminalShell)
-            else
-                system.runCommand(panel.prefixArgument, config.terminalShell)
+            panel.plasmoidBridge.systemActions.runInTerminal(panel.prefixArgument, config.terminalShell)
             panel.closeRequested()
         }
         onRevealRequested: revealed => visibility.gridRevealed = revealed
@@ -1008,11 +1004,6 @@ Item {
                     searchField: searchBar.field
                     fieldBelow: bars.searchBelow
                     showScrollbars: look.showScrollbars
-                    files: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
-                    onFileOpened: panel.closeRequested()
-                    onDirectoryNavigated: function(path) {
-                        searchBar.text = path
-                    }
                 }
             }
 

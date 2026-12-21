@@ -9,7 +9,6 @@
 #include "state/favoritesfolderlogic.h"
 #include "state/launchstatestore.h"
 #include "stubappmodel.h"
-#include "system/systemactions.h"
 #include "usage/appusage.h"
 
 #include <KLocalizedQmlContext>
@@ -221,7 +220,6 @@ public Q_SLOTS:
         // the installed translation and failed; review 2026-12-13 E1).
         KLocalizedString::setLanguages({QStringLiteral("en_US")});
         KLocalization::setupLocalizedContext(engine);
-        engine->rootContext()->setContextProperty(QStringLiteral("realSystemActions"), new SystemActions(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("rebuildingModel"), new ResettingListModel(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("touchpad"), new TouchpadInput(engine));
         // A controller's usage history, empty: a bridge that has it on.

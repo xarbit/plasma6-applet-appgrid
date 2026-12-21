@@ -7,11 +7,10 @@
 
 #include <QString>
 #include <QStringList>
-#include <QVariantList>
 
 /**
- * The local system the launcher's prefix modes and terminal commands reach:
- * the installed shells and the file browser's directory listing.
+ * The installed shells, and how a command is run in one: for t: and the user's
+ * own actions.
  */
 namespace LocalSystem
 {
@@ -30,31 +29,4 @@ namespace LocalSystem
  *  `exit`, a trailing "&" or "# comment" - the prompt comes and the
  *  command's output stays to be read (review 2026-12-15, Z2-SO). */
 [[nodiscard]] QStringList terminalArgs(const QString &shell, const QString &command, const QString &prompt);
-
-/** Expand a leading ~ to the user's home directory. */
-[[nodiscard]] QString expandTilde(const QString &path);
-
-/** One raw directory entry, as a lister reports it. */
-struct ListingEntry {
-    QString name;
-    bool isDir = false;
-};
-
-/** Shape raw entries of directory @p dir into the file browser's list,
- *  without touching the file system: drops "." and dot-files, adds ".."
- *  unless @p dir is the root, keeps names containing @p filter
- *  (case-insensitive), sorts dirs first then by name, caps at 200 entries,
- *  and picks each file's icon from its extension. Each entry is a map:
- *  { name, path, isDir, icon }. */
-[[nodiscard]] QVariantList shapeListing(const QList<ListingEntry> &entries, const QString &dir, const QString &filter);
-
-/** Split a typed path into the directory to list and a trailing name
- *  filter: "~/Doc" -> {"/home/u", "Doc"} when ~/Doc is not a directory.
- *  Used only as the fallback after listing @p path itself failed. */
-struct ListingTarget {
-    QString dir;
-    QString filter;
-};
-[[nodiscard]] ListingTarget parentListingTarget(const QString &expandedPath);
-
 }

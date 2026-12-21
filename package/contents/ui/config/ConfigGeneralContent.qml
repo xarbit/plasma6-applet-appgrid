@@ -426,7 +426,7 @@ PageColumn {
             name: i18nd("dev.xarbit.appgrid", "Search commands")
             iconName: "utilities-terminal-symbolic"
             technology: "KIO"
-            description: i18nd("dev.xarbit.appgrid", "t: and : run a command, / browses your files, ? lists them all.")
+            description: i18nd("dev.xarbit.appgrid", "t: runs a command in the terminal, ? is the help.")
         }
         FeatureSwitch {
             configuration: root.configuration
@@ -492,7 +492,7 @@ PageColumn {
             onToggled: root.configuration.checkForUpdates = checked
             help: i18nd("dev.xarbit.appgrid", "Anonymous request once per day to %1. Shows a button among the actions when a new version is available; no automatic install.", "https://appgrid.xarbit.dev/api/latest.json")
         }
-        // The shell the t: and : commands and the user's own actions run in. The
+        // The shell the t: commands and the user's own actions run in. The
         // installed shells, and the stored one if it is not among them (set by
         // hand, or uninstalled): the box showed "Default" for it while the
         // launcher used it (review 2026-12-14 second round, F16-DS).
@@ -519,7 +519,7 @@ PageColumn {
         SettingNote {
             objectName: "terminalShellNote"
             text: { void root.revision; return root.configuration.enableSearchCommands
-                ? i18nd("dev.xarbit.appgrid", "Runs what you type after t: (in a terminal) or : (directly), and your own actions.")
+                ? i18nd("dev.xarbit.appgrid", "Runs what you type after t:, and your own actions.")
                 : i18nd("dev.xarbit.appgrid", "Runs your own actions.") }
         }
         // The menu as it was before a change: offered while there is one,

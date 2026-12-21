@@ -31,15 +31,7 @@ ScrollableColumn {
         objectName: "helpEntries"
         // The triggers come from prefixmodes.js, what the search matches.
         model: [
-            { section: i18nd("dev.xarbit.appgrid", "Run") },
             { prefix: PrefixModes.PREFIX.TERMINAL, icon: "utilities-terminal", title: i18nd("dev.xarbit.appgrid", "Terminal"), example: "htop" },
-            { prefix: PrefixModes.PREFIX.COMMAND, icon: "system-run", title: i18nd("dev.xarbit.appgrid", "Run Command"), example: "xdg-open ." },
-
-            { section: i18nd("dev.xarbit.appgrid", "Browse") },
-            { prefix: PrefixModes.PREFIX.FILES, icon: "folder-open", title: i18nd("dev.xarbit.appgrid", "Browse Files"), example: "usr/bin" },
-            { prefix: PrefixModes.PREFIX.HOME, icon: "folder-home", title: i18nd("dev.xarbit.appgrid", "Browse Home"), example: "Documents" },
-
-            { section: i18nd("dev.xarbit.appgrid", "Tools") },
             { prefix: PrefixModes.PREFIX.HELP, icon: "help-hint", title: i18nd("dev.xarbit.appgrid", "This Help"), example: null }
         ]
 

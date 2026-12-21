@@ -27,7 +27,7 @@
             <li>A full launcher window, or a native panel popup</li>
             <li>Opens on the screen you are using, multi-monitor aware</li>
             <li>Category filtering and KRunner search built in</li>
-            <li>Quick commands: terminal, shell, file browser (type ? for help)</li>
+            <li>Run a command in the terminal from the search (t:, type ? for help)</li>
             <li>Configurable icon size, grid dimensions, and sort order</li>
             <li>Pin to Task Manager, Add to Desktop, Favorites, Hide apps</li>
             <li>Session management (Sleep, Restart, Shut Down, Lock, Log Out)</li>

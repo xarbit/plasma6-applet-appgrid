@@ -153,7 +153,7 @@
       <default>true</default>
     </entry>
     <entry name="enableSearchCommands" type="Bool">
-      <label>Whether the search field takes commands: t: and : run them, / browses files, ? lists them all. Off, whatever is typed is searched.</label>
+      <label>Whether the search field takes commands: t: runs one in the terminal, ? is the help. Off, whatever is typed is searched.</label>
       <default>true</default>
     </entry>
     <entry name="enableFavorites" type="Bool">

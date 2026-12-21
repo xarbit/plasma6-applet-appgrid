@@ -2,19 +2,11 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    LocalSystem: /etc/shells parsing, tilde expansion and the file
-    browser's directory listing (against a QTemporaryDir).
+    LocalSystem: which shells there are, and how a command is run in one.
 */
 
-#include <pwd.h>
-#include <unistd.h>
-
-#include <QDir>
-#include <QFile>
 #include <QProcess>
-#include <QTemporaryDir>
 #include <QTest>
-#include <QVariantMap>
 
 #include "system/localsystem.h"
 
@@ -23,16 +15,6 @@ using namespace LocalSystem;
 class TestLocalSystem : public QObject
 {
     Q_OBJECT
-
-private:
-    static QStringList entryNames(const QVariantList &list)
-    {
-        QStringList names;
-        for (const auto &v : list) {
-            names << v.toMap().value(QStringLiteral("name")).toString();
-        }
-        return names;
-    }
 
 private Q_SLOTS:
     void parseShells_keepsValidLines()
@@ -64,75 +46,6 @@ private Q_SLOTS:
     {
         QVERIFY(parseShells(QString()).isEmpty());
         QVERIFY(parseShells(QStringLiteral("# only a comment\n\n")).isEmpty());
-    }
-
-    void expandTilde_expandsLeading()
-    {
-        QCOMPARE(expandTilde(QStringLiteral("~/Documents")), QDir::homePath() + QStringLiteral("/Documents"));
-        QCOMPARE(expandTilde(QStringLiteral("~")), QDir::homePath());
-        // A user's own name: their home ($HOME, as for "~"). Another user:
-        // that user's home - root's, unless this runs as root (CI's
-        // container, where root's home is $HOME). A name that is no user
-        // stays as typed (D9-GLM).
-        const passwd *self = getpwuid(getuid());
-        QVERIFY(self);
-        QCOMPARE(expandTilde(QLatin1Char('~') + QString::fromLocal8Bit(self->pw_name) + QStringLiteral("/x")), QDir::homePath() + QStringLiteral("/x"));
-        if (getuid() != 0) {
-            const passwd *root = getpwnam("root");
-            QVERIFY(root);
-            QCOMPARE(expandTilde(QStringLiteral("~root/x")), QString::fromLocal8Bit(root->pw_dir) + QStringLiteral("/x"));
-        }
-        QCOMPARE(expandTilde(QStringLiteral("~no-such-user-appgrid/x")), QStringLiteral("~no-such-user-appgrid/x"));
-    }
-
-    void expandTilde_leavesAbsoluteAndRelative()
-    {
-        QCOMPARE(expandTilde(QStringLiteral("/etc/hosts")), QStringLiteral("/etc/hosts"));
-        QCOMPARE(expandTilde(QStringLiteral("relative/path")), QStringLiteral("relative/path"));
-    }
-
-    // shapeListing: the part of a listing that does no I/O, shared by the
-    // synchronous lister and the KIO listing the file browser uses.
-    void shapeListing_hidesDotfilesAddsParentAndSorts()
-    {
-        const QList<ListingEntry> raw{
-            {QStringLiteral("b.txt"), false},
-            {QStringLiteral(".hidden"), false},
-            {QStringLiteral("."), true},
-            {QStringLiteral(".."), true},
-            {QStringLiteral("Adir"), true},
-            {QStringLiteral("a.txt"), false},
-        };
-        const QVariantList list = shapeListing(raw, QStringLiteral("/data/x"), QString());
-        QCOMPARE(entryNames(list), QStringList({QStringLiteral(".."), QStringLiteral("Adir"), QStringLiteral("a.txt"), QStringLiteral("b.txt")}));
-        QCOMPARE(list.at(0).toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/data"));
-        QCOMPARE(list.at(1).toMap().value(QStringLiteral("icon")).toString(), QStringLiteral("folder"));
-        QCOMPARE(list.at(2).toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/data/x/a.txt"));
-    }
-
-    void shapeListing_noParentAtRootAndFilters()
-    {
-        const QList<ListingEntry> raw{{QStringLiteral("usr"), true}, {QStringLiteral("tmp"), true}};
-        QCOMPARE(entryNames(shapeListing(raw, QStringLiteral("/"), QString())), QStringList({QStringLiteral("tmp"), QStringLiteral("usr")}));
-        QCOMPARE(entryNames(shapeListing(raw, QStringLiteral("/"), QStringLiteral("US"))), QStringList({QStringLiteral("usr")}));
-        QCOMPARE(shapeListing(raw, QStringLiteral("/"), QString()).at(0).toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/tmp"));
-    }
-
-    void shapeListing_capsAt200()
-    {
-        QList<ListingEntry> raw;
-        for (int i = 0; i < 500; ++i) {
-            raw.append({QStringLiteral("f%1").arg(i, 3, 10, QLatin1Char('0')), false});
-        }
-        QCOMPARE(shapeListing(raw, QStringLiteral("/d"), QString()).size(), 200 + 1); // + ".."
-    }
-
-    // The icon comes from the file name alone: no file is opened, so a slow
-    // mount costs nothing here.
-    void shapeListing_iconFromExtension()
-    {
-        const QVariantList list = shapeListing({{QStringLiteral("notes.txt"), false}}, QStringLiteral("/"), QString());
-        QCOMPARE(list.at(0).toMap().value(QStringLiteral("icon")).toString(), QStringLiteral("text-plain"));
     }
 
     // The terminal script runs the user's command, then the prompt, for
