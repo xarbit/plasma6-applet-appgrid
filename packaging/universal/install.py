@@ -340,13 +340,13 @@ def dependency_lister() -> list[str] | None:
 
 
 # The QML modules AppGrid's interface imports. ldd sees only ELF files: a
-# missing QML module (Kirigami, KCMUtils' QML, QtQuick.Effects) let the
+# missing QML module (Kirigami, KCMUtils' QML) let the
 # install "succeed" and the launcher then fail to load (review 2026-12-13,
 # G6-MI). test_installer keeps this list equal to the imports in package/.
 REQUIRED_QML_MODULES = (
-    "QtQml.Models", "QtQuick", "QtQuick.Controls", "QtQuick.Effects", "QtQuick.Layouts", "QtQuick.Window",
+    "QtQml.Models", "QtQuick", "QtQuick.Controls", "QtQuick.Layouts", "QtQuick.Window",
     "org.kde.draganddrop", "org.kde.iconthemes", "org.kde.kcmutils", "org.kde.kirigami", "org.kde.kquickcontrols",
-    "org.kde.ksvg", "org.kde.plasma.components", "org.kde.plasma.configuration", "org.kde.plasma.core", "org.kde.plasma.extras",
+    "org.kde.plasma.components", "org.kde.plasma.configuration", "org.kde.plasma.core", "org.kde.plasma.extras",
     "org.kde.plasma.plasmoid", "org.kde.plasma.private.kicker",
 )
 

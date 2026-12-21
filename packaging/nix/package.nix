@@ -56,7 +56,6 @@ stdenv.mkDerivation (finalAttrs: {
     kcoreaddons
     kwindowsystem
     kiconthemes
-    ksvg
     krunner
     kirigami
     # QML the settings pages import: org.kde.kcmutils, and

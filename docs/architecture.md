@@ -118,6 +118,7 @@ folder, from `src/` (`#include "favorites/favoritesstore.h"`).
 | `usage/` | The usage history (`AppUsage`), the badge's `UsedApps` and `NewAppsTracker`, the recents |
 | `search/` | KRunner (`RunnerService`), the unified search model and its selection |
 | `system/` | What acts on the rest of the desktop: launching, Discover, D-Bus clients of the daemon and the widgets, the update check |
+| `ui/` | What the QML draws with that QML has no cheap way for: the icons' shadow |
 | `core/` | `AppGridCore`, `AppGridController`, `ControllerFeatures`, the QML type registration: what wires the rest together |
 | `plugin/` | The Plasma applets: `AppGridPlugin`, the panel popup's size policy |
 | `standalone/` | The `appgrid` daemon, its window's placement and the settings window |
@@ -128,6 +129,8 @@ Each layer uses only those listed above it, with one exception: `apps/` and
 the menu's views and edits show apps.
 
 ## Between processes
+
+What the daemon holds, and how to measure it: [memory.md](memory.md).
 
 The daemon and plasmashell share no memory. What they share lives outside
 them, and each process's core follows it:

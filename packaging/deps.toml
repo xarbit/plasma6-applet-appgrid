@@ -101,8 +101,8 @@ nix = "plasma-workspace"
 
 [plasma-desktop]
 # Fedora and Debian: the one runtime package that brings every QML module the
-# interface imports (Kirigami, KSvg, KCMUtils, KDeclarative's). Arch names
-# those modules one by one instead (kirigami, ksvg, kcmutils, kdeclarative).
+# interface imports (Kirigami, KCMUtils, KDeclarative's). Arch names
+# those modules one by one instead (kirigami, kcmutils, kdeclarative).
 rpm-run = "plasma-desktop"
 deb-run = "plasma-desktop"
 
@@ -203,15 +203,6 @@ deb = "libkf6package-dev"
 ci = "kf6-kpackage-devel"
 nix-native = "kpackage"
 nix = "kpackage"
-
-[ksvg]
-# QML: org.kde.ksvg.
-arch = "ksvg"
-rpm = "kf6-ksvg-devel"
-rpm-run = "kf6-ksvg"
-deb = "libkf6svg-dev"
-ci = "kf6-ksvg-devel"
-nix = "ksvg"
 
 [kirigami]
 # QML: org.kde.kirigami (Fedora, Debian: through plasma-desktop).

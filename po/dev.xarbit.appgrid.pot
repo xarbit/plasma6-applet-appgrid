@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 18:09+0100\n"
+"POT-Creation-Date: 2026-12-21 22:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2073,46 +2073,46 @@ msgstr ""
 msgid "Plasma Plugins (%1)"
 msgstr ""
 
-#: src/standalone/main.cpp:80
+#: src/standalone/main.cpp:81
 msgid "A modern centered application grid launcher for KDE Plasma"
-msgstr ""
-
-#: src/standalone/main.cpp:92
-msgctxt "@info:credit"
-msgid "Code, testing"
 msgstr ""
 
 #: src/standalone/main.cpp:93
 msgctxt "@info:credit"
-msgid "Russian translation"
+msgid "Code, testing"
 msgstr ""
 
 #: src/standalone/main.cpp:94
 msgctxt "@info:credit"
-msgid "Code, documentation"
+msgid "Russian translation"
 msgstr ""
 
 #: src/standalone/main.cpp:95
 msgctxt "@info:credit"
-msgid "German translation, testing"
+msgid "Code, documentation"
 msgstr ""
 
 #: src/standalone/main.cpp:96
 msgctxt "@info:credit"
-msgid "Packaging"
+msgid "German translation, testing"
 msgstr ""
 
 #: src/standalone/main.cpp:97
 msgctxt "@info:credit"
-msgid "Code"
+msgid "Packaging"
 msgstr ""
 
 #: src/standalone/main.cpp:98
 msgctxt "@info:credit"
-msgid "Documentation, testing"
+msgid "Code"
 msgstr ""
 
 #: src/standalone/main.cpp:99
+msgctxt "@info:credit"
+msgid "Documentation, testing"
+msgstr ""
+
+#: src/standalone/main.cpp:100
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
 msgstr ""

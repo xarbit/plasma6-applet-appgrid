@@ -18,6 +18,7 @@
 #include "configautosave.h"
 #include "core/appgridcontroller.h"
 #include "core/qmltypes.h"
+#include "hiddenwindowtrim.h"
 #include "residentquitguard.h"
 #include "settingswindow.h"
 #include "standalone/windowconfigurator.h"
@@ -40,7 +41,6 @@
 #include <QQuickWindow>
 #include <QThread>
 #include <QTimer>
-#include <QWindow>
 
 #include <csignal>
 
@@ -48,6 +48,7 @@
 
 int main(int argc, char *argv[])
 {
+    MemoryTrim::shareHeaps();
     // Match KRunner exactly: it forces no QtQuick style, no platform theme and
     // no palette. In a KDE session (XDG_CURRENT_DESKTOP=KDE) Qt auto-loads the
     // KDE platform theme and the org.kde.desktop Controls style, and the Plasma
@@ -279,23 +280,8 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    // Hidden a while: hand back to the system what the session freed. glibc
-    // keeps freed heap - a search's runners, the scene - in the process
-    // until trimmed; the daemon stays resident, so without this its
-    // footprint only grows with use (review 2026-12-18). Not on hide itself:
-    // a quick reopen pays nothing.
-    QTimer trimAfterHide;
-    trimAfterHide.setSingleShot(true);
-    trimAfterHide.setInterval(MemoryTrim::AfterHideMs);
-    QObject::connect(&trimAfterHide, &QTimer::timeout, &app, &MemoryTrim::now);
-    if (auto *window = qobject_cast<QWindow *>(rootObject.get())) {
-        QObject::connect(window, &QWindow::visibleChanged, &trimAfterHide, [&trimAfterHide](bool visible) {
-            if (visible) {
-                trimAfterHide.stop();
-            } else {
-                trimAfterHide.start();
-            }
-        });
+    if (auto *window = qobject_cast<QQuickWindow *>(rootObject.get())) {
+        new HiddenWindowTrim(window); // the window's own
     }
 
     // Settings window, in its own engine (see SettingsWindow). Declared after the

@@ -507,12 +507,12 @@ class InstallerTest(unittest.TestCase):
     def test_missing_qml_modules_are_found(self):
         qml = self.home / "qml"
         for module in self.install.REQUIRED_QML_MODULES:
-            if module != "org.kde.ksvg":
+            if module != "org.kde.kirigami":
                 d = qml / module.replace(".", "/")
                 d.mkdir(parents=True)
                 (d / "qmldir").write_text("module " + module + "\n")
         self.install.qml_import_dirs = lambda: [qml]
-        self.assertEqual(self.install.missing_qml_modules(), ["org.kde.ksvg"])
+        self.assertEqual(self.install.missing_qml_modules(), ["org.kde.kirigami"])
         self.install.qml_import_dirs = lambda: []
         self.assertEqual(self.install.missing_qml_modules(), [], "no QML dir: no verdict")
 

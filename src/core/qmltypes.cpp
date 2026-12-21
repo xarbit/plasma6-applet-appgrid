@@ -10,6 +10,7 @@
 #include "apps/hiddenappsmodel.h"
 #include "search/searchselection.h"
 #include "system/plasmaactions.h"
+#include "ui/iconshadow.h"
 #include "usage/recentappsmodel.h"
 
 #include <QQmlEngine>
@@ -32,6 +33,7 @@ void AppGridQml::registerTypes()
         qmlRegisterType<HiddenAppsModel>(uri, 1, 0, "HiddenAppsModel");
         qmlRegisterType<RecentAppsModel>(uri, 1, 0, "RecentAppsModel");
         qmlRegisterType<SearchSelection>(uri, 1, 0, "SearchSelection");
+        qmlRegisterType<IconShadow>(uri, 1, 0, "IconShadow");
         qmlRegisterType<SessionControl>(uri, 1, 0, "SessionControl");
         qmlRegisterType<MenuEditor>(uri, 1, 0, "MenuEditor");
     });

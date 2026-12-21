@@ -30,7 +30,6 @@ depends=(
     'krunner'
     'kirigami'
     'kiconthemes'
-    'ksvg'
     'kdeclarative'
     'kcoreaddons'
     'kconfig'

@@ -158,6 +158,8 @@ set(APPGRID_COMMON_SOURCES
     src/system/plasmoidbus.h
     src/system/systemactions.cpp
     src/system/systemactions.h
+    src/ui/iconshadow.cpp
+    src/ui/iconshadow.h
     src/usage/frecencyscoring.cpp
     src/usage/frecencyscoring.h
 )
