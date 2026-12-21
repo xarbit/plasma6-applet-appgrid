@@ -236,6 +236,26 @@ ListView {
             ensureVisible()
     }
 
+    // Enter it from a search field below (Up): the first cell of the lowest
+    // row of apps in view.
+    function enterFromBelow() {
+        const foot = contentY + height
+        const lowest = indexAt(width / 2, foot - 1)
+        for (let row = lowest < 0 ? count - 1 : lowest; row >= 0; --row) {
+            const item = itemAtIndex(row)
+            if (!item || item.y < contentY)
+                break
+            const first = rowsModel.firstAppOfRow(row)
+            if (first >= 0 && item.y + item.height <= foot + 1) {
+                forceActiveFocus()
+                recentIndex = -1
+                appIndex = first
+                return
+            }
+        }
+        enterFromSearch()
+    }
+
     function _exitToSearchField() {
         recentIndex = -1
         appIndex = -1
@@ -245,6 +265,7 @@ ListView {
     GridKeyboardNav {
         id: keyNav
         searchField: categoryGrid.searchField
+        fieldBelow: categoryGrid.host.fieldBelow
         recentIndex: categoryGrid.recentIndex
         gridIndex: categoryGrid.appIndex
         recentCount: categoryGrid.recentCount

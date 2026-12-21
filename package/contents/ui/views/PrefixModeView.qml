@@ -20,6 +20,8 @@ Item {
     property string mode: ""
     property string argument: ""
     property PlasmaComponents.TextField searchField: null
+    // It stands below the page: Down past the end goes back to it, too.
+    property bool fieldBelow: false
     required property bool showScrollbars
 
     // Per-mode dependencies, forwarded to the individual prefix views.
@@ -64,6 +66,7 @@ Item {
         active: prefixView.mode === PrefixModes.HELP
         sourceComponent: Prefix.PrefixHelpView {
             returnFocusTo: prefixView.searchField
+            fieldBelow: prefixView.fieldBelow
             showScrollbars: prefixView.showScrollbars
         }
     }
@@ -87,6 +90,7 @@ Item {
         active: prefixView.mode === PrefixModes.INFO
         sourceComponent: Prefix.PrefixInfoView {
             returnFocusTo: prefixView.searchField
+            fieldBelow: prefixView.fieldBelow
             showScrollbars: prefixView.showScrollbars
             sysInfoProvider: prefixView.sysInfoProvider
             updateChecker: prefixView.updateChecker
@@ -101,6 +105,7 @@ Item {
         active: prefixView.mode === PrefixModes.HIDDEN
         sourceComponent: Prefix.PrefixHiddenView {
             searchField: prefixView.searchField
+            fieldBelow: prefixView.fieldBelow
             launchState: prefixView.launchState
         }
     }
@@ -113,6 +118,7 @@ Item {
         sourceComponent: Prefix.PrefixFileBrowser {
             path: prefixView.argument
             searchField: prefixView.searchField
+            fieldBelow: prefixView.fieldBelow
             files: prefixView.files
             onFileOpened: prefixView.fileOpened()
             onDirectoryNavigated: function(path) { prefixView.directoryNavigated(path) }

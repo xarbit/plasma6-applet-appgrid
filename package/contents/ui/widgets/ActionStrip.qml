@@ -123,6 +123,10 @@ RowLayout {
     property bool buttonsAuto: true
     property int buttonsMax: 4
     property real room: 0
+    // In a bar of its own: the menu button at the bar's far end.
+    property bool ownBar: false
+    // Something of it shows.
+    readonly property bool hasActions: _shown.length > 0
     // False for the settings' preview: nothing runs, takes the focus or
     // answers the pointer.
     property bool interactive: true
@@ -262,6 +266,11 @@ RowLayout {
 
             Accessible.name: barButton._label
         }
+    }
+
+    Item {
+        visible: actions.ownBar
+        Layout.fillWidth: true
     }
 
     StripButton {

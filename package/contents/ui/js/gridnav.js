@@ -48,7 +48,9 @@ function gridLandingFromRecents(recentIndex, recentFirst, columns, gridCount) {
 //     layout; a move past an edge stays put.
 // @p cursor is { recent, grid } (-1 = not there), @p key one of Qt.Key_Up /
 // Down / Left / Right, @p geometry { recentCount, gridCount, columns,
-// mirrored, recentFirst (0 when not given) }. Returns the new { recent, grid, exit }, exit true when the
+// mirrored, recentFirst (0 when not given), fieldBelow }. With the search
+// field below the grid (#221) Down from the last row goes to it, Up from the
+// first stays, and with no cursor yet every arrow lands on the first cell. Returns the new { recent, grid, exit }, exit true when the
 // key leaves the grid for the search field.
 function moveCursor(cursor, key, geometry) {
     const recentCount = geometry.recentCount
@@ -59,9 +61,10 @@ function moveCursor(cursor, key, geometry) {
     let grid = cursor.grid
     const result = (r, g) => ({ recent: r, grid: g, exit: false })
     const exit = { recent: -1, grid: -1, exit: true }
+    const fieldBelow = !!geometry.fieldBelow
 
     if (recent < 0 && grid < 0) {
-        if (key === Qt.Key_Up)
+        if (key === Qt.Key_Up && !fieldBelow)
             return exit
         if (recentCount > 0)
             return result(0, -1)
@@ -86,7 +89,7 @@ function moveCursor(cursor, key, geometry) {
 
     if (key === Qt.Key_Up) {
         if (recent >= 0)
-            return exit
+            return fieldBelow ? result(recent, -1) : exit
         if (vertical) {
             const target = vertical(grid, false)
             if (target >= 0)
@@ -96,22 +99,26 @@ function moveCursor(cursor, key, geometry) {
         }
         if (recentCount > 0)
             return result(recentsLandingFromGrid(grid % columns, recentCount, recentFirst), -1)
-        return exit
+        return fieldBelow ? result(-1, grid) : exit
     }
 
     if (key === Qt.Key_Down) {
         if (recent >= 0) {
             if (gridCount > 0)
                 return result(-1, gridLandingFromRecents(recent, recentFirst, columns, gridCount))
-            return result(recent, -1)
+            return fieldBelow ? exit : result(recent, -1)
         }
         if (vertical) {
-            // -1 means "leaves the grid", which Down cannot: stay put, as
-            // the flat path does at the last row.
+            // The last row has none below it (-1, or the same cell): stay
+            // put, or leave for a field below, as the flat path does.
             const below = vertical(grid, true)
-            return result(-1, below >= 0 ? below : grid)
+            if (below >= 0 && below !== grid)
+                return result(-1, below)
+            return fieldBelow ? exit : result(-1, grid)
         }
-        return result(-1, grid + columns < gridCount ? grid + columns : grid)
+        if (grid + columns < gridCount)
+            return result(-1, grid + columns)
+        return fieldBelow ? exit : result(-1, grid)
     }
 
     return result(recent, grid)
@@ -138,6 +145,15 @@ function upOrToField(list, field) {
         field.forceActiveFocus()
     else
         list.decrementCurrentIndex()
+}
+
+// Down in such a list: a row down, or at the end the field, where that
+// stands below the list (#221).
+function downOrToField(list, field, fieldBelow) {
+    if (fieldBelow && field && list.currentIndex >= list.count - 1)
+        field.forceActiveFocus()
+    else
+        list.incrementCurrentIndex()
 }
 
 // A key in a list that hands typing back to the search field (the prefix

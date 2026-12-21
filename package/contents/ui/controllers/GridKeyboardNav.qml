@@ -18,6 +18,8 @@ QtObject {
     id: keyNav
 
     property var searchField: null
+    // It stands below the grid: Down leaves for it, not Up.
+    property bool fieldBelow: false
 
     // The grid's cursor (-1 = not there) and shape, bound by the grid.
     property int recentIndex: -1
@@ -40,7 +42,8 @@ QtObject {
     signal categoryNavRequested(int direction)
     // Move the grid's cursor here.
     signal cursorRequested(int recentIndex, int gridIndex)
-    // An arrow left the grid (Up from its top row): back to the search field.
+    // An arrow left the grid (Up from its top row, or Down from its last with
+    // the field below): back to the search field.
     signal exitRequested()
 
     // An arrow key on the grid. Alt+Left/Right pages the categories; Shift
@@ -52,7 +55,7 @@ QtObject {
         event.accepted = true
         const next = GridNav.moveCursor({ recent: recentIndex, grid: gridIndex }, event.key,
             { recentCount: recentCount, recentFirst: recentFirst, gridCount: gridCount, columns: columns,
-              mirrored: mirrored, verticalTarget: verticalTarget })
+              mirrored: mirrored, verticalTarget: verticalTarget, fieldBelow: fieldBelow })
         if (next.exit) {
             exitRequested()
             return

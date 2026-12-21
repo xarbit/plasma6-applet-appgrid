@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     The launcher's header in a preview, as the settings make it: the search
-    field and the launcher's own strip of buttons (HeaderActionStrip), as
+    field and the launcher's own strip of buttons (ActionStrip), as
     many as fit in the width it is given. Nothing in it can be pressed.
 */
 
@@ -48,7 +48,7 @@ RowLayout {
         }
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * header._textScale
     }
-    HeaderActionStrip {
+    ActionStrip {
         id: strip
         objectName: "previewStrip"
         interactive: false

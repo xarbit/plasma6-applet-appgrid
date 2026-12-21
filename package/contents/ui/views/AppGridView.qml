@@ -369,6 +369,20 @@ GridView {
         }
     }
 
+    // Enter it from a search field below (Up): the first cell of the lowest
+    // row in view.
+    function enterFromBelow() {
+        const row = Math.floor((contentY + height) / cellHeight) - 1
+        const lastRow = Math.floor((count - 1) / effectiveColumns)
+        if (count === 0 || row < 0) {
+            enterFromSearch()
+            return
+        }
+        forceActiveFocus()
+        recentIndex = -1
+        currentIndex = Math.min(row, lastRow) * effectiveColumns
+    }
+
     function _exitToSearchField() {
         recentIndex = -1
         currentIndex = -1
@@ -378,6 +392,7 @@ GridView {
     GridKeyboardNav {
         id: keyNav
         searchField: gridView.searchField
+        fieldBelow: gridView.host.fieldBelow
         recentIndex: gridView.recentIndex
         gridIndex: gridView.currentIndex
         recentCount: gridView.recentCount

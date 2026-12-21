@@ -42,6 +42,8 @@ QtObject {
     property var dragSource: null
     // The search field, where focus returns when the user starts typing.
     property Item searchField: null
+    // It stands below the grid: Down from the last row goes back to it.
+    property bool fieldBelow: false
     // How the cells draw (CellStyle).
     property var cellStyle: null
     // Columns of a grid that doesn't fit its own.

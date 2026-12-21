@@ -23,6 +23,7 @@ ColumnLayout {
     required property var launchState
     // The search field, where typing and Up at the top go back to.
     property Item searchField: null
+    property bool fieldBelow: false
 
     // The keyboard's way in (review 2026-12-13, F1-05): the list, on its
     // first app; Return unhides the current one.
@@ -121,6 +122,7 @@ ColumnLayout {
             Keys.onReturnPressed: _unhideCurrent()
             Keys.onEnterPressed: _unhideCurrent()
             Keys.onUpPressed: GridNav.upOrToField(hiddenList, hiddenView.searchField)
+            Keys.onDownPressed: GridNav.downOrToField(hiddenList, hiddenView.searchField, hiddenView.fieldBelow)
             Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, hiddenView.searchField)
             function _unhideCurrent() {
                 if (currentIndex >= 0)

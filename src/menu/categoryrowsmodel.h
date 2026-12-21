@@ -134,6 +134,8 @@ public:
     Q_INVOKABLE int proxyIndexAt(int flatIndex) const;
     /** The row holding the item at @p flatIndex, or -1. */
     Q_INVOKABLE int rowForFlatIndex(int flatIndex) const;
+    // The first app of @p row, or -1 for one without apps (a title).
+    [[nodiscard]] Q_INVOKABLE int firstAppOfRow(int row) const;
     /** The header row of @p category, or -1. */
     Q_INVOKABLE int rowForCategory(const QString &category) const;
     /** The category the row at @p row belongs to, or an empty string. */

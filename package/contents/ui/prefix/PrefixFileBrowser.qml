@@ -17,6 +17,7 @@ PlasmaComponents.ScrollView {
 
     property string path: ""
     property PlasmaComponents.TextField searchField: null
+    property bool fieldBelow: false
     // The files service (SystemActions), injected: lists directories
     // asynchronously - requestDirectoryListing(path), and the answer as signal
     // directoryListed(path, entries) with entries of { name, path, icon,
@@ -84,6 +85,7 @@ PlasmaComponents.ScrollView {
         Keys.onReturnPressed: activateCurrent()
         Keys.onEnterPressed: activateCurrent()
         Keys.onUpPressed: GridNav.upOrToField(fileList, fileBrowser.searchField)
+        Keys.onDownPressed: GridNav.downOrToField(fileList, fileBrowser.searchField, fileBrowser.fieldBelow)
         // Typing goes back to the field (Shift types too: "F" narrows the
         // list like "f").
         Keys.onPressed: event => event.accepted = GridNav.typeIntoField(event, fileBrowser.searchField)
