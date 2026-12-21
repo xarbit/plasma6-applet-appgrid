@@ -130,6 +130,8 @@ the menu's views and edits show apps.
 
 ## Between processes
 
+What the daemon holds, and how to measure it: [memory.md](memory.md).
+
 The daemon and plasmashell share no memory. What they share lives outside
 them, and each process's core follows it:
 

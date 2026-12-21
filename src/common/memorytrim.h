@@ -23,6 +23,18 @@ namespace MemoryTrim
  *  hidden, or its settings closed, before it trims: a quick reopen pays nothing. */
 inline constexpr int AfterHideMs = 10000;
 
+/** Two heaps for all threads, before the first of them starts. glibc gives
+ *  up to eight a core their own, each keeping its half-empty pages: after 15
+ *  rounds of searching and settings the daemon took 203 MB, with two heaps
+ *  180 (measured 2026-12-21). For a process of our own
+ *  only, never plasmashell. */
+inline void shareHeaps()
+{
+#ifdef __GLIBC__
+    mallopt(M_ARENA_MAX, 2);
+#endif
+}
+
 inline void now()
 {
 #ifdef __GLIBC__

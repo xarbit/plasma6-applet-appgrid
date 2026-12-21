@@ -237,6 +237,10 @@ ecm_add_test(test_windowconfigurator.cpp
     ${CMAKE_SOURCE_DIR}/src/standalone/windowconfigurator.cpp
     TEST_NAME test_windowconfigurator
     LINK_LIBRARIES appgrid_core LayerShellQt::Interface PW::KWorkspace Qt6::Test)
+ecm_add_test(test_hiddenwindowtrim.cpp
+    ${CMAKE_SOURCE_DIR}/src/standalone/hiddenwindowtrim.cpp
+    TEST_NAME test_hiddenwindowtrim
+    LINK_LIBRARIES appgrid_core Qt6::Quick Qt6::Qml Qt6::Test)
 ecm_add_test(test_iconshadow.cpp LINK_LIBRARIES appgrid_core Qt6::Quick Qt6::Test)
 
 # --- clang-format check ---
