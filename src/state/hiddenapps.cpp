@@ -5,12 +5,18 @@
 
 #include "state/hiddenapps.h"
 
+#include <utility>
+
 bool HiddenApps::set(const QStringList &next)
 {
-    if (m_hidden == next) {
+    // Each once: of an app listed twice (a hand edit) unhide() took one, and
+    // the other hid it again after a restart (review 2026-12-21, C3).
+    QStringList unique = next;
+    unique.removeDuplicates();
+    if (m_hidden == unique) {
         return false;
     }
-    m_hidden = next;
+    m_hidden = std::move(unique);
     m_hiddenSet = QSet<QString>(m_hidden.cbegin(), m_hidden.cend());
     return true;
 }

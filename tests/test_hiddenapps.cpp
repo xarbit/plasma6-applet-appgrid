@@ -17,6 +17,7 @@ private Q_SLOTS:
     void hideAddsAndDedups();
     void unhideRemoves();
     void setDetectsNoChange();
+    void unhiddenIsGoneThoughListedTwice();
     void favoriteOrderTracksPositions();
 };
 
@@ -48,6 +49,16 @@ void TestHiddenApps::setDetectsNoChange()
     QVERIFY(!h.set({QStringLiteral("a.desktop")})); // same → no change
     QVERIFY(h.set({QStringLiteral("b.desktop")}));
     QVERIFY(!h.isHidden(QStringLiteral("a.desktop")));
+}
+
+// The list as the settings file has it (review 2026-12-21, C3).
+void TestHiddenApps::unhiddenIsGoneThoughListedTwice()
+{
+    HiddenApps h;
+    QVERIFY(h.set({QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("a.desktop")}));
+    QCOMPARE(h.list(), (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}));
+    QVERIFY(h.unhide(QStringLiteral("a.desktop")));
+    QCOMPARE(h.list(), QStringList{QStringLiteral("b.desktop")});
 }
 
 // FavoriteOrder has no test file of its own; it was tested alongside the
