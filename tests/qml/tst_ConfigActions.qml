@@ -161,6 +161,9 @@ TestCase {
     // the menu, by hand too; switched off, the page says so.
     function test_theBarTheyStandIn() {
         configStub.showActionLabels = true
+        // Actions of the user's: which session actions there are differs - in
+        // the CI's container there is none.
+        configStub.customHeaderActions = [1, 2, 3, 4, 5].map(n => record("custom-" + n))
         const page = make()
         const strips = () => ["previewStrip", "previewOwnStrip"].map(name => findChild(page, name)).filter(strip => strip.visible)
         compare(strips().length, 1)
@@ -189,7 +192,7 @@ TestCase {
         const box = findChild(page, "actionsAlignment")
         verify(!box.visible, "beside the search field there is none")
         configStub.actionsBesideSearch = false
-        configStub.headerActions = ["sleep", "restart:off", "shutdown:off", "lock:off", "logout:off", "switchuser:off", "settings:off"]
+        configStub.headerActions = ["settings", "sleep:off", "restart:off", "shutdown:off", "lock:off", "logout:off", "switchuser:off", "hibernate:off"]
         tryVerify(() => box.visible)
         const strip = findChild(page, "previewOwnStrip")
         const button = () => strip._keyButtons()[0]
