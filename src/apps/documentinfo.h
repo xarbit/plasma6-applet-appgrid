@@ -110,7 +110,7 @@ private:
     void bound(const QUrl &keep);
 
     struct Entry {
-        Info info;
+        std::optional<Info> info; // none: asked, and KIO could not say
         QElapsedTimer age;
     };
     QHash<QUrl, Entry> m_known;

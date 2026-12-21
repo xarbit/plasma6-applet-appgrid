@@ -389,6 +389,19 @@ private Q_SLOTS:
         QVERIFY(exists(b)); // not asked
     }
 
+    // An error that says nothing of the file (here a scheme KIO does not
+    // know) is remembered as asked: it was not, and each read of the
+    // favourite started another job (review 2026-12-21, A2).
+    void anErrorIsNotAskedAgainAtOnce()
+    {
+        DocumentInfo *info = DocumentInfo::instance();
+        const QUrl url(QStringLiteral("nosuchscheme://host/file"));
+        const int before = info->knownCount();
+        QVERIFY(!info->known(url));
+        QTRY_COMPARE(info->knownCount(), before + 1);
+        QVERIFY(!info->known(url)); // still nothing to say of it
+    }
+
     void atMostMaxKnown()
     {
         DocumentInfo *info = DocumentInfo::instance();

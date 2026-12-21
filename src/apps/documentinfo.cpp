@@ -215,14 +215,14 @@ void DocumentInfo::request(const QUrl &url)
     auto *job = KIO::stat(url, KIO::StatJob::SourceSide, KIO::StatBasic | KIO::StatMimeType, KIO::HideProgressInfo);
     connect(job, &KJob::result, this, [this, url, job]() {
         Info info;
-        // A file that is gone (or unreadable) is a dead favourite; any other
-        // error says nothing about it - keep what was known.
+        // A file that is gone is a dead favourite; any other error says
+        // nothing about it - keep what was known, and that it was asked:
+        // forgotten, every read asked KIO again (review 2026-12-21, A2).
         if (job->error() == KIO::ERR_DOES_NOT_EXIST) {
             info.exists = false;
         } else if (job->error()) {
-            if (m_known.contains(url)) {
-                m_known[url].age.start();
-            }
+            m_known[url].age.start();
+            bound(url);
             done(url);
             return;
         } else {
