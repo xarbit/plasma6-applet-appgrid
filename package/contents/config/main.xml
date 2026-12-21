@@ -58,6 +58,24 @@
       <min>0</min>
       <max>20</max>
     </entry>
+    <entry name="barPlacement" type="StringList">
+      <label>Where the launcher's bars stand, from top to bottom: search, categories, actions, and apps, the line between what is above the apps and what is below (#221). The actions' place counts with actionsBesideSearch off.</label>
+      <default>search,categories,apps,actions</default>
+    </entry>
+    <entry name="actionsBesideSearch" type="Bool">
+      <label>Whether the header's actions stand beside the search field; off, in a bar of their own.</label>
+      <default>true</default>
+    </entry>
+    <entry name="actionsAlignment" type="Int">
+      <label>Where the header's actions stand in a bar of their own (0=Left, 1=Center, 2=Right).</label>
+      <default>0</default>
+      <min>0</min>
+      <max>2</max>
+    </entry>
+    <entry name="showActions" type="Bool">
+      <label>Whether the launcher shows the header's actions at all.</label>
+      <default>true</default>
+    </entry>
     <entry name="menuButtonIcon" type="String">
       <label>Freedesktop icon name for the header overflow (⋮) menu button (#190). Empty uses the default "overflow-menu" icon.</label>
       <default></default>

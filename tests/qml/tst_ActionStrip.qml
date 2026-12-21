@@ -14,7 +14,7 @@ import org.kde.plasma.components as PlasmaComponents
 
 TestCase {
     id: testCase
-    name: "HeaderActionStrip"
+    name: "ActionStrip"
     when: windowShown
     width: 400
     height: 100
@@ -42,7 +42,7 @@ TestCase {
     }
 
     function make(parentItem) {
-        const c = Qt.createComponent("../../package/contents/ui/widgets/HeaderActionStrip.qml")
+        const c = Qt.createComponent("../../package/contents/ui/widgets/ActionStrip.qml")
         verify(c.status === Component.Ready, c.errorString())
         const s = createTemporaryObject(c, parentItem || testCase.parent, {
             showActionLabels: false, headerActions: ["lock", "settings"], buttonsAuto: false, buttonsMax: 9,

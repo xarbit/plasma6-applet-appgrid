@@ -111,4 +111,25 @@ TestCase {
         verify(field.activeFocus)
         v.destroy()
     }
+
+    // With the search field below the launcher's apps (#221) Down past the
+    // end of a page goes back to it; above them Down stays.
+    function test_downAtTheEndWithTheFieldBelow_data() {
+        return [{ tag: "the files", mode: "files" }, { tag: "the info", mode: "info" }, { tag: "the help", mode: "help" }]
+    }
+    function test_downAtTheEndWithTheFieldBelow(data) {
+        const v = make(data.mode, data.mode === "files" ? "/" : "")
+        if (data.mode === "files")
+            lister.directoryListed("/", [{ name: "a", path: "/a", isDir: false, icon: "" }, { name: "b", path: "/b", isDir: false, icon: "" }])
+        const down = () => { for (let i = 0; i < 60 && !field.activeFocus; ++i) keyClick(Qt.Key_Down) }
+        for (const below of [false, true]) {
+            v.fieldBelow = below
+            field.focus = false
+            verify(v.focusContent())
+            verify(!field.activeFocus)
+            down()
+            compare(field.activeFocus, below)
+        }
+        v.destroy()
+    }
 }

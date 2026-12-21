@@ -39,13 +39,20 @@ Flickable {
     // goes back to @p returnFocusTo, the search field (review 2026-12-13,
     // F1-05: the ? and i: pages took no keys).
     property Item returnFocusTo: null
+    // It stands below: Down at the end goes back to it, too (#221).
+    property bool fieldBelow: false
     readonly property real _keyStep: Kirigami.Units.gridUnit * 2
     function _scrollBy(dy) {
         contentY = Math.max(0, Math.min(contentHeight - height, contentY + dy))
     }
     Keys.onPressed: function(event) {
         switch (event.key) {
-        case Qt.Key_Down: _scrollBy(_keyStep); break
+        case Qt.Key_Down:
+            if (fieldBelow && atYEnd && returnFocusTo)
+                returnFocusTo.forceActiveFocus()
+            else
+                _scrollBy(_keyStep)
+            break
         case Qt.Key_PageDown: _scrollBy(height); break
         case Qt.Key_PageUp: _scrollBy(-height); break
         case Qt.Key_Home: contentY = 0; break

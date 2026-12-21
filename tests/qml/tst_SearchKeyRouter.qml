@@ -33,6 +33,7 @@ TestCase {
     QtObject {
         id: gridStub
         function enterFromSearch() { testCase.calls.push("enter") }
+        function enterFromBelow() { testCase.calls.push("enterBelow") }
         function activateCurrent() { testCase.calls.push("activate") }
     }
     QtObject {
@@ -154,5 +155,24 @@ TestCase {
         r.searching = true
         r.moveUp()
         compare(revealSpy.count, 2, "not while searching")
+    }
+
+    // The search field below the grid (#221): Up goes into what is above it.
+    // The results stay as they are, the best one at the top.
+    function test_theFieldBelow() {
+        var r = make({ fieldBelow: true })
+        r.moveUp()
+        compare(calls.join(), "enterBelow")
+        r = make({ fieldBelow: true, prefixMode: "files" })
+        r.moveUp()
+        compare(calls.join(), "focusContent")
+        r = make({ fieldBelow: true, resultsShown: true, searching: true })
+        r.moveDown()
+        compare(resultsStub.currentIndex, 1)
+        r.moveUp()
+        compare(resultsStub.currentIndex, 0)
+        r = make()
+        r.moveUp()
+        compare(calls.join(), "", "above the grid Up goes nowhere")
     }
 }

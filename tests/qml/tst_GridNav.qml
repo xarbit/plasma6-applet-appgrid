@@ -54,6 +54,35 @@ TestCase {
         verify(!moved)
     }
 
+    // With the search field below the grid (#221) Down leaves for it, and Up
+    // stays at the top.
+    function test_theFieldBelow_data() {
+        const flat = { recentCount: 0, gridCount: 10, columns: 4 }
+        const recents = { recentCount: 6, gridCount: 10, columns: 4 }
+        const rows = { recentCount: 0, gridCount: 10, columns: 4, verticalTarget: (i, down) => down ? (i < 4 ? i + 4 : i) : (i > 3 ? i - 4 : -1) }
+        return [
+            { tag: "down a row", geo: flat, from: [-1, 1], key: Qt.Key_Down, to: [-1, 5], exit: false },
+            { tag: "down from the last row", geo: flat, from: [-1, 9], key: Qt.Key_Down, exit: true },
+            { tag: "down past a short last row", geo: flat, from: [-1, 7], key: Qt.Key_Down, exit: true },
+            { tag: "up at the top", geo: flat, from: [-1, 1], key: Qt.Key_Up, to: [-1, 1], exit: false },
+            { tag: "up at the recents", geo: recents, from: [2, -1], key: Qt.Key_Up, to: [2, -1], exit: false },
+            { tag: "up into the recents", geo: recents, from: [-1, 2], key: Qt.Key_Up, to: [2, -1], exit: false },
+            { tag: "up with no cursor yet", geo: flat, from: [-1, -1], key: Qt.Key_Up, to: [-1, 0], exit: false },
+            { tag: "down from recents alone", geo: { recentCount: 3, gridCount: 0, columns: 4 }, from: [1, -1], key: Qt.Key_Down, exit: true },
+            { tag: "sections, down", geo: rows, from: [-1, 1], key: Qt.Key_Down, to: [-1, 5], exit: false },
+            { tag: "sections, down from the last", geo: rows, from: [-1, 5], key: Qt.Key_Down, exit: true },
+            { tag: "sections, up at the top", geo: rows, from: [-1, 1], key: Qt.Key_Up, to: [-1, 1], exit: false },
+        ]
+    }
+    function test_theFieldBelow(data) {
+        const next = GridNav.moveCursor({ recent: data.from[0], grid: data.from[1] }, data.key, Object.assign({ fieldBelow: true }, data.geo))
+        compare(next.exit, data.exit)
+        if (!data.exit) {
+            compare(next.recent, data.to[0])
+            compare(next.grid, data.to[1])
+        }
+    }
+
     // --- moveCursor: the one arrow-key rule of both grids ---
 
     // 6 recents in one row, 10 grid cells in 4 columns.

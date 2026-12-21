@@ -269,6 +269,13 @@ private Q_SLOTS:
         QCOMPARE(model.rowForFlatIndex(6), 5);
         QCOMPARE(model.rowForFlatIndex(7), -1);
 
+        QCOMPARE(model.firstAppOfRow(0), -1); // the title of A
+        QCOMPARE(model.firstAppOfRow(1), 0);
+        QCOMPARE(model.firstAppOfRow(2), 2);
+        QCOMPARE(model.firstAppOfRow(5), 5);
+        QCOMPARE(model.firstAppOfRow(-1), -1);
+        QCOMPARE(model.firstAppOfRow(99), -1);
+
         QCOMPARE(model.rowForCategory(QStringLiteral("A")), 0);
         QCOMPARE(model.rowForCategory(QStringLiteral("C")), 4);
         QCOMPARE(model.rowForCategory(QStringLiteral("missing")), -1);

@@ -41,6 +41,31 @@ PreviewPage {
         }
     }
 
+    // No title: the search field itself, right under the preview.
+    Kirigami.FormLayout {
+        Layout.fillWidth: true
+
+        // The text the empty search field shows (#212); empty keeps the default,
+        // which the field shows as its own placeholder.
+        Kirigami.ActionTextField {
+            id: searchPlaceholder
+            objectName: "searchPlaceholder"
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Placeholder text:")
+            Layout.fillWidth: true
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 14
+            placeholderText: { void root.revision; return root.configuration.enableSearchCommands
+                ? i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands") : i18nd("dev.xarbit.appgrid", "Search apps") }
+            text: { void root.revision; return root.configuration.searchPlaceholder }
+            onTextChanged: root.configuration.searchPlaceholder = text
+            rightActions: Kirigami.Action {
+                icon.name: "edit-clear"
+                visible: searchPlaceholder.text.length > 0
+                // clear() edits like typing, so the binding stays (LauncherLabelField).
+                onTriggered: searchPlaceholder.clear()
+            }
+        }
+    }
+
     // -- Results --
 
     SectionTitle {

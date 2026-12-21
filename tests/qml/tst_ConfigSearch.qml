@@ -94,4 +94,11 @@ TestCase {
         configStub.searchShowActions = false
         verify(!actions.visible)
     }
+
+    // The search field's own text.
+    function test_thePlaceholderText() {
+        const page = make()
+        findChild(page, "searchPlaceholder").text = "Find it"
+        compare(configStub.searchPlaceholder, "Find it")
+    }
 }

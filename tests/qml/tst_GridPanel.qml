@@ -220,6 +220,137 @@ TestCase {
         configStub.showCategoryBar = false
     }
 
+    // --- the bars' places (#221) ---
+
+    function makeInWindow(props) {
+        const win = createTemporaryQmlObject("import QtQuick; Window { width: 800; height: 1200; visible: true }", testCase)
+        const p = make()
+        p.parent = win.contentItem
+        for (const key in props || {})
+            p[key] = props[key]
+        p.height = Qt.binding(() => p.implicitHeight)
+        waitForRendering(p)
+        return p
+    }
+    function topOf(p, name) { return findChild(p, name).mapToItem(p, 0, 0).y }
+
+    // Every order of the three bars around the apps: each stands where it is
+    // put, and neither the panel's height nor the search field moves as the
+    // user types.
+    function test_everyPlace() {
+        configStub.showCategoryBar = true
+        configStub.actionsBesideSearch = false
+        configStub.headerActions = ["settings"]
+        const p = makeInWindow({ sizeToContent: true })
+        const names = { search: "searchRow", categories: "categoryBar", actions: "actionBar", apps: "body" }
+        const orders = rest => rest.length === 0 ? [[]]
+            : rest.reduce((out, part) => out.concat(orders(rest.filter(r => r !== part)).map(o => [part].concat(o))), [])
+        const all = orders(Object.keys(names))
+        compare(all.length, 24)
+        let height = p.implicitHeight
+        for (const order of all) {
+            const tag = order.join(" ")
+            configStub.barPlacement = order
+            tryVerify(() => order.every((part, i) => i === 0 || topOf(p, names[part]) > topOf(p, names[order[i - 1]])), 1000, tag)
+            tryVerify(() => p.panelHeight === p.implicitHeight, 1000, tag + ": the whole height")
+            height = p.implicitHeight
+            const field = topOf(p, "searchRow")
+            findChild(p, "searchBar").text = "kate"
+            waitForRendering(p, 60)
+            compare(p.implicitHeight, height, tag + ": the height, searching")
+            compare(topOf(p, "searchRow"), field, tag + ": the field, searching")
+            verify(!findChild(p, "categoryBar").enabled, "not to be used while searching")
+            findChild(p, "searchBar").text = ""
+            tryVerify(() => findChild(p, "categoryBar").enabled)
+        }
+        p.destroy()
+    }
+
+    // The actions beside the search field, in their own bar, or nowhere:
+    // one strip, wherever it is.
+    function test_theActionsPlace() {
+        configStub.headerActions = ["settings"]
+        const p = makeInWindow()
+        verify(findChild(findChild(p, "searchRow"), "actionStrip"))
+        verify(!findChild(p, "actionBar").visible)
+        configStub.actionsBesideSearch = false
+        tryVerify(() => findChild(p, "actionBar").visible)
+        tryVerify(() => !findChild(findChild(p, "searchRow"), "actionStrip"))
+        const strip = findChild(findChild(p, "actionBar"), "actionStrip")
+        tryVerify(() => findChild(p, "searchBar").width === findChild(p, "searchRow").width, 1000, "nothing beside the field, no gap")
+        compare(strip.room, findChild(p, "searchRow").width, "the whole width is theirs")
+        // It stays while searching; Shift+Tab reaches it from the field.
+        findChild(p, "searchBar").text = "kate"
+        verify(findChild(p, "actionBar").visible)
+        findChild(p, "searchBar").backtabPressed()
+        verify(strip.hasKeyFocus)
+        verify(p.consumeEscape(), "Escape goes back to the field first")
+        verify(!strip.hasKeyFocus)
+        findChild(p, "searchBar").text = ""
+        configStub.showActions = false
+        tryVerify(() => !findChild(p, "actionBar").visible)
+        tryVerify(() => !findChild(p, "actionStrip"))
+        p.destroy()
+    }
+
+    // The search field below the apps: Up goes into the lowest row in view,
+    // Down from the last row comes back.
+    function test_theKeysWithTheFieldBelow_data() {
+        return [{ tag: "flat grid", view: Const.CategoryView.Flat }, { tag: "sections", view: Const.CategoryView.Titles }]
+    }
+    function test_theKeysWithTheFieldBelow(data) {
+        testCase.withRows = data.view === Const.CategoryView.Titles
+        configStub.categoryView = data.view
+        configStub.barPlacement = ["categories", "apps", "search"]
+        const p = makeInWindow()
+        p.height = 800
+        const view = p.activeKeyView
+        if (!testCase.withRows)
+            view.model = 100
+        const count = () => testCase.withRows ? view.itemCount : view.count
+        const at = () => testCase.withRows ? view.appIndex : view.currentIndex
+        tryVerify(() => count() > 10)
+        waitForRendering(p, 200)
+        findChild(p, "searchBar").moveUp()
+        verify(view.activeFocus)
+        const entered = at()
+        verify(entered > 0, "not the first row: " + entered)
+        verify(entered < count() - 5, "not at the end, which is out of view: " + entered)
+        keyClick(Qt.Key_Up)
+        verify(at() < entered)
+        keyClick(Qt.Key_End)
+        compare(at(), count() - 1)
+        keyClick(Qt.Key_Down)
+        verify(findChild(p, "searchBar").field.activeFocus, "back in the field")
+        testCase.withRows = false
+        p.destroy()
+    }
+
+    // The bars' dividers run from edge to edge.
+    function test_theDividersReachTheEdges() {
+        const p = makeInWindow()
+        const line = findChild(p, "divider_search")
+        tryVerify(() => line.width === p.width)
+        compare(line.mapToItem(p, 0, 0).x, 0)
+        p.destroy()
+    }
+
+    // Compact mode keeps the search field at the top: the apps open below.
+    function test_compactKeepsTheFieldOnTop() {
+        configStub.barPlacement = ["categories", "apps", "search"]
+        configStub.showCategoryBar = true
+        configStub.hideGridWhenEmpty = true
+        const p = makeInWindow({ sizeToContent: true })
+        const field = topOf(p, "searchRow")
+        verify(!findChild(p, "categoryBar").visible)
+        verify(p.implicitHeight < 200, "only the field: " + p.implicitHeight)
+        findChild(p, "searchBar").moveDown()
+        tryVerify(() => findChild(p, "body").visible && findChild(p, "categoryBar").visible)
+        compare(topOf(p, "searchRow"), field)
+        tryVerify(() => topOf(p, "categoryBar") > field)
+        p.destroy()
+    }
+
     // The search commands switched off: "t:ls" and "/" are searched, the
     // placeholder does not offer ? (General - Optional Features).
     function test_withoutCommandsEverythingIsSearched() {

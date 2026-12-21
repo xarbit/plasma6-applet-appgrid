@@ -11,13 +11,25 @@
     that one (review 2026-12-14 second round, F22-DS - not a rebuild of it).
 */
 
+import QtQuick
 import org.kde.ksvg as KSvg
 
-KSvg.SvgItem {
-    imagePath: "widgets/line"
-    elementId: "horizontal-line"
-    // Sub-pixel implicit height renders the line at half-alpha across a
-    // single screen pixel. Softer than a full 1px line in any theme, and
-    // consistent across separators regardless of each slot's fractional Y.
+Item {
+    id: divider
+
+    // The room it asks for; a layout rounds it up to one.
     implicitHeight: 0.5
+
+    KSvg.SvgItem {
+        width: parent.width
+        height: 1
+        imagePath: "widgets/line"
+        elementId: "horizontal-line"
+        // Drawn one pixel of the screen high, whatever its scale and
+        // whatever height a layout rounds this item to: so high it covers
+        // exactly one row wherever it lands. Half a logical pixel covered one
+        // or two by chance at 150 %, and some lines looked twice as strong as
+        // others (owner, 2026-12-21).
+        transform: Scale { yScale: 1 / (divider.Window.window?.devicePixelRatio ?? 1) }
+    }
 }

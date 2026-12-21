@@ -234,6 +234,14 @@ int CategoryRowsModel::rowForFlatIndex(int flatIndex) const
     return -1;
 }
 
+int CategoryRowsModel::firstAppOfRow(int row) const
+{
+    if (row < 0 || row >= m_rows.size() || m_rows.at(row).kind != CategoryRows::Kind::Items) {
+        return -1;
+    }
+    return m_rows.at(row).flatIndex;
+}
+
 int CategoryRowsModel::rowForCategory(const QString &category) const
 {
     const int section = m_categories.indexOf(category);

@@ -2,9 +2,9 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Plasmoid-free body of the Header settings page: a preview of the
-    header, the search field's text, how many buttons stand beside it, and
-    the actions in their order. Hosts inject `configuration` (read/write)
+    Plasmoid-free body of the Actions settings page: a preview of the bar
+    they stand in, how many have a button, and the actions in their order.
+    Where the bar stands is the Appearance page's (Placement). Hosts inject `configuration` (read/write)
     and give it their page: it scrolls itself (PreviewPage). Value bindings depend on
     `revision` so a host can force a re-read after revert / load-defaults.
 */
@@ -54,64 +54,57 @@ PreviewPage {
         root.configuration.headerActions = out.headerActions
     }
 
-    compactHeight: headerPreview.compactHeight
-    preview: HeaderPreview {
-        id: headerPreview
+    readonly property bool shown: { void root.revision; return root.configuration.showActions }
+    readonly property bool beside: { void root.revision; return root.configuration.actionsBesideSearch }
+
+    compactHeight: actionsPreview.compactHeight
+    preview: ActionsPreview {
+        id: actionsPreview
         anchors.fill: parent
         configuration: root.configuration
         revision: root.revision
         columns: { void root.revision; return root.popup ? Const.POPUP_COLUMNS : root.configuration.gridColumns }
         availability: session.availability
+        beside: root.beside
+        shown: root.shown
     }
 
     SettingNote {
         Layout.maximumWidth: -1
         horizontalAlignment: Text.AlignHCenter
-        text: i18ndcp("dev.xarbit.appgrid", "@info the launcher's width", "At %1 icon per row", "At %1 icons per row", headerPreview.columns)
+        text: i18ndcp("dev.xarbit.appgrid", "@info the launcher's width", "At %1 icon per row", "At %1 icons per row", actionsPreview.columns)
+    }
+
+    Kirigami.InlineMessage {
+        objectName: "actionsOffNote"
+        Layout.fillWidth: true
+        visible: !root.shown
+        text: i18nd("dev.xarbit.appgrid", "The launcher shows no actions. Switch them on under Appearance, Placement.")
     }
 
     // No title: what the preview shows, right under it.
     Kirigami.FormLayout {
         Layout.fillWidth: true
-
-        // The text the empty search field shows (#212); empty keeps the default,
-        // which the field shows as its own placeholder.
-        Kirigami.ActionTextField {
-            id: searchPlaceholder
-            objectName: "searchPlaceholder"
-            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Placeholder text:")
-            Layout.fillWidth: true
-            Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-            placeholderText: { void root.revision; return root.configuration.enableSearchCommands
-                ? i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands") : i18nd("dev.xarbit.appgrid", "Search apps") }
-            text: { void root.revision; return root.configuration.searchPlaceholder }
-            onTextChanged: root.configuration.searchPlaceholder = text
-            rightActions: Kirigami.Action {
-                icon.name: "edit-clear"
-                visible: searchPlaceholder.text.length > 0
-                // clear() edits like typing, so the binding stays (LauncherLabelField).
-                onTriggered: searchPlaceholder.clear()
-            }
-        }
+        enabled: root.shown
 
         RowLayout {
-            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Buttons in the header:")
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Buttons:")
             spacing: Kirigami.Units.largeSpacing
             QQC2.CheckBox {
                 objectName: "headerButtonsAuto"
-                text: i18ndc("dev.xarbit.appgrid", "@option:check how many buttons the header shows", "As many as fit")
+                text: i18ndc("dev.xarbit.appgrid", "@option:check how many actions have a button", "As many as fit")
                 checked: root.stored.auto
                 // Switched off, it starts at what shows now.
-                onToggled: root._save(root.stored.rows, checked, checked ? root.stored.max : Math.min(headerPreview.count, root.ranges.headerButtonsMax.max))
+                onToggled: root._save(root.stored.rows, checked, checked ? root.stored.max : Math.min(actionsPreview.count, root.ranges.headerButtonsMax.max))
             }
             QQC2.SpinBox {
                 objectName: "headerButtonsMax"
                 enabled: !root.stored.auto
                 from: root.ranges.headerButtonsMax.min
                 to: root.ranges.headerButtonsMax.max
-                value: root.stored.auto ? headerPreview.count : root.stored.max
+                value: root.stored.auto ? actionsPreview.count : root.stored.max
                 onValueModified: root._save(root.stored.rows, false, value)
-                Accessible.name: i18nd("dev.xarbit.appgrid", "Buttons in the header, at most")
+                Accessible.name: i18nd("dev.xarbit.appgrid", "Buttons, at most")
             }
             QQC2.Label {
                 enabled: !root.stored.auto
@@ -120,15 +113,27 @@ PreviewPage {
         }
         SettingNote {
             objectName: "buttonsNote"
-            text: root.stored.auto
+            text: !root.beside ? i18nd("dev.xarbit.appgrid", "As many as the bar has room for, more in a wider launcher; the rest go into the menu.")
+                : root.stored.auto
                 ? i18nd("dev.xarbit.appgrid", "The search field keeps its room. A wider launcher shows more buttons; the rest go into the menu.")
                 : i18nd("dev.xarbit.appgrid", "Many buttons squeeze the search field. The rest go into the menu.")
+        }
+        // Beside the search field they have no room to choose from.
+        ButtonChoice {
+            objectName: "actionsAlignment"
+            visible: !root.beside
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Alignment:")
+            options: [{ value: Const.Alignment.Left, icon: "align-horizontal-left", text: i18ndc("dev.xarbit.appgrid", "@option:radio where the buttons stand", "Left") },
+                      { value: Const.Alignment.Center, icon: "align-horizontal-center", text: i18ndc("dev.xarbit.appgrid", "@option:radio where the buttons stand", "Center") },
+                      { value: Const.Alignment.Right, icon: "align-horizontal-right", text: i18ndc("dev.xarbit.appgrid", "@option:radio where the buttons stand", "Right") }]
+            value: { void root.revision; return root.configuration.actionsAlignment }
+            onPicked: value => root.configuration.actionsAlignment = value
         }
         QQC2.CheckBox {
             id: showActionLabels
             objectName: "showActionLabels"
             Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Labels:")
-            text: i18nd("dev.xarbit.appgrid", "Show labels on header buttons")
+            text: i18nd("dev.xarbit.appgrid", "Show labels")
             checked: { void root.revision; return root.configuration.showActionLabels }
             onToggled: root.configuration.showActionLabels = checked
         }
@@ -161,13 +166,14 @@ PreviewPage {
         }
     }
 
-    HeaderActionsList {
-        objectName: "headerActionsList"
+    ActionsList {
+        objectName: "launcherActions"
+        enabled: root.shown
         Layout.fillWidth: true
         Layout.topMargin: Kirigami.Units.largeSpacing
         rows: root.stored.rows
         availability: session.availability
-        lastInHeader: headerPreview.lastInHeader
+        lastWithButton: actionsPreview.lastWithButton
         onEdited: rows => root._save(rows, root.stored.auto, root.stored.max)
     }
 }

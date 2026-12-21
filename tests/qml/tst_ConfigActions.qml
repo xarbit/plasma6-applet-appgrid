@@ -2,9 +2,9 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    The Header page: one list for the built-in actions and the
-    user's own, moved by keyboard and switched on and off; how many stand in
-    the header; the preview, which is the launcher's own strip and runs
+    The Actions page: one list for the built-in actions and the
+    user's own, moved by keyboard and switched on and off; how many have a
+    button; the preview, which is the launcher's own strip and runs
     nothing.
 */
 
@@ -17,7 +17,7 @@ import "../../package/contents/ui/config"
 
 TestCase {
     id: testCase
-    name: "ConfigHeader"
+    name: "ConfigActions"
     when: windowShown
     width: 700
     height: 900
@@ -31,7 +31,7 @@ TestCase {
 
     Component {
         id: pageComponent
-        ConfigHeaderContent { configuration: configStub; ranges: ConfigRanges.ranges; width: 680; height: 900 }
+        ConfigActionsContent { configuration: configStub; ranges: ConfigRanges.ranges; width: 680; height: 900 }
     }
 
     function record(id) {
@@ -49,7 +49,7 @@ TestCase {
         const list = findChild(page, "actionsList")
         const out = []
         for (let i = 0; i < list.count; ++i)
-            out.push(list.itemAtIndex(i).actionId)
+            out.push(list.itemAtIndex(i).key)
         return out
     }
 
@@ -77,17 +77,6 @@ TestCase {
         verify(configStub.headerActions.indexOf("custom-1") < configStub.headerActions.indexOf("lock"), "the bar's before the menu's")
         compare(configStub.customHeaderActions.length, 1)
         compare(configStub.headerButtonsAuto, true)
-    }
-
-    // The search field's text shows in the preview as it is typed.
-    function test_thePlaceholderText() {
-        const page = make()
-        const field = findChild(page, "searchPlaceholder")
-        const shown = findChild(page, "previewField")
-        compare(shown.placeholderText, field.placeholderText)
-        field.text = "Find it"
-        compare(configStub.searchPlaceholder, "Find it")
-        compare(shown.placeholderText, "Find it")
     }
 
     // Down on the handle: a place on, the focus stays, and again.
@@ -166,10 +155,61 @@ TestCase {
         verify(strip.barItems.length > fits)
     }
 
+    // In a bar of their own more of them fit, and what does not goes into
+    // the menu, by hand too; switched off, the page says so.
+    function test_theBarTheyStandIn() {
+        configStub.showActionLabels = true
+        const page = make()
+        const strips = () => ["previewStrip", "previewOwnStrip"].map(name => findChild(page, name)).filter(strip => strip.visible)
+        compare(strips().length, 1)
+        const beside = strips()[0].barItems.length
+        verify(findChild(page, "previewField").visible)
+        configStub.actionsBesideSearch = false
+        compare(strips().length, 1)
+        verify(strips()[0].ownBar && strips()[0].barItems.length > beside)
+        verify(!findChild(page, "previewField").visible)
+        configStub.customHeaderActions = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => record("custom-" + n))
+        configStub.headerButtonsAuto = false
+        configStub.headerButtonsMax = 20
+        tryVerify(() => strips()[0].menuItems.length > 0, 1000, "not past the edge")
+        const note = findChild(page, "actionsOffNote")
+        verify(!note.visible)
+        configStub.showActions = false
+        verify(note.visible)
+        verify(!findChild(page, "launcherActions").enabled)
+        compare(strips().length, 0)
+        verify(findChild(page, "previewField").visible, "the search field alone")
+    }
+
+    // Only a bar of their own has an alignment.
+    function test_theAlignment() {
+        const page = make()
+        const box = findChild(page, "actionsAlignment")
+        verify(!box.visible, "beside the search field there is none")
+        configStub.actionsBesideSearch = false
+        configStub.headerActions = ["sleep", "restart:off", "shutdown:off", "lock:off", "logout:off", "switchuser:off", "settings:off"]
+        tryVerify(() => box.visible)
+        const strip = findChild(page, "previewOwnStrip")
+        const button = () => strip._keyButtons()[0]
+        waitForRendering(page, 200)
+        const gaps = () => [Math.round(button().x), Math.round(strip.width - button().x - button().width)]
+        tryVerify(() => gaps()[0] === 0 && gaps()[1] > 100, 1000, "left")
+        findChild(page, "actionsAlignment2").clicked()
+        compare(configStub.actionsAlignment, 2)
+        tryVerify(() => gaps()[1] === 0 && gaps()[0] > 100, 1000, "right")
+        findChild(page, "actionsAlignment1").clicked()
+        tryVerify(() => Math.abs(gaps()[0] - gaps()[1]) <= 1 && gaps()[0] > 50, 1000, "center")
+        verify(findChild(page, "actionsAlignment1").checked && !findChild(page, "actionsAlignment2").checked)
+        // Right to left, left is still the left of the screen.
+        strip.LayoutMirroring.enabled = true
+        configStub.actionsAlignment = 0
+        tryVerify(() => gaps()[0] === 0 && gaps()[1] > 100, 1000, "left, mirrored")
+    }
+
     function test_addChangeRemove() {
         const page = make()
         const dialog = findChild(page, "actionDialog")
-        const list = findChild(page, "headerActionsList")
+        const list = findChild(page, "launcherActions")
         list._add()
         tryCompare(dialog, "opened", true)
         const ok = dialog.standardButton(0x400 /* Ok */)

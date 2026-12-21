@@ -13,6 +13,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.core as PlasmaCore
 import dev.xarbit.appgrid.models
 
 import "../controllers"
@@ -22,6 +23,7 @@ import "../js/searchtext.js" as SearchText
 import "../js/constants.js" as Const
 import "../js/prefixmodes.js" as PrefixModes
 import "../js/gridmetrics.js" as GridMetrics
+import "../js/headeractions.js" as HeaderLogic
 import "../js/scale.js" as Scale
 
 Item {
@@ -201,7 +203,7 @@ Item {
     // shortcuts ask here. Returns true when Escape was used up.
     function consumeEscape() {
         // In the header actions: back to the search field first (F1-03).
-        if (headerActions.actionsFocused) {
+        if (actionStrip && actionStrip.hasKeyFocus) {
             focusSearchField()
             return true
         }
@@ -219,7 +221,8 @@ Item {
         return false
     }
     // The view the keyboard reaches from the search field (Down, Tab, Enter),
-    // or null while searching. Each has enterFromSearch() and activateCurrent().
+    // or null while searching. Each has enterFromSearch(), enterFromBelow()
+    // and activateCurrent().
     readonly property var activeKeyView: showAppGrid ? appGridPane.grid
                                        : visibility.categorySectionsVisible ? categoryGridView
                                        : visibility.menuFolderVisible ? menuFolderView
@@ -251,6 +254,7 @@ Item {
         appUsage: panel.plasmoidBridge ? panel.plasmoidBridge.appUsage : null
         dragSource: panel.dragSource
         searchField: searchBar.field
+        fieldBelow: bars.searchBelow
         cellStyle: look
         columns: panel.sizeColumns
         recentAppsCount: config.recentAppsCount
@@ -295,6 +299,7 @@ Item {
         pipeline: searchPipeline
         results: searchResultsList
         keyView: panel.activeKeyView
+        fieldBelow: bars.searchBelow
         prefixView: prefixModeLoader.item
         prefixMode: panel.prefixMode
         resultsShown: panel.showSearchResults
@@ -355,20 +360,37 @@ Item {
     // panel sizes to header(natural) + rows*cell — visible-rows honoured whatever
     // header chrome shows (#205).
     readonly property real bodyHeight: estCellHeight * sizeRows
-    // The category bar block: the bar and its two dividers (half a pixel each,
-    // which the layout rounds up to a whole one), each followed by the layout
-    // spacing. While the bar is on in the settings but hidden (searching, a
-    // prefix mode), the body takes over its space, so the daemon window, which
-    // follows implicitHeight, keeps its size as the user types.
-    readonly property real catBarBlockHeight: Math.ceil(catBarTopDivider.implicitHeight) + categoryBar.implicitHeight
-        + Math.ceil(catBarBottomDivider.implicitHeight) + Kirigami.Units.largeSpacing * 3
+    // Where the bars stand, and which show (#221). While one that is on in
+    // the settings is away (the category bar, searching), the body takes over
+    // its space, so the daemon window, which follows implicitHeight, keeps
+    // its size as the user types.
+    BarPlacement {
+        id: bars
+        objectName: "bars"
+        stored: config.barPlacement
+        actionsBeside: config.actionsBesideSearch
+        // Compact mode is the search field alone until the apps show: they
+        // open below it, wherever it stands otherwise (owner, 2026-12-21).
+        searchFirst: panel.sizeToContent && panel.effectiveHideGridWhenEmpty
+        categories: features.categoryBar
+        categoriesShown: visibility.catBarVisible
+        actions: !!panel.actionStrip && panel.actionStrip.hasActions
+        bodyShown: visibility.bodyVisible
+        heights: ({
+            search: Math.max(searchBar.implicitHeight, searchBarSlot.actionsImplicitHeight),
+            categories: categoryBar.implicitHeight,
+            actions: actionBar.implicitHeight
+        })
+        dividerHeight: searchDivider.implicitHeight
+        spacing: Kirigami.Units.largeSpacing
+    }
+    // The header's actions, beside the search field or in their own bar.
+    readonly property ActionStrip actionStrip: (bars.actionsBeside ? searchBarSlot.stripItem : actionBar.item) as ActionStrip
 
     // Full (grid-shown) height — used only to position the daemon window so a
     // start-compact reveal grows downward without drift. Real header items, no
     // units estimate.
-    readonly property real panelHeight: panelMargin * 2 + headerRow.implicitHeight
-        + Kirigami.Units.largeSpacing + bodyHeight
-        + (visibility.catBarVisible ? catBarBlockHeight : 0) // with its dividers (F1-15)
+    readonly property real panelHeight: panelMargin * 2 + bodyHeight + bars.fullHeight
 
     // Only seed the *initial* popup size via implicitWidth/Height and leave
     // width/height + preferred size unbound, so Plasma's own popup-resize
@@ -535,7 +557,8 @@ Item {
     // into appsModel and the runners) and the compact grid collapsed.
     function _resetSession() {
         menus.close()
-        headerActions.closeMenus()
+        if (actionStrip)
+            actionStrip.closeMenus()
         searchBar.text = ""
         visibility.gridRevealed = false
     }
@@ -699,15 +722,15 @@ Item {
     // the single entry point for panel Alt+Left/Right and the grid's
     // categoryNavRequested signal.
     function navigateCategory(direction) {
-        if (categoryBar.visible)
+        if (visibility.catBarVisible)
             categoryBar.selectAdjacentCategory(direction)
     }
 
     // A sideways swipe in a grid pages the tabs as Alt+Left/Right does,
     // only where there is a tab that way (QA 2026-12-15). Inside the
     // grid only: the catcher around it (openFolderSwipe) is for folders.
-    readonly property bool canPageBack: categoryBar.visible && categoryBar.previousTab !== ""
-    readonly property bool canPageForward: categoryBar.visible && categoryBar.nextTab !== ""
+    readonly property bool canPageBack: visibility.catBarVisible && categoryBar.previousTab !== ""
+    readonly property bool canPageForward: visibility.catBarVisible && categoryBar.nextTab !== ""
     // The swipe of the grid shown now: favourites and the flat apps share
     // one, the category folders have their own, the sections none.
     readonly property PageSwipe shownSwipe: appGridPane.visible ? appGridPane.swipe
@@ -725,7 +748,7 @@ Item {
     Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Alt)
             categoryBar.altHeld = true
-        if (!categoryBar.visible || !(event.modifiers & Qt.AltModifier))
+        if (!visibility.catBarVisible || !(event.modifiers & Qt.AltModifier))
             return
         if (categoryBar.isMnemonicKey(event.key)) {
             if (categoryBar.selectByMnemonic(event.key))
@@ -753,7 +776,7 @@ Item {
     Shortcut {
         objectName: "nextTabShortcut"
         sequences: ["Ctrl+Tab", "Ctrl+PgDown"]
-        enabled: panel.visible && categoryBar.visible
+        enabled: panel.visible && visibility.catBarVisible
         onActivated: panel.navigateCategory(1)
     }
     // Alt+Menu / Alt+Shift+F10: the current tab's menu, at the tab - the
@@ -763,7 +786,7 @@ Item {
     Shortcut {
         objectName: "tabMenuShortcut"
         sequences: ["Alt+Menu", "Alt+Shift+F10"]
-        enabled: panel.visible && categoryBar.visible
+        enabled: panel.visible && visibility.catBarVisible
         onActivated: panel.openCurrentTabMenu()
     }
     function openCurrentTabMenu() {
@@ -776,25 +799,75 @@ Item {
     Shortcut {
         objectName: "previousTabShortcut"
         sequences: ["Ctrl+Shift+Tab", "Ctrl+Shift+Backtab", "Ctrl+PgUp"]
-        enabled: panel.visible && categoryBar.visible
+        enabled: panel.visible && visibility.catBarVisible
         onActivated: panel.navigateCategory(-1)
     }
 
-    ColumnLayout {
+    // The window both hosts show the panel in, for the padding its frame
+    // leaves around it; null elsewhere (a desktop widget, the tests).
+    readonly property PlasmaCore.Window _frame: Window.window as PlasmaCore.Window
+
+    // A bar's divider, from edge to edge of the window: past the panel's
+    // margin and the frame's padding (owner, 2026-12-21).
+    component BarDivider: HorizontalDivider {
+        required property string after
+        objectName: "divider_" + after
+        Layout.row: bars.rowOf(after) + 1
+        Layout.fillWidth: true
+        Layout.leftMargin: -panel.panelMargin - (panel._frame?.leftPadding ?? 0)
+        Layout.rightMargin: -panel.panelMargin - (panel._frame?.rightPadding ?? 0)
+        visible: bars.dividers.includes(after)
+        opacity: look.showDividers ? 1 : 0
+    }
+
+    Component {
+        id: actionStripComponent
+        ActionStrip {
+            objectName: "actionStrip"
+            ownBar: !bars.actionsBeside
+            alignment: config.actionsAlignment
+            room: ownBar ? headerRow.width
+                         : HeaderLogic.room(headerRow.width, headerRow.spacing, Kirigami.Units.gridUnit * 10)
+            showActionLabels: config.showActionLabels
+            hideMenuButtonLabel: config.hideMenuButtonLabel
+            headerActions: config.headerActions
+            buttonsAuto: config.headerButtonsAuto
+            buttonsMax: config.headerButtonsMax
+            customHeaderActions: config.customHeaderActions
+            commandRunner: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
+            terminalShell: config.terminalShell
+            menuButtonIcon: config.menuButtonIcon
+            updateChecker: panel.updateChecker
+            sessionActions: session
+            onActionTriggered: panel.closeRequested()
+            onConfigureRequested: panel.configureRequested()
+            onLeaveRequested: panel.focusSearchField()
+        }
+    }
+
+    // The bars and the body, each in the row its place gives it.
+    GridLayout {
         id: contentLayout
         anchors.fill: parent
         anchors.margins: panel.panelMargin
-        spacing: Kirigami.Units.largeSpacing
+        columns: 1
+        rowSpacing: bars.spacing
+
+        BarDivider { id: searchDivider; after: "search" }
+        BarDivider { after: "categories" }
+        BarDivider { after: "actions" }
+        BarDivider { after: "apps" }
 
         RowLayout {
             id: headerRow
+            objectName: "searchRow"
+            Layout.row: bars.rowOf("search")
             Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
             // Pin the row height so it does not shrink when the power
             // buttons hide on search — implicitHeight ignores hidden
             // children, so derive it from both regardless of visibility.
-            Layout.preferredHeight: Math.max(searchBar.implicitHeight,
-                                             headerActions.actionsImplicitHeight)
+            Layout.preferredHeight: bars.heights.search
 
             SearchBar {
                 id: searchBar
@@ -802,7 +875,7 @@ Item {
                 // Hide the X while the header slot is mid-animation so it
                 // doesn't appear to slide in from the right with the
                 // growing field; snaps in once the layout settles.
-                clearButtonEnabled: !headerActions.animRunning
+                clearButtonEnabled: !searchBarSlot.animRunning
                 // Track icon-size preference: small icons → smaller search
                 // field, large icons → larger. Keeps placeholder text in
                 // proportion with grid labels without a separate setting (#163).
@@ -815,7 +888,7 @@ Item {
                 // binding on the same text and may not have updated yet.
                 onTextChanged: searchPipeline.setText(text, prefixDetector.modeOf(text) !== PrefixModes.NONE)
                 onAltLetterPressed: function(key) {
-                    if (categoryBar.visible)
+                    if (visibility.catBarVisible)
                         categoryBar.selectByMnemonic(key)
                 }
                 onAltNumberPressed: number => searchKeys.altNumber(number)
@@ -823,7 +896,10 @@ Item {
                 onMoveDown: searchKeys.moveDown()
                 onMoveUp: searchKeys.moveUp()
                 onTabPressed: searchKeys.tab()
-                onBacktabPressed: headerActions.focusActions()
+                onBacktabPressed: {
+                    if (panel.actionStrip)
+                        panel.actionStrip.focusFirst()
+                }
                 onFavoriteKeyPressed: searchKeys.toggleFavorite()
                 onMenuKeyPressed: searchKeys.openMenu()
                 navigatesResults: panel.showSearchResults && searchResultsList.count > 0
@@ -833,43 +909,36 @@ Item {
                 onEnd: searchKeys.end()
             }
 
-            HeaderActions {
-                id: headerActions
+            SearchBarSlot {
+                id: searchBarSlot
                 Layout.alignment: Qt.AlignVCenter
                 isSearching: panel.isSearching
                 showSearchResults: panel.showSearchResults
                 currentResultIcon: panel.currentResultIcon
                 densityScale: panel.densityScale
-                showActionLabels: config.showActionLabels
-                hideMenuButtonLabel: config.hideMenuButtonLabel
-                headerActions: config.headerActions
-                buttonsAuto: config.headerButtonsAuto
-                buttonsMax: config.headerButtonsMax
-                rowWidth: headerRow.width
-                customHeaderActions: config.customHeaderActions
-                commandRunner: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
-                terminalShell: config.terminalShell
-                menuButtonIcon: config.menuButtonIcon
                 iconShadow: config.iconShadow
-                updateChecker: panel.updateChecker
-                sessionActions: session
-                onActionTriggered: panel.closeRequested()
-                onConfigureRequested: panel.configureRequested()
-                onActionsLeft: panel.focusSearchField()
+                strip: config.showActions && bars.actionsBeside ? actionStripComponent : null
             }
         }
 
-        HorizontalDivider {
-            id: catBarTopDivider
+        Loader {
+            id: actionBar
+            objectName: "actionBar"
+            Layout.row: bars.rowOf("actions")
             Layout.fillWidth: true
-            visible: visibility.catBarVisible
-            opacity: look.showDividers ? 1 : 0
+            sourceComponent: config.showActions && !bars.actionsBeside ? actionStripComponent : null
+            visible: bars.shown.includes("actions")
         }
 
         CategoryBar {
             id: categoryBar
             objectName: "categoryBar"
-            visible: visibility.catBarVisible
+            Layout.row: bars.rowOf("categories")
+            visible: bars.shown.includes("categories")
+            // Not to be used while searching, where it only stays so that
+            // the search field does.
+            enabled: visibility.catBarVisible
+            opacity: enabled ? 1 : 0.4
             Layout.leftMargin: Kirigami.Units.smallSpacing
             appsModel: panel.appsModel
             isFavorite: sid => !!panel.shownFavorites && favorites.isFavorite(sid)
@@ -907,14 +976,8 @@ Item {
             }
         }
 
-        HorizontalDivider {
-            id: catBarBottomDivider
-            Layout.fillWidth: true
-            visible: visibility.catBarVisible
-            opacity: look.showDividers ? 1 : 0
-        }
-
         AnswerToEverything {
+            Layout.row: bars.rowOf("apps") - 1
             queryText: searchBar.text
             resultsActive: panel.showSearchResults && !panel.isPrefixMode
             iconSize: panel.gridIconSize
@@ -925,10 +988,11 @@ Item {
         // results or a grid), and it sizes the panel to the visible rows (#205).
         // Hidden when none shows, so the compact panel collapses to the header.
         Item {
+            objectName: "body"
+            Layout.row: bars.rowOf("apps")
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.preferredHeight: panel.bodyHeight
-                + (features.categoryBar && !visibility.catBarVisible ? panel.catBarBlockHeight : 0)
+            Layout.preferredHeight: panel.bodyHeight + bars.fullHeight - bars.shownHeight
             visible: visibility.bodyVisible
 
             // -- Prefix mode view --
@@ -944,6 +1008,7 @@ Item {
                     mode: panel.prefixMode
                     argument: panel.prefixArgument
                     searchField: searchBar.field
+                    fieldBelow: bars.searchBelow
                     showScrollbars: look.showScrollbars
                     launchState: panel.plasmoidBridge ? panel.plasmoidBridge.launchState : null
                     files: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null

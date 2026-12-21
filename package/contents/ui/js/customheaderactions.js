@@ -4,7 +4,7 @@
 
     Pure helpers for user-defined custom header actions (#196). Each action runs
     a user command — optionally in the configured terminal — and is configurable
-    in the Header settings page (label, icon, command, placement).
+    in the Actions settings page (label, icon, command, placement).
 
     The config's customHeaderActions is a list of objects with the fields
     { id, label, icon, command, runInTerminal, placement } (on disk each is a

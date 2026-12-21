@@ -135,18 +135,21 @@ TestCase {
     }
 
     // Without All the bar always shows where the tabs pick the view: its
-    // switch goes, and what needs it is on - not in the sections.
+    // switch is on and greyed, and what needs it is on - not in the sections.
     function test_withoutAllTheBarIsNoChoice() {
         configStub.showCategoryBar = false
         configStub.enableAllApps = false
         const page = createTemporaryObject(appearanceComponent, testCase.parent)
-        verify(!findChild(page, "showCategoryBar").visible)
+        tryVerify(() => findChild(page, "showCategoryBar") !== null)
+        const bar = findChild(page, "showCategoryBar")
+        verify(bar.checked && !bar.enabled)
+        verify(findChild(page, "categoryBarForcedNote").visible)
         verify(!findChild(page, "categoryBarHint").visible, "nothing waits for the bar")
         configStub.categoryView = 1
-        verify(findChild(page, "showCategoryBar").visible, "the sections keep the choice")
+        verify(bar.enabled && !bar.checked, "the sections keep the choice")
         configStub.categoryView = 0
         configStub.enableAllApps = true
-        verify(findChild(page, "showCategoryBar").visible)
+        verify(bar.enabled)
         configStub.showCategoryBar = true
     }
 

@@ -20,8 +20,11 @@ QtObject {
     // The search results (SearchResultsList): currentIndex, count and its
     // paging functions.
     property var results: null
-    // The shown grid, with enterFromSearch() / activateCurrent(), or null.
+    // The shown grid, with enterFromSearch() / enterFromBelow() /
+    // activateCurrent(), or null.
     property var keyView: null
+    // The search field stands below the grid (#221): Up enters it.
+    property bool fieldBelow: false
     // The prefix mode's view, when one is built.
     property var prefixView: null
     property string prefixMode: PrefixModes.NONE
@@ -87,6 +90,10 @@ QtObject {
             _step(-1, false)
         else if (collapsible && revealed && !searching)
             revealRequested(false)
+        else if (_inPrefixMode && fieldBelow && prefixView && prefixView.focusContent)
+            prefixView.focusContent()
+        else if (!_inPrefixMode && fieldBelow && keyView)
+            keyView.enterFromBelow()
     }
 
     function tab() { _flush(); _step(1, true) }

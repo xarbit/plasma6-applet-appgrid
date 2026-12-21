@@ -16,6 +16,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
+import "../js/constants.js" as Const
 import "../js/richtext.js" as RichText
 import "../js/headeractions.js" as HeaderActions
 import "../js/customheaderactions.js" as CustomHeaderActions
@@ -123,6 +124,13 @@ RowLayout {
     property bool buttonsAuto: true
     property int buttonsMax: 4
     property real room: 0
+    // In a bar of its own, wider than the buttons: where they stand in it
+    // (Const.Alignment), left and right as on the screen.
+    property bool ownBar: false
+    property int alignment: Const.Alignment.Left
+    readonly property int _leading: LayoutMirroring.enabled ? Const.Alignment.Right : Const.Alignment.Left
+    // Something of it shows.
+    readonly property bool hasActions: _shown.length > 0
     // False for the settings' preview: nothing runs, takes the focus or
     // answers the pointer.
     property bool interactive: true
@@ -134,13 +142,16 @@ RowLayout {
     readonly property var _shown: HeaderActions.shown(stored.rows, _availability)
     // Of the buttons as they are, hidden ones too: a hidden one keeps its
     // implicit width, so the count does not depend on itself.
+    // By hand they squeeze the search field; a bar of their own has nothing
+    // to squeeze, and the rest goes into the menu.
     readonly property int count: {
-        if (!stored.auto)
+        if (!stored.auto && !ownBar)
             return stored.max
         const widths = []
         for (let i = 0; i < buttons.count; ++i)
             widths.push((buttons.itemAt(i) as StripButton)?.wanted ?? 0)
-        return HeaderActions.fitting(_shown, widths, spacing, menuButton.wanted, room)
+        const fits = HeaderActions.fitting(_shown, widths, spacing, menuButton.wanted, room)
+        return stored.auto ? fits : Math.min(stored.max, fits)
     }
     readonly property var _split: HeaderActions.split(_shown, count)
     readonly property var barItems: _split.bar
@@ -229,6 +240,12 @@ RowLayout {
         Accessible.role: Accessible.Button
     }
 
+    // What is left of the bar, before and after the buttons.
+    Item {
+        visible: actions.ownBar && actions.alignment !== actions._leading
+        Layout.fillWidth: true
+    }
+
     Repeater {
         id: buttons
         model: actions._shown
@@ -281,6 +298,11 @@ RowLayout {
             if (actions.interactive)
                 overflow.openBelow(MenuEntries.headerMenu(actions.menuEntries), menuButton, "overflow")
         }
+    }
+
+    Item {
+        visible: actions.ownBar && (actions.alignment === actions._leading || actions.alignment === Const.Alignment.Center)
+        Layout.fillWidth: true
     }
 
     ActionMenu {

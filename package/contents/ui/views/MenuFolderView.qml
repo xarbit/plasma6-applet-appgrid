@@ -74,6 +74,7 @@ Item {
             menuModel.setRootPath(path, key !== "" && appsModel.categoryHoldsRootApps(key))
     }
     function enterFromSearch() { menuGrid.enterFromSearch() }
+    function enterFromBelow() { menuGrid.enterFromBelow() }
     function activateCurrent() { menuGrid.activateCurrent() }
     // Back to the just-opened state: the tree at all categories, and the
     // navigation's memory cleared so the last folder doesn't flash on open.

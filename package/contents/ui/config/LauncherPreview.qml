@@ -21,6 +21,7 @@ import "../js/categorybardisplay.js" as Display
 import "../js/constants.js" as Const
 import "../js/gridmetrics.js" as GridMetrics
 import "../js/scale.js" as Scale
+import "../controllers"
 import "../widgets"
 
 Item {
@@ -28,14 +29,15 @@ Item {
 
     // { arrangement (Const.CategoryView), columns, rows, iconSize,
     //   independentTextSize, reduceGridSpacing, bar, barDisplay, allTab,
-    //   favoritesTab, dividers,
+    //   favoritesTab, placement, actionsBeside, actions, dividers,
     //   titles, scrollbars, shadow, highlight, recents, hoverAnimation,
     //   ownSpeed }
     required property var look
     // The menu's categories, [{ name, icon }], in order.
     property var categories: []
-    // The header; none: a plain search field.
-    property Component header: null
+    // The search bar; none: a plain search field. The actions' own bar.
+    property Component searchBar: null
+    property Component actionBar: null
     // As tall as it gets, given the width.
     property real maximumHeight: Kirigami.Units.gridUnit * 18
 
@@ -179,6 +181,27 @@ Item {
         }
     }
 
+    // The bars as the launcher has them, by its own rule.
+    BarPlacement {
+        id: bars
+        stored: preview.look.placement ?? []
+        actionsBeside: preview.look.actionsBeside !== false
+        categories: preview.look.bar
+        categoriesShown: preview.look.bar
+        actions: preview.look.actions === true
+    }
+    component Divider: Kirigami.Separator {
+        required property string after
+        Layout.row: bars.rowOf(after) + 1
+        Layout.fillWidth: true
+        // From edge to edge, as in the launcher.
+        Layout.leftMargin: -column.x
+        Layout.rightMargin: -column.x
+        visible: bars.dividers.includes(after)
+        opacity: preview.look.dividers ? 1 : 0
+        antialiasing: true // drawn small, else gone
+    }
+
     IconMotion {
         id: animated
         target: preview
@@ -198,34 +221,42 @@ Item {
         border.width: 1
         border.color: Qt.alpha(Kirigami.Theme.textColor, 0.25)
 
-        ColumnLayout {
+        GridLayout {
             id: column
             x: Kirigami.Units.largeSpacing
             y: Kirigami.Units.largeSpacing
             width: preview.rowWidth
-            spacing: Kirigami.Units.largeSpacing
+            columns: 1
+            rowSpacing: Kirigami.Units.largeSpacing
+
+            Divider { after: "search" }
+            Divider { after: "categories" }
+            Divider { after: "actions" }
+            Divider { after: "apps" }
 
             Loader {
+                objectName: "previewSearchBar"
+                Layout.row: bars.rowOf("search")
                 Layout.fillWidth: true
-                sourceComponent: preview.header ?? field
+                sourceComponent: preview.searchBar ?? field
                 Component {
                     id: field
-                    QQC2.TextField {
-                        focusPolicy: Qt.NoFocus
-                        readOnly: true
-                        Accessible.ignored: true
-                        placeholderText: i18nd("dev.xarbit.appgrid", "Search apps")
-                    }
+                    PreviewSearchField {}
                 }
             }
 
-            Kirigami.Separator {
-                visible: preview.look.bar
-                opacity: preview.look.dividers ? 1 : 0
+            Loader {
+                objectName: "previewActionBar"
+                Layout.row: bars.rowOf("actions")
                 Layout.fillWidth: true
+                active: bars.shown.includes("actions")
+                visible: active
+                sourceComponent: preview.actionBar
             }
+
             RowLayout {
                 objectName: "previewBar"
+                Layout.row: bars.rowOf("categories")
                 visible: preview.look.bar
                 Layout.fillWidth: true
                 Layout.maximumWidth: preview.rowWidth
@@ -284,13 +315,10 @@ Item {
                     source: "bookmarks-symbolic"
                 }
             }
-            Kirigami.Separator {
-                opacity: preview.look.dividers ? 1 : 0
-                Layout.fillWidth: true
-            }
-
             // The rows the settings give, whatever fills them.
             Item {
+                objectName: "previewApps"
+                Layout.row: bars.rowOf("apps")
                 Layout.fillWidth: true
                 implicitHeight: preview._cellHeight * preview.look.rows
                 clip: true

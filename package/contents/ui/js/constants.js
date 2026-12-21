@@ -38,6 +38,13 @@ var CategoryView = {
     Folders: 2,
 }
 
+// actionsAlignment config values: the actions in a bar of their own.
+var Alignment = {
+    Left: 0,
+    Center: 1,
+    Right: 2,
+}
+
 // hoverAnimation config values (config/main.xml; the Appearance page's combo
 // picks by them). The sort modes are the C++ AppFilterModel.SortMode enum.
 var HoverAnimation = {
