@@ -2,7 +2,7 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Plasmoid-free body of the Search settings page: the search field, the
+    Plasmoid-free body of the Search settings page: what is searched, the
     results and KDE's search plugins. Hosts inject
     `configuration` (read/write) and place this FormLayout inside their own
     scrollable page.
@@ -12,7 +12,6 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
-import QtQuick.Layouts
 
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
@@ -30,25 +29,6 @@ Kirigami.FormLayout {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Search")
         iconName: "search-symbolic"
     }
-    // The text the empty search field shows (#212); empty keeps the default,
-    // which the field shows as its own placeholder.
-    Kirigami.ActionTextField {
-        id: searchPlaceholder
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Placeholder text:")
-        Layout.fillWidth: true
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-        placeholderText: { void root.revision; return root.configuration.enableSearchCommands
-            ? i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands") : i18nd("dev.xarbit.appgrid", "Search apps") }
-        text: { void root.revision; return root.configuration.searchPlaceholder }
-        onTextChanged: root.configuration.searchPlaceholder = text
-        rightActions: Kirigami.Action {
-            icon.name: "edit-clear"
-            visible: searchPlaceholder.text.length > 0
-            // clear() edits like typing, so the binding stays (LauncherLabelField).
-            onTriggered: searchPlaceholder.clear()
-        }
-    }
-
     QQC2.CheckBox {
         id: searchAll
         text: i18nd("dev.xarbit.appgrid", "Search all apps, not only the open tab")

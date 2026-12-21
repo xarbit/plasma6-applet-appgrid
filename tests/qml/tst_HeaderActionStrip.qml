@@ -9,6 +9,7 @@
 
 import QtQuick
 import QtTest
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 TestCase {
@@ -44,7 +45,7 @@ TestCase {
         const c = Qt.createComponent("../../package/contents/ui/widgets/HeaderActionStrip.qml")
         verify(c.status === Component.Ready, c.errorString())
         const s = createTemporaryObject(c, parentItem || testCase.parent, {
-            showActionLabels: false, headerActions: ["lock:bar", "settings:bar"],
+            showActionLabels: false, headerActions: ["lock", "settings"], buttonsAuto: false, buttonsMax: 9,
             updateChecker: null, sessionActions: session
         })
         verify(s)
@@ -114,6 +115,59 @@ TestCase {
         compare(session.ran, ["lock"])
         s._run("settings")
         compare(session.ran, ["lock"])
+    }
+
+    // As many as fit in the room, the rest in the menu, in order; the
+    // user's own among them.
+    function test_theRestGoesIntoTheMenu() {
+        const s = make()
+        s.customHeaderActions = [{ id: "custom-1", label: "Mine", icon: "system-run", command: "true", runInTerminal: false, placement: "bar" }]
+        s.headerActions = ["custom-1", "lock", "settings"]
+        s.buttonsAuto = true
+        s.room = 10000
+        compare(s.barItems.map(r => r.id), ["custom-1", "lock", "settings"])
+        compare(s._keyButtons().length, 3, "no menu button")
+        const one = s._keyButtons()[0].width
+        s.room = one * 2 + s.spacing + 1
+        compare(s.barItems.map(r => r.id), ["custom-1"])
+        compare(s.menuEntries.map(e => e.text), ["Lock", "Settings"])
+        compare(s._keyButtons().length, 2, "one, and the menu button")
+        verify(s.implicitWidth <= s.room + 0.5, "it keeps to its room")
+        s.room = 0
+        compare(s.barItems.length, 0)
+        // Labels need more room.
+        s.room = 3 * one + 2 * s.spacing + 1
+        compare(s.barItems.length, 3)
+        s.showActionLabels = true
+        tryVerify(() => s.barItems.length < 3)
+    }
+
+    // Another button of the same number, wider: measured anew.
+    function test_theCountFollowsTheButtonsWidth() {
+        const s = make()
+        const own = label => [{ id: "custom-1", label: label, icon: "system-run", command: "true", runInTerminal: false, placement: "bar" }]
+        s.showActionLabels = true
+        s.headerActions = ["custom-1", "lock", "settings"]
+        s.customHeaderActions = own("A")
+        s.buttonsAuto = true
+        s.room = 10000
+        wait(0)
+        s.room = s.implicitWidth + 1
+        compare(s.barItems.length, 3)
+        s.customHeaderActions = own("A label that is a good deal longer")
+        tryVerify(() => s.barItems.length < 3)
+        s.customHeaderActions = own("A")
+        tryCompare(s.barItems, "length", 3)
+    }
+
+    // The buttons' margins are the strip's own, whatever the Plasma theme
+    // gives: the launcher and the preview count the same.
+    function test_theMarginsAreItsOwn() {
+        const s = make()
+        for (const button of s._keyButtons()) {
+            for (const side of ["topPadding", "leftPadding", "rightPadding", "bottomPadding"])
+                compare(button[side], Kirigami.Units.smallSpacing, side)
+        }
     }
 
     // A label of the user's own shows as typed, on the button and in its

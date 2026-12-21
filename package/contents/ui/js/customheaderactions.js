@@ -4,21 +4,20 @@
 
     Pure helpers for user-defined custom header actions (#196). Each action runs
     a user command — optionally in the configured terminal — and is configurable
-    in the Header Actions settings page (label, icon, command, placement).
+    in the Header settings page (label, icon, command, placement).
 
     The config's customHeaderActions is a list of objects with the fields
     { id, label, icon, command, runInTerminal, placement } (on disk each is a
-    group of its own, see AppGridConfigBase). They carry their own placement,
-    so the built-in headeractions.js model stays untouched; the header strip
-    simply appends the custom bar/menu items after the built-in ones.
+    group of its own, see AppGridConfigBase). Their place among the built-in
+    ones, and whether they are on, is headerActions' (headeractions.js);
+    `placement` is what 1.9 used, read for an action that list does not name.
 
     No QML/Plasma deps so the logic is unit-testable in isolation.
 */
 .pragma library
-.import "headeractions.js" as HeaderActions
 
 var DEFAULT_ICON = "utilities-terminal-symbolic";
-var PLACEMENTS = HeaderActions.PLACEMENTS;
+var PLACEMENTS = ["bar", "menu", "off"];
 
 function _normalizePlacement(p) {
     return PLACEMENTS.indexOf(p) >= 0 ? p : "menu";
@@ -26,9 +25,8 @@ function _normalizePlacement(p) {
 
 // Normalize the config list into entry objects. Anything that is not an
 // object, or has no usable id, is dropped. Fields are normalized (default icon, valid placement, boolean
-// runInTerminal, trimmed strings) but empty-command entries are KEPT so the
-// editor can render a half-typed row. Use runnable()/renderLayout() for the
-// strip, which require a command.
+// runInTerminal, trimmed strings). One without a command is kept; the header
+// does not show it (headeractions.js shown()).
 function parse(configList) {
     var out = [];
     var list = configList || [];
@@ -86,37 +84,10 @@ function _idsOf(entries) {
     return ids;
 }
 
-// Runnable subset for the live header: entries with a non-empty command. The
-// strip never shows an action it can't run.
-function runnable(entries) {
-    var out = [];
-    var list = entries || [];
-    for (var i = 0; i < list.length; ++i) {
-        if (list[i].command && String(list[i].command).trim().length > 0)
-            out.push(list[i]);
-    }
-    return out;
-}
-
 // Display label for a custom action: the user label, or the command itself as a
 // fallback so an icon-only/unlabelled action still reads in tooltips/menus.
 function displayLabel(entry) {
     return entry.label && entry.label.length > 0 ? entry.label : entry.command;
-}
-
-// Split runnable entries into ordered { bar, menu } by placement (off dropped),
-// preserving config order. The header strip appends these after the built-ins.
-function renderLayout(configList) {
-    var r = runnable(parse(configList));
-    var bar = [];
-    var menu = [];
-    for (var i = 0; i < r.length; ++i) {
-        if (r[i].placement === "bar")
-            bar.push(r[i]);
-        else if (r[i].placement === "menu")
-            menu.push(r[i]);
-    }
-    return { bar: bar, menu: menu };
 }
 
 // Fresh id not colliding with existing ones: "custom-<n>" with the lowest free
@@ -132,7 +103,7 @@ function makeId(existingIds) {
     return "custom-" + n;
 }
 
-// A blank entry for the editor's "+" button. Defaults to a bar terminal action.
+// A blank record for a new action.
 function blank(existingIds) {
     return {
         id: makeId(existingIds),

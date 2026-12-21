@@ -2,8 +2,9 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Coverage for headeractions.js — parsing the "id:placement" config into
-    ordered bar/menu lists (order, off, unknown ids, forward-compat append).
+    Coverage for headeractions.js: the header's one list of actions, the
+    built-in ones and the user's own - what is stored, 1.9's places read as
+    the same look, and how many stand in the header.
 */
 
 import QtQuick
@@ -13,145 +14,149 @@ import "../../package/contents/ui/js/headeractions.js" as HeaderActions
 TestCase {
     name: "HeaderActions"
 
-    function test_parseDefaultLayout() {
-        var r = HeaderActions.parse(["updateCheck:bar", "sleep:bar", "hibernate:menu", "restart:bar", "shutdown:bar", "lock:menu", "logout:menu", "switchuser:menu"]);
-        compare(r.bar.join(","), "updateCheck,sleep,restart,shutdown");
-        compare(r.menu.join(","), "hibernate,lock,logout,switchuser,settings");
+    readonly property var everything: ({ updateCheck: true, sleep: true, restart: true, shutdown: true, lock: true, logout: true,
+                                         switchuser: true, hibernate: true, settings: true })
+
+    function record(id, placement) {
+        return { id: id, label: id, icon: "x", command: "true", runInTerminal: false, placement: placement || "bar" }
+    }
+    function read(list, customs, more) {
+        return HeaderActions.state(Object.assign({ headerActions: list, customs: customs || [], universalBuild: true }, more || {}))
+    }
+    // "id" on, "-id" off.
+    function names(rows) { return rows.map(r => (r.on === false ? "-" : "") + r.id).join(" ") }
+    function look(list, customs, available) {
+        const s = read(list, customs, { available: available || everything })
+        const parts = HeaderActions.split(HeaderActions.shown(s.rows, available || everything), s.max)
+        return names(parts.bar) + " | " + names(parts.menu)
     }
 
-    function test_parsePreservesOrderAndPlacement() {
-        // Explicit entries honour config order + placement; the rest are
-        // appended at their default placement.
-        var r = HeaderActions.parse(["lock:bar", "sleep:menu"]);
-        compare(r.bar[0], "lock");
-        compare(r.menu[0], "sleep");
-        verify(r.bar.indexOf("restart") >= 0); // appended default (bar)
-        verify(r.menu.indexOf("logout") >= 0); // appended default (menu)
+    function test_nothingStoredIsTheDefaults() {
+        const s = read([])
+        compare(names(s.rows), "updateCheck sleep restart shutdown lock logout switchuser hibernate settings")
+        verify(s.auto)
+        compare(s.max, 4)
     }
 
-    function test_parseOffDisables() {
-        var r = HeaderActions.parse(["sleep:off", "restart:bar"]);
-        verify(r.bar.indexOf("sleep") < 0);
-        verify(r.menu.indexOf("sleep") < 0);
-        verify(r.bar.indexOf("restart") >= 0);
+    function test_theOrderAndWhatIsOff() {
+        compare(names(read(["lock", "sleep:off", "restart"]).rows),
+                "lock -sleep restart updateCheck shutdown logout switchuser hibernate settings")
+        // An unknown id is dropped, one twice counts once, a word nobody
+        // knows is off (review 2026-12-14, F15-GLM).
+        compare(names(read(["bogus", "lock", "lock:off", "sleep:xyz"]).rows).split(" ").slice(0, 2).join(" "), "lock -sleep")
     }
 
-    function test_parseDropsUnknownIds() {
-        var r = HeaderActions.parse(["bogus:bar", "sleep:bar"]);
-        verify(r.bar.indexOf("bogus") < 0);
-        verify(r.bar.indexOf("sleep") >= 0);
+    // The user's own stand where they were put; one the list does not name
+    // yet comes last.
+    function test_theUsersOwnAmongThem() {
+        const rows = read(["sleep", "custom-2", "restart", "custom-9"], [record("custom-1"), record("custom-2")]).rows
+        compare(names(rows), "sleep custom-2 restart updateCheck shutdown lock logout switchuser hibernate settings custom-1")
+        compare(rows[1].custom.id, "custom-2")
+        compare(rows[0].custom, null)
+        // A record that calls itself like a built-in one takes nothing from it.
+        compare(read(["sleep"], [record("sleep")]).rows.filter(r => r.id === "sleep").length, 1)
+        compare(read(["sleep"], [record("sleep")]).rows[0].custom, null)
     }
 
-    function test_parseEmptyUsesCatalogueDefaults() {
-        var r = HeaderActions.parse([]);
-        compare(r.bar.join(","), "updateCheck,sleep,restart,shutdown");
-        compare(r.menu.join(","), "hibernate,lock,logout,switchuser,settings");
+    function test_theUpdateButtonOnlyInUniversalBuilds() {
+        verify(read(["updateCheck", "sleep"], [], { universalBuild: false }).rows.every(r => r.id !== "updateCheck"))
     }
 
-    function test_entriesCoversAllInOrder() {
-        var e = HeaderActions.entries(["lock:bar", "sleep:off"]);
-        // explicit first, in config order, then the rest at defaults
-        compare(e[0].id, "lock");
-        compare(e[0].placement, "bar");
-        compare(e[1].id, "sleep");
-        compare(e[1].placement, "off");
-        compare(e.length, 9); // whole catalogue present
+    // --- 1.9's "id:bar", "id:menu" ---
+
+    // In the order it showed: the bar's, the user's own after them, then the
+    // menu's the same way. As many as fit, as everywhere; by hand, as many
+    // as the bar had.
+    function test_19sPlacesLookTheSame() {
+        const list = ["lock:menu", "sleep:bar", "settings:off", "restart:menu", "shutdown:bar"]
+        const s = read(list, [record("custom-1", "menu"), record("custom-2", "bar"), record("custom-3", "off")], { available: everything })
+        verify(s.auto)
+        compare(s.max, 3) // sleep, shutdown, custom-2; the update button is not counted
+        compare(look(list, [record("custom-1", "menu"), record("custom-2", "bar"), record("custom-3", "off")]),
+                "sleep shutdown updateCheck custom-2 | lock restart logout switchuser hibernate custom-1")
+        compare(s.rows.filter(r => !r.on).map(r => r.id).join(" "), "settings custom-3")
+    }
+    // What the bar had and cannot run leaves no gap for the menu's first.
+    function test_19sBarWithoutWhatCannotRun() {
+        const list = ["sleep:bar", "custom-1", "restart:bar", "shutdown:bar", "lock:menu"]
+        const customs = [Object.assign(record("custom-1", "bar"), { command: "" })]
+        compare(look(list, customs, { restart: true, shutdown: true, lock: true }), "restart shutdown | lock")
+    }
+    // 1.9's own default list, should it be stored.
+    function test_19sDefaultList() {
+        compare(look(["updateCheck:bar", "sleep:bar", "restart:bar", "shutdown:bar", "lock:menu", "logout:menu", "switchuser:menu"]),
+                "updateCheck sleep restart shutdown | lock logout switchuser hibernate settings")
     }
 
-    // An unknown placement is off in the editor as in the header: the two
-    // agreed on nothing for "lock:xyz" (review 2026-12-14, F15-GLM).
-    function test_anUnknownPlacementIsOffInBoth() {
-        const config = ["lock:xyz"]
-        const shown = HeaderActions.parse(config, false)
-        verify(shown.bar.indexOf("lock") < 0 && shown.menu.indexOf("lock") < 0)
-        const lock = HeaderActions.entries(config, false).find(e => e.id === "lock")
-        compare(lock.placement, "off")
+    // Saved, it is this version's list, and says the same.
+    function test_savedAndReadAgain() {
+        const customs = [record("custom-1", "menu"), record("custom-2", "bar")]
+        const first = read(["lock:menu", "sleep:bar", "settings:off"], customs, { available: everything })
+        const out = HeaderActions.serialize(first.rows)
+        verify(out.headerActions.every(t => !/:(bar|menu)$/.test(t)))
+        const again = read(out.headerActions, out.customHeaderActions, { auto: first.auto, max: first.max })
+        compare(names(again.rows), names(first.rows))
+        compare(again.auto, true)
+        compare(again.max, first.max)
+        compare(JSON.stringify(HeaderActions.serialize(again.rows)), JSON.stringify(out))
     }
 
-    function test_entriesEmptyIsCatalogueDefaults() {
-        var e = HeaderActions.entries([]);
-        compare(e.length, 9);
-        compare(e[0].id, "updateCheck");
-        compare(e[0].placement, "bar");
+    // --- what shows, and where ---
+
+    function test_onlyWhatCanRunShows() {
+        const rows = read(["custom-1", "sleep", "lock:off", "custom-2"],
+                           [record("custom-1"), Object.assign(record("custom-2"), { command: "" })]).rows
+        compare(names(HeaderActions.shown(rows, { sleep: true, lock: true })), "custom-1 sleep")
+        compare(names(HeaderActions.shown(rows, null)), "custom-1")
     }
 
-    function test_serializeRoundTrip() {
-        var list = ["lock:bar", "sleep:off", "updateCheck:menu"];
-        var e = HeaderActions.entries(list);
-        var s = HeaderActions.serialize(e);
-        // re-parsing the serialized form yields the same entries
-        compare(HeaderActions.serialize(HeaderActions.entries(s)).join(","), s.join(","));
-        compare(s[0], "lock:bar");
-        compare(s[1], "sleep:off");
-        compare(s[2], "updateCheck:menu");
+    function test_theFirstStandInTheHeader() {
+        const rows = HeaderActions.shown(read(["sleep", "restart", "updateCheck", "lock"]).rows, { sleep: true, restart: true, lock: true, updateCheck: true })
+        const parts = count => {
+            const p = HeaderActions.split(rows, count)
+            return names(p.bar) + " | " + names(p.menu)
+        }
+        compare(parts(2), "sleep restart updateCheck | lock")
+        // The update button beside them, wherever it is in the list.
+        compare(parts(0), "updateCheck | sleep restart lock")
+        compare(parts(9), "sleep restart updateCheck lock | ")
     }
 
-    function test_parseOmitsUpdateCheckOnNonUniversal() {
-        // Distro build (no in-app updater): updateCheck must not surface even
-        // if the saved config places it on the bar.
-        var r = HeaderActions.parse(["updateCheck:bar", "sleep:bar"], false);
-        verify(r.bar.indexOf("updateCheck") < 0);
-        verify(r.menu.indexOf("updateCheck") < 0);
-        verify(r.bar.indexOf("sleep") >= 0);
+    // As many as fit, with room for the menu button while something is left
+    // for it.
+    function test_asManyAsFit() {
+        const rows = ["a", "b", "c"].map(id => ({ id: id }))
+        const fit = room => HeaderActions.fitting(rows, [30, 30, 30], 5, 20, room)
+        compare(fit(100), 3) // 30+5+30+5+30, no menu
+        compare(fit(99), 2)  // 30+5+30 +5+20
+        compare(fit(89), 1)
+        compare(fit(55), 1)
+        compare(fit(54), 0)
+        compare(fit(0), 0)
+        // The update button takes its room first.
+        compare(HeaderActions.fitting([{ id: "updateCheck" }].concat(rows), [30, 30, 30, 30], 5, 20, 135), 3)
+        compare(HeaderActions.fitting([{ id: "updateCheck" }].concat(rows), [30, 30, 30, 30], 5, 20, 134), 2)
+        compare(HeaderActions.fitting([], [], 5, 20, 100), 0)
     }
 
-    function test_entriesOmitsUpdateCheckOnNonUniversal() {
-        var e = HeaderActions.entries([], false);
-        compare(e.length, 8); // catalogue minus updateCheck
-        for (let i = 0; i < e.length; ++i)
-            verify(e[i].id !== "updateCheck");
+    // The search field keeps its share, and a width of its own in a narrow
+    // popup.
+    function test_theSearchKeepsItsShare() {
+        const room = HeaderActions.room(1000, 10, 180)
+        fuzzyCompare(room, 1000 * (1 - HeaderActions.SEARCH_SHARE) - 10, 0.001)
+        verify(HeaderActions.SEARCH_SHARE > 0.5, "the search is the header's main part")
+        compare(HeaderActions.room(200, 10, 180), 10)
+        compare(HeaderActions.room(100, 10, 180), 0)
+    }
+
+    function test_theDefaultOrder() {
+        const rows = read(["custom-1", "settings", "sleep:off", "updateCheck"], [record("custom-1")]).rows
+        compare(names(HeaderActions.defaultOrder(rows)),
+                "updateCheck -sleep restart shutdown lock logout switchuser hibernate settings custom-1")
     }
 
     function test_iconForKnownAndUnknown() {
-        compare(HeaderActions.iconFor("sleep"), "system-suspend");
-        compare(HeaderActions.iconFor("shutdown"), "system-shutdown");
-        compare(HeaderActions.iconFor("updateCheck"), "system-software-update");
-        compare(HeaderActions.iconFor("bogus"), "");
-    }
-
-    // --- layout: parse + availability filter ---
-
-    function test_layoutDropsUnavailableActions() {
-        // Only sleep + lock are available; the rest of the default layout falls
-        // away while order is preserved.
-        var avail = { "sleep": true, "lock": true };
-        var r = HeaderActions.layout([], true, avail);
-        compare(r.bar.join(","), "sleep");
-        compare(r.menu.join(","), "lock");
-    }
-
-    function test_layoutMissingIdCountsUnavailable() {
-        // An id absent from the availability map is treated as unavailable.
-        var r = HeaderActions.layout(["sleep:bar"], true, {});
-        compare(r.bar.length, 0);
-        compare(r.menu.length, 0);
-    }
-
-    function test_layoutKeepsConfigOrderAmongAvailable() {
-        var avail = { "restart": true, "shutdown": true };
-        var r = HeaderActions.layout(["shutdown:bar", "restart:bar"], true, avail);
-        compare(r.bar.join(","), "shutdown,restart");
-    }
-
-    // --- entriesEqual: ordered deep compare ---
-
-    function test_entriesEqualMatches() {
-        var a = [{ id: "sleep", placement: "bar" }, { id: "lock", placement: "menu" }];
-        var b = [{ id: "sleep", placement: "bar" }, { id: "lock", placement: "menu" }];
-        verify(HeaderActions.entriesEqual(a, b));
-    }
-
-    function test_entriesEqualDiffersOnLength() {
-        var a = [{ id: "sleep", placement: "bar" }];
-        var b = [{ id: "sleep", placement: "bar" }, { id: "lock", placement: "menu" }];
-        verify(!HeaderActions.entriesEqual(a, b));
-    }
-
-    function test_entriesEqualDiffersOnPlacementOrOrder() {
-        var base = [{ id: "sleep", placement: "bar" }, { id: "lock", placement: "menu" }];
-        verify(!HeaderActions.entriesEqual(base,
-            [{ id: "sleep", placement: "menu" }, { id: "lock", placement: "menu" }]));
-        verify(!HeaderActions.entriesEqual(base,
-            [{ id: "lock", placement: "menu" }, { id: "sleep", placement: "bar" }]));
+        compare(HeaderActions.iconFor("sleep"), "system-suspend")
+        compare(HeaderActions.iconFor("bogus"), "")
     }
 }

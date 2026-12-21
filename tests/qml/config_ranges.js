@@ -7,6 +7,7 @@
 var ranges = {
     gridColumns: { min: 3, max: 10 },
     gridRows: { min: 2, max: 10 },
+    headerButtonsMax: { min: 0, max: 20 },
     recentAppsCount: { min: 0, max: 30 },
     verticalOffset: { min: -100, max: 100 }
 }

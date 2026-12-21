@@ -315,12 +315,11 @@ TestCase {
         verify(tab[2].enabled)
         // A tile has no Left / Right.
         verify(shape(MenuEntries.menuFolderMenu({ appCount: 1, edit: { path: "Games/", groups: menuGroups } }, t)).indexOf("moveLeft") < 0)
-        const header = MenuEntries.headerMenu({ builtIn: [{ id: "lock", text: "Lock & Leave", icon: "lock" }],
-                                                custom: [{ text: "A&B", icon: "" }] })
-        compare(shape(header), "builtIn custom")
+        const header = MenuEntries.headerMenu([{ id: "lock", text: "Lock & Leave", icon: "lock" }, { id: "custom-1", text: "A&B", icon: "" }])
+        compare(shape(header), "header header")
         compare(header[0].arg, "lock")
         compare(header[0].text, "Lock && Leave", "a built-in text is plain too")
-        compare(header[1].arg, 0)
+        compare(header[1].arg, "custom-1")
         compare(header[1].text, "A&&B")
     }
 

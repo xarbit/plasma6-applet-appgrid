@@ -72,6 +72,8 @@ QtObject {
     property bool hideMenuButtonLabel: false
     property string terminalShell: ""
     property var headerActions: []
+    property bool headerButtonsAuto: true
+    property int headerButtonsMax: 4
     property bool showActionLabels: false
     property bool checkForUpdates: false
 

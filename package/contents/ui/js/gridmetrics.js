@@ -21,6 +21,12 @@ function labelledCellHeight(iconSize, gridUnit, smallSpacing, textScale) {
     return iconSize + (gridUnit * 3 + smallSpacing * 2) * s
 }
 
+// The app icon's size for the iconSize setting (0 small, 1 medium, 2 large).
+// @p sizes: Kirigami.Units.iconSizes.
+function iconSize(preset, sizes) {
+    return preset === 0 ? sizes.medium : preset === 1 ? sizes.large : sizes.huge
+}
+
 // Width of a labelled grid cell. By default cells are square — width tracks
 // height so the label gets the full cell width (Kickoff: cellWidth ==
 // cellHeight == gridCellSize), which keeps long single-word names like

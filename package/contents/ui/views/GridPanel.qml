@@ -226,12 +226,7 @@ Item {
                                        : null
 
     // -- Icon size mapping (0=Small/medium, 1=Medium/large, 2=Large/huge) --
-    readonly property real gridIconSize: {
-        var preset = config.iconSize
-        if (preset === 0) return Kirigami.Units.iconSizes.medium
-        if (preset === 1) return Kirigami.Units.iconSizes.large
-        return Kirigami.Units.iconSizes.huge
-    }
+    readonly property real gridIconSize: GridMetrics.iconSize(config.iconSize, Kirigami.Units.iconSizes)
 
     // -- Density scaler: drives content-sizing (fonts, secondary icons)
     // across the panel from the user's icon-size preference. Anchored at
@@ -848,6 +843,9 @@ Item {
                 showActionLabels: config.showActionLabels
                 hideMenuButtonLabel: config.hideMenuButtonLabel
                 headerActions: config.headerActions
+                buttonsAuto: config.headerButtonsAuto
+                buttonsMax: config.headerButtonsMax
+                rowWidth: headerRow.width
                 customHeaderActions: config.customHeaderActions
                 commandRunner: panel.plasmoidBridge ? panel.plasmoidBridge.systemActions : null
                 terminalShell: config.terminalShell

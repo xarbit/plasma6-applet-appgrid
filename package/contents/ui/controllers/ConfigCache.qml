@@ -102,6 +102,8 @@ QtObject {
     // --- Power / session ---
 
     readonly property list<string> headerActions: source.headerActions
+    readonly property bool headerButtonsAuto: source.headerButtonsAuto
+    readonly property int headerButtonsMax: source.headerButtonsMax
     readonly property var customHeaderActions: source.customHeaderActions || []
     readonly property string menuButtonIcon: source.menuButtonIcon
     readonly property bool showActionLabels: source.showActionLabels

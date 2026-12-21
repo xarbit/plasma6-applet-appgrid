@@ -56,10 +56,6 @@ RowLayout {
     // Freedesktop icon for the overflow (⋮) menu button; empty → default (#190).
     property string menuButtonIcon: ""
 
-    readonly property var _customLayout: CustomHeaderActions.renderLayout(customHeaderActions)
-    readonly property var customBarItems: _customLayout.bar
-    readonly property var customMenuItems: _customLayout.menu
-
     function _runCustom(entry) {
         if (!entry || !entry.command)
             return
@@ -82,7 +78,7 @@ RowLayout {
     // When labels are on, the overflow ⋮ button can still be kept icon-only.
     property bool hideMenuButtonLabel: false
     readonly property bool _menuLabelVisible: showActionLabels && !hideMenuButtonLabel
-    // Ordered "id:placement" tokens; see headeractions.js.
+    // The stored order; see headeractions.js.
     required property list<string> headerActions
     // Update-checker handle; null on distro packages and in tests.
     required property var updateChecker
@@ -122,9 +118,47 @@ RowLayout {
         actions.actionTriggered()
     }
 
-    readonly property var _layout: HeaderActions.layout(headerActions, !!updateChecker, _availability)
-    readonly property var barItems: _layout.bar
-    readonly property var menuItems: _layout.menu
+    // How many buttons stand in the header: as many as fit in @p room, or
+    // at most buttonsMax. The rest go into the menu.
+    property bool buttonsAuto: true
+    property int buttonsMax: 4
+    property real room: 0
+    // False for the settings' preview: nothing runs, takes the focus or
+    // answers the pointer.
+    property bool interactive: true
+
+    // What is stored, and what of it shows now (headeractions.js).
+    readonly property var stored: HeaderActions.state({
+        headerActions: headerActions, customs: CustomHeaderActions.parse(customHeaderActions),
+        auto: buttonsAuto, max: buttonsMax, universalBuild: !!updateChecker, available: _availability })
+    readonly property var _shown: HeaderActions.shown(stored.rows, _availability)
+    // Of the buttons as they are, hidden ones too: a hidden one keeps its
+    // implicit width, so the count does not depend on itself.
+    readonly property int count: {
+        if (!stored.auto)
+            return stored.max
+        const widths = []
+        for (let i = 0; i < buttons.count; ++i)
+            widths.push((buttons.itemAt(i) as StripButton)?.wanted ?? 0)
+        return HeaderActions.fitting(_shown, widths, spacing, menuButton.wanted, room)
+    }
+    readonly property var _split: HeaderActions.split(_shown, count)
+    readonly property var barItems: _split.bar
+    readonly property var menuItems: _split.menu
+    // What the menu lists: { id, text, icon }.
+    readonly property var menuEntries: menuItems.map(row => ({ id: row.id, text: _labelOf(row), icon: _iconOf(row) }))
+
+    function _labelOf(row) { return row.custom ? CustomHeaderActions.displayLabel(row.custom) : _meta[row.id].label }
+    function _iconOf(row) { return row.custom ? row.custom.icon : _meta[row.id].icon }
+    function _trigger(row) {
+        if (row.custom)
+            _runCustom(row.custom)
+        else
+            _run(row.id)
+    }
+    // A label takes room from the other buttons, never from the search, and
+    // past this it is cut off: a language's long word is one button's.
+    readonly property real _widest: Kirigami.Units.gridUnit * 10
 
     // The keyboard route in: Shift+Tab from the search field (review
     // 2026-12-13, F1-03 - Tab is the field's, for completion and the results).
@@ -171,70 +205,68 @@ RowLayout {
             buttons[next].forceActiveFocus(step > 0 ? Qt.TabFocusReason : Qt.BacktabFocusReason)
     }
 
-    Repeater {
-        model: actions.barItems
-        delegate: PlasmaComponents.ToolButton {
-            id: barButton
-            readonly property bool _stripKey: true
-            Keys.onPressed: event => actions._keyNav(event, barButton)
-            required property string modelData
-            readonly property bool isUpdate: modelData === "updateCheck"
+    component StripButton: PlasmaComponents.ToolButton {
+        id: stripButton
+        readonly property bool _stripKey: true
+        // The width it takes, shown or not.
+        property real wanted: implicitWidth
+        // Set here, not left to the button's background, which gives it the
+        // Plasma theme's margins: in the running launcher the buttons of the
+        // Repeater came out without any, so more fitted there than the
+        // settings' preview showed (owner, 2026-12-21). Now both measure the
+        // same.
+        topPadding: Kirigami.Units.smallSpacing
+        leftPadding: Kirigami.Units.smallSpacing
+        rightPadding: Kirigami.Units.smallSpacing
+        bottomPadding: Kirigami.Units.smallSpacing
+        Keys.onPressed: event => actions._keyNav(event, stripButton)
+        Layout.alignment: Qt.AlignVCenter
+        Layout.preferredWidth: wanted
+        focusPolicy: actions.interactive ? Qt.StrongFocus : Qt.NoFocus
+        hoverEnabled: actions.interactive
+        Accessible.ignored: !actions.interactive
+        PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
+        Accessible.role: Accessible.Button
+    }
 
-            Layout.alignment: Qt.AlignVCenter
-            icon.name: actions._meta[modelData].icon
+    Repeater {
+        id: buttons
+        model: actions._shown
+        delegate: StripButton {
+            id: barButton
+            required property var modelData
+            readonly property bool isUpdate: modelData.id === "updateCheck"
+            readonly property string _label: actions._labelOf(modelData)
+            wanted: Math.min(implicitWidth, actions._widest)
+
+            // By id: a delegate's modelData is a copy.
+            visible: actions.barItems.some(row => row.id === modelData.id)
+            icon.name: actions._iconOf(modelData)
             icon.color: isUpdate ? Kirigami.Theme.neutralTextColor : undefined
-            text: actions.showActionLabels ? actions._meta[modelData].label : ""
+            // A label of the user's own is never markup (review 2026-12-21, Z1).
+            text: actions.showActionLabels ? RichText.neutralize(_label) : ""
             display: actions.showActionLabels ? PlasmaComponents.AbstractButton.TextBesideIcon
                                               : PlasmaComponents.AbstractButton.IconOnly
 
             PlasmaComponents.ToolTip.text: barButton.isUpdate && actions.updateChecker
                 ? i18nd("dev.xarbit.appgrid", "AppGrid %1 is available — click to view release notes",
                         RichText.neutralize(actions.updateChecker.latestVersion))
-                : actions._meta[modelData].label
-            PlasmaComponents.ToolTip.visible: hovered && (!actions.showActionLabels || barButton.isUpdate)
-            PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
+                : RichText.plainAsRich(barButton._label)
+            // With labels only where one is cut off.
+            PlasmaComponents.ToolTip.visible: hovered && (!actions.showActionLabels || barButton.isUpdate || implicitWidth > wanted)
 
-            onClicked: actions._run(modelData)
+            onClicked: {
+                if (actions.interactive)
+                    actions._trigger(modelData)
+            }
 
-            Accessible.name: actions._meta[modelData].label
-            Accessible.role: Accessible.Button
+            Accessible.name: barButton._label
         }
     }
 
-    // Custom user actions placed on the bar, after the built-ins (#196).
-    Repeater {
-        model: actions.customBarItems
-        delegate: PlasmaComponents.ToolButton {
-            id: customBarButton
-            readonly property bool _stripKey: true
-            Keys.onPressed: event => actions._keyNav(event, customBarButton)
-            required property var modelData
-            readonly property string _label: CustomHeaderActions.displayLabel(modelData)
-
-            Layout.alignment: Qt.AlignVCenter
-            icon.name: modelData.icon
-            // The user's text, never markup (review 2026-12-21, Z1).
-            text: actions.showActionLabels ? RichText.neutralize(_label) : ""
-            display: actions.showActionLabels ? PlasmaComponents.AbstractButton.TextBesideIcon
-                                              : PlasmaComponents.AbstractButton.IconOnly
-
-            PlasmaComponents.ToolTip.text: RichText.plainAsRich(customBarButton._label)
-            PlasmaComponents.ToolTip.visible: hovered && !actions.showActionLabels
-            PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
-
-            onClicked: actions._runCustom(modelData)
-
-            Accessible.name: customBarButton._label
-            Accessible.role: Accessible.Button
-        }
-    }
-
-    PlasmaComponents.ToolButton {
+    StripButton {
         id: menuButton
-        readonly property bool _stripKey: true
-        Keys.onPressed: event => actions._keyNav(event, menuButton)
-        visible: actions.menuItems.length > 0 || actions.customMenuItems.length > 0
-        Layout.alignment: Qt.AlignVCenter
+        visible: actions.menuItems.length > 0
         icon.name: actions.menuButtonIcon || HeaderActions.MENU_BUTTON_DEFAULT_ICON
         text: actions._menuLabelVisible ? i18nd("dev.xarbit.appgrid", "More") : ""
         display: actions._menuLabelVisible ? PlasmaComponents.AbstractButton.TextBesideIcon
@@ -243,23 +275,20 @@ RowLayout {
 
         PlasmaComponents.ToolTip.text: i18nd("dev.xarbit.appgrid", "More actions")
         PlasmaComponents.ToolTip.visible: !actions._menuLabelVisible && hovered
-        PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
         Accessible.name: i18nd("dev.xarbit.appgrid", "More actions")
-        Accessible.role: Accessible.Button
 
-        onClicked: overflow.openBelow(MenuEntries.headerMenu({
-            builtIn: actions.menuItems.map(id => ({ id: id, text: actions._meta[id].label, icon: actions._meta[id].icon })),
-            custom: actions.customMenuItems.map(entry => ({ text: CustomHeaderActions.displayLabel(entry), icon: entry.icon }))
-        }), menuButton, "overflow")
+        onClicked: {
+            if (actions.interactive)
+                overflow.openBelow(MenuEntries.headerMenu(actions.menuEntries), menuButton, "overflow")
+        }
     }
 
     ActionMenu {
         id: overflow
         onTriggered: (id, arg) => {
-            if (id === "builtIn")
-                actions._run(arg)
-            else
-                actions._runCustom(actions.customMenuItems[arg])
+            const row = actions.menuItems.find(item => item.id === arg)
+            if (row)
+                actions._trigger(row)
         }
     }
 }

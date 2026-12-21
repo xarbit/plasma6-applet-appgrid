@@ -45,8 +45,18 @@
       <default>true</default>
     </entry>
     <entry name="headerActions" type="StringList">
-      <label>Header actions in display order as "id:placement" (placement = bar, menu, or off). Empty falls back to the built-in default; missing known ids are appended at their default placement.</label>
-      <default>updateCheck:bar,sleep:bar,restart:bar,shutdown:bar,lock:menu,logout:menu,switchuser:menu</default>
+      <label>The header's actions in order, the user's own (customHeaderActions) by their id among the built-in ones; "id:off" for one switched off. One not named follows at the end. 1.9's "id:bar" and "id:menu" are read in the order they showed (headeractions.js).</label>
+      <default>updateCheck,sleep,restart,shutdown,lock,logout,switchuser,hibernate,settings</default>
+    </entry>
+    <entry name="headerButtonsAuto" type="Bool">
+      <label>Whether as many of the header's actions stand beside the search field as fit; the rest go into the menu. Off, at most headerButtonsMax.</label>
+      <default>true</default>
+    </entry>
+    <entry name="headerButtonsMax" type="Int">
+      <label>How many of the header's actions stand beside the search field at most, with headerButtonsAuto off.</label>
+      <default>4</default>
+      <min>0</min>
+      <max>20</max>
     </entry>
     <entry name="menuButtonIcon" type="String">
       <label>Freedesktop icon name for the header overflow (⋮) menu button (#190). Empty uses the default "overflow-menu" icon.</label>

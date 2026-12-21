@@ -14,6 +14,8 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
+import "../js/headeractions.js" as HeaderLogic
+
 RowLayout {
     id: root
 
@@ -26,6 +28,11 @@ RowLayout {
     property bool showActionLabels: false
     property bool hideMenuButtonLabel: false
     property var headerActions: []
+    // As many buttons as fit beside the search field, or at most buttonsMax.
+    property bool buttonsAuto: true
+    property int buttonsMax: 4
+    // The header's whole width, the search field's part with it.
+    property real rowWidth: 0
     // Custom user actions (#196): raw config list + a command runner + shell.
     property var customHeaderActions: []
     property var commandRunner: null
@@ -91,6 +98,9 @@ RowLayout {
             showActionLabels: root.showActionLabels
             hideMenuButtonLabel: root.hideMenuButtonLabel
             headerActions: root.headerActions
+            buttonsAuto: root.buttonsAuto
+            buttonsMax: root.buttonsMax
+            room: HeaderLogic.room(root.rowWidth, root.spacing, Kirigami.Units.gridUnit * 10)
             customHeaderActions: root.customHeaderActions
             commandRunner: root.commandRunner
             terminalShell: root.terminalShell

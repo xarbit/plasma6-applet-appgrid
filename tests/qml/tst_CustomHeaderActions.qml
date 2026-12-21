@@ -92,44 +92,6 @@ TestCase {
         compare(JSON.stringify(CHA.serialize(CHA.parse(list))), JSON.stringify(list))
     }
 
-    // --- runnable: only entries with a command ---
-
-    function test_runnableFiltersEmptyCommand() {
-        var entries = CHA.parse([
-            _json({ id: "a", command: "go" }),
-            _json({ id: "b", command: "" })
-        ])
-        var r = CHA.runnable(entries)
-        compare(r.length, 1)
-        compare(r[0].id, "a")
-    }
-
-    // --- renderLayout: split runnable into bar/menu, drop off ---
-
-    function test_renderLayoutSplitsByPlacement() {
-        var list = [
-            _json({ id: "a", command: "1", placement: "bar" }),
-            _json({ id: "b", command: "2", placement: "menu" }),
-            _json({ id: "c", command: "3", placement: "off" }),
-            _json({ id: "d", command: "",  placement: "bar" })   // empty → dropped
-        ]
-        var lay = CHA.renderLayout(list)
-        compare(lay.bar.length, 1)
-        compare(lay.bar[0].id, "a")
-        compare(lay.menu.length, 1)
-        compare(lay.menu[0].id, "b")
-    }
-
-    function test_renderLayoutPreservesOrder() {
-        var list = [
-            _json({ id: "a", command: "1", placement: "bar" }),
-            _json({ id: "b", command: "2", placement: "bar" })
-        ]
-        var lay = CHA.renderLayout(list)
-        compare(lay.bar[0].id, "a")
-        compare(lay.bar[1].id, "b")
-    }
-
     // --- displayLabel: label, else command fallback ---
 
     function test_displayLabelFallsBackToCommand() {

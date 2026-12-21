@@ -424,13 +424,10 @@ function categoryMenu(s, t) {
     return [action("editCategory", t.i18ndc(domain, "@action:inmenu", "Edit “%1” in Menu Editor…", plain(s.categoryName)), "kmenuedit"), editMenu]
 }
 
-// The header's overflow menu: the built-in actions placed there, then the
-// user's own.
-// @p s: { builtIn: [{ id, text, icon }], custom: [{ text, icon }] }; a
-// custom one's arg is its index.
-function headerMenu(s) {
+// The header's overflow menu: what does not stand in the header, in order.
+// @p entries: [{ id, text, icon }]; an entry's arg is its id.
+function headerMenu(entries) {
     // Built-in texts are translations: a "&" in one is text too (review
     // 2026-12-14, F24-MI).
-    return s.builtIn.map(a => action("builtIn", plain(a.text), a.icon, { arg: a.id }))
-        .concat(s.custom.map((a, index) => action("custom", plain(a.text), a.icon, { arg: index })))
+    return entries.map(a => action("header", plain(a.text), a.icon, { arg: a.id }))
 }

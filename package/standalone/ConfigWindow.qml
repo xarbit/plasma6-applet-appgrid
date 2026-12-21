@@ -362,7 +362,7 @@ Kirigami.ApplicationWindow {
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Appearance"), iconName: "draw-brush" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites & Recent"), iconName: "bookmarks", page: "favorites" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Search"), iconName: "system-search" },
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Header Actions"), iconName: "view-list-details" },
+                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Header"), iconName: "view-list-details" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Hidden Apps"), iconName: "view-hidden" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "About"), iconName: "help-about-symbolic" }
                     ]
@@ -546,18 +546,20 @@ Kirigami.ApplicationWindow {
                         }
                     }
 
-                    // ---- Header Actions ----
+                    // ---- Header ----
                     LazyPage {
                         sourceComponent: Component {
                             QQC2.ScrollView {
                                 contentWidth: availableWidth
                                 ColumnLayout {
                                     width: parent.width
-                                    ConfigHeaderActionsContent {
+                                    ConfigHeaderContent {
                                         Layout.fillWidth: true
                                         Layout.margins: Kirigami.Units.largeSpacing
                                         configuration: win.appGridConfigBuffer
                                         isUniversalBuild: win.appGridController.isUniversalBuild
+                                        ranges: win.configRanges
+                                        popup: win.openedFromPanel
                                         revision: win.revision
                                     }
                                 }

@@ -1,0 +1,211 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    The Header page: one list for the built-in actions and the
+    user's own, moved by keyboard and switched on and off; how many stand in
+    the header; the preview, which is the launcher's own strip and runs
+    nothing.
+*/
+
+import QtQuick
+import QtTest
+import "config_ranges.js" as ConfigRanges
+import "stubs"
+
+import "../../package/contents/ui/config"
+
+TestCase {
+    id: testCase
+    name: "ConfigHeader"
+    when: windowShown
+    width: 700
+    height: 900
+
+    ConfigStub {
+        id: configStub
+        gridColumns: 5
+        iconSize: 2
+    }
+    function cleanup() { configStub.restore() }
+
+    Component {
+        id: pageComponent
+        ConfigHeaderContent { configuration: configStub; ranges: ConfigRanges.ranges; width: 680 }
+    }
+
+    function record(id) {
+        return { id: id, label: "Mine", icon: "view-refresh", command: "true", runInTerminal: false, placement: "bar" }
+    }
+    function make() {
+        const page = createTemporaryObject(pageComponent, testCase.parent)
+        verify(page)
+        // The rows are made as the list lays out.
+        const list = findChild(page, "actionsList")
+        tryVerify(() => list.count > 0 && list.itemAtIndex(list.count - 1) !== null)
+        return page
+    }
+    function rowsOf(page) {
+        const list = findChild(page, "actionsList")
+        const out = []
+        for (let i = 0; i < list.count; ++i)
+            out.push(list.itemAtIndex(i).actionId)
+        return out
+    }
+
+    // Opening the page changes nothing, a 1.9 list included.
+    function test_openedItStoresNothing() {
+        const old = ["lock:menu", "sleep:bar"]
+        configStub.headerActions = old
+        const page = make()
+        wait(0)
+        compare(configStub.headerActions, old)
+        verify(configStub.headerButtonsAuto)
+        verify(findChild(page, "headerButtonsAuto").checked, "as many as fit, the default for a 1.9 list too")
+        compare(findChild(page, "headerButtonsMax").value, findChild(page, "previewStrip").barItems.length)
+    }
+
+    // The first change stores this version's list, with nothing lost.
+    function test_a19ListIsStoredAnew() {
+        configStub.headerActions = ["lock:menu", "sleep:bar", "settings:off"]
+        configStub.customHeaderActions = [record("custom-1")]
+        const page = make()
+        mouseClick(findChild(page, "on_settings"))
+        verify(configStub.headerActions.every(t => !/:(bar|menu)$/.test(t)))
+        compare(configStub.headerActions.length, 10)
+        verify(configStub.headerActions.indexOf("settings") >= 0)
+        verify(configStub.headerActions.indexOf("custom-1") < configStub.headerActions.indexOf("lock"), "the bar's before the menu's")
+        compare(configStub.customHeaderActions.length, 1)
+        compare(configStub.headerButtonsAuto, true)
+    }
+
+    // The search field's text shows in the preview as it is typed.
+    function test_thePlaceholderText() {
+        const page = make()
+        const field = findChild(page, "searchPlaceholder")
+        const shown = findChild(page, "previewField")
+        compare(shown.placeholderText, field.placeholderText)
+        field.text = "Find it"
+        compare(configStub.searchPlaceholder, "Find it")
+        compare(shown.placeholderText, "Find it")
+    }
+
+    // Down on the handle: a place on, the focus stays, and again.
+    function test_movedByKeyboard() {
+        configStub.headerActions = ["sleep", "lock", "restart"]
+        configStub.customHeaderActions = [record("custom-1")]
+        const page = make()
+        compare(rowsOf(page).slice(0, 3), ["sleep", "lock", "restart"])
+        const grip = findChild(page, "grip_sleep")
+        grip.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Down)
+        compare(configStub.headerActions.slice(0, 3), ["lock", "sleep", "restart"])
+        verify(grip.activeFocus, "still the same row")
+        keyClick(Qt.Key_Down)
+        compare(configStub.headerActions.slice(0, 3), ["lock", "restart", "sleep"])
+        wait(0)
+        verify(grip.activeFocus, "after the settings were read again too")
+        // The view follows the model at its next layout.
+        tryVerify(() => rowsOf(page).slice(0, 3).join() === "lock,restart,sleep")
+        // The user's own goes up among the built-in ones.
+        const own = findChild(page, "grip_custom-1")
+        own.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Up)
+        compare(configStub.headerActions[configStub.headerActions.length - 2], "custom-1")
+        compare(configStub.customHeaderActions.length, 1)
+    }
+
+    function test_draggedByTheHandle() {
+        configStub.headerActions = ["sleep", "lock", "restart"]
+        const page = make()
+        const grip = findChild(page, "grip_sleep")
+        const step = findChild(page, "actionsList").itemAtIndex(0).height
+        // In the page: the handle moves with what it drags.
+        const at = grip.mapToItem(page, 5, 5)
+        mousePress(page, at.x, at.y)
+        for (let y = 0; y <= step * 1.6; y += 4)
+            mouseMove(page, at.x, at.y + y)
+        compare(configStub.headerActions[0], "sleep", "stored once it is let go")
+        mouseRelease(page, at.x, at.y + step * 1.6)
+        compare(configStub.headerActions[0], "lock")
+    }
+
+    function test_switchedOff() {
+        configStub.headerActions = ["sleep", "settings", "lock"]
+        const page = make()
+        const box = findChild(page, "on_settings")
+        verify(box.checked)
+        mouseClick(box)
+        compare(configStub.headerActions.slice(0, 3), ["sleep", "settings:off", "lock"])
+        verify(!box.checked)
+    }
+
+    // The number starts at what shows, and rules the preview.
+    function test_howManyByHand() {
+        configStub.customHeaderActions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => record("custom-" + n))
+        const page = make()
+        const strip = findChild(page, "previewStrip")
+        const spin = findChild(page, "headerButtonsMax")
+        const auto = findChild(page, "headerButtonsAuto")
+        verify(auto.checked && !spin.enabled)
+        const fits = strip.barItems.length
+        verify(fits > 0 && strip.menuItems.length > 0, "some fit, some do not: " + fits)
+        compare(spin.value, fits)
+        mouseClick(auto)
+        compare(configStub.headerButtonsAuto, false)
+        compare(configStub.headerButtonsMax, fits)
+        spin.increase()
+        spin.valueModified()
+        compare(configStub.headerButtonsMax, fits + 1)
+        compare(strip.barItems.length, fits + 1)
+        // The line under the last one in the header.
+        verify(findChild(page, "line_" + strip.barItems[fits].id).visible)
+        // A wider launcher has more.
+        mouseClick(auto)
+        configStub.gridColumns = 9
+        verify(strip.barItems.length > fits)
+    }
+
+    function test_addChangeRemove() {
+        const page = make()
+        const dialog = findChild(page, "actionDialog")
+        const list = findChild(page, "headerActionsList")
+        list._add()
+        tryCompare(dialog, "opened", true)
+        const ok = dialog.standardButton(0x400 /* Ok */)
+        verify(!ok.enabled, "no command yet")
+        findChild(dialog.contentItem, "actionName").text = "  Mine "
+        findChild(dialog.contentItem, "actionCommand").text = "true"
+        verify(ok.enabled)
+        dialog.accept()
+        compare(configStub.customHeaderActions.length, 1)
+        compare(configStub.customHeaderActions[0].label, "Mine")
+        compare(configStub.headerActions[configStub.headerActions.length - 1], "custom-1")
+        tryVerify(() => findChild(page, "edit_custom-1") !== null)
+        findChild(page, "edit_custom-1").clicked()
+        tryCompare(dialog, "opened", true)
+        compare(findChild(dialog.contentItem, "actionName").text, "Mine")
+        findChild(dialog.contentItem, "actionCommand").text = "false"
+        dialog.accept()
+        compare(configStub.customHeaderActions[0].command, "false")
+        findChild(page, "remove_custom-1").clicked()
+        compare(configStub.customHeaderActions.length, 0)
+        verify(configStub.headerActions.indexOf("custom-1") < 0)
+    }
+
+    // The preview is the launcher's strip, with nothing behind its buttons:
+    // no focus, no click - one of them shuts the computer down.
+    function test_thePreviewRunsNothing() {
+        configStub.headerActions = ["settings"]
+        const strip = findChild(make(), "previewStrip")
+        compare(strip.barItems[0].id, "settings")
+        const button = strip._keyButtons()[0]
+        const triggered = []
+        strip.actionTriggered.connect(() => triggered.push("ran"))
+        strip.configureRequested.connect(() => triggered.push("settings"))
+        mouseClick(button)
+        button.click()
+        compare(triggered, [])
+        compare(button.focusPolicy, Qt.NoFocus)
+    }
+}

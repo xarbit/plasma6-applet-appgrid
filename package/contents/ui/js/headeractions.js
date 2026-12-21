@@ -2,10 +2,18 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Pure helpers for the customizable header-action layout. The config stores
-    one ordered StringList of "id:placement" tokens (placement = bar | menu |
-    off); list order is display order. parse() turns that into ordered bar/menu
-    id lists for rendering.
+    The header's buttons, as pure functions: one ordered list of the built-in
+    actions and the user's own, each on or off, and how many stand in the
+    header - the rest go into the overflow (⋮) menu. The live strip, the
+    settings page and its preview all read them here.
+
+    On disk (headerActions) the list is "id", or "id:off" for one switched
+    off; a user's own action is in it by its id (custom-1), its record in
+    customHeaderActions. How many: headerButtonsAuto, or headerButtonsMax.
+    1.9 wrote a place for each ("id:bar", "id:menu") instead: read in the
+    order it showed - the bar's first, then the menu's - until the page saves
+    it anew. As many as fit there too, the default for all (owner,
+    2026-12-21); by hand, as many as the bar had.
 
     No QML/Plasma deps so the logic is unit-testable in isolation.
 */
@@ -16,149 +24,162 @@
 // preview so the two never drift.
 var MENU_BUTTON_DEFAULT_ICON = "overflow-menu";
 
-// Where a header action goes - the one spelling of the config's values, for
-// the built-in actions, the custom ones and the placement selector (review
-// 2026-12-13, F1-10).
-var PLACEMENTS = ["bar", "menu", "off"];
+// The search field's share of the header, at least: the buttons get the rest,
+// and what does not fit goes into the menu. By share, not by the
+// placeholder's length, which differs with the language. By eye (owner,
+// 2026-12-21): from 62 % down until three short labels stand beside it at
+// five icons per row.
+var SEARCH_SHARE = 0.58;
 
-// Catalogue of arrangeable header actions, in default order + placement.
-// Used to validate ids, seed ids missing from saved config (forward-compat
-// when a later version adds an action), and drive the config UI.
+// The built-in actions in their default order. `place` is where 1.9 put one
+// its list did not name ("bar" or "menu").
 var CATALOGUE = [
-    { id: "updateCheck", placement: "bar", icon: "system-software-update" },
-    { id: "sleep", placement: "bar", icon: "system-suspend" },
-    { id: "hibernate", placement: "menu", icon: "system-suspend-hibernate" },
-    { id: "restart", placement: "bar", icon: "system-reboot" },
-    { id: "shutdown", placement: "bar", icon: "system-shutdown" },
-    { id: "lock", placement: "menu", icon: "system-lock-screen" },
-    { id: "logout", placement: "menu", icon: "system-log-out" },
-    { id: "switchuser", placement: "menu", icon: "system-switch-user" },
+    { id: "updateCheck", place: "bar", icon: "system-software-update" },
+    { id: "sleep", place: "bar", icon: "system-suspend" },
+    { id: "restart", place: "bar", icon: "system-reboot" },
+    { id: "shutdown", place: "bar", icon: "system-shutdown" },
+    { id: "lock", place: "menu", icon: "system-lock-screen" },
+    { id: "logout", place: "menu", icon: "system-log-out" },
+    { id: "switchuser", place: "menu", icon: "system-switch-user" },
+    { id: "hibernate", place: "menu", icon: "system-suspend-hibernate" },
     // Opens the launcher's settings (the daemon's window, or the applet config
     // for the panel variant) — KRunner-style in-launcher access (#191).
-    { id: "settings", placement: "menu", icon: "configure" },
+    { id: "settings", place: "menu", icon: "configure" },
 ];
+
+function _known(id) {
+    for (var i = 0; i < CATALOGUE.length; ++i) {
+        if (CATALOGUE[i].id === id)
+            return CATALOGUE[i];
+    }
+    return null;
+}
 
 // Freedesktop icon name for an action id, or empty for an unknown id. Single
 // source for both the live header strip and the config editor.
 function iconFor(id) {
-    for (var i = 0; i < CATALOGUE.length; ++i) {
-        if (CATALOGUE[i].id === id)
-            return CATALOGUE[i].icon || "";
-    }
-    return "";
+    var known = _known(id);
+    return known ? known.icon : "";
 }
 
-function _defaultPlacement(id) {
-    for (var i = 0; i < CATALOGUE.length; ++i) {
-        if (CATALOGUE[i].id === id)
-            return CATALOGUE[i].placement;
-    }
-    return null; // unknown id
-}
-
-// Parse the headerActions StringList into ordered { bar: [ids], menu: [ids] }.
-// Order follows the config list. Unknown ids are dropped, "off" is skipped
-// (disabled), and any known id absent from the list is appended at its default
-// placement so an action added in a later release still surfaces.
-// universalBuild (default true) gates update-only actions: updateCheck only
-// exists when the in-app update checker is compiled in (universal tarball).
-function _excluded(id, universalBuild) {
-    var uni = (universalBuild === undefined) ? true : universalBuild;
-    return id === "updateCheck" && !uni;
-}
-
-// Walk the config StringList in order, invoking callback(id, placement) for
-// each token that is a known, not-yet-seen, not-excluded action. Returns the
-// `seen` set so callers can append the catalogue actions that were absent.
-// Shared by parse() and entries(), which only differ in how they consume each
-// (id, placement) pair.
-function _walkConfig(configList, universalBuild, callback) {
+// The stored list as { rows, auto, max }: rows is [{ id, on, custom }] in
+// order, custom the user's record or null; auto and max say how many stand
+// in the header. An unknown id is dropped; what the list does not name - an
+// action of a later release, one just added - follows at the end, on.
+// @p s: { headerActions, customs (customheaderactions.js parse()), auto, max,
+// universalBuild, available }; updateCheck is there in universal builds only.
+// 1.9's bar counts what of it can run (@p available, as for shown()): one
+// that cannot left no gap for the menu's first to fill.
+function state(s) {
+    var customs = s.customs || [];
+    var records = {};
+    for (var i = 0; i < customs.length; ++i)
+        records[customs[i].id] = customs[i];
+    var tokens = s.headerActions || [];
+    var legacy = tokens.some(function (t) { return /:(bar|menu)$/.test(String(t)); });
+    var found = [];
     var seen = {};
-    var list = configList || [];
-    for (var i = 0; i < list.length; ++i) {
-        var token = String(list[i]);
-        var sep = token.indexOf(":");
-        var id = sep >= 0 ? token.substring(0, sep) : token;
-        var placement = sep >= 0 ? token.substring(sep + 1) : _defaultPlacement(id);
-        if (_defaultPlacement(id) === null || seen[id] || _excluded(id, universalBuild))
-            continue;
+    function add(id, place) {
+        var custom = _known(id) ? null : (records[id] || null);
+        if (seen[id] || (!_known(id) && !custom) || (id === "updateCheck" && s.universalBuild === false))
+            return;
         seen[id] = true;
-        callback(id, placement);
+        found.push({ id: id, place: place, custom: custom });
     }
-    return seen;
+    for (var j = 0; j < tokens.length; ++j) {
+        var token = String(tokens[j]);
+        var sep = token.indexOf(":");
+        // A place nobody knows is off, as 1.9 has it.
+        add(sep < 0 ? token : token.substring(0, sep), sep < 0 ? "bar" : token.substring(sep + 1));
+    }
+    CATALOGUE.forEach(function (c) { add(c.id, c.place); });
+    customs.forEach(function (c) { add(c.id, c.placement); });
+    var inBar = found.filter(function (f) { return f.place === "bar"; });
+    if (legacy) {
+        found = inBar.concat(found.filter(function (f) { return f.place === "menu"; }),
+                             found.filter(function (f) { return f.place !== "bar" && f.place !== "menu"; }));
+    }
+    function row(f) { return { id: f.id, on: f.place === "bar" || f.place === "menu", custom: f.custom }; }
+    return {
+        rows: found.map(row),
+        auto: s.auto !== false,
+        max: legacy ? shown(inBar.map(row), s.available).filter(_counts).length : (s.max === undefined ? 4 : s.max)
+    };
 }
 
-function parse(configList, universalBuild) {
+// The update button is there only while there is an update: it stands in the
+// header beside the others, not in place of one.
+function _counts(row) { return row.id !== "updateCheck"; }
+
+// The rows that show: on, and possible now - a built-in one by @p available
+// ({ id: bool }, one missing is not), the user's own when it has a command.
+function shown(rows, available) {
+    return rows.filter(function (r) {
+        return r.on && (r.custom ? r.custom.command.length > 0 : !!(available && available[r.id]));
+    });
+}
+
+// What of @p shownRows stands in the header, and what goes into the menu.
+function split(shownRows, count) {
     var bar = [];
     var menu = [];
-    var seen = _walkConfig(configList, universalBuild, function (id, placement) {
-        if (placement === "bar")
-            bar.push(id);
-        else if (placement === "menu")
-            menu.push(id);
-        // "off" or anything else → disabled, skipped
+    var used = 0;
+    shownRows.forEach(function (r) {
+        if (!_counts(r))
+            bar.push(r);
+        else if (used < count) {
+            ++used;
+            bar.push(r);
+        } else
+            menu.push(r);
     });
-    for (var j = 0; j < CATALOGUE.length; ++j) {
-        var c = CATALOGUE[j];
-        if (seen[c.id] || _excluded(c.id, universalBuild))
-            continue;
-        if (c.placement === "bar")
-            bar.push(c.id);
-        else if (c.placement === "menu")
-            menu.push(c.id);
-    }
     return { bar: bar, menu: menu };
 }
 
-// Render layout for the live header strip: parse(), then drop actions that are
-// not currently available. `available` is a map { id: bool } of live capability
-// (session caps, update presence); an id missing from it counts as unavailable.
-// Keeps the parse/split/filter as one tested step so the widget only binds.
-function layout(configList, universalBuild, available) {
-    var p = parse(configList, universalBuild);
-    function keep(id) { return !!(available && available[id]); }
-    return { bar: p.bar.filter(keep), menu: p.menu.filter(keep) };
+// The room the buttons have in a header @p rowWidth wide: the search field
+// keeps its share, and @p minSearch where the share would be less.
+function room(rowWidth, spacing, minSearch) {
+    return Math.max(0, Math.min(rowWidth * (1 - SEARCH_SHARE), rowWidth - minSearch) - spacing);
 }
 
-// Deep-equal two ordered entry lists ([{ id, placement }]). The config editor
-// uses it to skip rebuilding its row model when the incoming config already
-// matches what is shown (a rebuild mid-edit would drop row state).
-function entriesEqual(a, b) {
-    if (a.length !== b.length)
-        return false;
-    for (var i = 0; i < a.length; ++i) {
-        if (a[i].id !== b[i].id || a[i].placement !== b[i].placement)
-            return false;
-    }
-    return true;
-}
-
-// Full ordered entry list for the config editor: every catalogue action with
-// its placement (bar | menu | off). Config order first; ids absent from the
-// config are appended at their default placement. Unknown ids dropped.
-function entries(configList, universalBuild) {
-    var out = [];
-    var seen = _walkConfig(configList, universalBuild, function (id, placement) {
-        // As parse() reads it: an unknown placement is off. The editor showed
-        // it at its default while the header hid it, and saving another row
-        // then wrote that default back (review 2026-12-14, F15-GLM).
-        if (PLACEMENTS.indexOf(placement) < 0)
-            placement = "off";
-        out.push({ id: id, placement: placement });
+// How many of @p shownRows, each @p widths[i] wide, stand in @p available
+// room: all of them, or as many as leave room for the menu button.
+function fitting(shownRows, widths, spacing, menuWidth, available) {
+    var counted = [];
+    shownRows.forEach(function (r, i) {
+        if (_counts(r))
+            counted.push(widths[i]);
+        else
+            available -= widths[i] + spacing;
     });
-    for (var j = 0; j < CATALOGUE.length; ++j) {
-        if (!seen[CATALOGUE[j].id] && !_excluded(CATALOGUE[j].id, universalBuild))
-            out.push({ id: CATALOGUE[j].id, placement: CATALOGUE[j].placement });
+    var used = 0;
+    var count = 0;
+    for (var i = 0; i < counted.length; ++i) {
+        used += counted[i] + (i > 0 ? spacing : 0);
+        if (used + (i < counted.length - 1 ? spacing + menuWidth : 0) <= available)
+            count = i + 1;
     }
-    return out;
+    return count;
 }
 
-// Serialize editor entries ([{ id, placement }]) back to the config StringList.
-function serialize(entryList) {
+// The rows as the settings store them: the order with what is off, and the
+// user's records in that order.
+function serialize(rows) {
+    return {
+        headerActions: rows.map(function (r) { return r.on ? r.id : r.id + ":off"; }),
+        customHeaderActions: rows.filter(function (r) { return !!r.custom; }).map(function (r) { return r.custom; })
+    };
+}
+
+// The rows in the default order, the user's own after the built-in ones as
+// they were; what is off stays off.
+function defaultOrder(rows) {
     var out = [];
-    var list = entryList || [];
-    for (var i = 0; i < list.length; ++i)
-        out.push(list[i].id + ":" + list[i].placement);
-    return out;
+    CATALOGUE.forEach(function (c) {
+        rows.forEach(function (r) {
+            if (r.id === c.id)
+                out.push(r);
+        });
+    });
+    return out.concat(rows.filter(function (r) { return !!r.custom; }));
 }
-
