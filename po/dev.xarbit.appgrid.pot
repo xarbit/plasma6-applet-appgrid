@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 14:40+0100\n"
+"POT-Creation-Date: 2026-12-21 14:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,6 +22,86 @@ msgstr ""
 #: package/standalone/ConfigWindow.qml:360
 msgctxt "@title:group"
 msgid "General"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:79
+msgctxt "@action:button"
+msgid "Website"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:84
+msgctxt "@action:button"
+msgid "Report a Bug…"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:93
+msgid "Show the license"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:143
+msgctxt "@title:group"
+msgid "Your System"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:154
+msgctxt "@label how the program was installed"
+msgid "Installed as"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:159
+msgctxt "@label Wayland or X11"
+msgid "Session"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:165
+msgctxt "@label the operating system"
+msgid "System"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:169
+msgctxt "@label the monitors"
+msgid "Screens"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:177
+msgid "Please add this to a bug report."
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:181
+msgctxt "@action:button"
+msgid "Copy"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:183
+msgid "Copy System Information"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:239
+msgctxt "@action:button %1 is a person's name"
+msgid "Open %1's page"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:250
+msgctxt "@title:group"
+msgid "Made by"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:256
+msgctxt "@info what a person did"
+msgid "Author"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:260
+msgctxt "@title:group"
+msgid "Thanks to"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:278
+msgid ""
+"AppGrid is an independent, unofficial project. It is not made, supported or "
+"endorsed by KDE. Names such as Plasma, KRunner, Kickoff and Discover are "
+"KDE's, and only say what AppGrid works with. KDE® is a registered trademark "
+"of KDE e.V."
 msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:97
@@ -2042,16 +2122,6 @@ msgstr ""
 #: package/standalone/ConfigWindow.qml:366
 msgctxt "@title:group"
 msgid "About"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:563
-msgid "Copy System Information"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:568
-msgid ""
-"AppGrid's version and the system's - Plasma, Frameworks, Qt, the session, "
-"the screens - for a bug report"
 msgstr ""
 
 #: src/menu/menuscanner.cpp:27
