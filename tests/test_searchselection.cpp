@@ -21,6 +21,7 @@ struct Row {
     QString storageId;
     QString name;
     QString category;
+    QString resultType = {}; // "runner", or an app
 };
 
 class Rows : public QAbstractListModel
@@ -40,13 +41,15 @@ public:
             return r.name;
         case Qt::UserRole + 2:
             return r.category;
+        case Qt::UserRole + 3:
+            return r.resultType;
         default:
             return {};
         }
     }
     QHash<int, QByteArray> roleNames() const override
     {
-        return {{Qt::UserRole, "storageId"}, {Qt::UserRole + 1, "name"}, {Qt::UserRole + 2, "category"}};
+        return {{Qt::UserRole, "storageId"}, {Qt::UserRole + 1, "name"}, {Qt::UserRole + 2, "category"}, {Qt::UserRole + 3, "resultType"}};
     }
     // As the search model rebuilds: one reset.
     void rebuild(const QList<Row> &rows)
@@ -99,6 +102,24 @@ private Q_SLOTS:
         rows.rebuild({app("b"), app("c")});
         QCOMPARE(selection.currentRow(), 0);
         QCOMPARE(restarted.count(), 2);
+    }
+
+    // Two results of a runner that name one app's .desktop file (its jump
+    // list actions): the one chosen stays chosen as the list rebuilds - they
+    // shared a key, and the first took it (review 2026-12-21, B1).
+    void twoRunnerResultsOfOneApp()
+    {
+        const auto action = [](const char *name) {
+            return Row{QStringLiteral("firefox.desktop"), QString::fromLatin1(name), QStringLiteral("Applications"), QStringLiteral("runner")};
+        };
+        Rows rows;
+        SearchSelection selection;
+        selection.setModel(&rows);
+        selection.setQuery(QStringLiteral("window"));
+        rows.rebuild({action("New Window"), action("New Private Window")});
+        selection.choose(1);
+        rows.rebuild({action("New Window"), action("New Private Window"), runner("window.txt", "Files")});
+        QCOMPARE(selection.currentRow(), 1);
     }
 
     // Outer spaces do not make a new query; blank is none: nothing selected.

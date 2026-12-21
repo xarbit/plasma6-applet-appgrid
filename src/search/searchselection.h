@@ -83,6 +83,7 @@ private:
     QPointer<QAbstractItemModel> m_model;
     // The identity roles' ids, looked up once per model: roleNames() builds
     // its hash on every call (review 2026-12-14 second round, B8-GLM).
+    int m_resultTypeRole = -1;
     int m_storageIdRole = -1;
     int m_categoryRole = -1;
     int m_nameRole = -1;

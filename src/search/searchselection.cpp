@@ -20,6 +20,7 @@ void SearchSelection::setModel(QAbstractItemModel *newModel)
     }
     m_model = newModel;
     const QHash<int, QByteArray> roles = m_model ? m_model->roleNames() : QHash<int, QByteArray>();
+    m_resultTypeRole = roles.key(QByteArrayLiteral("resultType"), -1);
     m_storageIdRole = roles.key(QByteArrayLiteral("storageId"), -1);
     m_categoryRole = roles.key(QByteArrayLiteral("category"), -1);
     m_nameRole = roles.key(QByteArrayLiteral("name"), -1);
@@ -72,8 +73,11 @@ QString SearchSelection::keyAt(int row) const
     if (row < 0 || row >= rowCount()) {
         return {};
     }
+    // By what the row is: a runner's result that names an app's .desktop file
+    // has a storage id too, and two of one app (its actions) are two results
+    // (review 2026-12-21, B1).
     const QString storageId = text(row, m_storageIdRole);
-    if (!storageId.isEmpty()) {
+    if (!storageId.isEmpty() && text(row, m_resultTypeRole) != QLatin1String("runner")) {
         return QStringLiteral("app:") + storageId;
     }
     return QStringLiteral("run:") + text(row, m_categoryRole) + QLatin1Char('\n') + text(row, m_nameRole) + QLatin1Char('\n') + text(row, m_subtextRole);
