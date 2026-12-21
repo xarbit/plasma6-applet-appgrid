@@ -132,7 +132,7 @@ TestCase {
     // A drag carries the menu path its app was shown under (a section's),
     // and lets go of it at its end.
     function test_aDragCarriesItsScope() {
-        dragSource._activate({ storageId: "a.desktop", folderId: "", menuScope: "Games/" }, {}, "", [])
+        dragSource._activate(dragSource._identityOf({ storageId: "a.desktop", folderId: "", menuScope: "Games/" }, []), {}, "")
         compare(dragSource.sourceMenuScope, "Games/")
         dragSource.endDrag()
         compare(dragSource.sourceMenuScope, undefined)

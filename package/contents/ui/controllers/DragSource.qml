@@ -149,14 +149,21 @@ Item {
         }
     }
 
+    // What is dragged, read as the drag begins: the grab answers later, when
+    // the delegate may be gone or show another app (review 2026-12-21, E1).
+    function _identityOf(delegate, sids) {
+        return { item: delegate, storageId: delegate.storageId || "", folderId: delegate.folderId || "",
+                 storageIds: sids, menuScope: delegate.menuScope }
+    }
+
     // Cache the dragged delegate's identity and go live. Shared by the single
     // and multi grab callbacks.
-    function _activate(delegate, mimeData, imageUrl, sids) {
-        source.sourceItem = delegate
-        source.sourceStorageId = delegate.storageId || ""
-        source.sourceFolderId = delegate.folderId || ""
-        source.sourceStorageIds = sids
-        source.sourceMenuScope = delegate.menuScope
+    function _activate(identity, mimeData, imageUrl) {
+        source.sourceItem = identity.item
+        source.sourceStorageId = identity.storageId
+        source.sourceFolderId = identity.folderId
+        source.sourceStorageIds = identity.storageIds
+        source.sourceMenuScope = identity.menuScope
         source.Drag.imageSource = imageUrl
         source.Drag.mimeData = mimeData
         source.Drag.active = true
@@ -170,6 +177,7 @@ Item {
     // if the user released before the snapshot was ready.
     function beginDrag(delegate, iconItem, mimeData, handler, sids, iconNames) {
         const multi = sids && sids.length > 1
+        const identity = _identityOf(delegate, multi ? sids : [])
         if (multi && iconNames && iconNames.length > 1) {
             stackComposite.icons = iconNames
             // Defer the grab one tick so Kirigami.Icon's source resolution
@@ -177,19 +185,20 @@ Item {
             // the rendered pixmap may show fallback glyphs — acceptable.
             Qt.callLater(function() {
                 stackComposite.grabToImage(function(result) {
-                    if (!handler.active) {
+                    // Gone with its delegate: no drag.
+                    if (!handler || !handler.active) {
                         stackComposite.icons = []
                         return
                     }
-                    source._activate(delegate, mimeData, result.url, sids)
+                    source._activate(identity, mimeData, result.url)
                     stackComposite.icons = []
                 })
             })
             return
         }
         iconItem.grabToImage(function(result) {
-            if (!handler.active) return
-            source._activate(delegate, mimeData, result.url, sids && sids.length > 1 ? sids : [])
+            if (!handler || !handler.active) return
+            source._activate(identity, mimeData, result.url)
         })
     }
 
