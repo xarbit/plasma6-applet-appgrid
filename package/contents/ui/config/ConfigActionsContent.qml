@@ -47,7 +47,7 @@ PreviewPage {
     // All of it at once, whatever changed: a 1.9 list says places, not a
     // number, until it is saved anew.
     function _save(rows, auto, max) {
-        const out = HeaderActions.serialize(rows)
+        const out = HeaderActions.serialize(rows, root.stored.absent)
         root.configuration.headerButtonsAuto = auto
         root.configuration.headerButtonsMax = max
         root.configuration.customHeaderActions = out.customHeaderActions
@@ -79,7 +79,7 @@ PreviewPage {
         objectName: "actionsOffNote"
         Layout.fillWidth: true
         visible: !root.shown
-        text: i18nd("dev.xarbit.appgrid", "The launcher shows no actions. Switch them on under Appearance, Placement.")
+        text: i18nd("dev.xarbit.appgrid", "The launcher shows no actions. Switch them on under Appearance → Placement.")
     }
 
     // No title: what the preview shows, right under it.
@@ -113,16 +113,17 @@ PreviewPage {
         }
         SettingNote {
             objectName: "buttonsNote"
-            text: !root.beside ? i18nd("dev.xarbit.appgrid", "As many as the bar has room for, more in a wider launcher; the rest go into the menu.")
+            text: !root.beside ? i18nd("dev.xarbit.appgrid", "As many as the bar has room for, more in a wider launcher; the rest are under “More”.")
                 : root.stored.auto
-                ? i18nd("dev.xarbit.appgrid", "The search field keeps its room. A wider launcher shows more buttons; the rest go into the menu.")
-                : i18nd("dev.xarbit.appgrid", "Many buttons squeeze the search field. The rest go into the menu.")
+                ? i18nd("dev.xarbit.appgrid", "The search field keeps its room. A wider launcher shows more buttons; the rest are under “More”.")
+                : i18nd("dev.xarbit.appgrid", "Many buttons squeeze the search field. The rest are under “More”.")
         }
         // Beside the search field they have no room to choose from.
         ButtonChoice {
             objectName: "actionsAlignment"
             visible: !root.beside
             Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Alignment:")
+            Accessible.name: i18nd("dev.xarbit.appgrid", "Alignment")
             options: [{ value: Const.Alignment.Left, icon: "align-horizontal-left", text: i18ndc("dev.xarbit.appgrid", "@option:radio where the buttons stand", "Left") },
                       { value: Const.Alignment.Center, icon: "align-horizontal-center", text: i18ndc("dev.xarbit.appgrid", "@option:radio where the buttons stand", "Center") },
                       { value: Const.Alignment.Right, icon: "align-horizontal-right", text: i18ndc("dev.xarbit.appgrid", "@option:radio where the buttons stand", "Right") }]
@@ -140,13 +141,13 @@ PreviewPage {
         QQC2.CheckBox {
             Layout.leftMargin: Kirigami.Units.gridUnit
             enabled: showActionLabels.checked
-            text: i18nd("dev.xarbit.appgrid", "Except on the menu button")
+            text: i18nd("dev.xarbit.appgrid", "Except on “More”")
             checked: { void root.revision; return root.configuration.hideMenuButtonLabel }
             onToggled: root.configuration.hideMenuButtonLabel = checked
         }
         // Custom icon for the overflow (⋮) menu button (#190).
         RowLayout {
-            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Menu button icon:")
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "“More” button icon:")
             spacing: Kirigami.Units.smallSpacing
             IconNamePicker {
                 iconName: { void root.revision; return root.configuration.menuButtonIcon }

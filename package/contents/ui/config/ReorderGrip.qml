@@ -13,6 +13,7 @@
 */
 
 import QtQuick
+import QtQuick.Controls as QQC2
 
 import org.kde.kirigami as Kirigami
 
@@ -29,7 +30,12 @@ FocusScope {
     required property ListView listView
     signal moved()
 
+    // Told to who came by keyboard - a press gives no focus - until the first
+    // move: then it is in the way.
+    property bool _told: false
+    onActiveFocusChanged: _told = false
     function _moveBy(step) {
+        _told = true
         if (order.moveBy(key, step))
             moved()
     }
@@ -66,6 +72,10 @@ FocusScope {
     Accessible.description: i18ndc("dev.xarbit.appgrid", "@info:whatsthis %1 is a row's place in a list of %2", "%1 of %2. Up and Down move it.", row + 1, order.count)
     Keys.onUpPressed: _moveBy(-1)
     Keys.onDownPressed: _moveBy(1)
+
+    QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Drag to move, or press Up and Down")
+    QQC2.ToolTip.visible: (mouse.containsMouse && !mouse.pressed) || (activeFocus && !_told)
+    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
 
     Rectangle {
         anchors.fill: parent

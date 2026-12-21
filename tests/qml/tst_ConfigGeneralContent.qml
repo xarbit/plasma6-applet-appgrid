@@ -33,6 +33,8 @@ TestCase {
         gridColumns: 7
     }
 
+    function cleanup() { configStub.restore() }
+
     // The menu's categories, which change as apps come and go.
     QtObject {
         id: menuCategories

@@ -59,7 +59,9 @@ PreviewPage {
     SessionControl { id: session }
 
     // Asked anew each time the page is opened: the menu may have changed.
-    readonly property var _categories: visible && categoryList ? categoryList() : []
+    readonly property var _allCategories: visible && categoryList ? categoryList() : []
+    // Without the empty ones where the launcher hides them.
+    readonly property var _categories: { void root.revision; return root.configuration.hideEmptyCategories ? _allCategories.filter(c => !c.empty) : _allCategories }
     // What the preview draws (LauncherPreview.look).
     readonly property var _look: {
         void root.revision
@@ -70,6 +72,7 @@ PreviewPage {
             rows: root.gridSizeSettings ? c.gridRows : Const.POPUP_ROWS,
             iconSize: c.iconSize, independentTextSize: c.independentTextSize, reduceGridSpacing: c.reduceGridSpacing,
             bar: root.barShown, barDisplay: c.categoryBarDisplay, allTab: FeatureRules.allApps(root._rule), favoritesTab: c.enableFavorites,
+            favoritesFirst: c.startTab === 1,
             placement: c.barPlacement, actionsBeside: c.actionsBesideSearch, actions: c.showActions && !c.actionsBesideSearch,
             dividers: c.showDividers, titles: c.showSectionTitles, scrollbars: c.showScrollbars,
             shadow: c.iconShadow, highlight: c.hoverHighlight,
@@ -137,8 +140,8 @@ PreviewPage {
         objectName: "compactPlacementNote"
         Layout.maximumWidth: -1
         horizontalAlignment: Text.AlignHCenter
-        visible: { void root.revision; return root.configuration.hideGridWhenEmpty && Placement.searchBelow(Placement.order(root._look.placement)) }
-        text: i18nd("dev.xarbit.appgrid", "In compact mode the search field stays at the top.")
+        visible: { void root.revision; return root.gridSizeSettings && root.configuration.hideGridWhenEmpty && Placement.searchBelow(Placement.order(root._look.placement)) }
+        text: i18nd("dev.xarbit.appgrid", "In compact mode (General → Startup) the search field stays at the top.")
     }
 
     SectionTitle {
@@ -223,31 +226,28 @@ PreviewPage {
         ButtonChoice {
             objectName: "iconSize"
             Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icon size:")
+            Accessible.name: i18nd("dev.xarbit.appgrid", "Icon size")
             options: [{ value: 2, text: i18nd("dev.xarbit.appgrid", "Large") }, { value: 1, text: i18nd("dev.xarbit.appgrid", "Medium") },
                       { value: 0, text: i18nd("dev.xarbit.appgrid", "Small") }]
             value: { void root.revision; return root.configuration.iconSize }
             onPicked: value => root.configuration.iconSize = value
         }
-        QQC2.CheckBox {
+        HelpCheckBox {
             id: scaleWholeLauncher
             objectName: "scaleWholeLauncher"
             text: i18nd("dev.xarbit.appgrid", "Scale the whole launcher with the icon size")
             checked: { void root.revision; return !root.configuration.independentTextSize }
             onToggled: root.configuration.independentTextSize = !checked
-            QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
+            help: i18nd("dev.xarbit.appgrid",
                 "The search field, the category buttons and the search results grow and shrink with the icons. Off, only the app icons change size.")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
-        QQC2.CheckBox {
+        HelpCheckBox {
             id: reduceGridSpacing
             text: i18nd("dev.xarbit.appgrid", "Reduce grid spacing")
             checked: { void root.revision; return root.configuration.reduceGridSpacing }
             onToggled: root.configuration.reduceGridSpacing = checked
-            QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
+            help: i18nd("dev.xarbit.appgrid",
                 "Pack the app grid more tightly by using a narrower cell width. Long single-word names may wrap to a second line sooner.")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
         Gap { visible: sortMode.visible }
         QQC2.ComboBox {
@@ -349,15 +349,13 @@ PreviewPage {
             checked: { void root.revision; return root.configuration.showScrollbars }
             onToggled: root.configuration.showScrollbars = checked
         }
-        QQC2.CheckBox {
+        HelpCheckBox {
             id: showTooltips
             text: i18nd("dev.xarbit.appgrid", "Tooltips on app icons")
             checked: { void root.revision; return root.configuration.showTooltips }
             onToggled: root.configuration.showTooltips = checked
-            QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid",
-                "Hover-tooltips on grid + recents + by-category app icons. Other tooltips (header actions, More options, settings) are always shown — Qt/KDE has no system-wide tooltip toggle to follow.")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            help: i18nd("dev.xarbit.appgrid",
+                "What an app is, under the pointer, for the apps in the grid and the recently used ones. The tooltips on buttons always show.")
         }
         QQC2.CheckBox {
             id: iconShadow

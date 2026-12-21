@@ -36,9 +36,8 @@ ListFrame {
     signal categoriesShownRequested(bool shown)
 
     readonly property var _parts: Placement.parts({ stored: placement, actionsBeside: actionsBeside })
-    on_PartsChanged: rowOrder.sync(_parts)
-    Component.onCompleted: rowOrder.sync(_parts)
-    OrderModel { id: rowOrder }
+    on_PartsChanged: list.order.sync(_parts)
+    Component.onCompleted: list.order.sync(_parts)
 
     readonly property var _labels: ({
         "search": i18ndc("dev.xarbit.appgrid", "@label a part of the launcher", "Search field"),
@@ -101,23 +100,10 @@ ListFrame {
         }
     }
 
-    ListView {
+    ReorderList {
         id: list
         objectName: "placementList"
-        Layout.fillWidth: true
-        Layout.preferredHeight: contentHeight
-        interactive: false
-        keyNavigationEnabled: false
-        currentIndex: -1
-        model: rowOrder
-        Accessible.role: Accessible.List
         Accessible.name: i18ndc("dev.xarbit.appgrid", "@title:group", "Placement")
-        moveDisplaced: Transition {
-            YAnimator {
-                duration: Kirigami.Units.longDuration
-                easing.type: Easing.InOutQuad
-            }
-        }
 
         delegate: Item {
             id: slot
@@ -156,13 +142,13 @@ ListFrame {
                         ReorderGrip {
                             id: grip
                             objectName: "grip_" + slot.key
-                            order: rowOrder
+                            order: list.order
                             key: slot.key
                             row: slot.index
                             label: root._labels[slot.key] ?? ""
                             listItem: bar
                             listView: list
-                            onMoved: root.placed(Placement.moved(root.placement, rowOrder.keys()))
+                            onMoved: root.placed(Placement.moved(root.placement, list.order.keys()))
                         }
                         Name {
                             Layout.fillWidth: true

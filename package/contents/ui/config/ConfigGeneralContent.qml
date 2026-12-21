@@ -352,7 +352,7 @@ PageColumn {
         SettingNote {
             objectName: "startCategoryHint"
             visible: !root.categoriesOffered
-            text: i18nd("dev.xarbit.appgrid", "A category can be the first tab only with the category bar: turn it on under Appearance → Grid.")
+            text: i18nd("dev.xarbit.appgrid", "A category can be the first tab only with the category bar: turn it on under Appearance → Placement.")
         }
         // Its other way in, whichever launcher the settings are for: the key of
         // "Open in Compact Mode" (dev.xarbit.appgrid.kglobalaccel.desktop). The
@@ -397,7 +397,7 @@ PageColumn {
             // Not with the category sections: they have no All tab.
             switchEnabled: !root.sections
             description: root.sections
-                ? i18nd("dev.xarbit.appgrid", "The category sections list every app already, so they have no such tab. It is there with another arrangement, under Appearance.")
+                ? i18nd("dev.xarbit.appgrid", "The category sections list every app already, so they have no such tab. It is there with another arrangement, under Appearance → Grid.")
                 : i18nd("dev.xarbit.appgrid", "A tab with every app you have installed. Without it AppGrid opens on a category.")
         }
         FeatureSwitch {
@@ -483,16 +483,14 @@ PageColumn {
     Kirigami.FormLayout {
         Layout.fillWidth: true
         twinFormLayouts: startupForm
-        QQC2.CheckBox {
+        HelpCheckBox {
             id: checkForUpdates
             visible: root.isUniversalBuild === true
             Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Updates:")
             text: i18nd("dev.xarbit.appgrid", "Check the AppGrid website for new releases")
             checked: { void root.revision; return root.configuration.checkForUpdates }
             onToggled: root.configuration.checkForUpdates = checked
-            QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Anonymous request once per day to %1. Shows an indicator near the session buttons when a new version is available; no automatic install.", "https://appgrid.xarbit.dev/api/latest.json")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            help: i18nd("dev.xarbit.appgrid", "Anonymous request once per day to %1. Shows a button among the actions when a new version is available; no automatic install.", "https://appgrid.xarbit.dev/api/latest.json")
         }
         // The shell the t: and : commands and the header actions run in. The
         // installed shells, and the stored one if it is not among them (set by
@@ -521,8 +519,8 @@ PageColumn {
         SettingNote {
             objectName: "terminalShellNote"
             text: { void root.revision; return root.configuration.enableSearchCommands
-                ? i18nd("dev.xarbit.appgrid", "Runs what you type after t: (in a terminal) or : (directly), and your own header actions.")
-                : i18nd("dev.xarbit.appgrid", "Runs your own header actions.") }
+                ? i18nd("dev.xarbit.appgrid", "Runs what you type after t: (in a terminal) or : (directly), and your own actions.")
+                : i18nd("dev.xarbit.appgrid", "Runs your own actions.") }
         }
         // The menu as it was before a change: offered while there is one,
         // with editing on or off - turned off, it is still the way back.

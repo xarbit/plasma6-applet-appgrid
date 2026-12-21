@@ -9,6 +9,7 @@
 */
 
 import QtQuick
+import QtQuick.Controls
 import QtTest
 import "config_ranges.js" as ConfigRanges
 import "stubs"
@@ -59,7 +60,8 @@ TestCase {
         configStub.headerActions = old
         const page = make()
         wait(0)
-        compare(configStub.headerActions, old)
+        // Not with `old`: the setting holds that very array.
+        compare(configStub.headerActions, ["lock:menu", "sleep:bar"])
         verify(configStub.headerButtonsAuto)
         verify(findChild(page, "headerButtonsAuto").checked, "as many as fit, the default for a 1.9 list too")
         compare(findChild(page, "headerButtonsMax").value, findChild(page, "previewStrip").barItems.length)
@@ -247,5 +249,47 @@ TestCase {
         button.click()
         compare(triggered, [])
         compare(button.focusPolicy, Qt.NoFocus)
+    }
+
+    // The user's own words in a tooltip are no markup (review 2026-12-21).
+    function test_aNameIsNoMarkup() {
+        configStub.customHeaderActions = [Object.assign(record("custom-1"), { label: "<b>Q&A</b>" })]
+        const page = make()
+        const button = findChild(page, "edit_custom-1")
+        verify(!button.text.includes("<b>"), button.text)
+        verify(!button.ToolTip.text.includes("<b>"), button.ToolTip.text)
+        verify(button.label.includes("<b>Q&A</b>"), "a screen reader's is as it was typed")
+    }
+
+    // Beside each other as a group of radio buttons.
+    function test_theAlignmentByKeyboard() {
+        configStub.actionsBesideSearch = false
+        const page = make()
+        const left = findChild(page, "actionsAlignment0")
+        tryVerify(() => left.visible)
+        left.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Right)
+        compare(configStub.actionsAlignment, 1)
+        verify(findChild(page, "actionsAlignment1").activeFocus)
+        verify(findChild(page, "actionsAlignment1").checked && !left.checked)
+        keyClick(Qt.Key_Left)
+        keyClick(Qt.Key_Left)
+        compare(configStub.actionsAlignment, 0, "none before the first")
+    }
+
+    // The bar's room is kept however the buttons stand in it.
+    function test_theOwnBarKeepsToItsRoom() {
+        configStub.actionsBesideSearch = false
+        configStub.showActionLabels = true
+        configStub.customHeaderActions = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => record("custom-" + n))
+        const page = make()
+        const strip = findChild(page, "previewOwnStrip")
+        for (const alignment of [0, 1, 2]) {
+            configStub.actionsAlignment = alignment
+            for (let columns = 3; columns <= 10; ++columns) {
+                configStub.gridColumns = columns
+                tryVerify(() => strip.implicitWidth <= strip.room + 0.5, 1000, alignment + ", " + columns + ": " + strip.implicitWidth + " of " + strip.room)
+            }
+        }
     }
 }

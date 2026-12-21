@@ -8,6 +8,7 @@
 
 import QtQuick
 import QtTest
+import org.kde.kirigami as Kirigami
 import "stubs"
 
 import "../../package/contents/ui/config"
@@ -100,5 +101,16 @@ TestCase {
         const page = make()
         findChild(page, "searchPlaceholder").text = "Find it"
         compare(configStub.searchPlaceholder, "Find it")
+    }
+
+    // As large as in the launcher.
+    function test_thePreviewsIconSize() {
+        const page = make()
+        const icon = findChild(page, "previewIcon0")
+        configStub.iconSize = 2
+        const large = icon.width
+        compare(large, Kirigami.Units.iconSizes.huge)
+        configStub.iconSize = 0
+        tryVerify(() => icon.width < large)
     }
 }

@@ -186,11 +186,38 @@ Kirigami.ApplicationWindow {
         return ConfigBuffer.atDefaults(win.appGridConfigBuffer, _editableKeys, _emptyDefaults)
     }
 
-    // Escape is Cancel, as in every KDE settings dialog (review 2026-12-14,
+    // Escape closes, as in every KDE settings dialog (review 2026-12-14,
     // D7-GLM). An open popup or the shortcut recorder takes Escape first.
     Shortcut {
         sequences: [StandardKey.Cancel]
         onActivated: win.close()
+    }
+    // Escape or the window's own button with something not applied: asked,
+    // not thrown away by a stray key (owner, 2026-12-21). The Cancel button
+    // says it already.
+    property bool _discarding: false
+    function _closeAnyway() {
+        _discarding = true
+        close()
+    }
+    onClosing: close => {
+        if (!dirty || _discarding)
+            return
+        close.accepted = false
+        unsavedDialog.open()
+    }
+    Kirigami.PromptDialog {
+        id: unsavedDialog
+        objectName: "unsavedDialog"
+        title: i18ndc("dev.xarbit.appgrid", "@title:window", "Unsaved Changes")
+        subtitle: i18nd("dev.xarbit.appgrid", "Some settings were changed but not applied.")
+        dialogType: Kirigami.PromptDialog.Warning
+        standardButtons: Kirigami.Dialog.Apply | Kirigami.Dialog.Discard | Kirigami.Dialog.Cancel
+        onApplied: {
+            win._apply()
+            win._closeAnyway()
+        }
+        onDiscarded: win._closeAnyway()
     }
 
     // Copy live -> buffer: the pages start from what is actually saved.
@@ -294,6 +321,7 @@ Kirigami.ApplicationWindow {
                 Item { Layout.fillWidth: true }
                 QQC2.Button {
                     text: i18ndc("dev.xarbit.appgrid", "@action:button apply and close", "OK")
+                    objectName: "okButton"
                     icon.name: "dialog-ok"
                     onClicked: { if (win.dirty) win._apply(); win.close() }
                 }
@@ -306,7 +334,8 @@ Kirigami.ApplicationWindow {
                 QQC2.Button {
                     text: i18ndc("dev.xarbit.appgrid", "@action:button", "Cancel")
                     icon.name: "dialog-cancel"
-                    onClicked: win.close()
+                    objectName: "cancelButton"
+                    onClicked: win._closeAnyway()
                 }
             }
         }
@@ -318,13 +347,17 @@ Kirigami.ApplicationWindow {
             // -- Category sidebar --------------------------------------------
             QQC2.Pane {
                 Layout.fillHeight: true
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 7
+                // As wide as the longest word of a name: none is broken.
+                Layout.preferredWidth: Math.min(Kirigami.Units.gridUnit * 12, Math.max(Kirigami.Units.gridUnit * 7,
+                    ...sidebar.model.map(entry => entry.label).join(" ").split(" ").map(word => nameMetrics.advanceWidth(word) + Kirigami.Units.gridUnit * 2)))
+                FontMetrics { id: nameMetrics }
                 padding: 0
                 Kirigami.Theme.colorSet: Kirigami.Theme.View
                 Kirigami.Theme.inherit: false
 
                 ListView {
                     id: sidebar
+                    objectName: "sidebar"
                     anchors.fill: parent
                     anchors.topMargin: Kirigami.Units.smallSpacing
                     currentIndex: 0
@@ -396,9 +429,11 @@ Kirigami.ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.leftMargin: Kirigami.Units.smallSpacing
                                 Layout.rightMargin: Kirigami.Units.smallSpacing
+                                objectName: "entryName"
                                 text: catDelegate.modelData.label
                                 textFormat: Text.PlainText
-                                wrapMode: Text.Wrap
+                                wrapMode: Text.WordWrap
+                                elide: Text.ElideRight
                                 horizontalAlignment: Text.AlignHCenter
                                 color: Window.active && (catDelegate.highlighted || catDelegate.pressed)
                                     ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
@@ -505,6 +540,7 @@ Kirigami.ApplicationWindow {
                                 configuration: win.appGridConfigBuffer
                                 ranges: win.configRanges
                                 revision: win.revision
+                                popup: win.openedFromPanel
                             }
                         }
                     }
@@ -516,6 +552,7 @@ Kirigami.ApplicationWindow {
                             ConfigSearchContent {
                                 configuration: win.appGridConfigBuffer
                                 revision: win.revision
+                                popup: win.openedFromPanel
                             }
                         }
                     }

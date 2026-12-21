@@ -69,7 +69,7 @@ TestCase {
         fit.toggle()
         fit.toggled()
         compare(configStub.recentAppsCount, 0)
-        compare(shown(page).recentsShown.length, 5)
+        compare(shown(page).recentsShown.length, configStub.gridColumns, "as many as the launcher has beside each other")
         // Back to a number: the one it was.
         fit.toggle()
         fit.toggled()
@@ -115,5 +115,24 @@ TestCase {
         configStub.enableFavorites = false
         verify(!findChild(preview, "previewFavorites").visible)
         verify(preview.recentsShown.some(app => app[0] === "Dolphin"))
+    }
+
+    // The titles as the launcher has them, and as many columns.
+    function test_thePreviewFollowsTheLauncher() {
+        configStub.showSectionTitles = true
+        configStub.gridColumns = 4
+        const page = make()
+        const preview = findChild(page, "favoritesPreview")
+        const titles = () => {
+            const out = []
+            const walk = item => { for (const child of item.children) { if (child.text !== undefined && child.visible && ["Recently Used", "Favorites"].includes(child.text)) out.push(child.text); walk(child) } }
+            walk(preview)
+            return out.join()
+        }
+        compare(titles(), "Recently Used,Favorites")
+        compare(findChild(preview, "previewRecents").columns, 4)
+        compare(preview.recentsShown.length, 4)
+        configStub.showSectionTitles = false
+        compare(titles(), "")
     }
 }

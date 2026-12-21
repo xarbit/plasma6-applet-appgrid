@@ -293,4 +293,39 @@ TestCase {
         const stored = configStub.barPlacement
         compare(stored.indexOf(data.bar) < stored.indexOf("apps"), data.up, stored.join(" "))
     }
+
+    // A Panel widget's popup has no compact mode: no word of it there.
+    function test_noCompactModeInAPopup() {
+        configStub.hideGridWhenEmpty = true
+        configStub.barPlacement = ["apps", "search"]
+        const page = make()
+        verify(findChild(page, "compactPlacementNote").visible)
+        page.gridSizeSettings = false
+        verify(!findChild(page, "compactPlacementNote").visible)
+    }
+
+    // An own bar with every action off: none, as in the launcher.
+    function test_noBarWithoutActions() {
+        configStub.actionsBesideSearch = false
+        configStub.headerActions = ["settings"]
+        const page = make()
+        const bar = findChild(findChild(page, "launcherPreview"), "previewActionBar")
+        tryVerify(() => bar.visible)
+        configStub.headerActions = ["updateCheck", "sleep", "restart", "shutdown", "lock", "logout", "switchuser", "hibernate", "settings"].map(id => id + ":off")
+        tryVerify(() => !bar.visible)
+    }
+
+    // The tabs as the launcher has them: the favourites first where it
+    // starts there, no empty category where it hides them.
+    function test_theTabsOfThePreview() {
+        const page = make({ categoryList: () => [{ name: "Games", icon: "", key: "Games", empty: true }, { name: "Office", icon: "", key: "Office", empty: false }] })
+        const preview = findChild(page, "launcherPreview")
+        configStub.hideEmptyCategories = false
+        compare(preview.categories.length, 2)
+        configStub.hideEmptyCategories = true
+        compare(preview.categories.map(c => c.key).join(), "Office")
+        verify(findChild(preview, "previewFavoritesTab").visible && !findChild(preview, "previewFavoritesFirst").visible)
+        configStub.startTab = 1
+        verify(!findChild(preview, "previewFavoritesTab").visible && findChild(preview, "previewFavoritesFirst").visible)
+    }
 }

@@ -13,8 +13,7 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 
-import "../js/gridmetrics.js" as GridMetrics
-import "../js/scale.js" as Scale
+import "../controllers"
 
 Item {
     id: preview
@@ -33,17 +32,16 @@ Item {
 
     // How many buttons there are, and which: the list's line.
     readonly property int count: _strip.barItems.length
-    readonly property string lastWithButton: shown && _strip.menuItems.length > 0 && count > 0 ? _strip.barItems[count - 1].id : ""
+    readonly property string lastWithButton: shown && _strip.menuItems.length > 0 ? _strip.barItems[_strip.barItems.length - 1]?.id ?? "" : ""
 
-    readonly property var _look: {
-        void revision
-        const c = configuration
-        return { iconSize: c.iconSize, textScale: Scale.textScale(c.iconSize, c.independentTextSize), reduced: c.reduceGridSpacing }
+    GridSizes {
+        id: sizes
+        preset: { void preview.revision; return preview.configuration.iconSize }
+        independentTextSize: { void preview.revision; return preview.configuration.independentTextSize }
+        reduceGridSpacing: { void preview.revision; return preview.configuration.reduceGridSpacing }
+        columns: preview.columns
     }
-    // GridPanel's panelWidth, without its margins.
-    readonly property real _rowWidth: columns * GridMetrics.labelledCellWidth(
-        GridMetrics.iconSize(_look.iconSize, Kirigami.Units.iconSizes), Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing,
-        _look.textScale, _look.reduced)
+    readonly property real _rowWidth: sizes.rowWidth
     readonly property real _fit: Math.min(1, width / frame.width)
 
     readonly property real _fullHeight: column.implicitHeight + 2 * Kirigami.Units.largeSpacing

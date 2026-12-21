@@ -12,6 +12,7 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 
+import "../controllers"
 import "../js/scale.js" as Scale
 
 RowLayout {
@@ -32,14 +33,15 @@ RowLayout {
 
     spacing: Kirigami.Units.largeSpacing
 
+    SearchPlaceholder {
+        id: placeholderRule
+        own: { void searchBar.revision; return searchBar.configuration.searchPlaceholder }
+        commands: { void searchBar.revision; return searchBar.configuration.enableSearchCommands }
+    }
     PreviewSearchField {
         Layout.fillWidth: true
         textScale: searchBar._textScale
-        text: {
-            void searchBar.revision
-            return searchBar.configuration.searchPlaceholder || (searchBar.configuration.enableSearchCommands
-                ? i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands") : i18nd("dev.xarbit.appgrid", "Search apps"))
-        }
+        text: placeholderRule.text
     }
     PreviewStrip {
         id: strip

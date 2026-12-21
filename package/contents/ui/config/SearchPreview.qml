@@ -14,6 +14,7 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 
+import "../controllers"
 import "../js/constants.js" as Const
 import "../widgets"
 
@@ -21,10 +22,21 @@ PreviewFrame {
     id: preview
 
     // { completion, often, byType, hidden, numbers, icons, actions, stars
-    //   (the favourites are on), beyond }
+    //   (the favourites are on), beyond; iconSize, independentTextSize,
+    //   reduceGridSpacing, columns }
     required property var look
 
     Accessible.name: i18ndc("dev.xarbit.appgrid", "@info:whatsthis", "Preview of a search")
+
+    // As large as in the launcher, by its own sizes.
+    GridSizes {
+        id: sizes
+        preset: preview.look.iconSize
+        independentTextSize: preview.look.independentTextSize
+        reduceGridSpacing: preview.look.reduceGridSpacing
+        columns: preview.look.columns
+    }
+    frameWidth: sizes.rowWidth + 2 * Kirigami.Units.largeSpacing
 
     readonly property string _typed: "kon"
     // { name, icon, about, hidden, beyond }, the best first. Names of apps
@@ -60,7 +72,7 @@ PreviewFrame {
             QQC2.Label {
                 id: typed
                 text: preview._typed
-                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * sizes.textScale
                 Accessible.ignored: true
             }
             QQC2.Label {
@@ -117,7 +129,7 @@ PreviewFrame {
                     Kirigami.Icon {
                         objectName: "previewIcon" + row.index
                         visible: preview.look.icons
-                        implicitWidth: Kirigami.Units.iconSizes.medium
+                        implicitWidth: sizes.icon
                         implicitHeight: implicitWidth
                         source: row.result.icon
                         fallback: Const.DEFAULT_ICON
@@ -127,6 +139,7 @@ PreviewFrame {
                         spacing: 0
                         QQC2.Label {
                             text: row.result.name
+                            font.pointSize: Kirigami.Theme.defaultFont.pointSize * sizes.textScale
                             Accessible.ignored: true
                         }
                         QQC2.Label {

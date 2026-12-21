@@ -266,9 +266,13 @@ QVariantList AppGridController::categoryList() const
     // name (review 2026-12-13, Z1-DS).
     QVariantList out;
     const AppModel *apps = m_core->appModel();
+    // "empty": a tab the launcher hides (hideEmptyCategories).
+    const QStringList filled = m_filterModel.nonEmptyCategories();
     for (const QString &key : apps->categories()) {
-        out.append(
-            QVariantMap{{QStringLiteral("name"), apps->categoryName(key)}, {QStringLiteral("icon"), apps->categoryIcon(key)}, {QStringLiteral("key"), key}});
+        out.append(QVariantMap{{QStringLiteral("name"), apps->categoryName(key)},
+                               {QStringLiteral("icon"), apps->categoryIcon(key)},
+                               {QStringLiteral("key"), key},
+                               {QStringLiteral("empty"), !filled.contains(key)}});
     }
     return out;
 }

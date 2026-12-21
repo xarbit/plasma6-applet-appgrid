@@ -26,6 +26,8 @@ PreviewPage {
     property var configuration
     required property var ranges
     property int revision: 0
+    // A Panel widget opened the settings: its popup has a width of its own.
+    property bool popup: false
 
     // The favourites' settings, only while they are there (General -
     // Features); the recents below stay.
@@ -52,7 +54,9 @@ PreviewPage {
             const c = root.configuration
             return { favorites: root.favoritesOn, groups: c.favoriteFoldersEnabled, names: !c.hideLabelsOnFavorites, sorted: c.sortFavoritesAlphabetically,
                      webIcons: c.loadWebIcons, recents: root.recentsOn && c.showRecentApps, recentsCount: c.recentAppsCount,
-                     withoutFavorites: root.favoritesOn && c.hideFavoritesFromRecents }
+                     withoutFavorites: root.favoritesOn && c.hideFavoritesFromRecents, titles: c.showSectionTitles,
+                     iconSize: c.iconSize, independentTextSize: c.independentTextSize, reduceGridSpacing: c.reduceGridSpacing,
+                     columns: root.popup ? Const.POPUP_COLUMNS : c.gridColumns }
         }
     }
 

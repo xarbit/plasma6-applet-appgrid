@@ -12,11 +12,16 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 
+import "../controllers"
+
 RowLayout {
     id: preview
 
-    property string text: i18nd("dev.xarbit.appgrid", "Search apps")
+    property string text: placeholderRule.text
     property real textScale: 1
+
+    // Without settings to follow (the small pictures): the short one.
+    SearchPlaceholder { id: placeholderRule; commands: false }
 
     spacing: Kirigami.Units.smallSpacing
 

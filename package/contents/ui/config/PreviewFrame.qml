@@ -18,10 +18,12 @@ Item {
     default property alias content: column.data
     // As wide as it is drawn where there is room.
     property real frameWidth: Kirigami.Units.gridUnit * 26
+    // As tall as it gets, given the width.
+    property real maximumHeight: Kirigami.Units.gridUnit * 18
 
     readonly property real _fit: Math.min(1, width / frame.width, height > 0 ? height / frame.height : 1)
 
-    implicitHeight: frame.height * Math.min(1, width / frame.width)
+    implicitHeight: Math.min(maximumHeight, frame.height * Math.min(1, width / frame.width))
     Accessible.role: Accessible.Graphic
 
     Rectangle {

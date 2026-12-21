@@ -19,8 +19,6 @@ import org.kde.kirigami as Kirigami
 
 import "../js/categorybardisplay.js" as Display
 import "../js/constants.js" as Const
-import "../js/gridmetrics.js" as GridMetrics
-import "../js/scale.js" as Scale
 import "../controllers"
 import "../widgets"
 
@@ -29,7 +27,7 @@ Item {
 
     // { arrangement (Const.CategoryView), columns, rows, iconSize,
     //   independentTextSize, reduceGridSpacing, bar, barDisplay, allTab,
-    //   favoritesTab, placement, actionsBeside, actions, dividers,
+    //   favoritesTab, favoritesFirst, placement, actionsBeside, actions, dividers,
     //   titles, scrollbars, shadow, highlight, recents, hoverAnimation,
     //   ownSpeed }
     required property var look
@@ -41,12 +39,19 @@ Item {
     // As tall as it gets, given the width.
     property real maximumHeight: Kirigami.Units.gridUnit * 18
 
-    readonly property real _textScale: Scale.textScale(look.iconSize, look.independentTextSize)
-    readonly property real _icon: GridMetrics.iconSize(look.iconSize, Kirigami.Units.iconSizes)
-    readonly property real _cellWidth: GridMetrics.labelledCellWidth(_icon, Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing, _textScale, look.reduceGridSpacing)
-    readonly property real _cellHeight: GridMetrics.labelledCellHeight(_icon, Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing, _textScale)
+    GridSizes {
+        id: sizes
+        preset: preview.look.iconSize
+        independentTextSize: preview.look.independentTextSize
+        reduceGridSpacing: preview.look.reduceGridSpacing
+        columns: preview.look.columns
+    }
+    readonly property real _textScale: sizes.textScale
+    readonly property real _icon: sizes.icon
+    readonly property real _cellWidth: sizes.cellWidth
+    readonly property real _cellHeight: sizes.cellHeight
     // What the launcher's rows are wide, its margins aside.
-    readonly property real rowWidth: _cellWidth * look.columns
+    readonly property real rowWidth: sizes.rowWidth
     readonly property int hoverAnimation: look.hoverAnimation
     readonly property real _fit: Math.min(1, width / frame.width, (height > 0 ? height : maximumHeight) / frame.height)
 
@@ -163,6 +168,7 @@ Item {
             height: width
         }
     }
+    component FavoritesTab: AnchorTab { source: "bookmarks-symbolic" }
     component Cells: Grid {
         id: cells
         required property int count
@@ -175,7 +181,7 @@ Item {
             delegate: Cell {
                 required property int index
                 group: cells.groups
-                app: cells.groups ? [preview.categories[index].name, preview.categories[index].icon] : preview._app(cells.from + index)
+                app: cells.groups ? [preview.categories[index]?.name ?? "", preview.categories[index]?.icon ?? ""] : preview._app(cells.from + index)
                 hovered: index === cells.hoveredAt
             }
         }
@@ -188,7 +194,7 @@ Item {
         actionsBeside: preview.look.actionsBeside !== false
         categories: preview.look.bar
         categoriesShown: preview.look.bar
-        actions: preview.look.actions === true
+        actions: preview.look.actions === true && (actionBarLoader.item as ActionStrip)?.hasActions !== false
     }
     component Divider: Kirigami.Separator {
         required property string after
@@ -246,11 +252,13 @@ Item {
             }
 
             Loader {
+                id: actionBarLoader
                 objectName: "previewActionBar"
                 Layout.row: bars.rowOf("actions")
                 Layout.fillWidth: true
-                active: bars.shown.includes("actions")
-                visible: active
+                // By the setting: whether it has any is asked of what it loads.
+                active: preview.look.actions === true && preview.look.actionsBeside === false
+                visible: bars.shown.includes("actions")
                 sourceComponent: preview.actionBar
             }
 
@@ -262,6 +270,10 @@ Item {
                 Layout.maximumWidth: preview.rowWidth
                 spacing: Kirigami.Units.smallSpacing
                 clip: true
+                FavoritesTab {
+                    objectName: "previewFavoritesFirst"
+                    visible: preview.look.favoritesTab && !!preview.look.favoritesFirst
+                }
                 AnchorTab {
                     objectName: "previewAllTab"
                     visible: preview.look.allTab
@@ -275,7 +287,7 @@ Item {
                     delegate: Item {
                         id: tab
                         required property int index
-                        readonly property var category: preview.categories[index]
+                        readonly property var category: preview.categories[index] ?? { name: "", icon: "" }
                         Layout.fillWidth: true
                         implicitWidth: tabRow.implicitWidth + 2 * Kirigami.Units.smallSpacing
                         implicitHeight: Kirigami.Units.gridUnit * 1.8
@@ -309,10 +321,9 @@ Item {
                         }
                     }
                 }
-                AnchorTab {
+                FavoritesTab {
                     objectName: "previewFavoritesTab"
-                    visible: preview.look.favoritesTab
-                    source: "bookmarks-symbolic"
+                    visible: preview.look.favoritesTab && !preview.look.favoritesFirst
                 }
             }
             // The rows the settings give, whatever fills them.
@@ -361,7 +372,7 @@ Item {
                                     id: section
                                     required property int index
                                     SectionLabel {
-                                        text: preview.categories[section.index].name
+                                        text: preview.categories[section.index]?.name ?? ""
                                         Accessible.ignored: true
                                     }
                                     Cells {

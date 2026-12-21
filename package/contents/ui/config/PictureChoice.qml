@@ -14,6 +14,8 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 
+import "../js/radiogroup.js" as RadioGroup
+
 QQC2.AbstractButton {
     id: choice
 
@@ -22,18 +24,14 @@ QQC2.AbstractButton {
     signal picked()
 
     padding: Kirigami.Units.largeSpacing
-    focusPolicy: Qt.StrongFocus
+    // One Tab stop for the group, its chosen one, as radio buttons.
+    focusPolicy: chosen ? Qt.StrongFocus : Qt.ClickFocus
     onClicked: picked()
     // Up, down, left and right go to the neighbours, as in a group of
     // radio buttons.
     Keys.onPressed: event => {
-        const step = event.key === Qt.Key_Right || event.key === Qt.Key_Down ? 1 : event.key === Qt.Key_Left || event.key === Qt.Key_Up ? -1 : 0
-        if (step === 0)
-            return
-        const mirrored = LayoutMirroring.enabled && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)
         const all = choice.parent.children.filter(item => item instanceof QQC2.AbstractButton)
-        const next = all[all.indexOf(choice) + (mirrored ? -step : step)]
-        event.accepted = true
+        const next = RadioGroup.neighbour(event, all, all.indexOf(choice), LayoutMirroring.enabled)
         if (next) {
             next.forceActiveFocus(Qt.TabFocusReason)
             next.click()

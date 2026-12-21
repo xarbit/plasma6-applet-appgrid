@@ -18,6 +18,7 @@ import org.kde.kirigami as Kirigami
 
 import "../js/customheaderactions.js" as CustomHeaderActions
 import "../js/headeractions.js" as HeaderActions
+import "../js/richtext.js" as RichText
 
 ListFrame {
     id: root
@@ -42,8 +43,7 @@ ListFrame {
         "settings": i18nd("dev.xarbit.appgrid", "Settings")
     })
 
-    // The order shown, by id; the rows themselves by id beside it.
-    OrderModel { id: rowOrder }
+    // The rows by id; the order shown is the list's.
     property var _byId: ({})
     // Later, once: an edit writes several settings, and in between the rows
     // read half of it.
@@ -53,9 +53,9 @@ ListFrame {
         const byId = {}
         rows.forEach(row => byId[row.id] = row)
         _byId = byId
-        rowOrder.sync(rows.map(row => row.id))
+        list.order.sync(rows.map(row => row.id))
     }
-    function _rows() { return rowOrder.keys().map(id => _byId[id]) }
+    function _rows() { return list.order.keys().map(id => _byId[id]) }
     function _change(id, values) {
         root.edited(_rows().map(row => row.id === id ? Object.assign({}, row, values) : row))
     }
@@ -91,26 +91,10 @@ ListFrame {
         ]
     }
 
-    // All of it shown: the page scrolls.
-    ListView {
+    ReorderList {
         id: list
         objectName: "actionsList"
-        Layout.fillWidth: true
-        Layout.preferredHeight: contentHeight
-        interactive: false
-        // Up and Down are the handle's; no current row, which would take
-        // the focus from it as the rows move.
-        keyNavigationEnabled: false
-        currentIndex: -1
-        model: rowOrder
-        Accessible.role: Accessible.List
         Accessible.name: i18ndc("dev.xarbit.appgrid", "@title:group", "Actions")
-        moveDisplaced: Transition {
-            YAnimator {
-                duration: Kirigami.Units.longDuration
-                easing.type: Easing.InOutQuad
-            }
-        }
 
         delegate: Item {
             id: slot
@@ -137,7 +121,7 @@ ListFrame {
 
                     ReorderGrip {
                         objectName: "grip_" + slot.actionId
-                        order: rowOrder
+                        order: list.order
                         key: slot.actionId
                         row: slot.index
                         label: slot.label
@@ -189,8 +173,11 @@ ListFrame {
                         visible: !!slot.row.custom
                         icon.name: "document-edit"
                         display: QQC2.AbstractButton.IconOnly
-                        text: i18ndc("dev.xarbit.appgrid", "@action:button %1 is a header action's name", "Edit %1", slot.label)
-                        QQC2.ToolTip.text: text
+                        readonly property string label: i18ndc("dev.xarbit.appgrid", "@action:button %1 is a header action's name", "Edit %1", slot.label)
+                        // The user's own words are never markup.
+                        text: RichText.neutralize(label)
+                        Accessible.name: label
+                        QQC2.ToolTip.text: RichText.plainAsRich(label)
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         onClicked: {
@@ -204,8 +191,11 @@ ListFrame {
                         visible: !!slot.row.custom
                         icon.name: "edit-delete"
                         display: QQC2.AbstractButton.IconOnly
-                        text: i18ndc("dev.xarbit.appgrid", "@action:button %1 is a header action's name", "Remove %1", slot.label)
-                        QQC2.ToolTip.text: text
+                        readonly property string label: i18ndc("dev.xarbit.appgrid", "@action:button %1 is a header action's name", "Remove %1", slot.label)
+                        // The user's own words are never markup.
+                        text: RichText.neutralize(label)
+                        Accessible.name: label
+                        QQC2.ToolTip.text: RichText.plainAsRich(label)
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         onClicked: root._remove(slot.actionId)
