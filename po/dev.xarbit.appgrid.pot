@@ -257,82 +257,91 @@ msgid ""
 "slider that drives every Plasma animation, this launcher included)."
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:38
+#: package/contents/ui/config/ConfigFavoritesContent.qml:71
 msgctxt "@title:group"
 msgid "Favorites"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:44
-msgid "Enable groups in favorites"
+#: package/contents/ui/config/ConfigFavoritesContent.qml:78
+msgid "Groups"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:51
-msgid "Sort favorites alphabetically"
-msgstr ""
-
-#: package/contents/ui/config/ConfigFavoritesContent.qml:58
-msgid "Hide app labels on favorites tab"
-msgstr ""
-
-#: package/contents/ui/config/ConfigFavoritesContent.qml:70
-msgid "Scope favorites and groups per activity"
-msgstr ""
-
-#: package/contents/ui/config/ConfigFavoritesContent.qml:71
-msgid "Scope recently used apps per activity"
-msgstr ""
-
-#: package/contents/ui/config/ConfigFavoritesContent.qml:79
-msgid ""
-"Off keeps favorites and groups global. Turning it off later does not delete "
-"per-activity data, it just hides it until enabled again."
-msgstr ""
-
-#: package/contents/ui/config/ConfigFavoritesContent.qml:80
-msgid "Off, the recently used apps are the same in every activity."
-msgstr ""
-
-#: package/contents/ui/config/ConfigFavoritesContent.qml:85
-msgid "Load icons of web link favorites from their websites"
+#: package/contents/ui/config/ConfigFavoritesContent.qml:86
+msgid "App names under the icons"
 msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:92
-msgid ""
-"Asks each website for its icon and shows it on this computer. Off, web links "
-"show the browser icon and no website is contacted."
+msgid "Sort alphabetically"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:111
+#: package/contents/ui/config/ConfigFavoritesContent.qml:100
+msgid "Fetch the icons of web links from their websites"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:108
+msgid "Off, they show the browser's icon and no website is contacted."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:117
 msgctxt "@title:group"
 msgid "Recently Used"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:118
-msgid "Show recently used applications"
-msgstr ""
-
-#: package/contents/ui/config/ConfigFavoritesContent.qml:127
-msgid ""
-"The row shows above All applications, or on Favorites when AppGrid opens "
-"there or has no All applications tab."
-msgstr ""
-
-#: package/contents/ui/config/ConfigFavoritesContent.qml:134
-msgid "Number of apps:"
+#: package/contents/ui/config/ConfigFavoritesContent.qml:128
+msgid "Show recently used apps"
 msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:138
-#: package/contents/ui/config/ConfigFavoritesContent.qml:140
-msgctxt "@item:inrange as many recent apps as fit the row"
+msgid ""
+"Above All applications, or on Favorites when AppGrid opens there or has no "
+"All applications tab."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:152
+msgctxt "@option:check how many recently used apps the row shows"
 msgid "As many as fit"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:150
-msgid "Leave favorites out of recently used"
+#: package/contents/ui/config/ConfigFavoritesContent.qml:167
+msgid "Number of recently used apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigFavoritesContent.qml:158
-msgid "These need the row: turn on Show recently used applications above."
+#: package/contents/ui/config/ConfigFavoritesContent.qml:171
+msgctxt "@label after a number of apps"
+msgid "app"
+msgid_plural "apps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:179
+msgid "Leave out favorites"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:187
+msgid "These need the row: turn on Show recently used apps above."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:197
+#: package/contents/ui/config/ConfigFavoritesContent.qml:206
+msgctxt "@title:group"
+msgid "Activities"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:209
+msgid "The same favorites and recently used apps in every activity"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:210
+msgid "The same recently used apps in every activity"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:219
+msgid "Each activity has its own"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:226
+msgid ""
+"Changing back deletes nothing: what each activity had is only not shown."
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:83
@@ -430,6 +439,7 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:302
 #: package/contents/ui/config/ConfigGeneralContent.qml:407
+#: package/contents/ui/config/FavoritesPreview.qml:126
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:47
@@ -817,6 +827,23 @@ msgstr ""
 msgid "Configure Search Plugins…"
 msgstr ""
 
+#: package/contents/ui/config/FavoritesPreview.qml:26
+msgctxt "@info:whatsthis"
+msgid "Preview of the favorites and the recently used apps"
+msgstr ""
+
+#: package/contents/ui/config/FavoritesPreview.qml:36
+msgctxt "@label a sample name of a group of favorites"
+msgid "Work"
+msgstr ""
+
+#: package/contents/ui/config/FavoritesPreview.qml:116
+#: package/contents/ui/config/LauncherPreview.qml:302
+#: package/contents/ui/widgets/RecentAppsHeader.qml:86
+#: package/contents/ui/widgets/RecentAppsHeader.qml:181
+msgid "Recently Used"
+msgstr ""
+
 #: package/contents/ui/config/FeatureSwitch.qml:101
 msgctxt "@option:check %1 is a feature, %2 the KDE technology behind it"
 msgid "%1 (%2)"
@@ -993,12 +1020,6 @@ msgstr ""
 #: package/contents/ui/config/LauncherPreview.qml:57
 msgctxt "@info:whatsthis"
 msgid "Preview of the launcher"
-msgstr ""
-
-#: package/contents/ui/config/LauncherPreview.qml:302
-#: package/contents/ui/widgets/RecentAppsHeader.qml:86
-#: package/contents/ui/widgets/RecentAppsHeader.qml:181
-msgid "Recently Used"
 msgstr ""
 
 #: package/contents/ui/config/LauncherPreview.qml:312
@@ -1931,11 +1952,11 @@ msgctxt "@title:group"
 msgid "About"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:577
+#: package/standalone/ConfigWindow.qml:570
 msgid "Copy System Information"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:582
+#: package/standalone/ConfigWindow.qml:575
 msgid ""
 "AppGrid's version and the system's - Plasma, Frameworks, Qt, the session, "
 "the screens - for a bug report"

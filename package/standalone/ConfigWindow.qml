@@ -484,20 +484,13 @@ Kirigami.ApplicationWindow {
                     }
 
                     // ---- Favorites & Recent ----
+                    // It scrolls itself, its preview held at the top.
                     LazyPage {
                         sourceComponent: Component {
-                            QQC2.ScrollView {
-                                contentWidth: availableWidth
-                                ColumnLayout {
-                                    width: parent.width
-                                    ConfigFavoritesContent {
-                                        Layout.fillWidth: true
-                                        Layout.margins: Kirigami.Units.largeSpacing
-                                        configuration: win.appGridConfigBuffer
-                                        ranges: win.configRanges
-                                        revision: win.revision
-                                    }
-                                }
+                            ConfigFavoritesContent {
+                                configuration: win.appGridConfigBuffer
+                                ranges: win.configRanges
+                                revision: win.revision
                             }
                         }
                     }

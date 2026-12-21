@@ -27,7 +27,7 @@ TestCase {
 
     Component {
         id: favoritesComponent
-        ConfigFavoritesContent { configuration: configStub; ranges: ConfigRanges.ranges }
+        ConfigFavoritesContent { configuration: configStub; ranges: ConfigRanges.ranges; width: 600; height: 800 }
     }
     Component {
         id: appearanceComponent
@@ -35,7 +35,7 @@ TestCase {
     }
     Component {
         id: searchComponent
-        ConfigSearchContent { configuration: configStub }
+        ConfigSearchContent { configuration: configStub; width: 600; height: 800 }
     }
     Component {
         id: generalComponent
