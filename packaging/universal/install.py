@@ -346,7 +346,7 @@ def dependency_lister() -> list[str] | None:
 REQUIRED_QML_MODULES = (
     "QtQml.Models", "QtQuick", "QtQuick.Controls", "QtQuick.Effects", "QtQuick.Layouts", "QtQuick.Window",
     "org.kde.draganddrop", "org.kde.iconthemes", "org.kde.kcmutils", "org.kde.kirigami", "org.kde.kquickcontrols",
-    "org.kde.ksvg", "org.kde.plasma.components", "org.kde.plasma.configuration", "org.kde.plasma.core", "org.kde.plasma.extras",
+    "org.kde.plasma.components", "org.kde.plasma.configuration", "org.kde.plasma.core", "org.kde.plasma.extras",
     "org.kde.plasma.plasmoid", "org.kde.plasma.private.kicker",
 )
 

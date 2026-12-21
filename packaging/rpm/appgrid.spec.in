@@ -35,7 +35,6 @@ BuildRequires:  kf6-ki18n-devel
 BuildRequires:  kf6-kconfig-devel
 BuildRequires:  kf6-kcoreaddons-devel
 BuildRequires:  kf6-kiconthemes-devel
-BuildRequires:  kf6-ksvg-devel
 BuildRequires:  kf6-kwindowsystem-devel
 BuildRequires:  kf6-krunner-devel
 BuildRequires:  layer-shell-qt-devel
@@ -50,7 +49,6 @@ Requires:       plasma-workspace >= 6.8
 Requires:       plasma-desktop
 Requires:       dbus-tools
 Requires:       kf6-kiconthemes
-Requires:       kf6-ksvg
 
 %description
 A modern application launcher for KDE Plasma. It offers unified

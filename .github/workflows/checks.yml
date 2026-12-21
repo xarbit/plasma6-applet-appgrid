@@ -34,7 +34,7 @@ jobs:
           pacman -S --noconfirm --needed \
             base-devel git cmake extra-cmake-modules \
             qt6-base qt6-declarative \
-            libplasma kpackage kio kservice ki18n kiconthemes ksvg \
+            libplasma kpackage kio kservice ki18n kiconthemes \
             kconfig kcoreaddons kwindowsystem krunner layer-shell-qt \
             plasma-activities plasma-activities-stats \
             plasma-workspace appstream appstream-qt namcap \
