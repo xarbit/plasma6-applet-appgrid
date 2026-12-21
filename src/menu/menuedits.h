@@ -41,10 +41,11 @@ namespace MenuEdits
 [[nodiscard]] MenuDocument moveApp(MenuDocument document, const QString &appId, const QString &from, const QString &to);
 
 /** The order of @p path's groups and apps: @p order holds the groups as
- *  "Name/" and the apps by id. Written as kmenuedit writes a <Layout>:
- *  <Merge type="menus"/> before the first group, <Merge type="files"/>
- *  before the first app, so what is added later shows first among its
- *  kind. Any <Layout> the file had for @p path goes. */
+ *  "Name/" and the apps by id, as a <Layout>: <Merge type="menus"/> before
+ *  the first group, so a new group shows first, and <Merge type="files"/>
+ *  after the last app, so a new app shows last - kmenuedit writes that one
+ *  before the first app (docs/menu-editing.md). Any <Layout> the file had
+ *  for @p path goes. */
 [[nodiscard]] MenuDocument reorder(MenuDocument document, const QString &path, const QStringList &order);
 
 /** Sorted A–Z: the file's <Layout> for @p path removed, so KDE's default

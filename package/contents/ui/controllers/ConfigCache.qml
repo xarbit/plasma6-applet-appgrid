@@ -63,12 +63,12 @@ QtObject {
     readonly property bool hideFavoritesFromRecents: source.hideFavoritesFromRecents
     readonly property bool loadWebIcons: source.loadWebIcons
     readonly property bool hideGridWhenEmpty: source.hideGridWhenEmpty
-    // The start tab (#222): 0 All, 1 Favorites, 2 startCategory.
     readonly property bool enableAllApps: source.enableAllApps
     readonly property bool enableSearchCommands: source.enableSearchCommands
     readonly property bool enableUsageHistory: source.enableUsageHistory
     readonly property bool enableFavorites: source.enableFavorites
     readonly property bool enableDiscover: source.enableDiscover
+    // The start tab (#222): 0 All, 1 Favorites, 2 startCategory.
     readonly property int startTab: source.startTab || 0
     readonly property string startCategory: source.startCategory
     // The favourites start: placed first, with the recents row - as

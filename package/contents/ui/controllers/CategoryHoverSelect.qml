@@ -55,17 +55,19 @@ QtObject {
     }
 
     function wheel() {
-        _activation.suppress()
-        _dwellTimer.stop()
         if (!enabled)
             return
+        _activation.suppress()
+        _dwellTimer.stop()
         wheelScrolling = true
         _settleTimer.restart()
     }
 
     // The pointer entered (@p inside) or left the bar.
     function crossBar(inside) {
-        if (!enabled)
+        // Leaving always cleans up: switched off in the middle of a scroll,
+        // the highlight comes back.
+        if (inside && !enabled)
             return
         if (inside) {
             _activation.suppress()

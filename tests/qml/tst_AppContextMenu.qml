@@ -60,7 +60,7 @@ TestCase {
             })
             launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] })
             systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} })
-            runner: ({ runAction: (row, action) => false })
+            runner: ({ runAction: (row, action) => { testCase.calls.push("runAction " + row + " " + action); return false } })
         }
     }
 
@@ -181,7 +181,7 @@ TestCase {
             })
             systemActions: ({ canManageInDiscover: sid => true, openInDiscover: sid => testCase.calls.push("discover " + sid),
                               copyText: text => testCase.calls.push("copy " + text) })
-            runner: ({ runAction: (row, action) => false })
+            runner: ({ runAction: (row, action) => { testCase.calls.push("runAction " + row + " " + action); return false } })
         }
     }
 
@@ -368,5 +368,15 @@ TestCase {
         verify(ids(menu.entries).indexOf("Move to") < 0 && ids(menu.entries).indexOf("##") < 0, ids(menu.entries))
         menuTreeStub.editable = true
         menu.close()
+    }
+
+    // A runner's result: the menu is that row's, and its action runs on it.
+    function test_aRunnersAction() {
+        const menu = createTemporaryObject(menuComponent, testCase)
+        testCase.calls = []
+        menu.showForRunner(3, [{ text: "Copy", iconName: "edit-copy" }], "")
+        compare(menu.context.sourceIndex, 3)
+        menu.run("runnerAction", 0)
+        compare(testCase.calls, ["runAction 3 0"])
     }
 }

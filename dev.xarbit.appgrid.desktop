@@ -11,4 +11,4 @@ Categories=Utility;
 # KRunner) while keeping the .desktop for the window's icon + StartupWMClass.
 NoDisplay=true
 StartupWMClass=appgrid
-X-KDE-StartupNotify=false
+StartupNotify=false

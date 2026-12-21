@@ -16,4 +16,3 @@ Terminal=false
 OnlyShowIn=KDE;
 # Start once the Plasma session is up, not during early login.
 X-KDE-autostart-phase=2
-X-GNOME-Autostart-enabled=true

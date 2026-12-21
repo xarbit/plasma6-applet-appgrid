@@ -10,8 +10,8 @@
 
     The icon-theme / icon-file refresh now lives in AppFilterModel (an
     iconGeneration counter the delegates watch to force an in-place reload);
-    see tst_appfiltermodel. This file only guards that the discarded
-    setThemeName hammer doesn't return.
+    see test_appfiltermodel. That the setThemeName hammer does not return is
+    the CTest no_icon_theme_override's (tests/CMakeLists.txt).
 */
 
 #include "apps/appfiltermodel.h"

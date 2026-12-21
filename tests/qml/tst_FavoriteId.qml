@@ -16,7 +16,8 @@ import "favoriteid_cases.js" as Cases
 TestCase {
     name: "FavoriteId"
 
-    // --- toPrefixed: adds scheme only when no colon is present ---
+    // --- toPrefixed: adds the scheme unless the id is complete: it has one of
+    // AppGrid's, or is a document (isDocument) - a colon alone says neither ---
 
     // The table AppUrl (C++) is tested against too (test_appurl): the two
     // spellings of the rule agree on every case (review 2026-12-14, E10-DS).

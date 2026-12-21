@@ -120,7 +120,7 @@ folder, from `src/` (`#include "favorites/favoritesstore.h"`).
 | `system/` | What acts on the rest of the desktop: launching, Discover, D-Bus clients of the daemon and the widgets, the update check |
 | `core/` | `AppGridCore`, `AppGridController`, `ControllerFeatures`, the QML type registration: what wires the rest together |
 | `plugin/` | The Plasma applets: `AppGridPlugin`, the panel popup's size policy |
-| `standalone/` | The `appgrid` daemon |
+| `standalone/` | The `appgrid` daemon, its window's placement and the settings window |
 | `dbus/` | The D-Bus interfaces (XML) |
 
 Each layer uses only those listed above it, with one exception: `apps/` and

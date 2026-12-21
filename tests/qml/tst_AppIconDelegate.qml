@@ -52,4 +52,22 @@ TestCase {
         cell.isNew = false
         compare(cell.Accessible.name, "Kate, selected")
     }
+
+    // Ctrl+D's answer reaches the cell of the app, and no other - a folder
+    // tile has no app.
+    SignalSpy { id: bounced; signalName: "bounceRequested" }
+    function test_onlyTheAppsCellBounces() {
+        const cell = make("")
+        cell.parent = testCase.parent // only cells that show bounce
+        cell.storageId = "kate"
+        bounced.target = cell
+        bounced.clear()
+        cell.cellStyle.bounce(["dolphin"])
+        compare(bounced.count, 0)
+        cell.cellStyle.bounce(["dolphin", "kate"])
+        compare(bounced.count, 1)
+        cell.storageId = ""
+        cell.cellStyle.bounce([""])
+        compare(bounced.count, 1)
+    }
 }

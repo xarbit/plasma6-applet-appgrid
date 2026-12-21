@@ -97,6 +97,8 @@ private Q_SLOTS:
         writeApp(QStringLiteral("appgrid-menuwalk-gnome.desktop"), "Categories=Office;\nOnlyShowIn=GNOME;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-notkde.desktop"), "Categories=Office;\nNotShowIn=KDE;\n");
         writeApp(QStringLiteral("appgrid-menuwalk-kdeonly.desktop"), "Categories=Utility;\nOnlyShowIn=KDE;\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-deleted.desktop"), "Categories=Office;\nHidden=true\n");
+        writeApp(QStringLiteral("appgrid-menuwalk-notinstalled.desktop"), "Categories=Office;\nTryExec=appgrid-no-such-program\n");
         // GenericNames the other way round from the names.
         writeApp(QStringLiteral("appgrid-menuwalk-learn.desktop"), "Categories=Education;\nGenericName=Zzz\n");
         writeApp(QStringLiteral("appgrid-menuwalk-quiz.desktop"), "Categories=Education;\nGenericName=Aaa\n");
@@ -265,7 +267,9 @@ private Q_SLOTS:
         const auto scan = MenuScanner::scan();
         const QStringList hidden{QStringLiteral("appgrid-menuwalk-hidden.desktop"),
                                  QStringLiteral("appgrid-menuwalk-gnome.desktop"),
-                                 QStringLiteral("appgrid-menuwalk-notkde.desktop")};
+                                 QStringLiteral("appgrid-menuwalk-notkde.desktop"),
+                                 QStringLiteral("appgrid-menuwalk-deleted.desktop"),
+                                 QStringLiteral("appgrid-menuwalk-notinstalled.desktop")};
         for (const auto &entry : scan.occurrences) {
             QVERIFY2(!hidden.contains(entry.storageId), qPrintable(entry.storageId));
         }

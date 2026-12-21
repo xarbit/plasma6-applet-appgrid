@@ -16,11 +16,6 @@ charset = utf-8
 trim_trailing_whitespace = true
 insert_final_newline = true
 
-# Markdown trailing whitespace is significant (two-space line breaks);
-# leave it to the writer.
-[*.md]
-trim_trailing_whitespace = false
-
 # .po / .pot files are generated/managed by xgettext + msgmerge; don't
 # let editors trim whitespace inside translator-comment blocks.
 [*.{po,pot}]

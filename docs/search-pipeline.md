@@ -109,7 +109,7 @@ nearly every app, so "sys" matched them all.
 `AppRanking::rowScore` asks `AppSearch::relevance(index, query)`, which reads
 the row's text roles and hands them to the pure `SearchRanking::relevance(...)`
 (`src/apps/searchranking.cpp`). That assigns each row one tier (lower number =
-better). A row takes the better tier of the query and its singular; when the
+better). A row takes the better tier of the query and its singular - which gives no better than tier 3, being a guess at a category's word; when the
 whole query matches no field but its words do (several words found apart), the
 row ranks by its weakest word. The tiers, in order:
 

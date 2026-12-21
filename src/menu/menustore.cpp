@@ -733,7 +733,8 @@ QString MenuStore::writeNewDirectory(const QString &name, const QString &icon)
 
 QString MenuStore::freeDirectoryFile(const QString &name)
 {
-    QString base = QString::fromUtf8(oneLine(name));
+    // A file's name, not its text (oneLine): a backslash stays one.
+    QString base = name.simplified();
     base.replace(QLatin1Char('/'), QLatin1Char('-'));
     if (base.isEmpty()) {
         base = QStringLiteral("Group");

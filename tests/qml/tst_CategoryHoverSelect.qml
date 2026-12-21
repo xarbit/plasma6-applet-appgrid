@@ -85,4 +85,18 @@ TestCase {
         wait(h.wheelGrace + 50)
         compare(selectSpy.count, 0)
     }
+
+    // Switched off in the middle of a scroll, the tabs' highlight comes back
+    // as the pointer leaves; off, a wheel starts nothing (review 2026-12-21,
+    // E4).
+    function test_switchedOffInTheMiddleOfAScroll() {
+        const h = make()
+        h.wheel()
+        verify(h.wheelScrolling)
+        h.enabled = false
+        h.crossBar(false)
+        verify(!h.wheelScrolling)
+        h.wheel()
+        verify(!h.wheelScrolling && !h._settleTimer.running)
+    }
 }

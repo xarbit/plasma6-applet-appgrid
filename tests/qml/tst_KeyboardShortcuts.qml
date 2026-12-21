@@ -85,9 +85,7 @@ TestCase {
         verify(!findChild(s, "reorderUp").enabled && !findChild(s, "reorderDown").enabled)
     }
 
-    // Ctrl+A selects all, Delete removes the selected favourites, Ctrl+D
-    // toggles the favourite - with the grid focused, and only then (E4-DS:
-    // untested).
+    // Delete removes the selected favourites, and nothing without one.
     function test_deleteNeedsASelection() {
         make(false)
         grid.multiSelectActive = true
