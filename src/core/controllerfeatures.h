@@ -22,7 +22,7 @@ class NewAppsTracker;
 
 /**
  * @brief One view's share of the switched features (General -
- * Enable/Disable Core Features): the favourites, the usage history and
+ * Optional Features): the favourites, the usage history and
  * the new-app badge, held while the settings have them on, and what the
  * view's models get of them.
  *

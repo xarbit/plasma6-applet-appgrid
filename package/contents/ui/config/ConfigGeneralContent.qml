@@ -7,7 +7,7 @@
     launcher opens on, what it has at all, the shell commands run in and the
     way back to an earlier menu. The host (the daemon's ConfigWindow) injects the
     configuration object and the bits of context the page needs, then places
-    this FormLayout inside its own scrollable page.
+    it inside its own scrollable page.
 
     Value-reading bindings depend on `revision` so a host can force a re-read
     of `configuration` after a revert / load-defaults — KConfigXT's read() /
@@ -27,7 +27,7 @@ import org.kde.kquickcontrols as KQuickControls
 import "../js/constants.js" as Const
 import "../js/features.js" as FeatureRules
 
-Kirigami.FormLayout {
+PageColumn {
     id: root
 
     // -- Injected context --------------------------------------------------
@@ -37,7 +37,6 @@ Kirigami.FormLayout {
     // 2026-12-15, F19-SO).
     required property var ranges
     property int formFactor: 0          // PlasmaCore.Types.FormFactor
-    property int location: 0            // PlasmaCore.Types.Location (icon preview frame)
     // () -> the categories, in order, as {name, icon, key}, for the start
     // category (AppGridController.categoryList); null: none offered (#222).
     property var categoryList: null
@@ -77,47 +76,87 @@ Kirigami.FormLayout {
     property int revision: 0
 
     // -- Button & Launch --
-    // Direct children of this one FormLayout (not a nested sub-form) so the
-    // Icon: / Text label: rows share the page's label column and wide/wrap mode
-    // with everything below them (#191).
+    // The widget that opened the settings: its button as it is on the
+    // panel, and what it opens with.
     SectionTitle {
         visible: root.showWidgetSettings
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Button & Launch")
         iconName: "start-here-symbolic"
     }
-    IconPickerButton {
+    RowLayout {
         visible: root.showWidgetSettings
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icon:")
-        configuration: root.widgetConfiguration
-        location: root.location
-        defaultIcon: root.defaultIcon
-        revision: root.revision
-    }
+        Layout.fillWidth: true
+        spacing: Kirigami.Units.gridUnit
 
-    LauncherLabelField {
-        visible: root.showWidgetSettings
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Text label:")
-        configuration: root.widgetConfiguration
-        formFactor: root.formFactor
-        revision: root.revision
-    }
-
-    // The widget's own shortcut (Plasma's "Keyboard Shortcuts" page, which
-    // "Configure AppGrid…" no longer opens). Meta alone is allowed, as there.
-    KQuickControls.KeySequenceItem {
-        id: widgetShortcut
-        objectName: "widgetShortcut"
-        visible: root.showWidgetSettings && root.shortcutText !== null
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Shortcut:")
-        patterns: KQuickControls.ShortcutPattern.Modifier | KQuickControls.ShortcutPattern.ModifierAndKey
-        onKeySequenceModified: root.widgetConfiguration.globalShortcut = root.shortcutText(keySequence)
-        // Set, not bound: its clear button assigns keySequence, which would
-        // end a binding - a Reset or Cancel after that would show nothing.
-        function load() { keySequence = root.widgetConfiguration.globalShortcut || "" }
-        Component.onCompleted: load()
-        Connections {
-            target: root
-            function onRevisionChanged() { widgetShortcut.load() }
+        Rectangle {
+            objectName: "buttonPicture"
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: Math.min(buttonRow.implicitWidth + Kirigami.Units.gridUnit * 2, Kirigami.Units.gridUnit * 11)
+            implicitHeight: Kirigami.Units.iconSizes.large + Kirigami.Units.largeSpacing
+            radius: Kirigami.Units.cornerRadius
+            color: Qt.tint(Kirigami.Theme.backgroundColor, Qt.alpha(Kirigami.Theme.textColor, 0.08))
+            border.width: 1
+            border.color: iconPicker.dropHovered ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.25)
+            // An image dropped here, as on the button that chooses one.
+            IconDropArea {
+                anchors.fill: parent
+                picker: iconPicker
+            }
+            RowLayout {
+                id: buttonRow
+                anchors.centerIn: parent
+                width: Math.min(implicitWidth, parent.width - Kirigami.Units.gridUnit)
+                spacing: Kirigami.Units.largeSpacing
+                Kirigami.Icon {
+                    implicitWidth: Kirigami.Units.iconSizes.medium
+                    implicitHeight: implicitWidth
+                    source: iconPicker.iconText
+                }
+                QQC2.Label {
+                    objectName: "buttonPictureLabel"
+                    Layout.fillWidth: true
+                    visible: text.length > 0 && launcherLabel.enabled
+                    text: launcherLabel.text
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    Accessible.ignored: true
+                }
+            }
+        }
+        Kirigami.FormLayout {
+            Layout.fillWidth: true
+            IconPickerButton {
+                id: iconPicker
+                Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icon:")
+                configuration: root.widgetConfiguration
+                defaultIcon: root.defaultIcon
+                revision: root.revision
+            }
+            LauncherLabelField {
+                id: launcherLabel
+                Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Text label:")
+                configuration: root.widgetConfiguration
+                formFactor: root.formFactor
+                revision: root.revision
+            }
+            // The widget's own shortcut (Plasma's "Keyboard Shortcuts" page, which
+            // "Configure AppGrid…" no longer opens). Meta alone is allowed, as there.
+            KQuickControls.KeySequenceItem {
+                id: widgetShortcut
+                objectName: "widgetShortcut"
+                visible: root.showWidgetSettings && root.shortcutText !== null
+                Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Shortcut:")
+                patterns: KQuickControls.ShortcutPattern.Modifier | KQuickControls.ShortcutPattern.ModifierAndKey
+                onKeySequenceModified: root.widgetConfiguration.globalShortcut = root.shortcutText(keySequence)
+                // Set, not bound: its clear button assigns keySequence, which would
+                // end a binding - a Reset or Cancel after that would show nothing.
+                function load() { keySequence = root.widgetConfiguration.globalShortcut || "" }
+                Component.onCompleted: load()
+                Connections {
+                    target: root
+                    function onRevisionChanged() { widgetShortcut.load() }
+                }
+            }
         }
     }
 
@@ -130,57 +169,68 @@ Kirigami.FormLayout {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Window & Position")
         iconName: "preferences-system-windows-move-symbolic"
     }
-    QQC2.ComboBox {
-        id: openOnScreen
-        objectName: "openOnScreen"
+    RowLayout {
         visible: root.launcherWindowSettings
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Screen:")
-        // The rows in the order of the setting's values (#236).
-        model: [
-            i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Active screen"),
-            i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Screen with the panel"),
-            i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Primary screen")
-        ]
-        currentIndex: { void root.revision; return root.configuration.openOnScreen }
-        onActivated: root.configuration.openOnScreen = currentIndex
-    }
-    // The slider with its ends named: -100 the top, 0 the middle, 100 the
-    // bottom of the free space.
-    ColumnLayout {
-        visible: root.launcherWindowSettings
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Vertical position:")
         Layout.fillWidth: true
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-        spacing: 0
-        QQC2.Slider {
-            id: verticalOffset
-            objectName: "verticalOffset"
-            Layout.fillWidth: true
-            from: root.ranges.verticalOffset.min; to: root.ranges.verticalOffset.max; stepSize: 25
-            snapMode: QQC2.Slider.SnapAlways
-            value: { void root.revision; return root.configuration.verticalOffset }
-            onMoved: root.configuration.verticalOffset = value
+        spacing: Kirigami.Units.gridUnit
+        ScreenPicture {
+            objectName: "positionPicture"
+            screenWidth: Kirigami.Units.gridUnit * 11
+            position: { void root.revision; return root.configuration.verticalOffset }
         }
-        // Anchored, not laid out in a row: with ends of different widths a
-        // row put "Center" off the middle.
-        Item {
+        Kirigami.FormLayout {
             Layout.fillWidth: true
-            implicitHeight: centerLabel.implicitHeight
-            QQC2.Label {
-                anchors.left: parent.left
-                text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Top")
-                font: Kirigami.Theme.smallFont
+            QQC2.ComboBox {
+                id: openOnScreen
+                objectName: "openOnScreen"
+                Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Screen:")
+                // The rows in the order of the setting's values (#236).
+                model: [
+                    i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Active screen"),
+                    i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Screen with the panel"),
+                    i18ndc("dev.xarbit.appgrid", "@item:inlistbox open the launcher on", "Primary screen")
+                ]
+                currentIndex: { void root.revision; return root.configuration.openOnScreen }
+                onActivated: root.configuration.openOnScreen = currentIndex
             }
-            QQC2.Label {
-                id: centerLabel
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Center")
-                font: Kirigami.Theme.smallFont
-            }
-            QQC2.Label {
-                anchors.right: parent.right
-                text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Bottom")
-                font: Kirigami.Theme.smallFont
+            // The slider with its ends named: -100 the top, 0 the middle, 100 the
+            // bottom of the free space.
+            ColumnLayout {
+                Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Vertical position:")
+                Layout.fillWidth: true
+                Layout.minimumWidth: Kirigami.Units.gridUnit * 14
+                spacing: 0
+                QQC2.Slider {
+                    id: verticalOffset
+                    objectName: "verticalOffset"
+                    Layout.fillWidth: true
+                    from: root.ranges.verticalOffset.min; to: root.ranges.verticalOffset.max; stepSize: 25
+                    snapMode: QQC2.Slider.SnapAlways
+                    value: { void root.revision; return root.configuration.verticalOffset }
+                    onMoved: root.configuration.verticalOffset = value
+                }
+                // Anchored, not laid out in a row: with ends of different widths a
+                // row put "Center" off the middle.
+                Item {
+                    Layout.fillWidth: true
+                    implicitHeight: centerLabel.implicitHeight
+                    QQC2.Label {
+                        anchors.left: parent.left
+                        text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Top")
+                        font: Kirigami.Theme.smallFont
+                    }
+                    QQC2.Label {
+                        id: centerLabel
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Center")
+                        font: Kirigami.Theme.smallFont
+                    }
+                    QQC2.Label {
+                        anchors.right: parent.right
+                        text: i18ndc("dev.xarbit.appgrid", "@label:slider the launcher's vertical position", "Bottom")
+                        font: Kirigami.Theme.smallFont
+                    }
+                }
             }
         }
     }
@@ -190,226 +240,253 @@ Kirigami.FormLayout {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Startup")
         iconName: "system-run-symbolic"
     }
-    // The tab the launcher opens on (#222): All, the favourites, or one of the
-    // menu's categories as they are now; a category only with the bar (the
-    // Appearance page's), the way back out of it.
-    // Stored as startTab (0 All, 1 Favorites, 2 a category) and the category.
-    // A category the mode does not have opens on All, and the box shows All.
-    QQC2.ComboBox {
-        id: startTab
-        objectName: "startTab"
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Open on tab:")
-        // An id no category name can take (as CategoryBar's tabs).
-        readonly property string favoritesValue: "\u0001favorites"
-        readonly property bool favorites: currentValue === favoritesValue
-        textRole: "text"
-        valueRole: "value"
-        // The tabs with the icons the category bar gives them.
-        // All and the favourites only while they are there (General -
-        // Features); without All the bar always shows, so its categories.
-        readonly property var fixedRows: (root.allAppsThere
-                ? [{ value: "", text: i18nd("dev.xarbit.appgrid", "All applications"), icon: "applications-all-symbolic" }] : []).concat(
-            root.configuration.enableFavorites
-                ? [{ value: favoritesValue, text: i18nd("dev.xarbit.appgrid", "Favorites"), icon: "bookmarks-symbolic" }] : [])
-        model: fixedRows.concat(
-            (root.categoriesOffered && root.categoryList ? root.categoryList() : [])
-                // The key, not the shown name: a translated name lapsed when
-                // the language changed (review 2026-12-13, Z1-DS).
-                .map(category => ({ value: category.key, text: category.name, icon: category.icon })))
-        // The fixed tabs, then a line, then the categories.
-        readonly property int firstCategoryRow: fixedRows.length
-        delegate: QQC2.ItemDelegate {
-            id: startRow
-            required property var modelData
-            required property int index
-            // A line under the fixed rows - none above the first row.
-            readonly property bool firstCategory: startRow.index === startTab.firstCategoryRow && startTab.firstCategoryRow > 0
-            width: ListView.view ? ListView.view.width : implicitWidth
-            text: startRow.modelData.text
-            icon.name: startRow.modelData.icon
-            highlighted: startTab.highlightedIndex === startRow.index
-            topPadding: startRow.firstCategory ? separator.height + Kirigami.Units.smallSpacing * 2 : undefined
-            Kirigami.Separator {
-                id: separator
-                visible: startRow.firstCategory
-                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: Kirigami.Units.smallSpacing }
-            }
-        }
-        // The choice is read before writing: each write re-runs the
-        // currentIndex binding below, which moves currentValue (and
-        // favorites) back to what is stored until both are written - the
-        // second write then wrote that old choice, and a category picked
-        // after Favorites came out as All.
-        onActivated: {
-            const value = currentValue
-            const tab = value === favoritesValue ? 1 : value === "" ? 0 : 2
-            root.configuration.startCategory = tab === 2 ? value : ""
-            root.configuration.startTab = tab
-        }
-        // Bound once the model is there: inline, the first evaluation ran
-        // before it and stuck at All.
-        Component.onCompleted: currentIndex = Qt.binding(function() {
-            void root.revision
-            // The rows change with the bar and the category mode: follow
-            // them, not only the stored choice (review 2026-12-13, F12-GLM).
-            void model
-            const tab = root.configuration.startTab
-            const row = indexOfValue(tab === 1 ? favoritesValue : tab === 2 ? root.configuration.startCategory : "")
-            // Not there: All, or without it the first category - where the
-            // launcher opens then (ViewState).
-            return row >= 0 ? row : root.allAppsThere ? 0 : Math.min(firstCategoryRow, count - 1)
-        })
-    }
-    SettingNote {
-        objectName: "startCategoryHint"
-        visible: !root.categoriesOffered
-        text: i18nd("dev.xarbit.appgrid", "A category can be the first tab only with the category bar: turn it on under Appearance → Grid.")
-    }
-    QQC2.CheckBox {
-        id: hideGridWhenEmpty
+    // Compact mode, as it looks.
+    RowLayout {
         objectName: "hideGridWhenEmpty"
         visible: root.launcherWindowSettings
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Compact mode:")
-        text: i18nd("dev.xarbit.appgrid", "Hide app grid until I start typing")
-        checked: { void root.revision; return root.configuration.hideGridWhenEmpty }
-        onToggled: root.configuration.hideGridWhenEmpty = checked
-        QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Press the Down arrow key to show the grid without typing.")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    }
-    // Its other way in, whichever launcher the settings are for: the key of
-    // "Open in Compact Mode" (dev.xarbit.appgrid.kglobalaccel.desktop). The
-    // KCM takes no argument, so the note says what to look for.
-    QQC2.Button {
-        objectName: "compactShortcut"
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Compact mode shortcut:")
-        text: i18ndc("dev.xarbit.appgrid", "@action:button", "Configure Shortcuts…")
-        icon.name: "configure-shortcuts"
-        Accessible.description: compactShortcutNote.text
-        onClicked: KCM.KCMLauncher.openSystemSettings("kcm_keys")
-    }
-    SettingNote {
-        id: compactShortcutNote
-        text: i18nd("dev.xarbit.appgrid", "AppGrid can also open as just a search bar with a shortcut of its own, however it opens otherwise. Look for AppGrid on the Shortcuts page and set a key for Open in Compact Mode.")
-    }
-
-    // -- Core features --
-    // What the launcher has at all: off, a feature is gone - its menu
-    // entries and settings hidden, nothing of it loaded (owner, 2026-12-20).
-    // Each says what it is, what it does and what goes without it, and names
-    // the KDE technology behind it in brackets, if any (owner, 2026-12-21).
-    // The
-    // switches are read in one place: AppGridController::setConfig, and
-    // js/features.js for what follows from them.
-    SectionTitle {
-        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Enable/Disable Core Features")
-        iconName: "preferences-plugin-symbolic"
-    }
-    // Across both columns: the texts are long, and in the settings' column
-    // the left half of the page stood empty (owner, 2026-12-21).
-    ColumnLayout {
-        Kirigami.FormData.isSection: true
+        readonly property bool compact: { void root.revision; return root.configuration.hideGridWhenEmpty }
+        id: openAs
         Layout.fillWidth: true
         spacing: Kirigami.Units.largeSpacing
-
-        SettingNote {
-            Layout.maximumWidth: -1
-            text: i18nd("dev.xarbit.appgrid", "Turn off anything you don't need. AppGrid then doesn't load it.")
+        Accessible.role: Accessible.Grouping
+        Accessible.name: i18ndc("dev.xarbit.appgrid", "@title:group the ways the launcher can open", "How AppGrid opens")
+        Repeater {
+            model: [i18ndc("dev.xarbit.appgrid", "@option:radio how the launcher opens", "With the app grid"),
+                    i18ndc("dev.xarbit.appgrid", "@option:radio how the launcher opens", "As a search bar, until I type")]
+            delegate: PictureChoice {
+                id: way
+                required property int index
+                required property string modelData
+                objectName: "openAs" + index
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                text: modelData
+                chosen: openAs.compact === (index === 1)
+                onPicked: root.configuration.hideGridWhenEmpty = index === 1
+                picture: ScreenPicture {
+                    searchBarOnly: way.index === 1
+                    position: { void root.revision; return root.configuration.verticalOffset }
+                }
+            }
         }
-        // The tabs.
+    }
+    Kirigami.FormLayout {
+        id: startupForm
+        Layout.fillWidth: true
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        SettingNote {
+            visible: root.launcherWindowSettings && openAs.compact
+            text: i18nd("dev.xarbit.appgrid", "Press the Down arrow key to show the grid without typing.")
+        }
+        // The tab the launcher opens on (#222): All, the favourites, or one of the
+        // menu's categories as they are now; a category only with the bar (the
+        // Appearance page's), the way back out of it.
+        // Stored as startTab (0 All, 1 Favorites, 2 a category) and the category.
+        // A category the mode does not have opens on All, and the box shows All.
+        QQC2.ComboBox {
+            id: startTab
+            objectName: "startTab"
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Open on tab:")
+            // An id no category name can take (as CategoryBar's tabs).
+            readonly property string favoritesValue: "\u0001favorites"
+            readonly property bool favorites: currentValue === favoritesValue
+            textRole: "text"
+            valueRole: "value"
+            // The tabs with the icons the category bar gives them.
+            // All and the favourites only while they are there (General -
+            // Features); without All the bar always shows, so its categories.
+            readonly property var fixedRows: (root.allAppsThere
+                    ? [{ value: "", text: i18nd("dev.xarbit.appgrid", "All applications"), icon: "applications-all-symbolic" }] : []).concat(
+                root.configuration.enableFavorites
+                    ? [{ value: favoritesValue, text: i18nd("dev.xarbit.appgrid", "Favorites"), icon: "bookmarks-symbolic" }] : [])
+            model: fixedRows.concat(
+                (root.categoriesOffered && root.categoryList ? root.categoryList() : [])
+                    // The key, not the shown name: a translated name lapsed when
+                    // the language changed (review 2026-12-13, Z1-DS).
+                    .map(category => ({ value: category.key, text: category.name, icon: category.icon })))
+            // The fixed tabs, then a line, then the categories.
+            readonly property int firstCategoryRow: fixedRows.length
+            delegate: QQC2.ItemDelegate {
+                id: startRow
+                required property var modelData
+                required property int index
+                // A line under the fixed rows - none above the first row.
+                readonly property bool firstCategory: startRow.index === startTab.firstCategoryRow && startTab.firstCategoryRow > 0
+                width: ListView.view ? ListView.view.width : implicitWidth
+                text: startRow.modelData.text
+                icon.name: startRow.modelData.icon
+                highlighted: startTab.highlightedIndex === startRow.index
+                topPadding: startRow.firstCategory ? separator.height + Kirigami.Units.smallSpacing * 2 : undefined
+                Kirigami.Separator {
+                    id: separator
+                    visible: startRow.firstCategory
+                    anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: Kirigami.Units.smallSpacing }
+                }
+            }
+            // The choice is read before writing: each write re-runs the
+            // currentIndex binding below, which moves currentValue (and
+            // favorites) back to what is stored until both are written - the
+            // second write then wrote that old choice, and a category picked
+            // after Favorites came out as All.
+            onActivated: {
+                const value = currentValue
+                const tab = value === favoritesValue ? 1 : value === "" ? 0 : 2
+                root.configuration.startCategory = tab === 2 ? value : ""
+                root.configuration.startTab = tab
+            }
+            // Bound once the model is there: inline, the first evaluation ran
+            // before it and stuck at All.
+            Component.onCompleted: currentIndex = Qt.binding(function() {
+                void root.revision
+                // The rows change with the bar and the category mode: follow
+                // them, not only the stored choice (review 2026-12-13, F12-GLM).
+                void model
+                const tab = root.configuration.startTab
+                const row = indexOfValue(tab === 1 ? favoritesValue : tab === 2 ? root.configuration.startCategory : "")
+                // Not there: All, or without it the first category - where the
+                // launcher opens then (ViewState).
+                return row >= 0 ? row : root.allAppsThere ? 0 : Math.min(firstCategoryRow, count - 1)
+            })
+        }
+        SettingNote {
+            objectName: "startCategoryHint"
+            visible: !root.categoriesOffered
+            text: i18nd("dev.xarbit.appgrid", "A category can be the first tab only with the category bar: turn it on under Appearance → Grid.")
+        }
+        // Its other way in, whichever launcher the settings are for: the key of
+        // "Open in Compact Mode" (dev.xarbit.appgrid.kglobalaccel.desktop). The
+        // KCM takes no argument, so the note says what to look for.
+        QQC2.Button {
+            objectName: "compactShortcut"
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Search bar shortcut:")
+            text: i18ndc("dev.xarbit.appgrid", "@action:button", "Configure Shortcuts…")
+            icon.name: "configure-shortcuts"
+            Accessible.description: compactShortcutNote.text
+            onClicked: KCM.KCMLauncher.openSystemSettings("kcm_keys")
+        }
+        SettingNote {
+            id: compactShortcutNote
+            text: i18nd("dev.xarbit.appgrid", "Opens AppGrid as a search bar, however it opens otherwise. Look for AppGrid on the Shortcuts page and set a key for Open in Compact Mode.")
+        }
+    }
+
+    // -- Features --
+    // What the launcher has at all: off, a feature is gone - its menu
+    // entries and settings hidden, nothing of it loaded (owner, 2026-12-20).
+    // Each says what it does and names the KDE technology behind it, if any
+    // (owner, 2026-12-21). The switches are read in one place:
+    // AppGridController::setConfig, and js/features.js for what follows
+    // from them.
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Optional Features")
+        iconName: "preferences-plugin-symbolic"
+    }
+    SettingNote {
+        Layout.maximumWidth: -1
+        text: i18nd("dev.xarbit.appgrid", "Turn off anything you don't need. AppGrid then doesn't load it.")
+    }
+    ListFrame {
+        Layout.fillWidth: true
         FeatureSwitch {
             configuration: root.configuration
             revision: root.revision
             key: "enableAllApps"
-            text: i18nd("dev.xarbit.appgrid", "All applications tab")
+            name: i18nd("dev.xarbit.appgrid", "All applications tab")
+            iconName: "view-app-grid-symbolic"
             // Not with the category sections: they have no All tab.
             switchEnabled: !root.sections
             description: root.sections
-                ? i18nd("dev.xarbit.appgrid", "The category sections already list every app, so they have no All applications tab. To use it, pick another arrangement under Appearance.")
-                : i18nd("dev.xarbit.appgrid", "A tab with every app you have installed. When off, AppGrid opens on a category and always shows the category bar, and recently used apps move to Favorites. Search still finds all your apps.")
+                ? i18nd("dev.xarbit.appgrid", "The category sections list every app already, so they have no such tab. It is there with another arrangement, under Appearance.")
+                : i18nd("dev.xarbit.appgrid", "A tab with every app you have installed. Without it AppGrid opens on a category.")
         }
         FeatureSwitch {
             configuration: root.configuration
             revision: root.revision
             key: "enableFavorites"
-            text: i18nd("dev.xarbit.appgrid", "Favorites (KActivities)")
-            description: i18nd("dev.xarbit.appgrid", "Keep the apps, files and links you use most in one place. It is the same list Kickoff uses. When off, the Favorites tab and all favorite options disappear. Your favorites are not deleted.")
+            name: i18nd("dev.xarbit.appgrid", "Favorites")
+            iconName: "bookmarks-symbolic"
+            technology: "KActivities"
+            description: i18nd("dev.xarbit.appgrid", "Your apps, files and links in one place, the same list as in Kickoff. Turning it off deletes nothing.")
         }
-        // The search.
-        // KDE's search (KRunner's plugins): its key stays useExtraRunners, as
-        // the Search page had it. Off, no runner is loaded at all.
         FeatureSwitch {
+            // KDE's search: off, no runner is loaded at all.
             configuration: root.configuration
             revision: root.revision
             key: "useExtraRunners"
-            text: i18nd("dev.xarbit.appgrid", "Search beyond apps (KDE Search/KRunner)")
-            description: i18nd("dev.xarbit.appgrid", "Search also finds files, settings, calculations, web shortcuts and more, using the same plugins as KRunner. You can choose them on the Search page. When off, search only finds apps.")
+            name: i18nd("dev.xarbit.appgrid", "Search beyond apps")
+            iconName: "search-symbolic"
+            technology: "KDE Search/KRunner"
+            description: i18nd("dev.xarbit.appgrid", "Finds files, settings, calculations, web shortcuts and more, with KRunner's plugins.")
         }
         FeatureSwitch {
             configuration: root.configuration
             revision: root.revision
             key: "enableSearchCommands"
-            text: i18nd("dev.xarbit.appgrid", "Search commands (KIO)")
-            description: i18nd("dev.xarbit.appgrid", "Type t: to run a command in a terminal, : to run it directly, / to browse your files, or ? to see all commands. When off, everything you type is searched.")
+            name: i18nd("dev.xarbit.appgrid", "Search commands")
+            iconName: "utilities-terminal-symbolic"
+            technology: "KIO"
+            description: i18nd("dev.xarbit.appgrid", "t: and : run a command, / browses your files, ? lists them all.")
         }
-        // What AppGrid learns from use.
         FeatureSwitch {
             configuration: root.configuration
             revision: root.revision
             key: "enableUsageHistory"
-            text: i18nd("dev.xarbit.appgrid", "Learn from app usage (KActivities Stats)")
-            description: i18nd("dev.xarbit.appgrid", "Shows a row of recently used apps, offers the Most Used sort order and lists the apps you use often first in search. When off, AppGrid stops recording which apps you open.")
+            name: i18nd("dev.xarbit.appgrid", "Learn from app usage")
+            iconName: "document-open-recent-symbolic"
+            technology: "KActivities Stats"
+            description: i18nd("dev.xarbit.appgrid", "Recently used apps, the Most Used order, and often used apps first in search. Off, AppGrid stops recording which apps you open.")
         }
-        // The recents need All or the favourites (js/features.js): said where
-        // they go (review 2026-12-20, UX S4).
-        SettingNote {
-            objectName: "noRecentsNote"
-            Layout.maximumWidth: -1
-            visible: { void root.revision; return root.configuration.enableUsageHistory && !root.configuration.enableFavorites && !root.allAppsThere }
-            text: i18nd("dev.xarbit.appgrid", "Without the All applications tab and Favorites, there is no row of recently used apps.")
-        }
-        // Its key stays showNewAppBadge, as it was before.
         FeatureSwitch {
             configuration: root.configuration
             revision: root.revision
             key: "showNewAppBadge"
-            text: i18nd("dev.xarbit.appgrid", "New app badges")
-            description: i18nd("dev.xarbit.appgrid", "Marks apps you installed in the last few days until you first open them. When off, nothing is marked, and apps installed in the meantime are not marked later.")
+            name: i18nd("dev.xarbit.appgrid", "New app badges")
+            iconName: "starred-symbolic"
+            description: i18nd("dev.xarbit.appgrid", "Marks apps you installed in the last few days until you first open them.")
         }
-        // The system.
         FeatureSwitch {
             configuration: root.configuration
             revision: root.revision
             key: "enableDiscover"
-            text: i18nd("dev.xarbit.appgrid", "Software management (Discover)")
-            description: i18nd("dev.xarbit.appgrid", "Adds \"Manage in Discover…\" to the menu of the apps Discover can manage, so you can update or uninstall them. When off, the option is gone.")
+            name: i18nd("dev.xarbit.appgrid", "Software management")
+            iconName: "plasmadiscover"
+            technology: "Discover"
+            description: i18nd("dev.xarbit.appgrid", "\"Manage in Discover…\" in the menu of the apps it can update or remove.")
         }
-        // Edit the KDE menu's categories in AppGrid (docs/menu-editing.md): in
-        // every arrangement, each offering what it shows. Off by default.
-        // Always shown: what it changes reaches beyond AppGrid.
         FeatureSwitch {
+            // The KDE menu's categories, edited in AppGrid
+            // (docs/menu-editing.md). Off by default.
             configuration: root.configuration
             revision: root.revision
             key: "arrangeSystemCategories"
-            text: i18nd("dev.xarbit.appgrid", "Edit the application menu (KMenuEdit)")
-            description: i18nd("dev.xarbit.appgrid", "Move, rename and group the application menu's categories in AppGrid. Kickoff, Kicker and the Menu Editor show the changes too; Restore an Earlier Menu at the end of this page undoes them. When off, AppGrid shows the menu as it is.")
+            name: i18nd("dev.xarbit.appgrid", "Edit the application menu")
+            iconName: "application-menu-symbolic"
+            technology: "KMenuEdit"
+            description: i18nd("dev.xarbit.appgrid", "Move, rename and group its categories. Kickoff and Kicker show the changes too; the way back is under System below.")
         }
     }
-
-    // -- Updates --
-    SectionTitle {
-        visible: root.isUniversalBuild === true
-        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Updates")
-        iconName: "system-software-update-symbolic"
+    // The recents need All or the favourites (js/features.js): said where
+    // they go (review 2026-12-20, UX S4).
+    SettingNote {
+        objectName: "noRecentsNote"
+        Layout.maximumWidth: -1
+        visible: { void root.revision; return root.configuration.enableUsageHistory && !root.configuration.enableFavorites && !root.allAppsThere }
+        text: i18nd("dev.xarbit.appgrid", "Without the All applications tab and Favorites, there is no row of recently used apps.")
     }
 
-    // Under its title, as the features: it has no label of its own.
-    ColumnLayout {
-        visible: root.isUniversalBuild === true
-        Kirigami.FormData.isSection: true
+    // -- System --
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "System")
+        iconName: "configure-symbolic"
+    }
+    Kirigami.FormLayout {
+        Layout.fillWidth: true
+        twinFormLayouts: startupForm
         QQC2.CheckBox {
             id: checkForUpdates
             visible: root.isUniversalBuild === true
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Updates:")
             text: i18nd("dev.xarbit.appgrid", "Check the AppGrid website for new releases")
             checked: { void root.revision; return root.configuration.checkForUpdates }
             onToggled: root.configuration.checkForUpdates = checked
@@ -417,61 +494,43 @@ Kirigami.FormLayout {
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
-    }
-
-    // -- Commands --
-
-    SectionTitle {
-        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Commands")
-        iconName: "utilities-terminal-symbolic"
-    }
-    // The shell the t: and : commands and the header actions run in. The
-    // installed shells, and the stored one if it is not among them (set by
-    // hand, or uninstalled): the box showed "Default" for it while the
-    // launcher used it (review 2026-12-14 second round, F16-DS).
-    QQC2.ComboBox {
-        id: terminalShell
-        objectName: "terminalShell"
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Shell for commands:")
-        Layout.fillWidth: true
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-        readonly property var shells: {
-            const installed = root.availableShells || []
-            const stored = root.configuration.terminalShell
-            return stored && installed.indexOf(stored) < 0 ? installed.concat([stored]) : installed
+        // The shell the t: and : commands and the header actions run in. The
+        // installed shells, and the stored one if it is not among them (set by
+        // hand, or uninstalled): the box showed "Default" for it while the
+        // launcher used it (review 2026-12-14 second round, F16-DS).
+        QQC2.ComboBox {
+            id: terminalShell
+            objectName: "terminalShell"
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Shell for commands:")
+            Layout.fillWidth: true
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 14
+            readonly property var shells: {
+                const installed = root.availableShells || []
+                const stored = root.configuration.terminalShell
+                return stored && installed.indexOf(stored) < 0 ? installed.concat([stored]) : installed
+            }
+            model: [i18nd("dev.xarbit.appgrid", "Default (/bin/sh)")].concat(shells)
+            currentIndex: {
+                void root.revision // re-read trigger
+                return shells.indexOf(root.configuration.terminalShell) + 1
+            }
+            onActivated: function(index) {
+                root.configuration.terminalShell = index === 0 ? "" : shells[index - 1] || ""
+            }
         }
-        model: [i18nd("dev.xarbit.appgrid", "Default (/bin/sh)")].concat(shells)
-        currentIndex: {
-            void root.revision // re-read trigger
-            return shells.indexOf(root.configuration.terminalShell) + 1
+        SettingNote {
+            objectName: "terminalShellNote"
+            text: { void root.revision; return root.configuration.enableSearchCommands
+                ? i18nd("dev.xarbit.appgrid", "Runs what you type after t: (in a terminal) or : (directly), and your own header actions.")
+                : i18nd("dev.xarbit.appgrid", "Runs your own header actions.") }
         }
-        onActivated: function(index) {
-            root.configuration.terminalShell = index === 0 ? "" : shells[index - 1] || ""
-        }
-    }
-    SettingNote {
-        objectName: "terminalShellNote"
-        text: { void root.revision; return root.configuration.enableSearchCommands
-            ? i18nd("dev.xarbit.appgrid", "Runs what you type after t: (in a terminal) or : (directly), and your own header actions.")
-            : i18nd("dev.xarbit.appgrid", "Runs your own header actions.") }
-    }
-
-    // -- Application menu --
-    SectionTitle {
-        visible: !!root.menuTree
-        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Application Menu")
-        iconName: "application-menu-symbolic"
-    }
-    // The menu as it was before a change: offered while there is one, with
-    // the setting on or off - turned off, it is still the way back.
-    // Under its title too.
-    ColumnLayout {
-        visible: !!root.menuTree
-        Kirigami.FormData.isSection: true
+        // The menu as it was before a change: offered while there is one,
+        // with editing on or off - turned off, it is still the way back.
         QQC2.Button {
             id: restoreMenu
             objectName: "restoreMenu"
             visible: !!root.menuTree
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Application menu:")
             text: i18ndc("dev.xarbit.appgrid", "@action:button", "Restore an Earlier Menu…")
             icon.name: "edit-undo-history"
             onClicked: menuStates.open()

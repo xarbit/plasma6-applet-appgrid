@@ -73,6 +73,7 @@ TestCase {
         compare(findChild(general, "openOnScreen").visible, data.window)
         compare(findChild(general, "verticalOffset").visible, data.window)
         compare(findChild(general, "hideGridWhenEmpty").visible, data.window)
+        compare(findChild(general, "positionPicture").visible, data.window)
         // What the popup does honour stays in both cases.
         verify(findChild(general, "startTab").visible)
         // So does compact mode's own shortcut: it opens the launcher window

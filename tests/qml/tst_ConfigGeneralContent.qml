@@ -99,8 +99,8 @@ TestCase {
     function test_theFeatureSwitches_data() {
         return ["enableAllApps", "enableUsageHistory", "enableFavorites", "useExtraRunners", "enableSearchCommands", "showNewAppBadge", "enableDiscover"].map(key => ({ tag: key, key: key }))
     }
-    // Each core feature says what it does, and what goes without it, in a
-    // note always shown under it (owner, 2026-12-20).
+    // Each feature says what it does, always shown under its name, and is
+    // read with it; its KDE technology stands beside the name.
     function test_eachFeatureSaysWhatItDoes_data() {
         return ["enableAllApps", "enableFavorites", "enableUsageHistory", "useExtraRunners", "enableSearchCommands", "showNewAppBadge", "enableDiscover",
                 "arrangeSystemCategories"].map(key => ({ tag: key, key: key }))
@@ -109,7 +109,11 @@ TestCase {
         const page = createTemporaryObject(pageComponent, testCase)
         const note = findChild(page, data.key + "Description")
         verify(note, "described")
-        verify(note.text.indexOf("When off") >= 0, note.text)
+        verify(note.text.length > 20 && note.text.length < 160, "a sentence or two: " + note.text)
+        const box = findChild(page, data.key)
+        compare(box.Accessible.description, note.text)
+        const technology = findChild(page, data.key + "Technology").text
+        verify(technology === "" ? !box.Accessible.name.includes("(") : box.Accessible.name.endsWith("(" + technology + ")"), box.Accessible.name)
     }
     function test_theFeatureSwitches(data) {
         configStub[data.key] = true
@@ -122,6 +126,47 @@ TestCase {
         compare(configStub[data.key], false)
         configStub[data.key] = true
         verify(box.checked)
+    }
+
+    // The row is the switch's too; one that cannot be switched stays.
+    function test_aClickOnTheRowSwitches() {
+        configStub.enableDiscover = true
+        const page = createTemporaryObject(pageComponent, testCase.parent, { width: 640 })
+        const words = findChild(page, "enableDiscoverDescription")
+        tryVerify(() => words.width > 0)
+        mouseClick(words, 5, 5)
+        compare(configStub.enableDiscover, false)
+        verify(!findChild(page, "enableDiscover").checked)
+        mouseClick(findChild(page, "enableDiscover"))
+        compare(configStub.enableDiscover, true, "the switch itself once, not twice")
+        configStub.categoryView = 1
+        configStub.enableAllApps = true
+        mouseClick(findChild(page, "enableAllAppsDescription"), 5, 5)
+        compare(configStub.enableAllApps, true, "the sections have no All tab to switch")
+        configStub.categoryView = 0
+    }
+
+    // Compact mode is picked as a picture; the pictures and the one of the
+    // position show where the launcher opens.
+    function test_howItOpensIsPictured() {
+        configStub.hideGridWhenEmpty = false
+        configStub.verticalOffset = 0
+        const page = createTemporaryObject(pageComponent, testCase.parent, { width: 640 })
+        const whole = findChild(page, "openAs0")
+        const bar = findChild(page, "openAs1")
+        verify(whole.chosen && !bar.chosen)
+        tryVerify(() => bar.width > 0)
+        mouseClick(bar)
+        compare(configStub.hideGridWhenEmpty, true)
+        verify(bar.chosen && !whole.chosen)
+        const launcher = findChild(findChild(page, "positionPicture"), "launcherInPicture")
+        const middle = launcher.y
+        configStub.verticalOffset = -100
+        verify(launcher.y < middle)
+        configStub.verticalOffset = 100
+        verify(launcher.y > middle)
+        configStub.verticalOffset = 0
+        configStub.hideGridWhenEmpty = false
     }
 
     function test_eachChoiceTakes() {
@@ -315,8 +360,7 @@ TestCase {
         walk(page)
         tryVerify(() => titles[titles.length - 1].mapToItem(page, 0, 0).y > 0)
         titles.sort((a, b) => a.mapToItem(page, 0, 0).y - b.mapToItem(page, 0, 0).y)
-        compare(titles.map(title => title.text), ["Button & Launch", "Window & Position", "Startup", "Enable/Disable Core Features",
-                                                  "Updates", "Commands", "Application Menu"])
+        compare(titles.map(title => title.text), ["Button & Launch", "Window & Position", "Startup", "Optional Features", "System"])
         const left = titles[0].mapToItem(page, 0, 0).x
         const label = findChild(page, "startTab")
         for (const title of titles) {

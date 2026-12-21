@@ -61,12 +61,12 @@ public:
     }
     /** The usage history - recents and scores, from KActivities (#242) -
      *  for a launcher that has it switched on: there while any launcher
-     *  holds it, gone with the last (General - Enable/Disable Core
+     *  holds it, gone with the last (General - Optional
      *  Features). */
     [[nodiscard]] std::shared_ptr<AppUsageProvider> usageHistory();
     /** The new-app badge's tracker, for a launcher that has the badge
      *  switched on: it, and the query of which apps were used, run while
-     *  any launcher holds this (General - Enable/Disable Core Features). */
+     *  any launcher holds this (General - Optional Features). */
     [[nodiscard]] std::shared_ptr<NewAppsTracker> newApps();
     /** Per-activity favourites folders, recents and scores on or off (the
      *  launcher setting). */

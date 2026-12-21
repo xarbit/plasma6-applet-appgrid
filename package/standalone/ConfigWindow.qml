@@ -456,7 +456,6 @@ Kirigami.ApplicationWindow {
                                         // The widget's own: the label is off on a vertical
                                         // panel (review 2026-12-14, F18-DS).
                                         formFactor: win.appGridController.plasmoidClient.targetWidgetFormFactor
-                                        location: 0
                                         categoryList: () => win.appGridController.categoryList()
                                         isUniversalBuild: win.appGridController.isUniversalBuild
                                         defaultIcon: "dev.xarbit.appgrid"

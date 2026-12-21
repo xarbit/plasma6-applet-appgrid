@@ -15,7 +15,7 @@ QtObject {
     id: detector
 
     property string input: ""
-    // The search commands switched on (General - Enable/Disable Core
+    // The search commands switched on (General - Optional
     // Features); off, nothing typed is a command.
     property bool enabled: true
 

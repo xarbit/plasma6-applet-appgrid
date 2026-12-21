@@ -175,7 +175,7 @@ private Q_SLOTS:
         QCOMPARE(none.launchService()->reportsUse(), false);
     }
 
-    // The new-app badge switched off (General - Enable/Disable Core
+    // The new-app badge switched off (General - Optional
     // Features): no new apps for the view, and the tracker runs only while
     // a view holds it. The last switched off forgets what it saw; a view
     // merely closed does not.

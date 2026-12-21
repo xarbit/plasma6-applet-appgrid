@@ -10,6 +10,7 @@
 
 import QtQuick
 import QtTest
+import org.kde.plasma.core as PlasmaCore
 import "config_ranges.js" as ConfigRanges
 import "stubs"
 
@@ -50,6 +51,22 @@ TestCase {
             categoryList: () => []
             shortcutText: sequence => "text:" + sequence
         }
+    }
+
+    // The picture of the panel button: its icon, and its label where the
+    // panel shows one - not on a vertical panel.
+    function test_thePictureOfTheButton() {
+        buttonStub.menuLabel = "Apps"
+        const page = createTemporaryObject(pageComponent, testCase.parent, { showWidgetSettings: true, width: 640 })
+        const label = findChild(page, "buttonPictureLabel")
+        verify(label.visible)
+        compare(label.text, "Apps")
+        page.formFactor = PlasmaCore.Types.Vertical
+        verify(!label.visible)
+        page.formFactor = 0
+        page.showWidgetSettings = false
+        verify(!findChild(page, "buttonPicture").visible)
+        buttonStub.menuLabel = ""
     }
 
     function test_theShortcutRow() {

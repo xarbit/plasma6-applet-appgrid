@@ -71,7 +71,7 @@ the activities. Two Panel widgets in one plasmashell share the core.
 The favourites are one part, `FavoritesFeature`: an
 `AppGridFavoritesModel` (KActivities links) over a `FavoritesStore`
 (AppGrid's order and folders). It is there only while they are switched on
-(General - Enable/Disable Core Features): `AppGridCore::favorites()` makes
+(General - Optional Features): `AppGridCore::favorites()` makes
 it for the first controller that asks and it goes with the last that holds
 it - every view reads the same settings, but follows a change on its own,
 one after the other. Switched off, no KActivities client and no store run;
@@ -199,7 +199,7 @@ config.
 The app list (`AppFilterModel`) is the base every view reads; the views
 are its consumers, each reading it only while it shows - the flat grid
 hidden behind the category sections or folders holds none. What the
-launcher has (General - Enable/Disable Core Features: All applications, the favourites, the
+launcher has (General - Optional Features: All applications, the favourites, the
 Recently Used row, the search commands) follows one rule, `js/features.js`: the views read it
 through `controllers/Features.qml`, the settings pages directly, so they
 offer only what there is; the favourites themselves exist only

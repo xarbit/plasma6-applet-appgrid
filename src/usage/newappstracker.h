@@ -55,7 +55,7 @@ public:
         return m_new;
     }
     /** Forget every app seen, as if never run: the badge switched off
-     *  (General - Enable/Disable Core Features). On again, the first
+     *  (General - Optional Features). On again, the first
      *  refresh() counts what is installed then as seen - nothing flags
      *  (owner, 2026-12-20). */
     void forget();

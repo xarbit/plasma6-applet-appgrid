@@ -17,7 +17,7 @@ namespace
 // A feature of the process (#243), there while a launcher holds it: the one
 // held, or a new one from @p make. ponytail: a weak_ptr, as shared() - the
 // last holder letting go takes it, and nothing of it runs (General -
-// Enable/Disable Core Features).
+// Optional Features).
 template<class T, class Make>
 std::shared_ptr<T> acquire(std::weak_ptr<T> &held, Make make)
 {

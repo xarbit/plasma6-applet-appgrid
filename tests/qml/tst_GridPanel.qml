@@ -221,7 +221,7 @@ TestCase {
     }
 
     // The search commands switched off: "t:ls" and "/" are searched, the
-    // placeholder does not offer ? (General - Enable/Disable Core Features).
+    // placeholder does not offer ? (General - Optional Features).
     function test_withoutCommandsEverythingIsSearched() {
         configStub.enableSearchCommands = false
         var p = make()

@@ -36,7 +36,7 @@ see [Later](#later).
 
 ## The setting
 
-Settings → General → *Enable/Disable Core Features*:
+Settings → General → *Optional Features*:
 
 - **Edit the application menu** (`arrangeSystemCategories`, Bool, default
   off). Under it, always shown, what it does on and off: the edits are
@@ -45,7 +45,7 @@ Settings → General → *Enable/Disable Core Features*:
 - With every arrangement: each offers the edits it can show (the next
   section).
 
-Settings → General → Application Menu, at the end of the page:
+Settings → General → System, at the end of the page:
 
 - **Restore an earlier menu…**: the saved menus, by date (see
   [Saved states](#saved-states)) - the way back with editing on or off.
