@@ -16,6 +16,8 @@
 
 #include <QUrl>
 
+#include <algorithm>
+
 namespace
 {
 // Single-digit launch shortcuts: the first 9 results map to Alt+1 .. Alt+9.
@@ -36,17 +38,17 @@ void UnifiedSearchModel::connectSourceSignals(QAbstractItemModel *model)
     // In-place updates: KRunner replaces a category's matches without a reset
     // when a runner re-delivers the same number of results. Map them onto
     // the combined rows, or the list keeps showing the old text while the
-    // row already launches the new match. A pending reset refreshes all.
+    // row already launches the new match. A pending update refreshes all.
     connect(model, &QAbstractItemModel::dataChanged, this, [this, model](const QModelIndex &topLeft, const QModelIndex &bottomRight) {
-        if (m_resetPending) {
+        if (m_updatePending) {
             return;
         }
         // An app model row is somewhere in the apps or the favourites (they
         // are split, #243): that whole part changed. A runner row is after
         // both.
         const bool runner = model == static_cast<QAbstractItemModel *>(m_runnerModel);
-        const int first = runner ? m_appCount + topLeft.row() : 0;
-        const int last = runner ? m_appCount + bottomRight.row() : m_appCount - 1;
+        const int first = runner ? m_rows.appCount() + topLeft.row() : 0;
+        const int last = runner ? m_rows.appCount() + bottomRight.row() : m_rows.appCount() - 1;
         if (first < 0 || last >= rowCount() || first > last) {
             return;
         }
@@ -60,8 +62,8 @@ void UnifiedSearchModel::setDescribeByGenericName(bool enabled)
         return;
     }
     m_describeByGenericName = enabled;
-    if (m_appCount > 0) {
-        Q_EMIT dataChanged(index(0, 0), index(m_appCount - 1, 0), {SubtextRole});
+    if (m_rows.appCount() > 0) {
+        Q_EMIT dataChanged(index(0, 0), index(m_rows.appCount() - 1, 0), {SubtextRole});
     }
 }
 
@@ -74,7 +76,7 @@ void UnifiedSearchModel::setAppModel(AppFilterModel *model)
     }
     beginResetModel();
     m_appModel = model;
-    splitAppRows();
+    m_rows = readRows();
     endResetModel();
     Q_EMIT resultCountsChanged();
     if (model) {
@@ -89,7 +91,7 @@ void UnifiedSearchModel::setRunnerModel(RunnerFilterModel *model)
     }
     beginResetModel();
     m_runnerModel = model;
-    m_runnerCount = model ? model->rowCount() : 0;
+    m_rows = readRows();
     endResetModel();
     Q_EMIT resultCountsChanged();
     if (!model) {
@@ -116,53 +118,67 @@ void UnifiedSearchModel::readRunnerRoles()
 
 void UnifiedSearchModel::onSourceChanged()
 {
-    if (!m_resetPending) {
-        m_resetPending = true;
+    if (!m_updatePending) {
+        m_updatePending = true;
         QMetaObject::invokeMethod(this, &UnifiedSearchModel::sync, Qt::QueuedConnection);
     }
 }
 
 void UnifiedSearchModel::sync()
 {
-    if (m_resetPending) {
-        doReset();
+    if (m_updatePending) {
+        update();
     }
 }
 
-void UnifiedSearchModel::doReset()
+void UnifiedSearchModel::update()
 {
-    m_resetPending = false;
-    Q_EMIT aboutToRebuild();
-    beginResetModel();
-    splitAppRows();
-    m_runnerCount = m_runnerModel ? m_runnerModel->rowCount() : 0;
-    endResetModel();
+    m_updatePending = false;
+    // Row for row, not a reset: the view keeps its rows and fills them anew.
+    // Reset, it built every visible one again at each key typed, and once
+    // more as the runners answered: 55 ms without a frame (2026-12-21).
+    const Rows next = readRows();
+    const int before = m_rows.count();
+    const int after = next.count();
+    if (after < before) {
+        beginRemoveRows({}, after, before - 1);
+        m_rows = next;
+        endRemoveRows();
+    } else if (after > before) {
+        beginInsertRows({}, before, after - 1);
+        m_rows = next;
+        endInsertRows();
+    } else {
+        m_rows = next;
+    }
+    if (const int kept = std::min(before, after); kept > 0) {
+        Q_EMIT dataChanged(index(0), index(kept - 1));
+    }
     Q_EMIT resultCountsChanged();
-    Q_EMIT rebuilt();
 }
 
-void UnifiedSearchModel::splitAppRows()
+UnifiedSearchModel::Rows UnifiedSearchModel::readRows() const
 {
     // The app model ranks apps and favourites together; the favourites that
     // are no app get their own section, in the same order (#243).
-    m_appRows.clear();
-    m_favoriteRows.clear();
-    for (int row = 0, rows = m_appModel ? m_appModel->rowCount() : 0; row < rows; ++row) {
+    Rows rows;
+    for (int row = 0, count = m_appModel ? m_appModel->rowCount() : 0; row < count; ++row) {
         const QModelIndex idx = m_appModel->index(row, 0);
         const bool favorite = idx.data(AppModel::OutsideMenuRole).toBool() && FavoriteId::isNoApp(idx.data(AppModel::StorageIdRole).toString());
-        (favorite ? m_favoriteRows : m_appRows).append(row);
+        (favorite ? rows.favorites : rows.apps).append(row);
     }
-    m_appCount = int(m_appRows.size()) + int(m_favoriteRows.size());
+    rows.runners = m_runnerModel ? m_runnerModel->rowCount() : 0;
+    return rows;
 }
 
 int UnifiedSearchModel::appResultCount() const
 {
-    return int(m_appRows.size());
+    return int(m_rows.apps.size());
 }
 
 int UnifiedSearchModel::favoriteResultCount() const
 {
-    return int(m_favoriteRows.size());
+    return int(m_rows.favorites.size());
 }
 
 int UnifiedSearchModel::appModelRow(int row) const
@@ -170,16 +186,16 @@ int UnifiedSearchModel::appModelRow(int row) const
     if (row < 0) {
         return -1;
     }
-    if (row < m_appRows.size()) {
-        return m_appRows.at(row);
+    if (row < m_rows.apps.size()) {
+        return m_rows.apps.at(row);
     }
-    const int favorite = row - int(m_appRows.size());
-    return favorite < m_favoriteRows.size() ? m_favoriteRows.at(favorite) : -1;
+    const int favorite = row - int(m_rows.apps.size());
+    return favorite < m_rows.favorites.size() ? m_rows.favorites.at(favorite) : -1;
 }
 
 int UnifiedSearchModel::runnerResultCount() const
 {
-    return m_runnerCount;
+    return m_rows.runners;
 }
 
 int UnifiedSearchModel::rowCount(const QModelIndex &parent) const
@@ -187,7 +203,7 @@ int UnifiedSearchModel::rowCount(const QModelIndex &parent) const
     if (parent.isValid()) {
         return 0;
     }
-    return m_appCount + runnerResultCount();
+    return m_rows.appCount() + runnerResultCount();
 }
 
 QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
@@ -201,7 +217,7 @@ QVariant UnifiedSearchModel::data(const QModelIndex &index, int role) const
 
     const int row = index.row();
     // The app model's rows (apps and favourites), then the runners'.
-    const int ac = m_appCount;
+    const int ac = m_rows.appCount();
     const bool isApp = row < ac;
     const bool isFavorite = isApp && row >= appResultCount();
 
@@ -326,7 +342,7 @@ QVariantList UnifiedSearchModel::rawRunnerActions(int row) const
     if (!m_runnerModel || m_runnerActionsRole < 0) {
         return {};
     }
-    const int ac = m_appCount;
+    const int ac = m_rows.appCount();
     if (row < ac || row >= rowCount()) {
         return {};
     }

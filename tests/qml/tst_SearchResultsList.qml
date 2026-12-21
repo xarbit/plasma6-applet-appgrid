@@ -21,7 +21,7 @@ TestCase {
     PlasmaComponents.TextField { id: field }
 
     ListModel { id: results }
-    // Rebuilt like the search model: a real reset (QA2). From main.cpp.
+    // Brought up to date like the search model: in place. From main.cpp.
     readonly property var rebuilding: rebuildingModel
 
     function row(name) {
@@ -178,6 +178,63 @@ TestCase {
         settle(list)
         compare(list.currentIndex, 0, "still Ecosia")
         compare(rebuilding.get(list.currentIndex).storageId, "ecosia.desktop")
+        list.destroy()
+    }
+
+    // Typing on, the rows stay and are filled anew: built again for each key,
+    // the field stood still for 55 ms. Their section headers follow, and a
+    // new query starts at the top.
+    function test_rowsAreFilledAnewNotBuilt() {
+        function rows(names, section) {
+            return names.map(name => { const r = row(name); r.section = section; return r })
+        }
+        const list = make(rebuilding)
+        field.text = "a"
+        const many = []
+        for (let i = 0; i < 40; ++i)
+            many.push("App " + i)
+        rebuilding.rebuild(rows(many, "Applications"))
+        settle(list)
+        const first = list.itemAtIndex(0)
+        const second = list.itemAtIndex(1)
+        list.contentY += 20
+
+        field.text = "ab"
+        rebuilding.rebuild(rows(["Calc"], "Applications").concat(rows(many.slice(0, 30), "Files")))
+        settle(list)
+        compare(list.count, 31)
+        verify(list.itemAtIndex(0) === first && list.itemAtIndex(1) === second, "the same rows")
+        compare(first.model.name, "Calc")
+        compare(second.model.name, "App 0")
+        compare(first.ListView.section, "Applications")
+        compare(second.ListView.section, "Files")
+        compare(second.ListView.previousSection, "Applications")
+        compare(list.contentY, list.originY, "at the top")
+        const headers = list.contentItem.children.filter(c => c.section === c.text && c.section !== undefined)
+        verify(headers.some(h => h.section === "Files"), "its header is drawn")
+        list.destroy()
+    }
+
+    // Pressed on one result and let go on another that took its row: nothing
+    // starts.
+    function test_aClickIsForTheResultItWasPressedOn() {
+        const list = make(rebuilding)
+        list.parent = testCase.parent // a window, for the pointer
+        field.text = "k"
+        const kate = row("Kate"); kate.storageId = "kate.desktop"
+        const other = row("KWrite"); other.storageId = "kwrite.desktop"
+        rebuilding.rebuild([kate])
+        settle(list)
+        launchSpy.target = list
+        launchSpy.clear()
+        const item = list.itemAtIndex(0)
+        mousePress(item)
+        rebuilding.rebuild([other])
+        mouseRelease(item)
+        compare(launchSpy.count, 0)
+        mouseClick(item)
+        compare(launchSpy.count, 1)
+        launchSpy.target = null
         list.destroy()
     }
 

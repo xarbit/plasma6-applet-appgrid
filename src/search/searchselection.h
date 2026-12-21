@@ -19,7 +19,7 @@
  * The rules, which the list once worked out from its own count changes,
  * polish order and the index the view kept (QA 2026-12-14, QA2, QA12):
  * - A new query selects the top row once its rows arrive (restarted()).
- * - A rebuild for the same query keeps the result the user chose, found by
+ * - Rows that change for the same query keep the result the user chose, found by
  *   its identity (an app's storage id, a runner result's category, name and
  *   subtext), wherever it now ranks. A row the list took by itself (the top
  *   pick) is not followed: it stays the top.
@@ -72,10 +72,8 @@ Q_SIGNALS:
 
 private:
     void rowsChanged();
-    void aboutToReset();
-    void afterReset();
     // Always announced: the list's own index may have moved under the
-    // binding (a reset) though the row did not.
+    // binding (rows gone) though the row did not.
     void setCurrentRow(int row);
     [[nodiscard]] int rowCount() const;
     [[nodiscard]] QString text(int row, int role) const;
@@ -92,10 +90,8 @@ private:
     // The query whose rows the selection last snapped to the top for.
     QString m_snappedQuery;
     int m_currentRow = -1;
-    // The result the user chose, and for which query; followed across a
-    // rebuild only while it is a choice.
+    // The result the user chose for the current query, followed as the rows
+    // change.
     QString m_chosenKey;
-    QString m_chosenQuery;
     bool m_chosen = false;
-    QString m_keyBeforeReset;
 };

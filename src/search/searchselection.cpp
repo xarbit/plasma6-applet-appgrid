@@ -26,10 +26,11 @@ void SearchSelection::setModel(QAbstractItemModel *newModel)
     m_nameRole = roles.key(QByteArrayLiteral("name"), -1);
     m_subtextRole = roles.key(QByteArrayLiteral("subtext"), -1);
     if (m_model) {
-        connect(m_model, &QAbstractItemModel::modelAboutToBeReset, this, &SearchSelection::aboutToReset);
-        connect(m_model, &QAbstractItemModel::modelReset, this, &SearchSelection::afterReset);
+        connect(m_model, &QAbstractItemModel::modelReset, this, &SearchSelection::rowsChanged);
         connect(m_model, &QAbstractItemModel::rowsInserted, this, &SearchSelection::rowsChanged);
         connect(m_model, &QAbstractItemModel::rowsRemoved, this, &SearchSelection::rowsChanged);
+        // The search model fills its rows anew in place.
+        connect(m_model, &QAbstractItemModel::dataChanged, this, &SearchSelection::rowsChanged);
     }
     Q_EMIT modelChanged();
     rowsChanged();
@@ -58,7 +59,6 @@ void SearchSelection::choose(int row)
     }
     setCurrentRow(row);
     m_chosenKey = keyAt(row);
-    m_chosenQuery = m_query;
     m_chosen = !m_chosenKey.isEmpty();
 }
 
@@ -83,31 +83,11 @@ QString SearchSelection::keyAt(int row) const
     return QStringLiteral("run:") + text(row, m_categoryRole) + QLatin1Char('\n') + text(row, m_nameRole) + QLatin1Char('\n') + text(row, m_subtextRole);
 }
 
-void SearchSelection::aboutToReset()
-{
-    m_keyBeforeReset = m_chosen ? m_chosenKey : QString();
-}
-
-void SearchSelection::afterReset()
-{
-    // The chosen result, for the same query: found again wherever it ranks.
-    if (m_chosen && !m_keyBeforeReset.isEmpty() && m_query == m_chosenQuery) {
-        for (int row = 0, rows = rowCount(); row < rows; ++row) {
-            if (keyAt(row) == m_keyBeforeReset) {
-                setCurrentRow(row);
-                return;
-            }
-        }
-    }
-    // Gone, never chosen, or another query: the rows' own rule.
-    m_chosen = false;
-    rowsChanged();
-}
-
 void SearchSelection::rowsChanged()
 {
     const int rows = rowCount();
     if (m_query.isEmpty() || rows <= 0) {
+        m_chosen = false;
         setCurrentRow(-1);
         return;
     }
@@ -117,6 +97,16 @@ void SearchSelection::rowsChanged()
         setCurrentRow(0);
         Q_EMIT restarted();
         return;
+    }
+    // The chosen result, wherever it ranks now.
+    if (m_chosen) {
+        for (int row = 0; row < rows; ++row) {
+            if (keyAt(row) == m_chosenKey) {
+                setCurrentRow(row);
+                return;
+            }
+        }
+        m_chosen = false;
     }
     setCurrentRow(m_currentRow < 0 ? 0 : qMin(m_currentRow, rows - 1));
 }

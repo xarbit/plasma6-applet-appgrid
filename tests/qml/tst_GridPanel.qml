@@ -32,8 +32,10 @@ TestCase {
     QtObject {
         id: appsModelStub
         property string searchText: ""
-        // The word a completion reads from the rows of the last filter pass.
-        function completionFor(q) { return searchText === "fi" ? "firefox" : "falkon" }
+        // The word a completion reads from the rows of the last filter pass:
+        // no property, as the rows announce nothing to a binding either.
+        readonly property var _pass: ({ text: "" })
+        function completionFor(q) { return _pass.text === "fi" ? "firefox" : "falkon" }
         property var recentApps: []
         property var favoriteApps: []
         property var hiddenApps: []
@@ -72,6 +74,7 @@ TestCase {
         function hideByStorageId(sid) {}
         function unhideApp(sid) {}
         function setSearchState(text, category, favoritesOnly) {
+            _pass.text = text
             searchText = text
             filterCategory = category
             showFavoritesOnly = favoritesOnly
@@ -119,7 +122,9 @@ TestCase {
     ListModel {
         id: searchResultsStub
         ListElement { resultType: "app"; sourceIndex: 0; name: "Kate"; iconName: "kate"; subtext: ""; category: ""; storageId: "stub-0"; desktopFile: ""; isNew: false; isHidden: false; shortcutNumber: 1; installSource: ""; runnerActionsCount: 0; isRunnerAction: false; multiLine: false }
-        function iconNameAt(i) { return get(i).iconName }
+        // As the search model's: a call a binding learns nothing from.
+        readonly property var _icon: ({ name: "kate" })
+        function iconNameAt(i) { return _icon.name }
     }
 
     // The favourites, for the folder tests: the real grouped model from
@@ -285,6 +290,20 @@ TestCase {
         tryVerify(() => p.currentResultIcon !== "")
         waitForRendering(p, 200)
         compare(at(), before)
+        p.destroy()
+    }
+
+    // The first row another result now, and still the first: its icon beside
+    // the field follows.
+    function test_theFieldsIconFollowsTheTopResult() {
+        const p = make(searchResultsStub)
+        findChild(p, "searchBar").text = "k"
+        tryCompare(p, "currentResultIcon", "kate")
+        searchResultsStub._icon.name = "kwrite"
+        searchResultsStub.setProperty(0, "iconName", "kwrite")
+        compare(p.currentResultIcon, "kwrite")
+        searchResultsStub._icon.name = "kate"
+        searchResultsStub.setProperty(0, "iconName", "kate")
         p.destroy()
     }
 

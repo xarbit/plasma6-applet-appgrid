@@ -87,11 +87,9 @@ public:
     }
 };
 
-// Rows rebuilt the way UnifiedSearchModel rebuilds them: a real model reset,
-// bracketed by aboutToRebuild()/rebuilt(). A ListModel's clear() and
-// append() are removals and inserts, which a ListView follows row by row -
-// not what the search list meets (QA 2026-12-14, QA2).
-class ResettingListModel : public QAbstractListModel
+// Rows brought up to date the way UnifiedSearchModel does it: rows go or
+// come at the end, the others are filled anew in place.
+class SearchRowsModel : public QAbstractListModel
 {
     Q_OBJECT
 
@@ -121,6 +119,7 @@ public:
             {Qt::UserRole + 7, "installSource"},
             {Qt::UserRole + 8, "storageId"},
             {Qt::UserRole + 9, "desktopFile"},
+            {Qt::UserRole + 10, "section"},
         };
         return names;
     }
@@ -130,16 +129,23 @@ public:
     }
     Q_INVOKABLE void rebuild(const QVariantList &rows)
     {
-        Q_EMIT aboutToRebuild();
-        beginResetModel();
-        m_rows = rows;
-        endResetModel();
-        Q_EMIT rebuilt();
+        const int before = rowCount();
+        const int after = int(rows.size());
+        if (after < before) {
+            beginRemoveRows({}, after, before - 1);
+            m_rows = rows;
+            endRemoveRows();
+        } else if (after > before) {
+            beginInsertRows({}, before, after - 1);
+            m_rows = rows;
+            endInsertRows();
+        } else {
+            m_rows = rows;
+        }
+        if (const int kept = std::min(before, after); kept > 0) {
+            Q_EMIT dataChanged(index(0), index(kept - 1));
+        }
     }
-
-Q_SIGNALS:
-    void aboutToRebuild();
-    void rebuilt();
 
 private:
     QVariantList m_rows;
@@ -220,7 +226,7 @@ public Q_SLOTS:
         // the installed translation and failed; review 2026-12-13 E1).
         KLocalizedString::setLanguages({QStringLiteral("en_US")});
         KLocalization::setupLocalizedContext(engine);
-        engine->rootContext()->setContextProperty(QStringLiteral("rebuildingModel"), new ResettingListModel(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("rebuildingModel"), new SearchRowsModel(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("touchpad"), new TouchpadInput(engine));
         // A controller's usage history, empty: a bridge that has it on.
         engine->rootContext()->setContextProperty(QStringLiteral("testUsage"), new AppUsage(engine));

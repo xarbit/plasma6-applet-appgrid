@@ -79,14 +79,19 @@ ListView {
     // round, R1-DS (F1): the list worked the rules out from its count
     // changes, polish order and the index it kept, QA2 and QA12).
     currentIndex: selection.currentRow
+    readonly property alias selectedRow: selection.currentRow
     keyNavigationEnabled: false
     SearchSelection {
         id: selection
         model: listView.model
         query: listView.searchField ? listView.searchField.text : ""
-        // New results under a resting cursor: its first pointChanged anchors
-        // the gate instead of claiming the highlight.
-        onRestarted: hoverGate.reset()
+        // New results: from the top, however far the last ones were
+        // scrolled. Under a resting cursor its first pointChanged anchors the
+        // gate instead of claiming the highlight.
+        onRestarted: {
+            hoverGate.reset()
+            listView.positionViewAtBeginning()
+        }
         onQueryChanged: if (query.length === 0) hoverGate.reset()
     }
 
@@ -323,7 +328,18 @@ ListView {
         Accessible.description: resultDelegate.model.subtext || ""
         Accessible.focusable: true
 
-        onClicked: listView.launched(resultDelegate.model.index)
+        // The row is filled anew as results come: a click counts for the
+        // result it was pressed on. Clicked without a press (a screen
+        // reader's action), it is the one there.
+        property string _pressedKey: ""
+        onPressed: _pressedKey = selection.keyAt(resultDelegate.model.index)
+        onCanceled: _pressedKey = ""
+        onClicked: {
+            const pressed = _pressedKey
+            _pressedKey = ""
+            if (pressed === "" || pressed === selection.keyAt(resultDelegate.model.index))
+                listView.launched(resultDelegate.model.index)
+        }
 
         // Runner rows that resolve to a .desktop file (KRunner's services
         // runner returns installed apps as runner rows) get the same

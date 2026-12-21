@@ -101,6 +101,11 @@ private Q_SLOTS:
             {QStringLiteral("Falkon"), {}, {}, {}, QStringLiteral("Web Browser"), QStringLiteral("f"), {}, {}, {}},
         });
         QCOMPARE(AppSearch::completion(model, QStringLiteral("web"), 25), QStringLiteral("Web Browser"));
+        // Typed on, it stays: at the space, and into the second word.
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("web "), 2), QStringLiteral("Web Browser"));
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("web br"), 2), QStringLiteral("Web Browser"));
+        QVERIFY(AppSearch::completion(model, QStringLiteral("web browser"), 2).isEmpty());
+        QVERIFY(AppSearch::completion(model, QStringLiteral("web  "), 2).isEmpty());
         QVERIFY(AppSearch::completion(model, QStringLiteral("web"), 1).isEmpty());
     }
 
