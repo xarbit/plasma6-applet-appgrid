@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 14:35+0100\n"
+"POT-Creation-Date: 2026-12-21 14:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -757,91 +757,105 @@ msgctxt "@action:button open the standalone launcher settings window"
 msgid "Open AppGrid Settings…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:46
+#: package/contents/ui/config/ConfigSearchContent.qml:47
 msgctxt "@title:group"
 msgid "Results"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:57
+#: package/contents/ui/config/ConfigSearchContent.qml:58
 msgid "Complete as I type"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:60
+#: package/contents/ui/config/ConfigSearchContent.qml:61
 msgid ""
 "Greys the rest of the best matching term after what you've typed (e.g. "
 "\"te\" → \"terminal\"); press Tab to accept it."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:67
+#: package/contents/ui/config/ConfigSearchContent.qml:68
 msgid "Alt+number on each result"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:70
+#: package/contents/ui/config/ConfigSearchContent.qml:71
 msgid ""
 "Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to "
 "hide the badges; the shortcuts still work."
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:78
+msgid "Icon on each result"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:85
+msgid "Buttons on each result"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:88
+msgid ""
+"The star that adds to the favorites, and more options. Without the buttons, "
+"right-click a result."
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:96
 msgid "Often used apps first"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:81
+#: package/contents/ui/config/ConfigSearchContent.qml:99
 msgid ""
 "Among equally good matches, the apps you used most lately - from AppGrid, "
 "Kickoff, KRunner or the task manager - come first. Only the search results; "
 "the Most Used grid always sorts this way."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:88
+#: package/contents/ui/config/ConfigSearchContent.qml:106
 msgid "Hidden apps too"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:91
+#: package/contents/ui/config/ConfigSearchContent.qml:109
 msgid ""
 "Hidden apps stay out of the grid (right-click → Hide Application) and, by "
 "default, also out of search results. Turn this on to keep a hidden app "
 "findable by name without un-hiding it from the grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:98
+#: package/contents/ui/config/ConfigSearchContent.qml:116
 msgid "All apps, not only the open tab"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:109
+#: package/contents/ui/config/ConfigSearchContent.qml:127
 msgid "Describe apps by:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:115
+#: package/contents/ui/config/ConfigSearchContent.qml:133
 msgctxt "@option:radio describe apps by"
 msgid "Their description"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:121
+#: package/contents/ui/config/ConfigSearchContent.qml:139
 msgctxt "@option:radio describe apps by"
 msgid "What they are, for example \"Web Browser\""
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:124
+#: package/contents/ui/config/ConfigSearchContent.qml:142
 msgid "An app that does not say what it is shows its description."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:136
+#: package/contents/ui/config/ConfigSearchContent.qml:154
 msgctxt "@title:group"
 msgid "Beyond Apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:145
+#: package/contents/ui/config/ConfigSearchContent.qml:163
 msgid "Files, settings, calculations and more, found by KRunner's plugins."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:152
+#: package/contents/ui/config/ConfigSearchContent.qml:170
 msgid ""
 "Search beyond apps is off, so the search finds apps only. You can turn it on "
 "under General."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearchContent.qml:159
+#: package/contents/ui/config/ConfigSearchContent.qml:177
 msgid "Configure Search Plugins…"
 msgstr ""
 
@@ -1075,54 +1089,54 @@ msgctxt "@title:group"
 msgid "Preview"
 msgstr ""
 
-#: package/contents/ui/config/SearchPreview.qml:26
+#: package/contents/ui/config/SearchPreview.qml:27
 msgctxt "@info:whatsthis"
 msgid "Preview of a search"
 msgstr ""
 
-#: package/contents/ui/config/SearchPreview.qml:33
+#: package/contents/ui/config/SearchPreview.qml:34
 msgctxt "@info what a sample app is"
 msgid "Terminal"
 msgstr ""
 
-#: package/contents/ui/config/SearchPreview.qml:34
+#: package/contents/ui/config/SearchPreview.qml:35
 msgctxt "@info a sample app's description"
 msgid "Command line access"
 msgstr ""
 
-#: package/contents/ui/config/SearchPreview.qml:36
+#: package/contents/ui/config/SearchPreview.qml:37
 msgctxt "@info what a sample app is"
 msgid "Personal Information Manager"
 msgstr ""
 
-#: package/contents/ui/config/SearchPreview.qml:37
+#: package/contents/ui/config/SearchPreview.qml:38
 msgctxt "@info a sample app's description"
 msgid "Mail, calendar and contacts together"
 msgstr ""
 
-#: package/contents/ui/config/SearchPreview.qml:41
+#: package/contents/ui/config/SearchPreview.qml:42
 msgctxt "@info what a sample app is"
 msgid "Web Browser"
 msgstr ""
 
-#: package/contents/ui/config/SearchPreview.qml:42
+#: package/contents/ui/config/SearchPreview.qml:43
 msgctxt "@info a sample app's description"
 msgid "Browse the web and your files"
 msgstr ""
 
-#: package/contents/ui/config/SearchPreview.qml:86
+#: package/contents/ui/config/SearchPreview.qml:87
 msgctxt "@title:group kind of search results"
 msgid "Files"
 msgstr ""
 
-#: package/contents/ui/config/SearchPreview.qml:86
+#: package/contents/ui/config/SearchPreview.qml:87
 #: package/contents/ui/views/AppGridView.qml:31
 #: src/search/unifiedsearchmodel.cpp:392
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/config/SearchPreview.qml:134
-#: package/contents/ui/views/SearchResultsList.qml:272
+#: package/contents/ui/config/SearchPreview.qml:112
+#: package/contents/ui/views/SearchResultsList.qml:276
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr ""
@@ -1710,30 +1724,30 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:288
+#: package/contents/ui/views/SearchResultsList.qml:292
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:312
+#: package/contents/ui/views/SearchResultsList.qml:316
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:315
+#: package/contents/ui/views/SearchResultsList.qml:319
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:470
+#: package/contents/ui/views/SearchResultsList.qml:478
 msgid "Remove from Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:471
+#: package/contents/ui/views/SearchResultsList.qml:479
 msgid "Add to Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:494
+#: package/contents/ui/views/SearchResultsList.qml:502
 msgid "More options"
 msgstr ""
 

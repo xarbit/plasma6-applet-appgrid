@@ -33,11 +33,13 @@ TestCase {
     }
 
     function test_theBoxesWriteTheirKeys_data() {
-        return ["searchInlineCompletion", "showSearchShortcuts", "searchUsesFrecency", "searchShowsHidden", "searchAll"].map(key => ({ tag: key }))
+        return ["searchInlineCompletion", "showSearchShortcuts", "searchUsesFrecency", "searchShowsHidden", "searchAll", "searchShowIcons", "searchShowActions"].map(key => ({ tag: key }))
     }
     function test_theBoxesWriteTheirKeys(data) {
         const box = findChild(make(), data.tag)
-        verify(box && !box.checked)
+        verify(box)
+        configStub[data.tag] = false
+        verify(!box.checked)
         mouseClick(box)
         compare(configStub[data.tag], true)
         configStub[data.tag] = false
@@ -81,6 +83,15 @@ TestCase {
         compare(completion.text, "sole")
         verify(!findChild(preview, "previewNumber0").visible)
         configStub.showSearchShortcuts = true
-        verify(findChild(preview, "previewNumber0").visible)
+        const number = findChild(preview, "previewNumber0")
+        verify(number.visible)
+        // As in the launcher: the number, the icon, the text, the buttons.
+        const icon = findChild(preview, "previewIcon0")
+        const actions = findChild(preview, "previewActions0")
+        tryVerify(() => number.x < icon.x && icon.x < actions.x)
+        configStub.searchShowIcons = false
+        verify(!icon.visible)
+        configStub.searchShowActions = false
+        verify(!actions.visible)
     }
 }

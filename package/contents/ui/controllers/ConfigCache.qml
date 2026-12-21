@@ -97,6 +97,8 @@ QtObject {
     readonly property string searchPlaceholder: source.searchPlaceholder
     readonly property bool searchInlineCompletion: source.searchInlineCompletion
     readonly property bool showSearchShortcuts: source.showSearchShortcuts
+    readonly property bool searchShowIcons: source.searchShowIcons
+    readonly property bool searchShowActions: source.searchShowActions
     readonly property string terminalShell: source.terminalShell
 
     // --- Power / session ---

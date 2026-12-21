@@ -64,6 +64,28 @@ TestCase {
     }
     SignalSpy { id: menuSpy; signalName: "contextMenuRequested" }
 
+    // The icon and the buttons can be left out (owner, 2026-12-21); the row
+    // gets as low as its text.
+    function test_iconsAndButtonsAreOptional() {
+        const list = make()
+        list.parent = testCase.parent // the test case itself is not visible
+        list.favoritesManager = favoritesStub
+        const r = row("Kate")
+        r.storageId = "org.kde.kate.desktop"
+        results.append(r)
+        settle(list)
+        const part = name => findChild(list.itemAtIndex(0), name)
+        verify(part("resultIcon").visible && part("resultActions").visible)
+        const high = list.itemAtIndex(0).height
+        list.showActions = false
+        verify(!part("resultActions").visible)
+        list.showIcons = false
+        verify(!part("resultIcon").visible)
+        settle(list)
+        tryVerify(() => list.itemAtIndex(0) !== null && list.itemAtIndex(0).height < high)
+        list.destroy()
+    }
+
     function test_theCurrentResultsActionsFromTheKeyboard() {
         var list = make()
         list.favoritesManager = favoritesStub

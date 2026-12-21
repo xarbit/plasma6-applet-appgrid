@@ -36,7 +36,8 @@ PreviewPage {
             void root.revision
             const c = root.configuration
             return { completion: c.searchInlineCompletion, often: root.historyOn && c.searchUsesFrecency, byType: c.searchDescribesByGenericName,
-                     hidden: c.searchShowsHidden, numbers: c.showSearchShortcuts, beyond: root.beyondApps }
+                     hidden: c.searchShowsHidden, numbers: c.showSearchShortcuts, icons: c.searchShowIcons, actions: c.searchShowActions,
+                     stars: c.enableFavorites, beyond: root.beyondApps }
         }
     }
 
@@ -68,6 +69,23 @@ PreviewPage {
             checked: { void root.revision; return root.configuration.showSearchShortcuts }
             onToggled: root.configuration.showSearchShortcuts = checked
             QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to hide the badges; the shortcuts still work.")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
+        QQC2.CheckBox {
+            id: searchShowIcons
+            objectName: "searchShowIcons"
+            text: i18nd("dev.xarbit.appgrid", "Icon on each result")
+            checked: { void root.revision; return root.configuration.searchShowIcons }
+            onToggled: root.configuration.searchShowIcons = checked
+        }
+        QQC2.CheckBox {
+            id: searchShowActions
+            objectName: "searchShowActions"
+            text: i18nd("dev.xarbit.appgrid", "Buttons on each result")
+            checked: { void root.revision; return root.configuration.searchShowActions }
+            onToggled: root.configuration.searchShowActions = checked
+            QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "The star that adds to the favorites, and more options. Without the buttons, right-click a result.")
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }

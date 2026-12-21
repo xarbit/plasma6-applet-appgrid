@@ -69,6 +69,8 @@ QtObject {
     property string searchPlaceholder: ""
     property bool searchInlineCompletion: false
     property bool showSearchShortcuts: false
+    property bool searchShowIcons: true
+    property bool searchShowActions: true
     property bool hideMenuButtonLabel: false
     property string terminalShell: ""
     property var headerActions: []

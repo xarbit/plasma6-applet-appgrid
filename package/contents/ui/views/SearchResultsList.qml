@@ -45,6 +45,10 @@ ListView {
     // Show the Alt+N launch-shortcut badge on each row. The shortcut still
     // works when hidden — this only drops the visual label (#165).
     property bool showShortcuts: true
+    // Each result's icon, and its buttons: the star and the menu, which stay
+    // there by right click and by key.
+    property bool showIcons: true
+    property bool showActions: true
     // KRunner is still matching the query: "No results" waits for it.
     property bool runnersBusy: false
 
@@ -292,7 +296,7 @@ ListView {
         id: resultDelegate
         required property var model
         width: listView.width
-        height: Math.max(listView.cellStyle.iconSize, contentItem.implicitHeight) + Kirigami.Units.smallSpacing * 2
+        height: Math.max(listView.showIcons ? listView.cellStyle.iconSize : 0, contentItem.implicitHeight) + Kirigami.Units.smallSpacing * 2
         leftPadding: Kirigami.Units.largeSpacing
         rightPadding: Kirigami.Units.largeSpacing
         highlighted: listView.currentIndex === resultDelegate.model.index
@@ -388,6 +392,8 @@ ListView {
             }
 
             ShadowedIcon {
+                objectName: "resultIcon"
+                visible: listView.showIcons
                 implicitWidth: listView.cellStyle.iconSize
                 implicitHeight: listView.cellStyle.iconSize
                 source: resultDelegate.model.iconName || Const.DEFAULT_ICON
@@ -452,6 +458,8 @@ ListView {
             // The two action buttons sit tight together (no largeSpacing between
             // them); the outer RowLayout spacing still separates them from the text.
             RowLayout {
+                objectName: "resultActions"
+                visible: listView.showActions
                 spacing: 0
                 Layout.alignment: Qt.AlignVCenter
 

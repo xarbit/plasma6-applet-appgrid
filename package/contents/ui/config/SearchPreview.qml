@@ -20,7 +20,8 @@ import "../widgets"
 PreviewFrame {
     id: preview
 
-    // { completion, often, byType, hidden, numbers, beyond }
+    // { completion, often, byType, hidden, numbers, icons, actions, stars
+    //   (the favourites are on), beyond }
     required property var look
 
     Accessible.name: i18ndc("dev.xarbit.appgrid", "@info:whatsthis", "Preview of a search")
@@ -96,7 +97,26 @@ PreviewFrame {
                     id: line
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Kirigami.Units.largeSpacing }
                     spacing: Kirigami.Units.largeSpacing
+                    Rectangle {
+                        objectName: "previewNumber" + row.index
+                        visible: preview.look.numbers
+                        implicitWidth: number.implicitWidth + Kirigami.Units.smallSpacing * 2
+                        implicitHeight: number.implicitHeight + Kirigami.Units.smallSpacing
+                        radius: Kirigami.Units.cornerRadius
+                        color: Qt.alpha(Kirigami.Theme.highlightColor, 0.15)
+                        border.width: 1
+                        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+                        QQC2.Label {
+                            id: number
+                            anchors.centerIn: parent
+                            text: i18ndc("dev.xarbit.appgrid", "@label keyboard shortcut; %1 is a digit", "Alt+%1", row.index + 1)
+                            font: Kirigami.Theme.smallFont
+                            Accessible.ignored: true
+                        }
+                    }
                     Kirigami.Icon {
+                        objectName: "previewIcon" + row.index
+                        visible: preview.look.icons
                         implicitWidth: Kirigami.Units.iconSizes.medium
                         implicitHeight: implicitWidth
                         source: row.result.icon
@@ -119,21 +139,21 @@ PreviewFrame {
                             Accessible.ignored: true
                         }
                     }
-                    Rectangle {
-                        objectName: "previewNumber" + row.index
-                        visible: preview.look.numbers
-                        implicitWidth: number.implicitWidth + Kirigami.Units.smallSpacing * 2
-                        implicitHeight: number.implicitHeight + Kirigami.Units.smallSpacing
-                        radius: Kirigami.Units.cornerRadius
-                        color: Qt.alpha(Kirigami.Theme.highlightColor, 0.15)
-                        border.width: 1
-                        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
-                        QQC2.Label {
-                            id: number
-                            anchors.centerIn: parent
-                            text: i18ndc("dev.xarbit.appgrid", "@label keyboard shortcut; %1 is a digit", "Alt+%1", row.index + 1)
-                            font: Kirigami.Theme.smallFont
-                            Accessible.ignored: true
+                    // The favourite's star, and the menu.
+                    RowLayout {
+                        objectName: "previewActions" + row.index
+                        visible: preview.look.actions
+                        spacing: Kirigami.Units.largeSpacing
+                        Kirigami.Icon {
+                            visible: preview.look.stars && !row.result.beyond
+                            implicitWidth: Kirigami.Units.iconSizes.small
+                            implicitHeight: implicitWidth
+                            source: row.index === 0 ? "rating" : "rating-unrated"
+                        }
+                        Kirigami.Icon {
+                            implicitWidth: Kirigami.Units.iconSizes.small
+                            implicitHeight: implicitWidth
+                            source: "overflow-menu"
                         }
                     }
                 }

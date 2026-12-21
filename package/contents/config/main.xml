@@ -198,6 +198,14 @@
       <label>Show the Alt+1..9 launch-shortcut badge on each search result. The shortcuts still work when this is off; only the badge is hidden.</label>
       <default>true</default>
     </entry>
+    <entry name="searchShowIcons" type="Bool">
+      <label>Show each search result's icon.</label>
+      <default>true</default>
+    </entry>
+    <entry name="searchShowActions" type="Bool">
+      <label>Show the buttons on each search result: the favorite's star and the menu. Off, both are still there by right click and by key.</label>
+      <default>true</default>
+    </entry>
     <entry name="gridColumns" type="Int">
       <label>Maximum number of icons per row.</label>
       <default>5</default>

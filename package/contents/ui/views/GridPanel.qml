@@ -963,6 +963,8 @@ Item {
                 model: panel._searchApplied ? panel.searchModel : null
                 cellStyle: look
                 showShortcuts: config.showSearchShortcuts
+                showIcons: config.searchShowIcons
+                showActions: config.searchShowActions
                 runnersBusy: !!panel.plasmoidBridge && !!panel.plasmoidBridge.runner && panel.plasmoidBridge.runner.busy
                 searchField: searchBar.field
                 favoritesManager: panel.shownFavorites
