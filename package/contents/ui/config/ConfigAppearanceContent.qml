@@ -25,11 +25,10 @@ Kirigami.FormLayout {
     property var configuration
     property int revision: 0
 
-    // -- Grid --
+    // -- Accents and Style --
 
-    Item {
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Grid")
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Accents and Style")
     }
 
     QQC2.CheckBox {
@@ -77,9 +76,8 @@ Kirigami.FormLayout {
     }
     // -- Animations --
 
-    Item {
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Animations")
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Animations")
     }
 
     QQC2.ComboBox {

@@ -63,10 +63,10 @@ TestCase {
     // it opens the states.
     function test_theMenuCanBeRestored() {
         // In the window's scene: visible is the item's own there.
-        const none = createTemporaryObject(layoutComponent, testCase.parent)
+        const none = createTemporaryObject(generalComponent, testCase.parent)
         verify(!findChild(none, "restoreMenu").visible, "no menu tree: not offered")
         const tree = { savedStates: () => [], restoreState: id => false }
-        const page = createTemporaryObject(layoutComponent, testCase.parent, { menuTree: tree })
+        const page = createTemporaryObject(generalComponent, testCase.parent, { menuTree: tree })
         const button = findChild(page, "restoreMenu")
         verify(button.visible)
         button.clicked()
@@ -185,7 +185,7 @@ TestCase {
     // Without the search commands the shell runs the header actions only,
     // and the note says so.
     function test_theShellWithoutCommands() {
-        const label = hint(searchComponent, "terminalShellNote")
+        const label = hint(generalComponent, "terminalShellNote")
         verify(label.text.indexOf("t:") >= 0)
         configStub.enableSearchCommands = false
         verify(label.text.indexOf("t:") < 0, label.text)

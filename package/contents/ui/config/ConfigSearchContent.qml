@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Plasmoid-free body of the Search settings page: the search field, the
-    results, KDE's search plugins and the shell commands run in. Hosts inject
+    results and KDE's search plugins. Hosts inject
     `configuration` (read/write) and place this FormLayout inside their own
     scrollable page.
     Value bindings depend on `revision` so a host can force a re-read after
@@ -22,22 +22,13 @@ Kirigami.FormLayout {
 
     // -- Injected context --------------------------------------------------
     property var configuration
-    property var availableShells: []    // string list of shell paths
     property int revision: 0
 
     // -- Search --
 
-    Item {
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Search")
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Search")
     }
-    QQC2.CheckBox {
-        id: searchAll
-        text: i18nd("dev.xarbit.appgrid", "Search all apps, not only the open tab")
-        checked: { void root.revision; return root.configuration.searchAll }
-        onToggled: root.configuration.searchAll = checked
-    }
-
     // The text the empty search field shows (#212); empty keeps the default,
     // which the field shows as its own placeholder.
     Kirigami.ActionTextField {
@@ -58,6 +49,12 @@ Kirigami.FormLayout {
     }
 
     QQC2.CheckBox {
+        id: searchAll
+        text: i18nd("dev.xarbit.appgrid", "Search all apps, not only the open tab")
+        checked: { void root.revision; return root.configuration.searchAll }
+        onToggled: root.configuration.searchAll = checked
+    }
+    QQC2.CheckBox {
         id: searchInlineCompletion
         text: i18nd("dev.xarbit.appgrid", "Show inline completion as you type")
         checked: { void root.revision; return root.configuration.searchInlineCompletion }
@@ -70,9 +67,8 @@ Kirigami.FormLayout {
 
     // -- Results --
 
-    Item {
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Results")
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Results")
     }
     QQC2.CheckBox {
         id: searchUsesFrecency
@@ -125,9 +121,8 @@ Kirigami.FormLayout {
     // KDE's search is switched on and off with the features (General); here
     // only which of its plugins run, in KDE's own settings, as Kickoff has
     // it - shown while it is on.
-    Item {
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Plugins")
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Plugins")
     }
     // Off: where it went, not a gap (review 2026-12-20, UX S2).
     SettingNote {
@@ -142,42 +137,5 @@ Kirigami.FormLayout {
         text: i18nd("dev.xarbit.appgrid", "Configure Search Plugins…")
         icon.name: "settings-configure"
         onClicked: KCM.KCMLauncher.openSystemSettings("kcm_plasmasearch")
-    }
-
-    // -- Commands --
-
-    Item {
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Commands")
-    }
-    // The shell the ! prefix's commands run in. The installed shells, and the
-    // stored one if it is not among them (set by hand, or uninstalled): the
-    // box showed "Default" for it while the launcher used it (review
-    // 2026-12-14 second round, F16-DS).
-    QQC2.ComboBox {
-        id: terminalShell
-        objectName: "terminalShell"
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Shell for commands:")
-        Layout.fillWidth: true
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-        readonly property var shells: {
-            const installed = root.availableShells || []
-            const stored = root.configuration.terminalShell
-            return stored && installed.indexOf(stored) < 0 ? installed.concat([stored]) : installed
-        }
-        model: [i18nd("dev.xarbit.appgrid", "Default (/bin/sh)")].concat(shells)
-        currentIndex: {
-            void root.revision // re-read trigger
-            return shells.indexOf(root.configuration.terminalShell) + 1
-        }
-        onActivated: function(index) {
-            root.configuration.terminalShell = index === 0 ? "" : shells[index - 1] || ""
-        }
-    }
-    SettingNote {
-        objectName: "terminalShellNote"
-        text: { void root.revision; return root.configuration.enableSearchCommands
-            ? i18nd("dev.xarbit.appgrid", "Runs what you type after t: (in a terminal) or : (directly), and your own header actions.")
-            : i18nd("dev.xarbit.appgrid", "Runs your own header actions.") }
     }
 }

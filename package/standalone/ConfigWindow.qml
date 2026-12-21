@@ -462,6 +462,8 @@ Kirigami.ApplicationWindow {
                                         isUniversalBuild: win.appGridController.isUniversalBuild
                                         defaultIcon: "dev.xarbit.appgrid"
                                         launcherWindowSettings: !win.openedFromPanel
+                                        availableShells: win.appGridController.systemActions.availableShells()
+                                        menuTree: win.appGridController ? win.appGridController.menuTreeModel : null
                                         revision: win.revision
                                     }
                                 }
@@ -483,7 +485,6 @@ Kirigami.ApplicationWindow {
                                         ranges: win.configRanges
                                         revision: win.revision
                                         gridSizeSettings: !win.openedFromPanel
-                                        menuTree: win.appGridController ? win.appGridController.menuTreeModel : null
                                     }
                                 }
                             }
@@ -538,7 +539,6 @@ Kirigami.ApplicationWindow {
                                         Layout.fillWidth: true
                                         Layout.margins: Kirigami.Units.largeSpacing
                                         configuration: win.appGridConfigBuffer
-                                        availableShells: win.appGridController.systemActions.availableShells()
                                         revision: win.revision
                                     }
                                 }

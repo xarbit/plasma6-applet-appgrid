@@ -33,10 +33,9 @@ Kirigami.FormLayout {
 
     // -- Favorites --
 
-    Item {
+    SectionTitle {
         visible: root.favoritesOn
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites")
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites")
     }
     QQC2.CheckBox {
         id: favoriteFoldersEnabled
@@ -106,10 +105,9 @@ Kirigami.FormLayout {
 
     // -- Recently Used --
 
-    Item {
+    SectionTitle {
         visible: root.recentsOn
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Recently Used")
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Recently Used")
     }
     QQC2.CheckBox {
         id: showRecentApps

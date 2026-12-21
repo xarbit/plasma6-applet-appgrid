@@ -45,7 +45,7 @@ Settings → General → *Enable/Disable Core Features*:
 - With every arrangement: each offers the edits it can show (the next
   section).
 
-Settings → Layout → Categories, with the categories:
+Settings → General → Application Menu, at the end of the page:
 
 - **Restore an earlier menu…**: the saved menus, by date (see
   [Saved states](#saved-states)) - the way back with editing on or off.
@@ -386,7 +386,7 @@ One word for each thing, the same verbs for both (UX review
 > changes it, and again before each round of editing - a round ends when
 > you close the launcher, or after two minutes without an edit. The last
 > 20 are kept, plus the one from before AppGrid ever changed the menu,
-> which is never deleted. To go back: Settings → Layout → *Restore an
+> which is never deleted. To go back: Settings → General → *Restore an
 > earlier menu…*, pick a date, confirm. Going back undoes every change
 > made after that date - the Menu Editor's too. Your menu as it is now is
 > saved first, so a restore can be undone the same way.
@@ -438,7 +438,7 @@ user's `desktop-directories` folder as they were at one moment.
 
 #### Restore an earlier menu…
 
-On the Layout page, with the setting on or off.
+At the end of the General page, with the setting on or off.
 
 - **The list:** the saved menus, newest first, by date and time only;
   the first one marked "before AppGrid's first change".

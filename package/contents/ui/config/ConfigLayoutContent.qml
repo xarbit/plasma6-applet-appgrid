@@ -31,15 +31,11 @@ Kirigami.FormLayout {
     // The window's columns and rows: not for a Panel widget's popup, which
     // keeps the size it is dragged to.
     property bool gridSizeSettings: true
-    // The menu tree (MenuTreeModel), for "Restore an earlier menu…"; null
-    // where the host has none - then it is not offered.
-    property var menuTree: null
 
     // -- Size --
 
-    Item {
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Size")
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Size")
     }
     QQC2.SpinBox {
         id: gridColumns
@@ -90,16 +86,15 @@ Kirigami.FormLayout {
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
 
-    // -- Categories --
+    // -- Grid View --
 
-    Item {
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18ndc("dev.xarbit.appgrid", "@title:group", "Categories")
+    SectionTitle {
+        text: i18ndc("dev.xarbit.appgrid", "@title:group", "Grid View")
     }
     QQC2.ComboBox {
         id: categoryView
         objectName: "categoryView"
-        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Arrange apps:")
+        Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Arrange apps as:")
         model: [i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "All apps in one grid"),
                 i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "Sections by category"),
                 i18ndc("dev.xarbit.appgrid", "@item:inlistbox how the apps show", "Groups by category")]
@@ -112,23 +107,6 @@ Kirigami.FormLayout {
         text: [i18nd("dev.xarbit.appgrid", "The category tabs filter the grid."),
                i18nd("dev.xarbit.appgrid", "Every category under its own heading, one below the other."),
                i18nd("dev.xarbit.appgrid", "One tile per category; open it to see its apps.")][Math.max(0, categoryView.currentIndex)] ?? ""
-    }
-    // Editing the menu is a core feature (General): the way back stays
-    // here, with the categories, whether editing is on or off.
-    // The menu as it was before a change: offered while there is one, with
-    // the setting on or off - turned off, it is still the way back.
-    QQC2.Button {
-        id: restoreMenu
-        objectName: "restoreMenu"
-        visible: !!root.menuTree
-        text: i18ndc("dev.xarbit.appgrid", "@action:button", "Restore an Earlier Menu…")
-        icon.name: "edit-undo-history"
-        onClicked: menuStates.open()
-    }
-    MenuStatesDialog {
-        id: menuStates
-        objectName: "menuStates"
-        menuTree: root.menuTree
     }
     QQC2.ComboBox {
         id: sortMode
@@ -146,7 +124,7 @@ Kirigami.FormLayout {
     SettingNote {
         objectName: "sortModeHint"
         visible: root.usageHistory && !sortMode.enabled
-        text: i18nd("dev.xarbit.appgrid", "Only with all apps in one grid: the sections and groups keep the order of the menu editor. Change Arrange apps above.")
+        text: i18nd("dev.xarbit.appgrid", "Only with all apps in one grid: the sections and groups keep the order of the menu editor. Choose that under Arrange apps as above.")
     }
     readonly property bool usageHistory: { void root.revision; return root.configuration.enableUsageHistory }
     // Without All the bar always shows where a tab filters or roots the

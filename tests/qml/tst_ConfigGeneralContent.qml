@@ -66,13 +66,6 @@ TestCase {
             ranges: ConfigRanges.ranges
         }
     }
-    Component {
-        id: searchComponent
-        ConfigSearchContent {
-            configuration: configStub
-        }
-    }
-
     // A German UI: the bar says "Spiele", the setting keeps the key.
     Component {
         id: keyedPageComponent
@@ -318,7 +311,7 @@ TestCase {
     // (review 2026-12-14 second round, F16-DS).
     function test_anUnlistedShellIsShown() {
         configStub.terminalShell = "/opt/fish/bin/fish"
-        const page = createTemporaryObject(searchComponent, testCase, { availableShells: ["/bin/bash"] })
+        const page = createTemporaryObject(pageComponent, testCase, { availableShells: ["/bin/bash"] })
         const box = findChild(page, "terminalShell")
         verify(box)
         compare(box.currentText, "/opt/fish/bin/fish")
@@ -326,6 +319,34 @@ TestCase {
         compare(box.currentText, "/bin/bash")
         configStub.terminalShell = ""
         compare(box.currentIndex, 0)
+    }
+
+    // The owner's order (2026-12-21): the start before the features, the
+    // shell and the menu's way back at the end. Each title sits at the left
+    // edge of its page, across both columns.
+    function test_theGroupsInTheirOrder() {
+        const page = createTemporaryObject(pageComponent, testCase.parent, {
+            width: 700, showWidgetSettings: true, isUniversalBuild: true,
+            menuTree: { savedStates: () => [], restoreState: id => false } })
+        const titles = []
+        const walk = item => {
+            if (item instanceof SectionTitle && item.visible)
+                titles.push(item)
+            for (const child of item.children)
+                walk(child)
+        }
+        walk(page)
+        tryVerify(() => titles[titles.length - 1].mapToItem(page, 0, 0).y > 0)
+        titles.sort((a, b) => a.mapToItem(page, 0, 0).y - b.mapToItem(page, 0, 0).y)
+        compare(titles.map(title => title.text), ["Button & Launch", "Window & Position", "Startup", "Enable/Disable Core Features",
+                                                  "Updates", "Commands", "Application Menu"])
+        const left = titles[0].mapToItem(page, 0, 0).x
+        const label = findChild(page, "startTab")
+        for (const title of titles) {
+            compare(title.horizontalAlignment, Text.AlignLeft)
+            compare(title.mapToItem(page, 0, 0).x, left)
+            verify(left < label.mapToItem(page, 0, 0).x, "left of the settings' column")
+        }
     }
 
     // The spin boxes take their range from what they are given (review

@@ -79,6 +79,9 @@ TestCase {
         compare(findChild(general, "hideGridWhenEmpty").visible, data.window)
         // What the popup does honour stays in both cases.
         verify(findChild(general, "startTab").visible)
+        // So does compact mode's own shortcut: it opens the launcher window
+        // whatever the panel has (owner, 2026-12-21).
+        verify(findChild(general, "compactShortcut").visible)
     }
 
     // The hover animation is chosen by its value, not its place in the list:

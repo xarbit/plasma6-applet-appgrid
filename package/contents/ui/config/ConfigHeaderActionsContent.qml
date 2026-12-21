@@ -42,10 +42,7 @@ Item {
         width: Math.min(parent.width, Kirigami.Units.gridUnit * 32)
         spacing: Kirigami.Units.largeSpacing
 
-        Kirigami.Heading {
-            Layout.alignment: Qt.AlignHCenter
-            level: 3
-            type: Kirigami.Heading.Type.Primary
+        SectionTitle {
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Buttons")
         }
         QQC2.CheckBox {
@@ -96,11 +93,7 @@ Item {
             Item { Layout.fillWidth: true }
         }
 
-        Kirigami.Heading {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2
-            level: 3
-            type: Kirigami.Heading.Type.Primary
+        SectionTitle {
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Built-in Actions")
         }
         SettingNote {
@@ -120,11 +113,7 @@ Item {
         }
 
 
-        Kirigami.Heading {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2
-            level: 3
-            type: Kirigami.Heading.Type.Primary
+        SectionTitle {
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Custom Actions")
         }
         SettingNote {

@@ -11,7 +11,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 What AppGrid reads, writes, and intentionally ignores from the
 freedesktop / XDG specs. Reflects the code in `src/apps/appmodel.cpp`,
 `src/menu/menuscanner.cpp`, `src/apps/appfiltermodel.cpp`,
-`src/menutree*.cpp`, `src/apps/defaultappsresolver.cpp`, `src/system/appstreamresolver.cpp`,
+`src/menu/menutree*.cpp`, `src/apps/defaultappsresolver.cpp`, `src/system/appstreamresolver.cpp`,
 `src/system/discoverbackends.cpp`, `src/state/launchstatestore.cpp`, `src/usage/newappstracker.cpp`
 and `src/plugin/appgridplugin.cpp`.
 
