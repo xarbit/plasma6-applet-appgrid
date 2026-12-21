@@ -1007,9 +1007,13 @@ Item {
 
             SearchResultsList {
                 id: searchResultsList
+                objectName: "searchResultsList"
                 anchors.fill: parent
                 visible: panel.showSearchResults
-                model: panel._searchApplied ? panel.searchModel : null
+                // Its rows stay while no search shows, filled anew as one
+                // starts: given its model with the first letter, it built
+                // them then, 70 ms without a frame (2026-12-21).
+                model: panel.searchModel
                 cellStyle: look
                 showShortcuts: config.showSearchShortcuts
                 showIcons: config.searchShowIcons

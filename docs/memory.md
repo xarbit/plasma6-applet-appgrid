@@ -38,7 +38,9 @@ build with this table.
   A `MultiEffect` for each icon kept several textures and render passes.
 - **The settings window goes when closed**, with its QML engine, and the heap
   is trimmed after it.
-- **Views are built when shown**: a hidden arrangement has no model.
+- **Views are built when shown**: a hidden arrangement has no model. Not
+  the search's result rows: they stay, about 6 MB, so that the first letter
+  typed fills them instead of building them (70 ms without a frame, 28 now).
 - **Search runners load with the first search** and go after it
   ([search-pipeline.md](search-pipeline.md)).
 

@@ -224,9 +224,9 @@ TestCase {
 
     // --- the bars' places (#221) ---
 
-    function makeInWindow(props) {
+    function makeInWindow(props, searchModel) {
         const win = createTemporaryQmlObject("import QtQuick; Window { width: 800; height: 1200; visible: true }", testCase)
-        const p = make()
+        const p = make(searchModel)
         p.parent = win.contentItem
         for (const key in props || {})
             p[key] = props[key]
@@ -290,6 +290,20 @@ TestCase {
         tryVerify(() => p.currentResultIcon !== "")
         waitForRendering(p, 200)
         compare(at(), before)
+        p.destroy()
+    }
+
+    // The result rows are there before the first letter, and that letter
+    // fills them: built with it, the field stood still for 70 ms.
+    function test_theFirstLetterFillsRowsThatAreThere() {
+        const p = makeInWindow({}, searchResultsStub)
+        const list = findChild(p, "searchResultsList")
+        tryVerify(() => list.itemAtIndex(0) !== null)
+        const row = list.itemAtIndex(0)
+        verify(!list.visible, "not shown without a search")
+        findChild(p, "searchBar").text = "k"
+        tryVerify(() => list.visible)
+        verify(list.itemAtIndex(0) === row, "the same row")
         p.destroy()
     }
 
