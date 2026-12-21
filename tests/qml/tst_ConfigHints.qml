@@ -26,16 +26,12 @@ TestCase {
     }
 
     Component {
-        id: layoutComponent
-        ConfigLayoutContent { configuration: configStub; ranges: ConfigRanges.ranges }
-    }
-    Component {
         id: favoritesComponent
         ConfigFavoritesContent { configuration: configStub; ranges: ConfigRanges.ranges }
     }
     Component {
         id: appearanceComponent
-        ConfigAppearanceContent { configuration: configStub }
+        ConfigAppearanceContent { configuration: configStub; ranges: ConfigRanges.ranges; width: 600; height: 800 }
     }
     Component {
         id: searchComponent
@@ -76,18 +72,24 @@ TestCase {
         dialog.close()
     }
 
-    function test_theSortWaitsForOneGrid() {
+    // Sorted is the one grid only: the sort is not there in the others,
+    // whose order is the menu editor's (owner, 2026-12-21).
+    function test_theSortIsTheOneGrids() {
         configStub.categoryView = 0
-        const label = hint(layoutComponent, "sortModeHint")
-        verify(!label.visible)
-        configStub.categoryView = 2
-        verify(label.visible)
+        const box = hint(appearanceComponent, "sortMode")
+        verify(box.visible)
+        compare(box.count, 2, "A-Z and Most Used")
+        for (const view of [1, 2]) {
+            configStub.categoryView = view
+            verify(!box.visible)
+        }
         configStub.categoryView = 0
+        verify(box.visible)
     }
 
     function test_theBarsSettingsWaitForTheBar() {
         configStub.showCategoryBar = true
-        const label = hint(layoutComponent, "categoryBarHint")
+        const label = hint(appearanceComponent, "categoryBarHint")
         verify(!label.visible)
         configStub.showCategoryBar = false
         verify(label.visible)
@@ -137,7 +139,7 @@ TestCase {
     function test_withoutAllTheBarIsNoChoice() {
         configStub.showCategoryBar = false
         configStub.enableAllApps = false
-        const page = createTemporaryObject(layoutComponent, testCase.parent)
+        const page = createTemporaryObject(appearanceComponent, testCase.parent)
         verify(!findChild(page, "showCategoryBar").visible)
         verify(!findChild(page, "categoryBarHint").visible, "nothing waits for the bar")
         configStub.categoryView = 1
@@ -166,7 +168,7 @@ TestCase {
     // Without the usage history there is no Most Used and no ranking by
     // use: the sort and the search's switch go, and the recents' settings.
     function test_withoutTheUsageHistory() {
-        const layout = createTemporaryObject(layoutComponent, testCase.parent)
+        const layout = createTemporaryObject(appearanceComponent, testCase.parent)
         const search = createTemporaryObject(searchComponent, testCase.parent)
         const recentsHint = hint(favoritesComponent, "recentsOffHint")
         configStub.showRecentApps = false
@@ -175,7 +177,6 @@ TestCase {
         verify(recentsHint.visible)
         configStub.enableUsageHistory = false
         verify(!findChild(layout, "sortMode").visible)
-        verify(!findChild(layout, "sortModeHint").visible)
         verify(!findChild(search, "searchUsesFrecency").visible)
         verify(!recentsHint.visible)
         configStub.enableUsageHistory = true
@@ -227,7 +228,7 @@ TestCase {
     // feature's note is read with its switch (N5).
     function test_theNotesOfTheUxReview() {
         configStub.enableAllApps = false
-        const layout = createTemporaryObject(layoutComponent, testCase.parent)
+        const layout = createTemporaryObject(appearanceComponent, testCase.parent)
         verify(findChild(layout, "categoryBarForcedNote").visible)
         configStub.enableAllApps = true
         verify(!findChild(layout, "categoryBarForcedNote").visible)

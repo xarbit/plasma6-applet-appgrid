@@ -2,10 +2,9 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    The launcher's header as the settings make it: the search field, the
-    launcher's own strip of buttons (HeaderActionStrip) and what its menu
-    lists. At the launcher's real width, so as many buttons fit as there;
-    drawn smaller where the page is narrower. Nothing in it can be pressed.
+    The launcher's header as the settings make it (PreviewHeader), and what
+    its menu lists. At the launcher's real width, so as many buttons fit as there;
+    drawn smaller where the page is narrower. PreviewPage takes the presses.
 */
 
 import QtQuick
@@ -15,9 +14,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 import "../js/gridmetrics.js" as GridMetrics
-import "../js/headeractions.js" as HeaderLogic
 import "../js/scale.js" as Scale
-import "../widgets"
 
 Item {
     id: preview
@@ -30,8 +27,8 @@ Item {
     required property var availability
 
     // How many buttons stand in the header, and which: the list's line.
-    readonly property int count: strip.barItems.length
-    readonly property string lastInHeader: strip.menuItems.length > 0 && count > 0 ? strip.barItems[count - 1].id : ""
+    readonly property int count: header.strip.barItems.length
+    readonly property string lastInHeader: header.strip.menuItems.length > 0 && count > 0 ? header.strip.barItems[count - 1].id : ""
 
     readonly property var _look: {
         void revision
@@ -47,7 +44,7 @@ Item {
     readonly property real _fullHeight: column.implicitHeight + 2 * Kirigami.Units.largeSpacing
     implicitHeight: _fullHeight * _fit
     // Scrolled, the header alone: its menu is cut off.
-    readonly property real compactHeight: (row.height + 2 * Kirigami.Units.largeSpacing) * _fit
+    readonly property real compactHeight: (header.height + 2 * Kirigami.Units.largeSpacing) * _fit
     Accessible.role: Accessible.Graphic
     Accessible.name: i18ndc("dev.xarbit.appgrid", "@info:whatsthis", "Preview of the launcher's header")
 
@@ -71,46 +68,19 @@ Item {
             width: preview._rowWidth
             spacing: Kirigami.Units.smallSpacing
 
-            RowLayout {
-                id: row
+            PreviewHeader {
+                id: header
                 Layout.fillWidth: true
-                spacing: Kirigami.Units.largeSpacing
-                QQC2.TextField {
-                    objectName: "previewField"
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    readOnly: true
-                    focusPolicy: Qt.NoFocus
-                    hoverEnabled: false
-                    placeholderText: {
-                        void preview.revision
-                        return preview.configuration.searchPlaceholder || (preview.configuration.enableSearchCommands
-                            ? i18nd("dev.xarbit.appgrid", "Search apps or type ? for commands") : i18nd("dev.xarbit.appgrid", "Search apps"))
-                    }
-                    font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * preview._look.textScale
-                }
-                HeaderActionStrip {
-                    id: strip
-                    objectName: "previewStrip"
-                    interactive: false
-                    showActionLabels: { void preview.revision; return preview.configuration.showActionLabels }
-                    hideMenuButtonLabel: { void preview.revision; return preview.configuration.hideMenuButtonLabel }
-                    headerActions: { void preview.revision; return preview.configuration.headerActions }
-                    customHeaderActions: { void preview.revision; return preview.configuration.customHeaderActions }
-                    buttonsAuto: { void preview.revision; return preview.configuration.headerButtonsAuto }
-                    buttonsMax: { void preview.revision; return preview.configuration.headerButtonsMax }
-                    menuButtonIcon: { void preview.revision; return preview.configuration.menuButtonIcon }
-                    room: HeaderLogic.room(preview._rowWidth, row.spacing, Kirigami.Units.gridUnit * 10)
-                    updateChecker: null
-                    // What can run; never run from here.
-                    sessionActions: ({ availability: preview.availability })
-                }
+                configuration: preview.configuration
+                revision: preview.revision
+                rowWidth: preview._rowWidth
+                availability: preview.availability
             }
 
             // What the menu button opens.
             Rectangle {
                 Layout.alignment: Qt.AlignRight
-                visible: strip.menuEntries.length > 0
+                visible: header.strip.menuEntries.length > 0
                 // None of its edge where only the header is left.
                 opacity: preview.height > preview.compactHeight + 1 ? 1 : 0
                 implicitWidth: entries.implicitWidth + 2 * Kirigami.Units.largeSpacing
@@ -125,7 +95,7 @@ Item {
                     y: Kirigami.Units.smallSpacing
                     spacing: Kirigami.Units.smallSpacing
                     Repeater {
-                        model: strip.menuEntries
+                        model: header.strip.menuEntries
                         delegate: RowLayout {
                             id: entry
                             required property var modelData
@@ -138,6 +108,7 @@ Item {
                             QQC2.Label {
                                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                                 text: entry.modelData.text
+                                Accessible.ignored: true
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
                             }
@@ -146,11 +117,5 @@ Item {
                 }
             }
         }
-    }
-    // Over all of it: a look, not a control.
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.AllButtons
-        onWheel: wheel => wheel.accepted = false
     }
 }

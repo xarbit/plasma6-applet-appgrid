@@ -358,7 +358,6 @@ Kirigami.ApplicationWindow {
                     model: [
                         // One style of icon: the monochrome action icons.
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "General"), iconName: "preferences-system-symbolic" },
-                        { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Layout"), iconName: "view-grid" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Appearance"), iconName: "draw-brush" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites & Recent"), iconName: "bookmarks", page: "favorites" },
                         { label: i18ndc("dev.xarbit.appgrid", "@title:group", "Search"), iconName: "system-search" },
@@ -471,40 +470,16 @@ Kirigami.ApplicationWindow {
                         }
                     }
 
-                    // ---- Layout ----
-                    LazyPage {
-                        sourceComponent: Component {
-                            QQC2.ScrollView {
-                                contentWidth: availableWidth
-                                ColumnLayout {
-                                    width: parent.width
-                                    ConfigLayoutContent {
-                                        Layout.fillWidth: true
-                                        Layout.margins: Kirigami.Units.largeSpacing
-                                        configuration: win.appGridConfigBuffer
-                                        ranges: win.configRanges
-                                        revision: win.revision
-                                        gridSizeSettings: !win.openedFromPanel
-                                    }
-                                }
-                            }
-                        }
-                    }
-
                     // ---- Appearance ----
+                    // It scrolls itself, its preview held at the top.
                     LazyPage {
                         sourceComponent: Component {
-                            QQC2.ScrollView {
-                                contentWidth: availableWidth
-                                ColumnLayout {
-                                    width: parent.width
-                                    ConfigAppearanceContent {
-                                        Layout.fillWidth: true
-                                        Layout.margins: Kirigami.Units.largeSpacing
-                                        configuration: win.appGridConfigBuffer
-                                        revision: win.revision
-                                    }
-                                }
+                            ConfigAppearanceContent {
+                                configuration: win.appGridConfigBuffer
+                                ranges: win.configRanges
+                                revision: win.revision
+                                gridSizeSettings: !win.openedFromPanel
+                                categoryList: () => win.appGridController.categoryList()
                             }
                         }
                     }

@@ -1,0 +1,163 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    The Appearance page: the arrangements as pictures to pick, the icon size
+    with its default first, and the preview, which follows each setting.
+*/
+
+import QtQuick
+import QtTest
+import "config_ranges.js" as ConfigRanges
+import "../../package/contents/ui/js/constants.js" as Const
+import "stubs"
+
+import "../../package/contents/ui/config"
+
+TestCase {
+    id: testCase
+    name: "ConfigAppearance"
+    when: windowShown
+    width: 700
+    height: 900
+
+    ConfigStub {
+        id: configStub
+        gridColumns: 5
+        iconSize: 2
+        showCategoryBar: true
+        categoryBarDisplay: 2
+    }
+    function cleanup() { configStub.restore() }
+
+    Component {
+        id: pageComponent
+        ConfigAppearanceContent {
+            configuration: configStub
+            ranges: ConfigRanges.ranges
+            width: 680
+            height: 900
+            categoryList: () => ["Games", "Office", "System", "Graphics"].map(name => ({ name: name, icon: "applications-other", key: name }))
+        }
+    }
+    function make(properties) {
+        const page = createTemporaryObject(pageComponent, testCase.parent, properties || {})
+        verify(page)
+        return page
+    }
+
+    function test_theArrangementsArePictures() {
+        const page = make()
+        const one = findChild(page, "arrangement0")
+        const sections = findChild(page, "arrangement1")
+        const groups = findChild(page, "arrangement2")
+        verify(one.chosen && !sections.chosen && !groups.chosen)
+        tryVerify(() => one.picture.height > 50)
+        fuzzyCompare(one.width, sections.width, 1)
+        fuzzyCompare(one.width, groups.width, 1)
+        tryVerify(() => one.height === groups.height)
+        mouseClick(sections)
+        compare(configStub.categoryView, Const.CategoryView.Titles)
+        verify(sections.chosen && sections.Accessible.checked && !one.chosen)
+        // By keyboard, as radio buttons.
+        sections.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Right)
+        compare(configStub.categoryView, Const.CategoryView.Folders)
+        verify(groups.activeFocus)
+        keyClick(Qt.Key_Right)
+        compare(configStub.categoryView, Const.CategoryView.Folders, "none after the last")
+        keyClick(Qt.Key_Left)
+        compare(configStub.categoryView, Const.CategoryView.Titles)
+    }
+
+    function test_theIconSizeStartsWithTheDefault() {
+        const page = make()
+        const buttons = [2, 1, 0].map(size => findChild(page, "iconSize" + size))
+        verify(buttons[0].x < buttons[1].x && buttons[1].x < buttons[2].x, "Large, Medium, Small")
+        verify(buttons[0].checked)
+        mouseClick(buttons[2])
+        compare(configStub.iconSize, 0)
+        compare(buttons.map(b => b.checked), [false, false, true])
+        // The one that is on stays on.
+        mouseClick(buttons[2])
+        compare(buttons.map(b => b.checked), [false, false, true])
+        configStub.iconSize = 1
+        compare(buttons.map(b => b.checked), [false, true, false])
+    }
+
+    // The preview is the launcher's width, and has what the settings say.
+    function test_thePreviewFollows() {
+        const page = make()
+        const preview = findChild(page, "launcherPreview")
+        const five = preview.rowWidth
+        configStub.gridColumns = 7
+        fuzzyCompare(preview.rowWidth, five * 7 / 5, 0.01)
+        const wide = preview.rowWidth
+        configStub.iconSize = 0
+        verify(preview.rowWidth < wide)
+        const bar = findChild(preview, "previewBar")
+        verify(bar.visible)
+        configStub.showCategoryBar = false
+        verify(!bar.visible)
+        const scrollbar = findChild(preview, "previewScrollbar")
+        configStub.showScrollbars = false
+        verify(!scrollbar.visible)
+        configStub.showScrollbars = true
+        verify(scrollbar.visible)
+        // Every arrangement, with a menu and without one.
+        for (const view of [0, 1, 2]) {
+            configStub.categoryView = view
+            verify(preview.implicitHeight > 100)
+        }
+    }
+
+    // The bar has the launcher's tabs: the sections have no All (owner,
+    // 2026-12-21), the small picture of them neither.
+    function test_theBarHasTheLaunchersTabs() {
+        const page = make()
+        const preview = findChild(page, "launcherPreview")
+        const all = findChild(preview, "previewAllTab")
+        const favorites = findChild(preview, "previewFavoritesTab")
+        for (const view of [0, 1, 2]) {
+            configStub.categoryView = view
+            compare(all.visible, view !== Const.CategoryView.Titles, "All in arrangement " + view)
+            compare(findChild(findChild(page, "arrangement" + view).picture, "previewAllTab").visible, view !== Const.CategoryView.Titles)
+        }
+        // The last of them is whole.
+        tryVerify(() => favorites.x > 0 && favorites.x + favorites.width <= favorites.parent.width + 0.5)
+        configStub.categoryView = 0
+        configStub.enableAllApps = false
+        verify(!all.visible)
+        verify(favorites.visible)
+        configStub.enableFavorites = false
+        verify(!favorites.visible)
+    }
+
+    // Of a Panel widget's popup: its own size, not the window's.
+    function test_forThePopup() {
+        configStub.gridColumns = 9
+        const preview = findChild(make({ gridSizeSettings: false }), "launcherPreview")
+        compare(preview.look.columns, Const.POPUP_COLUMNS)
+        compare(preview.look.rows, Const.POPUP_ROWS)
+    }
+
+    // No menu yet: no error, no category - opened in any arrangement. And no
+    // icon to animate there: the whole preview does not spin instead.
+    function test_withoutCategories_data() { return [{ tag: "grid", view: 0 }, { tag: "sections", view: 1 }, { tag: "groups", view: 2 }] }
+    function test_withoutCategories(data) {
+        configStub.categoryView = data.view
+        const preview = findChild(make({ categoryList: null }), "launcherPreview")
+        verify(preview.implicitHeight > 0)
+        configStub.hoverAnimation = Const.HoverAnimation.Spin
+        wait(60)
+        compare(preview.rotation, 0)
+    }
+
+    // A category's name comes from a menu file: shown as it is.
+    function test_aNameIsNoMarkup() {
+        const page = make({ categoryList: () => [{ name: "<b>Games</b>", icon: "x", key: "g" }] })
+        const label = findChild(findChild(page, "launcherPreview"), "previewTabLabel")
+        compare(label.text, "<b>Games</b>")
+        compare(label.textFormat, Text.PlainText)
+    }
+}

@@ -6,7 +6,7 @@
     on, its vertical position, compact mode (all on the General page) - are
     not offered when a Panel widget opened the settings: Plasma places its
     popup and always shows the grid. Opened from anywhere else, they are.
-    The grid's columns and rows (the Layout page) too: they size the
+    The grid's columns and rows (the Appearance page) too: they size the
     launcher window, and the popup starts at the defaults and keeps the size
     it is dragged to (QA 2026-12-20, Kingproone).
 */
@@ -48,16 +48,12 @@ TestCase {
         }
     }
     Component {
-        id: layoutComponent
-        ConfigLayoutContent {
-            configuration: configStub
-            ranges: ConfigRanges.ranges
-        }
-    }
-    Component {
         id: appearanceComponent
         ConfigAppearanceContent {
             configuration: configStub
+            ranges: ConfigRanges.ranges
+            width: 600
+            height: 800
         }
     }
 
@@ -70,7 +66,7 @@ TestCase {
 
     function test_windowOnlySettings(data) {
         const general = createTemporaryObject(generalComponent, testCase.parent, { launcherWindowSettings: data.window })
-        const layout = createTemporaryObject(layoutComponent, testCase.parent, { gridSizeSettings: data.window })
+        const layout = createTemporaryObject(appearanceComponent, testCase.parent, { gridSizeSettings: data.window })
         verify(general && layout)
         compare(findChild(layout, "gridColumns").visible, data.window)
         compare(findChild(layout, "gridRows").visible, data.window)

@@ -740,7 +740,7 @@ directory), never the owner's menu:
   `$XDG_DATA_HOME/applications/` with `NoDisplay=true`. Named apart from
   *Hide in AppGrid*, which only AppGrid follows. Not now (owner,
   2026-12-20). When it comes: the saved states do not hold those copies,
-  so it needs its own way back (a list on the Layout page, *Restore* per
+  so it needs its own way back (a list on the General page, *Restore* per
   app; a copy the user had already loses only `NoDisplay`).
 - Undo of the last edit (the newest saved state, restored).
 - **Sorting out *Other*** (step 6). Apps land in *Other* because no

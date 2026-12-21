@@ -53,8 +53,10 @@ TestCase {
 
     // The pages the other settings moved to (the settings reorganised).
     Component {
-        id: layoutComponent
-        ConfigLayoutContent {
+        id: appearanceComponent
+        ConfigAppearanceContent {
+            width: 600
+            height: 800
             configuration: configStub
             ranges: ConfigRanges.ranges
         }
@@ -153,7 +155,7 @@ TestCase {
     }
 
     // The categories are offered as the start tab only with the category
-    // bar, the way back out of one - a setting of the Layout page now.
+    // bar, the way back out of one - a setting of the Appearance page now.
     function test_theCategoriesNeedTheBar() {
         configStub.startTab = 0
         configStub.showCategoryBar = true
@@ -249,31 +251,6 @@ TestCase {
         verify(!configStub.arrangeSystemCategories, "switched off")
     }
 
-    function test_theViewIsOneSettingAndTheSortIsTheFlatGrids() {
-        const page = createTemporaryObject(layoutComponent, testCase)
-        const view = findChild(page, "categoryView")
-        const sort = findChild(page, "sortMode")
-        verify(view && sort)
-        compare(view.count, 3)
-        verify(sort.enabled)
-        configStub.categoryView = 2
-        compare(view.currentIndex, 2)
-        verify(!sort.enabled, "the folders follow the menu")
-        configStub.categoryView = 0
-        verify(sort.enabled)
-        compare(sort.count, 2, "A-Z and Most Used")
-        // Each arrangement says what it looks like, under the box.
-        const description = findChild(page, "categoryViewDescription")
-        const said = []
-        for (let view = 0; view < 3; ++view) {
-            configStub.categoryView = view
-            verify(description.text.length > 0)
-            said.push(description.text)
-        }
-        compare(new Set(said).size, 3, "one description each")
-        configStub.categoryView = 0
-    }
-
     // "Show recently used" is offered in every arrangement and sort: the
     // row shows in all of them (review 2026-12-15, F11-SO: greyed out with
     // the row shown, there was no way to turn it off).
@@ -296,7 +273,7 @@ TestCase {
     // shows, and writes, the opposite of independentTextSize.
     function test_scalingTheWholeLauncherIsTheOppositeOfIconsOnly() {
         configStub.independentTextSize = false
-        const page = createTemporaryObject(layoutComponent, testCase)
+        const page = createTemporaryObject(appearanceComponent, testCase)
         const box = findChild(page, "scaleWholeLauncher")
         verify(box)
         verify(box.checked)
@@ -352,7 +329,7 @@ TestCase {
     // The spin boxes take their range from what they are given (review
     // 2026-12-15, F19-SO).
     function test_theRangesAreTheGivenOnes() {
-        const page = createTemporaryObject(layoutComponent, testCase, { ranges: { gridColumns: { min: 4, max: 9 },
+        const page = createTemporaryObject(appearanceComponent, testCase, { ranges: { gridColumns: { min: 4, max: 9 },
             gridRows: { min: 2, max: 10 }, recentAppsCount: { min: 0, max: 30 }, verticalOffset: { min: -100, max: 100 } } })
         const columns = findChild(page, "gridColumns")
         compare(columns.from, 4)

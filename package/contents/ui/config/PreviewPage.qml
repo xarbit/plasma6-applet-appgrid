@@ -39,12 +39,17 @@ Item {
         flickable.contentY = Math.max(0, Math.min(flickable.contentHeight - flickable.height, y))
     }
     // A control reached by Tab comes out from under the preview, or up from
-    // below.
+    // below. Not one that is clicked: moved between press and release, the
+    // click was lost (review 2026-12-21).
     function _reveal(item) {
         let inside = item
-        while (inside && inside !== column)
+        let reason = undefined
+        while (inside && inside !== column) {
+            // A spin box's own field has no reason; the box has.
+            reason = reason ?? inside.focusReason
             inside = inside.parent
-        if (!inside)
+        }
+        if (!inside || reason === Qt.MouseFocusReason)
             return
         const top = item.mapToItem(column, 0, 0).y + column.y
         if (top - _compact - _margin < _scrolled && top - _margin < _scrolled + pinnedHeight)
@@ -65,12 +70,15 @@ Item {
         id: scroll
         anchors.fill: parent
         contentWidth: availableWidth
+        // Never sideways - its bar, unseen, took the clicks at the bottom.
+        QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
 
         Flickable {
             id: flickable
             objectName: "pageFlickable"
             contentHeight: column.y + column.implicitHeight + page._margin
             boundsBehavior: Flickable.StopAtBounds
+            clip: true
 
             ColumnLayout {
                 id: column
@@ -84,18 +92,12 @@ Item {
 
     Rectangle {
         objectName: "pinnedPreview"
+        x: flickable.x // beside the scroll bar, on either side
         width: flickable.width
         height: page.pinnedHeight
         color: Kirigami.Theme.backgroundColor
         clip: true
 
-        // Nothing under it is pressed through it; the wheel scrolls the page.
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            hoverEnabled: true
-            onWheel: wheel => wheel.accepted = false
-        }
         SectionTitle {
             id: title
             x: column.x
@@ -110,6 +112,25 @@ Item {
             width: column.width
             height: page.pinnedHeight - page._margin - y
             children: [page.preview]
+        }
+        // Over all of it: nothing in it or under it is pressed. The wheel
+        // and a finger scroll the page.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            hoverEnabled: true
+            onWheel: wheel => wheel.accepted = false
+        }
+        DragHandler {
+            property real from: 0
+            target: null
+            acceptedDevices: PointerDevice.TouchScreen
+            xAxis.enabled: false
+            onActiveChanged: from = flickable.contentY
+            onActiveTranslationChanged: {
+                if (active)
+                    page._scrollTo(from - activeTranslation.y)
+            }
         }
         Kirigami.Separator {
             visible: page._scrolled > 0

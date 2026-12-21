@@ -192,7 +192,7 @@ Kirigami.FormLayout {
     }
     // The tab the launcher opens on (#222): All, the favourites, or one of the
     // menu's categories as they are now; a category only with the bar (the
-    // Layout page's), the way back out of it.
+    // Appearance page's), the way back out of it.
     // Stored as startTab (0 All, 1 Favorites, 2 a category) and the category.
     // A category the mode does not have opens on All, and the box shows All.
     QQC2.ComboBox {
@@ -263,7 +263,7 @@ Kirigami.FormLayout {
     SettingNote {
         objectName: "startCategoryHint"
         visible: !root.categoriesOffered
-        text: i18nd("dev.xarbit.appgrid", "A category can be the first tab only with the category bar: turn it on under Layout → Grid View.")
+        text: i18nd("dev.xarbit.appgrid", "A category can be the first tab only with the category bar: turn it on under Appearance → Grid.")
     }
     QQC2.CheckBox {
         id: hideGridWhenEmpty
@@ -325,7 +325,7 @@ Kirigami.FormLayout {
             // Not with the category sections: they have no All tab.
             switchEnabled: !root.sections
             description: root.sections
-                ? i18nd("dev.xarbit.appgrid", "The category sections already list every app, so they have no All applications tab. To use it, pick another arrangement under Layout.")
+                ? i18nd("dev.xarbit.appgrid", "The category sections already list every app, so they have no All applications tab. To use it, pick another arrangement under Appearance.")
                 : i18nd("dev.xarbit.appgrid", "A tab with every app you have installed. When off, AppGrid opens on a category and always shows the category bar, and recently used apps move to Favorites. Search still finds all your apps.")
         }
         FeatureSwitch {
@@ -368,7 +368,7 @@ Kirigami.FormLayout {
             visible: { void root.revision; return root.configuration.enableUsageHistory && !root.configuration.enableFavorites && !root.allAppsThere }
             text: i18nd("dev.xarbit.appgrid", "Without the All applications tab and Favorites, there is no row of recently used apps.")
         }
-        // Its key stays showNewAppBadge, as the Appearance page had it.
+        // Its key stays showNewAppBadge, as it was before.
         FeatureSwitch {
             configuration: root.configuration
             revision: root.revision

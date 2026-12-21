@@ -101,6 +101,46 @@ TestCase {
         }
     }
 
+    // What is scrolled away is gone: it showed above the page, over the
+    // window's title of it (owner, 2026-12-21).
+    function test_nothingShowsAboveThePage() {
+        const holder = createTemporaryQmlObject("import QtQuick; Rectangle { width: 500; height: 460; color: \"white\" }", testCase.parent)
+        const page = createTemporaryObject(pageComponent, holder, { y: 60 })
+        const flick = findChild(page, "pageFlickable")
+        tryVerify(() => flick.contentHeight > 800)
+        flick.contentY = 500
+        waitForRendering(holder)
+        const picture = grabImage(holder)
+        for (let y = 2; y < 58; y += 4) {
+            for (let x = 4; x < 480; x += 8)
+                compare(picture.pixel(x, y), Qt.color("white"), x + "," + y)
+        }
+    }
+
+    // A click on a control half out of view is a click: the page stays.
+    function test_aClickAtTheEdgeCounts() {
+        const t = make()
+        const button = findChild(t.page, "button9")
+        const y = button.mapToItem(t.flick.contentItem, 0, 0).y
+        t.flick.contentY = y + button.height / 2 - t.flick.height
+        const at = t.flick.contentY
+        mouseClick(button, 10, 4)
+        compare(t.page.pressed, 1)
+        fuzzyCompare(t.flick.contentY, at, 1)
+    }
+
+    // A finger on the preview scrolls the page as one below it does.
+    function test_aFingerOnItScrolls() {
+        const t = make()
+        const finger = touchEvent(t.page)
+        finger.press(0, t.page, 200, 180).commit()
+        for (let y = 170; y >= 60; y -= 10)
+            finger.move(0, t.page, 200, y).commit()
+        finger.release(0, t.page, 200, 60).commit()
+        verify(t.flick.contentY > 50, "scrolled: " + t.flick.contentY)
+        compare(t.page.pressed, 0)
+    }
+
     // Shorter than its page: nothing scrolls, the preview is whole.
     function test_inASmallWindowItLeavesRoom() {
         const t = make()
