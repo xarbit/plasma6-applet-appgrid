@@ -48,7 +48,7 @@ QtObject {
     function flush() {
         _applyToGrid()
         // The results take the change in now, so what is read next - the top
-        // result Enter launches - is this search's (UnifiedSearchModel resets
+        // result Enter launches - is this search's (UnifiedSearchModel does so
         // on the next pass otherwise; review 2026-12-13, B1-DS).
         if (searchModel && searchModel.sync)
             searchModel.sync()

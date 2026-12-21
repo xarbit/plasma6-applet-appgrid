@@ -81,7 +81,7 @@ public:
 
     /** Take in a source change now, not on the next event-loop pass: rows and
      *  counts are the sources' as they are. The search calls it before Enter
-     *  reads the top result - after the last keystroke the reset was still
+     *  reads the top result - after the last keystroke the update was still
      *  queued, and the old count read over the new rows (review 2026-12-13,
      *  B1-DS). */
     Q_INVOKABLE void sync();
@@ -97,22 +97,13 @@ public:
     [[nodiscard]] Q_INVOKABLE QVariantList runnerActions(int row) const;
 
 Q_SIGNALS:
-    // Emitted after a reset so the appResultCount/runnerResultCount bindings
-    // re-evaluate; the model resets (modelReset) rather than emitting
-    // layoutChanged, so the count properties need their own notify.
+    /** The rows were brought up to date with the sources: the counts, and
+     *  what a row index names (a star re-ranks its result). */
     void resultCountsChanged();
-    /**
-     * Around each rebuild from the sources (a re-rank, late runner results):
-     * aboutToRebuild() before the reset, rebuilt() after it. A row index then
-     * may name another result - starring one re-ranks it - so the list keeps
-     * its selection on the result, not the index (QA 2026-12-14, QA2).
-     */
-    void aboutToRebuild();
-    void rebuilt();
 
 private Q_SLOTS:
     void onSourceChanged();
-    void doReset();
+    void update();
     // The runner model's roles, by name: again whenever its source changes.
     void readRunnerRoles();
 
@@ -136,22 +127,29 @@ private:
     int m_runnerUrlsRole = -1;
     int m_runnerActionsRole = -1;
     int m_runnerMultiLineRole = -1;
-    bool m_resetPending = false;
+    bool m_updatePending = false;
     bool m_describeByGenericName = false;
-    // Row counts of both sources as of the last reset (m_appCount: the app
-    // model's - apps and favourites). rowCount() and the row split use
-    // these, not the live source counts, so the row count only changes
-    // together with a reset the view is told about.
-    int m_appCount = 0;
-    int m_runnerCount = 0;
-    // The app model's rows split as of the last reset: the apps', then the
-    // favourites' that are no app - each a row of m_appModel.
-    QList<int> m_appRows;
-    QList<int> m_favoriteRows;
+    // Both sources' rows as of the last update, not as they are now: the row
+    // count changes only together with what the view is told. The app model's
+    // are split in two, each a row of m_appModel: the apps, then the
+    // favourites that are no app.
+    struct Rows {
+        QList<int> apps;
+        QList<int> favorites;
+        int runners = 0;
+
+        [[nodiscard]] int appCount() const
+        {
+            return int(apps.size() + favorites.size());
+        }
+        [[nodiscard]] int count() const
+        {
+            return appCount() + runners;
+        }
+    };
+    [[nodiscard]] Rows readRows() const;
+    Rows m_rows;
     // Row @p row of this model that is an app or a favourite: its row in
     // m_appModel, or -1 for a runner row.
     [[nodiscard]] int appModelRow(int row) const;
-    // Split the app model's rows into m_appRows and m_favoriteRows, and
-    // count them: inside a reset only.
-    void splitAppRows();
 };

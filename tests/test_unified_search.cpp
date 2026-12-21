@@ -99,7 +99,7 @@ private Q_SLOTS:
     void runnerActionsEmptyForAppRow();
     void runnerActionsEmptyForOutOfRangeRow();
     void runnerActionsUnwrapsAndSkipsEmpty();
-    void rowCountChangesOnlyWithReset();
+    void rowsAreUpdatedInPlace();
     void inPlaceRunnerUpdateIsAnnounced();
     void aRunnerIconIsNeverAUrl();
 
@@ -480,44 +480,55 @@ void TestUnifiedSearch::runnerActionsUnwrapsAndSkipsEmpty()
     QCOMPARE(m_unified.data(m_unified.index(0, 0), UnifiedSearchModel::RunnerActionsCountRole).toInt(), 1);
 }
 
-// rowCount() must only change together with a reset the view is told about:
-// between a source change and the queued reset it keeps the old count, then
-// the reset brings the new one.
-void TestUnifiedSearch::rowCountChangesOnlyWithReset()
+// rowCount() must only change together with what the view is told: between a
+// source change and the queued update it keeps the old count. The update is
+// row for row, never a reset: the list keeps its rows and fills them anew,
+// where it built all of them again at each key typed.
+void TestUnifiedSearch::rowsAreUpdatedInPlace()
 {
     QAbstractItemModelTester tester(&m_unified, QAbstractItemModelTester::FailureReportingMode::QtTest);
     QSignalSpy resets(&m_unified, &QAbstractItemModel::modelReset);
-    // The rebuild is bracketed: before the reset, and after it (QA2).
-    QStringList order;
-    QObject scope; // the connections end with this test
-    connect(&m_unified, &UnifiedSearchModel::aboutToRebuild, &scope, [&order]() {
-        order.append(QStringLiteral("about"));
-    });
-    connect(&m_unified, &QAbstractItemModel::modelReset, &scope, [&order]() {
-        order.append(QStringLiteral("reset"));
-    });
-    connect(&m_unified, &UnifiedSearchModel::rebuilt, &scope, [&order]() {
-        order.append(QStringLiteral("rebuilt"));
-    });
+    QSignalSpy inserted(&m_unified, &QAbstractItemModel::rowsInserted);
+    QSignalSpy removed(&m_unified, &QAbstractItemModel::rowsRemoved);
+    QSignalSpy changed(&m_unified, &QAbstractItemModel::dataChanged);
+    const auto name = [this](int row) {
+        return m_unified.index(row, 0).data(UnifiedSearchModel::NameRole).toString();
+    };
     QCOMPARE(m_unified.rowCount(), 0);
 
     m_runnerSource.setStringList({QStringLiteral("Runner1"), QStringLiteral("Runner2")});
     QCOMPARE(m_unified.rowCount(), 0);
     QCOMPARE(m_unified.runnerResultCount(), 0);
-    QCOMPARE(resets.count(), 0);
-
     settle();
-    QCOMPARE(resets.count(), 1);
-    QCOMPARE(order, (QStringList{QStringLiteral("about"), QStringLiteral("reset"), QStringLiteral("rebuilt")}));
     QCOMPARE(m_unified.rowCount(), 2);
     QCOMPARE(m_unified.runnerResultCount(), 2);
+    QCOMPARE(inserted.count(), 1);
 
-    // Rows the source dropped before the reset arrives read as empty.
+    // Fewer: the last row goes, the one kept is another result now.
+    m_runnerSource.setStringList({QStringLiteral("Other")});
+    settle();
+    QCOMPARE(removed.count(), 1);
+    QCOMPARE(removed.at(0).at(1).toInt(), 1);
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(changed.at(0).at(0).toModelIndex().row(), 0);
+    QCOMPARE(changed.at(0).at(1).toModelIndex().row(), 0);
+    QCOMPARE(name(0), QStringLiteral("Other"));
+
+    // An app comes before it.
+    m_appSource.setApps({{QStringLiteral("App1"), {}, {}, {}, {}, QStringLiteral("a1"), {}, {}, {}}});
+    settle();
+    QCOMPARE(inserted.count(), 2);
+    QCOMPARE(name(0), QStringLiteral("App1"));
+    QCOMPARE(name(1), QStringLiteral("Other"));
+    m_appSource.setApps({});
+
+    // Rows the source dropped before the update arrives read as empty.
     m_runnerSource.setStringList({});
     QCOMPARE(m_unified.rowCount(), 2);
     QVERIFY(!m_unified.index(1, 0).data(UnifiedSearchModel::NameRole).isValid());
     settle();
     QCOMPARE(m_unified.rowCount(), 0);
+    QCOMPARE(resets.count(), 0);
 }
 
 // KRunner replaces a category's matches in place (dataChanged, no reset)

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 22:04+0100\n"
+"POT-Creation-Date: 2026-12-21 22:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -746,7 +746,7 @@ msgstr ""
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:47
 #: package/contents/ui/widgets/RecentAppsHeader.qml:248
-#: src/search/unifiedsearchmodel.cpp:408
+#: src/search/unifiedsearchmodel.cpp:424
 msgid "Favorites"
 msgstr ""
 
@@ -1285,12 +1285,12 @@ msgstr ""
 
 #: package/contents/ui/config/SearchPreview.qml:99
 #: package/contents/ui/views/AppGridView.qml:31
-#: src/search/unifiedsearchmodel.cpp:392
+#: src/search/unifiedsearchmodel.cpp:408
 msgid "Applications"
 msgstr ""
 
 #: package/contents/ui/config/SearchPreview.qml:124
-#: package/contents/ui/views/SearchResultsList.qml:276
+#: package/contents/ui/views/SearchResultsList.qml:281
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr ""
@@ -1725,30 +1725,30 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:292
+#: package/contents/ui/views/SearchResultsList.qml:297
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:316
+#: package/contents/ui/views/SearchResultsList.qml:321
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:319
+#: package/contents/ui/views/SearchResultsList.qml:324
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:478
+#: package/contents/ui/views/SearchResultsList.qml:494
 msgid "Remove from Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:479
+#: package/contents/ui/views/SearchResultsList.qml:495
 msgid "Add to Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:502
+#: package/contents/ui/views/SearchResultsList.qml:518
 msgid "More options"
 msgstr ""
 
@@ -2065,11 +2065,11 @@ msgstr ""
 msgid "New Category"
 msgstr ""
 
-#: src/search/unifiedsearchmodel.cpp:395
+#: src/search/unifiedsearchmodel.cpp:411
 msgid "Plasma Plugins"
 msgstr ""
 
-#: src/search/unifiedsearchmodel.cpp:403
+#: src/search/unifiedsearchmodel.cpp:419
 msgid "Plasma Plugins (%1)"
 msgstr ""
 

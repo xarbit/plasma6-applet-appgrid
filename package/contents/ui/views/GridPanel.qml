@@ -138,8 +138,9 @@ Item {
     readonly property string currentResultIcon: {
         if (!showSearchResults || !panel.searchModel || searchResultsList.count <= 0)
             return ""
-        const idx = searchResultsList.currentIndex >= 0 ? searchResultsList.currentIndex : 0
-        const icon = panel.searchModel.iconNameAt(idx)
+        // Announced with every change of the rows, also where the row stays
+        // the first and is another result now.
+        const icon = panel.searchModel.iconNameAt(Math.max(0, searchResultsList.selectedRow))
         return icon.length > 0 ? icon : Const.DEFAULT_ICON
     }
 
@@ -163,9 +164,11 @@ Item {
         // Only once the filter pass for this text has run: before it, the
         // rows are the last text's (the pass is deferred), and the word came
         // from them - "f" completed to the alphabetical first app, not the
-        // best match (review 2026-12-14, B6-DS). The pass runs before the
+        // best match (review 2026-12-14, B6-DS). The model says so itself:
+        // the view state has the text a moment before it filters, and "sys"
+        // changed to "web" completed to nothing. The pass runs before the
         // next frame, so nothing blank is ever drawn.
-        if (current.searchText !== q)
+        if (panel.appsModel.searchText !== q)
             return ""
         const word = panel.appsModel.completionFor(q)
         return word.length > q.length ? word.substring(q.length) : ""
