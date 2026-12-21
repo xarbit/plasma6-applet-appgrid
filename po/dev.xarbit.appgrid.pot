@@ -680,57 +680,70 @@ msgstr ""
 msgid "Reset to default"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:79
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:77
 msgid ""
-"Right-click any app in the grid to hide it, or type h: in the search bar."
+"Hide an app with a right click on it in the grid, or type h: in the search "
+"to see the hidden ones."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:90
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:103
+msgctxt "@title:group"
+msgid "Hidden apps"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:104
+msgctxt "@title:group"
+msgid "%1 hidden app"
+msgid_plural "%1 hidden apps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:110
 msgid "Filter hidden apps…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:93
-#: package/contents/ui/prefix/PrefixHiddenView.qml:63
-msgid "Unhide All"
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:114
+msgctxt "@action:button"
+msgid "Show All Again"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:110
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:132
 #: package/contents/ui/prefix/PrefixHiddenView.qml:113
 msgid "Hidden apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:120
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:142
 #: package/contents/ui/prefix/PrefixHiddenView.qml:88
 msgid "No hidden applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:128
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:150
 msgid "No matches"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:160
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:183
 msgctxt "@info a hidden app that is no longer installed"
-msgid "Not installed"
+msgid "Not installed any more"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:181
-#: package/contents/ui/prefix/PrefixHiddenView.qml:180
-msgid "Unhide"
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:204
+msgctxt "@action:button a hidden app is shown again"
+msgid "Show Again"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:182
-msgid "Remove from list"
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:205
+msgctxt "@action:button an uninstalled app goes from the list of hidden ones"
+msgid "Forget"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:186
-#: package/contents/ui/prefix/PrefixHiddenView.qml:183
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:209
 msgctxt "@action:button %1 is an app's name"
-msgid "Unhide %1"
+msgid "Show %1 again"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:187
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:210
 msgctxt "@action:button %1 is an app's id"
-msgid "Remove %1 from the list"
+msgid "Forget %1"
 msgstr ""
 
 #: package/contents/ui/config/ConfigOpenSettings.qml:28
@@ -1528,8 +1541,21 @@ msgstr ""
 msgid "Hidden Applications"
 msgstr ""
 
+#: package/contents/ui/prefix/PrefixHiddenView.qml:63
+msgid "Unhide All"
+msgstr ""
+
 #: package/contents/ui/prefix/PrefixHiddenView.qml:94
 msgid "Right-click any app in the grid to hide it"
+msgstr ""
+
+#: package/contents/ui/prefix/PrefixHiddenView.qml:180
+msgid "Unhide"
+msgstr ""
+
+#: package/contents/ui/prefix/PrefixHiddenView.qml:183
+msgctxt "@action:button %1 is an app's name"
+msgid "Unhide %1"
 msgstr ""
 
 #: package/contents/ui/prefix/PrefixHiddenView.qml:197

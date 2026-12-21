@@ -84,6 +84,39 @@ TestCase {
         memoryLaunchState.hiddenApps = []
     }
 
+    // The page: their number, each app with a button to show it again, and
+    // one for all; one no longer installed is forgotten instead.
+    function test_pageShowsAppsAgain() {
+        memoryLaunchState.hiddenApps = ["org.kde.dolphin.desktop", "gone-game.desktop"]
+        const c = Qt.createComponent("../../package/contents/ui/config/ConfigHiddenAppsContent.qml")
+        const page = createTemporaryObject(c, testCase.parent, { launchState: memoryLaunchState, width: 600, height: 400 })
+        const count = findChild(page, "hiddenCount")
+        compare(count.text, "2 hidden apps")
+        const list = findChild(page, "hiddenList")
+        verify(list)
+        const rowOf = id => {
+            for (let i = 0; i < list.count; ++i) {
+                const row = list.itemAtIndex(i)
+                if (row && row.storageId === id)
+                    return row
+            }
+            return null
+        }
+        tryVerify(() => rowOf("gone-game.desktop") !== null)
+        const forget = findVisual(rowOf("gone-game.desktop"), "unhideButton")
+        compare(forget.text, "Forget")
+        compare(forget.Accessible.name, "Forget " + rowOf("gone-game.desktop").name)
+        mouseClick(forget)
+        compare(memoryLaunchState.hiddenApps, ["org.kde.dolphin.desktop"])
+        compare(count.text, "1 hidden app")
+        findChild(page, "unhideAll").clicked()
+        compare(memoryLaunchState.hiddenApps.length, 0)
+        compare(count.text, "Hidden apps")
+        page.restoreUnhidden()
+        compare(memoryLaunchState.hiddenApps.length, 2, "Cancel hides them again")
+        memoryLaunchState.hiddenApps = []
+    }
+
     // The h: list takes the keyboard: focusList() puts the cursor on the
     // first app, Return unhides it, Up at the top goes back to the field
     // (review 2026-12-13, F1-05).
