@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QStringList>
+#include <QTimer>
 
 class AppGridConfig;
 class AppGridController;
@@ -45,4 +46,6 @@ private:
     AppGridConfig *const m_buffer;
     AppGridController *const m_controller;
     QQmlApplicationEngine *m_engine = nullptr;
+    // Closed a while: what it freed goes back to the system (MemoryTrim).
+    QTimer m_trimAfterClose;
 };

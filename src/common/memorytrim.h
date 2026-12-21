@@ -20,7 +20,7 @@
 namespace MemoryTrim
 {
 /** How long a launcher - the daemon's window, the panel's popup - is
- *  hidden before it trims: a quick reopen pays nothing. */
+ *  hidden, or its settings closed, before it trims: a quick reopen pays nothing. */
 inline constexpr int AfterHideMs = 10000;
 
 inline void now()

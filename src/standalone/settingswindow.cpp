@@ -16,7 +16,6 @@
 #include <KAboutData>
 #include <KLocalizedQmlContext>
 
-#include <QCoreApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 
@@ -25,6 +24,9 @@ SettingsWindow::SettingsWindow(AppGridConfig *config, AppGridConfig *buffer, App
     , m_buffer(buffer)
     , m_controller(controller)
 {
+    m_trimAfterClose.setSingleShot(true);
+    m_trimAfterClose.setInterval(MemoryTrim::AfterHideMs);
+    QObject::connect(&m_trimAfterClose, &QTimer::timeout, &MemoryTrim::now);
 }
 
 SettingsWindow::~SettingsWindow()
@@ -39,6 +41,7 @@ SettingsWindow::~SettingsWindow()
 
 void SettingsWindow::show()
 {
+    m_trimAfterClose.stop();
     if (!m_engine) {
         load();
     }
@@ -115,7 +118,9 @@ void SettingsWindow::destroy()
     }
     // Gone, its memory goes back to the system: the window's engine, its
     // pages and their icons are the settings' whole footprint (MemoryTrim).
-    QObject::connect(m_engine, &QObject::destroyed, QCoreApplication::instance(), &MemoryTrim::now);
+    // Not at once: the last of it is let go only after the engine, and
+    // trimmed that early 15 MB of it stayed (measured 2026-12-21).
+    m_trimAfterClose.start();
     m_engine->deleteLater();
     m_engine = nullptr;
 }
