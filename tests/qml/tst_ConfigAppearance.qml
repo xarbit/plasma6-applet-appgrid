@@ -201,7 +201,7 @@ TestCase {
         const list = findChild(page, "placementList")
         tryVerify(() => findChild(page, "actionsPlace") !== null)
         const box = findChild(page, "actionsPlace")
-        compare(box.currentIndex, 0)
+        compare(box.currentIndex, 1, "right of the field")
         verify(!findChild(findChild(page, "launcherPreview"), "previewActionBar").visible)
         box.forceActiveFocus(Qt.TabFocusReason)
         const search = findChild(page, "grip_search")
@@ -210,7 +210,7 @@ TestCase {
         tryVerify(() => list.count === 4 && findChild(page, "grip_actions") !== null)
         verify(findChild(findChild(page, "launcherPreview"), "previewActionBar").visible)
         tryVerify(() => topOf(page, "previewActionBar") > topOf(page, "previewApps"))
-        compare(findChild(page, "actionsPlace").currentIndex, 1)
+        compare(findChild(page, "actionsPlace").currentIndex, 2)
         verify(findChild(page, "actionsPlace").activeFocus, "the focus went with it")
         compare(findChild(page, "grip_search"), search, "the other rows are the same")
         const grip = findChild(page, "grip_actions")
@@ -233,6 +233,33 @@ TestCase {
         verify(findChild(findChild(page, "launcherPreview"), "previewActionBar").visible)
     }
 
+    // Left of the search field (#244), and back to the right: the preview
+    // shows it, and the bar of their own keeps where it stood.
+    function test_theActionsLeftOfTheField() {
+        const page = make()
+        tryVerify(() => findChild(page, "actionsPlace") !== null)
+        const box = findChild(page, "actionsPlace")
+        const preview = findChild(page, "launcherPreview")
+        const leftOf = name => findChild(preview, name).mapToItem(page, 0, 0).x
+        box.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Up)
+        tryCompare(configStub, "actionsBeforeSearch", true)
+        verify(configStub.actionsBesideSearch)
+        tryVerify(() => leftOf("previewStrip") < leftOf("previewField"))
+        compare(findChild(page, "actionsPlace").currentIndex, 0)
+        findChild(page, "actionsPlace").forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Down)
+        tryCompare(configStub, "actionsBeforeSearch", false)
+        tryVerify(() => leftOf("previewStrip") > leftOf("previewField"))
+        // To a bar of their own: before the field is no matter there.
+        configStub.actionsBeforeSearch = true
+        findChild(page, "actionsPlace").forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_End)
+        tryCompare(configStub, "actionsBesideSearch", false)
+        tryVerify(() => findChild(page, "actionsPlace")?.currentIndex === 2)
+        configStub.actionsBeforeSearch = false
+    }
+
     // Reset and Defaults: read again, after the user changed it here too.
     function test_thePlacementIsReadAgain() {
         // As the window's buffer: no signal of its own, the revision says it.
@@ -251,7 +278,7 @@ TestCase {
         buffer.showActions = false
         page.revision++
         tryVerify(() => keys() === "actions apps search categories")
-        compare(findChild(page, "actionsPlace").currentIndex, 1)
+        compare(findChild(page, "actionsPlace").currentIndex, 2)
         verify(!findChild(page, "showActions").checked)
         buffer.barPlacement = []
         buffer.actionsBesideSearch = true

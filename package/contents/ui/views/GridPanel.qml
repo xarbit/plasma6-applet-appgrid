@@ -854,6 +854,10 @@ Item {
             id: headerRow
             objectName: "searchRow"
             Layout.row: bars.rowOf("search")
+            // The actions before the field (#244): the row turned, the field
+            // itself as the language reads.
+            LayoutMirroring.enabled: (Application.layoutDirection === Qt.RightToLeft) !== (bars.actionsBeside && config.actionsBeforeSearch)
+            LayoutMirroring.childrenInherit: true
             Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
             // Pinned, so that the field stays where it is when the actions
@@ -864,6 +868,8 @@ Item {
             SearchBar {
                 id: searchBar
                 objectName: "searchBar"
+                LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
+                LayoutMirroring.childrenInherit: true
                 // Hide the X while the header slot is mid-animation so it
                 // doesn't appear to slide in from the right with the
                 // growing field; snaps in once the layout settles.
@@ -903,6 +909,7 @@ Item {
 
             SearchBarSlot {
                 id: searchBarSlot
+                objectName: "searchBarSlot"
                 Layout.alignment: Qt.AlignVCenter
                 isSearching: panel.isSearching
                 showSearchResults: panel.showSearchResults

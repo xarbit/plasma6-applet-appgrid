@@ -115,11 +115,16 @@ PreviewPage {
         Layout.fillWidth: true
         placement: root._look.placement
         actionsBeside: root._look.actionsBeside
+        actionsBefore: { void root.revision; return root.configuration.actionsBeforeSearch }
         actionsShown: { void root.revision; return root.configuration.showActions }
         categoriesShown: root.barShown
         categoriesForced: root.barForced
         onPlaced: placement => root.configuration.barPlacement = placement
-        onActionsBesideRequested: beside => root.configuration.actionsBesideSearch = beside
+        onActionsPlaceRequested: (beside, before) => {
+            root.configuration.actionsBesideSearch = beside
+            if (beside)
+                root.configuration.actionsBeforeSearch = before
+        }
         onActionsShownRequested: shown => root.configuration.showActions = shown
         onCategoriesShownRequested: shown => root.configuration.showCategoryBar = shown
     }

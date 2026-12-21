@@ -22,16 +22,19 @@ import "../js/barplacement.js" as Placement
 ListFrame {
     id: root
 
-    // The settings barPlacement, actionsBesideSearch and showActions.
+    // The settings barPlacement, actionsBesideSearch, actionsBeforeSearch
+    // and showActions.
     required property var placement
     required property bool actionsBeside
+    property bool actionsBefore: false
     required property bool actionsShown
     // The category bar is there; forced, it is no choice (Features).
     required property bool categoriesShown
     property bool categoriesForced: false
 
     signal placed(var placement)
-    signal actionsBesideRequested(bool beside)
+    // Beside the field, and there before it; or in a bar of their own.
+    signal actionsPlaceRequested(bool beside, bool before)
     signal actionsShownRequested(bool shown)
     signal categoriesShownRequested(bool shown)
 
@@ -68,7 +71,13 @@ ListFrame {
     // The choice of the actions' place moves the row it is in: the box made
     // there takes the focus over from the one that goes.
     property bool _placeHadFocus: false
-    function _placeActions(beside) { root.actionsBesideRequested(beside) }
+    function _placeActions(index) { root.actionsPlaceRequested(index !== _places.bar, index === _places.before) }
+    // The boxes' entries, by the side they stand on: before the field is on
+    // the right in a language read from the right.
+    readonly property var _places: ({ before: 0, after: 1, bar: 2 })
+    readonly property bool _rightToLeft: Application.layoutDirection === Qt.RightToLeft
+    readonly property string _left: i18ndc("dev.xarbit.appgrid", "@item:inlistbox where the actions stand", "Left of the search field")
+    readonly property string _right: i18ndc("dev.xarbit.appgrid", "@item:inlistbox where the actions stand", "Right of the search field")
 
     // The actions' own choices, in whichever row they stand.
     component ActionsChoices: RowLayout {
@@ -77,13 +86,14 @@ ListFrame {
             id: place
             objectName: "actionsPlace"
             enabled: root.actionsShown
-            model: [i18ndc("dev.xarbit.appgrid", "@item:inlistbox where the actions stand", "Beside the search field"),
+            model: [root._rightToLeft ? root._right : root._left,
+                    root._rightToLeft ? root._left : root._right,
                     i18ndc("dev.xarbit.appgrid", "@item:inlistbox where the actions stand", "Own bar")]
-            currentIndex: root.actionsBeside ? 0 : 1
+            currentIndex: !root.actionsBeside ? root._places.bar : root.actionsBefore ? root._places.before : root._places.after
             // Later: this box goes with it.
             onActivated: index => {
                 root._placeHadFocus = place.activeFocus
-                Qt.callLater(root._placeActions, index === 0)
+                Qt.callLater(root._placeActions, index)
             }
             Component.onCompleted: {
                 if (root._placeHadFocus)

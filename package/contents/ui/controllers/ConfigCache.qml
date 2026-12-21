@@ -105,6 +105,7 @@ QtObject {
     readonly property list<string> headerActions: source.headerActions
     readonly property list<string> barPlacement: source.barPlacement
     readonly property bool actionsBesideSearch: source.actionsBesideSearch
+    readonly property bool actionsBeforeSearch: source.actionsBeforeSearch
     readonly property int actionsAlignment: source.actionsAlignment
     readonly property bool showActions: source.showActions
     readonly property bool headerButtonsAuto: source.headerButtonsAuto

@@ -1777,6 +1777,38 @@ TestCase {
         }
     }
 
+    // The actions left of the search field (#244): the field reads as before,
+    // the result's icon comes where they were. Right to left, the other side.
+    function test_theActionsBeforeTheField_data() {
+        return [{ tag: "left to right", rtl: false }, { tag: "right to left", rtl: true }]
+    }
+    function test_theActionsBeforeTheField(data) {
+        configStub.actionsBesideSearch = true
+        configStub.headerActions = ["settings"]
+        layoutDirection.setRightToLeft(data.rtl)
+        try {
+            const p = makeInWindow()
+            const bar = findChild(p, "searchBar")
+            const x = name => findChild(p, name).mapToItem(p, 0, 0).x
+            const before = () => (x("searchBarSlot") < x("searchBar")) !== data.rtl
+            verify(!before(), "after the field by default")
+            configStub.actionsBeforeSearch = true
+            tryVerify(before)
+            compare(bar.LayoutMirroring.enabled, data.rtl, "the field reads as the language does")
+            bar.text = "k"
+            tryVerify(() => p.currentResultIcon !== "")
+            verify(before(), "the result's icon there too")
+            // In a bar of their own, nothing stands before the field.
+            configStub.actionsBesideSearch = false
+            tryVerify(() => !before())
+            p.destroy()
+        } finally {
+            configStub.actionsBeforeSearch = false
+            configStub.actionsBesideSearch = true
+            layoutDirection.setRightToLeft(false)
+        }
+    }
+
     // Opening and closing put the panel back to its just-opened state: the
     // search cleared and the views reset, without errors from any of them.
     function test_resetsClearTheSession() {

@@ -32,6 +32,10 @@ RowLayout {
     readonly property real _textScale: { void revision; return Scale.textScale(configuration.iconSize, configuration.independentTextSize) }
 
     spacing: Kirigami.Units.largeSpacing
+    // The actions before the field, as the launcher has them (#244).
+    LayoutMirroring.enabled: (Application.layoutDirection === Qt.RightToLeft) !== (actionsShown && _before)
+    LayoutMirroring.childrenInherit: true
+    readonly property bool _before: { void revision; return configuration.actionsBeforeSearch }
 
     SearchPlaceholder {
         id: placeholderRule
@@ -39,6 +43,8 @@ RowLayout {
         commands: { void searchBar.revision; return searchBar.configuration.enableSearchCommands }
     }
     PreviewSearchField {
+        LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         Layout.fillWidth: true
         textScale: searchBar._textScale
         text: placeholderRule.text

@@ -75,6 +75,7 @@ QtObject {
     property var headerActions: []
     property var barPlacement: ["search", "categories", "apps", "actions"]
     property bool actionsBesideSearch: true
+    property bool actionsBeforeSearch: false
     property int actionsAlignment: 0
     property bool showActions: true
     property bool headerButtonsAuto: true
