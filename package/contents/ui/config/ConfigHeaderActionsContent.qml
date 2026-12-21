@@ -44,6 +44,7 @@ Item {
 
         SectionTitle {
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Buttons")
+            iconName: "configure-toolbars-symbolic"
         }
         QQC2.CheckBox {
             id: showActionLabels
@@ -95,6 +96,7 @@ Item {
 
         SectionTitle {
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Built-in Actions")
+            iconName: "system-shutdown-symbolic"
         }
         SettingNote {
             // Laid out by its own columns: no width cap.
@@ -115,6 +117,7 @@ Item {
 
         SectionTitle {
             text: i18ndc("dev.xarbit.appgrid", "@title:group", "Custom Actions")
+            iconName: "document-edit-symbolic"
         }
         SettingNote {
             // Laid out by its own columns: no width cap.

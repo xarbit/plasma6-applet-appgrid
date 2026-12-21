@@ -18,6 +18,8 @@ import org.kde.kirigami as Kirigami
 
 QQC2.Label {
     Layout.fillWidth: true
+    // Its text never makes the page wider: it wraps in the room there is.
+    Layout.preferredWidth: Kirigami.Units.gridUnit * 22
     Layout.maximumWidth: Kirigami.Units.gridUnit * 22
     wrapMode: Text.WordWrap
     font: Kirigami.Theme.smallFont

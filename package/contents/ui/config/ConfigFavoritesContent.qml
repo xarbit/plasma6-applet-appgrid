@@ -36,6 +36,7 @@ Kirigami.FormLayout {
     SectionTitle {
         visible: root.favoritesOn
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Favorites")
+        iconName: "bookmarks-symbolic"
     }
     QQC2.CheckBox {
         id: favoriteFoldersEnabled
@@ -108,6 +109,7 @@ Kirigami.FormLayout {
     SectionTitle {
         visible: root.recentsOn
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Recently Used")
+        iconName: "document-open-recent-symbolic"
     }
     QQC2.CheckBox {
         id: showRecentApps

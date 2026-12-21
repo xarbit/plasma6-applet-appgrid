@@ -28,6 +28,7 @@ Kirigami.FormLayout {
 
     SectionTitle {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Search")
+        iconName: "search-symbolic"
     }
     // The text the empty search field shows (#212); empty keeps the default,
     // which the field shows as its own placeholder.
@@ -69,6 +70,7 @@ Kirigami.FormLayout {
 
     SectionTitle {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Results")
+        iconName: "view-list-details-symbolic"
     }
     QQC2.CheckBox {
         id: searchUsesFrecency
@@ -123,6 +125,7 @@ Kirigami.FormLayout {
     // it - shown while it is on.
     SectionTitle {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Plugins")
+        iconName: "plugins-symbolic"
     }
     // Off: where it went, not a gap (review 2026-12-20, UX S2).
     SettingNote {

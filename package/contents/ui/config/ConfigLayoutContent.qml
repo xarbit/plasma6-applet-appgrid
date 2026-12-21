@@ -36,6 +36,7 @@ Kirigami.FormLayout {
 
     SectionTitle {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Size")
+        iconName: "transform-scale-symbolic"
     }
     QQC2.SpinBox {
         id: gridColumns
@@ -90,6 +91,7 @@ Kirigami.FormLayout {
 
     SectionTitle {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Grid View")
+        iconName: "view-grid-symbolic"
     }
     QQC2.ComboBox {
         id: categoryView

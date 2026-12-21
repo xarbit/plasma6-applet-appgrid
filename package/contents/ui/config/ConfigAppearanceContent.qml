@@ -29,6 +29,7 @@ Kirigami.FormLayout {
 
     SectionTitle {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Accents and Style")
+        iconName: "draw-brush-symbolic"
     }
 
     QQC2.CheckBox {
@@ -78,6 +79,7 @@ Kirigami.FormLayout {
 
     SectionTitle {
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Animations")
+        iconName: "media-playback-start-symbolic"
     }
 
     QQC2.ComboBox {
