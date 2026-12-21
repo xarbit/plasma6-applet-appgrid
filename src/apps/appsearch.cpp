@@ -132,11 +132,13 @@ QString completion(const QAbstractItemModel &ranked, const QString &query, int s
         }
     }
 
-    // Pass 2: a kind of app whose first word is the query — the whole term
-    // ("web" → "Web Browser").
+    // Pass 2: a kind of app whose first word is typed — the whole term
+    // ("web" → "Web Browser"), also further into it ("web ", "web br").
     for (int i = 0; i < limit; ++i) {
         const QString term = ranked.index(i, 0).data(AppModel::GenericNameRole).toString();
-        if (term.toCaseFolded().startsWith(folded + QLatin1Char(' ')) && term.split(whitespace(), Qt::SkipEmptyParts).size() <= kMaxTermWords) {
+        const qsizetype firstWord = term.indexOf(QLatin1Char(' '));
+        if (firstWord > 0 && query.size() >= firstWord && term.size() > query.size() && term.toCaseFolded().startsWith(folded)
+            && term.split(whitespace(), Qt::SkipEmptyParts).size() <= kMaxTermWords) {
             return term;
         }
     }
