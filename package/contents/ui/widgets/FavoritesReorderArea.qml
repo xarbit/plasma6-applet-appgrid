@@ -266,7 +266,9 @@ DropArea {
     // into it (#243). False when the drag is not one to take.
     function _externalHover(drag) {
         const gm = grid.favoritesGroupedModel
-        if (!_source || !_grouped || gm.canGoBack || !grid.favoritesActive
+        // No favourites (General - Features): the menu's grid is grouped too
+        // (review 2026-12-21, F2-1).
+        if (!_source || !_grouped || !grid.favoritesActive || !gm || gm.canGoBack
                 || !drag.hasUrls || _externalIds(drag).length === 0) {
             _clearFold()
             return false

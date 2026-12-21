@@ -17,6 +17,7 @@
       - a reorder: the session committed
       - a group that takes no app (the menu's "Lost & Found"): no app
         folds into it
+      - a file from another program: refused
       - what only the favourites do never happens: no app added, no
         session for one "from another tab"
 */
@@ -123,6 +124,19 @@ TestCase {
         verify(area._canFold, "a group folds where groups hold groups")
         ownFold(area, "", "Games/Arcade/", "")
         compare(menu.log, ["moveFolderInto Games/Retro/ Games/Arcade/"])
+    }
+
+    // A file dragged from another program is the favourites' to take: refused
+    // here, with the favourites off as well - it threw on their null model
+    // on every move (review 2026-12-21, F2-1).
+    function test_aFileFromOutsideIsRefused() {
+        const area = make()
+        let accepted = false
+        const drag = { hasUrls: true, urls: ["file:///x"], x: 0, y: 0, accept: () => accepted = true }
+        compare(grid.favoritesGroupedModel, null)
+        verify(!area._externalHover(drag))
+        verify(!accepted)
+        compare(menu.log, [])
     }
 
     // A group never folds with an app into a new one, nor into itself.
