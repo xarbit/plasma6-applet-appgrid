@@ -353,6 +353,8 @@ if(Python3_FOUND)
     add_test(NAME test_universal_installer
         COMMAND ${Python3_EXECUTABLE} -m unittest -v tests/universal/test_installer.py
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+else()
+    message(WARNING "Python 3.11 or newer not found: the universal installer's tests are skipped")
 endif()
 
 # --- QML tests (QtQuickTest) ---

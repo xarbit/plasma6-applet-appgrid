@@ -57,6 +57,98 @@ All notable changes to AppGrid are documented here.
 - *(a11y)* Favourite a search result, or open its menu, from the keyboard
 - *(a11y)* The grids are named lists for a screen reader
 - *(categories)* Alt+letter mnemonics in every cased script
+- *(settings)* The Panel widget's button in the settings window; no grid size there
+- *(settings)* "Configure AppGrid…" opens the settings window, with the widget's shortcut
+- *(keyboard)* Home, End, PageUp and PageDown in the grids
+- *(touch)* Swipe back out of a folder
+- *(touch)* A shorter swipe back, and one that shows
+- *(widgets)* A sketch of each launcher in the widget explorer
+- *(widgets)* Calmer widget explorer sketches
+- *(sort)* Grouping by category is its own setting; the menu's order is a sort
+- *(categories)* One setting shows the apps flat, under category titles or in folders
+- *(categories)* With category titles, the tabs follow the scrolling
+- *(folders)* A hint in an open folder: swipe right or press Esc to go back
+- *(grid)* A sideways swipe in the grid pages the tabs
+- *(motion)* The shake and the Shuffle in every grid, every animation from one place
+- *(favourites)* Files dropped into an open folder land in it
+- *(favourites)* Files held on a folder's icon from outside go into it
+- *(favourites)* From outside, held on an app makes a folder too
+- *(favourites)* FavoritesStore, the favourites' one source of truth
+- *(favourites)* A file favourite follows what KIO says changed
+- *(favourites)* A .desktop file from anywhere, run only as KDE allows
+- *(favourites)* Web links and network URLs, with their favicon
+- *(favourites)* Folders first by name; an empty folder says how to fill it
+- *(favourites)* "Open With" and "Properties" for a file favourite
+- *(search)* Favourites that are no app are found, in their own section
+- *(usage)* Recently Used and Most Used from KActivities (#242)
+- *(widget)* Edit Applications in the panel icon's menu, as Kickoff
+- *(widgets)* Name the variants AppGrid Launcher and AppGrid Launcher Popup
+- *(widgets)* The launcher widget's own plugin id, so the explorer shows its sketch
+- *(settings)* One page per subject, with section headings
+- *(settings)* Plain words for what each setting does
+- *(settings)* Say why, give commands room, mark apps that are gone
+- *(about)* Thank the contributors by name
+- *(about)* Credit the testing too
+- *(settings)* A greyed-out setting says why, and where to change that
+- *(settings)* KDE conformity pass
+- *(groups)* The interface says group, not folder
+- *(settings)* "Arrange apps", each way described; "Add to Favorites Group"
+- *(keyboard)* Ctrl+Tab and Ctrl+PgDown page the category tabs
+- *(menu)* MenuDocument, the user's menu file in memory
+- *(menu)* MenuEdits, the schema's edits as pure functions
+- *(menu)* MenuStore writes the menu file and the groups' .directory
+- *(menu)* Saved menu states, and restoring one
+- *(settings)* "Arrange system categories with AppGrid"
+- *(menu)* Each menu group knows its .directory file
+- *(menu)* The menu tree moves, copies and removes apps
+- *(menu)* The menu tree makes, renames, moves and deletes groups
+- *(menu)* Reorder the menu tree's folder by dragging
+- *(menu)* Drag apps and groups in the category groups
+- *(menu)* An app's menu moves, copies and takes it out of a group
+- *(menu)* A menu group's own menu edits it; New Group on empty space
+- *(menu)* Edit… a group's name and icon in one dialog, inside the launcher
+- *(menu)* New Group… asks a name and an icon, as Edit…
+- *(menu)* One word for each thing; the favourites' entries and the menu's apart
+- *(menu)* A category tab's menu edits it, and moves it along the bar
+- *(menu)* An app or a category tile dropped on a tab goes into it
+- *(menu)* A category tab is dragged along the bar with the mouse
+- *(menu)* A finger lifts a tab to move it; the bar scrolls along at its ends
+- *(menu)* An app's menu edits it in All apps and the sections too
+- *(menu)* Restore an earlier menu, each state saying what was changed after it
+- *(menu)* An app dragged onto a tab from All apps or the sections moves there
+- *(menu)* A tab adds an app in several categories, Ctrl adds; the menu moves it out of all
+- *(menu)* An app dragged along the category sections, live
+- *(menu)* The category the launcher opens on follows its group moved
+- *(menu)* New Category on tabs, section headers and the flat grid
+- *(menu)* A tab's menu from the keyboard, Alt+Menu or Alt+Shift+F10
+- *(recents)* The recently used row shows with Most Used too
+- *(recents)* The category folders have the recently used row too
+- *(look)* The section titles can go; icons can keep their own speed
+- *(about)* The About page copies the system information
+- *(features)* Discover can be switched off, nothing of it loaded
+- *(features)* KDE's search can be switched off, and loads only while used
+- *(features)* The favourites can be switched off
+- *(features)* All applications can be switched off; each view reads the apps only while shown
+- *(features)* The usage history can be switched off
+- *(settings)* "Enable/Disable Core Features", each one explained
+- *(features)* The search commands can be switched off
+- *(features)* The new-app badge switched off runs nothing of it
+- *(settings)* The core features grouped, read aloud, and where things went
+- *(settings)* The pages in the owner's order, titles at the left
+- *(settings)* Icons at the titles, the core features across the page
+- *(header)* One list for the header's actions, as many as fit beside the search
+- *(settings)* A page's preview stays in view as the page scrolls
+- *(settings)* Layout and Appearance are one page, with a preview
+- *(settings)* Room between the Grid settings that belong together
+- *(settings)* General in pictures, the features as a list of switches
+- *(settings)* Favorites & Recent over a preview, activities as a choice
+- *(settings)* Search over a preview of one
+- *(settings)* Hidden Apps as a list like the others, with their number
+- *(search)* A result's icon and its buttons can be left out
+- *(settings)* About in the settings' own look, and that AppGrid is not KDE's
+- *(launcher)* The search field, category bar and actions above or below the apps
+- *(settings)* Where the bars stand, as a list on the Appearance page
+- *(launcher)* Dividers between all bars, from edge to edge
 
 ### Fixed
 
@@ -125,7 +217,6 @@ All notable changes to AppGrid are documented here.
 - *(model)* Emit countChanged when a search or sort changes the rows
 - *(search)* Keep the chosen result when runner results arrive
 - *(search)* Query the runners again after leaving a prefix mode
-- *(release)* Keep pre-releases out of the metainfo release list
 - *(universal)* Find distro installs and the env dir on every distro
 - *(files)* List directories without blocking the GUI thread
 - *(universal)* Uninstall the env script wherever it was installed
@@ -146,10 +237,7 @@ All notable changes to AppGrid are documented here.
 - *(universal)* Ship and start the launcher daemon from ~/.local
 - *(menu)* The app context menu lists its entries in order
 - *(universal)* Build on Fedora 44 so the package loads on Qt 6.11
-- *(search)* Keep runner results that only share an app's name
 - *(search)* A runner result updated in place is redrawn
-- *(panel)* Do not write the popup size into plasmashellrc at logout
-- *(search)* A resting cursor does not take the highlight from the best match
 - *(panel)* Clicking the icon closes an open launcher
 - *(grid)* Shuffled icons do not move to other apps
 - *(favorites)* A dropped .desktop file is stored under its real id
@@ -208,7 +296,6 @@ All notable changes to AppGrid are documented here.
 - *(settings)* Cancel and Reset undo unhiding apps in the daemon's settings
 - *(favorites)* A drag saves the order it ends with, not every step
 - *(universal)* The installer sets modes, caps hashing, never runs ldd on the payload
-- *(metainfo)* Screenshots point at a fixed commit
 - *(categories)* System mode keeps the menu's order
 - *(favorites)* An app placed between folders keeps its place after a restart
 - *(qml)* Register the models module imperatively again; plasmashell crashed
@@ -285,6 +372,239 @@ All notable changes to AppGrid are documented here.
 - *(search)* A KRunner app row's id is its desktop file ID, not its basename
 - *(search)* A lone space is no search
 - *(sort)* Names sort without regard to case, in every locale
+- *(settings)* Opened from the Panel widget, no launcher-window-only settings
+- *(plasmoid)* Switching a widget's variant keeps it on the bus
+- *(metadata)* The widgets ask for the Plasma 6 API again, not 6.8
+- *(settings)* Icons per row and Visible rows for the Panel widget again
+- *(favorites)* The reorder keys act only while the grid has focus
+- *(daemon)* Replace a stale daemon once, and never lose a queued request
+- *(favorites)* A document favourite's key never touches the file
+- *(universal)* An interrupted upgrade stays uninstallable; the core dir goes too
+- *(search)* A lone space keeps the tab's filter and the grid
+- *(search)* What the filter accepts ranks; a Comment hit is no "no match"
+- *(update)* A failed check is not "up to date" a minute later
+- *(settings)* A widget's late reply never fills another widget's settings
+- *(header)* Escape on a header button goes back to the field
+- *(settings)* Defaults resets the text settings whose default is empty
+- *(recents)* A hidden app's jump-list action stays out of the recents
+- *(selection)* Shift+click with no anchor selects, never deselects
+- *(launch)* A batch that started nothing leaves the launcher open
+- *(selection)* The range anchor stays on its app when the recents reorder
+- *(folders)* No OK in the rename dialog without a name
+- *(favorites)* A multi-drag onto the Favorites tab is judged by all its apps
+- *(menu)* The selection menu counts what its file rows act on
+- *(menu)* An activity row toggles the favourite's links as they are now
+- *(security)* No URL as a runner's icon or the panel button's
+- *(security)* The panel button's label is plain text
+- *(plasmoid)* The pin request checks a path's shape, never stats it
+- *(categories)* An app's category does not change with the UI language
+- *(categories)* The registered categories that fell into Other have a bucket
+- *(source)* An AppImage under a path with a space is an AppImage
+- *(categories)* A menu folder named like the Other bucket keeps its key
+- *(sort)* Numbers in names sort by their value
+- *(search)* The naive singular does not make a name prefix
+- *(search)* A word inside a Chinese or Japanese name is a word
+- *(search)* "No results" waits until the runners are done
+- *(header)* The action editor reads an unknown placement as the header does
+- *(categories)* Leaving the bar ends the wheel's scroll state
+- *(icons)* A second shuffle in flight keeps the first swap
+- *(selection)* Space on a highlighted recent selects it
+- *(files)* A tap in the file browser opens the row tapped
+- *(search)* The inline completion reads this text's results
+- *(categories)* The Other tab in folder view shows its apps, not the menu
+- *(favorites)* Sorted alphabetically, the Favorites tab keeps every favourite
+- *(migration)* Every 1.9 widget's hidden apps, recents and counts come along
+- *(panel)* The popup size is never written to plasmashellrc
+- *(newapps)* One entry per app, and two trackers keep each other's new apps
+- *(search)* The 42 row opens its page through KIO
+- *(settings)* Escape closes the window; the sections take the keyboard
+- *(settings)* The label field knows a vertical panel
+- *(settings)* A settings window that fails to load says so and retries
+- *(a11y)* The lists and the icon button are named for a screen reader
+- *(settings)* The numeric settings have their bounds in the schema
+- *(menu)* A built-in header action's text is plain in the overflow menu
+- *(i18n)* A result's accessible name is one message
+- *(i18n)* The menu builder can give a word its context
+- *(a11y)* A tile is the accessible button, and a screen reader can press it
+- *(keyboard)* The All and Favorites tabs say their Alt letter
+- *(selection)* A recent that is the range anchor shows it
+- *(a11y)* Hint text is dimmed, not faint
+- *(prefix)* Enter in the file browser opens the current file again
+- *(touch)* A finger's tap is no right click
+- *(release)* A development release entry becomes the release
+- *(universal)* Our file names count only in the home; a dry run asks nothing
+- *(i18n)* Messages.sh stops on an error and reads no build tree
+- *(extras)* The restart unit watches the core library too
+- *(universal)* The uninstaller's dry run asks nothing either
+- *(favorites)* A folder member that is no favourite blocks nothing
+- *(search)* The selection stays on the result when the results re-rank
+- *(folders)* A swipe or a tap through folders selects no cell
+- *(folders)* A folder made from inside a folder shows at the top level
+- *(daemon)* A running daemon is held to the installed build
+- *(folders)* A touchpad swipe back stays sideways and settles on lift
+- *(folders)* Swipe out anywhere; empty space between tiles opens the folder menu
+- *(animations)* An icon's moment follows Plasma's speed within bounds
+- *(daemon)* A daemon an upgrade replaced hands over to the new build
+- *(hidden)* A hidden app leaves the favourites and the menu folders
+- *(folders)* The swipe out of a folder reaches the window's edge too
+- *(folders)* A real touchpad swipe goes out of a folder from anywhere
+- *(state)* A launch in one launcher reaches the others' recents again
+- *(favorites)* A drag-in preview is taken back when the launcher closes
+- *(plasmoid)* A press no longer asks the bus synchronously
+- *(daemon)* A SIGTERM or Quit during start-up stops it
+- *(migration)* The 1.9 launch counts add to what the daemon counted
+- *(newapps)* The old baseline goes only once the new one is written
+- *(rtl)* The launcher mirrors for a right-to-left language
+- *(recents)* One space no longer hides the Recently Used row
+- *(favorites)* A favourite jump action is one favourite in both spellings
+- *(search)* A Korean hit inside a word ranks as mid-word
+- *(categories)* The registered category Amusement is a game
+- *(settings)* The icon picker takes .PNG and .SVG too
+- *(daemon)* A replace that times out forwards what was asked
+- *(daemon)* Show hands over to the installed build too
+- *(defaults)* A terminal at a path with a space is recognised
+- *(folders)* No folder tooltip with tooltips off
+- *(menu)* No "Edit Application" on a document favourite
+- *(about)* The daemon's licence is GPL-2.0 or later
+- *(category-view)* Space on a recent and Ctrl+D work here too
+- *(menu)* The empty-area menu does not reopen as it closes
+- *(settings)* The shell box shows a stored shell it does not list
+- *(search)* The first result stays selected as results arrive
+- *(selection)* The anchor stays on its app as the grid changes
+- *(folders)* An add that never becomes a favourite expires
+- *(favorites)* Sorted by name as the app grid sorts names
+- *(launch-state)* One rule for a count of nothing
+- *(recents)* The history keeps more than a row shows
+- *(favorites)* A jump action carries its app's install source
+- *(a11y)* The recents row is a named list
+- *(a11y)* A row's buttons say which row they act on
+- *(a11y)* No text dimmed below the contrast floor
+- *(a11y)* The 42 row's name is what it shows
+- *(a11y)* The prefix views' titles are headings
+- *(launch-state)* A pruned activity's folders reach the other launcher
+- *(client)* A call the daemon refuses is logged
+- *(daemon)* The settings window's load failure logs in AppGrid's category
+- *(universal)* The generic distro list names plasma-activities-stats
+- *(metainfo)* Main lists the 1.9.3 to 1.9.8 releases too
+- *(universal)* The MANIFEST is replaced whole, and uninstall leaves nothing behind
+- *(universal)* The session finds the data with XDG_DATA_HOME set elsewhere
+- *(nix)* The package names the QML its settings pages import
+- *(grid)* A tab's jump in the category sections stays where it went
+- *(discover)* A document favourite is not offered "Manage in Discover"
+- *(favorites)* A long press on empty space opens the folder menu on touch
+- *(folders)* The swipe hint is not learned when its parent is hidden
+- *(universal)* An upgrade replaces files, never rewrites them in place
+- *(settings)* Send a widget only the button settings the user changed
+- *(panel)* Let Plasma save the popup size, never force plasmashell's appletsrc
+- *(migration)* The 1.9 hidden apps and recents join the daemon's, the counts follow a saved marker
+- *(daemon)* After an upgrade the daemon is replaced through its unit
+- *(search)* Home and End move the cursor unless there are results to walk
+- *(selection)* A Shift range keeps what was added without moving the anchor
+- *(settings)* "Show recently used" is offered wherever the row can show
+- *(keyboard)* The menu key opens the context menu in the sections and on the recents
+- *(touch)* A long press on a category tab opens its menu
+- *(launch)* A launch counts under the app that started, not the id asked for
+- *(categories)* An app in two menu folders takes its place in each
+- *(folders)* The menu-root apps show in the folder of the category they joined
+- *(daemon)* `appgrid --replace` takes over from a running daemon
+- *(updates)* The release-page allow-list refuses dot segments
+- *(updates)* About one check a day - a start with a fresh cache asks nothing
+- *(search)* A word ending in "ss" is no plural
+- *(keyboard)* Alt with Super or the menu key picks no category
+- *(terminal)* A typed command that fails to parse or exits keeps the terminal open
+- *(search)* A type's default app is its first installed one
+- *(favourites)* A favourite stored by another name is one row
+- *(apps)* Names sort by number value, and one name keeps the menu's order
+- *(favourites)* One rule for a document and a complete favourite id, in C++ and JS
+- *(keyboard)* Backspace from a list deletes at the search field's caret
+- *(keyboard)* Up at the top of the file list goes back to the search field
+- *(rtl)* A folder's arrow in the file list points the right way right to left
+- *(rtl)* The header buttons' arrow keys follow the reading direction
+- *(rtl)* The search text leaves room for the clear button on its side
+- *(settings)* Apply shows the widget's new values at once, and refused calls are logged
+- *(installer)* A symlinked ~/.local/share is the owner's layout, not a way out
+- *(installer)* A release candidate comes before its release
+- An empty installer path and the app sort's doc after review
+- *(folders)* A folder save keeps the folders the other launcher made
+- *(rtl)* No ghost completion where the search text is right-aligned
+- *(settings)* After Apply the widget's own settings come back
+- *(a11y)* The cell under the keyboard cursor says it has the focus
+- *(ui)* The arrow cursor over cells and rows, as in Kickoff
+- *(settings)* The daemon autosaves the base class's settings too
+- *(apps)* The app list sorts by the one name order, under every locale
+- *(universal)* ~/.local/bin goes last on the session's PATH
+- *(universal)* Plasmashell restarts through its systemd unit where it is one
+- *(universal)* The daemon is a PIE without copy relocations
+- *(universal)* Debian and Ubuntu runtime package names as they are now
+- *(favourites)* One id per favourite in the folders, as KActivities spells it
+- *(favourites)* A file trashed or deleted leaves the favourites on the next open
+- *(favourites)* An edit is made on what is stored, and saved at once
+- *(favourites)* An app Kickoff favourites by its path is an app
+- *(favourites)* A .desktop file is stored as Kickoff stores it
+- *(favourites)* Web links stay after a restart; their icons opt-in, large
+- *(favourites)* Every favourite, not the first 50
+- *(usage)* Every used app, not the 50 most used
+- *(favourites)* Adds confirmed out of order; pinning through the store
+- *(favourites)* Held edits, pinning anything, placement indexes
+- *(favourites)* Untrusted links open no URL; web icon fetches stay quiet
+- *(favourites)* No disk read for apps by path; safe teardown
+- *(favourites)* Scripts ask to run, as in Kickoff; other .desktop as text
+- *(favourites)* "Open With" closes the launcher; folders say so
+- *(favourites)* One writer of the KActivities order, after the edit
+- *(favourites)* An icon fetched after web icons went off is not shown
+- *(usage)* Most Used ranks every app as of now, not as of its last use
+- *(usage)* Scores read from the database, summed over every launcher
+- *(usage)* Most Used reorders only before it shows, never while seen
+- *(usage)* An app's first launch counts as one use in Most Used
+- *(session)* The action table's fields start null
+- *(migration)* A widget put in place of a 1.9 one takes over its settings
+- *(keyboard)* Ctrl+Tab and Ctrl+PgDown page the tabs under Plasma too
+- *(folders)* A member without an icon shows the fallback in the preview
+- *(menu)* No app into the menu of the unallocated apps
+- *(menu)* Tabs make room when one is dragged, follow edits at once, select on click
+- *(menu)* Apps dragged along the sections slide to their places as the grids' tiles
+- *(menu)* Restoring the oldest kept state no longer writes an empty menu
+- *(menu)* A group moved into a moved group goes along when that one moves on
+- *(menu)* Editing a group whose .directory others share edits it alone
+- *(menu)* A drag in the groups writes nothing where it began, and keeps the hidden apps' places
+- *(menu)* An app dragged into another section is one edit, one note
+- *(menu)* A group without a .directory edited twice keeps one file
+- *(menu)* A failed menu write takes its .directory change back
+- *(menu)* A sections drag is put back when its view goes or editing is turned off
+- *(menu)* Also In finds the root's apps where they joined; review small things
+- *(menu)* Confirmations name their act; Sort asks before an order set by hand goes
+- *(menu)* A drop target is outlined, not drawn selected; Move Left in a mirrored bar
+- *(menu)* The change notes are whole sentences for the translators
+- *(menu)* The edit dialog names its category, the icon grid takes the keyboard; texts
+- *(menu)* A category just made has its tab, and shows while the menu is arranged
+- *(menu)* A restored menu shows at once, though KSycoca says nothing
+- *(menu)* An app moved into a group shows where KDE puts it
+- *(menu)* No two saved states alike, and the menu as it is now marked
+- *(recents)* The launcher opens with the recents row in view after a search
+- *(recents)* Back on All the recents row is in view again
+- *(menu)* A saved menu is the menu before a sitting of edits, by date
+- *(sections)* Scrolled back up fast, the first row sits under the header
+- *(apps)* An app removed while the launcher was closed is gone at its next open
+- *(motion)* At Plasma's "Instant" the icons do not move
+- *(favourites)* With groups off, no group is made unseen
+- *(settings)* The panel popup keeps its own size; its settings say no rows
+- *(memory)* KDE's search, let go, gives its memory back to the system
+- *(memory)* The settings build the page shown, and give it all back closed
+- *(memory)* The panel popup, closed a while, gives back what it freed
+- *(features)* What the switches' KDE and UX review found
+- *(documentinfo)* A recheck asked while a stat is under way is not lost
+- *(settings)* An earlier menu is chosen by keyboard too
+- *(menu)* A file dragged over a category is refused without an error
+- *(menu)* No new category takes the apps of "Lost & Found"
+- *(state)* An app unhidden stays so, though the file lists it twice
+- *(favorites)* A file KIO cannot tell about is not asked after on every read
+- *(drag)* What is dragged is read as the drag begins
+- *(search)* Two runner results of one app are two results
+- *(header)* The label of an own action shows as typed
+- *(state)* Settings that are gone are not read into
+- *(memory)* The settings, closed a while, give back 15 MB more
+- *(launcher)* What the reviews of the free bars found
+- *(settings)* Ask before unapplied changes go, and what the reviews found
 
 ### Performance
 
@@ -306,6 +626,23 @@ All notable changes to AppGrid are documented here.
 - *(prefix)* Build the system-info view only for i:
 - *(favorites)* One KActivities query for a favourite's activities
 - *(search)* One regex, one frecency rebuild per burst
+- *(search)* The used-apps set is rebuilt once per burst
+- *(search)* The runner rows refilter once per keystroke, as documented
+- *(apps)* Reordering the favourites does not reload the menu
+- *(categories)* By Category resets only when its grouping changes
+- *(prefix)* Only the page of the prefix on is built
+- *(favorites)* IsFavorite() answers from a set
+- *(search)* The query is prepared once, not per row
+- *(search)* The selection is found again without a map per row
+- *(favorites)* A drag step builds the rows once
+- *(categories)* The category keys are built once per load
+- *(settings)* The other category mode's list is walked once
+- *(selection)* A drag's URL and icon lists are worked out once per change
+- *(apps)* A favourite the menu leaves out is a row, not a new walk of the menu
+- *(discover)* Two quick asks for an app's AppStream id share one load
+- *(favourites)* The recheck on open asks about the file favourites only
+- *(daemon)* Hand freed heap back to the system after hiding
+- *(menu)* Rebuild KSycoca off the UI thread after a menu edit
 
 ### Reverted
 
@@ -324,6 +661,12 @@ All notable changes to AppGrid are documented here.
 - Complete the maintainer-owned translations for recent strings
 - Regenerate the translation template
 - Regenerate the translation template
+- *(menus)* Every menu word has its context, translations carried over
+- Translate the .desktop files and the AppStream metainfo
+
+### Packaging
+
+- The Debian copyright names the CC0 metainfo; REUSE.toml no missing dir
 
 ### Qml
 
@@ -344,6 +687,100 @@ All notable changes to AppGrid are documented here.
 ### Refactor
 
 - Remove X11 support
+
+
+## [1.9.8] - 2026-12-13
+
+### Fixed
+
+- *(grid)* Flick faster on touch swipes (#234)
+- *(favorites)* Remove the "Re-run migration" button
+- *(recents)* Keep the stored list while the row is hidden
+- *(grid)* By Category tiles launch the app they show
+- *(search)* Keep the chosen result when runner results arrive
+- *(search)* Filter again after leaving a prefix mode
+- *(universal)* Find distro installs and the env dir on every distro
+- *(release)* Keep pre-releases out of the metainfo release list
+- *(files)* List directories without blocking plasmashell
+- *(universal)* Uninstall the env script wherever it was installed
+- *(center)* Open on the panel's own screen
+- *(categories)* No empty tab for a favourite the menu doesn't list
+- *(prefix)* Run t: and : commands reliably and report failures
+- *(search)* Rank results in one consistent order
+- *(panel)* Bare t: and : stay open; compact shortcut keeps Up and wheel
+- *(grid)* Type only text from a focused grid
+- *(files)* Encode file names in file URLs
+- *(categories)* Keep the picked tab in view in By Category sort
+- *(selection)* Escape clears a multi-selection before closing
+- *(center)* Reopening during the close animation stays open
+- *(center)* Place a tall compact panel on screen
+- *(categories)* Arrow keys follow the By Category rows
+- *(touch)* Flick the whole launcher at the same speed
+- *(security)* Show names and runner text as text, not markup
+- *(categories)* Escape names in the Alt mnemonic; ß underline
+- *(apps)* A multi-category app keeps the same category chip
+- *(scroll)* Stay inside the content when scrolling from code
+- *(selection)* Draw the anchor ring on the anchor with recents shown
+- *(search)* No inline completion for right-to-left text
+- *(recents)* The row, its keyboard cursor and launches agree
+- *(menu)* The app context menu lists its entries in order
+- *(config)* A header layout saved before the first open is kept
+- *(search)* Keep runner results that only share an app's name
+- *(search)* A runner result updated in place is redrawn
+- *(panel)* Do not write the popup size into plasmashellrc at logout
+- *(panel)* Clicking the icon closes an open launcher
+- *(categories)* Do not rebuild the category bar on every open
+- *(search)* Read KDE's default apps for the ranking boost
+- *(universal)* The Plasma 6.8 payload loads on Qt 6.11
+- *(grid)* Shuffled icons do not move to other apps
+- *(search)* A resting cursor does not take the highlight from the best match
+- *(favorites)* A dropped .desktop file is stored under its real id
+- *(categories)* The category bar learns of a newly installed category
+- *(favorites)* A malformed URL in a drop no longer aborts it
+- *(security)* Show outside text in menus as text
+- *(search)* A trailing space or two words no longer empty the apps
+- *(search)* A default app is the first match per MIME type
+- *(config)* A dropped launcher image with a space in its path shows
+- *(apps)* List D-Bus activatable apps that have no Exec
+- *(search)* Rank a row by what the filter matched it on
+- *(universal)* An unreadable payload is not installed as healthy
+- *(i18n)* The settings tab names are translated
+- *(files)* The / file browser shows its list again
+- *(apps)* A file favourite is not read as a desktop entry
+- *(update)* Open only the project's own release pages
+- *(release)* The release's changelog section carries its version
+- *(universal)* The installer sets modes, caps hashing, never runs ldd on the payload
+- *(search)* The .desktop file, not the name, marks a runner duplicate
+- *(qml)* RTL detection reads past U+FFFF
+- *(search)* Setting a source model replaces its connections
+- *(keyboard)* Typing from the grid inserts at the field's caret
+- *(a11y)* The icon shuffle follows Plasma's animation speed
+- *(categories)* One category order - the menu's in system mode, by locale otherwise
+- *(metainfo)* Screenshots point at a fixed commit
+- *(icons)* Keep icons sharp under the shadow at fractional scales
+- *(icons)* The Grow hover draws the icon larger instead of stretching it (#227)
+- *(search)* A runner's action menu runs the action chosen
+- *(search)* The install source is no longer search text
+- *(security)* An Icon= URL is never fetched
+- *(a11y)* The panel button opens by keyboard and to a screen reader
+- *(search)* A lone space is no search
+- *(sort)* Names sort without regard to case, in every locale
+- *(selection)* A Shift range shrinks again when walked back
+- *(source)* AppImage means a .AppImage file
+- *(discover)* Find PackageKit through the XDG data dirs
+- *(search)* A KRunner app row's id is its desktop file ID, not its basename
+- *(i18n)* An app's install source is shown translated
+- *(update)* A version string with a trailing newline is not valid
+- *(menu)* No pin or desktop row for an app without a .desktop file
+- *(search)* The search text stops before the clear button
+- *(config)* The icon picker's drag highlight keeps working
+- *(categories)* Enter launches only from a cursor that is shown
+- *(grid)* The keyboard cursor is drawn once
+- *(selection)* The range anchor stays on its app when the recents change
+- *(search)* The runner rows follow the setting, not the next keystroke
+- *(search)* Enter right after typing reads this search's results
+- *(menu)* The favourite row does what it said
+- *(launch)* Stay open when the clicked app launches nothing
 
 
 ## [1.9.7] - 2026-12-12

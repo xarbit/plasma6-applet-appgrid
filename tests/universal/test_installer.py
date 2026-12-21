@@ -16,6 +16,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "packaging" / "universal"
 # The scripts import their shared rules (appgridrules.py) from their own
@@ -218,6 +219,54 @@ class InstallerTest(unittest.TestCase):
         self.assertTrue(changed, "an older script without PATH")
 
     # --- autostart: installed, and left off once the user turned it off ---
+
+    # Cut short, the env script and the autostart entry are the old ones: the
+    # script is read at every login (review 2026-12-21, G4).
+    def test_a_failed_write_keeps_the_old_text(self):
+        target = self.home / "script.sh"
+        target.write_text("old")
+        with mock.patch.object(self.install.os, "replace", side_effect=OSError("cut")):
+            with self.assertRaises(OSError):
+                self.install.replace_text(target, "new")
+        self.assertEqual(target.read_text(), "old")
+        self.assertEqual([p.name for p in self.home.iterdir() if "appgrid-new" in p.name], [])
+        # A link is replaced, not written through.
+        elsewhere = self.home / "elsewhere"
+        elsewhere.write_text("mine")
+        link = self.home / "link"
+        link.symlink_to(elsewhere)
+        self.install.replace_text(link, "new", 0o600)
+        self.assertEqual(elsewhere.read_text(), "mine")
+        self.assertEqual((link.read_text(), link.is_symlink(), link.stat().st_mode & 0o777), ("new", False, 0o600))
+
+    # An upgrade cut short while it copies has deleted nothing of the old
+    # install yet (review 2026-12-21, G3) - but what stands where a new
+    # directory goes.
+    def test_the_old_files_go_after_the_copy(self):
+        prefix = self.install.USER_PREFIX
+        for rel in ("share/old", "share/thing"):
+            (prefix / rel).parent.mkdir(parents=True, exist_ok=True)
+            (prefix / rel).write_text("a")
+        existing = ("1.0.0", {"share/old", "share/thing"}, set())
+        new = {"share/thing/inside"}
+
+        def cut(*, dry_run):
+            self.assertTrue((prefix / "share/old").exists(), "still there while the new ones are copied")
+            self.assertFalse((prefix / "share/thing").exists(), "in the way of a directory")
+            raise KeyboardInterrupt
+        with mock.patch.object(self.install, "install_payload", side_effect=cut):
+            with self.assertRaises(KeyboardInterrupt):
+                self.install.put_payload(existing, new, set())
+        self.assertTrue((prefix / "share/old").exists())
+
+        def copy(*, dry_run):
+            (prefix / "share/thing").mkdir()
+            (prefix / "share/thing/inside").write_text("b")
+            return [Path("share/thing/inside")]
+        with mock.patch.object(self.install, "install_payload", side_effect=copy):
+            self.install.put_payload(existing, new, set())
+        self.assertFalse((prefix / "share/old").exists())
+        self.assertTrue((prefix / "share/thing/inside").exists(), "the new directory stays")
 
     def test_autostart_respects_hidden(self):
         payload = self.home / "payload"
@@ -429,6 +478,8 @@ class InstallerTest(unittest.TestCase):
             "dev.xarbit.appgrid.metainfo.xml": r'<id version="([0-9.]+)" compare="ge">org\.kde\.plasmashell</id>',
             "PKGBUILD": r"'(?:plasma-workspace|libplasma)>=([0-9.]+)'",
             "packaging/aur/PKGBUILD.in": r"'(?:plasma-workspace|libplasma)>=([0-9.]+)'",
+            "packaging/aur/PKGBUILD-git.in": r"'(?:plasma-workspace|libplasma)>=([0-9.]+)'",
+            "packaging/aur/PKGBUILD-rc.in": r"'(?:plasma-workspace|libplasma)>=([0-9.]+)'",
             "packaging/rpm/appgrid.spec.in": r"(?:libplasma-devel|plasma-workspace) >= ([0-9.]+)",
             "packaging/deb/debian/control": r"(?:libplasma-dev|plasma-workspace) \(>= ([0-9.]+)\)",
         }
@@ -444,7 +495,11 @@ class InstallerTest(unittest.TestCase):
         imported = set()
         for qml in root.rglob("*.qml"):
             for line in qml.read_text(errors="replace").splitlines():
-                match = re.match(r"\s*import\s+((?:QtQuick|org\.kde)[\w.]*)", line)
+                # Every module, whatever it is called (review 2026-12-21,
+                # G1); not a path, nor the types AppGrid itself registers.
+                match = re.match(r"\s*import\s+([A-Za-z][\w.]*)", line)
+                if match and match.group(1).startswith("dev.xarbit.appgrid"):
+                    continue
                 if match:
                     imported.add(match.group(1))
         self.assertEqual(set(self.install.REQUIRED_QML_MODULES), imported)

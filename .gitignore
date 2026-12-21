@@ -2,7 +2,7 @@
 .claude/
 notes/
 
-# Python bytecode cache (packages/universal/ scripts + any ad-hoc tooling)
+# Python bytecode cache (packaging/universal/ scripts + any ad-hoc tooling)
 __pycache__/
 *.pyc
 
@@ -24,7 +24,7 @@ result-*
 *.pkg.tar.zst
 *.pkg.tar.xz
 
-# Universal package build output (packages/universal/build-package.sh)
+# Universal package build output (packaging/universal/build-package.sh)
 out/
 out-*/
 appgrid-universal-*.tar.gz
