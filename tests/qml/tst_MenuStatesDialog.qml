@@ -64,6 +64,33 @@ TestCase {
         compare(d.chosenId, "")
     }
 
+    // By keyboard alone: Tab to the list, the arrows choose (review
+    // 2026-12-21, F1-U2).
+    function test_aStateIsChosenByKeyboard() {
+        treeStub.restored = []
+        const d = createTemporaryObject(dialogComponent, testCase)
+        d.open()
+        tryCompare(d, "opened", true)
+        const list = findChild(d.contentItem, "statesList")
+        tryVerify(() => list.itemAtIndex(0) !== null)
+        compare(d.chosenId, "", "none chosen before the list is reached")
+        for (let i = 0; i < 6 && !list.activeFocus; ++i)
+            keyClick(Qt.Key_Tab)
+        verify(list.activeFocus, "Tab reaches the list")
+        compare(d.chosenId, "b")
+        keyClick(Qt.Key_Down)
+        compare(d.chosenId, "c")
+        verify(list.itemAtIndex(1).highlighted)
+        keyClick(Qt.Key_Up)
+        compare(d.chosenId, "b")
+        // On to the buttons with the choice kept.
+        keyClick(Qt.Key_Tab)
+        verify(!list.activeFocus)
+        compare(d.chosenId, "b")
+        d.customFooterActions[0].trigger()
+        compare(treeStub.restored, ["b"])
+    }
+
     function test_noStateYet() {
         const saved = treeStub.states
         treeStub.states = []

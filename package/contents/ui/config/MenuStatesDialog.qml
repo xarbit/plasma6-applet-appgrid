@@ -36,6 +36,7 @@ Kirigami.Dialog {
 
     onOpened: {
         states = menuTree ? menuTree.savedStates() : []
+        list.currentIndex = -1
         chosenId = ""
     }
 
@@ -86,12 +87,33 @@ Kirigami.Dialog {
                 objectName: "statesList"
                 clip: true
                 model: dialog.states
+                // One tab stop; the arrows choose. A click alone chose
+                // before, so no keyboard could restore a menu (review
+                // 2026-12-21, F1-U2).
+                activeFocusOnTab: true
+                currentIndex: -1
+                onActiveFocusChanged: {
+                    if (activeFocus && currentIndex < 0 && count > 0)
+                        currentIndex = 0
+                }
+                onCurrentIndexChanged: {
+                    if (activeFocus && currentIndex >= 0)
+                        dialog.chosenId = dialog.states[currentIndex].id
+                }
+                Accessible.role: Accessible.List
+                Accessible.name: dialog.title
                 delegate: QQC2.ItemDelegate {
                     required property var modelData
+                    required property int index
+                    focusPolicy: Qt.NoFocus
                     width: ListView.view.width
                     text: dialog.titleText(modelData)
                     highlighted: dialog.chosenId === modelData.id
-                    onClicked: dialog.chosenId = modelData.id
+                    onClicked: {
+                        list.currentIndex = index
+                        list.forceActiveFocus(Qt.MouseFocusReason)
+                        dialog.chosenId = modelData.id
+                    }
                 }
             }
         }
