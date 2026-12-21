@@ -224,6 +224,11 @@ Item {
             editName.forceActiveFocus()
             editName.selectAll()
         }
+        // Enter, in the field or on an icon: a group has a name.
+        function acceptNamed() {
+            if (editName.text.trim().length > 0)
+                accept()
+        }
         onAccepted: {
             const name = editName.text.trim()
             if (onDone && name.length > 0)
@@ -250,10 +255,7 @@ Item {
                     placeholderText: i18nd("dev.xarbit.appgrid", "Name")
                     Accessible.name: i18nd("dev.xarbit.appgrid", "Name")
                     onTextChanged: editGroupDialog.updateOk()
-                    onAccepted: {
-                        if (text.trim().length > 0)
-                            editGroupDialog.accept()
-                    }
+                    onAccepted: editGroupDialog.acceptNamed()
                 }
             }
             PlasmaComponents.Label {
@@ -347,8 +349,8 @@ Item {
                         if (activeFocus && currentIndex >= 0)
                             editGroupDialog.chosenIcon = editGroupDialog.shownIcons[currentIndex]
                     }
-                    Keys.onReturnPressed: editName.accepted()
-                    Keys.onEnterPressed: editName.accepted()
+                    Keys.onReturnPressed: editGroupDialog.acceptNamed()
+                    Keys.onEnterPressed: editGroupDialog.acceptNamed()
                     Accessible.role: Accessible.List
                     Accessible.name: i18nd("dev.xarbit.appgrid", "Icons")
                     delegate: PlasmaComponents.ItemDelegate {

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:03+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -745,7 +745,7 @@ msgstr ""
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:47
-#: package/contents/ui/widgets/RecentAppsHeader.qml:247
+#: package/contents/ui/widgets/RecentAppsHeader.qml:248
 #: src/search/unifiedsearchmodel.cpp:408
 msgid "Favorites"
 msgstr ""
@@ -1105,8 +1105,8 @@ msgstr ""
 
 #: package/contents/ui/config/FavoritesPreview.qml:123
 #: package/contents/ui/config/LauncherPreview.qml:341
-#: package/contents/ui/widgets/RecentAppsHeader.qml:86
-#: package/contents/ui/widgets/RecentAppsHeader.qml:181
+#: package/contents/ui/widgets/RecentAppsHeader.qml:87
+#: package/contents/ui/widgets/RecentAppsHeader.qml:182
 msgid "Recently Used"
 msgstr ""
 
@@ -1156,7 +1156,7 @@ msgid "Preview of the launcher"
 msgstr ""
 
 #: package/contents/ui/config/LauncherPreview.qml:351
-#: package/contents/ui/widgets/RecentAppsHeader.qml:248
+#: package/contents/ui/widgets/RecentAppsHeader.qml:249
 msgid "All Apps"
 msgstr ""
 
@@ -1649,19 +1649,19 @@ msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:35
+#: package/contents/ui/prefix/PrefixCommandView.qml:36
 msgid "Type a command to run in terminal"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:36
+#: package/contents/ui/prefix/PrefixCommandView.qml:37
 msgid "Type a command to execute"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:38
+#: package/contents/ui/prefix/PrefixCommandView.qml:39
 msgid "Press Enter to run in terminal"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:39
+#: package/contents/ui/prefix/PrefixCommandView.qml:40
 msgid "Press Enter to execute"
 msgstr ""
 
@@ -1810,11 +1810,11 @@ msgstr ""
 msgid "Include this info when reporting issues on GitHub"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:530
+#: package/contents/ui/views/AppGridView.qml:507
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:542
+#: package/contents/ui/views/AppGridView.qml:519
 msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 
@@ -1822,53 +1822,53 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:163
+#: package/contents/ui/views/PanelMenus.qml:162
 msgctxt "@title:window %1 a category"
 msgid "Edit Category “%1”"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:167
+#: package/contents/ui/views/PanelMenus.qml:166
 msgid "A new name replaces the category’s translated names in every language."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:176
+#: package/contents/ui/views/PanelMenus.qml:175
 msgctxt "@title:window %1 a category"
 msgid "Sort “%1” A–Z?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:177
+#: package/contents/ui/views/PanelMenus.qml:176
 msgid ""
 "The order you set by hand goes: its apps and categories are listed "
 "alphabetically, in every launcher."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:179
+#: package/contents/ui/views/PanelMenus.qml:178
 msgctxt "@action:button"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:185
+#: package/contents/ui/views/PanelMenus.qml:184
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:186
+#: package/contents/ui/views/PanelMenus.qml:185
 msgid ""
 "Its name, icon, apps and order become the system's again, in every launcher: "
 "apps moved in or out go back, and categories made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:188
+#: package/contents/ui/views/PanelMenus.qml:187
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:192
+#: package/contents/ui/views/PanelMenus.qml:191
 msgctxt "@title:window %1 a category"
 msgid "Delete “%1”?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:194
+#: package/contents/ui/views/PanelMenus.qml:193
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
@@ -1880,12 +1880,12 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:198
+#: package/contents/ui/views/PanelMenus.qml:197
 msgctxt "@action:button"
 msgid "Delete Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:223
+#: package/contents/ui/views/PanelMenus.qml:222
 msgctxt "@title:window"
 msgid "New Category"
 msgstr ""
@@ -1944,22 +1944,22 @@ msgstr ""
 msgid "New Group"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:83
+#: package/contents/ui/widgets/AppIconDelegate.qml:75
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new, selected"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:84
+#: package/contents/ui/widgets/AppIconDelegate.qml:76
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:85
+#: package/contents/ui/widgets/AppIconDelegate.qml:77
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, selected"
 msgstr ""
 
-#: package/contents/ui/widgets/AppIconDelegate.qml:129
+#: package/contents/ui/widgets/AppIconDelegate.qml:114
 msgid "Source: %1"
 msgstr ""
 
@@ -1972,11 +1972,11 @@ msgctxt "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut"
 msgid "%1 (Alt+%2)"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryTabStrip.qml:346
+#: package/contents/ui/widgets/CategoryTabStrip.qml:345
 msgid "Scroll categories left"
 msgstr ""
 
-#: package/contents/ui/widgets/CategoryTabStrip.qml:355
+#: package/contents/ui/widgets/CategoryTabStrip.qml:354
 msgid "Scroll categories right"
 msgstr ""
 
@@ -2033,91 +2033,91 @@ msgctxt "@action:button"
 msgid "OK"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:250
-#: package/contents/ui/widgets/LauncherDialogs.qml:251
+#: package/contents/ui/widgets/LauncherDialogs.qml:255
+#: package/contents/ui/widgets/LauncherDialogs.qml:256
 msgid "Name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:277
+#: package/contents/ui/widgets/LauncherDialogs.qml:279
 msgid "Kind of icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:279
+#: package/contents/ui/widgets/LauncherDialogs.qml:281
 msgctxt "@item:inlistbox icons of every kind"
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:280
+#: package/contents/ui/widgets/LauncherDialogs.qml:282
 msgctxt "@item:inlistbox icon kind"
 msgid "Actions"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:281
+#: package/contents/ui/widgets/LauncherDialogs.qml:283
 msgctxt "@item:inlistbox icon kind"
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:282
+#: package/contents/ui/widgets/LauncherDialogs.qml:284
 msgctxt "@item:inlistbox icon kind"
 msgid "Categories"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:283
+#: package/contents/ui/widgets/LauncherDialogs.qml:285
 msgctxt "@item:inlistbox icon kind"
 msgid "Devices"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:284
+#: package/contents/ui/widgets/LauncherDialogs.qml:286
 msgctxt "@item:inlistbox icon kind"
 msgid "Emblems"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:285
+#: package/contents/ui/widgets/LauncherDialogs.qml:287
 msgctxt "@item:inlistbox icon kind"
 msgid "Emotes"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:286
+#: package/contents/ui/widgets/LauncherDialogs.qml:288
 msgctxt "@item:inlistbox icon kind"
 msgid "File Types"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:287
+#: package/contents/ui/widgets/LauncherDialogs.qml:289
 msgctxt "@item:inlistbox icon kind"
 msgid "Places"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:288
+#: package/contents/ui/widgets/LauncherDialogs.qml:290
 msgctxt "@item:inlistbox icon kind"
 msgid "Status"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:296
+#: package/contents/ui/widgets/LauncherDialogs.qml:298
 msgid "Search icons…"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:297
+#: package/contents/ui/widgets/LauncherDialogs.qml:299
 msgid "Search icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:304
+#: package/contents/ui/widgets/LauncherDialogs.qml:306
 msgid "Symbolic icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:313
+#: package/contents/ui/widgets/LauncherDialogs.qml:315
 msgctxt "@item:inmenu symbolic icons"
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:314
+#: package/contents/ui/widgets/LauncherDialogs.qml:316
 msgid "Only Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:315
+#: package/contents/ui/widgets/LauncherDialogs.qml:317
 msgid "No Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:353
+#: package/contents/ui/widgets/LauncherDialogs.qml:355
 msgid "Icons"
 msgstr ""
 
@@ -2125,11 +2125,11 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:215
+#: package/contents/ui/widgets/RecentAppsHeader.qml:216
 msgid "Scroll recently used left"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:229
+#: package/contents/ui/widgets/RecentAppsHeader.qml:230
 msgid "Scroll recently used right"
 msgstr ""
 

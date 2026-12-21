@@ -102,14 +102,10 @@ int relevance(const QString &name,
 
     // Categories share tier 3: typing "game" or "office" should pull in the
     // matching freedesktop category siblings (Game, ArcadeGame, OfficeApp …).
-    // Plural queries also test the singularized form so "games" matches
-    // "Game" / "ArcadeGame" — see singularize().
-    const QString singularQuery = singularize(query);
+    // A plural ("games") is AppSearch::relevance()'s: it asks for the singular
+    // too, made once per query and not here for every row.
     for (const auto &cat : categories) {
         if (cat.contains(query, Qt::CaseInsensitive)) {
-            return TierKeyword;
-        }
-        if (!singularQuery.isEmpty() && cat.contains(singularQuery, Qt::CaseInsensitive)) {
             return TierKeyword;
         }
     }

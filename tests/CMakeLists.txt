@@ -232,6 +232,11 @@ ecm_add_test(test_standaloneoptions.cpp
     TEST_NAME test_standaloneoptions
     LINK_LIBRARIES appgrid_core KF6::I18n Qt6::Test)
 target_include_directories(test_standaloneoptions PRIVATE ${CMAKE_SOURCE_DIR}/src/standalone)
+# Its window's placement, daemon-only too.
+ecm_add_test(test_windowconfigurator.cpp
+    ${CMAKE_SOURCE_DIR}/src/standalone/windowconfigurator.cpp
+    TEST_NAME test_windowconfigurator
+    LINK_LIBRARIES appgrid_core LayerShellQt::Interface PW::KWorkspace Qt6::Test)
 
 # --- clang-format check ---
 # Mirrors the CI clang-format step so `ctest --preset ci` fails locally

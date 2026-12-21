@@ -9,10 +9,8 @@
 
     Currently:
       Ctrl+Shift+Arrow  — reorder the highlighted favorite by one cell
-      Ctrl+A            — select every app shown (multi-select)
       Delete            — remove the selected favourites
-      Ctrl+D            — toggle the favourite of the selection or the
-                          highlighted app
+    What both grids have (Ctrl+A, Ctrl+D) is SelectionShortcuts.qml.
 
     Usage:
         KeyboardShortcuts { grid: gridView }
@@ -92,12 +90,6 @@ Item {
 
     // --- Multi-select (Favorites only) ---
 
-    Shortcut {
-        sequence: StandardKey.SelectAll
-        enabled: shortcuts.grid.multiSelectActive && shortcuts.grid.activeFocus
-                 && shortcuts.grid.count > 0
-        onActivated: shortcuts.grid.selection.selectAllVisible()
-    }
     // Delete removes the selected favorites, gated to the favorites view — the
     // All / category views have nothing to remove (apps are listed, not owned),
     // and silently doing nothing there reads as broken, so it stays unbound.
@@ -106,15 +98,5 @@ Item {
         enabled: shortcuts.grid.favoritesActive && shortcuts.grid.multiSelectActive
                  && shortcuts.grid.activeFocus && shortcuts.grid.selection.selectionCount > 0
         onActivated: shortcuts.grid.removeSelectedFromFavorites()
-    }
-    // Ctrl+D toggles the favourite state of the highlighted app, or the whole
-    // selection — browser-style bookmark, in any view (#193). Gated on grid
-    // focus so it never fires while typing in the search field; needs either a
-    // selection or a highlighted row (the selection's virtualIndex covers recents + grid).
-    Shortcut {
-        sequence: "Ctrl+D"
-        enabled: shortcuts.grid.activeFocus
-                 && (shortcuts.grid.selection.selectionCount > 0 || shortcuts.grid.selection.virtualIndex >= 0)
-        onActivated: shortcuts.grid.toggleFavoritesForSelectionOrCurrent()
     }
 }

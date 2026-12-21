@@ -29,8 +29,7 @@ Item {
     // geometry stays physical - CategoryScroll counts contentX from the left,
     // tested - so the strip itself is not mirrored. The tabs come in reverse,
     // the first category rightmost, and the reading start is the right end.
-    // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
-    readonly property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft // qmllint disable missing-property
+    readonly property bool rightToLeft: Application.layoutDirection === Qt.RightToLeft
     readonly property var shownCategories: rightToLeft ? strip.bar.categoryList.slice().reverse() : strip.bar.categoryList
     LayoutMirroring.enabled: false
     LayoutMirroring.childrenInherit: true

@@ -44,15 +44,11 @@ TestCase {
         property var selection: selectionStub
         property var calls: []
         function removeSelectedFromFavorites() { calls = calls.concat(["remove"]) }
-        function toggleFavoritesForSelectionOrCurrent() { calls = calls.concat(["toggle"]) }
     }
 
     QtObject {
         id: selectionStub
         property int selectionCount: 0
-        property int virtualIndex: -1
-        property int selectAllCalls: 0
-        function selectAllVisible() { selectAllCalls++ }
     }
 
     TextInput { id: field }
@@ -92,36 +88,21 @@ TestCase {
     // Ctrl+A selects all, Delete removes the selected favourites, Ctrl+D
     // toggles the favourite - with the grid focused, and only then (E4-DS:
     // untested).
-    function test_selectionKeys() {
+    function test_deleteNeedsASelection() {
         make(false)
         grid.multiSelectActive = true
-        field.forceActiveFocus()
-        keyClick(Qt.Key_A, Qt.ControlModifier)
-        compare(selectionStub.selectAllCalls, 0, "not from the search field")
         grid.forceActiveFocus()
-        keyClick(Qt.Key_A, Qt.ControlModifier)
-        compare(selectionStub.selectAllCalls, 1)
-
         keyClick(Qt.Key_Delete)
-        compare(grid.calls, [], "Delete needs a selection")
+        compare(grid.calls, [])
         selectionStub.selectionCount = 2
         keyClick(Qt.Key_Delete)
         compare(grid.calls, ["remove"])
-
-        selectionStub.selectionCount = 0
-        keyClick(Qt.Key_D, Qt.ControlModifier)
-        compare(grid.calls, ["remove"], "Ctrl+D needs a selection or a highlighted app")
-        selectionStub.virtualIndex = 0
-        keyClick(Qt.Key_D, Qt.ControlModifier)
-        compare(grid.calls, ["remove", "toggle"])
     }
 
     function init() {
         grid.calls = []
         grid.multiSelectActive = false
         selectionStub.selectionCount = 0
-        selectionStub.virtualIndex = -1
-        selectionStub.selectAllCalls = 0
         groupedStub.moves = []
         grid.favoritesActive = true
         grid.groupEditable = true

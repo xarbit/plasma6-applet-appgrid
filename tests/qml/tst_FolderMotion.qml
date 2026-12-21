@@ -76,7 +76,7 @@ TestCase {
     function test_shakeOnOpenPlaysAndComesBack() {
         const cell = make(Const.HoverAnimation.Shake)
         const tile = findChild(cell, "tile")
-        cell.shake()
+        cell.shakeRequested()
         tryVerify(() => tile.rotation !== 0, 1000)
         tryCompare(tile, "rotation", 0, 2000)
     }

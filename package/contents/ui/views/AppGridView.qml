@@ -255,7 +255,7 @@ GridView {
                                          && model === appsModel
     // Any grouped grid is selectable too (favourites: reorder/remove; menu:
     // drag-out / add-to-favourites).
-    readonly property bool multiSelectActive: _favoritesSelect || _otherSelect || _groupedGrid
+    readonly property bool multiSelectActive: _otherSelect || _groupedGrid
 
     function _sidAt(idx) {
         if (!multiSelectActive || idx < 0 || idx >= count) return ""
@@ -276,34 +276,6 @@ GridView {
         for (let i = 0; i < sids.length; ++i)
             favoritesManager.removeFavorite(sids[i])
         selection.clear()
-    }
-
-    // Ctrl+D (#193): browser-style toggle of the selected apps, or the single
-    // highlighted one when nothing is multi-selected. Works in every view (All,
-    // category, recents, favourites) — `selection.sidAt` resolves the row to a
-    // storageId, returning "" for folders so they're skipped. Add-all-if-any-
-    // missing, else remove-all, so a mixed selection has one predictable result.
-    function toggleFavoritesForSelectionOrCurrent() {
-        if (!favoritesManager) return
-        const sids = selection.selectionCount > 0 ? selection.sidList()
-                                                  // sidAt is SelectionState's function property; qmllint does not see it.
-                                                  : [selection.sidAt(selection.virtualIndex)] // qmllint disable missing-property
-        _bounceSids(favoritesManager.toggleAll(sids))
-        selection.clear()
-    }
-
-    // Bounce every currently-visible delegate whose app was just toggled. One
-    // pass over the grid; off-screen rows return null from itemAtIndex and are
-    // skipped (a removed favourite in the favourites view simply isn't there).
-    function _bounceSids(sids) {
-        if (!sids || sids.length === 0) return
-        const want = {}
-        for (const s of sids) if (s) want[s] = true
-        for (let i = 0; i < count; ++i) {
-            const it = itemAtIndex(i) as AppGridCell
-            if (it && want[it._sid])
-                it.bounceFeedback()
-        }
     }
 
     // Drop selection whenever the favorites tab is left or the underlying
@@ -422,6 +394,11 @@ GridView {
     Keys.onTabPressed: function(event) { event.accepted = true }
     Keys.onBacktabPressed: function(event) { event.accepted = true }
 
+    SelectionShortcuts {
+        grid: gridView
+        selection: gridSelection
+        count: gridView.count
+    }
     KeyboardShortcuts {
         grid: gridView
         sortFavoritesAlphabetically: gridView.sortFavoritesAlphabetically

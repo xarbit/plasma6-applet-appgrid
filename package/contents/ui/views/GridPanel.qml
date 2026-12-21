@@ -32,8 +32,7 @@ Item {
     // daemon's window was never mirrored (review 2026-12-14 second round,
     // F21-DS). The grids, the recents row and Alt+arrows already follow the
     // effective direction; the category strip keeps its own geometry.
-    // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
-    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft // qmllint disable missing-property
+    LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
     signal closeRequested()
@@ -760,8 +759,7 @@ Item {
                 event.accepted = true
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
             // Reading order: mirrored right to left (F24-GLM).
-            // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
-            const forward = (event.key === Qt.Key_Right) !== (Qt.application.layoutDirection === Qt.RightToLeft) // qmllint disable missing-property
+            const forward = (event.key === Qt.Key_Right) !== (Application.layoutDirection === Qt.RightToLeft)
             navigateCategory(forward ? 1 : -1)
             event.accepted = true
         }
@@ -1062,7 +1060,9 @@ Item {
                 // 2026-12-13, F16-GLM, F17-MI); the sections have no folders.
                 showRecents: RecentsRow.shown({
                     enabled: features.recents,
-                    searching: panel.isSearching,
+                    // The applied search, as the app grid has it: both hide
+                    // the row in the same frame.
+                    searching: panel._searchApplied,
                     filtered: false,
                     recentCount: gridHost.recentApps.count,
                     insideFolder: false,

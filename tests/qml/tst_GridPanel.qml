@@ -1533,7 +1533,7 @@ TestCase {
             verify(cells.length > 1, "app cells in the sections: " + cells.length)
             const cell = cells[0]
             const before = cell.displayIcon
-            cell.shake()
+            cell.shakeRequested()
             tryVerify(() => cell.displayIcon !== before, 3000, "its icon swapped")
         } finally {
             p.destroy()

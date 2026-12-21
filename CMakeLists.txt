@@ -137,7 +137,6 @@ set(APPGRID_COMMON_LIBS
     KF6::KIOWidgets
     KF6::WindowSystem
     KF6::IconThemes
-    LayerShellQt::Interface
     Plasma::PlasmaQuick
     PW::KWorkspace
     KF6::Runner

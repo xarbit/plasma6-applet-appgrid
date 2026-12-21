@@ -65,7 +65,6 @@ TestCase {
 
         cell.openContextMenu()
         compare(gridStub.menus, ["f1"])
-        cell.bounceFeedback() // a folder has nothing to bounce, and does not throw
     }
 
     // A member that names no icon (a .desktop without Icon=) shows the

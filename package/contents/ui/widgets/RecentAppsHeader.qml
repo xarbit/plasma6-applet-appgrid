@@ -17,6 +17,7 @@ import org.kde.plasma.components as PlasmaComponents
 
 import "../controllers"
 import "../js/constants.js" as Const
+import "../js/wheel.js" as Wheel
 
 Column {
     id: recentHeader
@@ -197,7 +198,7 @@ Column {
         WheelHandler {
             enabled: recentHeader.scrollable
             orientation: Qt.Horizontal
-            onWheel: wheel => recentHeader._scrollBy(-(wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x / 2))
+            onWheel: wheel => recentHeader._scrollBy(-Wheel.pixels(wheel.pixelDelta, wheel.angleDelta).x)
         }
 
             delegate: RecentCell {}

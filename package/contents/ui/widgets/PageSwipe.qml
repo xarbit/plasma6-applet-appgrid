@@ -23,6 +23,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 
 import "../js/motion.js" as Motion
+import "../js/wheel.js" as Wheel
 
 Item {
     id: swipe
@@ -33,8 +34,7 @@ Item {
     property bool canGoForward: false
     readonly property bool active: canGoBack || canGoForward
     // A right-to-left layout: "back" is the other way.
-    // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
-    property bool mirrored: Qt.application.layoutDirection === Qt.RightToLeft // qmllint disable missing-property
+    property bool mirrored: Application.layoutDirection === Qt.RightToLeft
 
     // How far the content has followed, in pixels, positive toward "back" -
     // or, after the page changed, from where the new one comes in.
@@ -140,8 +140,9 @@ Item {
     function takeWheel(pixelDelta, angleDelta) {
         if (!active)
             return false
-        const dx = pixelDelta.x !== 0 ? pixelDelta.x : angleDelta.x / 2
-        const dy = pixelDelta.y !== 0 ? pixelDelta.y : angleDelta.y / 2
+        const by = Wheel.pixels(pixelDelta, angleDelta)
+        const dx = by.x
+        const dy = by.y
         // A swipe under way keeps every scroll until it rests: a touchpad
         // swipe is never quite level, and a steeper event let the grid
         // scroll and the swipe stall - past the rest, spring back - mid-way

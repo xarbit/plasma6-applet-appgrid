@@ -9,6 +9,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 import "../js/prefixmodes.js" as PrefixModes
+import "../js/constants.js" as Const
 
 ColumnLayout {
     id: commandView
@@ -39,7 +40,7 @@ ColumnLayout {
                 : i18nd("dev.xarbit.appgrid", "Press Enter to execute")
         }
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.1
-        opacity: 0.7
+        opacity: Const.SECONDARY_TEXT_OPACITY
     }
 
     PlasmaComponents.Label {

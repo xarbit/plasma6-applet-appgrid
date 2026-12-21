@@ -197,7 +197,9 @@ set(APPGRID_STANDALONE_SOURCES
     src/standalone/settingswindow.cpp
     src/standalone/settingswindow.h
     src/standalone/standaloneoptions.cpp
-    src/standalone/standaloneoptions.h)
+    src/standalone/standaloneoptions.h
+    src/standalone/windowconfigurator.cpp
+    src/standalone/windowconfigurator.h)
 qt_add_dbus_adaptor(APPGRID_STANDALONE_SOURCES ${APPGRID_DBUS_STANDALONE_XML} standalone/appgridstandalone.h AppGridStandalone standaloneadaptor StandaloneAdaptor)
 
 add_executable(appgrid ${APPGRID_STANDALONE_SOURCES})
@@ -213,6 +215,7 @@ add_executable(appgrid ${APPGRID_STANDALONE_SOURCES})
 set(CMAKE_LINK_LIBRARY_USING_KEEP "LINKER:--push-state,--no-as-needed" "<LINK_ITEM>" "LINKER:--pop-state")
 set(CMAKE_LINK_LIBRARY_USING_KEEP_SUPPORTED TRUE)
 target_link_libraries(appgrid PRIVATE appgrid_core KF6::ConfigGui Qt6::Widgets KF6::I18n KF6::I18nQml Plasma::Plasma Plasma::PlasmaQuick
+    LayerShellQt::Interface PW::KWorkspace
     "$<LINK_LIBRARY:KEEP,KF6::KIOWidgets>")
 appgrid_strict_warnings(appgrid)
 # A position-independent executable that reaches Qt's data (staticMetaObject

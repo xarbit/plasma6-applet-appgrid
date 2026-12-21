@@ -16,6 +16,8 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 
+import "../js/constants.js" as Const
+
 QQC2.Label {
     Layout.fillWidth: true
     // Its text never makes the page wider: it wraps in the room there is.
@@ -23,6 +25,6 @@ QQC2.Label {
     Layout.maximumWidth: Kirigami.Units.gridUnit * 22
     wrapMode: Text.WordWrap
     font: Kirigami.Theme.smallFont
-    opacity: 0.7
+    opacity: Const.SECONDARY_TEXT_OPACITY
     textFormat: Text.PlainText
 }

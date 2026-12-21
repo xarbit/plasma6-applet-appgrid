@@ -79,6 +79,24 @@ Item {
     signal menuRequested(real x, real y)
     // The pointer arrived (the hover animation).
     signal hoverEntered()
+    // Play the configured animation once (the shake on open), or bounce (the
+    // app's favourite was toggled by Ctrl+D, #193): the kind has the picture.
+    signal shakeRequested()
+    signal bounceRequested()
+    // The app the cell shows; none for a folder.
+    property string appId: ""
+    // For every grid at once.
+    Connections {
+        target: cell.cellStyle
+        function onShakeAll() {
+            if (cell.visible)
+                cell.shakeRequested()
+        }
+        function onBounce(sids) {
+            if (cell.visible && cell.appId !== "" && sids.includes(cell.appId))
+                cell.bounceRequested()
+        }
+    }
     // A drag handler went active or inactive: start or end the drag.
     signal dragChanged(DragHandler handler)
 

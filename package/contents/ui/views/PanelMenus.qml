@@ -145,8 +145,7 @@ Item {
     readonly property var _t: ({ i18ndc: i18ndc, i18ndcp: i18ndcp })
     property var _menuContext: ({})
     // A right-to-left bar: its tabs run the other way.
-    // Qt.application.layoutDirection exists (QQuickApplication); qmllint does not know it.
-    property bool mirrored: Qt.application.layoutDirection === Qt.RightToLeft // qmllint disable missing-property
+    property bool mirrored: Application.layoutDirection === Qt.RightToLeft
 
     function _runMenu(id) {
         const c = _menuContext

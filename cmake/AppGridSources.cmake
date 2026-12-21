@@ -142,8 +142,6 @@ set(APPGRID_COMMON_SOURCES
     src/common/kastatsresources.h
     src/usage/newappstracker.cpp
     src/usage/newappstracker.h
-    src/plugin/windowconfigurator.cpp
-    src/plugin/windowconfigurator.h
     src/search/runnerservice.cpp
     src/search/runnerservice.h
     src/state/widgetsettings.cpp

@@ -119,7 +119,7 @@ folder, from `src/` (`#include "favorites/favoritesstore.h"`).
 | `search/` | KRunner (`RunnerService`), the unified search model and its selection |
 | `system/` | What acts on the rest of the desktop: launching, Discover, D-Bus clients of the daemon and the widgets, the update check |
 | `core/` | `AppGridCore`, `AppGridController`, `ControllerFeatures`, the QML type registration: what wires the rest together |
-| `plugin/` | The Plasma applets: `AppGridPlugin`, the panel popup's size policy, the window placement |
+| `plugin/` | The Plasma applets: `AppGridPlugin`, the panel popup's size policy |
 | `standalone/` | The `appgrid` daemon |
 | `dbus/` | The D-Bus interfaces (XML) |
 

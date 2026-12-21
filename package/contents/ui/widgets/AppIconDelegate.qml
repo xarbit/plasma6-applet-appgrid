@@ -63,16 +63,8 @@ GridCell {
     onStorageIdChanged: displayIcon = ""
     Component.onCompleted: root.cellStyle.shuffle.register(root)
     Component.onDestruction: root.cellStyle.shuffle.unregister(root)
-    // The shake on open, for every grid at once.
-    Connections {
-        target: root.cellStyle
-        function onShakeAll() {
-            if (root.visible)
-                root.shake()
-        }
-    }
-
     label: root.appName
+    appId: root.storageId
     dragEnabled: root.dragSource !== null && (root.storageId.length > 0 || root.desktopFile.length > 0)
     // Another favourite is hovering this cell's centre long enough to merge
     // into a folder (#18).
@@ -96,21 +88,14 @@ GridCell {
     onPickedUpChanged: if (root.pickedUp) cellIcon.bounce()
     onDragChanged: handler => root._beginDrag(handler)
 
-    // The configured moment, once (the shake on open): IconMotion chooses.
-    function shake() {
-        cellIcon.play()
-    }
+    onShakeRequested: cellIcon.play()
+    // Ctrl+D (#193): a bounce of its own, whatever the hover animation is.
+    onBounceRequested: cellIcon.bounce()
 
     // The pointer arrived: the hover animation (Grow follows the hover
     // itself).
     function _hoverEntered() {
         cellIcon.hoverEntered()
-    }
-
-    // One-shot bounce acknowledging a Ctrl+D favourite toggle (#193). Dedicated
-    // (not the configurable hover animation), so it plays whatever that's set to.
-    function bounceFeedback() {
-        cellIcon.bounce()
     }
 
     // Tooltip: the app's name, description and install source (a key,

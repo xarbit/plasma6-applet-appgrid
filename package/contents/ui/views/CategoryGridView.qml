@@ -177,26 +177,10 @@ ListView {
         function onNewAppsChanged() { categoryGrid._newAppsRevision++ }
     }
 
-    // Ctrl+D: the highlighted app's favourite, or the selection's, as in the
-    // app grid (review 2026-12-14 second round, F15-GLM).
-    Shortcut {
-        sequence: "Ctrl+D"
-        enabled: categoryGrid.activeFocus && !!categoryGrid.host.favoritesManager
-                 && (categoryGrid.selection.selectionCount > 0 || categoryGrid.selection.virtualIndex >= 0)
-        onActivated: {
-            const s = categoryGrid.selection
-            // sidAt is SelectionState's function property; qmllint does not see it.
-            const sids = s.selectionCount > 0 ? s.sidList() : [s.sidAt(s.virtualIndex)] // qmllint disable missing-property
-            categoryGrid.host.favoritesManager.toggleAll(sids)
-            s.clear()
-        }
-    }
-
-    Shortcut {
-        sequence: StandardKey.SelectAll
-        enabled: categoryGrid.multiSelectActive && categoryGrid.activeFocus
-                 && categoryGrid.itemCount > 0
-        onActivated: categoryGrid.selection.selectAllVisible()
+    SelectionShortcuts {
+        grid: categoryGrid
+        selection: gridSelection
+        count: categoryGrid.itemCount
     }
 
     function selectFirst() {

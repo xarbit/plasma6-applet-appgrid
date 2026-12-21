@@ -70,6 +70,18 @@ Flickable {
         event.accepted = true
     }
 
+    // The page itself has the keys: seen, as on a button.
+    Rectangle {
+        objectName: "focusFrame"
+        parent: pane
+        anchors.fill: parent
+        visible: pane.activeFocus
+        color: "transparent"
+        radius: Kirigami.Units.cornerRadius
+        border.width: 1
+        border.color: Kirigami.Theme.focusColor
+    }
+
     ColumnLayout {
         id: column
         x: pane._margin

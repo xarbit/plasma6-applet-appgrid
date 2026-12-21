@@ -132,4 +132,16 @@ TestCase {
         }
         v.destroy()
     }
+
+    // The keys are the page's: it shows that it has them.
+    function test_theHelpPageShowsItsFocus() {
+        const v = make("help", "")
+        const frame = findChild(v, "focusFrame")
+        verify(!frame.visible)
+        v.focusContent()
+        verify(frame.visible)
+        field.forceActiveFocus()
+        verify(!frame.visible)
+        v.destroy()
+    }
 }

@@ -13,6 +13,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
+import "../js/constants.js" as Const
+
 PlasmaComponents.ItemDelegate {
     id: root
 
@@ -67,7 +69,7 @@ PlasmaComponents.ItemDelegate {
                 Layout.fillWidth: true
                 text: root.quote
                 font: Kirigami.Theme.smallFont
-                opacity: 0.7
+                opacity: Const.SECONDARY_TEXT_OPACITY
                 elide: Text.ElideRight
             }
         }

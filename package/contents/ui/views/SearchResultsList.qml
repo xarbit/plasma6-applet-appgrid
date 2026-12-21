@@ -253,7 +253,7 @@ ListView {
             textFormat: Text.PlainText // a runner's category / install source
             anchors.centerIn: parent
             font.pointSize: Kirigami.Theme.smallFont.pointSize
-            opacity: 0.7
+            opacity: Const.SECONDARY_TEXT_OPACITY
             elide: Text.ElideRight
         }
     }
@@ -276,7 +276,7 @@ ListView {
             text: i18ndc("dev.xarbit.appgrid", "@label keyboard shortcut; %1 is a digit", "Alt+%1", parent.number)
             font.bold: true
             font.pointSize: Kirigami.Theme.smallFont.pointSize
-            opacity: 0.7
+            opacity: Const.SECONDARY_TEXT_OPACITY
         }
     }
 

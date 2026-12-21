@@ -16,6 +16,8 @@ import org.kde.plasma.components as PlasmaComponents
 
 import org.kde.kirigami as Kirigami
 
+import "../js/constants.js" as Const
+
 ColumnLayout {
     property alias iconSource: icon.source
     property alias text: label.text
@@ -36,6 +38,6 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         // Callers pass what the user typed or a runner pasted: never markup.
         textFormat: Text.PlainText
-        opacity: 0.7
+        opacity: Const.SECONDARY_TEXT_OPACITY
     }
 }

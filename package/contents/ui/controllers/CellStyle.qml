@@ -43,6 +43,8 @@ QtObject {
     // Every icon shown plays its animation once (the shake on open): the
     // app and folder cells of every view listen here.
     signal shakeAll()
+    // The apps @p sids bounce once where they show: Ctrl+D's answer.
+    signal bounce(var sids)
     // The one Shuffle for every grid: the app cells register with it.
     readonly property IconShuffle shuffle: IconShuffle {}
 }

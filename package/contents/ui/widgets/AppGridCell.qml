@@ -44,8 +44,6 @@ Item {
     }
 
     // What the grid asks of a cell; each kind does its own.
-    // Bounce the icon (Ctrl+D toggle feedback, #193): an app only.
-    function bounceFeedback() {}
     // The menu a right-click opens, for the keyboard (review 2026-12-13,
     // F26-DS).
     function openContextMenu() {}

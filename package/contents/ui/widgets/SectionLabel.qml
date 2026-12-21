@@ -10,9 +10,11 @@
 import QtQuick
 import org.kde.plasma.components as PlasmaComponents
 
+import "../js/constants.js" as Const
+
 PlasmaComponents.Label {
     // Category names come from menu files: never markup.
     textFormat: Text.PlainText
     font.bold: true
-    opacity: 0.7
+    opacity: Const.SECONDARY_TEXT_OPACITY
 }
