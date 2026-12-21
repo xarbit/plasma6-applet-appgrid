@@ -107,8 +107,9 @@ TestCase {
         const win = open({ appGridAutoShow: true })
         verify(win.leftPadding > 0, "the frame has a padding")
         const line = findChild(win.mainItem, "divider_search")
-        tryVerify(() => Math.abs(line.width - win.width) < 1.5, 1000, "width")
-        fuzzyCompare(line.mapToItem(null, 0, 0).x, 0, 0.5)
+        // Both waited for: the width is there before the layout has settled.
+        tryVerify(() => Math.abs(line.width - win.width) < 1.5
+                        && Math.abs(line.mapToItem(null, 0, 0).x) <= 0.5, 2000, "from edge to edge")
     }
 
     // Started by the compact shortcut (--compact): it opens collapsed.
