@@ -149,6 +149,14 @@ All notable changes to AppGrid are documented here.
 - *(launcher)* The search field, category bar and actions above or below the apps
 - *(settings)* Where the bars stand, as a list on the Appearance page
 - *(launcher)* Dividers between all bars, from edge to edge
+- *(launcher)* H: and i: are the settings' Hidden Apps and About
+- *(launcher)* The search takes t: and ?, no longer :, / and ~/
+- *(launcher)* T: is the one command, and a search covers every app
+- *(launcher)* The actions can stand left of the search field
+- *(settings)* The settings process is appgrid-cfg in a process list
+- *(launcher)* The daemon at login only where a Launcher widget is
+- *(launcher)* The daemon follows the Launcher widget, not only the login
+- *(settings)* The window opens larger and keeps its size
 
 ### Fixed
 
@@ -605,6 +613,37 @@ All notable changes to AppGrid are documented here.
 - *(memory)* The settings, closed a while, give back 15 MB more
 - *(launcher)* What the reviews of the free bars found
 - *(settings)* Ask before unapplied changes go, and what the reviews found
+- *(search)* The completion offers the word the results share
+- *(launcher)* The search text stays put at the first letter
+- *(search)* The completion goes on after the space
+- *(launcher)* The daemon comes with the widget at once, goes with the last
+- *(launcher)* A Launcher widget swapped in starts the daemon at once
+- *(settings)* A dragged row keeps the closed hand all the way
+- *(settings)* The actions' preview is as wide as their header
+- *(settings)* The window follows a widget swapped by Alternatives
+- *(settings)* Editing the menu says it happens in AppGrid
+- *(settings)* The menu switch is Live-edit the application menu
+- *(selection)* A recent in the category sections shows it is the anchor
+- *(favorites)* A hidden link with a query is hidden
+- *(selection)* Esc is not used up by an anchor nothing shows
+- *(settings)* A failed hand-over keeps the activation token
+- *(settings)* The Hidden Apps page sends nobody to h:
+- *(launch)* A command started from the launcher holds the focus for it
+- *(search)* Tab takes no completion that is not shown
+- *(i18n)* The autostart entry is translated, the template has its address
+- *(widget)* A launcher that cannot be prewarmed says why
+- *(search)* A .desktop file the file search finds is opened, not launched
+- *(search)* Enter right after typing acts on what was typed
+- *(settings)* A change made in the launcher is no unsaved change here
+- *(menu)* An app hidden in AppGrid keeps its place when its group is arranged
+- *(favorites)* A .desktop favourite's web icon is not fetched
+- *(grid)* A category whose last app is hidden is left for All
+- *(header)* An "&" in an own action's label is shown
+- *(grid)* The category sections take more columns as they widen
+- *(menus)* The menu key opens an app's menu at the app
+- *(update)* The release link opens a page, never a download
+- *(search)* "No results" does not flash while a query is on its way
+- *(search)* The field stays put with medium icons too
 
 ### Performance
 
@@ -643,6 +682,12 @@ All notable changes to AppGrid are documented here.
 - *(favourites)* The recheck on open asks about the file favourites only
 - *(daemon)* Hand freed heap back to the system after hiding
 - *(menu)* Rebuild KSycoca off the UI thread after a menu edit
+- *(icons)* The shadow is one small texture, blurred once
+- *(memory)* The hidden daemon lets go of its drawing
+- *(search)* Typing keeps the result rows and fills them anew
+- *(search)* The first letter fills result rows that are there
+- *(search)* A result row's actions are buttons only in reach
+- *(grid)* A tile builds one cue and one marker, not one of each
 
 ### Reverted
 
