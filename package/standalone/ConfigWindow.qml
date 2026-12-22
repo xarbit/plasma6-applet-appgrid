@@ -175,12 +175,15 @@ Kirigami.ApplicationWindow {
             win.appGridController.plasmoidClient.setWidgetSettings(values)
     }
 
-    // True when the buffer differs from the live config in any editable key.
-    // Reads both sides + revision so it re-evaluates on any change.
+    // True when the buffer differs, in any editable key, from what it was
+    // filled with - what Apply would write (_apply). Not from the live
+    // config: the launcher changes that meanwhile (a moved group renames
+    // the start category), and an untouched page then asked to save
+    // (review 2026-12-22, D1).
     readonly property bool dirty: {
         void win.revision   // re-check after a bulk copy
         return (!!win.hiddenApps && win.hiddenApps.unhiddenHere.length > 0)
-            || ConfigBuffer.isDirty(win.appGridConfigBuffer, win.appGridConfig, _editableKeys)
+            || ConfigBuffer.isDirty(win.appGridConfigBuffer, win._liveBaseline, _editableKeys)
             || (hasTargetWidget && ConfigBuffer.isDirty(widgetBuffer, win._widgetBaseline, _widgetKeys))
     }
 

@@ -77,6 +77,17 @@ TestCase {
         verify(!win.visible)
     }
 
+    // The launcher changing a setting meanwhile (a moved group renames the
+    // start category) is no change of the user's here: nothing to ask
+    // (review 2026-12-22, D1).
+    function test_aLiveChangeIsNotTheUsers() {
+        const win = open()
+        live.iconSize = live.iconSize === 1 ? 2 : 1
+        verify(!win.dirty)
+        win.close()
+        verify(!win.visible)
+    }
+
     function test_changedItAsks() {
         const win = open()
         const dialog = findChild(win, "unsavedDialog")
