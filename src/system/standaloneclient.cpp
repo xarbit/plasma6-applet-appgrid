@@ -326,8 +326,15 @@ void StandaloneClient::prewarm()
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(start));
     QObject::connect(watcher, &QDBusPendingCallWatcher::finished, watcher, [](QDBusPendingCallWatcher *call) {
         call->deleteLater();
-        if (call->isError() && call->error().type() == QDBusError::ServiceUnknown) {
+        if (!call->isError()) {
+            return;
+        }
+        if (call->error().type() == QDBusError::ServiceUnknown) {
             QProcess::startDetached(AppGrid::Standalone::Executable, {AppGrid::Standalone::FlagDaemon});
+        } else {
+            // A broken unit, a binary gone: the first open starts it and
+            // says why if it cannot (review 2026-12-22, D6).
+            qCWarning(APPGRID) << "could not prewarm the launcher:" << call->error().message();
         }
     });
 }
