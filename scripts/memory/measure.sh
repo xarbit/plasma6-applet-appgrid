@@ -8,9 +8,12 @@
 #
 # Usage: scripts/memory/measure.sh <appgrid binary> [scenario] [out dir]
 #   scenario   a file of scenarios/ without .sh: open (1 min, the default),
+#              type (1 min), walk (4 min),
 #              search (2 min), long (4 min), settings (2 min)
 #   CONFIG     environment: "key=value" added to appgridrc, e.g. iconShadow=false
 #   EXTRA      environment: variables for the daemon, e.g. MALLOC_ARENA_MAX=1
+#   PRELOAD    environment: more libraries to preload, e.g. alloctrack.so (built
+#              here when it is named) for the walk scenario's callers
 # Needs kwin_wayland, qdbus6 and g++.
 # Compare two builds on the same day: an update of Qt or Mesa moves the figures.
 set -euo pipefail
@@ -39,6 +42,10 @@ if [ "${1:-}" != --inside ]; then
     mkdir -m 700 "$home/run"
     read -ra flags <<< "$(pkg-config --cflags --libs Qt6Quick)"
     g++ -std=c++20 -shared -fPIC -O1 "$here/probe.cpp" -o "$home/probe.so" "${flags[@]}"
+    if [ "${PRELOAD:-}" = alloctrack.so ]; then
+        gcc -std=c11 -O2 -fPIC -shared -fno-omit-frame-pointer "$here/alloctrack.c" -o "$home/alloctrack.so"
+        PRELOAD="$home/alloctrack.so"
+    fi
     for f in appgridrc kdeglobals kdedefaults plasmarc krunnerrc kactivitymanagerd-statsrc; do
         cp -r "$HOME/.config/$f" "$home/.config/" 2>/dev/null || true
     done
@@ -80,7 +87,7 @@ done
 export WAYLAND_DISPLAY=wl-memory QT_QPA_PLATFORM=wayland
 dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM
 read -ra extra <<< "${EXTRA:-}"
-env "${extra[@]}" LD_PRELOAD="$HOME/probe.so" "$bin" --daemon > "$PROBE_OUT/daemon.log" 2>&1 &
+env "${extra[@]}" LD_PRELOAD="$HOME/probe.so${PRELOAD:+ $PRELOAD}" "$bin" --daemon > "$PROBE_OUT/daemon.log" 2>&1 &
 daemon=$!
 
 # What a scenario is written in.
