@@ -144,10 +144,6 @@ ListView {
         }
     }
 
-    // PgDn lands on the partially-clipped bottom row so the user never
-    // loses a result; if the bottom fits fully, step past it. PgUp goes
-    // the symmetric distance back from the current top, so a PgDn/PgUp
-    // pair returns to the previous viewport.
     // The current result's two row actions, for the keyboard (review
     // 2026-12-13, F1-04: the star and the menu button were pointer-only).
     // The delegate is an inline component with no type name to cast to:
@@ -173,6 +169,10 @@ ListView {
     }
     // qmllint enable missing-property
 
+    // PgDn lands on the partially-clipped bottom row so the user never
+    // loses a result; if the bottom fits fully, step past it. PgUp goes
+    // the symmetric distance back from the current top, so a PgDn/PgUp
+    // pair returns to the previous viewport.
     function pageDown() {
         if (count === 0) return
         const { top, bottom } = _viewportEdges()

@@ -24,7 +24,7 @@ the QML on top. Reflects the code in `src/core/appgridcore.cpp`,
 
 The daemon runs in its own process so KWin can animate its window with any
 open/close effect, as it does KRunner's. It is single-instance: a second `appgrid` forwards its request (Toggle,
-ToggleCompact, Configure) to the running one over D-Bus
+ToggleCompact) to the running one over D-Bus
 (`dev.xarbit.appgrid`, `/Standalone`, `AppGridStandalone`) and exits. Where
 the build installs the units (`appgrid.service.in`,
 `dev.xarbit.appgrid.service.in`), D-Bus activation starts it under systemd
@@ -39,7 +39,7 @@ Every front end shows the same QML, `GridPanel`, driven by an
 |--------|------|
 | `appgrid_core` (`libappgridcore.so`) | Every model, store and service - no Plasma applet dependency. Shared, so the two widgets in one plasmashell load it once. |
 | `dev.xarbit.appgrid.launcher`, `dev.xarbit.appgrid.panel` | The two Plasma applets: a thin `AppGridPlugin` over the core, with the QML compiled in as resources. |
-| `appgrid` | The daemon (`--daemon`; at login `--at-login`, which starts it only where the setting *Ready at login* wants it, `LoginStart`): `PlasmaWindow` + `SharedQmlEngine` hosting `GridPanel`, the D-Bus surface. With `--configure`, the settings window in a process of its own instead, `appgrid-cfg` in a process list: no launcher, no daemon needed, gone when closed (`SettingsProcess`). |
+| `appgrid` | The daemon (`--daemon`; at login `--at-login`, which starts it only where the setting *Ready at login* wants it, `LoginStart`): `PlasmaWindow` + Plasma's global QML engine (`PlasmaQuick::globalEngine()`) hosting `GridPanel`, the D-Bus surface. With `--configure`, the settings window in a process of its own instead, `appgrid-cfg` in a process list: no launcher, no daemon needed, gone when closed (`SettingsProcess`). |
 
 ## The core: shared per process, a controller per view
 
@@ -178,7 +178,7 @@ once, asynchronously, then follows a `QDBusServiceWatcher`.
 | Settings | KConfig, KConfigXT |
 | Session and power actions | LibKWorkspace (`SessionManagement`, behind `SessionControl`) |
 | Pin to the Task Manager | Kicker's `ContainmentInterface` - the one private Plasma module, see `TaskManagerPinner.qml` |
-| Window, theme | Plasma (`PlasmaWindow`, `SharedQmlEngine`), Kirigami, layer-shell-qt |
+| Window, theme | Plasma (`PlasmaWindow`, `PlasmaQuick::globalEngine()`), Kirigami, layer-shell-qt |
 
 Which freedesktop specs that follows is in [freedesktop.md](freedesktop.md).
 

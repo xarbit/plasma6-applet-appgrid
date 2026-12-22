@@ -2,8 +2,8 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Coverage for customheaderactions.js — parsing, serialization, runnable
-    filtering, placement split, and id generation for user-defined header
+    Coverage for customheaderactions.js — parsing, serialization, the shown()
+    filter, placement split, and id generation for user-defined header
     actions (#196). The header strip and the settings editor both rely on these
     pure helpers, so the round-trip and the "drop half-typed rows" rule are
     pinned here.
@@ -34,7 +34,7 @@ TestCase {
 
     function test_parseKeepsEmptyCommandForEditing() {
         // A half-typed row (no command yet) survives parse so the editor can
-        // render it; only the strip's runnable() drops it.
+        // render it; only the strip's shown() drops it.
         var r = CHA.parse([_json({ id: "a", label: "x", command: "" })])
         compare(r.length, 1)
         compare(r[0].command, "")

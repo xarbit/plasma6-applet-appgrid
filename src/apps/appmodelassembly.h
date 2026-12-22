@@ -20,7 +20,7 @@ namespace AppModelAssembly
 {
 struct Result {
     QVector<AppEntry> apps; ///< deduplicated, alphabetically sorted (case-insensitive)
-    QStringList categories; ///< sorted, unique union of every kept app's categories
+    QStringList categories; ///< unique union of every kept app's categories, in menu order
 };
 
 /**

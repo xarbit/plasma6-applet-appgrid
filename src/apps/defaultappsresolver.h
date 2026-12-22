@@ -18,8 +18,8 @@ class KConfigGroup;
  * Resolves the user's default applications for the search-ranking boost,
  * separated from AppFilterModel so the "which apps are the user's defaults"
  * concern — reading mimeapps.list, KApplicationTrader and kdeglobals — lives on
- * its own. Stateless: AppFilterModel owns the resulting sets (it needs fast
- * per-row lookup and a test seam), this only computes them.
+ * its own. Stateless: DefaultAppsProvider holds the resulting sets (the
+ * filter model reads them per row), this only computes them.
  */
 namespace DefaultAppsResolver
 {

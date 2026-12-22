@@ -12,9 +12,10 @@
 import QtQuick
 
 QtObject {
-    // Every key ConfigCache reads, at the schema's defaults (main.xml): a
-    // missing one reads undefined and lands on false/0, which hid that
-    // favourite folders ship on.
+    // Every key ConfigCache reads: a missing one reads undefined and lands on
+    // false/0, which hid that favourite folders ship on. Not all at the
+    // schema's defaults (main.xml): some are set for a quiet test window
+    // (small icons, no recents); a test sets what it checks.
     property bool reduceGridSpacing: false
     property bool openCategoryOnHover: false
     property int categoryBarDisplay: 0

@@ -185,7 +185,7 @@ Item {
     }
 
     // Whichever grid view currently owns a SelectionState — used to route
-    // menu-driven selection toggles. Search and prefix views resolve to
+    // menu-driven selection toggles. The search and the t: command's views resolve to
     // null because they don't host multi-select; callers treat that as a
     // silent no-op.
     readonly property var activeMultiSelectView: showAppGrid ? appGridPane.grid
@@ -1037,7 +1037,7 @@ Item {
                 onRunnerContextMenuRequested: index => menus.showForRunnerResult(index)
             }
 
-            // The category sections (Show apps: With Category Titles).
+            // The category sections (Arrange apps as: Sections by category).
             CategoryGridView {
                 id: categoryGridView
                 anchors.fill: parent
@@ -1071,7 +1071,7 @@ Item {
                 when: !!panel.plasmoidBridge && !!panel.plasmoidBridge.menuTreeModel
             }
 
-            // -- Menu folder tree (Show apps: In Category Folders, #201) --
+            // -- Menu folder tree (Arrange apps as: Groups by category, #201) --
             MenuFolderView {
                 id: menuFolderView
                 objectName: "menuFolderView"

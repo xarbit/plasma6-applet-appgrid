@@ -4,7 +4,7 @@
 
 <h1 align="center">AppGrid — KDE Plasma 6 Application Launcher</h1>
 
-A grid-style application launcher for KDE Plasma 6. Ships as two plasmoids — a standalone centered popup (**AppGrid**) and a native Plasma panel popup (**AppGrid Panel**) — both sharing the same grid, search, categories, and config.
+A grid-style application launcher for KDE Plasma 6. Ships as two widgets — **AppGrid Launcher**, a button that opens a centered launcher window (also on Meta or a shortcut), and **AppGrid Launcher Popup**, the launcher as a native Plasma panel popup — both sharing the same grid, search, categories and settings.
 
 ![KDE Plasma](https://img.shields.io/badge/KDE_Plasma-6.8+-blue) ![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green)
 
@@ -29,7 +29,7 @@ Built and published by the AppGrid maintainer from this repository's CI. These a
 | **Immutable distros** (KDE Linux, Kinoite, Bazzite, Aurora, Kalpa; Plasma 6.8+) | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
 | **Nix / NixOS** | Flake — see [packaging/nix/README.md](packaging/nix/README.md) |
 
-After install: right-click the panel launcher → **Show Alternatives** → **AppGrid**.
+After install: right-click the panel launcher → **Show Alternatives** → **AppGrid Launcher** (or **AppGrid Launcher Popup**). After the first install, log out and back in (or restart plasmashell) so Plasma finds the widgets.
 
 Full per-distro guide with download links, checksums, and step-by-step terminal commands: **[appgrid.xarbit.dev/#install](https://appgrid.xarbit.dev/#install)**.
 
@@ -74,9 +74,9 @@ Full docs live on the website: **[appgrid.xarbit.dev/docs](https://appgrid.xarbi
 
 ## Contributing
 
-- **Bugs / ideas** — [open an issue](https://github.com/xarbit/plasma6-applet-appgrid/issues) with steps to reproduce and your Plasma version (Settings → About → *Copy* gives your system info; in 1.9 `i:` in the search bar)
+- **Bugs / ideas** — [open an issue](https://github.com/xarbit/plasma6-applet-appgrid/issues) with steps to reproduce and your Plasma version (AppGrid's settings → About → *Copy* gives your system info; in 1.9 `i:` in the search bar)
 - **Translations** — `.po` files live in [`po/`](po/); add or improve a language and open a PR
-- **Code** — fork, branch, PR. Keep changes focused; test against both AppGrid Center and AppGrid Panel
+- **Code** — fork, branch, PR. Keep changes focused; test against both AppGrid Launcher and AppGrid Launcher Popup
 - **Packaging** — if you maintain AppGrid for a distro not listed above, open an issue and I'll add it
 
 ---

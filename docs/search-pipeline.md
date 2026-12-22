@@ -169,8 +169,8 @@ promotes. Every other one is closed:
 
 ## Usage option (on by default)
 
-The Search config offers *"Prefer frequently-used apps in search results
-(KActivities)"*. The scores come from `AppUsageProvider` (one per process,
+The Search page offers *"Often used apps first"* (shown while the usage
+history is on). The scores come from `AppUsageProvider` (one per process,
 in `AppGridCore`, while the usage history is on) as a `storage-id → rank` map, best used highest; how it
 reads and orders them is in [usage.md](usage.md). They follow the
 favourites' activity setting: every activity's use, or the current one's.
@@ -196,7 +196,7 @@ config searchUsesFrecency ──► AppGridController::setConfig
                                      ▼
                        AppFilterModel.setSearchUsesFrecency(bool)
 
-AppUsageProvider (AppGridCore) ──scoresChanged──► AppGridController
+AppUsageProvider (AppGridCore) ──scoresChanged──► ControllerFeatures
   (KActivities ResultSet)                               │
                                                         ▼
                                      AppFilterModel.setFrecencyScores(QHash…)
@@ -206,8 +206,9 @@ AppUsageProvider (AppGridCore) ──scoresChanged──► AppGridController
   `QHash<QString,int>`.
 - `AppUsageProvider` knows nothing about `AppFilterModel` — it produces a
   `QHash<QString,int>`.
-- `AppGridController` wires them: it pushes the scores into its filter
-  model when they change, and the setting's flag beside them.
+- `ControllerFeatures` wires them: it pushes the scores into the
+  controller's filter model when they change; `AppGridController` sets the
+  setting's flag beside them.
 
 This is why `test_search_ranking` can exercise the usage tiebreak with
 nothing more than `setFrecencyScores({...})` and `setSearchUsesFrecency(true)`
