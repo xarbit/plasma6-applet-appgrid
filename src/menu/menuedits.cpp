@@ -5,6 +5,8 @@
 
 #include "menu/menuedits.h"
 
+#include "menu/menutree.h"
+
 namespace
 {
 const QString kName = QStringLiteral("Name");
@@ -22,13 +24,6 @@ const QString kNotDeleted = QStringLiteral("NotDeleted");
 QString bare(const QString &path)
 {
     return path.endsWith(QLatin1Char('/')) ? path.chopped(1) : path;
-}
-
-QString parentOf(const QString &path)
-{
-    const QString trimmed = bare(path);
-    const qsizetype slash = trimmed.lastIndexOf(QLatin1Char('/'));
-    return slash < 0 ? QString() : trimmed.left(slash + 1);
 }
 
 QString lastName(const QString &path)
@@ -190,20 +185,20 @@ std::optional<NewGroup> moveGroup(MenuDocument document, const QString &from, co
 {
     const QString fromPath = MenuDocument::normalizedPath(from);
     const QString intoPath = MenuDocument::normalizedPath(into);
-    if (fromPath.isEmpty() || intoPath.startsWith(fromPath) || parentOf(fromPath) == intoPath) {
+    if (fromPath.isEmpty() || intoPath.startsWith(fromPath) || MenuTree::parentPath(fromPath) == intoPath) {
         return std::nullopt;
     }
     QDomElement earlier = rootMoveTo(document, fromPath);
     const QString origin = earlier.isNull() ? QString() : MenuDocument::normalizedPath(MenuDocument::childText(earlier, QStringLiteral("Old")));
     // Back where it started: its own name, which what the file says about
     // it there would otherwise count as taken.
-    const bool goingBack = !origin.isEmpty() && parentOf(origin) == intoPath && !shown.contains(lastName(origin));
+    const bool goingBack = !origin.isEmpty() && MenuTree::parentPath(origin) == intoPath && !shown.contains(lastName(origin));
     const QString name = goingBack ? lastName(origin) : freeName(document, intoPath, lastName(fromPath), shown);
     const QString newPath = intoPath + name + QLatin1Char('/');
     QDomDocument dom = document.root().ownerDocument();
 
     // Out of its old parent's order.
-    for (const QDomElement &parent : document.menus(parentOf(fromPath))) {
+    for (const QDomElement &parent : document.menus(MenuTree::parentPath(fromPath))) {
         for (QDomElement layout = parent.firstChildElement(kLayout); !layout.isNull(); layout = layout.nextSiblingElement(kLayout)) {
             for (QDomElement entry = layout.firstChildElement(kMenuname); !entry.isNull();) {
                 const QDomElement next = entry.nextSiblingElement(kMenuname);
