@@ -20,6 +20,8 @@ TestCase {
     height: 400
 
     GridHost { id: host; appsModel: appsStub }
+    // With the cells' look, for their width.
+    GridHost { id: styledHost; appsModel: appsStub; cellStyle: CellStyle {} }
     // The category's menu path: where an app of its own is shown.
     QtObject {
         id: appsStub
@@ -148,6 +150,18 @@ TestCase {
         compare(v.headerItem.anchorSid, "app1.desktop")
         v.selection.clear()
         compare(v.headerItem.anchorSid, "")
+    }
+
+    // A wider view takes more columns, not wider cells, as the flat grid
+    // (review 2026-12-22, Z9).
+    function test_aWiderViewHasMoreColumns() {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        const v = createTemporaryObject(c, testCase, { host: styledHost, rowsModel: rows, model: 0, width: 400, height: 400 })
+        const narrow = v.columns
+        const cell = v.cellWidth
+        v.width = 1200
+        verify(v.columns > narrow, narrow + " -> " + v.columns)
+        verify(v.cellWidth < cell * 2, "cells about as wide: " + cell + " -> " + v.cellWidth)
     }
 
     // The menu key and Shift+F10 open the highlighted app's context menu,

@@ -43,8 +43,13 @@ ListView {
     // The tabs' edits (CategoryEditing): an app dragged along the sections
     // is reordered or moved in the menu while it is arranged here.
     property var editing: null
-    // Columns of app cells per row; the cells take the view's width.
-    property int columns: categoryGrid.host.columns
+    // Columns of app cells per row, as many as the cells' width fits - as
+    // the flat grid's (AppGridView.adaptiveColumns): a wider popup gave
+    // wider cells, not more of them (review 2026-12-22, Z9). The cells take
+    // the view's width.
+    readonly property int columns: GridMetrics.columnsForWidth(width, GridMetrics.labelledCellWidth(
+        cellStyle.iconSize, Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing,
+        cellStyle.fontScale, cellStyle.reduceGridSpacing), 3)
     readonly property real cellWidth: Math.floor(width / columns)
     readonly property real cellHeight: GridMetrics.labelledCellHeight(cellStyle.iconSize,
         Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing, cellStyle.fontScale)
