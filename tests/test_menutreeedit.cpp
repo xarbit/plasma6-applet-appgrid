@@ -714,8 +714,7 @@ private Q_SLOTS:
     }
 
     // An app dragged along the sections: its group's apps in the order
-    // given, the rest after them, its groups kept first in theirs; already
-    // so: nothing written.
+    // given, its groups kept first in theirs; already so: nothing written.
     void aGroupsAppsArePlaced()
     {
         MenuStore store;
@@ -726,7 +725,7 @@ private Q_SLOTS:
         QVERIFY(!model.placeApps(QStringLiteral("Games/"), {QStringLiteral("chess.desktop")}));
         QVERIFY(!QFile::exists(store.menuFile()));
         model.createGroup(QStringLiteral("Games/"), QStringLiteral("Arcade"));
-        QVERIFY(model.placeApps(QStringLiteral("Games/"), {QStringLiteral("pac.desktop"), QStringLiteral("nowhere.desktop")}));
+        QVERIFY(model.placeApps(QStringLiteral("Games/"), {QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop"), QStringLiteral("nowhere.desktop")}));
         model.enterFolder(QStringLiteral("Games/"));
         QCOMPARE(rowsOf(model), (QStringList{QString(), QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop")}));
         const auto written = MenuDocument::parse(menuFile());
@@ -741,6 +740,24 @@ private Q_SLOTS:
                               QStringLiteral("pac.desktop"),
                               QStringLiteral("chess.desktop"),
                               QStringLiteral("files")}));
+    }
+
+    // An app the order does not list - hidden in AppGrid, so the sections do
+    // not show it - keeps its place: it went to the end with every drag
+    // (review 2026-12-22, A2).
+    void anUnlistedAppKeepsItsPlace()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        model.setTree(sample());
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(model.copyApps({QStringLiteral("writer.desktop")}, QStringLiteral("Games/")));
+        model.enterFolder(QStringLiteral("Games/"));
+        QCOMPARE(rowsOf(model), (QStringList{QStringLiteral("chess.desktop"), QStringLiteral("pac.desktop"), QStringLiteral("writer.desktop")}));
+        // pac hidden: the sections show chess, writer; writer dragged first.
+        QVERIFY(model.placeApps(QStringLiteral("Games/"), {QStringLiteral("writer.desktop"), QStringLiteral("chess.desktop")}));
+        QCOMPARE(rowsOf(model), (QStringList{QStringLiteral("writer.desktop"), QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop")}));
     }
 
     // Two groups named by one file (a package's "More" in two categories):

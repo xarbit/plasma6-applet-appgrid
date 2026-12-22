@@ -618,19 +618,23 @@ bool MenuTreeModel::restoreState(const QString &id)
 
 namespace
 {
-// A group's apps @p current in the order @p wanted gives (those it does
-// not list after them, as they were).
+// A group's apps @p current with the ones @p wanted lists in its order, on
+// the places they had: one it does not list - an app hidden in AppGrid,
+// which the sections do not show - stays where it was. Put at the end, it
+// moved there with every drag (review 2026-12-22, A2).
 QStringList orderedApps(const QStringList &current, const QStringList &wanted)
 {
-    QStringList apps;
+    QStringList listed;
     for (const QString &id : wanted) {
-        if (current.contains(id) && !apps.contains(id)) {
-            apps << id;
+        if (current.contains(id) && !listed.contains(id)) {
+            listed << id;
         }
     }
-    for (const QString &id : current) {
-        if (!apps.contains(id)) {
-            apps << id;
+    QStringList apps = current;
+    qsizetype next = 0;
+    for (QString &id : apps) {
+        if (listed.contains(id)) {
+            id = listed.at(next++);
         }
     }
     return apps;
