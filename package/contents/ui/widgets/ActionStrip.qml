@@ -266,8 +266,9 @@ RowLayout {
             visible: actions.barItems.some(row => row.id === modelData.id)
             icon.name: actions._iconOf(modelData)
             icon.color: isUpdate ? Kirigami.Theme.neutralTextColor : undefined
-            // A label of the user's own is never markup (review 2026-12-21, Z1).
-            text: actions.showActionLabels ? RichText.neutralize(_label) : ""
+            // A label of the user's own is never markup (review 2026-12-21, Z1),
+            // and its "&" no mnemonic marker (review 2026-12-22, F2D2).
+            text: actions.showActionLabels ? MenuEntries.plain(RichText.neutralize(_label)) : ""
             display: actions.showActionLabels ? PlasmaComponents.AbstractButton.TextBesideIcon
                                               : PlasmaComponents.AbstractButton.IconOnly
 

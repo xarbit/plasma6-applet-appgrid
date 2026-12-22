@@ -208,4 +208,16 @@ TestCase {
         verify(button.text.length > 0)
         verify(!button.text.includes("<b>"))
     }
+
+    // An "&" in the user's own label is a character, not a mnemonic marker:
+    // "Q&A" showed as "QA" (review 2026-12-22, F2D2).
+    function test_anAmpersandIsShownAsTyped() {
+        const s = make()
+        s.customHeaderActions = [{ id: "custom-1", label: "Q&A", icon: "system-run", command: "true",
+                                   runInTerminal: false, placement: "bar" }]
+        s.showActionLabels = true
+        const button = s._keyButtons()[2]
+        compare(button.Kirigami.MnemonicData.richTextLabel, "Q&A")
+        compare(button.Accessible.name, "Q&A")
+    }
 }
