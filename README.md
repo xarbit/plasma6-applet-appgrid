@@ -4,7 +4,7 @@
 
 <h1 align="center">AppGrid — KDE Plasma 6 Application Launcher</h1>
 
-A grid-style application launcher for KDE Plasma 6. Ships as two widgets — **AppGrid Launcher**, a button that opens a centered launcher window (also on Meta or a shortcut), and **AppGrid Launcher Popup**, the launcher as a native Plasma panel popup — both sharing the same grid, search, categories and settings.
+A grid-style application launcher for KDE Plasma 6. Ships in two forms — **AppGrid Launcher**, a launcher of its own in the middle of the screen (opened with Meta, a shortcut or its panel button), and **AppGrid Launcher Popup**, the same launcher as a Plasma widget whose popup opens wherever the widget is placed — both sharing the same grid, search, categories and settings.
 
 ![KDE Plasma](https://img.shields.io/badge/KDE_Plasma-6.8+-blue) ![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green)
 

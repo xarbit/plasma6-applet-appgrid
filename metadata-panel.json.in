@@ -9,7 +9,7 @@
     ],
     "Category": "Application Launchers",
     "Copyright": "2026 Jason Scurtu",
-    "Description": "An app grid that opens from the panel",
+    "Description": "The AppGrid launcher as a popup, wherever the widget is placed",
     "FormFactors": ["desktop"],
     "Icon": "dev.xarbit.appgrid.panel",
     "License": "GPL-2.0-or-later",
