@@ -40,7 +40,6 @@ body:
         - Search / ranking
         - Grid / categories
         - Favorites
-        - Prefix modes (i:, h:, t:, :, /, ?, …)
         - Config / settings
         - Visual / theming
         - Packaging / build

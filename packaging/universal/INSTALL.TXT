@@ -84,9 +84,11 @@ The installer will, in this order:
      XDG_DATA_HOME to somewhere else, it also adds ~/.local/share
      to XDG_DATA_DIRS, so the application entry and the global
      shortcut are found.
- 11. Put the launcher's autostart entry (it starts `appgrid
-     --daemon` at login, so the first open is instant) in
-     ~/.config/autostart/. If you turned it off in System
+ 11. Put the launcher's autostart entry in ~/.config/autostart/:
+     at login it runs `appgrid --at-login`, which starts the
+     launcher resident where the setting "Ready at login" wants it
+     (by default where a Launcher widget is set up), so the first
+     open is instant. If you turned it off in System
      Settings > Autostart, an upgrade leaves it off.
  12. Refresh KDE's service cache (kbuildsycoca6) and, on an
      upgrade, offer to restart plasmashell (below).

@@ -23,7 +23,7 @@ hr()  { printf '== %s ==\n' "$*"; }
 hr "trailing whitespace"
 if bad=$(grep -InHP '[ \t]+$' -- "${STAGED_ALL[@]}" 2>/dev/null); then
     say "trailing whitespace:"
-    printf '    %s\n' $bad
+    printf '%s\n' "$bad" | sed 's/^/    /'
     fail=1
 else
     say "clean"
@@ -36,7 +36,7 @@ if [ "${#STAGED_SRC[@]}" -gt 0 ]; then
     missing=$(grep -L 'SPDX-License-Identifier' -- "${STAGED_SRC[@]}" || true)
     if [ -n "$missing" ]; then
         say "missing SPDX-License-Identifier:"
-        printf '    %s\n' $missing
+        printf '%s\n' "$missing" | sed 's/^/    /'
         fail=1
     else
         say "clean"

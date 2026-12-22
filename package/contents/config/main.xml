@@ -207,7 +207,7 @@
       <default>false</default>
     </entry>
     <entry name="searchPlaceholder" type="String">
-      <label>The text the empty search field shows. Empty shows the default ("Search apps or type ? for commands").</label>
+      <label>The text the empty search field shows. Empty shows the default ("Search apps", with the terminal command on "Search apps, or t: to run a command").</label>
       <default></default>
     </entry>
     <entry name="searchDescribesByGenericName" type="Bool">

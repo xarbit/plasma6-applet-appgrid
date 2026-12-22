@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     A little extra context for a certain well-known number: when the search
-    query is 6 * 7, however it is written, and the unified results are showing, surface a
+    query reads as the number 6 * 7 (Number(): 42, 42.0, 0x2A), and the unified results are showing, surface a
     clickable row with the Answer. Self-contained so GridPanel's view tree
     stays about the real launcher chrome.
 */

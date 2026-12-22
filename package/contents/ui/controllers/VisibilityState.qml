@@ -50,7 +50,7 @@ QtObject {
                                           && !isCommand
                                           && !emptyHidden
 
-    // Common gate: a grid is showable (not favourites / search / prefix / hidden).
+    // Common gate: a grid is showable (not favourites / search / the t: command / hidden).
     readonly property bool _gridShowable: !isFavoritesActive
                                           && !isSearching
                                           && !isCommand
@@ -71,7 +71,7 @@ QtObject {
 
     readonly property bool searchResultsVisible: isSearching && !isCommand
 
-    // Any body view shows (a prefix view, the results or a grid): the panel's
+    // Any body view shows (the t: command's, the results or a grid): the panel's
     // body takes its height then, and the compact panel collapses without it.
     readonly property bool bodyVisible: isCommand || searchResultsVisible || menuFolderVisible
                                         || categorySectionsVisible || appGridVisible

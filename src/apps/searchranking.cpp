@@ -101,7 +101,7 @@ int relevance(const QString &name,
     }
 
     // Categories share tier 3: typing "game" or "office" should pull in the
-    // matching freedesktop category siblings (Game, ArcadeGame, OfficeApp …).
+    // apps of the category of that name, as the menu shows it (Games, Office).
     // A plural ("games") is AppSearch::relevance()'s: it asks for the singular
     // too, made once per query and not here for every row.
     for (const auto &cat : categories) {

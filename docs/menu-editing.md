@@ -284,19 +284,19 @@ below, and writes the rest back as it found it - what kmenuedit wrote
 Pure first, the file last, as the favourites (`favoritesfolderlogic` is
 pure, the store writes):
 
-- **`MenuDocument`** (`src/menudocument.{h,cpp}`, built): the menu file
+- **`MenuDocument`** (`src/menu/menudocument.{h,cpp}`, built): the menu file
   in memory (`QDomDocument`, Qt6::Xml). Parse, serialise, every `<Menu>`
   of a menu path ("Utilities/", "Games/Arcade/" - a file may hold one
   more than once), find or make one, every `<Move>` with full paths. A
   copy is a document of its own. No file I/O.
-- **`MenuEdits`** (`src/menuedits.{h,cpp}`, built): the edits above as
+- **`MenuEdits`** (`src/menu/menuedits.{h,cpp}`, built): the edits above as
   pure functions, a document in and the edited one out: `copyApp`,
   `removeApp`, `moveApp`, `reorder`, `sortByName`, `freeName`,
   `createGroup`, `moveGroup`, `setDirectory`, `deleteGroup`,
   `restoreDefault`. What they cannot know - the names KDE shows in a
   group, the `.directory` file names - the caller passes in. None reads
   KSycoca or a file.
-- **`MenuStore`** (`src/menustore.{h,cpp}`, `QObject`, in `appgrid_core`;
+- **`MenuStore`** (`src/menu/menustore.{h,cpp}`, `QObject`, in `appgrid_core`;
   built): `edit()` reads the file fresh (none or
   empty: a new one; not a menu document: refused, never written over),
   applies a change and writes it atomically (`QSaveFile`); `setGroupLook()`

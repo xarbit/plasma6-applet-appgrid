@@ -4,7 +4,8 @@
 #
 # What the appgrid daemon's memory goes to, phase by phase (docs/memory.md).
 # Runs a built daemon in a KWin of its own, on a private bus, with a copy of
-# your settings and apps: your session and your files are not touched.
+# your settings and apps: your session and your files are not touched (your icon themes and
+# Flatpak exports are linked in, read only, so the apps look as they do).
 #
 # Usage: scripts/memory/measure.sh <appgrid binary> [scenario] [out dir]
 #   scenario   a file of scenarios/ without .sh: open (1 min, the default),

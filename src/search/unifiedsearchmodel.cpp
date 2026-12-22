@@ -314,8 +314,8 @@ QHash<int, QByteArray> UnifiedSearchModel::roleNames() const
 {
     // Qt calls roleNames() once per delegate role read from QML — across a
     // 20-row search-results view that's ~120 calls per keystroke. Hand back
-    // a reference to a static map so we don't allocate a fresh QHash each
-    // time. Roles are compile-time constant so the table never changes.
+    // a copy of a static map (shared, no new QHash built) so we don't
+    // allocate one each time. Roles are compile-time constant so the table never changes.
     static const QHash<int, QByteArray> kRoleNames = {
         {ResultTypeRole, "resultType"},
         {NameRole, "name"},

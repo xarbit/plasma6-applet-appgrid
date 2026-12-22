@@ -21,8 +21,9 @@ AppGridPlasmoidService::AppGridPlasmoidService(AppGridPlugin *plugin, QObject *p
 void AppGridPlasmoidService::requestAddToTaskManager(const QString &desktopFile)
 {
     // Any process of the user can call this, and the string goes on to the
-    // task manager's launcher list: take only what the daemon sends, an
-    // existing .desktop file by absolute path.
+    // task manager's launcher list: take only what the daemon sends, a
+    // .desktop file by absolute path (by its shape: a stat() could hang
+    // plasmashell on a dead mount, see AppUrl::isDesktopFile).
     if (!AppUrl::isDesktopFile(desktopFile)) {
         return;
     }

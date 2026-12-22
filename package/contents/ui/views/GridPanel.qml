@@ -72,8 +72,8 @@ Item {
 
     // One-shot override set by the secondary "Open in Compact Mode" global
     // shortcut. While true, the panel behaves as if hideGridWhenEmpty were
-    // enabled, regardless of the persisted config. Reset on close so the
-    // next normal open uses the user's chosen mode.
+    // enabled, regardless of the persisted config. Set again on every open
+    // (the variant's), so the next normal open uses the user's chosen mode.
     property bool forceCompact: false
     readonly property bool effectiveHideGridWhenEmpty: config.hideGridWhenEmpty || forceCompact
     // The launcher window's only: the panel popup, whose size is Plasma's,
