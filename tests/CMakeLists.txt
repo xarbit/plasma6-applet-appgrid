@@ -311,6 +311,10 @@ if(DESKTOP_FILE_VALIDATE_EXECUTABLE)
                 ${CMAKE_SOURCE_DIR}/dev.xarbit.appgrid.desktop
                 ${CMAKE_SOURCE_DIR}/dev.xarbit.appgrid.kglobalaccel.desktop
                 ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop)
+else()
+    # A check left out says so: it vanished from the test count unseen
+    # (review 2026-12-22, G9). The same for the ones below.
+    message(STATUS "Test desktop_entries_valid not registered: desktop-file-validate not found")
 endif()
 
 # Both script checks below run on python3. Found before the first of them:
@@ -326,6 +330,8 @@ if(PYTHON3_EXECUTABLE AND QMLLINT_EXECUTABLE)
         COMMAND ${PYTHON3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check_qml_names.py ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR}/qml
                 ${QMLLINT_EXECUTABLE} "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_QML}")
     set_tests_properties(qml_names_check PROPERTIES TIMEOUT 600)
+else()
+    message(STATUS "Test qml_names_check not registered: python3 or qmllint not found")
 endif()
 
 # The packaging recipes list what packaging/deps.toml gives each (review
@@ -349,6 +355,8 @@ if(NM_EXECUTABLE AND TARGET dev.xarbit.appgrid.launcher AND TARGET dev.xarbit.ap
     add_test(NAME applets_register_no_static_qml_module
         COMMAND sh -c "! ${NM_EXECUTABLE} -CD \"$1\" \"$2\" \"$3\" | grep -q QQmlModuleRegistration" sh
                 $<TARGET_FILE:dev.xarbit.appgrid.launcher> $<TARGET_FILE:dev.xarbit.appgrid.panel> $<TARGET_FILE:appgrid_core>)
+else()
+    message(STATUS "Test applets_register_no_static_qml_module not registered: nm or an applet target not found")
 endif()
 
 # X-Plasma-API-Minimum-Version is the plasmoid API (6.0 for all of Plasma 6),
@@ -365,6 +373,8 @@ if(GETTEXT_MSGFMT_EXECUTABLE)
     add_test(NAME test_translated_files
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/translatedfiles/test.sh
             ${GETTEXT_MSGFMT_EXECUTABLE} ${CMAKE_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/translatedfiles)
+else()
+    message(STATUS "Test test_translated_files not registered: msgfmt not found")
 endif()
 
 # --- Universal installer (packaging/universal, Python) ---
