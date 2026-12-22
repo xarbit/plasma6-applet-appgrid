@@ -15,6 +15,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <unistd.h>
 extern void *__libc_malloc(size_t);
 extern void __libc_free(void *);
 extern void *__libc_calloc(size_t, size_t);
@@ -126,6 +127,32 @@ int alloctrack_frames(void *p, uintptr_t *out)
     give();
     return n;
 }
+// Every live block to @p fd: its address, size and callers, as binary
+// records of 10 words. No malloc while the table is held.
+extern size_t malloc_usable_size(void *);
+int alloctrack_dump(int fd)
+{
+    if (!table) {
+        return 0;
+    }
+    int written = 0;
+    uintptr_t record[FRAMES + 2];
+    take();
+    for (uint32_t i = 0; i < SLOTS; ++i) {
+        if (!table[i].ptr) {
+            continue;
+        }
+        record[0] = table[i].ptr;
+        record[1] = malloc_usable_size((void *)table[i].ptr);
+        memcpy(record + 2, table[i].f, sizeof table[i].f);
+        if (write(fd, record, sizeof record) == (ssize_t)sizeof record) {
+            ++written;
+        }
+    }
+    give();
+    return written;
+}
+
 void *malloc(size_t n)
 {
     void *p = __libc_malloc(n);

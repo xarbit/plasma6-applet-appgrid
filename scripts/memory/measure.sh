@@ -8,7 +8,7 @@
 #
 # Usage: scripts/memory/measure.sh <appgrid binary> [scenario] [out dir]
 #   scenario   a file of scenarios/ without .sh: open (1 min, the default),
-#              type (1 min), walk (4 min),
+#              type (1 min), walk (4 min), views (1 min),
 #              search (2 min), long (4 min), settings (2 min)
 #   CONFIG     environment: "key=value" added to appgridrc, e.g. iconShadow=false
 #   EXTRA      environment: variables for the daemon, e.g. MALLOC_ARENA_MAX=1
