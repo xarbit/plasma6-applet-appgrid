@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 > **Applies to AppGrid 2.0 and later** (Plasma 6.8+). Built as it says,
 > but for what [Later](#later) holds; kept up to date with the code.
 
-With **Edit the application menu** on, the categories are
+With **Live-edit the application menu** on, the categories are
 edited in AppGrid, in whichever way the apps are arranged - each
 arrangement offers what it shows ([the table](#what-each-arrangement-offers)),
 *Groups by category* all of it, as the favourites groups are: apps moved between
@@ -38,7 +38,7 @@ see [Later](#later).
 
 Settings → General → *Optional Features*:
 
-- **Edit the application menu** (`arrangeSystemCategories`, Bool, default
+- **Live-edit the application menu** (`arrangeSystemCategories`, Bool, default
   off). Under it, always shown, what it does on and off: the edits are
   made in KDE's menu itself, so Kickoff, Kicker and the Menu Editor change
   too.
@@ -400,7 +400,7 @@ user's `desktop-directories` folder as they were at one moment.
 
 #### Editing, and a round of editing
 
-- **Editing is on** while *Edit the application menu* is
+- **Editing is on** while *Live-edit the application menu* is
   on ([the setting](#the-setting)). There is no edit mode to enter or
   leave and nothing to save at the end: each gesture of
   [the table](#what-each-arrangement-offers) writes the menu at once.

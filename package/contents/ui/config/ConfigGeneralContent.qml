@@ -480,7 +480,7 @@ PageColumn {
             configuration: root.configuration
             revision: root.revision
             key: "arrangeSystemCategories"
-            name: i18nd("dev.xarbit.appgrid", "Edit the application menu")
+            name: i18nd("dev.xarbit.appgrid", "Live-edit the application menu")
             iconName: "application-menu-symbolic"
             // The menu every KDE launcher reads, not KMenuEdit: it is edited
             // here, in the launcher (owner, 2026-12-22).
