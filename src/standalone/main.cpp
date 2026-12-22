@@ -263,13 +263,6 @@ int main(int argc, char *argv[])
     AppGridConfig config;
     controller.setConfig(&config);
 
-    // A second, never-saved AppGridConfig the settings window edits in isolation.
-    // The launcher reads `config`, so editing a separate buffer keeps changes out
-    // of the live launcher until the user hits Apply/OK (standard KCM behaviour):
-    // ConfigWindow copies buffer -> config + save() on Apply, config -> buffer on
-    // open/Reset, and compares the two for its dirty state.
-    AppGridConfig configBuffer;
-
     // The launcher changes settings live; keep the file in step.
     const QTimer *pendingSave = ConfigAutosave::install(&config);
     // And follow the file when another process writes it (the panel applet's
