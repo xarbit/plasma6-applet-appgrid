@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 12:59+0100\n"
+"POT-Creation-Date: 2026-12-22 13:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -877,58 +877,58 @@ msgstr ""
 msgid "Edit the application menu"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:486
+#: package/contents/ui/config/ConfigGeneralContent.qml:488
 msgid ""
-"Move, rename and group its categories. Kickoff and Kicker show the changes "
-"too; the way back is under System below."
+"Move, rename and group its categories in AppGrid by drag and drop, as with "
+"the favorites. Kickoff and Kicker show it too; restore it with Restore below."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:495
+#: package/contents/ui/config/ConfigGeneralContent.qml:497
 msgid ""
 "Without the All applications tab and Favorites, there is no row of recently "
 "used apps."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:500
+#: package/contents/ui/config/ConfigGeneralContent.qml:502
 msgctxt "@title:group"
 msgid "System"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:509
+#: package/contents/ui/config/ConfigGeneralContent.qml:511
 msgid "Updates:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:510
+#: package/contents/ui/config/ConfigGeneralContent.qml:512
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:513
+#: package/contents/ui/config/ConfigGeneralContent.qml:515
 msgid ""
 "Anonymous request once per day to %1. Shows a button among the actions when "
 "a new version is available; no automatic install."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:522
+#: package/contents/ui/config/ConfigGeneralContent.qml:524
 msgid "Shell for commands:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:530
+#: package/contents/ui/config/ConfigGeneralContent.qml:532
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:542
+#: package/contents/ui/config/ConfigGeneralContent.qml:544
 msgid "Runs what you type after t:, and your own actions."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:543
+#: package/contents/ui/config/ConfigGeneralContent.qml:545
 msgid "Runs your own actions."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:551
+#: package/contents/ui/config/ConfigGeneralContent.qml:553
 msgid "Application menu:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:552
+#: package/contents/ui/config/ConfigGeneralContent.qml:554
 msgctxt "@action:button"
 msgid "Restore an Earlier Menu…"
 msgstr ""

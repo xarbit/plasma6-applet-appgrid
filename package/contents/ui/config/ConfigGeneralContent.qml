@@ -482,8 +482,10 @@ PageColumn {
             key: "arrangeSystemCategories"
             name: i18nd("dev.xarbit.appgrid", "Edit the application menu")
             iconName: "application-menu-symbolic"
-            technology: "KMenuEdit"
-            description: i18nd("dev.xarbit.appgrid", "Move, rename and group its categories. Kickoff and Kicker show the changes too; the way back is under System below.")
+            // The menu every KDE launcher reads, not KMenuEdit: it is edited
+            // here, in the launcher (owner, 2026-12-22).
+            technology: "KDE Menu"
+            description: i18nd("dev.xarbit.appgrid", "Move, rename and group its categories in AppGrid by drag and drop, as with the favorites. Kickoff and Kicker show it too; restore it with Restore below.")
         }
     }
     // The recents need All or the favourites (js/features.js): said where
