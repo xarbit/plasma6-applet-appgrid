@@ -20,11 +20,12 @@
 #include "core/qmltypes.h"
 #include "hiddenwindowtrim.h"
 #include "residentquitguard.h"
-#include "settingswindow.h"
+#include "settingsprocess.h"
 #include "standalone/windowconfigurator.h"
 #include "standaloneoptions.h"
 #include "state/sharedsettings.h"
 #include "system/plasmoidclient.h"
+#include "system/standaloneclient.h"
 
 #include <KAboutData>
 #include <KLocalizedQmlContext>
@@ -35,6 +36,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QEventLoop>
+#include <QFileInfo>
 #include <QIcon>
 #include <QQmlComponent>
 #include <QQmlEngine>
@@ -45,6 +47,17 @@
 #include <csignal>
 
 #include <memory>
+
+namespace
+{
+// The settings from this very build, or from the installed one where an
+// update replaced it under the running daemon.
+QString settingsProgram()
+{
+    const QString self = QCoreApplication::applicationFilePath();
+    return QFileInfo::exists(self) ? self : QString(AppGrid::Standalone::Executable);
+}
+}
 
 int main(int argc, char *argv[])
 {
@@ -106,15 +119,6 @@ int main(int argc, char *argv[])
     // component name "appgrid" has no installed icon — the app icon is named
     // after the app id). Set it so the page and the window get the real logo.
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral("dev.xarbit.appgrid")));
-    // Stay resident after the launcher window hides (it closes on focus loss),
-    // so the process lives on as a daemon a second launch / shortcut can toggle —
-    // like KRunner. setQuitOnLastWindowClosed handles the in-process last-window
-    // path; the quit guard below covers the Wayland platform's QEvent::Quit, which
-    // it does not.
-    app.setQuitOnLastWindowClosed(false);
-    ResidentQuitGuard quitGuard;
-    app.installEventFilter(&quitGuard);
-
     // --help, --version and an unknown option end here, before any D-Bus
     // traffic: "appgrid --help" toggled the launcher (review 2026-12-13,
     // D10-DS).
@@ -126,23 +130,34 @@ int main(int argc, char *argv[])
     const StandaloneOptions options = StandaloneOptions::fromParser(parser);
     const QString &plasmoidId = options.plasmoidId;
 
+    // The settings window: a process of its own, no launcher (SettingsProcess).
+    if (options.configure) {
+        return SettingsProcess::run(app, plasmoidId);
+    }
+
+    // Stay resident after the launcher window hides (it closes on focus loss),
+    // so the process lives on as a daemon a second launch / shortcut can toggle —
+    // like KRunner. setQuitOnLastWindowClosed handles the in-process last-window
+    // path; the quit guard below covers the Wayland platform's QEvent::Quit, which
+    // it does not.
+    app.setQuitOnLastWindowClosed(false);
+    ResidentQuitGuard quitGuard;
+    app.installEventFilter(&quitGuard);
+
     // Single instance: a second launch toggles the running window and exits, so
     // the binary behaves like KRunner (one daemon, toggled on demand).
     AppGridStandalone standalone;
     // D-Bus activation delivers the activating call as soon as the name is
     // ours, while the QML that acts on it is built further down: keep it.
     standalone.holdRequests();
-    // A second launch forwards its intent to the running daemon: open settings
-    // for --configure, toggle compact for --compact (the global shortcut
-    // re-launches `appgrid --compact`), else a plain toggle. The origin
+    // A second launch forwards its intent to the running daemon: toggle
+    // compact for --compact (the global shortcut re-launches
+    // `appgrid --compact`), else a plain toggle. The origin
     // plasmoid id (empty for a terminal / shortcut launch) rides along so the
     // binding clears or retargets to match.
     const auto forwardToRunningInstance = [&options, &plasmoidId]() {
         switch (options.forwardToRunningInstance()) {
         case StandaloneOptions::Forward::Nothing:
-            break;
-        case StandaloneOptions::Forward::Configure:
-            AppGridStandalone::callConfigureOnRunningInstance(plasmoidId);
             break;
         case StandaloneOptions::Forward::ToggleCompact:
             AppGridStandalone::callToggleCompactOnRunningInstance(plasmoidId);
@@ -268,7 +283,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("appGridConfig"), QVariant::fromValue(&config)},
         {QStringLiteral("appGridStandalone"), QVariant::fromValue(&standalone)},
         {QStringLiteral("appGridWindow"), QVariant::fromValue(&windowConfigurator)},
-        {QStringLiteral("appGridAutoShow"), !options.daemon && !options.configure},
+        {QStringLiteral("appGridAutoShow"), !options.daemon},
         {QStringLiteral("appGridStartCompact"), options.compact},
     };
     // Bundled at this qrc path by qt_add_resources (see CMakeLists). The root is
@@ -284,33 +299,21 @@ int main(int argc, char *argv[])
         new HiddenWindowTrim(window); // the window's own
     }
 
-    // Settings window, in its own engine (see SettingsWindow). Declared after the
-    // QApplication so it is torn down before it — a clean QQC2 window teardown.
-    SettingsWindow settings(&config, &configBuffer, &controller);
-
-    // Configure (from a plasmoid's "Configure Launcher", or a terminal --configure)
-    // retargets the button-edit owner to that plasmoid (empty clears it).
-    QObject::connect(&standalone, &AppGridStandalone::configureRequested, &app, [&](const QString &targetId) {
+    // The settings window opens in a process of its own (SettingsProcess):
+    // for the widget whose Configure asked, which the launcher is then
+    // placed for too, or for the one that opened this launcher session.
+    QObject::connect(&standalone, &AppGridStandalone::configureRequested, &app, [&controller](const QString &targetId) {
         controller.plasmoidClient()->setTargetWidget(targetId);
-        settings.show();
+        StandaloneClient::openSettings(targetId, settingsProgram());
     });
-    // The launcher's own Settings action: open the window keeping the owner set
-    // by the Toggle that opened this launcher session.
-    QObject::connect(&standalone, &AppGridStandalone::openSettingsRequested, &app, [&settings]() {
-        settings.show();
+    QObject::connect(&standalone, &AppGridStandalone::openSettingsRequested, &app, [&controller]() {
+        StandaloneClient::openSettings(controller.plasmoidClient()->targetWidgetId(), settingsProgram());
     });
     // Only now play the calls that arrived while starting: everything that
     // answers them is connected. Released before these connects, a cold-start
     // "Configure AppGrid…" (the call that activated the daemon) was emitted
     // to no one and the settings never opened (review 2026-12-13, D1-DS).
     standalone.releaseRequests();
-
-    // Launched as "appgrid --configure" (plasmoid, daemon not yet running): open
-    // the settings window now. The launcher itself stayed hidden (appGridAutoShow).
-    // plasmoidId targets that center plasmoid's button (empty for a terminal launch).
-    if (options.configure) {
-        standalone.ConfigureFor(plasmoidId);
-    }
 
     if (quitAsked) {
         // Through the loop, not a return here: aboutToQuit saves the settings.

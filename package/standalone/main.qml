@@ -266,12 +266,14 @@ PlasmaCore.Window {
             else
                 win.showWindow(true)
         }
-        // configureRequested is handled in C++ (separate desktop-themed engine).
+        // configureRequested is handled in C++: the settings run in a
+        // process of their own (SettingsProcess).
     }
 
-    // The settings window edits the shared appGridConfig from its own process-
-    // local engine; re-push the model-driven settings (hidden filter, sort)
-    // when they change. Reactive bindings (blur, grid) self-update.
+    // The settings window, in a process of its own, saves the shared
+    // appgridrc, which appGridConfig follows; re-push the model-driven
+    // settings (hidden filter, sort) when they change. Reactive bindings
+    // (blur, grid) self-update.
     property Connections _settingsConn: Connections {
         target: win.appGridConfig
         // Hidden-apps changes flow straight into the model via the shared
@@ -282,9 +284,8 @@ PlasmaCore.Window {
         function onShowRecentAppsChanged() { panel.syncModelFromConfig() }
     }
 
-    // Skipped when launched with --configure (appGridAutoShow=false): the daemon
-    // opens straight into its settings window, the launcher waits for a toggle.
-    // --compact (appGridStartCompact) opens collapsed: the compact-mode shortcut
+    // Skipped when started as the daemon (appGridAutoShow=false): the
+    // launcher waits for a toggle. --compact (appGridStartCompact) opens collapsed: the compact-mode shortcut
     // fired while the daemon was not yet running.
     Component.onCompleted: if (win.appGridAutoShow) showWindow(win.appGridStartCompact)
 }

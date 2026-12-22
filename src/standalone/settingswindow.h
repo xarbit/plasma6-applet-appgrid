@@ -6,7 +6,8 @@
 #pragma once
 
 #include <QStringList>
-#include <QTimer>
+
+#include <functional>
 
 class AppGridConfig;
 class AppGridController;
@@ -14,23 +15,22 @@ class QQmlApplicationEngine;
 class QQuickWindow;
 
 /**
- * The daemon's settings window. It runs in its OWN QQmlApplicationEngine using
- * the desktop colour platform (unlike the launcher's Plasma theme), created on
- * first show() and destroyed the moment it closes — never left hidden, because a
- * lingering qqc2-desktop-style window crashes when a later launcher hide
- * re-lays-out its stale style items. Recreated fresh on the next open
- * (ConfigWindow re-syncs from live on show), so nothing is lost.
+ * The settings window, in its own QQmlApplicationEngine using the desktop
+ * colour platform (unlike the launcher's Plasma theme), in a process of its
+ * own (SettingsProcess). Closed, it says so, and the process ends.
  */
 class SettingsWindow
 {
 public:
-    SettingsWindow(AppGridConfig *config, AppGridConfig *buffer, AppGridController *controller);
+    SettingsWindow(AppGridConfig *config, AppGridConfig *buffer, AppGridController *controller, std::function<void()> closed);
     ~SettingsWindow();
 
     SettingsWindow(const SettingsWindow &) = delete;
     SettingsWindow &operator=(const SettingsWindow &) = delete;
 
-    void show();
+    /** Shown and raised; false when its QML failed to load (the engine
+     *  printed why). */
+    bool show();
 
 private:
     [[nodiscard]] QQuickWindow *window() const;
@@ -40,12 +40,10 @@ private:
     // buffered without being listed anywhere.
     [[nodiscard]] QStringList editableKeys() const;
     void load();
-    void destroy();
 
     AppGridConfig *const m_config;
     AppGridConfig *const m_buffer;
     AppGridController *const m_controller;
+    const std::function<void()> m_closed;
     QQmlApplicationEngine *m_engine = nullptr;
-    // Closed a while: what it freed goes back to the system (MemoryTrim).
-    QTimer m_trimAfterClose;
 };

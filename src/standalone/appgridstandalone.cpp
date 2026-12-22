@@ -78,11 +78,6 @@ void AppGridStandalone::callToggleCompactOnRunningInstance(const QString &plasmo
     StandaloneClient::forward(AppGrid::Dbus::MethodToggleCompact, {plasmoidId});
 }
 
-void AppGridStandalone::callConfigureOnRunningInstance(const QString &plasmoidId)
-{
-    StandaloneClient::forward(AppGrid::Dbus::MethodConfigure, {plasmoidId});
-}
-
 void AppGridStandalone::holdRequests()
 {
     m_holding = true;
@@ -183,9 +178,8 @@ void AppGridStandalone::ToggleCompactFor(const QString &plasmoidId)
 
 void AppGridStandalone::ConfigureFor(const QString &plasmoidId)
 {
-    if (handedOver(StandaloneClient::ownerLaunchArgs(plasmoidId, {AppGrid::Standalone::FlagConfigure}))) {
-        return;
-    }
+    // No hand-over to a newer daemon: the settings are a process of their
+    // own, started from the installed binary when this one was replaced.
     request([this, plasmoidId] {
         Q_EMIT configureRequested(plasmoidId);
     });

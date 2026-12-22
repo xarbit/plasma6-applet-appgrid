@@ -197,6 +197,8 @@ set(APPGRID_STANDALONE_SOURCES
     src/standalone/hiddenwindowtrim.cpp
     src/standalone/hiddenwindowtrim.h
     src/standalone/residentquitguard.h
+    src/standalone/settingsprocess.cpp
+    src/standalone/settingsprocess.h
     src/standalone/settingswindow.cpp
     src/standalone/settingswindow.h
     src/standalone/standaloneoptions.cpp
@@ -217,7 +219,7 @@ add_executable(appgrid ${APPGRID_STANDALONE_SOURCES})
 # was --no-as-needed before, and namcap found ~20 unused).
 set(CMAKE_LINK_LIBRARY_USING_KEEP "LINKER:--push-state,--no-as-needed" "<LINK_ITEM>" "LINKER:--pop-state")
 set(CMAKE_LINK_LIBRARY_USING_KEEP_SUPPORTED TRUE)
-target_link_libraries(appgrid PRIVATE appgrid_core KF6::ConfigGui Qt6::Widgets KF6::I18n KF6::I18nQml Plasma::Plasma Plasma::PlasmaQuick
+target_link_libraries(appgrid PRIVATE appgrid_core KF6::ConfigGui KF6::WindowSystem Qt6::Widgets KF6::I18n KF6::I18nQml Plasma::Plasma Plasma::PlasmaQuick
     LayerShellQt::Interface PW::KWorkspace
     "$<LINK_LIBRARY:KEEP,KF6::KIOWidgets>")
 appgrid_strict_warnings(appgrid)

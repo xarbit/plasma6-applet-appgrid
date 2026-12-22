@@ -206,8 +206,9 @@ void AppGridPlugin::popupShown(bool shown)
 
 void AppGridPlugin::configureStandaloneWindow()
 {
-    // Open straight into the settings window; --configure skips popping the launcher.
-    m_standalone.triggerAsOwner(QString::number(id()), AppGrid::Dbus::MethodConfigure, {AppGrid::Standalone::FlagConfigure});
+    // The settings in a process of their own: no daemon needed for them, a
+    // Panel widget's least of all (SettingsProcess).
+    StandaloneClient::openSettings(QString::number(id()));
 }
 
 void AppGridPlugin::migrateConfigToStandalone()

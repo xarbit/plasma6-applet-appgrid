@@ -38,6 +38,16 @@ inline constexpr QLatin1String MethodConfigure{"ConfigureFor"};
 inline constexpr QLatin1String MethodToggleCompact{"ToggleCompactFor"};
 }
 
+/** The settings window's process (appgrid --configure): one at a time, a
+ *  second launch hands it the widget it is for and leaves. */
+namespace SettingsDbus
+{
+inline constexpr QLatin1String Service{APPGRID_APP_ID ".settings"};
+inline constexpr QLatin1String Path{"/Settings"};
+inline constexpr QLatin1String Interface{"dev.xarbit.appgrid.Settings"}; // as SettingsProcess declares it
+inline constexpr QLatin1String MethodShow{"Show"};
+}
+
 /** KWin's session D-Bus surface. Queried for the active output to place the
  *  launcher on the right screen (the same source KRunner uses). */
 namespace KWinDbus

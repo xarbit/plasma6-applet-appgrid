@@ -39,7 +39,7 @@ Every front end shows the same QML, `GridPanel`, driven by an
 |--------|------|
 | `appgrid_core` (`libappgridcore.so`) | Every model, store and service - no Plasma applet dependency. Shared, so the two widgets in one plasmashell load it once. |
 | `dev.xarbit.appgrid.launcher`, `dev.xarbit.appgrid.panel` | The two Plasma applets: a thin `AppGridPlugin` over the core, with the QML compiled in as resources. |
-| `appgrid` | The daemon: `PlasmaWindow` + `SharedQmlEngine` hosting `GridPanel`, its settings window, the D-Bus surface. |
+| `appgrid` | The daemon (`--daemon`): `PlasmaWindow` + `SharedQmlEngine` hosting `GridPanel`, the D-Bus surface. With `--configure`, the settings window in a process of its own instead, `appgrid-cfg` in a process list: no launcher, no daemon needed, gone when closed (`SettingsProcess`). |
 
 ## The core: shared per process, a controller per view
 
@@ -121,7 +121,7 @@ folder, from `src/` (`#include "favorites/favoritesstore.h"`).
 | `ui/` | What the QML draws with that QML has no cheap way for: the icons' shadow |
 | `core/` | `AppGridCore`, `AppGridController`, `ControllerFeatures`, the QML type registration: what wires the rest together |
 | `plugin/` | The Plasma applets: `AppGridPlugin`, the panel popup's size policy |
-| `standalone/` | The `appgrid` daemon, its window's placement and the settings window |
+| `standalone/` | The `appgrid` daemon, its window's placement, and the settings window's own process |
 | `dbus/` | The D-Bus interfaces (XML) |
 
 Each layer uses only those listed above it, with one exception: `apps/` and
@@ -137,7 +137,7 @@ them, and each process's core follows it:
 
 | What | Where | How a change arrives |
 |------|-------|----------------------|
-| Settings | `appgridrc`, through the generated `AppGridConfig` (`package/contents/config/main.xml`) | The daemon's settings window writes; `SharedSettings` in plasmashell reloads on each save. |
+| Settings | `appgridrc`, through the generated `AppGridConfig` (`package/contents/config/main.xml`) | The settings process writes; the daemon and `SharedSettings` in plasmashell reload on each save. |
 | Hidden apps, the favourites' order and folders | `appgridrc` (`LaunchStateStore`) | `KConfigWatcher` |
 | New-app baseline, learnt hints | `appgridstaterc` | `KConfigWatcher` |
 | Which apps are favourites | KActivities links, shared with Kickoff (`FavoritesStore`) | KActivities' own signals |
@@ -151,7 +151,9 @@ undo each other.
 Two D-Bus surfaces connect them directly:
 
 - `dev.xarbit.appgrid.Standalone` (`src/dbus/`, served by the daemon): a
-  widget toggles, opens or configures the daemon (`StandaloneClient`). A
+  widget toggles or opens the daemon (`StandaloneClient`); the settings it
+  starts as a process of their own (`appgrid --configure`, served as
+  `dev.xarbit.appgrid.Settings` while it runs). A
   daemon that is not the installed build - left running across an upgrade -
   is asked to quit and replaced.
 - `dev.xarbit.appgrid.Plasmoid` (served by a widget, `PlasmoidService`):

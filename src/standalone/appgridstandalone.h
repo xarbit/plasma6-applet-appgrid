@@ -71,11 +71,9 @@ public:
      *  global "Open in Compact Mode" shortcut re-launching `appgrid --compact`). */
     static void callToggleCompactOnRunningInstance(const QString &plasmoidId = QString());
 
-    /** Ask an already-running primary instance to open its config window. */
-    static void callConfigureOnRunningInstance(const QString &plasmoidId = QString());
-
-    /** Open the daemon's own settings window in-process (the launcher's Settings
-     *  action), keeping the current owner plasmoid — not a D-Bus entry point. */
+    /** Open the settings window (the launcher's Settings action), for the
+     *  current owner plasmoid - not a D-Bus entry point. It runs in a process
+     *  of its own (SettingsProcess). */
     Q_INVOKABLE void openSettings();
 
     // dev.xarbit.appgrid.Standalone (src/dbus), exported through StandaloneAdaptor.
@@ -85,8 +83,9 @@ public:
      *  (empty for a terminal launch), so the settings button rows edit it. */
     void ToggleFor(const QString &plasmoidId);
     void ToggleCompactFor(const QString &plasmoidId);
-    /** Open the settings window from a specific center plasmoid's "Configure
-     *  Launcher" (@p plasmoidId; empty clears the owner). */
+    /** Open the settings window for a specific widget (@p plasmoidId; empty
+     *  clears the owner), in a process of its own (SettingsProcess). Kept for
+     *  a caller that asks the daemon; the widgets start it themselves. */
     void ConfigureFor(const QString &plasmoidId);
     // The same without an owner plasmoid (scripts, a terminal).
     void Toggle()

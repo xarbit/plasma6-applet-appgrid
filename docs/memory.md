@@ -22,6 +22,61 @@ They move with the theme, the apps and the graphics driver, and from run to
 run by about 5 MB: compare two builds on the same machine and day, not a
 build with this table.
 
+## Where the growth with use goes
+
+After eight rounds of searching and of opening and closing the settings,
+a minute after the last (the runners gone), the daemon held about 40 MB more
+than before them - and only 5 MB more in use. The rest is freed memory the
+process cannot give back: a page stays in memory while one chunk on it is in
+use. Walked page by page (measured 2026-12-22):
+
+| Main heap | Hidden, unused | After eight rounds |
+|-----------|---------------:|-------------------:|
+| In memory | 51 MB | 85 MB |
+| In use | 49 MB | 59 MB |
+| Freed but held | 2 MB | 27 MB |
+
+Each search and each settings window makes and frees many short-lived
+objects; among them a few tens of thousands of small lasting ones are made,
+most under 256 bytes, and they end up spread over the pages. Searching alone
+grew it by 27 MB, the settings alone by 18 MB, the runners themselves not at
+all. It stops growing: 143, 151 and 151 MB after 5, 10 and 15 rounds.
+
+What holds the pages, by the first caller outside Qt's containers and the
+allocator (alloctrack, below):
+
+| Held | By |
+|-----:|----|
+| 3.5 MB | `operator new` with no caller known: code built without frame pointers, AppGrid's own and QML's compiled code among it |
+| 3.1 MB | Qt QML: type registrations and bindings, which outlive the engine that made them |
+| 2.3 MB | the Union style's element and property data, made for the settings window's controls |
+| 1.9 MB | Qt GUI's pixmaps, most of them KSvg's image cache (kept in the process since Frameworks 6.33) |
+| 1.5 MB | Qt Core |
+
+Searching alone, the launcher's own live objects hold the pages: the rows'
+and tiles' bindings, Kirigami's theme objects, KSvg and the Plasma theme.
+Emptying Qt's pixmap cache gives back nothing.
+
+## What a tile costs
+
+Counted in the open launcher (2026-12-22), every QObject of a delegate:
+
+| | Objects each | Most of them |
+|-|-------------:|--------------|
+| A tile of the grid | 83 | about 14 `Loader`s with as many `QQmlComponent`s, most never active; 3.5 `CellHighlight`s; about 4 Kirigami theme objects; two drag handlers with their axes; animations |
+| A search result row | 142 | 23 Kirigami theme objects, 11 `KSvg::ImageSet`s and 7 `FrameSvg`s: nearly all from the star's and the menu's Plasma `ToolButton`s and their tooltips |
+
+The whole window had 19,197.
+
+## The views asleep (a prototype)
+
+The grid and the result rows let go while hidden, and built again as the
+window shows, in a process already warm: 8 MB less in use (5 MB less in
+memory, the rest staying in holes), and the first frame 100 ms after the
+window shows instead of 55. The very first opening after the start, which
+also compiles the QML and reads the icons, takes 286 ms. Not done: lighter
+tiles first, then measured again.
+
 ## What AppGrid does
 
 - **Lets go of the drawing while hidden.** Ten seconds after the window hid,
@@ -36,8 +91,14 @@ build with this table.
   after each opening.
 - **One small texture for an icon's shadow** (`IconShadow`), blurred once.
   A `MultiEffect` for each icon kept several textures and render passes.
-- **The settings window goes when closed**, with its QML engine, and the heap
-  is trimmed after it.
+- **The settings run in a process of their own** (`appgrid --configure`,
+  `appgrid-cfg` in a process list, `SettingsProcess`), and everything they held goes back to the system when
+  the window closes. In the daemon, each opening left about 2 MB behind, and
+  a Panel widget's "Configure" started a whole launcher only to show them:
+  after the settings were opened and closed eight times the daemon held
+  20 MB more, now 5 (within a run's spread), and none more in use. The
+  window opens about 540 ms after the process starts, against 360 to 500 ms
+  in a running daemon.
 - **Views are built when shown**: a hidden arrangement has no model. Not
   the search's result rows: they stay, about 6 MB, so that the first letter
   typed fills them instead of building them (70 ms without a frame, 28 now).
@@ -77,5 +138,15 @@ your settings, walks through a scenario and prints a line for each phase:
 | free | freed but held, in address space: what was trimmed counts too |
 
 *In use* that grows with each round is a leak; PSS that grows while *in use*
-stays is fragmentation. For who holds it, run a build with debug symbols
-under `heaptrack`.
+stays is fragmentation. Who holds it:
+
+    PRELOAD=alloctrack.so scripts/memory/measure.sh build/bin/appgrid walk out
+    scripts/memory/heapwalk.py out/2-used.walk
+
+The walk goes through glibc's heaps chunk by chunk and reads which of their
+pages are in memory; `alloctrack.so` keeps each block's callers in a table
+of its own, outside the heap. Not `heaptrack`: its own data lives in the same
+heap, doubled it, and laid the pages out otherwise.
+
+The `type` scenario says how long each key typed and deleted stood the
+launcher still; the probe's `census` command counts each delegate's objects.

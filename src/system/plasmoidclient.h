@@ -19,7 +19,7 @@
  * addToTaskManagerRequested; the standalone daemon has neither, so it asks a
  * plasmoid (either variant) over dev.xarbit.appgrid.Plasmoid instead.
  *
- * The daemon's settings window also edits the target widget - the one it was
+ * The settings window also edits the target widget - the one it was
  * opened from: its widget settings are its panel button (#191) and its
  * activation shortcut, and it reports which variant it is.
  */

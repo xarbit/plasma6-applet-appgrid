@@ -29,7 +29,7 @@ QList<QCommandLineOption> StandaloneOptions::commandLineOptions()
     using namespace AppGrid::Standalone;
     return {
         QCommandLineOption(optionName(FlagDaemon), i18nc("@info:shell", "Start as the resident daemon, without showing the launcher.")),
-        QCommandLineOption(optionName(FlagConfigure), i18nc("@info:shell", "Open the settings window.")),
+        QCommandLineOption(optionName(FlagConfigure), i18nc("@info:shell", "Open the settings window (no launcher needed).")),
         QCommandLineOption(optionName(FlagCompact), i18nc("@info:shell", "Open the launcher collapsed to its search bar.")),
         QCommandLineOption(optionName(FlagReplace), i18nc("@info:shell", "Take over from a running AppGrid.")),
         QCommandLineOption(optionName(FlagPlasmoidId), i18nc("@info:shell", "The panel widget whose button the settings edit."), QStringLiteral("id")),
@@ -64,9 +64,6 @@ StandaloneOptions::Forward StandaloneOptions::forwardToRunningInstance() const
     // opened the launcher at login whenever activation had started it first.
     if (daemon) {
         return Forward::Nothing;
-    }
-    if (configure) {
-        return Forward::Configure;
     }
     return compact ? Forward::ToggleCompact : Forward::Toggle;
 }

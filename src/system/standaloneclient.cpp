@@ -313,6 +313,11 @@ QStringList StandaloneClient::ownerLaunchArgs(const QString &plasmoidId, const Q
     return args;
 }
 
+void StandaloneClient::openSettings(const QString &plasmoidId, const QString &program)
+{
+    AppLauncher::start(new KIO::CommandLauncherJob(program, ownerLaunchArgs(plasmoidId, {AppGrid::Standalone::FlagConfigure})));
+}
+
 void StandaloneClient::triggerAsOwner(const QString &plasmoidId, const QString &dbusMethod, const QStringList &extraFlags)
 {
     // The id reaches a running daemon as the D-Bus method arg and a cold start as

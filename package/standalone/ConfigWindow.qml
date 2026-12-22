@@ -2,7 +2,8 @@
     SPDX-FileCopyrightText: 2026 AppGrid Contributors
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    AppGrid's own settings window (the daemon's, not the Plasma applet config).
+    AppGrid's own settings window (not the Plasma applet config), in a
+    process of its own (appgrid --configure, SettingsProcess).
     Loaded by main.cpp in its OWN QQmlApplicationEngine (without the launcher's
     "_kirigamiTheme=Plasma"), so it is themed like a normal KDE app / KRunner's
     config — the system colour scheme — not the Plasma desktop theme.
@@ -16,7 +17,8 @@
     Buffering — standard KCM behaviour: edits do NOT touch the launcher until the
     user hits Apply/OK, and Apply/Reset stay disabled until something changed.
     The pages edit a SEPARATE AppGridConfig instance (appGridConfigBuffer, from
-    main.cpp); the launcher reads the live appGridConfig. So:
+    SettingsProcess); the launcher reads appgridrc, which the live
+    appGridConfig saves. So:
       * open / Reset  -> copy live -> buffer (_syncFromLive), the pages now mirror
         what is saved;
       * the user edits the buffer freely, nothing reaches the launcher;
@@ -265,9 +267,9 @@ Kirigami.ApplicationWindow {
     }
 
     Component.onCompleted: _syncFromLive()
-    // Re-sync when the window is shown: SettingsWindow builds it afresh on each
-    // open, and the launcher may have mutated the live config in between (e.g.
-    // right-click "Hide Application").
+    // Re-sync when the window is shown again (another widget's Configure):
+    // the launcher may have changed the settings in between (e.g. right-click
+    // "Hide Application"), which the live config follows.
     // Closed without OK (Cancel, the title bar): hide again what the Hidden
     // Apps page unhid.
     onVisibleChanged: {

@@ -5,7 +5,7 @@
 
     What each AppGrid widget (Panel and center) offers the standalone daemon, which has no live
     applet or corona: pinning to the Task Manager, the screen of the panel
-    icon, and the panel button's appearance for the daemon's settings window.
+    icon, and the panel button's appearance for the settings window.
     Each plasmoid serves it at /Plasmoid/<applet id>; the first one also at
     /Plasmoid.
 -->

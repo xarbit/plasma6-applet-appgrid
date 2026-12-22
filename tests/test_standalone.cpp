@@ -116,8 +116,12 @@ void TestAppGridStandalone::aStaleDaemonHandsTheRequestOver()
 
     standalone.ToggleCompactFor(QString());
     QCOMPARE(launched.last(), (QStringList{QStringLiteral("--compact"), QStringLiteral("--plasmoid-id="), QStringLiteral("--replace")}));
+    // The settings are a process of their own: started from here, no
+    // newer daemon needed for them.
+    QSignalSpy configure(&standalone, &AppGridStandalone::configureRequested);
     standalone.ConfigureFor(QStringLiteral("3"));
-    QCOMPARE(launched.last(), (QStringList{QStringLiteral("--configure"), QStringLiteral("--plasmoid-id=3"), QStringLiteral("--replace")}));
+    QCOMPARE(launched.size(), 2);
+    QTRY_COMPARE(configure.count(), 1);
 
     // Show too (review 2026-12-14 second round, D1-GLM): it opened the old
     // build's window.
@@ -128,9 +132,9 @@ void TestAppGridStandalone::aStaleDaemonHandsTheRequestOver()
 
     stale = false;
     standalone.ToggleFor(QStringLiteral("8"));
-    QCOMPARE(launched.size(), 4);
+    QCOMPARE(launched.size(), 3);
     QCOMPARE(toggle.count(), 1);
-    QCOMPARE(quit.count(), 4);
+    QCOMPARE(quit.count(), 3);
 }
 
 void TestAppGridStandalone::methodsEmitSignals_data()

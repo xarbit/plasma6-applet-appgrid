@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 22:58+0100\n"
+"POT-Creation-Date: 2026-12-22 10:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: package/contents/config/config.qml:17
-#: package/standalone/ConfigWindow.qml:393
+#: package/standalone/ConfigWindow.qml:395
 msgctxt "@title:group"
 msgid "General"
 msgstr ""
@@ -109,7 +109,7 @@ msgid "Add…"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:97
-#: package/standalone/ConfigWindow.qml:395
+#: package/standalone/ConfigWindow.qml:397
 msgctxt "@title:group"
 msgid "Actions"
 msgstr ""
@@ -1994,70 +1994,70 @@ msgstr ""
 msgid "Swipe right or press Esc to go back"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:82
+#: package/standalone/ConfigWindow.qml:84
 msgctxt "@title:window"
 msgid "Settings"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:212
+#: package/standalone/ConfigWindow.qml:214
 msgctxt "@title:window"
 msgid "Unsaved Changes"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:213
+#: package/standalone/ConfigWindow.qml:215
 msgid "Some settings were changed but not applied."
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:306
+#: package/standalone/ConfigWindow.qml:308
 msgctxt "@action:button discard unsaved changes"
 msgid "Reset"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:316
+#: package/standalone/ConfigWindow.qml:318
 msgctxt "@action:button reset all settings to their defaults"
 msgid "Defaults"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:323
+#: package/standalone/ConfigWindow.qml:325
 msgctxt "@action:button apply and close"
 msgid "OK"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:329
+#: package/standalone/ConfigWindow.qml:331
 msgctxt "@action:button apply settings"
 msgid "Apply"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:335
+#: package/standalone/ConfigWindow.qml:337
 msgctxt "@action:button"
 msgid "Cancel"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:387
+#: package/standalone/ConfigWindow.qml:389
 msgid "Settings sections"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:394
-msgctxt "@title:group"
-msgid "Appearance"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:396
 msgctxt "@title:group"
-msgid "Favorites & Recent"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:397
-msgctxt "@title:group"
-msgid "Search"
+msgid "Appearance"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:398
 msgctxt "@title:group"
-msgid "Hidden Apps"
+msgid "Favorites & Recent"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:399
+msgctxt "@title:group"
+msgid "Search"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:400
+msgctxt "@title:group"
+msgid "Hidden Apps"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:401
 msgctxt "@title:group"
 msgid "About"
 msgstr ""
@@ -2078,46 +2078,46 @@ msgstr ""
 msgid "Plasma Plugins (%1)"
 msgstr ""
 
-#: src/standalone/main.cpp:81
+#: src/standalone/main.cpp:94
 msgid "A modern centered application grid launcher for KDE Plasma"
 msgstr ""
 
-#: src/standalone/main.cpp:93
+#: src/standalone/main.cpp:106
 msgctxt "@info:credit"
 msgid "Code, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:94
+#: src/standalone/main.cpp:107
 msgctxt "@info:credit"
 msgid "Russian translation"
 msgstr ""
 
-#: src/standalone/main.cpp:95
+#: src/standalone/main.cpp:108
 msgctxt "@info:credit"
 msgid "Code, documentation"
 msgstr ""
 
-#: src/standalone/main.cpp:96
+#: src/standalone/main.cpp:109
 msgctxt "@info:credit"
 msgid "German translation, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:97
+#: src/standalone/main.cpp:110
 msgctxt "@info:credit"
 msgid "Packaging"
 msgstr ""
 
-#: src/standalone/main.cpp:98
+#: src/standalone/main.cpp:111
 msgctxt "@info:credit"
 msgid "Code"
 msgstr ""
 
-#: src/standalone/main.cpp:99
+#: src/standalone/main.cpp:112
 msgctxt "@info:credit"
 msgid "Documentation, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:100
+#: src/standalone/main.cpp:113
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
 msgstr ""
@@ -2129,7 +2129,7 @@ msgstr ""
 
 #: src/standalone/standaloneoptions.cpp:32
 msgctxt "@info:shell"
-msgid "Open the settings window."
+msgid "Open the settings window (no launcher needed)."
 msgstr ""
 
 #: src/standalone/standaloneoptions.cpp:33
