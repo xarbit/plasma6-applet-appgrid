@@ -482,8 +482,9 @@ def describe_transition(old: str, new: str) -> str:
 
 def verify_sha256sums() -> None:
     """Verify SHA256SUMS; refuse install if any listed file mismatches or
-    any payload file is present but not listed (defeats attacker dropping
-    extra unverified binaries into files/).
+    any payload file is present but not listed. This catches a damaged or
+    partly replaced tarball; it is no signature - who can change the files
+    can change SHA256SUMS too (review 2026-12-22, G13).
     """
     if not SHA256SUMS_FILE.is_file():
         die(f"missing SHA256SUMS in this package ({SHA256SUMS_FILE}). "

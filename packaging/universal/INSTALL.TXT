@@ -17,7 +17,7 @@ distro where you prefer a user-local install.
   - Python 3.11 or newer (uses stdlib `tomllib`)
   - The Qt 6, KDE Frameworks 6 and Plasma libraries AppGrid's binaries
     need, and LayerShellQt. A Plasma 6.8 desktop has them all; install.sh
-    asks the dynamic loader (ldd) for each binary's own list.
+    asks the system's dynamic loader for each binary's own list.
 
 If `plasmashell` is not on PATH, the installer refuses to
 proceed. If any of the libraries above are missing or have an

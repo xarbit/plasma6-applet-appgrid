@@ -444,6 +444,34 @@ class InstallerTest(unittest.TestCase):
         self.install.MAX_PAYLOAD_BYTES = 1024 * 1024
         self.install.verify_sha256sums()  # under the cap: fine
 
+    # A file that differs from its hash, and one the manifest does not list,
+    # are refused: the two guards of the payload's integrity (review
+    # 2026-12-22, G4).
+    def _signed_payload(self, body=b"real"):
+        import hashlib
+        pkg = self.home / "pkg"
+        (pkg / "files").mkdir(parents=True, exist_ok=True)
+        tool = pkg / "files" / "tool.bin"
+        tool.write_bytes(body)
+        (pkg / "SHA256SUMS").write_text(f"{hashlib.sha256(b'real').hexdigest()}  files/tool.bin\n")
+        self.install.SCRIPT_DIR = pkg
+        self.install.PAYLOAD_DIR = pkg / "files"
+        self.install.SHA256SUMS_FILE = pkg / "SHA256SUMS"
+        return pkg
+
+    def test_a_changed_file_is_refused(self):
+        self._signed_payload()
+        self.install.verify_sha256sums()  # as signed: fine
+        self._signed_payload(b"changed")
+        with self.assertRaises(SystemExit):
+            self.install.verify_sha256sums()
+
+    def test_an_unlisted_file_is_refused(self):
+        pkg = self._signed_payload()
+        (pkg / "files" / "extra.bin").write_bytes(b"dropped in")
+        with self.assertRaises(SystemExit):
+            self.install.verify_sha256sums()
+
     # --- versions ---
 
     # The Plasma check reads the running Plasma, and refuses one older than
