@@ -92,7 +92,7 @@ tiles first, then measured again.
 - **One small texture for an icon's shadow** (`IconShadow`), blurred once.
   A `MultiEffect` for each icon kept several textures and render passes.
 - **The settings run in a process of their own** (`appgrid --configure`,
-  `SettingsProcess`), and everything they held goes back to the system when
+  `appgrid-cfg` in a process list, `SettingsProcess`), and everything they held goes back to the system when
   the window closes. In the daemon, each opening left about 2 MB behind, and
   a Panel widget's "Configure" started a whole launcher only to show them:
   after the settings were opened and closed eight times the daemon held

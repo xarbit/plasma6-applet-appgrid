@@ -22,6 +22,8 @@ inline constexpr QLatin1String Executable{"appgrid"};
 inline constexpr QLatin1String FlagDaemon{"--daemon"};
 // The settings window, in a process of its own: no daemon, gone when closed.
 inline constexpr QLatin1String FlagConfigure{"--configure"};
+// Its name in a process list (at most 15 characters, the kernel's limit).
+inline constexpr char SettingsProcessName[] = "appgrid-cfg";
 inline constexpr QLatin1String FlagCompact{"--compact"};
 // Replace a running (stale) daemon instead of forwarding to it — used by the
 // plasmoid when the running daemon's version differs from the installed build.

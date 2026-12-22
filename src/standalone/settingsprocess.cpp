@@ -12,6 +12,7 @@
 #include "standalone/settingswindow.h"
 #include "state/sharedsettings.h"
 #include "system/plasmoidclient.h"
+#include "system/standalonecli.h"
 
 #include <KWindowSystem>
 
@@ -21,6 +22,8 @@
 #include <QDBusMessage>
 #include <QEventLoop>
 #include <QThread>
+
+#include <sys/prctl.h>
 
 namespace
 {
@@ -75,6 +78,8 @@ void SettingsProcess::Show(const QString &plasmoidId, const QString &activationT
 
 int SettingsProcess::run(QApplication &app, const QString &plasmoidId)
 {
+    // Told apart from the daemon in a process list, and by `pkill -x appgrid`.
+    prctl(PR_SET_NAME, AppGrid::Standalone::SettingsProcessName);
     SettingsProcess process;
     // One that runs takes this launch over; one that went away meanwhile
     // (closing, its name about to go) leaves it to this one.

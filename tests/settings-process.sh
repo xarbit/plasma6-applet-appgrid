@@ -25,6 +25,7 @@ fail() {
 }
 owner dev.xarbit.appgrid.settings || fail "the settings process never took its name"
 owner dev.xarbit.appgrid && fail "the settings started a daemon"
+[ "$(cat /proc/$pid/comm)" = appgrid-cfg ] || fail "named $(cat /proc/$pid/comm) in a process list, not appgrid-cfg"
 QT_QPA_PLATFORM=offscreen timeout 10 "$bin" --configure --plasmoid-id=42 >/dev/null 2>&1
 status=$?
 [ "$status" -eq 0 ] || fail "a second launch did not hand over and leave (status $status)"

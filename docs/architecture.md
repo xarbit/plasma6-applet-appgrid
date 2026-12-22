@@ -39,7 +39,7 @@ Every front end shows the same QML, `GridPanel`, driven by an
 |--------|------|
 | `appgrid_core` (`libappgridcore.so`) | Every model, store and service - no Plasma applet dependency. Shared, so the two widgets in one plasmashell load it once. |
 | `dev.xarbit.appgrid.launcher`, `dev.xarbit.appgrid.panel` | The two Plasma applets: a thin `AppGridPlugin` over the core, with the QML compiled in as resources. |
-| `appgrid` | The daemon (`--daemon`): `PlasmaWindow` + `SharedQmlEngine` hosting `GridPanel`, the D-Bus surface. With `--configure`, the settings window in a process of its own instead: no launcher, no daemon needed, gone when closed (`SettingsProcess`). |
+| `appgrid` | The daemon (`--daemon`): `PlasmaWindow` + `SharedQmlEngine` hosting `GridPanel`, the D-Bus surface. With `--configure`, the settings window in a process of its own instead, `appgrid-cfg` in a process list: no launcher, no daemon needed, gone when closed (`SettingsProcess`). |
 
 ## The core: shared per process, a controller per view
 

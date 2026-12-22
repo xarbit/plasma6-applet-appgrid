@@ -11,7 +11,8 @@
 class QApplication;
 
 /**
- * The settings window's own process: `appgrid --configure`. The widgets and
+ * The settings window's own process: `appgrid --configure`, named
+ * appgrid-cfg in a process list. The widgets and
  * the daemon start it; it needs no daemon, and when the window closes it
  * ends, and everything it held goes back to the system. In the daemon, every
  * opening of the window left about 2 MB behind that never came back, and a
