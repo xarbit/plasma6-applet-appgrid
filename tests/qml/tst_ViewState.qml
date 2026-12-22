@@ -55,6 +55,19 @@ TestCase {
         compare(f.state.category, "Development")
     }
 
+    // The chosen category's tab gone (its last app hidden): the category
+    // goes, and All shows (review 2026-12-22, F2D3).
+    function test_aCategoryWhoseTabWentIsDropped() {
+        var f = build({ categoryTabs: ["Development", "Games"] })
+        f.state.selectCategory("Games")
+        compare(f.model.filterCategory, "Games")
+        f.state.categoryTabs = ["Development", "Games", "Office"]
+        compare(f.state.category, "Games", "another tab came: kept")
+        f.state.categoryTabs = ["Development"]
+        compare(f.state.category, "")
+        compare(f.model.filterCategory, "")
+    }
+
     // Without All (General - Features): none chosen is the first category,
     // for the filter and for the views that follow categoryShown - on a
     // reset, and when the categories are only read later.

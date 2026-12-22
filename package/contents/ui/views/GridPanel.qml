@@ -113,6 +113,7 @@ Item {
         // tabs, the first.
         noneShowsAll: !features.categoriesAreTheTabs
         firstCategory: categoryBar.categoryList.length > 0 ? categoryBar.categoryList[0] : ""
+        categoryTabs: categoryBar.categoryList
     }
 
     VisibilityState {

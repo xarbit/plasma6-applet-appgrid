@@ -47,6 +47,15 @@ QtObject {
     property bool noneShowsAll: true
     // The first category tab (CategoryBar.categoryList).
     property string firstCategory: ""
+    // The category tabs (CategoryBar.categoryList). The chosen category's
+    // tab gone - its last app hidden, with empty ones dropped - it is
+    // dropped too: it filtered the grid to nothing, no tab lit (review
+    // 2026-12-22, F2D3). An empty list is the bar not read yet.
+    property var categoryTabs: []
+    onCategoryTabsChanged: {
+        if (category !== "" && categoryTabs.length > 0 && categoryTabs.indexOf(category) < 0)
+            selectCategory("")
+    }
 
     // --- State ---
 
