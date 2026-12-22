@@ -125,7 +125,18 @@ FocusScope {
                 grip.moved()
         }
     }
-    // The row stays under the pointer while its place in the list changes.
+    // The closed hand wherever the pointer goes while the row is dragged:
+    // Qt takes the cursor of what is under the pointer, and over another
+    // row's handle or check box it was that one's (#200).
+    MouseArea {
+        parent: grip.listView
+        anchors.fill: parent
+        z: 1000
+        visible: mouse.pressed
+        acceptedButtons: Qt.NoButton
+        cursorShape: Qt.ClosedHandCursor
+    }
+        // The row stays under the pointer while its place in the list changes.
     Binding {
         when: mouse.pressed
         grip.listItem.y: grip._top - (grip.listItem.parent?.y ?? 0)

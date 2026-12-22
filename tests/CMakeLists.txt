@@ -402,6 +402,11 @@ if(Qt6QuickTest_FOUND)
     ecm_add_test(test_cellgestures.cpp LINK_LIBRARIES appgrid_core Qt6::Quick Qt6::Qml Qt6::Test)
     target_compile_definitions(test_cellgestures PRIVATE
         APPGRID_UI_DIR="${CMAKE_SOURCE_DIR}/package/contents/ui")
+    # A settings list's handle under real window input: its cursor while dragged.
+    ecm_add_test(test_reordergrip.cpp LINK_LIBRARIES Qt6::Quick Qt6::Qml Qt6::Test)
+    target_compile_definitions(test_reordergrip PRIVATE
+        APPGRID_UI_DIR="${CMAKE_SOURCE_DIR}/package/contents/ui")
+    set_tests_properties(test_reordergrip PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 else()
     # Loud: the whole QML suite is gone (CI checks tst_qml is built; review
     # 2026-12-13, G18-DS).
