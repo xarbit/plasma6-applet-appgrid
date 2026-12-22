@@ -228,6 +228,17 @@ TestCase {
         compare(s.anchor, -1)
     }
 
+    // An anchor with nothing selected shows nothing: Esc is not used up by
+    // it, and it goes (review 2026-12-22, E2).
+    function test_consumeEscapePassesABareAnchorOn() {
+        var s = makeSelection(5)
+        s.toggleAt(2)
+        s.toggleAt(2)
+        compare(s.anchor, 2)
+        verify(!s.consumeEscape())
+        compare(s.anchor, -1)
+    }
+
     // --- applyModClick ---
 
     function test_applyModClickPlainClickFallsThrough() {

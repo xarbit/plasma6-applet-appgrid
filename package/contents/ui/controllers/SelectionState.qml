@@ -172,11 +172,13 @@ Item {
 
     // Esc clears any pending selection. Returns true if the key was
     // consumed (selection existed) so the caller can stop event propagation;
-    // false lets the event bubble to the window's close handler.
+    // false lets the event bubble to the window's close handler. An anchor
+    // left with nothing selected shows nothing: it goes, and Esc goes on
+    // (review 2026-12-22, E2).
     function consumeEscape() {
-        if (selectionCount === 0 && anchor < 0) return false
+        const shown = selectionCount > 0
         clear()
-        return true
+        return shown
     }
 
     // Apply Ctrl / Shift modifier semantics to a left-click. Returns true if
