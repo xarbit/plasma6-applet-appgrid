@@ -47,7 +47,6 @@ BuildRequires:  systemd-rpm-macros
 
 Requires:       plasma-workspace >= 6.8
 Requires:       plasma-desktop
-Requires:       dbus-tools
 Requires:       kf6-kiconthemes
 
 %description

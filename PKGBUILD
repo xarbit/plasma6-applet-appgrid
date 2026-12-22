@@ -19,7 +19,6 @@ options=('!debug' 'lto')
 install='packaging/aur/plasma6-applets-appgrid.install'
 depends=(
     'plasma-workspace>=6.8'
-    'dbus'
     'libplasma>=6.8'
     'qt6-base'
     'qt6-declarative'
