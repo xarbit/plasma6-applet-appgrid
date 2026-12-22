@@ -59,14 +59,19 @@ Emptying Qt's pixmap cache gives back nothing.
 
 ## What a tile costs
 
-Counted in the open launcher (2026-12-22), every QObject of a delegate:
+Counted and measured in the open launcher (2026-12-22): every QObject of a
+delegate, and what the view gives back when it lets go of them (in use, the
+`views` scenario):
 
-| | Objects each | Most of them |
-|-|-------------:|--------------|
-| A tile of the grid | 83 | about 14 `Loader`s with as many `QQmlComponent`s, most never active; 3.5 `CellHighlight`s; about 4 Kirigami theme objects; two drag handlers with their axes; animations |
-| A search result row | 142 | 23 Kirigami theme objects, 11 `KSvg::ImageSet`s and 7 `FrameSvg`s: nearly all from the star's and the menu's Plasma `ToolButton`s and their tooltips |
+| | Objects each | In use each | Most of it |
+|-|-------------:|------------:|------------|
+| A tile of the grid | 83 | 145 KB | bindings and object creation; about 14 `Loader`s with as many `QQmlComponent`s, most never active; 3.5 `CellHighlight`s; the icon's shadow (9 KB) |
+| A search result row, before | 127 | 559 KB | the star's and the menu's Plasma `ToolButton`s: KSvg frames, their renderers and textures (1.5 MB in twelve rows), Kirigami theme objects |
+| A search result row, now | 63 | 198 KB | the row's own bindings and texts |
 
-The whole window had 19,197.
+The star and the menu are an icon now, where the button would show it; the
+button itself is made once the pointer or the keyboard is on the row. The
+rows look the same to the pixel.
 
 ## The views asleep (a prototype)
 
@@ -147,6 +152,12 @@ The walk goes through glibc's heaps chunk by chunk and reads which of their
 pages are in memory; `alloctrack.so` keeps each block's callers in a table
 of its own, outside the heap. Not `heaptrack`: its own data lives in the same
 heap, doubled it, and laid the pages out otherwise.
+
+What something holds, by caller: the `views` scenario dumps the live blocks
+before and after the grid and the result list let go of their delegates.
+
+    PRELOAD=alloctrack.so scripts/memory/measure.sh build/bin/appgrid views out
+    scripts/memory/live.py out/rows-before.live out/rows-after.live
 
 The `type` scenario says how long each key typed and deleted stood the
 launcher still; the probe's `census` command counts each delegate's objects.
