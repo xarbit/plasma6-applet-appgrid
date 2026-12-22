@@ -44,6 +44,15 @@ TestCase {
         load("../../package/contents/ui/config/ConfigHiddenAppsContent.qml")
     }
 
+    // The page names no search prefix: h: is searched as any text since
+    // 2.0 (review 2026-12-22, Z1).
+    function test_thePageSendsNobodyToAPrefix() {
+        const page = load("../../package/contents/ui/config/ConfigHiddenAppsContent.qml")
+        const note = findChild(page, "hideHowNote")
+        verify(note, "the note on how to hide")
+        verify(!/\bh:/.test(note.text), note.text)
+    }
+
     // Cancel / Reset in the daemon's settings window hide again what the page
     // unhid - only that: a hide made elsewhere meanwhile stays. Apply commits.
     function test_pageUnhidesCanBeUndoneAndCommitted() {

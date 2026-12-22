@@ -70,11 +70,13 @@ ColumnLayout {
         filter: filterField.text
     }
 
+    // h: in the search is gone (9a4c2f2a): this page is where they are.
     SettingNote {
+        objectName: "hideHowNote"
         // Laid out by its own columns: no width cap.
         Layout.maximumWidth: -1
         Layout.bottomMargin: Kirigami.Units.smallSpacing
-        text: i18nd("dev.xarbit.appgrid", "Hide an app with a right click on it in the grid, or type h: in the search to see the hidden ones.")
+        text: i18nd("dev.xarbit.appgrid", "Hide an app with a right click on it in the grid. The hidden ones are listed here.")
     }
 
     // -- The list, with its count, filter and Show All Again on top --------

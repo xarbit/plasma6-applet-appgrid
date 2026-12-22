@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 13:21+0100\n"
+"POT-Creation-Date: 2026-12-22 15:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -933,66 +933,66 @@ msgctxt "@action:button"
 msgid "Restore an Earlier Menu…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:77
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:79
 msgid ""
-"Hide an app with a right click on it in the grid, or type h: in the search "
-"to see the hidden ones."
+"Hide an app with a right click on it in the grid. The hidden ones are listed "
+"here."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:103
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:105
 msgctxt "@title:group"
 msgid "Hidden apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:104
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:106
 msgctxt "@title:group"
 msgid "%1 hidden app"
 msgid_plural "%1 hidden apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:110
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:112
 msgid "Filter hidden apps…"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:114
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:116
 msgctxt "@action:button"
 msgid "Show All Again"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:132
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:134
 msgid "Hidden apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:142
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:144
 msgid "No hidden applications"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:150
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:152
 msgid "No matches"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:183
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:185
 msgctxt "@info a hidden app that is no longer installed"
 msgid "Not installed any more"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:204
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:206
 msgctxt "@action:button a hidden app is shown again"
 msgid "Show Again"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:205
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:207
 msgctxt "@action:button an uninstalled app goes from the list of hidden ones"
 msgid "Forget"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:209
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:211
 msgctxt "@action:button %1 is an app's name"
 msgid "Show %1 again"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenAppsContent.qml:210
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:212
 msgctxt "@action:button %1 is an app's id"
 msgid "Forget %1"
 msgstr ""
