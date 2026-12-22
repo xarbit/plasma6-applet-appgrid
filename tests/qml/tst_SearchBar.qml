@@ -73,6 +73,19 @@ TestCase {
         verify(bar.acceptCompletion(), "left to right it is offered")
     }
 
+    // Typed past the field's end, the ghost has no room: Tab adds nothing
+    // unseen (review 2026-12-22, F2-12).
+    function test_noUnseenCompletionIsTaken() {
+        const bar = createTemporaryObject(barComponent, testCase.parent, { width: 120 })
+        bar.field.text = "a long query typed past the end of the field"
+        bar.completion = "s"
+        verify(!bar.acceptCompletion())
+        compare(bar.field.text, "a long query typed past the end of the field")
+        bar.field.text = "fi"
+        bar.completion = "refox"
+        verify(bar.acceptCompletion(), "with room it is offered")
+    }
+
     function test_rightToLeftTheRoomIsOnTheLeft() {
         const bar = createTemporaryObject(mirroredBar, testCase.parent, { width: 300, clearButtonEnabled: true })
         const empty = bar.field.leftPadding

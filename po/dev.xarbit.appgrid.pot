@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:29+0100\n"
+"POT-Creation-Date: 2026-12-22 15:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -59,42 +59,42 @@ msgid "Update"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:36
-#: package/contents/ui/widgets/ActionStrip.qml:93
+#: package/contents/ui/widgets/ActionStrip.qml:96
 msgid "Sleep"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:37
-#: package/contents/ui/widgets/ActionStrip.qml:94
+#: package/contents/ui/widgets/ActionStrip.qml:97
 msgid "Hibernate"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:38
-#: package/contents/ui/widgets/ActionStrip.qml:95
+#: package/contents/ui/widgets/ActionStrip.qml:98
 msgid "Restart"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:39
-#: package/contents/ui/widgets/ActionStrip.qml:96
+#: package/contents/ui/widgets/ActionStrip.qml:99
 msgid "Shut Down"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:40
-#: package/contents/ui/widgets/ActionStrip.qml:97
+#: package/contents/ui/widgets/ActionStrip.qml:100
 msgid "Lock"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:41
-#: package/contents/ui/widgets/ActionStrip.qml:98
+#: package/contents/ui/widgets/ActionStrip.qml:101
 msgid "Log Out"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:42
-#: package/contents/ui/widgets/ActionStrip.qml:99
+#: package/contents/ui/widgets/ActionStrip.qml:102
 msgid "Switch User"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:43
-#: package/contents/ui/widgets/ActionStrip.qml:100
+#: package/contents/ui/widgets/ActionStrip.qml:103
 msgid "Settings"
 msgstr ""
 
@@ -1790,20 +1790,20 @@ msgstr ""
 msgid "Press Enter to run in terminal"
 msgstr ""
 
-#: package/contents/ui/widgets/ActionStrip.qml:92
+#: package/contents/ui/widgets/ActionStrip.qml:95
 msgid "Update available"
 msgstr ""
 
-#: package/contents/ui/widgets/ActionStrip.qml:272
+#: package/contents/ui/widgets/ActionStrip.qml:275
 msgid "AppGrid %1 is available — click to view release notes"
 msgstr ""
 
-#: package/contents/ui/widgets/ActionStrip.qml:291
+#: package/contents/ui/widgets/ActionStrip.qml:294
 msgid "More"
 msgstr ""
 
-#: package/contents/ui/widgets/ActionStrip.qml:296
-#: package/contents/ui/widgets/ActionStrip.qml:298
+#: package/contents/ui/widgets/ActionStrip.qml:299
+#: package/contents/ui/widgets/ActionStrip.qml:301
 msgid "More actions"
 msgstr ""
 
@@ -2002,12 +2002,12 @@ msgstr ""
 msgid "Scroll recently used right"
 msgstr ""
 
-#: package/contents/ui/widgets/SearchBar.qml:203
+#: package/contents/ui/widgets/SearchBar.qml:205
 msgid "Search applications"
 msgstr ""
 
-#: package/contents/ui/widgets/SearchBar.qml:216
-#: package/contents/ui/widgets/SearchBar.qml:219
+#: package/contents/ui/widgets/SearchBar.qml:218
+#: package/contents/ui/widgets/SearchBar.qml:221
 msgid "Clear search"
 msgstr ""
 

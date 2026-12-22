@@ -56,9 +56,11 @@ RowLayout {
                                             && textField.effectiveHorizontalAlignment === TextInput.AlignLeft
 
     // Append the ghosted suffix to the field and drop the suggestion. Returns
-    // false when there's nothing to accept so Tab can fall through.
+    // false when there's nothing to accept so Tab can fall through - or
+    // nothing shown: typed past the field's end, the ghost has no room, and
+    // what Tab would add is not seen (review 2026-12-22, F2-12).
     function acceptCompletion() {
-        if (completion.length === 0 || !_textGrowsRight)
+        if (completion.length === 0 || !_textGrowsRight || ghostCompletion.width <= 0)
             return false
         textField.text = textField.text + completion
         textField.cursorPosition = textField.text.length
