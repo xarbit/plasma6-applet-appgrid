@@ -52,6 +52,12 @@ endfunction()
 appgrid_translated_file(desktop ${CMAKE_CURRENT_SOURCE_DIR}/dev.xarbit.appgrid.desktop APPGRID_DESKTOP_FILE)
 appgrid_translated_file(desktop ${CMAKE_CURRENT_SOURCE_DIR}/dev.xarbit.appgrid.kglobalaccel.desktop APPGRID_KGLOBALACCEL_FILE)
 appgrid_translated_file(xml ${CMAKE_CURRENT_SOURCE_DIR}/dev.xarbit.appgrid.metainfo.xml APPGRID_METAINFO_FILE)
+# The autostart entry, as System Settings > Autostart lists it (installed in
+# AppGridInstalls.cmake, which says what it does).
+set(APPGRID_AUTOSTART_EXEC "appgrid --at-login")
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dev.xarbit.appgrid.autostart.desktop.in
+               ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop @ONLY)
+appgrid_translated_file(desktop ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop APPGRID_AUTOSTART_FILE)
 if(APPGRID_TRANSLATED_FILES)
     add_custom_target(appgrid_translated_files ALL DEPENDS ${APPGRID_TRANSLATED_FILES})
 endif()

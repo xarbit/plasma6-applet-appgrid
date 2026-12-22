@@ -78,10 +78,11 @@ xgettext ${XGETTEXT_FLAGS} --language=C --msgid-bugs-address="${BUGADDR}" \
 # the same template: CMake makes the translated files from the same
 # catalogs (cmake/AppGridTranslatedFiles.cmake). gettext's own rules read
 # them: Desktop for the .desktop files, its metainfo ITS rules for the XML.
-xgettext --from-code=UTF-8 --language=Desktop --join-existing \
+xgettext --from-code=UTF-8 --language=Desktop --join-existing --msgid-bugs-address="${BUGADDR}" \
     -D "${PWD}" -o "${PODIR}/dev.xarbit.appgrid.pot.new" \
-    dev.xarbit.appgrid.desktop dev.xarbit.appgrid.kglobalaccel.desktop
-xgettext --from-code=UTF-8 --join-existing \
+    dev.xarbit.appgrid.desktop dev.xarbit.appgrid.kglobalaccel.desktop \
+    dev.xarbit.appgrid.autostart.desktop.in
+xgettext --from-code=UTF-8 --join-existing --msgid-bugs-address="${BUGADDR}" \
     -D "${PWD}" -o "${PODIR}/dev.xarbit.appgrid.pot.new" \
     dev.xarbit.appgrid.metainfo.xml
 mv "${PODIR}/dev.xarbit.appgrid.pot.new" "${PODIR}/dev.xarbit.appgrid.pot"

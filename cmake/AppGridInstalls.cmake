@@ -52,8 +52,6 @@ install(FILES ${APPGRID_KGLOBALACCEL_FILE}
 # through them, in appgrid.service like every other start - in the session's
 # slice, keeping its share of the CPU under load. Without them (universal)
 # the process becomes the daemon.
-set(APPGRID_AUTOSTART_EXEC "appgrid --at-login")
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dev.xarbit.appgrid.autostart.desktop.in
-               ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop @ONLY)
-install(FILES ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop
+# Made and translated in AppGridTranslatedFiles.cmake.
+install(FILES ${APPGRID_AUTOSTART_FILE}
         DESTINATION ${KDE_INSTALL_AUTOSTARTDIR})

@@ -7,8 +7,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:36+0100\n"
+"Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
+"issues\n"
+"POT-Creation-Date: 2026-12-22 15:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2188,6 +2189,7 @@ msgid "AppGrid"
 msgstr ""
 
 #: dev.xarbit.appgrid.desktop:4 dev.xarbit.appgrid.kglobalaccel.desktop:4
+#: dev.xarbit.appgrid.autostart.desktop.in:4
 msgid "Application Launcher"
 msgstr ""
 
@@ -2201,6 +2203,14 @@ msgstr ""
 
 #: dev.xarbit.appgrid.kglobalaccel.desktop:19
 msgid "Open in Compact Mode"
+msgstr ""
+
+#: dev.xarbit.appgrid.autostart.desktop.in:3
+msgid "AppGrid Launcher"
+msgstr ""
+
+#: dev.xarbit.appgrid.autostart.desktop.in:5
+msgid "Keeps the AppGrid launcher resident so it opens instantly"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:18
