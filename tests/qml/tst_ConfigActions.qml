@@ -157,6 +157,25 @@ TestCase {
         verify(strip.barItems.length > fits)
     }
 
+    // More buttons than fit, by hand and with labels: the preview is as wide
+    // as the header they make, not cut off at the grid's width (#200).
+    function test_aWideHeaderIsNotCutOff() {
+        configStub.customHeaderActions = [1, 2, 3, 4, 5, 6].map(n => record("custom-" + n))
+        configStub.showActionLabels = true
+        configStub.headerButtonsAuto = false
+        configStub.headerButtonsMax = 6
+        configStub.gridColumns = 3
+        const page = make()
+        const strip = findChild(page, "previewStrip")
+        const frame = findChild(page, "previewFrame")
+        tryVerify(() => strip.barItems.length === 6)
+        const right = strip.mapToItem(frame, strip.width, 0).x
+        verify(right <= frame.width, "the strip ends at " + right + " in a frame " + frame.width + " wide")
+        configStub.showActionLabels = false
+        configStub.headerButtonsAuto = true
+        configStub.gridColumns = 5
+    }
+
     // In a bar of their own more of them fit, and what does not goes into
     // the menu, by hand too; switched off, the page says so.
     function test_theBarTheyStandIn() {

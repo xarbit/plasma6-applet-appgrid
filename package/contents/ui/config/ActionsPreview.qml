@@ -42,6 +42,13 @@ Item {
         columns: preview.columns
     }
     readonly property real _rowWidth: sizes.rowWidth
+    // As wide as the launcher's grid, or as its header needs where the
+    // buttons are more than fit beside the search field: the launcher grows
+    // with them, and the preview showed them cut off (#200). Scaled to the
+    // page as a whole.
+    readonly property real _contentWidth: Math.max(_rowWidth, beside && shown
+        ? searchBar.implicitWidth + Kirigami.Units.gridUnit * 6
+        : shown ? ownStrip.implicitWidth : 0)
     readonly property real _fit: Math.min(1, width / frame.width)
 
     readonly property real _fullHeight: column.implicitHeight + 2 * Kirigami.Units.largeSpacing
@@ -53,7 +60,8 @@ Item {
 
     Rectangle {
         id: frame
-        width: preview._rowWidth + 2 * Kirigami.Units.largeSpacing
+        objectName: "previewFrame"
+        width: preview._contentWidth + 2 * Kirigami.Units.largeSpacing
         height: preview.height > 0 ? Math.min(preview._fullHeight, preview.height / preview._fit) : preview._fullHeight
         clip: true
         x: (preview.width - width * preview._fit) / 2
@@ -68,7 +76,7 @@ Item {
             id: column
             x: Kirigami.Units.largeSpacing
             y: Kirigami.Units.largeSpacing
-            width: preview._rowWidth
+            width: preview._contentWidth
             spacing: Kirigami.Units.smallSpacing
 
             PreviewSearchBar {
