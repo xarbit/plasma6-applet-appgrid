@@ -274,7 +274,9 @@ TestCase {
     function test_theTextStaysAtTheFirstLetter_data() {
         const rows = []
         for (const beside of [true, false])
-            for (const size of [32, 48, 64, 96])
+            // The setting's presets: small, medium, large (the pixel sizes
+            // this used were all "large": review 2026-12-22, F4).
+            for (const size of [0, 1, 2])
                 rows.push({ tag: (beside ? "actions beside, " : "their own bar, ") + size, beside: beside, size: size })
         return rows
     }

@@ -41,7 +41,10 @@ Item {
     readonly property bool _iconShown: showSearchResults && currentResultIcon !== ""
     visible: !!strip || _iconShown
     Layout.preferredHeight: fixedHeight
-    readonly property real _iconReservation: Kirigami.Units.iconSizes.medium * densityScale
+    // Whole pixels, as the icon is drawn: a fractional one (medium icons
+    // scale it to 28.8) grew the row to 29 as the icon came, and the field
+    // moved (review 2026-12-22, F4).
+    readonly property real _iconReservation: Math.round(Kirigami.Units.iconSizes.medium * densityScale)
     Layout.preferredWidth: isSearching
         ? (_iconShown ? _iconReservation : 0)
         : stripItem ? stripItem.implicitWidth : 0
