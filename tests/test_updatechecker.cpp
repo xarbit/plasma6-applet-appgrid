@@ -127,6 +127,9 @@ private Q_SLOTS:
         QTest::newRow("site") << "https://appgrid.xarbit.dev/changelog" << true;
         QTest::newRow("HTTPS uppercase") << "HTTPS://GitHub.com/xarbit/plasma6-applet-appgrid/releases" << true;
         QTest::newRow("other host") << "https://example.com/r" << false;
+        // A release's file is a download, not a page to read (review
+        // 2026-12-22, Z11).
+        QTest::newRow("release asset") << "https://github.com/xarbit/plasma6-applet-appgrid/releases/download/v1.9.7/appgrid.tar.gz" << false;
         QTest::newRow("other repo") << "https://github.com/evil/plasma6-applet-appgrid/releases" << false;
         QTest::newRow("repo name prefix") << "https://github.com/xarbit/plasma6-applet-appgrid-evil/r" << false;
         // Dot segments a browser resolves out of the repository: the prefix

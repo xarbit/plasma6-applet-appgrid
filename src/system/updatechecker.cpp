@@ -149,7 +149,11 @@ bool UpdateChecker::isAllowedReleaseUrl(const QUrl &url)
     if (host == QLatin1String("appgrid.xarbit.dev")) {
         return true;
     }
-    return host == QLatin1String("github.com") && url.path().startsWith(QLatin1String("/xarbit/plasma6-applet-appgrid/"));
+    // Its pages, not its files: a release asset under /releases/download/
+    // is a download the browser starts, not release notes to read (review
+    // 2026-12-22, Z11).
+    const QString repository = QStringLiteral("/xarbit/plasma6-applet-appgrid/");
+    return host == QLatin1String("github.com") && url.path().startsWith(repository) && !url.path().startsWith(repository + QLatin1String("releases/download/"));
 }
 
 // Semver-ish: optional v prefix, 1-4 numeric segments, optional
