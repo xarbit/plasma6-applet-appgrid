@@ -1838,13 +1838,18 @@ TestCase {
     }
 
     // A bare "t:" runs nothing and leaves the launcher open; with a
-    // command, it runs and closes (review 2026-12-14, E8-GLM).
-    SignalSpy { id: panelCloseSpy; signalName: "closeRequested" }
+    // command, it runs and closes (review 2026-12-14, E8-GLM) - as after
+    // an app's launch, the focus held for the terminal (#237; review
+    // 2026-12-22, F11).
+    SignalSpy { id: panelCloseSpy; signalName: "launchCloseRequested" }
+    SignalSpy { id: panelPlainCloseSpy; signalName: "closeRequested" }
     function test_aBarePrefixRunsNothing() {
         testCase.ranCommands = []
         var p = make()
         panelCloseSpy.target = p
         panelCloseSpy.clear()
+        panelPlainCloseSpy.target = p
+        panelPlainCloseSpy.clear()
         var bar = findChild(p, "searchBar")
         for (const bare of ["t:", "t:  "]) {
             bar.text = bare
@@ -1859,6 +1864,7 @@ TestCase {
         bar.accepted()
         compare(testCase.ranCommands, ["t ls -a"])
         compare(panelCloseSpy.count, 1)
+        compare(panelPlainCloseSpy.count, 0)
         p.destroy()
     }
 

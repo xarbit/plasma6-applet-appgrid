@@ -117,6 +117,29 @@ TestCase {
         compare(session.ran, ["lock"])
     }
 
+    // The user's own command starts a program: closed as after a launch
+    // (#237); a session action or the settings close plainly (review
+    // 2026-12-22, F11).
+    SignalSpy { id: launchSpy; signalName: "launchTriggered" }
+    SignalSpy { id: actionSpy; signalName: "actionTriggered" }
+    function test_aCommandClosesAsALaunch() {
+        const s = make()
+        const ran = []
+        s.commandRunner = { runCommand: (c, sh) => ran.push(c), runInTerminal: (c, sh) => ran.push("t " + c) }
+        launchSpy.target = s
+        launchSpy.clear()
+        actionSpy.target = s
+        actionSpy.clear()
+        s._runCustom({ command: "kate", runInTerminal: false })
+        s._runCustom({ command: "htop", runInTerminal: true })
+        compare(ran, ["kate", "t htop"])
+        compare(launchSpy.count, 2)
+        compare(actionSpy.count, 0)
+        s._run("lock")
+        compare(actionSpy.count, 1)
+        compare(launchSpy.count, 2)
+    }
+
     // As many as fit in the room, the rest in the menu, in order; the
     // user's own among them.
     function test_theRestGoesIntoTheMenu() {

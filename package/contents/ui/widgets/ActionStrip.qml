@@ -38,6 +38,9 @@ RowLayout {
     }
 
     signal actionTriggered()
+    // One of the user's own commands started a program: the host closes as
+    // after an app's launch, holding the focus for it (#237).
+    signal launchTriggered()
     // Emitted by the "settings" action; the host opens its settings surface.
     signal configureRequested()
     // Keyboard focus leaves the strip (Escape, or Tab past either end): the
@@ -66,7 +69,7 @@ RowLayout {
             else
                 commandRunner.runCommand(entry.command, actions.terminalShell)
         }
-        actions.actionTriggered()
+        actions.launchTriggered()
     }
 
     // Whether the settings action can do anything (a host with no way to open

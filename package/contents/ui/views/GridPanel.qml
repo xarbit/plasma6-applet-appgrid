@@ -315,7 +315,9 @@ Item {
             if (terminalCommand.argument.length === 0)
                 return
             panel.plasmoidBridge.systemActions.runInTerminal(terminalCommand.argument, config.terminalShell)
-            panel.closeRequested()
+            // A program started: closed as after an app's launch, the focus
+            // held for its window (#237; review 2026-12-22, F11).
+            panel.launchCloseRequested()
         }
         onRevealRequested: revealed => visibility.gridRevealed = revealed
     }
@@ -832,6 +834,7 @@ Item {
             updateChecker: panel.updateChecker
             sessionActions: session
             onActionTriggered: panel.closeRequested()
+            onLaunchTriggered: panel.launchCloseRequested()
             onConfigureRequested: panel.configureRequested()
             onLeaveRequested: panel.focusSearchField()
         }
