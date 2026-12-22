@@ -27,6 +27,7 @@ QtObject {
     property url customButtonImage: ""
     property string menuLabel: ""
     property int openOnScreen: 0
+    property int daemonAtLogin: 0
     property bool showDividers: true
     property bool showSectionTitles: true
     property bool iconsOwnSpeed: false

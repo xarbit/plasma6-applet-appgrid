@@ -79,6 +79,21 @@ TestCase {
         // So does compact mode's own shortcut: it opens the launcher window
         // whatever the panel has (owner, 2026-12-21).
         verify(findChild(general, "compactShortcut").visible)
+        // And whether the launcher is ready at login: the settings decide it
+        // for both.
+        verify(findChild(general, "daemonAtLogin").visible)
+    }
+
+    // Ready at login: the rows in the order of the setting's values.
+    function test_readyAtLogin() {
+        const general = createTemporaryObject(generalComponent, testCase.parent)
+        const combo = findChild(general, "daemonAtLogin")
+        compare(combo.currentIndex, 0)
+        combo.activated(2)
+        compare(configStub.daemonAtLogin, 2)
+        configStub.daemonAtLogin = 1
+        compare(combo.currentIndex, 1)
+        configStub.daemonAtLogin = 0
     }
 
     // The hover animation is chosen by its value, not its place in the list:

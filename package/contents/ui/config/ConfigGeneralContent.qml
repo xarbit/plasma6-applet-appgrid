@@ -369,6 +369,26 @@ PageColumn {
             id: compactShortcutNote
             text: i18nd("dev.xarbit.appgrid", "Opens AppGrid as a search bar, however it opens otherwise. Look for AppGrid on the Shortcuts page and set a key for Open in Compact Mode.")
         }
+        // daemonAtLogin: the launcher kept in memory from login (the
+        // autostart entry, LoginStart). A Panel widget's launcher is its own
+        // popup and needs none.
+        QQC2.ComboBox {
+            objectName: "daemonAtLogin"
+            Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Ready at login:")
+            // The rows in the order of the setting's values.
+            model: [
+                i18ndc("dev.xarbit.appgrid", "@item:inlistbox keep the launcher ready at login", "When a Launcher widget is set up"),
+                i18ndc("dev.xarbit.appgrid", "@item:inlistbox keep the launcher ready at login", "Always"),
+                i18ndc("dev.xarbit.appgrid", "@item:inlistbox keep the launcher ready at login", "Never")
+            ]
+            currentIndex: { void root.revision; return root.configuration.daemonAtLogin }
+            onActivated: index => root.configuration.daemonAtLogin = index
+            Accessible.description: daemonAtLoginNote.text
+        }
+        SettingNote {
+            id: daemonAtLoginNote
+            text: i18nd("dev.xarbit.appgrid", "Keeps the launcher in memory from login, so it opens at once. Without it, the first opening takes a moment.")
+        }
     }
 
     // -- Features --

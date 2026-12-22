@@ -150,6 +150,8 @@ if(DBUS_RUN_SESSION)
     target_link_libraries(test_settingsprocess PRIVATE appgrid_core KF6::WindowSystem KF6::I18nQml Qt6::Widgets Qt6::Test)
     set_target_properties(test_settingsprocess PROPERTIES AUTOMOC ON)
     add_test(NAME test_settingsprocess_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_settingsprocess>)
+    add_test(NAME login_start COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/login-start.sh ${APPGRID_TEST_DAEMON})
+    set_tests_properties(login_start PROPERTIES TIMEOUT 60)
     add_test(NAME settings_process COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/settings-process.sh ${APPGRID_TEST_DAEMON})
     set_tests_properties(settings_process PROPERTIES TIMEOUT 60)
     # The daemon itself, stopped while it starts up.
@@ -246,6 +248,10 @@ ecm_add_test(test_windowconfigurator.cpp
     ${CMAKE_SOURCE_DIR}/src/standalone/windowconfigurator.cpp
     TEST_NAME test_windowconfigurator
     LINK_LIBRARIES appgrid_core LayerShellQt::Interface PW::KWorkspace Qt6::Test)
+ecm_add_test(test_loginstart.cpp ${CMAKE_SOURCE_DIR}/src/standalone/loginstart.cpp
+    TEST_NAME test_loginstart
+    LINK_LIBRARIES appgrid_core KF6::CoreAddons Qt6::Gui Qt6::Test)
+set_tests_properties(test_loginstart PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 ecm_add_test(test_hiddenwindowtrim.cpp
     ${CMAKE_SOURCE_DIR}/src/standalone/hiddenwindowtrim.cpp
     TEST_NAME test_hiddenwindowtrim

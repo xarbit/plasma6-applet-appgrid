@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 10:25+0100\n"
+"POT-Creation-Date: 2026-12-22 11:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -740,7 +740,7 @@ msgid "All applications"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:302
-#: package/contents/ui/config/ConfigGeneralContent.qml:407
+#: package/contents/ui/config/ConfigGeneralContent.qml:427
 #: package/contents/ui/config/FavoritesPreview.qml:134
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
@@ -771,139 +771,164 @@ msgid ""
 "on the Shortcuts page and set a key for Open in Compact Mode."
 msgstr ""
 
+#: package/contents/ui/config/ConfigGeneralContent.qml:377
+msgid "Ready at login:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:380
+msgctxt "@item:inlistbox keep the launcher ready at login"
+msgid "When a Launcher widget is set up"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:381
+msgctxt "@item:inlistbox keep the launcher ready at login"
+msgid "Always"
+msgstr ""
+
 #: package/contents/ui/config/ConfigGeneralContent.qml:382
+msgctxt "@item:inlistbox keep the launcher ready at login"
+msgid "Never"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:390
+msgid ""
+"Keeps the launcher in memory from login, so it opens at once. Without it, "
+"the first opening takes a moment."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:402
 msgctxt "@title:group"
 msgid "Optional Features"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:387
+#: package/contents/ui/config/ConfigGeneralContent.qml:407
 msgid "Turn off anything you don't need. AppGrid then doesn't load it."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:395
+#: package/contents/ui/config/ConfigGeneralContent.qml:415
 msgid "All applications tab"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:400
+#: package/contents/ui/config/ConfigGeneralContent.qml:420
 msgid ""
 "The category sections list every app already, so they have no such tab. It "
 "is there with another arrangement, under Appearance → Grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:401
+#: package/contents/ui/config/ConfigGeneralContent.qml:421
 msgid ""
 "A tab with every app you have installed. Without it AppGrid opens on a "
 "category."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:410
+#: package/contents/ui/config/ConfigGeneralContent.qml:430
 msgid ""
 "Your apps, files and links in one place, the same list as in Kickoff. "
 "Turning it off deletes nothing."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:417
+#: package/contents/ui/config/ConfigGeneralContent.qml:437
 msgid "Search beyond apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:420
+#: package/contents/ui/config/ConfigGeneralContent.qml:440
 msgid ""
 "Finds files, settings, calculations, web shortcuts and more, with KRunner's "
 "plugins."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:426
+#: package/contents/ui/config/ConfigGeneralContent.qml:446
 msgid "Terminal commands"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:429
+#: package/contents/ui/config/ConfigGeneralContent.qml:449
 msgid "In the search, t: runs a command in the terminal: t:htop."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:435
+#: package/contents/ui/config/ConfigGeneralContent.qml:455
 msgid "Learn from app usage"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:438
+#: package/contents/ui/config/ConfigGeneralContent.qml:458
 msgid ""
 "Recently used apps, the Most Used order, and often used apps first in "
 "search. Off, AppGrid stops recording which apps you open."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:444
+#: package/contents/ui/config/ConfigGeneralContent.qml:464
 msgid "New app badges"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:446
+#: package/contents/ui/config/ConfigGeneralContent.qml:466
 msgid ""
 "Marks apps you installed in the last few days until you first open them."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:452
+#: package/contents/ui/config/ConfigGeneralContent.qml:472
 msgid "Software management"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:455
+#: package/contents/ui/config/ConfigGeneralContent.qml:475
 msgid ""
 "\"Manage in Discover…\" in the menu of the apps it can update or remove."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:463
+#: package/contents/ui/config/ConfigGeneralContent.qml:483
 msgid "Edit the application menu"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:466
+#: package/contents/ui/config/ConfigGeneralContent.qml:486
 msgid ""
 "Move, rename and group its categories. Kickoff and Kicker show the changes "
 "too; the way back is under System below."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:475
+#: package/contents/ui/config/ConfigGeneralContent.qml:495
 msgid ""
 "Without the All applications tab and Favorites, there is no row of recently "
 "used apps."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:480
+#: package/contents/ui/config/ConfigGeneralContent.qml:500
 msgctxt "@title:group"
 msgid "System"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:489
+#: package/contents/ui/config/ConfigGeneralContent.qml:509
 msgid "Updates:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:490
+#: package/contents/ui/config/ConfigGeneralContent.qml:510
 msgid "Check the AppGrid website for new releases"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:493
+#: package/contents/ui/config/ConfigGeneralContent.qml:513
 msgid ""
 "Anonymous request once per day to %1. Shows a button among the actions when "
 "a new version is available; no automatic install."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:502
+#: package/contents/ui/config/ConfigGeneralContent.qml:522
 msgid "Shell for commands:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:510
+#: package/contents/ui/config/ConfigGeneralContent.qml:530
 msgid "Default (/bin/sh)"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:522
+#: package/contents/ui/config/ConfigGeneralContent.qml:542
 msgid "Runs what you type after t:, and your own actions."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:523
+#: package/contents/ui/config/ConfigGeneralContent.qml:543
 msgid "Runs your own actions."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:531
+#: package/contents/ui/config/ConfigGeneralContent.qml:551
 msgid "Application menu:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:532
+#: package/contents/ui/config/ConfigGeneralContent.qml:552
 msgctxt "@action:button"
 msgid "Restore an Earlier Menu…"
 msgstr ""
@@ -1295,7 +1320,7 @@ msgid "Applications"
 msgstr ""
 
 #: package/contents/ui/config/SearchPreview.qml:124
-#: package/contents/ui/views/SearchResultsList.qml:281
+#: package/contents/ui/views/SearchResultsList.qml:333
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr ""
@@ -1730,30 +1755,30 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:297
+#: package/contents/ui/views/SearchResultsList.qml:349
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:321
+#: package/contents/ui/views/SearchResultsList.qml:373
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:324
+#: package/contents/ui/views/SearchResultsList.qml:376
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:494
+#: package/contents/ui/views/SearchResultsList.qml:549
 msgid "Remove from Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:495
+#: package/contents/ui/views/SearchResultsList.qml:550
 msgid "Add to Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:518
+#: package/contents/ui/views/SearchResultsList.qml:571
 msgid "More options"
 msgstr ""
 
@@ -2078,46 +2103,46 @@ msgstr ""
 msgid "Plasma Plugins (%1)"
 msgstr ""
 
-#: src/standalone/main.cpp:94
+#: src/standalone/main.cpp:98
 msgid "A modern centered application grid launcher for KDE Plasma"
-msgstr ""
-
-#: src/standalone/main.cpp:106
-msgctxt "@info:credit"
-msgid "Code, testing"
-msgstr ""
-
-#: src/standalone/main.cpp:107
-msgctxt "@info:credit"
-msgid "Russian translation"
-msgstr ""
-
-#: src/standalone/main.cpp:108
-msgctxt "@info:credit"
-msgid "Code, documentation"
-msgstr ""
-
-#: src/standalone/main.cpp:109
-msgctxt "@info:credit"
-msgid "German translation, testing"
 msgstr ""
 
 #: src/standalone/main.cpp:110
 msgctxt "@info:credit"
-msgid "Packaging"
+msgid "Code, testing"
 msgstr ""
 
 #: src/standalone/main.cpp:111
 msgctxt "@info:credit"
-msgid "Code"
+msgid "Russian translation"
 msgstr ""
 
 #: src/standalone/main.cpp:112
 msgctxt "@info:credit"
-msgid "Documentation, testing"
+msgid "Code, documentation"
 msgstr ""
 
 #: src/standalone/main.cpp:113
+msgctxt "@info:credit"
+msgid "German translation, testing"
+msgstr ""
+
+#: src/standalone/main.cpp:114
+msgctxt "@info:credit"
+msgid "Packaging"
+msgstr ""
+
+#: src/standalone/main.cpp:115
+msgctxt "@info:credit"
+msgid "Code"
+msgstr ""
+
+#: src/standalone/main.cpp:116
+msgctxt "@info:credit"
+msgid "Documentation, testing"
+msgstr ""
+
+#: src/standalone/main.cpp:117
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
 msgstr ""
@@ -2129,20 +2154,25 @@ msgstr ""
 
 #: src/standalone/standaloneoptions.cpp:32
 msgctxt "@info:shell"
-msgid "Open the settings window (no launcher needed)."
+msgid "Start the daemon if the settings want it ready at login, else nothing."
 msgstr ""
 
 #: src/standalone/standaloneoptions.cpp:33
 msgctxt "@info:shell"
-msgid "Open the launcher collapsed to its search bar."
+msgid "Open the settings window (no launcher needed)."
 msgstr ""
 
 #: src/standalone/standaloneoptions.cpp:34
 msgctxt "@info:shell"
-msgid "Take over from a running AppGrid."
+msgid "Open the launcher collapsed to its search bar."
 msgstr ""
 
 #: src/standalone/standaloneoptions.cpp:35
+msgctxt "@info:shell"
+msgid "Take over from a running AppGrid."
+msgstr ""
+
+#: src/standalone/standaloneoptions.cpp:36
 msgctxt "@info:shell"
 msgid "The panel widget whose button the settings edit."
 msgstr ""

@@ -59,6 +59,15 @@ AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const
                 disconnect(this, &Plasma::Applet::activated, quickItem, nullptr);
             }
         }
+        // A Launcher widget has the daemon ready before its first opening -
+        // at login, added, or swapped in for a Panel widget - unless the
+        // settings say never (Ready at login). At once: waiting for the
+        // corona's startupCompleted, a widget swapped in never started it
+        // (owner's test, 2026-12-22); at login the autostart entry starts it
+        // about then anyway.
+        if (!isPanelVariant()) {
+            prewarmDaemon();
+        }
         // Both variants: the daemon delegates its in-process Task Manager pin
         // here, and its settings window edits this widget's panel button.
         registerPlasmoidService();
@@ -201,6 +210,14 @@ void AppGridPlugin::popupShown(bool shown)
         m_trimAfterClose.stop();
     } else {
         m_trimAfterClose.start();
+    }
+}
+
+void AppGridPlugin::prewarmDaemon()
+{
+    const auto *settings = qobject_cast<AppGridConfig *>(launcherConfig());
+    if (settings && settings->daemonAtLogin() != AppGrid::Standalone::DaemonAtLoginNever) {
+        StandaloneClient::prewarm();
     }
 }
 

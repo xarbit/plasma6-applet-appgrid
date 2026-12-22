@@ -12,8 +12,13 @@
                       how long the event loop stood still after each key
       closesettings   closes the settings window
       grab <file>     a picture of the launcher
+      drop <view>     what the view's delegates hold: in use before and after
+                      it lets go of them (appGrid, searchResultsList, ...)
       census          how many objects each visible delegate of the views
                       has, and of which classes
+      live <file>     every live block with its callers (alloctrack.so
+                      preloaded): two of them, before and after, compared by
+                      live.py
       walk <file>     the malloc heaps chunk by chunk, after a trim: which
                       pages are in memory, what is in use on them, the class
                       of a chunk that starts with a vtable, the first bytes
@@ -27,6 +32,7 @@
 #include <QGuiApplication>
 #include <QHash>
 #include <QImage>
+#include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QTimer>
@@ -206,6 +212,34 @@ void census(QQuickWindow *window)
     }
 }
 
+// What a view's delegates hold: in use before and after it lets go of them
+// (its model taken away, the deleted collected).
+void drop(QQuickWindow *window, const QString &name)
+{
+    QQuickItem *view = findNamed(window->contentItem(), name.toUtf8().constData());
+    QQuickItem *content = view ? view->property("contentItem").value<QQuickItem *>() : nullptr;
+    if (!content) {
+        fprintf(stderr, "PROBE drop: no view %s\n", qPrintable(name));
+        return;
+    }
+    const auto settle = [view] {
+        QCoreApplication::processEvents();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        if (QQmlEngine *engine = qmlEngine(view)) {
+            engine->collectGarbage();
+        }
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        malloc_trim(0);
+    };
+    const int built = int(content->childItems().size());
+    settle();
+    const size_t before = mallinfo2().uordblks;
+    view->setProperty("model", QVariant());
+    settle();
+    const double freed = (double(before) - double(mallinfo2().uordblks)) / 1024;
+    fprintf(stderr, "PROBE drop %s: %d items, %.0f KB in use freed, %.1f KB each\n", qPrintable(name), built, freed, built ? freed / built : 0.0);
+}
+
 // glibc's malloc on x86-64: a chunk's size is in the word before its memory,
 // the low bits flags; a chunk is in use when the next one says so. A thread
 // heap starts 64 MB aligned with its heap_info, the arena's state after it.
@@ -341,6 +375,23 @@ void run(const QString &command, const QString &argument)
         type(window, argument);
     } else if (command == QLatin1String("census") && window) {
         census(window);
+    } else if (command == QLatin1String("drop") && window) {
+        drop(window, argument);
+    } else if (command == QLatin1String("live")) {
+        // Every live block with its callers, where alloctrack.so is preloaded:
+        // two of these, before and after, say what something holds (live.py).
+        using Dump = int (*)(int);
+        if (const auto dump = reinterpret_cast<Dump>(dlsym(RTLD_DEFAULT, "alloctrack_dump"))) {
+            QFile file(out.filePath(argument));
+            if (file.open(QIODevice::WriteOnly)) {
+                QFile maps(QStringLiteral("/proc/self/maps"));
+                QFile mapsCopy(file.fileName() + QStringLiteral(".maps"));
+                if (maps.open(QIODevice::ReadOnly) && mapsCopy.open(QIODevice::WriteOnly)) {
+                    mapsCopy.write(maps.readAll());
+                }
+                fprintf(stderr, "PROBE live %s: %d blocks\n", qPrintable(argument), dump(file.handle()));
+            }
+        }
     } else if (command == QLatin1String("walk")) {
         walk(out.filePath(argument));
     } else if (command == QLatin1String("closesettings")) {

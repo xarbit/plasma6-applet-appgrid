@@ -61,6 +61,11 @@ public:
      *  @p program: the daemon starts its own binary, a widget the installed
      *  one. */
     static void openSettings(const QString &plasmoidId, const QString &program = AppGrid::Standalone::Executable);
+    /** Start the daemon, hidden, if none runs: a Launcher widget that just
+     *  came (at login, added, swapped in by Alternatives) has it ready before
+     *  its first opening. Through its unit where installed, else the binary.
+     *  Never waits on the bus: the caller is plasmashell. */
+    static void prewarm();
 
     /** The installed build's id (the file the build installs), or this
      *  client's own when there is none (a run from the build tree). */

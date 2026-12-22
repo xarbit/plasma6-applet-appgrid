@@ -59,26 +59,33 @@ Emptying Qt's pixmap cache gives back nothing.
 
 ## What a tile costs
 
-Counted in the open launcher (2026-12-22), every QObject of a delegate:
+Counted and measured in the open launcher (2026-12-22): every QObject of a
+delegate, and what the view gives back when it lets go of them (in use, the
+`views` scenario):
 
-| | Objects each | Most of them |
-|-|-------------:|--------------|
-| A tile of the grid | 83 | about 14 `Loader`s with as many `QQmlComponent`s, most never active; 3.5 `CellHighlight`s; about 4 Kirigami theme objects; two drag handlers with their axes; animations |
-| A search result row | 142 | 23 Kirigami theme objects, 11 `KSvg::ImageSet`s and 7 `FrameSvg`s: nearly all from the star's and the menu's Plasma `ToolButton`s and their tooltips |
+| | Objects each | In use each | Most of it |
+|-|-------------:|------------:|------------|
+| A tile of the grid, before | 83 | 144 KB | bindings and object creation; a `Loader` and its `QQmlComponent` for each cue and marker, most never active; the icon's shadow (9 KB) |
+| A tile of the grid, now | 74 | 133 KB | one `Loader` for its cue (dragged, folded into, selected, hovered), one for its marker |
+| A search result row, before | 127 | 559 KB | the star's and the menu's Plasma `ToolButton`s: KSvg frames, their renderers and textures (1.5 MB in twelve rows), Kirigami theme objects |
+| A search result row, now | 63 | 198 KB | the row's own bindings and texts |
 
-The whole window had 19,197.
-
-## The views asleep (a prototype)
-
-The grid and the result rows let go while hidden, and built again as the
-window shows, in a process already warm: 8 MB less in use (5 MB less in
-memory, the rest staying in holes), and the first frame 100 ms after the
-window shows instead of 55. The very first opening after the start, which
-also compiles the QML and reads the icons, takes 286 ms. Not done: lighter
-tiles first, then measured again.
+The star and the menu are an icon now, where the button would show it; the
+button itself is made once the pointer or the keyboard is on the row. The
+rows look the same to the pixel.
 
 ## What AppGrid does
 
+- **No daemon where none is needed.** At login it starts only where Plasma's
+  layout has a Launcher widget (`appgrid --at-login`, `LoginStart`; the
+  setting *Ready at login*): a Panel widget's launcher is its own popup in
+  plasmashell, and the settings are a process of their own. Where it does not
+  start at login, the first opening starts it, as KRunner. A Launcher widget
+  starts it when it comes - at login, added, or swapped in by Alternatives
+  (`StandaloneClient::prewarm`)
+  - and it leaves a minute after the last Launcher widget went, once its
+  window is closed (`LoginStartWatch`). Where there never was one, it was
+  started by the shortcut, and stays.
 - **Lets go of the drawing while hidden.** Ten seconds after the window hid,
   `HiddenWindowTrim` releases its scene graph and graphics context, collects
   QML's garbage and hands the freed heap back (`MemoryTrim::now()`). The
@@ -109,6 +116,11 @@ In plasmashell - the Panel widget - only the shadow, the views and the
 runners, and a trim after the popup closed: the process, its heaps and its windows are Plasma's.
 
 ## What was tried and left out
+
+- **The views asleep while hidden**: the grid and the result rows let go
+  after the window hid, built again as it shows. With the lighter tiles and
+  rows, 5.5 MB less in use but only 2 MB less in memory - the rest stays in
+  holes - and the first frame 75 ms after the window shows instead of 43.
 
 - **Fewer cached rows in the grid while hidden**: 2 MB, and reopening took
   20 ms longer.
@@ -147,6 +159,12 @@ The walk goes through glibc's heaps chunk by chunk and reads which of their
 pages are in memory; `alloctrack.so` keeps each block's callers in a table
 of its own, outside the heap. Not `heaptrack`: its own data lives in the same
 heap, doubled it, and laid the pages out otherwise.
+
+What something holds, by caller: the `views` scenario dumps the live blocks
+before and after the grid and the result list let go of their delegates.
+
+    PRELOAD=alloctrack.so scripts/memory/measure.sh build/bin/appgrid views out
+    scripts/memory/live.py out/rows-before.live out/rows-after.live
 
 The `type` scenario says how long each key typed and deleted stood the
 launcher still; the probe's `census` command counts each delegate's objects.

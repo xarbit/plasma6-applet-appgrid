@@ -196,6 +196,8 @@ set(APPGRID_STANDALONE_SOURCES
     src/standalone/configautosave.h
     src/standalone/hiddenwindowtrim.cpp
     src/standalone/hiddenwindowtrim.h
+    src/standalone/loginstart.cpp
+    src/standalone/loginstart.h
     src/standalone/residentquitguard.h
     src/standalone/settingsprocess.cpp
     src/standalone/settingsprocess.h

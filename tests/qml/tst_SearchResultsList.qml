@@ -238,6 +238,32 @@ TestCase {
         list.destroy()
     }
 
+    // A row's star and menu are buttons only where the pointer or the
+    // keyboard is: elsewhere their icon, which a finger still taps. A Plasma
+    // ToolButton on every row held 1.5 MB in twelve (docs/memory.md).
+    function test_theActionsAreButtonsOnlyInReach() {
+        const list = make()
+        list.parent = testCase.parent // a window, for the pointer
+        list.favoritesManager = favoritesStub
+        favoritesStub.toggled = []
+        field.text = "k"
+        for (const name of ["Kate", "KWrite"]) {
+            const r = row(name)
+            r.storageId = name.toLowerCase() + ".desktop"
+            results.append(r)
+        }
+        settle(list)
+        const button = row => findChild(findChild(list.itemAtIndex(row), "favoriteAction"), "actionButton")
+        compare(list.currentIndex, 0)
+        tryCompare(button(0), "active", true)
+        compare(button(1).active, false, "a button on a row out of reach")
+        // A tap on the icon of a row out of reach is the action.
+        const star = findChild(list.itemAtIndex(1), "favoriteAction")
+        mouseClick(star)
+        compare(favoritesStub.toggled, ["applications:kwrite.desktop"])
+        list.destroy()
+    }
+
     // QA 2026-12-14, QA12: the top row the list picked by itself is no
     // choice of the user's. Later results ranking above it leave the
     // selection on the top, not on that result further down.

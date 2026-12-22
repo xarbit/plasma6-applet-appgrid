@@ -135,8 +135,10 @@ TestCase {
     function test_markers(data) {
         var icon = make({ marker: data.marker })
         compare(findChild(icon, "icon").opacity, data.opacity)
-        compare(findChild(icon, "removeMarker").active, data.remove)
-        compare(findChild(icon, "foldMarker").active, data.fold)
+        // One marker at a time, built only then.
+        const marker = findChild(icon, "marker")
+        compare(marker.active, data.remove || data.fold)
+        compare(marker.item?.objectName ?? "", data.remove ? "removeMarker" : data.fold ? "foldMarker" : "")
     }
 
     // The pointer arriving never pops Grow by scale: Grow follows hovered,

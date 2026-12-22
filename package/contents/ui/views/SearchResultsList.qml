@@ -239,6 +239,58 @@ ListView {
         text: section
     }
 
+    // A row's action (the star, the menu): at rest the icon where the button
+    // would show it, the button itself only once the pointer or the keyboard
+    // is on the row - and kept then. A Plasma ToolButton on every row held its
+    // frame, theme and tooltip: about 1.5 MB in twelve rows (docs/memory.md).
+    // A finger, which has no hover, taps the icon.
+    component RowAction: Item {
+        id: rowAction
+        required property string iconName
+        required property string tip
+        required property bool live
+        signal triggered()
+        property bool _made: live
+        onLiveChanged: if (live) _made = true
+        implicitWidth: buttonTemplate.implicitWidth
+        implicitHeight: buttonTemplate.implicitHeight
+        Accessible.role: Accessible.Button
+        Accessible.name: tip
+        Accessible.ignored: _made
+        Accessible.onPressAction: triggered()
+
+        Kirigami.Icon {
+            anchors.centerIn: parent
+            width: buttonTemplate.icon.width > 0 ? buttonTemplate.icon.width : Kirigami.Units.iconSizes.smallMedium
+            height: width
+            source: rowAction.iconName
+            visible: !rowAction._made
+            TapHandler {
+                enabled: !rowAction._made
+                onTapped: rowAction.triggered()
+            }
+        }
+        Loader {
+            objectName: "actionButton"
+            anchors.fill: parent
+            active: rowAction._made
+            sourceComponent: PlasmaComponents.ToolButton {
+                icon.name: rowAction.iconName
+                PlasmaComponents.ToolTip.text: rowAction.tip
+                Accessible.name: rowAction.tip
+                PlasmaComponents.ToolTip.visible: hovered
+                PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
+                onClicked: rowAction.triggered()
+            }
+        }
+    }
+    // The size the actions' buttons have, for their icons at rest.
+    PlasmaComponents.ToolButton {
+        id: buttonTemplate
+        visible: false
+        icon.name: "overflow-menu"
+    }
+
     // A small install-source tag (Flatpak/Snap/…). A plain themed pill, not
     // Kirigami.Chip: under the Kirigami 6.27 union style the Chip dropped the
     // labelItem alias (broke the view load), rendered oversized, and didn't
@@ -351,6 +403,8 @@ ListView {
                                              || (resultDelegate.model.storageId || "").length > 0)
                                             && resultDelegate.model.isRunnerAction !== true
 
+        // The pointer or the keyboard is on this row: its actions are buttons.
+        readonly property bool inReach: rowHover.hovered || highlighted
         // Hidden apps surface in results only with "show hidden in search" on;
         // flag them so the row dims and shows the hidden indicator below.
         readonly property bool itemHidden: resultDelegate.model.isHidden === true
@@ -479,8 +533,8 @@ ListView {
                 spacing: 0
                 Layout.alignment: Qt.AlignVCenter
 
-                PlasmaComponents.ToolButton {
-                    id: favoriteButton
+                RowAction {
+                    objectName: "favoriteAction"
                     // Filled star when already favourited, outline otherwise. Shown on
                     // every favouritable row, not just the selected one. Uses the
                     // rating star (emblems) rather than starred-symbolic: some themes
@@ -489,21 +543,19 @@ ListView {
                     // icon (#200). rating/rating-unrated is an unambiguous plain star in
                     // Breeze + Qogir, with the Breeze fallback covering other themes.
                     visible: resultDelegate.favoritable
-                    icon.name: resultDelegate.isFavorite ? "rating" : "rating-unrated"
-                    PlasmaComponents.ToolTip.text: resultDelegate.isFavorite
+                    live: resultDelegate.inReach
+                    iconName: resultDelegate.isFavorite ? "rating" : "rating-unrated"
+                    tip: resultDelegate.isFavorite
                         ? i18nd("dev.xarbit.appgrid", "Remove from Favorites")
                         : i18nd("dev.xarbit.appgrid", "Add to Favorites")
-                    Accessible.name: PlasmaComponents.ToolTip.text
-                    PlasmaComponents.ToolTip.visible: hovered
-                    PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    onClicked: {
+                    onTriggered: {
                         if (listView.favoritesManager)
                             listView.favoritesManager.toggleFavorite(resultDelegate.favoriteId)
                     }
                 }
 
-                PlasmaComponents.ToolButton {
-                    id: overflowButton
+                RowAction {
+                    objectName: "menuAction"
                     // App context menu (Pin / Add to Desktop / Hide / …) for
                     // anything app-shaped — native AppFilterModel rows AND
                     // runner rows whose .desktop URL we resolved a storageId
@@ -514,12 +566,10 @@ ListView {
                              || resultDelegate.favoritable
                              || resultDelegate.model.isRunnerAction === true
                              || (resultDelegate.model.runnerActionsCount || 0) > 0
-                    icon.name: "overflow-menu"
-                    PlasmaComponents.ToolTip.text: i18nd("dev.xarbit.appgrid", "More options")
-                    Accessible.name: PlasmaComponents.ToolTip.text
-                    PlasmaComponents.ToolTip.visible: hovered
-                    PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    onClicked: {
+                    live: resultDelegate.inReach
+                    iconName: "overflow-menu"
+                    tip: i18nd("dev.xarbit.appgrid", "More options")
+                    onTriggered: {
                         if (resultDelegate.actsLikeApp) {
                             listView.contextMenuRequested(resultDelegate.model.index,
                                                           resultDelegate.model.storageId || "",

@@ -21,6 +21,9 @@ struct StandaloneOptions {
     // --configure: the settings window, in a process of its own and without
     // the launcher (SettingsProcess).
     bool configure = false;
+    // --at-login: the autostart entry; start the daemon only where it is
+    // wanted (LoginStart).
+    bool atLogin = false;
     // --compact: open collapsed to the search bar (the secondary "Open in
     // Compact Mode" shortcut fired while we were not yet running).
     bool compact = false;
@@ -43,7 +46,7 @@ struct StandaloneOptions {
 
     // What a second launch asks the already running daemon to do.
     enum class Forward {
-        Nothing, // --daemon: autostart or activation, not a user trigger
+        Nothing, // --daemon, --at-login: autostart or activation, not a user trigger
         ToggleCompact,
         Toggle,
     };

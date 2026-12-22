@@ -170,6 +170,12 @@
       <min>0</min>
       <max>2</max>
     </entry>
+    <entry name="daemonAtLogin" type="Int">
+      <label>Whether the launcher starts at login, ready to open at once (the autostart entry, appgrid --at-login): 0=when a Launcher widget is set up (a widget that comes later starts it too, and it leaves when the last one goes), 1=always, 2=never - then the first opening starts it.</label>
+      <default>0</default>
+      <min>0</min>
+      <max>2</max>
+    </entry>
     <entry name="startCategory" type="String">
       <label>The category the launcher opens on with startTab 2, with the category bar shown: its key, the same in every language (AppGrid's category token, or the KDE menu folder); a name stored by an older version still works. A category the current mode does not have: all applications.</label>
       <default></default>
