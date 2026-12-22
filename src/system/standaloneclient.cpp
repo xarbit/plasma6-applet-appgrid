@@ -21,6 +21,7 @@
 #include <QDBusServiceWatcher>
 #include <QEventLoop>
 #include <QFile>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QTimer>
 
@@ -311,6 +312,24 @@ QStringList StandaloneClient::ownerLaunchArgs(const QString &plasmoidId, const Q
     QStringList args = extraFlags;
     args << AppGrid::Standalone::FlagPlasmoidId + plasmoidId;
     return args;
+}
+
+void StandaloneClient::prewarm()
+{
+    // StartServiceByName starts it where it is activatable and answers at
+    // once where it runs; where it is not (the universal build) the binary.
+    QDBusMessage start = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.DBus"),
+                                                        QStringLiteral("/org/freedesktop/DBus"),
+                                                        QStringLiteral("org.freedesktop.DBus"),
+                                                        QStringLiteral("StartServiceByName"));
+    start << QString(AppGrid::Dbus::Service) << 0u;
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(start));
+    QObject::connect(watcher, &QDBusPendingCallWatcher::finished, watcher, [](QDBusPendingCallWatcher *call) {
+        call->deleteLater();
+        if (call->isError() && call->error().type() == QDBusError::ServiceUnknown) {
+            QProcess::startDetached(AppGrid::Standalone::Executable, {AppGrid::Standalone::FlagDaemon});
+        }
+    });
 }
 
 void StandaloneClient::openSettings(const QString &plasmoidId, const QString &program)

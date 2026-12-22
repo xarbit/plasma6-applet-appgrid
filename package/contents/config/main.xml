@@ -171,7 +171,7 @@
       <max>2</max>
     </entry>
     <entry name="daemonAtLogin" type="Int">
-      <label>Whether the launcher starts at login, ready to open at once (the autostart entry, appgrid --at-login): 0=when a Launcher widget is set up, 1=always, 2=never - then the first opening starts it.</label>
+      <label>Whether the launcher starts at login, ready to open at once (the autostart entry, appgrid --at-login): 0=when a Launcher widget is set up (a widget that comes later starts it too, and it leaves once none is left, unless it was used), 1=always, 2=never - then the first opening starts it.</label>
       <default>0</default>
       <min>0</min>
       <max>2</max>

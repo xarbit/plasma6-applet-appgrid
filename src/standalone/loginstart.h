@@ -5,7 +5,15 @@
 
 #pragma once
 
+#include "system/standalonecli.h"
+
+#include <QObject>
+#include <QTimer>
+
+#include <functional>
+
 class KConfig;
+class QWindow;
 
 /**
  * Whether the launcher starts at login (`appgrid --at-login`, the autostart
@@ -19,7 +27,7 @@ namespace LoginStart
 enum Mode {
     WithLauncherWidget = 0,
     Always = 1,
-    Never = 2,
+    Never = AppGrid::Standalone::DaemonAtLoginNever,
 };
 
 /** A Launcher widget anywhere in Plasma's layout, @p appletsrc (under its
@@ -33,4 +41,36 @@ enum Mode {
 /** The same, read from the user's files: AppGrid's settings and Plasma's
  *  layout. */
 [[nodiscard]] bool wanted();
+
+/** Whether a daemon started for nothing but being ready may stay: not where
+ *  it was started for a Launcher widget (@p mode, the default) and none is
+ *  left in @p appletsrc - a switch to the Panel widget, one removed. */
+[[nodiscard]] bool mayStay(int mode, const KConfig &appletsrc);
 }
+
+/**
+ * The daemon, started only to be ready, leaves where it is no longer wanted:
+ * a minute after Plasma's layout last changed, if no Launcher widget is left
+ * and the setting is the default (LoginStart::mayStay). Not once its window
+ * was shown in this session: who opens it, by the shortcut too, keeps it.
+ */
+class LoginStartWatch : public QObject
+{
+    Q_OBJECT
+
+public:
+    /** Follows @p window, which owns it; @p leave quits the daemon. */
+    LoginStartWatch(QWindow *window, std::function<void()> leave);
+
+    /** How long after the layout last changed it looks: a switch of widgets
+     *  has none for a moment. */
+    void setDelay(int ms);
+
+private:
+    void check();
+
+    QWindow *const m_window;
+    const std::function<void()> m_leave;
+    bool m_shown = false;
+    QTimer m_settle;
+};

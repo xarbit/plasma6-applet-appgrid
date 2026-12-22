@@ -8,8 +8,14 @@
 #include "appgridconfig.h"
 #include "system/systemactions.h"
 
+#include "appgrid_debug.h"
+
 #include <KConfig>
 #include <KConfigGroup>
+#include <KDirWatch>
+
+#include <QStandardPaths>
+#include <QWindow>
 
 namespace
 {
@@ -65,6 +71,11 @@ bool wanted(int mode, const KConfig &appletsrc)
     }
 }
 
+bool mayStay(int mode, const KConfig &appletsrc)
+{
+    return mode != WithLauncherWidget || launcherWidgetSetUp(appletsrc);
+}
+
 bool wanted()
 {
     const AppGridConfig settings;
@@ -72,4 +83,43 @@ bool wanted()
     const KConfig appletsrc(AppGrid::ShellLayout::AppletsConfig.toString(), KConfig::SimpleConfig);
     return wanted(mode, appletsrc);
 }
+}
+
+LoginStartWatch::LoginStartWatch(QWindow *window, std::function<void()> leave)
+    : QObject(window)
+    , m_window(window)
+    , m_leave(std::move(leave))
+{
+    constexpr int kSettleMs = 60 * 1000;
+    m_settle.setSingleShot(true);
+    m_settle.setInterval(kSettleMs);
+    connect(&m_settle, &QTimer::timeout, this, &LoginStartWatch::check);
+    connect(window, &QWindow::visibleChanged, this, [this](bool visible) {
+        m_shown = m_shown || visible;
+    });
+    const QString layout = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u'/' + AppGrid::ShellLayout::AppletsConfig;
+    auto *watch = new KDirWatch(this);
+    watch->addFile(layout);
+    connect(watch, &KDirWatch::dirty, &m_settle, qOverload<>(&QTimer::start));
+    connect(watch, &KDirWatch::created, &m_settle, qOverload<>(&QTimer::start));
+    connect(watch, &KDirWatch::deleted, &m_settle, qOverload<>(&QTimer::start));
+}
+
+void LoginStartWatch::setDelay(int ms)
+{
+    m_settle.setInterval(ms);
+}
+
+void LoginStartWatch::check()
+{
+    if (m_shown || m_window->isVisible()) {
+        return;
+    }
+    const AppGridConfig settings;
+    const KConfig appletsrc(AppGrid::ShellLayout::AppletsConfig.toString(), KConfig::SimpleConfig);
+    if (LoginStart::mayStay(settings.daemonAtLogin(), appletsrc)) {
+        return;
+    }
+    qCInfo(APPGRID) << "no Launcher widget is left and the launcher was not used: the daemon leaves (Ready at login)";
+    m_leave();
 }

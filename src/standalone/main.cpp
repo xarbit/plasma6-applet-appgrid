@@ -318,6 +318,9 @@ int main(int argc, char *argv[])
 
     if (auto *window = qobject_cast<QQuickWindow *>(rootObject.get())) {
         new HiddenWindowTrim(window); // the window's own
+        // Started only to be ready, it leaves where no Launcher widget is
+        // left (Ready at login).
+        new LoginStartWatch(window, quitCleanly); // the window's own
     }
 
     // The settings window opens in a process of its own (SettingsProcess):

@@ -250,7 +250,8 @@ ecm_add_test(test_windowconfigurator.cpp
     LINK_LIBRARIES appgrid_core LayerShellQt::Interface PW::KWorkspace Qt6::Test)
 ecm_add_test(test_loginstart.cpp ${CMAKE_SOURCE_DIR}/src/standalone/loginstart.cpp
     TEST_NAME test_loginstart
-    LINK_LIBRARIES appgrid_core Qt6::Test)
+    LINK_LIBRARIES appgrid_core KF6::CoreAddons Qt6::Gui Qt6::Test)
+set_tests_properties(test_loginstart PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 ecm_add_test(test_hiddenwindowtrim.cpp
     ${CMAKE_SOURCE_DIR}/src/standalone/hiddenwindowtrim.cpp
     TEST_NAME test_hiddenwindowtrim

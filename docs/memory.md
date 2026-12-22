@@ -74,22 +74,17 @@ The star and the menu are an icon now, where the button would show it; the
 button itself is made once the pointer or the keyboard is on the row. The
 rows look the same to the pixel.
 
-## The views asleep (a prototype)
-
-The grid and the result rows let go while hidden, and built again as the
-window shows, in a process already warm: 8 MB less in use (5 MB less in
-memory, the rest staying in holes), and the first frame 100 ms after the
-window shows instead of 55. The very first opening after the start, which
-also compiles the QML and reads the icons, takes 286 ms. Not done: lighter
-tiles first, then measured again.
-
 ## What AppGrid does
 
 - **No daemon where none is needed.** At login it starts only where Plasma's
   layout has a Launcher widget (`appgrid --at-login`, `LoginStart`; the
   setting *Ready at login*): a Panel widget's launcher is its own popup in
   plasmashell, and the settings are a process of their own. Where it does not
-  start at login, the first opening starts it, as KRunner.
+  start at login, the first opening starts it, as KRunner. A Launcher widget
+  that comes later - added, or swapped in by Alternatives - starts it ten
+  seconds after (`StandaloneClient::prewarm`); started only to be ready, it
+  leaves a minute after the last Launcher widget went, unless it was opened
+  meanwhile (`LoginStartWatch`).
 - **Lets go of the drawing while hidden.** Ten seconds after the window hid,
   `HiddenWindowTrim` releases its scene graph and graphics context, collects
   QML's garbage and hands the freed heap back (`MemoryTrim::now()`). The
@@ -120,6 +115,11 @@ In plasmashell - the Panel widget - only the shadow, the views and the
 runners, and a trim after the popup closed: the process, its heaps and its windows are Plasma's.
 
 ## What was tried and left out
+
+- **The views asleep while hidden**: the grid and the result rows let go
+  after the window hid, built again as it shows. With the lighter tiles and
+  rows, 5.5 MB less in use but only 2 MB less in memory - the rest stays in
+  holes - and the first frame 75 ms after the window shows instead of 43.
 
 - **Fewer cached rows in the grid while hidden**: 2 MB, and reopening took
   20 ms longer.
