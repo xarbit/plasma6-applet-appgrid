@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-06-05 14:35+0200\n"
+"POT-Creation-Date: 2026-12-22 19:07+0100\n"
 "PO-Revision-Date: 2026-03-14 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Estonian\n"
@@ -16,734 +16,2095 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: package/contents/ui/config/ConfigAppearance.qml:44
+#: package/contents/config/config.qml:17
+#: package/standalone/ConfigWindow.qml:405
+msgctxt "@title:group"
+msgid "General"
+msgstr ""
+
+#: package/contents/ui/config/ActionDialog.qml:29
+#, fuzzy
+#| msgid "Add to Selection"
+msgctxt "@title:window"
+msgid "Add Action"
+msgstr "Lisa valikusse"
+
+#: package/contents/ui/config/ActionDialog.qml:29
+#, fuzzy
+#| msgid "Edit Application"
+msgctxt "@title:window"
+msgid "Edit Action"
+msgstr "Muuda rakendust"
+
+#: package/contents/ui/config/ActionDialog.qml:61
+#, fuzzy
+#| msgid "Icon:"
+msgctxt "@label:chooser"
+msgid "Icon:"
+msgstr "Ikoon:"
+
+#: package/contents/ui/config/ActionDialog.qml:68
+msgctxt "@label:textbox"
+msgid "Name:"
+msgstr ""
+
+#: package/contents/ui/config/ActionDialog.qml:75
+#, fuzzy
+#| msgid "Run Command"
+msgctxt "@label:textbox"
+msgid "Command:"
+msgstr "Käivita käsk"
+
+#: package/contents/ui/config/ActionDialog.qml:84
+#, fuzzy
+#| msgid "Run command in terminal"
+msgctxt "@option:check"
+msgid "Run in a terminal"
+msgstr "Käivita käsk terminalis"
+
+#: package/contents/ui/config/ActionsList.qml:35
+msgid "Update"
+msgstr ""
+
+#: package/contents/ui/config/ActionsList.qml:36
+#: package/contents/ui/widgets/ActionStrip.qml:96
+msgid "Sleep"
+msgstr "Unerežiim"
+
+#: package/contents/ui/config/ActionsList.qml:37
+#: package/contents/ui/widgets/ActionStrip.qml:97
+msgid "Hibernate"
+msgstr ""
+
+#: package/contents/ui/config/ActionsList.qml:38
+#: package/contents/ui/widgets/ActionStrip.qml:98
+msgid "Restart"
+msgstr "Taaskäivita"
+
+#: package/contents/ui/config/ActionsList.qml:39
+#: package/contents/ui/widgets/ActionStrip.qml:99
+msgid "Shut Down"
+msgstr "Lülita välja"
+
+#: package/contents/ui/config/ActionsList.qml:40
+#: package/contents/ui/widgets/ActionStrip.qml:100
+msgid "Lock"
+msgstr "Lukusta"
+
+#: package/contents/ui/config/ActionsList.qml:41
+#: package/contents/ui/widgets/ActionStrip.qml:101
+msgid "Log Out"
+msgstr "Logi välja"
+
+#: package/contents/ui/config/ActionsList.qml:42
+#: package/contents/ui/widgets/ActionStrip.qml:102
+msgid "Switch User"
+msgstr "Vaheta kasutajat"
+
+#: package/contents/ui/config/ActionsList.qml:43
+#: package/contents/ui/widgets/ActionStrip.qml:103
+msgid "Settings"
+msgstr ""
+
+#: package/contents/ui/config/ActionsList.qml:80
+msgctxt "@action:button the header actions' default order"
+msgid "Reset Order"
+msgstr ""
+
+#: package/contents/ui/config/ActionsList.qml:87
+msgctxt "@action:button a header action of the user's own"
+msgid "Add…"
+msgstr ""
+
+#: package/contents/ui/config/ActionsList.qml:97
+#: package/standalone/ConfigWindow.qml:407
+#, fuzzy
+#| msgid "Application"
+msgctxt "@title:group"
+msgid "Actions"
+msgstr "Rakendus"
+
+#: package/contents/ui/config/ActionsList.qml:136
+msgctxt "@option:check %1 is a header action's name"
+msgid "Show %1"
+msgstr ""
+
+#: package/contents/ui/config/ActionsList.qml:164
+#, fuzzy
+#| msgid "Run command in terminal"
+msgctxt "@info %1 is a command"
+msgid "%1 · in a terminal"
+msgstr "Käivita käsk terminalis"
+
+#: package/contents/ui/config/ActionsList.qml:167
+msgid "Shows when there is an update, beside the other buttons."
+msgstr ""
+
+#: package/contents/ui/config/ActionsList.qml:168
+msgid "Not available on this system"
+msgstr ""
+
+#: package/contents/ui/config/ActionsList.qml:176
+msgctxt "@action:button %1 is a header action's name"
+msgid "Edit %1"
+msgstr ""
+
+#: package/contents/ui/config/ActionsList.qml:194
+msgctxt "@action:button %1 is a header action's name"
+msgid "Remove %1"
+msgstr ""
+
+#: package/contents/ui/config/ActionsPreview.qml:59
+#, fuzzy
+#| msgid "Animate icons on open"
+msgctxt "@info:whatsthis"
+msgid "Preview of the launcher's actions"
+msgstr "Animeeri ikoone avamisel"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:81
+msgctxt "@action:button"
+msgid "Website"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:86
+msgctxt "@action:button"
+msgid "Report a Bug…"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:95
+#, fuzzy
+#| msgid "Show divider lines"
+msgid "Show the license"
+msgstr "Näita eraldusjooni"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:145
+#, fuzzy
+#| msgid "System"
+msgctxt "@title:group"
+msgid "Your System"
+msgstr "Süsteem"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:156
+msgctxt "@label how the program was installed"
+msgid "Installed as"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:161
+#, fuzzy
+#| msgid "Session"
+msgctxt "@label Wayland or X11"
+msgid "Session"
+msgstr "Seanss"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:167
+#, fuzzy
+#| msgid "System"
+msgctxt "@label the operating system"
+msgid "System"
+msgstr "Süsteem"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:171
+msgctxt "@label the monitors"
+msgid "Screens"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:179
+msgid "Please add this to a bug report."
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:183
+msgctxt "@action:button"
+msgid "Copy"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:185
+#, fuzzy
+#| msgid "System Information"
+msgid "Copy System Information"
+msgstr "Süsteemi teave"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:241
+msgctxt "@action:button %1 is a person's name"
+msgid "Open %1's page"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:252
+msgctxt "@title:group"
+msgid "Made by"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:258
+msgctxt "@info what a person did"
+msgid "Author"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:262
+msgctxt "@title:group"
+msgid "Thanks to"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAboutContent.qml:280
+msgid ""
+"AppGrid is an independent, unofficial project. It is not made, supported or "
+"endorsed by KDE. Names such as Plasma, KRunner, Kickoff and Discover are "
+"KDE's, and only say what AppGrid works with. KDE® is a registered trademark "
+"of KDE e.V."
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:75
+#, fuzzy
+#| msgid "Icons per row:"
+msgctxt "@info the launcher's width"
+msgid "At %1 icon per row"
+msgid_plural "At %1 icons per row"
+msgstr[0] "Ikoone reas:"
+msgstr[1] "Ikoone reas:"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:82
+msgid ""
+"The launcher shows no actions. Switch them on under Appearance → Placement."
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:91
+msgid "Buttons:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:95
+msgctxt "@option:check how many actions have a button"
+msgid "As many as fit"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:107
+msgid "Buttons, at most"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:111
+msgctxt "@label after a number of buttons"
+msgid "at most"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:116
+msgid ""
+"As many as the bar has room for, more in a wider launcher; the rest are "
+"under “More”."
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:118
+msgid ""
+"The search field keeps its room. A wider launcher shows more buttons; the "
+"rest are under “More”."
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:119
+msgid "Many buttons squeeze the search field. The rest are under “More”."
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:125
+msgid "Alignment:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:126
+msgid "Alignment"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:127
+msgctxt "@option:radio where the buttons stand"
+msgid "Left"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:128
+msgctxt "@option:radio where the buttons stand"
+msgid "Center"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:129
+msgctxt "@option:radio where the buttons stand"
+msgid "Right"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:136
+msgid "Labels:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:137
+#, fuzzy
+#| msgid "Show scrollbars"
+msgid "Show labels"
+msgstr "Kuva kerimisribad"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:144
+msgid "Except on “More”"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:150
+msgid "“More” button icon:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigActionsContent.qml:162
+#, fuzzy
+#| msgid "Reset to Defaults"
+msgid "Reset to default"
+msgstr "Lähtesta vaikeväärtustele"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:110
+msgctxt "@title:group where the launcher's bars stand"
+msgid "Placement"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:134
+msgid "Above the line stands at the top, below it at the bottom."
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:142
+msgid "The category bar always shows while the All applications tab is off."
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:149
+msgid "In compact mode (General → Startup) the search field stays at the top."
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:153
+msgctxt "@title:group"
+msgid "Grid"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:163
+msgid "Arrange apps as"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:165
+msgctxt "@option:radio how the apps show"
+msgid "One grid"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:166
+msgctxt "@option:radio how the apps show"
+msgid "Sections by category"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:167
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@option:radio how the apps show"
+msgid "Groups by category"
+msgstr "Kategooria järgi"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:206
+msgctxt "@label:spinbox the grid's size, icons per row and rows"
 msgid "Grid:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearance.qml:45
-msgid "Show divider lines"
-msgstr "Näita eraldusjooni"
-
-#: package/contents/ui/config/ConfigAppearance.qml:49
-msgid "Show scrollbars"
-msgstr "Kuva kerimisribad"
-
-#: package/contents/ui/config/ConfigAppearance.qml:53
+#: package/contents/ui/config/ConfigAppearanceContent.qml:215
 #, fuzzy
-#| msgid "Show tooltips on hover"
-msgid "Show tooltips on app icons"
-msgstr "Näita kohtspikreid hiirega osutamisel"
+#| msgid "Icons per row:"
+msgid "Icons per row"
+msgstr "Ikoone reas:"
 
-#: package/contents/ui/config/ConfigAppearance.qml:55
-msgid ""
-"Hover-tooltips on grid + recents + by-category app icons. Other tooltips "
-"(header actions, More options, settings) are always shown — Qt/KDE has no "
-"system-wide tooltip toggle to follow."
+#: package/contents/ui/config/ConfigAppearanceContent.qml:217
+#, fuzzy
+#| msgid "Icons per row:"
+msgctxt "@label after a number, before \"× [number] rows\""
+msgid "icons per row ×"
+msgstr "Ikoone reas:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:225
+#, fuzzy
+#| msgid "Visible rows:"
+msgid "Visible rows"
+msgstr "Nähtavaid ridu:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:227
+#, fuzzy
+#| msgid "Browse"
+msgctxt "@label after a number of rows"
+msgid "rows"
+msgstr "Sirvi"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:233
+#, fuzzy
+#| msgid "Icon size:"
+msgid "Icon size:"
+msgstr "Ikoonide suurus:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:234
+#, fuzzy
+#| msgid "Icon size:"
+msgid "Icon size"
+msgstr "Ikoonide suurus:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:235
+msgid "Large"
+msgstr "Suur"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:235
+msgid "Medium"
+msgstr "Keskmine"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:236
+msgid "Small"
+msgstr "Väike"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:243
+msgid "Scale the whole launcher with the icon size"
 msgstr ""
 
-#: package/contents/ui/config/ConfigAppearance.qml:61
-msgid "Show new app badge"
-msgstr "Näita uue rakenduse märki"
+#: package/contents/ui/config/ConfigAppearanceContent.qml:247
+msgid ""
+"The search field, the category buttons and the search results grow and "
+"shrink with the icons. Off, only the app icons change size."
+msgstr ""
 
-#: package/contents/ui/config/ConfigAppearance.qml:65
+#: package/contents/ui/config/ConfigAppearanceContent.qml:251
+msgid "Reduce grid spacing"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:255
+msgid ""
+"Pack the app grid more tightly by using a narrower cell width. Long single-"
+"word names may wrap to a second line sooner."
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:265
+msgid "Sort order:"
+msgstr "Sortimise järjekord:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:266
+msgid "Alphabetical"
+msgstr "Tähestikuline"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:266
+msgid "Most Used"
+msgstr "Enimkasutatavad"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:273
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@title:group"
+msgid "Category Bar"
+msgstr "Kategooria järgi"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:281
+msgid "Tab style:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:289
+msgid "Default"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:290
+msgid "Icon and text"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:291
+#, fuzzy
+#| msgid "Icon size:"
+msgid "Icon only"
+msgstr "Ikoonide suurus:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:307
+msgid "Hide empty categories"
+msgstr "Peida tühjad kategooriad"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:315
+msgid "Open categories on hover"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:323
+msgid "These need the category bar: switch it on under Placement above."
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:328
+msgctxt "@title:group"
+msgid "Accents and Style"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:338
+#, fuzzy
+#| msgid "Show divider lines"
+msgid "Divider lines"
+msgstr "Näita eraldusjooni"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:347
+msgid "Section titles"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:353
+#, fuzzy
+#| msgid "Show scrollbars"
+msgid "Scrollbars"
+msgstr "Kuva kerimisribad"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:359
+#, fuzzy
+#| msgid "Show tooltips on hover"
+msgid "Tooltips on app icons"
+msgstr "Näita kohtspikreid hiirega osutamisel"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:363
+msgid ""
+"What an app is, under the pointer, for the apps in the grid and the recently "
+"used ones. The tooltips on buttons always show."
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:367
 #, fuzzy
 #| msgid "No hidden applications"
 msgid "Drop shadow behind app icons"
 msgstr "Peidetud rakendusi pole"
 
-#: package/contents/ui/config/ConfigAppearance.qml:69
+#: package/contents/ui/config/ConfigAppearanceContent.qml:373
 #, fuzzy
 #| msgid "Animate icons on open"
 msgid "Highlight icons on hover"
 msgstr "Animeeri ikoone avamisel"
 
-#: package/contents/ui/config/ConfigAppearance.qml:73
-msgid "Apply Size to app icons only"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:75
-msgid ""
-"By default the Size setting scales the whole panel. Check this to make Size "
-"change only the app icons, leaving labels, secondary icons, and spacing at "
-"the default — e.g. Medium icons with the default font."
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:81
-msgid "Hide app labels on favorites tab"
-msgstr "Peida rakenduste sildid lemmikute vahekaardil"
-
-#: package/contents/ui/config/ConfigAppearance.qml:93
-msgid "Chrome:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:94
-msgid "Use Plasma theme background"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:96
-msgid ""
-"Draw the panel using the active Plasma theme's dialog background — matches "
-"Kickoff and the panel-popup variant exactly. The theme owns the chrome and "
-"Plasma's defaults take over: full opacity, blur and contrast forced on, no "
-"wallpaper dim, corner radius from the theme. The custom controls for those "
-"are disabled while this is on."
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:110
+#: package/contents/ui/config/ConfigAppearanceContent.qml:380
 #, fuzzy
-#| msgid "Background opacity:"
-msgid "Background:"
-msgstr "Tausta läbipaistmatus:"
+#| msgid "Application"
+msgctxt "@title:group"
+msgid "Animations"
+msgstr "Rakendus"
 
-#: package/contents/ui/config/ConfigAppearance.qml:114
-#, fuzzy
-#| msgid "Background opacity:"
-msgid "Panel opacity"
-msgstr "Tausta läbipaistmatus:"
-
-#: package/contents/ui/config/ConfigAppearance.qml:122
-msgid "Enable background blur"
-msgstr "Luba tausta hägusus"
-
-#: package/contents/ui/config/ConfigAppearance.qml:124
-msgid ""
-"Compositor blur applied behind the panel. Heavier on the GPU than the "
-"contrast filter; disable if you want a lighter touch."
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:132
-#, fuzzy
-#| msgid "Enable background blur"
-msgid "Enable background contrast"
-msgstr "Luba tausta hägusus"
-
-#: package/contents/ui/config/ConfigAppearance.qml:134
-msgid ""
-"Plasma theme-tuned color filter behind the panel — sharpens text legibility "
-"on busy wallpapers. Cheap on the GPU; pairs well with blur but works on its "
-"own too."
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:142
-#, fuzzy
-#| msgid "Dim background behind launcher"
-msgid "Dim everything behind launcher"
-msgstr "Tumenda käivitaja taga olev taust"
-
-#: package/contents/ui/config/ConfigAppearance.qml:154
-msgid "Corner radius:"
-msgstr "Nurga raadius:"
-
-#: package/contents/ui/config/ConfigAppearance.qml:155
-msgid "Use custom corner radius"
-msgstr "Kasuta kohandatud nurga raadiust"
-
-#: package/contents/ui/config/ConfigAppearance.qml:160
-msgid "Radius (px):"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:173
-msgid "Compact mode:"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:174
-msgid "Hide app grid until I start typing"
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:181
-msgid "Tip: press the Down arrow key to reveal the grid without typing."
-msgstr ""
-
-#: package/contents/ui/config/ConfigAppearance.qml:194
-#, fuzzy
-#| msgid "Open/close animation:"
-msgid "Open/close:"
-msgstr "Avamise/sulgemise animatsioon:"
-
-#: package/contents/ui/config/ConfigAppearance.qml:196
-#: package/contents/ui/config/ConfigAppearance.qml:214
-msgid "None"
-msgstr "Puudub"
-
-#: package/contents/ui/config/ConfigAppearance.qml:197
-msgid "Fade"
-msgstr "Hajumine"
-
-#: package/contents/ui/config/ConfigAppearance.qml:198
-msgid "Scale"
-msgstr "Skaala"
-
-#: package/contents/ui/config/ConfigAppearance.qml:199
-msgid "Pop"
-msgstr "Hüpe"
-
-#: package/contents/ui/config/ConfigAppearance.qml:200
-msgid "Slide Up"
-msgstr "Libisemine üles"
-
-#: package/contents/ui/config/ConfigAppearance.qml:201
-msgid "Slide Down"
-msgstr "Libisemine alla"
-
-#: package/contents/ui/config/ConfigAppearance.qml:202
-msgid "Glide"
-msgstr "Libisemine"
-
-#: package/contents/ui/config/ConfigAppearance.qml:203
-msgid "Buzz"
-msgstr "Vibratsioon"
-
-#: package/contents/ui/config/ConfigAppearance.qml:204
-msgid "Twist"
-msgstr "Pööre"
-
-#: package/contents/ui/config/ConfigAppearance.qml:205
-msgid "Slam"
-msgstr "Löök"
-
-#: package/contents/ui/config/ConfigAppearance.qml:206
-msgid "Grow Up"
-msgstr "Kasva üles"
-
-#: package/contents/ui/config/ConfigAppearance.qml:212
+#: package/contents/ui/config/ConfigAppearanceContent.qml:390
 #, fuzzy
 #| msgid "Icon size:"
 msgid "Icon hover:"
 msgstr "Ikoonide suurus:"
 
-#: package/contents/ui/config/ConfigAppearance.qml:215
+#: package/contents/ui/config/ConfigAppearanceContent.qml:395
+msgid "None"
+msgstr "Puudub"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:396
 msgid "Shake"
 msgstr "Raputamine"
 
-#: package/contents/ui/config/ConfigAppearance.qml:216
+#: package/contents/ui/config/ConfigAppearanceContent.qml:397
 msgid "Grow"
 msgstr "Suurendamine"
 
-#: package/contents/ui/config/ConfigAppearance.qml:217
+#: package/contents/ui/config/ConfigAppearanceContent.qml:398
 msgid "Bounce"
 msgstr "Põrkamine"
 
-#: package/contents/ui/config/ConfigAppearance.qml:218
+#: package/contents/ui/config/ConfigAppearanceContent.qml:399
 msgid "Spin"
 msgstr "Keerlemine"
 
-#: package/contents/ui/config/ConfigAppearance.qml:219
+#: package/contents/ui/config/ConfigAppearanceContent.qml:400
 msgid "Shuffle"
 msgstr "Segamine"
 
-#: package/contents/ui/config/ConfigAppearance.qml:225
+#: package/contents/ui/config/ConfigAppearanceContent.qml:414
 #, fuzzy
 #| msgid "Animate icons on open"
 msgid "Animate icons when the launcher opens"
 msgstr "Animeeri ikoone avamisel"
 
-#: package/contents/ui/config/ConfigGeneral.qml:48
+#: package/contents/ui/config/ConfigAppearanceContent.qml:425
+msgid "Animate icons at AppGrid's own speed, not Plasma's"
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:433
+msgid "Needs an animation: choose one under Icon hover above."
+msgstr ""
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:437
+#, fuzzy
+#| msgid "System"
+msgid "System:"
+msgstr "Süsteem"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:438
+#, fuzzy
+#| msgid "Configure Search Plugins…"
+msgid "Configure Animations…"
+msgstr "Seadista otsingupluginaid…"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:442
+msgid ""
+"Open KDE's animation settings to change the system-wide animation speed (the "
+"slider that drives every Plasma animation, this launcher included)."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:75
+#, fuzzy
+#| msgid "Favorites"
+msgctxt "@title:group"
+msgid "Favorites"
+msgstr "Lemmikud"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:82
+msgid "Groups"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:90
+msgid "App names under the icons"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:96
+#, fuzzy
+#| msgid "Sort favorites alphabetically"
+msgid "Sort alphabetically"
+msgstr "Sorteeri lemmikud tähestiku järgi"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:104
+msgid "Fetch the icons of web links from their websites"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:112
+msgid "Off, they show the browser's icon and no website is contacted."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:121
+#, fuzzy
+#| msgid "Recently Used"
+msgctxt "@title:group"
+msgid "Recently Used"
+msgstr "Hiljuti kasutatud"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:132
+#, fuzzy
+#| msgid "Show recently used applications"
+msgid "Show recently used apps"
+msgstr "Kuva hiljuti kasutatud rakendused"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:142
+msgid ""
+"Above All applications, or on Favorites when AppGrid opens there or has no "
+"All applications tab."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:156
+msgctxt "@option:check how many recently used apps the row shows"
+msgid "As many as fit"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:171
+#, fuzzy
+#| msgid "Show recently used applications"
+msgid "Number of recently used apps"
+msgstr "Kuva hiljuti kasutatud rakendused"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:175
+msgctxt "@label after a number of apps"
+msgid "app"
+msgid_plural "apps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:183
+#, fuzzy
+#| msgid "Remove from Favorites"
+msgid "Leave out favorites"
+msgstr "Eemalda lemmikutest"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:191
+msgid "These need the row: turn on Show recently used apps above."
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:201
+#: package/contents/ui/config/ConfigFavoritesContent.qml:210
+#, fuzzy
+#| msgid "Utilities"
+msgctxt "@title:group"
+msgid "Activities"
+msgstr "Utiliidid"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:213
+msgid "The same favorites and recently used apps in every activity"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:214
+#, fuzzy
+#| msgid "Show recently used applications"
+msgid "The same recently used apps in every activity"
+msgstr "Kuva hiljuti kasutatud rakendused"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:223
+msgid "Each activity has its own"
+msgstr ""
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:230
+msgid ""
+"Changing back deletes nothing: what each activity had is only not shown."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:83
+msgctxt "@title:group"
+msgid "Button & Launch"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:130
 msgid "Icon:"
 msgstr "Ikoon:"
 
-#: package/contents/ui/config/ConfigGeneral.qml:57
-msgctxt ""
-"@info:tooltip %1 is the icon-theme name or, if an image was dropped in, the "
-"file path of the configured launcher icon"
-msgid "Icon name is \"%1\""
-msgstr ""
-
-#: package/contents/ui/config/ConfigGeneral.qml:118
-msgctxt "@item:inmenu Open icon chooser dialog"
-msgid "Choose…"
-msgstr "Vali…"
-
-#: package/contents/ui/config/ConfigGeneral.qml:123
-msgctxt "@item:inmenu Reset icon to default"
-msgid "Clear Icon"
-msgstr "Tühjenda ikoon"
-
-#: package/contents/ui/config/ConfigGeneral.qml:136
+#: package/contents/ui/config/ConfigGeneralContent.qml:137
 msgid "Text label:"
 msgstr "Tekstisilt:"
 
-#: package/contents/ui/config/ConfigGeneral.qml:139
-msgid "Type here to add a text label"
-msgstr "Tippige siia, et lisada tekstisilt"
-
-#: package/contents/ui/config/ConfigGeneral.qml:155
-msgid "Icons per row:"
-msgstr "Ikoone reas:"
-
-#: package/contents/ui/config/ConfigGeneral.qml:161
-msgid "Visible rows:"
-msgstr "Nähtavaid ridu:"
-
-#: package/contents/ui/config/ConfigGeneral.qml:166
-msgid "Size:"
+#: package/contents/ui/config/ConfigGeneralContent.qml:148
+msgid "Shortcut:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneral.qml:167
-msgid "Small"
-msgstr "Väike"
-
-#: package/contents/ui/config/ConfigGeneral.qml:167
-msgid "Medium"
-msgstr "Keskmine"
-
-#: package/contents/ui/config/ConfigGeneral.qml:167
-msgid "Large"
-msgstr "Suur"
-
-#: package/contents/ui/config/ConfigGeneral.qml:176
-msgid ""
-"Drives icon size plus the surrounding content density: search field, "
-"category buttons, and search results scale together. Control buttons stay "
-"fixed."
+#: package/contents/ui/config/ConfigGeneralContent.qml:169
+msgctxt "@title:group"
+msgid "Window & Position"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneral.qml:180
-msgid "Sort order:"
-msgstr "Sortimise järjekord:"
+#: package/contents/ui/config/ConfigGeneralContent.qml:186
+msgid "Screen:"
+msgstr ""
 
-#: package/contents/ui/config/ConfigGeneral.qml:181
-msgid "Alphabetical"
-msgstr "Tähestikuline"
+#: package/contents/ui/config/ConfigGeneralContent.qml:189
+msgctxt "@item:inlistbox open the launcher on"
+msgid "Active screen"
+msgstr ""
 
-#: package/contents/ui/config/ConfigGeneral.qml:181
-msgid "Most Used"
-msgstr "Enimkasutatavad"
+#: package/contents/ui/config/ConfigGeneralContent.qml:190
+msgctxt "@item:inlistbox open the launcher on"
+msgid "Screen with the panel"
+msgstr ""
 
-#: package/contents/ui/config/ConfigGeneral.qml:181
-msgid "By Category"
-msgstr "Kategooria järgi"
+#: package/contents/ui/config/ConfigGeneralContent.qml:191
+msgctxt "@item:inlistbox open the launcher on"
+msgid "Primary screen"
+msgstr ""
 
-#: package/contents/ui/config/ConfigGeneral.qml:188
-msgid "Behavior:"
-msgstr "Käitumine:"
-
-#: package/contents/ui/config/ConfigGeneral.qml:189
-msgid "Show category bar"
-msgstr "Kuva kategooriariba"
-
-#: package/contents/ui/config/ConfigGeneral.qml:193
-msgid "Start with favorites tab"
-msgstr "Alusta lemmikute kaardiga"
-
-#: package/contents/ui/config/ConfigGeneral.qml:198
-msgid "Sort favorites alphabetically"
-msgstr "Sorteeri lemmikud tähestiku järgi"
-
-#: package/contents/ui/config/ConfigGeneral.qml:202
-msgid "Show recently used applications"
-msgstr "Kuva hiljuti kasutatud rakendused"
-
-#: package/contents/ui/config/ConfigGeneral.qml:207
-msgid "Use system categories (supports KDE Menu Editor)"
-msgstr "Süsteemikategooriad (KDE menüüredaktor)"
-
-#: package/contents/ui/config/ConfigGeneral.qml:212
-msgid "Hide empty categories"
-msgstr "Peida tühjad kategooriad"
-
-#: package/contents/ui/config/ConfigGeneral.qml:218
-msgid "Open on screen with mouse focus (otherwise on panel screen)"
-msgstr "Ava ekraanil hiire fookusega (muidu paneeli ekraanil)"
-
-#: package/contents/ui/config/ConfigGeneral.qml:229
+#: package/contents/ui/config/ConfigGeneralContent.qml:199
 msgid "Vertical position:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneral.qml:240
-msgid "Terminal shell:"
-msgstr "Terminali kest:"
+#: package/contents/ui/config/ConfigGeneralContent.qml:219
+#, fuzzy
+#| msgid "Pop"
+msgctxt "@label:slider the launcher's vertical position"
+msgid "Top"
+msgstr "Hüpe"
 
-#: package/contents/ui/config/ConfigGeneral.qml:245
-msgid "Default (/bin/sh)"
-msgstr "Vaikimisi (/bin/sh)"
+#: package/contents/ui/config/ConfigGeneralContent.qml:225
+msgctxt "@label:slider the launcher's vertical position"
+msgid "Center"
+msgstr ""
 
-#: package/contents/ui/config/ConfigGeneral.qml:271
+#: package/contents/ui/config/ConfigGeneralContent.qml:230
+msgctxt "@label:slider the launcher's vertical position"
+msgid "Bottom"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:240
+msgctxt "@title:group"
+msgid "Startup"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:252
+msgctxt "@title:group the ways the launcher can open"
+msgid "How AppGrid opens"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:254
+msgctxt "@option:radio how the launcher opens"
+msgid "With the app grid"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:255
+msgctxt "@option:radio how the launcher opens"
+msgid "As a search bar, until I type"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:280
+msgid "Press the Down arrow key to show the grid without typing."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:290
+msgid "Open on tab:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:300
+#: package/contents/ui/widgets/CategoryBar.qml:403
+msgid "All applications"
+msgstr "Kõik rakendused"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:302
+#: package/contents/ui/config/ConfigGeneralContent.qml:427
+#: package/contents/ui/config/FavoritesPreview.qml:134
+#: package/contents/ui/views/AppGridView.qml:30
+#: package/contents/ui/widgets/CategoryBar.qml:161
+#: package/contents/ui/widgets/FavoritesTabButton.qml:47
+#: package/contents/ui/widgets/RecentAppsHeader.qml:251
+#: src/search/unifiedsearchmodel.cpp:424
+msgid "Favorites"
+msgstr "Lemmikud"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:355
+msgid ""
+"A category can be the first tab only with the category bar: turn it on under "
+"Appearance → Placement."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:362
+msgid "Search bar shortcut:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:363
+#, fuzzy
+#| msgid "Configure Search Plugins…"
+msgctxt "@action:button"
+msgid "Configure Shortcuts…"
+msgstr "Seadista otsingupluginaid…"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:370
+msgid ""
+"Opens AppGrid as a search bar, however it opens otherwise. Look for AppGrid "
+"on the Shortcuts page and set a key for Open in Compact Mode."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:377
+msgid "Ready at login:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:380
+msgctxt "@item:inlistbox keep the launcher ready at login"
+msgid "When a Launcher widget is set up"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:381
+msgctxt "@item:inlistbox keep the launcher ready at login"
+msgid "Always"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:382
+msgctxt "@item:inlistbox keep the launcher ready at login"
+msgid "Never"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:390
+msgid ""
+"Keeps the launcher in memory from login, so it opens at once. Without it, "
+"the first opening takes a moment."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:402
+msgctxt "@title:group"
+msgid "Optional Features"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:407
+msgid "Turn off anything you don't need. AppGrid then doesn't load it."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:415
+#, fuzzy
+#| msgid "All applications"
+msgid "All applications tab"
+msgstr "Kõik rakendused"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:420
+msgid ""
+"The category sections list every app already, so they have no such tab. It "
+"is there with another arrangement, under Appearance → Grid."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:421
+msgid ""
+"A tab with every app you have installed. Without it AppGrid opens on a "
+"category."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:430
+msgid ""
+"Your apps, files and links in one place, the same list as in Kickoff. "
+"Turning it off deletes nothing."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:437
+msgid "Search beyond apps"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:440
+msgid ""
+"Finds files, settings, calculations, web shortcuts and more, with KRunner's "
+"plugins."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:446
+#, fuzzy
+#| msgid "Terminal"
+msgid "Terminal commands"
+msgstr "Terminal"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:449
+msgid "In the search, t: runs a command in the terminal: t:htop."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:455
+msgid "Learn from app usage"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:458
+msgid ""
+"Recently used apps, the Most Used order, and often used apps first in "
+"search. Off, AppGrid stops recording which apps you open."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:464
+#, fuzzy
+#| msgid "Show new app badge"
+msgid "New app badges"
+msgstr "Näita uue rakenduse märki"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:466
+msgid ""
+"Marks apps you installed in the last few days until you first open them."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:472
+msgid "Software management"
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:475
+msgid ""
+"\"Manage in Discover…\" in the menu of the apps it can update or remove."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:483
+#, fuzzy
+#| msgid "Hide %1 application"
+#| msgid_plural "Hide %1 applications"
+msgid "Live-edit the application menu"
+msgstr "Peida %1 rakendus"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:488
+msgid ""
+"Move, rename and group its categories in AppGrid by drag and drop, as with "
+"the favorites. Kickoff and Kicker show it too; restore it with Restore below."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:497
+msgid ""
+"Without the All applications tab and Favorites, there is no row of recently "
+"used apps."
+msgstr ""
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:502
+#, fuzzy
+#| msgid "System"
+msgctxt "@title:group"
+msgid "System"
+msgstr "Süsteem"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:511
 msgid "Updates:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneral.qml:272
+#: package/contents/ui/config/ConfigGeneralContent.qml:512
 msgid "Check the AppGrid website for new releases"
 msgstr "Kontrolli AppGridi veebisaiti uute väljaannete osas"
 
-#: package/contents/ui/config/ConfigGeneral.qml:273
+#: package/contents/ui/config/ConfigGeneralContent.qml:515
+#, fuzzy
+#| msgid ""
+#| "Anonymous request once per day to %1. Shows an indicator near the session "
+#| "buttons when a new version is available; no automatic install."
 msgid ""
-"Anonymous request once per day to %1. Shows an indicator near the session "
-"buttons when a new version is available; no automatic install."
+"Anonymous request once per day to %1. Shows a button among the actions when "
+"a new version is available; no automatic install."
 msgstr ""
 "Anonüümne päring kord päevas aadressile %1. Kuvab seansinuppude kõrval "
 "märgise, kui on saadaval uus versioon; automaatset paigaldust ei toimu."
 
-#: package/contents/ui/config/ConfigHeaderActions.qml:41
-msgid ""
-"Bar actions appear directly in the launcher header; Menu actions go behind a "
-"single ⋮ button (hidden when empty); Off hides the action."
+#: package/contents/ui/config/ConfigGeneralContent.qml:524
+#, fuzzy
+#| msgid "Search apps or type ? for commands"
+msgid "Shell for commands:"
+msgstr "Otsi rakendusi või sisesta ? käskude jaoks"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:532
+msgid "Default (/bin/sh)"
+msgstr "Vaikimisi (/bin/sh)"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:544
+msgid "Runs what you type after t:, and your own actions."
 msgstr ""
 
-#: package/contents/ui/config/ConfigHeaderActions.qml:46
-#, fuzzy
-#| msgid "Show labels on power/session buttons"
-msgid "Show labels on header buttons"
-msgstr "Kuva sildid toite-/seanssinuppudel"
-
-#: package/contents/ui/config/ConfigHeaderActions.qml:52
-#, fuzzy
-#| msgid "Show labels on power/session buttons"
-msgid "Hide label on the menu button"
-msgstr "Kuva sildid toite-/seanssinuppudel"
-
-#: package/contents/ui/config/ConfigHiddenApps.qml:38
-#: package/contents/ui/prefix/PrefixHiddenView.qml:40
-msgid "Unhide All"
-msgstr "Näita kõiki"
-
-#: package/contents/ui/config/ConfigHiddenApps.qml:75
-msgid ""
-"Right-click any app in the grid to hide it, or type h: in the search bar."
+#: package/contents/ui/config/ConfigGeneralContent.qml:545
+msgid "Runs your own actions."
 msgstr ""
-"Tehke rakenduse peidamiseks ruudustikus paremklõps või tippige otsinguribale "
-"h:."
 
-#: package/contents/ui/config/ConfigHiddenApps.qml:82
+#: package/contents/ui/config/ConfigGeneralContent.qml:553
+#, fuzzy
+#| msgid "Application"
+msgid "Application menu:"
+msgstr "Rakendus"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:554
+msgctxt "@action:button"
+msgid "Restore an Earlier Menu…"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:79
+msgid ""
+"Hide an app with a right click on it in the grid. The hidden ones are listed "
+"here."
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:105
+#, fuzzy
+#| msgid "Hidden apps:"
+msgctxt "@title:group"
+msgid "Hidden apps"
+msgstr "Peidetud rakendused:"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:106
+#, fuzzy
+#| msgid "Hidden apps:"
+msgctxt "@title:group"
+msgid "%1 hidden app"
+msgid_plural "%1 hidden apps"
+msgstr[0] "Peidetud rakendused:"
+msgstr[1] "Peidetud rakendused:"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:112
 #, fuzzy
 #| msgid "Hidden apps:"
 msgid "Filter hidden apps…"
 msgstr "Peidetud rakendused:"
 
-#: package/contents/ui/config/ConfigHiddenApps.qml:101
-#: package/contents/ui/prefix/PrefixHiddenView.qml:65
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:116
+msgctxt "@action:button"
+msgid "Show All Again"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:134
+#, fuzzy
+#| msgid "Hidden apps:"
+msgid "Hidden apps"
+msgstr "Peidetud rakendused:"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:144
 msgid "No hidden applications"
 msgstr "Peidetud rakendusi pole"
 
-#: package/contents/ui/config/ConfigHiddenApps.qml:109
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:152
 msgid "No matches"
 msgstr ""
 
-#: package/contents/ui/config/ConfigHiddenApps.qml:144
-#: package/contents/ui/prefix/PrefixHiddenView.qml:129
-msgid "Unhide"
-msgstr "Näita"
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:185
+msgctxt "@info a hidden app that is no longer installed"
+msgid "Not installed any more"
+msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:25
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:206
+msgctxt "@action:button a hidden app is shown again"
+msgid "Show Again"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:207
+msgctxt "@action:button an uninstalled app goes from the list of hidden ones"
+msgid "Forget"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:211
+msgctxt "@action:button %1 is an app's name"
+msgid "Show %1 again"
+msgstr ""
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:212
+msgctxt "@action:button %1 is an app's id"
+msgid "Forget %1"
+msgstr ""
+
+#: package/contents/ui/config/ConfigOpenSettings.qml:28
+msgid ""
+"AppGrid is set up in its own settings window: the launcher, and this "
+"widget's icon, text label and shortcut."
+msgstr ""
+
+#: package/contents/ui/config/ConfigOpenSettings.qml:32
+msgctxt "@action:button open the standalone launcher settings window"
+msgid "Open AppGrid Settings…"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:65
+msgid "Placeholder text:"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:83
 #, fuzzy
-#| msgid "Search"
-msgid "Search:"
-msgstr "Otsi"
+#| msgid "More Results"
+msgctxt "@title:group"
+msgid "Results"
+msgstr "Rohkem tulemusi"
 
-#: package/contents/ui/config/ConfigSearch.qml:26
-msgid "Search all apps regardless of active tab"
-msgstr "Otsi kõigist rakendustest"
-
-#: package/contents/ui/config/ConfigSearch.qml:33
-msgid "Plugins:"
+#: package/contents/ui/config/ConfigSearchContent.qml:94
+msgid "Complete as I type"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:34
-msgid "Use KDE search plugins (KRunner)"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearch.qml:35
+#: package/contents/ui/config/ConfigSearchContent.qml:97
 msgid ""
-"Includes the calculator, unit conversion, file search, bookmarks, web "
-"shortcuts and other KRunner plugins. Use \"Configure Search Plugins\" to "
-"choose which are active."
+"Greys the rest of the best matching term after what you've typed (e.g. "
+"\"te\" → \"terminal\"); press Tab to accept it."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:41
-msgid "Configure Search Plugins…"
-msgstr "Seadista otsingupluginaid…"
-
-#: package/contents/ui/config/ConfigSearch.qml:51
-msgid "Ranking:"
+#: package/contents/ui/config/ConfigSearchContent.qml:102
+msgid "Alt+number on each result"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:52
-msgid "Prefer frequently-used apps in search results (KActivities)"
-msgstr ""
-
-#: package/contents/ui/config/ConfigSearch.qml:54
+#: package/contents/ui/config/ConfigSearchContent.qml:105
 msgid ""
-"Uses system-wide KActivities frecency (frequency + recency) data so apps "
-"you've launched a lot lately surface above equally-ranked alternatives. "
-"Affects only search results — the app grid keeps its own predictable "
-"ordering."
+"Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to "
+"hide the badges; the shortcuts still work."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:63
-msgid "Hidden apps:"
+#: package/contents/ui/config/ConfigSearchContent.qml:110
+msgid "Icon on each result"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:117
+msgid "Buttons on each result"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:120
+msgid ""
+"The star that adds to the favorites, and more options. Without the buttons, "
+"right-click a result."
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:126
+msgid "Often used apps first"
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:129
+msgid ""
+"Among equally good matches, the apps you used most lately - from AppGrid, "
+"Kickoff, KRunner or the task manager - come first. Only the search results; "
+"the Most Used grid always sorts this way."
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:134
+#, fuzzy
+#| msgid "Hidden apps:"
+msgid "Hidden apps too"
 msgstr "Peidetud rakendused:"
 
-#: package/contents/ui/config/ConfigSearch.qml:64
-#, fuzzy
-#| msgid "No hidden applications"
-msgid "Show hidden applications in search results"
-msgstr "Peidetud rakendusi pole"
-
-#: package/contents/ui/config/ConfigSearch.qml:66
+#: package/contents/ui/config/ConfigSearchContent.qml:137
 msgid ""
 "Hidden apps stay out of the grid (right-click → Hide Application) and, by "
 "default, also out of search results. Turn this on to keep a hidden app "
 "findable by name without un-hiding it from the grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:75
-msgid "Completion:"
+#: package/contents/ui/config/ConfigSearchContent.qml:146
+msgid "Describe apps by:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:76
-msgid "Show inline completion as you type"
+#: package/contents/ui/config/ConfigSearchContent.qml:152
+msgctxt "@option:radio describe apps by"
+msgid "Their description"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:78
+#: package/contents/ui/config/ConfigSearchContent.qml:158
+msgctxt "@option:radio describe apps by"
+msgid "What they are, for example \"Web Browser\""
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:161
+msgid "An app that does not say what it is shows its description."
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:173
+#, fuzzy
+#| msgid "Hidden Apps"
+msgctxt "@title:group"
+msgid "Beyond Apps"
+msgstr "Peidetud rakendused"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:182
+msgid "Files, settings, calculations and more, found by KRunner's plugins."
+msgstr ""
+
+#: package/contents/ui/config/ConfigSearchContent.qml:189
 msgid ""
-"Greys the rest of the best matching term after what you've typed (e.g. "
-"\"te\" → \"terminal\"); press Tab to accept it."
+"Search beyond apps is off, so the search finds apps only. Turn it on under "
+"General → Optional Features."
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:87
-msgid "Shortcuts:"
+#: package/contents/ui/config/ConfigSearchContent.qml:196
+msgid "Configure Search Plugins…"
+msgstr "Seadista otsingupluginaid…"
+
+#: package/contents/ui/config/FavoritesPreview.qml:28
+msgctxt "@info:whatsthis"
+msgid "Preview of the favorites and the recently used apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:88
-msgid "Show the Alt+number badge on search results"
+#: package/contents/ui/config/FavoritesPreview.qml:48
+msgctxt "@label a sample name of a group of favorites"
+msgid "Work"
 msgstr ""
 
-#: package/contents/ui/config/ConfigSearch.qml:90
-msgid ""
-"Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to "
-"hide the badges; the shortcuts still work."
+#: package/contents/ui/config/FavoritesPreview.qml:123
+#: package/contents/ui/config/LauncherPreview.qml:341
+#: package/contents/ui/widgets/RecentAppsHeader.qml:87
+#: package/contents/ui/widgets/RecentAppsHeader.qml:185
+msgid "Recently Used"
+msgstr "Hiljuti kasutatud"
+
+#: package/contents/ui/config/FeatureSwitch.qml:101
+msgctxt "@option:check %1 is a feature, %2 the KDE technology behind it"
+msgid "%1 (%2)"
 msgstr ""
 
-#: package/contents/ui/config/HeaderActionsConfig.qml:29
-msgid "Update"
+#: package/contents/ui/config/IconNamePicker.qml:32
+msgid "Choose icon (%1)"
 msgstr ""
 
-#: package/contents/ui/config/HeaderActionsConfig.qml:30
-#: package/contents/ui/widgets/HeaderActionStrip.qml:42
-msgid "Sleep"
-msgstr "Unerežiim"
+#: package/contents/ui/config/IconPickerButton.qml:44
+#, fuzzy
+#| msgctxt "@item:inmenu Open icon chooser dialog"
+#| msgid "Choose…"
+msgctxt "@action:button opens a menu to choose an icon"
+msgid "Choose…"
+msgstr "Vali…"
 
-#: package/contents/ui/config/HeaderActionsConfig.qml:31
-#: package/contents/ui/widgets/HeaderActionStrip.qml:43
-msgid "Restart"
+#: package/contents/ui/config/IconPickerButton.qml:51
+msgctxt "@action:button"
+msgid "Choose icon"
+msgstr ""
+
+#: package/contents/ui/config/IconPickerButton.qml:56
+msgctxt ""
+"@info:tooltip %1 is the icon-theme name or, if an image was dropped in, the "
+"file path of the configured launcher icon"
+msgid "Icon name is \"%1\""
+msgstr ""
+
+#: package/contents/ui/config/IconPickerButton.qml:84
+msgctxt "@item:inmenu Open icon chooser dialog"
+msgid "Choose…"
+msgstr "Vali…"
+
+#: package/contents/ui/config/IconPickerButton.qml:89
+msgctxt "@item:inmenu Reset icon to default"
+msgid "Clear Icon"
+msgstr "Tühjenda ikoon"
+
+#: package/contents/ui/config/LauncherLabelField.qml:29
+msgid "Type here to add a text label"
+msgstr "Tippige siia, et lisada tekstisilt"
+
+#: package/contents/ui/config/LauncherPreview.qml:64
+msgctxt "@info:whatsthis"
+msgid "Preview of the launcher"
+msgstr ""
+
+#: package/contents/ui/config/LauncherPreview.qml:351
+#: package/contents/ui/widgets/RecentAppsHeader.qml:252
+msgid "All Apps"
+msgstr "Kõik rakendused"
+
+#: package/contents/ui/config/MenuStatesDialog.qml:32
+msgid "Restore an Earlier Menu"
+msgstr ""
+
+#: package/contents/ui/config/MenuStatesDialog.qml:47
+msgctxt "@item %1 is a date and time"
+msgid "%1 – before AppGrid’s first change"
+msgstr ""
+
+#: package/contents/ui/config/MenuStatesDialog.qml:53
+#, fuzzy
+#| msgid "Restart"
+msgctxt "@action:button"
+msgid "Restore"
 msgstr "Taaskäivita"
 
-#: package/contents/ui/config/HeaderActionsConfig.qml:32
-#: package/contents/ui/widgets/HeaderActionStrip.qml:44
-msgid "Shut Down"
-msgstr "Lülita välja"
-
-#: package/contents/ui/config/HeaderActionsConfig.qml:33
-#: package/contents/ui/widgets/HeaderActionStrip.qml:45
-msgid "Lock"
-msgstr "Lukusta"
-
-#: package/contents/ui/config/HeaderActionsConfig.qml:34
-#: package/contents/ui/widgets/HeaderActionStrip.qml:46
-msgid "Log Out"
-msgstr "Logi välja"
-
-#: package/contents/ui/config/HeaderActionsConfig.qml:35
-#: package/contents/ui/widgets/HeaderActionStrip.qml:47
-msgid "Switch User"
-msgstr "Vaheta kasutajat"
-
-#: package/contents/ui/config/HeaderActionsConfig.qml:39
-msgid "Bar"
+#: package/contents/ui/config/MenuStatesDialog.qml:69
+msgid ""
+"Choose a point to go back to: every change after it is undone, in every "
+"launcher. The menu as it is now is saved first, so you can come back to it "
+"the same way."
 msgstr ""
 
-#: package/contents/ui/config/HeaderActionsConfig.qml:40
-msgid "Menu"
+#: package/contents/ui/config/MenuStatesDialog.qml:77
+msgid "No earlier menu that differs from the menu as it is now."
 msgstr ""
 
-#: package/contents/ui/config/HeaderActionsConfig.qml:41
+#: package/contents/ui/config/PlacementList.qml:46
 #, fuzzy
-#| msgid "Office"
-msgid "Off"
-msgstr "Kontor"
+#| msgid "Search"
+msgctxt "@label a part of the launcher"
+msgid "Search field"
+msgstr "Otsi"
 
-#: package/contents/ui/config/HeaderActionsConfig.qml:117
-msgid "Move up"
+#: package/contents/ui/config/PlacementList.qml:47
+#, fuzzy
+#| msgid "Show category bar"
+msgctxt "@label a part of the launcher"
+msgid "Category bar"
+msgstr "Kuva kategooriariba"
+
+#: package/contents/ui/config/PlacementList.qml:48
+#, fuzzy
+#| msgid "Application"
+msgctxt "@label a part of the launcher"
+msgid "Actions"
+msgstr "Rakendus"
+
+#: package/contents/ui/config/PlacementList.qml:79
+msgctxt "@item:inlistbox where the actions stand"
+msgid "Left of the search field"
 msgstr ""
 
-#: package/contents/ui/config/HeaderActionsConfig.qml:126
-msgid "Move down"
+#: package/contents/ui/config/PlacementList.qml:80
+msgctxt "@item:inlistbox where the actions stand"
+msgid "Right of the search field"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:35
-msgid "Type a command to run in terminal"
-msgstr "Sisesta käsk terminalis käivitamiseks"
+#: package/contents/ui/config/PlacementList.qml:91
+msgctxt "@item:inlistbox where the actions stand"
+msgid "Own bar"
+msgstr ""
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:36
-msgid "Type a command to execute"
-msgstr "Sisesta käsk täitmiseks"
+#: package/contents/ui/config/PlacementList.qml:103
+msgid "Where the actions stand"
+msgstr ""
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:38
-msgid "Press Enter to run in terminal"
-msgstr "Vajuta Enter terminalis käivitamiseks"
+#: package/contents/ui/config/PlacementList.qml:109
+#, fuzzy
+#| msgid "Show recently used applications"
+msgid "Show the actions"
+msgstr "Kuva hiljuti kasutatud rakendused"
 
-#: package/contents/ui/prefix/PrefixCommandView.qml:39
-msgid "Press Enter to execute"
-msgstr "Vajuta Enter täitmiseks"
+#: package/contents/ui/config/PlacementList.qml:116
+msgctxt "@title:group"
+msgid "Placement"
+msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:16
-msgid "Quick Commands"
-msgstr "Kiirkäsud"
+#: package/contents/ui/config/PlacementList.qml:136
+#, fuzzy
+#| msgid "Hidden apps:"
+msgctxt "@info in the list of bars, the place of the app grid"
+msgid "The apps"
+msgstr "Peidetud rakendused:"
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:24
-msgid "Run"
-msgstr "Käivita"
+#: package/contents/ui/config/PlacementList.qml:175
+#, fuzzy
+#| msgid "Show category bar"
+msgid "Show the category bar"
+msgstr "Kuva kategooriariba"
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:25
+#: package/contents/ui/config/PreviewPage.qml:106
+msgctxt "@title:group"
+msgid "Preview"
+msgstr ""
+
+#: package/contents/ui/config/ReorderGrip.qml:70
+msgctxt "@action:button %1 is a list row's name"
+msgid "Reorder %1"
+msgstr ""
+
+#: package/contents/ui/config/ReorderGrip.qml:72
+msgctxt "@info:whatsthis %1 is a row's place in a list of %2"
+msgid "%1 of %2. Up and Down move it."
+msgstr ""
+
+#: package/contents/ui/config/ReorderGrip.qml:76
+msgid "Drag to move, or press Up and Down"
+msgstr ""
+
+#: package/contents/ui/config/SearchPreview.qml:29
+msgctxt "@info:whatsthis"
+msgid "Preview of a search"
+msgstr ""
+
+#: package/contents/ui/config/SearchPreview.qml:46
+#, fuzzy
+#| msgid "Terminal"
+msgctxt "@info what a sample app is"
 msgid "Terminal"
 msgstr "Terminal"
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:26
-msgid "Run Command"
-msgstr "Käivita käsk"
+#: package/contents/ui/config/SearchPreview.qml:47
+msgctxt "@info a sample app's description"
+msgid "Command line access"
+msgstr ""
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:28
-msgid "Browse"
+#: package/contents/ui/config/SearchPreview.qml:49
+msgctxt "@info what a sample app is"
+msgid "Personal Information Manager"
+msgstr ""
+
+#: package/contents/ui/config/SearchPreview.qml:50
+msgctxt "@info a sample app's description"
+msgid "Mail, calendar and contacts together"
+msgstr ""
+
+#: package/contents/ui/config/SearchPreview.qml:54
+#, fuzzy
+#| msgid "Browse"
+msgctxt "@info what a sample app is"
+msgid "Web Browser"
 msgstr "Sirvi"
 
-#: package/contents/ui/prefix/PrefixHelpView.qml:29
-msgid "Browse Files"
-msgstr "Sirvi faile"
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:30
-msgid "Browse Home"
-msgstr "Sirvi kodukausta"
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:32
-msgid "Tools"
-msgstr "Tööriistad"
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:33
-msgid "System Info"
-msgstr "Süsteemi info"
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:34
-msgid "Hidden Apps"
-msgstr "Peidetud rakendused"
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:35
-msgid "This Help"
-msgstr "See abi"
-
-#: package/contents/ui/prefix/PrefixHelpView.qml:118
-msgid "Alt+1 – Alt+9 launches search results instantly"
-msgstr "Alt+1 – Alt+9 käivitab otsingutulemused kohe"
-
-#: package/contents/ui/prefix/PrefixHiddenView.qml:31
-msgid "Hidden Applications"
-msgstr "Peidetud rakendused"
-
-#: package/contents/ui/prefix/PrefixHiddenView.qml:71
-msgid "Right-click any app in the grid to hide it"
-msgstr "Tehke rakenduse peidamiseks ruudustikus paremklõps"
-
-#: package/contents/ui/prefix/PrefixHiddenView.qml:143
-msgid "%1 hidden application(s)"
-msgstr "%1 peidetud rakendust"
-
-#: package/contents/ui/prefix/PrefixInfoView.qml:32
-msgid "System Information"
-msgstr "Süsteemi teave"
-
-#: package/contents/ui/prefix/PrefixInfoView.qml:41
-msgid "Install"
+#: package/contents/ui/config/SearchPreview.qml:55
+msgctxt "@info a sample app's description"
+msgid "Browse the web and your files"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:42
-msgid "Variant"
+#: package/contents/ui/config/SearchPreview.qml:99
+msgctxt "@title:group kind of search results"
+msgid "Files"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:43
-msgid "Session"
-msgstr "Seanss"
+#: package/contents/ui/config/SearchPreview.qml:99
+#: package/contents/ui/views/AppGridView.qml:31
+#: src/search/unifiedsearchmodel.cpp:408
+#, fuzzy
+#| msgid "Application"
+msgid "Applications"
+msgstr "Rakendus"
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:48
-msgid "Screens"
+#: package/contents/ui/config/SearchPreview.qml:124
+#: package/contents/ui/views/SearchResultsList.qml:333
+#, fuzzy
+#| msgid "Alt+%1: "
+msgctxt "@label keyboard shortcut; %1 is a digit"
+msgid "Alt+%1"
+msgstr "Alt+%1: "
+
+#: package/contents/ui/controllers/EditApplicationsAction.qml:15
+#, fuzzy
+#| msgid "Edit Application"
+msgctxt "@action:inmenu"
+msgid "Edit Applications…"
+msgstr "Muuda rakendust"
+
+#: package/contents/ui/controllers/SearchPlaceholder.qml:17
+#, fuzzy
+#| msgid "Search apps or type ? for commands"
+msgid "Search apps, or t: to run a command"
+msgstr "Otsi rakendusi või sisesta ? käskude jaoks"
+
+#: package/contents/ui/controllers/SearchPlaceholder.qml:18
+#, fuzzy
+#| msgid "Search applications"
+msgid "Search apps"
+msgstr "Otsi rakendusi"
+
+#: package/contents/ui/js/installsource.js:29
+#, fuzzy
+#| msgid "System"
+msgctxt "@info where an app was installed from"
+msgid "System"
+msgstr "Süsteem"
+
+#: package/contents/ui/js/installsource.js:31
+msgctxt "@info where an app was installed from"
+msgid "Web App"
 msgstr ""
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:82
-msgid "Update %1 available"
-msgstr "Värskendus %1 saadaval"
+#: package/contents/ui/js/menuentries.js:76
+msgctxt "@item:inmenu a favourites group that has no name"
+msgid "Group"
+msgstr ""
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:84
-msgid "Check for updates"
-msgstr "Otsi värskendusi"
+#: package/contents/ui/js/menuentries.js:80
+#: package/contents/ui/js/menuentries.js:397
+msgctxt "@action:inmenu"
+msgid "New Group"
+msgstr ""
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:88
-msgid "Click to open release notes for %1"
-msgstr "Klõpsake %1 väljalaskemärkmete avamiseks"
+#: package/contents/ui/js/menuentries.js:81
+#, fuzzy
+#| msgid "Add to Favorites"
+msgctxt "@title:menu"
+msgid "Add to Favorites Group"
+msgstr "Lisa lemmikutesse"
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:91
-msgid ""
-"Force an immediate check against the AppGrid website (bypasses the 24h "
-"schedule)."
-msgstr "Sundi kohe AppGridi veebisaiti kontrollima (möödub 24h ajakavast)."
+#: package/contents/ui/js/menuentries.js:98
+msgctxt "@item %1 a category, %2 one inside it"
+msgid "%1 › %2"
+msgstr ""
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:125
-#: package/contents/ui/widgets/CategoryBar.qml:87
-#: package/contents/ui/widgets/FavoritesTabButton.qml:36
-#: package/contents/ui/widgets/FavoritesTabButton.qml:40
-#: package/contents/ui/widgets/RecentAppsHeader.qml:144
+#: package/contents/ui/js/menuentries.js:142
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@title:menu"
+msgid "Move %1 to Category"
+msgid_plural "Move %1 to Category"
+msgstr[0] "Kategooria järgi"
+msgstr[1] "Kategooria järgi"
+
+#: package/contents/ui/js/menuentries.js:143
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@title:menu"
+msgid "Move to Category"
+msgstr "Kategooria järgi"
+
+#: package/contents/ui/js/menuentries.js:144
+#, fuzzy
+#| msgid "Add %1 to Favorites"
+#| msgid_plural "Add %1 to Favorites"
+msgctxt "@title:menu"
+msgid "Add %1 to Category"
+msgid_plural "Add %1 to Category"
+msgstr[0] "Lisa %1 lemmikutesse"
+msgstr[1] "Lisa %1 lemmikutesse"
+
+#: package/contents/ui/js/menuentries.js:145
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@title:menu"
+msgid "Add to Category"
+msgstr "Kategooria järgi"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@title:menu an app in several categories, moved to one; %1 is never 1"
+msgid "Move from %1 Category to"
+msgid_plural "Move from All %1 Categories to"
+msgstr[0] ""
+msgstr[1] ""
+
+#: package/contents/ui/js/menuentries.js:160
+msgctxt "@title:menu the categories an app is in"
+msgid "Listed In"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:166
+#, fuzzy
+#| msgid "Remove from Favorites"
+msgctxt "@action:inmenu"
+msgid "Remove from This Category"
+msgstr "Eemalda lemmikutest"
+
+#: package/contents/ui/js/menuentries.js:167
+msgctxt "@title:menu"
+msgid "Also In"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:177
+msgctxt "@option:check"
+msgid "On All Activities"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:180
+msgctxt "@item:inmenu a Plasma activity that has no name"
+msgid "Activity"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:183
+#, fuzzy
+#| msgid "Favorites"
+msgctxt "@title:menu"
+msgid "Show in Favorites"
+msgstr "Lemmikud"
+
+#: package/contents/ui/js/menuentries.js:204
+msgctxt "@title:menu"
+msgid "Open With"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:227
+#: package/contents/ui/js/menuentries.js:296
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "Eemalda valikust"
+
+#: package/contents/ui/js/menuentries.js:227
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "Lisa valikusse"
+
+#: package/contents/ui/js/menuentries.js:230
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "Kinnita tegumiribale"
+
+#: package/contents/ui/js/menuentries.js:232
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "Lisa töölauale"
+
+#: package/contents/ui/js/menuentries.js:236
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "Muuda rakendust"
+
+#: package/contents/ui/js/menuentries.js:238
+msgctxt "@action:inmenu"
+msgid "Manage in Discover…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:241
+msgctxt "@action:inmenu"
+msgid "Properties"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:242
+#, fuzzy
+#| msgid "Hide Application"
+msgctxt "@action:inmenu"
+msgid "Unhide Application"
+msgstr "Peida rakendus"
+
+#: package/contents/ui/js/menuentries.js:242
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "Peida rakendus"
+
+#: package/contents/ui/js/menuentries.js:246
+#, fuzzy
+#| msgid "Edit Application"
+msgctxt "@action:inmenu"
+msgid "Forget Application"
+msgstr "Muuda rakendust"
+
+#: package/contents/ui/js/menuentries.js:247
+#, fuzzy
+#| msgid "All applications"
+msgctxt "@action:inmenu"
+msgid "Forget All Applications"
+msgstr "Kõik rakendused"
+
+#: package/contents/ui/js/menuentries.js:253
+#: package/contents/ui/js/menuentries.js:406
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "Eemalda lemmikutest"
+
+#: package/contents/ui/js/menuentries.js:253
+#: package/contents/ui/js/menuentries.js:406
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "Lisa lemmikutesse"
+
+#: package/contents/ui/js/menuentries.js:256
+#, fuzzy
+#| msgid "Remove from Favorites"
+msgctxt "@action:inmenu"
+msgid "Remove from Group"
+msgstr "Eemalda lemmikutest"
+
+#: package/contents/ui/js/menuentries.js:272
+#, fuzzy
+#| msgid "Favorites"
+msgctxt "@title:menu a section of a menu: the favourites' entries"
 msgid "Favorites"
 msgstr "Lemmikud"
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:135
-msgid "KAStats (%1 entries; legacy backup: %2)"
-msgstr "KAStats (%1 kirjet; vana varundus: %2)"
+#: package/contents/ui/js/menuentries.js:273
+#, fuzzy
+#| msgid "Application"
+msgctxt "@title:menu a section of a menu: the application menu's entries"
+msgid "Application Menu"
+msgstr "Rakendus"
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:137
-msgid "Not migrated (legacy: %1 entries)"
-msgstr "Pole üle viidud (vana: %1 kirjet)"
+#: package/contents/ui/js/menuentries.js:287
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "Käivita %1 rakendus"
+msgstr[1] "Käivita %1 rakendust"
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:145
-msgid "Re-run migration"
-msgstr "Käivita migratsioon uuesti"
+#: package/contents/ui/js/menuentries.js:289
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "Kinnita %1 tegumihaldurisse"
+msgstr[1] "Kinnita %1 tegumihaldurisse"
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:146
+#: package/contents/ui/js/menuentries.js:291
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "Lisa %1 töölauale"
+msgstr[1] "Lisa %1 töölauale"
+
+#: package/contents/ui/js/menuentries.js:294
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "Kopeeri %1 tee"
+msgstr[1] "Kopeeri %1 teed"
+
+#: package/contents/ui/js/menuentries.js:295
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "Peida %1 rakendus"
+msgstr[1] "Peida %1 rakendust"
+
+#: package/contents/ui/js/menuentries.js:305
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "Lisa %1 lemmikutesse"
+msgstr[1] "Lisa %1 lemmikutesse"
+
+#: package/contents/ui/js/menuentries.js:308
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "Eemalda %1 lemmikutest"
+msgstr[1] "Eemalda %1 lemmikutest"
+
+#: package/contents/ui/js/menuentries.js:318
+msgctxt "@action:inmenu"
+msgid "Open Group"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:319
+#: package/contents/ui/js/menuentries.js:351
+#, fuzzy
+#| msgid "Launch all selected?"
+msgctxt "@action:inmenu"
+msgid "Launch All"
+msgstr "Käivitada kõik valitud?"
+
+#: package/contents/ui/js/menuentries.js:320
+msgctxt "@action:inmenu"
+msgid "Rename Group…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:322
+msgctxt "@option:check"
+msgid "Show in all activities"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:324
+msgctxt "@action:inmenu"
+msgid "Ungroup"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:335
+msgctxt "@item:inmenu the top of the application menu"
+msgid "Top Level"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:339
+msgctxt "@title:menu"
+msgid "Move to"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:351
+#, fuzzy
+#| msgid "Launch %1 application"
+#| msgid_plural "Launch %1 applications"
+msgctxt "@action:inmenu"
+msgid "Launch %1 App"
+msgid_plural "Launch %1 Apps"
+msgstr[0] "Käivita %1 rakendus"
+msgstr[1] "Käivita %1 rakendust"
+
+#: package/contents/ui/js/menuentries.js:352
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@action:inmenu"
+msgid "Open Category"
+msgstr "Kategooria järgi"
+
+#: package/contents/ui/js/menuentries.js:359
+#, fuzzy
+#| msgid "Edit \"%1\" in Menu Editor…"
+msgctxt "@action:inmenu"
+msgid "Edit in Menu Editor…"
+msgstr "Redigeeri \"%1\" menüüredaktoris…"
+
+#: package/contents/ui/js/menuentries.js:367
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@action:inmenu"
+msgid "Edit Category…"
+msgstr "Kategooria järgi"
+
+#: package/contents/ui/js/menuentries.js:369
+msgctxt "@action:inmenu a tab, along the category bar"
+msgid "Move Left"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:370
+msgctxt "@action:inmenu a tab, along the category bar"
+msgid "Move Right"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:373
+msgctxt "@action:inmenu"
+msgid "Sort A–Z"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:377
+#: package/contents/ui/js/menuentries.js:391
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@action:inmenu"
+msgid "New Category…"
+msgstr "Kategooria järgi"
+
+#: package/contents/ui/js/menuentries.js:378
+msgctxt "@action:inmenu a category made inside this one"
+msgid "New Category Inside…"
+msgstr ""
+
+#: package/contents/ui/js/menuentries.js:382
+#, fuzzy
+#| msgid "Reset to Defaults"
+msgctxt "@action:inmenu"
+msgid "Restore Default…"
+msgstr "Lähtesta vaikeväärtustele"
+
+#: package/contents/ui/js/menuentries.js:385
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@action:inmenu"
+msgid "Delete Category…"
+msgstr "Kategooria järgi"
+
+#: package/contents/ui/js/menuentries.js:419
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "Ava menüüredaktor…"
+
+#: package/contents/ui/js/menuentries.js:424
+#, fuzzy
+#| msgid "Edit \"%1\" in Menu Editor…"
+msgctxt "@action:inmenu"
+msgid "Edit “%1” in Menu Editor…"
+msgstr "Redigeeri \"%1\" menüüredaktoris…"
+
+#: package/contents/ui/views/AppGridView.qml:509
+msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
+msgstr ""
+
+#: package/contents/ui/views/AppGridView.qml:521
+msgid "This group is empty. Drag apps, files or links here."
+msgstr ""
+
+#: package/contents/ui/views/CategoryGridView.qml:30
+#, fuzzy
+#| msgid "Application"
+msgid "Applications by category"
+msgstr "Rakendus"
+
+#: package/contents/ui/views/PanelMenus.qml:168
+msgctxt "@title:window %1 a category"
+msgid "Edit Category “%1”"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:172
+msgid "A new name replaces the category’s translated names in every language."
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:181
+msgctxt "@title:window %1 a category"
+msgid "Sort “%1” A–Z?"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:182
 msgid ""
-"Clears the migration flag. On next open, AppGrid recomputes the favorites "
-"list as the union of the legacy backup and current KAStats entries. Nothing "
-"is lost; missing legacy items are re-added."
+"The order you set by hand goes: its apps and categories are listed "
+"alphabetically, in every launcher."
 msgstr ""
-"Tühistab migratsioonimärgendi. Järgmisel avamisel arvutab AppGrid uuesti "
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:160
-msgid "Migration flag cleared. Reopen AppGrid to re-run the port."
+#: package/contents/ui/views/PanelMenus.qml:184
+msgctxt "@action:button"
+msgid "Sort A–Z"
 msgstr ""
-"Migratsioonimärgend tühistatud. Avage AppGrid uuesti, et migratsioon uuesti "
-"käivitada."
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:176
-msgid "Copied!"
-msgstr "Kopeeritud!"
+#: package/contents/ui/views/PanelMenus.qml:190
+#, fuzzy
+#| msgid "Reset to Defaults"
+msgctxt "@title:window %1 a category"
+msgid "Restore “%1” to Its Default?"
+msgstr "Lähtesta vaikeväärtustele"
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:177
-msgid "Copy to Clipboard"
-msgstr "Kopeeri lõikelauale"
+#: package/contents/ui/views/PanelMenus.qml:191
+msgid ""
+"Its name, icon, apps and order become the system's again, in every launcher: "
+"apps moved in or out go back, and categories made inside it are removed."
+msgstr ""
 
-#: package/contents/ui/prefix/PrefixInfoView.qml:200
-msgid "Include this info when reporting issues on GitHub"
-msgstr "Lisage see teave probleemidest GitHubis teatamisel"
+#: package/contents/ui/views/PanelMenus.qml:193
+#, fuzzy
+#| msgid "Reset to Defaults"
+msgctxt "@action:button"
+msgid "Restore Default"
+msgstr "Lähtesta vaikeväärtustele"
 
-#: package/contents/ui/views/GridPanel.qml:1093
+#: package/contents/ui/views/PanelMenus.qml:197
+msgctxt "@title:window %1 a category"
+msgid "Delete “%1”?"
+msgstr ""
+
+#: package/contents/ui/views/PanelMenus.qml:199
+msgid ""
+"Its %1 app and the categories inside it leave the application menu, unless "
+"the app is in another category too. It stays installed. To bring the "
+"category back, use Restore an Earlier Menu in Settings › Layout."
+msgid_plural ""
+"Its %1 apps and the categories inside it leave the application menu, unless "
+"an app is in another category too. They stay installed. To bring the "
+"category back, use Restore an Earlier Menu in Settings › Layout."
+msgstr[0] ""
+msgstr[1] ""
+
+#: package/contents/ui/views/PanelMenus.qml:203
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@action:button"
+msgid "Delete Category"
+msgstr "Kategooria järgi"
+
+#: package/contents/ui/views/PanelMenus.qml:228
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@title:window"
+msgid "New Category"
+msgstr "Kategooria järgi"
+
+#: package/contents/ui/views/SearchResultsList.qml:34
+#, fuzzy
+#| msgid "Configure Search Plugins…"
+msgid "Search results"
+msgstr "Seadista otsingupluginaid…"
+
+#: package/contents/ui/views/SearchResultsList.qml:349
+msgid "No results for \"%1\""
+msgstr ""
+
+#: package/contents/ui/views/SearchResultsList.qml:373
+msgctxt "@info:accessible %1 is a search result that is a hidden app"
+msgid "%1 (hidden)"
+msgstr ""
+
+#: package/contents/ui/views/SearchResultsList.qml:376
+#, fuzzy
+#| msgid "Alt+%1: "
+msgctxt ""
+"@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
+msgid "Alt+%1: %2"
+msgstr "Alt+%1: "
+
+#: package/contents/ui/views/SearchResultsList.qml:549
+msgid "Remove from Favorites"
+msgstr "Eemalda lemmikutest"
+
+#: package/contents/ui/views/SearchResultsList.qml:550
+msgid "Add to Favorites"
+msgstr "Lisa lemmikutesse"
+
+#: package/contents/ui/views/SearchResultsList.qml:571
+msgid "More options"
+msgstr ""
+
+#: package/contents/ui/views/TerminalCommandView.qml:35
+msgid "Type a command to run in terminal"
+msgstr "Sisesta käsk terminalis käivitamiseks"
+
+#: package/contents/ui/views/TerminalCommandView.qml:36
+msgid "Press Enter to run in terminal"
+msgstr "Vajuta Enter terminalis käivitamiseks"
+
+#: package/contents/ui/widgets/ActionStrip.qml:95
+msgid "Update available"
+msgstr "Värskendus saadaval"
+
+#: package/contents/ui/widgets/ActionStrip.qml:276
+msgid "AppGrid %1 is available — click to view release notes"
+msgstr "AppGrid %1 on saadaval — klõpsake väljalaskemärkmete vaatamiseks"
+
+#: package/contents/ui/widgets/ActionStrip.qml:295
+msgid "More"
+msgstr ""
+
+#: package/contents/ui/widgets/ActionStrip.qml:300
+#: package/contents/ui/widgets/ActionStrip.qml:302
+msgid "More actions"
+msgstr ""
+
+#: package/contents/ui/widgets/AppContextMenu.qml:287
+#: package/contents/ui/widgets/AppContextMenu.qml:309
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:218
+msgid "New Group"
+msgstr ""
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:75
+#, fuzzy
+#| msgid "selected"
+msgctxt "@info accessible name of an app tile; %1 is the app's name"
+msgid "%1, new, selected"
+msgstr "valitud"
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:76
+msgctxt "@info accessible name of an app tile; %1 is the app's name"
+msgid "%1, new"
+msgstr ""
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:77
+#, fuzzy
+#| msgid "selected"
+msgctxt "@info accessible name of an app tile; %1 is the app's name"
+msgid "%1, selected"
+msgstr "valitud"
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:114
+msgid "Source: %1"
+msgstr ""
+
+#: package/contents/ui/widgets/CategoryBar.qml:160
+msgid "All"
+msgstr "Kõik"
+
+#: package/contents/ui/widgets/CategoryBar.qml:191
+msgctxt "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut"
+msgid "%1 (Alt+%2)"
+msgstr ""
+
+#: package/contents/ui/widgets/CategoryTabStrip.qml:345
+msgid "Scroll categories left"
+msgstr "Keri vasakule"
+
+#: package/contents/ui/widgets/CategoryTabStrip.qml:354
+msgid "Scroll categories right"
+msgstr "Keri paremale"
+
+#: package/contents/ui/widgets/DrillBar.qml:58
+msgid "Back"
+msgstr ""
+
+#: package/contents/ui/widgets/FolderCell.qml:45
+msgctxt ""
+"@info accessible name of a favourites group tile; %1 is the group name"
+msgid "Group %1"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:40
+#: package/contents/ui/widgets/LauncherDialogs.qml:98
+msgid "Rename Group"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:69
+#, fuzzy
+#| msgid "Launch all selected?"
+msgid "Launch all in group?"
+msgstr "Käivitada kõik valitud?"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:70
 msgid "Launch all selected?"
 msgstr "Käivitada kõik valitud?"
 
-#: package/contents/ui/views/GridPanel.qml:1095
+#: package/contents/ui/widgets/LauncherDialogs.qml:72
 msgid "Open %1 application at once?"
 msgid_plural "Open %1 applications at once?"
 msgstr[0] "Avada %1 rakendus korraga?"
 msgstr[1] "Avada %1 rakendust korraga?"
 
-#: package/contents/ui/views/GridPanel.qml:1105
+#: package/contents/ui/widgets/LauncherDialogs.qml:83
 msgid "Hide selected applications?"
 msgstr "Peita valitud rakendused?"
 
-#: package/contents/ui/views/GridPanel.qml:1107
+#: package/contents/ui/widgets/LauncherDialogs.qml:85
 msgid ""
 "Hide %1 application from AppGrid? You can unhide it later in Settings → "
 "Hidden Applications."
@@ -757,343 +2118,712 @@ msgstr[1] ""
 "Peita %1 rakendust AppGridist? Saate need hiljem näidata Seaded → Peidetud "
 "rakendused all."
 
-#: package/contents/ui/views/SearchResultsList.qml:153
+#: package/contents/ui/widgets/LauncherDialogs.qml:127
+#: package/contents/ui/widgets/LauncherDialogs.qml:128
+msgid "Group name"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:158
+msgctxt "@action:button"
+msgid "OK"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:255
+#: package/contents/ui/widgets/LauncherDialogs.qml:256
+msgid "Name"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:279
+msgid "Kind of icons"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:281
 #, fuzzy
-#| msgid "Application"
-msgid "Applications"
-msgstr "Rakendus"
-
-#: package/contents/ui/views/SearchResultsList.qml:156
-#, fuzzy
-#| msgid "Configure Search Plugins…"
-msgid "Search Plugins"
-msgstr "Seadista otsingupluginaid…"
-
-#: package/contents/ui/views/SearchResultsList.qml:206
-msgid "No results for \"%1\""
-msgstr ""
-
-#: package/contents/ui/views/SearchResultsList.qml:228
-msgid "hidden"
-msgstr ""
-
-#: package/contents/ui/views/SearchResultsList.qml:311
-msgid "Application"
-msgstr "Rakendus"
-
-#: package/contents/ui/views/SearchResultsList.qml:339
-msgid "More options"
-msgstr ""
-
-#: package/contents/ui/widgets/AppContextMenu.qml:221
-msgid "Remove from Favorites"
-msgstr "Eemalda lemmikutest"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:222
-msgid "Add to Favorites"
-msgstr "Lisa lemmikutesse"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:244
-#: package/contents/ui/widgets/AppContextMenu.qml:390
-msgid "Remove from Selection"
-msgstr "Eemalda valikust"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:245
-msgid "Add to Selection"
-msgstr "Lisa valikusse"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:261
-msgid "Pin to Task Manager"
-msgstr "Kinnita tegumiribale"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:267
-msgid "Add to Desktop"
-msgstr "Lisa töölauale"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:273
-msgid "Edit Application"
-msgstr "Muuda rakendust"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:283
-msgid "Manage in Discover…"
-msgstr ""
-
-#: package/contents/ui/widgets/AppContextMenu.qml:295
-#, fuzzy
-#| msgid "Hide Application"
-msgid "Unhide Application"
-msgstr "Peida rakendus"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:296
-msgid "Hide Application"
-msgstr "Peida rakendus"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:320
-msgid "Add %1 to Favorites"
-msgid_plural "Add %1 to Favorites"
-msgstr[0] "Lisa %1 lemmikutesse"
-msgstr[1] "Lisa %1 lemmikutesse"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:334
-msgid "Remove %1 from Favorites"
-msgid_plural "Remove %1 from Favorites"
-msgstr[0] "Eemalda %1 lemmikutest"
-msgstr[1] "Eemalda %1 lemmikutest"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:347
-msgid "Pin %1 to Task Manager"
-msgid_plural "Pin %1 to Task Manager"
-msgstr[0] "Kinnita %1 tegumihaldurisse"
-msgstr[1] "Kinnita %1 tegumihaldurisse"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:355
-msgid "Add %1 to Desktop"
-msgid_plural "Add %1 to Desktop"
-msgstr[0] "Lisa %1 töölauale"
-msgstr[1] "Lisa %1 töölauale"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:363
-msgid "Launch %1 application"
-msgid_plural "Launch %1 applications"
-msgstr[0] "Käivita %1 rakendus"
-msgstr[1] "Käivita %1 rakendust"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:373
-msgid "Copy %1 path"
-msgid_plural "Copy %1 paths"
-msgstr[0] "Kopeeri %1 tee"
-msgstr[1] "Kopeeri %1 teed"
-
-#: package/contents/ui/widgets/AppContextMenu.qml:381
-msgid "Hide %1 application"
-msgid_plural "Hide %1 applications"
-msgstr[0] "Peida %1 rakendus"
-msgstr[1] "Peida %1 rakendust"
-
-#: package/contents/ui/widgets/AppIconDelegate.qml:210
-msgid "Source: %1"
-msgstr ""
-
-#: package/contents/ui/widgets/AppIconDelegate.qml:237
-msgid "new"
-msgstr "uus"
-
-#: package/contents/ui/widgets/AppIconDelegate.qml:238
-msgid "selected"
-msgstr "valitud"
-
-#: package/contents/ui/widgets/CategoryBar.qml:86
-#: package/contents/ui/widgets/CategoryBar.qml:292
-#: package/contents/ui/widgets/CategoryBar.qml:293
+#| msgid "All"
+msgctxt "@item:inlistbox icons of every kind"
 msgid "All"
 msgstr "Kõik"
 
-#: package/contents/ui/widgets/CategoryBar.qml:308
-msgid "All applications"
-msgstr "Kõik rakendused"
+#: package/contents/ui/widgets/LauncherDialogs.qml:282
+#, fuzzy
+#| msgid "Application"
+msgctxt "@item:inlistbox icon kind"
+msgid "Actions"
+msgstr "Rakendus"
 
-#: package/contents/ui/widgets/CategoryBar.qml:351
-msgid "Scroll categories left"
-msgstr "Keri vasakule"
+#: package/contents/ui/widgets/LauncherDialogs.qml:283
+#, fuzzy
+#| msgid "Application"
+msgctxt "@item:inlistbox icon kind"
+msgid "Applications"
+msgstr "Rakendus"
 
-#: package/contents/ui/widgets/CategoryBar.qml:484
-msgid "Scroll categories right"
-msgstr "Keri paremale"
+#: package/contents/ui/widgets/LauncherDialogs.qml:284
+#, fuzzy
+#| msgid "By Category"
+msgctxt "@item:inlistbox icon kind"
+msgid "Categories"
+msgstr "Kategooria järgi"
 
-#: package/contents/ui/widgets/CategoryBar.qml:501
-msgid "Edit \"%1\" in Menu Editor…"
-msgstr "Redigeeri \"%1\" menüüredaktoris…"
-
-#: package/contents/ui/widgets/CategoryBar.qml:507
-msgid "Open Menu Editor…"
-msgstr "Ava menüüredaktor…"
-
-#: package/contents/ui/widgets/HeaderActionStrip.qml:41
-msgid "Update available"
-msgstr "Värskendus saadaval"
-
-#: package/contents/ui/widgets/HeaderActionStrip.qml:97
-msgid "AppGrid %1 is available — click to view release notes"
-msgstr "AppGrid %1 on saadaval — klõpsake väljalaskemärkmete vaatamiseks"
-
-#: package/contents/ui/widgets/HeaderActionStrip.qml:115
-msgid "More"
+#: package/contents/ui/widgets/LauncherDialogs.qml:285
+msgctxt "@item:inlistbox icon kind"
+msgid "Devices"
 msgstr ""
 
-#: package/contents/ui/widgets/HeaderActionStrip.qml:127
-#: package/contents/ui/widgets/HeaderActionStrip.qml:130
-msgid "More actions"
+#: package/contents/ui/widgets/LauncherDialogs.qml:286
+msgctxt "@item:inlistbox icon kind"
+msgid "Emblems"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:62
-msgid "Recently Used"
-msgstr "Hiljuti kasutatud"
+#: package/contents/ui/widgets/LauncherDialogs.qml:287
+msgctxt "@item:inlistbox icon kind"
+msgid "Emotes"
+msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:145
-msgid "All Apps"
-msgstr "Kõik rakendused"
+#: package/contents/ui/widgets/LauncherDialogs.qml:288
+msgctxt "@item:inlistbox icon kind"
+msgid "File Types"
+msgstr ""
 
-#: package/contents/ui/widgets/SearchBar.qml:77
-msgid "Search apps or type ? for commands"
-msgstr "Otsi rakendusi või sisesta ? käskude jaoks"
+#: package/contents/ui/widgets/LauncherDialogs.qml:289
+msgctxt "@item:inlistbox icon kind"
+msgid "Places"
+msgstr ""
 
-#: package/contents/ui/widgets/SearchBar.qml:141
+#: package/contents/ui/widgets/LauncherDialogs.qml:290
+msgctxt "@item:inlistbox icon kind"
+msgid "Status"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:298
+#, fuzzy
+#| msgid "Search applications"
+msgid "Search icons…"
+msgstr "Otsi rakendusi"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:299
+#, fuzzy
+#| msgid "Search applications"
+msgid "Search icons"
+msgstr "Otsi rakendusi"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:306
+msgid "Symbolic icons"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:315
+#, fuzzy
+#| msgid "All"
+msgctxt "@item:inmenu symbolic icons"
+msgid "All"
+msgstr "Kõik"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:316
+msgid "Only Symbolic"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:317
+msgid "No Symbolic"
+msgstr ""
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:355
+#, fuzzy
+#| msgid "Icon:"
+msgid "Icons"
+msgstr "Ikoon:"
+
+#: package/contents/ui/widgets/NewAppBadge.qml:20
+#, fuzzy
+#| msgid "new"
+msgid "New"
+msgstr "uus"
+
+#: package/contents/ui/widgets/RecentAppsHeader.qml:219
+#, fuzzy
+#| msgid "Show recently used applications"
+msgid "Scroll recently used left"
+msgstr "Kuva hiljuti kasutatud rakendused"
+
+#: package/contents/ui/widgets/RecentAppsHeader.qml:233
+#, fuzzy
+#| msgid "Show recently used applications"
+msgid "Scroll recently used right"
+msgstr "Kuva hiljuti kasutatud rakendused"
+
+#: package/contents/ui/widgets/SearchBar.qml:205
 msgid "Search applications"
 msgstr "Otsi rakendusi"
 
-#: package/contents/ui/widgets/SearchBar.qml:153
-#: package/contents/ui/widgets/SearchBar.qml:156
+#: package/contents/ui/widgets/SearchBar.qml:218
+#: package/contents/ui/widgets/SearchBar.qml:221
 msgid "Clear search"
 msgstr "Tühjenda otsing"
 
-#: src/appgridplugin.cpp:116
-msgid "Open in Compact Mode"
+#: package/contents/ui/widgets/SwipeBackHint.qml:63
+msgid "Swipe left or press Esc to go back"
 msgstr ""
 
-#: src/appmodel.cpp:110
-msgid "Utilities"
-msgstr "Utiliidid"
+#: package/contents/ui/widgets/SwipeBackHint.qml:64
+msgid "Swipe right or press Esc to go back"
+msgstr ""
 
-#: src/appmodel.cpp:113
-msgid "Development"
-msgstr "Arendus"
+#: package/standalone/ConfigWindow.qml:84
+msgctxt "@title:window"
+msgid "Settings"
+msgstr ""
 
-#: src/appmodel.cpp:116
-msgid "Graphics"
-msgstr "Graafika"
+#: package/standalone/ConfigWindow.qml:219
+msgctxt "@title:window"
+msgid "Unsaved Changes"
+msgstr ""
 
-#: src/appmodel.cpp:119
-msgid "Internet"
-msgstr "Internet"
+#: package/standalone/ConfigWindow.qml:220
+msgid "Some settings were changed but not applied."
+msgstr ""
 
-#: src/appmodel.cpp:122
-msgid "Multimedia"
-msgstr "Multimeedia"
+#: package/standalone/ConfigWindow.qml:318
+msgctxt "@action:button discard unsaved changes"
+msgid "Reset"
+msgstr ""
 
-#: src/appmodel.cpp:125
-msgid "Office"
-msgstr "Kontor"
+#: package/standalone/ConfigWindow.qml:328
+#, fuzzy
+#| msgid "Reset to Defaults"
+msgctxt "@action:button reset all settings to their defaults"
+msgid "Defaults"
+msgstr "Lähtesta vaikeväärtustele"
 
-#: src/appmodel.cpp:128
-msgid "Games"
-msgstr "Mängud"
+#: package/standalone/ConfigWindow.qml:335
+msgctxt "@action:button apply and close"
+msgid "OK"
+msgstr ""
 
-#: src/appmodel.cpp:131
-msgid "Education"
-msgstr "Haridus"
+#: package/standalone/ConfigWindow.qml:341
+msgctxt "@action:button apply settings"
+msgid "Apply"
+msgstr ""
 
-#: src/appmodel.cpp:134
-msgid "System"
-msgstr "Süsteem"
+#: package/standalone/ConfigWindow.qml:347
+msgctxt "@action:button"
+msgid "Cancel"
+msgstr ""
 
-#: src/appmodel.cpp:137
+#: package/standalone/ConfigWindow.qml:399
+msgid "Settings sections"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:406
+#, fuzzy
+#| msgid "Appearance:"
+msgctxt "@title:group"
+msgid "Appearance"
+msgstr "Välimus:"
+
+#: package/standalone/ConfigWindow.qml:408
+#, fuzzy
+#| msgid "Favorites"
+msgctxt "@title:group"
+msgid "Favorites & Recent"
+msgstr "Lemmikud"
+
+#: package/standalone/ConfigWindow.qml:409
+#, fuzzy
+#| msgid "Search"
+msgctxt "@title:group"
+msgid "Search"
+msgstr "Otsi"
+
+#: package/standalone/ConfigWindow.qml:410
+#, fuzzy
+#| msgid "Hidden Apps"
+msgctxt "@title:group"
+msgid "Hidden Apps"
+msgstr "Peidetud rakendused"
+
+#: package/standalone/ConfigWindow.qml:411
+msgctxt "@title:group"
+msgid "About"
+msgstr ""
+
+#: src/menu/menuscanner.cpp:27
 msgid "Other"
 msgstr "Muu"
 
-#: package/contents/ui/js/menuentries.js:101
-#: package/contents/ui/js/menuentries.js:198
-msgctxt "@action:inmenu"
-msgid "Remove from Favorites"
-msgstr "Eemalda lemmikutest"
+#: src/menu/menutreemodel.cpp:1066
+#, fuzzy
+#| msgid "By Category"
+msgid "New Category"
+msgstr "Kategooria järgi"
 
-#: package/contents/ui/js/menuentries.js:101
-#: package/contents/ui/js/menuentries.js:198
-msgctxt "@action:inmenu"
-msgid "Add to Favorites"
-msgstr "Lisa lemmikutesse"
+#: src/search/unifiedsearchmodel.cpp:411
+#, fuzzy
+#| msgid "Configure Search Plugins…"
+msgid "Plasma Plugins"
+msgstr "Seadista otsingupluginaid…"
 
-#: package/contents/ui/js/menuentries.js:106
-#: package/contents/ui/js/menuentries.js:158
-msgctxt "@action:inmenu"
-msgid "Remove from Selection"
-msgstr "Eemalda valikust"
+#: src/search/unifiedsearchmodel.cpp:419
+msgid "Plasma Plugins (%1)"
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:106
-msgctxt "@action:inmenu"
-msgid "Add to Selection"
-msgstr "Lisa valikusse"
+#: src/standalone/main.cpp:98
+msgid "A modern centered application grid launcher for KDE Plasma"
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:111
-msgctxt "@action:inmenu"
-msgid "Pin to Task Manager"
-msgstr "Kinnita tegumiribale"
+#: src/standalone/main.cpp:110
+msgctxt "@info:credit"
+msgid "Code, testing"
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:113
-msgctxt "@action:inmenu"
-msgid "Add to Desktop"
-msgstr "Lisa töölauale"
+#: src/standalone/main.cpp:111
+msgctxt "@info:credit"
+msgid "Russian translation"
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:117
-msgctxt "@action:inmenu"
-msgid "Edit Application"
-msgstr "Muuda rakendust"
+#: src/standalone/main.cpp:112
+msgctxt "@info:credit"
+msgid "Code, documentation"
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:125
-msgctxt "@action:inmenu"
-msgid "Hide Application"
-msgstr "Peida rakendus"
+#: src/standalone/main.cpp:113
+msgctxt "@info:credit"
+msgid "German translation, testing"
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:137
-msgctxt "@action:inmenu"
-msgid "Add %1 to Favorites"
-msgid_plural "Add %1 to Favorites"
-msgstr[0] "Lisa %1 lemmikutesse"
-msgstr[1] "Lisa %1 lemmikutesse"
+#: src/standalone/main.cpp:114
+msgctxt "@info:credit"
+msgid "Packaging"
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:140
-msgctxt "@action:inmenu"
-msgid "Remove %1 from Favorites"
-msgid_plural "Remove %1 from Favorites"
-msgstr[0] "Eemalda %1 lemmikutest"
-msgstr[1] "Eemalda %1 lemmikutest"
+#: src/standalone/main.cpp:115
+msgctxt "@info:credit"
+msgid "Code"
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:147
-msgctxt "@action:inmenu"
-msgid "Pin %1 to Task Manager"
-msgid_plural "Pin %1 to Task Manager"
-msgstr[0] "Kinnita %1 tegumihaldurisse"
-msgstr[1] "Kinnita %1 tegumihaldurisse"
+#: src/standalone/main.cpp:116
+msgctxt "@info:credit"
+msgid "Documentation, testing"
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:149
-msgctxt "@action:inmenu"
-msgid "Add %1 to Desktop"
-msgid_plural "Add %1 to Desktop"
-msgstr[0] "Lisa %1 töölauale"
-msgstr[1] "Lisa %1 töölauale"
+#: src/standalone/main.cpp:117
+msgctxt "@info:credit"
+msgid "Traditional Chinese translation"
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:150
-msgctxt "@action:inmenu"
-msgid "Launch %1 application"
-msgid_plural "Launch %1 applications"
-msgstr[0] "Käivita %1 rakendus"
-msgstr[1] "Käivita %1 rakendust"
+#: src/standalone/standaloneoptions.cpp:31
+msgctxt "@info:shell"
+msgid "Start as the resident daemon, without showing the launcher."
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:155
-msgctxt "@action:inmenu"
-msgid "Copy %1 path"
-msgid_plural "Copy %1 paths"
-msgstr[0] "Kopeeri %1 tee"
-msgstr[1] "Kopeeri %1 teed"
+#: src/standalone/standaloneoptions.cpp:32
+msgctxt "@info:shell"
+msgid "Start the daemon if the settings want it ready at login, else nothing."
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:156
-msgctxt "@action:inmenu"
-msgid "Hide %1 application"
-msgid_plural "Hide %1 applications"
-msgstr[0] "Peida %1 rakendus"
-msgstr[1] "Peida %1 rakendust"
+#: src/standalone/standaloneoptions.cpp:33
+msgctxt "@info:shell"
+msgid "Open the settings window (no launcher needed)."
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:210
-msgctxt "@action:inmenu"
-msgid "Edit \"%1\" in Menu Editor…"
-msgstr "Redigeeri \"%1\" menüüredaktoris…"
+#: src/standalone/standaloneoptions.cpp:34
+msgctxt "@info:shell"
+msgid "Open the launcher collapsed to its search bar."
+msgstr ""
 
-#: package/contents/ui/js/menuentries.js:211
-msgctxt "@action:inmenu"
-msgid "Open Menu Editor…"
-msgstr "Ava menüüredaktor…"
+#: src/standalone/standaloneoptions.cpp:35
+msgctxt "@info:shell"
+msgid "Take over from a running AppGrid."
+msgstr ""
 
-#~ msgid "Appearance:"
-#~ msgstr "Välimus:"
+#: src/standalone/standaloneoptions.cpp:36
+msgctxt "@info:shell"
+msgid "The panel widget whose button the settings edit."
+msgstr ""
+
+#: src/system/systemactions.cpp:194
+#, fuzzy
+#| msgid "Press Enter to execute"
+msgctxt "@info shown in a terminal after a command finished"
+msgid "[Press Enter to close]"
+msgstr "Vajuta Enter täitmiseks"
+
+#: dev.xarbit.appgrid.desktop:3 dev.xarbit.appgrid.kglobalaccel.desktop:3
+#: dev.xarbit.appgrid.metainfo.xml:17
+msgid "AppGrid"
+msgstr ""
+
+#: dev.xarbit.appgrid.desktop:4 dev.xarbit.appgrid.kglobalaccel.desktop:4
+#: dev.xarbit.appgrid.autostart.desktop.in:4
+#, fuzzy
+#| msgid "Application"
+msgid "Application Launcher"
+msgstr "Rakendus"
+
+#: dev.xarbit.appgrid.desktop:5
+msgid "A modern centered application grid launcher"
+msgstr ""
+
+#: dev.xarbit.appgrid.kglobalaccel.desktop:5
+#, fuzzy
+#| msgid "Open %1 application at once?"
+#| msgid_plural "Open %1 applications at once?"
+msgid "A modern application grid launcher"
+msgstr "Avada %1 rakendus korraga?"
+
+#: dev.xarbit.appgrid.kglobalaccel.desktop:19
+msgid "Open in Compact Mode"
+msgstr ""
+
+#: dev.xarbit.appgrid.autostart.desktop.in:3
+msgid "AppGrid Launcher"
+msgstr ""
+
+#: dev.xarbit.appgrid.autostart.desktop.in:5
+msgid "Keeps the AppGrid launcher resident so it opens instantly"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:18
+msgid "A modern app grid launcher for KDE Plasma"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:20
+msgid ""
+"AppGrid shows your applications in a grid you can search and launch from. "
+"Open it from a panel button as a full launcher window, or as a popup on the "
+"panel."
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:25
+msgid "Features include:"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:27
+msgid "A full launcher window, or a native panel popup"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:28
+msgid "Opens on the screen you are using, multi-monitor aware"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:29
+msgid "Category filtering and KRunner search built in"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:30
+#, fuzzy
+#| msgid "Run command in terminal"
+msgid "Run a command in the terminal from the search (t:)"
+msgstr "Käivita käsk terminalis"
+
+#: dev.xarbit.appgrid.metainfo.xml:31
+msgid "Configurable icon size, grid dimensions, and sort order"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:32
+msgid "Pin to Task Manager, Add to Desktop, Favorites, Hide apps"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:33
+msgid "Session management (Sleep, Restart, Shut Down, Lock, Log Out)"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:34
+msgid "Alt+1 through Alt+9 shortcuts for instant search result launching"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:35
+msgid "New app detection and most-used sorting"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:36
+msgid "31 language translations"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:53
+msgid "Centered application grid overlay"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:57
+#, fuzzy
+#| msgid "Background opacity:"
+msgid "Panel popup variant"
+msgstr "Tausta läbipaistmatus:"
+
+#: dev.xarbit.appgrid.metainfo.xml:61
+#, fuzzy
+#| msgid "Application"
+msgid "Application context menu"
+msgstr "Rakendus"
+
+#: dev.xarbit.appgrid.metainfo.xml:65
+#, fuzzy
+#| msgid "Hidden Applications"
+msgid "Hidden applications settings"
+msgstr "Peidetud rakendused"
+
+#: dev.xarbit.appgrid.metainfo.xml:73
+msgid ""
+"The launcher now runs as its own window, opened from the panel button. "
+"Favorites support jump-list actions and files. See CHANGELOG.md for the full "
+"list of changes."
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:78 dev.xarbit.appgrid.metainfo.xml:83
+#: dev.xarbit.appgrid.metainfo.xml:88 dev.xarbit.appgrid.metainfo.xml:93
+#: dev.xarbit.appgrid.metainfo.xml:98 dev.xarbit.appgrid.metainfo.xml:103
+#: dev.xarbit.appgrid.metainfo.xml:108 dev.xarbit.appgrid.metainfo.xml:113
+#: dev.xarbit.appgrid.metainfo.xml:118 dev.xarbit.appgrid.metainfo.xml:123
+msgid "See CHANGELOG.md for the full list of changes."
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:128
+msgid "Initial release."
+msgstr ""
+
+#~ msgid "Hide app labels on favorites tab"
+#~ msgstr "Peida rakenduste sildid lemmikute vahekaardil"
+
+#, fuzzy
+#~| msgid "Background opacity:"
+#~ msgid "Background:"
+#~ msgstr "Tausta läbipaistmatus:"
+
+#~ msgid "Enable background blur"
+#~ msgstr "Luba tausta hägusus"
+
+#, fuzzy
+#~| msgid "Enable background blur"
+#~ msgid "Enable background contrast"
+#~ msgstr "Luba tausta hägusus"
+
+#, fuzzy
+#~| msgid "Dim background behind launcher"
+#~ msgid "Dim everything behind launcher"
+#~ msgstr "Tumenda käivitaja taga olev taust"
+
+#~ msgid "Corner radius:"
+#~ msgstr "Nurga raadius:"
+
+#~ msgid "Use custom corner radius"
+#~ msgstr "Kasuta kohandatud nurga raadiust"
+
+#, fuzzy
+#~| msgid "Open/close animation:"
+#~ msgid "Open/close:"
+#~ msgstr "Avamise/sulgemise animatsioon:"
+
+#~ msgid "Fade"
+#~ msgstr "Hajumine"
+
+#~ msgid "Scale"
+#~ msgstr "Skaala"
+
+#~ msgid "Slide Up"
+#~ msgstr "Libisemine üles"
+
+#~ msgid "Slide Down"
+#~ msgstr "Libisemine alla"
+
+#~ msgid "Glide"
+#~ msgstr "Libisemine"
+
+#~ msgid "Buzz"
+#~ msgstr "Vibratsioon"
+
+#~ msgid "Twist"
+#~ msgstr "Pööre"
+
+#~ msgid "Slam"
+#~ msgstr "Löök"
+
+#~ msgid "Grow Up"
+#~ msgstr "Kasva üles"
+
+#~ msgid "Behavior:"
+#~ msgstr "Käitumine:"
+
+#~ msgid "Start with favorites tab"
+#~ msgstr "Alusta lemmikute kaardiga"
+
+#~ msgid "Use system categories (supports KDE Menu Editor)"
+#~ msgstr "Süsteemikategooriad (KDE menüüredaktor)"
+
+#~ msgid "Open on screen with mouse focus (otherwise on panel screen)"
+#~ msgstr "Ava ekraanil hiire fookusega (muidu paneeli ekraanil)"
+
+#~ msgid "Terminal shell:"
+#~ msgstr "Terminali kest:"
+
+#, fuzzy
+#~| msgid "Show labels on power/session buttons"
+#~ msgid "Show labels on header buttons"
+#~ msgstr "Kuva sildid toite-/seanssinuppudel"
+
+#, fuzzy
+#~| msgid "Show labels on power/session buttons"
+#~ msgid "Hide label on the menu button"
+#~ msgstr "Kuva sildid toite-/seanssinuppudel"
+
+#~ msgid "Unhide All"
+#~ msgstr "Näita kõiki"
+
+#~ msgid ""
+#~ "Right-click any app in the grid to hide it, or type h: in the search bar."
+#~ msgstr ""
+#~ "Tehke rakenduse peidamiseks ruudustikus paremklõps või tippige "
+#~ "otsinguribale h:."
+
+#~ msgid "Unhide"
+#~ msgstr "Näita"
+
+#~ msgid "Search all apps regardless of active tab"
+#~ msgstr "Otsi kõigist rakendustest"
+
+#, fuzzy
+#~| msgid "No hidden applications"
+#~ msgid "Show hidden applications in search results"
+#~ msgstr "Peidetud rakendusi pole"
+
+#, fuzzy
+#~| msgid "Office"
+#~ msgid "Off"
+#~ msgstr "Kontor"
+
+#~ msgid "Type a command to execute"
+#~ msgstr "Sisesta käsk täitmiseks"
+
+#~ msgid "Quick Commands"
+#~ msgstr "Kiirkäsud"
+
+#~ msgid "Run"
+#~ msgstr "Käivita"
+
+#~ msgid "Browse Files"
+#~ msgstr "Sirvi faile"
+
+#~ msgid "Browse Home"
+#~ msgstr "Sirvi kodukausta"
+
+#~ msgid "Tools"
+#~ msgstr "Tööriistad"
+
+#~ msgid "System Info"
+#~ msgstr "Süsteemi info"
+
+#~ msgid "This Help"
+#~ msgstr "See abi"
+
+#~ msgid "Alt+1 – Alt+9 launches search results instantly"
+#~ msgstr "Alt+1 – Alt+9 käivitab otsingutulemused kohe"
+
+#~ msgid "Right-click any app in the grid to hide it"
+#~ msgstr "Tehke rakenduse peidamiseks ruudustikus paremklõps"
+
+#~ msgid "%1 hidden application(s)"
+#~ msgstr "%1 peidetud rakendust"
+
+#~ msgid "Update %1 available"
+#~ msgstr "Värskendus %1 saadaval"
+
+#~ msgid "Check for updates"
+#~ msgstr "Otsi värskendusi"
+
+#~ msgid "Click to open release notes for %1"
+#~ msgstr "Klõpsake %1 väljalaskemärkmete avamiseks"
+
+#~ msgid ""
+#~ "Force an immediate check against the AppGrid website (bypasses the 24h "
+#~ "schedule)."
+#~ msgstr "Sundi kohe AppGridi veebisaiti kontrollima (möödub 24h ajakavast)."
+
+#~ msgid "KAStats (%1 entries; legacy backup: %2)"
+#~ msgstr "KAStats (%1 kirjet; vana varundus: %2)"
+
+#~ msgid "Not migrated (legacy: %1 entries)"
+#~ msgstr "Pole üle viidud (vana: %1 kirjet)"
+
+#~ msgid "Re-run migration"
+#~ msgstr "Käivita migratsioon uuesti"
+
+#~ msgid ""
+#~ "Clears the migration flag. On next open, AppGrid recomputes the favorites "
+#~ "list as the union of the legacy backup and current KAStats entries. "
+#~ "Nothing is lost; missing legacy items are re-added."
+#~ msgstr ""
+#~ "Tühistab migratsioonimärgendi. Järgmisel avamisel arvutab AppGrid uuesti "
+
+#~ msgid "Migration flag cleared. Reopen AppGrid to re-run the port."
+#~ msgstr ""
+#~ "Migratsioonimärgend tühistatud. Avage AppGrid uuesti, et migratsioon "
+#~ "uuesti käivitada."
+
+#~ msgid "Copied!"
+#~ msgstr "Kopeeritud!"
+
+#~ msgid "Copy to Clipboard"
+#~ msgstr "Kopeeri lõikelauale"
+
+#~ msgid "Include this info when reporting issues on GitHub"
+#~ msgstr "Lisage see teave probleemidest GitHubis teatamisel"
+
+#~ msgid "Remove from Selection"
+#~ msgstr "Eemalda valikust"
+
+#~ msgid "Pin to Task Manager"
+#~ msgstr "Kinnita tegumiribale"
+
+#~ msgid "Add to Desktop"
+#~ msgstr "Lisa töölauale"
+
+#~ msgid "Hide Application"
+#~ msgstr "Peida rakendus"
+
+#~ msgid "Remove %1 from Favorites"
+#~ msgid_plural "Remove %1 from Favorites"
+#~ msgstr[0] "Eemalda %1 lemmikutest"
+#~ msgstr[1] "Eemalda %1 lemmikutest"
+
+#~ msgid "Pin %1 to Task Manager"
+#~ msgid_plural "Pin %1 to Task Manager"
+#~ msgstr[0] "Kinnita %1 tegumihaldurisse"
+#~ msgstr[1] "Kinnita %1 tegumihaldurisse"
+
+#~ msgid "Add %1 to Desktop"
+#~ msgid_plural "Add %1 to Desktop"
+#~ msgstr[0] "Lisa %1 töölauale"
+#~ msgstr[1] "Lisa %1 töölauale"
+
+#~ msgid "Copy %1 path"
+#~ msgid_plural "Copy %1 paths"
+#~ msgstr[0] "Kopeeri %1 tee"
+#~ msgstr[1] "Kopeeri %1 teed"
+
+#~ msgid "Open Menu Editor…"
+#~ msgstr "Ava menüüredaktor…"
+
+#~ msgid "Development"
+#~ msgstr "Arendus"
+
+#~ msgid "Graphics"
+#~ msgstr "Graafika"
+
+#~ msgid "Internet"
+#~ msgstr "Internet"
+
+#~ msgid "Multimedia"
+#~ msgstr "Multimeedia"
+
+#~ msgid "Office"
+#~ msgstr "Kontor"
+
+#~ msgid "Games"
+#~ msgstr "Mängud"
+
+#~ msgid "Education"
+#~ msgstr "Haridus"
+
+#~ msgctxt "@action:inmenu"
+#~ msgid "Edit \"%1\" in Menu Editor…"
+#~ msgstr "Redigeeri \"%1\" menüüredaktoris…"
 
 #~ msgid "Icon animation:"
 #~ msgstr "Ikooni animatsioon:"
@@ -1106,9 +2836,6 @@ msgstr "Ava menüüredaktor…"
 
 #~ msgid "px"
 #~ msgstr "px"
-
-#~ msgid "Reset to Defaults"
-#~ msgstr "Lähtesta vaikeväärtustele"
 
 #~ msgid "No hidden applications."
 #~ msgstr "Peidetud rakendusi pole."
@@ -1127,9 +2854,6 @@ msgstr "Ava menüüredaktor…"
 #~ msgstr ""
 #~ "Tühistab migratsioonimärgendi. Järgmisel avamisel arvutab AppGrid uuesti "
 
-#~ msgid "More Results"
-#~ msgstr "Rohkem tulemusi"
-
 #~ msgid "Click an icon to select it, then click another to swap positions"
 #~ msgstr "Klõpsa ikoonil valimiseks, seejärel teisel vahetamiseks"
 
@@ -1142,17 +2866,11 @@ msgstr "Ava menüüredaktor…"
 #~ msgid "Reorder favorites"
 #~ msgstr "Järjesta lemmikud ümber"
 
-#~ msgid "Alt+%1: "
-#~ msgstr "Alt+%1: "
-
 #~ msgid "Shake icons on open"
 #~ msgstr "Raputa ikoone avamisel"
 
 #~ msgid "Available Commands"
 #~ msgstr "Saadaolevad käsud"
-
-#~ msgid "Run command in terminal"
-#~ msgstr "Käivita käsk terminalis"
 
 #~ msgid "Run shell command (no terminal)"
 #~ msgstr "Käivita shellikäsk (ilma terminalita)"
