@@ -90,22 +90,28 @@ Item {
         opacity: root.marker === AppIcon.Marker.FoldTarget ? 0 : root.marker === AppIcon.Marker.Remove ? 0.25 : 1.0
     }
 
+    // The marker over it, one at a time and built only then: the ✕ over a
+    // favourites drag held at the remove area, or the folder it would fold
+    // into. One Loader in every tile, not one for each.
     Loader {
-        objectName: "removeMarker"
+        objectName: "marker"
         anchors.fill: parent
-        active: root.marker === AppIcon.Marker.Remove
-        sourceComponent: Kirigami.Icon {
+        active: root.marker !== AppIcon.Marker.None
+        sourceComponent: root.marker === AppIcon.Marker.FoldTarget ? foldMarker : removeMarker
+    }
+    Component {
+        id: removeMarker
+        Kirigami.Icon {
+            objectName: "removeMarker"
             source: "edit-delete-remove"
             color: Kirigami.Theme.negativeTextColor
             Accessible.ignored: true // decorative, as NewAppBadge (F29-DS)
         }
     }
-
-    Loader {
-        objectName: "foldMarker"
-        anchors.fill: parent
-        active: root.marker === AppIcon.Marker.FoldTarget
-        sourceComponent: FoldMarker {
+    Component {
+        id: foldMarker
+        FoldMarker {
+            objectName: "foldMarker"
             source: "folder-new"
             Accessible.ignored: true
         }

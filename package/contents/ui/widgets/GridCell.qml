@@ -115,32 +115,18 @@ Item {
     PlasmaComponents.ToolTip.visible: cell.toolTipShown && cell.toolTipText.length > 0
     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
-    // The cues below are only ever shown on a few cells at a time: the drag
-    // one is loaded on demand rather than built in every cell.
-    Loader {
-        anchors.fill: parent
-        anchors.margins: Kirigami.Units.smallSpacing
-        active: cell.dragging
-        sourceComponent: Rectangle {
-            radius: Kirigami.Units.cornerRadius
-            color: Kirigami.Theme.highlightColor
-            opacity: 0.25
-        }
-    }
-    // The hover highlight, gated by hoverHighlight (the keyboard's current
-    // cell is the grid's GridHighlight). A selected cell shows the selection
-    // halo instead. Below the content, so the picture and name stay legible.
+    // One cue at a time, on the few cells that show one, built only then:
+    // picked up and dragged, a favourite resting over it to fold, part of
+    // the selection, or the pointer over it (hoverHighlight; the keyboard's
+    // current cell is the grid's GridHighlight). Below the content, so the
+    // picture and name stay legible. Four Loaders in every cell before.
     CellHighlight {
-        kind: CellHighlight.Hover
-        shown: cell.cellStyle.hoverHighlight && cell.hovered && !cell.selected && !cell.dragging
-    }
-    CellHighlight {
-        kind: cell.selectionAnchor ? CellHighlight.Anchor : CellHighlight.Selected
-        shown: cell.selected && !cell.dragging
-    }
-    CellHighlight {
-        kind: CellHighlight.FoldTarget
-        shown: cell.foldTarget
+        objectName: "cellHighlight"
+        kind: cell.dragging ? CellHighlight.Dragged
+            : cell.foldTarget ? CellHighlight.FoldTarget
+            : cell.selected ? (cell.selectionAnchor ? CellHighlight.Anchor : CellHighlight.Selected)
+            : CellHighlight.Hover
+        shown: cell.dragging || cell.foldTarget || cell.selected || (cell.cellStyle.hoverHighlight && cell.hovered)
     }
 
     // Picture + name, centred vertically: the cell's height budget is a

@@ -9,6 +9,7 @@ import QtQuick
 import QtTest
 
 import "../../package/contents/ui/widgets"
+import "../../package/contents/ui/controllers"
 
 TestCase {
     id: testCase
@@ -50,5 +51,31 @@ TestCase {
         c.highlight.kind = CellHighlight.FoldTarget
         compare(c.highlight.item.border.width, 2)
         verify(c.highlight.item.border.color.toString() !== anchorBorder)
+        c.highlight.kind = CellHighlight.Dragged
+        compare(c.highlight.item.border.width, 0)
+    }
+
+    // A cell's one cue: dragged, folded into, selected, hovered - the first
+    // that holds. Four Loaders in every cell, before.
+    CellStyle { id: look; hoverHighlight: true }
+    Component {
+        id: gridCell
+        GridCell { cellStyle: look; width: 100; height: 120 }
+    }
+    function test_aCellShowsOneCue() {
+        const c = createTemporaryObject(gridCell, testCase)
+        const cue = findChild(c, "cellHighlight")
+        compare(c.children.filter(x => x instanceof Loader).length, 1, "one cue's Loader")
+        verify(!cue.active)
+        c.selected = true
+        compare(cue.kind, CellHighlight.Selected)
+        c.selectionAnchor = true
+        compare(cue.kind, CellHighlight.Anchor)
+        c.foldTarget = true
+        compare(cue.kind, CellHighlight.FoldTarget)
+        verify(cue.active)
+        c.foldTarget = false
+        c.selected = false
+        verify(!cue.active)
     }
 }

@@ -26,7 +26,7 @@ import "../js/themecolors.js" as ThemeColors
 Loader {
     id: root
 
-    enum Kind { Hover, Selected, Anchor, FoldTarget }
+    enum Kind { Hover, Selected, Anchor, FoldTarget, Dragged }
 
     property int kind: CellHighlight.Hover
     property bool shown: false
@@ -39,8 +39,9 @@ Loader {
         radius: Kirigami.Units.cornerRadius
         color: root.kind === CellHighlight.Hover ? ThemeColors.tint(Kirigami.Theme.textColor, 0.06)
              : root.kind === CellHighlight.FoldTarget ? ThemeColors.tint(Kirigami.Theme.highlightColor, 0.3)
+             : root.kind === CellHighlight.Dragged ? ThemeColors.tint(Kirigami.Theme.highlightColor, 0.25)
              : ThemeColors.tint(Kirigami.Theme.highlightColor, 0.18)
-        border.width: root.kind === CellHighlight.Hover ? 0
+        border.width: root.kind === CellHighlight.Hover || root.kind === CellHighlight.Dragged ? 0
                     : root.kind === CellHighlight.Selected ? 1
                     : 2
         border.color: root.kind === CellHighlight.FoldTarget ? Kirigami.Theme.highlightColor

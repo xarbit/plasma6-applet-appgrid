@@ -65,7 +65,8 @@ delegate, and what the view gives back when it lets go of them (in use, the
 
 | | Objects each | In use each | Most of it |
 |-|-------------:|------------:|------------|
-| A tile of the grid | 83 | 145 KB | bindings and object creation; about 14 `Loader`s with as many `QQmlComponent`s, most never active; 3.5 `CellHighlight`s; the icon's shadow (9 KB) |
+| A tile of the grid, before | 83 | 144 KB | bindings and object creation; a `Loader` and its `QQmlComponent` for each cue and marker, most never active; the icon's shadow (9 KB) |
+| A tile of the grid, now | 74 | 133 KB | one `Loader` for its cue (dragged, folded into, selected, hovered), one for its marker |
 | A search result row, before | 127 | 559 KB | the star's and the menu's Plasma `ToolButton`s: KSvg frames, their renderers and textures (1.5 MB in twelve rows), Kirigami theme objects |
 | A search result row, now | 63 | 198 KB | the row's own bindings and texts |
 
