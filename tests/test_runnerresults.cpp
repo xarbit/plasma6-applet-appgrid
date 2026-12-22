@@ -51,14 +51,19 @@ private Q_SLOTS:
     }
 
     // The desktop file ID: below applications/, "/" as "-" (review
-    // 2026-12-13, B3-DS); the basename outside an applications/ dir.
+    // 2026-12-13, B3-DS). Outside an applications/ dir it is no installed
+    // app but a file (a file search's hit): no id, the runner opens it -
+    // launched by its name, it started nothing or another app (review
+    // 2026-12-22, B-App1).
     void desktopFileIdFollowsTheSpec()
     {
         QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/usr/share/applications/org.kde.kate.desktop")), QStringLiteral("org.kde.kate.desktop"));
         QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/usr/share/applications/kde/foo.desktop")), QStringLiteral("kde-foo.desktop"));
         QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/home/u/.local/share/applications/wine/Programs/Notepad.desktop")),
                  QStringLiteral("wine-Programs-Notepad.desktop"));
-        QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/opt/foo/bar.desktop")), QStringLiteral("bar.desktop"));
+        QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/opt/foo/bar.desktop")), QString());
+        const QList<QUrl> onTheDesktop{QUrl::fromLocalFile(QStringLiteral("/home/u/Desktop/org.kde.kate.desktop"))};
+        QCOMPARE(RunnerResults::runnerStorageId(QVariant::fromValue(onTheDesktop)), QString());
         const QList<QUrl> urls{QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/kde/foo.desktop"))};
         QCOMPARE(RunnerResults::runnerStorageId(QVariant::fromValue(urls)), QStringLiteral("kde-foo.desktop"));
     }

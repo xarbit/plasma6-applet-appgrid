@@ -8,7 +8,6 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
-#include <QFileInfo>
 #include <QList>
 #include <QUrl>
 
@@ -31,7 +30,7 @@ QString desktopFileId(const QString &path)
     static const QLatin1String marker("/applications/");
     const qsizetype at = path.lastIndexOf(marker);
     if (at < 0) {
-        return QFileInfo(path).fileName();
+        return {};
     }
     return path.mid(at + marker.size()).replace(QLatin1Char('/'), QLatin1Char('-'));
 }

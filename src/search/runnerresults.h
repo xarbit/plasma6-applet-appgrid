@@ -30,9 +30,9 @@ namespace RunnerResults
 
 /** The desktop file ID of a .desktop @p path (Desktop Entry spec): its path
  *  below an applications/ directory, "/" turned to "-" -
- *  applications/kde/foo.desktop is kde-foo.desktop. The basename for a file
- *  outside one. (The basename alone missed apps in subdirectories: review
- *  2026-12-13, B3-DS.) */
+ *  applications/kde/foo.desktop is kde-foo.desktop. None for a file outside
+ *  one: no installed app, a file (review 2026-12-22, B-App1). (The basename
+ *  alone missed apps in subdirectories: review 2026-12-13, B3-DS.) */
 [[nodiscard]] QString desktopFileId(const QString &path);
 
 /** Ordered favorite runner plugin IDs from a krunnerrc-shaped @p config: the
