@@ -69,4 +69,9 @@ QtObject {
     // a sub-section's), else undefined - the menu's edits start there
     // (docs/menu-editing.md).
     signal appMenuRequested(string storageId, string desktopFile, var selectedSids, bool fromRecents, var menuScope)
+    // A menu opened from the keyboard (the menu key) opens at @p item's
+    // (@p x, @p y), the current cell's: the views say so just before they
+    // ask for it. A press puts it where the pointer is (review 2026-12-22,
+    // F2D9: it opened at the last press).
+    signal menuAnchorRequested(Item item, real x, real y)
 }

@@ -269,6 +269,7 @@ Item {
         onCategoryNavRequested: direction => panel.navigateCategory(direction)
         onAppMenuRequested: (storageId, desktopFile, selectedSids, fromRecents, menuScope) =>
             menus.showForApp(storageId, desktopFile, selectedSids, true, fromRecents, menuScope)
+        onMenuAnchorRequested: (item, x, y) => menus.anchorAt(item, x, y)
     }
 
     // How every view draws its cells and rows, from the settings.

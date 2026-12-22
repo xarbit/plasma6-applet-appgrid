@@ -89,10 +89,13 @@ Column {
 
     // The context menu of the recent at @p index, as a right click opens it
     // (the menu key on a highlighted recent). False if there is none.
-    function openMenuAt(index) {
+    // @p host: told where, so the menu opens at the cell (GridHost).
+    function openMenuAt(index, host) {
         const recent = recentRow.itemAtIndex(index) as RecentCell
         if (!recent)
             return false
+        if (host)
+            host.menuAnchorRequested(recent, 0, recent.height)
         recentHeader.contextMenuRequested(recent.storageId, recent.desktopFile)
         return true
     }

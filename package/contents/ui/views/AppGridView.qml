@@ -416,9 +416,11 @@ GridView {
     // it: the menu key (review 2026-12-13, F26-DS; 2026-12-15, F12-SO).
     function _openCurrentMenu() {
         if (recentIndex >= 0)
-            return !!headerItem && (headerItem as RecentAppsHeader).openMenuAt(recentIndex)
+            return !!headerItem && (headerItem as RecentAppsHeader).openMenuAt(recentIndex, host)
         if (currentIndex >= 0 && currentItem instanceof AppGridCell) {
-            (currentItem as AppGridCell).openContextMenu()
+            const cell = currentItem as AppGridCell
+            host.menuAnchorRequested(cell, 0, cell.height)
+            cell.openContextMenu()
             return true
         }
         return false

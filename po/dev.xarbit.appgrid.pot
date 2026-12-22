@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-22 15:43+0100\n"
+"POT-Creation-Date: 2026-12-22 16:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,7 +20,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: package/contents/config/config.qml:17
-#: package/standalone/ConfigWindow.qml:402
+#: package/standalone/ConfigWindow.qml:405
 msgctxt "@title:group"
 msgid "General"
 msgstr ""
@@ -110,7 +110,7 @@ msgid "Add…"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:97
-#: package/standalone/ConfigWindow.qml:404
+#: package/standalone/ConfigWindow.qml:407
 msgctxt "@title:group"
 msgid "Actions"
 msgstr ""
@@ -746,7 +746,7 @@ msgstr ""
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:47
-#: package/contents/ui/widgets/RecentAppsHeader.qml:248
+#: package/contents/ui/widgets/RecentAppsHeader.qml:251
 #: src/search/unifiedsearchmodel.cpp:424
 msgid "Favorites"
 msgstr ""
@@ -1124,7 +1124,7 @@ msgstr ""
 #: package/contents/ui/config/FavoritesPreview.qml:123
 #: package/contents/ui/config/LauncherPreview.qml:341
 #: package/contents/ui/widgets/RecentAppsHeader.qml:87
-#: package/contents/ui/widgets/RecentAppsHeader.qml:182
+#: package/contents/ui/widgets/RecentAppsHeader.qml:185
 msgid "Recently Used"
 msgstr ""
 
@@ -1174,7 +1174,7 @@ msgid "Preview of the launcher"
 msgstr ""
 
 #: package/contents/ui/config/LauncherPreview.qml:351
-#: package/contents/ui/widgets/RecentAppsHeader.qml:249
+#: package/contents/ui/widgets/RecentAppsHeader.qml:252
 msgid "All Apps"
 msgstr ""
 
@@ -1672,11 +1672,11 @@ msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:507
+#: package/contents/ui/views/AppGridView.qml:509
 msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:519
+#: package/contents/ui/views/AppGridView.qml:521
 msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 
@@ -1684,53 +1684,53 @@ msgstr ""
 msgid "Applications by category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:162
+#: package/contents/ui/views/PanelMenus.qml:168
 msgctxt "@title:window %1 a category"
 msgid "Edit Category “%1”"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:166
+#: package/contents/ui/views/PanelMenus.qml:172
 msgid "A new name replaces the category’s translated names in every language."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:175
+#: package/contents/ui/views/PanelMenus.qml:181
 msgctxt "@title:window %1 a category"
 msgid "Sort “%1” A–Z?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:176
+#: package/contents/ui/views/PanelMenus.qml:182
 msgid ""
 "The order you set by hand goes: its apps and categories are listed "
 "alphabetically, in every launcher."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:178
+#: package/contents/ui/views/PanelMenus.qml:184
 msgctxt "@action:button"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:184
+#: package/contents/ui/views/PanelMenus.qml:190
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:185
+#: package/contents/ui/views/PanelMenus.qml:191
 msgid ""
 "Its name, icon, apps and order become the system's again, in every launcher: "
 "apps moved in or out go back, and categories made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:187
+#: package/contents/ui/views/PanelMenus.qml:193
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:191
+#: package/contents/ui/views/PanelMenus.qml:197
 msgctxt "@title:window %1 a category"
 msgid "Delete “%1”?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:193
+#: package/contents/ui/views/PanelMenus.qml:199
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
@@ -1742,12 +1742,12 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:197
+#: package/contents/ui/views/PanelMenus.qml:203
 msgctxt "@action:button"
 msgid "Delete Category"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:222
+#: package/contents/ui/views/PanelMenus.qml:228
 msgctxt "@title:window"
 msgid "New Category"
 msgstr ""
@@ -1795,16 +1795,16 @@ msgstr ""
 msgid "Update available"
 msgstr ""
 
-#: package/contents/ui/widgets/ActionStrip.qml:275
+#: package/contents/ui/widgets/ActionStrip.qml:276
 msgid "AppGrid %1 is available — click to view release notes"
 msgstr ""
 
-#: package/contents/ui/widgets/ActionStrip.qml:294
+#: package/contents/ui/widgets/ActionStrip.qml:295
 msgid "More"
 msgstr ""
 
-#: package/contents/ui/widgets/ActionStrip.qml:299
-#: package/contents/ui/widgets/ActionStrip.qml:301
+#: package/contents/ui/widgets/ActionStrip.qml:300
+#: package/contents/ui/widgets/ActionStrip.qml:302
 msgid "More actions"
 msgstr ""
 
@@ -1995,11 +1995,11 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:216
+#: package/contents/ui/widgets/RecentAppsHeader.qml:219
 msgid "Scroll recently used left"
 msgstr ""
 
-#: package/contents/ui/widgets/RecentAppsHeader.qml:230
+#: package/contents/ui/widgets/RecentAppsHeader.qml:233
 msgid "Scroll recently used right"
 msgstr ""
 
@@ -2025,65 +2025,65 @@ msgctxt "@title:window"
 msgid "Settings"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:216
+#: package/standalone/ConfigWindow.qml:219
 msgctxt "@title:window"
 msgid "Unsaved Changes"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:217
+#: package/standalone/ConfigWindow.qml:220
 msgid "Some settings were changed but not applied."
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:315
+#: package/standalone/ConfigWindow.qml:318
 msgctxt "@action:button discard unsaved changes"
 msgid "Reset"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:325
+#: package/standalone/ConfigWindow.qml:328
 msgctxt "@action:button reset all settings to their defaults"
 msgid "Defaults"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:332
+#: package/standalone/ConfigWindow.qml:335
 msgctxt "@action:button apply and close"
 msgid "OK"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:338
+#: package/standalone/ConfigWindow.qml:341
 msgctxt "@action:button apply settings"
 msgid "Apply"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:344
+#: package/standalone/ConfigWindow.qml:347
 msgctxt "@action:button"
 msgid "Cancel"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:396
+#: package/standalone/ConfigWindow.qml:399
 msgid "Settings sections"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:403
-msgctxt "@title:group"
-msgid "Appearance"
-msgstr ""
-
-#: package/standalone/ConfigWindow.qml:405
-msgctxt "@title:group"
-msgid "Favorites & Recent"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:406
 msgctxt "@title:group"
+msgid "Appearance"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:408
+msgctxt "@title:group"
+msgid "Favorites & Recent"
+msgstr ""
+
+#: package/standalone/ConfigWindow.qml:409
+msgctxt "@title:group"
 msgid "Search"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:407
+#: package/standalone/ConfigWindow.qml:410
 msgctxt "@title:group"
 msgid "Hidden Apps"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:408
+#: package/standalone/ConfigWindow.qml:411
 msgctxt "@title:group"
 msgid "About"
 msgstr ""
@@ -2092,7 +2092,7 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: src/menu/menutreemodel.cpp:1062
+#: src/menu/menutreemodel.cpp:1066
 msgid "New Category"
 msgstr ""
 

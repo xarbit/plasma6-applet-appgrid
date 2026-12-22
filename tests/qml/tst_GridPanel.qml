@@ -1639,6 +1639,22 @@ TestCase {
         dropFavorites(s)
     }
 
+    // The menu key opens the current cell's menu at that cell, not where
+    // the pointer last pressed (review 2026-12-22, F2D9).
+    function test_theMenuKeysMenuOpensAtTheCell() {
+        var s = makeFavorites()
+        const menus = findChild(s.panel, "panelMenus")
+        menus._pointer = Qt.point(1, 1)
+        s.grid.currentIndex = 1
+        verify(s.grid.currentItem)
+        verify(s.grid._openCurrentMenu())
+        const below = s.grid.currentItem.mapToItem(menus, 0, s.grid.currentItem.height)
+        compare(menus._pointer.x, below.x)
+        compare(menus._pointer.y, below.y)
+        menus.close()
+        dropFavorites(s)
+    }
+
     // Escape is the window's Shortcut, which takes the key before the
     // grids' Keys handlers; consumeEscape is its one rule (review
     // 2026-12-15, F18-SO): out of the open folder, as a key - the folder

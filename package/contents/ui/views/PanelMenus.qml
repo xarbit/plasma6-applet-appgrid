@@ -58,6 +58,12 @@ Item {
         acceptedButtons: Qt.AllButtons
         onPointChanged: if (active) menus._pointer = point.position
     }
+    // The next menu at @p item's (@p x, @p y): one opened from the keyboard,
+    // at the current cell (GridHost.menuAnchorRequested).
+    function anchorAt(item, x, y) {
+        if (item)
+            _pointer = item.mapToItem(menus, x, y)
+    }
 
     // @p scope: the menu path the app was shown under - a section's or
     // sub-section's (the category sections); undefined: the flat grid's.

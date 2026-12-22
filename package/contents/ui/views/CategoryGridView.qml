@@ -310,10 +310,13 @@ ListView {
     // it: the menu key (review 2026-12-15, F12-SO).
     function _openCurrentMenu() {
         if (recentIndex >= 0)
-            return !!headerItem && (headerItem as RecentAppsHeader).openMenuAt(recentIndex)
+            return !!headerItem && (headerItem as RecentAppsHeader).openMenuAt(recentIndex, categoryGrid.host)
         if (appIndex < 0 || appIndex >= itemCount || !rowsModel)
             return false
         const app = rowsModel.appAt(appIndex)
+        const at = _shownAt[app.storageId]
+        if (at)
+            categoryGrid.host.menuAnchorRequested(contentItem, at.x, at.y + cellHeight)
         categoryGrid.host.appMenuRequested(app.storageId, app.desktopFile, categoryGrid.selection.sidList(), false, menuScopeAt(appIndex))
         return true
     }
