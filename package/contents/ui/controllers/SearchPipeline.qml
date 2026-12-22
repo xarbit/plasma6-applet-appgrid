@@ -47,6 +47,10 @@ QtObject {
     // it calls this first so it acts on the results of what was typed.
     function flush() {
         _applyToGrid()
+        // The runners' query too, if the debounce still holds it: Enter ran
+        // the last query's top result otherwise (review 2026-12-22, B6).
+        if (runner && runner.flush)
+            runner.flush()
         // The results take the change in now, so what is read next - the top
         // result Enter launches - is this search's (UnifiedSearchModel does so
         // on the next pass otherwise; review 2026-12-13, B1-DS).

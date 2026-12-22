@@ -58,6 +58,10 @@ public:
      *  Nothing is queried while the extra runners are off or the text is
      *  blank (review 2026-12-14, R1-DS (B): this was the QML pipeline's). */
     Q_INVOKABLE void setQuery(const QString &text, bool isCommand);
+    /** The query the debounce holds, out now: a key that acts on the
+     *  results (Enter) acts on what was typed, not on the query before it
+     *  (review 2026-12-22, B6). */
+    Q_INVOKABLE void flush();
     /** KDE's search on (General - Features): off, the results and every
      *  runner go at once; on, the query is applied - at once, with text in
      *  the field (review 2026-12-13, E2-DS). */

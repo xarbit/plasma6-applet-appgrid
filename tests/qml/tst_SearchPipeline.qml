@@ -27,6 +27,8 @@ TestCase {
         id: runnerComponent
         QtObject {
             property var queries: []
+            property int flushed: 0
+            function flush() { flushed++ }
             function setQuery(text, isCommand) { queries = queries.concat([text + (isCommand ? " (prefix)" : "")]) }
         }
     }
@@ -75,6 +77,17 @@ TestCase {
         s.setText("kate")
         s.flush()
         compare(synced, 1)
+    }
+
+    // ... and sends the runners the query their debounce still holds, before
+    // the results are read (review 2026-12-22, B6).
+    function test_flushSendsTheRunnersTheQuery() {
+        var flushedAtSync = -1
+        var s = null
+        s = build({ searchModel: ({ sync: function() { flushedAtSync = s.runner.flushed } }) })
+        s.setText("kate")
+        s.flush()
+        compare(flushedAtSync, 1, "the runners' query out before the results are read")
     }
 
     // Every change reaches the runners as what it is. Leaving a

@@ -78,6 +78,14 @@ private Q_SLOTS:
         service.setQuery(QStringLiteral("fi"), false);
         QCOMPARE(results->queryString(), QStringLiteral("f")); // then the debounce
         QTRY_COMPARE(results->queryString(), QStringLiteral("fi"));
+        // Held by the debounce, out at once when a key acts on the results
+        // (review 2026-12-22, B6).
+        service.setQuery(QStringLiteral("fir"), false);
+        QCOMPARE(results->queryString(), QStringLiteral("fi"));
+        service.flush();
+        QCOMPARE(results->queryString(), QStringLiteral("fir"));
+        service.flush();
+        QCOMPARE(results->queryString(), QStringLiteral("fir"));
 
         service.setQuery(QStringLiteral("fir"), false);
         service.setQuery(QString(), false); // cleared before the debounce ran

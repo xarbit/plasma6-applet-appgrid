@@ -54,6 +54,14 @@ void RunnerService::setQuery(const QString &text, bool isCommand)
     }
 }
 
+void RunnerService::flush()
+{
+    if (m_queryDebounce.isActive()) {
+        m_queryDebounce.stop();
+        applyQuery();
+    }
+}
+
 void RunnerService::setEnabled(bool enabled)
 {
     if (m_enabled == enabled) {
