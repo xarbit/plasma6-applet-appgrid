@@ -141,6 +141,19 @@ private Q_SLOTS:
         QCOMPARE(AppResolver::resolve(path).icon, QStringLiteral("utilities-terminal"));
         QVERIFY(AppResolver::resolve(path).desktopApplication);
     }
+    // Trusted or not, an Icon= that is a web address is not fetched: the
+    // file's kind shows, as for an app's (review 2026-12-22, A3).
+    void aDesktopFilesWebIconIsNotFetched()
+    {
+        QTemporaryDir dir;
+        const QString path = writeDesktop(dir.filePath(QStringLiteral("web.desktop")),
+                                          "[Desktop Entry]\nType=Application\nName=Web Tool\nIcon=http://127.0.0.1:1/x.png\nExec=true\n",
+                                          true);
+        QVERIFY(!path.isEmpty());
+        std::ignore = AppResolver::resolve(path);
+        QTRY_COMPARE(AppResolver::resolve(path).name, QStringLiteral("Web Tool"));
+        QCOMPARE(AppResolver::resolve(path).icon, QStringLiteral("application-x-desktop"));
+    }
     // A Type=Link file opens its URL only when KDE trusts it: an untrusted
     // one could send any scheme (steam://, zoommtg://) to its handler,
     // unseen - the user sees "x.desktop", never the target - and any

@@ -44,7 +44,9 @@ Target resolveDocument(const QString &id)
                 if (desktop->trusted && !desktop->name.isEmpty()) {
                     target.name = desktop->name;
                 }
-                target.icon = desktop->trusted && !desktop->icon.isEmpty() ? desktop->icon : QStringLiteral("application-x-desktop");
+                // A name or a local path, as an app's (review 2026-12-22, A3).
+                const QString icon = desktop->trusted ? IconName::safe(desktop->icon) : QString();
+                target.icon = icon.isEmpty() ? QStringLiteral("application-x-desktop") : icon;
                 target.desktopApplication = desktop->kind == DocumentInfo::Desktop::Application;
                 // A link's URL only when trusted: an untrusted one could hand
                 // any scheme to its handler, unseen (review 2026-12-18). Else
