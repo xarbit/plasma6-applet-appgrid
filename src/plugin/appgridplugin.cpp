@@ -60,16 +60,13 @@ AppGridPlugin::AppGridPlugin(QObject *parent, const KPluginMetaData &data, const
             }
         }
         // A Launcher widget has the daemon ready before its first opening -
-        // added, or swapped in for a Panel widget, at once; at login once
-        // the shell has started, not competing with it - unless the
-        // settings say never (Ready at login).
+        // at login, added, or swapped in for a Panel widget - unless the
+        // settings say never (Ready at login). At once: waiting for the
+        // corona's startupCompleted, a widget swapped in never started it
+        // (owner's test, 2026-12-22); at login the autostart entry starts it
+        // about then anyway.
         if (!isPanelVariant()) {
-            const Plasma::Corona *corona = containment() ? containment()->corona() : nullptr;
-            if (!corona || corona->isStartupCompleted()) {
-                prewarmDaemon();
-            } else {
-                connect(corona, &Plasma::Corona::startupCompleted, this, &AppGridPlugin::prewarmDaemon, Qt::SingleShotConnection);
-            }
+            prewarmDaemon();
         }
         // Both variants: the daemon delegates its in-process Task Manager pin
         // here, and its settings window edits this widget's panel button.
