@@ -293,6 +293,19 @@ private Q_SLOTS:
         QVERIFY(store->isShown(store->keyOf(s("a"))));
     }
 
+    // A link whose URL has a query is hidden by the whole URL: the "?" is
+    // an app action's mark only in an app's id (review 2026-12-22, E1).
+    void aHiddenLinkWithAQueryIsHidden()
+    {
+        FavoritesStore store(&backend);
+        const QString link = s("https://example.org/page?x=1");
+        store.setMembers({link, s("b")});
+        QVERIFY(store.isShown(store.keyOf(link)));
+        store.setHidden({store.keyOf(link).toString()});
+        QVERIFY(!store.isShown(store.keyOf(link)));
+        QVERIFY(store.isShown(store.keyOf(s("b"))));
+    }
+
     // Any spelling in, one key: a document KActivities lists as its path, a
     // folder stored by its URL, an app with the scheme.
     void anySpellingIsOneFavourite()

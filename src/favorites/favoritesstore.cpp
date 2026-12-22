@@ -457,7 +457,10 @@ FavoritesStore::Layout FavoritesStore::placed(const Layout &layout, const Favori
 
 bool FavoritesStore::isHidden(const FavoriteKey &key) const
 {
-    return !m_hidden.isEmpty() && m_hidden.contains(AppActionId::parse(key.toString()).storageId);
+    // An app's action is hidden with its app; a "?" is that action's mark
+    // in an app's id only, a link's query is part of the link (review
+    // 2026-12-22, E1).
+    return !m_hidden.isEmpty() && m_hidden.contains(key.isDocument() ? key.toString() : AppActionId::parse(key.toString()).storageId);
 }
 
 bool FavoritesStore::isPending(const FavoriteKey &key) const
