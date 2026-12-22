@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 12:46+0100\n"
+"POT-Creation-Date: 2026-12-22 12:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: package/contents/config/config.qml:17
-#: package/standalone/ConfigWindow.qml:397
+#: package/standalone/ConfigWindow.qml:402
 msgctxt "@title:group"
 msgid "General"
 msgstr ""
@@ -109,7 +109,7 @@ msgid "Add…"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:97
-#: package/standalone/ConfigWindow.qml:399
+#: package/standalone/ConfigWindow.qml:404
 msgctxt "@title:group"
 msgid "Actions"
 msgstr ""
@@ -2033,56 +2033,56 @@ msgstr ""
 msgid "Some settings were changed but not applied."
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:310
+#: package/standalone/ConfigWindow.qml:315
 msgctxt "@action:button discard unsaved changes"
 msgid "Reset"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:320
+#: package/standalone/ConfigWindow.qml:325
 msgctxt "@action:button reset all settings to their defaults"
 msgid "Defaults"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:327
+#: package/standalone/ConfigWindow.qml:332
 msgctxt "@action:button apply and close"
 msgid "OK"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:333
+#: package/standalone/ConfigWindow.qml:338
 msgctxt "@action:button apply settings"
 msgid "Apply"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:339
+#: package/standalone/ConfigWindow.qml:344
 msgctxt "@action:button"
 msgid "Cancel"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:391
+#: package/standalone/ConfigWindow.qml:396
 msgid "Settings sections"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:398
+#: package/standalone/ConfigWindow.qml:403
 msgctxt "@title:group"
 msgid "Appearance"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:400
+#: package/standalone/ConfigWindow.qml:405
 msgctxt "@title:group"
 msgid "Favorites & Recent"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:401
+#: package/standalone/ConfigWindow.qml:406
 msgctxt "@title:group"
 msgid "Search"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:402
+#: package/standalone/ConfigWindow.qml:407
 msgctxt "@title:group"
 msgid "Hidden Apps"
 msgstr ""
 
-#: package/standalone/ConfigWindow.qml:403
+#: package/standalone/ConfigWindow.qml:408
 msgctxt "@title:group"
 msgid "About"
 msgstr ""

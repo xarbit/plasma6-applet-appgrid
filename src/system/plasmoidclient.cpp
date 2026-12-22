@@ -156,6 +156,40 @@ void PlasmoidClient::requestWidgetSettings()
     });
 }
 
+void PlasmoidClient::followGoneTarget()
+{
+    if (m_target.path.isEmpty()) {
+        return;
+    }
+    // Each widget serves its object under /Plasmoid/<id>: introspected, the
+    // ids of all that are there.
+    const QDBusMessage introspect = QDBusMessage::createMethodCall(AppGrid::PlasmoidDbus::Service,
+                                                                   AppGrid::PlasmoidDbus::Path,
+                                                                   QStringLiteral("org.freedesktop.DBus.Introspectable"),
+                                                                   QStringLiteral("Introspect"));
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(introspect, AppGrid::Dbus::CallTimeoutMs), this);
+    const quint64 serial = m_target.serial;
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, serial](QDBusPendingCallWatcher *call) {
+        call->deleteLater();
+        const QDBusPendingReply<QString> reply = *call;
+        if (serial != m_target.serial) {
+            return;
+        }
+        QStringList widgets;
+        if (reply.isValid()) {
+            static const QRegularExpression node(QStringLiteral("<node name=\"([0-9]+)\""));
+            for (auto match = node.globalMatch(reply.value()); match.hasNext();) {
+                widgets << match.next().captured(1);
+            }
+        } else if (reply.error().type() != QDBusError::ServiceUnknown) {
+            return; // not known: keep it
+        }
+        if (!widgets.contains(m_target.id)) {
+            setTargetWidget(widgets.size() == 1 ? widgets.constFirst() : QString());
+        }
+    });
+}
+
 QString PlasmoidClient::shortcutText(const QKeySequence &shortcut)
 {
     return shortcut.toString(QKeySequence::PortableText);

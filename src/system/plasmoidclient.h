@@ -73,6 +73,11 @@ public:
     [[nodiscard]] Q_INVOKABLE QVariantMap widgetSettings() const;
     /** Fetch the widget settings; widgetSettingsChanged() follows. */
     Q_INVOKABLE void requestWidgetSettings();
+    /** The target widget gone - removed, or swapped by Alternatives for the
+     *  other variant - and one AppGrid widget left: that one is the target
+     *  now; more or none, no widget. Asked without waiting; the settings
+     *  window asks as it comes to the front (#200). */
+    Q_INVOKABLE void followGoneTarget();
     /** @p shortcut as the plasmoid takes it (portable text): QML would turn
      *  a key sequence into the translated text ("Strg+…"). */
     [[nodiscard]] Q_INVOKABLE static QString shortcutText(const QKeySequence &shortcut);

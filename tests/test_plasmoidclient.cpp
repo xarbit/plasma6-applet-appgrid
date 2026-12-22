@@ -14,6 +14,7 @@
 
 #include <QDBusConnection>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -276,6 +277,46 @@ private Q_SLOTS:
         QVERIFY(!client.hasTargetWidget());
         other.unregisterService(AppGrid::PlasmoidDbus::Service);
         QDBusConnection::disconnectFromBus(QStringLiteral("other-widget"));
+    }
+
+    // The target widget swapped by Alternatives for the other variant: the
+    // one left is the target; with more than one left, none (#200).
+    void aSwappedTargetIsFollowed()
+    {
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("needs a session bus: run through run-with-activities.sh (private bus, throwaway home)");
+        }
+        auto shell = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("swap-shell"));
+        // Gone whatever the outcome: the next test needs the name free.
+        const auto release = qScopeGuard([&shell] {
+            shell.unregisterService(AppGrid::PlasmoidDbus::Service);
+            QDBusConnection::disconnectFromBus(QStringLiteral("swap-shell"));
+        });
+        QVERIFY(shell.registerService(AppGrid::PlasmoidDbus::Service));
+        FakeWidget panel(QStringLiteral("panel"));
+        FakeWidget launcher(QStringLiteral("center"));
+        FakeWidget another(QStringLiteral("center"));
+        QVERIFY(shell.registerObject(AppGrid::PlasmoidDbus::pathFor(QStringLiteral("41")), &panel, QDBusConnection::ExportScriptableSlots));
+        PlasmoidClient client;
+        client.setTargetWidget(QStringLiteral("41"));
+        // Known once the bus has answered (its presence says so too).
+        QTRY_VERIFY(client.hasTargetWidget());
+        QSignalSpy changed(&client, &PlasmoidClient::targetWidgetChanged);
+        // Still there: kept.
+        client.followGoneTarget();
+        QTest::qWait(200);
+        QCOMPARE(changed.count(), 0);
+        // Swapped: the one that took its place.
+        shell.unregisterObject(AppGrid::PlasmoidDbus::pathFor(QStringLiteral("41")));
+        QVERIFY(shell.registerObject(AppGrid::PlasmoidDbus::pathFor(QStringLiteral("57")), &launcher, QDBusConnection::ExportScriptableSlots));
+        client.followGoneTarget();
+        QTRY_COMPARE(client.targetWidgetId(), QStringLiteral("57"));
+        // Gone with two others left: which one is not known, so none.
+        shell.unregisterObject(AppGrid::PlasmoidDbus::pathFor(QStringLiteral("57")));
+        QVERIFY(shell.registerObject(AppGrid::PlasmoidDbus::pathFor(QStringLiteral("60")), &another, QDBusConnection::ExportScriptableSlots));
+        QVERIFY(shell.registerObject(AppGrid::PlasmoidDbus::pathFor(QStringLiteral("61")), &panel, QDBusConnection::ExportScriptableSlots));
+        client.followGoneTarget();
+        QTRY_COMPARE(client.targetWidgetId(), QString());
     }
 
     // The helper's presence is followed, never asked on the spot: a plasmoid

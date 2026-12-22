@@ -281,6 +281,11 @@ Kirigami.ApplicationWindow {
             win.hiddenApps.restoreUnhidden()
     }
 
+    // Back to the front: its widget may have gone meanwhile - removed, or
+    // swapped for the other variant by Alternatives - and the one that took
+    // its place is the one to edit (#200).
+    onActiveChanged: if (active) win.appGridController.plasmoidClient.followGoneTarget()
+
     // The target widget switched (Configure opened from another widget while
     // this window was already up) — re-read its settings.
     Connections {
