@@ -207,6 +207,12 @@ ecm_qt_declare_logging_category(APPGRID_COMMON_SOURCES
 # shares the daemon's settings, Z2) both use it.
 set(_appgrid_kcfg ${CMAKE_BINARY_DIR}/appgridconfig.kcfg)
 file(READ ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/config/main.xml _appgrid_main_xml)
+string(FIND "${_appgrid_main_xml}" "<kcfgfile name=\"\"/>" _appgrid_kcfgfile_at)
+if(_appgrid_kcfgfile_at EQUAL -1)
+    # The rewrite would miss, and the settings class read the process's own
+    # file instead of appgridrc (review 2026-12-22, G1).
+    message(FATAL_ERROR "package/contents/config/main.xml: no <kcfgfile name=\"\"/> to point at appgridrc")
+endif()
 string(REPLACE "<kcfgfile name=\"\"/>" "<kcfgfile name=\"appgridrc\"/>" _appgrid_main_xml "${_appgrid_main_xml}")
 # Written only when it changed: rewritten, it was newer than the generated
 # settings class on every configure, which rebuilt it and all that includes
