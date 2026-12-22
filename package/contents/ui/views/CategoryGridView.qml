@@ -358,6 +358,7 @@ ListView {
         dragSource: categoryGrid.dragSource
         multiSelectActive: categoryGrid.multiSelectActive
         selectionSids: categoryGrid.selection.selectionSids
+        anchorSid: categoryGrid.selection.selectionCount > 0 ? categoryGrid.selection.anchorSid : ""
         multiSelectionSids: categoryGrid.selection.selectedSids
         multiSelectionUrls: categoryGrid.selection.selectedUrls
         multiSelectionIcons: categoryGrid.selection.selectedIcons

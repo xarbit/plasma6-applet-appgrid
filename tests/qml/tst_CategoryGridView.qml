@@ -136,6 +136,20 @@ TestCase {
         host.searchField = null
     }
 
+    // The recents row is told the selection's anchor, as in the app grid:
+    // a recent that is the anchor draws its ring there too (review
+    // 2026-12-22, Z6).
+    function test_theRecentsRowKnowsTheAnchor() {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        const v = createTemporaryObject(c, testCase, { host: host, rowsModel: rows, model: 0, width: 400, height: 400, showRecents: true })
+        verify(v.headerItem)
+        v.selection.toggleAt(1)
+        compare(v.selection.anchorSid, "app1.desktop")
+        compare(v.headerItem.anchorSid, "app1.desktop")
+        v.selection.clear()
+        compare(v.headerItem.anchorSid, "")
+    }
+
     // The menu key and Shift+F10 open the highlighted app's context menu,
     // as a right click does - the app grid had it, the sections not
     // (review 2026-12-15, F12-SO).
