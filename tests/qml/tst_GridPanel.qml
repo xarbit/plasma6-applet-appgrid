@@ -1647,7 +1647,7 @@ TestCase {
         var s = makeFavorites()
         testFavoritesGrouped.enterFolder("f1")
         tryVerify(() => s.panel.favFolderOpen)
-        s.grid._byPointer()
+        s.grid.byPointer()
         verify(s.panel.consumeEscape(), "used up in the folder")
         tryVerify(() => !testFavoritesGrouped.canGoBack, 2000, "out of the folder")
         verify(s.grid.keyboardDriven, "as a key")

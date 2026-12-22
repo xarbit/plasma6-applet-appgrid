@@ -127,7 +127,7 @@ GridView {
         // A sideways scroll pages instead (PageSwipe): out of a folder, or to
         // the tab before or after.
         onWheel: wheel => {
-            gridView._byPointer()
+            gridView.byPointer()
             wheel.accepted = !!gridView.pageSwipe && gridView.pageSwipe.takeWheel(wheel.pixelDelta, wheel.angleDelta)
         }
     }
@@ -323,11 +323,11 @@ GridView {
     // nothing - a folder takes it for Esc - and a swipe back, then a tap
     // into the folder again, left a cell selected (QA 2026-12-14, QA6).
     property bool keyboardDriven: false
-    function _byKey() { keyboardDriven = true }
-    function _byPointer() { keyboardDriven = false }
+    function byKey() { keyboardDriven = true }
+    function byPointer() { keyboardDriven = false }
 
-    Keys.onReturnPressed: { _byKey(); activateCurrent() }
-    Keys.onEnterPressed: { _byKey(); activateCurrent() }
+    Keys.onReturnPressed: { byKey(); activateCurrent() }
+    Keys.onEnterPressed: { byKey(); activateCurrent() }
 
     // Enter the grid from the search field (Down / Tab): focus it and select
     // its first entry, the recents row's when it shows.
@@ -382,10 +382,10 @@ GridView {
         }
         onExitRequested: gridView._exitToSearchField()
     }
-    Keys.onUpPressed: event => { _byKey(); keyNav.handleArrow(event) }
-    Keys.onDownPressed: event => { _byKey(); keyNav.handleArrow(event) }
-    Keys.onLeftPressed: event => { _byKey(); keyNav.handleArrow(event) }
-    Keys.onRightPressed: event => { _byKey(); keyNav.handleArrow(event) }
+    Keys.onUpPressed: event => { byKey(); keyNav.handleArrow(event) }
+    Keys.onDownPressed: event => { byKey(); keyNav.handleArrow(event) }
+    Keys.onLeftPressed: event => { byKey(); keyNav.handleArrow(event) }
+    Keys.onRightPressed: event => { byKey(); keyNav.handleArrow(event) }
 
     // No Escape here: the window's Escape Shortcut takes the key before any
     // Keys handler, and GridPanel.consumeEscape() is its one rule (review
@@ -424,7 +424,7 @@ GridView {
         return false
     }
     Keys.onPressed: function(event) {
-        _byKey()
+        byKey()
         if (keyNav.handleKey(event, _openCurrentMenu)) {
             currentIndex = -1
             recentIndex = -1

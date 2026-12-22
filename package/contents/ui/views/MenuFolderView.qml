@@ -86,7 +86,7 @@ Item {
     // Climb out one folder level (the window's Escape, from anywhere): a
     // key, so the folder left is selected.
     function goBack() {
-        menuGrid._byKey()
+        menuGrid.byKey()
         nav.goBack()
     }
 
@@ -113,7 +113,7 @@ Item {
         canPageForward: root.canPageForward
         launchState: root.host.launchState
         onFolderBackRequested: {
-            menuGrid._byPointer()
+            menuGrid.byPointer()
             nav.goBack()
         }
         onPageRequested: step => root.pageRequested(step)

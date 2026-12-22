@@ -40,7 +40,7 @@ ColumnLayout {
     // Climb out of the open folder (the window's Escape, from anywhere): a
     // key, so the folder left is selected.
     function goBack() {
-        appGrid._byKey()
+        appGrid.byKey()
         nav.goBack()
     }
 
@@ -96,7 +96,7 @@ ColumnLayout {
         canPageForward: pane.canPageForward
         launchState: pane.host.launchState
         onFolderBackRequested: {
-            appGrid._byPointer()
+            appGrid.byPointer()
             nav.goBack()
         }
         onPageRequested: step => pane.pageRequested(step)
