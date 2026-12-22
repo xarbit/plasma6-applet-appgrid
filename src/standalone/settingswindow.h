@@ -13,6 +13,7 @@ class AppGridConfig;
 class AppGridController;
 class QQmlApplicationEngine;
 class QQuickWindow;
+class QWindow;
 
 /**
  * The settings window, in its own QQmlApplicationEngine using the desktop
@@ -31,6 +32,11 @@ public:
     /** Shown and raised; false when its QML failed to load (the engine
      *  printed why). */
     bool show();
+
+    /** The size it had when last closed, kept with what use leaves behind
+     *  (appgridstaterc), as KDE's windows keep theirs (KWindowConfig). */
+    static void restoreSize(QWindow *window);
+    static void saveSize(const QWindow *window);
 
 private:
     [[nodiscard]] QQuickWindow *window() const;

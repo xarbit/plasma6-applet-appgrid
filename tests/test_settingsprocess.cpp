@@ -8,9 +8,12 @@
 */
 
 #include "standalone/settingsprocess.h"
+#include "standalone/settingswindow.h"
 
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTest>
+#include <QWindow>
 
 class TestSettingsProcess : public QObject
 {
@@ -35,7 +38,20 @@ private Q_SLOTS:
         QTRY_VERIFY(!SettingsProcess::handOver(QStringLiteral("43")));
         QCOMPARE(shown.count(), 1);
     }
+
+    // The size it was closed at comes back the next time (KWindowConfig).
+    void theWindowKeepsItsSize()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        QWindow closed;
+        closed.resize(1111, 777);
+        SettingsWindow::saveSize(&closed);
+        QWindow next;
+        next.resize(400, 300);
+        SettingsWindow::restoreSize(&next);
+        QCOMPARE(next.size(), QSize(1111, 777));
+    }
 };
 
-QTEST_GUILESS_MAIN(TestSettingsProcess)
+QTEST_MAIN(TestSettingsProcess)
 #include "test_settingsprocess.moc"

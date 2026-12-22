@@ -82,8 +82,10 @@ Kirigami.ApplicationWindow {
 
     // KWin adds the app's name: "Settings — AppGrid", as KDE apps' are.
     title: i18ndc("dev.xarbit.appgrid", "@title:window", "Settings")
-    width: Kirigami.Units.gridUnit * 44
-    height: Kirigami.Units.gridUnit * 34
+    // Wide enough for the previews and the lists beside the sidebar at
+    // first; the size it was closed at comes back (SettingsWindow).
+    width: Kirigami.Units.gridUnit * 54
+    height: Kirigami.Units.gridUnit * 38
     minimumWidth: Kirigami.Units.gridUnit * 36
     minimumHeight: Kirigami.Units.gridUnit * 26
     visible: false

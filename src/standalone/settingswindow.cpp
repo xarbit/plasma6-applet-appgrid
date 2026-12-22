@@ -10,10 +10,14 @@
 
 #include "appgridconfig.h"
 #include "core/appgridcontroller.h"
+#include "state/configsync.h"
 #include "state/sharedsettings.h"
 
 #include <KAboutData>
+#include <KConfigGroup>
 #include <KLocalizedQmlContext>
+#include <KSharedConfig>
+#include <KWindowConfig>
 
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
@@ -49,6 +53,26 @@ bool SettingsWindow::show()
     w->raise();
     w->requestActivate();
     return true;
+}
+
+namespace
+{
+KConfigGroup sizeGroup()
+{
+    return KSharedConfig::openStateConfig(AppGridFiles::state())->group(QStringLiteral("SettingsWindow"));
+}
+}
+
+void SettingsWindow::restoreSize(QWindow *window)
+{
+    KWindowConfig::restoreWindowSize(window, sizeGroup());
+}
+
+void SettingsWindow::saveSize(const QWindow *window)
+{
+    KConfigGroup group = sizeGroup();
+    KWindowConfig::saveWindowSize(window, group);
+    ConfigSync::now(*group.config());
 }
 
 QQuickWindow *SettingsWindow::window() const
@@ -102,9 +126,13 @@ void SettingsWindow::load()
         m_engine = nullptr;
         return;
     }
-    QObject::connect(w, &QWindow::visibleChanged, m_engine, [this](bool visible) {
-        if (!visible && m_engine && m_closed) {
-            m_closed();
+    restoreSize(window());
+    QObject::connect(w, &QWindow::visibleChanged, m_engine, [this, w](bool visible) {
+        if (!visible && m_engine) {
+            saveSize(w);
+            if (m_closed) {
+                m_closed();
+            }
         }
     });
 }
