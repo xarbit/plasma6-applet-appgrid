@@ -20,7 +20,10 @@ RunnerService::RunnerService(QObject *parent)
 {
     m_queryDebounce.setSingleShot(true);
     m_queryDebounce.setInterval(QueryDebounceMs);
-    connect(&m_queryDebounce, &QTimer::timeout, this, &RunnerService::applyQuery);
+    connect(&m_queryDebounce, &QTimer::timeout, this, [this] {
+        applyQuery();
+        Q_EMIT busyChanged();
+    });
     m_release.setSingleShot(true);
     m_release.setInterval(ReleaseAfterMs);
     // Not while a search shows its results: their rows would go with them,
@@ -52,6 +55,7 @@ void RunnerService::setQuery(const QString &text, bool isCommand)
     } else {
         m_queryDebounce.start();
     }
+    Q_EMIT busyChanged();
 }
 
 void RunnerService::flush()
@@ -59,6 +63,7 @@ void RunnerService::flush()
     if (m_queryDebounce.isActive()) {
         m_queryDebounce.stop();
         applyQuery();
+        Q_EMIT busyChanged();
     }
 }
 
@@ -157,7 +162,9 @@ void RunnerService::release()
 
 bool RunnerService::busy() const
 {
-    return m_results && m_results->querying();
+    // A query the debounce holds is one on its way: "No results" flashed
+    // in between (review 2026-12-22, B4).
+    return m_results && (m_queryDebounce.isActive() || m_results->querying());
 }
 
 void RunnerService::setAppModel(AppFilterModel *apps)

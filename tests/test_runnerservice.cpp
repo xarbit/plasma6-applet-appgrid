@@ -77,6 +77,7 @@ private Q_SLOTS:
         QCOMPARE(results->queryString(), QStringLiteral("f")); // a fresh query: the leading edge
         service.setQuery(QStringLiteral("fi"), false);
         QCOMPARE(results->queryString(), QStringLiteral("f")); // then the debounce
+        QVERIFY2(service.busy(), "held by the debounce: on its way (B4)");
         QTRY_COMPARE(results->queryString(), QStringLiteral("fi"));
         // Held by the debounce, out at once when a key acts on the results
         // (review 2026-12-22, B6).
