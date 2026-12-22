@@ -35,8 +35,13 @@ private Q_SLOTS:
 
         // Closing, it lets the name go: the next launch runs on its own.
         first.release();
+        qputenv("XDG_ACTIVATION_TOKEN", "token-2");
         QTRY_VERIFY(!SettingsProcess::handOver(QStringLiteral("43")));
         QCOMPARE(shown.count(), 1);
+        // Not handed over, kept: the window this process shows takes it
+        // (review 2026-12-22, D3).
+        QCOMPARE(qEnvironmentVariable("XDG_ACTIVATION_TOKEN"), QStringLiteral("token-2"));
+        qunsetenv("XDG_ACTIVATION_TOKEN");
     }
 
     // The size it was closed at comes back the next time (KWindowConfig).

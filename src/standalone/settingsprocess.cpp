@@ -60,8 +60,14 @@ bool SettingsProcess::handOver(const QString &plasmoidId)
                                                        AppGrid::SettingsDbus::Path,
                                                        AppGrid::SettingsDbus::Interface,
                                                        AppGrid::SettingsDbus::MethodShow);
-    show << plasmoidId << takeActivationToken();
-    return QDBusConnection::sessionBus().call(show).type() == QDBusMessage::ReplyMessage;
+    // Taken only once it is handed over: a try that fails leaves it to the
+    // window this process may show after all (review 2026-12-22, D3).
+    show << plasmoidId << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+    if (QDBusConnection::sessionBus().call(show).type() != QDBusMessage::ReplyMessage) {
+        return false;
+    }
+    (void)takeActivationToken();
+    return true;
 }
 
 void SettingsProcess::release()
