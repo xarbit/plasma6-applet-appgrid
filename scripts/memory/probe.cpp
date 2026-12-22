@@ -373,6 +373,11 @@ void poll()
 
 void start()
 {
+    // Not the settings' own process the daemon starts (appgrid --configure):
+    // it would take the daemon's commands.
+    if (QCoreApplication::arguments().contains(QStringLiteral("--configure"))) {
+        return;
+    }
     auto *timer = new QTimer(qApp);
     QObject::connect(timer, &QTimer::timeout, qApp, &poll);
     timer->start(100);

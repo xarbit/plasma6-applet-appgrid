@@ -100,7 +100,6 @@ private Q_SLOTS:
         QTest::addColumn<int>("forward");
         QTest::newRow("plain") << QStringList{QStringLiteral("appgrid")} << int(StandaloneOptions::Forward::Toggle);
         QTest::newRow("compact") << QStringList{QStringLiteral("appgrid"), QStringLiteral("--compact")} << int(StandaloneOptions::Forward::ToggleCompact);
-        QTest::newRow("configure") << QStringList{QStringLiteral("appgrid"), QStringLiteral("--configure")} << int(StandaloneOptions::Forward::Configure);
         QTest::newRow("daemon") << QStringList{QStringLiteral("appgrid"), QStringLiteral("--daemon")} << int(StandaloneOptions::Forward::Nothing);
     }
 

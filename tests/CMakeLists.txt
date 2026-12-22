@@ -143,6 +143,15 @@ if(DBUS_RUN_SESSION)
     # service the bus activated (kactivitymanagerd on the user's real
     # favourites database, otherwise) is stopped afterwards.
     add_test(NAME test_standalone_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_standalone>)
+    # The settings process, one at a time, and no daemon for it.
+    # It claims the settings' name: built here, run on the private bus only.
+    add_executable(test_settingsprocess test_settingsprocess.cpp ${CMAKE_SOURCE_DIR}/src/standalone/settingsprocess.cpp
+        ${CMAKE_SOURCE_DIR}/src/standalone/settingswindow.cpp)
+    target_link_libraries(test_settingsprocess PRIVATE appgrid_core KF6::WindowSystem KF6::I18nQml Qt6::Widgets Qt6::Test)
+    set_target_properties(test_settingsprocess PROPERTIES AUTOMOC ON)
+    add_test(NAME test_settingsprocess_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_settingsprocess>)
+    add_test(NAME settings_process COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/settings-process.sh ${APPGRID_TEST_DAEMON})
+    set_tests_properties(settings_process PROPERTIES TIMEOUT 60)
     # The daemon itself, stopped while it starts up.
     add_test(NAME daemon_quits_at_start COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh sh ${CMAKE_CURRENT_SOURCE_DIR}/daemon-quits-at-start.sh ${APPGRID_TEST_DAEMON})
     set_tests_properties(daemon_quits_at_start PROPERTIES TIMEOUT 60)

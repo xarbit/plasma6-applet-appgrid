@@ -18,9 +18,8 @@ struct StandaloneOptions {
     // trigger. Stay hidden and let the activating method call (queued by D-Bus
     // until the service name is up) drive the window.
     bool daemon = false;
-    // --configure: open the settings window straight away and skip
-    // auto-showing the launcher (the plasmoid's "Configure Launcher…" when we
-    // were not yet running).
+    // --configure: the settings window, in a process of its own and without
+    // the launcher (SettingsProcess).
     bool configure = false;
     // --compact: open collapsed to the search bar (the secondary "Open in
     // Compact Mode" shortcut fired while we were not yet running).
@@ -45,7 +44,6 @@ struct StandaloneOptions {
     // What a second launch asks the already running daemon to do.
     enum class Forward {
         Nothing, // --daemon: autostart or activation, not a user trigger
-        Configure,
         ToggleCompact,
         Toggle,
     };

@@ -65,6 +65,10 @@ public Q_SLOTS:
     {
         record(QStringLiteral("ConfigureFor ") + plasmoidId);
     }
+    void ToggleCompactFor(const QString &plasmoidId)
+    {
+        record(QStringLiteral("ToggleCompactFor ") + plasmoidId);
+    }
     void Quit()
     {
         record(QStringLiteral("Quit"));

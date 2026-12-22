@@ -91,8 +91,14 @@ tiles first, then measured again.
   after each opening.
 - **One small texture for an icon's shadow** (`IconShadow`), blurred once.
   A `MultiEffect` for each icon kept several textures and render passes.
-- **The settings window goes when closed**, with its QML engine, and the heap
-  is trimmed after it.
+- **The settings run in a process of their own** (`appgrid --configure`,
+  `SettingsProcess`), and everything they held goes back to the system when
+  the window closes. In the daemon, each opening left about 2 MB behind, and
+  a Panel widget's "Configure" started a whole launcher only to show them:
+  after the settings were opened and closed eight times the daemon held
+  20 MB more, now 5 (within a run's spread), and none more in use. The
+  window opens about 540 ms after the process starts, against 360 to 500 ms
+  in a running daemon.
 - **Views are built when shown**: a hidden arrangement has no model. Not
   the search's result rows: they stay, about 6 MB, so that the first letter
   typed fills them instead of building them (70 ms without a frame, 28 now).

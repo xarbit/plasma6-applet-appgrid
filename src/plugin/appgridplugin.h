@@ -59,7 +59,7 @@ public:
 
     /** The launcher's settings, shared with the daemon (appgridrc, followed
      *  live), created on first use: the panel variant's launcher reads them so
-     *  both launchers look the same; the daemon's settings window edits them. */
+     *  both launchers look the same; the settings window edits them. */
     [[nodiscard]] QObject *launcherConfig();
 
     /** Name of the screen this applet's containment (the panel) is on — the
@@ -79,8 +79,8 @@ public:
      *  window open/close effect, like KRunner. */
     Q_INVOKABLE void toggleStandaloneWindow();
 
-    /** Open the standalone daemon's settings window (launching the daemon first
-     *  if it is not running). Wired to the panel icon's "Configure AppGrid…". */
+    /** Open the settings window, in a process of its own: no daemon needed
+     *  (SettingsProcess). Wired to the panel icon's "Configure AppGrid…". */
     Q_INVOKABLE void configureStandaloneWindow();
     /** The panel popup opened (@p shown) or closed: closed a while, what
      *  the session freed goes back to the system (MemoryTrim) - the
@@ -98,7 +98,7 @@ public:
      *  menuLabel) as the applet's config holds it, for the daemon's settings
      *  window (over D-Bus). */
     [[nodiscard]] QVariantMap buttonAppearance() const;
-    /** Apply what the daemon's settings window changed: the button, into the
+    /** Apply what the settings window changed: the button, into the
      *  applet's config (Plasmoid.configuration follows), and the shortcut. */
     void applyWidgetSettings(const WidgetSettings &settings);
 

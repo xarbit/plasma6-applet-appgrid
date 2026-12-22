@@ -6,6 +6,7 @@
 #pragma once
 
 #include "system/buspresence.h"
+#include "system/standalonecli.h"
 
 #include <QDBusPendingReply>
 #include <QList>
@@ -54,6 +55,12 @@ public:
 
     /** The launch flags for triggerAsOwner(): @p extraFlags and the owner's id. */
     [[nodiscard]] static QStringList ownerLaunchArgs(const QString &plasmoidId, const QStringList &extraFlags);
+    /** Open the settings window for the widget @p plasmoidId (empty: none),
+     *  in a process of its own (appgrid --configure, SettingsProcess): no
+     *  daemon needed. Through KIO, which passes the window activation on.
+     *  @p program: the daemon starts its own binary, a widget the installed
+     *  one. */
+    static void openSettings(const QString &plasmoidId, const QString &program = AppGrid::Standalone::Executable);
 
     /** The installed build's id (the file the build installs), or this
      *  client's own when there is none (a run from the build tree). */

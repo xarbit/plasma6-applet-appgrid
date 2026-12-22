@@ -1,0 +1,41 @@
+/*
+    SPDX-FileCopyrightText: 2026 AppGrid Contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    The settings process, one at a time: a second launch hands the widget it
+    is for, and its window activation, to the one that runs. On a private bus
+    (run-with-activities.sh).
+*/
+
+#include "standalone/settingsprocess.h"
+
+#include <QSignalSpy>
+#include <QTest>
+
+class TestSettingsProcess : public QObject
+{
+    Q_OBJECT
+
+private Q_SLOTS:
+    void aSecondLaunchHandsOver()
+    {
+        SettingsProcess first;
+        QVERIFY(first.claim());
+        QSignalSpy shown(&first, &SettingsProcess::showRequested);
+        qputenv("XDG_ACTIVATION_TOKEN", "token-1");
+        QVERIFY(SettingsProcess::handOver(QStringLiteral("42")));
+        QTRY_COMPARE(shown.count(), 1);
+        QCOMPARE(shown.at(0).at(0).toString(), QStringLiteral("42"));
+        QCOMPARE(shown.at(0).at(1).toString(), QStringLiteral("token-1"));
+        // Taken, not passed on to what this process starts.
+        QVERIFY(qEnvironmentVariableIsEmpty("XDG_ACTIVATION_TOKEN"));
+
+        // Closing, it lets the name go: the next launch runs on its own.
+        first.release();
+        QTRY_VERIFY(!SettingsProcess::handOver(QStringLiteral("43")));
+        QCOMPARE(shown.count(), 1);
+    }
+};
+
+QTEST_GUILESS_MAIN(TestSettingsProcess)
+#include "test_settingsprocess.moc"
