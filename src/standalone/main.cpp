@@ -14,11 +14,13 @@
 
 #include "appgrid_debug.h"
 #include "appgridstandalone.h"
+#include "common/dbusnames.h"
 #include "common/memorytrim.h"
 #include "configautosave.h"
 #include "core/appgridcontroller.h"
 #include "core/qmltypes.h"
 #include "hiddenwindowtrim.h"
+#include "loginstart.h"
 #include "residentquitguard.h"
 #include "settingsprocess.h"
 #include "standalone/windowconfigurator.h"
@@ -35,6 +37,8 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QEventLoop>
 #include <QFileInfo>
 #include <QIcon>
@@ -133,6 +137,23 @@ int main(int argc, char *argv[])
     // The settings window: a process of its own, no launcher (SettingsProcess).
     if (options.configure) {
         return SettingsProcess::run(app, plasmoidId);
+    }
+
+    // The autostart entry: the daemon only where it is wanted at login. Where
+    // the activation units are installed it starts through them, in the
+    // session's slice like every other start; elsewhere (the universal build)
+    // this process becomes it.
+    bool daemon = options.daemon;
+    if (options.atLogin) {
+        if (!LoginStart::wanted()) {
+            return 0;
+        }
+        QDBusConnectionInterface *bus = QDBusConnection::sessionBus().interface();
+        if (bus->activatableServiceNames().value().contains(AppGrid::Dbus::Service)) {
+            bus->startService(AppGrid::Dbus::Service);
+            return 0;
+        }
+        daemon = true;
     }
 
     // Stay resident after the launcher window hides (it closes on focus loss),
@@ -283,7 +304,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("appGridConfig"), QVariant::fromValue(&config)},
         {QStringLiteral("appGridStandalone"), QVariant::fromValue(&standalone)},
         {QStringLiteral("appGridWindow"), QVariant::fromValue(&windowConfigurator)},
-        {QStringLiteral("appGridAutoShow"), !options.daemon},
+        {QStringLiteral("appGridAutoShow"), !daemon},
         {QStringLiteral("appGridStartCompact"), options.compact},
     };
     // Bundled at this qrc path by qt_add_resources (see CMakeLists). The root is

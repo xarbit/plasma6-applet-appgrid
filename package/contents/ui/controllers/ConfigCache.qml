@@ -106,6 +106,8 @@ QtObject {
     readonly property list<string> barPlacement: source.barPlacement
     readonly property bool actionsBesideSearch: source.actionsBesideSearch
     readonly property bool actionsBeforeSearch: source.actionsBeforeSearch
+    // Read at login only (LoginStart); here as every setting is.
+    readonly property int daemonAtLogin: source.daemonAtLogin
     readonly property int actionsAlignment: source.actionsAlignment
     readonly property bool showActions: source.showActions
     readonly property bool headerButtonsAuto: source.headerButtonsAuto

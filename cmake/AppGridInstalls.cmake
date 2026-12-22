@@ -42,20 +42,17 @@ install(FILES ${APPGRID_KGLOBALACCEL_FILE}
         DESTINATION ${KDE_INSTALL_DATAROOTDIR}/kglobalaccel
         RENAME dev.xarbit.appgrid.launcher.desktop)
 
-# Pre-warm the launcher daemon at login (KRunner's "warm at login" behaviour):
-# `appgrid --daemon` starts resident without a window, so the first open is
-# instant instead of a cold start. Shipped enabled; users toggle it in System
-# Settings → Autostart. An XDG autostart entry (not a systemd target hook) so it
-# also covers the universal build, where D-Bus activation is compiled out.
-# Where the activation units are installed it starts the daemon through them,
-# with a D-Bus call to its name (dbus-send, part of D-Bus itself), so it runs in
-# appgrid.service like every other start - in the session's slice, keeping its
-# share of the CPU under load. Without them (universal) it starts the binary.
-if(APPGRID_DBUS_ACTIVATION)
-    set(APPGRID_AUTOSTART_EXEC "dbus-send --session --print-reply --dest=${APPGRID_APP_ID} /Standalone org.freedesktop.DBus.Peer.Ping")
-else()
-    set(APPGRID_AUTOSTART_EXEC "appgrid --daemon")
-endif()
+# Pre-warm the launcher daemon at login (KRunner's "warm at login" behaviour)
+# where it is wanted: `appgrid --at-login` reads the setting daemonAtLogin
+# (LoginStart) - by default only where a Launcher widget is set up - and
+# starts the daemon resident without a window, so the first open is instant,
+# or leaves. Users also toggle the entry in System Settings → Autostart. An
+# XDG autostart entry (not a systemd target hook) so it also covers the
+# universal build. Where the activation units are installed the daemon starts
+# through them, in appgrid.service like every other start - in the session's
+# slice, keeping its share of the CPU under load. Without them (universal)
+# the process becomes the daemon.
+set(APPGRID_AUTOSTART_EXEC "appgrid --at-login")
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dev.xarbit.appgrid.autostart.desktop.in
                ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop @ONLY)
 install(FILES ${CMAKE_BINARY_DIR}/dev.xarbit.appgrid.autostart.desktop

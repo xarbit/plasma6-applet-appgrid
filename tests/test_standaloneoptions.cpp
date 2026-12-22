@@ -101,6 +101,8 @@ private Q_SLOTS:
         QTest::newRow("plain") << QStringList{QStringLiteral("appgrid")} << int(StandaloneOptions::Forward::Toggle);
         QTest::newRow("compact") << QStringList{QStringLiteral("appgrid"), QStringLiteral("--compact")} << int(StandaloneOptions::Forward::ToggleCompact);
         QTest::newRow("daemon") << QStringList{QStringLiteral("appgrid"), QStringLiteral("--daemon")} << int(StandaloneOptions::Forward::Nothing);
+        // The autostart entry: never a toggle of one that runs.
+        QTest::newRow("at login") << QStringList{QStringLiteral("appgrid"), QStringLiteral("--at-login")} << int(StandaloneOptions::Forward::Nothing);
     }
 
     void secondLaunchForwardsItsIntent()

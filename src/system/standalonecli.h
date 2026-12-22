@@ -20,6 +20,9 @@ inline constexpr QLatin1String Executable{"appgrid"};
 // not auto-show on start; wait for the activating method call (Toggle)
 // that D-Bus queues and delivers once the service name is up.
 inline constexpr QLatin1String FlagDaemon{"--daemon"};
+// The autostart entry's: start the daemon only where the setting
+// daemonAtLogin asks for it (LoginStart), else leave at once.
+inline constexpr QLatin1String FlagAtLogin{"--at-login"};
 // The settings window, in a process of its own: no daemon, gone when closed.
 inline constexpr QLatin1String FlagConfigure{"--configure"};
 // Its name in a process list (at most 15 characters, the kernel's limit).

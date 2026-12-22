@@ -84,6 +84,11 @@ tiles first, then measured again.
 
 ## What AppGrid does
 
+- **No daemon where none is needed.** At login it starts only where Plasma's
+  layout has a Launcher widget (`appgrid --at-login`, `LoginStart`; the
+  setting *Ready at login*): a Panel widget's launcher is its own popup in
+  plasmashell, and the settings are a process of their own. Where it does not
+  start at login, the first opening starts it, as KRunner.
 - **Lets go of the drawing while hidden.** Ten seconds after the window hid,
   `HiddenWindowTrim` releases its scene graph and graphics context, collects
   QML's garbage and hands the freed heap back (`MemoryTrim::now()`). The

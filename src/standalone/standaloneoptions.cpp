@@ -29,6 +29,7 @@ QList<QCommandLineOption> StandaloneOptions::commandLineOptions()
     using namespace AppGrid::Standalone;
     return {
         QCommandLineOption(optionName(FlagDaemon), i18nc("@info:shell", "Start as the resident daemon, without showing the launcher.")),
+        QCommandLineOption(optionName(FlagAtLogin), i18nc("@info:shell", "Start the daemon if the settings want it ready at login, else nothing.")),
         QCommandLineOption(optionName(FlagConfigure), i18nc("@info:shell", "Open the settings window (no launcher needed).")),
         QCommandLineOption(optionName(FlagCompact), i18nc("@info:shell", "Open the launcher collapsed to its search bar.")),
         QCommandLineOption(optionName(FlagReplace), i18nc("@info:shell", "Take over from a running AppGrid.")),
@@ -42,6 +43,7 @@ StandaloneOptions StandaloneOptions::fromParser(const QCommandLineParser &parser
     StandaloneOptions options;
     options.daemon = parser.isSet(optionName(FlagDaemon));
     options.configure = parser.isSet(optionName(FlagConfigure));
+    options.atLogin = parser.isSet(optionName(FlagAtLogin));
     options.compact = parser.isSet(optionName(FlagCompact));
     options.replace = parser.isSet(optionName(FlagReplace));
     options.plasmoidId = parser.value(optionName(FlagPlasmoidId));
@@ -62,7 +64,7 @@ StandaloneOptions::Forward StandaloneOptions::forwardToRunningInstance() const
     // --daemon means "be resident, stay hidden" (autostart, the D-Bus/systemd
     // unit); a daemon that already runs is all it asked for. Toggling here
     // opened the launcher at login whenever activation had started it first.
-    if (daemon) {
+    if (daemon || atLogin) {
         return Forward::Nothing;
     }
     return compact ? Forward::ToggleCompact : Forward::Toggle;
