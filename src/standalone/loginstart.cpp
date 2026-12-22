@@ -85,17 +85,29 @@ bool wanted()
 }
 }
 
+namespace
+{
+KConfig plasmaLayout()
+{
+    return KConfig(AppGrid::ShellLayout::AppletsConfig.toString(), KConfig::SimpleConfig);
+}
+}
+
 LoginStartWatch::LoginStartWatch(QWindow *window, std::function<void()> leave)
     : QObject(window)
     , m_window(window)
     , m_leave(std::move(leave))
+    , m_hadLauncher(LoginStart::launcherWidgetSetUp(plasmaLayout()))
 {
     constexpr int kSettleMs = 60 * 1000;
     m_settle.setSingleShot(true);
     m_settle.setInterval(kSettleMs);
     connect(&m_settle, &QTimer::timeout, this, &LoginStartWatch::check);
+    // Shown when it was due: it looks again once hidden.
     connect(window, &QWindow::visibleChanged, this, [this](bool visible) {
-        m_shown = m_shown || visible;
+        if (!visible && m_leavePending) {
+            m_settle.start();
+        }
     });
     const QString layout = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u'/' + AppGrid::ShellLayout::AppletsConfig;
     auto *watch = new KDirWatch(this);
@@ -112,14 +124,20 @@ void LoginStartWatch::setDelay(int ms)
 
 void LoginStartWatch::check()
 {
-    if (m_shown || m_window->isVisible()) {
+    m_leavePending = false;
+    const KConfig appletsrc = plasmaLayout();
+    if (LoginStart::launcherWidgetSetUp(appletsrc)) {
+        m_hadLauncher = true;
         return;
     }
     const AppGridConfig settings;
-    const KConfig appletsrc(AppGrid::ShellLayout::AppletsConfig.toString(), KConfig::SimpleConfig);
-    if (LoginStart::mayStay(settings.daemonAtLogin(), appletsrc)) {
+    if (!m_hadLauncher || LoginStart::mayStay(settings.daemonAtLogin(), appletsrc)) {
         return;
     }
-    qCInfo(APPGRID) << "no Launcher widget is left and the launcher was not used: the daemon leaves (Ready at login)";
+    if (m_window->isVisible()) {
+        m_leavePending = true;
+        return;
+    }
+    qCInfo(APPGRID) << "the last Launcher widget went: the daemon leaves (Ready at login)";
     m_leave();
 }

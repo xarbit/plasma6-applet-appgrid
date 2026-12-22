@@ -49,10 +49,11 @@ enum Mode {
 }
 
 /**
- * The daemon, started only to be ready, leaves where it is no longer wanted:
- * a minute after Plasma's layout last changed, if no Launcher widget is left
- * and the setting is the default (LoginStart::mayStay). Not once its window
- * was shown in this session: who opens it, by the shortcut too, keeps it.
+ * The daemon leaves when the last Launcher widget goes - removed, or swapped
+ * for a Panel widget by Alternatives - a minute after Plasma's layout last
+ * changed, with the default setting (LoginStart::mayStay), and not while its
+ * window shows. Only on that change: where there was never a Launcher widget,
+ * it was started by the shortcut, and stays.
  */
 class LoginStartWatch : public QObject
 {
@@ -71,6 +72,9 @@ private:
 
     QWindow *const m_window;
     const std::function<void()> m_leave;
-    bool m_shown = false;
+    // A Launcher widget was there, when it started or since.
+    bool m_hadLauncher = false;
+    // Due while the window showed: looked at again once it hides.
+    bool m_leavePending = false;
     QTimer m_settle;
 };

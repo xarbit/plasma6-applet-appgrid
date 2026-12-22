@@ -81,10 +81,11 @@ rows look the same to the pixel.
   setting *Ready at login*): a Panel widget's launcher is its own popup in
   plasmashell, and the settings are a process of their own. Where it does not
   start at login, the first opening starts it, as KRunner. A Launcher widget
-  that comes later - added, or swapped in by Alternatives - starts it ten
-  seconds after (`StandaloneClient::prewarm`); started only to be ready, it
-  leaves a minute after the last Launcher widget went, unless it was opened
-  meanwhile (`LoginStartWatch`).
+  starts it when it comes - at once when added or swapped in by
+  Alternatives, at login once Plasma has started (`StandaloneClient::prewarm`)
+  - and it leaves a minute after the last Launcher widget went, once its
+  window is closed (`LoginStartWatch`). Where there never was one, it was
+  started by the shortcut, and stays.
 - **Lets go of the drawing while hidden.** Ten seconds after the window hid,
   `HiddenWindowTrim` releases its scene graph and graphics context, collects
   QML's garbage and hands the freed heap back (`MemoryTrim::now()`). The

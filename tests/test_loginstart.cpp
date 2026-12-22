@@ -65,27 +65,36 @@ private Q_SLOTS:
         QCOMPARE(LoginStart::mayStay(mode, appletsrc), mode != LoginStart::WithLauncherWidget || starts);
     }
 
-    // The daemon, started only to be ready, leaves once no Launcher widget is
-    // left in Plasma's layout - not after its window was shown.
-    void leavesWhenTheLauncherWidgetGoes_data()
+    // The daemon leaves when the last Launcher widget goes - not where there
+    // was none (started by the shortcut), and not while its window shows.
+    void leavesWhenTheLastLauncherWidgetGoes_data()
     {
-        QTest::addColumn<QString>("widget");
+        QTest::addColumn<QString>("before");
+        QTest::addColumn<QString>("after");
         QTest::addColumn<bool>("shown");
         QTest::addColumn<bool>("leaves");
-        QTest::newRow("swapped for the Panel widget") << QStringLiteral("dev.xarbit.appgrid.panel") << false << true;
-        QTest::newRow("still a Launcher widget") << QStringLiteral("dev.xarbit.appgrid.launcher") << false << false;
-        QTest::newRow("used meanwhile") << QStringLiteral("dev.xarbit.appgrid.panel") << true << false;
+        const QString launcher = QStringLiteral("dev.xarbit.appgrid.launcher");
+        const QString panel = QStringLiteral("dev.xarbit.appgrid.panel");
+        QTest::newRow("swapped for the Panel widget") << launcher << panel << false << true;
+        QTest::newRow("swapped while open: once closed") << launcher << panel << true << true;
+        QTest::newRow("still a Launcher widget") << launcher << launcher << false << false;
+        QTest::newRow("never one: the shortcut's") << panel << panel << false << false;
     }
 
-    void leavesWhenTheLauncherWidgetGoes()
+    void leavesWhenTheLastLauncherWidgetGoes()
     {
-        QFETCH(QString, widget);
+        QFETCH(QString, before);
+        QFETCH(QString, after);
         QFETCH(bool, shown);
         QFETCH(bool, leaves);
         QStandardPaths::setTestModeEnabled(true);
         const QString path =
             QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/plasma-org.kde.plasma.desktop-appletsrc");
         QFile::remove(path);
+        {
+            KConfig appletsrc(path, KConfig::SimpleConfig);
+            layout(appletsrc, {before});
+        }
         QWindow window;
         int left = 0;
         auto *watch = new LoginStartWatch(&window, [&left] {
@@ -94,10 +103,17 @@ private Q_SLOTS:
         watch->setDelay(50);
         if (shown) {
             window.show();
+        }
+        QFile::remove(path);
+        {
+            KConfig appletsrc(path, KConfig::SimpleConfig);
+            layout(appletsrc, {after});
+        }
+        if (shown) {
+            QTest::qWait(1000);
+            QCOMPARE(left, 0);
             window.hide();
         }
-        KConfig appletsrc(path, KConfig::SimpleConfig);
-        layout(appletsrc, {widget});
         if (leaves) {
             QTRY_COMPARE_WITH_TIMEOUT(left, 1, 5000);
         } else {

@@ -82,6 +82,9 @@ public:
     /** Open the settings window, in a process of its own: no daemon needed
      *  (SettingsProcess). Wired to the panel icon's "Configure AppGrid…". */
     Q_INVOKABLE void configureStandaloneWindow();
+    /** A Launcher widget's daemon, started ahead of its first opening
+     *  (StandaloneClient::prewarm), unless Ready at login says never. */
+    void prewarmDaemon();
     /** The panel popup opened (@p shown) or closed: closed a while, what
      *  the session freed goes back to the system (MemoryTrim) - the
      *  daemon's trim after its window hid, here in plasmashell. Reopened
