@@ -15,11 +15,17 @@
 # to coexist, and the checks read /proc: which binary runs and which
 # libraries plasmashell and the daemon mapped.
 #
-# With FROM=<1.9 universal tarball> (a release's asset), that one is
-# installed first, under a 1.9 layout (upgrade/appletsrc-1.9), and the new
-# one over it: the upgrade a universal user makes.
+# With FROM=<an older universal tarball> (a release's asset; there is one
+# from 1.8.0 on), that one is installed first, under a 1.9 layout
+# (upgrade/appletsrc-1.9: 1.8 kept its widgets the same way), and the new
+# one over it: the upgrade a universal user makes. 1.8 was built for
+# Plasma 6.5 and older (libPlasma.so.7) and its install.py refuses a newer
+# one, rightly: there it was installed before Plasma was updated, and the
+# update broke it. That is what a 1.8 user brings to 2.0, and the run makes
+# it so - the older install.py skips that check alone. Checked so far:
+# 1.8.0, 1.8.5 and 1.9.8.
 #
-# Usage: [FROM=<1.9 tarball>] scripts/qa/universal.sh <universal tarball> [out dir]
+# Usage: [FROM=<older tarball>] scripts/qa/universal.sh <universal tarball> [out dir]
 #   Build one: cmake --preset universal && cmake --build build-universal &&
 #   packaging/universal/build-package.sh <version> x86_64 build-universal <dir>
 # Needs kwin_wayland, plasmashell, kactivitymanagerd, qdbus6 and python3.
@@ -42,6 +48,7 @@ if [ "${1:-}" != --inside ]; then
     if [ -n "${FROM:-}" ]; then
         mkdir -p "$home/pkg-old"
         tar xzf "$(realpath "$FROM")" -C "$home/pkg-old"
+        sed -i 's/^\( *missing_libs = \)unresolved_dependencies()$/\1[]  # universal.sh: installed on an older Plasma/' "$home"/pkg-old/*/install.py
         cp "$here/upgrade/appletsrc-1.9" "$home/.config/plasma-org.kde.plasma.desktop-appletsrc"
     else
         cp "$here/universal/appletsrc" "$home/.config/plasma-org.kde.plasma.desktop-appletsrc"
@@ -78,8 +85,8 @@ CONF
     }
     if [ -n "${FROM:-}" ]; then
         rc=$out/config-after/plasma-org.kde.plasma.desktop-appletsrc
-        check "1.9's install.py installed 1.9" grep -q "^install 1.9: done" "$out/steps"
-        check "1.9's applet is gone from ~/.local" bash -c "! grep -q 'plugins/plasma/applets/dev.xarbit.appgrid.so' '$out/files-after-install'"
+        check "the older install.py installed the older version" grep -q "^install older: done" "$out/steps"
+        check "the older applet is gone from ~/.local" bash -c "! grep -q 'plugins/plasma/applets/dev.xarbit.appgrid.so' '$out/files-after-install'"
         check "the old widget id is gone" bash -c "! grep -qx 'plugin=dev.xarbit.appgrid' '$rc'"
         check "a Launcher widget took its place" grep -qx 'plugin=dev.xarbit.appgrid.launcher' "$rc"
         # The universal package's own update script, in its data directory
@@ -89,6 +96,9 @@ CONF
         check "Plasma ran the universal package's update script" grep -q '/.local/lib/appgrid/data/plasma/shells/org.kde.plasma.desktop/contents/updates/dev.xarbit.appgrid-launcher-plugin-id.js' "$out/config-after/plasmashellrc"
         check "the popup widget is still there" grep -qx 'plugin=dev.xarbit.appgrid.panel' "$rc"
         check "the launcher's settings came along" grep -qx 'gridColumns=7' "$out/config-after/appgridrc"
+        check "three launcher widgets: two panels and the desktop" test "$(grep -cx 'plugin=dev.xarbit.appgrid.launcher' "$rc")" = 3
+        desk=$(awk '/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { split($0, part, /[][]+/); cont = part[3]; group = part[5] } /^plugin=dev\.xarbit\.appgrid\.launcher$/ && cont == 8 { print group }' "$rc")
+        check "the desktop's widget is where it was" grep -q "Applet-$desk:384,288," "$rc"
     fi
     check "install.py installed it" grep -q "^install: done" "$out/steps"
     check "no shell folder of its own in ~/.local (it hid Plasma's desktop)" bash -c "! grep -q 'share/plasma/shells/' '$out/files-after-install'"
@@ -115,12 +125,17 @@ kwin_wayland --virtual --width 1920 --height 1080 --no-lockscreen --socket wl-un
 kwin=$!
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wl-univ" ] && break; sleep 0.25; done
 export WAYLAND_DISPLAY=wl-univ QT_QPA_PLATFORM=wayland
-for kamd in /usr/lib/kactivitymanagerd /usr/libexec/kactivitymanagerd; do [ -x "$kamd" ] && { "$kamd" > "$out/kamd.log" 2>&1 & break; }; done
+# kactivitymanagerd as the bus starts it, once (see upgrade-from-1.9.sh),
+# with the compositor it needs.
+dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM XDG_CURRENT_DESKTOP
 for _ in $(seq 40); do qdbus6 org.kde.ActivityManager /ActivityManager/Activities CurrentActivity > /dev/null 2>&1 && break; sleep 0.25; done
+# The layout's desktop is the session's activity's.
+activity=$(qdbus6 org.kde.ActivityManager /ActivityManager/Activities CurrentActivity 2>/dev/null || true)
+sed -i "s|@ACTIVITY@|$activity|" "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 
 if [ -n "${UNIVERSAL_FROM:-}" ]; then
     old=$(ls -d "$HOME"/pkg-old/appgrid-universal-*)
-    ( cd "$old" && python3 install.py --yes --allow-coexist ) > "$out/install-1.9.log" 2>&1 && step "install 1.9: done" || step "install 1.9: failed"
+    ( cd "$old" && python3 install.py --yes --allow-coexist ) > "$out/install-older.log" 2>&1 && step "install older: done" || step "install older: failed"
 fi
 ( cd "$pkg" && python3 install.py --yes --allow-coexist ) > "$out/install.log" 2>&1 && step "install: done" || step "install: failed"
 find "$HOME/.local" -type f | sed "s|$HOME|~|" | sort > "$out/files-after-install"
