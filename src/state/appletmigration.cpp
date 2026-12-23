@@ -99,6 +99,16 @@ void copySettingsToStandalone(const QList<Widget> &input, KConfig &appgridrc)
     if (!favorites.isEmpty()) {
         marker.writeEntry(AppGridFiles::legacyFavoritesKey(), favorites, flags);
     }
+    // And said so in each widget, as 1.8 and 1.9 did: the list stays in the
+    // widget's config (nothing ever took it away), and a migration run
+    // again - appgridrc removed to start afresh - must not bring back the
+    // favourites removed since. Written on the widget's completion, not in
+    // its constructor (see AppGridPlugin::migrateConfigToStandalone).
+    for (const KConfigGroup &widget : widgets) {
+        if (widget.hasKey(AppGridFiles::oldFavoritesKey()) && !widget.readEntry(AppGridFiles::oldFavoritesPortedKey(), false)) {
+            KConfigGroup(widget).writeEntry(AppGridFiles::oldFavoritesPortedKey(), true);
+        }
+    }
 
     // The settings, the hidden apps and the marker, saved together.
     const QStringList hidden = join(general.readEntry(hiddenKey, QStringList()), merged(hiddenKey));

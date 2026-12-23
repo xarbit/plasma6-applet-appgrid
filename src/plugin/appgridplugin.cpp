@@ -252,6 +252,11 @@ void AppGridPlugin::migrateConfigToStandalone()
         }
         AppletMigration::copySettingsToStandalone(widgets, appgridrc);
     }
+    // The migration marks the widgets' 1.7 favourites done, in the shell's
+    // appletsrc (one file for every widget): saved as Plasma saves it.
+    if (config().config()->isDirty()) {
+        Q_EMIT configNeedsSaving();
+    }
     // The shared settings may already be read: take in what was just copied.
     if (m_sharedSettings) {
         m_sharedSettings->reload();

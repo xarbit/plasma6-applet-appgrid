@@ -171,6 +171,13 @@ private Q_SLOTS:
         QCOMPARE(appgridrc.group(QStringLiteral("Migration")).readEntry("FavoritesOf17", QStringList()),
                  (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop")}));
         QVERIFY(!appgridrc.group(QStringLiteral("General")).hasKey("favoriteApps"));
+        // Each widget says it is done, as 1.8 and 1.9 did: run again (its
+        // appgridrc removed), the old list does not come back.
+        QVERIFY(launcher.readEntry("favoritesPortedToKAstats", false));
+        QVERIFY(popup.readEntry("favoritesPortedToKAstats", false));
+        KConfig again(dir.filePath(QStringLiteral("again")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone({{QStringLiteral("dev.xarbit.appgrid.launcher"), launcher, true}}, again);
+        QVERIFY(!again.group(QStringLiteral("Migration")).hasKey("FavoritesOf17"));
 
         KConfig none(dir.filePath(QStringLiteral("none")), KConfig::SimpleConfig);
         AppletMigration::copySettingsToStandalone(
