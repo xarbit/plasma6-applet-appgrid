@@ -4,7 +4,9 @@
 # and a shortcut, the panel popup widget, and a clock (upgrade-from-1.9.sh,
 # universal.sh --from-1.9). The settings: one of each kind the upgrade
 # treats in its own way - kept, renamed, in the old format, gone - and a
-# popup with a setting of its own, which the launcher's outranks.
+# popup with a setting of its own, which the launcher's outranks. Two more
+# launcher widgets of 1.9: in a second panel, and on the desktop at a place
+# of its own (@ACTIVITY@: the session's activity, filled in at the start).
 
 [ActionPlugins][0]
 RightButton;NoModifier=org.kde.contextmenu
@@ -50,3 +52,34 @@ gridColumns=4
 
 [Containments][1][General]
 AppletOrder=2;5;3
+
+[Containments][6]
+activityId=
+formfactor=2
+immutability=1
+lastScreen=0
+location=3
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+
+[Containments][6][Applets][7]
+immutability=1
+plugin=dev.xarbit.appgrid
+
+[Containments][6][General]
+AppletOrder=7
+
+[Containments][8]
+ItemGeometries-1920x1080=Applet-9:384,288,96,96,0;
+ItemGeometriesHorizontal=Applet-9:384,288,96,96,0;
+activityId=@ACTIVITY@
+formfactor=0
+immutability=1
+lastScreen=0
+location=0
+plugin=org.kde.plasma.folder
+wallpaperplugin=org.kde.image
+
+[Containments][8][Applets][9]
+immutability=1
+plugin=dev.xarbit.appgrid

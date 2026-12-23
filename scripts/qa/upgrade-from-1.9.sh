@@ -11,7 +11,11 @@
 # the files are compared with what 1.9 had. Ends with PASS or the checks
 # that failed.
 #
-# Usage: scripts/qa/upgrade-from-1.9.sh [out dir]
+# LAYOUT=appletsrc-1.7 starts from a 1.7 layout instead (upgrade/): its
+# favourites still in the widget's own config, which 2.0 must carry into
+# KActivities as 1.8 and 1.9 did.
+#
+# Usage: [LAYOUT=appletsrc-1.7] scripts/qa/upgrade-from-1.9.sh [out dir]
 # Needs kwin_wayland, plasmashell, kactivitymanagerd and qdbus6.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -26,12 +30,14 @@ if [ "${1:-}" != --inside ]; then
         done
         cp -r "$home/.config" "$out/config-after" 2>/dev/null || true
         cp -r "$home/.local/state" "$out/state-after" 2>/dev/null || true
+        cp -r "$home/.local/share/kactivitymanagerd" "$out/kactivitymanagerd-after" 2>/dev/null || true
         rm -rf "$home"
     }
     trap cleanup EXIT
     mkdir -p "$home"/.config "$home"/.cache "$home"/.local/share "$home"/.local/state; mkdir -m 700 "$home/run"
     cp "$HOME/.config/kdeglobals" "$home/.config/" 2>/dev/null || true
-    cp "$here/upgrade/appletsrc-1.9" "$home/.config/plasma-org.kde.plasma.desktop-appletsrc"
+    layout=${LAYOUT:-appletsrc-1.9}
+    cp "$here/upgrade/$layout" "$home/.config/plasma-org.kde.plasma.desktop-appletsrc"
     cp -r "$home/.config" "$out/config-before"
     env -u WAYLAND_DISPLAY -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u LC_ALL \
         HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_CACHE_HOME="$home/.cache" XDG_DATA_HOME="$home/.local/share" \
@@ -48,22 +54,44 @@ if [ "${1:-}" != --inside ]; then
     }
     check "the old widget id is gone" bash -c "! grep -qx 'plugin=dev.xarbit.appgrid' '$rc'"
     check "a Launcher widget took its place" grep -qx 'plugin=dev.xarbit.appgrid.launcher' "$rc"
-    # The widget's id: the [Applets][<id>] group its plugin line is in.
+    # The widget's id: the [Applets][<id>] group its plugin line is in (the
+    # first panel's: the first in the file).
     id=$(awk '/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { split($0, part, /[][]+/); group = part[5] } /^plugin=dev\.xarbit\.appgrid\.launcher$/ { print group; exit }' "$rc")
+    # The launcher widgets, by the containment they are in.
+    in_containment() { # <containment id>: the launcher widgets' ids in it
+        awk -v c="$1" '/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { split($0, part, /[][]+/); cont = part[3]; group = part[5] } /^plugin=dev\.xarbit\.appgrid\.launcher$/ && cont == c { print group }' "$rc"
+    }
+    check "the Launcher widget keeps its own button" grep -qx 'icon=start-here-kde' "$rc"
+    check "the buttons stay the widgets': none in the launcher's settings" bash -c "! grep -q '^icon=' '$out/config-after/appgridrc'"
+    check "the launcher's settings: hidden apps" grep -qx 'hiddenApps=org.kde.kwrite.desktop' "$out/config-after/appgridrc"
+    if [ "$layout" = appletsrc-1.9 ]; then
     check "it is first in the panel, then the popup, then the clock" grep -qx "AppletOrder=$id;5;3" "$rc"
     check "the popup widget is still there, as it was" grep -qx 'plugin=dev.xarbit.appgrid.panel' "$rc"
     check "the popup keeps its own button" grep -qx 'icon=view-grid' "$rc"
-    check "the Launcher widget keeps its own button" grep -qx 'icon=start-here-kde' "$rc"
-    check "the buttons stay the widgets': none in the launcher's settings" bash -c "! grep -q '^icon=' '$out/config-after/appgridrc'"
     check "its settings came along" grep -qx 'gridColumns=7' "$rc"
     check "its shortcut came along" grep -q "^activate widget $id=Alt+F1," "$out/config-after/kglobalshortcutsrc"
-    check "the launcher's settings: columns" grep -qx 'gridColumns=7' "$out/config-after/appgridrc"
-    check "the launcher's settings: hidden apps" grep -qx 'hiddenApps=org.kde.kwrite.desktop' "$out/config-after/appgridrc"
+    check "the launcher's settings: columns (the launcher's, not the popup's)" grep -qx 'gridColumns=7' "$out/config-after/appgridrc"
     check "the launcher's settings: start with favorites is the start tab" grep -qx 'startTab=1' "$out/config-after/appgridrc"
     check "renamed: open on the active screen off is the panel's screen" grep -qx 'openOnScreen=1' "$out/config-after/appgridrc"
     check "renamed: no openOnActiveScreen left" bash -c "! grep -q '^openOnActiveScreen=' '$out/config-after/appgridrc'"
     check "old format: the header actions kept as 1.9 wrote them" grep -qx 'headerActions=lock:bar,shutdown:menu' "$out/config-after/appgridrc"
     check "gone: no dimBackground nor searchAll" bash -c "! grep -qE '^(dimBackground|searchAll)=' '$out/config-after/appgridrc'"
+    check "three launcher widgets: two panels and the desktop" test "$(grep -cx 'plugin=dev.xarbit.appgrid.launcher' "$rc")" = 3
+    second=$(in_containment 6)
+    check "the second panel's widget is in its panel" grep -qx "AppletOrder=$second" "$rc"
+    desk=$(in_containment 8)
+    check "the desktop's widget is where it was" grep -q "Applet-$desk:384,288," "$rc"
+    fi
+    if [ "$layout" = appletsrc-1.7 ]; then
+    check "it is first in the panel, then the clock" grep -qx "AppletOrder=$id;3" "$rc"
+    check "the launcher's settings: columns" grep -qx 'gridColumns=6' "$out/config-after/appgridrc"
+    check "gone: 1.7's own keys" bash -c "! grep -qE '^(favoriteApps|showSessionButtons|useSystemCategories|openAnimation)=' '$out/config-after/appgridrc'"
+    # The favourites: links in KActivities' database, as Kickoff keeps them.
+    favourites=$(python3 -c "import sqlite3,sys; db=sqlite3.connect(sys.argv[1]); print('\n'.join(r[0] for r in db.execute('SELECT targettedResource FROM ResourceLink')))" "$out/kactivitymanagerd-after/resources/database" 2>/dev/null || true)
+    echo "$favourites" > "$out/favourites"
+    check "favourites: Dolphin" grep -qx 'applications:org.kde.dolphin.desktop' "$out/favourites"
+    check "favourites: Konsole" grep -qx 'applications:org.kde.konsole.desktop' "$out/favourites"
+    fi
     check "the update script is remembered" grep -q 'dev.xarbit.appgrid-launcher-plugin-id.js' "$out/config-after/plasmashellrc"
     check "the daemon started" grep -qx 'daemon up' "$out/daemon"
     # Plasma keeps a placeholder for the old id until the script swaps it:
@@ -81,6 +109,9 @@ export WAYLAND_DISPLAY=wl-up QT_QPA_PLATFORM=wayland
 dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM XDG_CURRENT_DESKTOP
 for kamd in /usr/lib/kactivitymanagerd /usr/libexec/kactivitymanagerd; do [ -x "$kamd" ] && { "$kamd" > "$out/kamd.log" 2>&1 & break; }; done
 for _ in $(seq 40); do qdbus6 org.kde.ActivityManager /ActivityManager/Activities CurrentActivity > /dev/null 2>&1 && break; sleep 0.25; done
+# The layout's desktop is the session's activity's.
+activity=$(qdbus6 org.kde.ActivityManager /ActivityManager/Activities CurrentActivity 2>/dev/null || true)
+sed -i "s/@ACTIVITY@/$activity/" "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 plasmashell --no-respawn > "$out/plasmashell.log" 2>&1 &
 shell=$!
 sleep 30

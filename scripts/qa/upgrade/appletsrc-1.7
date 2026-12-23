@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 AppGrid Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# A 1.7 panel: the launcher widget with settings as 1.7 wrote them - its
+# favourites still in its own config (favoriteApps; 1.8 moved them into
+# KActivities), its own power buttons, its own categories - beside a clock
+# (upgrade-from-1.9.sh with LAYOUT=appletsrc-1.7).
+
+[ActionPlugins][0]
+RightButton;NoModifier=org.kde.contextmenu
+
+[Containments][1]
+activityId=
+formfactor=2
+immutability=1
+lastScreen=0
+location=4
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+
+[Containments][1][Applets][2]
+immutability=1
+plugin=dev.xarbit.appgrid
+
+[Containments][1][Applets][2][Configuration][General]
+icon=start-here-kde
+gridColumns=6
+favoriteApps=org.kde.dolphin.desktop,org.kde.konsole.desktop
+showSessionButtons=false
+useSystemCategories=true
+openAnimation=2
+hiddenApps=org.kde.kwrite.desktop
+
+[Containments][1][Applets][3]
+immutability=1
+plugin=org.kde.plasma.digitalclock
+
+[Containments][1][General]
+AppletOrder=2;3
