@@ -549,11 +549,13 @@ Item {
         favoritesManager: panel.shownFavorites
     }
 
-    // Back to the just-opened state on every show or hide: no menu open, the
-    // search input empty (SearchBar.onTextChanged propagates the empty string
-    // into appsModel and the runners) and the compact grid collapsed.
+    // Back to the just-opened state on every show or hide: no menu or dialog
+    // open, the search input empty (SearchBar.onTextChanged propagates the
+    // empty string into appsModel and the runners) and the compact grid
+    // collapsed.
     function _resetSession() {
         menus.close()
+        dialogs.closeAll()
         if (actionStrip)
             actionStrip.closeMenus()
         searchBar.text = ""

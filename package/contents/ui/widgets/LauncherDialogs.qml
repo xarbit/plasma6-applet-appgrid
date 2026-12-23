@@ -60,6 +60,13 @@ Item {
     function editGroup(title, name, icon, iconsOf, onDone, note) {
         editGroupDialog.ask(title, name, icon, iconsOf, onDone, note)
     }
+    // None of them open: the launcher closed (or opens) with one, and it was
+    // still there the next time - the icon chooser over the grid (owner,
+    // 2026-12-23). Closed as Cancel is: nothing of it done.
+    function closeAll() {
+        for (const dialog of [bulkLaunchDialog, bulkHideDialog, renameFolderDialog, confirmDialog, editGroupDialog])
+            dialog.close()
+    }
 
     Kirigami.PromptDialog {
         id: bulkLaunchDialog

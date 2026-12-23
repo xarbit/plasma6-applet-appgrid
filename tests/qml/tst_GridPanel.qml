@@ -1276,6 +1276,29 @@ TestCase {
         p.destroy()
     }
 
+    // A dialog open as the launcher closes is not there the next time (the
+    // icon chooser stayed over the grid - owner, 2026-12-23).
+    function test_closingClosesTheDialogs() {
+        // A dialog opens in a window.
+        var win = Qt.createQmlObject("import QtQuick; Window { width: 600; height: 800; visible: true }", testCase)
+        var p = make()
+        p.parent = win.contentItem
+        var dialogs = findChild(p, "launcherDialogs")
+        verify(dialogs)
+        var edit = null
+        for (let i = 0; i < dialogs.data.length; ++i) {
+            if (dialogs.data[i].objectName === "editGroupDialog")
+                edit = dialogs.data[i]
+        }
+        verify(edit)
+        dialogs.editGroup("New Category", "Games", "games", () => ["games"], () => {})
+        tryCompare(edit, "opened", true)
+        p.resetOnClose()
+        tryCompare(edit, "visible", false)
+        p.destroy()
+        win.destroy()
+    }
+
     // Closing ends the sitting of menu edits: the next edit saves the menu
     // before it. Opening does not.
     function test_closingEndsTheMenuEditSitting() {

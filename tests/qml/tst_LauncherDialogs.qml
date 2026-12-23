@@ -132,6 +132,28 @@ TestCase {
     // "Edit…": a group's name and icon in one dialog, inside the launcher -
     // the theme's icons by kind, searched by name, symbolic ones or not; the
     // chosen one marked; no OK without a name.
+    // closeAll: none open, and none of them did what OK would have (the
+    // launcher closed with the icon chooser open, and it was there the next
+    // time - owner, 2026-12-23).
+    function test_closeAllClosesWithoutDoingIt() {
+        var d = make()
+        var done = []
+        d.editGroup("New Category", "Games", "games", () => ["games"], name => done.push(name))
+        tryCompare(dialog(d, "editGroupDialog"), "opened", true)
+        d.closeAll()
+        tryCompare(dialog(d, "editGroupDialog"), "visible", false)
+        d.confirm("Delete?", "", () => done.push("deleted"), "Delete", "edit-delete")
+        tryCompare(dialog(d, "confirmDialog"), "opened", true)
+        d.closeAll()
+        tryCompare(dialog(d, "confirmDialog"), "visible", false)
+        d.renameFolder("f1")
+        tryCompare(dialog(d, "renameFolderDialog"), "opened", true)
+        d.closeAll()
+        tryCompare(dialog(d, "renameFolderDialog"), "visible", false)
+        compare(done, [])
+        compare(foldersStub.renamed, [])
+    }
+
     function test_editAGroup() {
         var d = make()
         var done = []
