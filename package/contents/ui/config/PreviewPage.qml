@@ -84,7 +84,13 @@ Item {
                 id: column
                 y: page._full
                 x: (flickable.width - width) / 2
-                width: Math.min(flickable.width - 2 * page._margin, page.maximumWidth)
+                // From the view's own width, the scroll bar's room taken
+                // whether it shows or not: from the flickable's, which the
+                // bar narrows as the content outgrows the page, the width
+                // moved the height (the preview scales with it), the height
+                // the bar, and the bar the width - a binding loop each time
+                // a page with a preview opened (review 2026-12-22).
+                width: Math.min(scroll.width - scroll.QQC2.ScrollBar.vertical.width - 2 * page._margin, page.maximumWidth)
                 spacing: Kirigami.Units.largeSpacing
             }
         }

@@ -70,6 +70,28 @@ TestCase {
         return win
     }
 
+    // Every page, at several sizes, without a binding loop: the pages given
+    // the window's revision at their creation, read early by their layout
+    // (FormLayout), changed it under that binding; a preview's width moved
+    // its height and the scroll bar its width (review 2026-12-22, seen in
+    // the journal of a real session).
+    function test_noPageHasABindingLoop() {
+        failOnWarning(/Binding loop/)
+        const win = open()
+        win.revision += 3 // as the window has counted up by the time a page loads
+        const sidebar = findChild(win, "sidebar")
+        verify(sidebar)
+        for (const size of [[1300, 900], [700, 500], [1600, 1000]]) {
+            win.width = size[0]
+            win.height = size[1]
+            for (let i = 0; i < sidebar.count; ++i) {
+                sidebar.currentIndex = i
+                wait(50)
+            }
+        }
+        win.close()
+    }
+
     // Nothing changed: Escape closes at once.
     function test_nothingChangedClosesAtOnce() {
         const win = open()

@@ -486,6 +486,11 @@ Kirigami.ApplicationWindow {
                     LazyPage {
                         sourceComponent: Component {
                             QQC2.ScrollView {
+                                // The page's width is the stack's; its own
+                                // wish follows from what it is given, through
+                                // the scroll bar (Breeze's takes room): a
+                                // fixed one, no binding loop (review 2026-12-22).
+                                implicitWidth: Kirigami.Units.gridUnit * 20
                                 contentWidth: availableWidth
                                 ColumnLayout {
                                     width: parent.width
@@ -509,7 +514,10 @@ Kirigami.ApplicationWindow {
                                         launcherWindowSettings: !win.openedFromPanel
                                         availableShells: win.appGridController.systemActions.availableShells()
                                         menuTree: win.appGridController ? win.appGridController.menuTreeModel : null
-                                        revision: win.revision
+                                        // Bound once it is built: given at its creation, read by a binding
+                                        // its layout evaluated early, it changed under that binding - a
+                                        // binding loop (review 2026-12-22).
+                                        Component.onCompleted: revision = Qt.binding(() => win.revision)
                                     }
                                 }
                             }
@@ -523,7 +531,10 @@ Kirigami.ApplicationWindow {
                             ConfigAppearanceContent {
                                 configuration: win.appGridConfigBuffer
                                 ranges: win.configRanges
-                                revision: win.revision
+                                // Bound once it is built: given at its creation, read by a binding
+                                // its layout evaluated early, it changed under that binding - a
+                                // binding loop (review 2026-12-22).
+                                Component.onCompleted: revision = Qt.binding(() => win.revision)
                                 gridSizeSettings: !win.openedFromPanel
                                 categoryList: () => win.appGridController.categoryList()
                             }
@@ -539,7 +550,10 @@ Kirigami.ApplicationWindow {
                                 isUniversalBuild: win.appGridController.isUniversalBuild
                                 ranges: win.configRanges
                                 popup: win.openedFromPanel
-                                revision: win.revision
+                                // Bound once it is built: given at its creation, read by a binding
+                                // its layout evaluated early, it changed under that binding - a
+                                // binding loop (review 2026-12-22).
+                                Component.onCompleted: revision = Qt.binding(() => win.revision)
                             }
                         }
                     }
@@ -551,7 +565,10 @@ Kirigami.ApplicationWindow {
                             ConfigFavoritesContent {
                                 configuration: win.appGridConfigBuffer
                                 ranges: win.configRanges
-                                revision: win.revision
+                                // Bound once it is built: given at its creation, read by a binding
+                                // its layout evaluated early, it changed under that binding - a
+                                // binding loop (review 2026-12-22).
+                                Component.onCompleted: revision = Qt.binding(() => win.revision)
                                 popup: win.openedFromPanel
                             }
                         }
@@ -563,7 +580,10 @@ Kirigami.ApplicationWindow {
                         sourceComponent: Component {
                             ConfigSearchContent {
                                 configuration: win.appGridConfigBuffer
-                                revision: win.revision
+                                // Bound once it is built: given at its creation, read by a binding
+                                // its layout evaluated early, it changed under that binding - a
+                                // binding loop (review 2026-12-22).
+                                Component.onCompleted: revision = Qt.binding(() => win.revision)
                                 popup: win.openedFromPanel
                             }
                         }
@@ -595,6 +615,11 @@ Kirigami.ApplicationWindow {
                     LazyPage {
                         sourceComponent: Component {
                             QQC2.ScrollView {
+                                // The page's width is the stack's; its own
+                                // wish follows from what it is given, through
+                                // the scroll bar (Breeze's takes room): a
+                                // fixed one, no binding loop (review 2026-12-22).
+                                implicitWidth: Kirigami.Units.gridUnit * 20
                                 contentWidth: availableWidth
                                 ColumnLayout {
                                     width: parent.width

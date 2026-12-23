@@ -406,6 +406,16 @@ if(Qt6QuickTest_FOUND)
     # Headless wherever ctest runs (review 2026-12-13, E10-GLM); the language
     # is pinned for every test below.
     set_tests_properties(tst_qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    # The settings window once more under Plasma's own style, where a scroll
+    # bar takes room: binding loops through it show there only (review
+    # 2026-12-22). Where the style is installed.
+    find_file(APPGRID_DESKTOP_STYLE_QMLDIR qmldir PATHS "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_QML}/org/kde/desktop" NO_DEFAULT_PATH)
+    if(APPGRID_DESKTOP_STYLE_QMLDIR)
+        add_test(NAME tst_qml_settings_desktop_style COMMAND tst_qml -input ${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_ConfigWindow.qml)
+        set_tests_properties(tst_qml_settings_desktop_style PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=org.kde.desktop")
+    else()
+        message(STATUS "Test tst_qml_settings_desktop_style not registered: the org.kde.desktop style not found")
+    endif()
 
     # A cell's gestures under real window input (QTest through the window
     # system), which the QML TestCase's mouse helpers do not reproduce.
