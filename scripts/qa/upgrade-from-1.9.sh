@@ -50,12 +50,20 @@ if [ "${1:-}" != --inside ]; then
     check "a Launcher widget took its place" grep -qx 'plugin=dev.xarbit.appgrid.launcher' "$rc"
     # The widget's id: the [Applets][<id>] group its plugin line is in.
     id=$(awk '/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { split($0, part, /[][]+/); group = part[5] } /^plugin=dev\.xarbit\.appgrid\.launcher$/ { print group; exit }' "$rc")
-    check "it is first in the panel, before the clock" grep -qx "AppletOrder=$id;3" "$rc"
+    check "it is first in the panel, then the popup, then the clock" grep -qx "AppletOrder=$id;5;3" "$rc"
+    check "the popup widget is still there, as it was" grep -qx 'plugin=dev.xarbit.appgrid.panel' "$rc"
+    check "the popup keeps its own button" grep -qx 'icon=view-grid' "$rc"
+    check "the Launcher widget keeps its own button" grep -qx 'icon=start-here-kde' "$rc"
+    check "the buttons stay the widgets': none in the launcher's settings" bash -c "! grep -q '^icon=' '$out/config-after/appgridrc'"
     check "its settings came along" grep -qx 'gridColumns=7' "$rc"
     check "its shortcut came along" grep -q "^activate widget $id=Alt+F1," "$out/config-after/kglobalshortcutsrc"
     check "the launcher's settings: columns" grep -qx 'gridColumns=7' "$out/config-after/appgridrc"
     check "the launcher's settings: hidden apps" grep -qx 'hiddenApps=org.kde.kwrite.desktop' "$out/config-after/appgridrc"
     check "the launcher's settings: start with favorites is the start tab" grep -qx 'startTab=1' "$out/config-after/appgridrc"
+    check "renamed: open on the active screen off is the panel's screen" grep -qx 'openOnScreen=1' "$out/config-after/appgridrc"
+    check "renamed: no openOnActiveScreen left" bash -c "! grep -q '^openOnActiveScreen=' '$out/config-after/appgridrc'"
+    check "old format: the header actions kept as 1.9 wrote them" grep -qx 'headerActions=lock:bar,shutdown:menu' "$out/config-after/appgridrc"
+    check "gone: no dimBackground nor searchAll" bash -c "! grep -qE '^(dimBackground|searchAll)=' '$out/config-after/appgridrc'"
     check "the update script is remembered" grep -q 'dev.xarbit.appgrid-launcher-plugin-id.js' "$out/config-after/plasmashellrc"
     check "the daemon started" grep -qx 'daemon up' "$out/daemon"
     # Plasma keeps a placeholder for the old id until the script swaps it:

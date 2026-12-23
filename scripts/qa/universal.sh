@@ -15,7 +15,11 @@
 # to coexist, and the checks read /proc: which binary runs and which
 # libraries plasmashell and the daemon mapped.
 #
-# Usage: scripts/qa/universal.sh <universal tarball> [out dir]
+# With FROM=<1.9 universal tarball> (a release's asset), that one is
+# installed first, under a 1.9 layout (upgrade/appletsrc-1.9), and the new
+# one over it: the upgrade a universal user makes.
+#
+# Usage: [FROM=<1.9 tarball>] scripts/qa/universal.sh <universal tarball> [out dir]
 #   Build one: cmake --preset universal && cmake --build build-universal &&
 #   packaging/universal/build-package.sh <version> x86_64 build-universal <dir>
 # Needs kwin_wayland, plasmashell, kactivitymanagerd, qdbus6 and python3.
@@ -35,7 +39,13 @@ if [ "${1:-}" != --inside ]; then
     trap cleanup EXIT
     mkdir -p "$home"/.config "$home"/.cache "$home"/.local/share "$home"/.local/state "$home/pkg"; mkdir -m 700 "$home/run"
     cp "$HOME/.config/kdeglobals" "$home/.config/" 2>/dev/null || true
-    cp "$here/universal/appletsrc" "$home/.config/plasma-org.kde.plasma.desktop-appletsrc"
+    if [ -n "${FROM:-}" ]; then
+        mkdir -p "$home/pkg-old"
+        tar xzf "$(realpath "$FROM")" -C "$home/pkg-old"
+        cp "$here/upgrade/appletsrc-1.9" "$home/.config/plasma-org.kde.plasma.desktop-appletsrc"
+    else
+        cp "$here/universal/appletsrc" "$home/.config/plasma-org.kde.plasma.desktop-appletsrc"
+    fi
     tar xzf "$tarball" -C "$home/pkg"
     # Every D-Bus service the system has, but AppGrid's.
     mkdir -p "$home/services"
@@ -57,7 +67,7 @@ CONF
         HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_CACHE_HOME="$home/.cache" XDG_DATA_HOME="$home/.local/share" \
         XDG_STATE_HOME="$home/.local/state" XDG_RUNTIME_DIR="$home/run" XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 \
         DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent/bus QT_FORCE_STDERR_LOGGING=1 LANG=C.UTF-8 UNIVERSAL_MARK="$mark" \
-        UNIVERSAL_OUT="$out" timeout 180 dbus-run-session --config-file="$home/bus.conf" -- bash "$0" --inside > "$out/run.log" 2>&1 || echo "run failed: $out/run.log"
+        UNIVERSAL_OUT="$out" UNIVERSAL_FROM="${FROM:+1}" timeout 180 dbus-run-session --config-file="$home/bus.conf" -- bash "$0" --inside > "$out/run.log" 2>&1 || echo "run failed: $out/run.log"
     cp -r "$home/.config" "$out/config-after" 2>/dev/null || true
     find "$home/.local" "$home/.config" -path '*appgrid*' -o -name '*appgrid*' 2>/dev/null | sed "s|$home|~|" | sort > "$out/left-after-uninstall" || true
     cleanup
@@ -66,14 +76,33 @@ CONF
     check() { # <what> <command...>
         if "${@:2}" > /dev/null 2>&1; then echo "ok    $1"; else echo "FAIL  $1"; fails=$((fails + 1)); fi
     }
+    if [ -n "${FROM:-}" ]; then
+        rc=$out/config-after/plasma-org.kde.plasma.desktop-appletsrc
+        check "1.9's install.py installed 1.9" grep -q "^install 1.9: done" "$out/steps"
+        check "1.9's applet is gone from ~/.local" bash -c "! grep -q 'plugins/plasma/applets/dev.xarbit.appgrid.so' '$out/files-after-install'"
+        check "the old widget id is gone" bash -c "! grep -qx 'plugin=dev.xarbit.appgrid' '$rc'"
+        check "a Launcher widget took its place" grep -qx 'plugin=dev.xarbit.appgrid.launcher' "$rc"
+        # Plasma never runs a shell update script from ~/.local, so the
+        # universal package ships none: the swap above can only come from
+        # a package's script in /usr/share on this machine.
+        if ls /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/dev.xarbit.appgrid-*.js > /dev/null 2>&1; then
+            echo "note  the widget swap came from this machine's package (/usr/share), not from the universal package"
+        fi
+        check "the popup widget is still there" grep -qx 'plugin=dev.xarbit.appgrid.panel' "$rc"
+        check "the launcher's settings came along" grep -qx 'gridColumns=7' "$out/config-after/appgridrc"
+    fi
     check "install.py installed it" grep -q "^install: done" "$out/steps"
+    check "no shell folder of its own in ~/.local (it hid Plasma's desktop)" bash -c "! grep -q 'share/plasma/shells/' '$out/files-after-install'"
+    check "plasmashell loaded the desktop shell" bash -c "! grep -q 'Invalid corona package metadata' '$out/plasmashell.log' && test -s '$out/config-after/plasmashellrc'"
     check "plasmashell mapped the Launcher widget from ~/.local" grep -q "/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.launcher.so" "$out/plasmashell.maps"
     check "plasmashell mapped the Popup widget from ~/.local" grep -q "/.local/lib/qt6/plugins/plasma/applets/dev.xarbit.appgrid.panel.so" "$out/plasmashell.maps"
     check "plasmashell mapped no AppGrid from /usr" bash -c "! grep -E '^/usr/.*(appgrid|xarbit)' '$out/plasmashell.maps'"
     check "the daemon runs ~/.local/bin/appgrid" grep -q "/.local/bin/appgrid$" "$out/daemon.exe"
     check "the daemon mapped its core from ~/.local" grep -q "/.local/lib/appgrid/libappgridcore.so" "$out/daemon.maps"
     check "the settings run ~/.local/bin/appgrid" grep -q "/.local/bin/appgrid$" "$out/settings.exe"
-    grep -hiE 'appgrid|dev\.xarbit' "$out/plasmashell.log" "$out/daemon.log" 2>/dev/null > "$out/warnings" || true
+    # The old id's placeholder fails to load until it is swapped: expected.
+    grep -hiE 'appgrid|dev\.xarbit' "$out/plasmashell.log" "$out/daemon.log" 2>/dev/null \
+        | grep -v 'error when loading applet "dev.xarbit.appgrid"' > "$out/warnings" || true
     check "no AppGrid warning in plasmashell's or the daemon's log" test ! -s "$out/warnings"
     check "uninstall.py ran" grep -q "^uninstall: done" "$out/steps"
     check "nothing of AppGrid's left in ~/.local after it" bash -c "! grep -E 'appgrid|xarbit' '$out/left-after-uninstall' | grep -vE '^~/.config/(appgridrc|appgridstaterc)$|^~/.local/state/appgridstaterc$'"
@@ -90,7 +119,12 @@ export WAYLAND_DISPLAY=wl-univ QT_QPA_PLATFORM=wayland
 for kamd in /usr/lib/kactivitymanagerd /usr/libexec/kactivitymanagerd; do [ -x "$kamd" ] && { "$kamd" > "$out/kamd.log" 2>&1 & break; }; done
 for _ in $(seq 40); do qdbus6 org.kde.ActivityManager /ActivityManager/Activities CurrentActivity > /dev/null 2>&1 && break; sleep 0.25; done
 
+if [ -n "${UNIVERSAL_FROM:-}" ]; then
+    old=$(ls -d "$HOME"/pkg-old/appgrid-universal-*)
+    ( cd "$old" && python3 install.py --yes --allow-coexist ) > "$out/install-1.9.log" 2>&1 && step "install 1.9: done" || step "install 1.9: failed"
+fi
 ( cd "$pkg" && python3 install.py --yes --allow-coexist ) > "$out/install.log" 2>&1 && step "install: done" || step "install: failed"
+find "$HOME/.local" -type f | sed "s|$HOME|~|" | sort > "$out/files-after-install"
 # The session's environment, as a login has it: what the install put in
 # plasma-workspace/env, with ~/.local/bin first (see the header).
 for script in "$HOME"/.config/plasma-workspace/env/*.sh; do [ -f "$script" ] && . "$script"; done
