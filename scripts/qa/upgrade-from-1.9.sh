@@ -107,7 +107,9 @@ kwin=$!
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wl-up" ] && break; sleep 0.25; done
 export WAYLAND_DISPLAY=wl-up QT_QPA_PLATFORM=wayland
 dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM XDG_CURRENT_DESKTOP
-for kamd in /usr/lib/kactivitymanagerd /usr/libexec/kactivitymanagerd; do [ -x "$kamd" ] && { "$kamd" > "$out/kamd.log" 2>&1 & break; }; done
+# kactivitymanagerd as the bus starts it (the call below), once: one started
+# here as well raced the bus's for its database, and the one that kept the
+# name could store no favourite ("Database can not be opened in WAL mode").
 for _ in $(seq 40); do qdbus6 org.kde.ActivityManager /ActivityManager/Activities CurrentActivity > /dev/null 2>&1 && break; sleep 0.25; done
 # The layout's desktop is the session's activity's.
 activity=$(qdbus6 org.kde.ActivityManager /ActivityManager/Activities CurrentActivity 2>/dev/null || true)
