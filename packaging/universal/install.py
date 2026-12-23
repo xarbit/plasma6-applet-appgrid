@@ -882,9 +882,10 @@ def main() -> int:
     info(f"  Plugin path enabler: {env_script}")
     info()
     if env_was_new:
-        info("New session environment (Qt plugin path, ~/.local/bin on PATH) —")
-        info("Plasma needs to re-read it. Log out and log back in, then")
-        info("plasmashell can load the .so and start the launcher.")
+        info("New session environment (Qt plugin path, ~/.local/bin on PATH,")
+        info("AppGrid's data directory) — Plasma needs to re-read it. Log out and")
+        info("log back in, then plasmashell can load the .so and start the launcher;")
+        info("a launcher widget of AppGrid 1.9 moves to 2.0 at that start.")
         info(f"(A plain `{restart_command()}` doesn't reload")
         info("the session env, so the full log-out cycle is what matters the first time.)")
     else:
