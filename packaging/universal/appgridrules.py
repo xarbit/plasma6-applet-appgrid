@@ -40,6 +40,12 @@ def paths() -> SimpleNamespace:
     # may still name it, and it must be removable.
     legacy_plasma_env_file = Path.home() / ".config" / "plasma-workspace" / "env" / PLASMA_ENV_NAME
     autostart_file = config_home() / "autostart" / AUTOSTART_NAME
+    # A 2.0 development package put Plasma's shell update script here: Plasma
+    # never runs one from the user's own data directory, and the folder,
+    # even empty, hid the desktop shell's own package - plasmashell loaded
+    # no desktop (scripts/qa/universal.sh, 2026-12-23). Taken away where it
+    # holds nothing else.
+    stale_shell_dir = user_prefix / "share" / "plasma" / "shells" / "org.kde.plasma.desktop"
     return SimpleNamespace(
         user_prefix=user_prefix,
         user_manifest=user_prefix / "share" / "appgrid" / "MANIFEST",
@@ -59,8 +65,23 @@ def paths() -> SimpleNamespace:
             user_prefix / "share" / "dev.xarbit.appgrid",
             user_prefix / "lib" / "appgrid",
             user_prefix / "lib64" / "appgrid",
+            stale_shell_dir,
         ),
+        stale_shell_dir=stale_shell_dir,
     )
+
+
+def prune_empty(roots) -> None:
+    """Each of @p roots and the directories under it, bottom up, where they
+    are empty; a directory with anything in it stays."""
+    for root in roots:
+        if not root.is_dir() or root.is_symlink():
+            continue
+        for path in sorted(root.rglob("*"), reverse=True):
+            if path.is_dir() and not path.is_symlink() and not any(path.iterdir()):
+                path.rmdir()
+        if not any(root.iterdir()):
+            root.rmdir()
 
 
 def die(msg: str, code: int = 1) -> None:

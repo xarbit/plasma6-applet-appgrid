@@ -268,6 +268,30 @@ class InstallerTest(unittest.TestCase):
         self.assertFalse((prefix / "share/old").exists())
         self.assertTrue((prefix / "share/thing/inside").exists(), "the new directory stays")
 
+    # A 2.0 development package put Plasma's shell update script in ~/.local:
+    # never run from there, its folder hid the desktop shell from Plasma.
+    # An upgrade takes it away, the empty folders too - but not a folder
+    # with something of the user's in it (2026-12-23, scripts/qa/universal.sh).
+    def test_the_stale_shell_folder_goes(self):
+        prefix = self.install.USER_PREFIX
+        script = "share/plasma/shells/org.kde.plasma.desktop/contents/updates/dev.xarbit.appgrid-launcher-plugin-id.js"
+        (prefix / script).parent.mkdir(parents=True)
+        (prefix / script).write_text("old")
+        existing = ("2.0.0-dev", {script}, set())
+        with mock.patch.object(self.install, "install_payload", return_value=[]):
+            self.install.put_payload(existing, set(), set())
+        self.install.rules.prune_empty([self.install._PATHS.stale_shell_dir])
+        self.assertFalse((prefix / "share/plasma/shells/org.kde.plasma.desktop").exists())
+        mine = prefix / "share/plasma/shells/org.kde.plasma.desktop/contents/mine.qml"
+        mine.parent.mkdir(parents=True)
+        mine.write_text("the user's")
+        self.install.rules.prune_empty([self.install._PATHS.stale_shell_dir])
+        self.assertTrue(mine.exists())
+        # And the uninstall prunes it too.
+        mine.unlink()
+        self.uninstall.prune_empty_dirs()
+        self.assertFalse((prefix / "share/plasma/shells/org.kde.plasma.desktop").exists())
+
     def test_autostart_respects_hidden(self):
         payload = self.home / "payload"
         (payload / "share/appgrid").mkdir(parents=True)

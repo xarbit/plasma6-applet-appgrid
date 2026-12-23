@@ -23,10 +23,16 @@ install(FILES dev.xarbit.appgrid.svg
 install(FILES icons/dev.xarbit.appgrid.launcher.svg icons/dev.xarbit.appgrid.panel.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
 # Moves the widgets of the centred launcher's old plugin id to the new one
-# (2.0): Plasma runs every shell update script it finds once, from any data
-# directory - the universal package's ~/.local/share too.
-install(FILES package/updates/dev.xarbit.appgrid-launcher-plugin-id.js
-        DESTINATION ${KDE_INSTALL_DATADIR}/plasma/shells/org.kde.plasma.desktop/contents/updates)
+# (2.0): Plasma runs every shell update script it finds once - but never one
+# under the user's own data directory (ScriptEngine::pendingUpdateScripts
+# skips it). So not in the universal package: in ~/.local/share it ran
+# never, and its folder, plasma/shells/org.kde.plasma.desktop, hid the
+# desktop shell's own package from Plasma - plasmashell loaded no desktop
+# (scripts/qa/universal.sh, 2026-12-23).
+if(NOT APPGRID_UNIVERSAL_BUILD)
+    install(FILES package/updates/dev.xarbit.appgrid-launcher-plugin-id.js
+            DESTINATION ${KDE_INSTALL_DATADIR}/plasma/shells/org.kde.plasma.desktop/contents/updates)
+endif()
 # The swipe-back hint's arrow: a theme icon, so -symbolic recolours it.
 install(FILES icons/dev.xarbit.appgrid.swipe-back-symbolic.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/actions)

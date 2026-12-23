@@ -54,14 +54,7 @@ def safe_extra(abs_path: str) -> Path:
 
 
 def prune_empty_dirs() -> None:
-    for root in PRUNE_CANDIDATES:
-        if not root.exists():
-            continue
-        for path in sorted(root.rglob("*"), reverse=True):
-            if path.is_dir() and not any(path.iterdir()):
-                path.rmdir()
-        if root.is_dir() and not any(root.iterdir()):
-            root.rmdir()
+    rules.prune_empty(PRUNE_CANDIDATES)
 
 
 def remove_bookkeeping() -> None:
