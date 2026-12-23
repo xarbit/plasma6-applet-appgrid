@@ -1,0 +1,206 @@
+# SPDX-FileCopyrightText: 2026 AppGrid Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# The video of what AppGrid does, for YouTube and the website:
+#   scripts/playground/showcase.py scripts/playground/storyboards/video.toml [out dir]
+# Steps and targets: see scripts/playground/showcase.py.
+#
+# Each scene: a title at the top (2-5 words, Title Case, the feature) and
+# a line at the bottom (8 words at most, sentence case, no period, what the
+# viewer gets). The words the interface uses, US spelling, nothing about
+# how AppGrid works inside; "Optional:" for what is off by default. One idea
+# a scene, 4 s at least. No app left open into the next scene; a change in
+# the settings reaches the launcher with Apply - shown.
+
+kind = "video"
+title = "AppGrid 2.0"
+
+[setup]
+themes = ["light"]
+scales = [1]
+wallpaper = "Next"
+user_themes = true   # your own themes too (Catppuccin, Layan): what is not installed is left out
+favorites = ["org.kde.dolphin", "org.kde.konsole", "org.kde.kate", "firefox", "org.kde.okular", "systemsettings", "https://kde.org", "~/Documents/Project plan.odt"]
+folders = {}
+recent = ["org.kde.konsole", "firefox", "org.kde.dolphin", "org.kde.kate", "org.kde.okular", "org.kde.gwenview", "systemsettings"]
+hidden = []
+settings = { showRecentApps = false, categoryBarDisplay = 2 }   # recent apps turned on in the settings, later; the tabs with their icons
+
+[video]
+subtitles = "both"   # an SRT for YouTube, and the titles in the picture
+outputs = ["mp4", "webm"]
+
+[[clip]]
+widget = "launcher"
+
+  [[clip.scene]]
+  title = "Open. Type. Go."
+  text = "Your apps, one key away"
+  steps = ["wait 1.5", "press Meta", "wait 1", "write kon", "wait 0.8", "press Enter", "wait 2", "quit-app org.kde.konsole"]
+
+  [[clip.scene]]
+  title = "Matches Your Plasma Theme"
+  text = "Colors, icons and style, from any theme"
+  # A wallpaper each, set after the theme - an image with a dark side
+  # (Next, Mountain) turned again as the colors did - each theme step
+  # waits until the new look stands. Each global theme with
+  # its icons, colors and Plasma style.
+  steps = ["open",
+           "theme light", "wallpaper Mountain", "wait 1",
+           "theme dark", "wallpaper Next", "wait 1",
+           "theme org.kde.oxygen", "wallpaper Kay", "wait 1",
+           "theme org.kde.air", "wallpaper Flow", "wait 1",
+           "theme Sweet", "wallpaper Cascade", "wait 1",
+           "theme com.github.vinceliuice.Layan", "wallpaper Honeywave", "wait 1",
+           "theme com.github.rkstrdee.emerald", "wallpaper Altai", "wait 1",
+           "theme CachyOS-Nord", "wallpaper IceCold", "wait 1",
+           "theme dark", "colors CatppuccinMocha", "wallpaper MilkyWay", "wait 1",
+           "theme light", "wallpaper Next"]
+
+  [[clip.scene]]
+  title = "All Your Apps"
+  text = "Everything installed, one click to each category"
+  steps = ["open", "hover app 1 900", "hover app 6", "wait 0.5", "click tab 1", "wait 1", "click tab 2", "wait 1", "click tab all"]
+
+  [[clip.scene]]
+  title = "Keyboard All the Way"
+  text = "Tabs, arrows, Home and End"
+  steps = ["open", "press Ctrl+Tab", "wait 0.5", "press Ctrl+Tab", "wait 0.5", "press Down", "press Right", "press End", "wait 0.6",
+           "press Home", "wait 0.6", "press Ctrl+Shift+Tab", "press Ctrl+Shift+Tab"]
+
+  [[clip.scene]]
+  title = "Swipe Between Tabs"
+  text = "On a touchscreen, too"
+  steps = ["open", "swipe app 2 -400", "wait 1", "swipe app 2 -400", "wait 1", "click tab all"]
+
+  [[clip.scene]]
+  title = "Search as You Type"
+  text = "Apps, files and settings"
+  steps = ["open", "park", "write system", "wait 1", "press Down", "press Down", "wait 0.8", "clear"]
+
+  [[clip.scene]]
+  title = "Calculate, Run, Ask"
+  text = "Sums, terminal commands, and ? for more"
+  steps = ["open", "write 12*7+3", "wait 1.5", "clear", "write t:htop", "wait 1.5", "clear", "write ?", "wait 1.8", "clear"]
+
+  [[clip.scene]]
+  title = "Keep Favorites Close"
+  text = "Shared with Kickoff, too"
+  steps = ["open", "rightclick label Gwenview", "pick Add to Favorites", "click tab favorites", "wait 1.5"]
+
+  [[clip.scene]]
+  title = "Files and Websites Too"
+  text = "Keep documents and links with your apps"
+  steps = ["open", "hover label kde.org", "wait 0.8", "hover label Project plan.odt", "wait 1"]
+
+  [[clip.scene]]
+  title = "Group Your Favorites"
+  text = "Drop one app onto another"
+  steps = ["open", "drag app 0 to app 3", "drop app 1 on app 2", "wait 1.8", "write Work", "click label OK", "wait 0.8",
+           "drop label Gwenview on label Work", "wait 0.6", "click label Work", "wait 1.5", "key Escape"]
+
+  [[clip.scene]]
+  title = "Or Start an Empty Group"
+  text = "Right-click free space, choose New Group"
+  steps = ["open", "rightclick space", "pick New Group…", "wait 1.5", "write Office", "click label OK", "wait 1.2", "click tab all"]
+
+  [[clip.scene]]
+  title = "Redesigned Settings"
+  text = "See what you're changing"
+  steps = ["settings open", "click page 1", "wait 1", "click page 2", "wait 1", "click page 3", "wait 1", "click page 4", "wait 1"]
+
+  [[clip.scene]]
+  title = "Choose Your View"
+  text = "One grid, sections or groups"
+  steps = ["click page 1", "click label Sections by category", "click label Apply", "open", "wait 1.5", "close",
+           "click label Groups by category", "click label Apply", "open", "wait 1.5", "close",
+           "click label Sections by category", "click label Apply"]
+
+  [[clip.scene]]
+  title = "The Tabs Keep Up"
+  text = "Scroll the sections, the tab follows"
+  steps = ["open", "wheel label Kate 6", "wait 0.8", "wheel label Kate 6", "wait 0.8", "wheel label Kate -12", "close"]
+
+  [[clip.scene]]
+  title = "Edit Your App Menu"
+  text = "Optional: Kickoff shows the same changes"
+  steps = ["click page 0", "click label Live-edit the application menu", "click label Apply", "settings close", "open",
+           "drag label Kate to label Okular", "wait 0.8", "drop label Gwenview on label Graphics", "wait 0.8",
+           "drag label Help to label Office", "wait 1"]
+
+  [[clip.scene]]
+  title = "Build Your Own Categories"
+  text = "Create, rename, give them an icon"
+  steps = ["open", "rightclick label Graphics", "pick New Category…", "wait 1.5", "write Photo", "click label OK", "wait 1.5"]
+
+  [[clip.scene]]
+  title = "Undo Anytime"
+  text = "Restore an earlier menu in one click"
+  steps = ["settings open", "click page 0", "hover label Restore an Earlier Menu…", "wait 1.5", "settings close"]
+
+  [[clip.scene]]
+  title = "Tidy Up Fast"
+  text = "Select several, act on all at once"
+  steps = ["open", "press Down", "press space", "press Right", "press space", "press Right", "press space",
+           "wait 0.5", "rightclick label Heaptrack", "wait 1.2", "key Escape"]
+
+  [[clip.scene]]
+  title = "Hide What You Don't Use"
+  text = "Bring it back any time"
+  steps = ["open", "rightclick label Kompare", "pick Hide Application", "wait 1", "settings open", "click page 5", "wait 0.6",
+           "click label Show Again", "wait 1"]
+
+  [[clip.scene]]
+  title = "Just a Search Bar"
+  text = "Optional: the grid shows as you type"
+  steps = ["click page 0", "click label As a search bar, until I type", "click label Apply", "open", "wait 1", "write dol",
+           "wait 1.5", "close", "click label With the app grid", "click label Apply"]
+
+  [[clip.scene]]
+  title = "Move the Bars"
+  text = "Put them above or below, actions left or right"
+  steps = ["click page 1", "drag item grip_categories to label Above the line stands at the top, below it at the bottom.", "wait 0.6",
+           "click label Apply", "open", "wait 1.5", "close",
+           "click label Right of the search field", "wait 0.6", "click label Left of the search field", "click label Apply",
+           "open", "wait 1.5", "close"]
+
+  [[clip.scene]]
+  title = "Size Your Grid"
+  text = "Icons per row, icon size"
+  steps = ["click item gridColumns", "key Up", "key Up", "wait 0.6", "click label Small", "wait 1", "click label Apply",
+           "open", "wait 1.5", "close"]
+
+  [[clip.scene]]
+  title = "Your Buttons"
+  text = "Lock, sleep, restart, or your own command"
+  steps = ["click page 2", "click item on_lock", "drag item grip_lock to item grip_sleep", "click label Show labels",
+           "wait 1", "settings scroll 1", "wait 1"]
+
+  [[clip.scene]]
+  title = "Recently Used"
+  text = "The apps you used last, always on top"
+  steps = ["click page 3", "click label Show recently used apps", "click label Apply", "open", "wait 2", "close",
+           "click label App names under the icons", "wait 1", "settings scroll 1", "wait 1"]
+
+  [[clip.scene]]
+  title = "Search Your Way"
+  text = "Choose how results look"
+  steps = ["click page 4", "click label Complete as I type", "wait 1", "settings scroll 1", "wait 1"]
+
+  [[clip.scene]]
+  title = "Only What You Need"
+  text = "Switch off the features you don't use"
+  steps = ["click page 0", "hover label Optional Features", "wait 1", "settings scroll 1", "wait 1.5", "settings close"]
+
+[[clip]]
+widget = "popup"
+
+  [[clip.scene]]
+  title = "Also in Your Panel"
+  text = "The same launcher as a panel popup"
+  steps = ["wait 1", "open", "write dolphin", "wait 1.5"]
+
+  [[clip.scene]]
+  title = "AppGrid 2.0"
+  text = "Free and open source · appgrid.xarbit.dev · KDE Plasma 6.8+"
+  steps = ["clear", "wait 4.5"]

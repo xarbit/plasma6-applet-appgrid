@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 AppGrid Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# A plain Plasma desktop for screenshots.sh and video.sh: a panel at the bottom with an
+# AppGrid widget (@WIDGET@), the task manager, the tray and the clock, and
+# a desktop with a wallpaper (@WALLPAPER@) in the session's activity
+# (@ACTIVITY@).
+
+[ActionPlugins][0]
+RightButton;NoModifier=org.kde.contextmenu
+
+[Containments][1]
+activityId=
+formfactor=2
+immutability=1
+lastScreen=0
+location=4
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+
+[Containments][1][Applets][2]
+immutability=1
+plugin=@WIDGET@
+
+[Containments][1][Applets][3]
+immutability=1
+plugin=org.kde.plasma.icontasks
+
+[Containments][1][Applets][4]
+immutability=1
+plugin=org.kde.plasma.marginsseparator
+
+[Containments][1][Applets][5]
+immutability=1
+plugin=org.kde.plasma.systemtray
+
+[Containments][1][Applets][6]
+immutability=1
+plugin=org.kde.plasma.digitalclock
+
+[Containments][1][General]
+AppletOrder=2;3;4;5;6
+
+[Containments][7]
+activityId=@ACTIVITY@
+formfactor=0
+immutability=1
+lastScreen=0
+location=0
+plugin=org.kde.plasma.folder
+wallpaperplugin=org.kde.image
+
+[Containments][7][Wallpaper][org.kde.image][General]
+Image=@WALLPAPER@

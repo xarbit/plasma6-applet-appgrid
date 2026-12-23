@@ -1,0 +1,120 @@
+# SPDX-FileCopyrightText: 2026 AppGrid Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Screenshots of every scene, for the website, the AppStream data and a look
+# at every theme and scale - the whole desktop (full/) and the window alone
+# with its shadow (window/):
+#   scripts/playground/showcase.py scripts/playground/storyboards/screenshots.toml [out dir]
+# Steps and targets: see scripts/playground/showcase.py. Each shot is taken after
+# its steps; the next goes on from there.
+
+kind = "screenshots"
+
+[setup]
+themes = ["light", "dark"]
+scales = [1, 1.25, 1.5]
+wallpaper = "Next"
+favorites = ["org.kde.dolphin", "org.kde.konsole", "org.kde.kate", "firefox", "org.kde.okular", "systemsettings", "org.kde.discover"]
+folders = { Graphics = ["org.kde.gwenview", "org.kde.spectacle", "org.kde.kolourpaint", "gimp", "org.inkscape.Inkscape", "org.kde.krita"] }
+recent = ["org.kde.konsole", "firefox", "org.kde.dolphin", "org.kde.kate", "org.kde.okular", "org.kde.gwenview", "systemsettings"]
+hidden = ["org.kde.ktnef", "org.kde.pimdataexporter", "org.kde.kdeconnect.sms", "org.kde.kuserfeedback-console"]
+
+[[clip]]
+widget = "launcher"
+
+  [[clip.shot]]
+  name = "launcher-01-all-apps"
+  steps = ["open", "park"]
+
+  [[clip.shot]]
+  name = "launcher-02-a-category"
+  steps = ["click tab 1", "park"]
+
+  [[clip.shot]]
+  name = "launcher-03-favourites"
+  steps = ["click tab favorites", "park"]
+
+  [[clip.shot]]
+  name = "launcher-04-a-folder"
+  steps = ["click app last", "park", "wait 0.5"]
+
+  [[clip.shot]]
+  name = "launcher-05-sections"
+  steps = ["key Escape", "click tab all", "setting categoryView=1", "park"]
+
+  [[clip.shot]]
+  name = "launcher-06-multi-select"
+  steps = ["key Down", "key space", "key Right", "key Right", "key space", "key Right", "key space", "wait 0.5"]
+
+  [[clip.shot]]
+  name = "launcher-07-groups"
+  steps = ["key Escape", "setting categoryView=2", "wait 0.5"]
+
+  [[clip.shot]]
+  name = "launcher-08-context-menu"
+  steps = ["setting categoryView=0", "click tab all", "rightclick app 3"]
+  menu = true
+
+  [[clip.shot]]
+  name = "launcher-09-live-edit-the-menu"
+  steps = ["key Escape", "setting arrangeSystemCategories=true", "rightclick tab 1"]
+  menu = true
+
+  [[clip.shot]]
+  name = "launcher-10-search"
+  steps = ["key Escape", "setting arrangeSystemCategories=false", "park", "text system", "wait 1"]
+
+  [[clip.shot]]
+  name = "launcher-11-calculator"
+  steps = ["text 12*7", "wait 1"]
+
+  [[clip.shot]]
+  name = "launcher-12-command"
+  steps = ["text t:htop", "wait 1"]
+
+  [[clip.shot]]
+  name = "launcher-13-all-apps-no-recents"
+  steps = ["clear", "setting showRecentApps=false", "reopen"]
+
+  [[clip.shot]]
+  name = "launcher-14-favourites-no-recents"
+  steps = ["click tab favorites", "park"]
+
+  [[clip.shot]]
+  name = "launcher-15-sections-no-recents"
+  steps = ["click tab all", "setting categoryView=1", "park"]
+
+  [[clip.shot]]
+  name = "launcher-16-groups-no-recents"
+  steps = ["setting categoryView=2"]
+
+  [[clip.shot]]
+  name = "launcher-17-compact"
+  steps = ["setting categoryView=0", "setting showRecentApps=true", "setting hideGridWhenEmpty=true", "reopen"]
+
+  [[clip.shot]]
+  name = "launcher-18-compact-typing"
+  steps = ["text kon", "wait 1"]
+
+  [[clip.shot]]
+  name = "launcher-19-action-bar-above"
+  steps = ["clear", "setting hideGridWhenEmpty=false", "setting actionsBesideSearch=false",
+           "setting barPlacement=actions,search,categories,apps", "reopen"]
+
+  # Every page of the settings, each down to its end.
+  [[clip.shot]]
+  name = "settings"
+  steps = ["setting actionsBesideSearch=true", "setting barPlacement=search,categories,apps,actions", "settings open"]
+  each_page = true
+  scroll = true
+
+[[clip]]
+widget = "popup"
+
+  [[clip.shot]]
+  name = "popup-01-apps"
+  steps = ["open"]
+
+  [[clip.shot]]
+  name = "popup-02-search"
+  steps = ["text system", "wait 1"]
