@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
 "POT-Creation-Date: 2026-12-22 19:07+0100\n"
-"PO-Revision-Date: 2026-05-26 10:40+0800\n"
+"PO-Revision-Date: 2026-12-23 05:00+0800\n"
 "Last-Translator: urocissa.tw <urocissa.tw@proton.me>\n"
 "Language-Team: Traditional Chinese <zh_TW@li.org>\n"
 "Language: zh_TW\n"
@@ -64,7 +64,7 @@ msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:35
 msgid "Update"
-msgstr ""
+msgstr "更新"
 
 #: package/contents/ui/config/ActionsList.qml:36
 #: package/contents/ui/widgets/ActionStrip.qml:96
@@ -119,7 +119,7 @@ msgstr ""
 #: package/contents/ui/config/ActionsList.qml:97
 #: package/standalone/ConfigWindow.qml:407
 #, fuzzy
-#| msgid "Application"
+#| msgid "Applications"
 msgctxt "@title:group"
 msgid "Actions"
 msgstr "應用程式"
@@ -154,10 +154,10 @@ msgstr ""
 
 #: package/contents/ui/config/ActionsPreview.qml:59
 #, fuzzy
-#| msgid "Animate icons on open"
+#| msgid "Animate icons when the launcher opens"
 msgctxt "@info:whatsthis"
 msgid "Preview of the launcher's actions"
-msgstr "開啟時播放圖示動畫"
+msgstr "開啟啟動器時播放圖示動畫"
 
 #: package/contents/ui/config/ConfigAboutContent.qml:81
 msgctxt "@action:button"
@@ -183,9 +183,11 @@ msgid "Your System"
 msgstr "系統"
 
 #: package/contents/ui/config/ConfigAboutContent.qml:156
+#, fuzzy
+#| msgid "Install"
 msgctxt "@label how the program was installed"
 msgid "Installed as"
-msgstr ""
+msgstr "安裝"
 
 #: package/contents/ui/config/ConfigAboutContent.qml:161
 #, fuzzy
@@ -202,9 +204,11 @@ msgid "System"
 msgstr "系統"
 
 #: package/contents/ui/config/ConfigAboutContent.qml:171
+#, fuzzy
+#| msgid "Screens"
 msgctxt "@label the monitors"
 msgid "Screens"
-msgstr ""
+msgstr "螢幕"
 
 #: package/contents/ui/config/ConfigAboutContent.qml:179
 msgid "Please add this to a bug report."
@@ -339,10 +343,8 @@ msgid "“More” button icon:"
 msgstr ""
 
 #: package/contents/ui/config/ConfigActionsContent.qml:162
-#, fuzzy
-#| msgid "Reset to Defaults"
 msgid "Reset to default"
-msgstr "重設為預設值"
+msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:110
 msgctxt "@title:group where the launcher's bars stand"
@@ -362,9 +364,11 @@ msgid "In compact mode (General → Startup) the search field stays at the top."
 msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:153
+#, fuzzy
+#| msgid "Grid:"
 msgctxt "@title:group"
 msgid "Grid"
-msgstr ""
+msgstr "網格："
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:163
 msgid "Arrange apps as"
@@ -388,9 +392,11 @@ msgid "Groups by category"
 msgstr "依分類"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:206
+#, fuzzy
+#| msgid "Grid:"
 msgctxt "@label:spinbox the grid's size, icons per row and rows"
 msgid "Grid:"
-msgstr ""
+msgstr "網格："
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:215
 #, fuzzy
@@ -420,15 +426,15 @@ msgstr "瀏覽"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:233
 #, fuzzy
-#| msgid "Icon size:"
+#| msgid "Icon hover:"
 msgid "Icon size:"
-msgstr "圖示大小："
+msgstr "圖示懸停效果："
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:234
 #, fuzzy
-#| msgid "Icon size:"
+#| msgid "Icon hover:"
 msgid "Icon size"
-msgstr "圖示大小："
+msgstr "圖示懸停效果："
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:235
 msgid "Large"
@@ -495,9 +501,9 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:291
 #, fuzzy
-#| msgid "Icon size:"
+#| msgid "Icon hover:"
 msgid "Icon only"
-msgstr "圖示大小："
+msgstr "圖示懸停效果："
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:307
 msgid "Hide empty categories"
@@ -534,9 +540,9 @@ msgstr "顯示捲軸"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:359
 #, fuzzy
-#| msgid "Show tooltips on hover"
+#| msgid "Show tooltips on app icons"
 msgid "Tooltips on app icons"
-msgstr "懸停時顯示工具提示"
+msgstr "顯示應用程式圖示的工具提示"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:363
 msgid ""
@@ -545,29 +551,23 @@ msgid ""
 msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:367
-#, fuzzy
-#| msgid "No hidden applications"
 msgid "Drop shadow behind app icons"
-msgstr "沒有隱藏的應用程式"
+msgstr "在應用程式圖示後方顯示陰影"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:373
-#, fuzzy
-#| msgid "Animate icons on open"
 msgid "Highlight icons on hover"
-msgstr "開啟時播放圖示動畫"
+msgstr "滑鼠游標移至圖示上時突顯圖示"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:380
 #, fuzzy
-#| msgid "Application"
+#| msgid "Applications"
 msgctxt "@title:group"
 msgid "Animations"
 msgstr "應用程式"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:390
-#, fuzzy
-#| msgid "Icon size:"
 msgid "Icon hover:"
-msgstr "圖示大小："
+msgstr "圖示懸停效果："
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:395
 msgid "None"
@@ -594,10 +594,8 @@ msgid "Shuffle"
 msgstr "隨機"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:414
-#, fuzzy
-#| msgid "Animate icons on open"
 msgid "Animate icons when the launcher opens"
-msgstr "開啟時播放圖示動畫"
+msgstr "開啟啟動器時播放圖示動畫"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:425
 msgid "Animate icons at AppGrid's own speed, not Plasma's"
@@ -715,9 +713,9 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:214
 #, fuzzy
-#| msgid "Show recently used applications"
+#| msgid "Prefer frequently-used apps in search results (KActivities)"
 msgid "The same recently used apps in every activity"
-msgstr "顯示最近使用的應用程式"
+msgstr "在搜尋結果中優先顯示常用的應用程式（KActivities）"
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:223
 msgid "Each activity has its own"
@@ -742,8 +740,10 @@ msgid "Text label:"
 msgstr "文字標籤："
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:148
+#, fuzzy
+#| msgid "Shortcuts:"
 msgid "Shortcut:"
-msgstr ""
+msgstr "快捷鍵："
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:169
 msgctxt "@title:group"
@@ -751,8 +751,10 @@ msgid "Window & Position"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:186
+#, fuzzy
+#| msgid "Screens"
 msgid "Screen:"
-msgstr ""
+msgstr "螢幕"
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:189
 msgctxt "@item:inlistbox open the launcher on"
@@ -771,7 +773,7 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:199
 msgid "Vertical position:"
-msgstr ""
+msgstr "垂直位置："
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:219
 #, fuzzy
@@ -811,8 +813,10 @@ msgid "As a search bar, until I type"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:280
+#, fuzzy
+#| msgid "Tip: press the Down arrow key to reveal the grid without typing."
 msgid "Press the Down arrow key to show the grid without typing."
-msgstr ""
+msgstr "提示：按下向下方向鍵即可顯示網格，無須輸入文字。"
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:290
 msgid "Open on tab:"
@@ -841,8 +845,10 @@ msgid ""
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:362
+#, fuzzy
+#| msgid "Shortcuts:"
 msgid "Search bar shortcut:"
-msgstr ""
+msgstr "快捷鍵："
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:363
 #, fuzzy
@@ -993,7 +999,7 @@ msgstr "系統"
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:511
 msgid "Updates:"
-msgstr ""
+msgstr "更新："
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:512
 msgid "Check the AppGrid website for new releases"
@@ -1019,7 +1025,7 @@ msgstr "搜尋應用程式，或輸入 ? 查詢指令"
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:532
 msgid "Default (/bin/sh)"
-msgstr "預設 (/bin/sh)"
+msgstr "預設（/bin/sh）"
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:544
 msgid "Runs what you type after t:, and your own actions."
@@ -1063,10 +1069,8 @@ msgstr[0] "隱藏的應用程式："
 msgstr[1] "隱藏的應用程式："
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:112
-#, fuzzy
-#| msgid "Hidden apps:"
 msgid "Filter hidden apps…"
-msgstr "隱藏的應用程式："
+msgstr "篩選已隱藏的應用程式…"
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:116
 msgctxt "@action:button"
@@ -1085,7 +1089,7 @@ msgstr "沒有隱藏的應用程式"
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:152
 msgid "No matches"
-msgstr ""
+msgstr "沒有符合的項目"
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:185
 msgctxt "@info a hidden app that is no longer installed"
@@ -1141,16 +1145,22 @@ msgid ""
 "Greys the rest of the best matching term after what you've typed (e.g. "
 "\"te\" → \"terminal\"); press Tab to accept it."
 msgstr ""
+"在已輸入的文字後方，以灰色顯示最符合的完整詞彙剩餘部分（例如「te」→"
+"「terminal」）；按下 Tab 鍵即可接受建議。"
 
 #: package/contents/ui/config/ConfigSearchContent.qml:102
+#, fuzzy
+#| msgid "Show the Alt+number badge on search results"
 msgid "Alt+number on each result"
-msgstr ""
+msgstr "在搜尋結果上顯示 Alt+數字快捷鍵標記"
 
 #: package/contents/ui/config/ConfigSearchContent.qml:105
 msgid ""
 "Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to "
 "hide the badges; the shortcuts still work."
 msgstr ""
+"前幾個搜尋結果會分別配置 Alt+1 至 Alt+9 的啟動快捷鍵。停用此選項可以隱藏快捷"
+"鍵標記，但快捷鍵仍然可以使用。"
 
 #: package/contents/ui/config/ConfigSearchContent.qml:110
 msgid "Icon on each result"
@@ -1189,6 +1199,8 @@ msgid ""
 "default, also out of search results. Turn this on to keep a hidden app "
 "findable by name without un-hiding it from the grid."
 msgstr ""
+"已隱藏的應用程式不會顯示在網格中（按右鍵 → 隱藏應用程式），預設也不會出現在搜"
+"尋結果中。啟用此選項後，即使應用程式仍隱藏於網格中，依然可以透過名稱搜尋到。"
 
 #: package/contents/ui/config/ConfigSearchContent.qml:146
 msgid "Describe apps by:"
@@ -1273,7 +1285,7 @@ msgctxt ""
 "@info:tooltip %1 is the icon-theme name or, if an image was dropped in, the "
 "file path of the configured launcher icon"
 msgid "Icon name is \"%1\""
-msgstr ""
+msgstr "圖示名稱為「%1」"
 
 #: package/contents/ui/config/IconPickerButton.qml:84
 msgctxt "@item:inmenu Open icon chooser dialog"
@@ -1328,10 +1340,10 @@ msgstr ""
 
 #: package/contents/ui/config/PlacementList.qml:46
 #, fuzzy
-#| msgid "Configure Search Plugins…"
+#| msgid "Search:"
 msgctxt "@label a part of the launcher"
 msgid "Search field"
-msgstr "設定搜尋外掛程式…"
+msgstr "搜尋："
 
 #: package/contents/ui/config/PlacementList.qml:47
 #, fuzzy
@@ -1342,7 +1354,7 @@ msgstr "顯示分類列"
 
 #: package/contents/ui/config/PlacementList.qml:48
 #, fuzzy
-#| msgid "Application"
+#| msgid "Applications"
 msgctxt "@label a part of the launcher"
 msgid "Actions"
 msgstr "應用程式"
@@ -1368,9 +1380,9 @@ msgstr ""
 
 #: package/contents/ui/config/PlacementList.qml:109
 #, fuzzy
-#| msgid "Show recently used applications"
+#| msgid "More actions"
 msgid "Show the actions"
-msgstr "顯示最近使用的應用程式"
+msgstr "更多動作"
 
 #: package/contents/ui/config/PlacementList.qml:116
 msgctxt "@title:group"
@@ -1456,8 +1468,6 @@ msgstr ""
 #: package/contents/ui/config/SearchPreview.qml:99
 #: package/contents/ui/views/AppGridView.qml:31
 #: src/search/unifiedsearchmodel.cpp:408
-#, fuzzy
-#| msgid "Application"
 msgid "Applications"
 msgstr "應用程式"
 
@@ -1627,9 +1637,11 @@ msgid "Edit Application"
 msgstr "編輯應用程式"
 
 #: package/contents/ui/js/menuentries.js:238
+#, fuzzy
+#| msgid "Manage in Discover…"
 msgctxt "@action:inmenu"
 msgid "Manage in Discover…"
-msgstr ""
+msgstr "在 Discover 中管理…"
 
 #: package/contents/ui/js/menuentries.js:241
 msgctxt "@action:inmenu"
@@ -1638,10 +1650,10 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:242
 #, fuzzy
-#| msgid "Hide Application"
+#| msgid "Unhide Application"
 msgctxt "@action:inmenu"
 msgid "Unhide Application"
-msgstr "隱藏應用程式"
+msgstr "取消隱藏應用程式"
 
 #: package/contents/ui/js/menuentries.js:242
 msgctxt "@action:inmenu"
@@ -1778,9 +1790,11 @@ msgid "Top Level"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:339
+#, fuzzy
+#| msgid "Move down"
 msgctxt "@title:menu"
 msgid "Move to"
-msgstr ""
+msgstr "向下移動"
 
 #: package/contents/ui/js/menuentries.js:351
 #, fuzzy
@@ -1814,9 +1828,11 @@ msgid "Edit Category…"
 msgstr "依分類"
 
 #: package/contents/ui/js/menuentries.js:369
+#, fuzzy
+#| msgid "Move up"
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Left"
-msgstr ""
+msgstr "向上移動"
 
 #: package/contents/ui/js/menuentries.js:370
 msgctxt "@action:inmenu a tab, along the category bar"
@@ -1842,11 +1858,9 @@ msgid "New Category Inside…"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:382
-#, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
-msgstr "重設為預設值"
+msgstr ""
 
 #: package/contents/ui/js/menuentries.js:385
 #, fuzzy
@@ -1877,7 +1891,7 @@ msgstr ""
 
 #: package/contents/ui/views/CategoryGridView.qml:30
 #, fuzzy
-#| msgid "Application"
+#| msgid "Applications"
 msgid "Applications by category"
 msgstr "應用程式"
 
@@ -1907,11 +1921,9 @@ msgid "Sort A–Z"
 msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:190
-#, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
-msgstr "重設為預設值"
+msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:191
 msgid ""
@@ -1920,11 +1932,9 @@ msgid ""
 msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:193
-#, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@action:button"
 msgid "Restore Default"
-msgstr "重設為預設值"
+msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:197
 msgctxt "@title:window %1 a category"
@@ -1959,18 +1969,20 @@ msgstr "依分類"
 
 #: package/contents/ui/views/SearchResultsList.qml:34
 #, fuzzy
-#| msgid "Configure Search Plugins…"
+#| msgid "Search Plugins"
 msgid "Search results"
-msgstr "設定搜尋外掛程式…"
+msgstr "搜尋外掛程式"
 
 #: package/contents/ui/views/SearchResultsList.qml:349
 msgid "No results for \"%1\""
-msgstr ""
+msgstr "找不到「%1」的搜尋結果"
 
 #: package/contents/ui/views/SearchResultsList.qml:373
+#, fuzzy
+#| msgid "hidden"
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
-msgstr ""
+msgstr "已隱藏"
 
 #: package/contents/ui/views/SearchResultsList.qml:376
 msgctxt ""
@@ -1988,7 +2000,7 @@ msgstr "加入「我的最愛」"
 
 #: package/contents/ui/views/SearchResultsList.qml:571
 msgid "More options"
-msgstr ""
+msgstr "更多選項"
 
 #: package/contents/ui/views/TerminalCommandView.qml:35
 msgid "Type a command to run in terminal"
@@ -2004,16 +2016,16 @@ msgstr "有可用的更新"
 
 #: package/contents/ui/widgets/ActionStrip.qml:276
 msgid "AppGrid %1 is available — click to view release notes"
-msgstr "AppGrid %1 已可用 — 點擊檢視版本資訊"
+msgstr "有可用的 AppGrid %1 更新 — 點擊檢視版本資訊"
 
 #: package/contents/ui/widgets/ActionStrip.qml:295
 msgid "More"
-msgstr ""
+msgstr "更多"
 
 #: package/contents/ui/widgets/ActionStrip.qml:300
 #: package/contents/ui/widgets/ActionStrip.qml:302
 msgid "More actions"
-msgstr ""
+msgstr "更多動作"
 
 #: package/contents/ui/widgets/AppContextMenu.qml:287
 #: package/contents/ui/widgets/AppContextMenu.qml:309
@@ -2042,7 +2054,7 @@ msgstr "已選取"
 
 #: package/contents/ui/widgets/AppIconDelegate.qml:114
 msgid "Source: %1"
-msgstr ""
+msgstr "來源：%1"
 
 #: package/contents/ui/widgets/CategoryBar.qml:160
 msgid "All"
@@ -2138,14 +2150,14 @@ msgstr "全部"
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:282
 #, fuzzy
-#| msgid "Application"
+#| msgid "Applications"
 msgctxt "@item:inlistbox icon kind"
 msgid "Actions"
 msgstr "應用程式"
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:283
 #, fuzzy
-#| msgid "Application"
+#| msgid "Applications"
 msgctxt "@item:inlistbox icon kind"
 msgid "Applications"
 msgstr "應用程式"
@@ -2228,7 +2240,7 @@ msgstr "圖示："
 #, fuzzy
 #| msgid "new"
 msgid "New"
-msgstr "新增"
+msgstr "新"
 
 #: package/contents/ui/widgets/RecentAppsHeader.qml:219
 #, fuzzy
@@ -2280,10 +2292,10 @@ msgstr ""
 
 #: package/standalone/ConfigWindow.qml:328
 #, fuzzy
-#| msgid "Reset to Defaults"
+#| msgid "Default (/bin/sh)"
 msgctxt "@action:button reset all settings to their defaults"
 msgid "Defaults"
-msgstr "重設為預設值"
+msgstr "預設（/bin/sh）"
 
 #: package/standalone/ConfigWindow.qml:335
 msgctxt "@action:button apply and close"
@@ -2305,11 +2317,9 @@ msgid "Settings sections"
 msgstr ""
 
 #: package/standalone/ConfigWindow.qml:406
-#, fuzzy
-#| msgid "Appearance:"
 msgctxt "@title:group"
 msgid "Appearance"
-msgstr "外觀："
+msgstr ""
 
 #: package/standalone/ConfigWindow.qml:408
 #, fuzzy
@@ -2320,10 +2330,10 @@ msgstr "我的最愛"
 
 #: package/standalone/ConfigWindow.qml:409
 #, fuzzy
-#| msgid "Configure Search Plugins…"
+#| msgid "Search:"
 msgctxt "@title:group"
 msgid "Search"
-msgstr "設定搜尋外掛程式…"
+msgstr "搜尋："
 
 #: package/standalone/ConfigWindow.qml:410
 #, fuzzy
@@ -2349,9 +2359,9 @@ msgstr "依分類"
 
 #: src/search/unifiedsearchmodel.cpp:411
 #, fuzzy
-#| msgid "Configure Search Plugins…"
+#| msgid "Search Plugins"
 msgid "Plasma Plugins"
-msgstr "設定搜尋外掛程式…"
+msgstr "搜尋外掛程式"
 
 #: src/search/unifiedsearchmodel.cpp:419
 msgid "Plasma Plugins (%1)"
@@ -2440,8 +2450,10 @@ msgstr "按 Enter 鍵執行"
 
 #: dev.xarbit.appgrid.desktop:3 dev.xarbit.appgrid.kglobalaccel.desktop:3
 #: dev.xarbit.appgrid.metainfo.xml:17
+#, fuzzy
+#| msgid "Grid:"
 msgid "AppGrid"
-msgstr ""
+msgstr "網格："
 
 #: dev.xarbit.appgrid.desktop:4 dev.xarbit.appgrid.kglobalaccel.desktop:4
 #: dev.xarbit.appgrid.autostart.desktop.in:4
@@ -2463,7 +2475,7 @@ msgstr "一次開啟 %1 個應用程式？"
 
 #: dev.xarbit.appgrid.kglobalaccel.desktop:19
 msgid "Open in Compact Mode"
-msgstr ""
+msgstr "以精簡模式開啟"
 
 #: dev.xarbit.appgrid.autostart.desktop.in:3
 msgid "AppGrid Launcher"
@@ -2534,9 +2546,9 @@ msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:57
 #, fuzzy
-#| msgid "Background opacity:"
+#| msgid "Panel opacity"
 msgid "Panel popup variant"
-msgstr "背景不透明度："
+msgstr "面板不透明度"
 
 #: dev.xarbit.appgrid.metainfo.xml:61
 #, fuzzy
@@ -2569,26 +2581,73 @@ msgstr ""
 msgid "Initial release."
 msgstr ""
 
+#~ msgid ""
+#~ "Hover-tooltips on grid + recents + by-category app icons. Other tooltips "
+#~ "(header actions, More options, settings) are always shown — Qt/KDE has no "
+#~ "system-wide tooltip toggle to follow."
+#~ msgstr ""
+#~ "滑鼠游標停留在網格、最近使用及分類中的應用程式圖示上時，顯示工具提示。其他"
+#~ "工具提示（標頭動作、更多選項、設定）則一律顯示。Qt/KDE 沒有可供遵循的全系"
+#~ "統工具提示開關。"
+
+#~ msgid "Apply Size to app icons only"
+#~ msgstr "僅將大小設定套用至應用程式圖示"
+
+#~ msgid ""
+#~ "By default the Size setting scales the whole panel. Check this to make "
+#~ "Size change only the app icons, leaving labels, secondary icons, and "
+#~ "spacing at the default — e.g. Medium icons with the default font."
+#~ msgstr ""
+#~ "預設情況下，大小設定會縮放整個面板。啟用此選項後，大小設定只會調整應用程式"
+#~ "圖示，而標籤、次要圖示及間距則維持預設值。例如：使用中型圖示搭配預設字型。"
+
 #~ msgid "Hide app labels on favorites tab"
 #~ msgstr "在「我的最愛」分頁隱藏應用程式標籤"
 
-#, fuzzy
-#~| msgid "Background opacity:"
+#~ msgid "Chrome:"
+#~ msgstr "面板外觀："
+
+#~ msgid "Use Plasma theme background"
+#~ msgstr "使用 Plasma 主題背景"
+
+#~ msgid ""
+#~ "Draw the panel using the active Plasma theme's dialog background — "
+#~ "matches Kickoff and the panel-popup variant exactly. The theme owns the "
+#~ "chrome and Plasma's defaults take over: full opacity, blur and contrast "
+#~ "forced on, no wallpaper dim, corner radius from the theme. The custom "
+#~ "controls for those are disabled while this is on."
+#~ msgstr ""
+#~ "使用目前 Plasma 主題的對話方塊背景繪製面板，使外觀與 Kickoff 及面板彈出式"
+#~ "變體完全一致。面板外觀將交由主題控制，並套用 Plasma 的預設設定：完全不透"
+#~ "明、強制啟用模糊與對比、不調暗桌布，圓角半徑則由主題決定。啟用此選項時，這"
+#~ "些項目的自訂控制項將停用。"
+
 #~ msgid "Background:"
-#~ msgstr "背景不透明度："
+#~ msgstr "背景："
 
 #~ msgid "Enable background blur"
 #~ msgstr "啟用背景模糊"
 
-#, fuzzy
-#~| msgid "Enable background blur"
-#~ msgid "Enable background contrast"
-#~ msgstr "啟用背景模糊"
+#~ msgid ""
+#~ "Compositor blur applied behind the panel. Heavier on the GPU than the "
+#~ "contrast filter; disable if you want a lighter touch."
+#~ msgstr ""
+#~ "在面板後方套用合成器模糊效果。相較於對比濾鏡，這項效果會對 GPU 造成較大的"
+#~ "負擔；若希望減少資源使用，可以停用此功能。"
 
-#, fuzzy
-#~| msgid "Dim background behind launcher"
+#~ msgid "Enable background contrast"
+#~ msgstr "啟用背景對比"
+
+#~ msgid ""
+#~ "Plasma theme-tuned color filter behind the panel — sharpens text "
+#~ "legibility on busy wallpapers. Cheap on the GPU; pairs well with blur but "
+#~ "works on its own too."
+#~ msgstr ""
+#~ "在面板後方套用依 Plasma 主題調整的色彩濾鏡，讓文字在複雜的桌布背景上更加清"
+#~ "晰。此效果對 GPU 的負擔很低，可以搭配背景模糊使用，也能單獨運作。"
+
 #~ msgid "Dim everything behind launcher"
-#~ msgstr "啟動器後方背景變暗"
+#~ msgstr "調暗啟動器後方的所有內容"
 
 #~ msgid "Corner radius:"
 #~ msgstr "圓角半徑："
@@ -2596,10 +2655,17 @@ msgstr ""
 #~ msgid "Use custom corner radius"
 #~ msgstr "使用自訂圓角半徑"
 
-#, fuzzy
-#~| msgid "Open/close animation:"
+#~ msgid "Radius (px):"
+#~ msgstr "半徑（px）："
+
+#~ msgid "Compact mode:"
+#~ msgstr "精簡模式："
+
+#~ msgid "Hide app grid until I start typing"
+#~ msgstr "開始輸入文字前隱藏應用程式網格"
+
 #~ msgid "Open/close:"
-#~ msgstr "開啟/關閉動畫："
+#~ msgstr "開啟 / 關閉："
 
 #~ msgid "Fade"
 #~ msgstr "淡入淡出"
@@ -2614,7 +2680,7 @@ msgstr ""
 #~ msgstr "向下滑動"
 
 #~ msgid "Glide"
-#~ msgstr "滑動"
+#~ msgstr "滑翔"
 
 #~ msgid "Buzz"
 #~ msgstr "震動"
@@ -2627,6 +2693,17 @@ msgstr ""
 
 #~ msgid "Grow Up"
 #~ msgstr "向上放大"
+
+#~ msgid "Size:"
+#~ msgstr "大小："
+
+#~ msgid ""
+#~ "Drives icon size plus the surrounding content density: search field, "
+#~ "category buttons, and search results scale together. Control buttons stay "
+#~ "fixed."
+#~ msgstr ""
+#~ "同時調整圖示大小及周圍介面元素的大小，包括搜尋欄位、分類按鈕及搜尋結果。控"
+#~ "制按鈕的大小則維持不變。"
 
 #~ msgid "Behavior:"
 #~ msgstr "行為："
@@ -2643,15 +2720,18 @@ msgstr ""
 #~ msgid "Terminal shell:"
 #~ msgstr "終端機 Shell："
 
-#, fuzzy
-#~| msgid "Show labels on power/session buttons"
-#~ msgid "Show labels on header buttons"
-#~ msgstr "在電源/工作階段按鈕顯示標籤"
+#~ msgid ""
+#~ "Bar actions appear directly in the launcher header; Menu actions go "
+#~ "behind a single ⋮ button (hidden when empty); Off hides the action."
+#~ msgstr ""
+#~ "「工具列」會將動作直接顯示在啟動器標頭中；「選單」會將動作收納至單一 ⋮ 按"
+#~ "鈕之下（沒有動作時隱藏此按鈕）；「關閉」則會隱藏該動作。"
 
-#, fuzzy
-#~| msgid "Show labels on power/session buttons"
+#~ msgid "Show labels on header buttons"
+#~ msgstr "在標頭按鈕上顯示標籤"
+
 #~ msgid "Hide label on the menu button"
-#~ msgstr "在電源/工作階段按鈕顯示標籤"
+#~ msgstr "隱藏選單按鈕上的標籤"
 
 #~ msgid "Unhide All"
 #~ msgstr "全部取消隱藏"
@@ -2666,15 +2746,50 @@ msgstr ""
 #~ msgid "Search all apps regardless of active tab"
 #~ msgstr "搜尋所有應用程式（不論目前所在分頁）"
 
-#, fuzzy
-#~| msgid "No hidden applications"
-#~ msgid "Show hidden applications in search results"
-#~ msgstr "沒有隱藏的應用程式"
+#~ msgid "Plugins:"
+#~ msgstr "外掛程式："
 
-#, fuzzy
-#~| msgid "Office"
+#~ msgid "Use KDE search plugins (KRunner)"
+#~ msgstr "使用 KDE 搜尋外掛程式（KRunner）"
+
+#~ msgid ""
+#~ "Includes the calculator, unit conversion, file search, bookmarks, web "
+#~ "shortcuts and other KRunner plugins. Use \"Configure Search Plugins\" to "
+#~ "choose which are active."
+#~ msgstr ""
+#~ "包含計算機、單位換算、檔案搜尋、書籤、網頁捷徑及其他 KRunner 外掛程式。使"
+#~ "用「設定搜尋外掛程式」選擇要啟用的項目。"
+
+#~ msgid "Ranking:"
+#~ msgstr "排序："
+
+#~ msgid ""
+#~ "Uses system-wide KActivities frecency (frequency + recency) data so apps "
+#~ "you've launched a lot lately surface above equally-ranked alternatives. "
+#~ "Affects only search results — the app grid keeps its own predictable "
+#~ "ordering."
+#~ msgstr ""
+#~ "使用全系統的 KActivities 活躍度資料（使用頻率與最近使用時間），讓近期經常"
+#~ "啟動的應用程式優先顯示於排序相同的其他項目之前。此設定只影響搜尋結果，應用"
+#~ "程式網格仍維持原有且固定的排序方式。"
+
+#~ msgid "Show hidden applications in search results"
+#~ msgstr "在搜尋結果中顯示已隱藏的應用程式"
+
+#~ msgid "Completion:"
+#~ msgstr "自動完成："
+
+#~ msgid "Show inline completion as you type"
+#~ msgstr "輸入時顯示行內自動完成"
+
+#~ msgid "Bar"
+#~ msgstr "工具列"
+
+#~ msgid "Menu"
+#~ msgstr "選單"
+
 #~ msgid "Off"
-#~ msgstr "辦公軟體"
+#~ msgstr "關閉"
 
 #~ msgid "Type a command to execute"
 #~ msgstr "輸入要執行的指令"
@@ -2708,6 +2823,9 @@ msgstr ""
 
 #~ msgid "%1 hidden application(s)"
 #~ msgstr "%1 個隱藏的應用程式"
+
+#~ msgid "Variant"
+#~ msgstr "變體"
 
 #~ msgid "Update %1 available"
 #~ msgstr "可用更新 %1"
@@ -2812,21 +2930,3 @@ msgstr ""
 #~ msgctxt "@action:inmenu"
 #~ msgid "Edit \"%1\" in Menu Editor…"
 #~ msgstr "在選單編輯器中編輯「%1」…"
-
-#~ msgid "Icon animation:"
-#~ msgstr "圖示動畫："
-
-#~ msgid "Show power/session buttons"
-#~ msgstr "顯示電源/工作階段按鈕"
-
-#~ msgid "Expand search to bookmarks, files, and websites"
-#~ msgstr "將搜尋範圍擴展至書籤、檔案和網站"
-
-#~ msgid "px"
-#~ msgstr "px"
-
-#~ msgid "No hidden applications."
-#~ msgstr "沒有隱藏的應用程式。"
-
-#~ msgid "AppGrid update available"
-#~ msgstr "AppGrid 有可用的更新"
