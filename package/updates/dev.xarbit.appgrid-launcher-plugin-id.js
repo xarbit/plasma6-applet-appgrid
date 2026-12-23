@@ -32,15 +32,59 @@ function copyConfig(from, to, path) {
     }
 }
 
+// A desktop keeps its widgets' places in its own config, one entry per
+// screen size: "ItemGeometries-1920x1080=Applet-9:384,288,96,96,0;...". A
+// widget whose plugin is gone is a placeholder Plasma never lays out - its
+// geometry is 0,0 - so its place is read there (measured with a real
+// plasmashell: scripts/qa/upgrade-from-1.9.sh), and its entries are given
+// to the widget that takes its place, for every screen size.
+function geometryKeys(containment) {
+    containment.currentConfigGroup = [];
+    const keys = containment.configKeys;
+    const found = [];
+    for (let i = 0; i < keys.length; ++i) {
+        if (String(keys[i]).indexOf("ItemGeometries") === 0) {
+            found.push(keys[i]);
+        }
+    }
+    return found;
+}
+function storedPlace(containment, id) {
+    const keys = geometryKeys(containment);
+    const pattern = new RegExp("(?:^|;)Applet-" + id + ":(-?\\d+),(-?\\d+),(\\d+),(\\d+)");
+    for (let i = 0; i < keys.length; ++i) {
+        const match = pattern.exec(String(containment.readConfig(keys[i]) || ""));
+        if (match) {
+            return { x: Number(match[1]), y: Number(match[2]), width: Number(match[3]), height: Number(match[4]) };
+        }
+    }
+    return null;
+}
+function movePlaces(containment, fromId, toId) {
+    const keys = geometryKeys(containment);
+    for (let i = 0; i < keys.length; ++i) {
+        const value = String(containment.readConfig(keys[i]) || "");
+        const moved = value.split(";").map(function (entry) {
+            return entry.indexOf("Applet-" + fromId + ":") === 0 ? "Applet-" + toId + entry.substring(("Applet-" + fromId).length) : entry;
+        }).join(";");
+        if (moved !== value) {
+            containment.writeConfig(keys[i], moved);
+        }
+    }
+}
+
 function migrate(containment, old) {
     const index = old.index; // in a panel; -1 elsewhere
-    const geometry = old.geometry;
+    const geometry = (index < 0 && storedPlace(containment, old.id)) || old.geometry;
     const shortcut = old.globalShortcut;
     const replacement = containment.addWidget(NEW_ID, geometry.x, geometry.y, geometry.width, geometry.height);
     if (!replacement) {
         return; // the new plugin is not there: leave the old one as it was
     }
     copyConfig(old, replacement, []);
+    if (index < 0) {
+        movePlaces(containment, old.id, replacement.id);
+    }
     old.remove();
     if (shortcut) {
         replacement.globalShortcut = shortcut;

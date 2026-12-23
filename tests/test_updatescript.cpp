@@ -89,6 +89,30 @@ private Q_SLOTS:
                  QStringLiteral("{\"x\":40,\"y\":50,\"width\":60,\"height\":70}dev.xarbit.appgrid.launcher"));
     }
 
+    // A real desktop: the old widget is a placeholder Plasma never laid out,
+    // at 0,0 - its place is in the desktop's ItemGeometries, one per screen
+    // size, and the new widget takes it there and in every size's entry
+    // (measured: scripts/qa/upgrade-from-1.9.sh put it in the corner).
+    void aDesktopPlaceholderKeepsItsStoredPlace()
+    {
+        const QString scene = QStringLiteral(
+            "var d = makeContainment(false); theDesktops.push(d);"
+            "d.config.keys['ItemGeometries-1920x1080'] = 'Applet-3:10,20,30,30,0;Applet-7:384,288,96,96,0;';"
+            "d.config.keys['ItemGeometries-1280x720'] = 'Applet-7:200,150,96,96,0;';"
+            "d.config.keys['wallpaperplugin'] = 'org.kde.image';"
+            "makeWidget(d, 7, \"dev.xarbit.appgrid\", null, { x: 0, y: 0, width: 0, height: 0 });");
+        const QString moved =
+            run(scene,
+                QStringLiteral("var n = d.byId[d.order[0]]; JSON.stringify(n.geometry) + '|' + d.config.keys['ItemGeometries-1920x1080'] + '|' "
+                               "+ d.config.keys['ItemGeometries-1280x720'] + '|' + n.id"));
+        const QStringList parts = moved.split(QLatin1Char('|'));
+        QCOMPARE(parts.size(), 4);
+        const QString id = parts.at(3);
+        QCOMPARE(parts.at(0), QStringLiteral("{\"x\":384,\"y\":288,\"width\":96,\"height\":96}"));
+        QCOMPARE(parts.at(1), QStringLiteral("Applet-3:10,20,30,30,0;Applet-%1:384,288,96,96,0;").arg(id));
+        QCOMPARE(parts.at(2), QStringLiteral("Applet-%1:200,150,96,96,0;").arg(id));
+    }
+
     // Two in one panel, each in its own place; the popup and the rest stay.
     void everyOldWidgetMovesTheOthersStay()
     {

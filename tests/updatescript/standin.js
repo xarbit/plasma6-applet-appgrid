@@ -43,7 +43,13 @@ function makeWidget(cont, id, type, config, geometry, shortcut) {
     return w;
 }
 function makeContainment(isPanel) {
-    var c = { isPanel: isPanel, byId: {}, order: [] };
+    var c = { isPanel: isPanel, byId: {}, order: [], config: { keys: {}, groups: {} }, path: [] };
+    Object.defineProperty(c, "currentConfigGroup", { get: function() { return c.path; },
+                                                      set: function(p) { c.path = p; } });
+    Object.defineProperty(c, "configKeys", { get: function() {
+        var n = node(c.config, c.path, false); return n ? Object.keys(n.keys) : []; } });
+    c.readConfig = function(key) { var n = node(c.config, c.path, false); return n ? n.keys[key] : undefined; };
+    c.writeConfig = function(key, value) { node(c.config, c.path, true).keys[key] = value; };
     Object.defineProperty(c, "widgetIds", { get: function() { return c.order.slice(); } });
     c.widgetById = function(id) { return c.byId[id]; };
     c.addWidget = function(type, x, y, w, h) {
