@@ -39,10 +39,15 @@ public:
 
     /** Keep @p config in step with its file: whenever another process writes
      *  it, read it again - unless @p mayReload, if given, says not now (the
-     *  daemon: a save of its own is pending, and its change wins). The watch
-     *  lives as long as @p owner. The panel's settings follow the daemon's
-     *  this way, and the daemon follows a migration or a hand edit (review
-     *  2026-12-13, D2-MI). */
+     *  daemon: a save of its own is pending, and its change wins). The
+     *  watch lives as long as @p owner. The panel's settings follow the
+     *  daemon's this way, and the daemon follows the settings window, a
+     *  migration or a hand edit (review 2026-12-13, D2-MI).
+     *  Each save of @p config says so as KDE's settings do (KConfig's change
+     *  notification), and one heard is read at once (KConfigWatcher); a
+     *  write that says nothing - a hand edit - through the file's watch,
+     *  which tells of it late: the vertical position changed with Apply was
+     *  the old one at the next open (owner, 2026-12-23). */
     static void follow(AppGridConfig *config, QObject *owner, const std::function<bool()> &mayReload = {});
 
     /** Each setting's range, by name: {"min": …, "max": …} as the settings'

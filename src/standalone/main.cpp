@@ -254,11 +254,14 @@ int main(int argc, char *argv[])
     controller.setConfig(&config);
 
     // The launcher changes settings live; keep the file in step.
-    const QTimer *pendingSave = ConfigAutosave::install(&config);
-    // And follow the file when another process writes it (the panel applet's
-    // 1.9 hand-over, a hand edit), except while a save of ours is pending.
-    SharedSettings::follow(&config, &app, [pendingSave]() {
-        return !pendingSave->isActive();
+    ConfigAutosave::install(&config);
+    // And follow the file when another process writes it (the settings
+    // window, the panel applet's 1.9 hand-over, a hand edit) - not while a
+    // change of its own is unsaved: then its change wins. Not the save
+    // timer's run: a read started it too, and the next save heard in those
+    // 500 ms was skipped for good (review 2026-12-23).
+    SharedSettings::follow(&config, &app, [&config]() {
+        return !config.isSaveNeeded();
     });
 
     // The app model defers its .desktop scan to the first event-loop pass. The

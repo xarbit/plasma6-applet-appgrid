@@ -7,3 +7,6 @@ DefaultValueGetters=true
 ItemAccessors=true
 Inherits=AppGridConfigBase
 IncludeFiles=state/appgridconfigbase.h
+# Each save says so (KConfig's change notification): the other processes
+# follow it at once (SharedSettings::follow).
+Notifiers=true

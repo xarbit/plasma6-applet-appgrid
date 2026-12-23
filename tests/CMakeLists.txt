@@ -206,6 +206,13 @@ if(DBUS_RUN_SESSION)
     set_tests_properties(test_upgrade_privatebus PROPERTIES TIMEOUT 120)
 endif()
 
+# A save says so on the session bus, and the settings follow it at once: on a
+# private bus, under the same test home as the plain run.
+if(DBUS_RUN_SESSION)
+    add_test(NAME test_sharedsettings_privatebus COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-activities.sh $<TARGET_FILE:test_sharedsettings>)
+    set_tests_properties(test_sharedsettings_privatebus PROPERTIES TIMEOUT 120 RESOURCE_LOCK qttest-home)
+endif()
+
 # The favourites model against a real kactivitymanagerd: the wrapper gives it
 # a private bus and a throwaway XDG home (the plain run skips).
 # RunnerService's query timing queries KRunner (with no runner allowed):

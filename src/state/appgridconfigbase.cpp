@@ -149,11 +149,12 @@ AppGridConfigBase::AppGridConfigBase(const QString &configName, QObject *parent)
 {
     // Before the item reads it: the item knows only groups.
     migrateCustomHeaderActions(*config());
-    addItem(new CustomHeaderActionsItem(m_customHeaderActions,
-                                        [this]() {
-                                            Q_EMIT customHeaderActionsChanged();
-                                        }),
-            kKey);
+    auto *actions = new CustomHeaderActionsItem(m_customHeaderActions, [this]() {
+        Q_EMIT customHeaderActionsChanged();
+    });
+    // A save says so, as the generated settings' do (Notifiers=true).
+    actions->setWriteFlags(KConfigBase::Notify);
+    addItem(actions, kKey);
 }
 
 void AppGridConfigBase::setCustomHeaderActions(const QVariantList &actions)

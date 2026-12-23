@@ -7,6 +7,7 @@
 
 #include "appgridconfig.h"
 
+#include <KConfigWatcher>
 #include <KCoreConfigSkeleton>
 #include <KDirWatch>
 
@@ -34,25 +35,41 @@ void SharedSettings::reread(AppGridConfig *config)
     config->read();
 }
 
+namespace
+{
+// The change notification's watcher, as long as its owner lives.
+class WatcherHolder : public QObject
+{
+public:
+    using QObject::QObject;
+    KConfigWatcher::Ptr watcher;
+};
+}
+
 void SharedSettings::follow(AppGridConfig *config, QObject *owner, const std::function<bool()> &mayReload)
 {
-    // A save from another process is a plain KConfig write (no change
-    // notification), so watch the file itself; a save replaces it (created)
-    // or rewrites it (dirty).
+    const auto reload = [config, mayReload]() {
+        if (!mayReload || mayReload()) {
+            reread(config);
+        }
+    };
+    // Each save says so (Notifiers=true, appgridconfig.kcfgc), and one heard
+    // is read at once, wherever it came from: the settings window's Apply,
+    // the launcher's own change.
+    auto *holder = new WatcherHolder(owner);
+    holder->watcher = KConfigWatcher::create(config->sharedConfig());
+    // While the settings live: the holder, its owner's, may outlast them
+    // (review 2026-12-21, D1).
+    QObject::connect(holder->watcher.data(), &KConfigWatcher::configChanged, config, reload);
+    // A write that says nothing (a hand edit): the file itself; a save
+    // replaces it (created) or rewrites it (dirty).
     const QString name = config->sharedConfig()->name();
     const QString path =
         name.startsWith(QLatin1Char('/')) ? name : QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QLatin1Char('/') + name;
     auto *watch = new KDirWatch(owner);
     watch->addFile(path);
-    const auto onWrite = [config, mayReload]() {
-        if (!mayReload || mayReload()) {
-            reread(config);
-        }
-    };
-    // While the settings live: the watch, its owner's, may outlast them
-    // (review 2026-12-21, D1).
-    QObject::connect(watch, &KDirWatch::dirty, config, onWrite);
-    QObject::connect(watch, &KDirWatch::created, config, onWrite);
+    QObject::connect(watch, &KDirWatch::dirty, config, reload);
+    QObject::connect(watch, &KDirWatch::created, config, reload);
 }
 
 QVariantMap SharedSettings::ranges(const KCoreConfigSkeleton &config)

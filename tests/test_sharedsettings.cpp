@@ -12,6 +12,7 @@
 
 #include <KConfig>
 #include <KConfigGroup>
+#include <KConfigWatcher>
 #include <QFile>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -136,6 +137,40 @@ private Q_SLOTS:
         other.group(QStringLiteral("General")).writeEntry("gridRows", mine + 3);
         QVERIFY(ConfigSync::now(other));
         QTRY_COMPARE_WITH_TIMEOUT(config.gridRows(), mine + 3, 5000);
+    }
+
+    // Each save says so, as KDE's settings do, and the daemon reads it at
+    // once: the vertical position changed with Apply was the old one at the
+    // next open, the file's watch told of it late (owner, 2026-12-23).
+    void aSaveSaysSoAndIsReadAtOnce()
+    {
+        // The notification goes over the session bus: a private one, never
+        // the user's, where their AppGrid would hear it.
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("tells of a save on the session bus: run through run-with-activities.sh");
+        }
+        AppGridConfig reader;
+        QObject owner;
+        SharedSettings::follow(&reader, &owner);
+        // The settings window's: another settings object saving, as Apply.
+        AppGridConfig writer;
+        const auto told = KConfigWatcher::create(writer.sharedConfig());
+        QSignalSpy heard(told.data(), &KConfigWatcher::configChanged);
+        const int next = reader.verticalOffset() == 25 ? 50 : 25;
+        writer.setVerticalOffset(next);
+        QVERIFY(writer.save());
+        // It said so: KConfig's notification, of this key.
+        QTRY_VERIFY_WITH_TIMEOUT(!heard.isEmpty(), 400);
+        QVERIFY(heard.first().at(1).value<QByteArrayList>().contains("verticalOffset"));
+        // And it was read at once, far within the file watch's delay.
+        QTRY_COMPARE_WITH_TIMEOUT(reader.verticalOffset(), next, 400);
+        // The custom actions' saves say so too.
+        heard.clear();
+        writer.setCustomHeaderActions({QVariantMap{{QStringLiteral("id"), QStringLiteral("custom-1")},
+                                                   {QStringLiteral("label"), QStringLiteral("A")},
+                                                   {QStringLiteral("command"), QStringLiteral("true")}}});
+        QVERIFY(writer.save());
+        QTRY_VERIFY_WITH_TIMEOUT(!heard.isEmpty(), 400);
     }
 
     void cleanupTestCase()
