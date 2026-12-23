@@ -45,7 +45,16 @@ def paths() -> SimpleNamespace:
     # even empty, hid the desktop shell's own package - plasmashell loaded
     # no desktop (scripts/qa/universal.sh, 2026-12-23). Taken away where it
     # holds nothing else.
-    stale_shell_dir = user_prefix / "share" / "plasma" / "shells" / "org.kde.plasma.desktop"
+    # 1.8 put each widget's QML package in ~/.local/share/plasma/plasmoids;
+    # from 1.9 on it is in the widget's plugin. Its files go with the old
+    # MANIFEST, its folders stayed, empty, and Plasma warned of a package
+    # without metadata at every start (scripts/qa/universal.sh, FROM=1.8.5).
+    plasmoids = user_prefix / "share" / "plasma" / "plasmoids"
+    stale_dirs = (
+        user_prefix / "share" / "plasma" / "shells" / "org.kde.plasma.desktop",
+        plasmoids / "dev.xarbit.appgrid",
+        plasmoids / "dev.xarbit.appgrid.panel",
+    )
     return SimpleNamespace(
         user_prefix=user_prefix,
         user_manifest=user_prefix / "share" / "appgrid" / "MANIFEST",
@@ -65,9 +74,9 @@ def paths() -> SimpleNamespace:
             user_prefix / "share" / "dev.xarbit.appgrid",
             user_prefix / "lib" / "appgrid",
             user_prefix / "lib64" / "appgrid",
-            stale_shell_dir,
+            *stale_dirs,
         ),
-        stale_shell_dir=stale_shell_dir,
+        stale_dirs=stale_dirs,
     )
 
 

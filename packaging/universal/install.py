@@ -868,9 +868,10 @@ def main() -> int:
 
     write_manifest_before_copy(existing, new_rel_paths, new_abs_paths, new_version)
     installed = put_payload(existing, new_rel_paths, new_abs_paths)
-    # What an earlier package left that hides Plasma's own files: the shell
-    # folder, where it is empty now (appgridrules.paths()).
-    rules.prune_empty([_PATHS.stale_shell_dir])
+    # The folders an earlier package left, where they are empty now: one hid
+    # Plasma's desktop shell, the others are packages Plasma warns of
+    # (appgridrules.paths()).
+    rules.prune_empty(_PATHS.stale_dirs)
     env_script, env_was_new = write_plasma_env()
     autostart = write_autostart()
     extras = [env_script] + ([autostart] if autostart else [])

@@ -284,17 +284,37 @@ class InstallerTest(unittest.TestCase):
         existing = ("2.0.0-dev", {script}, set())
         with mock.patch.object(self.install, "install_payload", return_value=[]):
             self.install.put_payload(existing, set(), set())
-        self.install.rules.prune_empty([self.install._PATHS.stale_shell_dir])
+        self.install.rules.prune_empty(self.install._PATHS.stale_dirs)
         self.assertFalse((prefix / "share/plasma/shells/org.kde.plasma.desktop").exists())
         mine = prefix / "share/plasma/shells/org.kde.plasma.desktop/contents/mine.qml"
         mine.parent.mkdir(parents=True)
         mine.write_text("the user's")
-        self.install.rules.prune_empty([self.install._PATHS.stale_shell_dir])
+        self.install.rules.prune_empty(self.install._PATHS.stale_dirs)
         self.assertTrue(mine.exists())
         # And the uninstall prunes it too.
         mine.unlink()
         self.uninstall.prune_empty_dirs()
         self.assertFalse((prefix / "share/plasma/shells/org.kde.plasma.desktop").exists())
+
+    # 1.8 put the widgets' QML packages in ~/.local/share/plasma/plasmoids:
+    # their files go with its MANIFEST, their folders with them - left
+    # empty, Plasma warned of a package without metadata at every start
+    # (2026-12-23, scripts/qa/universal.sh FROM=1.8.5).
+    def test_the_18_widget_folders_go(self):
+        prefix = self.install.USER_PREFIX
+        files = {f"share/plasma/plasmoids/{plugin}/contents/ui/main.qml" for plugin in ("dev.xarbit.appgrid", "dev.xarbit.appgrid.panel")}
+        other = prefix / "share/plasma/plasmoids/org.example.other/metadata.json"
+        other.parent.mkdir(parents=True)
+        other.write_text("{}")
+        for rel in files:
+            (prefix / rel).parent.mkdir(parents=True)
+            (prefix / rel).write_text("old")
+        with mock.patch.object(self.install, "install_payload", return_value=[]):
+            self.install.put_payload(("1.8.5", files, set()), set(), set())
+        self.install.rules.prune_empty(self.install._PATHS.stale_dirs)
+        self.assertFalse((prefix / "share/plasma/plasmoids/dev.xarbit.appgrid").exists())
+        self.assertFalse((prefix / "share/plasma/plasmoids/dev.xarbit.appgrid.panel").exists())
+        self.assertTrue(other.exists(), "another widget stays")
 
     def test_autostart_respects_hidden(self):
         payload = self.home / "payload"
