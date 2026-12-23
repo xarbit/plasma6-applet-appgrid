@@ -37,7 +37,10 @@ function makeWidget(cont, id, type, config, geometry, shortcut) {
     w.readConfig = function(key) { return node(w.config, w.path, false).keys[key]; };
     w.writeConfig = function(key, value) { node(w.config, w.path, true).keys[key] = value; };
     w.reloadConfig = function() { w.reloaded = true; };
-    w.remove = function() { delete cont.byId[w.id]; var i = cont.order.indexOf(w.id); if (i >= 0) cont.order.splice(i, 1); };
+    // Plasma deletes a removed widget later, from its event loop: a second
+    // script run at the same start (the script in two data folders) still
+    // lists it - with cont.later, so does the stand-in.
+    w.remove = function() { if (cont.later) { w.removed = true; return; } delete cont.byId[w.id]; var i = cont.order.indexOf(w.id); if (i >= 0) cont.order.splice(i, 1); };
     cont.byId[id] = w;
     cont.order.push(id);
     return w;

@@ -73,7 +73,31 @@ function movePlaces(containment, fromId, toId) {
     }
 }
 
+// The new widget says which old one it took the place of. Plasma deletes a
+// removed widget later, from its event loop, and the script may be there
+// twice - a package's in /usr/share, the universal package's in
+// ~/.local/lib/appgrid/data: both run at the same start, and the second
+// still lists the old widgets (measured: scripts/qa/universal.sh made two
+// of each).
+const REPLACED_KEY = "replacedWidget";
+function replaced(containment, old) {
+    const ids = containment.widgetIds;
+    for (let k = 0; k < ids.length; ++k) {
+        const widget = containment.widgetById(ids[k]);
+        if (widget && widget.type === NEW_ID) {
+            widget.currentConfigGroup = [];
+            if (String(widget.readConfig(REPLACED_KEY)) === String(old.id)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 function migrate(containment, old) {
+    if (replaced(containment, old)) {
+        return;
+    }
     const index = old.index; // in a panel; -1 elsewhere
     const geometry = (index < 0 && storedPlace(containment, old.id)) || old.geometry;
     const shortcut = old.globalShortcut;
@@ -82,6 +106,8 @@ function migrate(containment, old) {
         return; // the new plugin is not there: leave the old one as it was
     }
     copyConfig(old, replacement, []);
+    replacement.currentConfigGroup = [];
+    replacement.writeConfig(REPLACED_KEY, old.id);
     if (index < 0) {
         movePlaces(containment, old.id, replacement.id);
     }

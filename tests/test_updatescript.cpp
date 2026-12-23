@@ -134,6 +134,23 @@ private Q_SLOTS:
         QCOMPARE(run(scene, QStringLiteral("p.order.length + ':' + p.byId[p.order[0]].type"), 2), QStringLiteral("2:dev.xarbit.appgrid.launcher"));
     }
 
+    // Two copies of the script - a package's in /usr/share, the universal
+    // one's in ~/.local - run at the same start, before Plasma deleted the
+    // old widgets: one new widget each, not two (measured:
+    // scripts/qa/universal.sh, from 1.9.8, made six of three).
+    void twoCopiesAtOneStartMakeOneWidget()
+    {
+        const QString scene = QStringLiteral(
+            "var p = makeContainment(true); p.later = true; thePanels.push(p); makeWidget(p, 1, \"dev.xarbit.appgrid\");"
+            "var d = makeContainment(false); d.later = true; theDesktops.push(d);"
+            "d.config.keys['ItemGeometries-1920x1080'] = 'Applet-7:384,288,96,96,0;';"
+            "makeWidget(d, 7, \"dev.xarbit.appgrid\", null, { x: 0, y: 0, width: 0, height: 0 });");
+        const QString launchers = QStringLiteral(
+            "[p, d].map(function(c) { return c.order.filter(function(id) { return c.byId[id].type === 'dev.xarbit.appgrid.launcher'; }).length; }).join(',')");
+        QCOMPARE(run(scene, launchers, 2), QStringLiteral("1,1"));
+        QCOMPARE(run(scene, QStringLiteral("d.config.keys['ItemGeometries-1920x1080'].split('Applet-').length"), 2), QStringLiteral("2"));
+    }
+
     // Without the new plugin installed, the old widget is left as it was.
     void withoutTheNewPluginNothingIsRemoved()
     {
