@@ -30,12 +30,12 @@ private Q_SLOTS:
         general.writeEntry("gridColumns", 7);
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
-        AppletMigration::copySettingsToStandalone(general, appgridrc);
+        AppletMigration::copySettingsToStandalone({{QStringLiteral("dev.xarbit.appgrid.launcher"), general, true}}, appgridrc);
         QCOMPARE(appgridrc.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
 
         // A later change in the applet no longer reaches the daemon.
         general.writeEntry("gridColumns", 3);
-        AppletMigration::copySettingsToStandalone(general, appgridrc);
+        AppletMigration::copySettingsToStandalone({{QStringLiteral("dev.xarbit.appgrid.launcher"), general, true}}, appgridrc);
         QCOMPARE(appgridrc.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
     }
 
@@ -55,7 +55,7 @@ private Q_SLOTS:
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
         appgridrc.group(QStringLiteral("General")).writeEntry("gridColumns", 9);
-        AppletMigration::copySettingsToStandalone(general, appgridrc);
+        AppletMigration::copySettingsToStandalone({{QStringLiteral("dev.xarbit.appgrid.launcher"), general, true}}, appgridrc);
 
         KConfig reread(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
         QCOMPARE(reread.group(QStringLiteral("General")).readEntry("gridColumns", 0), 9);
@@ -81,7 +81,7 @@ private Q_SLOTS:
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
         appgridrc.group(QStringLiteral("General")).writeEntry("hiddenApps", QStringList{QStringLiteral("newly-hidden.desktop")});
 
-        AppletMigration::copySettingsToStandalone(general, appgridrc);
+        AppletMigration::copySettingsToStandalone({{QStringLiteral("dev.xarbit.appgrid.launcher"), general, true}}, appgridrc);
         const KConfigGroup config = appgridrc.group(QStringLiteral("General"));
         QCOMPARE(config.readEntry("hiddenApps", QStringList()), (QStringList{QStringLiteral("newly-hidden.desktop"), QStringLiteral("h.desktop")}));
         QVERIFY(!config.hasKey("recentApps"));
@@ -105,7 +105,9 @@ private Q_SLOTS:
         panel.writeEntry("gridColumns", 9);
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
-        AppletMigration::copySettingsToStandalone(center, appgridrc, {panel});
+        AppletMigration::copySettingsToStandalone(
+            {{QStringLiteral("dev.xarbit.appgrid.launcher"), center, true}, {QStringLiteral("dev.xarbit.appgrid.panel"), panel, false}},
+            appgridrc);
         const KConfigGroup config = appgridrc.group(QStringLiteral("General"));
         QCOMPARE(config.readEntry("hiddenApps", QStringList()), (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}));
         QCOMPARE(config.readEntry("gridColumns", 0), 6);
@@ -127,7 +129,9 @@ private Q_SLOTS:
         old.writeEntry("hiddenApps", QStringList{QStringLiteral("a.desktop")});
 
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
-        AppletMigration::copySettingsToStandalone(fresh, appgridrc, {old});
+        AppletMigration::copySettingsToStandalone(
+            {{QStringLiteral("dev.xarbit.appgrid.launcher"), fresh, true}, {QStringLiteral("dev.xarbit.appgrid"), old, false}},
+            appgridrc);
         const KConfigGroup config = appgridrc.group(QStringLiteral("General"));
         QCOMPARE(config.readEntry("gridColumns", 0), 7);
         QCOMPARE(config.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("a.desktop")});
@@ -136,8 +140,47 @@ private Q_SLOTS:
         KConfig other(dir.filePath(QStringLiteral("otherrc")), KConfig::SimpleConfig);
         KConfigGroup own = applets.group(QStringLiteral("Own"));
         own.writeEntry("gridColumns", 5);
-        AppletMigration::copySettingsToStandalone(own, other, {old});
+        AppletMigration::copySettingsToStandalone(
+            {{QStringLiteral("dev.xarbit.appgrid.launcher"), own, true}, {QStringLiteral("dev.xarbit.appgrid.launcher"), old, false}},
+            other);
         QCOMPARE(other.group(QStringLiteral("General")).readEntry("gridColumns", 0), 5);
+    }
+
+    // Two 1.9 widgets with settings of their own: the centred launcher's are
+    // the ones, whichever runs this - the popup loads first, and its won
+    // (owner, 2026-12-23). The 1.9 launcher widget, a placeholder under its
+    // old id, before the new one put in its place; a popup's only alone.
+    void theLaunchersSettingsComeBeforeThePopups()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig applets(dir.filePath(QStringLiteral("appletsrc")), KConfig::SimpleConfig);
+        KConfigGroup popup = applets.group(QStringLiteral("Popup"));
+        popup.writeEntry("gridColumns", 4);
+        KConfigGroup old = applets.group(QStringLiteral("Old"));
+        old.writeEntry("gridColumns", 7);
+        KConfigGroup fresh = applets.group(QStringLiteral("New"));
+        fresh.writeEntry("icon", QStringLiteral("start-here"));
+
+        KConfig byPopup(dir.filePath(QStringLiteral("bypopup")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone({{QStringLiteral("dev.xarbit.appgrid.panel"), popup, true},
+                                                   {QStringLiteral("dev.xarbit.appgrid"), old, false},
+                                                   {QStringLiteral("dev.xarbit.appgrid.launcher"), fresh, false}},
+                                                  byPopup);
+        QCOMPARE(byPopup.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
+
+        KConfig byLauncher(dir.filePath(QStringLiteral("bylauncher")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone({{QStringLiteral("dev.xarbit.appgrid.launcher"), fresh, true},
+                                                   {QStringLiteral("dev.xarbit.appgrid.panel"), popup, false},
+                                                   {QStringLiteral("dev.xarbit.appgrid"), old, false}},
+                                                  byLauncher);
+        QCOMPARE(byLauncher.group(QStringLiteral("General")).readEntry("gridColumns", 0), 7);
+
+        KConfig alone(dir.filePath(QStringLiteral("alone")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone(
+            {{QStringLiteral("dev.xarbit.appgrid.panel"), popup, true}, {QStringLiteral("dev.xarbit.appgrid.launcher"), fresh, false}},
+            alone);
+        QCOMPARE(alone.group(QStringLiteral("General")).readEntry("gridColumns", 0), 4);
     }
 
     // The bug the one-shot flag prevents: the user unhides everything, and a
@@ -150,9 +193,9 @@ private Q_SLOTS:
         KConfigGroup general = applet.group(QStringLiteral("General"));
         general.writeEntry("hiddenApps", QStringList{QStringLiteral("h.desktop")});
         KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
-        AppletMigration::copySettingsToStandalone(general, appgridrc);
+        AppletMigration::copySettingsToStandalone({{QStringLiteral("dev.xarbit.appgrid.launcher"), general, true}}, appgridrc);
         appgridrc.group(QStringLiteral("General")).writeEntry("hiddenApps", QStringList());
-        AppletMigration::copySettingsToStandalone(general, appgridrc);
+        AppletMigration::copySettingsToStandalone({{QStringLiteral("dev.xarbit.appgrid.launcher"), general, true}}, appgridrc);
         QVERIFY(appgridrc.group(QStringLiteral("General")).readEntry("hiddenApps", QStringList()).isEmpty());
     }
 

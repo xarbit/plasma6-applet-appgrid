@@ -58,7 +58,7 @@ KConfigGroup general(KConfig &config)
 void appletHandsOver(const KConfigGroup &applet)
 {
     KConfig appgridrc(QStringLiteral("appgridrc"));
-    AppletMigration::copySettingsToStandalone(applet, appgridrc);
+    AppletMigration::copySettingsToStandalone({{QStringLiteral("dev.xarbit.appgrid.launcher"), applet, true}}, appgridrc);
 }
 }
 

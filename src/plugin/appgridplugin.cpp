@@ -234,7 +234,9 @@ void AppGridPlugin::migrateConfigToStandalone()
         KConfig appgridrc(AppGridFiles::config());
         // 1.9 kept the hidden apps per widget: take in
         // every AppGrid widget's at once (review 2026-12-14, C2-GLM).
-        QList<KConfigGroup> others;
+        // Every AppGrid widget of the shell, this one too: which one's
+        // settings count is AppletMigration's rule.
+        QList<AppletMigration::Widget> widgets{{pluginMetaData().pluginId(), config().group(QStringLiteral("General")), true}};
         const Plasma::Corona *corona = containment() ? containment()->corona() : nullptr;
         if (corona) {
             const auto containments = corona->containments();
@@ -242,20 +244,13 @@ void AppGridPlugin::migrateConfigToStandalone()
                 const auto applets = c->applets();
                 for (Plasma::Applet *applet : applets) {
                     const QString id = applet->pluginMetaData().pluginId();
-                    if (applet == this || !id.startsWith(AppGrid::ApplicationId)) {
-                        continue;
-                    }
-                    // A 1.9 launcher widget first (kept as a placeholder
-                    // under its old plugin id): it is the one being replaced.
-                    if (id == AppGrid::ApplicationId) {
-                        others.prepend(applet->config().group(QStringLiteral("General")));
-                    } else {
-                        others.append(applet->config().group(QStringLiteral("General")));
+                    if (applet != this && id.startsWith(AppGrid::ApplicationId)) {
+                        widgets.append({id, applet->config().group(QStringLiteral("General")), false});
                     }
                 }
             }
         }
-        AppletMigration::copySettingsToStandalone(config().group(QStringLiteral("General")), appgridrc, others);
+        AppletMigration::copySettingsToStandalone(widgets, appgridrc);
     }
     // The shared settings may already be read: take in what was just copied.
     if (m_sharedSettings) {

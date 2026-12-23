@@ -4,8 +4,10 @@
 */
 
 #include "state/appletmigration.h"
+
 #include "state/configsync.h"
 
+#include "common/appgridconstants.h"
 #include "common/appgridfiles.h"
 #include "state/configcleanup.h"
 
@@ -16,8 +18,28 @@
 
 namespace AppletMigration
 {
-void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgridrc, const QList<KConfigGroup> &otherApplets)
+QList<KConfigGroup> bySettingsOrder(const QList<Widget> &input)
 {
+    const auto rank = [](const Widget &widget) {
+        if (widget.pluginId == AppGrid::ApplicationId) {
+            return 0; // 1.9's launcher widget, being replaced
+        }
+        return widget.pluginId.endsWith(QLatin1String(".panel")) ? 2 : 1;
+    };
+    QList<Widget> widgets = input;
+    std::stable_sort(widgets.begin(), widgets.end(), [&rank](const Widget &a, const Widget &b) {
+        return rank(a) != rank(b) ? rank(a) < rank(b) : (a.own && !b.own);
+    });
+    QList<KConfigGroup> out;
+    for (const Widget &widget : std::as_const(widgets)) {
+        out.append(widget.general);
+    }
+    return out;
+}
+
+void copySettingsToStandalone(const QList<Widget> &input, KConfig &appgridrc)
+{
+    const QList<KConfigGroup> widgets = bySettingsOrder(input);
     KConfigGroup marker = appgridrc.group(QStringLiteral("Migration"));
     if (marker.readEntry("fromPlasmoid", false)) {
         return; // already migrated - the daemon owns appgridrc now
@@ -28,13 +50,13 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
     const QString recentKey = AppGridFiles::recentAppsKey();
     const QString countsKey = AppGridFiles::legacyLaunchCountsKey();
 
-    // The hidden apps of every widget, this one's first: the first widget to
+    // The hidden apps of every widget, in their order: the first widget to
     // migrate used to win, and the other's hidden apps came back (review
     // 2026-12-14, C2-GLM).
-    const auto merged = [&appletGeneral, &otherApplets](const QString &key) {
-        QStringList list = appletGeneral.readEntry(key, QStringList());
-        for (const KConfigGroup &other : otherApplets) {
-            for (const QString &id : other.readEntry(key, QStringList())) {
+    const auto merged = [&widgets](const QString &key) {
+        QStringList list;
+        for (const KConfigGroup &widget : widgets) {
+            for (const QString &id : widget.readEntry(key, QStringList())) {
                 if (!list.contains(id)) {
                     list.append(id);
                 }
@@ -64,24 +86,16 @@ void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgri
     const auto isSetting = [&](const QString &key) {
         return key != countsKey && key != hiddenKey && key != recentKey && !buttonKeys.contains(key);
     };
-    // The settings are this widget's - or, when it has none, the first other
-    // widget's that has: the 2.0 update script puts the launcher widget in
-    // place of the 1.9 one (its plugin id changed), and the new widget may run
-    // this before the script copied the old one's settings over.
+    // The settings are the first widget's that has any: the 2.0 update script
+    // puts the launcher widget in place of the 1.9 one (its plugin id
+    // changed), and the new widget may run this before the script copied the
+    // old one's settings over.
     const auto hasSettings = [&isSetting](const KConfigGroup &group) {
         const QStringList keys = group.keyList();
         return std::any_of(keys.cbegin(), keys.cend(), isSetting);
     };
-    KConfigGroup source = appletGeneral;
-    if (!hasSettings(source)) {
-        for (const KConfigGroup &other : otherApplets) {
-            if (hasSettings(other)) {
-                source = other;
-                break;
-            }
-        }
-    }
-    const auto entries = source.entryMap();
+    const auto first = std::find_if(widgets.cbegin(), widgets.cend(), hasSettings);
+    const auto entries = first != widgets.cend() ? first->entryMap() : QMap<QString, QString>();
     for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
         if (!isSetting(it.key())) {
             continue;

@@ -3,7 +3,8 @@
 # A 1.9 panel: the centred launcher widget under its old id, with settings
 # and a shortcut, the panel popup widget, and a clock (upgrade-from-1.9.sh,
 # universal.sh --from-1.9). The settings: one of each kind the upgrade
-# treats in its own way - kept, renamed, in the old format, gone.
+# treats in its own way - kept, renamed, in the old format, gone - and a
+# popup with a setting of its own, which the launcher's outranks.
 
 [ActionPlugins][0]
 RightButton;NoModifier=org.kde.contextmenu
@@ -45,6 +46,7 @@ plugin=dev.xarbit.appgrid.panel
 
 [Containments][1][Applets][5][Configuration][General]
 icon=view-grid
+gridColumns=4
 
 [Containments][1][General]
 AppletOrder=2;5;3

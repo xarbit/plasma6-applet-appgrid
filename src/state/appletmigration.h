@@ -7,6 +7,7 @@
 
 #include <KConfigGroup>
 #include <QList>
+#include <QString>
 
 class KConfig;
 
@@ -24,10 +25,20 @@ namespace AppletMigration
  *  launcher picks it up. 1.9's recents and launch counts are not taken:
  *  KActivities has those launches, and is the record now (#242).
  *
- *  1.9 kept the hidden apps per widget: @p otherApplets, the other AppGrid
- *  widgets' [General], are taken in at the same time - their hidden apps
- *  added. Their settings are not: one set of settings, this widget's - or,
- *  when it has none (a widget just put in place of a 1.9 one), the first of
- *  @p otherApplets that has. */
-void copySettingsToStandalone(const KConfigGroup &appletGeneral, KConfig &appgridrc, const QList<KConfigGroup> &otherApplets = {});
+ *  @p widgets: every AppGrid widget of the shell, by plugin id. 1.9 kept
+ *  the hidden apps per widget: all of theirs are taken in. The settings are
+ *  one set, the first widget's that has any (a widget just put in place of a
+ *  1.9 one has none, only its button), in this order: a 1.9 launcher widget
+ *  (kept as a placeholder under its old id: it is the one being replaced),
+ *  then the centred launcher's, then the popups'; the widget that runs this
+ *  first among its kind. Two with settings of their own, the launcher's are
+ *  the ones (owner, 2026-12-23): the popup, which loads first, won. */
+struct Widget {
+    QString pluginId;
+    KConfigGroup general;
+    bool own = false; // the widget that runs this
+};
+void copySettingsToStandalone(const QList<Widget> &widgets, KConfig &appgridrc);
+/** @p widgets in the order their settings count (above). */
+[[nodiscard]] QList<KConfigGroup> bySettingsOrder(const QList<Widget> &widgets);
 }
