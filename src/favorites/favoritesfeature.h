@@ -47,6 +47,8 @@ public:
 private:
     // KActivities' list into the store (not while mirrorOrder() moves rows).
     void syncMembers();
+    // 1.7's favourites, handed over by AppletMigration: into KActivities.
+    void addLegacyFavorites();
     // The arrangement into AppGrid's own KActivities order.
     void mirrorOrder();
     // The arrangement, flat, as KActivities spells the ids.

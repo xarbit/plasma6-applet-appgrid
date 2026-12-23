@@ -30,6 +30,9 @@ const QString kLegacyCountsKey = AppGridFiles::legacyLaunchCountsKey();
 const QString kLayoutKey = QStringLiteral("favoriteLayout");
 // [General] in the state file: set once, never cleared.
 const QString kSwipeBackLearnedKey = QStringLiteral("SwipeBackLearned");
+// AppletMigration's hand-over of 1.7's favourites (appletmigration.h).
+const QString kMigrationGroup = QStringLiteral("Migration");
+const QString kLegacyFavoritesKey = AppGridFiles::legacyFavoritesKey();
 
 // Folders, one group each, under [FavoriteFolders][<id>] (Name=, Members=).
 // Global folders (shown in every activity) and, with scoping off, all of
@@ -261,6 +264,7 @@ void LaunchStateStore::load()
     const KConfigGroup stateGroup = m_state->group(kGroup);
     m_hidden.set(group.readEntry(kHiddenKey, QStringList()));
     m_swipeBackLearned = stateGroup.readEntry(kSwipeBackLearnedKey, false);
+    m_legacyFavorites = m_config->group(kMigrationGroup).readEntry(kLegacyFavoritesKey, QStringList());
     m_savedHidden = m_hidden.list();
     loadFolders();
 }
@@ -407,6 +411,7 @@ void LaunchStateStore::reloadFromExternalChange()
     const QStringList hiddenBefore = m_hidden.list();
     const FavoritesFolderLogic::Layout arrangement = m_arrangement;
     const bool swipeBackLearnedBefore = m_swipeBackLearned;
+    const QStringList legacyFavoritesBefore = m_legacyFavorites;
 
     // An edit held while the scope is unknown (it cannot be saved yet, see
     // setScope) is not in the files: what load() reads would drop it, and
@@ -433,6 +438,21 @@ void LaunchStateStore::reloadFromExternalChange()
     if (m_swipeBackLearned != swipeBackLearnedBefore) {
         Q_EMIT swipeBackLearnedChanged();
     }
+    if (m_legacyFavorites != legacyFavoritesBefore) {
+        Q_EMIT legacyFavoritesChanged();
+    }
+}
+
+void LaunchStateStore::forgetLegacyFavorites()
+{
+    if (m_legacyFavorites.isEmpty()) {
+        return;
+    }
+    m_legacyFavorites.clear();
+    // Only ever taken away: no other launcher's write is lost to it.
+    m_config->group(kMigrationGroup).deleteEntry(kLegacyFavoritesKey, kWriteFlags);
+    ConfigSync::now(*m_config);
+    Q_EMIT legacyFavoritesChanged();
 }
 
 void LaunchStateStore::learnSwipeBack()

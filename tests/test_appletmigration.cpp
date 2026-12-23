@@ -146,6 +146,39 @@ private Q_SLOTS:
         QCOMPARE(other.group(QStringLiteral("General")).readEntry("gridColumns", 0), 5);
     }
 
+    // 1.7's favourites (in the widget, not ported yet) are handed on to
+    // FavoritesFeature, each once, the launcher's first. One widget that 1.8
+    // or 1.9 ported already: KActivities has the list, and another widget's
+    // old one is left - it would bring back favourites removed since (owner,
+    // 2026-12-23).
+    void unportedFavouritesAreHandedOn()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig applets(dir.filePath(QStringLiteral("appletsrc")), KConfig::SimpleConfig);
+        KConfigGroup launcher = applets.group(QStringLiteral("Launcher"));
+        launcher.writeEntry("favoriteApps", QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop")});
+        KConfigGroup popup = applets.group(QStringLiteral("Popup"));
+        popup.writeEntry("favoriteApps", QStringList{QStringLiteral("b.desktop"), QStringLiteral("c.desktop")});
+        KConfigGroup ported = applets.group(QStringLiteral("Ported"));
+        ported.writeEntry("favoriteApps", QStringList{QStringLiteral("d.desktop")});
+        ported.writeEntry("favoritesPortedToKAstats", true);
+
+        KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone(
+            {{QStringLiteral("dev.xarbit.appgrid.panel"), popup, true}, {QStringLiteral("dev.xarbit.appgrid"), launcher, false}},
+            appgridrc);
+        QCOMPARE(appgridrc.group(QStringLiteral("Migration")).readEntry("FavoritesOf17", QStringList()),
+                 (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop"), QStringLiteral("c.desktop")}));
+        QVERIFY(!appgridrc.group(QStringLiteral("General")).hasKey("favoriteApps"));
+
+        KConfig none(dir.filePath(QStringLiteral("none")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone(
+            {{QStringLiteral("dev.xarbit.appgrid.launcher"), launcher, true}, {QStringLiteral("dev.xarbit.appgrid.panel"), ported, false}},
+            none);
+        QVERIFY(!none.group(QStringLiteral("Migration")).hasKey("FavoritesOf17"));
+    }
+
     // Two 1.9 widgets with settings of their own: the centred launcher's are
     // the ones, whichever runs this - the popup loads first, and its won
     // (owner, 2026-12-23). The 1.9 launcher widget, a placeholder under its

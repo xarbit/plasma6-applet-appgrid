@@ -43,6 +43,9 @@ FavoritesFeature::FavoritesFeature(LaunchStateStore *launchState)
         m_orderMirror.start();
     });
     connect(&m_model, &AppGridFavoritesModel::enabledChanged, this, &FavoritesFeature::syncMembers);
+    // 1.7's favourites, handed over by the migration: tried again whenever
+    // KActivities' list is read (syncMembers) and as the hand-over lands.
+    connect(m_launchState, &LaunchStateStore::legacyFavoritesChanged, this, &FavoritesFeature::addLegacyFavorites);
     connect(&m_model, &QAbstractItemModel::rowsInserted, this, &FavoritesFeature::syncMembers);
     connect(&m_model, &QAbstractItemModel::rowsRemoved, this, &FavoritesFeature::syncMembers);
     connect(&m_model, &QAbstractItemModel::rowsMoved, this, &FavoritesFeature::syncMembers);
@@ -73,7 +76,31 @@ void FavoritesFeature::syncMembers()
     // every view.
     if (m_model.enabled() && !m_mirroringOrder) {
         m_store.setMembers(m_model.favoriteIds());
+        // Now what is a favourite is known: the ones 1.7 had, if any wait -
+        // on the next pass, not inside the model's signal.
+        if (!m_launchState->legacyFavorites().isEmpty()) {
+            QMetaObject::invokeMethod(this, &FavoritesFeature::addLegacyFavorites, Qt::QueuedConnection);
+        }
     }
+}
+
+void FavoritesFeature::addLegacyFavorites()
+{
+    // Once KActivities' list is read (syncMembers): before, what is a
+    // favourite is not known - one would look new, go to the end and out of
+    // its folder. Every one at the end, in 1.7's order; one that is a
+    // favourite already stays where it is (FavoritesStore::add). Not while
+    // AppGrid moves its own rows.
+    const QStringList ids = m_launchState->legacyFavorites();
+    if (ids.isEmpty() || !m_model.enabled() || !m_store.membersKnown() || m_mirroringOrder) {
+        return;
+    }
+    QList<FavoriteKey> keys;
+    for (const QString &id : ids) {
+        keys.append(m_store.keyOf(id));
+    }
+    m_store.add(keys, {});
+    m_launchState->forgetLegacyFavorites();
 }
 
 QStringList FavoritesFeature::storedOrder() const

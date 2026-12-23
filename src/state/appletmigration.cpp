@@ -76,6 +76,30 @@ void copySettingsToStandalone(const QList<Widget> &input, KConfig &appgridrc)
         return list;
     };
 
+    // 1.7 kept the favourites in the widget (favoriteApps); 1.8 and 1.9 put
+    // them in KActivities on their first start and said so
+    // (favoritesPortedToKAstats). A widget that never ran those: its list,
+    // the widgets in their order, each once, handed to FavoritesFeature
+    // (LaunchStateStore::legacyFavorites) - the cleanup below takes the key
+    // away (owner, 2026-12-23: from 1.7 the favourites were lost).
+    // One widget ported them already: KActivities has the user's list, and a
+    // widget 1.8 never opened (a second one) would bring back favourites
+    // removed since - none then.
+    QStringList favorites;
+    const bool ported = std::any_of(widgets.cbegin(), widgets.cend(), [](const KConfigGroup &widget) {
+        return widget.readEntry(AppGridFiles::oldFavoritesPortedKey(), false);
+    });
+    for (const KConfigGroup &widget : ported ? QList<KConfigGroup>() : widgets) {
+        for (const QString &id : widget.readEntry(AppGridFiles::oldFavoritesKey(), QStringList())) {
+            if (!id.isEmpty() && !favorites.contains(id)) {
+                favorites.append(id);
+            }
+        }
+    }
+    if (!favorites.isEmpty()) {
+        marker.writeEntry(AppGridFiles::legacyFavoritesKey(), favorites, flags);
+    }
+
     // The settings, the hidden apps and the marker, saved together.
     const QStringList hidden = join(general.readEntry(hiddenKey, QStringList()), merged(hiddenKey));
     if (!hidden.isEmpty()) {

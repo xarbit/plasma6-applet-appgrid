@@ -64,6 +64,15 @@ public:
     }
     /** The swipe-back hint has done its job: stored at once, for good. */
     Q_INVOKABLE void learnSwipeBack();
+    /** The favourites of an AppGrid older than 1.8, which kept them in the
+     *  widget's own config (favoriteApps), handed over by AppletMigration
+     *  for FavoritesFeature to add to KActivities, as 1.8 and 1.9 did; empty
+     *  once done. In appgridrc's [Migration]. */
+    [[nodiscard]] QStringList legacyFavorites() const
+    {
+        return m_legacyFavorites;
+    }
+    void forgetLegacyFavorites();
     /** The favourites arrangement (issue #18): the folders and the top-level
      *  order, an AppGrid-only grouping over the shared KActivities favourites,
      *  for the current activity. */
@@ -113,6 +122,7 @@ public:
 Q_SIGNALS:
     void hiddenAppsChanged();
     void swipeBackLearnedChanged();
+    void legacyFavoritesChanged();
     // The stored arrangement changed: loaded for another activity, or saved by
     // another launcher (not for setFavoriteArrangement() itself).
     void favoriteArrangementChanged();
@@ -148,6 +158,7 @@ private:
     HiddenApps m_hidden;
     FavoritesFolderLogic::Layout m_arrangement;
     bool m_swipeBackLearned = false;
+    QStringList m_legacyFavorites;
     // Current activity id; folders/layout are scoped to it. Empty = the shared
     // legacy layout (the only state single-activity users ever see).
     QString m_activity;

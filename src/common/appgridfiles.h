@@ -44,6 +44,21 @@ inline QString hiddenAppsKey()
 {
     return QStringLiteral("hiddenApps");
 }
+/** 1.7's favourites, kept in the widget's config before 1.8 put them in
+ *  KActivities (with favoritesPortedToKAstats), and the [Migration] entry
+ *  that hands them on in 2.0. */
+inline QString oldFavoritesKey()
+{
+    return QStringLiteral("favoriteApps");
+}
+inline QString oldFavoritesPortedKey()
+{
+    return QStringLiteral("favoritesPortedToKAstats");
+}
+inline QString legacyFavoritesKey()
+{
+    return QStringLiteral("FavoritesOf17");
+}
 inline QString recentAppsKey()
 {
     return QStringLiteral("recentApps");

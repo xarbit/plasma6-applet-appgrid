@@ -12,6 +12,7 @@
 
 #include "appgridconfig.h"
 #include "core/appgridcontroller.h"
+#include "favorites/appgridfavoritesmodel.h"
 #include "favorites/favoritesgroupedmodel.h"
 #include "state/appletmigration.h"
 #include "state/configsync.h"
@@ -174,6 +175,66 @@ private Q_SLOTS:
         KConfig config(rc(), KConfig::SimpleConfig);
         QCOMPARE(config.group(QStringLiteral("FavoriteFolders")).group(folders.first().id).readEntry("Members", QStringList()),
                  (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}));
+    }
+
+    // 1.7 kept the favourites in the widget's config; 1.8 and 1.9 moved them
+    // into KActivities on their first start. Straight from 1.7 to 2.0 they
+    // were lost: they come along now, after any the user has, in 1.7's order
+    // (owner, 2026-12-23).
+    void from17()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig appletrc(dir.filePath(QStringLiteral("appletrc")), KConfig::SimpleConfig);
+        KConfigGroup applet = general(appletrc);
+        // Installed (initTestCase): a favourite is an app that is there.
+        const QString first = QStringLiteral("upgrade-b.desktop");
+        const QString second = QStringLiteral("upgrade-a.desktop");
+        applet.writeEntry("favoriteApps", QStringList{first, second});
+        applet.writeEntry("gridColumns", 6);
+
+        AppGridController controller;
+        AppGridConfig launcherConfig;
+        controller.setConfig(&launcherConfig);
+        AppGridFavoritesModel *favorites = controller.favoritesModel();
+        QVERIFY(favorites);
+        QTRY_VERIFY_WITH_TIMEOUT(favorites->enabled(), 10000);
+        appletHandsOver(applet);
+        QTRY_VERIFY_WITH_TIMEOUT(favorites->isFavorite(first) && favorites->isFavorite(second), 10000);
+        const QStringList ids = favorites->favoriteIds();
+        QVERIFY2(ids.indexOf(first) < ids.indexOf(second), qPrintable(ids.join(u',')));
+        // Handed over once: the entry is gone, and 1.7's key with the rest.
+        KConfig config(rc(), KConfig::SimpleConfig);
+        QTRY_VERIFY(!config.group(QStringLiteral("Migration")).hasKey("FavoritesOf17"));
+        QVERIFY(!general(config).hasKey("favoriteApps"));
+        QCOMPARE(general(config).readEntry("gridColumns", 0), 6);
+        controller.favoritesModel()->removeFavorite(first);
+        controller.favoritesModel()->removeFavorite(second);
+    }
+
+    // The hand-over lands before the favourites are made - the panel widget
+    // migrates as plasmashell starts, its favourites come with the first
+    // open, KActivities long running: they come along then too (review of
+    // the change, 2026-12-23: nothing told the favourites then).
+    void from17BeforeTheFavouritesAreMade()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig appletrc(dir.filePath(QStringLiteral("appletrc")), KConfig::SimpleConfig);
+        KConfigGroup applet = general(appletrc);
+        const QString favourite = QStringLiteral("upgrade-a.desktop");
+        applet.writeEntry("favoriteApps", QStringList{favourite});
+        KActivities::Consumer activities;
+        QTRY_COMPARE_WITH_TIMEOUT(activities.serviceStatus(), KActivities::Consumer::Running, 10000);
+        appletHandsOver(applet);
+
+        AppGridController controller;
+        AppGridConfig launcherConfig;
+        controller.setConfig(&launcherConfig);
+        AppGridFavoritesModel *favorites = controller.favoritesModel();
+        QVERIFY(favorites);
+        QTRY_VERIFY_WITH_TIMEOUT(favorites->isFavorite(favourite), 10000);
+        favorites->removeFavorite(favourite);
     }
 
     void from20PreRelease()
