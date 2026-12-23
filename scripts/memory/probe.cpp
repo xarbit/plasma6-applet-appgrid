@@ -406,11 +406,92 @@ void run(const QString &command, const QString &argument)
     }
 }
 
+// The grid's place and its header's height, each frame the GUI thread
+// prepares, for the first ones after the window shows: a header (the recents
+// row) that grows after the first frame moves the grid (STAYTOP=1).
+void traceGrid(QQuickWindow *window)
+{
+    static int prepared = 99;
+    QObject::connect(window, &QWindow::visibleChanged, window, [](bool visible) {
+        if (visible) {
+            prepared = 0;
+        }
+    });
+    QObject::connect(window, &QQuickWindow::afterAnimating, window, [window] {
+        if (prepared >= 15) {
+            return;
+        }
+        ++prepared;
+        QQuickItem *grid = findNamed(window->contentItem(), "appGrid");
+        if (!grid) {
+            fprintf(stderr, "PROBE grid %d: none\n", prepared);
+            return;
+        }
+        auto *header = grid->property("headerItem").value<QQuickItem *>();
+        fprintf(stderr,
+                "PROBE grid %d at %lld ms: contentY %.1f originY %.1f header %.1f visible %d count %d\n",
+                prepared,
+                static_cast<long long>(s_shown.elapsed()),
+                grid->property("contentY").toReal(),
+                grid->property("originY").toReal(),
+                header ? header->height() : -1.0,
+                grid->isVisible() ? 1 : 0,
+                grid->property("count").toInt());
+    });
+}
+
+// Every change of the grid and its header from the daemon's start until the
+// first open is drawn (STAYTOP=1), sampled each pass of the event loop: what
+// put it where the first frame finds it.
+void watchGrid(QQuickWindow *window)
+{
+    static bool watching = false;
+    if (watching) {
+        return;
+    }
+    QQuickItem *grid = findNamed(window->contentItem(), "appGrid");
+    if (!grid) {
+        return;
+    }
+    watching = true;
+    auto *since = new QElapsedTimer;
+    since->start();
+    auto *last = new QString;
+    auto *sample = new QTimer(grid);
+    sample->setInterval(0);
+    QObject::connect(sample, &QTimer::timeout, grid, [=] {
+        if (s_frames != 99 && s_frames > 3) {
+            sample->stop();
+            return;
+        }
+        auto *header = grid->property("headerItem").value<QQuickItem *>();
+        const QString now = QString::asprintf("contentY %.1f originY %.1f header %.1f gridVisible %d windowVisible %d height %.1f count %d",
+                                              grid->property("contentY").toReal(),
+                                              grid->property("originY").toReal(),
+                                              header ? header->height() : -1.0,
+                                              grid->isVisible() ? 1 : 0,
+                                              window->isVisible() ? 1 : 0,
+                                              grid->height(),
+                                              grid->property("count").toInt());
+        if (now != *last) {
+            *last = now;
+            fprintf(stderr, "PROBE move at %lld ms: %s\n", static_cast<long long>(since->elapsed()), qPrintable(now));
+        }
+    });
+    sample->start();
+}
+
 void poll()
 {
     static QQuickWindow *timed = nullptr;
     if (!timed && (timed = launcher())) {
         timeFrames(timed);
+        if (qEnvironmentVariableIsSet("STAYTOP")) {
+            traceGrid(timed);
+        }
+    }
+    if (timed && qEnvironmentVariableIsSet("STAYTOP")) {
+        watchGrid(timed);
     }
     QFile file(qEnvironmentVariable("PROBE_COMMAND"));
     if (!file.open(QIODevice::ReadOnly)) {
