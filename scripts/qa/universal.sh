@@ -82,12 +82,11 @@ CONF
         check "1.9's applet is gone from ~/.local" bash -c "! grep -q 'plugins/plasma/applets/dev.xarbit.appgrid.so' '$out/files-after-install'"
         check "the old widget id is gone" bash -c "! grep -qx 'plugin=dev.xarbit.appgrid' '$rc'"
         check "a Launcher widget took its place" grep -qx 'plugin=dev.xarbit.appgrid.launcher' "$rc"
-        # Plasma never runs a shell update script from ~/.local, so the
-        # universal package ships none: the swap above can only come from
-        # a package's script in /usr/share on this machine.
-        if ls /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/dev.xarbit.appgrid-*.js > /dev/null 2>&1; then
-            echo "note  the widget swap came from this machine's package (/usr/share), not from the universal package"
-        fi
+        # The universal package's own update script, in its data directory
+        # (~/.local/lib/appgrid/data, last on XDG_DATA_DIRS): Plasma ran it.
+        # A package's script in /usr/share on this machine may run too; this
+        # is the proof the universal one did.
+        check "Plasma ran the universal package's update script" grep -q '/.local/lib/appgrid/data/plasma/shells/org.kde.plasma.desktop/contents/updates/dev.xarbit.appgrid-launcher-plugin-id.js' "$out/config-after/plasmashellrc"
         check "the popup widget is still there" grep -qx 'plugin=dev.xarbit.appgrid.panel' "$rc"
         check "the launcher's settings came along" grep -qx 'gridColumns=7' "$out/config-after/appgridrc"
     fi

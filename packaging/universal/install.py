@@ -101,6 +101,11 @@ PLASMA_ENV_CONTENT = """\
 # `appgrid` launcher in ~/.local/bin, which not every distro puts on PATH.
 # With XDG_DATA_HOME set elsewhere, it also adds ~/.local/share to
 # XDG_DATA_DIRS, so the desktop entry and the global shortcut are found.
+# And it adds AppGrid's own data directory, ~/.local/lib/appgrid/data, at
+# the end of XDG_DATA_DIRS: it holds only the Plasma shell update script
+# that moves the launcher widget of AppGrid 1.9 to its 2.0 plugin id. Plasma
+# runs no update script from ~/.local/share, and a shell folder there would
+# hide the desktop shell; last on the list, it hides nothing.
 # Safe to remove if you uninstall AppGrid.
 
 _appgrid_path="$HOME/.local/lib/qt6/plugins"
@@ -122,6 +127,11 @@ if [ "${XDG_DATA_HOME:-$_appgrid_path}" != "$_appgrid_path" ]; then
         *) export XDG_DATA_DIRS="$XDG_DATA_DIRS:$_appgrid_path" ;;
     esac
 fi
+_appgrid_path="$HOME/.local/lib/appgrid/data"
+case ":${XDG_DATA_DIRS:=/usr/local/share:/usr/share}:" in
+    *":$_appgrid_path:"*) ;;
+    *) export XDG_DATA_DIRS="$XDG_DATA_DIRS:$_appgrid_path" ;;
+esac
 unset _appgrid_path
 """
 

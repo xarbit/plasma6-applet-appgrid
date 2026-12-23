@@ -167,11 +167,15 @@ class InstallerTest(unittest.TestCase):
             out = subprocess.run(["sh", "-c", ". \"$1\"; printf %s \"${XDG_DATA_DIRS-unset}\"", "sh", str(script)],
                                  env={**base, **env}, capture_output=True, text=True, check=True)
             return out.stdout
-        self.assertEqual(data_dirs(), "unset")
-        self.assertEqual(data_dirs(XDG_DATA_HOME=local), "unset")
-        self.assertEqual(data_dirs(XDG_DATA_HOME="/data"), "/usr/local/share:/usr/share:" + local)
-        self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share"), "/opt/share:" + local)
-        self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share:" + local), "/opt/share:" + local)
+        # AppGrid's own data directory comes last in every case: only the
+        # Plasma update script is there, and before it the system's shell
+        # is found (2026-12-23, scripts/qa/universal.sh).
+        own = str(self.home / ".local/lib/appgrid/data")
+        self.assertEqual(data_dirs(), "/usr/local/share:/usr/share:" + own)
+        self.assertEqual(data_dirs(XDG_DATA_HOME=local), "/usr/local/share:/usr/share:" + own)
+        self.assertEqual(data_dirs(XDG_DATA_HOME="/data"), "/usr/local/share:/usr/share:" + local + ":" + own)
+        self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share"), "/opt/share:" + local + ":" + own)
+        self.assertEqual(data_dirs(XDG_DATA_HOME="/data", XDG_DATA_DIRS="/opt/share:" + local + ":" + own), "/opt/share:" + local + ":" + own)
 
     # ~/.local/bin goes last on PATH, once: the launcher is found and no
     # file there shadows a system command for the session (review

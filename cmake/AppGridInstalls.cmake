@@ -23,16 +23,22 @@ install(FILES dev.xarbit.appgrid.svg
 install(FILES icons/dev.xarbit.appgrid.launcher.svg icons/dev.xarbit.appgrid.panel.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
 # Moves the widgets of the centred launcher's old plugin id to the new one
-# (2.0): Plasma runs every shell update script it finds once - but never one
-# under the user's own data directory (ScriptEngine::pendingUpdateScripts
-# skips it). So not in the universal package: in ~/.local/share it ran
-# never, and its folder, plasma/shells/org.kde.plasma.desktop, hid the
-# desktop shell's own package from Plasma - plasmashell loaded no desktop
-# (scripts/qa/universal.sh, 2026-12-23).
-if(NOT APPGRID_UNIVERSAL_BUILD)
-    install(FILES package/updates/dev.xarbit.appgrid-launcher-plugin-id.js
-            DESTINATION ${KDE_INSTALL_DATADIR}/plasma/shells/org.kde.plasma.desktop/contents/updates)
+# (2.0): Plasma runs every shell update script it finds in a data directory
+# once - but never one under the user's own (~/.local/share:
+# ScriptEngine::pendingUpdateScripts skips it), and a folder
+# plasma/shells/org.kde.plasma.desktop there hid the desktop shell's own
+# package from Plasma: plasmashell loaded no desktop (scripts/qa/universal.sh,
+# 2026-12-23). The universal package puts it in a data directory of its own,
+# ~/.local/lib/appgrid/data, which its session environment script adds at
+# the end of XDG_DATA_DIRS (packaging/universal/install.py): the system's
+# shell is found first, and the script runs as a package's does.
+if(APPGRID_UNIVERSAL_BUILD)
+    set(APPGRID_UPDATES_DIR lib/appgrid/data)
+else()
+    set(APPGRID_UPDATES_DIR ${KDE_INSTALL_DATADIR})
 endif()
+install(FILES package/updates/dev.xarbit.appgrid-launcher-plugin-id.js
+        DESTINATION ${APPGRID_UPDATES_DIR}/plasma/shells/org.kde.plasma.desktop/contents/updates)
 # The swipe-back hint's arrow: a theme icon, so -symbolic recolours it.
 install(FILES icons/dev.xarbit.appgrid.swipe-back-symbolic.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/actions)
