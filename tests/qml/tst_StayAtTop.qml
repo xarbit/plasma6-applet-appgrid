@@ -65,6 +65,21 @@ TestCase {
         compare(grid.originY, -120)
     }
 
+    // The header grows in the layout that also moves the view's origin - the
+    // daemon's first open, where the view gets its height - and the first
+    // frame is drawn right after it: at its top by then, not one frame later
+    // (review 2026-12-22, measured: the grid was drawn with the row half
+    // above it, then moved down).
+    function test_aGrowingHeaderIsAtItsTopBeforeTheNextFrame() {
+        const grid = createTemporaryObject(gridComponent, stage)
+        waitForRendering(grid)
+        grid.headerHeight = 48
+        tryVerify(() => headerShown(grid), 1000)
+        grid.headerHeight = 182
+        compare(grid.originY, -182)
+        verify(headerShown(grid), "at once: contentY " + grid.contentY + " at origin " + grid.originY)
+    }
+
     function test_withoutItTheHeaderEndsUpAboveTheView() {
         // What happened before: the header grows, the view does not follow.
         const grid = createTemporaryObject(gridComponent, stage, { keepTop: false })

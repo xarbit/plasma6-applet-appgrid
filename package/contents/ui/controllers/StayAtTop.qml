@@ -95,8 +95,18 @@ QtObject {
     property Connections _header: Connections {
         target: root.header
         function onHeightChanged() {
-            if (root.atTop)
+            if (root.atTop) {
+                // At once as well: the view has moved its origin in the same
+                // layout, and the next frame comes before the deferred call.
+                // The daemon's view gets its height as its window first
+                // shows, and that layout grows the row: the first frame drew
+                // the grid with the row half above it, the next moved it
+                // down (review 2026-12-22, measured: contentY -48 at an
+                // origin of -182.5). Deferred too, for a view that moves its
+                // origin only after the header told its height.
+                root._toTop()
                 Qt.callLater(root._toTop)
+            }
         }
     }
     function _toTop() {
