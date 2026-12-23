@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 AppGrid Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# A 1.9 panel: the centred launcher widget under its old id, with settings
+# and a shortcut, beside a clock (upgrade-from-1.9.sh).
+
+[ActionPlugins][0]
+RightButton;NoModifier=org.kde.contextmenu
+
+[Containments][1]
+activityId=
+formfactor=2
+immutability=1
+lastScreen=0
+location=4
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+
+[Containments][1][Applets][2]
+immutability=1
+plugin=dev.xarbit.appgrid
+
+[Containments][1][Applets][2][Configuration][General]
+gridColumns=7
+hiddenApps=org.kde.kwrite.desktop
+startWithFavorites=true
+showRecentApps=true
+customButtonIcon=start-here-kde
+
+[Containments][1][Applets][2][Shortcuts]
+global=Alt+F1
+
+[Containments][1][Applets][3]
+immutability=1
+plugin=org.kde.plasma.digitalclock
+
+[Containments][1][General]
+AppletOrder=2;3

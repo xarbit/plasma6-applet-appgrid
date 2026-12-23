@@ -51,6 +51,20 @@ controllers under `tests/qml/`. New behaviour should land with coverage.
 - A new test should fail without the change it covers: break the code,
   watch it fail, put the code back.
 
+### Before a release
+
+`scripts/qa/` runs what the unit tests cannot, each in a KWin and on a
+session bus of its own, never in your session:
+
+- `sanitizers.sh` - every test under AddressSanitizer and UBSan (a build of
+  its own; long).
+- `daemon-scenarios.sh <appgrid>` - the daemon typed in, searched and walked
+  through, its warnings counted.
+- `settings-window.sh <appgrid>` - the settings window, every page at three
+  sizes, its warnings counted (your widget style, Union or Breeze).
+- `upgrade-from-1.9.sh` - a 1.9 panel layout upgraded by a real plasmashell,
+  with the installed AppGrid: widget, settings, shortcut and position kept.
+
 ## Style
 
 - C++: `clang-format -i` and `clang-tidy` are enforced by CI; the
