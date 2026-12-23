@@ -194,6 +194,8 @@ set(APPGRID_STANDALONE_SOURCES
     src/standalone/appgridstandalone.h
     src/standalone/configautosave.cpp
     src/standalone/configautosave.h
+    src/standalone/credits.cpp
+    src/standalone/credits.h
     src/standalone/hiddenwindowtrim.cpp
     src/standalone/hiddenwindowtrim.h
     src/standalone/loginstart.cpp

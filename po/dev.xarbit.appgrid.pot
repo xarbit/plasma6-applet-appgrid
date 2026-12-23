@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-23 10:09+0100\n"
+"POT-Creation-Date: 2026-12-23 17:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1861,29 +1861,29 @@ msgid "Group %1"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:40
-#: package/contents/ui/widgets/LauncherDialogs.qml:98
+#: package/contents/ui/widgets/LauncherDialogs.qml:105
 msgid "Rename Group"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:69
+#: package/contents/ui/widgets/LauncherDialogs.qml:76
 msgid "Launch all in group?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:70
+#: package/contents/ui/widgets/LauncherDialogs.qml:77
 msgid "Launch all selected?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:72
+#: package/contents/ui/widgets/LauncherDialogs.qml:79
 msgid "Open %1 application at once?"
 msgid_plural "Open %1 applications at once?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:83
+#: package/contents/ui/widgets/LauncherDialogs.qml:90
 msgid "Hide selected applications?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:85
+#: package/contents/ui/widgets/LauncherDialogs.qml:92
 msgid ""
 "Hide %1 application from AppGrid? You can unhide it later in Settings → "
 "Hidden Applications."
@@ -1893,101 +1893,101 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:127
-#: package/contents/ui/widgets/LauncherDialogs.qml:128
+#: package/contents/ui/widgets/LauncherDialogs.qml:134
+#: package/contents/ui/widgets/LauncherDialogs.qml:135
 msgid "Group name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:158
+#: package/contents/ui/widgets/LauncherDialogs.qml:165
 msgctxt "@action:button"
 msgid "OK"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:255
-#: package/contents/ui/widgets/LauncherDialogs.qml:256
+#: package/contents/ui/widgets/LauncherDialogs.qml:262
+#: package/contents/ui/widgets/LauncherDialogs.qml:263
 msgid "Name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:279
+#: package/contents/ui/widgets/LauncherDialogs.qml:286
 msgid "Kind of icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:281
+#: package/contents/ui/widgets/LauncherDialogs.qml:288
 msgctxt "@item:inlistbox icons of every kind"
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:282
+#: package/contents/ui/widgets/LauncherDialogs.qml:289
 msgctxt "@item:inlistbox icon kind"
 msgid "Actions"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:283
+#: package/contents/ui/widgets/LauncherDialogs.qml:290
 msgctxt "@item:inlistbox icon kind"
 msgid "Applications"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:284
+#: package/contents/ui/widgets/LauncherDialogs.qml:291
 msgctxt "@item:inlistbox icon kind"
 msgid "Categories"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:285
+#: package/contents/ui/widgets/LauncherDialogs.qml:292
 msgctxt "@item:inlistbox icon kind"
 msgid "Devices"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:286
+#: package/contents/ui/widgets/LauncherDialogs.qml:293
 msgctxt "@item:inlistbox icon kind"
 msgid "Emblems"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:287
+#: package/contents/ui/widgets/LauncherDialogs.qml:294
 msgctxt "@item:inlistbox icon kind"
 msgid "Emotes"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:288
+#: package/contents/ui/widgets/LauncherDialogs.qml:295
 msgctxt "@item:inlistbox icon kind"
 msgid "File Types"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:289
+#: package/contents/ui/widgets/LauncherDialogs.qml:296
 msgctxt "@item:inlistbox icon kind"
 msgid "Places"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:290
+#: package/contents/ui/widgets/LauncherDialogs.qml:297
 msgctxt "@item:inlistbox icon kind"
 msgid "Status"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:298
+#: package/contents/ui/widgets/LauncherDialogs.qml:305
 msgid "Search icons…"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:299
+#: package/contents/ui/widgets/LauncherDialogs.qml:306
 msgid "Search icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:306
+#: package/contents/ui/widgets/LauncherDialogs.qml:313
 msgid "Symbolic icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:315
+#: package/contents/ui/widgets/LauncherDialogs.qml:322
 msgctxt "@item:inmenu symbolic icons"
 msgid "All"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:316
+#: package/contents/ui/widgets/LauncherDialogs.qml:323
 msgid "Only Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:317
+#: package/contents/ui/widgets/LauncherDialogs.qml:324
 msgid "No Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:355
+#: package/contents/ui/widgets/LauncherDialogs.qml:362
 msgid "Icons"
 msgstr ""
 
@@ -2104,48 +2104,53 @@ msgstr ""
 msgid "Plasma Plugins (%1)"
 msgstr ""
 
-#: src/standalone/main.cpp:98
-msgid "A modern centered application grid launcher for KDE Plasma"
-msgstr ""
-
-#: src/standalone/main.cpp:110
+#: src/standalone/credits.cpp:19
 msgctxt "@info:credit"
 msgid "Code, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:111
+#: src/standalone/credits.cpp:20
 msgctxt "@info:credit"
 msgid "Russian translation"
 msgstr ""
 
-#: src/standalone/main.cpp:112
+#: src/standalone/credits.cpp:21
 msgctxt "@info:credit"
 msgid "Code, documentation"
 msgstr ""
 
-#: src/standalone/main.cpp:113
+#: src/standalone/credits.cpp:22
 msgctxt "@info:credit"
 msgid "German translation, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:114
+#: src/standalone/credits.cpp:23
+msgctxt "@info:credit"
+msgid "Georgian translation"
+msgstr ""
+
+#: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
 msgid "Packaging"
 msgstr ""
 
-#: src/standalone/main.cpp:115
+#: src/standalone/credits.cpp:25
 msgctxt "@info:credit"
 msgid "Code"
 msgstr ""
 
-#: src/standalone/main.cpp:116
+#: src/standalone/credits.cpp:26
 msgctxt "@info:credit"
 msgid "Documentation, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:117
+#: src/standalone/credits.cpp:27
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
+msgstr ""
+
+#: src/standalone/main.cpp:99
+msgid "A modern centered application grid launcher for KDE Plasma"
 msgstr ""
 
 #: src/standalone/standaloneoptions.cpp:31

@@ -19,6 +19,7 @@
 #include "configautosave.h"
 #include "core/appgridcontroller.h"
 #include "core/qmltypes.h"
+#include "credits.h"
 #include "hiddenwindowtrim.h"
 #include "loginstart.h"
 #include "residentquitguard.h"
@@ -102,19 +103,8 @@ int main(int argc, char *argv[])
     // GPL-2.0 only (review 2026-12-14 second round, D5-DS).
     about.setLicense(KAboutLicense::GPL_V2, KAboutLicense::OrLaterVersions);
     about.addAuthor(QStringLiteral("Jason Scurtu"));
-    // Everyone whose work is in AppGrid's history, with what they did; shown
-    // under "Thanks To" on the About page. Their GitHub profiles, no mail.
-    const auto credit = [&about](const QString &name, const QString &task, const QString &github) {
-        about.addCredit(name, task, QString(), QStringLiteral("https://github.com/") + github);
-    };
-    credit(QStringLiteral("Frédéric Rousseau"), i18nc("@info:credit", "Code, testing"), QStringLiteral("Caelestis94"));
-    credit(QStringLiteral("coteyka1209"), i18nc("@info:credit", "Russian translation"), QStringLiteral("coteyka1209"));
-    credit(QStringLiteral("dcog989"), i18nc("@info:credit", "Code, documentation"), QStringLiteral("dcog989"));
-    credit(QStringLiteral("DeN-AlB"), i18nc("@info:credit", "German translation, testing"), QStringLiteral("DeN-AlB"));
-    credit(QStringLiteral("HurricanePootis"), i18nc("@info:credit", "Packaging"), QStringLiteral("HurricanePootis"));
-    credit(QStringLiteral("Kayra5138"), i18nc("@info:credit", "Code"), QStringLiteral("Kayra5138"));
-    credit(QStringLiteral("Kingproone"), i18nc("@info:credit", "Documentation, testing"), QStringLiteral("Kingproone"));
-    credit(QStringLiteral("orange-seele"), i18nc("@info:credit", "Traditional Chinese translation"), QStringLiteral("orange-seele"));
+    // Thanks To: standalone/credits.cpp.
+    Credits::addTo(about);
     about.setHomepage(QStringLiteral("https://appgrid.xarbit.dev"));
     about.setBugAddress(QByteArrayLiteral("https://github.com/xarbit/plasma6-applet-appgrid/issues"));
     about.setDesktopFileName(QStringLiteral("dev.xarbit.appgrid"));
