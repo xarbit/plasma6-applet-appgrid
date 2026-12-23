@@ -64,6 +64,9 @@ session bus of its own, never in your session:
   sizes, its warnings counted (your widget style, Union or Breeze).
 - `upgrade-from-1.9.sh` - a 1.9 panel layout upgraded by a real plasmashell,
   with the installed AppGrid: widget, settings, shortcut and position kept.
+- `universal.sh <tarball>` - the universal package installed into a scratch
+  home, both widgets, the daemon and the settings run from it (checked in
+  /proc), then uninstalled with nothing left but the settings.
 
 ## Style
 

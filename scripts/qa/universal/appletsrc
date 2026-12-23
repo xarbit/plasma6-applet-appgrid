@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 AppGrid Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# A panel with both AppGrid widgets, beside a clock (universal.sh).
+
+[ActionPlugins][0]
+RightButton;NoModifier=org.kde.contextmenu
+
+[Containments][1]
+activityId=
+formfactor=2
+immutability=1
+lastScreen=0
+location=4
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+
+[Containments][1][Applets][2]
+immutability=1
+plugin=dev.xarbit.appgrid.launcher
+
+[Containments][1][Applets][3]
+immutability=1
+plugin=dev.xarbit.appgrid.panel
+
+[Containments][1][Applets][4]
+immutability=1
+plugin=org.kde.plasma.digitalclock
+
+[Containments][1][General]
+AppletOrder=2;3;4
