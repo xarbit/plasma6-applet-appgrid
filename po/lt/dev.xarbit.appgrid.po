@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-22 19:07+0100\n"
+"POT-Creation-Date: 2026-12-25 13:48+0100\n"
 "PO-Revision-Date: 2026-03-14 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Lithuanian\n"
@@ -25,21 +25,18 @@ msgstr ""
 
 #: package/contents/ui/config/ActionDialog.qml:29
 #, fuzzy
-#| msgid "Add to Selection"
 msgctxt "@title:window"
 msgid "Add Action"
 msgstr "Pridėti prie pasirinkimo"
 
 #: package/contents/ui/config/ActionDialog.qml:29
 #, fuzzy
-#| msgid "Edit Application"
 msgctxt "@title:window"
 msgid "Edit Action"
 msgstr "Redaguoti programą"
 
 #: package/contents/ui/config/ActionDialog.qml:61
 #, fuzzy
-#| msgid "Icon:"
 msgctxt "@label:chooser"
 msgid "Icon:"
 msgstr "Piktograma:"
@@ -51,14 +48,12 @@ msgstr ""
 
 #: package/contents/ui/config/ActionDialog.qml:75
 #, fuzzy
-#| msgid "Run Command"
 msgctxt "@label:textbox"
 msgid "Command:"
 msgstr "Vykdyti komandą"
 
 #: package/contents/ui/config/ActionDialog.qml:84
 #, fuzzy
-#| msgid "Run command in terminal"
 msgctxt "@option:check"
 msgid "Run in a terminal"
 msgstr "Vykdyti komandą terminale"
@@ -120,7 +115,6 @@ msgstr ""
 #: package/contents/ui/config/ActionsList.qml:97
 #: package/standalone/ConfigWindow.qml:407
 #, fuzzy
-#| msgid "Application"
 msgctxt "@title:group"
 msgid "Actions"
 msgstr "Programa"
@@ -132,7 +126,6 @@ msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:164
 #, fuzzy
-#| msgid "Run command in terminal"
 msgctxt "@info %1 is a command"
 msgid "%1 · in a terminal"
 msgstr "Vykdyti komandą terminale"
@@ -157,7 +150,6 @@ msgstr ""
 
 #: package/contents/ui/config/ActionsPreview.qml:59
 #, fuzzy
-#| msgid "Animate icons on open"
 msgctxt "@info:whatsthis"
 msgid "Preview of the launcher's actions"
 msgstr "Animuoti piktogramas atidarant"
@@ -174,13 +166,11 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAboutContent.qml:95
 #, fuzzy
-#| msgid "Show divider lines"
 msgid "Show the license"
 msgstr "Rodyti skiriamąsias linijas"
 
 #: package/contents/ui/config/ConfigAboutContent.qml:145
 #, fuzzy
-#| msgid "System"
 msgctxt "@title:group"
 msgid "Your System"
 msgstr "Sistema"
@@ -192,14 +182,12 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAboutContent.qml:161
 #, fuzzy
-#| msgid "Session"
 msgctxt "@label Wayland or X11"
 msgid "Session"
 msgstr "Seansas"
 
 #: package/contents/ui/config/ConfigAboutContent.qml:167
 #, fuzzy
-#| msgid "System"
 msgctxt "@label the operating system"
 msgid "System"
 msgstr "Sistema"
@@ -220,7 +208,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAboutContent.qml:185
 #, fuzzy
-#| msgid "System Information"
 msgid "Copy System Information"
 msgstr "Sistemos informacija"
 
@@ -254,7 +241,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigActionsContent.qml:75
 #, fuzzy
-#| msgid "Icons per row:"
 msgctxt "@info the launcher's width"
 msgid "At %1 icon per row"
 msgid_plural "At %1 icons per row"
@@ -330,7 +316,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigActionsContent.qml:137
 #, fuzzy
-#| msgid "Show scrollbars"
 msgid "Show labels"
 msgstr "Rodyti slinkties juostas"
 
@@ -344,7 +329,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigActionsContent.qml:162
 #, fuzzy
-#| msgid "Reset to Defaults"
 msgid "Reset to default"
 msgstr "Atkurti numatytuosius"
 
@@ -386,7 +370,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:167
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@option:radio how the apps show"
 msgid "Groups by category"
 msgstr "Pagal kategoriją"
@@ -398,39 +381,33 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:215
 #, fuzzy
-#| msgid "Icons per row:"
 msgid "Icons per row"
 msgstr "Piktogramų eilutėje:"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:217
 #, fuzzy
-#| msgid "Icons per row:"
 msgctxt "@label after a number, before \"× [number] rows\""
 msgid "icons per row ×"
 msgstr "Piktogramų eilutėje:"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:225
 #, fuzzy
-#| msgid "Visible rows:"
 msgid "Visible rows"
 msgstr "Matomų eilučių:"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:227
 #, fuzzy
-#| msgid "Browse"
 msgctxt "@label after a number of rows"
 msgid "rows"
 msgstr "Naršyti"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:233
 #, fuzzy
-#| msgid "Icon size:"
 msgid "Icon size:"
 msgstr "Piktogramų dydis:"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:234
 #, fuzzy
-#| msgid "Icon size:"
 msgid "Icon size"
 msgstr "Piktogramų dydis:"
 
@@ -480,7 +457,6 @@ msgstr "Dažniausiai naudojamos"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:273
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@title:group"
 msgid "Category Bar"
 msgstr "Pagal kategoriją"
@@ -499,7 +475,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:291
 #, fuzzy
-#| msgid "Icon size:"
 msgid "Icon only"
 msgstr "Piktogramų dydis:"
 
@@ -522,7 +497,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:338
 #, fuzzy
-#| msgid "Show divider lines"
 msgid "Divider lines"
 msgstr "Rodyti skiriamąsias linijas"
 
@@ -532,13 +506,11 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:353
 #, fuzzy
-#| msgid "Show scrollbars"
 msgid "Scrollbars"
 msgstr "Rodyti slinkties juostas"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:359
 #, fuzzy
-#| msgid "Show tooltips on hover"
 msgid "Tooltips on app icons"
 msgstr "Rodyti įrankių patarimus virš pelės"
 
@@ -550,26 +522,22 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:367
 #, fuzzy
-#| msgid "No hidden applications"
 msgid "Drop shadow behind app icons"
 msgstr "Nėra paslėptų programų"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:373
 #, fuzzy
-#| msgid "Animate icons on open"
 msgid "Highlight icons on hover"
 msgstr "Animuoti piktogramas atidarant"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:380
 #, fuzzy
-#| msgid "Application"
 msgctxt "@title:group"
 msgid "Animations"
 msgstr "Programa"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:390
 #, fuzzy
-#| msgid "Icon size:"
 msgid "Icon hover:"
 msgstr "Piktogramų dydis:"
 
@@ -599,7 +567,6 @@ msgstr "Maišymas"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:414
 #, fuzzy
-#| msgid "Animate icons on open"
 msgid "Animate icons when the launcher opens"
 msgstr "Animuoti piktogramas atidarant"
 
@@ -613,13 +580,11 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:437
 #, fuzzy
-#| msgid "System"
 msgid "System:"
 msgstr "Sistema"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:438
 #, fuzzy
-#| msgid "Configure Search Plugins…"
 msgid "Configure Animations…"
 msgstr "Konfigūruoti paieškos papildinius…"
 
@@ -631,7 +596,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:75
 #, fuzzy
-#| msgid "Favorites"
 msgctxt "@title:group"
 msgid "Favorites"
 msgstr "Mėgstami"
@@ -646,7 +610,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:96
 #, fuzzy
-#| msgid "Sort favorites alphabetically"
 msgid "Sort alphabetically"
 msgstr "Rikiuoti parankinius abėcėlės tvarka"
 
@@ -660,14 +623,12 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:121
 #, fuzzy
-#| msgid "Recently Used"
 msgctxt "@title:group"
 msgid "Recently Used"
 msgstr "Neseniai naudotos"
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:132
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "Show recently used apps"
 msgstr "Rodyti neseniai naudotas programas"
 
@@ -684,7 +645,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:171
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "Number of recently used apps"
 msgstr "Rodyti neseniai naudotas programas"
 
@@ -698,7 +658,6 @@ msgstr[2] ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:183
 #, fuzzy
-#| msgid "Remove from Favorites"
 msgid "Leave out favorites"
 msgstr "Pašalinti iš mėgstamų"
 
@@ -709,7 +668,6 @@ msgstr ""
 #: package/contents/ui/config/ConfigFavoritesContent.qml:201
 #: package/contents/ui/config/ConfigFavoritesContent.qml:210
 #, fuzzy
-#| msgid "Utilities"
 msgctxt "@title:group"
 msgid "Activities"
 msgstr "Pagalbinės programos"
@@ -720,7 +678,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:214
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "The same recently used apps in every activity"
 msgstr "Rodyti neseniai naudotas programas"
 
@@ -780,7 +737,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:219
 #, fuzzy
-#| msgid "Pop"
 msgctxt "@label:slider the launcher's vertical position"
 msgid "Top"
 msgstr "Iššokimas"
@@ -851,7 +807,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:363
 #, fuzzy
-#| msgid "Configure Search Plugins…"
 msgctxt "@action:button"
 msgid "Configure Shortcuts…"
 msgstr "Konfigūruoti paieškos papildinius…"
@@ -898,7 +853,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:415
 #, fuzzy
-#| msgid "All applications"
 msgid "All applications tab"
 msgstr "Visos programos"
 
@@ -932,7 +886,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:446
 #, fuzzy
-#| msgid "Terminal"
 msgid "Terminal commands"
 msgstr "Terminalas"
 
@@ -952,7 +905,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:464
 #, fuzzy
-#| msgid "Show new app badge"
 msgid "New app badges"
 msgstr "Rodyti naujų programų ženklelį"
 
@@ -966,14 +918,11 @@ msgid "Software management"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:475
-msgid ""
-"\"Manage in Discover…\" in the menu of the apps it can update or remove."
+msgid "“Manage in Discover…” in the menu of the apps it can update or remove."
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:483
 #, fuzzy
-#| msgid "Hide %1 application"
-#| msgid_plural "Hide %1 applications"
 msgid "Live-edit the application menu"
 msgstr "Slėpti %1 programą"
 
@@ -991,7 +940,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:502
 #, fuzzy
-#| msgid "System"
 msgctxt "@title:group"
 msgid "System"
 msgstr "Sistema"
@@ -1006,9 +954,6 @@ msgstr "Tikrinti AppGrid svetainę dėl naujų leidimų"
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:515
 #, fuzzy
-#| msgid ""
-#| "Anonymous request once per day to %1. Shows an indicator near the session "
-#| "buttons when a new version is available; no automatic install."
 msgid ""
 "Anonymous request once per day to %1. Shows a button among the actions when "
 "a new version is available; no automatic install."
@@ -1018,7 +963,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:524
 #, fuzzy
-#| msgid "Search apps or type ? for commands"
 msgid "Shell for commands:"
 msgstr "Ieškoti programų arba įveskite ? komandoms"
 
@@ -1036,7 +980,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:553
 #, fuzzy
-#| msgid "Application"
 msgid "Application menu:"
 msgstr "Programa"
 
@@ -1053,14 +996,12 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:105
 #, fuzzy
-#| msgid "Hidden apps:"
 msgctxt "@title:group"
 msgid "Hidden apps"
 msgstr "Paslėptos programos:"
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:106
 #, fuzzy
-#| msgid "Hidden apps:"
 msgctxt "@title:group"
 msgid "%1 hidden app"
 msgid_plural "%1 hidden apps"
@@ -1070,7 +1011,6 @@ msgstr[2] "Paslėptos programos:"
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:112
 #, fuzzy
-#| msgid "Hidden apps:"
 msgid "Filter hidden apps…"
 msgstr "Paslėptos programos:"
 
@@ -1081,7 +1021,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:134
 #, fuzzy
-#| msgid "Hidden apps:"
 msgid "Hidden apps"
 msgstr "Paslėptos programos:"
 
@@ -1135,7 +1074,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:83
 #, fuzzy
-#| msgid "More Results"
 msgctxt "@title:group"
 msgid "Results"
 msgstr "Daugiau rezultatų"
@@ -1180,14 +1118,13 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:129
 msgid ""
-"Among equally good matches, the apps you used most lately - from AppGrid, "
-"Kickoff, KRunner or the task manager - come first. Only the search results; "
+"Among equally good matches, the apps you used most lately — from AppGrid, "
+"Kickoff, KRunner or the task manager — come first. Only the search results; "
 "the Most Used grid always sorts this way."
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:134
 #, fuzzy
-#| msgid "Hidden apps:"
 msgid "Hidden apps too"
 msgstr "Paslėptos programos:"
 
@@ -1209,7 +1146,7 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:158
 msgctxt "@option:radio describe apps by"
-msgid "What they are, for example \"Web Browser\""
+msgid "What they are, for example “Web Browser”"
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:161
@@ -1218,7 +1155,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:173
 #, fuzzy
-#| msgid "Hidden Apps"
 msgctxt "@title:group"
 msgid "Beyond Apps"
 msgstr "Paslėptos programos"
@@ -1265,8 +1201,6 @@ msgstr ""
 
 #: package/contents/ui/config/IconPickerButton.qml:44
 #, fuzzy
-#| msgctxt "@item:inmenu Open icon chooser dialog"
-#| msgid "Choose…"
 msgctxt "@action:button opens a menu to choose an icon"
 msgid "Choose…"
 msgstr "Pasirinkti…"
@@ -1313,12 +1247,11 @@ msgstr ""
 
 #: package/contents/ui/config/MenuStatesDialog.qml:47
 msgctxt "@item %1 is a date and time"
-msgid "%1 – before AppGrid’s first change"
+msgid "%1 — before AppGrid's first change"
 msgstr ""
 
 #: package/contents/ui/config/MenuStatesDialog.qml:53
 #, fuzzy
-#| msgid "Restart"
 msgctxt "@action:button"
 msgid "Restore"
 msgstr "Paleisti iš naujo"
@@ -1336,21 +1269,18 @@ msgstr ""
 
 #: package/contents/ui/config/PlacementList.qml:46
 #, fuzzy
-#| msgid "Search"
 msgctxt "@label a part of the launcher"
 msgid "Search field"
 msgstr "Paieška"
 
 #: package/contents/ui/config/PlacementList.qml:47
 #, fuzzy
-#| msgid "Show category bar"
 msgctxt "@label a part of the launcher"
 msgid "Category bar"
 msgstr "Rodyti kategorijų juostą"
 
 #: package/contents/ui/config/PlacementList.qml:48
 #, fuzzy
-#| msgid "Application"
 msgctxt "@label a part of the launcher"
 msgid "Actions"
 msgstr "Programa"
@@ -1376,7 +1306,6 @@ msgstr ""
 
 #: package/contents/ui/config/PlacementList.qml:109
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "Show the actions"
 msgstr "Rodyti neseniai naudotas programas"
 
@@ -1387,18 +1316,16 @@ msgstr ""
 
 #: package/contents/ui/config/PlacementList.qml:136
 #, fuzzy
-#| msgid "Hidden apps:"
 msgctxt "@info in the list of bars, the place of the app grid"
 msgid "The apps"
 msgstr "Paslėptos programos:"
 
 #: package/contents/ui/config/PlacementList.qml:175
 #, fuzzy
-#| msgid "Show category bar"
 msgid "Show the category bar"
 msgstr "Rodyti kategorijų juostą"
 
-#: package/contents/ui/config/PreviewPage.qml:106
+#: package/contents/ui/config/PreviewPage.qml:112
 msgctxt "@title:group"
 msgid "Preview"
 msgstr ""
@@ -1424,7 +1351,6 @@ msgstr ""
 
 #: package/contents/ui/config/SearchPreview.qml:46
 #, fuzzy
-#| msgid "Terminal"
 msgctxt "@info what a sample app is"
 msgid "Terminal"
 msgstr "Terminalas"
@@ -1446,7 +1372,6 @@ msgstr ""
 
 #: package/contents/ui/config/SearchPreview.qml:54
 #, fuzzy
-#| msgid "Browse"
 msgctxt "@info what a sample app is"
 msgid "Web Browser"
 msgstr "Naršyti"
@@ -1465,40 +1390,34 @@ msgstr ""
 #: package/contents/ui/views/AppGridView.qml:31
 #: src/search/unifiedsearchmodel.cpp:408
 #, fuzzy
-#| msgid "Application"
 msgid "Applications"
 msgstr "Programa"
 
 #: package/contents/ui/config/SearchPreview.qml:124
-#: package/contents/ui/views/SearchResultsList.qml:333
+#: package/contents/ui/views/SearchResultsList.qml:337
 #, fuzzy
-#| msgid "Alt+%1: "
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr "Alt+%1: "
 
 #: package/contents/ui/controllers/EditApplicationsAction.qml:15
 #, fuzzy
-#| msgid "Edit Application"
 msgctxt "@action:inmenu"
 msgid "Edit Applications…"
 msgstr "Redaguoti programą"
 
 #: package/contents/ui/controllers/SearchPlaceholder.qml:17
 #, fuzzy
-#| msgid "Search apps or type ? for commands"
 msgid "Search apps, or t: to run a command"
 msgstr "Ieškoti programų arba įveskite ? komandoms"
 
 #: package/contents/ui/controllers/SearchPlaceholder.qml:18
 #, fuzzy
-#| msgid "Search applications"
 msgid "Search apps"
 msgstr "Ieškoti programų"
 
 #: package/contents/ui/js/installsource.js:29
 #, fuzzy
-#| msgid "System"
 msgctxt "@info where an app was installed from"
 msgid "System"
 msgstr "Sistema"
@@ -1521,7 +1440,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:81
 #, fuzzy
-#| msgid "Add to Favorites"
 msgctxt "@title:menu"
 msgid "Add to Favorites Group"
 msgstr "Pridėti į mėgstamus"
@@ -1533,7 +1451,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:142
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@title:menu"
 msgid "Move %1 to Category"
 msgid_plural "Move %1 to Category"
@@ -1543,15 +1460,12 @@ msgstr[2] "Pagal kategoriją"
 
 #: package/contents/ui/js/menuentries.js:143
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@title:menu"
 msgid "Move to Category"
 msgstr "Pagal kategoriją"
 
 #: package/contents/ui/js/menuentries.js:144
 #, fuzzy
-#| msgid "Add %1 to Favorites"
-#| msgid_plural "Add %1 to Favorites"
 msgctxt "@title:menu"
 msgid "Add %1 to Category"
 msgid_plural "Add %1 to Category"
@@ -1561,7 +1475,6 @@ msgstr[2] "Pridėti %1 prie parankinių"
 
 #: package/contents/ui/js/menuentries.js:145
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@title:menu"
 msgid "Add to Category"
 msgstr "Pagal kategoriją"
@@ -1581,7 +1494,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:166
 #, fuzzy
-#| msgid "Remove from Favorites"
 msgctxt "@action:inmenu"
 msgid "Remove from This Category"
 msgstr "Pašalinti iš mėgstamų"
@@ -1603,7 +1515,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:183
 #, fuzzy
-#| msgid "Favorites"
 msgctxt "@title:menu"
 msgid "Show in Favorites"
 msgstr "Mėgstami"
@@ -1651,7 +1562,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:242
 #, fuzzy
-#| msgid "Hide Application"
 msgctxt "@action:inmenu"
 msgid "Unhide Application"
 msgstr "Slėpti programą"
@@ -1663,14 +1573,12 @@ msgstr "Slėpti programą"
 
 #: package/contents/ui/js/menuentries.js:246
 #, fuzzy
-#| msgid "Edit Application"
 msgctxt "@action:inmenu"
 msgid "Forget Application"
 msgstr "Redaguoti programą"
 
 #: package/contents/ui/js/menuentries.js:247
 #, fuzzy
-#| msgid "All applications"
 msgctxt "@action:inmenu"
 msgid "Forget All Applications"
 msgstr "Visos programos"
@@ -1689,21 +1597,18 @@ msgstr "Pridėti į mėgstamus"
 
 #: package/contents/ui/js/menuentries.js:256
 #, fuzzy
-#| msgid "Remove from Favorites"
 msgctxt "@action:inmenu"
 msgid "Remove from Group"
 msgstr "Pašalinti iš mėgstamų"
 
 #: package/contents/ui/js/menuentries.js:272
 #, fuzzy
-#| msgid "Favorites"
 msgctxt "@title:menu a section of a menu: the favourites' entries"
 msgid "Favorites"
 msgstr "Mėgstami"
 
 #: package/contents/ui/js/menuentries.js:273
 #, fuzzy
-#| msgid "Application"
 msgctxt "@title:menu a section of a menu: the application menu's entries"
 msgid "Application Menu"
 msgstr "Programa"
@@ -1772,7 +1677,6 @@ msgstr ""
 #: package/contents/ui/js/menuentries.js:319
 #: package/contents/ui/js/menuentries.js:351
 #, fuzzy
-#| msgid "Launch all selected?"
 msgctxt "@action:inmenu"
 msgid "Launch All"
 msgstr "Paleisti visus pasirinktus?"
@@ -1804,8 +1708,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:351
 #, fuzzy
-#| msgid "Launch %1 application"
-#| msgid_plural "Launch %1 applications"
 msgctxt "@action:inmenu"
 msgid "Launch %1 App"
 msgid_plural "Launch %1 Apps"
@@ -1815,21 +1717,18 @@ msgstr[2] "Paleisti %1 programų"
 
 #: package/contents/ui/js/menuentries.js:352
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@action:inmenu"
 msgid "Open Category"
 msgstr "Pagal kategoriją"
 
 #: package/contents/ui/js/menuentries.js:359
 #, fuzzy
-#| msgid "Edit \"%1\" in Menu Editor…"
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr "Redaguoti \"%1\" meniu redaktoriuje…"
 
 #: package/contents/ui/js/menuentries.js:367
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@action:inmenu"
 msgid "Edit Category…"
 msgstr "Pagal kategoriją"
@@ -1852,7 +1751,6 @@ msgstr ""
 #: package/contents/ui/js/menuentries.js:377
 #: package/contents/ui/js/menuentries.js:391
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@action:inmenu"
 msgid "New Category…"
 msgstr "Pagal kategoriją"
@@ -1864,14 +1762,12 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:382
 #, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
 msgstr "Atkurti numatytuosius"
 
 #: package/contents/ui/js/menuentries.js:385
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@action:inmenu"
 msgid "Delete Category…"
 msgstr "Pagal kategoriją"
@@ -1883,13 +1779,12 @@ msgstr "Atverti meniu redaktorių…"
 
 #: package/contents/ui/js/menuentries.js:424
 #, fuzzy
-#| msgid "Edit \"%1\" in Menu Editor…"
 msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr "Redaguoti \"%1\" meniu redaktoriuje…"
 
 #: package/contents/ui/views/AppGridView.qml:509
-msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
+msgid "No favorites yet. Search for an app and choose “Add to Favorites”."
 msgstr ""
 
 #: package/contents/ui/views/AppGridView.qml:521
@@ -1898,7 +1793,6 @@ msgstr ""
 
 #: package/contents/ui/views/CategoryGridView.qml:30
 #, fuzzy
-#| msgid "Application"
 msgid "Applications by category"
 msgstr "Programa"
 
@@ -1908,7 +1802,7 @@ msgid "Edit Category “%1”"
 msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:172
-msgid "A new name replaces the category’s translated names in every language."
+msgid "A new name replaces the category's translated names in every language."
 msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:181
@@ -1929,7 +1823,6 @@ msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:190
 #, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr "Atkurti numatytuosius"
@@ -1942,7 +1835,6 @@ msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:193
 #, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr "Atkurti numatytuosius"
@@ -1956,61 +1848,57 @@ msgstr ""
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
-"category back, use Restore an Earlier Menu in Settings › Layout."
+"category back, use Restore an Earlier Menu under General → System."
 msgid_plural ""
 "Its %1 apps and the categories inside it leave the application menu, unless "
 "an app is in another category too. They stay installed. To bring the "
-"category back, use Restore an Earlier Menu in Settings › Layout."
+"category back, use Restore an Earlier Menu under General → System."
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
 #: package/contents/ui/views/PanelMenus.qml:203
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@action:button"
 msgid "Delete Category"
 msgstr "Pagal kategoriją"
 
 #: package/contents/ui/views/PanelMenus.qml:228
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@title:window"
 msgid "New Category"
 msgstr "Pagal kategoriją"
 
-#: package/contents/ui/views/SearchResultsList.qml:34
+#: package/contents/ui/views/SearchResultsList.qml:35
 #, fuzzy
-#| msgid "Configure Search Plugins…"
 msgid "Search results"
 msgstr "Konfigūruoti paieškos papildinius…"
 
-#: package/contents/ui/views/SearchResultsList.qml:349
+#: package/contents/ui/views/SearchResultsList.qml:353
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:373
+#: package/contents/ui/views/SearchResultsList.qml:377
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:376
+#: package/contents/ui/views/SearchResultsList.qml:380
 #, fuzzy
-#| msgid "Alt+%1: "
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr "Alt+%1: "
 
-#: package/contents/ui/views/SearchResultsList.qml:549
+#: package/contents/ui/views/SearchResultsList.qml:575
 msgid "Remove from Favorites"
 msgstr "Pašalinti iš mėgstamų"
 
-#: package/contents/ui/views/SearchResultsList.qml:550
+#: package/contents/ui/views/SearchResultsList.qml:576
 msgid "Add to Favorites"
 msgstr "Pridėti į mėgstamus"
 
-#: package/contents/ui/views/SearchResultsList.qml:571
+#: package/contents/ui/views/SearchResultsList.qml:597
 msgid "More options"
 msgstr ""
 
@@ -2048,7 +1936,6 @@ msgstr ""
 
 #: package/contents/ui/widgets/AppIconDelegate.qml:75
 #, fuzzy
-#| msgid "selected"
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, new, selected"
 msgstr "pasirinkta"
@@ -2060,7 +1947,6 @@ msgstr ""
 
 #: package/contents/ui/widgets/AppIconDelegate.qml:77
 #, fuzzy
-#| msgid "selected"
 msgctxt "@info accessible name of an app tile; %1 is the app's name"
 msgid "%1, selected"
 msgstr "pasirinkta"
@@ -2097,32 +1983,31 @@ msgid "Group %1"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:40
-#: package/contents/ui/widgets/LauncherDialogs.qml:98
+#: package/contents/ui/widgets/LauncherDialogs.qml:105
 msgid "Rename Group"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:69
+#: package/contents/ui/widgets/LauncherDialogs.qml:76
 #, fuzzy
-#| msgid "Launch all selected?"
 msgid "Launch all in group?"
 msgstr "Paleisti visus pasirinktus?"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:70
+#: package/contents/ui/widgets/LauncherDialogs.qml:77
 msgid "Launch all selected?"
 msgstr "Paleisti visus pasirinktus?"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:72
+#: package/contents/ui/widgets/LauncherDialogs.qml:79
 msgid "Open %1 application at once?"
 msgid_plural "Open %1 applications at once?"
 msgstr[0] "Atverti %1 programą iš karto?"
 msgstr[1] "Atverti %1 programas iš karto?"
 msgstr[2] "Atverti %1 programų iš karto?"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:83
+#: package/contents/ui/widgets/LauncherDialogs.qml:90
 msgid "Hide selected applications?"
 msgstr "Slėpti pasirinktas programas?"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:85
+#: package/contents/ui/widgets/LauncherDialogs.qml:92
 msgid ""
 "Hide %1 application from AppGrid? You can unhide it later in Settings → "
 "Hidden Applications."
@@ -2139,135 +2024,124 @@ msgstr[2] ""
 "Slėpti %1 programų iš AppGrid? Vėliau galite jas rodyti Nustatymai → "
 "Paslėptos programos."
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:127
-#: package/contents/ui/widgets/LauncherDialogs.qml:128
+#: package/contents/ui/widgets/LauncherDialogs.qml:134
+#: package/contents/ui/widgets/LauncherDialogs.qml:135
 msgid "Group name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:158
+#: package/contents/ui/widgets/LauncherDialogs.qml:165
 msgctxt "@action:button"
 msgid "OK"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:255
-#: package/contents/ui/widgets/LauncherDialogs.qml:256
+#: package/contents/ui/widgets/LauncherDialogs.qml:262
+#: package/contents/ui/widgets/LauncherDialogs.qml:263
 msgid "Name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:279
+#: package/contents/ui/widgets/LauncherDialogs.qml:286
 msgid "Kind of icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:281
+#: package/contents/ui/widgets/LauncherDialogs.qml:288
 #, fuzzy
-#| msgid "All"
 msgctxt "@item:inlistbox icons of every kind"
 msgid "All"
 msgstr "Visos"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:282
+#: package/contents/ui/widgets/LauncherDialogs.qml:289
 #, fuzzy
-#| msgid "Application"
 msgctxt "@item:inlistbox icon kind"
 msgid "Actions"
 msgstr "Programa"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:283
+#: package/contents/ui/widgets/LauncherDialogs.qml:290
 #, fuzzy
-#| msgid "Application"
 msgctxt "@item:inlistbox icon kind"
 msgid "Applications"
 msgstr "Programa"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:284
+#: package/contents/ui/widgets/LauncherDialogs.qml:291
 #, fuzzy
-#| msgid "By Category"
 msgctxt "@item:inlistbox icon kind"
 msgid "Categories"
 msgstr "Pagal kategoriją"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:285
+#: package/contents/ui/widgets/LauncherDialogs.qml:292
 msgctxt "@item:inlistbox icon kind"
 msgid "Devices"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:286
+#: package/contents/ui/widgets/LauncherDialogs.qml:293
 msgctxt "@item:inlistbox icon kind"
 msgid "Emblems"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:287
+#: package/contents/ui/widgets/LauncherDialogs.qml:294
 msgctxt "@item:inlistbox icon kind"
 msgid "Emotes"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:288
+#: package/contents/ui/widgets/LauncherDialogs.qml:295
 msgctxt "@item:inlistbox icon kind"
 msgid "File Types"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:289
+#: package/contents/ui/widgets/LauncherDialogs.qml:296
 msgctxt "@item:inlistbox icon kind"
 msgid "Places"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:290
+#: package/contents/ui/widgets/LauncherDialogs.qml:297
 msgctxt "@item:inlistbox icon kind"
 msgid "Status"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:298
+#: package/contents/ui/widgets/LauncherDialogs.qml:305
 #, fuzzy
-#| msgid "Search applications"
 msgid "Search icons…"
 msgstr "Ieškoti programų"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:299
+#: package/contents/ui/widgets/LauncherDialogs.qml:306
 #, fuzzy
-#| msgid "Search applications"
 msgid "Search icons"
 msgstr "Ieškoti programų"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:306
+#: package/contents/ui/widgets/LauncherDialogs.qml:313
 msgid "Symbolic icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:315
+#: package/contents/ui/widgets/LauncherDialogs.qml:322
 #, fuzzy
-#| msgid "All"
 msgctxt "@item:inmenu symbolic icons"
 msgid "All"
 msgstr "Visos"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:316
+#: package/contents/ui/widgets/LauncherDialogs.qml:323
 msgid "Only Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:317
+#: package/contents/ui/widgets/LauncherDialogs.qml:324
 msgid "No Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:355
+#: package/contents/ui/widgets/LauncherDialogs.qml:362
 #, fuzzy
-#| msgid "Icon:"
 msgid "Icons"
 msgstr "Piktograma:"
 
 #: package/contents/ui/widgets/NewAppBadge.qml:20
 #, fuzzy
-#| msgid "new"
 msgid "New"
 msgstr "nauja"
 
 #: package/contents/ui/widgets/RecentAppsHeader.qml:219
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "Scroll recently used left"
 msgstr "Rodyti neseniai naudotas programas"
 
 #: package/contents/ui/widgets/RecentAppsHeader.qml:233
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "Scroll recently used right"
 msgstr "Rodyti neseniai naudotas programas"
 
@@ -2309,7 +2183,6 @@ msgstr ""
 
 #: package/standalone/ConfigWindow.qml:328
 #, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@action:button reset all settings to their defaults"
 msgid "Defaults"
 msgstr "Atkurti numatytuosius"
@@ -2335,28 +2208,24 @@ msgstr ""
 
 #: package/standalone/ConfigWindow.qml:406
 #, fuzzy
-#| msgid "Appearance:"
 msgctxt "@title:group"
 msgid "Appearance"
 msgstr "Išvaizda:"
 
 #: package/standalone/ConfigWindow.qml:408
 #, fuzzy
-#| msgid "Favorites"
 msgctxt "@title:group"
 msgid "Favorites & Recent"
 msgstr "Mėgstami"
 
 #: package/standalone/ConfigWindow.qml:409
 #, fuzzy
-#| msgid "Search"
 msgctxt "@title:group"
 msgid "Search"
 msgstr "Paieška"
 
 #: package/standalone/ConfigWindow.qml:410
 #, fuzzy
-#| msgid "Hidden Apps"
 msgctxt "@title:group"
 msgid "Hidden Apps"
 msgstr "Paslėptos programos"
@@ -2372,13 +2241,11 @@ msgstr "Kita"
 
 #: src/menu/menutreemodel.cpp:1066
 #, fuzzy
-#| msgid "By Category"
 msgid "New Category"
 msgstr "Pagal kategoriją"
 
 #: src/search/unifiedsearchmodel.cpp:411
 #, fuzzy
-#| msgid "Configure Search Plugins…"
 msgid "Plasma Plugins"
 msgstr "Konfigūruoti paieškos papildinius…"
 
@@ -2386,48 +2253,53 @@ msgstr "Konfigūruoti paieškos papildinius…"
 msgid "Plasma Plugins (%1)"
 msgstr ""
 
-#: src/standalone/main.cpp:98
-msgid "A modern centered application grid launcher for KDE Plasma"
-msgstr ""
-
-#: src/standalone/main.cpp:110
+#: src/standalone/credits.cpp:19
 msgctxt "@info:credit"
 msgid "Code, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:111
+#: src/standalone/credits.cpp:20
 msgctxt "@info:credit"
 msgid "Russian translation"
 msgstr ""
 
-#: src/standalone/main.cpp:112
+#: src/standalone/credits.cpp:21
 msgctxt "@info:credit"
 msgid "Code, documentation"
 msgstr ""
 
-#: src/standalone/main.cpp:113
+#: src/standalone/credits.cpp:22
 msgctxt "@info:credit"
 msgid "German translation, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:114
+#: src/standalone/credits.cpp:23
+msgctxt "@info:credit"
+msgid "Georgian translation"
+msgstr ""
+
+#: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
 msgid "Packaging"
 msgstr ""
 
-#: src/standalone/main.cpp:115
+#: src/standalone/credits.cpp:25
 msgctxt "@info:credit"
 msgid "Code"
 msgstr ""
 
-#: src/standalone/main.cpp:116
+#: src/standalone/credits.cpp:26
 msgctxt "@info:credit"
 msgid "Documentation, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:117
+#: src/standalone/credits.cpp:27
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
+msgstr ""
+
+#: src/standalone/main.cpp:99
+msgid "A modern centered application grid launcher for KDE Plasma"
 msgstr ""
 
 #: src/standalone/standaloneoptions.cpp:31
@@ -2462,7 +2334,6 @@ msgstr ""
 
 #: src/system/systemactions.cpp:194
 #, fuzzy
-#| msgid "Press Enter to execute"
 msgctxt "@info shown in a terminal after a command finished"
 msgid "[Press Enter to close]"
 msgstr "Paspauskite Enter, kad įvykdytumėte"
@@ -2475,7 +2346,6 @@ msgstr ""
 #: dev.xarbit.appgrid.desktop:4 dev.xarbit.appgrid.kglobalaccel.desktop:4
 #: dev.xarbit.appgrid.autostart.desktop.in:4
 #, fuzzy
-#| msgid "Application"
 msgid "Application Launcher"
 msgstr "Programa"
 
@@ -2485,8 +2355,6 @@ msgstr ""
 
 #: dev.xarbit.appgrid.kglobalaccel.desktop:5
 #, fuzzy
-#| msgid "Open %1 application at once?"
-#| msgid_plural "Open %1 applications at once?"
 msgid "A modern application grid launcher"
 msgstr "Atverti %1 programą iš karto?"
 
@@ -2531,7 +2399,6 @@ msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:30
 #, fuzzy
-#| msgid "Run command in terminal"
 msgid "Run a command in the terminal from the search (t:)"
 msgstr "Vykdyti komandą terminale"
 
@@ -2565,20 +2432,17 @@ msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:57
 #, fuzzy
-#| msgid "Background opacity:"
 msgid "Panel popup variant"
 msgstr "Fono nepermatomumas:"
 
 #: dev.xarbit.appgrid.metainfo.xml:61
 #, fuzzy
-#| msgid "Application"
 msgid "Application context menu"
 msgstr "Programa"
 
 #: dev.xarbit.appgrid.metainfo.xml:65
 #, fuzzy
-#| msgid "Hidden Applications"
-msgid "Hidden applications settings"
+msgid "Hidden apps settings"
 msgstr "Paslėptos programos"
 
 #: dev.xarbit.appgrid.metainfo.xml:73

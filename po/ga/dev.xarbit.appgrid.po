@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-22 19:07+0100\n"
+"POT-Creation-Date: 2026-12-25 13:48+0100\n"
 "PO-Revision-Date: 2026-03-14 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Irish\n"
@@ -33,14 +33,12 @@ msgstr "Cuir leis an Deasc"
 
 #: package/contents/ui/config/ActionDialog.qml:29
 #, fuzzy
-#| msgid "Edit Application"
 msgctxt "@title:window"
 msgid "Edit Action"
 msgstr "Cuir an Feidhmchlár in Eagar"
 
 #: package/contents/ui/config/ActionDialog.qml:61
 #, fuzzy
-#| msgid "Icon:"
 msgctxt "@label:chooser"
 msgid "Icon:"
 msgstr "Deilbhín:"
@@ -52,14 +50,12 @@ msgstr ""
 
 #: package/contents/ui/config/ActionDialog.qml:75
 #, fuzzy
-#| msgid "Run Command"
 msgctxt "@label:textbox"
 msgid "Command:"
 msgstr "Rith ordú"
 
 #: package/contents/ui/config/ActionDialog.qml:84
 #, fuzzy
-#| msgid "Run command in terminal"
 msgctxt "@option:check"
 msgid "Run in a terminal"
 msgstr "Rith ordú sa teirminéal"
@@ -132,7 +128,6 @@ msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:164
 #, fuzzy
-#| msgid "Run command in terminal"
 msgctxt "@info %1 is a command"
 msgid "%1 · in a terminal"
 msgstr "Rith ordú sa teirminéal"
@@ -157,7 +152,6 @@ msgstr ""
 
 #: package/contents/ui/config/ActionsPreview.qml:59
 #, fuzzy
-#| msgid "Animate icons on open"
 msgctxt "@info:whatsthis"
 msgid "Preview of the launcher's actions"
 msgstr "Beochaigh deilbhíní ar oscailt"
@@ -178,7 +172,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAboutContent.qml:145
 #, fuzzy
-#| msgid "System"
 msgctxt "@title:group"
 msgid "Your System"
 msgstr "Córas"
@@ -190,14 +183,12 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAboutContent.qml:161
 #, fuzzy
-#| msgid "Session"
 msgctxt "@label Wayland or X11"
 msgid "Session"
 msgstr "Seisiún"
 
 #: package/contents/ui/config/ConfigAboutContent.qml:167
 #, fuzzy
-#| msgid "System"
 msgctxt "@label the operating system"
 msgid "System"
 msgstr "Córas"
@@ -251,7 +242,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigActionsContent.qml:75
 #, fuzzy
-#| msgid "Icons per row:"
 msgctxt "@info the launcher's width"
 msgid "At %1 icon per row"
 msgid_plural "At %1 icons per row"
@@ -329,7 +319,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigActionsContent.qml:137
 #, fuzzy
-#| msgid "Show scrollbars"
 msgid "Show labels"
 msgstr "Taispeáin na barraí scrollaithe"
 
@@ -343,7 +332,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigActionsContent.qml:162
 #, fuzzy
-#| msgid "Reset to Defaults"
 msgid "Reset to default"
 msgstr "Athshocraigh go réamhshocruithe"
 
@@ -395,20 +383,17 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:215
 #, fuzzy
-#| msgid "Icons per row:"
 msgid "Icons per row"
 msgstr "Deilbhíní in aghaidh an ró:"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:217
 #, fuzzy
-#| msgid "Icons per row:"
 msgctxt "@label after a number, before \"× [number] rows\""
 msgid "icons per row ×"
 msgstr "Deilbhíní in aghaidh an ró:"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:225
 #, fuzzy
-#| msgid "Visible rows:"
 msgid "Visible rows"
 msgstr "Rónna infheicthe:"
 
@@ -420,13 +405,11 @@ msgstr "Brabhsáil fillteán baile"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:233
 #, fuzzy
-#| msgid "Icon size:"
 msgid "Icon size:"
 msgstr "Méid na ndeilbhíní:"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:234
 #, fuzzy
-#| msgid "Icon size:"
 msgid "Icon size"
 msgstr "Méid na ndeilbhíní:"
 
@@ -476,7 +459,6 @@ msgstr "Is mó a úsáidtear"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:273
 #, fuzzy
-#| msgid "Show category bar"
 msgctxt "@title:group"
 msgid "Category Bar"
 msgstr "Taispeáin barra catagóire"
@@ -495,7 +477,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:291
 #, fuzzy
-#| msgid "Icon size:"
 msgid "Icon only"
 msgstr "Méid na ndeilbhíní:"
 
@@ -526,7 +507,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:353
 #, fuzzy
-#| msgid "Show scrollbars"
 msgid "Scrollbars"
 msgstr "Taispeáin na barraí scrollaithe"
 
@@ -548,7 +528,6 @@ msgstr "Níl aon fheidhmchlár folaithe."
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:373
 #, fuzzy
-#| msgid "Animate icons on open"
 msgid "Highlight icons on hover"
 msgstr "Beochaigh deilbhíní ar oscailt"
 
@@ -560,7 +539,6 @@ msgstr "Cuir an Feidhmchlár in Eagar"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:390
 #, fuzzy
-#| msgid "Icon size:"
 msgid "Icon hover:"
 msgstr "Méid na ndeilbhíní:"
 
@@ -590,7 +568,6 @@ msgstr "Suaitheadh"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:414
 #, fuzzy
-#| msgid "Animate icons on open"
 msgid "Animate icons when the launcher opens"
 msgstr "Beochaigh deilbhíní ar oscailt"
 
@@ -604,13 +581,11 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:437
 #, fuzzy
-#| msgid "System"
 msgid "System:"
 msgstr "Córas"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:438
 #, fuzzy
-#| msgid "Configure Search Plugins…"
 msgid "Configure Animations…"
 msgstr "Cumraigh Breiseáin Chuardaigh…"
 
@@ -622,7 +597,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:75
 #, fuzzy
-#| msgid "Favorites"
 msgctxt "@title:group"
 msgid "Favorites"
 msgstr "Ceanáin"
@@ -650,14 +624,12 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:121
 #, fuzzy
-#| msgid "Recently Used"
 msgctxt "@title:group"
 msgid "Recently Used"
 msgstr "Úsáidte Le Déanaí"
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:132
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "Show recently used apps"
 msgstr "Taispeáin feidhmchláir a úsáideadh le déanaí"
 
@@ -674,7 +646,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:171
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "Number of recently used apps"
 msgstr "Taispeáin feidhmchláir a úsáideadh le déanaí"
 
@@ -690,7 +661,6 @@ msgstr[4] ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:183
 #, fuzzy
-#| msgid "Remove from Favorites"
 msgid "Leave out favorites"
 msgstr "Bain de na Ceanáin"
 
@@ -701,7 +671,6 @@ msgstr ""
 #: package/contents/ui/config/ConfigFavoritesContent.qml:201
 #: package/contents/ui/config/ConfigFavoritesContent.qml:210
 #, fuzzy
-#| msgid "Utilities"
 msgctxt "@title:group"
 msgid "Activities"
 msgstr "Fóntais"
@@ -712,7 +681,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:214
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "The same recently used apps in every activity"
 msgstr "Taispeáin feidhmchláir a úsáideadh le déanaí"
 
@@ -841,7 +809,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:363
 #, fuzzy
-#| msgid "Configure Search Plugins…"
 msgctxt "@action:button"
 msgid "Configure Shortcuts…"
 msgstr "Cumraigh Breiseáin Chuardaigh…"
@@ -888,7 +855,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:415
 #, fuzzy
-#| msgid "All applications"
 msgid "All applications tab"
 msgstr "Gach feidhmchlár"
 
@@ -922,7 +888,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:446
 #, fuzzy
-#| msgid "Terminal"
 msgid "Terminal commands"
 msgstr "Teirminéal"
 
@@ -954,8 +919,7 @@ msgid "Software management"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:475
-msgid ""
-"\"Manage in Discover…\" in the menu of the apps it can update or remove."
+msgid "“Manage in Discover…” in the menu of the apps it can update or remove."
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:483
@@ -977,7 +941,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:502
 #, fuzzy
-#| msgid "System"
 msgctxt "@title:group"
 msgid "System"
 msgstr "Córas"
@@ -998,7 +961,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:524
 #, fuzzy
-#| msgid "Search apps or type ? for commands"
 msgid "Shell for commands:"
 msgstr "Cuardaigh aipeanna nó clóscríobh ? le haghaidh orduithe"
 
@@ -1113,7 +1075,6 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:83
 #, fuzzy
-#| msgid "More Results"
 msgctxt "@title:group"
 msgid "Results"
 msgstr "Tuilleadh Torthaí"
@@ -1158,8 +1119,8 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:129
 msgid ""
-"Among equally good matches, the apps you used most lately - from AppGrid, "
-"Kickoff, KRunner or the task manager - come first. Only the search results; "
+"Among equally good matches, the apps you used most lately — from AppGrid, "
+"Kickoff, KRunner or the task manager — come first. Only the search results; "
 "the Most Used grid always sorts this way."
 msgstr ""
 
@@ -1186,7 +1147,7 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:158
 msgctxt "@option:radio describe apps by"
-msgid "What they are, for example \"Web Browser\""
+msgid "What they are, for example “Web Browser”"
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:161
@@ -1241,8 +1202,6 @@ msgstr ""
 
 #: package/contents/ui/config/IconPickerButton.qml:44
 #, fuzzy
-#| msgctxt "@item:inmenu Open icon chooser dialog"
-#| msgid "Choose…"
 msgctxt "@action:button opens a menu to choose an icon"
 msgid "Choose…"
 msgstr "Roghnaigh…"
@@ -1289,12 +1248,11 @@ msgstr ""
 
 #: package/contents/ui/config/MenuStatesDialog.qml:47
 msgctxt "@item %1 is a date and time"
-msgid "%1 – before AppGrid’s first change"
+msgid "%1 — before AppGrid's first change"
 msgstr ""
 
 #: package/contents/ui/config/MenuStatesDialog.qml:53
 #, fuzzy
-#| msgid "Restart"
 msgctxt "@action:button"
 msgid "Restore"
 msgstr "Atosaigh"
@@ -1312,14 +1270,12 @@ msgstr ""
 
 #: package/contents/ui/config/PlacementList.qml:46
 #, fuzzy
-#| msgid "Search"
 msgctxt "@label a part of the launcher"
 msgid "Search field"
 msgstr "Cuardaigh"
 
 #: package/contents/ui/config/PlacementList.qml:47
 #, fuzzy
-#| msgid "Show category bar"
 msgctxt "@label a part of the launcher"
 msgid "Category bar"
 msgstr "Taispeáin barra catagóire"
@@ -1351,7 +1307,6 @@ msgstr ""
 
 #: package/contents/ui/config/PlacementList.qml:109
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "Show the actions"
 msgstr "Taispeáin feidhmchláir a úsáideadh le déanaí"
 
@@ -1368,11 +1323,10 @@ msgstr "Feidhmchláir Fholaithe"
 
 #: package/contents/ui/config/PlacementList.qml:175
 #, fuzzy
-#| msgid "Show category bar"
 msgid "Show the category bar"
 msgstr "Taispeáin barra catagóire"
 
-#: package/contents/ui/config/PreviewPage.qml:106
+#: package/contents/ui/config/PreviewPage.qml:112
 msgctxt "@title:group"
 msgid "Preview"
 msgstr ""
@@ -1398,7 +1352,6 @@ msgstr ""
 
 #: package/contents/ui/config/SearchPreview.qml:46
 #, fuzzy
-#| msgid "Terminal"
 msgctxt "@info what a sample app is"
 msgid "Terminal"
 msgstr "Teirminéal"
@@ -1442,35 +1395,30 @@ msgid "Applications"
 msgstr "Cuir an Feidhmchlár in Eagar"
 
 #: package/contents/ui/config/SearchPreview.qml:124
-#: package/contents/ui/views/SearchResultsList.qml:333
+#: package/contents/ui/views/SearchResultsList.qml:337
 #, fuzzy
-#| msgid "Alt+%1: "
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr "Alt+%1: "
 
 #: package/contents/ui/controllers/EditApplicationsAction.qml:15
 #, fuzzy
-#| msgid "Edit Application"
 msgctxt "@action:inmenu"
 msgid "Edit Applications…"
 msgstr "Cuir an Feidhmchlár in Eagar"
 
 #: package/contents/ui/controllers/SearchPlaceholder.qml:17
 #, fuzzy
-#| msgid "Search apps or type ? for commands"
 msgid "Search apps, or t: to run a command"
 msgstr "Cuardaigh aipeanna nó clóscríobh ? le haghaidh orduithe"
 
 #: package/contents/ui/controllers/SearchPlaceholder.qml:18
 #, fuzzy
-#| msgid "Search applications"
 msgid "Search apps"
 msgstr "Cuardaigh feidhmchláir"
 
 #: package/contents/ui/js/installsource.js:29
 #, fuzzy
-#| msgid "System"
 msgctxt "@info where an app was installed from"
 msgid "System"
 msgstr "Córas"
@@ -1493,7 +1441,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:81
 #, fuzzy
-#| msgid "Add to Favorites"
 msgctxt "@title:menu"
 msgid "Add to Favorites Group"
 msgstr "Cuir leis na Ceanáin"
@@ -1531,7 +1478,6 @@ msgstr[4] "Cuir leis na Ceanáin"
 
 #: package/contents/ui/js/menuentries.js:145
 #, fuzzy
-#| msgid "Add to Favorites"
 msgctxt "@title:menu"
 msgid "Add to Category"
 msgstr "Cuir leis na Ceanáin"
@@ -1553,7 +1499,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:166
 #, fuzzy
-#| msgid "Remove from Favorites"
 msgctxt "@action:inmenu"
 msgid "Remove from This Category"
 msgstr "Bain de na Ceanáin"
@@ -1575,7 +1520,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:183
 #, fuzzy
-#| msgid "Favorites"
 msgctxt "@title:menu"
 msgid "Show in Favorites"
 msgstr "Ceanáin"
@@ -1625,7 +1569,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:242
 #, fuzzy
-#| msgid "Hide Application"
 msgctxt "@action:inmenu"
 msgid "Unhide Application"
 msgstr "Folaigh an Feidhmchlár"
@@ -1637,14 +1580,12 @@ msgstr "Folaigh an Feidhmchlár"
 
 #: package/contents/ui/js/menuentries.js:246
 #, fuzzy
-#| msgid "Edit Application"
 msgctxt "@action:inmenu"
 msgid "Forget Application"
 msgstr "Cuir an Feidhmchlár in Eagar"
 
 #: package/contents/ui/js/menuentries.js:247
 #, fuzzy
-#| msgid "All applications"
 msgctxt "@action:inmenu"
 msgid "Forget All Applications"
 msgstr "Gach feidhmchlár"
@@ -1663,14 +1604,12 @@ msgstr "Cuir leis na Ceanáin"
 
 #: package/contents/ui/js/menuentries.js:256
 #, fuzzy
-#| msgid "Remove from Favorites"
 msgctxt "@action:inmenu"
 msgid "Remove from Group"
 msgstr "Bain de na Ceanáin"
 
 #: package/contents/ui/js/menuentries.js:272
 #, fuzzy
-#| msgid "Favorites"
 msgctxt "@title:menu a section of a menu: the favourites' entries"
 msgid "Favorites"
 msgstr "Ceanáin"
@@ -1812,7 +1751,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:359
 #, fuzzy
-#| msgid "Edit \"%1\" in Menu Editor…"
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr "Cuir \"%1\" in eagar san Eagarthóir Roghchláir…"
@@ -1850,7 +1788,6 @@ msgstr ""
 
 #: package/contents/ui/js/menuentries.js:382
 #, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
 msgstr "Athshocraigh go réamhshocruithe"
@@ -1867,13 +1804,12 @@ msgstr "Oscail an tEagarthóir Roghchláir…"
 
 #: package/contents/ui/js/menuentries.js:424
 #, fuzzy
-#| msgid "Edit \"%1\" in Menu Editor…"
 msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr "Cuir \"%1\" in eagar san Eagarthóir Roghchláir…"
 
 #: package/contents/ui/views/AppGridView.qml:509
-msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
+msgid "No favorites yet. Search for an app and choose “Add to Favorites”."
 msgstr ""
 
 #: package/contents/ui/views/AppGridView.qml:521
@@ -1891,7 +1827,7 @@ msgid "Edit Category “%1”"
 msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:172
-msgid "A new name replaces the category’s translated names in every language."
+msgid "A new name replaces the category's translated names in every language."
 msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:181
@@ -1912,7 +1848,6 @@ msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:190
 #, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr "Athshocraigh go réamhshocruithe"
@@ -1925,7 +1860,6 @@ msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:193
 #, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr "Athshocraigh go réamhshocruithe"
@@ -1939,11 +1873,11 @@ msgstr ""
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
-"category back, use Restore an Earlier Menu in Settings › Layout."
+"category back, use Restore an Earlier Menu under General → System."
 msgid_plural ""
 "Its %1 apps and the categories inside it leave the application menu, unless "
 "an app is in another category too. They stay installed. To bring the "
-"category back, use Restore an Earlier Menu in Settings › Layout."
+"category back, use Restore an Earlier Menu under General → System."
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
@@ -1957,43 +1891,40 @@ msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:228
 #, fuzzy
-#| msgid "Show category bar"
 msgctxt "@title:window"
 msgid "New Category"
 msgstr "Taispeáin barra catagóire"
 
-#: package/contents/ui/views/SearchResultsList.qml:34
+#: package/contents/ui/views/SearchResultsList.qml:35
 #, fuzzy
-#| msgid "Configure Search Plugins…"
 msgid "Search results"
 msgstr "Cumraigh Breiseáin Chuardaigh…"
 
-#: package/contents/ui/views/SearchResultsList.qml:349
+#: package/contents/ui/views/SearchResultsList.qml:353
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:373
+#: package/contents/ui/views/SearchResultsList.qml:377
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:376
+#: package/contents/ui/views/SearchResultsList.qml:380
 #, fuzzy
-#| msgid "Alt+%1: "
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr "Alt+%1: "
 
-#: package/contents/ui/views/SearchResultsList.qml:549
+#: package/contents/ui/views/SearchResultsList.qml:575
 msgid "Remove from Favorites"
 msgstr "Bain de na Ceanáin"
 
-#: package/contents/ui/views/SearchResultsList.qml:550
+#: package/contents/ui/views/SearchResultsList.qml:576
 msgid "Add to Favorites"
 msgstr "Cuir leis na Ceanáin"
 
-#: package/contents/ui/views/SearchResultsList.qml:571
+#: package/contents/ui/views/SearchResultsList.qml:597
 msgid "More options"
 msgstr ""
 
@@ -2075,19 +2006,19 @@ msgid "Group %1"
 msgstr ""
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:40
-#: package/contents/ui/widgets/LauncherDialogs.qml:98
+#: package/contents/ui/widgets/LauncherDialogs.qml:105
 msgid "Rename Group"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:69
+#: package/contents/ui/widgets/LauncherDialogs.qml:76
 msgid "Launch all in group?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:70
+#: package/contents/ui/widgets/LauncherDialogs.qml:77
 msgid "Launch all selected?"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:72
+#: package/contents/ui/widgets/LauncherDialogs.qml:79
 msgid "Open %1 application at once?"
 msgid_plural "Open %1 applications at once?"
 msgstr[0] ""
@@ -2096,12 +2027,12 @@ msgstr[2] ""
 msgstr[3] ""
 msgstr[4] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:83
+#: package/contents/ui/widgets/LauncherDialogs.qml:90
 #, fuzzy
 msgid "Hide selected applications?"
 msgstr "Folaigh an Feidhmchlár"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:85
+#: package/contents/ui/widgets/LauncherDialogs.qml:92
 msgid ""
 "Hide %1 application from AppGrid? You can unhide it later in Settings → "
 "Hidden Applications."
@@ -2114,131 +2045,123 @@ msgstr[2] ""
 msgstr[3] ""
 msgstr[4] ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:127
-#: package/contents/ui/widgets/LauncherDialogs.qml:128
+#: package/contents/ui/widgets/LauncherDialogs.qml:134
+#: package/contents/ui/widgets/LauncherDialogs.qml:135
 msgid "Group name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:158
+#: package/contents/ui/widgets/LauncherDialogs.qml:165
 msgctxt "@action:button"
 msgid "OK"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:255
-#: package/contents/ui/widgets/LauncherDialogs.qml:256
+#: package/contents/ui/widgets/LauncherDialogs.qml:262
+#: package/contents/ui/widgets/LauncherDialogs.qml:263
 msgid "Name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:279
+#: package/contents/ui/widgets/LauncherDialogs.qml:286
 msgid "Kind of icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:281
+#: package/contents/ui/widgets/LauncherDialogs.qml:288
 #, fuzzy
-#| msgid "All"
 msgctxt "@item:inlistbox icons of every kind"
 msgid "All"
 msgstr "Uile"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:282
+#: package/contents/ui/widgets/LauncherDialogs.qml:289
 #, fuzzy
 msgctxt "@item:inlistbox icon kind"
 msgid "Actions"
 msgstr "Cuir an Feidhmchlár in Eagar"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:283
+#: package/contents/ui/widgets/LauncherDialogs.qml:290
 #, fuzzy
 msgctxt "@item:inlistbox icon kind"
 msgid "Applications"
 msgstr "Cuir an Feidhmchlár in Eagar"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:284
+#: package/contents/ui/widgets/LauncherDialogs.qml:291
 msgctxt "@item:inlistbox icon kind"
 msgid "Categories"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:285
+#: package/contents/ui/widgets/LauncherDialogs.qml:292
 msgctxt "@item:inlistbox icon kind"
 msgid "Devices"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:286
+#: package/contents/ui/widgets/LauncherDialogs.qml:293
 msgctxt "@item:inlistbox icon kind"
 msgid "Emblems"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:287
+#: package/contents/ui/widgets/LauncherDialogs.qml:294
 msgctxt "@item:inlistbox icon kind"
 msgid "Emotes"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:288
+#: package/contents/ui/widgets/LauncherDialogs.qml:295
 msgctxt "@item:inlistbox icon kind"
 msgid "File Types"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:289
+#: package/contents/ui/widgets/LauncherDialogs.qml:296
 msgctxt "@item:inlistbox icon kind"
 msgid "Places"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:290
+#: package/contents/ui/widgets/LauncherDialogs.qml:297
 msgctxt "@item:inlistbox icon kind"
 msgid "Status"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:298
+#: package/contents/ui/widgets/LauncherDialogs.qml:305
 #, fuzzy
-#| msgid "Search applications"
 msgid "Search icons…"
 msgstr "Cuardaigh feidhmchláir"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:299
+#: package/contents/ui/widgets/LauncherDialogs.qml:306
 #, fuzzy
-#| msgid "Search applications"
 msgid "Search icons"
 msgstr "Cuardaigh feidhmchláir"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:306
+#: package/contents/ui/widgets/LauncherDialogs.qml:313
 msgid "Symbolic icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:315
+#: package/contents/ui/widgets/LauncherDialogs.qml:322
 #, fuzzy
-#| msgid "All"
 msgctxt "@item:inmenu symbolic icons"
 msgid "All"
 msgstr "Uile"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:316
+#: package/contents/ui/widgets/LauncherDialogs.qml:323
 msgid "Only Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:317
+#: package/contents/ui/widgets/LauncherDialogs.qml:324
 msgid "No Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:355
+#: package/contents/ui/widgets/LauncherDialogs.qml:362
 #, fuzzy
-#| msgid "Icon:"
 msgid "Icons"
 msgstr "Deilbhín:"
 
 #: package/contents/ui/widgets/NewAppBadge.qml:20
 #, fuzzy
-#| msgid "new"
 msgid "New"
 msgstr "nua"
 
 #: package/contents/ui/widgets/RecentAppsHeader.qml:219
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "Scroll recently used left"
 msgstr "Taispeáin feidhmchláir a úsáideadh le déanaí"
 
 #: package/contents/ui/widgets/RecentAppsHeader.qml:233
 #, fuzzy
-#| msgid "Show recently used applications"
 msgid "Scroll recently used right"
 msgstr "Taispeáin feidhmchláir a úsáideadh le déanaí"
 
@@ -2280,7 +2203,6 @@ msgstr ""
 
 #: package/standalone/ConfigWindow.qml:328
 #, fuzzy
-#| msgid "Reset to Defaults"
 msgctxt "@action:button reset all settings to their defaults"
 msgid "Defaults"
 msgstr "Athshocraigh go réamhshocruithe"
@@ -2306,21 +2228,18 @@ msgstr ""
 
 #: package/standalone/ConfigWindow.qml:406
 #, fuzzy
-#| msgid "Appearance:"
 msgctxt "@title:group"
 msgid "Appearance"
 msgstr "Cuma:"
 
 #: package/standalone/ConfigWindow.qml:408
 #, fuzzy
-#| msgid "Favorites"
 msgctxt "@title:group"
 msgid "Favorites & Recent"
 msgstr "Ceanáin"
 
 #: package/standalone/ConfigWindow.qml:409
 #, fuzzy
-#| msgid "Search"
 msgctxt "@title:group"
 msgid "Search"
 msgstr "Cuardaigh"
@@ -2342,13 +2261,11 @@ msgstr "Eile"
 
 #: src/menu/menutreemodel.cpp:1066
 #, fuzzy
-#| msgid "Show category bar"
 msgid "New Category"
 msgstr "Taispeáin barra catagóire"
 
 #: src/search/unifiedsearchmodel.cpp:411
 #, fuzzy
-#| msgid "Configure Search Plugins…"
 msgid "Plasma Plugins"
 msgstr "Cumraigh Breiseáin Chuardaigh…"
 
@@ -2356,48 +2273,53 @@ msgstr "Cumraigh Breiseáin Chuardaigh…"
 msgid "Plasma Plugins (%1)"
 msgstr ""
 
-#: src/standalone/main.cpp:98
-msgid "A modern centered application grid launcher for KDE Plasma"
-msgstr ""
-
-#: src/standalone/main.cpp:110
+#: src/standalone/credits.cpp:19
 msgctxt "@info:credit"
 msgid "Code, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:111
+#: src/standalone/credits.cpp:20
 msgctxt "@info:credit"
 msgid "Russian translation"
 msgstr ""
 
-#: src/standalone/main.cpp:112
+#: src/standalone/credits.cpp:21
 msgctxt "@info:credit"
 msgid "Code, documentation"
 msgstr ""
 
-#: src/standalone/main.cpp:113
+#: src/standalone/credits.cpp:22
 msgctxt "@info:credit"
 msgid "German translation, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:114
+#: src/standalone/credits.cpp:23
+msgctxt "@info:credit"
+msgid "Georgian translation"
+msgstr ""
+
+#: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
 msgid "Packaging"
 msgstr ""
 
-#: src/standalone/main.cpp:115
+#: src/standalone/credits.cpp:25
 msgctxt "@info:credit"
 msgid "Code"
 msgstr ""
 
-#: src/standalone/main.cpp:116
+#: src/standalone/credits.cpp:26
 msgctxt "@info:credit"
 msgid "Documentation, testing"
 msgstr ""
 
-#: src/standalone/main.cpp:117
+#: src/standalone/credits.cpp:27
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
+msgstr ""
+
+#: src/standalone/main.cpp:99
+msgid "A modern centered application grid launcher for KDE Plasma"
 msgstr ""
 
 #: src/standalone/standaloneoptions.cpp:31
@@ -2432,7 +2354,6 @@ msgstr ""
 
 #: src/system/systemactions.cpp:194
 #, fuzzy
-#| msgid "Press Enter to execute"
 msgctxt "@info shown in a terminal after a command finished"
 msgid "[Press Enter to close]"
 msgstr "Brúigh Enter le rith"
@@ -2498,7 +2419,6 @@ msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:30
 #, fuzzy
-#| msgid "Run command in terminal"
 msgid "Run a command in the terminal from the search (t:)"
 msgstr "Rith ordú sa teirminéal"
 
@@ -2532,7 +2452,6 @@ msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:57
 #, fuzzy
-#| msgid "Background opacity:"
 msgid "Panel popup variant"
 msgstr "Teimhneacht an chúlra:"
 
@@ -2543,8 +2462,7 @@ msgstr "Cuir an Feidhmchlár in Eagar"
 
 #: dev.xarbit.appgrid.metainfo.xml:65
 #, fuzzy
-#| msgid "Hidden Applications"
-msgid "Hidden applications settings"
+msgid "Hidden apps settings"
 msgstr "Feidhmchláir Fholaithe"
 
 #: dev.xarbit.appgrid.metainfo.xml:73

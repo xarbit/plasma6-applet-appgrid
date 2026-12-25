@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-23 10:09+0100\n"
+"POT-Creation-Date: 2026-12-25 13:48+0100\n"
 "PO-Revision-Date: 2026-12-23 15:36+0100\n"
 "Last-Translator: Ekaterine Papava <papava.e@gtu.ge>\n"
 "Language-Team: Georgian <(nothing)>\n"
@@ -1407,7 +1407,7 @@ msgid "Applications"
 msgstr "აპლიკაციები"
 
 #: package/contents/ui/config/SearchPreview.qml:124
-#: package/contents/ui/views/SearchResultsList.qml:333
+#: package/contents/ui/views/SearchResultsList.qml:337
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr "Alt+%1"
@@ -1852,34 +1852,34 @@ msgctxt "@title:window"
 msgid "New Category"
 msgstr "ახალი კატეგორია"
 
-#: package/contents/ui/views/SearchResultsList.qml:34
+#: package/contents/ui/views/SearchResultsList.qml:35
 msgid "Search results"
 msgstr "ძებნის შედეგები"
 
-#: package/contents/ui/views/SearchResultsList.qml:349
+#: package/contents/ui/views/SearchResultsList.qml:353
 msgid "No results for \"%1\""
 msgstr "შედეგების გარეშე სტრიქონისთვის \"%1\""
 
-#: package/contents/ui/views/SearchResultsList.qml:373
+#: package/contents/ui/views/SearchResultsList.qml:377
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr "%1 (დამალული)"
 
-#: package/contents/ui/views/SearchResultsList.qml:376
+#: package/contents/ui/views/SearchResultsList.qml:380
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr "Alt+%1: %2"
 
-#: package/contents/ui/views/SearchResultsList.qml:549
+#: package/contents/ui/views/SearchResultsList.qml:575
 msgid "Remove from Favorites"
 msgstr "რჩეულებიდან წაშლა"
 
-#: package/contents/ui/views/SearchResultsList.qml:550
+#: package/contents/ui/views/SearchResultsList.qml:576
 msgid "Add to Favorites"
 msgstr "რჩეულებში ჩამატება"
 
-#: package/contents/ui/views/SearchResultsList.qml:571
+#: package/contents/ui/views/SearchResultsList.qml:597
 msgid "More options"
 msgstr "მეტი პარამეტრი"
 
@@ -1961,29 +1961,29 @@ msgid "Group %1"
 msgstr "ჯგუფი %1"
 
 #: package/contents/ui/widgets/LauncherDialogs.qml:40
-#: package/contents/ui/widgets/LauncherDialogs.qml:98
+#: package/contents/ui/widgets/LauncherDialogs.qml:105
 msgid "Rename Group"
 msgstr "ჯგუფის სახელის გადარქმევა"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:69
+#: package/contents/ui/widgets/LauncherDialogs.qml:76
 msgid "Launch all in group?"
 msgstr "გაეშვას ჯგუფში ყველა?"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:70
+#: package/contents/ui/widgets/LauncherDialogs.qml:77
 msgid "Launch all selected?"
 msgstr "გაეშვას ყველა მონიშნული?"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:72
+#: package/contents/ui/widgets/LauncherDialogs.qml:79
 msgid "Open %1 application at once?"
 msgid_plural "Open %1 applications at once?"
 msgstr[0] "გაიხსნას %1 აპლიკაცია ერთდროულად?"
 msgstr[1] "გაიხსნას %1 აპლიკაცია ერთდროულად?"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:83
+#: package/contents/ui/widgets/LauncherDialogs.qml:90
 msgid "Hide selected applications?"
 msgstr "დაიმალოს მონიშნული აპლიკაციები?"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:85
+#: package/contents/ui/widgets/LauncherDialogs.qml:92
 msgid ""
 "Hide %1 application from AppGrid? You can unhide it later in Settings → "
 "Hidden Applications."
@@ -1997,101 +1997,101 @@ msgstr[1] ""
 "დაიმალოს %1 აპლიკაცია AppGrid-დან? დამალვის გაუქმება მოგვიანებით შეგიძლიათ "
 "მენიუდან მორგება → დამალული აპლიკაციები."
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:127
-#: package/contents/ui/widgets/LauncherDialogs.qml:128
+#: package/contents/ui/widgets/LauncherDialogs.qml:134
+#: package/contents/ui/widgets/LauncherDialogs.qml:135
 msgid "Group name"
 msgstr "ჯგუფის სახელი"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:158
+#: package/contents/ui/widgets/LauncherDialogs.qml:165
 msgctxt "@action:button"
 msgid "OK"
 msgstr "დიახ"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:255
-#: package/contents/ui/widgets/LauncherDialogs.qml:256
+#: package/contents/ui/widgets/LauncherDialogs.qml:262
+#: package/contents/ui/widgets/LauncherDialogs.qml:263
 msgid "Name"
 msgstr "სახელი"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:279
+#: package/contents/ui/widgets/LauncherDialogs.qml:286
 msgid "Kind of icons"
 msgstr "ხატულების ტიპი"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:281
+#: package/contents/ui/widgets/LauncherDialogs.qml:288
 msgctxt "@item:inlistbox icons of every kind"
 msgid "All"
 msgstr "ყველა"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:282
+#: package/contents/ui/widgets/LauncherDialogs.qml:289
 msgctxt "@item:inlistbox icon kind"
 msgid "Actions"
 msgstr "ქმედებები"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:283
+#: package/contents/ui/widgets/LauncherDialogs.qml:290
 msgctxt "@item:inlistbox icon kind"
 msgid "Applications"
 msgstr "აპლიკაციები"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:284
+#: package/contents/ui/widgets/LauncherDialogs.qml:291
 msgctxt "@item:inlistbox icon kind"
 msgid "Categories"
 msgstr "კატეგორიები"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:285
+#: package/contents/ui/widgets/LauncherDialogs.qml:292
 msgctxt "@item:inlistbox icon kind"
 msgid "Devices"
 msgstr "მოწყობილობები"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:286
+#: package/contents/ui/widgets/LauncherDialogs.qml:293
 msgctxt "@item:inlistbox icon kind"
 msgid "Emblems"
 msgstr "ემბლემები"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:287
+#: package/contents/ui/widgets/LauncherDialogs.qml:294
 msgctxt "@item:inlistbox icon kind"
 msgid "Emotes"
 msgstr "ეგოები"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:288
+#: package/contents/ui/widgets/LauncherDialogs.qml:295
 msgctxt "@item:inlistbox icon kind"
 msgid "File Types"
 msgstr "ფაილის ტიპები"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:289
+#: package/contents/ui/widgets/LauncherDialogs.qml:296
 msgctxt "@item:inlistbox icon kind"
 msgid "Places"
 msgstr "ადგილები"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:290
+#: package/contents/ui/widgets/LauncherDialogs.qml:297
 msgctxt "@item:inlistbox icon kind"
 msgid "Status"
 msgstr "სტატუსი"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:298
+#: package/contents/ui/widgets/LauncherDialogs.qml:305
 msgid "Search icons…"
 msgstr "ხატულების ძებნა…"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:299
+#: package/contents/ui/widgets/LauncherDialogs.qml:306
 msgid "Search icons"
 msgstr "ხატულების ძებნა"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:306
+#: package/contents/ui/widgets/LauncherDialogs.qml:313
 msgid "Symbolic icons"
 msgstr "სიმბოლური ხატულები"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:315
+#: package/contents/ui/widgets/LauncherDialogs.qml:322
 msgctxt "@item:inmenu symbolic icons"
 msgid "All"
 msgstr "ყველა"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:316
+#: package/contents/ui/widgets/LauncherDialogs.qml:323
 msgid "Only Symbolic"
 msgstr "მხოლოდ, სიმბოლური"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:317
+#: package/contents/ui/widgets/LauncherDialogs.qml:324
 msgid "No Symbolic"
 msgstr "სიმბოლურების გარეშე"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:355
+#: package/contents/ui/widgets/LauncherDialogs.qml:362
 msgid "Icons"
 msgstr "ხატულები"
 
@@ -2201,7 +2201,6 @@ msgid "New Category"
 msgstr "ახალი კატეგორია"
 
 #: src/search/unifiedsearchmodel.cpp:411
-#| msgid "Search Plugins"
 msgid "Plasma Plugins"
 msgstr "Plasma-ის დამატებები"
 
@@ -2209,49 +2208,55 @@ msgstr "Plasma-ის დამატებები"
 msgid "Plasma Plugins (%1)"
 msgstr "Plasma-ის დამატებები (%1)"
 
-#: src/standalone/main.cpp:98
-msgid "A modern centered application grid launcher for KDE Plasma"
-msgstr "თანამედროვე, დაცენტრებული აპლიკაციების ბადის გამშვები KDE Plasma-სთვის"
-
-#: src/standalone/main.cpp:110
+#: src/standalone/credits.cpp:19
 msgctxt "@info:credit"
 msgid "Code, testing"
 msgstr "კოდი, ტესტირება"
 
-#: src/standalone/main.cpp:111
+#: src/standalone/credits.cpp:20
 msgctxt "@info:credit"
 msgid "Russian translation"
 msgstr "Russian translation"
 
-#: src/standalone/main.cpp:112
+#: src/standalone/credits.cpp:21
 msgctxt "@info:credit"
 msgid "Code, documentation"
 msgstr "კოდი, დოკუმენტაცია"
 
-#: src/standalone/main.cpp:113
+#: src/standalone/credits.cpp:22
 msgctxt "@info:credit"
 msgid "German translation, testing"
 msgstr "გერმანული თარგმანი, ტესტირება"
 
-#: src/standalone/main.cpp:114
+#: src/standalone/credits.cpp:23
+#, fuzzy
+msgctxt "@info:credit"
+msgid "Georgian translation"
+msgstr "Russian translation"
+
+#: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
 msgid "Packaging"
 msgstr "შეფუთვა"
 
-#: src/standalone/main.cpp:115
+#: src/standalone/credits.cpp:25
 msgctxt "@info:credit"
 msgid "Code"
 msgstr "კოდი"
 
-#: src/standalone/main.cpp:116
+#: src/standalone/credits.cpp:26
 msgctxt "@info:credit"
 msgid "Documentation, testing"
 msgstr "დოკუმენტაცია, ტესტირება"
 
-#: src/standalone/main.cpp:117
+#: src/standalone/credits.cpp:27
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
 msgstr "ტრადიციულ ჩინურზე თარგმანი"
+
+#: src/standalone/main.cpp:99
+msgid "A modern centered application grid launcher for KDE Plasma"
+msgstr "თანამედროვე, დაცენტრებული აპლიკაციების ბადის გამშვები KDE Plasma-სთვის"
 
 #: src/standalone/standaloneoptions.cpp:31
 msgctxt "@info:shell"
