@@ -22,10 +22,6 @@ import org.kde.plasma.private.kicker as Kicker
 QtObject {
     id: pinner
 
-    // The root PlasmoidItem — ContainmentInterface resolves the applet/corona
-    // through it (same object the menu passed Kicker before).
-    required property var applet
-
     // The applet (Plasmoid): it emits addToTaskManagerRequested. Not the
     // controller, which the center variant never creates.
     required property var source
@@ -36,8 +32,12 @@ QtObject {
     property Connections _conn: Connections {
         target: pinner.source
         function onAddToTaskManagerRequested(desktopFile) {
-            if (desktopFile)
-                pinner._ci.addLauncher(pinner.applet, Kicker.ContainmentInterface.TaskManager, desktopFile)
+            // Kicker looks for the task manager in the panel of the item it
+            // is given: hand it the task manager's own, which may sit on
+            // another panel than this widget (a dock under a top bar).
+            const taskManager = pinner.source.taskManagerItem()
+            if (desktopFile && taskManager)
+                pinner._ci.addLauncher(taskManager, Kicker.ContainmentInterface.TaskManager, desktopFile)
         }
     }
 }

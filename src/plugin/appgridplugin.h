@@ -66,6 +66,12 @@ public:
      *  daemon's "open on the panel's screen" target. Empty if unknown. */
     [[nodiscard]] QString panelScreenName();
 
+    /** The task manager a pin goes to: the one on this widget's panel, else
+     *  one on its screen, else any (a dock apart from the bar). Its
+     *  item, for Kicker's addLauncher, which only looks in the panel of the
+     *  item it is given. Null if there is none. */
+    [[nodiscard]] Q_INVOKABLE QObject *taskManagerItem() const;
+
     /** The Panel widget (Plasma's popup), not the center one (the daemon's
      *  window). */
     [[nodiscard]] bool isPanelVariant() const

@@ -60,7 +60,7 @@ PlasmoidItem {
     // before the first open.
 
     // "Pin to Task Manager" runs in-process via Kicker (needs this applet/corona).
-    TaskManagerPinner { applet: appgrid; source: Plasmoid }
+    TaskManagerPinner { source: Plasmoid }
 
 
     Component.onCompleted: {

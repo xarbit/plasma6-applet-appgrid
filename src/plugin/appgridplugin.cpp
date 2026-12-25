@@ -186,6 +186,36 @@ QString AppGridPlugin::panelScreenName()
     return {};
 }
 
+QObject *AppGridPlugin::taskManagerItem() const
+{
+    // The task managers Kicker knows (ContainmentInterface).
+    static const QStringList known{QStringLiteral("org.kde.plasma.taskmanager"),
+                                   QStringLiteral("org.kde.plasma.icontasks"),
+                                   QStringLiteral("org.kde.plasma.expandingiconstaskmanager")};
+    const Plasma::Containment *own = containment();
+    if (!own || !own->corona()) {
+        return nullptr;
+    }
+    Plasma::Applet *best = nullptr;
+    int bestRank = 0;
+    const auto containments = own->corona()->containments();
+    for (const Plasma::Containment *panel : containments) {
+        const int rank = panel == own ? 3 : panel->screen() == own->screen() ? 2 : 1;
+        if (rank <= bestRank) {
+            continue;
+        }
+        const auto applets = panel->applets();
+        for (Plasma::Applet *applet : applets) {
+            if (known.contains(applet->pluginMetaData().pluginId())) {
+                best = applet;
+                bestRank = rank;
+                break;
+            }
+        }
+    }
+    return best ? PlasmaQuick::AppletQuickItem::itemForApplet(best) : nullptr;
+}
+
 void AppGridPlugin::openSettingsFromConfigure()
 {
     // "Configure AppGrid…" (the context menu, the panel's edit mode) opens the
