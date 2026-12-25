@@ -12,14 +12,15 @@
 # How the translation pipeline works:
 #
 #   1. Run this script        -> generates/updates  po/dev.xarbit.appgrid.pot
-#   2. msgmerge per language   -> updates each       po/<lang>/dev.xarbit.appgrid.po
+#   2. With --merge           -> updates each       po/<lang>/dev.xarbit.appgrid.po
 #   3. Translators fill in msgstr entries in the .po files
 #   4. CMake (ki18n_install)   -> compiles .po to    .mo files at build time
 #   5. At runtime, KDE's i18n  -> loads .mo files from /usr/share/locale/
 #
 # Usage (runs from anywhere — it cd's to the project root itself):
-#   scripts/Messages.sh                       # extract strings into .pot
-#   msgmerge --update po/de/dev.xarbit.appgrid.po po/dev.xarbit.appgrid.pot  # update German
+#   scripts/Messages.sh            # extract strings into .pot
+#   scripts/Messages.sh --merge    # and merge every .po with it, before the
+#                                  # string freeze and each release
 #
 # Notes:
 #   - QML files use i18nd("dev.xarbit.appgrid", "string") for explicit domain lookup
@@ -86,6 +87,15 @@ xgettext --from-code=UTF-8 --join-existing --msgid-bugs-address="${BUGADDR}" \
     -D "${PWD}" -o "${PODIR}/dev.xarbit.appgrid.pot.new" \
     dev.xarbit.appgrid.metainfo.xml
 mv "${PODIR}/dev.xarbit.appgrid.pot.new" "${PODIR}/dev.xarbit.appgrid.pot"
+
+# Each catalogue follows the template; strings gone from the code are dropped,
+# not kept as #~ entries (git history has them).
+if [ "${1:-}" = "--merge" ]; then
+    for po in "${PODIR}"/*/dev.xarbit.appgrid.po; do
+        msgmerge --quiet --update --backup=none "$po" "${PODIR}/dev.xarbit.appgrid.pot"
+        msgattrib --no-obsolete -o "$po" "$po"
+    done
+fi
 
 # Clean up temp file
 rm -f "${PODIR}/sourcefiles.list"
