@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
 "POT-Creation-Date: 2026-12-25 13:48+0100\n"
-"PO-Revision-Date: 2026-12-23 15:36+0100\n"
+"PO-Revision-Date: 2026-12-25 18:18+0100\n"
 "Last-Translator: Ekaterine Papava <papava.e@gtu.ge>\n"
 "Language-Team: Georgian <(nothing)>\n"
 "Language: ka\n"
@@ -2229,10 +2229,9 @@ msgid "German translation, testing"
 msgstr "გერმანული თარგმანი, ტესტირება"
 
 #: src/standalone/credits.cpp:23
-#, fuzzy
 msgctxt "@info:credit"
 msgid "Georgian translation"
-msgstr "Russian translation"
+msgstr "ქართული თარგმანი"
 
 #: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
