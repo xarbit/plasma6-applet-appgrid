@@ -506,7 +506,7 @@ GridView {
                  && gridView.sharedFavoritesModel.count === 0
                  && !(gridView.favoritesGroupedModel && gridView.favoritesGroupedModel.canGoBack)
         iconSource: "bookmarks-symbolic"
-        text: i18nd("dev.xarbit.appgrid", "No favorites yet. Search for an app and choose \"Add to Favorites\".")
+        text: i18nd("dev.xarbit.appgrid", "No favorites yet. Search for an app and choose “Add to Favorites”.")
     }
 
     // An open folder with nothing in it: say how to fill it (#243).

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-25 13:35+0100\n"
+"POT-Creation-Date: 2026-12-25 13:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -870,8 +870,7 @@ msgid "Software management"
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:475
-msgid ""
-"\"Manage in Discover…\" in the menu of the apps it can update or remove."
+msgid "“Manage in Discover…” in the menu of the apps it can update or remove."
 msgstr ""
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:483
@@ -1058,8 +1057,8 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:129
 msgid ""
-"Among equally good matches, the apps you used most lately - from AppGrid, "
-"Kickoff, KRunner or the task manager - come first. Only the search results; "
+"Among equally good matches, the apps you used most lately — from AppGrid, "
+"Kickoff, KRunner or the task manager — come first. Only the search results; "
 "the Most Used grid always sorts this way."
 msgstr ""
 
@@ -1085,7 +1084,7 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:158
 msgctxt "@option:radio describe apps by"
-msgid "What they are, for example \"Web Browser\""
+msgid "What they are, for example “Web Browser”"
 msgstr ""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:161
@@ -1184,7 +1183,7 @@ msgstr ""
 
 #: package/contents/ui/config/MenuStatesDialog.qml:47
 msgctxt "@item %1 is a date and time"
-msgid "%1 – before AppGrid’s first change"
+msgid "%1 — before AppGrid's first change"
 msgstr ""
 
 #: package/contents/ui/config/MenuStatesDialog.qml:53
@@ -1673,7 +1672,7 @@ msgid "Edit “%1” in Menu Editor…"
 msgstr ""
 
 #: package/contents/ui/views/AppGridView.qml:509
-msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
+msgid "No favorites yet. Search for an app and choose “Add to Favorites”."
 msgstr ""
 
 #: package/contents/ui/views/AppGridView.qml:521
@@ -1690,7 +1689,7 @@ msgid "Edit Category “%1”"
 msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:172
-msgid "A new name replaces the category’s translated names in every language."
+msgid "A new name replaces the category's translated names in every language."
 msgstr ""
 
 #: package/contents/ui/views/PanelMenus.qml:181
@@ -2286,7 +2285,7 @@ msgid "Application context menu"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:65
-msgid "Hidden applications settings"
+msgid "Hidden apps settings"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:73

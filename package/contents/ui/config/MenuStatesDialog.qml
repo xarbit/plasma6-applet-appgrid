@@ -44,7 +44,7 @@ Kirigami.Dialog {
     // marked.
     function titleText(state) {
         const when = Qt.formatDateTime(state.when, Qt.locale().dateTimeFormat(Locale.ShortFormat))
-        return state.first ? i18ndc("dev.xarbit.appgrid", "@item %1 is a date and time", "%1 – before AppGrid’s first change", when)
+        return state.first ? i18ndc("dev.xarbit.appgrid", "@item %1 is a date and time", "%1 — before AppGrid's first change", when)
                            : when
     }
 

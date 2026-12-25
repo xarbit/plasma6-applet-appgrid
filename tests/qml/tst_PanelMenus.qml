@@ -189,7 +189,7 @@ TestCase {
         menus._runMenuWith("newGroup", menuMenu.entries.find(r => r.id === "newGroup").arg)
         compare(treeStub.calls, ["create Games/ Neu 0 joystick"])
         treeStub.calls = []
-        compare(dialogsStub.asked[0], "Edit Category “Spiele” [Spiele] [games] kind6 | A new name replaces the category’s translated names in every language.",
+        compare(dialogsStub.asked[0], "Edit Category “Spiele” [Spiele] [games] kind6 | A new name replaces the category's translated names in every language.",
                 "named; its name, its icon, the theme's icons by kind; a system one's translations go with a new name")
         // Named for what they do, not OK (U4); Sort asks as an order set by
         // hand would go (U3).

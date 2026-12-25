@@ -43,7 +43,7 @@ TestCase {
         compare(d.states.length, 3)
         // By date and time only; the first one marked.
         verify(!d.titleText(d.states[0]).includes("–"))
-        verify(d.titleText(d.states[2]).endsWith("– before AppGrid’s first change"))
+        verify(d.titleText(d.states[2]).endsWith("— before AppGrid's first change"))
         const list = findChild(d.contentItem, "statesList")
         tryVerify(() => list.itemAtIndex(0) !== null)
         compare(list.itemAtIndex(2).text, d.titleText(d.states[2]))

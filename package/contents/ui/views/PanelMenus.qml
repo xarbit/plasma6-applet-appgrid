@@ -169,7 +169,7 @@ Item {
                                       group ? group.name : c.path,
                                       group ? group.icon : "", _themeIcons,
                                       (name, icon) => _menuModel.editGroup(c.path, name, icon),
-                                      _menuModel.isOwnGroup(c.path) ? "" : i18nd("dev.xarbit.appgrid", "A new name replaces the category’s translated names in every language."))
+                                      _menuModel.isOwnGroup(c.path) ? "" : i18nd("dev.xarbit.appgrid", "A new name replaces the category's translated names in every language."))
             break
         }
         case "sortGroup":

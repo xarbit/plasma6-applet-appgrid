@@ -126,7 +126,7 @@ PreviewPage {
             text: i18nd("dev.xarbit.appgrid", "Often used apps first")
             checked: { void root.revision; return root.configuration.searchUsesFrecency }
             onToggled: root.configuration.searchUsesFrecency = checked
-            help: i18nd("dev.xarbit.appgrid", "Among equally good matches, the apps you used most lately - from AppGrid, Kickoff, KRunner or the task manager - come first. Only the search results; the Most Used grid always sorts this way.")
+            help: i18nd("dev.xarbit.appgrid", "Among equally good matches, the apps you used most lately — from AppGrid, Kickoff, KRunner or the task manager — come first. Only the search results; the Most Used grid always sorts this way.")
         }
         HelpCheckBox {
             id: searchShowsHidden
@@ -155,7 +155,7 @@ PreviewPage {
             }
             RadioChoice {
                 objectName: "describeByType"
-                text: i18ndc("dev.xarbit.appgrid", "@option:radio describe apps by", "What they are, for example \"Web Browser\"")
+                text: i18ndc("dev.xarbit.appgrid", "@option:radio describe apps by", "What they are, for example “Web Browser”")
                 chosen: about.byType
                 onPicked: root.configuration.searchDescribesByGenericName = true
                 QQC2.ToolTip.text: i18nd("dev.xarbit.appgrid", "An app that does not say what it is shows its description.")

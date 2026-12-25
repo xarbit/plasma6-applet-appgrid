@@ -921,8 +921,7 @@ msgid "Software management"
 msgstr "პროგრამების მართვა"
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:475
-msgid ""
-"\"Manage in Discover…\" in the menu of the apps it can update or remove."
+msgid "“Manage in Discover…” in the menu of the apps it can update or remove."
 msgstr ""
 "\"Discover-ში მართვა...\" აპების მენიუში, რომლების განახლებაც და წაშლაც მას "
 "შეუძლია."
@@ -1128,8 +1127,8 @@ msgstr "ჯერ ხშირად გამოყენებული აპ
 
 #: package/contents/ui/config/ConfigSearchContent.qml:129
 msgid ""
-"Among equally good matches, the apps you used most lately - from AppGrid, "
-"Kickoff, KRunner or the task manager - come first. Only the search results; "
+"Among equally good matches, the apps you used most lately — from AppGrid, "
+"Kickoff, KRunner or the task manager — come first. Only the search results; "
 "the Most Used grid always sorts this way."
 msgstr ""
 "თანაბრად შესაფერის შედეგებს შორის, პირველ ადგილზეა ის აპლიკაციები, რომლებსაც "
@@ -1163,7 +1162,7 @@ msgstr "მათი აღწერა"
 
 #: package/contents/ui/config/ConfigSearchContent.qml:158
 msgctxt "@option:radio describe apps by"
-msgid "What they are, for example \"Web Browser\""
+msgid "What they are, for example “Web Browser”"
 msgstr "რასაც წარმოადგენენ. მაგ: \"ბრაუზერი\""
 
 #: package/contents/ui/config/ConfigSearchContent.qml:161
@@ -1266,7 +1265,7 @@ msgstr "ადრინდელი მენიუს აღდგენა"
 
 #: package/contents/ui/config/MenuStatesDialog.qml:47
 msgctxt "@item %1 is a date and time"
-msgid "%1 – before AppGrid’s first change"
+msgid "%1 — before AppGrid's first change"
 msgstr "%1 – AppGrid-ის პირველ ცვლილებამდე"
 
 #: package/contents/ui/config/MenuStatesDialog.qml:53
@@ -1760,7 +1759,7 @@ msgid "Edit “%1” in Menu Editor…"
 msgstr "\"%1\"-ის ჩასწორება მენიუს რედაქტორში…"
 
 #: package/contents/ui/views/AppGridView.qml:509
-msgid "No favorites yet. Search for an app and choose \"Add to Favorites\"."
+msgid "No favorites yet. Search for an app and choose “Add to Favorites”."
 msgstr "ჯერ რჩეულები არ გაქვთ. მოძებნეთ აპი და აირჩიეთ \"რჩეულებში დამატება\"."
 
 #: package/contents/ui/views/AppGridView.qml:521
@@ -1777,7 +1776,7 @@ msgid "Edit Category “%1”"
 msgstr "\"%1\" კატეგორიის ჩასწორება"
 
 #: package/contents/ui/views/PanelMenus.qml:172
-msgid "A new name replaces the category’s translated names in every language."
+msgid "A new name replaces the category's translated names in every language."
 msgstr "ახალი სახელი ჩაანაცვლებს კატეგორიის ნათარგმნ სახელებს ყველა ენაში."
 
 #: package/contents/ui/views/PanelMenus.qml:181
@@ -2397,7 +2396,7 @@ msgid "Application context menu"
 msgstr "აპლიკაციის კონტექსტური მენიუ"
 
 #: dev.xarbit.appgrid.metainfo.xml:65
-msgid "Hidden applications settings"
+msgid "Hidden apps settings"
 msgstr "დამალული აპლიკაციების მორგება"
 
 #: dev.xarbit.appgrid.metainfo.xml:73

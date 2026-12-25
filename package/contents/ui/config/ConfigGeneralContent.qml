@@ -472,7 +472,7 @@ PageColumn {
             name: i18nd("dev.xarbit.appgrid", "Software management")
             iconName: "plasmadiscover"
             technology: "Discover"
-            description: i18nd("dev.xarbit.appgrid", "\"Manage in Discover…\" in the menu of the apps it can update or remove.")
+            description: i18nd("dev.xarbit.appgrid", "“Manage in Discover…” in the menu of the apps it can update or remove.")
         }
         FeatureSwitch {
             // The KDE menu's categories, edited in AppGrid
