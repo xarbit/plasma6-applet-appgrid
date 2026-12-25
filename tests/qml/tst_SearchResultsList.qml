@@ -54,6 +54,48 @@ TestCase {
         field.text = ""
     }
 
+    // A stand-in for the launcher's DragSource: what a row hands it.
+    QtObject {
+        id: dragStub
+        property var begun: []
+        property int ended: 0
+        function beginDrag(item, icon, mime, handler) { begun = begun.concat([mime["text/uri-list"][0].toString()]) }
+        function endDrag() { ended++ }
+    }
+
+    // An app result drags out like a tile: its .desktop file, to a panel or
+    // the desktop (owner, 2026-12-25). Up the list too, which a mouse
+    // never scrolls.
+    function test_anAppResultDragsItsDesktopFileOut() {
+        const list = make()
+        list.parent = testCase.parent
+        list.dragSource = dragStub
+        dragStub.begun = []
+        const r = row("Kate")
+        r.storageId = "org.kde.kate.desktop"
+        r.desktopFile = "/apps/kate.desktop"
+        results.append(r)
+        results.append(row("No file"))
+        settle(list)
+        const kate = list.itemAtIndex(0)
+        mousePress(kate, 40, 10)
+        for (let i = 1; i <= 8; i++)
+            mouseMove(kate, 40 + i * 2, 10 + i * 6)
+        tryCompare(dragStub, "begun", ["file:///apps/kate.desktop"])
+        mouseRelease(kate, 56, 58)
+        tryVerify(() => dragStub.ended > 0)
+        // A row without one has nothing to drag.
+        const other = list.itemAtIndex(1)
+        mousePress(other, 40, 10)
+        for (let j = 1; j <= 8; j++)
+            mouseMove(other, 40 + j * 6, 10)
+        mouseRelease(other, 88, 10)
+        compare(dragStub.begun.length, 1)
+        // The pointer off the rows: the next test finds none hovered.
+        mouseMove(list, 390, 590)
+        list.destroy()
+    }
+
     // The current result's star and menu, from the keyboard (review
     // 2026-12-13, F1-04).
     QtObject {

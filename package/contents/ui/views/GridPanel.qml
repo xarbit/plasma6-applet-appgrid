@@ -1029,6 +1029,7 @@ Item {
                 searchField: searchBar.field
                 favoritesManager: panel.shownFavorites
                 plasmoidBridge: panel.plasmoidBridge
+                dragSource: panel.dragSource
                 onLaunched: index => launcher.launchSearchResult(index)
                 onContextMenuRequested: function(index, storageId, desktopFile) {
                     // search-results has no multi-select; passing canSelect=false

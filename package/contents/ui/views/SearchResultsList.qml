@@ -24,6 +24,7 @@ import "../js/constants.js" as Const
 import "../js/favoriteid.js" as FavoriteId
 import "../js/searchtext.js" as SearchText
 import "../js/installsource.js" as InstallSource
+import "../js/fileurl.js" as FileUrl
 
 ListView {
     id: listView
@@ -57,6 +58,9 @@ ListView {
     // (the menu uses the same two). Left null disables the star button.
     property var favoritesManager: null
     property var plasmoidBridge: null
+    // The launcher's shared DragSource: an app row drags out to a panel,
+    // the desktop or a file manager, as a tile does. Null: no drag.
+    property var dragSource: null
     // Bumped on any favourites change so the star's filled/outline state and the
     // per-row "is favourite" binding re-evaluate (isFavorite() isn't a property).
     property int _favRevision: 0
@@ -442,6 +446,27 @@ ListView {
             }
         }
 
+        // An app row drags its .desktop file out (text/uri-list), as a tile
+        // does; by mouse only: a finger on the list scrolls it.
+        readonly property url desktopFileUrl: (resultDelegate.model.desktopFile || "").length > 0
+            ? FileUrl.toFileUrl(resultDelegate.model.desktopFile) : ""
+        DragHandler {
+            id: rowDrag
+            objectName: "resultDrag"
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+            enabled: !!listView.dragSource && resultDelegate.desktopFileUrl.toString().length > 0
+            target: null
+            // As the tiles' (CellGestures): no drag from a jittery touchpad.
+            dragThreshold: 16
+            onActiveChanged: {
+                if (active)
+                    listView.dragSource.beginDrag(resultDelegate, listView.showIcons ? resultIcon : resultDelegate,
+                                                  { "text/uri-list": [resultDelegate.desktopFileUrl] }, rowDrag)
+                else
+                    listView.dragSource.endDrag()
+            }
+        }
+
         HoverHandler {
             id: rowHover
             // pointChanged also catches cursor motion within the row, so
@@ -462,6 +487,7 @@ ListView {
             }
 
             ShadowedIcon {
+                id: resultIcon
                 objectName: "resultIcon"
                 visible: listView.showIcons
                 implicitWidth: listView.cellStyle.iconSize
