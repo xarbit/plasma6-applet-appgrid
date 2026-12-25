@@ -196,8 +196,8 @@ Item {
             const count = _menuModel.appCount(c.path)
             launcherDialogs.confirm(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Delete “%1”?", _groupName(c.path)),
                             i18ndp("dev.xarbit.appgrid",
-                                   "Its %1 app and the categories inside it leave the application menu, unless the app is in another category too. It stays installed. To bring the category back, use Restore an Earlier Menu in Settings › Layout.",
-                                   "Its %1 apps and the categories inside it leave the application menu, unless an app is in another category too. They stay installed. To bring the category back, use Restore an Earlier Menu in Settings › Layout.",
+                                   "Its %1 app and the categories inside it leave the application menu, unless the app is in another category too. It stays installed. To bring the category back, use Restore an Earlier Menu under General → System.",
+                                   "Its %1 apps and the categories inside it leave the application menu, unless an app is in another category too. They stay installed. To bring the category back, use Restore an Earlier Menu under General → System.",
                                    count),
                             () => _menuModel.deleteGroup(c.path),
                             i18ndc("dev.xarbit.appgrid", "@action:button", "Delete Category"), "edit-delete")

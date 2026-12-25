@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-23 17:36+0100\n"
+"POT-Creation-Date: 2026-12-25 13:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1321,7 +1321,7 @@ msgid "Applications"
 msgstr ""
 
 #: package/contents/ui/config/SearchPreview.qml:124
-#: package/contents/ui/views/SearchResultsList.qml:333
+#: package/contents/ui/views/SearchResultsList.qml:337
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr ""
@@ -1734,11 +1734,11 @@ msgstr ""
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
-"category back, use Restore an Earlier Menu in Settings › Layout."
+"category back, use Restore an Earlier Menu under General → System."
 msgid_plural ""
 "Its %1 apps and the categories inside it leave the application menu, unless "
 "an app is in another category too. They stay installed. To bring the "
-"category back, use Restore an Earlier Menu in Settings › Layout."
+"category back, use Restore an Earlier Menu under General → System."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1752,34 +1752,34 @@ msgctxt "@title:window"
 msgid "New Category"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:34
+#: package/contents/ui/views/SearchResultsList.qml:35
 msgid "Search results"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:349
+#: package/contents/ui/views/SearchResultsList.qml:353
 msgid "No results for \"%1\""
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:373
+#: package/contents/ui/views/SearchResultsList.qml:377
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:376
+#: package/contents/ui/views/SearchResultsList.qml:380
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:549
+#: package/contents/ui/views/SearchResultsList.qml:575
 msgid "Remove from Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:550
+#: package/contents/ui/views/SearchResultsList.qml:576
 msgid "Add to Favorites"
 msgstr ""
 
-#: package/contents/ui/views/SearchResultsList.qml:571
+#: package/contents/ui/views/SearchResultsList.qml:597
 msgid "More options"
 msgstr ""
 
