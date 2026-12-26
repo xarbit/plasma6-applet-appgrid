@@ -22,6 +22,6 @@ grep -qx 'Name\[de\]=Im Kompaktmodus öffnen' "$work/shortcut.desktop" || fail "
 grep -qx 'X-KDE-Shortcuts=Ctrl+Meta+Space' "$work/shortcut.desktop" || fail "the shortcut changed"
 
 sh "$translate" "$msgfmt" xml "$src/dev.xarbit.appgrid.metainfo.xml" "$src/tests/translatedfiles" "$work/metainfo.xml"
-grep -q '<summary xml:lang="de">Ein moderner App-Raster-Starter für KDE Plasma</summary>' "$work/metainfo.xml" || fail "no German summary"
-grep -q '<summary>A modern app grid launcher for KDE Plasma</summary>' "$work/metainfo.xml" || fail "the English summary went"
+grep -q '<summary xml:lang="de">Ein Anwendungsstarter für KDE Plasma, selbst angeordnet</summary>' "$work/metainfo.xml" || fail "no German summary"
+grep -q '<summary>An application launcher for KDE Plasma that you arrange yourself</summary>' "$work/metainfo.xml" || fail "the English summary went"
 echo PASS

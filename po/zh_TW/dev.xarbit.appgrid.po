@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: plasma6-applet-appgrid\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-25 13:48+0100\n"
+"POT-Creation-Date: 2026-12-26 12:30+0100\n"
 "PO-Revision-Date: 2026-12-23 05:00+0800\n"
 "Last-Translator: urocissa.tw <urocissa.tw@proton.me>\n"
 "Language-Team: Traditional Chinese <zh_TW@li.org>\n"
@@ -2356,14 +2356,14 @@ msgid "Keeps the AppGrid launcher resident so it opens instantly"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:18
-msgid "A modern app grid launcher for KDE Plasma"
+msgid "An application launcher for KDE Plasma that you arrange yourself"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:20
 msgid ""
-"AppGrid shows your applications in a grid you can search and launch from. "
-"Open it from a panel button as a full launcher window, or as a popup on the "
-"panel."
+"Put your apps where you want them: in favorite folders, in your own "
+"categories, in a grid, sections or groups. AppGrid opens as a centered "
+"window from a panel button, or as a popup on the panel."
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:25
@@ -2371,79 +2371,83 @@ msgid "Features include:"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:27
-msgid "A full launcher window, or a native panel popup"
+msgid ""
+"Edit the application menu right in the launcher: move, rename and group apps "
+"and categories"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:28
-msgid "Opens on the screen you are using, multi-monitor aware"
+msgid "Favorites with folders: drag apps in and out, rename, per activity"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:29
-msgid "Category filtering and KRunner search built in"
+msgid "Show apps as one grid, in sections by category, or in groups"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:30
-msgid "Run a command in the terminal from the search (t:)"
+msgid ""
+"Search apps, files and more with the KDE Search plugins, with completion as "
+"you type"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:31
-msgid "Configurable icon size, grid dimensions, and sort order"
+msgid "Run a command in the terminal from the search (t:)"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:32
-msgid "Pin to Task Manager, Add to Desktop, Favorites, Hide apps"
+msgid "Recently used, most used and newly installed apps"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:33
-msgid "Session management (Sleep, Restart, Shut Down, Lock, Log Out)"
+msgid ""
+"Pin to Task Manager, add to the desktop, hide apps, select several at once"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:34
-msgid "Alt+1 through Alt+9 shortcuts for instant search result launching"
+msgid ""
+"An action bar with sleep, restart, lock and your own actions, beside or "
+"above the search"
 msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:35
-msgid "New app detection and most-used sorting"
+msgid "Settings with a live preview: see what you're changing"
 msgstr ""
 
-#: dev.xarbit.appgrid.metainfo.xml:36
-msgid "31 language translations"
+#: dev.xarbit.appgrid.metainfo.xml:52
+msgid "The launcher window"
 msgstr ""
 
-#: dev.xarbit.appgrid.metainfo.xml:53
-msgid "Centered application grid overlay"
+#: dev.xarbit.appgrid.metainfo.xml:56
+msgid "The launcher as a panel popup"
 msgstr ""
 
-#: dev.xarbit.appgrid.metainfo.xml:57
+#: dev.xarbit.appgrid.metainfo.xml:60
 #, fuzzy
-msgid "Panel popup variant"
-msgstr "面板不透明度"
+msgid "Editing the application menu"
+msgstr "隱藏 %1 個應用程式"
 
-#: dev.xarbit.appgrid.metainfo.xml:61
-#, fuzzy
-msgid "Application context menu"
-msgstr "應用程式"
+#: dev.xarbit.appgrid.metainfo.xml:64
+msgid "The settings, with a live preview"
+msgstr ""
 
-#: dev.xarbit.appgrid.metainfo.xml:65
-#, fuzzy
-msgid "Hidden apps settings"
-msgstr "隱藏的應用程式"
-
-#: dev.xarbit.appgrid.metainfo.xml:73
+#: dev.xarbit.appgrid.metainfo.xml:72
 msgid ""
-"The launcher now runs as its own window, opened from the panel button. "
-"Favorites support jump-list actions and files. See CHANGELOG.md for the full "
-"list of changes."
+"AppGrid 2.0 lets you arrange the launcher yourself: put favorites into "
+"folders, move, rename and group the application menu right in the launcher, "
+"and show apps as one grid, in sections or in groups. Search covers files, "
+"settings and more through the KDE Search plugins, with completion as you "
+"type. The settings are redesigned with a live preview. See CHANGELOG.md for "
+"the full list of changes."
 msgstr ""
 
-#: dev.xarbit.appgrid.metainfo.xml:78 dev.xarbit.appgrid.metainfo.xml:83
-#: dev.xarbit.appgrid.metainfo.xml:88 dev.xarbit.appgrid.metainfo.xml:93
-#: dev.xarbit.appgrid.metainfo.xml:98 dev.xarbit.appgrid.metainfo.xml:103
-#: dev.xarbit.appgrid.metainfo.xml:108 dev.xarbit.appgrid.metainfo.xml:113
-#: dev.xarbit.appgrid.metainfo.xml:118 dev.xarbit.appgrid.metainfo.xml:123
+#: dev.xarbit.appgrid.metainfo.xml:77 dev.xarbit.appgrid.metainfo.xml:82
+#: dev.xarbit.appgrid.metainfo.xml:87 dev.xarbit.appgrid.metainfo.xml:92
+#: dev.xarbit.appgrid.metainfo.xml:97 dev.xarbit.appgrid.metainfo.xml:102
+#: dev.xarbit.appgrid.metainfo.xml:107 dev.xarbit.appgrid.metainfo.xml:112
+#: dev.xarbit.appgrid.metainfo.xml:117 dev.xarbit.appgrid.metainfo.xml:122
 msgid "See CHANGELOG.md for the full list of changes."
 msgstr ""
 
-#: dev.xarbit.appgrid.metainfo.xml:128
+#: dev.xarbit.appgrid.metainfo.xml:127
 msgid "Initial release."
 msgstr ""

@@ -15,25 +15,24 @@
     <project_license>GPL-2.0-or-later</project_license>
 
     <name>AppGrid</name>
-    <summary>A modern app grid launcher for KDE Plasma</summary>
+    <summary>An application launcher for KDE Plasma that you arrange yourself</summary>
     <description>
         <p>
-            AppGrid shows your applications in a grid you can search and launch
-            from. Open it from a panel button as a full launcher window, or as a
-            popup on the panel.
+            Put your apps where you want them: in favorite folders, in your own
+            categories, in a grid, sections or groups. AppGrid opens as a
+            centered window from a panel button, or as a popup on the panel.
         </p>
         <p>Features include:</p>
         <ul>
-            <li>A full launcher window, or a native panel popup</li>
-            <li>Opens on the screen you are using, multi-monitor aware</li>
-            <li>Category filtering and KRunner search built in</li>
+            <li>Edit the application menu right in the launcher: move, rename and group apps and categories</li>
+            <li>Favorites with folders: drag apps in and out, rename, per activity</li>
+            <li>Show apps as one grid, in sections by category, or in groups</li>
+            <li>Search apps, files and more with the KDE Search plugins, with completion as you type</li>
             <li>Run a command in the terminal from the search (t:)</li>
-            <li>Configurable icon size, grid dimensions, and sort order</li>
-            <li>Pin to Task Manager, Add to Desktop, Favorites, Hide apps</li>
-            <li>Session management (Sleep, Restart, Shut Down, Lock, Log Out)</li>
-            <li>Alt+1 through Alt+9 shortcuts for instant search result launching</li>
-            <li>New app detection and most-used sorting</li>
-            <li>31 language translations</li>
+            <li>Recently used, most used and newly installed apps</li>
+            <li>Pin to Task Manager, add to the desktop, hide apps, select several at once</li>
+            <li>An action bar with sleep, restart, lock and your own actions, beside or above the search</li>
+            <li>Settings with a live preview: see what you're changing</li>
         </ul>
     </description>
 
@@ -50,19 +49,19 @@
          commit id when the screenshots change. -->
     <screenshots>
         <screenshot type="default">
-            <caption>Centered application grid overlay</caption>
+            <caption>The launcher window</caption>
             <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/76cb318d935eaf466455dca3fea1c3e1b4d043c2/src/assets/screenshots/launcher-center-default.png</image>
         </screenshot>
         <screenshot>
-            <caption>Panel popup variant</caption>
+            <caption>The launcher as a panel popup</caption>
             <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/76cb318d935eaf466455dca3fea1c3e1b4d043c2/src/assets/screenshots/launcher-native-popup.png</image>
         </screenshot>
         <screenshot>
-            <caption>Application context menu</caption>
+            <caption>Editing the application menu</caption>
             <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/76cb318d935eaf466455dca3fea1c3e1b4d043c2/src/assets/screenshots/launcher-context-menu.png</image>
         </screenshot>
         <screenshot>
-            <caption>Hidden apps settings</caption>
+            <caption>The settings, with a live preview</caption>
             <image>https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/76cb318d935eaf466455dca3fea1c3e1b4d043c2/src/assets/screenshots/hidden-apps.png</image>
         </screenshot>
     </screenshots>
@@ -70,7 +69,7 @@
     <releases>
         <release version="2.0.0" date="2026-06-22" type="development">
             <description>
-                <p>The launcher now runs as its own window, opened from the panel button. Favorites support jump-list actions and files. See CHANGELOG.md for the full list of changes.</p>
+                <p>AppGrid 2.0 lets you arrange the launcher yourself: put favorites into folders, move, rename and group the application menu right in the launcher, and show apps as one grid, in sections or in groups. Search covers files, settings and more through the KDE Search plugins, with completion as you type. The settings are redesigned with a live preview. See CHANGELOG.md for the full list of changes.</p>
             </description>
         </release>
         <release version="1.9.8" date="2026-12-13" type="stable">
