@@ -1,0 +1,27 @@
+# Maintainer: Jason Scurtu <code@xarbit.dev>
+#
+# AppGrid under its new name, ready built: the release workflow builds it on
+# Arch (packaging/aur/build-bin.sh) and fills in ${PKGVER}, ${REPO},
+# ${DEPENDS} and ${SHA256} - see .github/workflows/release.yml. The source
+# packages keep their names. Edit this template, not the AUR repo.
+pkgname=plasma-appgrid-bin
+pkgver=${PKGVER}
+pkgrel=1
+pkgdesc="A modern application launcher for KDE Plasma"
+arch=('x86_64')
+url="https://appgrid.xarbit.dev"
+license=('GPL-2.0-or-later' 'CC0-1.0') # the icons are CC0 (REUSE.toml); both are Arch common licenses
+install='plasma6-applets-appgrid.install'
+# Built once, in the release workflow: no -debug package of its own.
+options=('!debug')
+provides=('plasma6-applets-appgrid')
+conflicts=('plasma6-applets-appgrid' 'plasma6-applets-appgrid-git' 'plasma6-applets-appgrid-rc')
+depends=(
+${DEPENDS}
+)
+source=("${REPO}/releases/download/v${pkgver}/appgrid-${pkgver}-arch-x86_64.tar.zst")
+sha256sums=('${SHA256}')
+
+package() {
+    cp -a "appgrid-${pkgver}/." "$pkgdir/"
+}

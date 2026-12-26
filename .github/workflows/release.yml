@@ -118,9 +118,35 @@ jobs:
           name: universal-package-${{ matrix.arch }}
           path: out/*
 
+  # The binaries plasma-appgrid-bin installs, built on Arch like the source
+  # package (packaging/aur/build-bin.sh); attached to the release.
+  arch:
+    name: Arch binaries (x86_64)
+    needs: [version, tests]
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Build and package
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}:/workspace \
+            -e APP_VERSION="${APP_VERSION}" \
+            -e SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
+            archlinux:latest bash /workspace/packaging/aur/build-bin.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: arch-package-x86_64
+          path: out/*
+
   release:
     name: Create Release
-    needs: [version, universal]
+    needs: [version, universal, arch]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -164,3 +190,71 @@ jobs:
           prerelease: ${{ contains(github.ref_name, '-rc') || contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') }}
           files: |
             artifacts/*
+
+  # plasma-appgrid-bin: AppGrid's new name in the AUR, from the binaries the
+  # release now carries; stable releases only. The source packages are
+  # published with the others (publish.yml) and keep their names.
+  aur-bin:
+    name: AUR (plasma-appgrid-bin)
+    needs: [version, release]
+    if: ${{ !contains(needs.version.outputs.version, '-') }}
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    env:
+      APP_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Install tooling
+        run: pacman -Syu --noconfirm --needed git openssh sudo gettext curl
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Render PKGBUILD and .SRCINFO
+        run: |
+          set -euo pipefail
+          export PKGVER="$APP_VERSION"
+          # The repository as it is called now: the link still works after
+          # a rename.
+          export REPO="https://github.com/${GITHUB_REPOSITORY}"
+          # The archive's SHA-256, from a file, never from a failed download
+          # (as publish.yml's tarball_sha256).
+          curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors -o arch.tar.zst \
+            "$REPO/releases/download/v${PKGVER}/appgrid-${PKGVER}-arch-x86_64.tar.zst"
+          test -s arch.tar.zst
+          SHA256="$(sha256sum arch.tar.zst | cut -d" " -f1)"
+          export SHA256
+          # The source package's dependencies: one list (PKGBUILD.in).
+          DEPENDS="$(bash -c 'PKGVER= SHA256=; source packaging/aur/PKGBUILD.in; printf "    \x27%s\x27\n" "${depends[@]}"')"
+          export DEPENDS
+          envsubst '$PKGVER $REPO $DEPENDS $SHA256' < packaging/aur/PKGBUILD-bin.in > PKGBUILD
+          cp packaging/aur/plasma6-applets-appgrid.install .
+          # makepkg (incl. --printsrcinfo) refuses to run as root.
+          useradd -m builder
+          install -o builder -g builder PKGBUILD plasma6-applets-appgrid.install /home/builder/
+          sudo -u builder bash -c 'cd /home/builder && makepkg --printsrcinfo' > .SRCINFO
+          echo "=== PKGBUILD ===" && cat PKGBUILD
+          echo "=== .SRCINFO ===" && cat .SRCINFO
+
+      - name: Publish to the AUR
+        env:
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          printf '%s\n' "$AUR_SSH_KEY" > ~/.ssh/aur
+          chmod 600 ~/.ssh/aur
+          # As publish.yml's AUR job (host key, identity, first push).
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/aur -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git config --global user.name "AppGrid CI"
+          git config --global user.email "code@xarbit.dev"
+          git clone "ssh://aur@aur.archlinux.org/plasma-appgrid-bin.git" aur-pkg
+          cp PKGBUILD .SRCINFO plasma6-applets-appgrid.install aur-pkg/
+          cd aur-pkg
+          git add PKGBUILD .SRCINFO plasma6-applets-appgrid.install
+          if git diff --cached --quiet; then
+            echo "plasma-appgrid-bin: already up to date."
+          else
+            git commit -m "Update to ${APP_VERSION}"
+            # The AUR only accepts pushes to master.
+            git push origin HEAD:master
+          fi
