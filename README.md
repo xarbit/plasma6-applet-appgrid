@@ -1,39 +1,155 @@
 <p align="center">
-  <img src="images/appgrid-logo.svg" alt="AppGrid" width="128" />
+  <img src="images/appgrid-logo.svg" alt="" width="96" />
 </p>
 
-<h1 align="center">AppGrid — KDE Plasma 6 Application Launcher</h1>
+<h1 align="center">AppGrid</h1>
 
-A grid-style application launcher for KDE Plasma 6. Ships in two forms — **AppGrid Launcher**, a launcher of its own in the middle of the screen that works without any widget (opened with Meta, a shortcut, or a panel button if you add one), and **AppGrid Launcher Popup**, the same launcher as a Plasma widget whose popup opens wherever the widget is placed — both sharing the same grid, search, categories and settings.
+<p align="center"><b>An application launcher for KDE Plasma that you arrange yourself</b></p>
 
-![KDE Plasma](https://img.shields.io/badge/KDE_Plasma-6.8+-blue) ![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green)
+<p align="center">
+  <img src="https://img.shields.io/badge/KDE_Plasma-6.8+-blue" alt="KDE Plasma 6.8+" />
+  <img src="https://img.shields.io/badge/License-GPL--2.0--or--later-green" alt="License: GPL-2.0-or-later" />
+  <img src="https://img.shields.io/github/v/release/xarbit/plasma6-applet-appgrid?label=release" alt="Latest release" />
+  <a href="https://github.com/xarbit/plasma6-applet-appgrid/actions/workflows/build.yml"><img src="https://github.com/xarbit/plasma6-applet-appgrid/actions/workflows/build.yml/badge.svg?branch=main" alt="Build" /></a>
+  <img src="https://img.shields.io/github/stars/xarbit/plasma6-applet-appgrid" alt="GitHub stars" />
+  <img src="https://img.shields.io/github/downloads/xarbit/plasma6-applet-appgrid/total?label=GitHub%20downloads" alt="GitHub downloads" />
+</p>
 
-![AppGrid](images/launcher-main.png)
+<p align="center">
+  <a href="#install"><b>Install</b></a> · <a href="https://appgrid.xarbit.dev">Website</a> · <a href="https://appgrid.xarbit.dev/docs/">Documentation</a>
+</p>
 
-![AppGrid Dark](images/launcher-main-dark.png)
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/hero.webp">
+  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/hero.webp" alt="AppGrid on a Plasma desktop: in the middle, on the panel and compact" width="860">
+</picture>
+</p>
 
-- **[appgrid.xarbit.dev](https://appgrid.xarbit.dev)** for screenshots, features, FAQ, install instructions, etc.
-- **[appgrid.xarbit.dev/docs/](https://appgrid.xarbit.dev/docs/)** for build instructions, configuration reference, internals, etc.
+**Use it your way.** In the middle of the screen, as a popup on the panel, or just a search bar until you type: pick whatever fits your flow. Swap it in for your launcher widget, and <kbd>Meta</kbd> opens it.
+
+<!-- The 30 s video (scripts/playground/storyboards/readme.toml), uploaded on
+     GitHub: its user-attachments link goes here, alone on its line. -->
+
+**Make it yours.** Put the search bar, the category tabs and the action bar above or below the apps, in any order, or the actions right beside the search. Pick the icon size, the grid and what shows. Everything you asked for over the 1.x releases is built into 2.0, and with this much to set, the settings show you what you're changing as you change it.
+
+<table>
+<tr>
+<td width="50%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/window/launcher-01-all-apps.png">
+  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/window/launcher-01-all-apps.png" alt="The launcher as it comes" width="100%">
+</picture><br>
+<b>Out of the box</b><br>
+The search on top, the category tabs below it, the actions beside the search.
+
+</td>
+<td width="50%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/layouts.webp">
+  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/layouts.webp" alt="The same launcher in six layouts of its bars" width="100%">
+</picture><br>
+<b>Your layout</b><br>
+36 ways to arrange the search, category and action bars: above the grid, below it, or some of each.
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/clips/menu.webp">
+  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/clips/menu.webp" alt="Edit the menu in the launcher" width="100%">
+</picture><br>
+<b>Edit the menu in the launcher</b><br>
+Move, rename and group apps and categories.
+
+</td>
+<td width="50%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/clips/folders.webp">
+  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/clips/folders.webp" alt="Favorites with folders" width="100%">
+</picture><br>
+<b>Favorites with folders</b><br>
+Drag apps in and out.
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/arrangements.webp">
+  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/arrangements.webp" alt="The same apps as one grid, in sections by category, and in groups" width="100%">
+</picture><br>
+<b>Grid, sections or groups</b><br>
+One grid, sections by category, or your own groups.
+
+</td>
+<td width="50%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/clips/search.webp">
+  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/clips/search.webp" alt="Search beyond apps" width="100%">
+</picture><br>
+<b>Search beyond apps</b><br>
+Files, settings, calculations and more, with completion as you type.
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/window/launcher-08-context-menu.png">
+  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/window/launcher-08-context-menu.png" alt="Everything at a right-click" width="100%">
+</picture><br>
+<b>Everything at a right-click</b><br>
+Pin to Task Manager, add to the desktop, hide, or act on several apps at once.
+
+</td>
+<td width="50%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/settings.webp">
+  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/settings.webp" alt="The settings: appearance, actions, favorites, optional features, search and hidden apps" width="100%">
+</picture><br>
+<b>Settings with a live preview</b><br>
+Where you change the look, a preview shows it as you go.
+
+</td>
+</tr>
+</table>
 
 ---
 
 ## Install
 
-Built and published by the AppGrid maintainer from this repository's CI. These are the channels safe to recommend by default.
+> [!NOTE]
+> AppGrid 2.x requires Plasma 6.8 or newer, on Wayland only. On older Plasma or on X11, use AppGrid 1.9.x.
+
+Official packages, built from this repository by its CI:
 
 | Distro | Command |
 |---|---|
-| **Arch Linux + derivatives** (AUR) | `yay -S plasma6-applets-appgrid` |
-| **Ubuntu** (Launchpad PPA) | AppGrid 1.9.x for now: no Ubuntu release ships Plasma 6.8 yet, which 2.0 needs. `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
-| **Fedora** (Copr) | `sudo dnf copr enable scujas/plasma-applet-appgrid && sudo dnf install plasma-applet-appgrid` |
-| **Immutable distros** (KDE Linux, Kinoite, Bazzite, Aurora, Kalpa; Plasma 6.8+) | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
-| **Nix / NixOS** | Flake — see [packaging/nix/README.md](packaging/nix/README.md) |
+| <img src="https://img.shields.io/badge/Arch_Linux-AUR-1793D1?logo=archlinux&logoColor=white" alt="Arch Linux and derivatives (AUR)"> | `yay -S plasma6-applets-appgrid` |
+| <img src="https://img.shields.io/badge/Ubuntu-PPA-E95420?logo=ubuntu&logoColor=white" alt="Ubuntu (Launchpad PPA)"> | AppGrid 1.9.x for now: no Ubuntu release ships Plasma 6.8 yet, which 2.0 needs. `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
+| <img src="https://img.shields.io/badge/Fedora-Copr-51A2DA?logo=fedora&logoColor=white" alt="Fedora (Copr)"> | `sudo dnf copr enable scujas/plasma-applet-appgrid && sudo dnf install plasma-applet-appgrid` |
+| <img src="https://img.shields.io/badge/Immutable_distros-universal-1D99F3?logo=kde&logoColor=white" alt="Immutable distros (universal package)"> <br><sub>KDE Linux, Kinoite, Bazzite, Aurora, Kalpa</sub> | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
+| <img src="https://img.shields.io/badge/NixOS-flake-5277C3?logo=nixos&logoColor=white" alt="Nix and NixOS (flake)"> | Flake — see [packaging/nix/README.md](packaging/nix/README.md) |
 
-After install: right-click the panel launcher → **Show Alternatives** → **AppGrid Launcher** (or **AppGrid Launcher Popup**). After the first install, log out and back in (or restart plasmashell) so Plasma finds the widgets.
+After the first install, log out and back in (or restart plasmashell) so Plasma finds the widgets. Then right-click the panel launcher → **Show Alternatives** → **AppGrid Launcher** (or **AppGrid Launcher Popup**).
+
+> [!TIP]
+> Upgrading from 1.x keeps your favorites, folders, hidden apps and settings.
 
 Full per-distro guide with download links, checksums, and step-by-step terminal commands: **[appgrid.xarbit.dev/#install](https://appgrid.xarbit.dev/#install)**.
 
-### Community packages
+<details>
+<summary><b>Community packages</b>: openSUSE, Gentoo, Fedora (Terra)</summary>
 
 Maintained by third-party contributors, **not** by the AppGrid project. They are listed here as a convenience for users of those distros; we do not build, sign, audit, or vet the packages and cannot vouch for what each maintainer ships. Please open issues against the linked overlay/package, not this repo.
 
@@ -45,7 +161,10 @@ Maintained by third-party contributors, **not** by the AppGrid project. They are
 
 If you maintain an AppGrid package for a distro not listed here, open an issue and we will add you.
 
-### Build from source
+</details>
+
+<details>
+<summary><b>Build from source</b></summary>
 
 Requires Plasma 6.8+ (Wayland) and the KDE Frameworks 6 development headers; for older Plasma 6 releases, use AppGrid 1.9.x — see [`PKGBUILD`](PKGBUILD) for the Arch list, or [`packaging/`](packaging/) for the Fedora spec and Ubuntu `debian/` packaging.
 
@@ -58,11 +177,16 @@ systemctl --user restart plasma-plasmashell.service   # without systemd: kquitap
 
 Arch users can build a proper pacman package with `makepkg -sf` and install via `sudo pacman -U plasma6-applets-appgrid-*.pkg.tar.zst`.
 
+</details>
+
 ---
 
 ## Documentation
 
 Full docs live on the website: **[appgrid.xarbit.dev/docs](https://appgrid.xarbit.dev/docs/)**.
+
+<details>
+<summary>Everything in the docs</summary>
 
 - **[Build from source](https://appgrid.xarbit.dev/docs/#build-from-source)** + **[Dependencies (per distro)](https://appgrid.xarbit.dev/docs/#dependencies-per-distro)** + **[CMake build options](https://appgrid.xarbit.dev/docs/#cmake-build-options)**
 - **[Configuration reference](https://appgrid.xarbit.dev/docs/#configuration-reference)** — every setting with default + effect
@@ -70,14 +194,18 @@ Full docs live on the website: **[appgrid.xarbit.dev/docs](https://appgrid.xarbi
 - **[State file locations](https://appgrid.xarbit.dev/docs/#state-file-locations)** · **[Running the test suite](https://appgrid.xarbit.dev/docs/#running-the-test-suite)** · **[Translations workflow](https://appgrid.xarbit.dev/docs/#translations)**
 - **[Help & troubleshooting](https://appgrid.xarbit.dev/docs/#help--troubleshooting)** — 1.7.x upgrade, distro ↔ universal switching, logs / debugging, bug-reporting
 
+</details>
+
 ---
 
 ## Contributing
 
-- **Bugs / ideas** — [open an issue](https://github.com/xarbit/plasma6-applet-appgrid/issues) with steps to reproduce and your Plasma version (AppGrid's settings → About → *Copy* gives your system info; in 1.9 `i:` in the search bar)
+Every contributor, whether code or a translation, is credited on the app's About page.
+
+- **Questions & ideas** — [Discussions](https://github.com/xarbit/plasma6-applet-appgrid/discussions)
+- **Bugs** — [open an issue](https://github.com/xarbit/plasma6-applet-appgrid/issues) with steps to reproduce and your Plasma version (AppGrid's settings → About → *Copy* gives your system info)
 - **Translations** — `.po` files live in [`po/`](po/); add or improve a language and open a PR
-- **Code** — fork, branch, PR. Keep changes focused; test against both AppGrid Launcher and AppGrid Launcher Popup
-- **Packaging** — if you maintain AppGrid for a distro not listed above, open an issue and I'll add it
+- **Code** — fork, branch, PR, as [CONTRIBUTING.md](CONTRIBUTING.md) describes. Keep changes focused; test against both AppGrid Launcher and AppGrid Launcher Popup
 
 ---
 
@@ -87,12 +215,33 @@ AppGrid stands on the work of the KDE community.
 
 **Built with KDE Frameworks 6 & Plasma** — KGlobalAccel, KRunner, KIO, KIconThemes, KCoreAddons, KWindowSystem, Plasma::Applet/PlasmaQuick, PlasmaActivities, LayerShellQt. Without these, none of this exists.
 
-**Inspired by KDE's own launchers** — Kickoff for the popup layout conventions, Kicker for the SPI patterns we reuse (ProcessRunner, ContainmentInterface), KRunner whose results feed our search via KRunner::ResultsModel.
+**Inspired by launchers everywhere.** The good ideas of other desktops and systems, plus ideas of its own, made for Plasma and shaped by its community: quick to search, pleasant to look at, and yours to arrange.
 
 Thanks to the Plasma team, the Frameworks maintainers, and every contributor whose work AppGrid builds on.
 
 ---
 
+## Star history
+
+If AppGrid makes your day a little easier, a star helps others find it.
+
+<a href="https://star-history.com/#xarbit/plasma6-applet-appgrid&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xarbit/plasma6-applet-appgrid&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=xarbit/plasma6-applet-appgrid&type=Date" alt="AppGrid's GitHub stars over time" width="600">
+  </picture>
+</a>
+
+---
+
 ## License
 
-[GPL-2.0-or-later](https://spdx.org/licenses/GPL-2.0-or-later.html).
+[GPL-2.0-or-later](https://spdx.org/licenses/GPL-2.0-or-later.html); the icons [CC0-1.0](https://spdx.org/licenses/CC0-1.0.html) (see [REUSE.toml](REUSE.toml)).
+
+---
+
+<p align="center">
+  <img src="images/appgrid-logo.svg" alt="" width="40"><br>
+  <sub>Made for KDE Plasma, by the AppGrid community</sub><br>
+  <sub>AppGrid is an independent, unofficial project. It is not made, supported or endorsed by KDE. Names such as KDE and Plasma only say what AppGrid works with. KDE® is a registered trademark of KDE e.V.</sub>
+</p>
