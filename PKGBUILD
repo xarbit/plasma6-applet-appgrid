@@ -8,7 +8,7 @@
 pkgname=plasma6-applets-appgrid
 pkgver=2.0.0
 pkgrel=1
-pkgdesc="A modern application launcher for KDE Plasma"
+pkgdesc="An application launcher for KDE Plasma that you arrange yourself"
 arch=('x86_64')
 url="https://appgrid.xarbit.dev"
 license=('GPL-2.0-or-later' 'CC0-1.0') # the icons are CC0 (REUSE.toml); both are Arch common licenses

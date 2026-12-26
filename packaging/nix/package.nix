@@ -75,7 +75,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   meta = with lib; {
-    description = "Grid-style application launcher for KDE Plasma 6";
+    description = "An application launcher for KDE Plasma that you arrange yourself";
     longDescription = ''
       AppGrid is a grid-style replacement for Kickoff and Kicker with
       unified search, KRunner integration, drag-and-drop favorites

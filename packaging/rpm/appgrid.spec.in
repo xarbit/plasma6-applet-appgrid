@@ -16,7 +16,7 @@
 Name:           plasma-applet-appgrid
 Version:        ${PKG_VERSION}
 Release:        1%{?dist}
-Summary:        A modern application launcher for KDE Plasma
+Summary:        An application launcher for KDE Plasma that you arrange yourself
 License:        GPL-2.0-or-later
 URL:            https://appgrid.xarbit.dev
 Source0:        %{name}-%{version}.tar.gz
@@ -50,9 +50,10 @@ Requires:       plasma-desktop
 Requires:       kf6-kiconthemes
 
 %description
-A modern application launcher for KDE Plasma. It offers unified
-search, favorites, categories, and both a panel and a centered popup
-presentation.
+AppGrid is an application launcher for KDE Plasma that you arrange
+yourself: drag apps into favorite folders, edit the application menu
+right in the launcher, and search apps, files and more. It opens as a
+centered window or as a popup on the panel.
 
 %prep
 %autosetup -n %{name}-%{version}
