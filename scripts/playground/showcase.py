@@ -421,13 +421,13 @@ def make_video(board, run_dir, final):
     listing = run_dir / "clips.txt"
     listing.write_text("".join(f"file '{c}'\n" for c in clips))
     mp4 = final / "appgrid.mp4"
-    run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-c:v", "libx264", "-preset", "slow",
+    run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-c:v", "libx264", "-preset", "slow",
          "-crf", "18", "-pix_fmt", "yuv420p", "-r", "60", "-movflags", "+faststart", mp4])
     subtitles = video.get("subtitles", "file")
     if subtitles in ("burn", "both"):
         for language, ass in asses.items():
             name = final / ("appgrid-subtitled.mp4" if language == main else f"appgrid-subtitled.{language}.mp4")
-            run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", f"ass={ass}",
+            run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", mp4, "-vf", f"ass={ass}",
                  "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", name])
     for ass in asses.values():
         ass.unlink()
@@ -435,7 +435,7 @@ def make_video(board, run_dir, final):
         for srt in srts.values():
             srt.unlink()
     if "webm" in video.get("outputs", ["mp4"]):
-        run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", f"scale={video.get('webm_width', 1280)}:-2", "-r", "30",
+        run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", mp4, "-vf", f"scale={video.get('webm_width', 1280)}:-2", "-r", "30",
              "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "36", "-row-mt", "1", final / "appgrid.webm"])
     return f"{offset // 1000} s, {len(cues)} titles and lines, {len(srts)} languages"
 

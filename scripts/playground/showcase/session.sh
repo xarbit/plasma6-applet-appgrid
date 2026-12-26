@@ -78,6 +78,9 @@ showcase_run() { # <run dir> <script> <theme> <scale>
         done
         datadirs=$home/share
     fi
+    # Not the terminal on stdin: timeout puts the session in a process group of
+    # its own, and a tool there reading the terminal (ffmpeg) was stopped
+    # (SIGTTIN) for good.
     env -u WAYLAND_DISPLAY -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u LC_ALL -u LANGUAGE \
         HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_CACHE_HOME="$home/.cache" XDG_DATA_HOME="$home/.local/share" \
         XDG_STATE_HOME="$home/.local/state" XDG_RUNTIME_DIR="$home/run" XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 \
@@ -86,7 +89,7 @@ showcase_run() { # <run dir> <script> <theme> <scale>
         SHOWCASE_MARK="$mark" SHOTS_OUT="$run" SHOTS_COMMAND="$home/command" SHOTS_PROBE="$(dirname "$run")/shots-probe.so" \
         SHOWCASE_PLASMA_STYLE="${SHOWCASE_PLASMA_STYLE:-}" SHOWCASE_COLORS="${SHOWCASE_COLORS:-}" SHOWCASE_ICONS="${SHOWCASE_ICONS:-}" \
         SHOTS_THEME="$3" SHOTS_SCALE="$4" SHOTS_WALLPAPER="${SHOWCASE_WALLPAPER:-/usr/share/wallpapers/Next}" \
-        timeout 1800 dbus-run-session -- bash "$script" --inside > "$run/run.log" 2>&1 \
+        timeout 1800 dbus-run-session -- bash "$script" --inside < /dev/null > "$run/run.log" 2>&1 \
         || echo "run failed: $run/run.log"
     # What the bus started outlives it: ended by the mark alone.
     for entry in /proc/[0-9]*; do
@@ -216,7 +219,7 @@ shot_menu() { # <name>: a menu is a window of its own - the desktop's part
     local box
     spectacle -b -n -f -o "$out/full/$1.png" > /dev/null 2>&1 || true
     box=$(windows_box)
-    ffmpeg -v error -y -i "$out/full/$1.png" -vf "crop=$box" "$out/window/$1.png" || true
+    ffmpeg -nostdin -v error -y -i "$out/full/$1.png" -vf "crop=$box" "$out/window/$1.png" || true
 }
 windows_box() { # w:h:x:y around AppGrid's windows (in screen pixels, a margin of 24)
     local id scale=${SHOTS_SCALE:-1}
