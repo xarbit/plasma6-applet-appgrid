@@ -126,6 +126,11 @@ showcase_start() {
     kwriteconfig6 --file kwinrc --group Windows --key Placement Centered
 
     kwin_wayland --virtual --width 1920 --height 1080 --scale "$SHOTS_SCALE" --no-lockscreen --socket wl-showcase > "$out/kwin.log" 2>&1 &
+    # Ended with the session by its PID: kwin_wayland has cap_sys_nice, so its
+    # environment cannot be read and showcase_run's mark never found it - every
+    # run left one behind.
+    showcase_kwin=$!
+    trap 'kill "$showcase_kwin" 2>/dev/null || true' EXIT
     for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wl-showcase" ] && break; sleep 0.25; done
     export WAYLAND_DISPLAY=wl-showcase QT_QPA_PLATFORM=wayland
     dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM XDG_CURRENT_DESKTOP
@@ -204,11 +209,18 @@ probe() { # <daemon|settings|shell> <command> [seconds to wait after it]
 }
 launcher() { qdbus6 dev.xarbit.appgrid /Standalone "$1" > /dev/null 2>&1 || true; }
 launcher_shown() { [ -n "$(window_at daemon | tr -d ' ')" ]; }
-show_launcher() { # open, unless it is already: a toggle would close it
-    launcher_shown || { launcher Toggle; sleep 2.5; forget_windows; }
+show_launcher() { # open, and wait until it shows: the first one, in a session
+    # just started, can take a while - a Show then went nowhere and the shot
+    # was the bare desktop. Show, not Toggle: asked again, it stays open.
+    local try
+    for try in 1 2 3 4 5 6; do
+        launcher_shown && { forget_windows; return 0; }
+        launcher Show; sleep 2.5; forget_windows
+    done
+    launcher_shown || echo "showcase: the launcher did not open" >> "$out/hand.log"
 }
 setting() { kwriteconfig6 --notify --file appgridrc --group General --key "$1" "$2"; sleep 1; }
-reopen() { launcher Hide; sleep 1; launcher Toggle; sleep 2; forget_windows; }
+reopen() { launcher Hide; sleep 1; show_launcher; }
 shot() { # <process> <name>: the desktop, and the window alone with its shadow
     spectacle -b -n -f -o "$out/full/$2.png" > /dev/null 2>&1 || true
     spectacle -b -n -a -o "$out/window/$2.png" > /dev/null 2>&1 || probe "$1" "grab window/$2.png" 0.3
