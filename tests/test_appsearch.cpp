@@ -143,11 +143,56 @@ private Q_SLOTS:
         StubApp app{QStringLiteral("Thunderbird"), {}, {}, {}, QStringLiteral("Mail Client"), QStringLiteral("t"), {}, {}, {}};
         model.setApps({app});
         const QModelIndex thunderbird = model.index(0, 0);
-        QCOMPARE(AppSearch::relevance(thunderbird, AppSearch::Query::of(QStringLiteral("email"))), SearchRanking::TierNoMatch);
+        QVERIFY(AppSearch::relevance(thunderbird, AppSearch::Query::of(QStringLiteral("email"))) > SearchRanking::TierGeneric);
         app.kindTerms = {QStringLiteral("Email")};
         model.setApps({app});
         QVERIFY(AppSearch::Query::of(QStringLiteral("email")).matches(AppSearch::haystack(thunderbird)));
         QCOMPARE(AppSearch::relevance(thunderbird, AppSearch::Query::of(QStringLiteral("email"))), SearchRanking::TierGeneric);
+    }
+
+    // Words run together find the words apart: "webbrowser" is "Web
+    // Browser", ranked as the generic name it is; "visualstudio" the name.
+    void runTogetherWordsFindTheWordsApart()
+    {
+        StubAppModel model;
+        model.setApps({
+            {QStringLiteral("Falkon"), {}, {}, {}, QStringLiteral("Web Browser"), QStringLiteral("f"), {}, {}, {}},
+            {QStringLiteral("Visual Studio Code"), {}, {}, {}, {}, QStringLiteral("v"), {}, {}, {}},
+        });
+        const QModelIndex falkon = model.index(0, 0);
+        const QModelIndex code = model.index(1, 0);
+        const auto query = [](const char *text) {
+            return AppSearch::Query::of(QString::fromLatin1(text));
+        };
+        QVERIFY(query("webbrowser").matches(AppSearch::haystack(falkon)));
+        QCOMPARE(AppSearch::relevance(falkon, query("webbrowser")), SearchRanking::TierGeneric);
+        QVERIFY(query("visualstudio").matches(AppSearch::haystack(code)));
+        QCOMPARE(AppSearch::relevance(code, query("visualstudio")), SearchRanking::TierNamePrefix);
+    }
+
+    // A letter or two more than an app's word, at its start, is a close
+    // match: "email" for "Mail Client", "xterm" for "Terminal" - never more
+    // than two: "spreadsheet" is no "Sheet Music".
+    void aLetterOrTwoMoreIsAClosematch()
+    {
+        StubAppModel model;
+        model.setApps({
+            {QStringLiteral("Thunderbird"), {}, {}, {}, QStringLiteral("Mail Client"), QStringLiteral("t"), {}, {}, {}},
+            {QStringLiteral("Ghostty"), {}, {}, {}, QStringLiteral("Terminal"), QStringLiteral("g"), {}, {}, {}},
+            {QStringLiteral("MuseScore"), {}, {}, {}, QStringLiteral("Sheet Music"), QStringLiteral("m"), {}, {}, {}},
+        });
+        const auto query = [](const char *text) {
+            return AppSearch::Query::of(QString::fromLatin1(text));
+        };
+        QVERIFY(query("email").matches(AppSearch::haystack(model.index(0, 0))));
+        QCOMPARE(AppSearch::relevance(model.index(0, 0), query("email")), SearchRanking::TierRelated);
+        QCOMPARE(AppSearch::relevance(model.index(1, 0), query("xterm")), SearchRanking::TierRelated);
+        QVERIFY(!query("spreadsheet").matches(AppSearch::haystack(model.index(2, 0))));
+        QVERIFY2(!query("terminalz").matches(AppSearch::haystack(model.index(1, 0))), "typing on narrows");
+        QCOMPARE(AppSearch::relevance(model.index(2, 0), query("spreadsheet")), SearchRanking::TierNoMatch);
+        QCOMPARE(SearchRanking::trimmedForms(QStringLiteral("email")), QStringList{QStringLiteral("mail")});
+        QCOMPARE(SearchRanking::trimmedForms(QStringLiteral("kmails")), (QStringList{QStringLiteral("mails"), QStringLiteral("ails")}));
+        QVERIFY(SearchRanking::trimmedForms(QStringLiteral("mail")).isEmpty());
     }
 
     // "web" is the first word of a kind of app: the whole term. A sentence

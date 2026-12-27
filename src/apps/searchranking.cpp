@@ -205,6 +205,31 @@ QString withoutHyphens(const QString &text)
     return out;
 }
 
+QString withoutSpaces(const QString &text)
+{
+    QString out = text;
+    out.remove(QLatin1Char(' '));
+    return out;
+}
+
+QStringList trimmedForms(const QString &word)
+{
+    constexpr qsizetype kMinWord = 5;
+    constexpr qsizetype kMinForm = 4;
+    constexpr qsizetype kMaxTrim = 2;
+    QStringList forms;
+    if (word.size() < kMinWord || word.contains(QLatin1Char(' '))) {
+        return forms;
+    }
+    for (qsizetype trim = 1; trim <= kMaxTrim && word.size() - trim >= kMinForm; ++trim) {
+        // Only in front: "e", "k", "x" before a word ("email", "kmail",
+        // "xterm"). Not at its end: typing on narrows the search, so
+        // "firefoxz" must not still find Firefox, nor "kater" Kate.
+        forms.append(word.mid(trim));
+    }
+    return forms;
+}
+
 namespace
 {
 // The in-tier order: starred favourite, role default, usage, mime default.

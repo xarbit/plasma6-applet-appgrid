@@ -33,6 +33,10 @@ struct Query {
     // Each word without its hyphens ("e-mail" → "email"), or empty when it
     // has none: found in a row that writes it without.
     QStringList wordsUnhyphenated;
+    // Each word's forms one or two letters shorter (SearchRanking::
+    // trimmedForms): found at a word's start, a close match ("email" in
+    // "Mail Client").
+    QList<QStringList> wordsTrimmed;
     // The whole folded query's singular, or empty.
     QString foldedSingular;
 

@@ -61,6 +61,7 @@ Query Query::of(const QString &text)
         query.wordsSingular.append(SearchRanking::singularize(word));
         const QString plain = SearchRanking::withoutHyphens(word);
         query.wordsUnhyphenated.append(plain == word ? QString() : plain);
+        query.wordsTrimmed.append(SearchRanking::trimmedForms(plain));
     }
     query.foldedSingular = SearchRanking::singularize(query.folded);
     return query;
@@ -74,7 +75,16 @@ bool Query::matches(const QString &rowText) const
     for (qsizetype i = 0; i < words.size(); ++i) {
         const QString &singular = wordsSingular.at(i);
         const QString &plain = wordsUnhyphenated.at(i);
-        if (!rowText.contains(words.at(i)) && (singular.isEmpty() || !rowText.contains(singular)) && (plain.isEmpty() || !rowText.contains(plain))) {
+        if (rowText.contains(words.at(i)) || (!singular.isEmpty() && rowText.contains(singular)) || (!plain.isEmpty() && rowText.contains(plain))) {
+            continue;
+        }
+        // A form a letter or two shorter, at a word's start: "email" in
+        // "mail client" - as relevance() ranks it, so no row passes here
+        // that ranks as no match.
+        const QStringList &forms = wordsTrimmed.at(i);
+        if (std::none_of(forms.cbegin(), forms.cend(), [&rowText](const QString &form) {
+                return SearchRanking::containsAtWordBoundary(rowText, form);
+            })) {
             return false;
         }
     }
@@ -86,7 +96,19 @@ QString haystack(const QModelIndex &index)
     const QString text = (ownFields(index) + index.data(AppModel::RelatedTermsRole).toStringList()).join(QLatin1Char('\n')).toCaseFolded();
     // And without its hyphens: "email" finds "E-Mail-Client".
     const QString unhyphenated = SearchRanking::withoutHyphens(text);
-    return unhyphenated == text ? text : text + QLatin1Char('\n') + unhyphenated;
+    QString out = unhyphenated == text ? text : text + QLatin1Char('\n') + unhyphenated;
+    // And the words that name the app without their spaces - not its
+    // description, whose words run on into nonsense: "webbrowser" finds
+    // "Web Browser".
+    QStringList named{index.data(AppModel::NameRole).toString(), index.data(AppModel::GenericNameRole).toString()};
+    named += index.data(AppModel::KeywordsRole).toStringList();
+    named += index.data(AppModel::SearchTermsRole).toStringList();
+    named += index.data(AppModel::KindTermsRole).toStringList();
+    named += index.data(AppModel::CategoryNamesRole).toStringList();
+    for (QString &word : named) {
+        word = SearchRanking::withoutSpaces(SearchRanking::withoutHyphens(word));
+    }
+    return out + QLatin1Char('\n') + named.join(QLatin1Char('\n')).toCaseFolded();
 }
 
 int relevance(const QModelIndex &index, const Query &query)
@@ -125,16 +147,51 @@ int relevance(const QModelIndex &index, const Query &query)
     const QStringList plainRelated = unhyphenated(related);
     const bool fieldsHyphenated = plainName != name || plainGeneric != genericName || plainComment != comment || plainKeywords != keywords
         || plainCategories != categories || plainRelated != related;
+    // The words that name the app run together, as haystack() has them:
+    // "webbrowser" is "Web Browser". Not the description: its words run on
+    // into nonsense.
+    const auto joined = [](QStringList words) {
+        for (QString &word : words) {
+            word = SearchRanking::withoutSpaces(word);
+        }
+        return words;
+    };
+    const QString joinedName = SearchRanking::withoutSpaces(plainName);
+    const QString joinedGeneric = SearchRanking::withoutSpaces(plainGeneric);
+    const QStringList joinedKeywords = joined(plainKeywords);
+    const QStringList joinedCategories = joined(plainCategories);
+    const QString joinedKinds = SearchRanking::withoutSpaces(kinds);
     const auto tierOf = [&](const QString &q) {
         int tier = SearchRanking::relevance(name, genericName, comment, keywords, categories, q, related);
         if (tier > SearchRanking::TierGeneric && SearchRanking::containsAtWordBoundary(kinds, q)) {
             tier = SearchRanking::TierGeneric;
         }
         const QString plainQuery = SearchRanking::withoutHyphens(q);
-        if (!fieldsHyphenated && plainQuery == q) {
+        if (fieldsHyphenated || plainQuery != q) {
+            tier = std::min(tier, SearchRanking::relevance(plainName, plainGeneric, plainComment, plainKeywords, plainCategories, plainQuery, plainRelated));
+        }
+        if (plainQuery.contains(QLatin1Char(' '))) {
             return tier;
         }
-        return std::min(tier, SearchRanking::relevance(plainName, plainGeneric, plainComment, plainKeywords, plainCategories, plainQuery, plainRelated));
+        tier = std::min(tier, SearchRanking::relevance(joinedName, joinedGeneric, QString(), joinedKeywords, joinedCategories, plainQuery));
+        if (tier > SearchRanking::TierGeneric && SearchRanking::containsAtWordBoundary(joinedKinds, plainQuery)) {
+            tier = SearchRanking::TierGeneric;
+        }
+        if (tier != SearchRanking::TierNoMatch) {
+            return tier;
+        }
+        // A letter or two more than a word of the app's, at that word's
+        // start ("email" for "Mail Client"): a close match, ranked as a
+        // borrowed one.
+        const QStringList fields = QStringList{plainName, plainGeneric, plainComment, kinds} + plainKeywords + plainCategories + plainRelated;
+        for (const QString &form : SearchRanking::trimmedForms(plainQuery)) {
+            for (const QString &field : fields) {
+                if (SearchRanking::containsAtWordBoundary(field, form)) {
+                    return int(SearchRanking::TierRelated);
+                }
+            }
+        }
+        return tier;
     };
     const auto rank = [&](const QString &q, const QString &singular) {
         const int tier = tierOf(q);

@@ -62,6 +62,17 @@ inline constexpr int TierNoMatch = 6; // matches no field (the filter drops it)
 /** @p text without its hyphens: "E-Mail" is found by "email". */
 [[nodiscard]] QString withoutHyphens(const QString &text);
 
+/** @p text without its spaces: "Web Browser" is found by "webbrowser". */
+[[nodiscard]] QString withoutSpaces(const QString &text);
+
+/** The forms of a typed @p word of five or more letters without its first
+ *  one or two letters, four letters long at least: "email" → "mail";
+ *  "xterm" → "term". A word found at a word's start in an app's texts by
+ *  one of them is a close match: "email" finds "Mail Client". Never more
+ *  than two letters - "spreadsheet" is no "sheet" - and never at the end:
+ *  typing on narrows the search. */
+[[nodiscard]] QStringList trimmedForms(const QString &word);
+
 /** What orders two results of the same search, apart from their names. */
 struct ResultRank {
     int relevance = TierNoMatch;
