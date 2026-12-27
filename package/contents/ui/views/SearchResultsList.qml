@@ -477,9 +477,11 @@ ListView {
                                          resultDelegate.model.index, point.scenePosition)
         }
 
+        // A hidden app: its icon dimmed and its name as secondary text, beside
+        // the indicator - the whole row dimmed, and its subtext again on top,
+        // was too faint to read (review 2026-12-27, Z2-DS).
         contentItem: RowLayout {
             spacing: Kirigami.Units.largeSpacing
-            opacity: resultDelegate.itemHidden ? Const.HIDDEN_RESULT_OPACITY : 1.0
 
             ShortcutBadge {
                 number: resultDelegate.model.shortcutNumber
@@ -494,6 +496,7 @@ ListView {
                 implicitHeight: listView.cellStyle.iconSize
                 source: resultDelegate.model.iconName || Const.DEFAULT_ICON
                 shadowEnabled: listView.cellStyle.shadowEnabled
+                opacity: resultDelegate.itemHidden ? Const.HIDDEN_RESULT_OPACITY : 1.0
             }
 
             ColumnLayout {
@@ -508,8 +511,10 @@ ListView {
                     // it doesn't change on selection, so selecting a row never
                     // shifts the others (no jitter, no skipped rows) (#189).
                     WrappingLabel {
+                        objectName: "resultName"
                         // Runner results: a web page or bookmark chooses them, never markup.
                         textFormat: Text.PlainText
+                        opacity: resultDelegate.itemHidden ? Const.SECONDARY_TEXT_OPACITY : 1.0
                         text: resultDelegate.model.name || ""
                         lines: resultDelegate.model.multiLine ? 8 : 1
                         color: resultDelegate.labelColor
@@ -518,7 +523,7 @@ ListView {
                     // Top-aligned so the indicator and pills stay beside the first
                     // line when a long result name wraps to several lines (#183),
                     // rather than floating to the middle of the grown row.
-                    // Hidden indicator, paired with the row dim.
+                    // Hidden indicator, beside the dimmed icon and name.
                     Kirigami.Icon {
                         visible: resultDelegate.itemHidden
                         source: "view-hidden"

@@ -187,6 +187,22 @@ TestCase {
         list.destroy()
     }
 
+    // A hidden app's row: its icon dimmed, its name as secondary text - not
+    // the whole row at 0.55 and its subtext 0.7 again, too faint to read
+    // (review 2026-12-27, Z2-DS).
+    function test_aHiddenResultStaysReadable() {
+        var list = make()
+        var r = row("Kate")
+        r.isHidden = true
+        results.append(r)
+        settle(list)
+        const item = list.itemAtIndex(0)
+        compare(item.contentItem.opacity, 1, "the row itself is not dimmed")
+        compare(findChild(item, "resultIcon").opacity, 0.55, "the icon is")
+        compare(findChild(item, "resultName").opacity, 0.7, "the name as secondary text")
+        list.destroy()
+    }
+
     function test_lateResultsKeepTheSelection() {
         var list = make()
         field.text = "fire"

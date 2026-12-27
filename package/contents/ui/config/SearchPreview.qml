@@ -104,7 +104,6 @@ PreviewFrame {
                 implicitHeight: line.implicitHeight + Kirigami.Units.smallSpacing * 2
                 radius: Kirigami.Units.cornerRadius
                 color: row.index === 0 ? Qt.alpha(Kirigami.Theme.highlightColor, 0.25) : "transparent"
-                opacity: row.result.hidden ? Const.HIDDEN_RESULT_OPACITY : 1
                 RowLayout {
                     id: line
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Kirigami.Units.largeSpacing }
@@ -133,12 +132,16 @@ PreviewFrame {
                         implicitHeight: implicitWidth
                         source: row.result.icon
                         fallback: Const.DEFAULT_ICON
+                        // A hidden app as the launcher shows it: the icon dimmed,
+                        // the name as secondary text (review 2026-12-27, Z2-DS).
+                        opacity: row.result.hidden ? Const.HIDDEN_RESULT_OPACITY : 1
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
                         QQC2.Label {
                             text: row.result.name
+                            opacity: row.result.hidden ? Const.SECONDARY_TEXT_OPACITY : 1
                             font.pointSize: Kirigami.Theme.defaultFont.pointSize * sizes.textScale
                             Accessible.ignored: true
                         }
