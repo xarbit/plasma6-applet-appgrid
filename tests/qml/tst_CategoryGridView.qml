@@ -38,6 +38,25 @@ TestCase {
         compare(launched.signalArguments[0][0], 7)
     }
 
+    // Enter on several selected apps asks before the bulk launch; the
+    // selection stays for that confirmation, which can be cancelled (port
+    // of main 4155b85f, review 2026-12-27 E2-DS).
+    function test_aBulkLaunchKeepsTheSelection() {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        verify(c.status === Component.Ready, c.errorString())
+        const v = createTemporaryObject(c, testCase.parent, { hoverAnimation: 0, shadowEnabled: false, width: 400, height: 400 })
+        verify(v)
+        const bulk = createTemporaryQmlObject("import QtTest; SignalSpy { signalName: \"bulkLaunchRequested\" }", testCase)
+        bulk.target = v
+        v.flatApps = [{ proxyIndex: 0, storageId: "a.desktop" }, { proxyIndex: 1, storageId: "b.desktop" }]
+        v.toggleSelectionBySid("a.desktop")
+        v.toggleSelectionBySid("b.desktop")
+        v.forceActiveFocus()
+        v.activateCurrent()
+        compare(bulk.count, 1)
+        compare(v.selectedSidList().sort().join(","), "a.desktop,b.desktop", "kept for the confirmation")
+    }
+
     // Space on a highlighted recent selects it, as on a grid app - it typed a
     // space into the search field (port of main 50796d6).
     function test_spaceOnARecentSelectsIt() {

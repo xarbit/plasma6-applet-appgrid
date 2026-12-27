@@ -392,14 +392,18 @@ GridView {
             launched(currentIndex)
         }
     }
+    // The selection stays for the bulk launch: its confirmation can be
+    // cancelled, and a launch closes the launcher, whose next opening clears
+    // it. Cleared at once, Cancel lost it (port of main 4155b85f, review
+    // 2026-12-27 E2-DS).
     function activateCurrent() {
         const sids = selectedSidList()
         if (sids.length > 1) {
             bulkLaunchRequested(sids)
         } else {
             _launchCurrent()
+            clearSelection()
         }
-        clearSelection()
     }
     Keys.onReturnPressed: activateCurrent()
     Keys.onEnterPressed: activateCurrent()

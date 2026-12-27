@@ -323,9 +323,10 @@ Flickable {
     }
     function activateCurrent() {
         const sids = selectedSidList()
+        // The selection stays for the bulk launch, as in AppGridView (port of
+        // main 4155b85f, review 2026-12-27 E2-DS).
         if (sids.length > 1) {
             bulkLaunchRequested(sids)
-            clearSelection()
         } else {
             _launchCurrent()
         }
