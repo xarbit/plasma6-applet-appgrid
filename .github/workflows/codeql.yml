@@ -1,7 +1,9 @@
 name: CodeQL
 
-# GitHub's code scanning: the C++, the scripts (JavaScript, Python) and
-# the workflows themselves. Findings go to the repository's
+# GitHub's code scanning: the C++, the Python scripts and the workflows
+# themselves. Not the JavaScript: nearly all of it is QML's dialect
+# (.pragma library, .import), which CodeQL cannot parse; qmllint and the
+# QML tests cover it. Findings go to the repository's
 # Security tab, not into the build's result.
 on:
   push:
@@ -66,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [javascript-typescript, python, actions]
+        language: [python, actions]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
