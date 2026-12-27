@@ -66,6 +66,34 @@ TestCase {
         compare(source.sourceItem, null)
     }
 
+    // Several apps: the stacked picture is drawn a tick later and grabbed;
+    // the drag carries every app, read as it began (review 2026-12-27, E4-DS).
+    function test_severalAppsGoAsOneStack() {
+        const source = createTemporaryObject(sourceComponent, testCase)
+        const cell = createTemporaryObject(cellComponent, testCase)
+        held.active = true
+        icon.answer = null
+        source.beginDrag(cell, icon, {}, held, ["a.desktop", "b.desktop"], ["a", "b"])
+        compare(icon.answer, null, "the stack is grabbed, not the cell's icon")
+        cell.storageId = "c.desktop"
+        tryVerify(function() { return source.isDragInFlight }, 2000, "live once the stack is grabbed")
+        compare(Array.from(source.draggedStorageIds), ["a.desktop", "b.desktop"])
+        compare(source.sourceStorageId, "a.desktop")
+        source.endDrag()
+    }
+
+    // Let go before the stack was grabbed: no drag.
+    function test_severalAppsLetGoEarlyNoDrag() {
+        const source = createTemporaryObject(sourceComponent, testCase)
+        const cell = createTemporaryObject(cellComponent, testCase)
+        held.active = true
+        source.beginDrag(cell, icon, {}, held, ["a.desktop", "b.desktop"], ["a", "b"])
+        held.active = false
+        wait(200)
+        verify(!source.isDragInFlight)
+        compare(source.sourceStorageId, "")
+    }
+
     // The cell gone, its handler with it: no drag, and no error.
     function test_theCellGoneNoDrag() {
         const source = createTemporaryObject(sourceComponent, testCase)
