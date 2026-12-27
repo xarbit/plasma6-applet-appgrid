@@ -640,15 +640,51 @@ QStringList orderedApps(const QStringList &current, const QStringList &wanted)
     return apps;
 }
 
-// The <Layout> order of @p node with @p apps: its groups as they are, then
-// the apps.
+// The <Layout> name of a group: "Arcade/" for "Games/Arcade/".
+QString layoutName(const QString &relPath)
+{
+    return relPath.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
+}
+
+// The <Layout> order of @p node with its groups in @p folders' order (as
+// layoutName()s) and its apps in @p apps': the mix the menu has kept - each
+// group's place a group's, the rest the apps', in turn - and what is new at
+// the end. Groups first, then apps, lost a mix (kmenuedit's "Sort All by
+// Name") in every launcher (review 2026-12-27, A2-DS); so where a place is
+// not known (a group made since the menu was read).
+QStringList layoutOrder(const MenuTree::Node &node, const QStringList &folders, const QStringList &apps)
+{
+    QList<int> groupPlaces;
+    for (const MenuTree::Node &folder : node.folders) {
+        if (folder.position < 0) {
+            return QStringList(folders) << apps;
+        }
+        groupPlaces << folder.position;
+    }
+    const int last = groupPlaces.isEmpty() ? -1 : *std::max_element(groupPlaces.cbegin(), groupPlaces.cend());
+    QStringList order;
+    qsizetype nextFolder = 0;
+    qsizetype nextApp = 0;
+    for (int place = 0; place <= last; ++place) {
+        if (groupPlaces.contains(place)) {
+            if (nextFolder < folders.size()) {
+                order << folders.at(nextFolder++);
+            }
+        } else if (nextApp < apps.size()) {
+            order << apps.at(nextApp++);
+        }
+    }
+    return order << folders.mid(nextFolder) << apps.mid(nextApp);
+}
+
+// The same with @p node's groups as they are.
 QStringList layoutOrder(const MenuTree::Node &node, const QStringList &apps)
 {
-    QStringList order;
+    QStringList folders;
     for (const MenuTree::Node &folder : node.folders) {
-        order << folder.relPath.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
+        folders << layoutName(folder.relPath);
     }
-    return order << apps;
+    return layoutOrder(node, folders, apps);
 }
 
 QStringList appIdsOf(const MenuTree::Node &node)
@@ -1003,11 +1039,11 @@ void MenuTreeModel::commitDrag()
         rebuildRows();
         return;
     }
-    QStringList order;
+    QStringList folderNames;
     for (const QString &folder : folders) {
-        order << folder.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
+        folderNames << layoutName(folder);
     }
-    order << apps;
+    const QStringList order = layoutOrder(*node, folderNames, apps);
     const bool written = applyEdit(
         [&](MenuDocument document) {
             return MenuEdits::reorder(std::move(document), at, order);

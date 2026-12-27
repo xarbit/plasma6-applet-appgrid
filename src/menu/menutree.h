@@ -49,6 +49,8 @@ struct Node {
     QString directoryFile;
     std::vector<Node> folders;
     std::vector<AppLeaf> apps;
+    /** Its place among its parent's entries, as RawFolder's. */
+    int position = -1;
 };
 
 /** A folder as the KServiceGroup walk sees it: its menu path plus the .directory
@@ -61,6 +63,11 @@ struct RawFolder {
      *  empty when none does: what a rename or an icon writes a copy of
      *  (MenuStore::setGroupLook, docs/menu-editing.md). */
     QString directoryFile = {};
+    /** Its place among its parent's entries as the menu lists them, groups
+     *  and apps together (0 first); -1 unknown. What keeps a group's mix of
+     *  groups and apps when AppGrid writes its order (review 2026-12-27,
+     *  A2-DS). */
+    int position = -1;
 };
 
 /** An app placement: the menu path of the folder it belongs to (empty = root)

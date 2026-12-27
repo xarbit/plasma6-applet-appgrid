@@ -101,6 +101,8 @@ RawScan scan()
         // by the name the grid shows, not the GenericName (#223). Unsorted
         // would be the order the .menu files define the groups in.
         const auto entries = group->entries(true /* sorted */, true /* excludeNoDisplay */, false /* allowSeparators */, false /* sortByGenericName */);
+        // Each group's place among what this group lists, apps included.
+        int position = 0;
         for (const auto &entry : entries) {
             if (entry->isType(KST_KServiceGroup)) {
                 const auto subGroup = KServiceGroup::Ptr(static_cast<KServiceGroup *>(entry.data()));
@@ -119,6 +121,7 @@ RawScan scan()
                 // is no one's.
                 const QString directory = QFileInfo(subGroup->directoryEntryPath()).fileName();
                 folder.directoryFile = directory == QLatin1String(".directory") ? QString() : directory;
+                folder.position = position++;
                 out.folders.append(folder);
 
                 walk(subGroup, subGroup->relPath());
@@ -130,6 +133,7 @@ RawScan scan()
             }
             if (auto appEntry = entryFor(KService::Ptr(static_cast<KService *>(entry.data())), relPath)) {
                 out.occurrences.append(*appEntry);
+                ++position;
             }
         }
     };

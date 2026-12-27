@@ -166,6 +166,37 @@ private Q_SLOTS:
         QVERIFY(rowsOf(model).contains(QStringLiteral("chess.desktop")));
     }
 
+    // A group whose menu mixes groups and apps (kmenuedit's "Sort All by
+    // Name"): reordering its apps keeps each group where it was. Written as
+    // groups first, then apps, the mix was lost in every launcher (review
+    // 2026-12-27, A2-DS).
+    void reorderedAppsKeepTheGroupsMix()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        // Games: chess, the Arcade group, pac - in that order.
+        RawFolder games{QStringLiteral("Games/"), QStringLiteral("Games"), QString()};
+        games.position = 0;
+        RawFolder arcade{QStringLiteral("Games/Arcade/"), QStringLiteral("Arcade"), QString()};
+        arcade.position = 1;
+        model.setTree(build({games, arcade},
+                            {RawApp{QStringLiteral("Games/"), AppLeaf{QStringLiteral("chess.desktop"), QStringLiteral("Chess")}},
+                             RawApp{QStringLiteral("Games/"), AppLeaf{QStringLiteral("pac.desktop"), QStringLiteral("Pac")}}}));
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(model.placeApps(QStringLiteral("Games/"), {QStringLiteral("pac.desktop"), QStringLiteral("chess.desktop")}));
+        const auto written = MenuDocument::parse(menuFile());
+        QVERIFY(written);
+        QStringList layout;
+        const QDomElement element = written->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Layout"));
+        for (QDomElement entry = element.firstChildElement(); !entry.isNull(); entry = entry.nextSiblingElement()) {
+            if (entry.tagName() != QLatin1String("Merge")) {
+                layout << entry.text();
+            }
+        }
+        QCOMPARE(layout, (QStringList{QStringLiteral("pac.desktop"), QStringLiteral("Arcade"), QStringLiteral("chess.desktop")}));
+    }
+
     // Where KDE puts an app new to a group, it is shown at once: by name in
     // a group with no order of its own, after the others in one with an
     // order, which then lists it.
