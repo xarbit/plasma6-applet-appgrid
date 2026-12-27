@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-27 15:07+0100\n"
+"POT-Creation-Date: 2026-12-28 00:13+0100\n"
 "PO-Revision-Date: 2026-03-14 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Slovenian\n"
@@ -702,105 +702,105 @@ msgid ""
 "Changing back deletes nothing: what each activity had is only not shown."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:83
+#: package/contents/ui/config/ConfigGeneralContent.qml:84
 msgctxt "@title:group"
 msgid "Button & Launch"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:130
+#: package/contents/ui/config/ConfigGeneralContent.qml:131
 msgid "Icon:"
 msgstr "Ikona:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:137
+#: package/contents/ui/config/ConfigGeneralContent.qml:138
 msgid "Text label:"
 msgstr "Besedilna oznaka:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:148
+#: package/contents/ui/config/ConfigGeneralContent.qml:149
 #, fuzzy
 msgid "Shortcut:"
 msgstr "Bližnjice:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:169
+#: package/contents/ui/config/ConfigGeneralContent.qml:170
 msgctxt "@title:group"
 msgid "Window & Position"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:186
+#: package/contents/ui/config/ConfigGeneralContent.qml:187
 #, fuzzy
 msgid "Screen:"
 msgstr "Zasloni"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:189
+#: package/contents/ui/config/ConfigGeneralContent.qml:190
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Active screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:190
+#: package/contents/ui/config/ConfigGeneralContent.qml:191
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Screen with the panel"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:191
+#: package/contents/ui/config/ConfigGeneralContent.qml:192
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Primary screen"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:199
+#: package/contents/ui/config/ConfigGeneralContent.qml:200
 msgid "Vertical position:"
 msgstr "Navpični položaj:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:219
+#: package/contents/ui/config/ConfigGeneralContent.qml:220
 #, fuzzy
 msgctxt "@label:slider the launcher's vertical position"
 msgid "Top"
 msgstr "Pop"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:225
+#: package/contents/ui/config/ConfigGeneralContent.qml:226
 msgctxt "@label:slider the launcher's vertical position"
 msgid "Center"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:230
+#: package/contents/ui/config/ConfigGeneralContent.qml:231
 msgctxt "@label:slider the launcher's vertical position"
 msgid "Bottom"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:240
+#: package/contents/ui/config/ConfigGeneralContent.qml:241
 msgctxt "@title:group"
 msgid "Startup"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:252
+#: package/contents/ui/config/ConfigGeneralContent.qml:253
 msgctxt "@title:group the ways the launcher can open"
 msgid "How AppGrid opens"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:254
+#: package/contents/ui/config/ConfigGeneralContent.qml:255
 msgctxt "@option:radio how the launcher opens"
 msgid "With the app grid"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:255
+#: package/contents/ui/config/ConfigGeneralContent.qml:256
 msgctxt "@option:radio how the launcher opens"
 msgid "As a search bar, until I type"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:280
+#: package/contents/ui/config/ConfigGeneralContent.qml:281
 #, fuzzy
 msgid "Press the Down arrow key to show the grid without typing."
 msgstr "Namig: pritisnite puščico navzdol za prikaz mreže brez tipkanja."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:290
+#: package/contents/ui/config/ConfigGeneralContent.qml:291
 msgid "Open on tab:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:300
+#: package/contents/ui/config/ConfigGeneralContent.qml:301
 #: package/contents/ui/widgets/CategoryBar.qml:403
 msgid "All applications"
 msgstr "Vsi programi"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:302
-#: package/contents/ui/config/ConfigGeneralContent.qml:427
+#: package/contents/ui/config/ConfigGeneralContent.qml:303
+#: package/contents/ui/config/ConfigGeneralContent.qml:431
 #: package/contents/ui/config/FavoritesPreview.qml:134
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
@@ -810,165 +810,165 @@ msgstr "Vsi programi"
 msgid "Favorites"
 msgstr "Priljubljene"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:355
+#: package/contents/ui/config/ConfigGeneralContent.qml:359
 msgid ""
 "A category can be the first tab only with the category bar: turn it on under "
 "Appearance → Placement."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:362
+#: package/contents/ui/config/ConfigGeneralContent.qml:366
 #, fuzzy
 msgid "Search bar shortcut:"
 msgstr "Bližnjice:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:363
+#: package/contents/ui/config/ConfigGeneralContent.qml:367
 #, fuzzy
 msgctxt "@action:button"
 msgid "Configure Shortcuts…"
 msgstr "Nastavi iskalne vtičnike …"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:370
+#: package/contents/ui/config/ConfigGeneralContent.qml:374
 msgid ""
 "Opens AppGrid as a search bar, however it opens otherwise. Look for AppGrid "
 "on the Shortcuts page and set a key for Open in Compact Mode."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:377
+#: package/contents/ui/config/ConfigGeneralContent.qml:381
 msgid "Ready at login:"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:380
+#: package/contents/ui/config/ConfigGeneralContent.qml:384
 msgctxt "@item:inlistbox keep the launcher ready at login"
 msgid "When a Launcher widget is set up"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:381
+#: package/contents/ui/config/ConfigGeneralContent.qml:385
 msgctxt "@item:inlistbox keep the launcher ready at login"
 msgid "Always"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:382
+#: package/contents/ui/config/ConfigGeneralContent.qml:386
 msgctxt "@item:inlistbox keep the launcher ready at login"
 msgid "Never"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:390
+#: package/contents/ui/config/ConfigGeneralContent.qml:394
 msgid ""
 "Keeps the launcher in memory from login, so it opens at once. Without it, "
 "the first opening takes a moment."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:402
+#: package/contents/ui/config/ConfigGeneralContent.qml:406
 msgctxt "@title:group"
 msgid "Optional Features"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:407
+#: package/contents/ui/config/ConfigGeneralContent.qml:411
 msgid "Turn off anything you don't need. AppGrid then doesn't load it."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:415
+#: package/contents/ui/config/ConfigGeneralContent.qml:419
 #, fuzzy
 msgid "All applications tab"
 msgstr "Vsi programi"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:420
+#: package/contents/ui/config/ConfigGeneralContent.qml:424
 msgid ""
 "The category sections list every app already, so they have no such tab. It "
 "is there with another arrangement, under Appearance → Grid."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:421
+#: package/contents/ui/config/ConfigGeneralContent.qml:425
 msgid ""
 "A tab with every app you have installed. Without it AppGrid opens on a "
 "category."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:430
+#: package/contents/ui/config/ConfigGeneralContent.qml:434
 msgid ""
 "Your apps, files and links in one place, the same list as in Kickoff. "
 "Turning it off deletes nothing."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:437
+#: package/contents/ui/config/ConfigGeneralContent.qml:441
 msgid "Search beyond apps"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:440
+#: package/contents/ui/config/ConfigGeneralContent.qml:444
 msgid ""
 "Finds files, settings, calculations, web shortcuts and more, with KRunner's "
 "plugins."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:446
+#: package/contents/ui/config/ConfigGeneralContent.qml:450
 #, fuzzy
 msgid "Terminal commands"
 msgstr "Terminal"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:449
+#: package/contents/ui/config/ConfigGeneralContent.qml:453
 msgid "In the search, t: runs a command in the terminal: t:htop."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:455
+#: package/contents/ui/config/ConfigGeneralContent.qml:459
 msgid "Learn from app usage"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:458
+#: package/contents/ui/config/ConfigGeneralContent.qml:462
 msgid ""
 "Recently used apps, the Most Used order, and often used apps first in "
 "search. Off, AppGrid stops recording which apps you open."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:464
+#: package/contents/ui/config/ConfigGeneralContent.qml:468
 #, fuzzy
 msgid "New app badges"
 msgstr "Pokaži značko novih aplikacij"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:466
+#: package/contents/ui/config/ConfigGeneralContent.qml:470
 msgid ""
 "Marks apps you installed in the last few days until you first open them."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:472
+#: package/contents/ui/config/ConfigGeneralContent.qml:476
 msgid "Software management"
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:475
+#: package/contents/ui/config/ConfigGeneralContent.qml:479
 msgid "“Manage in Discover…” in the menu of the apps it can update or remove."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:483
+#: package/contents/ui/config/ConfigGeneralContent.qml:487
 #, fuzzy
 msgid "Live-edit the application menu"
 msgstr "Skrij %1 aplikacijo"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:488
+#: package/contents/ui/config/ConfigGeneralContent.qml:492
 msgid ""
 "Move, rename and group its categories in AppGrid by drag and drop, as with "
 "the favorites. Kickoff and Kicker show it too; restore it with Restore below."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:497
+#: package/contents/ui/config/ConfigGeneralContent.qml:501
 msgid ""
 "Without the All applications tab and Favorites, there is no row of recently "
 "used apps."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:502
+#: package/contents/ui/config/ConfigGeneralContent.qml:506
 #, fuzzy
 msgctxt "@title:group"
 msgid "System"
 msgstr "Sistem"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:511
+#: package/contents/ui/config/ConfigGeneralContent.qml:515
 msgid "Updates:"
 msgstr "Posodobitve:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:512
+#: package/contents/ui/config/ConfigGeneralContent.qml:516
 msgid "Check the AppGrid website for new releases"
 msgstr "Preveri spletno mesto AppGrid za nove izdaje"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:515
+#: package/contents/ui/config/ConfigGeneralContent.qml:519
 #, fuzzy
 msgid ""
 "Anonymous request once per day to %1. Shows a button among the actions when "
@@ -977,29 +977,29 @@ msgstr ""
 "Anonimna zahteva enkrat dnevno na %1. Prikaže oznako poleg gumbov seje, ko "
 "je na voljo nova različica; brez samodejne namestitve."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:524
+#: package/contents/ui/config/ConfigGeneralContent.qml:528
 #, fuzzy
 msgid "Shell for commands:"
 msgstr "Iskanje aplikacij ali vnesite ? za ukaze"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:532
+#: package/contents/ui/config/ConfigGeneralContent.qml:536
 msgid "Default (/bin/sh)"
 msgstr "Privzeta (/bin/sh)"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:544
+#: package/contents/ui/config/ConfigGeneralContent.qml:548
 msgid "Runs what you type after t:, and your own actions."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:545
+#: package/contents/ui/config/ConfigGeneralContent.qml:549
 msgid "Runs your own actions."
 msgstr ""
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:553
+#: package/contents/ui/config/ConfigGeneralContent.qml:557
 #, fuzzy
 msgid "Application menu:"
 msgstr "Aplikacija"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:554
+#: package/contents/ui/config/ConfigGeneralContent.qml:558
 msgctxt "@action:button"
 msgid "Restore an Earlier Menu…"
 msgstr ""
@@ -1416,7 +1416,7 @@ msgstr ""
 msgid "Applications"
 msgstr "Programi"
 
-#: package/contents/ui/config/SearchPreview.qml:124
+#: package/contents/ui/config/SearchPreview.qml:123
 #: package/contents/ui/views/SearchResultsList.qml:337
 #, fuzzy
 msgctxt "@label keyboard shortcut; %1 is a digit"
@@ -1831,55 +1831,55 @@ msgstr ""
 msgid "Applications by category"
 msgstr "Programi"
 
-#: package/contents/ui/views/PanelMenus.qml:168
+#: package/contents/ui/views/PanelMenus.qml:169
 msgctxt "@title:window %1 a category"
 msgid "Edit Category “%1”"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:172
+#: package/contents/ui/views/PanelMenus.qml:173
 msgid "A new name replaces the category's translated names in every language."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:181
+#: package/contents/ui/views/PanelMenus.qml:182
 msgctxt "@title:window %1 a category"
 msgid "Sort “%1” A–Z?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:182
+#: package/contents/ui/views/PanelMenus.qml:183
 msgid ""
 "The order you set by hand goes: its apps and categories are listed "
 "alphabetically, in every launcher."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:184
+#: package/contents/ui/views/PanelMenus.qml:185
 msgctxt "@action:button"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:190
+#: package/contents/ui/views/PanelMenus.qml:191
 #, fuzzy
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr "Ponastavi na privzeto"
 
-#: package/contents/ui/views/PanelMenus.qml:191
+#: package/contents/ui/views/PanelMenus.qml:192
 msgid ""
 "Its name, icon, apps and order become the system's again, in every launcher: "
 "apps moved in or out go back, and categories made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:193
+#: package/contents/ui/views/PanelMenus.qml:194
 #, fuzzy
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr "Ponastavi na privzeto"
 
-#: package/contents/ui/views/PanelMenus.qml:197
+#: package/contents/ui/views/PanelMenus.qml:198
 msgctxt "@title:window %1 a category"
 msgid "Delete “%1”?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:199
+#: package/contents/ui/views/PanelMenus.qml:200
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
@@ -1893,13 +1893,13 @@ msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
 
-#: package/contents/ui/views/PanelMenus.qml:203
+#: package/contents/ui/views/PanelMenus.qml:204
 #, fuzzy
 msgctxt "@action:button"
 msgid "Delete Category"
 msgstr "Po kategoriji"
 
-#: package/contents/ui/views/PanelMenus.qml:228
+#: package/contents/ui/views/PanelMenus.qml:232
 #, fuzzy
 msgctxt "@title:window"
 msgid "New Category"
@@ -1927,15 +1927,15 @@ msgctxt ""
 msgid "Alt+%1: %2"
 msgstr "Alt+%1: "
 
-#: package/contents/ui/views/SearchResultsList.qml:575
+#: package/contents/ui/views/SearchResultsList.qml:580
 msgid "Remove from Favorites"
 msgstr "Odstrani iz priljubljenih"
 
-#: package/contents/ui/views/SearchResultsList.qml:576
+#: package/contents/ui/views/SearchResultsList.qml:581
 msgid "Add to Favorites"
 msgstr "Dodaj med priljubljene"
 
-#: package/contents/ui/views/SearchResultsList.qml:597
+#: package/contents/ui/views/SearchResultsList.qml:602
 msgid "More options"
 msgstr "Več možnosti"
 
@@ -2079,93 +2079,93 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:286
+#: package/contents/ui/widgets/LauncherDialogs.qml:289
 msgid "Kind of icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:288
+#: package/contents/ui/widgets/LauncherDialogs.qml:291
 #, fuzzy
 msgctxt "@item:inlistbox icons of every kind"
 msgid "All"
 msgstr "Vse"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:289
+#: package/contents/ui/widgets/LauncherDialogs.qml:292
 #, fuzzy
 msgctxt "@item:inlistbox icon kind"
 msgid "Actions"
 msgstr "Programi"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:290
+#: package/contents/ui/widgets/LauncherDialogs.qml:293
 #, fuzzy
 msgctxt "@item:inlistbox icon kind"
 msgid "Applications"
 msgstr "Programi"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:291
+#: package/contents/ui/widgets/LauncherDialogs.qml:294
 #, fuzzy
 msgctxt "@item:inlistbox icon kind"
 msgid "Categories"
 msgstr "Po kategoriji"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:292
+#: package/contents/ui/widgets/LauncherDialogs.qml:295
 msgctxt "@item:inlistbox icon kind"
 msgid "Devices"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:293
+#: package/contents/ui/widgets/LauncherDialogs.qml:296
 msgctxt "@item:inlistbox icon kind"
 msgid "Emblems"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:294
+#: package/contents/ui/widgets/LauncherDialogs.qml:297
 msgctxt "@item:inlistbox icon kind"
 msgid "Emotes"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:295
+#: package/contents/ui/widgets/LauncherDialogs.qml:298
 msgctxt "@item:inlistbox icon kind"
 msgid "File Types"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:296
+#: package/contents/ui/widgets/LauncherDialogs.qml:299
 msgctxt "@item:inlistbox icon kind"
 msgid "Places"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:297
+#: package/contents/ui/widgets/LauncherDialogs.qml:300
 msgctxt "@item:inlistbox icon kind"
 msgid "Status"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:305
+#: package/contents/ui/widgets/LauncherDialogs.qml:308
 #, fuzzy
 msgid "Search icons…"
 msgstr "Išči programe"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:306
+#: package/contents/ui/widgets/LauncherDialogs.qml:309
 #, fuzzy
 msgid "Search icons"
 msgstr "Išči programe"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:313
+#: package/contents/ui/widgets/LauncherDialogs.qml:316
 msgid "Symbolic icons"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:322
+#: package/contents/ui/widgets/LauncherDialogs.qml:325
 #, fuzzy
 msgctxt "@item:inmenu symbolic icons"
 msgid "All"
 msgstr "Vse"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:323
+#: package/contents/ui/widgets/LauncherDialogs.qml:326
 msgid "Only Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:324
+#: package/contents/ui/widgets/LauncherDialogs.qml:327
 msgid "No Symbolic"
 msgstr ""
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:362
+#: package/contents/ui/widgets/LauncherDialogs.qml:365
 #, fuzzy
 msgid "Icons"
 msgstr "Ikona:"
@@ -2275,11 +2275,11 @@ msgctxt "@title:group"
 msgid "About"
 msgstr ""
 
-#: src/menu/menuscanner.cpp:27
+#: src/menu/menuscanner.cpp:28
 msgid "Other"
 msgstr "Drugo"
 
-#: src/menu/menutreemodel.cpp:1066
+#: src/menu/menutreemodel.cpp:1102
 #, fuzzy
 msgid "New Category"
 msgstr "Po kategoriji"
@@ -2335,7 +2335,7 @@ msgstr ""
 
 #: src/standalone/credits.cpp:27
 msgctxt "@info:credit"
-msgid "Documentation, testing"
+msgid "Hungarian translation, documentation, testing"
 msgstr ""
 
 #: src/standalone/credits.cpp:28

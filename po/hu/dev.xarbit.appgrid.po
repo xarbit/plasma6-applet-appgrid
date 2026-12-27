@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-25 13:48+0100\n"
+"POT-Creation-Date: 2026-12-28 00:13+0100\n"
 "PO-Revision-Date: 2026-12-27 23:16+0000\n"
 "Last-Translator: Kingproone\n"
 "Language-Team: Hungarian\n"
@@ -267,8 +267,8 @@ msgid ""
 "As many as the bar has room for, more in a wider launcher; the rest are "
 "under “More”."
 msgstr ""
-"Annyi, amennyi a sávon elfér, egy szélesebb indítóban több; a többi a "
-"„Több” gomb alatt található."
+"Annyi, amennyi a sávon elfér, egy szélesebb indítóban több; a többi a „Több” "
+"gomb alatt található."
 
 #: package/contents/ui/config/ConfigActionsContent.qml:118
 msgid ""
@@ -280,7 +280,8 @@ msgstr ""
 
 #: package/contents/ui/config/ConfigActionsContent.qml:119
 msgid "Many buttons squeeze the search field. The rest are under “More”."
-msgstr "Sok gomb összeszorítja a keresőmezőt. A többi a „Több” gomb alatt található."
+msgstr ""
+"Sok gomb összeszorítja a keresőmezőt. A többi a „Több” gomb alatt található."
 
 #: package/contents/ui/config/ConfigActionsContent.qml:125
 msgid "Alignment:"
@@ -336,7 +337,8 @@ msgstr "A vonal felett lévők felül, az alatta lévők alul jelennek meg."
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:142
 msgid "The category bar always shows while the All applications tab is off."
-msgstr "A kategóriasáv mindig látszik, amíg a Minden alkalmazás lap ki van kapcsolva."
+msgstr ""
+"A kategóriasáv mindig látszik, amíg a Minden alkalmazás lap ki van kapcsolva."
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:149
 msgid "In compact mode (General → Startup) the search field stays at the top."
@@ -477,7 +479,8 @@ msgstr "Kategóriák megnyitása rámutatáskor"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:323
 msgid "These need the category bar: switch it on under Placement above."
-msgstr "Ezekhez a kategóriasáv szükséges: kapcsolja be fent, az Elhelyezés alatt."
+msgstr ""
+"Ezekhez a kategóriasáv szükséges: kapcsolja be fent, az Elhelyezés alatt."
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:328
 msgctxt "@title:group"
@@ -675,102 +678,102 @@ msgstr ""
 "A visszaváltás nem töröl semmit: amit az egyes tevékenységek tartalmaztak, "
 "az csak nem jelenik meg."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:83
+#: package/contents/ui/config/ConfigGeneralContent.qml:84
 msgctxt "@title:group"
 msgid "Button & Launch"
 msgstr "Gomb és indítás"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:130
+#: package/contents/ui/config/ConfigGeneralContent.qml:131
 msgid "Icon:"
 msgstr "Ikon:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:137
+#: package/contents/ui/config/ConfigGeneralContent.qml:138
 msgid "Text label:"
 msgstr "Szöveges címke:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:148
+#: package/contents/ui/config/ConfigGeneralContent.qml:149
 msgid "Shortcut:"
 msgstr "Gyorsbillentyű:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:169
+#: package/contents/ui/config/ConfigGeneralContent.qml:170
 msgctxt "@title:group"
 msgid "Window & Position"
 msgstr "Ablak és pozíció"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:186
+#: package/contents/ui/config/ConfigGeneralContent.qml:187
 msgid "Screen:"
 msgstr "Képernyő:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:189
+#: package/contents/ui/config/ConfigGeneralContent.qml:190
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Active screen"
 msgstr "Aktív képernyő"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:190
+#: package/contents/ui/config/ConfigGeneralContent.qml:191
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Screen with the panel"
 msgstr "A panelt tartalmazó képernyő"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:191
+#: package/contents/ui/config/ConfigGeneralContent.qml:192
 msgctxt "@item:inlistbox open the launcher on"
 msgid "Primary screen"
 msgstr "Elsődleges képernyő"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:199
+#: package/contents/ui/config/ConfigGeneralContent.qml:200
 msgid "Vertical position:"
 msgstr "Függőleges pozíció:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:219
+#: package/contents/ui/config/ConfigGeneralContent.qml:220
 msgctxt "@label:slider the launcher's vertical position"
 msgid "Top"
 msgstr "Felül"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:225
+#: package/contents/ui/config/ConfigGeneralContent.qml:226
 msgctxt "@label:slider the launcher's vertical position"
 msgid "Center"
 msgstr "Középen"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:230
+#: package/contents/ui/config/ConfigGeneralContent.qml:231
 msgctxt "@label:slider the launcher's vertical position"
 msgid "Bottom"
 msgstr "Alul"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:240
+#: package/contents/ui/config/ConfigGeneralContent.qml:241
 msgctxt "@title:group"
 msgid "Startup"
 msgstr "Indítás"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:252
+#: package/contents/ui/config/ConfigGeneralContent.qml:253
 msgctxt "@title:group the ways the launcher can open"
 msgid "How AppGrid opens"
 msgstr "Ahogyan az AppGrid megnyílik"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:254
+#: package/contents/ui/config/ConfigGeneralContent.qml:255
 msgctxt "@option:radio how the launcher opens"
 msgid "With the app grid"
 msgstr "Az alkalmazásráccsal"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:255
+#: package/contents/ui/config/ConfigGeneralContent.qml:256
 msgctxt "@option:radio how the launcher opens"
 msgid "As a search bar, until I type"
 msgstr "Keresősávként, amíg nem gépel"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:280
+#: package/contents/ui/config/ConfigGeneralContent.qml:281
 msgid "Press the Down arrow key to show the grid without typing."
 msgstr ""
 "Nyomja meg a Le nyíl billentyűt a rács gépelés nélküli megjelenítéséhez."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:290
+#: package/contents/ui/config/ConfigGeneralContent.qml:291
 msgid "Open on tab:"
 msgstr "Megnyitás ezen a lapon:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:300
+#: package/contents/ui/config/ConfigGeneralContent.qml:301
 #: package/contents/ui/widgets/CategoryBar.qml:403
 msgid "All applications"
 msgstr "Minden alkalmazás"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:302
-#: package/contents/ui/config/ConfigGeneralContent.qml:427
+#: package/contents/ui/config/ConfigGeneralContent.qml:303
+#: package/contents/ui/config/ConfigGeneralContent.qml:431
 #: package/contents/ui/config/FavoritesPreview.qml:134
 #: package/contents/ui/views/AppGridView.qml:30
 #: package/contents/ui/widgets/CategoryBar.qml:161
@@ -780,7 +783,7 @@ msgstr "Minden alkalmazás"
 msgid "Favorites"
 msgstr "Kedvencek"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:355
+#: package/contents/ui/config/ConfigGeneralContent.qml:359
 msgid ""
 "A category can be the first tab only with the category bar: turn it on under "
 "Appearance → Placement."
@@ -788,16 +791,16 @@ msgstr ""
 "Egy kategória csak a kategóriasávval lehet az első lap: kapcsolja be a "
 "Megjelenés → Elhelyezés alatt."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:362
+#: package/contents/ui/config/ConfigGeneralContent.qml:366
 msgid "Search bar shortcut:"
 msgstr "Keresősáv gyorsbillentyűje:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:363
+#: package/contents/ui/config/ConfigGeneralContent.qml:367
 msgctxt "@action:button"
 msgid "Configure Shortcuts…"
 msgstr "Gyorsbillentyűk beállítása…"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:370
+#: package/contents/ui/config/ConfigGeneralContent.qml:374
 msgid ""
 "Opens AppGrid as a search bar, however it opens otherwise. Look for AppGrid "
 "on the Shortcuts page and set a key for Open in Compact Mode."
@@ -806,26 +809,26 @@ msgstr ""
 "hogyan nyílik. Keresse az AppGridet a Gyorsbillentyűk oldalon, és állítson "
 "be egy billentyűt a Megnyitás kompakt módban művelethez."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:377
+#: package/contents/ui/config/ConfigGeneralContent.qml:381
 msgid "Ready at login:"
 msgstr "Készenlét bejelentkezéskor:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:380
+#: package/contents/ui/config/ConfigGeneralContent.qml:384
 msgctxt "@item:inlistbox keep the launcher ready at login"
 msgid "When a Launcher widget is set up"
 msgstr "Ha van beállított Indító widget"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:381
+#: package/contents/ui/config/ConfigGeneralContent.qml:385
 msgctxt "@item:inlistbox keep the launcher ready at login"
 msgid "Always"
 msgstr "Mindig"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:382
+#: package/contents/ui/config/ConfigGeneralContent.qml:386
 msgctxt "@item:inlistbox keep the launcher ready at login"
 msgid "Never"
 msgstr "Soha"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:390
+#: package/contents/ui/config/ConfigGeneralContent.qml:394
 msgid ""
 "Keeps the launcher in memory from login, so it opens at once. Without it, "
 "the first opening takes a moment."
@@ -833,21 +836,21 @@ msgstr ""
 "A bejelentkezéstől kezdve a memóriában tartja az indítót, így azonnal "
 "megnyílik. Enélkül az első megnyitás egy kis időt vesz igénybe."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:402
+#: package/contents/ui/config/ConfigGeneralContent.qml:406
 msgctxt "@title:group"
 msgid "Optional Features"
 msgstr "Választható funkciók"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:407
+#: package/contents/ui/config/ConfigGeneralContent.qml:411
 msgid "Turn off anything you don't need. AppGrid then doesn't load it."
 msgstr ""
 "Kapcsoljon ki mindent, amire nincs szüksége. Az AppGrid ezt nem tölti be."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:415
+#: package/contents/ui/config/ConfigGeneralContent.qml:419
 msgid "All applications tab"
 msgstr "Minden alkalmazás lap"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:420
+#: package/contents/ui/config/ConfigGeneralContent.qml:424
 msgid ""
 "The category sections list every app already, so they have no such tab. It "
 "is there with another arrangement, under Appearance → Grid."
@@ -855,7 +858,7 @@ msgstr ""
 "A kategóriaszakaszok már amúgy is felsorolnak minden alkalmazást, ezért "
 "nincs ilyen lapjuk. Más elrendezéssel elérhető a Megjelenés → Rács alatt."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:421
+#: package/contents/ui/config/ConfigGeneralContent.qml:425
 msgid ""
 "A tab with every app you have installed. Without it AppGrid opens on a "
 "category."
@@ -863,7 +866,7 @@ msgstr ""
 "Egy lap az összes telepített alkalmazással. Enélkül az AppGrid egy "
 "kategórián nyílik meg."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:430
+#: package/contents/ui/config/ConfigGeneralContent.qml:434
 msgid ""
 "Your apps, files and links in one place, the same list as in Kickoff. "
 "Turning it off deletes nothing."
@@ -871,11 +874,11 @@ msgstr ""
 "Alkalmazásai, fájljai és hivatkozásai egy helyen, ugyanaz a lista, mint a "
 "Kickoffban. A kikapcsolás nem töröl semmit."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:437
+#: package/contents/ui/config/ConfigGeneralContent.qml:441
 msgid "Search beyond apps"
 msgstr "Keresés az alkalmazásokon túl"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:440
+#: package/contents/ui/config/ConfigGeneralContent.qml:444
 msgid ""
 "Finds files, settings, calculations, web shortcuts and more, with KRunner's "
 "plugins."
@@ -883,19 +886,19 @@ msgstr ""
 "Találjon fájlokat, beállításokat, számításokat, webes parancsikonokat és "
 "többet a KRunner bővítményeivel."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:446
+#: package/contents/ui/config/ConfigGeneralContent.qml:450
 msgid "Terminal commands"
 msgstr "Terminálparancsok"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:449
+#: package/contents/ui/config/ConfigGeneralContent.qml:453
 msgid "In the search, t: runs a command in the terminal: t:htop."
 msgstr "A keresőben a t: egy parancsot futtat a terminálban: t:htop."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:455
+#: package/contents/ui/config/ConfigGeneralContent.qml:459
 msgid "Learn from app usage"
 msgstr "Tanulás az alkalmazáshasználatból"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:458
+#: package/contents/ui/config/ConfigGeneralContent.qml:462
 msgid ""
 "Recently used apps, the Most Used order, and often used apps first in "
 "search. Off, AppGrid stops recording which apps you open."
@@ -904,32 +907,32 @@ msgstr ""
 "gyakran használt alkalmazások előre a keresésben. Kikapcsolva az AppGrid nem "
 "jegyzi fel, mely alkalmazásokat nyitja meg."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:464
+#: package/contents/ui/config/ConfigGeneralContent.qml:468
 msgid "New app badges"
 msgstr "Új alkalmazás jelvények"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:466
+#: package/contents/ui/config/ConfigGeneralContent.qml:470
 msgid ""
 "Marks apps you installed in the last few days until you first open them."
 msgstr ""
 "Megjelöli az utolsó néhány napban telepített alkalmazásokat, amíg először "
 "meg nem nyitja őket."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:472
+#: package/contents/ui/config/ConfigGeneralContent.qml:476
 msgid "Software management"
 msgstr "Szoftverkezelés"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:475
+#: package/contents/ui/config/ConfigGeneralContent.qml:479
 msgid "“Manage in Discover…” in the menu of the apps it can update or remove."
 msgstr ""
 "A „Kezelés a Discoverben…” a menüben azoknál az alkalmazásoknál, amelyeket "
 "tud frissíteni vagy eltávolítani."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:483
+#: package/contents/ui/config/ConfigGeneralContent.qml:487
 msgid "Live-edit the application menu"
 msgstr "Az alkalmazásmenü élő szerkesztése"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:488
+#: package/contents/ui/config/ConfigGeneralContent.qml:492
 msgid ""
 "Move, rename and group its categories in AppGrid by drag and drop, as with "
 "the favorites. Kickoff and Kicker show it too; restore it with Restore below."
@@ -938,7 +941,7 @@ msgstr ""
 "húzással, mint a kedvenceknél. A Kickoff és a Kicker is ezt mutatja; a lent "
 "található Visszaállítás gombbal állítható vissza."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:497
+#: package/contents/ui/config/ConfigGeneralContent.qml:501
 msgid ""
 "Without the All applications tab and Favorites, there is no row of recently "
 "used apps."
@@ -946,20 +949,20 @@ msgstr ""
 "A Minden alkalmazás lap és a Kedvencek nélkül nincs legutóbb használt "
 "alkalmazások sora."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:502
+#: package/contents/ui/config/ConfigGeneralContent.qml:506
 msgctxt "@title:group"
 msgid "System"
 msgstr "Rendszer"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:511
+#: package/contents/ui/config/ConfigGeneralContent.qml:515
 msgid "Updates:"
 msgstr "Frissítések:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:512
+#: package/contents/ui/config/ConfigGeneralContent.qml:516
 msgid "Check the AppGrid website for new releases"
 msgstr "Új kiadások keresése az AppGrid webhelyén"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:515
+#: package/contents/ui/config/ConfigGeneralContent.qml:519
 msgid ""
 "Anonymous request once per day to %1. Shows a button among the actions when "
 "a new version is available; no automatic install."
@@ -967,27 +970,27 @@ msgstr ""
 "Naponta egyszeri névtelen kérés a %1 felé. Egy gombot jelenít meg a "
 "műveletek között, ha új verzió érhető el; nincs automatikus telepítés."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:524
+#: package/contents/ui/config/ConfigGeneralContent.qml:528
 msgid "Shell for commands:"
 msgstr "Shell a parancsokhoz:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:532
+#: package/contents/ui/config/ConfigGeneralContent.qml:536
 msgid "Default (/bin/sh)"
 msgstr "Alapértelmezett (/bin/sh)"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:544
+#: package/contents/ui/config/ConfigGeneralContent.qml:548
 msgid "Runs what you type after t:, and your own actions."
 msgstr "Futtatja a t: után beírtakat és az ön műveleteit."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:545
+#: package/contents/ui/config/ConfigGeneralContent.qml:549
 msgid "Runs your own actions."
 msgstr "Futtatja az ön műveleteit."
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:553
+#: package/contents/ui/config/ConfigGeneralContent.qml:557
 msgid "Application menu:"
 msgstr "Alkalmazásmenü:"
 
-#: package/contents/ui/config/ConfigGeneralContent.qml:554
+#: package/contents/ui/config/ConfigGeneralContent.qml:558
 msgctxt "@action:button"
 msgid "Restore an Earlier Menu…"
 msgstr "Egy korábbi menü visszaállítása…"
@@ -1404,7 +1407,7 @@ msgstr "Fájlok"
 msgid "Applications"
 msgstr "Alkalmazások"
 
-#: package/contents/ui/config/SearchPreview.qml:124
+#: package/contents/ui/config/SearchPreview.qml:123
 #: package/contents/ui/views/SearchResultsList.qml:337
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
@@ -1771,21 +1774,21 @@ msgstr ""
 msgid "Applications by category"
 msgstr "Alkalmazások kategória szerint"
 
-#: package/contents/ui/views/PanelMenus.qml:168
+#: package/contents/ui/views/PanelMenus.qml:169
 msgctxt "@title:window %1 a category"
 msgid "Edit Category “%1”"
 msgstr "„%1” kategória szerkesztése"
 
-#: package/contents/ui/views/PanelMenus.qml:172
+#: package/contents/ui/views/PanelMenus.qml:173
 msgid "A new name replaces the category's translated names in every language."
 msgstr "Az új név minden nyelven felülírja a kategória lefordított neveit."
 
-#: package/contents/ui/views/PanelMenus.qml:181
+#: package/contents/ui/views/PanelMenus.qml:182
 msgctxt "@title:window %1 a category"
 msgid "Sort “%1” A–Z?"
 msgstr "„%1” kategória A–Z sorrendbe rendezése?"
 
-#: package/contents/ui/views/PanelMenus.qml:182
+#: package/contents/ui/views/PanelMenus.qml:183
 msgid ""
 "The order you set by hand goes: its apps and categories are listed "
 "alphabetically, in every launcher."
@@ -1793,17 +1796,17 @@ msgstr ""
 "A kézzel beállított sorrend megszűnik: az alkalmazásai és kategóriái "
 "betűrendben jelennek meg, minden indítóban."
 
-#: package/contents/ui/views/PanelMenus.qml:184
+#: package/contents/ui/views/PanelMenus.qml:185
 msgctxt "@action:button"
 msgid "Sort A–Z"
 msgstr "Rendezés A–Z"
 
-#: package/contents/ui/views/PanelMenus.qml:190
+#: package/contents/ui/views/PanelMenus.qml:191
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr "„%1” kategória visszaállítása alapértékre?"
 
-#: package/contents/ui/views/PanelMenus.qml:191
+#: package/contents/ui/views/PanelMenus.qml:192
 msgid ""
 "Its name, icon, apps and order become the system's again, in every launcher: "
 "apps moved in or out go back, and categories made inside it are removed."
@@ -1812,17 +1815,17 @@ msgstr ""
 "indítóban: a be- vagy kihelyezett alkalmazások visszakerülnek, a benne "
 "létrehozott kategóriák pedig eltávolításra kerülnek."
 
-#: package/contents/ui/views/PanelMenus.qml:193
+#: package/contents/ui/views/PanelMenus.qml:194
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr "Alapérték visszaállítása"
 
-#: package/contents/ui/views/PanelMenus.qml:197
+#: package/contents/ui/views/PanelMenus.qml:198
 msgctxt "@title:window %1 a category"
 msgid "Delete “%1”?"
 msgstr "„%1” kategória törlése?"
 
-#: package/contents/ui/views/PanelMenus.qml:199
+#: package/contents/ui/views/PanelMenus.qml:200
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
@@ -1842,12 +1845,12 @@ msgstr[1] ""
 "szerepel. Telepítve maradnak. A kategória visszahozásához használja a "
 "Korábbi menü visszaállítása lehetőséget az Általános → Rendszer alatt."
 
-#: package/contents/ui/views/PanelMenus.qml:203
+#: package/contents/ui/views/PanelMenus.qml:204
 msgctxt "@action:button"
 msgid "Delete Category"
 msgstr "Kategória törlése"
 
-#: package/contents/ui/views/PanelMenus.qml:228
+#: package/contents/ui/views/PanelMenus.qml:232
 msgctxt "@title:window"
 msgid "New Category"
 msgstr "Új kategória"
@@ -1871,15 +1874,15 @@ msgctxt ""
 msgid "Alt+%1: %2"
 msgstr "Alt+%1: %2"
 
-#: package/contents/ui/views/SearchResultsList.qml:575
+#: package/contents/ui/views/SearchResultsList.qml:580
 msgid "Remove from Favorites"
 msgstr "Eltávolítás a Kedvencekből"
 
-#: package/contents/ui/views/SearchResultsList.qml:576
+#: package/contents/ui/views/SearchResultsList.qml:581
 msgid "Add to Favorites"
 msgstr "Hozzáadás a Kedvencekhez"
 
-#: package/contents/ui/views/SearchResultsList.qml:597
+#: package/contents/ui/views/SearchResultsList.qml:602
 msgid "More options"
 msgstr "További beállítások"
 
@@ -2013,86 +2016,86 @@ msgstr "OK"
 msgid "Name"
 msgstr "Név"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:286
+#: package/contents/ui/widgets/LauncherDialogs.qml:289
 msgid "Kind of icons"
 msgstr "Ikonok fajtája"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:288
+#: package/contents/ui/widgets/LauncherDialogs.qml:291
 msgctxt "@item:inlistbox icons of every kind"
 msgid "All"
 msgstr "Összes"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:289
+#: package/contents/ui/widgets/LauncherDialogs.qml:292
 msgctxt "@item:inlistbox icon kind"
 msgid "Actions"
 msgstr "Műveletek"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:290
+#: package/contents/ui/widgets/LauncherDialogs.qml:293
 msgctxt "@item:inlistbox icon kind"
 msgid "Applications"
 msgstr "Alkalmazások"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:291
+#: package/contents/ui/widgets/LauncherDialogs.qml:294
 msgctxt "@item:inlistbox icon kind"
 msgid "Categories"
 msgstr "Kategóriák"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:292
+#: package/contents/ui/widgets/LauncherDialogs.qml:295
 msgctxt "@item:inlistbox icon kind"
 msgid "Devices"
 msgstr "Eszközök"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:293
+#: package/contents/ui/widgets/LauncherDialogs.qml:296
 msgctxt "@item:inlistbox icon kind"
 msgid "Emblems"
 msgstr "Emblémák"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:294
+#: package/contents/ui/widgets/LauncherDialogs.qml:297
 msgctxt "@item:inlistbox icon kind"
 msgid "Emotes"
 msgstr "Hangulatjelek"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:295
+#: package/contents/ui/widgets/LauncherDialogs.qml:298
 msgctxt "@item:inlistbox icon kind"
 msgid "File Types"
 msgstr "Fájltípusok"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:296
+#: package/contents/ui/widgets/LauncherDialogs.qml:299
 msgctxt "@item:inlistbox icon kind"
 msgid "Places"
 msgstr "Helyek"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:297
+#: package/contents/ui/widgets/LauncherDialogs.qml:300
 msgctxt "@item:inlistbox icon kind"
 msgid "Status"
 msgstr "Állapot"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:305
+#: package/contents/ui/widgets/LauncherDialogs.qml:308
 msgid "Search icons…"
 msgstr "Ikonok keresése…"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:306
+#: package/contents/ui/widgets/LauncherDialogs.qml:309
 msgid "Search icons"
 msgstr "Ikonok keresése"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:313
+#: package/contents/ui/widgets/LauncherDialogs.qml:316
 msgid "Symbolic icons"
 msgstr "Szimbolikus ikonok"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:322
+#: package/contents/ui/widgets/LauncherDialogs.qml:325
 msgctxt "@item:inmenu symbolic icons"
 msgid "All"
 msgstr "Összes"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:323
+#: package/contents/ui/widgets/LauncherDialogs.qml:326
 msgid "Only Symbolic"
 msgstr "Csak szimbolikus"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:324
+#: package/contents/ui/widgets/LauncherDialogs.qml:327
 msgid "No Symbolic"
 msgstr "Nincs szimbolikus"
 
-#: package/contents/ui/widgets/LauncherDialogs.qml:362
+#: package/contents/ui/widgets/LauncherDialogs.qml:365
 msgid "Icons"
 msgstr "Ikonok"
 
@@ -2193,11 +2196,11 @@ msgctxt "@title:group"
 msgid "About"
 msgstr "Névjegy"
 
-#: src/menu/menuscanner.cpp:27
+#: src/menu/menuscanner.cpp:28
 msgid "Other"
 msgstr "Egyéb"
 
-#: src/menu/menutreemodel.cpp:1066
+#: src/menu/menutreemodel.cpp:1102
 msgid "New Category"
 msgstr "Új kategória"
 
@@ -2231,25 +2234,30 @@ msgstr "Német fordítás, tesztelés"
 
 #: src/standalone/credits.cpp:23
 msgctxt "@info:credit"
+msgid "Arabic translation"
+msgstr ""
+
+#: src/standalone/credits.cpp:24
+msgctxt "@info:credit"
 msgid "Georgian translation"
 msgstr "Grúz fordítás"
 
-#: src/standalone/credits.cpp:24
+#: src/standalone/credits.cpp:25
 msgctxt "@info:credit"
 msgid "Packaging"
 msgstr "Csomagolás"
 
-#: src/standalone/credits.cpp:25
+#: src/standalone/credits.cpp:26
 msgctxt "@info:credit"
 msgid "Code"
 msgstr "Kód"
 
-#: src/standalone/credits.cpp:26
-msgctxt "@info:credit"
-msgid "Documentation, testing"
-msgstr "Dokumentáció, tesztelés"
-
 #: src/standalone/credits.cpp:27
+msgctxt "@info:credit"
+msgid "Hungarian translation, documentation, testing"
+msgstr ""
+
+#: src/standalone/credits.cpp:28
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
 msgstr "Hagyományos kínai fordítás"
@@ -2326,102 +2334,103 @@ msgid "Keeps the AppGrid launcher resident so it opens instantly"
 msgstr "Futva tartja az AppGrid indítót, így az azonnal megnyílik"
 
 #: dev.xarbit.appgrid.metainfo.xml:18
-msgid "A modern app grid launcher for KDE Plasma"
-msgstr "Egy modern alkalmazásrácsos indító a KDE Plasmához"
+#, fuzzy
+msgid "An application launcher for KDE Plasma that you arrange yourself"
+msgstr "Egy modern, középre igazított alkalmazásrácsos indító a KDE Plasmához"
 
 #: dev.xarbit.appgrid.metainfo.xml:20
 msgid ""
-"AppGrid shows your applications in a grid you can search and launch from. "
-"Open it from a panel button as a full launcher window, or as a popup on the "
-"panel."
+"Put your apps where you want them: in favorite folders, in your own "
+"categories, in a grid, sections or groups. AppGrid opens as a centered "
+"window from a panel button, or as a popup on the panel."
 msgstr ""
-"Az AppGrid egy rácsban jeleníti meg az alkalmazásait, amelyben kereshet és "
-"ahonnan indíthat. Nyissa meg egy panelgombból teljes indítóablakként, vagy a "
-"panelen előugró ablakként."
 
 #: dev.xarbit.appgrid.metainfo.xml:25
 msgid "Features include:"
 msgstr "A funkciók többek között:"
 
 #: dev.xarbit.appgrid.metainfo.xml:27
-msgid "A full launcher window, or a native panel popup"
-msgstr "Egy teljes indítóablak vagy natív panel-előugróablak"
+msgid ""
+"Edit the application menu right in the launcher: move, rename and group apps "
+"and categories"
+msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:28
-msgid "Opens on the screen you are using, multi-monitor aware"
+msgid "Favorites with folders: drag apps in and out, rename, per activity"
 msgstr ""
-"Azon a képernyőn nyílik meg, amelyet használ, többmonitoros környezetben is"
 
 #: dev.xarbit.appgrid.metainfo.xml:29
-msgid "Category filtering and KRunner search built in"
-msgstr "Beépített kategóriaszűrés és KRunner-keresés"
+msgid "Show apps as one grid, in sections by category, or in groups"
+msgstr ""
 
 #: dev.xarbit.appgrid.metainfo.xml:30
+msgid ""
+"Search apps, files and more with the KDE Search plugins, with completion as "
+"you type"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:31
 msgid "Run a command in the terminal from the search (t:)"
 msgstr "Parancs futtatása a terminálban a keresőből (t:)"
 
-#: dev.xarbit.appgrid.metainfo.xml:31
-msgid "Configurable icon size, grid dimensions, and sort order"
-msgstr "Állítható ikonméret, rácsméret és rendezési sorrend"
-
 #: dev.xarbit.appgrid.metainfo.xml:32
-msgid "Pin to Task Manager, Add to Desktop, Favorites, Hide apps"
+msgid "Recently used, most used and newly installed apps"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:33
+#, fuzzy
+msgid ""
+"Pin to Task Manager, add to the desktop, hide apps, select several at once"
 msgstr ""
 "Rögzítés a Feladatkezelőre, Hozzáadás az Asztalhoz, Kedvencek, Alkalmazások "
 "elrejtése"
 
-#: dev.xarbit.appgrid.metainfo.xml:33
-msgid "Session management (Sleep, Restart, Shut Down, Lock, Log Out)"
-msgstr ""
-"Munkamenet-kezelés (Alvás, Újraindítás, Leállítás, Zárolás, Kijelentkezés)"
-
 #: dev.xarbit.appgrid.metainfo.xml:34
-msgid "Alt+1 through Alt+9 shortcuts for instant search result launching"
+msgid ""
+"An action bar with sleep, restart, lock and your own actions, beside or "
+"above the search"
 msgstr ""
-"Alt+1-től Alt+9-ig gyorsbillentyűk a keresési találatok azonnali indításához"
 
 #: dev.xarbit.appgrid.metainfo.xml:35
-msgid "New app detection and most-used sorting"
-msgstr "Új alkalmazások felismerése és rendezés használati gyakoriság szerint"
-
-#: dev.xarbit.appgrid.metainfo.xml:36
-msgid "31 language translations"
-msgstr "31 nyelvű fordítás"
-
-#: dev.xarbit.appgrid.metainfo.xml:53
-msgid "Centered application grid overlay"
-msgstr "Középre igazított alkalmazásrács-réteg"
-
-#: dev.xarbit.appgrid.metainfo.xml:57
-msgid "Panel popup variant"
-msgstr "Panel-előugróablak változat"
-
-#: dev.xarbit.appgrid.metainfo.xml:61
-msgid "Application context menu"
-msgstr "Alkalmazás helyi menüje"
-
-#: dev.xarbit.appgrid.metainfo.xml:65
-msgid "Hidden apps settings"
-msgstr "Rejtett alkalmazások beállításai"
-
-#: dev.xarbit.appgrid.metainfo.xml:73
-msgid ""
-"The launcher now runs as its own window, opened from the panel button. "
-"Favorites support jump-list actions and files. See CHANGELOG.md for the full "
-"list of changes."
+msgid "Settings with a live preview: see what you're changing"
 msgstr ""
-"Az indító mostantól saját ablakként fut, amelyet a panelgombról lehet "
-"megnyitni. A kedvencek támogatják az ugrólista-műveleteket és a fájlokat. A "
-"módosítások teljes listáját lásd a CHANGELOG.md fájlban."
 
-#: dev.xarbit.appgrid.metainfo.xml:78 dev.xarbit.appgrid.metainfo.xml:83
-#: dev.xarbit.appgrid.metainfo.xml:88 dev.xarbit.appgrid.metainfo.xml:93
-#: dev.xarbit.appgrid.metainfo.xml:98 dev.xarbit.appgrid.metainfo.xml:103
-#: dev.xarbit.appgrid.metainfo.xml:108 dev.xarbit.appgrid.metainfo.xml:113
-#: dev.xarbit.appgrid.metainfo.xml:118 dev.xarbit.appgrid.metainfo.xml:123
+#: dev.xarbit.appgrid.metainfo.xml:52
+msgid "The launcher window"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:56
+#, fuzzy
+msgid "The launcher as a panel popup"
+msgstr "Egy teljes indítóablak vagy natív panel-előugróablak"
+
+#: dev.xarbit.appgrid.metainfo.xml:60
+#, fuzzy
+msgid "Editing the application menu"
+msgstr "Az alkalmazásmenü élő szerkesztése"
+
+#: dev.xarbit.appgrid.metainfo.xml:64
+msgid "The settings, with a live preview"
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:72
+msgid ""
+"AppGrid 2.0 lets you arrange the launcher yourself: put favorites into "
+"folders, move, rename and group the application menu right in the launcher, "
+"and show apps as one grid, in sections or in groups. Search covers files, "
+"settings and more through the KDE Search plugins, with completion as you "
+"type. The settings are redesigned with a live preview. See CHANGELOG.md for "
+"the full list of changes."
+msgstr ""
+
+#: dev.xarbit.appgrid.metainfo.xml:77 dev.xarbit.appgrid.metainfo.xml:82
+#: dev.xarbit.appgrid.metainfo.xml:87 dev.xarbit.appgrid.metainfo.xml:92
+#: dev.xarbit.appgrid.metainfo.xml:97 dev.xarbit.appgrid.metainfo.xml:102
+#: dev.xarbit.appgrid.metainfo.xml:107 dev.xarbit.appgrid.metainfo.xml:112
+#: dev.xarbit.appgrid.metainfo.xml:117 dev.xarbit.appgrid.metainfo.xml:122
 msgid "See CHANGELOG.md for the full list of changes."
 msgstr "A módosítások teljes listáját lásd a CHANGELOG.md fájlban."
 
-#: dev.xarbit.appgrid.metainfo.xml:128
+#: dev.xarbit.appgrid.metainfo.xml:127
 msgid "Initial release."
 msgstr "Első kiadás."

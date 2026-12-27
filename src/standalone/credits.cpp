@@ -24,7 +24,7 @@ void addTo(KAboutData &about)
     credit(QStringLiteral("Ekaterine Papava"), i18nc("@info:credit", "Georgian translation"), QStringLiteral("EkaterinePapava"));
     credit(QStringLiteral("HurricanePootis"), i18nc("@info:credit", "Packaging"), QStringLiteral("HurricanePootis"));
     credit(QStringLiteral("Kayra5138"), i18nc("@info:credit", "Code"), QStringLiteral("Kayra5138"));
-    credit(QStringLiteral("Kingproone"), i18nc("@info:credit", "Documentation, testing"), QStringLiteral("Kingproone"));
+    credit(QStringLiteral("Kingproone"), i18nc("@info:credit", "Hungarian translation, documentation, testing"), QStringLiteral("Kingproone"));
     credit(QStringLiteral("orange-seele"), i18nc("@info:credit", "Traditional Chinese translation"), QStringLiteral("orange-seele"));
 }
 }
