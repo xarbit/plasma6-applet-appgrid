@@ -1,8 +1,3 @@
-<!--
-SPDX-FileCopyrightText: 2026 AppGrid Contributors
-SPDX-License-Identifier: GPL-2.0-or-later
--->
-
 ## What and why
 
 <!-- What changes for the user, and why. "Refs #N" for the issue it advances. -->
