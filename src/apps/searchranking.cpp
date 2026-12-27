@@ -167,6 +167,44 @@ QString completionWord(const QString &text, const QString &query)
     return {};
 }
 
+QString completionPhrase(const QString &text, const QString &query)
+{
+    if (query.isEmpty() || text.isEmpty()) {
+        return {};
+    }
+    const QString foldedText = text.toCaseFolded();
+    const QString foldedQuery = query.toCaseFolded();
+    qsizetype from = 0;
+    while ((from = foldedText.indexOf(foldedQuery, from)) >= 0) {
+        if (from == 0 || !text.at(from - 1).isLetterOrNumber()) {
+            qsizetype end = from + query.size();
+            // After a trailing space: through the next word.
+            if (query.back().isSpace()) {
+                while (end < text.size() && !text.at(end).isLetterOrNumber()) {
+                    ++end;
+                }
+            }
+            while (end < text.size() && text.at(end).isLetterOrNumber()) {
+                ++end;
+            }
+            if (end > from + query.size()) {
+                return text.mid(from, end - from);
+            }
+        }
+        ++from;
+    }
+    return {};
+}
+
+QString withoutHyphens(const QString &text)
+{
+    QString out = text;
+    out.remove(QLatin1Char('-'));
+    out.remove(QChar(0x2010)); // hyphen
+    out.remove(QChar(0x2011)); // non-breaking hyphen
+    return out;
+}
+
 namespace
 {
 // The in-tier order: starred favourite, role default, usage, mime default.

@@ -31,6 +31,8 @@ struct StubApp {
     QStringList folders = {};
     // Words of its kind's other apps (AppEntry::relatedTerms).
     QStringList relatedTerms = {};
+    // Its own kinds' words (AppEntry::kindTerms).
+    QStringList kindTerms = {};
 };
 
 class StubAppModel : public QAbstractListModel
@@ -89,6 +91,8 @@ public:
             return QVariant::fromValue(app.menuPositions);
         case AppModel::RelatedTermsRole:
             return app.relatedTerms;
+        case AppModel::KindTermsRole:
+            return app.kindTerms;
         }
         return {};
     }

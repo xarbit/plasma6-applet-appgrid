@@ -27,16 +27,18 @@ const QRegularExpression &whitespace()
     return re;
 }
 
-// The texts of a row a query is matched against. The completion offers words
-// from the same ones, so what it offers is always found.
-QStringList searchedFields(const QModelIndex &index)
+// What a row says of itself: the texts the completion offers words from.
+// The search matches these and the words its kind lends (haystack()), so
+// what the completion offers is always found - but a borrowed word never
+// becomes the word offered: the row's own words are.
+QStringList ownFields(const QModelIndex &index)
 {
     QStringList fields{index.data(AppModel::NameRole).toString(), index.data(AppModel::GenericNameRole).toString()};
     fields += index.data(AppModel::KeywordsRole).toStringList();
     fields += index.data(AppModel::SearchTermsRole).toStringList();
+    fields += index.data(AppModel::KindTermsRole).toStringList();
     fields += index.data(AppModel::CategoryNamesRole).toStringList();
     fields += index.data(AppModel::CommentRole).toString();
-    fields += index.data(AppModel::RelatedTermsRole).toStringList();
     // Not the install source: "System" is on nearly every app, so "sys"
     // matched all of them, and relevance() - which reads exactly these
     // fields - left the rest at the bottom as no match (review
@@ -57,6 +59,8 @@ Query Query::of(const QString &text)
     query.words = query.folded.split(whitespace(), Qt::SkipEmptyParts);
     for (const QString &word : std::as_const(query.words)) {
         query.wordsSingular.append(SearchRanking::singularize(word));
+        const QString plain = SearchRanking::withoutHyphens(word);
+        query.wordsUnhyphenated.append(plain == word ? QString() : plain);
     }
     query.foldedSingular = SearchRanking::singularize(query.folded);
     return query;
@@ -69,7 +73,8 @@ bool Query::matches(const QString &rowText) const
     // generic name) must not empty the list.
     for (qsizetype i = 0; i < words.size(); ++i) {
         const QString &singular = wordsSingular.at(i);
-        if (!rowText.contains(words.at(i)) && (singular.isEmpty() || !rowText.contains(singular))) {
+        const QString &plain = wordsUnhyphenated.at(i);
+        if (!rowText.contains(words.at(i)) && (singular.isEmpty() || !rowText.contains(singular)) && (plain.isEmpty() || !rowText.contains(plain))) {
             return false;
         }
     }
@@ -78,7 +83,10 @@ bool Query::matches(const QString &rowText) const
 
 QString haystack(const QModelIndex &index)
 {
-    return searchedFields(index).join(QLatin1Char('\n')).toCaseFolded();
+    const QString text = (ownFields(index) + index.data(AppModel::RelatedTermsRole).toStringList()).join(QLatin1Char('\n')).toCaseFolded();
+    // And without its hyphens: "email" finds "E-Mail-Client".
+    const QString unhyphenated = SearchRanking::withoutHyphens(text);
+    return unhyphenated == text ? text : text + QLatin1Char('\n') + unhyphenated;
 }
 
 int relevance(const QModelIndex &index, const Query &query)
@@ -91,17 +99,49 @@ int relevance(const QModelIndex &index, const Query &query)
     const QStringList keywords = index.data(AppModel::KeywordsRole).toStringList() + index.data(AppModel::SearchTermsRole).toStringList();
     const QStringList categories = index.data(AppModel::CategoryNamesRole).toStringList();
     const QStringList related = index.data(AppModel::RelatedTermsRole).toStringList();
+    // What kind of app it is, by its own categories ("Email"): as telling as
+    // its generic name, so ranked with it - "email" puts the mail clients
+    // beside an app whose generic name says "email".
+    const QString kinds = index.data(AppModel::KindTermsRole).toStringList().join(QLatin1Char('\n'));
     // The tier of @p q, or of its singular when that ranks better: the filter
     // accepts a plural query by its singular ("games" for "Game Center"). The
     // singular is a guess at a category's word, so it ranks no higher than a
     // keyword or category hit: "press" lost its last "s" and put "Presage" at
     // the top as a name prefix (review 2026-12-14, B4-DS).
+    // The same fields without their hyphens, for "email" against "E-Mail":
+    // matched as well, the better tier counts - the fields as they are keep
+    // their word boundaries ("client" in "E-Mail-Client").
+    const auto unhyphenated = [](QStringList words) {
+        for (QString &word : words) {
+            word = SearchRanking::withoutHyphens(word);
+        }
+        return words;
+    };
+    const QString plainName = SearchRanking::withoutHyphens(name);
+    const QString plainGeneric = SearchRanking::withoutHyphens(genericName);
+    const QString plainComment = SearchRanking::withoutHyphens(comment);
+    const QStringList plainKeywords = unhyphenated(keywords);
+    const QStringList plainCategories = unhyphenated(categories);
+    const QStringList plainRelated = unhyphenated(related);
+    const bool fieldsHyphenated = plainName != name || plainGeneric != genericName || plainComment != comment || plainKeywords != keywords
+        || plainCategories != categories || plainRelated != related;
+    const auto tierOf = [&](const QString &q) {
+        int tier = SearchRanking::relevance(name, genericName, comment, keywords, categories, q, related);
+        if (tier > SearchRanking::TierGeneric && SearchRanking::containsAtWordBoundary(kinds, q)) {
+            tier = SearchRanking::TierGeneric;
+        }
+        const QString plainQuery = SearchRanking::withoutHyphens(q);
+        if (!fieldsHyphenated && plainQuery == q) {
+            return tier;
+        }
+        return std::min(tier, SearchRanking::relevance(plainName, plainGeneric, plainComment, plainKeywords, plainCategories, plainQuery, plainRelated));
+    };
     const auto rank = [&](const QString &q, const QString &singular) {
-        const int tier = SearchRanking::relevance(name, genericName, comment, keywords, categories, q, related);
+        const int tier = tierOf(q);
         if (singular.isEmpty()) {
             return tier;
         }
-        const int bySingular = SearchRanking::relevance(name, genericName, comment, keywords, categories, singular, related);
+        const int bySingular = tierOf(singular);
         return std::min(tier, std::max(bySingular, int(SearchRanking::TierKeyword)));
     };
     const int whole = rank(query.folded, query.foldedSingular);
@@ -159,9 +199,11 @@ QString completion(const QAbstractItemModel &ranked, const QString &query, int s
     Candidate best;
     for (int i = 0; i < limit; ++i) {
         QSet<QString> inThisRow;
-        const QStringList fields = searchedFields(ranked.index(i, 0));
+        const QStringList fields = ownFields(ranked.index(i, 0));
         for (const QString &field : fields) {
-            const QString word = SearchRanking::completionWord(field, query);
+            // A query of more words completes the run of words it starts
+            // ("code e" → "code editor"); one word, a word.
+            const QString word = query.contains(QLatin1Char(' ')) ? SearchRanking::completionPhrase(field, query) : SearchRanking::completionWord(field, query);
             const QString key = word.toCaseFolded();
             if (word.isEmpty() || inThisRow.contains(key)) {
                 continue;

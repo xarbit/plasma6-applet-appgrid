@@ -72,6 +72,29 @@ QStringList untranslated(const QString &desktopFile, const QStringList &translat
     return desktopIsEnglish() ? QStringList() : untranslatedOf(desktopFile, translated);
 }
 
+QStringList kindWords(const QStringList &categories)
+{
+    QStringList out;
+    for (const QString &category : categories) {
+        if (!isSpecificCategory(category)) {
+            continue;
+        }
+        // "TerminalEmulator" → "Terminal Emulator"; "IDE", "TV" stay whole.
+        QString words;
+        for (qsizetype i = 0; i < category.size(); ++i) {
+            const QChar c = category.at(i);
+            if (i > 0 && c.isUpper() && category.at(i - 1).isLower()) {
+                words += QLatin1Char(' ');
+            }
+            words += c;
+        }
+        if (!out.contains(words)) {
+            out.append(words);
+        }
+    }
+    return out;
+}
+
 bool isSpecificCategory(const QString &category)
 {
     static const QSet<QString> broad{

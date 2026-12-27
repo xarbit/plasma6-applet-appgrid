@@ -19,6 +19,7 @@ class TestSearchTerms : public QObject
 private Q_SLOTS:
     void untranslatedWordsTheTranslationLacks();
     void onlyNarrowKindsShareWords();
+    void anAppIsFoundByItsKind();
     void anAppTakesTheWordsOfItsKind();
     void aBroadKindSharesNothing();
 };
@@ -68,6 +69,17 @@ void TestSearchTerms::onlyNarrowKindsShareWords()
     QVERIFY(!SearchTerms::isSpecificCategory(QStringLiteral("Qt")));
     QVERIFY(!SearchTerms::isSpecificCategory(QStringLiteral("X-KDE-Utilities-Desktop")));
     QVERIFY(!SearchTerms::isSpecificCategory(QString()));
+}
+
+// Thunderbird's English texts say "mail", never "email"; its category does.
+void TestSearchTerms::anAppIsFoundByItsKind()
+{
+    QCOMPARE(SearchTerms::kindWords({QStringLiteral("Network"), QStringLiteral("Email")}), QStringList{QStringLiteral("Email")});
+    QCOMPARE(SearchTerms::kindWords({QStringLiteral("System"), QStringLiteral("TerminalEmulator"), QStringLiteral("X-KDE-Utilities")}),
+             QStringList{QStringLiteral("Terminal Emulator")});
+    QCOMPARE(SearchTerms::kindWords({QStringLiteral("IDE"), QStringLiteral("WebBrowser")}),
+             (QStringList{QStringLiteral("IDE"), QStringLiteral("Web Browser")}));
+    QVERIFY(SearchTerms::kindWords({QStringLiteral("Qt"), QStringLiteral("KDE"), QStringLiteral("Office")}).isEmpty());
 }
 
 // Ghostty's .desktop file does not say "console"; Konsole's does: as two

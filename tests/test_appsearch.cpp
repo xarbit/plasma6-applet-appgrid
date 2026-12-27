@@ -8,6 +8,7 @@
 
 #include "apps/approwindex.h"
 #include "apps/appsearch.h"
+#include "apps/searchranking.h"
 #include "stubappmodel.h"
 
 #include <QTest>
@@ -89,6 +90,64 @@ private Q_SLOTS:
         QCOMPARE(AppSearch::completion(model, QStringLiteral("vs"), 25), QStringLiteral("vscode"));
         QVERIFY(AppSearch::completion(model, QStringLiteral("vs"), 1).isEmpty());
         QVERIFY(AppSearch::completion(model, QString(), 25).isEmpty());
+    }
+
+    // Typing on after a word completes the run of words the app says:
+    // "code e" and "code " to Zed's "code editor". A word only borrowed from
+    // its kind is never offered.
+    void completionTakesTheNextWord()
+    {
+        StubAppModel model;
+        StubApp zed{QStringLiteral("Zed"),
+                    {},
+                    {},
+                    {},
+                    QStringLiteral("Text Editor"),
+                    QStringLiteral("z"),
+                    {},
+                    QStringLiteral("A high-performance, multiplayer code editor."),
+                    {}};
+        zed.relatedTerms = {QStringLiteral("codewright")};
+        model.setApps({zed});
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("code e"), 25), QStringLiteral("code editor"));
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("code "), 25), QStringLiteral("code editor"));
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("multiplayer c"), 25), QStringLiteral("multiplayer code"));
+        QVERIFY(AppSearch::completion(model, QStringLiteral("code editor"), 25).isEmpty());
+        QVERIFY2(AppSearch::completion(model, QStringLiteral("codew"), 25).isEmpty(), "a borrowed word is not offered");
+    }
+
+    // "email" finds "E-Mail-Client", "e-mail" finds "email": hyphens do not
+    // part words for the search.
+    void hyphensDoNotPartWords()
+    {
+        StubAppModel model;
+        model.setApps({
+            {QStringLiteral("Thunderbird"), {}, {}, {}, QStringLiteral("E-Mail-Client"), QStringLiteral("t"), {}, {}, {}},
+            {QStringLiteral("Geary"), {}, {}, {}, {}, QStringLiteral("g"), {QStringLiteral("email")}, {}, {}},
+        });
+        const QModelIndex thunderbird = model.index(0, 0);
+        const QModelIndex geary = model.index(1, 0);
+        QVERIFY(AppSearch::Query::of(QStringLiteral("email")).matches(AppSearch::haystack(thunderbird)));
+        QVERIFY(AppSearch::Query::of(QStringLiteral("e-mail")).matches(AppSearch::haystack(geary)));
+        QCOMPARE(AppSearch::relevance(thunderbird, AppSearch::Query::of(QStringLiteral("email"))), SearchRanking::TierGeneric);
+        QCOMPARE(AppSearch::relevance(thunderbird, AppSearch::Query::of(QStringLiteral("client"))), SearchRanking::TierGeneric);
+        QCOMPARE(AppSearch::relevance(geary, AppSearch::Query::of(QStringLiteral("e-mail"))), SearchRanking::TierKeyword);
+    }
+
+    // An app's own kind ("Email") ranks like its generic name: the English
+    // mail clients, whose texts say only "mail", rank beside the app whose
+    // generic name says "email".
+    void anAppsKindRanksLikeItsGenericName()
+    {
+        StubAppModel model;
+        StubApp app{QStringLiteral("Thunderbird"), {}, {}, {}, QStringLiteral("Mail Client"), QStringLiteral("t"), {}, {}, {}};
+        model.setApps({app});
+        const QModelIndex thunderbird = model.index(0, 0);
+        QCOMPARE(AppSearch::relevance(thunderbird, AppSearch::Query::of(QStringLiteral("email"))), SearchRanking::TierNoMatch);
+        app.kindTerms = {QStringLiteral("Email")};
+        model.setApps({app});
+        QVERIFY(AppSearch::Query::of(QStringLiteral("email")).matches(AppSearch::haystack(thunderbird)));
+        QCOMPARE(AppSearch::relevance(thunderbird, AppSearch::Query::of(QStringLiteral("email"))), SearchRanking::TierGeneric);
     }
 
     // "web" is the first word of a kind of app: the whole term. A sentence

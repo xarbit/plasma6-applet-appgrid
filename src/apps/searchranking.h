@@ -52,6 +52,16 @@ inline constexpr int TierNoMatch = 6; // matches no field (the filter drops it)
  *  completion ("te" against "Terminal emulator" → "Terminal"). */
 [[nodiscard]] QString completionWord(const QString &text, const QString &query);
 
+/** For a query of more words ("code e", "code "): the words of @p text from
+ *  where @p query starts at a word boundary to the end of the word the query
+ *  ends in - or of the next word, after a trailing space - in the text's
+ *  casing; empty if the text holds no such run. "code e" against "A code
+ *  editor." → "code editor". */
+[[nodiscard]] QString completionPhrase(const QString &text, const QString &query);
+
+/** @p text without its hyphens: "E-Mail" is found by "email". */
+[[nodiscard]] QString withoutHyphens(const QString &text);
+
 /** What orders two results of the same search, apart from their names. */
 struct ResultRank {
     int relevance = TierNoMatch;

@@ -35,6 +35,10 @@ struct AppEntry {
     /// Untranslated Name, GenericName and Keywords the translated ones lack
     /// (SearchTerms::untranslated): found by like keywords.
     QStringList searchTerms;
+    /// The words of its specific freedesktop categories ("Email", "Terminal
+    /// Emulator"; SearchTerms::kindWords): what kind of app it is, found
+    /// like its generic name.
+    QStringList kindTerms;
     /// Words of the apps of the same specific kind (SearchTerms::addRelated):
     /// found by, below every other match.
     QStringList relatedTerms;
@@ -86,6 +90,7 @@ public:
         FoldersRole = AppFields::Folders,
         SearchTermsRole = AppFields::SearchTerms,
         RelatedTermsRole = AppFields::RelatedTerms,
+        KindTermsRole = AppFields::KindTerms,
     };
 
     explicit AppModel(QObject *parent = nullptr);

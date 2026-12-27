@@ -23,6 +23,7 @@ QHash<int, QByteArray> AppFields::roleNames()
         {Folders, "folders"},
         {SearchTerms, "searchTerms"},
         {RelatedTerms, "relatedTerms"},
+        {KindTerms, "kindTerms"},
     };
 }
 

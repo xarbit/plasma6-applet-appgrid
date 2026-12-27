@@ -30,6 +30,9 @@ struct Query {
     // order, and a plural still reaches the singular category.
     QStringList words;
     QStringList wordsSingular;
+    // Each word without its hyphens ("e-mail" → "email"), or empty when it
+    // has none: found in a row that writes it without.
+    QStringList wordsUnhyphenated;
     // The whole folded query's singular, or empty.
     QString foldedSingular;
 

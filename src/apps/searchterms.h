@@ -29,6 +29,12 @@ namespace SearchTerms
 /** The same, whatever the desktop's language: what untranslated() reads. */
 [[nodiscard]] QStringList untranslatedOf(const QString &desktopFile, const QStringList &translated);
 
+/** The words of @p categories' specific kinds (isSpecificCategory()), their
+ *  names split into words: "Email", "Terminal Emulator", "Web Browser". An
+ *  app says what it is by them, so they are words of its own - in every
+ *  language: "email" finds Thunderbird, whose texts only say "mail". */
+[[nodiscard]] QStringList kindWords(const QStringList &categories);
+
 /** Whether @p category (a freedesktop Categories value) names a kind of app
  *  narrow enough to share words: TerminalEmulator, WebBrowser, TextEditor.
  *  Not a main category (System, Utility, ...), a toolkit or desktop
