@@ -27,6 +27,8 @@
 </picture>
 </p>
 
+**Why AppGrid?** A menu shows you everything but makes you hunt; a search is fast, but only if you know the name. AppGrid is both: all your apps in one calm grid, the ones you use most within reach, and a search that finds them by name, by what they do, or by a word in their description.
+
 **Use it your way.** In the middle of the screen, as a popup on the panel, or just a search bar until you type: pick whatever fits your flow. Swap it in for your launcher widget, and <kbd>Meta</kbd> opens it.
 
 <!-- The 30 s video (scripts/playground/storyboards/readme.toml), uploaded on
@@ -218,7 +220,7 @@ AppGrid stands on the work of the KDE community.
 
 **Built with KDE Frameworks 6 & Plasma** — KGlobalAccel, KRunner, KIO, KIconThemes, KCoreAddons, KWindowSystem, Plasma::Applet/PlasmaQuick, PlasmaActivities, LayerShellQt. Without these, none of this exists.
 
-**Inspired by launchers everywhere.** The good ideas of other desktops and systems, plus ideas of its own, made for Plasma and shaped by its community: quick to search, pleasant to look at, and yours to arrange.
+**Inspired by launchers everywhere.** The good ideas of other desktops and systems, plus ideas of its own, made for Plasma and shaped by its community: quick to search, pleasant to look at, and yours to arrange. It also picks up where Raptor left off, the launcher Nuno Pinheiro and the KDE community designed for Plasma in 2007 and never finished, and wants to give its answer to the same old desktop question: how do you launch your apps?
 
 Thanks to the Plasma team, the Frameworks maintainers, and every contributor whose work AppGrid builds on.
 
