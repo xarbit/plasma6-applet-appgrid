@@ -330,7 +330,11 @@ void StandaloneClient::prewarm()
             return;
         }
         if (call->error().type() == QDBusError::ServiceUnknown) {
-            QProcess::startDetached(AppGrid::Standalone::Executable, {AppGrid::Standalone::FlagDaemon});
+            // Said when it fails, as the other way does (review 2026-12-27,
+            // D4-DS).
+            if (!QProcess::startDetached(AppGrid::Standalone::Executable, {AppGrid::Standalone::FlagDaemon})) {
+                qCWarning(APPGRID) << "could not prewarm the launcher: cannot start" << AppGrid::Standalone::Executable;
+            }
         } else {
             // A broken unit, a binary gone: the first open starts it and
             // says why if it cannot (review 2026-12-22, D6).
