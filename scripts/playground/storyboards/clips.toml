@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 AppGrid Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Short loops for the README's tiles, where the movement is the feature:
+#   scripts/playground/showcase.py scripts/playground/storyboards/clips.toml [out dir]
+# Each clip is its own recording (<theme>-1/clip-NN.mp4); scripts/playground/clip.sh
+# makes an animated WebP of the launcher's part of it. A clip: open, one thing
+# done, close - a few seconds, no titles.
+
+kind = "video"
+
+[setup]
+themes = ["light", "dark"]
+scales = [1]
+wallpaper = "Next"
+favorites = ["org.kde.dolphin", "org.kde.konsole", "org.kde.kate", "firefox", "org.kde.okular", "systemsettings", "https://kde.org", "~/Documents/Project plan.odt"]
+folders = {}
+recent = ["org.kde.konsole", "firefox", "org.kde.dolphin", "org.kde.kate", "org.kde.okular", "org.kde.gwenview", "systemsettings"]
+hidden = []
+# The tabs with their icons, as in the shots; the menu edited in the launcher.
+settings = { categoryBarDisplay = 2, arrangeSystemCategories = true }
+
+[video]
+subtitles = "file"
+outputs = ["mp4"]
+
+# 01: the menu, edited in the launcher - categories moved by drag and drop.
+[[clip]]
+widget = "launcher"
+
+  [[clip.scene]]
+  steps = ["open", "wait 0.8", "drag label Help to label Office", "wait 1", "drag label Graphics to label Development",
+           "wait 1", "drop label Gwenview on label Graphics", "wait 1.2", "close"]
+
+# 02: a folder of favorites, made by dropping one app onto another.
+[[clip]]
+widget = "launcher"
+
+  [[clip.scene]]
+  steps = ["open", "click tab favorites", "wait 0.8", "drop app 1 on app 2", "wait 1.5", "write Work", "click label OK",
+           "wait 0.8", "click label Work", "wait 1.5", "key Escape", "wait 0.6", "close"]
+
+# 03: the search, finding as you type, the rest of the word offered.
+[[clip]]
+widget = "launcher"
+
+  [[clip.scene]]
+  steps = ["open", "wait 0.8", "write kon", "wait 1.2", "clear", "write 12*7", "wait 1.2", "clear", "write dol", "wait 1.2",
+           "close"]
