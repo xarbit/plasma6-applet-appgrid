@@ -227,7 +227,11 @@ QStringList SystemActions::availableShells() const
 
 bool SystemActions::isDiscoverAvailable() const
 {
-    return m_discoverEnabled && static_cast<bool>(KService::serviceByDesktopName(QStringLiteral("org.kde.discover")));
+    // Its entry and the program it is started as (launchDiscoverFor): an
+    // entry alone (Discover as a Flatpak) offered an action that could only
+    // fail (review 2026-12-27, Z3-DS).
+    return m_discoverEnabled && static_cast<bool>(KService::serviceByDesktopName(QStringLiteral("org.kde.discover")))
+        && !QStandardPaths::findExecutable(QStringLiteral("plasma-discover")).isEmpty();
 }
 
 void SystemActions::setDiscoverEnabled(bool enabled)

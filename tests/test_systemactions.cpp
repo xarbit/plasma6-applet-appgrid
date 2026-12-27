@@ -55,6 +55,20 @@ private Q_SLOTS:
         QVERIFY(!actions.canManageInDiscover(QString()));
     }
 
+    // Discover is started as plasma-discover: without that program (Discover
+    // as a Flatpak only) the action is not offered, as it could only fail
+    // (review 2026-12-27, Z3-DS).
+    void discoverWithoutItsProgramIsNotThere()
+    {
+        const QByteArray path = qgetenv("PATH");
+        QTemporaryDir empty;
+        qputenv("PATH", empty.path().toLocal8Bit());
+        SystemActions actions;
+        const bool available = actions.isDiscoverAvailable();
+        qputenv("PATH", path);
+        QVERIFY(!available);
+    }
+
     // Discover switched off (General - Features): not there, whatever is
     // installed - nothing of it is looked up or loaded.
     void discoverSwitchedOffIsNotThere()
