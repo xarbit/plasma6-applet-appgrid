@@ -5,7 +5,8 @@
 # at every theme and scale - the whole desktop (full/) and the window alone
 # with its shadow (window/). The AppStream captions (dev.xarbit.appgrid.metainfo.xml)
 # take launcher-01-all-apps, popup-01-apps, launcher-09-live-edit-the-menu and a
-# settings page with its preview:
+# settings page with its preview; GitHub's social preview takes
+# launcher-01-all-apps in both themes (scripts/playground/social-preview.sh):
 #   scripts/playground/showcase.py scripts/playground/storyboards/screenshots.toml [out dir]
 # Steps and targets: see scripts/playground/showcase.py. Each shot is taken after
 # its steps; the next goes on from there.
