@@ -139,6 +139,12 @@ you don't either. It's a tool — a very helpful one — and like any
 tool it can be used well or poorly. Just be honest about where it
 helped.
 
+The same goes for AppGrid itself: it is written with AI help, from
+several Claude models, Mistral, GLM and DeepSeek. Our reviews run with
+more than one of them, because one model's blind spot is often
+another's find. None of that replaces the checks below or a person
+reading the change.
+
 We don't vibe-code here — the usual software-engineering practices
 still apply. The bar for an AI-assisted patch is the same as for any
 other patch:
@@ -166,6 +172,10 @@ other patch:
 - **Follow the style above.** KDE idioms, comments that explain the
   *why* and stay current, named properties over magic numbers, no
   dead or stale code.
+- **Have another model review it.** When you review your own change,
+  use a different model than the one that helped write it, and more
+  than one where you can. Models tend to agree with themselves; a
+  second one catches what the first was sure about.
 - **Skim the diff before sending it.** Models sometimes invent APIs,
   leave debug prints, fold in unrelated edits, or quietly tweak code
   you didn't intend to change. Easier to catch yourself than in a
