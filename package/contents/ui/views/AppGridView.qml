@@ -82,7 +82,7 @@ GridView {
     // own tiles and is not the grid. Where groups hold groups (the menu's,
     // nestedGroups) inside an open group too.
     function _emptyAreaMenuAt(scenePosition) {
-        if (!_groupedGrid || !groupEditable || (groupedModel.canGoBack && !groupedModel.nestedGroups))
+        if (!groupedGrid || !groupEditable || (groupedModel.canGoBack && !groupedModel.nestedGroups))
             return
         const header = headerItem
         if (header && header.visible && header.contains(header.mapFromItem(null, scenePosition.x, scenePosition.y)))
@@ -218,7 +218,7 @@ GridView {
         searching: !!appsModel && SearchText.isSearch(appsModel.searchText),
         filtered: !!appsModel && !!appsModel.filterCategory,
         recentCount: host.recentApps.count,
-        insideFolder: _groupedGrid && groupedModel.canGoBack,
+        insideFolder: groupedGrid && groupedModel.canGoBack,
         onFavorites: recentsOnFavorites,
         favoritesActive: favoritesActive
     })
@@ -247,19 +247,19 @@ GridView {
     readonly property alias selection: gridSelection
 
     // The grid is bound to a grouped model (favourites folders or the menu tree).
-    readonly property bool _groupedGrid: !!groupedModel && model === groupedModel
+    readonly property bool groupedGrid: !!groupedModel && model === groupedModel
     // The favourites grid: the grouped favourites, keyed by storageId.
-    readonly property bool _favoritesSelect: favoritesActive && _groupedGrid
+    readonly property bool _favoritesSelect: favoritesActive && groupedGrid
     readonly property bool _otherSelect: !favoritesActive
                                          && appsModel
                                          && model === appsModel
     // Any grouped grid is selectable too (favourites: reorder/remove; menu:
     // drag-out / add-to-favourites).
-    readonly property bool multiSelectActive: _otherSelect || _groupedGrid
+    readonly property bool multiSelectActive: _otherSelect || groupedGrid
 
     function _sidAt(idx) {
         if (!multiSelectActive || idx < 0 || idx >= count) return ""
-        if (_groupedGrid) {
+        if (groupedGrid) {
             // Folders aren't selectable.
             if (groupedModel.entryTypeAt(idx) === AbstractGroupedModel.Folder) return ""
             return FavoriteId.stripPrefix(groupedModel.favoriteIdAt(idx)) || ""
@@ -305,7 +305,7 @@ GridView {
         if (currentIndex < 0) return
         // A grouped grid (favourites, menu tree) holds ids, not app rows: open a
         // folder, launch an entry by its id.
-        if (_groupedGrid) {
+        if (groupedGrid) {
             if (groupedModel.entryTypeAt(currentIndex) === AbstractGroupedModel.Folder) {
                 openFolderRequested(groupedModel.folderIdAt(currentIndex))
             } else {
@@ -406,10 +406,10 @@ GridView {
 
     // Bumped on newAppsChanged so each cell's isNew binding re-evaluates (a
     // launch clears the new-app badge) without a Connections object per delegate.
-    property int _newAppsRevision: 0
+    property int newAppsRevision: 0
     Connections {
         target: gridView.appsModel
-        function onNewAppsChanged() { gridView._newAppsRevision++ }
+        function onNewAppsChanged() { gridView.newAppsRevision++ }
     }
 
     // The highlighted recent's or cell's context menu, as a right click opens

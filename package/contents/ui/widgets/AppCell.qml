@@ -16,7 +16,7 @@ AppIconDelegate {
 
     // The grid this cell belongs to. Both grids expose the same names:
     // appsModel, cellStyle, dragSource, and the selection (multiSelectActive,
-    // and a GridSelection as `selection`), plus _newAppsRevision for the badge.
+    // and a GridSelection as `selection`), plus newAppsRevision for the badge.
     required property var view
     // The index the grid's selection anchor is compared against.
     property int cellIndex: -1
@@ -30,7 +30,7 @@ AppIconDelegate {
     dragSource: view.dragSource
 
     isNew: {
-        void view._newAppsRevision // re-evaluate when the used apps change
+        void view.newAppsRevision // re-evaluate when the used apps change
         // The switch is the controller's: switched off, it has no new apps
         // (review 2026-12-20, R4).
         return newBadgeAllowed && view.appsModel ? view.appsModel.isNewApp(storageId) : false

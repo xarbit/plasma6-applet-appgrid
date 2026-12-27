@@ -176,10 +176,10 @@ ListView {
 
     // Bumped on newAppsChanged so each cell's isNew binding re-evaluates
     // without a Connections object per delegate.
-    property int _newAppsRevision: 0
+    property int newAppsRevision: 0
     Connections {
         target: categoryGrid.appsModel
-        function onNewAppsChanged() { categoryGrid._newAppsRevision++ }
+        function onNewAppsChanged() { categoryGrid.newAppsRevision++ }
     }
 
     SelectionShortcuts {

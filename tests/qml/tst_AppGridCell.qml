@@ -25,7 +25,7 @@ TestCase {
         id: gridStub
         property real cellWidth: 120
         property real cellHeight: 120
-        property bool _groupedGrid: true
+        property bool groupedGrid: true
         property real foldZoneInset: 0.1
         property var cellStyle: look
         property bool hideLabelsOnFavorites: false
