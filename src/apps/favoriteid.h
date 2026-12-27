@@ -81,4 +81,9 @@ using MenuIdResolver = std::function<QString(const QString &)>;
  *  file, a URL) or an app by the path of its .desktop file - what
  *  AppResolver resolves as a file (#243). By its spelling only. */
 [[nodiscard]] bool isNoApp(const QString &id);
+/** What a favourite that is no installed app (isNoApp()) points at: a
+ *  document or an address whole, "?" and all; an app by the path of its
+ *  .desktop file without its jump action ("/opt/x.desktop?action=new" is
+ *  "/opt/x.desktop"). */
+[[nodiscard]] QString noAppTarget(const QString &id);
 }

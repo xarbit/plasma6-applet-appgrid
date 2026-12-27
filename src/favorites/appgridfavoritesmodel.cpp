@@ -5,8 +5,6 @@
 
 #include "favorites/appgridfavoritesmodel.h"
 
-#include "apps/appactionid.h"
-
 #include "common/kastatsresources.h"
 
 #include "favorites/activitynames.h"
@@ -265,7 +263,7 @@ void AppGridFavoritesModel::recheckFiles()
     for (int row = 0, rows = sourceModel() ? sourceModel()->rowCount() : 0; row < rows; ++row) {
         const QString id = AppUrl::stripScheme(resourceForSourceRow(row, {}));
         if (FavoriteId::isNoApp(id)) {
-            files.append(FavoriteId::documentUrl(AppActionId::parse(id).storageId));
+            files.append(FavoriteId::documentUrl(FavoriteId::noAppTarget(id)));
         }
     }
     DocumentInfo::instance()->revalidate(files);

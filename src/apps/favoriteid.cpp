@@ -146,3 +146,12 @@ bool FavoriteId::isNoApp(const QString &id)
 {
     return isDocument(id) || QDir::isAbsolutePath(AppActionId::parse(id).storageId);
 }
+
+QString FavoriteId::noAppTarget(const QString &id)
+{
+    // Only an app's jump action is cut off: a "?" in a file name or a web
+    // address is part of it (review 2026-12-27, A3-DS, C6-DS).
+    const AppActionId::Parsed parsed = AppActionId::parse(id);
+    const bool appAction = !parsed.actionName.isEmpty() && parsed.storageId.endsWith(QLatin1String(".desktop"));
+    return appAction ? parsed.storageId : id;
+}

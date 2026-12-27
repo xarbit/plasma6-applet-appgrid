@@ -5,7 +5,6 @@
 
 #include "apps/appmodel.h"
 
-#include "apps/appactionid.h"
 #include "apps/appresolver.h"
 #include "apps/documentinfo.h"
 #include "apps/favoriteid.h"
@@ -157,7 +156,7 @@ QList<AppEntry> AppModel::outsideMenuEntries(const QStringList &ids)
         // A favourite that is no app: what the search matches it by - its
         // name and where it is (the path, the address) as the comment. Its
         // name and icon are read live (data()).
-        const QUrl where = FavoriteId::documentUrl(AppActionId::parse(id).storageId);
+        const QUrl where = FavoriteId::documentUrl(FavoriteId::noAppTarget(id));
         AppEntry entry;
         entry.storageId = id;
         entry.comment = where.isLocalFile() ? where.toLocalFile() : where.toDisplayString();

@@ -261,6 +261,19 @@ private Q_SLOTS:
         };
         QCOMPARE(FavoriteId::plainIds(stored), expected);
     }
+
+    // What a favourite that is no installed app points at: a document or an
+    // address whole, "?" and all; only an app by its path loses its jump
+    // action. The "?" cut a file and a web address short (review
+    // 2026-12-27, A3-DS, C6-DS).
+    void aNoAppFavouriteKeepsItsQuestionMark()
+    {
+        QCOMPARE(FavoriteId::noAppTarget(QStringLiteral("https://h/p?q=1")), QStringLiteral("https://h/p?q=1"));
+        QCOMPARE(FavoriteId::noAppTarget(QStringLiteral("/x/What?.txt")), QStringLiteral("/x/What?.txt"));
+        QCOMPARE(FavoriteId::noAppTarget(QStringLiteral("https://h/p?action=x")), QStringLiteral("https://h/p?action=x"));
+        QCOMPARE(FavoriteId::noAppTarget(QStringLiteral("/opt/x.desktop?action=new")), QStringLiteral("/opt/x.desktop"));
+        QCOMPARE(FavoriteId::noAppTarget(QStringLiteral("/opt/x.desktop")), QStringLiteral("/opt/x.desktop"));
+    }
 };
 
 // The document a favourite names, as a URL: a stored path is a file, any
