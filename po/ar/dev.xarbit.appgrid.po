@@ -1,0 +1,2488 @@
+# Arabic translation for dev.xarbit.appgrid.
+# Copyright (C) 2026 dev.xarbit.appgrid's authors.
+# This file is distributed under the same license as the dev.xarbit.appgrid package.
+# ds1s1s1, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: dev.xarbit.appgrid\n"
+"Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
+"issues\n"
+"POT-Creation-Date: 2026-12-26 12:30+0100\n"
+"PO-Revision-Date: 2026-12-27 17:00+0300\n"
+"Last-Translator: ds1s1s1\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#: package/contents/config/config.qml:17
+#: package/standalone/ConfigWindow.qml:405
+msgctxt "@title:group"
+msgid "General"
+msgstr "عام"
+
+#: package/contents/ui/config/ActionDialog.qml:29
+msgctxt "@title:window"
+msgid "Add Action"
+msgstr "إضافة إجراء"
+
+#: package/contents/ui/config/ActionDialog.qml:29
+msgctxt "@title:window"
+msgid "Edit Action"
+msgstr "تحرير إجراء"
+
+#: package/contents/ui/config/ActionDialog.qml:61
+msgctxt "@label:chooser"
+msgid "Icon:"
+msgstr "الأيقونة:"
+
+#: package/contents/ui/config/ActionDialog.qml:68
+msgctxt "@label:textbox"
+msgid "Name:"
+msgstr "الاسم:"
+
+#: package/contents/ui/config/ActionDialog.qml:75
+msgctxt "@label:textbox"
+msgid "Command:"
+msgstr "الأمر:"
+
+#: package/contents/ui/config/ActionDialog.qml:84
+msgctxt "@option:check"
+msgid "Run in a terminal"
+msgstr "التشغيل في الطرفية"
+
+#: package/contents/ui/config/ActionsList.qml:35
+msgid "Update"
+msgstr "تحديث"
+
+#: package/contents/ui/config/ActionsList.qml:36
+#: package/contents/ui/widgets/ActionStrip.qml:96
+msgid "Sleep"
+msgstr "سكون"
+
+#: package/contents/ui/config/ActionsList.qml:37
+#: package/contents/ui/widgets/ActionStrip.qml:97
+msgid "Hibernate"
+msgstr "إسبات"
+
+#: package/contents/ui/config/ActionsList.qml:38
+#: package/contents/ui/widgets/ActionStrip.qml:98
+msgid "Restart"
+msgstr "إعادة تشغيل"
+
+#: package/contents/ui/config/ActionsList.qml:39
+#: package/contents/ui/widgets/ActionStrip.qml:99
+msgid "Shut Down"
+msgstr "إيقاف التشغيل"
+
+#: package/contents/ui/config/ActionsList.qml:40
+#: package/contents/ui/widgets/ActionStrip.qml:100
+msgid "Lock"
+msgstr "قفل"
+
+#: package/contents/ui/config/ActionsList.qml:41
+#: package/contents/ui/widgets/ActionStrip.qml:101
+msgid "Log Out"
+msgstr "تسجيل الخروج"
+
+#: package/contents/ui/config/ActionsList.qml:42
+#: package/contents/ui/widgets/ActionStrip.qml:102
+msgid "Switch User"
+msgstr "تبديل المستخدم"
+
+#: package/contents/ui/config/ActionsList.qml:43
+#: package/contents/ui/widgets/ActionStrip.qml:103
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: package/contents/ui/config/ActionsList.qml:80
+msgctxt "@action:button the header actions' default order"
+msgid "Reset Order"
+msgstr "إعادة تعيين الترتيب"
+
+#: package/contents/ui/config/ActionsList.qml:87
+msgctxt "@action:button a header action of the user's own"
+msgid "Add…"
+msgstr "إضافة…"
+
+#: package/contents/ui/config/ActionsList.qml:97
+#: package/standalone/ConfigWindow.qml:407
+msgctxt "@title:group"
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: package/contents/ui/config/ActionsList.qml:136
+msgctxt "@option:check %1 is a header action's name"
+msgid "Show %1"
+msgstr "إظهار %1"
+
+#: package/contents/ui/config/ActionsList.qml:164
+msgctxt "@info %1 is a command"
+msgid "%1 · in a terminal"
+msgstr "%1 · في الطرفية"
+
+#: package/contents/ui/config/ActionsList.qml:167
+msgid "Shows when there is an update, beside the other buttons."
+msgstr "يظهر عند توفر تحديث، بجانب الأزرار الأخرى."
+
+#: package/contents/ui/config/ActionsList.qml:168
+msgid "Not available on this system"
+msgstr "غير متاح على هذا النظام"
+
+#: package/contents/ui/config/ActionsList.qml:176
+msgctxt "@action:button %1 is a header action's name"
+msgid "Edit %1"
+msgstr "تحرير %1"
+
+#: package/contents/ui/config/ActionsList.qml:194
+msgctxt "@action:button %1 is a header action's name"
+msgid "Remove %1"
+msgstr "إزالة %1"
+
+#: package/contents/ui/config/ActionsPreview.qml:59
+msgctxt "@info:whatsthis"
+msgid "Preview of the launcher's actions"
+msgstr "معاينة إجراءات المُشغّل"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:81
+msgctxt "@action:button"
+msgid "Website"
+msgstr "الموقع الإلكتروني"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:86
+msgctxt "@action:button"
+msgid "Report a Bug…"
+msgstr "الإبلاغ عن مشكلة…"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:95
+msgid "Show the license"
+msgstr "عرض الرخصة"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:145
+msgctxt "@title:group"
+msgid "Your System"
+msgstr "نظامك"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:156
+msgctxt "@label how the program was installed"
+msgid "Installed as"
+msgstr "طريقة التثبيت"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:161
+msgctxt "@label Wayland or X11"
+msgid "Session"
+msgstr "الجلسة"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:167
+msgctxt "@label the operating system"
+msgid "System"
+msgstr "النظام"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:171
+msgctxt "@label the monitors"
+msgid "Screens"
+msgstr "الشاشات"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:179
+msgid "Please add this to a bug report."
+msgstr "يُرجى إرفاق هذه المعلومات عند الإبلاغ عن مشكلة."
+
+#: package/contents/ui/config/ConfigAboutContent.qml:183
+msgctxt "@action:button"
+msgid "Copy"
+msgstr "نسخ"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:185
+msgid "Copy System Information"
+msgstr "نسخ معلومات النظام"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:241
+msgctxt "@action:button %1 is a person's name"
+msgid "Open %1's page"
+msgstr "فتح صفحة %1"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:252
+msgctxt "@title:group"
+msgid "Made by"
+msgstr "تطوير"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:258
+msgctxt "@info what a person did"
+msgid "Author"
+msgstr "المطور"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:262
+msgctxt "@title:group"
+msgid "Thanks to"
+msgstr "شكر وتقدير"
+
+#: package/contents/ui/config/ConfigAboutContent.qml:280
+msgid ""
+"AppGrid is an independent, unofficial project. It is not made, supported or "
+"endorsed by KDE. Names such as Plasma, KRunner, Kickoff and Discover are "
+"KDE's, and only say what AppGrid works with. KDE® is a registered trademark "
+"of KDE e.V."
+msgstr ""
+"مشروع AppGrid مستقل وغير رسمي، وليس من تطوير KDE أو دعمها أو اعتمادها. "
+"الأسماء مثل Plasma وKRunner وKickoff وDiscover تخص KDE، وتُذكر فقط لتوضيح "
+"ما يعمل معه AppGrid. علامة KDE® مسجلة باسم KDE e.V."
+
+#: package/contents/ui/config/ConfigActionsContent.qml:75
+msgctxt "@info the launcher's width"
+msgid "At %1 icon per row"
+msgid_plural "At %1 icons per row"
+msgstr[0] "بلا أيقونات في كل صف"
+msgstr[1] "بأيقونة واحدة في كل صف"
+msgstr[2] "بأيقونتين في كل صف"
+msgstr[3] "بـ %1 أيقونات في كل صف"
+msgstr[4] "بـ %1 أيقونة في كل صف"
+msgstr[5] "بـ %1 أيقونة في كل صف"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:82
+msgid "The launcher shows no actions. Switch them on under Appearance → Placement."
+msgstr "لا يعرض المُشغّل أي إجراءات. فعّلها من المظهر ← الموضع."
+
+#: package/contents/ui/config/ConfigActionsContent.qml:91
+msgid "Buttons:"
+msgstr "الأزرار:"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:95
+msgctxt "@option:check how many actions have a button"
+msgid "As many as fit"
+msgstr "بقدر ما تتسع المساحة"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:107
+msgid "Buttons, at most"
+msgstr "الحد الأقصى للأزرار"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:111
+msgctxt "@label after a number of buttons"
+msgid "at most"
+msgstr "كحد أقصى"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:116
+msgid ""
+"As many as the bar has room for, more in a wider launcher; the rest are "
+"under “More”."
+msgstr ""
+"يعرض بقدر ما يتسع له الشريط، وأكثر في المُشغّل الأعرض؛ وتوضع البقية ضمن "
+"«المزيد»."
+
+#: package/contents/ui/config/ConfigActionsContent.qml:118
+msgid ""
+"The search field keeps its room. A wider launcher shows more buttons; the "
+"rest are under “More”."
+msgstr ""
+"يحتفظ حقل البحث بمساحته. يعرض المُشغّل الأعرض أزرارًا أكثر، وتوضع البقية "
+"ضمن «المزيد»."
+
+#: package/contents/ui/config/ConfigActionsContent.qml:119
+msgid "Many buttons squeeze the search field. The rest are under “More”."
+msgstr "كثرة الأزرار تضيّق مساحة حقل البحث. وتوضع البقية ضمن «المزيد»."
+
+#: package/contents/ui/config/ConfigActionsContent.qml:125
+msgid "Alignment:"
+msgstr "المحاذاة:"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:126
+msgid "Alignment"
+msgstr "المحاذاة"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:127
+msgctxt "@option:radio where the buttons stand"
+msgid "Left"
+msgstr "يسار"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:128
+msgctxt "@option:radio where the buttons stand"
+msgid "Center"
+msgstr "وسط"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:129
+msgctxt "@option:radio where the buttons stand"
+msgid "Right"
+msgstr "يمين"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:136
+msgid "Labels:"
+msgstr "التسميات:"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:137
+msgid "Show labels"
+msgstr "إظهار التسميات"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:144
+msgid "Except on “More”"
+msgstr "باستثناء زر «المزيد»"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:150
+msgid "“More” button icon:"
+msgstr "أيقونة زر «المزيد»:"
+
+#: package/contents/ui/config/ConfigActionsContent.qml:162
+msgid "Reset to default"
+msgstr "إعادة التعيين للافتراضي"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:110
+msgctxt "@title:group where the launcher's bars stand"
+msgid "Placement"
+msgstr "الموضع"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:134
+msgid "Above the line stands at the top, below it at the bottom."
+msgstr "ما فوق الخط يظهر في الأعلى، وما تحته يظهر في الأسفل."
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:142
+msgid "The category bar always shows while the All applications tab is off."
+msgstr "يظهر شريط التصنيفات دائمًا عندما تكون علامة تبويب «كل التطبيقات» مطفأة."
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:149
+msgid "In compact mode (General → Startup) the search field stays at the top."
+msgstr "في الوضع المدمج (عام ← بدء التشغيل) يبقى حقل البحث في الأعلى."
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:153
+msgctxt "@title:group"
+msgid "Grid"
+msgstr "الشبكة"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:163
+msgid "Arrange apps as"
+msgstr "ترتيب التطبيقات على هيئة"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:165
+msgctxt "@option:radio how the apps show"
+msgid "One grid"
+msgstr "شبكة واحدة"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:166
+msgctxt "@option:radio how the apps show"
+msgid "Sections by category"
+msgstr "أقسام حسب التصنيف"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:167
+msgctxt "@option:radio how the apps show"
+msgid "Groups by category"
+msgstr "مجموعات حسب التصنيف"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:206
+msgctxt "@label:spinbox the grid's size, icons per row and rows"
+msgid "Grid:"
+msgstr "الشبكة:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:215
+msgid "Icons per row"
+msgstr "الأيقونات في كل صف"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:217
+msgctxt "@label after a number, before \"× [number] rows\""
+msgid "icons per row ×"
+msgstr "أيقونات في الصف ×"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:225
+msgid "Visible rows"
+msgstr "الصفوف الظاهرة"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:227
+msgctxt "@label after a number of rows"
+msgid "rows"
+msgstr "صفوف"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:233
+msgid "Icon size:"
+msgstr "حجم الأيقونات:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:234
+msgid "Icon size"
+msgstr "حجم الأيقونات"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:235
+msgid "Large"
+msgstr "كبير"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:235
+msgid "Medium"
+msgstr "متوسط"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:236
+msgid "Small"
+msgstr "صغير"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:243
+msgid "Scale the whole launcher with the icon size"
+msgstr "تحجيم المُشغّل بالكامل مع حجم الأيقونات"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:247
+msgid ""
+"The search field, the category buttons and the search results grow and "
+"shrink with the icons. Off, only the app icons change size."
+msgstr ""
+"يكبر حقل البحث وأزرار التصنيفات ونتائج البحث وتصغر مع الأيقونات. عند إيقاف "
+"الخيار يتغير حجم أيقونات التطبيقات فقط."
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:251
+msgid "Reduce grid spacing"
+msgstr "تقليل التباعد في الشبكة"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:255
+msgid ""
+"Pack the app grid more tightly by using a narrower cell width. Long "
+"single-word names may wrap to a second line sooner."
+msgstr ""
+"يرصّ شبكة التطبيقات بشكل أضيق عبر تقليل عرض الخلية. قد تلتف الأسماء الطويلة "
+"ذات الكلمة الواحدة إلى سطر ثانٍ أبكر."
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:265
+msgid "Sort order:"
+msgstr "الترتيب:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:266
+msgid "Alphabetical"
+msgstr "أبجدي"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:266
+msgid "Most Used"
+msgstr "الأكثر استخدامًا"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:273
+msgctxt "@title:group"
+msgid "Category Bar"
+msgstr "شريط التصنيفات"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:281
+msgid "Tab style:"
+msgstr "نمط علامات التبويب:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:289
+msgid "Default"
+msgstr "افتراضي"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:290
+msgid "Icon and text"
+msgstr "أيقونة ونص"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:291
+msgid "Icon only"
+msgstr "أيقونة فقط"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:307
+msgid "Hide empty categories"
+msgstr "إخفاء التصنيفات الفارغة"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:315
+msgid "Open categories on hover"
+msgstr "فتح التصنيفات عند التمرير"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:323
+msgid "These need the category bar: switch it on under Placement above."
+msgstr "تحتاج هذه الخيارات إلى شريط التصنيفات: فعّله من قسم الموضع أعلاه."
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:328
+msgctxt "@title:group"
+msgid "Accents and Style"
+msgstr "اللمسات والنمط"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:338
+msgid "Divider lines"
+msgstr "خطوط فاصلة"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:347
+msgid "Section titles"
+msgstr "عناوين الأقسام"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:353
+msgid "Scrollbars"
+msgstr "أشرطة التمرير"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:359
+msgid "Tooltips on app icons"
+msgstr "التلميحات على أيقونات التطبيقات"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:363
+msgid ""
+"What an app is, under the pointer, for the apps in the grid and the "
+"recently used ones. The tooltips on buttons always show."
+msgstr ""
+"يعرض وصف التطبيق تحت المؤشر في الشبكة وفي التطبيقات المستخدمة مؤخرًا. وتظهر "
+"تلميحات الأزرار دائمًا."
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:367
+msgid "Drop shadow behind app icons"
+msgstr "ظل خلف أيقونات التطبيقات"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:373
+msgid "Highlight icons on hover"
+msgstr "إبراز الأيقونات عند التمرير"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:380
+msgctxt "@title:group"
+msgid "Animations"
+msgstr "الحركات"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:390
+msgid "Icon hover:"
+msgstr "عند التمرير على الأيقونة:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:395
+msgid "None"
+msgstr "بلا"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:396
+msgid "Shake"
+msgstr "اهتزاز"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:397
+msgid "Grow"
+msgstr "تكبير"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:398
+msgid "Bounce"
+msgstr "ارتداد"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:399
+msgid "Spin"
+msgstr "دوران"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:400
+msgid "Shuffle"
+msgstr "تبديل موضعي"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:414
+msgid "Animate icons when the launcher opens"
+msgstr "تحريك الأيقونات عند فتح المُشغّل"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:425
+msgid "Animate icons at AppGrid's own speed, not Plasma's"
+msgstr "تحريك الأيقونات بسرعة AppGrid الخاصة بدلًا من سرعة Plasma"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:433
+msgid "Needs an animation: choose one under Icon hover above."
+msgstr "يحتاج إلى حركة: اختر واحدة من خيار «عند التمرير على الأيقونة» أعلاه."
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:437
+msgid "System:"
+msgstr "النظام:"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:438
+msgid "Configure Animations…"
+msgstr "إعداد الحركات…"
+
+#: package/contents/ui/config/ConfigAppearanceContent.qml:442
+msgid ""
+"Open KDE's animation settings to change the system-wide animation speed "
+"(the slider that drives every Plasma animation, this launcher included)."
+msgstr ""
+"يفتح إعدادات الحركات في KDE لتغيير سرعة الحركات على مستوى النظام (شريط "
+"التمرير الذي يتحكم في كل حركات Plasma بما فيها هذا المُشغّل)."
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:75
+msgctxt "@title:group"
+msgid "Favorites"
+msgstr "المفضلة"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:82
+msgid "Groups"
+msgstr "المجموعات"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:90
+msgid "App names under the icons"
+msgstr "أسماء التطبيقات تحت الأيقونات"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:96
+msgid "Sort alphabetically"
+msgstr "الترتيب أبجديًا"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:104
+msgid "Fetch the icons of web links from their websites"
+msgstr "جلب أيقونات روابط الويب من مواقعها"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:112
+msgid "Off, they show the browser's icon and no website is contacted."
+msgstr "عند إيقافه، تظهر أيقونة المتصفح ولا يتم الاتصال بأي موقع."
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:121
+msgctxt "@title:group"
+msgid "Recently Used"
+msgstr "المستخدمة مؤخرًا"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:132
+msgid "Show recently used apps"
+msgstr "إظهار التطبيقات المستخدمة مؤخرًا"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:142
+msgid ""
+"Above All applications, or on Favorites when AppGrid opens there or has no "
+"All applications tab."
+msgstr ""
+"فوق «كل التطبيقات»، أو في «المفضلة» عندما يفتح AppGrid عليها أو لا تتوفر "
+"علامة تبويب «كل التطبيقات»."
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:156
+msgctxt "@option:check how many recently used apps the row shows"
+msgid "As many as fit"
+msgstr "بقدر ما تتسع المساحة"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:171
+msgid "Number of recently used apps"
+msgstr "عدد التطبيقات المستخدمة مؤخرًا"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:175
+msgctxt "@label after a number of apps"
+msgid "app"
+msgid_plural "apps"
+msgstr[0] "تطبيق"
+msgstr[1] "تطبيق"
+msgstr[2] "تطبيقان"
+msgstr[3] "تطبيقات"
+msgstr[4] "تطبيقًا"
+msgstr[5] "تطبيق"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:183
+msgid "Leave out favorites"
+msgstr "استبعاد المفضلة"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:191
+msgid "These need the row: turn on Show recently used apps above."
+msgstr ""
+"تحتاج هذه الخيارات إلى هذا الصف: فعّل «إظهار التطبيقات المستخدمة مؤخرًا» "
+"أعلاه."
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:201
+#: package/contents/ui/config/ConfigFavoritesContent.qml:210
+msgctxt "@title:group"
+msgid "Activities"
+msgstr "الأنشطة"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:213
+msgid "The same favorites and recently used apps in every activity"
+msgstr "نفس المفضلة والتطبيقات المستخدمة مؤخرًا في كل نشاط"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:214
+msgid "The same recently used apps in every activity"
+msgstr "نفس التطبيقات المستخدمة مؤخرًا في كل نشاط"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:223
+msgid "Each activity has its own"
+msgstr "لكل نشاط قائمته الخاصة"
+
+#: package/contents/ui/config/ConfigFavoritesContent.qml:230
+msgid "Changing back deletes nothing: what each activity had is only not shown."
+msgstr "العودة للخيار السابق لا تحذف شيئًا؛ بل تخفي ما كان لكل نشاط مؤقتًا فقط."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:83
+msgctxt "@title:group"
+msgid "Button & Launch"
+msgstr "الزر والتشغيل"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:130
+msgid "Icon:"
+msgstr "الأيقونة:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:137
+msgid "Text label:"
+msgstr "النص:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:148
+msgid "Shortcut:"
+msgstr "الاختصار:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:169
+msgctxt "@title:group"
+msgid "Window & Position"
+msgstr "النافذة والموضع"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:186
+msgid "Screen:"
+msgstr "الشاشة:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:189
+msgctxt "@item:inlistbox open the launcher on"
+msgid "Active screen"
+msgstr "الشاشة النشطة"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:190
+msgctxt "@item:inlistbox open the launcher on"
+msgid "Screen with the panel"
+msgstr "الشاشة التي فيها اللوحة"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:191
+msgctxt "@item:inlistbox open the launcher on"
+msgid "Primary screen"
+msgstr "الشاشة الرئيسية"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:199
+msgid "Vertical position:"
+msgstr "الموضع العمودي:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:219
+msgctxt "@label:slider the launcher's vertical position"
+msgid "Top"
+msgstr "الأعلى"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:225
+msgctxt "@label:slider the launcher's vertical position"
+msgid "Center"
+msgstr "الوسط"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:230
+msgctxt "@label:slider the launcher's vertical position"
+msgid "Bottom"
+msgstr "الأسفل"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:240
+msgctxt "@title:group"
+msgid "Startup"
+msgstr "بدء التشغيل"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:252
+msgctxt "@title:group the ways the launcher can open"
+msgid "How AppGrid opens"
+msgstr "طريقة فتح AppGrid"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:254
+msgctxt "@option:radio how the launcher opens"
+msgid "With the app grid"
+msgstr "بعرض شبكة التطبيقات"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:255
+msgctxt "@option:radio how the launcher opens"
+msgid "As a search bar, until I type"
+msgstr "كشريط بحث حتى أبدأ الكتابة"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:280
+msgid "Press the Down arrow key to show the grid without typing."
+msgstr "اضغط مفتاح السهم لأسفل لعرض الشبكة دون كتابة."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:290
+msgid "Open on tab:"
+msgstr "الفتح على علامة التبويب:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:300
+#: package/contents/ui/widgets/CategoryBar.qml:403
+msgid "All applications"
+msgstr "كل التطبيقات"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:302
+#: package/contents/ui/config/ConfigGeneralContent.qml:427
+#: package/contents/ui/config/FavoritesPreview.qml:134
+#: package/contents/ui/views/AppGridView.qml:30
+#: package/contents/ui/widgets/CategoryBar.qml:161
+#: package/contents/ui/widgets/FavoritesTabButton.qml:47
+#: package/contents/ui/widgets/RecentAppsHeader.qml:251
+#: src/search/unifiedsearchmodel.cpp:424
+msgid "Favorites"
+msgstr "المفضلة"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:355
+msgid ""
+"A category can be the first tab only with the category bar: turn it on "
+"under Appearance → Placement."
+msgstr ""
+"لا يمكن جعل التصنيف علامة التبويب الأولى إلا مع شريط التصنيفات: فعّله من "
+"المظهر ← الموضع."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:362
+msgid "Search bar shortcut:"
+msgstr "اختصار شريط البحث:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:363
+msgctxt "@action:button"
+msgid "Configure Shortcuts…"
+msgstr "إعداد الاختصارات…"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:370
+msgid ""
+"Opens AppGrid as a search bar, however it opens otherwise. Look for AppGrid "
+"on the Shortcuts page and set a key for Open in Compact Mode."
+msgstr ""
+"يفتح AppGrid كشريط بحث بغض النظر عن إعداد الفتح الافتراضي. ابحث عن AppGrid "
+"في صفحة الاختصارات وحدد مفتاحًا لخيار «الفتح في الوضع المدمج»."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:377
+msgid "Ready at login:"
+msgstr "جاهز عند تسجيل الدخول:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:380
+msgctxt "@item:inlistbox keep the launcher ready at login"
+msgid "When a Launcher widget is set up"
+msgstr "عند إضافة أداة المُشغّل"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:381
+msgctxt "@item:inlistbox keep the launcher ready at login"
+msgid "Always"
+msgstr "دائمًا"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:382
+msgctxt "@item:inlistbox keep the launcher ready at login"
+msgid "Never"
+msgstr "أبدًا"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:390
+msgid ""
+"Keeps the launcher in memory from login, so it opens at once. Without it, "
+"the first opening takes a moment."
+msgstr ""
+"يبقي المُشغّل جاهزًا في الذاكرة منذ تسجيل الدخول ليفتح فورًا. بدونه قد "
+"يستغرق الفتح الأول لحظة."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:402
+msgctxt "@title:group"
+msgid "Optional Features"
+msgstr "الميزات الاختيارية"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:407
+msgid "Turn off anything you don't need. AppGrid then doesn't load it."
+msgstr "أوقف ما لا تحتاجه، ولن يحمّله AppGrid."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:415
+msgid "All applications tab"
+msgstr "علامة تبويب «كل التطبيقات»"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:420
+msgid ""
+"The category sections list every app already, so they have no such tab. It "
+"is there with another arrangement, under Appearance → Grid."
+msgstr ""
+"أقسام التصنيفات تعرض كل التطبيقات أصلًا، لذا لا تحتوي على هذه العلامة. "
+"تتوفر عند اختيار ترتيب آخر من المظهر ← الشبكة."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:421
+msgid ""
+"A tab with every app you have installed. Without it AppGrid opens on a "
+"category."
+msgstr ""
+"علامة تبويب تضم جميع التطبيقات المثبتة. بدونها يفتح AppGrid على أحد "
+"التصنيفات."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:430
+msgid ""
+"Your apps, files and links in one place, the same list as in Kickoff. "
+"Turning it off deletes nothing."
+msgstr ""
+"تطبيقاتك وملفاتك وروابطك في مكان واحد، بنفس القائمة الموجودة في Kickoff. "
+"إيقافها لا يحذف شيئًا."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:437
+msgid "Search beyond apps"
+msgstr "البحث خارج التطبيقات"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:440
+msgid ""
+"Finds files, settings, calculations, web shortcuts and more, with KRunner's "
+"plugins."
+msgstr ""
+"يبحث في الملفات والإعدادات والحسابات واختصارات الويب وغيرها باستخدام إضافات "
+"KRunner."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:446
+msgid "Terminal commands"
+msgstr "أوامر الطرفية"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:449
+msgid "In the search, t: runs a command in the terminal: t:htop."
+msgstr "في البحث، البادئة t: تشغّل أمرًا في الطرفية، مثل: t:htop."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:455
+msgid "Learn from app usage"
+msgstr "التعلّم من استخدام التطبيقات"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:458
+msgid ""
+"Recently used apps, the Most Used order, and often used apps first in "
+"search. Off, AppGrid stops recording which apps you open."
+msgstr ""
+"التطبيقات المستخدمة مؤخرًا وترتيب «الأكثر استخدامًا» وإظهار التطبيقات "
+"المتكررة أولًا في البحث. عند إيقافه يتوقف AppGrid عن تسجيل التطبيقات التي "
+"تفتحها."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:464
+msgid "New app badges"
+msgstr "شارات التطبيقات الجديدة"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:466
+msgid "Marks apps you installed in the last few days until you first open them."
+msgstr "تميّز التطبيقات المثبتة حديثًا حتى تفتحها لأول مرة."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:472
+msgid "Software management"
+msgstr "إدارة البرامج"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:475
+msgid "“Manage in Discover…” in the menu of the apps it can update or remove."
+msgstr ""
+"يضيف خيار «إدارة في Discover…» إلى قائمة التطبيقات التي يمكن تحديثها أو "
+"إزالتها عبره."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:483
+msgid "Live-edit the application menu"
+msgstr "التحرير المباشر لقائمة التطبيقات"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:488
+msgid ""
+"Move, rename and group its categories in AppGrid by drag and drop, as with "
+"the favorites. Kickoff and Kicker show it too; restore it with Restore "
+"below."
+msgstr ""
+"انقل التصنيفات وأعد تسميتها وجمّعها في AppGrid بالسحب والإفلات كما في "
+"المفضلة. يظهر ذلك في Kickoff وKicker أيضًا، ويمكنك التراجع من خيار "
+"الاستعادة أدناه."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:497
+msgid ""
+"Without the All applications tab and Favorites, there is no row of recently "
+"used apps."
+msgstr "بدون علامتي «كل التطبيقات» و«المفضلة» لن يظهر صف التطبيقات المستخدمة مؤخرًا."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:502
+msgctxt "@title:group"
+msgid "System"
+msgstr "النظام"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:511
+msgid "Updates:"
+msgstr "التحديثات:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:512
+msgid "Check the AppGrid website for new releases"
+msgstr "التحقق من موقع AppGrid بحثًا عن إصدارات جديدة"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:515
+msgid ""
+"Anonymous request once per day to %1. Shows a button among the actions when "
+"a new version is available; no automatic install."
+msgstr ""
+"طلب مجهول مرة يوميًا إلى %1. يعرض زرًا ضمن الإجراءات عند توفر إصدار جديد "
+"دون تثبيت تلقائي."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:524
+msgid "Shell for commands:"
+msgstr "مُفسّر الأوامر:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:532
+msgid "Default (/bin/sh)"
+msgstr "الافتراضي (/bin/sh)"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:544
+msgid "Runs what you type after t:, and your own actions."
+msgstr "ينفّذ ما تكتبه بعد t: وإجراءاتك المخصصة."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:545
+msgid "Runs your own actions."
+msgstr "ينفّذ إجراءاتك المخصصة."
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:553
+msgid "Application menu:"
+msgstr "قائمة التطبيقات:"
+
+#: package/contents/ui/config/ConfigGeneralContent.qml:554
+msgctxt "@action:button"
+msgid "Restore an Earlier Menu…"
+msgstr "استعادة قائمة سابقة…"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:79
+msgid ""
+"Hide an app with a right click on it in the grid. The hidden ones are "
+"listed here."
+msgstr ""
+"لإخفاء تطبيق، اضغط عليه بزر الفأرة الأيمن في الشبكة. وتظهر التطبيقات "
+"المخفية هنا."
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:105
+msgctxt "@title:group"
+msgid "Hidden apps"
+msgstr "التطبيقات المخفية"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:106
+msgctxt "@title:group"
+msgid "%1 hidden app"
+msgid_plural "%1 hidden apps"
+msgstr[0] "لا توجد تطبيقات مخفية"
+msgstr[1] "تطبيق مخفي واحد"
+msgstr[2] "تطبيقان مخفيان"
+msgstr[3] "%1 تطبيقات مخفية"
+msgstr[4] "%1 تطبيقًا مخفيًا"
+msgstr[5] "%1 تطبيق مخفي"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:112
+msgid "Filter hidden apps…"
+msgstr "تصفية التطبيقات المخفية…"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:116
+msgctxt "@action:button"
+msgid "Show All Again"
+msgstr "إظهار الكل مجددًا"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:134
+msgid "Hidden apps"
+msgstr "التطبيقات المخفية"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:144
+msgid "No hidden applications"
+msgstr "لا توجد تطبيقات مخفية"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:152
+msgid "No matches"
+msgstr "لا توجد نتائج مطابقة"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:185
+msgctxt "@info a hidden app that is no longer installed"
+msgid "Not installed any more"
+msgstr "لم يعد مثبتًا"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:206
+msgctxt "@action:button a hidden app is shown again"
+msgid "Show Again"
+msgstr "إظهار مجددًا"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:207
+msgctxt "@action:button an uninstalled app goes from the list of hidden ones"
+msgid "Forget"
+msgstr "نسيان"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:211
+msgctxt "@action:button %1 is an app's name"
+msgid "Show %1 again"
+msgstr "إظهار %1 مجددًا"
+
+#: package/contents/ui/config/ConfigHiddenAppsContent.qml:212
+msgctxt "@action:button %1 is an app's id"
+msgid "Forget %1"
+msgstr "نسيان %1"
+
+#: package/contents/ui/config/ConfigOpenSettings.qml:28
+msgid ""
+"AppGrid is set up in its own settings window: the launcher, and this "
+"widget's icon, text label and shortcut."
+msgstr ""
+"تُضبط إعدادات AppGrid في نافذته الخاصة: المُشغّل، وأيقونة هذه الأداة ونصها "
+"واختصارها."
+
+#: package/contents/ui/config/ConfigOpenSettings.qml:32
+msgctxt "@action:button open the standalone launcher settings window"
+msgid "Open AppGrid Settings…"
+msgstr "فتح إعدادات AppGrid…"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:65
+msgid "Placeholder text:"
+msgstr "النص المؤقت:"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:83
+msgctxt "@title:group"
+msgid "Results"
+msgstr "النتائج"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:94
+msgid "Complete as I type"
+msgstr "الإكمال أثناء الكتابة"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:97
+msgid ""
+"Greys the rest of the best matching term after what you've typed (e.g. "
+"\"te\" → \"terminal\"); press Tab to accept it."
+msgstr ""
+"يعرض باقي الكلمة الأقرب لما كتبته بلون باهت (مثل \"te\" ← \"terminal\")؛ "
+"اضغط Tab لقبولها."
+
+#: package/contents/ui/config/ConfigSearchContent.qml:102
+msgid "Alt+number on each result"
+msgstr "عرض Alt+رقم على كل نتيجة"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:105
+msgid ""
+"Each of the first results gets an Alt+1..9 launch shortcut. Turn this off "
+"to hide the badges; the shortcuts still work."
+msgstr ""
+"تحصل النتائج الأولى على اختصار تشغيل Alt+1..9. أوقف هذا الخيار لإخفاء "
+"الشارات مع بقاء الاختصارات عاملة."
+
+#: package/contents/ui/config/ConfigSearchContent.qml:110
+msgid "Icon on each result"
+msgstr "أيقونة لكل نتيجة"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:117
+msgid "Buttons on each result"
+msgstr "أزرار على كل نتيجة"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:120
+msgid ""
+"The star that adds to the favorites, and more options. Without the buttons, "
+"right-click a result."
+msgstr ""
+"نجمة الإضافة إلى المفضلة وخيارات إضافية. بدون الأزرار اضغط بزر الفأرة "
+"الأيمن على النتيجة."
+
+#: package/contents/ui/config/ConfigSearchContent.qml:126
+msgid "Often used apps first"
+msgstr "التطبيقات كثيرة الاستخدام أولًا"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:129
+msgid ""
+"Among equally good matches, the apps you used most lately — from AppGrid, "
+"Kickoff, KRunner or the task manager — come first. Only the search results; "
+"the Most Used grid always sorts this way."
+msgstr ""
+"بين النتائج المتقاربة في التطابق، تظهر أولًا التطبيقات التي استخدمتها "
+"مؤخرًا — سواء من AppGrid أو Kickoff أو KRunner أو مدير المهام. يسري ذلك على "
+"نتائج البحث فقط؛ إذ تترتب شبكة «الأكثر استخدامًا» بهذا الشكل دائمًا."
+
+#: package/contents/ui/config/ConfigSearchContent.qml:134
+msgid "Hidden apps too"
+msgstr "تضمين التطبيقات المخفية"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:137
+msgid ""
+"Hidden apps stay out of the grid (right-click → Hide Application) and, by "
+"default, also out of search results. Turn this on to keep a hidden app "
+"findable by name without un-hiding it from the grid."
+msgstr ""
+"تبقى التطبيقات المخفية خارج الشبكة (بالزر الأيمن ← إخفاء التطبيق) وخارج "
+"نتائج البحث افتراضيًا. فعّل هذا الخيار للوصول إليها بالبحث دون إظهارها في "
+"الشبكة."
+
+#: package/contents/ui/config/ConfigSearchContent.qml:146
+msgid "Describe apps by:"
+msgstr "وصف التطبيقات عبر:"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:152
+msgctxt "@option:radio describe apps by"
+msgid "Their description"
+msgstr "وصف التطبيق"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:158
+msgctxt "@option:radio describe apps by"
+msgid "What they are, for example “Web Browser”"
+msgstr "نوع التطبيق، مثل «متصفح ويب»"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:161
+msgid "An app that does not say what it is shows its description."
+msgstr "يعرض التطبيق الذي لا يحدد نوعه وصفه المعتاد."
+
+#: package/contents/ui/config/ConfigSearchContent.qml:173
+msgctxt "@title:group"
+msgid "Beyond Apps"
+msgstr "خارج التطبيقات"
+
+#: package/contents/ui/config/ConfigSearchContent.qml:182
+msgid "Files, settings, calculations and more, found by KRunner's plugins."
+msgstr "ملفات وإعدادات وحسابات وغيرها، تعثر عليها إضافات KRunner."
+
+#: package/contents/ui/config/ConfigSearchContent.qml:189
+msgid ""
+"Search beyond apps is off, so the search finds apps only. Turn it on under "
+"General → Optional Features."
+msgstr ""
+"ميزة «البحث خارج التطبيقات» مطفأة، لذا يقتصر البحث على التطبيقات. فعّلها من "
+"عام ← الميزات الاختيارية."
+
+#: package/contents/ui/config/ConfigSearchContent.qml:196
+msgid "Configure Search Plugins…"
+msgstr "إعداد إضافات البحث…"
+
+#: package/contents/ui/config/FavoritesPreview.qml:28
+msgctxt "@info:whatsthis"
+msgid "Preview of the favorites and the recently used apps"
+msgstr "معاينة المفضلة والتطبيقات المستخدمة مؤخرًا"
+
+#: package/contents/ui/config/FavoritesPreview.qml:48
+msgctxt "@label a sample name of a group of favorites"
+msgid "Work"
+msgstr "العمل"
+
+#: package/contents/ui/config/FavoritesPreview.qml:123
+#: package/contents/ui/config/LauncherPreview.qml:341
+#: package/contents/ui/widgets/RecentAppsHeader.qml:87
+#: package/contents/ui/widgets/RecentAppsHeader.qml:185
+msgid "Recently Used"
+msgstr "المستخدمة مؤخرًا"
+
+#: package/contents/ui/config/FeatureSwitch.qml:101
+msgctxt "@option:check %1 is a feature, %2 the KDE technology behind it"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+#: package/contents/ui/config/IconNamePicker.qml:32
+msgid "Choose icon (%1)"
+msgstr "اختيار أيقونة (%1)"
+
+#: package/contents/ui/config/IconPickerButton.qml:44
+msgctxt "@action:button opens a menu to choose an icon"
+msgid "Choose…"
+msgstr "اختيار…"
+
+#: package/contents/ui/config/IconPickerButton.qml:51
+msgctxt "@action:button"
+msgid "Choose icon"
+msgstr "اختيار أيقونة"
+
+#: package/contents/ui/config/IconPickerButton.qml:56
+msgctxt ""
+"@info:tooltip %1 is the icon-theme name or, if an image was dropped in, the "
+"file path of the configured launcher icon"
+msgid "Icon name is \"%1\""
+msgstr "اسم الأيقونة هو «%1»"
+
+#: package/contents/ui/config/IconPickerButton.qml:84
+msgctxt "@item:inmenu Open icon chooser dialog"
+msgid "Choose…"
+msgstr "اختيار…"
+
+#: package/contents/ui/config/IconPickerButton.qml:89
+msgctxt "@item:inmenu Reset icon to default"
+msgid "Clear Icon"
+msgstr "مسح الأيقونة"
+
+#: package/contents/ui/config/LauncherLabelField.qml:29
+msgid "Type here to add a text label"
+msgstr "اكتب هنا لإضافة نص"
+
+#: package/contents/ui/config/LauncherPreview.qml:64
+msgctxt "@info:whatsthis"
+msgid "Preview of the launcher"
+msgstr "معاينة المُشغّل"
+
+#: package/contents/ui/config/LauncherPreview.qml:351
+#: package/contents/ui/widgets/RecentAppsHeader.qml:252
+msgid "All Apps"
+msgstr "كل التطبيقات"
+
+#: package/contents/ui/config/MenuStatesDialog.qml:32
+msgid "Restore an Earlier Menu"
+msgstr "استعادة قائمة سابقة"
+
+#: package/contents/ui/config/MenuStatesDialog.qml:47
+msgctxt "@item %1 is a date and time"
+msgid "%1 — before AppGrid's first change"
+msgstr "%1 — قبل أول تعديل من AppGrid"
+
+#: package/contents/ui/config/MenuStatesDialog.qml:53
+msgctxt "@action:button"
+msgid "Restore"
+msgstr "استعادة"
+
+#: package/contents/ui/config/MenuStatesDialog.qml:69
+msgid ""
+"Choose a point to go back to: every change after it is undone, in every "
+"launcher. The menu as it is now is saved first, so you can come back to it "
+"the same way."
+msgstr ""
+"اختر نقطة للعودة إليها: يُتراجع عن كل تعديل بعدها في جميع المُشغّلات. "
+"وتُحفظ القائمة الحالية أولًا لتتمكن من العودة إليها بالطريقة نفسها."
+
+#: package/contents/ui/config/MenuStatesDialog.qml:77
+msgid "No earlier menu that differs from the menu as it is now."
+msgstr "لا توجد قائمة سابقة تختلف عن القائمة الحالية."
+
+#: package/contents/ui/config/PlacementList.qml:46
+msgctxt "@label a part of the launcher"
+msgid "Search field"
+msgstr "حقل البحث"
+
+#: package/contents/ui/config/PlacementList.qml:47
+msgctxt "@label a part of the launcher"
+msgid "Category bar"
+msgstr "شريط التصنيفات"
+
+#: package/contents/ui/config/PlacementList.qml:48
+msgctxt "@label a part of the launcher"
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: package/contents/ui/config/PlacementList.qml:79
+msgctxt "@item:inlistbox where the actions stand"
+msgid "Left of the search field"
+msgstr "يسار حقل البحث"
+
+#: package/contents/ui/config/PlacementList.qml:80
+msgctxt "@item:inlistbox where the actions stand"
+msgid "Right of the search field"
+msgstr "يمين حقل البحث"
+
+#: package/contents/ui/config/PlacementList.qml:91
+msgctxt "@item:inlistbox where the actions stand"
+msgid "Own bar"
+msgstr "شريط مستقل"
+
+#: package/contents/ui/config/PlacementList.qml:103
+msgid "Where the actions stand"
+msgstr "موضع الإجراءات"
+
+#: package/contents/ui/config/PlacementList.qml:109
+msgid "Show the actions"
+msgstr "إظهار الإجراءات"
+
+#: package/contents/ui/config/PlacementList.qml:116
+msgctxt "@title:group"
+msgid "Placement"
+msgstr "الموضع"
+
+#: package/contents/ui/config/PlacementList.qml:136
+msgctxt "@info in the list of bars, the place of the app grid"
+msgid "The apps"
+msgstr "التطبيقات"
+
+#: package/contents/ui/config/PlacementList.qml:175
+msgid "Show the category bar"
+msgstr "إظهار شريط التصنيفات"
+
+#: package/contents/ui/config/PreviewPage.qml:112
+msgctxt "@title:group"
+msgid "Preview"
+msgstr "معاينة"
+
+#: package/contents/ui/config/ReorderGrip.qml:70
+msgctxt "@action:button %1 is a list row's name"
+msgid "Reorder %1"
+msgstr "إعادة ترتيب %1"
+
+#: package/contents/ui/config/ReorderGrip.qml:72
+msgctxt "@info:whatsthis %1 is a row's place in a list of %2"
+msgid "%1 of %2. Up and Down move it."
+msgstr "%1 من %2. استخدم سهمي لأعلى ولأسفل لتحريكه."
+
+#: package/contents/ui/config/ReorderGrip.qml:76
+msgid "Drag to move, or press Up and Down"
+msgstr "اسحب للنقل، أو اضغط لأعلى ولأسفل"
+
+#: package/contents/ui/config/SearchPreview.qml:29
+msgctxt "@info:whatsthis"
+msgid "Preview of a search"
+msgstr "معاينة البحث"
+
+#: package/contents/ui/config/SearchPreview.qml:46
+msgctxt "@info what a sample app is"
+msgid "Terminal"
+msgstr "الطرفية"
+
+#: package/contents/ui/config/SearchPreview.qml:47
+msgctxt "@info a sample app's description"
+msgid "Command line access"
+msgstr "الوصول إلى سطر الأوامر"
+
+#: package/contents/ui/config/SearchPreview.qml:49
+msgctxt "@info what a sample app is"
+msgid "Personal Information Manager"
+msgstr "مدير المعلومات الشخصية"
+
+#: package/contents/ui/config/SearchPreview.qml:50
+msgctxt "@info a sample app's description"
+msgid "Mail, calendar and contacts together"
+msgstr "البريد والتقويم وجهات الاتصال معًا"
+
+#: package/contents/ui/config/SearchPreview.qml:54
+msgctxt "@info what a sample app is"
+msgid "Web Browser"
+msgstr "متصفح ويب"
+
+#: package/contents/ui/config/SearchPreview.qml:55
+msgctxt "@info a sample app's description"
+msgid "Browse the web and your files"
+msgstr "تصفّح الويب وملفاتك"
+
+#: package/contents/ui/config/SearchPreview.qml:99
+msgctxt "@title:group kind of search results"
+msgid "Files"
+msgstr "الملفات"
+
+#: package/contents/ui/config/SearchPreview.qml:99
+#: package/contents/ui/views/AppGridView.qml:31
+#: src/search/unifiedsearchmodel.cpp:408
+msgid "Applications"
+msgstr "التطبيقات"
+
+#: package/contents/ui/config/SearchPreview.qml:124
+#: package/contents/ui/views/SearchResultsList.qml:337
+msgctxt "@label keyboard shortcut; %1 is a digit"
+msgid "Alt+%1"
+msgstr "Alt+%1"
+
+#: package/contents/ui/controllers/EditApplicationsAction.qml:15
+msgctxt "@action:inmenu"
+msgid "Edit Applications…"
+msgstr "تحرير التطبيقات…"
+
+#: package/contents/ui/controllers/SearchPlaceholder.qml:17
+msgid "Search apps, or t: to run a command"
+msgstr "ابحث في التطبيقات، أو اكتب t: لتشغيل أمر"
+
+#: package/contents/ui/controllers/SearchPlaceholder.qml:18
+msgid "Search apps"
+msgstr "ابحث في التطبيقات"
+
+#: package/contents/ui/js/installsource.js:29
+msgctxt "@info where an app was installed from"
+msgid "System"
+msgstr "النظام"
+
+#: package/contents/ui/js/installsource.js:31
+msgctxt "@info where an app was installed from"
+msgid "Web App"
+msgstr "تطبيق ويب"
+
+#: package/contents/ui/js/menuentries.js:76
+msgctxt "@item:inmenu a favourites group that has no name"
+msgid "Group"
+msgstr "مجموعة"
+
+#: package/contents/ui/js/menuentries.js:80
+#: package/contents/ui/js/menuentries.js:397
+msgctxt "@action:inmenu"
+msgid "New Group"
+msgstr "مجموعة جديدة"
+
+#: package/contents/ui/js/menuentries.js:81
+msgctxt "@title:menu"
+msgid "Add to Favorites Group"
+msgstr "إضافة إلى مجموعة مفضلة"
+
+#: package/contents/ui/js/menuentries.js:98
+msgctxt "@item %1 a category, %2 one inside it"
+msgid "%1 › %2"
+msgstr "%1 › %2"
+
+#: package/contents/ui/js/menuentries.js:142
+msgctxt "@title:menu"
+msgid "Move %1 to Category"
+msgid_plural "Move %1 to Category"
+msgstr[0] "نقل %1 إلى تصنيف"
+msgstr[1] "نقل %1 إلى تصنيف"
+msgstr[2] "نقل %1 إلى تصنيف"
+msgstr[3] "نقل %1 إلى تصنيف"
+msgstr[4] "نقل %1 إلى تصنيف"
+msgstr[5] "نقل %1 إلى تصنيف"
+
+#: package/contents/ui/js/menuentries.js:143
+msgctxt "@title:menu"
+msgid "Move to Category"
+msgstr "نقل إلى تصنيف"
+
+#: package/contents/ui/js/menuentries.js:144
+msgctxt "@title:menu"
+msgid "Add %1 to Category"
+msgid_plural "Add %1 to Category"
+msgstr[0] "إضافة %1 إلى تصنيف"
+msgstr[1] "إضافة %1 إلى تصنيف"
+msgstr[2] "إضافة %1 إلى تصنيف"
+msgstr[3] "إضافة %1 إلى تصنيف"
+msgstr[4] "إضافة %1 إلى تصنيف"
+msgstr[5] "إضافة %1 إلى تصنيف"
+
+#: package/contents/ui/js/menuentries.js:145
+msgctxt "@title:menu"
+msgid "Add to Category"
+msgstr "إضافة إلى تصنيف"
+
+#: package/contents/ui/js/menuentries.js:156
+msgctxt "@title:menu an app in several categories, moved to one; %1 is never 1"
+msgid "Move from %1 Category to"
+msgid_plural "Move from All %1 Categories to"
+msgstr[0] "نقل من %1 تصنيف إلى"
+msgstr[1] "نقل من تصنيف واحد إلى"
+msgstr[2] "نقل من التصنيفين إلى"
+msgstr[3] "نقل من جميع التصنيفات الـ %1 إلى"
+msgstr[4] "نقل من جميع التصنيفات الـ %1 إلى"
+msgstr[5] "نقل من جميع التصنيفات الـ %1 إلى"
+
+#: package/contents/ui/js/menuentries.js:160
+msgctxt "@title:menu the categories an app is in"
+msgid "Listed In"
+msgstr "مدرج في"
+
+#: package/contents/ui/js/menuentries.js:166
+msgctxt "@action:inmenu"
+msgid "Remove from This Category"
+msgstr "إزالة من هذا التصنيف"
+
+#: package/contents/ui/js/menuentries.js:167
+msgctxt "@title:menu"
+msgid "Also In"
+msgstr "موجود أيضًا في"
+
+#: package/contents/ui/js/menuentries.js:177
+msgctxt "@option:check"
+msgid "On All Activities"
+msgstr "في جميع الأنشطة"
+
+#: package/contents/ui/js/menuentries.js:180
+msgctxt "@item:inmenu a Plasma activity that has no name"
+msgid "Activity"
+msgstr "نشاط"
+
+#: package/contents/ui/js/menuentries.js:183
+msgctxt "@title:menu"
+msgid "Show in Favorites"
+msgstr "إظهار في المفضلة"
+
+#: package/contents/ui/js/menuentries.js:204
+msgctxt "@title:menu"
+msgid "Open With"
+msgstr "فتح باستخدام"
+
+#: package/contents/ui/js/menuentries.js:227
+#: package/contents/ui/js/menuentries.js:296
+msgctxt "@action:inmenu"
+msgid "Remove from Selection"
+msgstr "إزالة من الاختيار"
+
+#: package/contents/ui/js/menuentries.js:227
+msgctxt "@action:inmenu"
+msgid "Add to Selection"
+msgstr "إضافة إلى الاختيار"
+
+#: package/contents/ui/js/menuentries.js:230
+msgctxt "@action:inmenu"
+msgid "Pin to Task Manager"
+msgstr "تثبيت في مدير المهام"
+
+#: package/contents/ui/js/menuentries.js:232
+msgctxt "@action:inmenu"
+msgid "Add to Desktop"
+msgstr "إضافة إلى سطح المكتب"
+
+#: package/contents/ui/js/menuentries.js:236
+msgctxt "@action:inmenu"
+msgid "Edit Application"
+msgstr "تحرير التطبيق"
+
+#: package/contents/ui/js/menuentries.js:238
+msgctxt "@action:inmenu"
+msgid "Manage in Discover…"
+msgstr "إدارة في Discover…"
+
+#: package/contents/ui/js/menuentries.js:241
+msgctxt "@action:inmenu"
+msgid "Properties"
+msgstr "الخصائص"
+
+#: package/contents/ui/js/menuentries.js:242
+msgctxt "@action:inmenu"
+msgid "Unhide Application"
+msgstr "إظهار التطبيق"
+
+#: package/contents/ui/js/menuentries.js:242
+msgctxt "@action:inmenu"
+msgid "Hide Application"
+msgstr "إخفاء التطبيق"
+
+#: package/contents/ui/js/menuentries.js:246
+msgctxt "@action:inmenu"
+msgid "Forget Application"
+msgstr "نسيان التطبيق"
+
+#: package/contents/ui/js/menuentries.js:247
+msgctxt "@action:inmenu"
+msgid "Forget All Applications"
+msgstr "نسيان كل التطبيقات"
+
+#: package/contents/ui/js/menuentries.js:253
+#: package/contents/ui/js/menuentries.js:406
+msgctxt "@action:inmenu"
+msgid "Remove from Favorites"
+msgstr "إزالة من المفضلة"
+
+#: package/contents/ui/js/menuentries.js:253
+#: package/contents/ui/js/menuentries.js:406
+msgctxt "@action:inmenu"
+msgid "Add to Favorites"
+msgstr "إضافة إلى المفضلة"
+
+#: package/contents/ui/js/menuentries.js:256
+msgctxt "@action:inmenu"
+msgid "Remove from Group"
+msgstr "إزالة من المجموعة"
+
+#: package/contents/ui/js/menuentries.js:272
+msgctxt "@title:menu a section of a menu: the favourites' entries"
+msgid "Favorites"
+msgstr "المفضلة"
+
+#: package/contents/ui/js/menuentries.js:273
+msgctxt "@title:menu a section of a menu: the application menu's entries"
+msgid "Application Menu"
+msgstr "قائمة التطبيقات"
+
+#: package/contents/ui/js/menuentries.js:287
+msgctxt "@action:inmenu"
+msgid "Launch %1 application"
+msgid_plural "Launch %1 applications"
+msgstr[0] "تشغيل بلا تطبيقات"
+msgstr[1] "تشغيل تطبيق واحد"
+msgstr[2] "تشغيل تطبيقين"
+msgstr[3] "تشغيل %1 تطبيقات"
+msgstr[4] "تشغيل %1 تطبيقًا"
+msgstr[5] "تشغيل %1 تطبيق"
+
+#: package/contents/ui/js/menuentries.js:289
+msgctxt "@action:inmenu"
+msgid "Pin %1 to Task Manager"
+msgid_plural "Pin %1 to Task Manager"
+msgstr[0] "تثبيت %1 في مدير المهام"
+msgstr[1] "تثبيت %1 في مدير المهام"
+msgstr[2] "تثبيت %1 في مدير المهام"
+msgstr[3] "تثبيت %1 في مدير المهام"
+msgstr[4] "تثبيت %1 في مدير المهام"
+msgstr[5] "تثبيت %1 في مدير المهام"
+
+#: package/contents/ui/js/menuentries.js:291
+msgctxt "@action:inmenu"
+msgid "Add %1 to Desktop"
+msgid_plural "Add %1 to Desktop"
+msgstr[0] "إضافة %1 إلى سطح المكتب"
+msgstr[1] "إضافة %1 إلى سطح المكتب"
+msgstr[2] "إضافة %1 إلى سطح المكتب"
+msgstr[3] "إضافة %1 إلى سطح المكتب"
+msgstr[4] "إضافة %1 إلى سطح المكتب"
+msgstr[5] "إضافة %1 إلى سطح المكتب"
+
+#: package/contents/ui/js/menuentries.js:294
+msgctxt "@action:inmenu"
+msgid "Copy %1 path"
+msgid_plural "Copy %1 paths"
+msgstr[0] "نسخ بلا مسارات"
+msgstr[1] "نسخ مسار واحد"
+msgstr[2] "نسخ مسارين"
+msgstr[3] "نسخ %1 مسارات"
+msgstr[4] "نسخ %1 مسارًا"
+msgstr[5] "نسخ %1 مسار"
+
+#: package/contents/ui/js/menuentries.js:295
+msgctxt "@action:inmenu"
+msgid "Hide %1 application"
+msgid_plural "Hide %1 applications"
+msgstr[0] "إخفاء بلا تطبيقات"
+msgstr[1] "إخفاء تطبيق واحد"
+msgstr[2] "إخفاء تطبيقين"
+msgstr[3] "إخفاء %1 تطبيقات"
+msgstr[4] "إخفاء %1 تطبيقًا"
+msgstr[5] "إخفاء %1 تطبيق"
+
+#: package/contents/ui/js/menuentries.js:305
+msgctxt "@action:inmenu"
+msgid "Add %1 to Favorites"
+msgid_plural "Add %1 to Favorites"
+msgstr[0] "إضافة %1 إلى المفضلة"
+msgstr[1] "إضافة %1 إلى المفضلة"
+msgstr[2] "إضافة %1 إلى المفضلة"
+msgstr[3] "إضافة %1 إلى المفضلة"
+msgstr[4] "إضافة %1 إلى المفضلة"
+msgstr[5] "إضافة %1 إلى المفضلة"
+
+#: package/contents/ui/js/menuentries.js:308
+msgctxt "@action:inmenu"
+msgid "Remove %1 from Favorites"
+msgid_plural "Remove %1 from Favorites"
+msgstr[0] "إزالة %1 من المفضلة"
+msgstr[1] "إزالة %1 من المفضلة"
+msgstr[2] "إزالة %1 من المفضلة"
+msgstr[3] "إزالة %1 من المفضلة"
+msgstr[4] "إزالة %1 من المفضلة"
+msgstr[5] "إزالة %1 من المفضلة"
+
+#: package/contents/ui/js/menuentries.js:318
+msgctxt "@action:inmenu"
+msgid "Open Group"
+msgstr "فتح المجموعة"
+
+#: package/contents/ui/js/menuentries.js:319
+#: package/contents/ui/js/menuentries.js:351
+msgctxt "@action:inmenu"
+msgid "Launch All"
+msgstr "تشغيل الكل"
+
+#: package/contents/ui/js/menuentries.js:320
+msgctxt "@action:inmenu"
+msgid "Rename Group…"
+msgstr "إعادة تسمية المجموعة…"
+
+#: package/contents/ui/js/menuentries.js:322
+msgctxt "@option:check"
+msgid "Show in all activities"
+msgstr "إظهار في جميع الأنشطة"
+
+#: package/contents/ui/js/menuentries.js:324
+msgctxt "@action:inmenu"
+msgid "Ungroup"
+msgstr "فك التجميع"
+
+#: package/contents/ui/js/menuentries.js:335
+msgctxt "@item:inmenu the top of the application menu"
+msgid "Top Level"
+msgstr "المستوى الأعلى"
+
+#: package/contents/ui/js/menuentries.js:339
+msgctxt "@title:menu"
+msgid "Move to"
+msgstr "نقل إلى"
+
+#: package/contents/ui/js/menuentries.js:351
+msgctxt "@action:inmenu"
+msgid "Launch %1 App"
+msgid_plural "Launch %1 Apps"
+msgstr[0] "تشغيل بلا تطبيقات"
+msgstr[1] "تشغيل تطبيق واحد"
+msgstr[2] "تشغيل تطبيقين"
+msgstr[3] "تشغيل %1 تطبيقات"
+msgstr[4] "تشغيل %1 تطبيقًا"
+msgstr[5] "تشغيل %1 تطبيق"
+
+#: package/contents/ui/js/menuentries.js:352
+msgctxt "@action:inmenu"
+msgid "Open Category"
+msgstr "فتح التصنيف"
+
+#: package/contents/ui/js/menuentries.js:359
+msgctxt "@action:inmenu"
+msgid "Edit in Menu Editor…"
+msgstr "تحرير في محرر القائمة…"
+
+#: package/contents/ui/js/menuentries.js:367
+msgctxt "@action:inmenu"
+msgid "Edit Category…"
+msgstr "تحرير التصنيف…"
+
+#: package/contents/ui/js/menuentries.js:369
+msgctxt "@action:inmenu a tab, along the category bar"
+msgid "Move Left"
+msgstr "نقل لليسار"
+
+#: package/contents/ui/js/menuentries.js:370
+msgctxt "@action:inmenu a tab, along the category bar"
+msgid "Move Right"
+msgstr "نقل لليمين"
+
+#: package/contents/ui/js/menuentries.js:373
+msgctxt "@action:inmenu"
+msgid "Sort A–Z"
+msgstr "ترتيب أبجدي"
+
+#: package/contents/ui/js/menuentries.js:377
+#: package/contents/ui/js/menuentries.js:391
+msgctxt "@action:inmenu"
+msgid "New Category…"
+msgstr "تصنيف جديد…"
+
+#: package/contents/ui/js/menuentries.js:378
+msgctxt "@action:inmenu a category made inside this one"
+msgid "New Category Inside…"
+msgstr "تصنيف فرعي جديد…"
+
+#: package/contents/ui/js/menuentries.js:382
+msgctxt "@action:inmenu"
+msgid "Restore Default…"
+msgstr "استعادة الافتراضي…"
+
+#: package/contents/ui/js/menuentries.js:385
+msgctxt "@action:inmenu"
+msgid "Delete Category…"
+msgstr "حذف التصنيف…"
+
+#: package/contents/ui/js/menuentries.js:419
+msgctxt "@action:inmenu"
+msgid "Open Menu Editor…"
+msgstr "فتح محرر القائمة…"
+
+#: package/contents/ui/js/menuentries.js:424
+msgctxt "@action:inmenu"
+msgid "Edit “%1” in Menu Editor…"
+msgstr "تحرير «%1» في محرر القائمة…"
+
+#: package/contents/ui/views/AppGridView.qml:509
+msgid "No favorites yet. Search for an app and choose “Add to Favorites”."
+msgstr "ستظهر تطبيقاتك المفضلة هنا. ابحث عن تطبيق واختر «إضافة إلى المفضلة»."
+
+#: package/contents/ui/views/AppGridView.qml:521
+msgid "This group is empty. Drag apps, files or links here."
+msgstr "هذه المجموعة فارغة. اسحب التطبيقات أو الملفات أو الروابط إلى هنا."
+
+#: package/contents/ui/views/CategoryGridView.qml:30
+msgid "Applications by category"
+msgstr "التطبيقات حسب التصنيف"
+
+#: package/contents/ui/views/PanelMenus.qml:168
+msgctxt "@title:window %1 a category"
+msgid "Edit Category “%1”"
+msgstr "تحرير التصنيف «%1»"
+
+#: package/contents/ui/views/PanelMenus.qml:172
+msgid "A new name replaces the category's translated names in every language."
+msgstr "سيحل الاسم الجديد محل الأسماء المترجمة للتصنيف في كل اللغات."
+
+#: package/contents/ui/views/PanelMenus.qml:181
+msgctxt "@title:window %1 a category"
+msgid "Sort “%1” A–Z?"
+msgstr "هل تريد ترتيب «%1» أبجديًا؟"
+
+#: package/contents/ui/views/PanelMenus.qml:182
+msgid ""
+"The order you set by hand goes: its apps and categories are listed "
+"alphabetically, in every launcher."
+msgstr "سيلغى الترتيب اليدوي: ستُرتَّب تطبيقاته وتصنيفاته أبجديًا في كل المُشغّلات."
+
+#: package/contents/ui/views/PanelMenus.qml:184
+msgctxt "@action:button"
+msgid "Sort A–Z"
+msgstr "ترتيب أبجدي"
+
+#: package/contents/ui/views/PanelMenus.qml:190
+msgctxt "@title:window %1 a category"
+msgid "Restore “%1” to Its Default?"
+msgstr "هل تريد استعادة «%1» إلى حالته الافتراضية؟"
+
+#: package/contents/ui/views/PanelMenus.qml:191
+msgid ""
+"Its name, icon, apps and order become the system's again, in every "
+"launcher: apps moved in or out go back, and categories made inside it are "
+"removed."
+msgstr ""
+"سيعود اسمه وأيقونته وتطبيقاته وترتيبه إلى وضع النظام في كل المُشغّلات: "
+"تُعاد التطبيقات المنقولة إليه أو منه، وتُحذف التصنيفات المنشأة داخله."
+
+#: package/contents/ui/views/PanelMenus.qml:193
+msgctxt "@action:button"
+msgid "Restore Default"
+msgstr "استعادة الافتراضي"
+
+#: package/contents/ui/views/PanelMenus.qml:197
+msgctxt "@title:window %1 a category"
+msgid "Delete “%1”?"
+msgstr "هل تريد حذف «%1»؟"
+
+#: package/contents/ui/views/PanelMenus.qml:199
+msgid ""
+"Its %1 app and the categories inside it leave the application menu, unless "
+"the app is in another category too. It stays installed. To bring the "
+"category back, use Restore an Earlier Menu under General → System."
+msgid_plural ""
+"Its %1 apps and the categories inside it leave the application menu, unless "
+"an app is in another category too. They stay installed. To bring the "
+"category back, use Restore an Earlier Menu under General → System."
+msgstr[0] ""
+"تُزال التصنيفات الموجودة داخله من قائمة التطبيقات. لاستعادة التصنيف، استخدم "
+"«استعادة قائمة سابقة» من عام ← النظام."
+msgstr[1] ""
+"يُزال تطبيقه (%1) والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن "
+"التطبيق في تصنيف آخر، ويبقى مثبتًا. لاستعادة التصنيف، استخدم «استعادة قائمة "
+"سابقة» من عام ← النظام."
+msgstr[2] ""
+"يُزال تطبيقاه (%1) والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن أي "
+"منهما في تصنيف آخر، ويبقيان مثبتين. لاستعادة التصنيف، استخدم «استعادة قائمة "
+"سابقة» من عام ← النظام."
+msgstr[3] ""
+"تُزال تطبيقاته الـ %1 والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن "
+"أي منها في تصنيف آخر، وتبقى مثبتة. لاستعادة التصنيف، استخدم «استعادة قائمة "
+"سابقة» من عام ← النظام."
+msgstr[4] ""
+"يُزال %1 تطبيقًا والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن أي "
+"منها في تصنيف آخر، وتبقى مثبتة. لاستعادة التصنيف، استخدم «استعادة قائمة "
+"سابقة» من عام ← النظام."
+msgstr[5] ""
+"يُزال %1 تطبيق والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن أي منها "
+"في تصنيف آخر، وتبقى مثبتة. لاستعادة التصنيف، استخدم «استعادة قائمة سابقة» "
+"من عام ← النظام."
+
+#: package/contents/ui/views/PanelMenus.qml:203
+msgctxt "@action:button"
+msgid "Delete Category"
+msgstr "حذف التصنيف"
+
+#: package/contents/ui/views/PanelMenus.qml:228
+msgctxt "@title:window"
+msgid "New Category"
+msgstr "تصنيف جديد"
+
+#: package/contents/ui/views/SearchResultsList.qml:35
+msgid "Search results"
+msgstr "نتائج البحث"
+
+#: package/contents/ui/views/SearchResultsList.qml:353
+msgid "No results for \"%1\""
+msgstr "لا توجد نتائج لـ «%1»"
+
+#: package/contents/ui/views/SearchResultsList.qml:377
+msgctxt "@info:accessible %1 is a search result that is a hidden app"
+msgid "%1 (hidden)"
+msgstr "%1 (مخفي)"
+
+#: package/contents/ui/views/SearchResultsList.qml:380
+msgctxt "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
+msgid "Alt+%1: %2"
+msgstr "Alt+%1: %2"
+
+#: package/contents/ui/views/SearchResultsList.qml:575
+msgid "Remove from Favorites"
+msgstr "إزالة من المفضلة"
+
+#: package/contents/ui/views/SearchResultsList.qml:576
+msgid "Add to Favorites"
+msgstr "إضافة إلى المفضلة"
+
+#: package/contents/ui/views/SearchResultsList.qml:597
+msgid "More options"
+msgstr "خيارات إضافية"
+
+#: package/contents/ui/views/TerminalCommandView.qml:35
+msgid "Type a command to run in terminal"
+msgstr "اكتب أمرًا لتشغيله في الطرفية"
+
+#: package/contents/ui/views/TerminalCommandView.qml:36
+msgid "Press Enter to run in terminal"
+msgstr "اضغط Enter للتشغيل في الطرفية"
+
+#: package/contents/ui/widgets/ActionStrip.qml:95
+msgid "Update available"
+msgstr "يتوفر تحديث"
+
+#: package/contents/ui/widgets/ActionStrip.qml:276
+msgid "AppGrid %1 is available — click to view release notes"
+msgstr "الإصدار AppGrid %1 متوفر — اضغط لعرض ملاحظات الإصدار"
+
+#: package/contents/ui/widgets/ActionStrip.qml:295
+msgid "More"
+msgstr "المزيد"
+
+#: package/contents/ui/widgets/ActionStrip.qml:300
+#: package/contents/ui/widgets/ActionStrip.qml:302
+msgid "More actions"
+msgstr "إجراءات إضافية"
+
+#: package/contents/ui/widgets/AppContextMenu.qml:287
+#: package/contents/ui/widgets/AppContextMenu.qml:309
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:218
+msgid "New Group"
+msgstr "مجموعة جديدة"
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:75
+msgctxt "@info accessible name of an app tile; %1 is the app's name"
+msgid "%1, new, selected"
+msgstr "%1، جديد، مختار"
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:76
+msgctxt "@info accessible name of an app tile; %1 is the app's name"
+msgid "%1, new"
+msgstr "%1، جديد"
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:77
+msgctxt "@info accessible name of an app tile; %1 is the app's name"
+msgid "%1, selected"
+msgstr "%1، مختار"
+
+#: package/contents/ui/widgets/AppIconDelegate.qml:114
+msgid "Source: %1"
+msgstr "المصدر: %1"
+
+#: package/contents/ui/widgets/CategoryBar.qml:160
+msgid "All"
+msgstr "الكل"
+
+#: package/contents/ui/widgets/CategoryBar.qml:191
+msgctxt "@info:tooltip %1 is a tab's name, %2 the letter of its Alt shortcut"
+msgid "%1 (Alt+%2)"
+msgstr "%1 (Alt+%2)"
+
+#: package/contents/ui/widgets/CategoryTabStrip.qml:345
+msgid "Scroll categories left"
+msgstr "تمرير التصنيفات لليسار"
+
+#: package/contents/ui/widgets/CategoryTabStrip.qml:354
+msgid "Scroll categories right"
+msgstr "تمرير التصنيفات لليمين"
+
+#: package/contents/ui/widgets/DrillBar.qml:58
+msgid "Back"
+msgstr "رجوع"
+
+#: package/contents/ui/widgets/FolderCell.qml:45
+msgctxt "@info accessible name of a favourites group tile; %1 is the group name"
+msgid "Group %1"
+msgstr "مجموعة %1"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:40
+#: package/contents/ui/widgets/LauncherDialogs.qml:105
+msgid "Rename Group"
+msgstr "إعادة تسمية المجموعة"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:76
+msgid "Launch all in group?"
+msgstr "هل تريد تشغيل كل ما في المجموعة؟"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:77
+msgid "Launch all selected?"
+msgstr "هل تريد تشغيل كل المختار؟"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:79
+msgid "Open %1 application at once?"
+msgid_plural "Open %1 applications at once?"
+msgstr[0] "هل تريد فتح بلا تطبيقات دفعة واحدة؟"
+msgstr[1] "هل تريد فتح تطبيق واحد؟"
+msgstr[2] "هل تريد فتح تطبيقين دفعة واحدة؟"
+msgstr[3] "هل تريد فتح %1 تطبيقات دفعة واحدة؟"
+msgstr[4] "هل تريد فتح %1 تطبيقًا دفعة واحدة؟"
+msgstr[5] "هل تريد فتح %1 تطبيق دفعة واحدة؟"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:90
+msgid "Hide selected applications?"
+msgstr "هل تريد إخفاء التطبيقات المختارة؟"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:92
+msgid ""
+"Hide %1 application from AppGrid? You can unhide it later in Settings → "
+"Hidden Applications."
+msgid_plural ""
+"Hide %1 applications from AppGrid? You can unhide them later in Settings → "
+"Hidden Applications."
+msgstr[0] ""
+"هل تريد إخفاء بلا تطبيقات من AppGrid؟ يمكنك إظهارها لاحقًا من الإعدادات ← "
+"التطبيقات المخفية."
+msgstr[1] ""
+"هل تريد إخفاء تطبيق واحد من AppGrid؟ يمكنك إظهاره لاحقًا من الإعدادات ← "
+"التطبيقات المخفية."
+msgstr[2] ""
+"هل تريد إخفاء تطبيقين من AppGrid؟ يمكنك إظهارهما لاحقًا من الإعدادات ← "
+"التطبيقات المخفية."
+msgstr[3] ""
+"هل تريد إخفاء %1 تطبيقات من AppGrid؟ يمكنك إظهارها لاحقًا من الإعدادات ← "
+"التطبيقات المخفية."
+msgstr[4] ""
+"هل تريد إخفاء %1 تطبيقًا من AppGrid؟ يمكنك إظهارها لاحقًا من الإعدادات ← "
+"التطبيقات المخفية."
+msgstr[5] ""
+"هل تريد إخفاء %1 تطبيق من AppGrid؟ يمكنك إظهارها لاحقًا من الإعدادات ← "
+"التطبيقات المخفية."
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:134
+#: package/contents/ui/widgets/LauncherDialogs.qml:135
+msgid "Group name"
+msgstr "اسم المجموعة"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:165
+msgctxt "@action:button"
+msgid "OK"
+msgstr "موافق"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:262
+#: package/contents/ui/widgets/LauncherDialogs.qml:263
+msgid "Name"
+msgstr "الاسم"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:286
+msgid "Kind of icons"
+msgstr "نوع الأيقونات"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:288
+msgctxt "@item:inlistbox icons of every kind"
+msgid "All"
+msgstr "الكل"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:289
+msgctxt "@item:inlistbox icon kind"
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:290
+msgctxt "@item:inlistbox icon kind"
+msgid "Applications"
+msgstr "التطبيقات"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:291
+msgctxt "@item:inlistbox icon kind"
+msgid "Categories"
+msgstr "التصنيفات"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:292
+msgctxt "@item:inlistbox icon kind"
+msgid "Devices"
+msgstr "الأجهزة"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:293
+msgctxt "@item:inlistbox icon kind"
+msgid "Emblems"
+msgstr "الشارات"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:294
+msgctxt "@item:inlistbox icon kind"
+msgid "Emotes"
+msgstr "الرموز التعبيرية"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:295
+msgctxt "@item:inlistbox icon kind"
+msgid "File Types"
+msgstr "أنواع الملفات"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:296
+msgctxt "@item:inlistbox icon kind"
+msgid "Places"
+msgstr "الأماكن"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:297
+msgctxt "@item:inlistbox icon kind"
+msgid "Status"
+msgstr "الحالة"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:305
+msgid "Search icons…"
+msgstr "البحث في الأيقونات…"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:306
+msgid "Search icons"
+msgstr "البحث في الأيقونات"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:313
+msgid "Symbolic icons"
+msgstr "أيقونات رمزية"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:322
+msgctxt "@item:inmenu symbolic icons"
+msgid "All"
+msgstr "الكل"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:323
+msgid "Only Symbolic"
+msgstr "الرمزية فقط"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:324
+msgid "No Symbolic"
+msgstr "دون الرمزية"
+
+#: package/contents/ui/widgets/LauncherDialogs.qml:362
+msgid "Icons"
+msgstr "الأيقونات"
+
+#: package/contents/ui/widgets/NewAppBadge.qml:20
+msgid "New"
+msgstr "جديد"
+
+#: package/contents/ui/widgets/RecentAppsHeader.qml:219
+msgid "Scroll recently used left"
+msgstr "تمرير المستخدمة مؤخرًا لليسار"
+
+#: package/contents/ui/widgets/RecentAppsHeader.qml:233
+msgid "Scroll recently used right"
+msgstr "تمرير المستخدمة مؤخرًا لليمين"
+
+#: package/contents/ui/widgets/SearchBar.qml:205
+msgid "Search applications"
+msgstr "البحث في التطبيقات"
+
+#: package/contents/ui/widgets/SearchBar.qml:218
+#: package/contents/ui/widgets/SearchBar.qml:221
+msgid "Clear search"
+msgstr "مسح البحث"
+
+#: package/contents/ui/widgets/SwipeBackHint.qml:63
+msgid "Swipe left or press Esc to go back"
+msgstr "اسحب لليسار أو اضغط Esc للرجوع"
+
+#: package/contents/ui/widgets/SwipeBackHint.qml:64
+msgid "Swipe right or press Esc to go back"
+msgstr "اسحب لليمين أو اضغط Esc للرجوع"
+
+#: package/standalone/ConfigWindow.qml:84
+msgctxt "@title:window"
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: package/standalone/ConfigWindow.qml:219
+msgctxt "@title:window"
+msgid "Unsaved Changes"
+msgstr "تغييرات غير محفوظة"
+
+#: package/standalone/ConfigWindow.qml:220
+msgid "Some settings were changed but not applied."
+msgstr "تغيّرت بعض الإعدادات ولم تُطبَّق بعد."
+
+#: package/standalone/ConfigWindow.qml:318
+msgctxt "@action:button discard unsaved changes"
+msgid "Reset"
+msgstr "إعادة تعيين"
+
+#: package/standalone/ConfigWindow.qml:328
+msgctxt "@action:button reset all settings to their defaults"
+msgid "Defaults"
+msgstr "الافتراضيات"
+
+#: package/standalone/ConfigWindow.qml:335
+msgctxt "@action:button apply and close"
+msgid "OK"
+msgstr "موافق"
+
+#: package/standalone/ConfigWindow.qml:341
+msgctxt "@action:button apply settings"
+msgid "Apply"
+msgstr "تطبيق"
+
+#: package/standalone/ConfigWindow.qml:347
+msgctxt "@action:button"
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: package/standalone/ConfigWindow.qml:399
+msgid "Settings sections"
+msgstr "أقسام الإعدادات"
+
+#: package/standalone/ConfigWindow.qml:406
+msgctxt "@title:group"
+msgid "Appearance"
+msgstr "المظهر"
+
+#: package/standalone/ConfigWindow.qml:408
+msgctxt "@title:group"
+msgid "Favorites & Recent"
+msgstr "المفضلة والأخيرة"
+
+#: package/standalone/ConfigWindow.qml:409
+msgctxt "@title:group"
+msgid "Search"
+msgstr "البحث"
+
+#: package/standalone/ConfigWindow.qml:410
+msgctxt "@title:group"
+msgid "Hidden Apps"
+msgstr "التطبيقات المخفية"
+
+#: package/standalone/ConfigWindow.qml:411
+msgctxt "@title:group"
+msgid "About"
+msgstr "حول"
+
+#: src/menu/menuscanner.cpp:27
+msgid "Other"
+msgstr "أخرى"
+
+#: src/menu/menutreemodel.cpp:1066
+msgid "New Category"
+msgstr "تصنيف جديد"
+
+#: src/search/unifiedsearchmodel.cpp:411
+msgid "Plasma Plugins"
+msgstr "إضافات Plasma"
+
+#: src/search/unifiedsearchmodel.cpp:419
+msgid "Plasma Plugins (%1)"
+msgstr "إضافات Plasma (%1)"
+
+#: src/standalone/credits.cpp:19
+msgctxt "@info:credit"
+msgid "Code, testing"
+msgstr "البرمجة والاختبار"
+
+#: src/standalone/credits.cpp:20
+msgctxt "@info:credit"
+msgid "Russian translation"
+msgstr "الترجمة الروسية"
+
+#: src/standalone/credits.cpp:21
+msgctxt "@info:credit"
+msgid "Code, documentation"
+msgstr "البرمجة والتوثيق"
+
+#: src/standalone/credits.cpp:22
+msgctxt "@info:credit"
+msgid "German translation, testing"
+msgstr "الترجمة الألمانية والاختبار"
+
+#: src/standalone/credits.cpp:23
+msgctxt "@info:credit"
+msgid "Georgian translation"
+msgstr "الترجمة الجورجية"
+
+#: src/standalone/credits.cpp:24
+msgctxt "@info:credit"
+msgid "Packaging"
+msgstr "التحزيم"
+
+#: src/standalone/credits.cpp:25
+msgctxt "@info:credit"
+msgid "Code"
+msgstr "البرمجة"
+
+#: src/standalone/credits.cpp:26
+msgctxt "@info:credit"
+msgid "Documentation, testing"
+msgstr "التوثيق والاختبار"
+
+#: src/standalone/credits.cpp:27
+msgctxt "@info:credit"
+msgid "Traditional Chinese translation"
+msgstr "الترجمة الصينية التقليدية"
+
+#: src/standalone/main.cpp:99
+msgid "A modern centered application grid launcher for KDE Plasma"
+msgstr "مُشغّل تطبيقات شبكي حديث ومتمركز لسطح مكتب KDE Plasma"
+
+#: src/standalone/standaloneoptions.cpp:31
+msgctxt "@info:shell"
+msgid "Start as the resident daemon, without showing the launcher."
+msgstr "البدء كخدمة مقيمة في الخلفية دون إظهار المُشغّل."
+
+#: src/standalone/standaloneoptions.cpp:32
+msgctxt "@info:shell"
+msgid "Start the daemon if the settings want it ready at login, else nothing."
+msgstr "بدء الخدمة إذا كانت الإعدادات تقتضي جاهزيتها عند تسجيل الدخول، وإلا فلا شيء."
+
+#: src/standalone/standaloneoptions.cpp:33
+msgctxt "@info:shell"
+msgid "Open the settings window (no launcher needed)."
+msgstr "فتح نافذة الإعدادات دون الحاجة إلى المُشغّل."
+
+#: src/standalone/standaloneoptions.cpp:34
+msgctxt "@info:shell"
+msgid "Open the launcher collapsed to its search bar."
+msgstr "فتح المُشغّل مطويًا على شريط البحث فقط."
+
+#: src/standalone/standaloneoptions.cpp:35
+msgctxt "@info:shell"
+msgid "Take over from a running AppGrid."
+msgstr "استلام المهمة من نسخة AppGrid قيد التشغيل."
+
+#: src/standalone/standaloneoptions.cpp:36
+msgctxt "@info:shell"
+msgid "The panel widget whose button the settings edit."
+msgstr "أداة اللوحة التي تعدّل الإعدادات زرّها."
+
+#: src/system/systemactions.cpp:194
+msgctxt "@info shown in a terminal after a command finished"
+msgid "[Press Enter to close]"
+msgstr "[اضغط Enter للإغلاق]"
+
+#: dev.xarbit.appgrid.desktop:3 dev.xarbit.appgrid.kglobalaccel.desktop:3
+#: dev.xarbit.appgrid.metainfo.xml:17
+msgid "AppGrid"
+msgstr "AppGrid"
+
+#: dev.xarbit.appgrid.desktop:4 dev.xarbit.appgrid.kglobalaccel.desktop:4
+#: dev.xarbit.appgrid.autostart.desktop.in:4
+msgid "Application Launcher"
+msgstr "مُشغّل التطبيقات"
+
+#: dev.xarbit.appgrid.desktop:5
+msgid "A modern centered application grid launcher"
+msgstr "مُشغّل تطبيقات شبكي حديث ومتمركز"
+
+#: dev.xarbit.appgrid.kglobalaccel.desktop:5
+msgid "A modern application grid launcher"
+msgstr "مُشغّل تطبيقات شبكي حديث"
+
+#: dev.xarbit.appgrid.kglobalaccel.desktop:19
+msgid "Open in Compact Mode"
+msgstr "الفتح في الوضع المدمج"
+
+#: dev.xarbit.appgrid.autostart.desktop.in:3
+msgid "AppGrid Launcher"
+msgstr "مُشغّل AppGrid"
+
+#: dev.xarbit.appgrid.autostart.desktop.in:5
+msgid "Keeps the AppGrid launcher resident so it opens instantly"
+msgstr "يبقي مُشغّل AppGrid مقيمًا في الذاكرة ليفتح فورًا"
+
+#: dev.xarbit.appgrid.metainfo.xml:18
+msgid "An application launcher for KDE Plasma that you arrange yourself"
+msgstr "مُشغّل تطبيقات لـ KDE Plasma ترتّبه بنفسك"
+
+#: dev.xarbit.appgrid.metainfo.xml:20
+msgid ""
+"Put your apps where you want them: in favorite folders, in your own "
+"categories, in a grid, sections or groups. AppGrid opens as a centered "
+"window from a panel button, or as a popup on the panel."
+msgstr ""
+"ضع تطبيقاتك حيث تريد: في مجلدات المفضلة، أو في تصنيفاتك الخاصة، أو في شبكة "
+"أو أقسام أو مجموعات. يفتح AppGrid كنافذة متمركزة من زر اللوحة أو كنافذة "
+"منبثقة عليها."
+
+#: dev.xarbit.appgrid.metainfo.xml:25
+msgid "Features include:"
+msgstr "أبرز المزايا:"
+
+#: dev.xarbit.appgrid.metainfo.xml:27
+msgid ""
+"Edit the application menu right in the launcher: move, rename and group "
+"apps and categories"
+msgstr ""
+"حرّر قائمة التطبيقات مباشرة داخل المُشغّل: انقل التطبيقات والتصنيفات وأعد "
+"تسميتها وجمّعها"
+
+#: dev.xarbit.appgrid.metainfo.xml:28
+msgid "Favorites with folders: drag apps in and out, rename, per activity"
+msgstr "المفضلة مع المجلدات: اسحب التطبيقات إليها ومنها وأعد التسمية لكل نشاط"
+
+#: dev.xarbit.appgrid.metainfo.xml:29
+msgid "Show apps as one grid, in sections by category, or in groups"
+msgstr "اعرض التطبيقات كشبكة واحدة أو في أقسام حسب التصنيف أو في مجموعات"
+
+#: dev.xarbit.appgrid.metainfo.xml:30
+msgid ""
+"Search apps, files and more with the KDE Search plugins, with completion as "
+"you type"
+msgstr ""
+"ابحث في التطبيقات والملفات وغيرها باستخدام إضافات بحث KDE مع الإكمال أثناء "
+"الكتابة"
+
+#: dev.xarbit.appgrid.metainfo.xml:31
+msgid "Run a command in the terminal from the search (t:)"
+msgstr "شغّل أمرًا في الطرفية مباشرة من البحث باستخدام (t:)"
+
+#: dev.xarbit.appgrid.metainfo.xml:32
+msgid "Recently used, most used and newly installed apps"
+msgstr "عرض التطبيقات المستخدمة مؤخرًا والأكثر استخدامًا والمثبتة حديثًا"
+
+#: dev.xarbit.appgrid.metainfo.xml:33
+msgid "Pin to Task Manager, add to the desktop, hide apps, select several at once"
+msgstr ""
+"تثبيت في مدير المهام وإضافة لسطح المكتب وإخفاء التطبيقات واختيار عدة "
+"تطبيقات معًا"
+
+#: dev.xarbit.appgrid.metainfo.xml:34
+msgid ""
+"An action bar with sleep, restart, lock and your own actions, beside or "
+"above the search"
+msgstr ""
+"شريط إجراءات يضم السكون وإعادة التشغيل والقفل وإجراءاتك الخاصة بجانب البحث "
+"أو فوقه"
+
+#: dev.xarbit.appgrid.metainfo.xml:35
+msgid "Settings with a live preview: see what you're changing"
+msgstr "إعدادات مع معاينة فورية لترى أثر كل تعديل مباشرة"
+
+#: dev.xarbit.appgrid.metainfo.xml:52
+msgid "The launcher window"
+msgstr "نافذة المُشغّل"
+
+#: dev.xarbit.appgrid.metainfo.xml:56
+msgid "The launcher as a panel popup"
+msgstr "المُشغّل كنافذة منبثقة من اللوحة"
+
+#: dev.xarbit.appgrid.metainfo.xml:60
+msgid "Editing the application menu"
+msgstr "تحرير قائمة التطبيقات"
+
+#: dev.xarbit.appgrid.metainfo.xml:64
+msgid "The settings, with a live preview"
+msgstr "الإعدادات مع معاينة فورية"
+
+#: dev.xarbit.appgrid.metainfo.xml:72
+msgid ""
+"AppGrid 2.0 lets you arrange the launcher yourself: put favorites into "
+"folders, move, rename and group the application menu right in the launcher, "
+"and show apps as one grid, in sections or in groups. Search covers files, "
+"settings and more through the KDE Search plugins, with completion as you "
+"type. The settings are redesigned with a live preview. See CHANGELOG.md for "
+"the full list of changes."
+msgstr ""
+"يتيح لك AppGrid 2.0 ترتيب المُشغّل بنفسك: ضع المفضلة في مجلدات، وانقل عناصر "
+"قائمة التطبيقات وأعد تسميتها وجمّعها داخل المُشغّل مباشرة، واعرض التطبيقات "
+"كشبكة واحدة أو أقسام أو مجموعات. يغطي البحث الملفات والإعدادات وغيرها عبر "
+"إضافات بحث KDE مع الإكمال أثناء الكتابة، كما أُعيد تصميم الإعدادات مع "
+"معاينة فورية. راجع CHANGELOG.md للاطلاع على القائمة الكاملة للتغييرات."
+
+#: dev.xarbit.appgrid.metainfo.xml:77 dev.xarbit.appgrid.metainfo.xml:82
+#: dev.xarbit.appgrid.metainfo.xml:87 dev.xarbit.appgrid.metainfo.xml:92
+#: dev.xarbit.appgrid.metainfo.xml:97 dev.xarbit.appgrid.metainfo.xml:102
+#: dev.xarbit.appgrid.metainfo.xml:107 dev.xarbit.appgrid.metainfo.xml:112
+#: dev.xarbit.appgrid.metainfo.xml:117 dev.xarbit.appgrid.metainfo.xml:122
+msgid "See CHANGELOG.md for the full list of changes."
+msgstr "راجع CHANGELOG.md للاطلاع على القائمة الكاملة للتغييرات."
+
+#: dev.xarbit.appgrid.metainfo.xml:127
+msgid "Initial release."
+msgstr "الإصدار الأول."
