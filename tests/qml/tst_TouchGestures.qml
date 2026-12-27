@@ -183,8 +183,7 @@ TestCase {
     }
 
     // Both kinds of tile answer a gesture the same (review 2026-12-14,
-    // R1-DS (F2): the app tile handles the pointer with a MouseArea, the
-    // folder tile with TapHandlers).
+    // R1-DS (F2)): both are GridCells now, one MouseArea and CellGestures.
     function kinds_data() {
         return [{ tag: "app" }, { tag: "folder" }]
     }

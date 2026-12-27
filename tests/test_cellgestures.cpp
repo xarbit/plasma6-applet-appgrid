@@ -24,28 +24,28 @@ class TestCellGestures : public QObject
     Q_OBJECT
 
 private:
-    // The real app cell (AppIconDelegate) or, @p folder, a cell as FolderCell
-    // builds it: TapHandlers on the cell, then the CellGestures.
+    // The real app cell (AppIconDelegate) or, @p folder, the real folder
+    // cell (FolderCell): both are GridCells now, a MouseArea and the
+    // CellGestures - the folder case tested a stand-in with TapHandlers no
+    // product file had (review 2026-12-27, F23-DS).
     static QByteArray cellQml(bool folder)
     {
         const QByteArray ui = QUrl::fromLocalFile(QStringLiteral(APPGRID_UI_DIR)).toString().toUtf8();
-        const QByteArray cell = folder
-            ? "    Item {\n"
-              "        width: 100; height: 100\n"
-              "        TapHandler { acceptedButtons: Qt.LeftButton; onTapped: parent.parent.clicks.push(\"left\")\n"
-              "                     onLongPressed: if (point.device.type !== PointerDevice.TouchScreen) parent.parent.clicks.push(\"right\") }\n"
-              "        TapHandler { acceptedButtons: Qt.RightButton; onTapped: parent.parent.clicks.push(\"right\") }\n"
-              "        CellGestures { onDraggingChanged: if (dragging) parent.parent.dragged = true }\n"
-              "    }\n"
-            : "    CellStyle { id: look }\n"
-              "    DragSource { id: dragSource }\n"
-              "    AppIconDelegate {\n"
-              "        width: 100; height: 100\n"
-              "        appName: \"App\"; appIcon: \"user-trash\"; storageId: \"app.desktop\"\n"
-              "        cellStyle: look; dragSource: dragSource\n"
-              "        onClicked: mouse => parent.clicks.push(mouse.button === Qt.LeftButton ? \"left\" : \"right\")\n"
-              "        onDraggingChanged: if (dragging) parent.dragged = true\n"
-              "    }\n";
+        const QByteArray cell = folder ? "    FolderCell {\n"
+                                         "        width: 100; height: 100\n"
+                                         "        folderId: \"f\"; folderName: \"Folder\"\n"
+                                         "        cellStyle: look; dragSource: dragSource\n"
+                                         "        onClicked: parent.clicks.push(\"left\")\n"
+                                         "        onContextRequested: parent.clicks.push(\"right\")\n"
+                                         "        onDraggingChanged: if (dragging) parent.dragged = true\n"
+                                         "    }\n"
+                                       : "    AppIconDelegate {\n"
+                                         "        width: 100; height: 100\n"
+                                         "        appName: \"App\"; appIcon: \"user-trash\"; storageId: \"app.desktop\"\n"
+                                         "        cellStyle: look; dragSource: dragSource\n"
+                                         "        onClicked: mouse => parent.clicks.push(mouse.button === Qt.LeftButton ? \"left\" : \"right\")\n"
+                                         "        onDraggingChanged: if (dragging) parent.dragged = true\n"
+                                         "    }\n";
         return "import QtQuick\n"
                "import \"" + ui + "/widgets\"\n"
                "import \"" + ui + "/controllers\"\n"
@@ -53,6 +53,8 @@ private:
                "    width: 200; height: 200\n"
                "    property var clicks: []\n"
                "    property bool dragged: false\n"
+               "    CellStyle { id: look }\n"
+               "    DragSource { id: dragSource }\n"
             + cell + "}\n";
     }
 
