@@ -150,6 +150,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # The build provenance: signed by GitHub for this workflow run.
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -178,6 +181,21 @@ jobs:
 
       - name: List packages
         run: find artifacts -type f | sort
+
+      # Which commit and workflow run built each file, signed through
+      # Sigstore: "gh attestation verify <file> -R <repo>" checks it. The
+      # bundle ships beside the files for verifiers without GitHub.
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: artifacts/*
+
+      - name: Add the provenance bundle
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: cp "$BUNDLE" "artifacts/appgrid-$VERSION.sigstore.json"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
