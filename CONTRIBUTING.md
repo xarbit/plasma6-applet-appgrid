@@ -119,6 +119,70 @@ subject (`fix(search): … (#151)`) when applicable.
   gitignored (`*.pkg.tar.zst`, `notes/`, `result/`, …) — please keep
   it that way.
 
+## Translations
+
+AppGrid's texts live in one catalogue per language,
+`po/<lang>/dev.xarbit.appgrid.po`, made from the template
+`po/dev.xarbit.appgrid.pot`. No programming needed, and every
+contributor is credited on the app's About page.
+
+**Improve a language that is there**
+
+1. Open `po/<lang>/dev.xarbit.appgrid.po` in a PO editor: Lokalize
+   (KDE's own) or Poedit; a text editor works too.
+2. Fill in the empty entries, and look at the ones marked *fuzzy*:
+   their English changed, and the old translation is offered as a
+   guess. AppGrid does not use it until you confirm it (remove the
+   fuzzy mark).
+3. Check the file, which catches a broken placeholder or a typo in
+   the syntax:
+   ```sh
+   msgfmt --check -o /dev/null po/<lang>/dev.xarbit.appgrid.po
+   ```
+4. Open a pull request titled `po: Update <Language> translation`.
+
+**Start a new language**
+
+```sh
+mkdir po/<lang>
+msginit -i po/dev.xarbit.appgrid.pot -o po/<lang>/dev.xarbit.appgrid.po -l <lang>
+```
+
+`<lang>` is the language code, with the country where it matters:
+`fr`, `pt_BR`, `zh_TW`. Then as above, titled
+`po: Add <Language> translation`; the build picks the new folder up
+by itself.
+
+**Good to know**
+
+- `%1`, `%2` … are filled in by AppGrid. Keep every one, in whatever
+  order your language needs.
+- The context next to a text says where it shows: `@action:button` is
+  a button and wants a short word, `@info:tooltip` can be a sentence.
+- Keep the `…` (one character) where the English has it: it means a
+  dialog follows.
+- Fill in every plural form; how many there are comes from the
+  catalogue's `Plural-Forms` header.
+- Leave the `.pot` and the English alone: they are made from the code
+  (`scripts/Messages.sh`). An English text that is wrong or unclear is
+  worth an issue.
+
+**See it in AppGrid**
+
+Build and install as above, then start the launcher in your language,
+in place of the one running:
+
+```sh
+LANGUAGE=<lang> appgrid --replace
+```
+
+**Releases**
+
+Before a release the texts freeze, and translators get a few weeks
+with them; the dates are in the release's tracking issue. Languages
+nobody looks after may be translated with AI for a release: a person
+checking them, even a few strings, is very welcome.
+
 ## Reporting bugs / requesting features
 
 Please use the issue templates under
