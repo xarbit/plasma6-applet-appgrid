@@ -36,6 +36,14 @@ private:
     }
 
 private Q_SLOTS:
+    // The applications directories the paths below stand in: the ones the
+    // session has (XDG_DATA_HOME, XDG_DATA_DIRS), read when asked.
+    void initTestCase()
+    {
+        qputenv("XDG_DATA_HOME", "/home/u/.local/share");
+        qputenv("XDG_DATA_DIRS", "/usr/share");
+    }
+
     void desktopPathFromRunnerUrls_findsFirstDesktop()
     {
         const QList<QUrl> urls{QUrl::fromLocalFile(QStringLiteral("/tmp/note.txt")),
@@ -62,6 +70,11 @@ private Q_SLOTS:
         QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/home/u/.local/share/applications/wine/Programs/Notepad.desktop")),
                  QStringLiteral("wine-Programs-Notepad.desktop"));
         QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/opt/foo/bar.desktop")), QString());
+        // A file in a folder that only happens to be named applications is a
+        // file, not an app: a file search hit there was dropped as a
+        // duplicate, or Enter launched an app (review 2026-12-27, B2-DS).
+        QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/home/u/src/x/applications/foo.desktop")), QString());
+        QCOMPARE(RunnerResults::desktopFileId(QStringLiteral("/usr/share/doc/applications/foo.desktop")), QString());
         const QList<QUrl> onTheDesktop{QUrl::fromLocalFile(QStringLiteral("/home/u/Desktop/org.kde.kate.desktop"))};
         QCOMPARE(RunnerResults::runnerStorageId(QVariant::fromValue(onTheDesktop)), QString());
         const QList<QUrl> urls{QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/kde/foo.desktop"))};

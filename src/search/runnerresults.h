@@ -29,9 +29,10 @@ namespace RunnerResults
 [[nodiscard]] QString runnerStorageId(const QVariant &urlsData);
 
 /** The desktop file ID of a .desktop @p path (Desktop Entry spec): its path
- *  below an applications/ directory, "/" turned to "-" -
- *  applications/kde/foo.desktop is kde-foo.desktop. None for a file outside
- *  one: no installed app, a file (review 2026-12-22, B-App1). (The basename
+ *  below one of the session's applications directories (XDG_DATA_HOME,
+ *  XDG_DATA_DIRS), "/" turned to "-" - applications/kde/foo.desktop is
+ *  kde-foo.desktop. None for a file outside them: no installed app, a file
+ *  (review 2026-12-22, B-App1; 2026-12-27, B2-DS). (The basename
  *  alone missed apps in subdirectories: review 2026-12-13, B3-DS.) */
 [[nodiscard]] QString desktopFileId(const QString &path);
 

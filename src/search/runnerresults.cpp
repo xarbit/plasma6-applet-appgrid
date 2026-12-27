@@ -9,6 +9,7 @@
 #include <KSharedConfig>
 
 #include <QList>
+#include <QStandardPaths>
 #include <QUrl>
 
 namespace RunnerResults
@@ -27,12 +28,18 @@ QString desktopPathFromRunnerUrls(const QVariant &urlsData)
 
 QString desktopFileId(const QString &path)
 {
-    static const QLatin1String marker("/applications/");
-    const qsizetype at = path.lastIndexOf(marker);
-    if (at < 0) {
-        return {};
+    // Below one of the session's applications directories, the deepest that
+    // holds it: a folder merely named "applications" elsewhere holds files,
+    // not apps (review 2026-12-27, B2-DS).
+    QString below;
+    const QStringList dirs = QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation);
+    for (const QString &dir : dirs) {
+        const QString prefix = dir.endsWith(QLatin1Char('/')) ? dir : dir + QLatin1Char('/');
+        if (path.startsWith(prefix) && (below.isEmpty() || path.size() - prefix.size() < below.size())) {
+            below = path.mid(prefix.size());
+        }
     }
-    return path.mid(at + marker.size()).replace(QLatin1Char('/'), QLatin1Char('-'));
+    return below.replace(QLatin1Char('/'), QLatin1Char('-'));
 }
 
 QString runnerStorageId(const QVariant &urlsData)
