@@ -39,8 +39,9 @@ else()
 endif()
 install(FILES package/updates/dev.xarbit.appgrid-launcher-plugin-id.js
         DESTINATION ${APPGRID_UPDATES_DIR}/plasma/shells/org.kde.plasma.desktop/contents/updates)
-# The swipe-back hint's arrow: a theme icon, so -symbolic recolours it.
-install(FILES icons/dev.xarbit.appgrid.swipe-back-symbolic.svg
+# The swipe-back hint's arrow, and its mirror for right-to-left layouts: theme
+# icons, so -symbolic recolours them.
+install(FILES icons/dev.xarbit.appgrid.swipe-back-symbolic.svg icons/dev.xarbit.appgrid.swipe-back-rtl-symbolic.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/actions)
 
 # Global launcher shortcut, plasmoid-independent (#195): kglobalacceld reads this

@@ -95,6 +95,7 @@ fi
 %{_datadir}/icons/hicolor/scalable/apps/dev.xarbit.appgrid.panel.svg
 %{_datadir}/plasma/shells/org.kde.plasma.desktop/contents/updates/dev.xarbit.appgrid-launcher-plugin-id.js
 %{_datadir}/icons/hicolor/scalable/actions/dev.xarbit.appgrid.swipe-back-symbolic.svg
+%{_datadir}/icons/hicolor/scalable/actions/dev.xarbit.appgrid.swipe-back-rtl-symbolic.svg
 %{_datadir}/qlogging-categories6/appgrid.categories
 %{_datadir}/dev.xarbit.appgrid/
 

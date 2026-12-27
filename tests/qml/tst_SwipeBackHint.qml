@@ -151,5 +151,9 @@ TestCase {
         s.swipe.mirrored = true
         s.swipe.canGoBack = true
         verify(s.hint.text.indexOf("left") >= 0, s.hint.text)
+        // And the arrow points left too (review 2026-12-27, F26-DS).
+        compare(s.hint.icon.name, "dev.xarbit.appgrid.swipe-back-rtl-symbolic")
+        s.swipe.mirrored = false
+        compare(s.hint.icon.name, "dev.xarbit.appgrid.swipe-back-symbolic")
     }
 }

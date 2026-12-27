@@ -56,9 +56,9 @@ Kirigami.InlineMessage {
 
     visible: folderOpen && !!launchState && !launchState.swipeBackLearned
     type: Kirigami.MessageType.Information
-    // ponytail: one icon, pointing right; a right-to-left layout gets the
-    // right words but the same arrow - add a mirrored -rtl icon if asked.
-    icon.name: "dev.xarbit.appgrid.swipe-back-symbolic"
+    // The arrow points the way of the swipe: mirrored in a right-to-left
+    // layout, as the words are (review 2026-12-27, F26-DS).
+    icon.name: swipe.mirrored ? "dev.xarbit.appgrid.swipe-back-rtl-symbolic" : "dev.xarbit.appgrid.swipe-back-symbolic"
     text: swipe.mirrored
         ? i18nd("dev.xarbit.appgrid", "Swipe left or press Esc to go back")
         : i18nd("dev.xarbit.appgrid", "Swipe right or press Esc to go back")
