@@ -5,7 +5,7 @@
 
 How AppGrid turns a string in the search bar into the ranked list the user
 sees. Reflects the code in `src/apps/appfiltermodel.cpp`, `src/apps/appsearch.cpp`,
-`src/apps/appranking.cpp`, `src/apps/searchranking.cpp`, `src/search/runnerfiltermodel.cpp`,
+`src/apps/appranking.cpp`, `src/apps/searchranking.cpp`, `src/apps/searchterms.cpp`, `src/search/runnerfiltermodel.cpp`,
 `src/search/unifiedsearchmodel.cpp`, `src/usage/appusage.cpp` (the usage scores, see
 [usage.md](usage.md)), `src/search/runnerservice.cpp` (the debounce and its
 leading edge) and `src/search/searchselection.cpp` (which row is selected).
@@ -91,8 +91,28 @@ and the kactivitymanagerd quirks they work around, is in
 `filterAcceptsRow` uses a pre-folded haystack per row (`AppSearch::haystack`):
 
 ```
-"name\ngeneric\nkw1\nkw2\n…\ncat1\n…\ncomment"
+"name\ngeneric\nkw1\n…\nuntranslated…\nkind…\ncat1\n…\ncomment\nborrowed…"
 ```
+
+Beside the app's own texts, three kinds of word, all read from the
+installed `.desktop` files - no word list (`src/apps/searchterms.cpp`):
+
+- **Untranslated** (`searchTerms`): the untranslated `Name`, `GenericName`
+  and `Keywords` the translated ones lack, read only under a non-English
+  desktop - "console" finds Konsole under German.
+- **Kind** (`kindTerms`): the app's specific freedesktop categories split
+  into words - `Email`, `Terminal Emulator`, `Web Browser`. Main categories
+  (`System`, `Office` …), toolkit markers (`KDE`, `Qt` …), `X-…` and
+  categories that say where an app belongs (`Core`, `TrayIcon` …) are not
+  kinds.
+- **Borrowed** (`relatedTerms`): the keywords, generic names and
+  untranslated words of the other apps of the same specific kind, never an
+  app's name, translated or not; a kind of more than twelve apps shares
+  nothing. "console" finds Ghostty through Konsole.
+
+The haystack also holds its text without hyphens ("email" finds "E-Mail")
+and the words that name the app run together ("webbrowser" finds "Web
+Browser"; not the description, whose words would run on into nonsense).
 
 The whole haystack is `toCaseFolded()` once. The query
 (`AppSearch::Query::of`) is trimmed, case-folded and split into words; a row
@@ -117,10 +137,14 @@ row ranks by its weakest word. The tiers, in order:
 |------|------------------------------------------------|----------------------------------|
 | 0    | name starts with query                         | **Ter**minal                    |
 | 1    | word-boundary substring in name                | VLC Media **Player** for "media" |
-| 2    | word-boundary substring in generic name (or in `Comment` if `GenericName` is empty) | **Terminal** Emulator |
-| 3    | keyword contains query, **or** any category's name, as the menu shows it, contains it (e.g. "Games", "Office") | `terminal` keyword on Ghostty; `Game` category for an unnamed strategy app |
-| 4    | mid-word substring in name, or any other hit in generic name or `Comment` (a `Comment` hit beside a `GenericName`, a mid-word one) | ghostwri**ter**, boos**ter**; Kate for "advanced" (`Comment=Advanced text editor`) |
-| 5    | no match (filtered out)                        | —                                |
+| 2    | word-boundary substring in generic name (or in `Comment` if `GenericName` is empty), or in a kind word | **Terminal** Emulator; Thunderbird for "email" (`Email`) |
+| 3    | keyword or untranslated word contains query, any category's name, as the menu shows it, contains it (e.g. "Games", "Office"), a word-boundary hit in `Comment` beside a `GenericName`, a hit in the words run together, or a borrowed word | `terminal` keyword on Ghostty; Zed for "code" (`Comment=…code editor`); Ghostty for "console" (borrowed) |
+| 4    | mid-word substring in name, or any other hit in generic name, `Comment` or a kind word | ghostwri**ter**, boos**ter**; a terminal for "ulator" |
+| 6    | no match (filtered out)                        | —                                |
+
+Tier 5 (`TierRelated`, a borrowed word) is ranked as tier 3 with a
+*borrowed* mark: as good a match as the lender's own word. Each field is
+matched as written and without its hyphens; the better tier counts.
 
 "Word boundary" = position 0, or just after a non-alphanumeric character
 (`SearchRanking::containsAtWordBoundary`). This is what stops a query like `ter` from
@@ -165,7 +189,10 @@ promotes. Every other one is closed:
 3. **Usage** — the KActivities score, when the setting below is on; higher
    first.
 4. **Mime default** — the `mimeapps.list` default for some type.
-5. **Name** — `AppRanking::compareNames`: case-folded, runs of digits by their value ("Qt 6" before "Qt 10"), the rest by `QString::localeAwareCompare` per run.
+5. **Own word** — the app that says the matched word of itself before one
+   that only borrows it: "console" puts Konsole before Ghostty when nothing
+   above tells them apart, not the alphabet.
+6. **Name** — `AppRanking::compareNames`: case-folded, runs of digits by their value ("Qt 6" before "Qt 10"), the rest by `QString::localeAwareCompare` per run.
 
 ## Usage option (on by default)
 
