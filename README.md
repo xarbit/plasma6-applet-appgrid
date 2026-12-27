@@ -7,13 +7,13 @@
 <p align="center"><b>An application launcher for KDE Plasma that you arrange yourself</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/KDE_Plasma-6.8+-blue" alt="KDE Plasma 6.8+" />
-  <img src="https://img.shields.io/badge/License-GPL--2.0--or--later-green" alt="License: GPL-2.0-or-later" />
-  <img src="https://img.shields.io/github/v/release/xarbit/plasma6-applet-appgrid?label=release" alt="Latest release" />
+  <img src="images/badges/plasma.svg" alt="KDE Plasma 6.8+" />
+  <img src="images/badges/license.svg" alt="License: GPL-2.0-or-later" />
+  <img src="https://badgen.net/github/release/xarbit/plasma6-applet-appgrid" alt="Latest release" />
   <a href="https://github.com/xarbit/plasma6-applet-appgrid/actions/workflows/build.yml"><img src="https://github.com/xarbit/plasma6-applet-appgrid/actions/workflows/build.yml/badge.svg?branch=main" alt="Build" /></a>
-  <img src="https://img.shields.io/github/downloads/xarbit/plasma6-applet-appgrid/total?label=GitHub%20downloads" alt="GitHub downloads" />
+  <img src="https://raw.githubusercontent.com/xarbit/plasma6-applet-appgrid/badges/downloads.svg" alt="GitHub downloads" />
   <a href="https://www.bestpractices.dev/projects/18884"><img src="https://www.bestpractices.dev/projects/18884/badge" alt="OpenSSF Best Practices" /></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/xarbit/plasma6-applet-appgrid"><img src="https://api.scorecard.dev/projects/github.com/xarbit/plasma6-applet-appgrid/badge" alt="OpenSSF Scorecard" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/xarbit/plasma6-applet-appgrid"><img src="https://raw.githubusercontent.com/xarbit/plasma6-applet-appgrid/badges/scorecard.svg" alt="OpenSSF Scorecard" /></a>
 </p>
 
 <p align="center">
@@ -136,11 +136,11 @@ Official packages, built from this repository by its CI:
 
 | Distro | Command |
 |---|---|
-| <img src="https://img.shields.io/badge/Arch_Linux-AUR-1793D1?logo=archlinux&logoColor=white" alt="Arch Linux and derivatives (AUR)"> | `yay -S plasma6-applets-appgrid` |
-| <img src="https://img.shields.io/badge/Ubuntu-PPA-E95420?logo=ubuntu&logoColor=white" alt="Ubuntu (Launchpad PPA)"> | AppGrid 1.9.x for now: no Ubuntu release ships Plasma 6.8 yet, which 2.0 needs. `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
-| <img src="https://img.shields.io/badge/Fedora-Copr-51A2DA?logo=fedora&logoColor=white" alt="Fedora (Copr)"> | `sudo dnf copr enable scujas/plasma-applet-appgrid && sudo dnf install plasma-applet-appgrid` |
-| <img src="https://img.shields.io/badge/Immutable_distros-universal-1D99F3?logo=kde&logoColor=white" alt="Immutable distros (universal package)"> <br><sub>KDE Linux, Kinoite, Bazzite, Aurora, Kalpa</sub> | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
-| <img src="https://img.shields.io/badge/NixOS-flake-5277C3?logo=nixos&logoColor=white" alt="Nix and NixOS (flake)"> | Flake — see [packaging/nix/README.md](packaging/nix/README.md) |
+| <img src="images/badges/arch.svg" alt="Arch Linux and derivatives (AUR)"> | `yay -S plasma6-applets-appgrid` |
+| <img src="images/badges/ubuntu.svg" alt="Ubuntu (Launchpad PPA)"> | AppGrid 1.9.x for now: no Ubuntu release ships Plasma 6.8 yet, which 2.0 needs. `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
+| <img src="images/badges/fedora.svg" alt="Fedora (Copr)"> | `sudo dnf copr enable scujas/plasma-applet-appgrid && sudo dnf install plasma-applet-appgrid` |
+| <img src="images/badges/universal.svg" alt="Immutable distros (universal package)"> <br><sub>KDE Linux, Kinoite, Bazzite, Aurora, Kalpa</sub> | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
+| <img src="images/badges/nixos.svg" alt="Nix and NixOS (flake)"> | Flake — see [packaging/nix/README.md](packaging/nix/README.md) |
 
 <a href="https://repology.org/project/plasma-appgrid/versions"><img src="https://repology.org/badge/tiny-repos/plasma-appgrid.svg" alt="Packaged in this many repositories (Repology)" /></a> Packaged by distributions and the community: see [Repology](https://repology.org/project/plasma-appgrid/versions).
 

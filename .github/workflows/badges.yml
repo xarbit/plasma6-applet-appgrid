@@ -1,0 +1,54 @@
+name: Badges
+
+# The README's badges with a number that changes - the OpenSSF Scorecard and
+# the release downloads - as SVG files on the "badges" branch. GitHub's image
+# proxy no longer fetches uncached shields.io images (a 504 after four
+# seconds since late 2026), while files from raw.githubusercontent.com are
+# shown without it.
+on:
+  schedule:
+    - cron: "37 6 * * *"
+  workflow_run:
+    workflows: [Scorecard]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  badges:
+    name: Update badges
+    runs-on: ubuntu-latest
+    permissions:
+      # Only to push the badges branch; main is protected by a ruleset.
+      contents: write
+    steps:
+      - name: Render
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir badges && cd badges
+          score=$(curl -fsSL "https://api.scorecard.dev/projects/github.com/$GITHUB_REPOSITORY" | jq -r .score)
+          color=$(awk -v s="$score" 'BEGIN { print (s >= 8 ? "brightgreen" : s >= 6 ? "yellowgreen" : s >= 4 ? "yellow" : "red") }')
+          downloads=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '[.[].assets[].download_count] | add // 0' | jq -s add)
+          shown=$(awk -v n="$downloads" 'BEGIN { if (n >= 1000) printf "%.1fk", n / 1000; else print n }')
+          curl -fsSL -o scorecard.svg "https://img.shields.io/badge/openssf_scorecard-${score}-${color}"
+          curl -fsSL -o downloads.svg "https://img.shields.io/badge/GitHub_downloads-${shown}-green"
+          grep -q '<svg' scorecard.svg && grep -q '<svg' downloads.svg
+          echo "scorecard $score, downloads $downloads ($shown)"
+
+      # One commit on an orphan branch, replaced each time: no history to
+      # grow, nothing else on it.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd badges
+          git init -q -b badges
+          git add scorecard.svg downloads.svg
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "badges: $(date -u +%F)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
