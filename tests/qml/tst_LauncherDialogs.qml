@@ -18,6 +18,12 @@ TestCase {
     height: 400
     when: windowShown
 
+    // No dialog sizes itself in a loop: the group dialog's icon-kind combo
+    // box did, once it was Plasma's (seen in a real session's journal).
+    function init() {
+        failOnWarning(/Binding loop/)
+    }
+
     QtObject {
         id: foldersStub
         property var renamed: []
