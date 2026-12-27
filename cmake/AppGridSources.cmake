@@ -150,6 +150,7 @@ set(APPGRID_COMMON_SOURCES
     src/search/searchselection.h
     src/system/plasmaactions.cpp
     src/system/plasmaactions.h
+    src/system/sessionactions.h
     src/system/buspresence.cpp
     src/system/buspresence.h
     src/system/plasmoidclient.cpp

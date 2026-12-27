@@ -6,58 +6,9 @@
 #include "system/plasmaactions.h"
 
 #include "system/applauncher.h"
+#include "system/sessionactions.h"
 
 #include <KIO/CommandLauncherJob>
-
-#include <array>
-
-namespace
-{
-// One row per session action: its header id, whether it can run, how it runs.
-struct SessionAction {
-    QLatin1String id;
-    bool (SessionManagement::*can)() const = nullptr;
-    void (*run)(SessionManagement &) = nullptr;
-};
-
-const std::array<SessionAction, 7> kSessionActions{{
-    {QLatin1String("sleep"),
-     &SessionManagement::canSuspend,
-     [](SessionManagement &s) {
-         s.suspend();
-     }},
-    {QLatin1String("hibernate"),
-     &SessionManagement::canHibernate,
-     [](SessionManagement &s) {
-         s.hibernate();
-     }},
-    {QLatin1String("restart"),
-     &SessionManagement::canReboot,
-     [](SessionManagement &s) {
-         s.requestReboot();
-     }},
-    {QLatin1String("shutdown"),
-     &SessionManagement::canShutdown,
-     [](SessionManagement &s) {
-         s.requestShutdown();
-     }},
-    {QLatin1String("lock"),
-     &SessionManagement::canLock,
-     [](SessionManagement &s) {
-         s.lock();
-     }},
-    {QLatin1String("logout"),
-     &SessionManagement::canLogout,
-     [](SessionManagement &s) {
-         s.requestLogout();
-     }},
-    {QLatin1String("switchuser"),
-     &SessionManagement::canSwitchUser,
-     [](SessionManagement &s) {
-         s.switchUser();
-     }},
-}};
-}
 
 SessionControl::SessionControl(QObject *parent)
     : QObject(parent)
@@ -78,7 +29,7 @@ SessionControl::SessionControl(QObject *parent)
 QStringList SessionControl::actionIds()
 {
     QStringList ids;
-    for (const SessionAction &action : kSessionActions) {
+    for (const auto &action : AppGrid::sessionActions<SessionManagement>()) {
         ids.append(action.id);
     }
     return ids;
@@ -87,7 +38,7 @@ QStringList SessionControl::actionIds()
 QVariantMap SessionControl::availability() const
 {
     QVariantMap out;
-    for (const SessionAction &action : kSessionActions) {
+    for (const auto &action : AppGrid::sessionActions<SessionManagement>()) {
         out.insert(action.id, (m_session.*action.can)());
     }
     return out;
@@ -95,7 +46,7 @@ QVariantMap SessionControl::availability() const
 
 bool SessionControl::run(const QString &id)
 {
-    for (const SessionAction &action : kSessionActions) {
+    for (const auto &action : AppGrid::sessionActions<SessionManagement>()) {
         if (id == action.id) {
             action.run(m_session);
             return true;
