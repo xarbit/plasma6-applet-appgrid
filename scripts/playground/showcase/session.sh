@@ -227,11 +227,39 @@ shot() { # <process> <name>: the desktop, and the window alone with its shadow
 }
 
 shot_menu() { # <name>: a menu is a window of its own - the desktop's part
-    # with AppGrid's windows and their menus in it, as window/<name>
-    local box
+    # with AppGrid's windows and their menus in it, as window/<name>: taken
+    # once on a black and once on a white desktop, so it is see-through where
+    # the desktop shows (the shadows too), as a window shot is.
+    local box plain=$out/plain
     spectacle -b -n -f -o "$out/full/$1.png" > /dev/null 2>&1 || true
     box=$(windows_box)
-    ffmpeg -nostdin -v error -y -i "$out/full/$1.png" -vf "crop=$box" "$out/window/$1.png" || true
+    mkdir -p "$plain"
+    magick -size 64x64 xc:black "$plain/black.png"
+    magick -size 64x64 xc:white "$plain/white.png"
+    for colour in black white; do
+        plasma-apply-wallpaperimage "$plain/$colour.png" > /dev/null 2>&1 || true
+        sleep 2 # Plasma fades from one to the next
+        spectacle -b -n -f -o "$plain/on-$colour.png" > /dev/null 2>&1 || true
+    done
+    plasma-apply-wallpaperimage "${showcase_wallpaper:-$SHOTS_WALLPAPER}" > /dev/null 2>&1 || true
+    matte "$plain/on-black.png" "$plain/on-white.png" "$box" "$out/window/$1.png" \
+        || ffmpeg -nostdin -v error -y -i "$out/full/$1.png" -vf "crop=$box" "$out/window/$1.png" || true
+    sleep 2
+}
+matte() { # <on black> <on white> <w:h:x:y> <out>: the part as it is, see-through by as much as the desktop shows
+    local w h x y t
+    IFS=: read -r w h x y <<< "$3"
+    t=$(mktemp -d) || return 1
+    magick "$1" -crop "${w}x${h}+${x}+${y}" +repage "$t/b.png" &&
+    magick "$2" -crop "${w}x${h}+${x}+${y}" +repage "$t/w.png" &&
+    # How much of the desktop shows: as much as black and white differ, in the channel that differs most.
+    magick "$t/b.png" "$t/w.png" -compose difference -composite -separate -evaluate-sequence max -negate "$t/a.png" &&
+    # The colour itself: on black, it is the colour times how much of it there is.
+    magick "$t/b.png" "$t/a.png" -compose divide_src -composite "$t/c.png" &&
+    magick "$t/c.png" "$t/a.png" -alpha off -compose copy_opacity -composite -define png:color-type=6 "$4"
+    local ok=$?
+    rm -rf "$t"
+    return $ok
 }
 windows_box() { # w:h:x:y around AppGrid's windows (in screen pixels, a margin of 24)
     local id scale=${SHOTS_SCALE:-1}
@@ -390,6 +418,7 @@ wallpaper() { # <name|path>: the desktop's wallpaper, live
     # A name is Plasma's wallpaper package: it picks the size, and the dark
     # image in a dark theme.
     [[ $image == */* ]] || image=/usr/share/wallpapers/$image
+    showcase_wallpaper=$image # for shot_menu, which lends the desktop a plain colour
     # Beside the theme, not after it: a quick change of looks.
     plasma-apply-wallpaperimage "$image" > /dev/null 2>&1 &
     sleep 0.2

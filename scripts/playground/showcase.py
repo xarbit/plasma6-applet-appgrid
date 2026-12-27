@@ -18,7 +18,7 @@ Usage: [SHOWCASE_THEMES="light"] [SHOWCASE_SCALES="1"] scripts/playground/showca
        scripts/playground/showcase.py --list-themes
 Needs Python 3.11, kwin_wayland, plasmashell, kactivitymanagerd, spectacle,
 qdbus6, kwriteconfig6, plasma-apply-colorscheme, g++, gcc, wayland-scanner,
-plasma-wayland-protocols and ffmpeg; for a video pipewire, wireplumber and
+plasma-wayland-protocols, ffmpeg and ImageMagick (magick); for a video pipewire, wireplumber and
 qml6 too.
 
 Steps, one a line: open, close, reopen, wait <s>, hover|click|rightclick
