@@ -39,6 +39,4 @@ struct Widget {
     bool own = false; // the widget that runs this
 };
 void copySettingsToStandalone(const QList<Widget> &widgets, KConfig &appgridrc);
-/** @p widgets in the order their settings count (above). */
-[[nodiscard]] QList<KConfigGroup> bySettingsOrder(const QList<Widget> &widgets);
 }

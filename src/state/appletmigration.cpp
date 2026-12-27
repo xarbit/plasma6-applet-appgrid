@@ -18,6 +18,9 @@
 
 namespace AppletMigration
 {
+namespace
+{
+// The widgets in the order their settings count (appletmigration.h).
 QList<KConfigGroup> bySettingsOrder(const QList<Widget> &input)
 {
     const auto rank = [](const Widget &widget) {
@@ -35,6 +38,7 @@ QList<KConfigGroup> bySettingsOrder(const QList<Widget> &input)
         out.append(widget.general);
     }
     return out;
+}
 }
 
 void copySettingsToStandalone(const QList<Widget> &input, KConfig &appgridrc)
