@@ -17,7 +17,7 @@ themes = ["light", "dark"]
 scales = [1, 1.25, 1.5]
 wallpaper = "Next"
 favorites = ["org.kde.dolphin", "org.kde.konsole", "org.kde.kate", "firefox", "org.kde.okular", "systemsettings", "https://kde.org", "~/Documents/Project plan.odt"]
-folders = { Graphics = ["org.kde.gwenview", "org.kde.spectacle", "org.kde.kolourpaint", "gimp", "org.inkscape.Inkscape", "org.kde.krita"] }
+folders = { Office = ["org.kde.calligra.words", "org.kde.calligra.sheets", "org.kde.calligra.stage", "org.kde.kcalc", "libreoffice-writer", "libreoffice-calc"], Graphics = ["org.kde.gwenview", "org.kde.spectacle", "org.kde.digikam", "org.kde.showfoto", "org.kde.calligra.karbon", "org.kde.kolourpaint", "gimp", "org.inkscape.Inkscape", "org.kde.krita"] }   # the last one is the folder launcher-04 opens
 recent = ["org.kde.konsole", "firefox", "org.kde.dolphin", "org.kde.kate", "org.kde.okular", "org.kde.gwenview", "systemsettings"]
 hidden = ["org.kde.ktnef", "org.kde.pimdataexporter", "org.kde.kdeconnect.sms", "org.kde.kuserfeedback-console"]
 settings = { categoryBarDisplay = 2 }   # the tabs with their icons, as in the video

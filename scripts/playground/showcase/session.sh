@@ -172,6 +172,9 @@ showcase_start() {
         kwriteconfig6 --file appgridrc --group FavoriteFolders --group "f$n" --key Members "$(printf '%s.desktop\n' $ids | paste -sd,)"
     done
     kwriteconfig6 --file appgridrc --group General --key favoriteLayout "${layout%,}"
+    # The "swipe right or press Esc" hint is for a first opening: in a picture
+    # it only covers the folder.
+    kwriteconfig6 --file "$XDG_STATE_HOME/appgridstaterc" --group General --key SwipeBackLearned true
     ids=$(installed "${hidden_apps[@]}" | sed 's/$/.desktop/' | paste -sd,)
     [ -z "$ids" ] || kwriteconfig6 --file appgridrc --group General --key hiddenApps "$ids"
     for id in $(installed "${recent[@]}"); do
