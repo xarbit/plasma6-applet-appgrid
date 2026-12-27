@@ -18,6 +18,7 @@
 #include <QTest>
 
 #include <KRunner/Action>
+#include <KRunner/ResultsModel>
 
 #include "apps/appfiltermodel.h"
 #include "apps/appmodel.h"
@@ -96,6 +97,7 @@ private Q_SLOTS:
     void favouritesFoundHaveTheirOwnSection();
     void dataReturnsEmptyForInvalidIndex();
     void roleNamesContainsAllPublicRoles();
+    void krunnersRolesReachTheRow();
     void runnerActionsEmptyForAppRow();
     void runnerActionsEmptyForOutOfRangeRow();
     void runnerActionsUnwrapsAndSkipsEmpty();
@@ -440,6 +442,42 @@ void TestUnifiedSearch::runnerActionsEmptyForOutOfRangeRow()
 {
     QCOMPARE(m_unified.runnerActions(-1), QVariantList());
     QCOMPARE(m_unified.runnerActions(999), QVariantList());
+}
+
+// KRunner's roles are found by name: a source with KRunner's role numbers and
+// names hands its subtext, category, multi-line flag and desktop file through
+// to the row (review 2026-12-27, B3-DS). Not a ResultsModel itself: making one
+// loads every installed runner.
+void TestUnifiedSearch::krunnersRolesReachTheRow()
+{
+    using KRunner::ResultsModel;
+    QStandardItemModel shaped;
+    shaped.setItemRoleNames({{Qt::DisplayRole, QByteArrayLiteral("display")},
+                             {ResultsModel::CategoryRole, QByteArrayLiteral("category")},
+                             {ResultsModel::SubtextRole, QByteArrayLiteral("subtext")},
+                             {ResultsModel::ActionsRole, QByteArrayLiteral("actions")},
+                             {ResultsModel::MultiLineRole, QByteArrayLiteral("multiLine")},
+                             {ResultsModel::UrlsRole, QByteArrayLiteral("urls")}});
+    auto *item = new QStandardItem(QStringLiteral("Firefox"));
+    item->setData(QStringLiteral("Browse the web"), ResultsModel::SubtextRole);
+    item->setData(QStringLiteral("Applications"), ResultsModel::CategoryRole);
+    item->setData(true, ResultsModel::MultiLineRole);
+    item->setData(QVariant::fromValue(QList<QUrl>{QUrl::fromLocalFile(QStringLiteral("/usr/share/applications/firefox.desktop"))}), ResultsModel::UrlsRole);
+    shaped.appendRow(item);
+    const auto backToTheFixture = qScopeGuard([this] {
+        m_runnerFilter.setSourceModel(&m_runnerSource);
+        m_unified.setRunnerModel(&m_runnerFilter);
+    });
+    m_runnerFilter.setSourceModel(&shaped);
+    settle();
+
+    QCOMPARE(m_unified.rowCount(), 1);
+    const QModelIndex row = m_unified.index(0, 0);
+    QCOMPARE(row.data(UnifiedSearchModel::NameRole).toString(), QStringLiteral("Firefox"));
+    QCOMPARE(row.data(UnifiedSearchModel::SubtextRole).toString(), QStringLiteral("Browse the web"));
+    QCOMPARE(row.data(UnifiedSearchModel::CategoryRole).toString(), QStringLiteral("Applications"));
+    QVERIFY(row.data(UnifiedSearchModel::MultiLineRole).toBool());
+    QCOMPARE(row.data(UnifiedSearchModel::DesktopFileRole).toString(), QStringLiteral("/usr/share/applications/firefox.desktop"));
 }
 
 void TestUnifiedSearch::runnerActionsUnwrapsAndSkipsEmpty()
