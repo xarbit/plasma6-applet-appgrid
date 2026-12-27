@@ -1,0 +1,19 @@
+name: Translation status
+on:
+  push:
+    branches: [main]
+    paths: ["po/**"]
+  workflow_dispatch:
+concurrency:
+  group: translation-status
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Kingproone/po-status@v1   # replace OWNER with the account hosting this repo
