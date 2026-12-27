@@ -36,6 +36,8 @@ enum Role : int {
     MenuPositions,
     CategoryNames, ///< the categories' shown names, for the search
     Folders, ///< every menu folder the app sits in (AppEntry::folders)
+    SearchTerms, ///< untranslated words, found like keywords (AppEntry::searchTerms)
+    RelatedTerms, ///< words of the same kind of app, found last (AppEntry::relatedTerms)
     NextRole,
 };
 

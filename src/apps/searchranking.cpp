@@ -70,7 +70,8 @@ int relevance(const QString &name,
               const QString &comment,
               const QStringList &keywords,
               const QStringList &categories,
-              const QString &query)
+              const QString &query,
+              const QStringList &related)
 {
     if (query.isEmpty()) {
         return TierNoMatch;
@@ -109,6 +110,13 @@ int relevance(const QString &name,
             return TierKeyword;
         }
     }
+    // A word the app's own description says, beside a GenericName: below
+    // the generic name (#210), as good as a keyword of its own - not below
+    // a word another app of its kind lends ("code" on Zed's "code editor"
+    // ranked under the editors that only borrow it).
+    if (containsAtWordBoundary(comment, query)) {
+        return TierKeyword;
+    }
 
     if (name.contains(query, Qt::CaseInsensitive)) {
         return TierNameMidword;
@@ -119,6 +127,15 @@ int relevance(const QString &name,
     // they ranked as no match (review 2026-12-14, B1-DS).
     if (genericName.contains(query, Qt::CaseInsensitive) || comment.contains(query, Qt::CaseInsensitive)) {
         return TierNameMidword;
+    }
+
+    // A word of another app of the same kind ("console" on a terminal
+    // whose own .desktop file does not say it): found, after every app
+    // that says it of itself.
+    for (const auto &word : related) {
+        if (word.contains(query, Qt::CaseInsensitive)) {
+            return TierRelated;
+        }
     }
 
     return TierNoMatch;
@@ -174,7 +191,16 @@ int compareInTier(const ResultRank &a, const ResultRank &b)
 int compare(const ResultRank &a, const ResultRank &b)
 {
     if (a.relevance == b.relevance) {
-        return compareInTier(a, b);
+        if (const int inTier = compareInTier(a, b); inTier != 0) {
+            return inTier;
+        }
+        // A synonym is as good a match: who uses which app decides. Only
+        // where nothing does, the app that says the word of itself goes
+        // first - not the alphabet.
+        if (a.borrowed != b.borrowed) {
+            return a.borrowed ? 1 : -1;
+        }
+        return 0;
     }
     // Promotion: a result may climb exactly one tier when it beats the other
     // on the in-tier key (so a frequently used generic-name match outranks a

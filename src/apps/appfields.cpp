@@ -21,6 +21,8 @@ QHash<int, QByteArray> AppFields::roleNames()
         {MenuPositions, "menuPositions"},
         {CategoryNames, "categoryNames"},
         {Folders, "folders"},
+        {SearchTerms, "searchTerms"},
+        {RelatedTerms, "relatedTerms"},
     };
 }
 

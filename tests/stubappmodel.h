@@ -29,6 +29,8 @@ struct StubApp {
     QList<int> menuPositions = {};
     // The menu folders it sits in (AppEntry::folders).
     QStringList folders = {};
+    // Words of its kind's other apps (AppEntry::relatedTerms).
+    QStringList relatedTerms = {};
 };
 
 class StubAppModel : public QAbstractListModel
@@ -85,6 +87,8 @@ public:
             return app.outsideMenu;
         case AppModel::MenuPositionsRole:
             return QVariant::fromValue(app.menuPositions);
+        case AppModel::RelatedTermsRole:
+            return app.relatedTerms;
         }
         return {};
     }

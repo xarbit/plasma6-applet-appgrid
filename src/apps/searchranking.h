@@ -20,9 +20,10 @@ namespace SearchRanking
 inline constexpr int TierNamePrefix = 0; // name starts with query
 inline constexpr int TierNameWordBoundary = 1; // word-boundary substring in name
 inline constexpr int TierGeneric = 2; // word-boundary in generic name / Comment fallback
-inline constexpr int TierKeyword = 3; // keyword or category contains query
+inline constexpr int TierKeyword = 3; // keyword or category contains query; word-boundary in Comment beside a GenericName
 inline constexpr int TierNameMidword = 4; // mid-word in name; any other generic name / Comment hit
-inline constexpr int TierNoMatch = 5; // matches no field (the filter drops it)
+inline constexpr int TierRelated = 5; // only a word of another app of the same kind (SearchTerms); ranks as TierKeyword, borrowed
+inline constexpr int TierNoMatch = 6; // matches no field (the filter drops it)
 
 /** Naive plural strip: "games" → "game", or empty when not applicable.
  *  Capped at queries of 4+ chars so short tokens like "es"/"is"/"os" don't
@@ -34,13 +35,16 @@ inline constexpr int TierNoMatch = 5; // matches no field (the filter drops it)
 [[nodiscard]] bool containsAtWordBoundary(const QString &haystack, const QString &needle);
 
 /** Relevance tier for an app's text fields against @p query. Lower is a
- *  better match; TierNoMatch means it should be filtered out. */
+ *  better match; TierNoMatch means it should be filtered out. @p related
+ *  are the words of other apps of its kind: found by, below everything
+ *  the app says of itself. */
 [[nodiscard]] int relevance(const QString &name,
                             const QString &genericName,
                             const QString &comment,
                             const QStringList &keywords,
                             const QStringList &categories,
-                            const QString &query);
+                            const QString &query,
+                            const QStringList &related = {});
 
 /** First whitespace/punctuation-delimited word in @p text whose case-folded
  *  form starts with (case-folded) @p query and is strictly longer than it, in
@@ -59,13 +63,18 @@ struct ResultRank {
     bool isPreferred = false;
     // A mimeapps.list default for some type.
     bool isDefault = false;
+    // Matched only by a word of another app of its kind (TierRelated, ranked
+    // as TierKeyword): as good a match as the word's own app, which goes
+    // first only when nothing else tells them apart.
+    bool borrowed = false;
 };
 
 /** Order two results of the same search: <0 when @p a ranks first, >0 when
  *  @p b does, 0 when they tie (the caller then orders them by name).
  *
  *  Within a tier, a starred favourite wins, then a role default (the default
- *  terminal, browser, ...), then usage, then a mime default. Across tiers the
+ *  terminal, browser, ...), then usage, then a mime default, then the app
+ *  that says the matched word of itself over one that only borrows it. Across tiers the
  *  better tier wins, except that between the name word-boundary and
  *  generic-name tiers the same comparison may lift a result exactly one tier
  *  — so typing "terminal" puts your favourite, else default, else most used

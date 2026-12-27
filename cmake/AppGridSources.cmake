@@ -65,6 +65,8 @@ set(APPGRID_COMMON_SOURCES
     src/apps/appranking.h
     src/apps/appsearch.cpp
     src/apps/appsearch.h
+    src/apps/searchterms.cpp
+    src/apps/searchterms.h
     src/apps/approwindex.cpp
     src/apps/approwindex.h
     src/apps/defaultappsprovider.cpp

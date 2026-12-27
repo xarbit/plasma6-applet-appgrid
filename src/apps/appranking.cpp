@@ -145,6 +145,11 @@ AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const 
     // in the alphabetical / most-used sort modes.
     if (!query.isEmpty()) {
         s.rank.relevance = AppSearch::relevance(sourceIndex, query);
+        // A synonym of its kind ranks as a keyword of its own, borrowed.
+        if (s.rank.relevance == SearchRanking::TierRelated) {
+            s.rank.relevance = SearchRanking::TierKeyword;
+            s.rank.borrowed = true;
+        }
     }
     return *m_cache.insert(sourceRow, s);
 }

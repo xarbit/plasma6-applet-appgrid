@@ -41,6 +41,9 @@ private Q_SLOTS:
     void usageTiebreakFollowsTheSetting();
     void categoryMatchLandsInTier3();
     void pluralQueryReachesSingularCategory();
+    void aSynonymTieGoesToTheAppThatSaysIt();
+    void theUsedAppWinsASynonym();
+    void anOwnDescriptionWordBeatsABorrowedOne();
 
     // Direct unit tests for the pure SearchRanking helpers.
     void relevance_classifiesEachTier();
@@ -234,6 +237,54 @@ void TestSearchRanking::emptySearchUsesAlphabetical()
     QCOMPARE(nameAt(0), QStringLiteral("Apple"));
     QCOMPARE(nameAt(1), QStringLiteral("Mango"));
     QCOMPARE(nameAt(2), QStringLiteral("Zebra"));
+}
+
+// "console": Konsole says it, Ghostty only takes it from its kind. As good a
+// match - but with nothing else between them, Konsole goes first, not
+// Ghostty by the alphabet.
+void TestSearchRanking::aSynonymTieGoesToTheAppThatSaysIt()
+{
+    StubApp ghostty{QStringLiteral("Ghostty"), {}, {}, {}, {}, QStringLiteral("ghostty.desktop"), {QStringLiteral("tty")}, {}, {}};
+    ghostty.relatedTerms = {QStringLiteral("console")};
+    m_source.setApps({ghostty, {QStringLiteral("Konsole"), {}, {}, {}, {}, QStringLiteral("konsole.desktop"), {QStringLiteral("console")}, {}, {}}});
+    m_filter.setSearchText(QStringLiteral("console"));
+    QCOMPARE(m_filter.rowCount(), 2);
+    QCOMPARE(nameAt(0), QStringLiteral("Konsole"));
+    QCOMPARE(nameAt(1), QStringLiteral("Ghostty"));
+}
+
+// The same, but Ghostty is the terminal in use: who uses which app decides.
+// Zed says "code" in its description, beside a GenericName; Micro only
+// borrows it from Kate. Zed must not rank below the borrower.
+void TestSearchRanking::anOwnDescriptionWordBeatsABorrowedOne()
+{
+    StubApp micro{QStringLiteral("Micro"), {}, {}, {}, QStringLiteral("Text Editor"), QStringLiteral("micro.desktop"), {}, {}, {}};
+    micro.relatedTerms = {QStringLiteral("code")};
+    m_source.setApps({micro,
+                      {QStringLiteral("Zed"),
+                       {},
+                       {},
+                       {},
+                       QStringLiteral("Text Editor"),
+                       QStringLiteral("zed.desktop"),
+                       {},
+                       QStringLiteral("A high-performance, multiplayer code editor."),
+                       {}}});
+    m_filter.setSearchText(QStringLiteral("code"));
+    QCOMPARE(m_filter.rowCount(), 2);
+    QCOMPARE(nameAt(0), QStringLiteral("Zed"));
+    m_filter.setSearchText(QStringLiteral("code editor"));
+    QCOMPARE(nameAt(0), QStringLiteral("Zed"));
+}
+
+void TestSearchRanking::theUsedAppWinsASynonym()
+{
+    StubApp ghostty{QStringLiteral("Ghostty"), {}, {}, {}, {}, QStringLiteral("ghostty.desktop"), {QStringLiteral("tty")}, {}, {}};
+    ghostty.relatedTerms = {QStringLiteral("console")};
+    m_source.setApps({ghostty, {QStringLiteral("Konsole"), {}, {}, {}, {}, QStringLiteral("konsole.desktop"), {QStringLiteral("console")}, {}, {}}});
+    setUsage({{QStringLiteral("ghostty.desktop"), 5}});
+    m_filter.setSearchText(QStringLiteral("console"));
+    QCOMPARE(nameAt(0), QStringLiteral("Ghostty"));
 }
 
 void TestSearchRanking::defaultAppBeatsNonDefaultInSameTier()
@@ -487,6 +538,9 @@ void TestSearchRanking::relevance_classifiesEachTier()
     QCOMPARE(relevance(QStringLiteral("Foo"), {}, QStringLiteral("A music player"), {}, {}, QStringLiteral("music")), TierGeneric);
     QCOMPARE(relevance(QStringLiteral("Kate"), {}, {}, {QStringLiteral("ide")}, {}, QStringLiteral("ide")), TierKeyword);
     QCOMPARE(relevance(QStringLiteral("ghostwriter"), {}, {}, {}, {}, QStringLiteral("ter")), TierNameMidword);
+    // A word only another app of the same kind has: found, below all else.
+    QCOMPARE(relevance(QStringLiteral("Ghostty"), {}, {}, {QStringLiteral("tty")}, {}, QStringLiteral("console"), {QStringLiteral("console")}), TierRelated);
+    QCOMPARE(relevance(QStringLiteral("Ghostty"), {}, {}, {}, {}, QStringLiteral("console")), TierNoMatch);
     // A script without spaces between words: a hit inside the name is a word
     // (review 2026-12-14, B5-DS).
     QCOMPARE(relevance(QStringLiteral("网易云音乐"), {}, {}, {}, {}, QStringLiteral("音乐")), TierNameWordBoundary);
@@ -494,10 +548,12 @@ void TestSearchRanking::relevance_classifiesEachTier()
     // word start (review 2026-12-14 second round, B5-DS).
     QCOMPARE(relevance(QStringLiteral("그림"), {}, {}, {}, {}, QStringLiteral("림")), TierNameMidword);
     QCOMPARE(relevance(QStringLiteral("사진 그림"), {}, {}, {}, {}, QStringLiteral("그림")), TierNameWordBoundary);
-    // What the filter accepts ranks: a Comment hit beside a GenericName stays
-    // below the generic name (#210) but is no "no match", nor is a mid-word
-    // hit in either (review 2026-12-14, B1-DS).
+    // What the filter accepts ranks: a Comment word beside a GenericName stays
+    // below the generic name (#210), as good as a keyword of its own; a
+    // mid-word hit in either is no "no match" (review 2026-12-14, B1-DS).
     QCOMPARE(relevance(QStringLiteral("Kate"), QStringLiteral("Text Editor"), QStringLiteral("Advanced text editor"), {}, {}, QStringLiteral("advanced")),
+             TierKeyword);
+    QCOMPARE(relevance(QStringLiteral("Kate"), QStringLiteral("Text Editor"), QStringLiteral("Advanced text editor"), {}, {}, QStringLiteral("vanced")),
              TierNameMidword);
     QCOMPARE(relevance(QStringLiteral("Kate"), QStringLiteral("Texteditor"), {}, {}, {}, QStringLiteral("editor")), TierNameMidword);
     QCOMPARE(relevance(QStringLiteral("Kate"), {}, {}, {}, {}, QStringLiteral("zzz")), TierNoMatch);

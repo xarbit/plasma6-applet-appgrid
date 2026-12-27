@@ -33,8 +33,10 @@ QStringList searchedFields(const QModelIndex &index)
 {
     QStringList fields{index.data(AppModel::NameRole).toString(), index.data(AppModel::GenericNameRole).toString()};
     fields += index.data(AppModel::KeywordsRole).toStringList();
+    fields += index.data(AppModel::SearchTermsRole).toStringList();
     fields += index.data(AppModel::CategoryNamesRole).toStringList();
     fields += index.data(AppModel::CommentRole).toString();
+    fields += index.data(AppModel::RelatedTermsRole).toStringList();
     // Not the install source: "System" is on nearly every app, so "sys"
     // matched all of them, and relevance() - which reads exactly these
     // fields - left the rest at the bottom as no match (review
@@ -84,19 +86,22 @@ int relevance(const QModelIndex &index, const Query &query)
     const QString name = index.data(AppModel::NameRole).toString();
     const QString genericName = index.data(AppModel::GenericNameRole).toString();
     const QString comment = index.data(AppModel::CommentRole).toString();
-    const QStringList keywords = index.data(AppModel::KeywordsRole).toStringList();
+    // The untranslated words count as keywords: an English word finds the
+    // app in every language.
+    const QStringList keywords = index.data(AppModel::KeywordsRole).toStringList() + index.data(AppModel::SearchTermsRole).toStringList();
     const QStringList categories = index.data(AppModel::CategoryNamesRole).toStringList();
+    const QStringList related = index.data(AppModel::RelatedTermsRole).toStringList();
     // The tier of @p q, or of its singular when that ranks better: the filter
     // accepts a plural query by its singular ("games" for "Game Center"). The
     // singular is a guess at a category's word, so it ranks no higher than a
     // keyword or category hit: "press" lost its last "s" and put "Presage" at
     // the top as a name prefix (review 2026-12-14, B4-DS).
     const auto rank = [&](const QString &q, const QString &singular) {
-        const int tier = SearchRanking::relevance(name, genericName, comment, keywords, categories, q);
+        const int tier = SearchRanking::relevance(name, genericName, comment, keywords, categories, q, related);
         if (singular.isEmpty()) {
             return tier;
         }
-        const int bySingular = SearchRanking::relevance(name, genericName, comment, keywords, categories, singular);
+        const int bySingular = SearchRanking::relevance(name, genericName, comment, keywords, categories, singular, related);
         return std::min(tier, std::max(bySingular, int(SearchRanking::TierKeyword)));
     };
     const int whole = rank(query.folded, query.foldedSingular);

@@ -29,6 +29,15 @@ struct AppEntry {
     QStringList keywords;
     QString comment;
     QString installSource;
+    /// The .desktop file's Categories (freedesktop's), for the search's
+    /// related words; categories above are the menu's.
+    QStringList desktopCategories;
+    /// Untranslated Name, GenericName and Keywords the translated ones lack
+    /// (SearchTerms::untranslated): found by like keywords.
+    QStringList searchTerms;
+    /// Words of the apps of the same specific kind (SearchTerms::addRelated):
+    /// found by, below every other match.
+    QStringList relatedTerms;
     /// Every menu folder the app sits in (its relPath, "" for the menu's root),
     /// in the menu's order: one for an occurrence, all of them once merged
     /// (#201; each category's subfolder for the sections).
@@ -75,6 +84,8 @@ public:
         MenuPositionsRole = AppFields::MenuPositions,
         CategoryNamesRole = AppFields::CategoryNames,
         FoldersRole = AppFields::Folders,
+        SearchTermsRole = AppFields::SearchTerms,
+        RelatedTermsRole = AppFields::RelatedTerms,
     };
 
     explicit AppModel(QObject *parent = nullptr);

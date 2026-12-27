@@ -68,6 +68,7 @@ ecm_add_tests(
     test_runnerresults.cpp
     test_runnerservice.cpp
     test_search_ranking.cpp
+    test_searchterms.cpp
     test_sort.cpp
     test_systemactions.cpp
     test_unified_search.cpp

@@ -10,6 +10,7 @@
 #include "apps/favoriteid.h"
 
 #include "apps/appmodelassembly.h"
+#include "apps/searchterms.h"
 #include "menu/menuscanner.h"
 #include "menu/menustore.h"
 
@@ -101,6 +102,10 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
         return app.outsideMenu;
     case MenuPositionsRole:
         return QVariant::fromValue(app.menuPositions);
+    case SearchTermsRole:
+        return app.searchTerms;
+    case RelatedTermsRole:
+        return app.relatedTerms;
     default:
         return {};
     }
@@ -125,6 +130,8 @@ void AppModel::loadApplications()
 
     auto assembled = AppModelAssembly::assemble(m_occurrences);
     m_apps = std::move(assembled.apps);
+    // What each app is found by beyond its own words: the words of its kind.
+    SearchTerms::addRelated(m_apps);
     m_categories = withEmptyCategories(std::move(assembled.categories), m_menuFolders, &MenuStore::isOwnDirectoryFile);
     for (const AppEntry &app : std::as_const(m_apps)) {
         m_placed.insert(app.storageId);
