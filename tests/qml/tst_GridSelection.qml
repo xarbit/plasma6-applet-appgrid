@@ -32,7 +32,10 @@ TestCase {
     }
 
     // Enter launches a selection of several apps in bulk, else the cursor's
-    // entry, and ends the selection either way.
+    // entry. The selection stays for the bulk launch: its confirmation can
+    // be cancelled, and a launch closes the launcher, whose next opening
+    // clears it (resetView) - cleared at once, Cancel lost it (review
+    // 2026-12-27, E2-DS).
     function test_activateLaunchesTheSelectionOrTheCursor() {
         var s = make()
         var many = []
@@ -42,8 +45,9 @@ TestCase {
         s.activate(sids => { many = sids }, () => { ++current })
         compare(many.sort().join(","), "g0,g2")
         compare(current, 0)
-        compare(s.sidList().length, 0, "selection cleared")
+        compare(s.sidList().sort().join(","), "g0,g2", "selection kept for the confirmation")
 
+        s.clear()
         many = []
         s.toggleSelectionAt(1)
         s.activate(sids => { many = sids }, () => { ++current })

@@ -119,13 +119,18 @@ SelectionState {
     }
     // Enter on the grid: several selected apps go to @p launchMany(sids) (the
     // bulk launch, with its confirmation), else @p launchCurrent() starts the
-    // cursor's entry. Either way the selection is done with.
+    // cursor's entry. The selection stays for the bulk launch, as the
+    // context menu's Launch keeps it: its confirmation can be cancelled, and
+    // a launch closes the launcher, whose next opening clears it
+    // (resetView). Cleared at once, Cancel lost it (review 2026-12-27,
+    // E2-DS).
     function activate(launchMany, launchCurrent) {
         const sids = sidList()
-        if (sids.length > 1)
+        if (sids.length > 1) {
             launchMany(sids)
-        else
-            launchCurrent()
+            return
+        }
+        launchCurrent()
         clear()
     }
     // What a drag of the selection carries: worked out once per change of
