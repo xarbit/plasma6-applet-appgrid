@@ -45,6 +45,9 @@ void RunnerService::setQuery(const QString &text, bool isCommand)
     if (!searching()) {
         m_queryDebounce.stop();
         applyQuery();
+        // A query the debounce held made it busy: no longer, and said so
+        // (review 2026-12-27, R2-GLM).
+        Q_EMIT busyChanged();
         return;
     }
     // Leading edge: KRunner idle (or not made yet), so this query goes now;

@@ -6,6 +6,7 @@
     the results (review 2026-12-14, B9-DS).
 */
 
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
 
@@ -89,8 +90,13 @@ private Q_SLOTS:
         QCOMPARE(results->queryString(), QStringLiteral("fir"));
 
         service.setQuery(QStringLiteral("fir"), false);
+        QVERIFY(service.busy());
+        QSignalSpy busyChanged(&service, &RunnerService::busyChanged);
         service.setQuery(QString(), false); // cleared before the debounce ran
         QCOMPARE(results->queryString(), QString());
+        // Not busy any more, and said so (review 2026-12-27, R2-GLM).
+        QVERIFY(!service.busy());
+        QVERIFY(busyChanged.count() >= 1);
         QTest::qWait(RunnerService::QueryDebounceMs * 2);
         QCOMPARE(results->queryString(), QString());
 
