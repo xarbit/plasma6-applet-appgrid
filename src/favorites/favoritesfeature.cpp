@@ -8,6 +8,8 @@
 #include "common/appgridconstants.h"
 #include "state/launchstatestore.h"
 
+#include <algorithm>
+
 FavoritesFeature::FavoritesFeature(LaunchStateStore *launchState)
     : m_launchState(launchState)
 {
@@ -99,8 +101,19 @@ void FavoritesFeature::addLegacyFavorites()
     for (const QString &id : ids) {
         keys.append(m_store.keyOf(id));
     }
-    m_store.add(keys, {});
-    m_launchState->forgetLegacyFavorites();
+    if (!m_legacyAdded) {
+        m_store.add(keys, {});
+        m_legacyAdded = true;
+    }
+    // Forgotten once KActivities lists them all (this runs again on each
+    // change of its list): forgotten as the links went out, a link that
+    // failed was never tried again (review 2026-12-27, C1-DS). One that
+    // never comes keeps them for the next start, which tries once more.
+    if (std::all_of(keys.cbegin(), keys.cend(), [this](const FavoriteKey &key) {
+            return m_store.isFavorite(key);
+        })) {
+        m_launchState->forgetLegacyFavorites();
+    }
 }
 
 QStringList FavoritesFeature::storedOrder() const

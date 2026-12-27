@@ -61,4 +61,7 @@ private:
     FavoritesStore m_store{&m_model};
     QTimer m_orderMirror;
     bool m_mirroringOrder = false;
+    // 1.7's favourites were handed to KActivities this session: once, not on
+    // every pass while their links are on their way.
+    bool m_legacyAdded = false;
 };
