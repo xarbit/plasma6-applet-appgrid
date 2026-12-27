@@ -168,6 +168,11 @@ private Q_SLOTS:
         QCOMPARE(AppSearch::relevance(falkon, query("webbrowser")), SearchRanking::TierGeneric);
         QVERIFY(query("visualstudio").matches(AppSearch::haystack(code)));
         QCOMPARE(AppSearch::relevance(code, query("visualstudio")), SearchRanking::TierNamePrefix);
+        // And the completion offers them run together, from where the
+        // typing crosses a word's end; not inside the first word.
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("webbro"), 25), QStringLiteral("WebBrowser"));
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("visuals"), 25), QStringLiteral("VisualStudio"));
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("we"), 25), QStringLiteral("Web"));
     }
 
     // A letter or two more than an app's word, at its start, is a close

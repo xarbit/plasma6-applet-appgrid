@@ -31,13 +31,21 @@ const QRegularExpression &whitespace()
 // The search matches these and the words its kind lends (haystack()), so
 // what the completion offers is always found - but a borrowed word never
 // becomes the word offered: the row's own words are.
-QStringList ownFields(const QModelIndex &index)
+// The words that name the app - all of its own texts but the description:
+// the ones also searched run together ("webbrowser").
+QStringList namingFields(const QModelIndex &index)
 {
     QStringList fields{index.data(AppModel::NameRole).toString(), index.data(AppModel::GenericNameRole).toString()};
     fields += index.data(AppModel::KeywordsRole).toStringList();
     fields += index.data(AppModel::SearchTermsRole).toStringList();
     fields += index.data(AppModel::KindTermsRole).toStringList();
     fields += index.data(AppModel::CategoryNamesRole).toStringList();
+    return fields;
+}
+
+QStringList ownFields(const QModelIndex &index)
+{
+    QStringList fields = namingFields(index);
     fields += index.data(AppModel::CommentRole).toString();
     // Not the install source: "System" is on nearly every app, so "sys"
     // matched all of them, and relevance() - which reads exactly these
@@ -100,11 +108,7 @@ QString haystack(const QModelIndex &index)
     // And the words that name the app without their spaces - not its
     // description, whose words run on into nonsense: "webbrowser" finds
     // "Web Browser".
-    QStringList named{index.data(AppModel::NameRole).toString(), index.data(AppModel::GenericNameRole).toString()};
-    named += index.data(AppModel::KeywordsRole).toStringList();
-    named += index.data(AppModel::SearchTermsRole).toStringList();
-    named += index.data(AppModel::KindTermsRole).toStringList();
-    named += index.data(AppModel::CategoryNamesRole).toStringList();
+    QStringList named = namingFields(index);
     for (QString &word : named) {
         word = SearchRanking::withoutSpaces(SearchRanking::withoutHyphens(word));
     }
@@ -256,11 +260,24 @@ QString completion(const QAbstractItemModel &ranked, const QString &query, int s
     Candidate best;
     for (int i = 0; i < limit; ++i) {
         QSet<QString> inThisRow;
-        const QStringList fields = ownFields(ranked.index(i, 0));
-        for (const QString &field : fields) {
+        const QModelIndex row = ranked.index(i, 0);
+        const QStringList naming = namingFields(row);
+        const QStringList fields = ownFields(row);
+        for (qsizetype f = 0; f < fields.size(); ++f) {
+            const QString &field = fields.at(f);
             // A query of more words completes the run of words it starts
-            // ("code e" → "code editor"); one word, a word.
-            const QString word = query.contains(QLatin1Char(' ')) ? SearchRanking::completionPhrase(field, query) : SearchRanking::completionWord(field, query);
+            // ("code e" → "code editor"); one word, a word - or, typed on
+            // past a word's end, the words that name the app run together
+            // ("webbro" → "webbrowser"), as the search finds them.
+            QString word;
+            if (query.contains(QLatin1Char(' '))) {
+                word = SearchRanking::completionPhrase(field, query);
+            } else {
+                word = SearchRanking::completionWord(field, query);
+                if (word.isEmpty() && f < naming.size()) {
+                    word = SearchRanking::completionJoined(field, query);
+                }
+            }
             const QString key = word.toCaseFolded();
             if (word.isEmpty() || inThisRow.contains(key)) {
                 continue;

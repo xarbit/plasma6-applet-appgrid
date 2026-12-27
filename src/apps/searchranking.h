@@ -59,6 +59,13 @@ inline constexpr int TierNoMatch = 6; // matches no field (the filter drops it)
  *  editor." → "code editor". */
 [[nodiscard]] QString completionPhrase(const QString &text, const QString &query);
 
+/** For a query typed on past a word's end without a space ("webbro",
+ *  "terminale"): the words of @p text from a word's start run together, to
+ *  the end of the word the query ends in, in the text's casing - "Web
+ *  Browser" → "WebBrowser". Empty when the query stays inside one word
+ *  (completionWord's) or the text holds no such run. */
+[[nodiscard]] QString completionJoined(const QString &text, const QString &query);
+
 /** @p text without its hyphens: "E-Mail" is found by "email". */
 [[nodiscard]] QString withoutHyphens(const QString &text);
 

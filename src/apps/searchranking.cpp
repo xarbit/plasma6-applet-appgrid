@@ -196,6 +196,49 @@ QString completionPhrase(const QString &text, const QString &query)
     return {};
 }
 
+QString completionJoined(const QString &text, const QString &query)
+{
+    if (query.isEmpty() || text.isEmpty() || query.contains(QLatin1Char(' '))) {
+        return {};
+    }
+    const QString folded = query.toCaseFolded();
+    const qsizetype n = text.size();
+    for (qsizetype start = 0; start < n; ++start) {
+        if (!text.at(start).isLetterOrNumber() || (start > 0 && text.at(start - 1).isLetterOrNumber())) {
+            continue;
+        }
+        // The letters from this word's start on, spaces and hyphens left out,
+        // as far as the query reaches - then to the end of that word.
+        QString run;
+        qsizetype i = start;
+        qsizetype firstWordEnd = -1;
+        while (i < n && run.size() < query.size()) {
+            const QChar c = text.at(i);
+            if (c.isLetterOrNumber()) {
+                run += c;
+            } else if (c == QLatin1Char(' ') || c == QLatin1Char('-')) {
+                if (firstWordEnd < 0) {
+                    firstWordEnd = run.size();
+                }
+            } else {
+                break;
+            }
+            ++i;
+        }
+        // Inside its first word still: completionWord() completes that.
+        if (run.toCaseFolded() != folded || firstWordEnd < 0 || firstWordEnd >= query.size()) {
+            continue;
+        }
+        while (i < n && text.at(i).isLetterOrNumber()) {
+            run += text.at(i++);
+        }
+        if (run.size() > query.size()) {
+            return run;
+        }
+    }
+    return {};
+}
+
 QString withoutHyphens(const QString &text)
 {
     QString out = text;
