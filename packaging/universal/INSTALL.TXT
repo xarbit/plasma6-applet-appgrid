@@ -127,10 +127,10 @@ the prior manifest, detects the transition (upgrade / reinstall
 / downgrade), removes any files the previous version shipped
 that this version no longer ships, then writes the new payload.
 
-Your AppGrid settings live in ~/.config/appgridrc (the launcher,
-and with it the Center widget) and ~/.config/plasma-org.kde.
-plasma.desktop-appletsrc (the Panel widget), and are not touched
-by install or uninstall.
+Your AppGrid settings live in ~/.config/appgridrc, shared by the
+launcher and both widgets; a widget's own panel button and shortcut
+are in ~/.config/plasma-org.kde.plasma.desktop-appletsrc. Install
+and uninstall touch neither.
 
 ----------------------------------------------------------------
  Uninstall
@@ -251,21 +251,19 @@ changes the session's environment, not files: QT_PLUGIN_PATH gets
  Verifying the install at runtime
 ----------------------------------------------------------------
 
-Once AppGrid is added to your panel or desktop, type `i:` into
-the search bar to open the info view. It shows:
+Open AppGrid's settings and go to the About page. It shows:
 
-  AppGrid:  the running version string (e.g. 1.8.0)
-  Install:  "Universal package" (vs "Distribution package")
-  Variant:  Center / Panel
-  Session:  Wayland / X11
-  Plasma:   running Plasma version
-  KF:       running KDE Frameworks version
-  Qt:       running Qt version
-  OS:       the PRETTY_NAME from /etc/os-release
-  Screens:  attached displays with geometry
+  AppGrid:         the running version string (e.g. 2.0.0)
+  Installed as:    the universal package or a distribution package
+  Plasma:          running Plasma version
+  Session:         Wayland
+  KDE Frameworks:  running KDE Frameworks version
+  Qt:              running Qt version
+  System:          the PRETTY_NAME from /etc/os-release
+  Screens:         attached displays with geometry
 
-A "Copy to Clipboard" button below dumps the same info as plain
-text suitable for pasting into bug reports.
+Its Copy button puts the same as plain text on the clipboard, ready
+to paste into a bug report.
 
 The version stamped here matches APPGRID_VERSION at build time —
 local dev builds carry a "-dev.<count>+self.g<sha>" suffix, CI
@@ -294,6 +292,6 @@ come from the same release page as the tarball.
 
 Include: distro + version, output of `./install.sh` (or
 `./install.sh --dry-run`), the version stamped in
-~/.local/share/appgrid/MANIFEST, and the "Copy to Clipboard"
-dump from AppGrid's `i:` info view (system + KDE versions all
-in one block).
+~/.local/share/appgrid/MANIFEST, and what the Copy button on the
+About page of AppGrid's settings puts on the clipboard (system and
+KDE versions all in one block).
