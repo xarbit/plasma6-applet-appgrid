@@ -192,9 +192,13 @@ void WindowConfigurator::positionPanelWindow(QWindow *window, int panelFullHeigh
     // Center the full panel; the user vertical offset is a fraction of the slack
     // between the full panel and the screen edge. A compact panel uses the full
     // height too, so it hangs from the full panel's top.
-    const int screenHeight = target->geometry().height();
+    layer->setMargins(QMargins(0, topMargin(target->geometry().height(), panelFullHeight, verticalOffsetPercent), 0, 0));
+}
+
+int WindowConfigurator::topMargin(int screenHeight, int panelFullHeight, int verticalOffsetPercent)
+{
     const int centered = (screenHeight - panelFullHeight) / 2;
     const int slack = qMax(0, centered);
     const int offset = qRound(verticalOffsetPercent / kPercentScale * slack);
-    layer->setMargins(QMargins(0, qMax(0, centered + offset), 0, 0));
+    return qMax(0, centered + offset);
 }

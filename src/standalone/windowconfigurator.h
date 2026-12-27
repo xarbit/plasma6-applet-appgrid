@@ -59,6 +59,10 @@ public:
     // A Q_INVOKABLE for QML: must stay a non-static member for moc.
     // cppcheck-suppress functionStatic
     Q_INVOKABLE void positionPanelWindow(QWindow *window, int panelFullHeight, int verticalOffsetPercent, int screenChoice);
+    /** positionPanelWindow()'s top margin on a screen @p screenHeight high:
+     *  the full panel centred, moved @p verticalOffsetPercent (-100..100) of
+     *  the slack to the edge, never above the screen's top. */
+    [[nodiscard]] static int topMargin(int screenHeight, int panelFullHeight, int verticalOffsetPercent);
 
     /** Who owns this launcher session: its target widget - the plasmoid
      *  that opened it, empty for none (a shortcut) - is the one "open on the
