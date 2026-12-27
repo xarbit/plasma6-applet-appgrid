@@ -203,6 +203,8 @@ Full docs live on the website: **[appgrid.xarbit.dev/docs](https://appgrid.xarbi
 
 ---
 
+<!-- TRANSLATIONS:START -->  <!-- TRANSLATIONS:END -->
+
 ## Contributing
 
 Every contributor, whether code or a translation, is credited on the app's About page.
