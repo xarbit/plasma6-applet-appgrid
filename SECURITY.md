@@ -21,5 +21,6 @@ sees the report.
 
 Say what is affected (AppGrid version, Plasma version, install method) and
 how to reproduce it. You get an answer within a week; a confirmed issue is
-fixed in the next release of every supported version, and you are credited
-in its release notes unless you would rather not be.
+fixed in the next release of every supported version. Its release notes
+name the vulnerability, with its CVE where one was assigned, and credit you
+unless you would rather not be.

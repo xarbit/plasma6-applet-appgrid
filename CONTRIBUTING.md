@@ -110,6 +110,7 @@ subject (`fix(search): … (#151)`) when applicable.
   `maintenance/<series>`).
 - Try to keep PRs focused; unrelated cleanups tend to land more
   smoothly in their own PR.
+- New behaviour and bug fixes come with a test that fails without them.
 - CI gates the merge: clang-format, clang-tidy, codespell, qmllint,
   cppcheck, tests. Failures block — fix locally before pushing.
 - User-facing strings should be wrapped in
