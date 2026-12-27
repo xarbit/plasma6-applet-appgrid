@@ -38,8 +38,7 @@ jobs:
             kconfig kcoreaddons kwindowsystem krunner layer-shell-qt \
             plasma-activities plasma-activities-stats \
             plasma-workspace appstream appstream-qt namcap \
-            python-pip clang cppcheck desktop-file-utils
-          python3 -m pip install --break-system-packages codespell reuse
+            clang cppcheck desktop-file-utils codespell reuse
 
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
