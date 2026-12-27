@@ -52,6 +52,7 @@
 #include <QGuiApplication>
 #include <QMimeDatabase>
 #include <QQuickWindow>
+#include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
 #include <QWindow>
@@ -636,7 +637,11 @@ void AppGridPlugin::launchAppAction(const QString &storageId, const QString &act
 
 bool AppGridPlugin::isDiscoverAvailable() const
 {
-    return static_cast<bool>(KService::serviceByDesktopName(QStringLiteral("org.kde.discover")));
+    // Its entry and the program it is started as: an entry alone (Discover
+    // as a Flatpak) offered an action that could only fail (port of main
+    // 2944df74, review 2026-12-27 Z3-DS).
+    return static_cast<bool>(KService::serviceByDesktopName(QStringLiteral("org.kde.discover")))
+        && !QStandardPaths::findExecutable(QStringLiteral("plasma-discover")).isEmpty();
 }
 
 bool AppGridPlugin::canManageInDiscover(const QString &storageId) const
