@@ -303,7 +303,7 @@ All notable changes to AppGrid are documented here.
 - *(a11y)* The icon shuffle follows Plasma's animation speed
 - *(settings)* Cancel and Reset undo unhiding apps in the daemon's settings
 - *(favorites)* A drag saves the order it ends with, not every step
-- *(universal)* The installer sets modes, caps hashing, never runs ldd on the payload
+- *(universal)* The installer sets modes, caps hashing, lists the payload's libraries with the system's own loader, ldd only where there is none
 - *(categories)* System mode keeps the menu's order
 - *(favorites)* An app placed between folders keeps its place after a restart
 - *(qml)* Register the models module imperatively again; plasmashell crashed
@@ -794,7 +794,7 @@ All notable changes to AppGrid are documented here.
 - *(apps)* A file favourite is not read as a desktop entry
 - *(update)* Open only the project's own release pages
 - *(release)* The release's changelog section carries its version
-- *(universal)* The installer sets modes, caps hashing, never runs ldd on the payload
+- *(universal)* The installer sets modes, caps hashing, lists the payload's libraries with the system's own loader, ldd only where there is none
 - *(search)* The .desktop file, not the name, marks a runner duplicate
 - *(qml)* RTL detection reads past U+FFFF
 - *(search)* Setting a source model replaces its connections

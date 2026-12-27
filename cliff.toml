@@ -28,6 +28,13 @@ footer = ""
 conventional_commits = true
 filter_unconventional = true
 split_commits = false
+# A subject that turned out wrong, put right where the changelog is made:
+# the commit message itself cannot change.
+commit_preprocessors = [
+    # 8997e694: the installer falls back to ldd where no trusted loader is
+    # (review 2026-12-27, G3-DS).
+    { pattern = "never runs ldd on the payload", replace = "lists the payload's libraries with the system's own loader, ldd only where there is none" },
+]
 commit_parsers = [
     # Internal-scope commits — skipped even when typed as fix/feat/perf.
     # `fix(ci):` etc. would otherwise match `^fix` below and surface in
