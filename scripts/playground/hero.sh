@@ -10,19 +10,20 @@
 #
 # Shots: what showcase.py made (PNG or WebP). Of different sizes - a window
 # whose bars moved - they are centred on the largest, see-through around.
-# Needs ImageMagick (magick). HERO_WIDTH (1600, the widest it gets),
-# HERO_HOLD (3 s), HERO_FADE (0.4 s), HERO_STEPS (7 pictures in a fade,
-# 0 for a cut) and HERO_QUALITY (85) change it.
+# Needs ImageMagick (magick). HERO_WIDTH (1720: the README shows it 860
+# wide, twice that for a HiDPI screen; the widest it gets),
+# HERO_HOLD (3 s), HERO_FADE (0.4 s), HERO_STEPS (4 pictures in a fade,
+# 0 for a cut) and HERO_QUALITY (80) change it.
 
 set -euo pipefail
 out=${1:?usage: hero.sh <out.webp> <shot> <shot> [shot...]}
 shift
 [ $# -ge 2 ] || { echo "hero.sh: at least two shots" >&2; exit 1; }
-width=${HERO_WIDTH:-1600}
+width=${HERO_WIDTH:-1720}
 hold=${HERO_HOLD:-3}
 fade=${HERO_FADE:-0.4}
-quality=${HERO_QUALITY:-85}
-steps=${HERO_STEPS:-7} # pictures between two shots
+quality=${HERO_QUALITY:-80}
+steps=${HERO_STEPS:-4} # pictures between two shots
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
