@@ -104,10 +104,28 @@ widget = "launcher"
   steps = ["clear", "setting hideGridWhenEmpty=false", "setting actionsBesideSearch=false",
            "setting barPlacement=actions,search,categories,apps", "reopen"]
 
+  # More of the 36 layouts of the bars, for the README's animation
+  # (scripts/playground/hero.sh): launcher-19 above is the first.
+  [[clip.shot]]
+  name = "layout-02-search-below"
+  steps = ["setting actionsBesideSearch=true", "setting barPlacement=categories,apps,search,actions", "reopen"]
+
+  [[clip.shot]]
+  name = "layout-03-tabs-below"
+  steps = ["setting barPlacement=search,apps,categories,actions", "reopen"]
+
+  [[clip.shot]]
+  name = "layout-04-all-below"
+  steps = ["setting barPlacement=apps,categories,search,actions", "reopen"]
+
+  [[clip.shot]]
+  name = "layout-05-actions-left"
+  steps = ["setting barPlacement=search,categories,apps,actions", "setting actionsBeforeSearch=true", "reopen"]
+
   # Every page of the settings, each down to its end.
   [[clip.shot]]
   name = "settings"
-  steps = ["setting actionsBesideSearch=true", "setting barPlacement=search,categories,apps,actions", "settings open"]
+  steps = ["setting actionsBeforeSearch=false", "setting actionsBesideSearch=true", "setting barPlacement=search,categories,apps,actions", "settings open"]
   each_page = true
   scroll = true
 
