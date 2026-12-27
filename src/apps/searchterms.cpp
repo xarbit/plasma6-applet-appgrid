@@ -21,8 +21,6 @@ namespace
 // A kind with more apps than this is too broad to share words: "Game"
 // would hand every game every other game's keywords.
 constexpr qsizetype kMaxKindSize = 12;
-// Bounds the words an app takes from its kind.
-constexpr qsizetype kMaxRelated = 40;
 
 QSet<QString> folded(const QStringList &words)
 {
@@ -41,14 +39,18 @@ bool desktopIsEnglish()
 }
 }
 
-QStringList untranslatedOf(const QString &desktopFile, const QStringList &translated)
+QStringList untranslatedOf(const QString &desktopFile, const QStringList &translated, QString *name)
 {
     if (desktopFile.isEmpty()) {
         return {};
     }
     const KDesktopFile file(desktopFile);
     const KConfigGroup group = file.desktopGroup();
-    QStringList words{group.readEntryUntranslated("Name"), group.readEntryUntranslated("GenericName")};
+    const QString untranslatedName = group.readEntryUntranslated("Name");
+    if (name) {
+        *name = untranslatedName;
+    }
+    QStringList words{untranslatedName, group.readEntryUntranslated("GenericName")};
     words += group.readEntryUntranslated("Keywords").split(QLatin1Char(';'), Qt::SkipEmptyParts);
 
     const QSet<QString> known = folded(translated);
@@ -65,11 +67,11 @@ QStringList untranslatedOf(const QString &desktopFile, const QStringList &transl
     return out;
 }
 
-QStringList untranslated(const QString &desktopFile, const QStringList &translated)
+QStringList untranslated(const QString &desktopFile, const QStringList &translated, QString *name)
 {
     // Under an English desktop the translated fields are the untranslated
     // ones: no second read of the file.
-    return desktopIsEnglish() ? QStringList() : untranslatedOf(desktopFile, translated);
+    return desktopIsEnglish() ? QStringList() : untranslatedOf(desktopFile, translated, name);
 }
 
 QStringList kindWords(const QStringList &categories)
@@ -122,6 +124,15 @@ bool isSpecificCategory(const QString &category)
         QStringLiteral("Motif"),
         QStringLiteral("Java"),
         QStringLiteral("ConsoleOnly"),
+        // Reserved and other categories that say where an app belongs, not
+        // what kind it is: GNOME's "Core" marks its file manager and help
+        // viewer alike.
+        QStringLiteral("Core"),
+        QStringLiteral("Screensaver"),
+        QStringLiteral("TrayIcon"),
+        QStringLiteral("Applet"),
+        QStringLiteral("Shell"),
+        QStringLiteral("Documentation"),
     };
     return !category.isEmpty() && !category.startsWith(QLatin1String("X-")) && !broad.contains(category);
 }
@@ -138,8 +149,11 @@ void addRelated(QVector<AppEntry> &apps)
         }
     }
 
-    for (auto kind = kinds.cbegin(); kind != kinds.cend(); ++kind) {
-        const QVector<qsizetype> &members = kind.value();
+    // In a fixed order, whatever the hash's: the same words every session.
+    QStringList kindNames = kinds.keys();
+    kindNames.sort();
+    for (const QString &kindName : std::as_const(kindNames)) {
+        const QVector<qsizetype> &members = kinds.value(kindName);
         if (members.size() < 2 || members.size() > kMaxKindSize) {
             continue;
         }
@@ -148,6 +162,11 @@ void addRelated(QVector<AppEntry> &apps)
         QSet<QString> names;
         for (const qsizetype i : members) {
             names.insert(apps.at(i).name.toCaseFolded());
+            // And its untranslated one: "Files" is Nautilus's, whatever
+            // "Dateien" says.
+            if (!apps.at(i).untranslatedName.isEmpty()) {
+                names.insert(apps.at(i).untranslatedName.toCaseFolded());
+            }
         }
         for (const qsizetype i : members) {
             AppEntry &app = apps[i];
@@ -165,9 +184,6 @@ void addRelated(QVector<AppEntry> &apps)
                 words.prepend(other.genericName);
                 for (const QString &word : std::as_const(words)) {
                     const QString key = word.toCaseFolded();
-                    if (app.relatedTerms.size() >= kMaxRelated) {
-                        break;
-                    }
                     if (!word.isEmpty() && !own.contains(key) && !names.contains(key)) {
                         own.insert(key);
                         app.relatedTerms.append(word);

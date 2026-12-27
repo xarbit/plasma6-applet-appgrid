@@ -69,7 +69,6 @@ Query Query::of(const QString &text)
         query.wordsSingular.append(SearchRanking::singularize(word));
         const QString plain = SearchRanking::withoutHyphens(word);
         query.wordsUnhyphenated.append(plain == word ? QString() : plain);
-        query.wordsTrimmed.append(SearchRanking::trimmedForms(plain));
     }
     query.foldedSingular = SearchRanking::singularize(query.folded);
     return query;
@@ -83,16 +82,7 @@ bool Query::matches(const QString &rowText) const
     for (qsizetype i = 0; i < words.size(); ++i) {
         const QString &singular = wordsSingular.at(i);
         const QString &plain = wordsUnhyphenated.at(i);
-        if (rowText.contains(words.at(i)) || (!singular.isEmpty() && rowText.contains(singular)) || (!plain.isEmpty() && rowText.contains(plain))) {
-            continue;
-        }
-        // A form a letter or two shorter, at a word's start: "email" in
-        // "mail client" - as relevance() ranks it, so no row passes here
-        // that ranks as no match.
-        const QStringList &forms = wordsTrimmed.at(i);
-        if (std::none_of(forms.cbegin(), forms.cend(), [&rowText](const QString &form) {
-                return SearchRanking::containsAtWordBoundary(rowText, form);
-            })) {
+        if (!rowText.contains(words.at(i)) && (singular.isEmpty() || !rowText.contains(singular)) && (plain.isEmpty() || !rowText.contains(plain))) {
             return false;
         }
     }
@@ -177,23 +167,19 @@ int relevance(const QModelIndex &index, const Query &query)
         if (plainQuery.contains(QLatin1Char(' '))) {
             return tier;
         }
-        tier = std::min(tier, SearchRanking::relevance(joinedName, joinedGeneric, QString(), joinedKeywords, joinedCategories, plainQuery));
-        if (tier > SearchRanking::TierGeneric && SearchRanking::containsAtWordBoundary(joinedKinds, plainQuery)) {
-            tier = SearchRanking::TierGeneric;
+        // Run together, a hit ranks no better than a keyword: the join drops
+        // a word gap, so "files" would be a name prefix of "File Shredder"
+        // past the cap on a plural's guess.
+        const int joinedTier = SearchRanking::relevance(joinedName, joinedGeneric, QString(), joinedKeywords, joinedCategories, plainQuery);
+        tier = std::min(tier, std::max(joinedTier, int(SearchRanking::TierKeyword)));
+        if (SearchRanking::containsAtWordBoundary(joinedKinds, plainQuery)) {
+            tier = std::min(tier, int(SearchRanking::TierKeyword));
         }
-        if (tier != SearchRanking::TierNoMatch) {
-            return tier;
-        }
-        // A letter or two more than a word of the app's, at that word's
-        // start ("email" for "Mail Client"): a close match, ranked as a
-        // borrowed one.
-        const QStringList fields = QStringList{plainName, plainGeneric, plainComment, kinds} + plainKeywords + plainCategories + plainRelated;
-        for (const QString &form : SearchRanking::trimmedForms(plainQuery)) {
-            for (const QString &field : fields) {
-                if (SearchRanking::containsAtWordBoundary(field, form)) {
-                    return int(SearchRanking::TierRelated);
-                }
-            }
+        // A kind's word hit mid-word, as the filter finds it ("ulator" in
+        // "Terminal Emulator"): mid-word, as in the name or generic name -
+        // not a row the filter shows and the ranking calls no match.
+        if (tier == SearchRanking::TierNoMatch && (kinds.contains(q, Qt::CaseInsensitive) || joinedKinds.contains(plainQuery, Qt::CaseInsensitive))) {
+            tier = SearchRanking::TierNameMidword;
         }
         return tier;
     };

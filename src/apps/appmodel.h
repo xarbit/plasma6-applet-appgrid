@@ -35,6 +35,9 @@ struct AppEntry {
     /// Untranslated Name, GenericName and Keywords the translated ones lack
     /// (SearchTerms::untranslated): found by like keywords.
     QStringList searchTerms;
+    /// The untranslated Name, where the desktop is not English: another
+    /// app's name, never lent to it (SearchTerms::addRelated).
+    QString untranslatedName;
     /// The words of its specific freedesktop categories ("Email", "Terminal
     /// Emulator"; SearchTerms::kindWords): what kind of app it is, found
     /// like its generic name.

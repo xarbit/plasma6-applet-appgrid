@@ -22,6 +22,7 @@ private Q_SLOTS:
     void anAppIsFoundByItsKind();
     void anAppTakesTheWordsOfItsKind();
     void aBroadKindSharesNothing();
+    void anUntranslatedNameIsNeverLent();
 };
 
 namespace
@@ -69,6 +70,8 @@ void TestSearchTerms::onlyNarrowKindsShareWords()
     QVERIFY(!SearchTerms::isSpecificCategory(QStringLiteral("Qt")));
     QVERIFY(!SearchTerms::isSpecificCategory(QStringLiteral("X-KDE-Utilities-Desktop")));
     QVERIFY(!SearchTerms::isSpecificCategory(QString()));
+    QVERIFY(!SearchTerms::isSpecificCategory(QStringLiteral("Core")));
+    QVERIFY(!SearchTerms::isSpecificCategory(QStringLiteral("TrayIcon")));
 }
 
 // Thunderbird's English texts say "mail", never "email"; its category does.
@@ -115,6 +118,22 @@ void TestSearchTerms::aBroadKindSharesNothing()
     for (const AppEntry &entry : std::as_const(apps)) {
         QVERIFY(entry.relatedTerms.isEmpty());
     }
+}
+
+// German desktop: Nautilus is "Dateien", its English name "Files" rides in
+// its searchTerms - still a name, never lent to Dolphin.
+void TestSearchTerms::anUntranslatedNameIsNeverLent()
+{
+    QVector<AppEntry> apps{
+        app(QStringLiteral("Dateien"), {QStringLiteral("FileManager")}, {QStringLiteral("directory")}),
+        app(QStringLiteral("Dolphin"), {QStringLiteral("FileManager")}, {QStringLiteral("dateimanager")}),
+    };
+    apps[0].searchTerms = {QStringLiteral("Files"), QStringLiteral("folder")};
+    apps[0].untranslatedName = QStringLiteral("Files");
+    SearchTerms::addRelated(apps);
+    const QStringList dolphin = apps.at(1).relatedTerms;
+    QVERIFY2(!dolphin.contains(QStringLiteral("Files"), Qt::CaseInsensitive), qPrintable(dolphin.join(u',')));
+    QVERIFY(dolphin.contains(QStringLiteral("folder")));
 }
 
 QTEST_GUILESS_MAIN(TestSearchTerms)

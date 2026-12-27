@@ -151,7 +151,8 @@ private Q_SLOTS:
     }
 
     // Words run together find the words apart: "webbrowser" is "Web
-    // Browser", ranked as the generic name it is; "visualstudio" the name.
+    // Browser", "visualstudio" "Visual Studio Code" - ranked as keywords:
+    // the join drops a word gap, so no better.
     void runTogetherWordsFindTheWordsApart()
     {
         StubAppModel model;
@@ -165,9 +166,9 @@ private Q_SLOTS:
             return AppSearch::Query::of(QString::fromLatin1(text));
         };
         QVERIFY(query("webbrowser").matches(AppSearch::haystack(falkon)));
-        QCOMPARE(AppSearch::relevance(falkon, query("webbrowser")), SearchRanking::TierGeneric);
+        QCOMPARE(AppSearch::relevance(falkon, query("webbrowser")), SearchRanking::TierKeyword);
         QVERIFY(query("visualstudio").matches(AppSearch::haystack(code)));
-        QCOMPARE(AppSearch::relevance(code, query("visualstudio")), SearchRanking::TierNamePrefix);
+        QCOMPARE(AppSearch::relevance(code, query("visualstudio")), SearchRanking::TierKeyword);
         // And the completion offers them run together, from where the
         // typing crosses a word's end; not inside the first word.
         QCOMPARE(AppSearch::completion(model, QStringLiteral("webbro"), 25), QStringLiteral("WebBrowser"));
@@ -175,29 +176,35 @@ private Q_SLOTS:
         QCOMPARE(AppSearch::completion(model, QStringLiteral("we"), 25), QStringLiteral("Web"));
     }
 
-    // A letter or two more than an app's word, at its start, is a close
-    // match: "email" for "Mail Client", "xterm" for "Terminal" - never more
-    // than two: "spreadsheet" is no "Sheet Music".
-    void aLetterOrTwoMoreIsAClosematch()
+    // A word cut short in front is no match: "printer" is not "Internet",
+    // nor "update" "Date". (Review 2026-12-27 of the synonyms.)
+    void aWordCutShortIsNoMatch()
     {
         StubAppModel model;
-        model.setApps({
-            {QStringLiteral("Thunderbird"), {}, {}, {}, QStringLiteral("Mail Client"), QStringLiteral("t"), {}, {}, {}},
-            {QStringLiteral("Ghostty"), {}, {}, {}, QStringLiteral("Terminal"), QStringLiteral("g"), {}, {}, {}},
-            {QStringLiteral("MuseScore"), {}, {}, {}, QStringLiteral("Sheet Music"), QStringLiteral("m"), {}, {}, {}},
-        });
-        const auto query = [](const char *text) {
-            return AppSearch::Query::of(QString::fromLatin1(text));
-        };
-        QVERIFY(query("email").matches(AppSearch::haystack(model.index(0, 0))));
-        QCOMPARE(AppSearch::relevance(model.index(0, 0), query("email")), SearchRanking::TierRelated);
-        QCOMPARE(AppSearch::relevance(model.index(1, 0), query("xterm")), SearchRanking::TierRelated);
-        QVERIFY(!query("spreadsheet").matches(AppSearch::haystack(model.index(2, 0))));
-        QVERIFY2(!query("terminalz").matches(AppSearch::haystack(model.index(1, 0))), "typing on narrows");
-        QCOMPARE(AppSearch::relevance(model.index(2, 0), query("spreadsheet")), SearchRanking::TierNoMatch);
-        QCOMPARE(SearchRanking::trimmedForms(QStringLiteral("email")), QStringList{QStringLiteral("mail")});
-        QCOMPARE(SearchRanking::trimmedForms(QStringLiteral("kmails")), (QStringList{QStringLiteral("mails"), QStringLiteral("ails")}));
-        QVERIFY(SearchRanking::trimmedForms(QStringLiteral("mail")).isEmpty());
+        model.setApps({{QStringLiteral("Falkon"), {}, {}, {QStringLiteral("Internet")}, QStringLiteral("Web Browser"), QStringLiteral("f"), {}, {}, {}}});
+        QVERIFY(!AppSearch::Query::of(QStringLiteral("printer")).matches(AppSearch::haystack(model.index(0, 0))));
+        QCOMPARE(AppSearch::relevance(model.index(0, 0), AppSearch::Query::of(QStringLiteral("printer"))), SearchRanking::TierNoMatch);
+    }
+
+    // Run together, a hit is no better than a keyword: "files" is no name
+    // prefix of "File Shredder".
+    void aRunTogetherHitIsNoBetterThanAKeyword()
+    {
+        StubAppModel model;
+        model.setApps({{QStringLiteral("File Shredder"), {}, {}, {}, {}, QStringLiteral("r"), {}, {}, {}}});
+        QCOMPARE(AppSearch::relevance(model.index(0, 0), AppSearch::Query::of(QStringLiteral("files"))), SearchRanking::TierKeyword);
+    }
+
+    // A kind's word mid-word ranks mid-word, as the filter shows it.
+    void aKindWordMidWordRanksMidWord()
+    {
+        StubAppModel model;
+        StubApp ghostty{QStringLiteral("Ghostty"), {}, {}, {}, {}, QStringLiteral("g"), {}, {}, {}};
+        ghostty.kindTerms = {QStringLiteral("Terminal Emulator")};
+        model.setApps({ghostty});
+        const auto ulator = AppSearch::Query::of(QStringLiteral("ulator"));
+        QVERIFY(ulator.matches(AppSearch::haystack(model.index(0, 0))));
+        QCOMPARE(AppSearch::relevance(model.index(0, 0), ulator), SearchRanking::TierNameMidword);
     }
 
     // "web" is the first word of a kind of app: the whole term. A sentence

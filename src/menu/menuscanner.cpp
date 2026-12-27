@@ -65,7 +65,8 @@ std::optional<AppEntry> entryFor(const KService::Ptr &service, const QString &re
     appEntry.keywords = service->keywords();
     appEntry.comment = service->comment();
     appEntry.desktopCategories = service->categories();
-    appEntry.searchTerms = SearchTerms::untranslated(appEntry.desktopFile, QStringList{appEntry.name, appEntry.genericName} + appEntry.keywords);
+    appEntry.searchTerms =
+        SearchTerms::untranslated(appEntry.desktopFile, QStringList{appEntry.name, appEntry.genericName} + appEntry.keywords, &appEntry.untranslatedName);
     appEntry.kindTerms = SearchTerms::kindWords(appEntry.desktopCategories);
     appEntry.installSource = InstallSource::of(service);
     appEntry.folders = {relPath};

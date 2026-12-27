@@ -24,10 +24,12 @@ namespace SearchTerms
 /** The untranslated Name, GenericName and Keywords of @p desktopFile that
  *  @p translated (the app's translated name, generic name and keywords)
  *  lacks; empty where the desktop's language is English anyway. */
-[[nodiscard]] QStringList untranslated(const QString &desktopFile, const QStringList &translated);
+[[nodiscard]] QStringList untranslated(const QString &desktopFile, const QStringList &translated, QString *name = nullptr);
 
-/** The same, whatever the desktop's language: what untranslated() reads. */
-[[nodiscard]] QStringList untranslatedOf(const QString &desktopFile, const QStringList &translated);
+/** The same, whatever the desktop's language: what untranslated() reads.
+ *  @p name, when given, gets the untranslated Name: another app's name,
+ *  never lent (addRelated()). */
+[[nodiscard]] QStringList untranslatedOf(const QString &desktopFile, const QStringList &translated, QString *name = nullptr);
 
 /** The words of @p categories' specific kinds (isSpecificCategory()), their
  *  names split into words: "Email", "Terminal Emulator", "Web Browser". An
@@ -43,7 +45,8 @@ namespace SearchTerms
 
 /** Fill each app's relatedTerms: the keywords, generic names and untranslated
  *  words of the other apps of its specific categories, minus its own words
- *  and the apps' names. A kind with more than a dozen apps is too broad to
- *  share words. */
+ *  and the apps' names, translated or not. A kind with more than a dozen
+ *  apps is too broad to share words. The same apps give the same words in
+ *  every session. */
 void addRelated(QVector<AppEntry> &apps);
 }
