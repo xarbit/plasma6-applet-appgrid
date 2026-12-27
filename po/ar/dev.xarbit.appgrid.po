@@ -2285,10 +2285,9 @@ msgid "German translation, testing"
 msgstr "الترجمة الألمانية والاختبار"
 
 #: src/standalone/credits.cpp:23
-#, fuzzy
 msgctxt "@info:credit"
 msgid "Arabic translation"
-msgstr "الترجمة الجورجية"
+msgstr ""
 
 #: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
