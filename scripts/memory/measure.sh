@@ -83,6 +83,10 @@ bin=$2
 scenario=$3
 kwin_wayland --virtual --width 2560 --height 1440 --no-lockscreen --socket wl-memory > "$PROBE_OUT/kwin.log" 2>&1 &
 kwin=$!
+# Ended by its PID however this script ends: kwin_wayland has cap_sys_nice,
+# its environment cannot be read, so the outer run's mark never finds it
+# (review 2026-12-27, G1-DS, R1-MIS).
+trap 'kill "$kwin" 2>/dev/null || true' EXIT
 for _ in $(seq 60); do
     [ -S "$XDG_RUNTIME_DIR/wl-memory" ] && break
     sleep 0.25

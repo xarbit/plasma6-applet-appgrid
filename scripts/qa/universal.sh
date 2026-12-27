@@ -34,6 +34,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 if [ "${1:-}" != --inside ]; then
     tarball=$(realpath "${1:?usage: universal.sh <universal tarball> [out dir]}")
     out=$(realpath -m "${2:-$(mktemp -d --suffix=-appgrid-universal)}")
+    # Only an empty folder or an earlier run's (its run.log) is cleared: a
+    # mistyped path is not emptied (review 2026-12-27, R2-MIS).
+    if [ -n "$(ls -A "$out" 2>/dev/null)" ] && [ ! -e "$out/run.log" ]; then
+        echo "not an earlier run's folder, left alone: $out" >&2
+        exit 1
+    fi
     rm -rf "$out"; mkdir -p "$out"
     home=$(mktemp -d); mark=$(basename "$home")
     cleanup() {
@@ -115,14 +121,24 @@ CONF
     check "no AppGrid warning in plasmashell's or the daemon's log" test ! -s "$out/warnings"
     check "uninstall.py ran" grep -q "^uninstall: done" "$out/steps"
     check "nothing of AppGrid's left in ~/.local after it" bash -c "! grep -E 'appgrid|xarbit' '$out/left-after-uninstall' | grep -vE '^~/.config/(appgridrc|appgridstaterc)$|^~/.local/state/appgridstaterc$'"
-    [ "$fails" = 0 ] && echo PASS || echo "$fails failed: $out"
-    exit 0
+    # The verdict as the exit status too, for whatever runs this (review
+    # 2026-12-27, R4-MIS).
+    if [ "$fails" = 0 ]; then
+        echo PASS
+        exit 0
+    fi
+    echo "$fails failed: $out"
+    exit 1
 fi
 out=$UNIVERSAL_OUT
 pkg=$(ls -d "$HOME"/pkg/appgrid-universal-*)
 step() { echo "$1" >> "$out/steps"; }
 kwin_wayland --virtual --width 1920 --height 1080 --no-lockscreen --socket wl-univ > "$out/kwin.log" 2>&1 &
 kwin=$!
+# Ended by its PID however this script ends: kwin_wayland has cap_sys_nice,
+# its environment cannot be read, so the outer run's mark never finds it
+# (review 2026-12-27, G1-DS, R1-MIS).
+trap 'kill "$kwin" 2>/dev/null || true' EXIT
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wl-univ" ] && break; sleep 0.25; done
 export WAYLAND_DISPLAY=wl-univ QT_QPA_PLATFORM=wayland
 # kactivitymanagerd as the bus starts it, once (see upgrade-from-1.9.sh),

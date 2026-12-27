@@ -22,6 +22,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 if [ "${1:-}" != --inside ]; then
     out=$(realpath -m "${1:-$(mktemp -d --suffix=-appgrid-upgrade)}")
     export UPGRADE_OUT=$out
+    # Only an empty folder or an earlier run's (its run.log) is cleared: a
+    # mistyped path is not emptied (review 2026-12-27, R2-MIS).
+    if [ -n "$(ls -A "$out" 2>/dev/null)" ] && [ ! -e "$out/run.log" ]; then
+        echo "not an earlier run's folder, left alone: $out" >&2
+        exit 1
+    fi
     rm -rf "$out"; mkdir -p "$out"
     home=$(mktemp -d); mark=$(basename "$home")
     cleanup() {
@@ -98,12 +104,22 @@ if [ "${1:-}" != --inside ]; then
     # its one load error is expected.
     grep -iE 'appgrid|dev\.xarbit' "$out/plasmashell.log" | grep -v 'error when loading applet "dev.xarbit.appgrid"' > "$out/warnings" || true
     check "no other AppGrid warning in plasmashell's log" test ! -s "$out/warnings"
-    [ "$fails" = 0 ] && echo PASS || echo "$fails failed: $out"
-    exit 0
+    # The verdict as the exit status too, for whatever runs this (review
+    # 2026-12-27, R4-MIS).
+    if [ "$fails" = 0 ]; then
+        echo PASS
+        exit 0
+    fi
+    echo "$fails failed: $out"
+    exit 1
 fi
 out=$UPGRADE_OUT
 kwin_wayland --virtual --width 1920 --height 1080 --no-lockscreen --socket wl-up > "$out/kwin.log" 2>&1 &
 kwin=$!
+# Ended by its PID however this script ends: kwin_wayland has cap_sys_nice,
+# its environment cannot be read, so the outer run's mark never finds it
+# (review 2026-12-27, G1-DS, R1-MIS).
+trap 'kill "$kwin" 2>/dev/null || true' EXIT
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wl-up" ] && break; sleep 0.25; done
 export WAYLAND_DISPLAY=wl-up QT_QPA_PLATFORM=wayland
 dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM XDG_CURRENT_DESKTOP
