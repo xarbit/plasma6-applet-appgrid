@@ -342,6 +342,9 @@ clip=0
 record() { # a new clip, from now: clip-NN.mp4, and its subtitles' times
     clip=$((clip + 1))
     file=$(printf '%s/clip-%02d' "$out" "$clip")
+    # Nothing of an earlier run into the same folder: its .stop said "stop"
+    # and the new recording ended at its first frame.
+    rm -f "$file.stop" "$file.mp4" "$file.log"
     : > "$file.cues"; cue_scene="" cue_title=""
     # The stream, with the pointer in it, open while its helper runs.
     coproc CAST { "$(dirname "$SHOTS_PROBE")/screencast" 2>> "$file.log"; }
