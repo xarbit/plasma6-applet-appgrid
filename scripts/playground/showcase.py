@@ -209,7 +209,9 @@ def compile_step(step, clip, where):
     if verb == "press" and len(args) == 1:
         return [f"press {q(args[0])}"]
     if verb == "write" and args:
-        return [f"hand write {' '.join(args)}; sleep 0.4"]
+        # Quoted as every other step's text: "$", ";" or "|" in it stay text
+        # (review 2026-12-27, R11-MIS); hand sends it as one line either way.
+        return [f"hand write {q(' '.join(args))}; sleep 0.4"]
     if verb == "pick" and args:
         return [f"pick {process} {q(' '.join(args))}"]
     if verb == "quit-app" and len(args) == 1:
@@ -330,6 +332,12 @@ def run(cmd, **kw):
 
 def stage(out, inside, theme, scale, setup):
     """The script in a session of its own, its results in out."""
+    # Nothing of an earlier run into the same folder: its extra clips went
+    # into this run's video, its cues broke the subtitles, its shots were
+    # counted (review 2026-12-27, G2-DS, R13-MIS).
+    if out.is_dir():
+        for old in [*out.glob("clip-*"), *out.glob("full/*.png"), *out.glob("window/*.png"), *out.glob("plain/*")]:
+            old.unlink()
     env = dict(os.environ)
     shown = setup.get("shown", DEFAULT_SHOWN)
     env["SHOWCASE_SHOWN"] = "*" if shown == ["*"] else " ".join(shown)
