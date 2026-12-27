@@ -138,13 +138,13 @@ AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const 
     RowScore s;
     s.sid = sourceIndex.data(AppModel::StorageIdRole).toString();
     s.name = sourceIndex.data(AppModel::NameRole).toString();
-    s.isDefault = m_defaultSet.contains(s.sid);
-    s.isPreferred = m_preferred.contains(s.sid);
-    s.isFavorite = m_favorites.contains(s.sid);
+    s.rank.isDefault = m_defaultSet.contains(s.sid);
+    s.rank.isPreferred = m_preferred.contains(s.sid);
+    s.rank.isFavorite = m_favorites.contains(s.sid);
     // Relevance only matters while searching; skip its role reads + case-folds
     // in the alphabetical / most-used sort modes.
     if (!query.isEmpty()) {
-        s.relevance = AppSearch::relevance(sourceIndex, query);
+        s.rank.relevance = AppSearch::relevance(sourceIndex, query);
     }
     return *m_cache.insert(sourceRow, s);
 }
@@ -170,7 +170,9 @@ bool AppRanking::lessThan(const QModelIndex &left, const QModelIndex &right, con
     if (!order.query.isEmpty()) {
         // Use (when opted in) breaks ties between equal matches.
         const auto rank = [&](const RowScore &s) {
-            return SearchRanking::ResultRank{s.relevance, m_useFrecency ? m_frecency.value(s.sid, 0) : 0, s.isFavorite, s.isPreferred, s.isDefault};
+            SearchRanking::ResultRank live = s.rank;
+            live.usage = m_useFrecency ? m_frecency.value(s.sid, 0) : 0;
+            return live;
         };
         if (const int result = SearchRanking::compare(rank(l), rank(r)); result != 0) {
             return result < 0;

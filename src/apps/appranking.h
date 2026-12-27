@@ -75,10 +75,10 @@ private:
     struct RowScore {
         QString sid;
         QString name;
-        int relevance = SearchRanking::TierNoMatch;
-        bool isDefault = false; // a mimeapps.list default for some type
-        bool isPreferred = false; // a role default (browser/mail/file-mgr/terminal) — ranks above isDefault
-        bool isFavorite = false; // starred in AppGrid's favourites — ranks above isPreferred
+        // The search's ranking inputs, one type with SearchRanking's
+        // (review 2026-12-27, B-R3-DS). Its usage stays 0 here: lessThan()
+        // reads it live, as usage changes without the rows changing.
+        SearchRanking::ResultRank rank;
     };
     // By value, not by reference: the cache is a QHash and a later insert can
     // rehash it (was issue #202). The contents are implicitly shared QStrings
