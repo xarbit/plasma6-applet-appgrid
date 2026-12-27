@@ -13,6 +13,8 @@
   <a href="https://github.com/xarbit/plasma6-applet-appgrid/actions/workflows/build.yml"><img src="https://github.com/xarbit/plasma6-applet-appgrid/actions/workflows/build.yml/badge.svg?branch=main" alt="Build" /></a>
   <img src="https://img.shields.io/github/stars/xarbit/plasma6-applet-appgrid" alt="GitHub stars" />
   <img src="https://img.shields.io/github/downloads/xarbit/plasma6-applet-appgrid/total?label=GitHub%20downloads" alt="GitHub downloads" />
+  <a href="https://www.bestpractices.dev/projects/18884"><img src="https://www.bestpractices.dev/projects/18884/badge" alt="OpenSSF Best Practices" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/xarbit/plasma6-applet-appgrid"><img src="https://api.scorecard.dev/projects/github.com/xarbit/plasma6-applet-appgrid/badge" alt="OpenSSF Scorecard" /></a>
 </p>
 
 <p align="center">
