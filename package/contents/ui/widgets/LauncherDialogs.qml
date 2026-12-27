@@ -10,7 +10,6 @@
 */
 
 import QtQuick
-import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
@@ -277,7 +276,7 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 // KIconLoader::Context's values.
-                QQC2.ComboBox {
+                PlasmaComponents.ComboBox {
                     id: iconContext
                     objectName: "iconContext"
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 8
