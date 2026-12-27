@@ -17,7 +17,7 @@ Name:           plasma-applet-appgrid
 Version:        ${PKG_VERSION}
 Release:        1%{?dist}
 Summary:        An application launcher for KDE Plasma that you arrange yourself
-License:        GPL-2.0-or-later
+License:        GPL-2.0-or-later AND CC0-1.0
 URL:            https://appgrid.xarbit.dev
 Source0:        %{name}-%{version}.tar.gz
 
