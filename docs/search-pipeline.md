@@ -43,7 +43,7 @@ KDE's search costs memory only while it is used. `RunnerService` makes the
 query, and lets it go, every runner it loaded with it, a minute after the
 last query (`RunnerService::ReleaseAfterMs`) - not while a search shows its
 results; once the field is cleared, as the launcher's close clears it - or
-at once when it is switched off (*General → Features*, the
+at once when it is switched off (*General → Optional Features*, the
 `useExtraRunners` key). `UnifiedSearchModel` reads the runner roles again
 each time the results come back. Which runners load is
 the user's choice in *System Settings → Search*, as for Kickoff; the Search

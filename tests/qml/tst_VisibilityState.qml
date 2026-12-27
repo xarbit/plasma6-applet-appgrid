@@ -47,7 +47,7 @@ TestCase {
 
     function test_searchResultsHiddenByACommand() {
         // A command ("t:foo") outranks search results — the
-        // prefix view replaces both; the visibility object reports
+        // command view replaces both; the visibility object reports
         // search and grid both off.
         var v = make({ isSearching: true, isCommand: true })
         verify(!v.searchResultsVisible)
@@ -105,7 +105,7 @@ TestCase {
         verify(!v.bodyVisible, "compact: no body")
         v.isCommand = true
         v.isSearching = true
-        verify(v.bodyVisible, "a prefix view shows even in compact mode")
+        verify(v.bodyVisible, "a command view shows even in compact mode")
     }
 
     function test_bodyShowsWithAnyView() {

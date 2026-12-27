@@ -24,8 +24,9 @@ the QML on top. Reflects the code in `src/core/appgridcore.cpp`,
 
 The daemon runs in its own process so KWin can animate its window with any
 open/close effect, as it does KRunner's. It is single-instance: a second `appgrid` forwards its request (Toggle,
-ToggleCompact) to the running one over D-Bus
-(`dev.xarbit.appgrid`, `/Standalone`, `AppGridStandalone`) and exits. Where
+ToggleCompact, Configure, each also `…For` a widget; Show, Hide, Quit) to
+the running one over D-Bus (`dev.xarbit.appgrid`, `/Standalone`, interface
+`dev.xarbit.appgrid.Standalone`) and exits. Where
 the build installs the units (`appgrid.service.in`,
 `dev.xarbit.appgrid.service.in`), D-Bus activation starts it under systemd
 in the session's slice.
@@ -156,7 +157,7 @@ Two D-Bus surfaces connect them directly:
   `dev.xarbit.appgrid.Settings` while it runs). A
   daemon that is not the installed build - left running across an upgrade -
   is asked to quit and replaced.
-- `dev.xarbit.appgrid.Plasmoid` (served by a widget, `PlasmoidService`):
+- `dev.xarbit.appgrid.Plasmoid` (served by a widget, `AppGridPlasmoidService`):
   the daemon asks a widget for what needs a corona - pin an app to the Task
   Manager, which screen the panel icon is on, the panel button's
   appearance (`PlasmoidClient`).

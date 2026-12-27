@@ -44,7 +44,8 @@ keep a jump-list action as its own favourite (#64): Kicker stores
 
 The order KActivities keeps (per client, `dev.xarbit.appgrid.favorites`) is
 mirrored from AppGrid's arrangement after each edit - once per burst, on the
-next pass, by `FavoritesFeature::mirrorOrder`, the only writer of it. AppGrid
+next pass, by `FavoritesFeature::mirrorOrder`, its one writer (and, as it
+goes, `FavoritesFeature`'s destructor, which flushes a mirror still pending). AppGrid
 reads its own order from `appgridrc`, not from there.
 
 A favourite whose app is uninstalled is filtered out, its link kept: it
@@ -100,7 +101,7 @@ neither loses a place nor needs repairing.
 
 ### Per activity
 
-With *Scope favorites and folders per activity* on, each activity has its
+With *Each activity has its own* on (Favorites & Recent → Activities), each activity has its
 own order and folders under `[Folders][<activity>]`; a folder can be made
 global (in `[FavoriteFolders]`, shown in every activity). An activity
 starts from the global order until its first edit saves its own.

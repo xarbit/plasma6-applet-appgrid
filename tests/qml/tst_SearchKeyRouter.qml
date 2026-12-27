@@ -3,7 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     Coverage for SearchKeyRouter.qml: the search field's keys reach the
-    results, the shown grid or the prefix view, and ask for what they cannot
+    results, the shown grid or the command view, and ask for what they cannot
     do themselves.
 */
 

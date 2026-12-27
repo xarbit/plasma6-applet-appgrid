@@ -122,7 +122,9 @@ Item {
             anchors.fill: parent
             spacing: Kirigami.Units.smallSpacing
 
-            // Back + breadcrumb (read-only: the menu tree isn't editable).
+            // Back + breadcrumb. Not "editable": a drop on it does not take an
+            // app out of the group, as it takes a favourite out of its folder -
+            // moving between groups is the menu's own (groupEditable, below).
             DrillBar {
                 Layout.fillWidth: true
                 model: root.menuModel

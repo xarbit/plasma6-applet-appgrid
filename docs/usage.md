@@ -83,7 +83,7 @@ filled by `UsedAppsProvider`, is the badge's, owned by `NewAppsTracker`:
 | **scores** - how much lately | `HighScoredFirst`, limit 200 | on open (`KAStats::ResultSet`), with the history on | the Most Used sort; the search's usage tiebreak ([search-pipeline.md](search-pipeline.md)) |
 
 The recents and the scores follow the favourites' activity setting
-(Settings → *Scope favorites and folders per activity*): off, every activity's use
+(Settings → Favorites & Recent → Activities: *Each activity has its own*): off, every activity's use
 (`Activity::any()`); on, the current activity's (`Activity::current()`).
 The used apps span every activity either way.
 
@@ -108,9 +108,9 @@ apps, down to 1 - not as kamd's raw values (`scoresFromResources`).
 ### The Recently Used row
 
 `RecentAppsModel` takes the recent apps in order and leaves out those not
-installed, hidden in AppGrid, already listed, and - with *Leave favorites
-out of recently used* on - the favourites. *Recently used shown:*
-limits the row (default: as many as fit). It follows KActivities live.
+installed, hidden in AppGrid, already listed, and - with *Leave out favorites*
+on - the favourites. *As many as fit*, or a number of apps, limits the row
+(default: as many as fit). It follows KActivities live.
 
 The row shows above All, with either sort - the last used are not the most
 used - and in the category folders at the top level only; never under a
