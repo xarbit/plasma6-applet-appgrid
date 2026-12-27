@@ -26,6 +26,7 @@ import org.kde.kquickcontrols as KQuickControls
 
 import "../js/constants.js" as Const
 import "../js/features.js" as FeatureRules
+import "../js/richtext.js" as RichText
 
 PageColumn {
     id: root
@@ -309,12 +310,15 @@ PageColumn {
             readonly property int firstCategoryRow: fixedRows.length
             delegate: QQC2.ItemDelegate {
                 id: startRow
+                objectName: "startTabRow"
                 required property var modelData
                 required property int index
                 // A line under the fixed rows - none above the first row.
                 readonly property bool firstCategory: startRow.index === startTab.firstCategoryRow && startTab.firstCategoryRow > 0
                 width: ListView.view ? ListView.view.width : implicitWidth
-                text: startRow.modelData.text
+                // A category's name, from a .directory file: as typed, never
+                // markup - a button's text reads it (review 2026-12-27, F1-4-DS).
+                text: RichText.neutralize(startRow.modelData.text)
                 icon.name: startRow.modelData.icon
                 highlighted: startTab.highlightedIndex === startRow.index
                 topPadding: startRow.firstCategory ? separator.height + Kirigami.Units.smallSpacing * 2 : undefined

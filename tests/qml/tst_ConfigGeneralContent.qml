@@ -82,6 +82,37 @@ TestCase {
         }
     }
 
+    Component {
+        id: markupPageComponent
+        ConfigGeneralContent {
+            configuration: configStub
+            ranges: ConfigRanges.ranges
+            showWidgetSettings: false
+            categoryList: () => [{ name: "<b>Spiele</b>", icon: "applications-games", key: "Games" }]
+        }
+    }
+
+    // A category's name comes from a .directory file: in the box's list it
+    // is text, never markup (review 2026-12-27, F1-4-DS).
+    function test_aCategoryNameInTheListIsNoMarkup() {
+        configStub.startTab = 0
+        configStub.startCategory = ""
+        const page = createTemporaryObject(markupPageComponent, testCase)
+        const box = startBox(page)
+        box.popup.open()
+        tryVerify(() => !!findChild(box.popup.contentItem, "startTabRow"))
+        const rows = []
+        for (let i = 0; i < box.count; ++i) {
+            const r = box.popup.contentItem.itemAtIndex ? box.popup.contentItem.itemAtIndex(i) : null
+            if (r)
+                rows.push(r.text)
+        }
+        verify(rows.length > 0, "the rows are there")
+        verify(rows.every(t => t.indexOf("<b>") < 0), "no tag Qt would read: " + rows)
+        verify(rows.some(t => t.indexOf("Spiele") >= 0), "the name is shown: " + rows)
+        box.popup.close()
+    }
+
     function startBox(page) {
         return findChild(page, "startTab")
     }

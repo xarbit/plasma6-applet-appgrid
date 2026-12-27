@@ -132,7 +132,8 @@ TestCase {
         property bool editable: true
         property string currentPath: "Games/"
         property var calls: []
-        function groups() { return [{ path: "Games/", name: "Spiele", icon: "games", depth: 1, takesApps: true }] }
+        property string groupName: "Spiele"
+        function groups() { return [{ path: "Games/", name: groupName, icon: "games", depth: 1, takesApps: true }] }
         function placesOf(sid) { return sid === "chess" ? ["Games/"] : ["Office/"] }
         function folderAppIds(path) { return ["chess"] }
         function isOwnGroup(path) { return false }
@@ -167,6 +168,20 @@ TestCase {
 
     // A group of the menu, arranged in AppGrid: its edits, through the
     // dialogs; the empty space makes a group where it is shown.
+    // A category's name comes from a .directory file anyone can write: in a
+    // dialog's heading it is text, never markup (review 2026-12-27, F21-DS).
+    function test_aCategoryNameInAHeadingIsNoMarkup() {
+        dialogsStub.asked = []
+        treeStub.groupName = "<b>Spiele</b>"
+        var menus = createTemporaryObject(menusComponent, testCase, { plasmoidBridge: bridgeWith(treeStub), launcherDialogs: dialogsStub })
+        menus.showForMenuFolder("Games")
+        menus._runMenuWith("sortGroup", null)
+        treeStub.groupName = "Spiele"
+        const heading = dialogsStub.asked[0]
+        verify(heading.indexOf("<b>") < 0, "no tag Qt would read: " + heading)
+        verify(heading.indexOf("<\u2060b>Spiele<\u2060/b>") >= 0, "the name as typed: " + heading)
+    }
+
     function test_aMenuGroupsEdits() {
         treeStub.calls = []
         dialogsStub.asked = []

@@ -13,6 +13,7 @@
 import QtQuick
 
 import "../js/menuentries.js" as MenuEntries
+import "../js/richtext.js" as RichText
 import "../widgets"
 
 Item {
@@ -218,9 +219,12 @@ Item {
         const at = path.endsWith("/") ? path : path + "/"
         return _menuModel ? _menuModel.groups().find(g => g.path === at) || null : null
     }
+    // For a dialog's heading, which reads markup (AutoText): a name from a
+    // .directory file shows as typed, never as a tag (review 2026-12-27,
+    // F21-DS).
     function _groupName(path) {
         const group = _group(path)
-        return group ? group.name : path
+        return RichText.neutralize(group ? group.name : path)
     }
 
     // The menu's own: a group moved by its "Move to" (the arg is where).
