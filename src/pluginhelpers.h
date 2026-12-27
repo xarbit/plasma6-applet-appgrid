@@ -91,10 +91,10 @@ struct ListingTarget {
 [[nodiscard]] QString desktopPathFromRunnerUrls(const QVariant &urlsData);
 
 /** The desktop file ID of a .desktop @p path (Desktop Entry spec): its path
- *  below an applications/ directory, "/" turned to "-" -
- *  applications/kde/foo.desktop is kde-foo.desktop. The basename for a file
- *  outside one. The basename alone missed apps in subdirectories (port of
- *  main 337aaec). */
+ *  below one of the session's applications directories (XDG_DATA_HOME,
+ *  XDG_DATA_DIRS), "/" turned to "-" - applications/kde/foo.desktop is
+ *  kde-foo.desktop. None for a file outside them: no installed app, a file
+ *  (port of main 337aaec and 2dc87249). */
 [[nodiscard]] QString desktopFileId(const QString &path);
 
 /** Terminal-default values (TerminalApplication / TerminalService) from the

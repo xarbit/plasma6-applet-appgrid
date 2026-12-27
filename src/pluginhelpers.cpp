@@ -246,12 +246,20 @@ QString desktopPathFromRunnerUrls(const QVariant &urlsData)
 
 QString desktopFileId(const QString &path)
 {
-    static const QLatin1String marker("/applications/");
-    const qsizetype at = path.lastIndexOf(marker);
-    if (at < 0) {
-        return QFileInfo(path).fileName();
+    // Below one of the session's applications directories, the deepest that
+    // holds it. A file elsewhere - in a folder merely named "applications",
+    // or anywhere by its basename - was taken for an installed app: dropped
+    // as a duplicate of one, or Enter launched that app (port of main
+    // 2dc87249, review 2026-12-27 B2-DS).
+    QString below;
+    const QStringList dirs = QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation);
+    for (const QString &dir : dirs) {
+        const QString prefix = dir.endsWith(QLatin1Char('/')) ? dir : dir + QLatin1Char('/');
+        if (path.startsWith(prefix) && (below.isEmpty() || path.size() - prefix.size() < below.size())) {
+            below = path.mid(prefix.size());
+        }
     }
-    return path.mid(at + marker.size()).replace(QLatin1Char('/'), QLatin1Char('-'));
+    return below.replace(QLatin1Char('/'), QLatin1Char('-'));
 }
 
 QStringList parseKdeTerminalDefaults(const QString &contents)

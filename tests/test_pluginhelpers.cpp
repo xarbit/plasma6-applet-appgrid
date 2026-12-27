@@ -43,9 +43,17 @@ private Q_SLOTS:
     // outside an applications/ dir (port of main 337aaec).
     void desktopFileIdFollowsTheSpec()
     {
+        // The applications directories these paths stand in, read when asked.
+        qputenv("XDG_DATA_HOME", "/home/u/.local/share");
+        qputenv("XDG_DATA_DIRS", "/usr/share");
         QCOMPARE(PluginHelpers::desktopFileId(QStringLiteral("/usr/share/applications/org.kde.kate.desktop")), QStringLiteral("org.kde.kate.desktop"));
         QCOMPARE(PluginHelpers::desktopFileId(QStringLiteral("/usr/share/applications/kde/foo.desktop")), QStringLiteral("kde-foo.desktop"));
-        QCOMPARE(PluginHelpers::desktopFileId(QStringLiteral("/opt/foo/bar.desktop")), QStringLiteral("bar.desktop"));
+        QCOMPARE(PluginHelpers::desktopFileId(QStringLiteral("/home/u/.local/share/applications/wine/Notepad.desktop")),
+                 QStringLiteral("wine-Notepad.desktop"));
+        // A file outside them is no app: not by its basename, not in a folder
+        // merely named applications (port of main 2dc87249, B2-DS).
+        QCOMPARE(PluginHelpers::desktopFileId(QStringLiteral("/opt/foo/bar.desktop")), QString());
+        QCOMPARE(PluginHelpers::desktopFileId(QStringLiteral("/home/u/src/x/applications/foo.desktop")), QString());
     }
 
     void parseShells_keepsValidLines()
