@@ -19,5 +19,8 @@ cmake --build "$B" -j10 > "$B.build.log" 2>&1 || { echo BUILD FAILED; tail -20 "
 export ASAN_OPTIONS=detect_leaks=0:abort_on_error=0:halt_on_error=1:print_stacktrace=1
 export UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
 export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent/bus LC_ALL=C QT_QPA_PLATFORM=offscreen
-ctest --test-dir "$B" --output-on-failure -j4 --timeout 900 > "$B.ctest.log" 2>&1
+status=0
+ctest --test-dir "$B" --output-on-failure -j4 --timeout 900 > "$B.ctest.log" 2>&1 || status=$?
 tail -15 "$B.ctest.log"
+# ctest's verdict, not tail's (review 2026-12-27, R4-MIS).
+exit "$status"
