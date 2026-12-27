@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-26 12:30+0100\n"
+"POT-Creation-Date: 2026-12-27 15:07+0100\n"
 "PO-Revision-Date: 2026-03-14 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Serbian\n"
@@ -2276,25 +2276,30 @@ msgstr ""
 
 #: src/standalone/credits.cpp:23
 msgctxt "@info:credit"
-msgid "Georgian translation"
+msgid "Arabic translation"
 msgstr ""
 
 #: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
-msgid "Packaging"
+msgid "Georgian translation"
 msgstr ""
 
 #: src/standalone/credits.cpp:25
 msgctxt "@info:credit"
-msgid "Code"
+msgid "Packaging"
 msgstr ""
 
 #: src/standalone/credits.cpp:26
 msgctxt "@info:credit"
-msgid "Documentation, testing"
+msgid "Code"
 msgstr ""
 
 #: src/standalone/credits.cpp:27
+msgctxt "@info:credit"
+msgid "Documentation, testing"
+msgstr ""
+
+#: src/standalone/credits.cpp:28
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
 msgstr ""

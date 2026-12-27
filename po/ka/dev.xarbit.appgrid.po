@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-26 12:30+0100\n"
+"POT-Creation-Date: 2026-12-27 15:07+0100\n"
 "PO-Revision-Date: 2026-12-25 18:18+0100\n"
 "Last-Translator: Ekaterine Papava <papava.e@gtu.ge>\n"
 "Language-Team: Georgian <(nothing)>\n"
@@ -2229,26 +2229,32 @@ msgid "German translation, testing"
 msgstr "გერმანული თარგმანი, ტესტირება"
 
 #: src/standalone/credits.cpp:23
+#, fuzzy
 msgctxt "@info:credit"
-msgid "Georgian translation"
+msgid "Arabic translation"
 msgstr "ქართული თარგმანი"
 
 #: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
+msgid "Georgian translation"
+msgstr "ქართული თარგმანი"
+
+#: src/standalone/credits.cpp:25
+msgctxt "@info:credit"
 msgid "Packaging"
 msgstr "შეფუთვა"
 
-#: src/standalone/credits.cpp:25
+#: src/standalone/credits.cpp:26
 msgctxt "@info:credit"
 msgid "Code"
 msgstr "კოდი"
 
-#: src/standalone/credits.cpp:26
+#: src/standalone/credits.cpp:27
 msgctxt "@info:credit"
 msgid "Documentation, testing"
 msgstr "დოკუმენტაცია, ტესტირება"
 
-#: src/standalone/credits.cpp:27
+#: src/standalone/credits.cpp:28
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
 msgstr "ტრადიციულ ჩინურზე თარგმანი"

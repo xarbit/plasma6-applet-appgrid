@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-26 12:30+0100\n"
+"POT-Creation-Date: 2026-12-27 15:07+0100\n"
 "PO-Revision-Date: 2026-12-27 17:00+0300\n"
 "Last-Translator: ds1s1s1\n"
 "Language-Team: Arabic\n"
@@ -228,8 +228,8 @@ msgid ""
 "of KDE e.V."
 msgstr ""
 "مشروع AppGrid مستقل وغير رسمي، وليس من تطوير KDE أو دعمها أو اعتمادها. "
-"الأسماء مثل Plasma وKRunner وKickoff وDiscover تخص KDE، وتُذكر فقط لتوضيح "
-"ما يعمل معه AppGrid. علامة KDE® مسجلة باسم KDE e.V."
+"الأسماء مثل Plasma وKRunner وKickoff وDiscover تخص KDE، وتُذكر فقط لتوضيح ما "
+"يعمل معه AppGrid. علامة KDE® مسجلة باسم KDE e.V."
 
 #: package/contents/ui/config/ConfigActionsContent.qml:75
 msgctxt "@info the launcher's width"
@@ -243,7 +243,8 @@ msgstr[4] "بـ %1 أيقونة في كل صف"
 msgstr[5] "بـ %1 أيقونة في كل صف"
 
 #: package/contents/ui/config/ConfigActionsContent.qml:82
-msgid "The launcher shows no actions. Switch them on under Appearance → Placement."
+msgid ""
+"The launcher shows no actions. Switch them on under Appearance → Placement."
 msgstr "لا يعرض المُشغّل أي إجراءات. فعّلها من المظهر ← الموضع."
 
 #: package/contents/ui/config/ConfigActionsContent.qml:91
@@ -277,8 +278,8 @@ msgid ""
 "The search field keeps its room. A wider launcher shows more buttons; the "
 "rest are under “More”."
 msgstr ""
-"يحتفظ حقل البحث بمساحته. يعرض المُشغّل الأعرض أزرارًا أكثر، وتوضع البقية "
-"ضمن «المزيد»."
+"يحتفظ حقل البحث بمساحته. يعرض المُشغّل الأعرض أزرارًا أكثر، وتوضع البقية ضمن "
+"«المزيد»."
 
 #: package/contents/ui/config/ConfigActionsContent.qml:119
 msgid "Many buttons squeeze the search field. The rest are under “More”."
@@ -429,8 +430,8 @@ msgstr "تقليل التباعد في الشبكة"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:255
 msgid ""
-"Pack the app grid more tightly by using a narrower cell width. Long "
-"single-word names may wrap to a second line sooner."
+"Pack the app grid more tightly by using a narrower cell width. Long single-"
+"word names may wrap to a second line sooner."
 msgstr ""
 "يرصّ شبكة التطبيقات بشكل أضيق عبر تقليل عرض الخلية. قد تلتف الأسماء الطويلة "
 "ذات الكلمة الواحدة إلى سطر ثانٍ أبكر."
@@ -503,8 +504,8 @@ msgstr "التلميحات على أيقونات التطبيقات"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:363
 msgid ""
-"What an app is, under the pointer, for the apps in the grid and the "
-"recently used ones. The tooltips on buttons always show."
+"What an app is, under the pointer, for the apps in the grid and the recently "
+"used ones. The tooltips on buttons always show."
 msgstr ""
 "يعرض وصف التطبيق تحت المؤشر في الشبكة وفي التطبيقات المستخدمة مؤخرًا. وتظهر "
 "تلميحات الأزرار دائمًا."
@@ -572,8 +573,8 @@ msgstr "إعداد الحركات…"
 
 #: package/contents/ui/config/ConfigAppearanceContent.qml:442
 msgid ""
-"Open KDE's animation settings to change the system-wide animation speed "
-"(the slider that drives every Plasma animation, this launcher included)."
+"Open KDE's animation settings to change the system-wide animation speed (the "
+"slider that drives every Plasma animation, this launcher included)."
 msgstr ""
 "يفتح إعدادات الحركات في KDE لتغيير سرعة الحركات على مستوى النظام (شريط "
 "التمرير الذي يتحكم في كل حركات Plasma بما فيها هذا المُشغّل)."
@@ -647,8 +648,7 @@ msgstr "استبعاد المفضلة"
 #: package/contents/ui/config/ConfigFavoritesContent.qml:191
 msgid "These need the row: turn on Show recently used apps above."
 msgstr ""
-"تحتاج هذه الخيارات إلى هذا الصف: فعّل «إظهار التطبيقات المستخدمة مؤخرًا» "
-"أعلاه."
+"تحتاج هذه الخيارات إلى هذا الصف: فعّل «إظهار التطبيقات المستخدمة مؤخرًا» أعلاه."
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:201
 #: package/contents/ui/config/ConfigFavoritesContent.qml:210
@@ -669,7 +669,8 @@ msgid "Each activity has its own"
 msgstr "لكل نشاط قائمته الخاصة"
 
 #: package/contents/ui/config/ConfigFavoritesContent.qml:230
-msgid "Changing back deletes nothing: what each activity had is only not shown."
+msgid ""
+"Changing back deletes nothing: what each activity had is only not shown."
 msgstr "العودة للخيار السابق لا تحذف شيئًا؛ بل تخفي ما كان لكل نشاط مؤقتًا فقط."
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:83
@@ -778,8 +779,8 @@ msgstr "المفضلة"
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:355
 msgid ""
-"A category can be the first tab only with the category bar: turn it on "
-"under Appearance → Placement."
+"A category can be the first tab only with the category bar: turn it on under "
+"Appearance → Placement."
 msgstr ""
 "لا يمكن جعل التصنيف علامة التبويب الأولى إلا مع شريط التصنيفات: فعّله من "
 "المظهر ← الموضع."
@@ -825,8 +826,8 @@ msgid ""
 "Keeps the launcher in memory from login, so it opens at once. Without it, "
 "the first opening takes a moment."
 msgstr ""
-"يبقي المُشغّل جاهزًا في الذاكرة منذ تسجيل الدخول ليفتح فورًا. بدونه قد "
-"يستغرق الفتح الأول لحظة."
+"يبقي المُشغّل جاهزًا في الذاكرة منذ تسجيل الدخول ليفتح فورًا. بدونه قد يستغرق "
+"الفتح الأول لحظة."
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:402
 msgctxt "@title:group"
@@ -846,8 +847,8 @@ msgid ""
 "The category sections list every app already, so they have no such tab. It "
 "is there with another arrangement, under Appearance → Grid."
 msgstr ""
-"أقسام التصنيفات تعرض كل التطبيقات أصلًا، لذا لا تحتوي على هذه العلامة. "
-"تتوفر عند اختيار ترتيب آخر من المظهر ← الشبكة."
+"أقسام التصنيفات تعرض كل التطبيقات أصلًا، لذا لا تحتوي على هذه العلامة. تتوفر "
+"عند اختيار ترتيب آخر من المظهر ← الشبكة."
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:421
 msgid ""
@@ -894,16 +895,16 @@ msgid ""
 "Recently used apps, the Most Used order, and often used apps first in "
 "search. Off, AppGrid stops recording which apps you open."
 msgstr ""
-"التطبيقات المستخدمة مؤخرًا وترتيب «الأكثر استخدامًا» وإظهار التطبيقات "
-"المتكررة أولًا في البحث. عند إيقافه يتوقف AppGrid عن تسجيل التطبيقات التي "
-"تفتحها."
+"التطبيقات المستخدمة مؤخرًا وترتيب «الأكثر استخدامًا» وإظهار التطبيقات المتكررة "
+"أولًا في البحث. عند إيقافه يتوقف AppGrid عن تسجيل التطبيقات التي تفتحها."
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:464
 msgid "New app badges"
 msgstr "شارات التطبيقات الجديدة"
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:466
-msgid "Marks apps you installed in the last few days until you first open them."
+msgid ""
+"Marks apps you installed in the last few days until you first open them."
 msgstr "تميّز التطبيقات المثبتة حديثًا حتى تفتحها لأول مرة."
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:472
@@ -923,18 +924,18 @@ msgstr "التحرير المباشر لقائمة التطبيقات"
 #: package/contents/ui/config/ConfigGeneralContent.qml:488
 msgid ""
 "Move, rename and group its categories in AppGrid by drag and drop, as with "
-"the favorites. Kickoff and Kicker show it too; restore it with Restore "
-"below."
+"the favorites. Kickoff and Kicker show it too; restore it with Restore below."
 msgstr ""
 "انقل التصنيفات وأعد تسميتها وجمّعها في AppGrid بالسحب والإفلات كما في "
-"المفضلة. يظهر ذلك في Kickoff وKicker أيضًا، ويمكنك التراجع من خيار "
-"الاستعادة أدناه."
+"المفضلة. يظهر ذلك في Kickoff وKicker أيضًا، ويمكنك التراجع من خيار الاستعادة "
+"أدناه."
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:497
 msgid ""
 "Without the All applications tab and Favorites, there is no row of recently "
 "used apps."
-msgstr "بدون علامتي «كل التطبيقات» و«المفضلة» لن يظهر صف التطبيقات المستخدمة مؤخرًا."
+msgstr ""
+"بدون علامتي «كل التطبيقات» و«المفضلة» لن يظهر صف التطبيقات المستخدمة مؤخرًا."
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:502
 msgctxt "@title:group"
@@ -954,8 +955,8 @@ msgid ""
 "Anonymous request once per day to %1. Shows a button among the actions when "
 "a new version is available; no automatic install."
 msgstr ""
-"طلب مجهول مرة يوميًا إلى %1. يعرض زرًا ضمن الإجراءات عند توفر إصدار جديد "
-"دون تثبيت تلقائي."
+"طلب مجهول مرة يوميًا إلى %1. يعرض زرًا ضمن الإجراءات عند توفر إصدار جديد دون "
+"تثبيت تلقائي."
 
 #: package/contents/ui/config/ConfigGeneralContent.qml:524
 msgid "Shell for commands:"
@@ -984,11 +985,11 @@ msgstr "استعادة قائمة سابقة…"
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:79
 msgid ""
-"Hide an app with a right click on it in the grid. The hidden ones are "
-"listed here."
+"Hide an app with a right click on it in the grid. The hidden ones are listed "
+"here."
 msgstr ""
-"لإخفاء تطبيق، اضغط عليه بزر الفأرة الأيمن في الشبكة. وتظهر التطبيقات "
-"المخفية هنا."
+"لإخفاء تطبيق، اضغط عليه بزر الفأرة الأيمن في الشبكة. وتظهر التطبيقات المخفية "
+"هنا."
 
 #: package/contents/ui/config/ConfigHiddenAppsContent.qml:105
 msgctxt "@title:group"
@@ -1092,8 +1093,8 @@ msgstr "عرض Alt+رقم على كل نتيجة"
 
 #: package/contents/ui/config/ConfigSearchContent.qml:105
 msgid ""
-"Each of the first results gets an Alt+1..9 launch shortcut. Turn this off "
-"to hide the badges; the shortcuts still work."
+"Each of the first results gets an Alt+1..9 launch shortcut. Turn this off to "
+"hide the badges; the shortcuts still work."
 msgstr ""
 "تحصل النتائج الأولى على اختصار تشغيل Alt+1..9. أوقف هذا الخيار لإخفاء "
 "الشارات مع بقاء الاختصارات عاملة."
@@ -1111,8 +1112,8 @@ msgid ""
 "The star that adds to the favorites, and more options. Without the buttons, "
 "right-click a result."
 msgstr ""
-"نجمة الإضافة إلى المفضلة وخيارات إضافية. بدون الأزرار اضغط بزر الفأرة "
-"الأيمن على النتيجة."
+"نجمة الإضافة إلى المفضلة وخيارات إضافية. بدون الأزرار اضغط بزر الفأرة الأيمن "
+"على النتيجة."
 
 #: package/contents/ui/config/ConfigSearchContent.qml:126
 msgid "Often used apps first"
@@ -1124,9 +1125,9 @@ msgid ""
 "Kickoff, KRunner or the task manager — come first. Only the search results; "
 "the Most Used grid always sorts this way."
 msgstr ""
-"بين النتائج المتقاربة في التطابق، تظهر أولًا التطبيقات التي استخدمتها "
-"مؤخرًا — سواء من AppGrid أو Kickoff أو KRunner أو مدير المهام. يسري ذلك على "
-"نتائج البحث فقط؛ إذ تترتب شبكة «الأكثر استخدامًا» بهذا الشكل دائمًا."
+"بين النتائج المتقاربة في التطابق، تظهر أولًا التطبيقات التي استخدمتها مؤخرًا — "
+"سواء من AppGrid أو Kickoff أو KRunner أو مدير المهام. يسري ذلك على نتائج "
+"البحث فقط؛ إذ تترتب شبكة «الأكثر استخدامًا» بهذا الشكل دائمًا."
 
 #: package/contents/ui/config/ConfigSearchContent.qml:134
 msgid "Hidden apps too"
@@ -1268,8 +1269,8 @@ msgid ""
 "launcher. The menu as it is now is saved first, so you can come back to it "
 "the same way."
 msgstr ""
-"اختر نقطة للعودة إليها: يُتراجع عن كل تعديل بعدها في جميع المُشغّلات. "
-"وتُحفظ القائمة الحالية أولًا لتتمكن من العودة إليها بالطريقة نفسها."
+"اختر نقطة للعودة إليها: يُتراجع عن كل تعديل بعدها في جميع المُشغّلات. وتُحفظ "
+"القائمة الحالية أولًا لتتمكن من العودة إليها بالطريقة نفسها."
 
 #: package/contents/ui/config/MenuStatesDialog.qml:77
 msgid "No earlier menu that differs from the menu as it is now."
@@ -1832,12 +1833,11 @@ msgstr "هل تريد استعادة «%1» إلى حالته الافتراضي
 
 #: package/contents/ui/views/PanelMenus.qml:191
 msgid ""
-"Its name, icon, apps and order become the system's again, in every "
-"launcher: apps moved in or out go back, and categories made inside it are "
-"removed."
+"Its name, icon, apps and order become the system's again, in every launcher: "
+"apps moved in or out go back, and categories made inside it are removed."
 msgstr ""
-"سيعود اسمه وأيقونته وتطبيقاته وترتيبه إلى وضع النظام في كل المُشغّلات: "
-"تُعاد التطبيقات المنقولة إليه أو منه، وتُحذف التصنيفات المنشأة داخله."
+"سيعود اسمه وأيقونته وتطبيقاته وترتيبه إلى وضع النظام في كل المُشغّلات: تُعاد "
+"التطبيقات المنقولة إليه أو منه، وتُحذف التصنيفات المنشأة داخله."
 
 #: package/contents/ui/views/PanelMenus.qml:193
 msgctxt "@action:button"
@@ -1862,25 +1862,25 @@ msgstr[0] ""
 "تُزال التصنيفات الموجودة داخله من قائمة التطبيقات. لاستعادة التصنيف، استخدم "
 "«استعادة قائمة سابقة» من عام ← النظام."
 msgstr[1] ""
-"يُزال تطبيقه (%1) والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن "
-"التطبيق في تصنيف آخر، ويبقى مثبتًا. لاستعادة التصنيف، استخدم «استعادة قائمة "
-"سابقة» من عام ← النظام."
+"يُزال تطبيقه (%1) والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن التطبيق "
+"في تصنيف آخر، ويبقى مثبتًا. لاستعادة التصنيف، استخدم «استعادة قائمة سابقة» من "
+"عام ← النظام."
 msgstr[2] ""
 "يُزال تطبيقاه (%1) والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن أي "
 "منهما في تصنيف آخر، ويبقيان مثبتين. لاستعادة التصنيف، استخدم «استعادة قائمة "
 "سابقة» من عام ← النظام."
 msgstr[3] ""
-"تُزال تطبيقاته الـ %1 والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن "
-"أي منها في تصنيف آخر، وتبقى مثبتة. لاستعادة التصنيف، استخدم «استعادة قائمة "
-"سابقة» من عام ← النظام."
-msgstr[4] ""
-"يُزال %1 تطبيقًا والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن أي "
+"تُزال تطبيقاته الـ %1 والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن أي "
 "منها في تصنيف آخر، وتبقى مثبتة. لاستعادة التصنيف، استخدم «استعادة قائمة "
 "سابقة» من عام ← النظام."
+msgstr[4] ""
+"يُزال %1 تطبيقًا والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن أي منها "
+"في تصنيف آخر، وتبقى مثبتة. لاستعادة التصنيف، استخدم «استعادة قائمة سابقة» من "
+"عام ← النظام."
 msgstr[5] ""
-"يُزال %1 تطبيق والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن أي منها "
-"في تصنيف آخر، وتبقى مثبتة. لاستعادة التصنيف، استخدم «استعادة قائمة سابقة» "
-"من عام ← النظام."
+"يُزال %1 تطبيق والتصنيفات التي بداخله من قائمة التطبيقات ما لم يكن أي منها في "
+"تصنيف آخر، وتبقى مثبتة. لاستعادة التصنيف، استخدم «استعادة قائمة سابقة» من "
+"عام ← النظام."
 
 #: package/contents/ui/views/PanelMenus.qml:203
 msgctxt "@action:button"
@@ -1906,7 +1906,8 @@ msgid "%1 (hidden)"
 msgstr "%1 (مخفي)"
 
 #: package/contents/ui/views/SearchResultsList.qml:380
-msgctxt "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
+msgctxt ""
+"@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr "Alt+%1: %2"
 
@@ -1994,7 +1995,8 @@ msgid "Back"
 msgstr "رجوع"
 
 #: package/contents/ui/widgets/FolderCell.qml:45
-msgctxt "@info accessible name of a favourites group tile; %1 is the group name"
+msgctxt ""
+"@info accessible name of a favourites group tile; %1 is the group name"
 msgid "Group %1"
 msgstr "مجموعة %1"
 
@@ -2283,26 +2285,32 @@ msgid "German translation, testing"
 msgstr "الترجمة الألمانية والاختبار"
 
 #: src/standalone/credits.cpp:23
+#, fuzzy
 msgctxt "@info:credit"
-msgid "Georgian translation"
+msgid "Arabic translation"
 msgstr "الترجمة الجورجية"
 
 #: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
+msgid "Georgian translation"
+msgstr "الترجمة الجورجية"
+
+#: src/standalone/credits.cpp:25
+msgctxt "@info:credit"
 msgid "Packaging"
 msgstr "التحزيم"
 
-#: src/standalone/credits.cpp:25
+#: src/standalone/credits.cpp:26
 msgctxt "@info:credit"
 msgid "Code"
 msgstr "البرمجة"
 
-#: src/standalone/credits.cpp:26
+#: src/standalone/credits.cpp:27
 msgctxt "@info:credit"
 msgid "Documentation, testing"
 msgstr "التوثيق والاختبار"
 
-#: src/standalone/credits.cpp:27
+#: src/standalone/credits.cpp:28
 msgctxt "@info:credit"
 msgid "Traditional Chinese translation"
 msgstr "الترجمة الصينية التقليدية"
@@ -2319,7 +2327,8 @@ msgstr "البدء كخدمة مقيمة في الخلفية دون إظهار �
 #: src/standalone/standaloneoptions.cpp:32
 msgctxt "@info:shell"
 msgid "Start the daemon if the settings want it ready at login, else nothing."
-msgstr "بدء الخدمة إذا كانت الإعدادات تقتضي جاهزيتها عند تسجيل الدخول، وإلا فلا شيء."
+msgstr ""
+"بدء الخدمة إذا كانت الإعدادات تقتضي جاهزيتها عند تسجيل الدخول، وإلا فلا شيء."
 
 #: src/standalone/standaloneoptions.cpp:33
 msgctxt "@info:shell"
@@ -2396,8 +2405,8 @@ msgstr "أبرز المزايا:"
 
 #: dev.xarbit.appgrid.metainfo.xml:27
 msgid ""
-"Edit the application menu right in the launcher: move, rename and group "
-"apps and categories"
+"Edit the application menu right in the launcher: move, rename and group apps "
+"and categories"
 msgstr ""
 "حرّر قائمة التطبيقات مباشرة داخل المُشغّل: انقل التطبيقات والتصنيفات وأعد "
 "تسميتها وجمّعها"
@@ -2427,10 +2436,11 @@ msgid "Recently used, most used and newly installed apps"
 msgstr "عرض التطبيقات المستخدمة مؤخرًا والأكثر استخدامًا والمثبتة حديثًا"
 
 #: dev.xarbit.appgrid.metainfo.xml:33
-msgid "Pin to Task Manager, add to the desktop, hide apps, select several at once"
+msgid ""
+"Pin to Task Manager, add to the desktop, hide apps, select several at once"
 msgstr ""
-"تثبيت في مدير المهام وإضافة لسطح المكتب وإخفاء التطبيقات واختيار عدة "
-"تطبيقات معًا"
+"تثبيت في مدير المهام وإضافة لسطح المكتب وإخفاء التطبيقات واختيار عدة تطبيقات "
+"معًا"
 
 #: dev.xarbit.appgrid.metainfo.xml:34
 msgid ""
@@ -2472,8 +2482,8 @@ msgstr ""
 "يتيح لك AppGrid 2.0 ترتيب المُشغّل بنفسك: ضع المفضلة في مجلدات، وانقل عناصر "
 "قائمة التطبيقات وأعد تسميتها وجمّعها داخل المُشغّل مباشرة، واعرض التطبيقات "
 "كشبكة واحدة أو أقسام أو مجموعات. يغطي البحث الملفات والإعدادات وغيرها عبر "
-"إضافات بحث KDE مع الإكمال أثناء الكتابة، كما أُعيد تصميم الإعدادات مع "
-"معاينة فورية. راجع CHANGELOG.md للاطلاع على القائمة الكاملة للتغييرات."
+"إضافات بحث KDE مع الإكمال أثناء الكتابة، كما أُعيد تصميم الإعدادات مع معاينة "
+"فورية. راجع CHANGELOG.md للاطلاع على القائمة الكاملة للتغييرات."
 
 #: dev.xarbit.appgrid.metainfo.xml:77 dev.xarbit.appgrid.metainfo.xml:82
 #: dev.xarbit.appgrid.metainfo.xml:87 dev.xarbit.appgrid.metainfo.xml:92
