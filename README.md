@@ -11,7 +11,6 @@
   <img src="https://img.shields.io/badge/License-GPL--2.0--or--later-green" alt="License: GPL-2.0-or-later" />
   <img src="https://img.shields.io/github/v/release/xarbit/plasma6-applet-appgrid?label=release" alt="Latest release" />
   <a href="https://github.com/xarbit/plasma6-applet-appgrid/actions/workflows/build.yml"><img src="https://github.com/xarbit/plasma6-applet-appgrid/actions/workflows/build.yml/badge.svg?branch=main" alt="Build" /></a>
-  <img src="https://img.shields.io/github/stars/xarbit/plasma6-applet-appgrid" alt="GitHub stars" />
   <img src="https://img.shields.io/github/downloads/xarbit/plasma6-applet-appgrid/total?label=GitHub%20downloads" alt="GitHub downloads" />
   <a href="https://www.bestpractices.dev/projects/18884"><img src="https://www.bestpractices.dev/projects/18884/badge" alt="OpenSSF Best Practices" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/xarbit/plasma6-applet-appgrid"><img src="https://api.scorecard.dev/projects/github.com/xarbit/plasma6-applet-appgrid/badge" alt="OpenSSF Scorecard" /></a>
@@ -142,6 +141,8 @@ Official packages, built from this repository by its CI:
 | <img src="https://img.shields.io/badge/Fedora-Copr-51A2DA?logo=fedora&logoColor=white" alt="Fedora (Copr)"> | `sudo dnf copr enable scujas/plasma-applet-appgrid && sudo dnf install plasma-applet-appgrid` |
 | <img src="https://img.shields.io/badge/Immutable_distros-universal-1D99F3?logo=kde&logoColor=white" alt="Immutable distros (universal package)"> <br><sub>KDE Linux, Kinoite, Bazzite, Aurora, Kalpa</sub> | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
 | <img src="https://img.shields.io/badge/NixOS-flake-5277C3?logo=nixos&logoColor=white" alt="Nix and NixOS (flake)"> | Flake — see [packaging/nix/README.md](packaging/nix/README.md) |
+
+<a href="https://repology.org/project/plasma-appgrid/versions"><img src="https://repology.org/badge/tiny-repos/plasma-appgrid.svg" alt="Packaged in this many repositories (Repology)" /></a> Packaged by distributions and the community: see [Repology](https://repology.org/project/plasma-appgrid/versions).
 
 After the first install, log out and back in (or restart plasmashell) so Plasma finds the widgets. Then right-click the panel launcher → **Show Alternatives** → **AppGrid Launcher** (or **AppGrid Launcher Popup**).
 
