@@ -5,6 +5,7 @@
 
 #include "standalone/settingsprocess.h"
 
+#include "appgrid_debug.h"
 #include "appgridconfig.h"
 #include "common/dbusnames.h"
 #include "core/appgridcontroller.h"
@@ -54,7 +55,7 @@ bool SettingsProcess::claim()
     return true;
 }
 
-bool SettingsProcess::handOver(const QString &plasmoidId)
+SettingsProcess::HandOver SettingsProcess::handOver(const QString &plasmoidId)
 {
     QDBusMessage show = QDBusMessage::createMethodCall(AppGrid::SettingsDbus::Service,
                                                        AppGrid::SettingsDbus::Path,
@@ -63,11 +64,14 @@ bool SettingsProcess::handOver(const QString &plasmoidId)
     // Taken only once it is handed over: a try that fails leaves it to the
     // window this process may show after all (review 2026-12-22, D3).
     show << plasmoidId << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
-    if (QDBusConnection::sessionBus().call(show).type() != QDBusMessage::ReplyMessage) {
-        return false;
+    // Not D-Bus's 25 s: a hung settings window kept a second launch waiting
+    // minutes, the tries below times that (review 2026-12-27, D5-DS).
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(show, QDBus::Block, AppGrid::Dbus::CallTimeoutMs);
+    if (reply.type() == QDBusMessage::ReplyMessage) {
+        (void)takeActivationToken();
+        return HandOver::Taken;
     }
-    (void)takeActivationToken();
-    return true;
+    return reply.errorName() == QLatin1String("org.freedesktop.DBus.Error.NoReply") ? HandOver::Hung : HandOver::NoneThere;
 }
 
 void SettingsProcess::release()
@@ -93,8 +97,13 @@ int SettingsProcess::run(QApplication &app, const QString &plasmoidId)
     constexpr int kRetryMs = 50;
     bool claimed = process.claim();
     for (int i = 0; !claimed && i < kTries; ++i) {
-        if (handOver(plasmoidId)) {
+        const HandOver handed = handOver(plasmoidId);
+        if (handed == HandOver::Taken) {
             return 0;
+        }
+        if (handed == HandOver::Hung) {
+            qCWarning(APPGRID) << "the settings window that runs does not answer";
+            return 1;
         }
         QThread::msleep(kRetryMs);
         claimed = process.claim();

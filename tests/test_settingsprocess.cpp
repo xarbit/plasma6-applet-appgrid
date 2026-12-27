@@ -7,9 +7,13 @@
     (run-with-activities.sh).
 */
 
+#include "common/dbusnames.h"
 #include "standalone/settingsprocess.h"
 #include "standalone/settingswindow.h"
 
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QElapsedTimer>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
@@ -26,7 +30,7 @@ private Q_SLOTS:
         QVERIFY(first.claim());
         QSignalSpy shown(&first, &SettingsProcess::showRequested);
         qputenv("XDG_ACTIVATION_TOKEN", "token-1");
-        QVERIFY(SettingsProcess::handOver(QStringLiteral("42")));
+        QCOMPARE(SettingsProcess::handOver(QStringLiteral("42")), SettingsProcess::HandOver::Taken);
         QTRY_COMPARE(shown.count(), 1);
         QCOMPARE(shown.at(0).at(0).toString(), QStringLiteral("42"));
         QCOMPARE(shown.at(0).at(1).toString(), QStringLiteral("token-1"));
@@ -36,11 +40,30 @@ private Q_SLOTS:
         // Closing, it lets the name go: the next launch runs on its own.
         first.release();
         qputenv("XDG_ACTIVATION_TOKEN", "token-2");
-        QTRY_VERIFY(!SettingsProcess::handOver(QStringLiteral("43")));
+        QTRY_COMPARE(SettingsProcess::handOver(QStringLiteral("43")), SettingsProcess::HandOver::NoneThere);
         QCOMPARE(shown.count(), 1);
         // Not handed over, kept: the window this process shows takes it
         // (review 2026-12-22, D3).
         QCOMPARE(qEnvironmentVariable("XDG_ACTIVATION_TOKEN"), QStringLiteral("token-2"));
+        qunsetenv("XDG_ACTIVATION_TOKEN");
+    }
+
+    // A settings window that has the name but does not answer: said so in
+    // a second, not D-Bus's 25 s times twenty tries (review 2026-12-27,
+    // D5-DS). Its own connection: its calls wait for this thread, which the
+    // hand-over blocks - a hung process.
+    void aHungOneIsToldApartQuickly()
+    {
+        QDBusConnection hung = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("hung"));
+        SettingsProcess holder;
+        QVERIFY(hung.registerObject(AppGrid::SettingsDbus::Path, &holder, QDBusConnection::ExportScriptableSlots));
+        QVERIFY(hung.registerService(AppGrid::SettingsDbus::Service));
+        QElapsedTimer took;
+        took.start();
+        QCOMPARE(SettingsProcess::handOver(QStringLiteral("42")), SettingsProcess::HandOver::Hung);
+        QVERIFY2(took.elapsed() < 3000, qPrintable(QString::number(took.elapsed())));
+        hung.unregisterService(AppGrid::SettingsDbus::Service);
+        QDBusConnection::disconnectFromBus(QStringLiteral("hung"));
         qunsetenv("XDG_ACTIVATION_TOKEN");
     }
 

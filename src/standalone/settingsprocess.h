@@ -39,9 +39,15 @@ public:
      *  has it. */
     bool claim();
 
+    /** What became of a launch handed over (handOver()). */
+    enum class HandOver {
+        Taken, ///< the process that has the name took it
+        NoneThere, ///< no process has the name (it may be going away)
+        Hung, ///< one has it, but did not answer in time: no use asking again
+    };
     /** Hands @p plasmoidId and this launch's activation token to the process
-     *  that has the name; false when none took it. */
-    static bool handOver(const QString &plasmoidId);
+     *  that has the name. */
+    static HandOver handOver(const QString &plasmoidId);
     /** Lets the name go: the window is closing. */
     void release();
 
