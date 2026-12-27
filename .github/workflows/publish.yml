@@ -39,6 +39,11 @@ on:
       AUR_SSH_KEY:
         required: false
 
+# The GitHub token only reads (the checkout): the packages go out with the
+# secrets above.
+permissions:
+  contents: read
+
 jobs:
   copr:
     name: COPR (${{ inputs.channel }})
