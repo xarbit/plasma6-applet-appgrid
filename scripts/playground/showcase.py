@@ -30,7 +30,8 @@ wheel <target> <notches>, swipe <target> <dx> (a finger), type <text>,
 text <text>, clear, setting <key>=<value>, park; the look, live, so a
 scene can have one of its own: theme <light|dark|global theme>,
 plasma-style <name>, colors <scheme>, icons <name>, cursor <name>,
-accent <color>, wallpaper <name|path> (what there is: --list-themes);
+accent <color>, wallpaper <name|path> (what there is: --list-themes;
+in setup also "plain": GitHub's background, white or dark by theme);
 and for the settings window settings open|close, settings page <n>,
 settings scroll <n>.
 Targets: app <n|last>, tab <n>, tab all, tab favorites, result <n>,
@@ -333,7 +334,15 @@ def stage(out, inside, theme, scale, setup):
     shown = setup.get("shown", DEFAULT_SHOWN)
     env["SHOWCASE_SHOWN"] = "*" if shown == ["*"] else " ".join(shown)
     wallpaper = setup.get("wallpaper", "Next")
-    if "/" not in wallpaper:
+    if wallpaper == "plain":
+        # GitHub's own background, light or dark: a window recorded on it
+        # sits on a README page as if cut out, shadow and all.
+        out.mkdir(parents=True, exist_ok=True)
+        plain = out / "plain.png"
+        colour = "#0d1117" if "dark" in theme.lower() else "#ffffff"
+        run(["magick", "-size", "64x64", f"xc:{colour}", str(plain)])
+        wallpaper = str(plain)
+    elif "/" not in wallpaper:
         wallpaper = f"/usr/share/wallpapers/{wallpaper}"  # Plasma's package: its size, its dark image
     env["SHOWCASE_WALLPAPER"] = wallpaper
     env["SHOWCASE_PLASMA_STYLE"] = setup.get("plasma_style", "")

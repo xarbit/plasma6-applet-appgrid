@@ -7,7 +7,8 @@
 #
 #   scripts/playground/clip.sh <clip.mp4> <out.webp> [w:h:x:y]
 #
-# The part: the launcher window as KWin places it at scale 1, unless given. Needs ffmpeg with libwebp.
+# The part: the launcher window as KWin places it at scale 1, with a margin
+# for its shadow and what opens beside it, unless given. Needs ffmpeg with libwebp.
 # CLIP_START / CLIP_END (seconds, the opening and closing cut off),
 # CLIP_SPEED (1, faster above), CLIP_FPS (15), CLIP_WIDTH (the widest it
 # gets, 674) and CLIP_QUALITY (75) change it.
@@ -17,7 +18,7 @@ in=${1:?usage: clip.sh <clip.mp4> <out.webp> [w:h:x:y]}
 out=${2:?usage: clip.sh <clip.mp4> <out.webp> [w:h:x:y]}
 # ponytail: a fixed box, the launcher's place at scale 1; pass one for a
 # window that stands elsewhere or another scale.
-box=${3:-654:620:633:230}
+box=${3:-750:716:585:182}
 start=${CLIP_START:-0.6}
 fps=${CLIP_FPS:-15}
 width=${CLIP_WIDTH:-674}

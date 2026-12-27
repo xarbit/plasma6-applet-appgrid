@@ -12,7 +12,7 @@ kind = "video"
 [setup]
 themes = ["light", "dark"]
 scales = [1]
-wallpaper = "Next"
+wallpaper = "plain"   # GitHub's background, white or dark: the clips look cut out on the README
 favorites = ["org.kde.dolphin", "org.kde.konsole", "org.kde.kate", "firefox", "org.kde.okular", "systemsettings", "https://kde.org", "~/Documents/Project plan.odt"]
 folders = {}
 recent = ["org.kde.konsole", "firefox", "org.kde.dolphin", "org.kde.kate", "org.kde.okular", "org.kde.gwenview", "systemsettings"]
