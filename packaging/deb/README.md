@@ -10,7 +10,7 @@ To build a package locally, do what that job does:
 
 ```sh
 cp -r packaging/deb/debian debian
-dch --create --package plasma-applet-appgrid \
+dch --create --package plasma-appgrid \
     --newversion "$(sh scripts/version.sh)" \
     --distribution UNRELEASED "Local build."
 dpkg-buildpackage -us -uc -b

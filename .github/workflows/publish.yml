@@ -6,7 +6,8 @@
 # every series and architecture. Called by release.yml (stable / rc tags)
 # and build.yml (dev builds from main).
 #
-# Channel -> project name:
+# Channel -> COPR project and PPA (named before the packages were renamed
+# to plasma-appgrid; a project cannot be renamed without users adding it anew):
 #   stable -> plasma-applet-appgrid
 #   rc     -> plasma-applet-appgrid-rc
 #   dev    -> plasma-applet-appgrid-dev
@@ -79,8 +80,8 @@ jobs:
           envsubst '$APP_VERSION $PKG_VERSION $CHANGELOG_DATE' \
             < packaging/rpm/appgrid.spec.in > appgrid.spec
           git archive --format=tar.gz \
-            --prefix="plasma-applet-appgrid-${PKG_VERSION}/" \
-            -o "plasma-applet-appgrid-${PKG_VERSION}.tar.gz" HEAD
+            --prefix="plasma-appgrid-${PKG_VERSION}/" \
+            -o "plasma-appgrid-${PKG_VERSION}.tar.gz" HEAD
           rpmbuild -bs appgrid.spec \
             --define "_sourcedir $PWD" \
             --define "_srcrpmdir $PWD"
@@ -166,14 +167,14 @@ jobs:
           # ordered; native source format -> no Debian revision.
           DEB_VERSION="${PKG_VERSION}~${{ matrix.series.ver }}"
           rm -f debian/changelog
-          dch --create --package plasma-applet-appgrid \
+          dch --create --package plasma-appgrid \
               --newversion "$DEB_VERSION" \
               --distribution "${{ matrix.series.codename }}" --force-distribution \
               "Automated ${CHANNEL} build of ${APP_VERSION}."
           # Native source package — drop the VCS dir so it stays out of the tarball.
           rm -rf .git
           dpkg-buildpackage -S -d
-          dput "$PPA" "../plasma-applet-appgrid_${DEB_VERSION}_source.changes"
+          dput "$PPA" "../plasma-appgrid_${DEB_VERSION}_source.changes"
 
   aur:
     name: AUR (${{ inputs.channel }})

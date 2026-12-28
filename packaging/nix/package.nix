@@ -26,7 +26,7 @@ let
     else builtins.head versionMatch;
 in
 stdenv.mkDerivation (finalAttrs: {
-  pname = "plasma6-applet-appgrid";
+  pname = "plasma-appgrid";
   version = upstreamVersion;
 
   src = lib.cleanSource ../..;

@@ -13,13 +13,17 @@
 # No separate -debuginfo subpackage — AppGrid ships a plugin, not an app.
 %global debug_package %{nil}
 
-Name:           plasma-applet-appgrid
+Name:           plasma-appgrid
 Version:        ${PKG_VERSION}
 Release:        1%{?dist}
 Summary:        An application launcher for KDE Plasma that you arrange yourself
 License:        GPL-2.0-or-later AND CC0-1.0
 URL:            https://appgrid.xarbit.dev
 Source0:        %{name}-%{version}.tar.gz
+
+# Named plasma-applet-appgrid before 2.0: an upgrade replaces it.
+Provides:       plasma-applet-appgrid = %{version}-%{release}
+Obsoletes:      plasma-applet-appgrid < %{version}-%{release}
 
 BuildRequires:  cmake
 BuildRequires:  extra-cmake-modules

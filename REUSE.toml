@@ -32,7 +32,7 @@ path = [
     "PKGBUILD",
     "packaging/aur/PKGBUILD*.in",
     "packaging/aur/*.install",
-    "packaging/deb/debian/postinst",
+    "packaging/deb/debian/plasma-appgrid.postinst",
     "packaging/deb/debian/control",
     "packaging/deb/debian/copyright",
     "packaging/deb/debian/source/format",

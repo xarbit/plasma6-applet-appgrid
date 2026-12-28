@@ -1,4 +1,4 @@
-Source: plasma-applet-appgrid
+Source: plasma-appgrid
 Section: kde
 Priority: optional
 Maintainer: Jason Scurtu <code@xarbit.dev>
@@ -28,14 +28,25 @@ Standards-Version: 4.7.0
 Homepage: https://appgrid.xarbit.dev
 Rules-Requires-Root: no
 
-Package: plasma-applet-appgrid
+Package: plasma-appgrid
 Architecture: any
 Depends: ${shlibs:Depends},
  ${misc:Depends},
  plasma-workspace (>= 6.8),
  plasma-desktop
+Breaks: plasma-applet-appgrid (<< ${source:Version})
+Replaces: plasma-applet-appgrid (<< ${source:Version})
 Description: application launcher for KDE Plasma that you arrange yourself
  AppGrid is an application launcher for KDE Plasma that you arrange
  yourself: drag apps into favorite folders, edit the application menu
  right in the launcher, and search apps, files and more. It opens as a
  centered window or as a popup on the panel.
+
+Package: plasma-applet-appgrid
+Architecture: all
+Section: oldlibs
+Depends: plasma-appgrid (>= ${source:Version}),
+ ${misc:Depends}
+Description: transitional package for plasma-appgrid
+ AppGrid is packaged as plasma-appgrid since 2.0. This empty package
+ pulls it in on upgrade and can be removed afterwards.

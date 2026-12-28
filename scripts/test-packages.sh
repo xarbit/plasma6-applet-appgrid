@@ -67,11 +67,11 @@ dnf install -y --setopt=install_weak_deps=False --setopt=keepcache=1 \
     rpm-build dnf-plugins-core gettext tar gzip >/dev/null
 mkdir -p /build && cd /build
 tar -xf /source.tar
-mv appgrid "plasma-applet-appgrid-$PKG_VERSION"
-tar -czf "plasma-applet-appgrid-$PKG_VERSION.tar.gz" "plasma-applet-appgrid-$PKG_VERSION"
+mv appgrid "plasma-appgrid-$PKG_VERSION"
+tar -czf "plasma-appgrid-$PKG_VERSION.tar.gz" "plasma-appgrid-$PKG_VERSION"
 export CHANGELOG_DATE="$(date "+%a %b %d %Y")"
 envsubst "\$APP_VERSION \$PKG_VERSION \$CHANGELOG_DATE" \
-    < "plasma-applet-appgrid-$PKG_VERSION/packaging/rpm/appgrid.spec.in" > appgrid.spec
+    < "plasma-appgrid-$PKG_VERSION/packaging/rpm/appgrid.spec.in" > appgrid.spec
 dnf builddep -y --setopt=keepcache=1 appgrid.spec >/dev/null
 rpmbuild -bb appgrid.spec --define "_sourcedir $PWD" --define "_rpmdir /out"'
 }
@@ -89,7 +89,7 @@ apt-get install -y --no-install-recommends build-essential devscripts equivs >/d
 mkdir -p /build && cd /build
 tar -xf /source.tar && cd appgrid
 mv packaging/deb/debian debian
-dch --create --package plasma-applet-appgrid --newversion "$DEB_VERSION" \
+dch --create --package plasma-appgrid --newversion "$DEB_VERSION" \
     --distribution unstable --force-distribution "Package test build."
 mk-build-deps -i -r -t "apt-get -y --no-install-recommends" debian/control
 dpkg-buildpackage -b -us -uc

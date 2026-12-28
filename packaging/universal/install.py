@@ -82,11 +82,13 @@ SYSTEM_APPGRID_PATHS = tuple(
 
 # Per-distro-family hint for the uninstall command. Keyed by the table
 # name in distros.toml — unknown names fall through to the generic list.
+# The COPR and PPA packages are plasma-appgrid since 2.0; an upgrade from
+# the old plasma-applet-appgrid ends up under the new name.
 UNINSTALL_HINTS = {
     "arch":         "sudo pacman -R plasma6-applets-appgrid",
-    "fedora":       "sudo dnf remove plasma-applet-appgrid",
+    "fedora":       "sudo dnf remove plasma-appgrid",
     "openmandriva": "sudo dnf remove plasma-applet-appgrid",
-    "debian":       "sudo apt remove plasma-applet-appgrid",
+    "debian":       "sudo apt remove plasma-appgrid",
     "suse":         "sudo zypper remove plasma6-applet-appgrid",
     "gentoo":       "sudo emerge -C kde-misc/plasma6-applet-appgrid",
 }

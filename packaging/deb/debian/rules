@@ -13,6 +13,12 @@ APPGRID_VERSION := $(shell dpkg-parsechangelog -SVersion | sed 's/~[0-9.]*$$//; 
 %:
 	dh $@ --buildsystem=cmake
 
+# Two binary packages: dh would stage the install in debian/tmp and ship
+# nothing without .install files. Everything goes to plasma-appgrid; the
+# transitional plasma-applet-appgrid stays empty.
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/plasma-appgrid
+
 override_dh_auto_configure:
 	dh_auto_configure -- -DAPPGRID_VERSION_OVERRIDE=$(APPGRID_VERSION) -DBUILD_TESTING=OFF
 
