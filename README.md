@@ -215,6 +215,16 @@ Every contributor, whether code or a translation, is credited on the app's About
 
 ---
 
+## Contributors
+
+Thanks to everyone who helped make AppGrid, with code, translations, packaging, testing and ideas.
+
+<a href="https://github.com/xarbit/plasma6-applet-appgrid/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=xarbit/plasma6-applet-appgrid" alt="AppGrid's contributors" />
+</a>
+
+---
+
 ## Acknowledgments
 
 AppGrid stands on the work of the KDE community.
