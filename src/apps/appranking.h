@@ -75,8 +75,8 @@ private:
     struct RowScore {
         QString sid;
         QString name;
-        // The search's ranking inputs, one type with SearchRanking's
-        // (review 2026-12-27, B-R3-DS). Its usage stays 0 here: lessThan()
+        // The search's ranking inputs, one type with SearchRanking's. Its
+        // usage stays 0 here: lessThan()
         // reads it live, as usage changes without the rows changing.
         SearchRanking::ResultRank rank;
     };

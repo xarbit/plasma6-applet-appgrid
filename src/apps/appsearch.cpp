@@ -20,7 +20,7 @@ namespace AppSearch
 {
 namespace
 {
-// Compiled once, not per row on every keystroke (review 2026-12-13, B3-MI).
+// Compiled once, not per row on every keystroke.
 const QRegularExpression &whitespace()
 {
     static const QRegularExpression re(QStringLiteral("\\s+"));
@@ -49,8 +49,7 @@ QStringList ownFields(const QModelIndex &index)
     fields += index.data(AppModel::CommentRole).toString();
     // Not the install source: "System" is on nearly every app, so "sys"
     // matched all of them, and relevance() - which reads exactly these
-    // fields - left the rest at the bottom as no match (review
-    // 2026-12-13, A3-DS).
+    // fields - left the rest at the bottom as no match.
     return fields;
 }
 
@@ -123,7 +122,7 @@ int relevance(const QModelIndex &index, const Query &query)
     // accepts a plural query by its singular ("games" for "Game Center"). The
     // singular is a guess at a category's word, so it ranks no higher than a
     // keyword or category hit: "press" lost its last "s" and put "Presage" at
-    // the top as a name prefix (review 2026-12-14, B4-DS).
+    // the top as a name prefix.
     // The same fields without their hyphens, for "email" against "E-Mail":
     // matched as well, the better tier counts - the fields as they are keep
     // their word boundaries ("client" in "E-Mail-Client").
@@ -207,13 +206,16 @@ int relevance(const QModelIndex &index, const Query &query)
     return weakest;
 }
 
-QString completion(const QAbstractItemModel &ranked, const QString &query, int scanLimit)
+namespace
+{
+// The completion among the rows [0, limit) of @p ranked: a name, then a
+// kind of app, then the word the rows share.
+QString completionAmong(const QAbstractItemModel &ranked, const QString &query, int limit)
 {
     if (query.isEmpty()) {
         return {};
     }
     const QString folded = query.toCaseFolded();
-    const int limit = qMin(ranked.rowCount(), scanLimit);
 
     // Pass 1: an app whose *name* starts with the query — complete the whole
     // name (e.g. "vi" → "Visual Studio Code"), highest-ranked first.
@@ -281,5 +283,22 @@ QString completion(const QAbstractItemModel &ranked, const QString &query, int s
         }
     }
     return best.word;
+}
+}
+
+QString completion(const QAbstractItemModel &ranked, const QString &query, int scanLimit)
+{
+    if (query.isEmpty()) {
+        return {};
+    }
+    const int limit = qMin(ranked.rowCount(), scanLimit);
+    // The top row first: the completion is what Enter starts - "te" is
+    // Ghostty's "terminal" when Ghostty leads, not the "text" of the editors
+    // below it. Only a top row with nothing to offer leaves it to the rows
+    // together.
+    if (const QString top = completionAmong(ranked, query, qMin(limit, 1)); !top.isEmpty()) {
+        return top;
+    }
+    return completionAmong(ranked, query, limit);
 }
 }

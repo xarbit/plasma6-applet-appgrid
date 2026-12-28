@@ -37,8 +37,8 @@ struct Query {
     QString foldedSingular;
 
     [[nodiscard]] static Query of(const QString &text);
-    // Blank counts as empty: a lone space is no search (review 2026-12-13,
-    // B2-GLM - it switched views but neither filtered nor ranked).
+    // Blank counts as empty: a lone space is no search - it switched views
+    // but neither filtered nor ranked.
     [[nodiscard]] bool isEmpty() const
     {
         return trimmed.isEmpty();
@@ -54,8 +54,7 @@ struct Query {
 [[nodiscard]] QString haystack(const QModelIndex &index);
 
 /** SearchRanking::relevance() of the row @p index for @p query. The query
- *  is split and singularised once, in Query::of(), not per row (review
- *  2026-12-14 second round, B3-MI). */
+ *  is split and singularised once, in Query::of(), not per row. */
 [[nodiscard]] int relevance(const QModelIndex &index, const Query &query);
 
 /** The inline completion for @p query from the first @p scanLimit rows of

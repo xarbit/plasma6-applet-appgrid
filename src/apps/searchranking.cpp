@@ -124,7 +124,7 @@ int relevance(const QString &name,
     // Every other field the filter matches on (AppSearch's haystack): a
     // Comment hit beside a GenericName (#210 keeps those below the generic
     // name), a mid-word one in either. The filter accepted these rows, and
-    // they ranked as no match (review 2026-12-14, B1-DS).
+    // they ranked as no match.
     if (genericName.contains(query, Qt::CaseInsensitive) || comment.contains(query, Qt::CaseInsensitive)) {
         return TierNameMidword;
     }

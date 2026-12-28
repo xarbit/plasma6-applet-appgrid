@@ -217,31 +217,49 @@ private Q_SLOTS:
             {QStringLiteral("Falkon"), {}, {}, {}, QStringLiteral("Web Browser"), QStringLiteral("f"), {}, {}, {}},
         });
         QCOMPARE(AppSearch::completion(model, QStringLiteral("web"), 25), QStringLiteral("Web Browser"));
-        // Typed on, it stays: at the space, and into the second word.
-        QCOMPARE(AppSearch::completion(model, QStringLiteral("web "), 2), QStringLiteral("Web Browser"));
+        // Typed on to the space, the top row's own words come first ("Web
+        // pages", Writer leads); into the second word only the term fits.
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("web "), 2), QStringLiteral("Web pages"));
         QCOMPARE(AppSearch::completion(model, QStringLiteral("web br"), 2), QStringLiteral("Web Browser"));
         QVERIFY(AppSearch::completion(model, QStringLiteral("web browser"), 2).isEmpty());
         QVERIFY(AppSearch::completion(model, QStringLiteral("web  "), 2).isEmpty());
         QVERIFY(AppSearch::completion(model, QStringLiteral("web"), 1).isEmpty());
     }
 
-    // The word most rows share, wherever a search finds it: the category and
-    // the comment too. A better row counts more, a row once.
-    void completionTakesTheWordTheRowsShare()
+    // The top row's word first - what Enter starts: "te" is Ghostty's
+    // "Terminal" when Ghostty leads, not the "Text" of the editors below.
+    void completionFollowsTheTopRow()
+    {
+        StubAppModel model;
+        StubApp ghostty{QStringLiteral("Ghostty"), {}, {}, {}, {}, QStringLiteral("g"), {}, QStringLiteral("A terminal emulator"), {}};
+        model.setApps({
+            ghostty,
+            {QStringLiteral("Zed"), {}, {}, {}, QStringLiteral("Text Editor"), QStringLiteral("z"), {}, {}, {}},
+            {QStringLiteral("Kate"), {}, {}, {}, QStringLiteral("Text Editor"), QStringLiteral("k"), {}, {}, {}},
+            {QStringLiteral("KWrite"), {}, {}, {}, QStringLiteral("Text Editor"), QStringLiteral("w"), {}, {}, {}},
+        });
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("te"), 25), QStringLiteral("terminal"));
+    }
+
+    // A top row with nothing of its own to offer - found by a word it only
+    // borrows - leaves it to the rows together: the word most of them share,
+    // wherever a search finds it, a better row counting more.
+    void completionFallsBackToTheWordTheRowsShare()
     {
         const QStringList internet{QStringLiteral("Internet")};
         StubAppModel model;
+        StubApp borrower{QStringLiteral("Zed"), {}, {}, {}, {}, QStringLiteral("z"), {}, {}, {}};
+        borrower.relatedTerms = {QStringLiteral("interstellar")};
         model.setApps({
+            borrower,
             {QStringLiteral("Updater"), {}, {}, {}, {}, QStringLiteral("u"), {}, QStringLiteral("An interactive updater"), {}},
-            {QStringLiteral("Designer"), {}, {}, {}, QStringLiteral("Interface Designer"), QStringLiteral("d"), {QStringLiteral("interface")}, {}, {}},
             {QStringLiteral("Falkon"), {}, {}, internet, {}, QStringLiteral("f"), {}, {}, {}},
             {QStringLiteral("KMail"), {}, {}, internet, {}, QStringLiteral("k"), {}, {}, {}},
             {QStringLiteral("Ecosia"), {}, {}, {}, {}, QStringLiteral("e"), {}, QStringLiteral("Access the Internet"), {}},
             {QStringLiteral("Steam"), {}, {}, internet, {}, QStringLiteral("s"), {}, {}, {}},
-            {QStringLiteral("Brave"), {}, {}, internet, {}, QStringLiteral("b"), {}, {}, {}},
         });
         QCOMPARE(AppSearch::completion(model, QStringLiteral("inter"), 25), QStringLiteral("Internet"));
-        QCOMPARE(AppSearch::completion(model, QStringLiteral("inter"), 3), QStringLiteral("interactive"));
+        QCOMPARE(AppSearch::completion(model, QStringLiteral("inter"), 2), QStringLiteral("interactive"));
     }
 
     void rowIndexFollowsTheModel()
