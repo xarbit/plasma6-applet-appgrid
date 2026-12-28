@@ -38,7 +38,7 @@
     </entry>
     <entry name="iconsOwnSpeed" type="Bool">
       <label>Whether the icons' animations (hover, open, Shuffle) run at AppGrid's own speed instead of following Plasma's animation speed. With Plasma's animations off they stay off.</label>
-      <default>false</default>
+      <default>true</default>
     </entry>
     <entry name="showSectionTitles" type="Bool">
       <label>Whether to show the titles over the grid's parts: "Recently Used", "All Apps", "Favorites". The category sections keep their categories' titles.</label>
@@ -162,7 +162,7 @@
     </entry>
     <entry name="enableDiscover" type="Bool">
       <label>Whether "Manage in Discover" is offered. Off, nothing of Discover's (AppStream's catalogue) is ever loaded.</label>
-      <default>true</default>
+      <default>false</default>
     </entry>
     <entry name="startTab" type="Int">
       <label>The tab the launcher opens on (#222): 0=all applications, 1=the favorites (also placed first, with the recently used row), 2=the category in startCategory.</label>
@@ -244,7 +244,7 @@
     </entry>
     <entry name="showRecentApps" type="Bool">
       <label>Whether to show recently used applications at the top of the grid.</label>
-      <default>true</default>
+      <default>false</default>
     </entry>
     <entry name="recentAppsCount" type="Int">
       <label>How many recently used applications the row shows (#216): 0 shows as many as fit its width; a number shows that many, the row scrolling sideways when they do not fit.</label>
