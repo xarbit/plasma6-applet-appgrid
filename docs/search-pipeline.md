@@ -58,6 +58,14 @@ word-boundary discrimination, the inviolate endpoints, the optional
 frecency tiebreak — exists to put the right app on top with the shortest
 possible input.
 
+**Predictable**, so that muscle memory works: the same letters bring the
+same app first, for reasons the user can see - its name, what it calls
+itself, the default apps, the favourites. **Few keys**: a word's first
+letters are enough, and the completion shows what Enter starts. Use only
+breaks ties between equal matches; two apps used about as often may still
+trade places. Steadier use (a margin before two apps swap) is an idea for
+2.1, not a promise of this one.
+
 ## Federate, not replicate
 
 App search is the part AppGrid owns end-to-end — local in-process matching
@@ -209,6 +217,138 @@ word.
    that only borrows it: "console" puts Konsole before Ghostty when nothing
    above tells them apart, not the alphabet.
 8. **Name** — `AppRanking::compareNames`: case-folded, runs of digits by their value ("Qt 6" before "Qt 10"), the rest by `QString::localeAwareCompare` per run.
+
+## Compared with KRunner's app search
+
+KRunner still finds everything that is not an app (files, calculations,
+plugins); for apps AppGrid ranks its own list. What KRunner's services
+runner does, as its source shows (plasma-workspace `servicerunner.cpp`,
+KRunner `resultsmodel.cpp`, December 2026), and what AppGrid does instead:
+
+| | KRunner (services runner) | AppGrid |
+|---|---|---|
+| Fields searched | Name (translated and untranslated), GenericName, Keywords (each query word must start a keyword), Categories (queries of five letters or more), jump-list actions | Name, GenericName, Keywords, the description (`Comment`), the English `Name`, `GenericName` and `Keywords` under another language, the app's own categories as words ("Email", "Terminal Emulator"), the menu categories, and words borrowed from apps of the same kind |
+| Scoring | One fuzzy score (how alike the words are) weighted per field: name 100, untranslated name 75, generic name 50, keywords 25; typos tolerated | Tiers by where and how the word is found (name start, a word of the name, generic name or kind, keyword or description, mid-word), no typo tolerance: typing on narrows |
+| Default apps | Not considered | The default browser, file manager, terminal and mail client go first among equal matches |
+| Favourites | Favourite *plugins* order the groups; no favourite apps | Then starred apps |
+| Use | Recorded, but not used for the order | Then the apps started more often |
+| How much of an app says it | Not considered | Then the app that says the word in more of its texts (name, description, keywords...) |
+| A tie | No rule | The default for some file type, then the app made for the running desktop (System Settings before a GTK app's), then the app's own word before a borrowed one, then the name |
+| Over a better match | - | Default, favourite, use or more texts may put an app that describes itself with the word ("Web Browser") before one with the word inside its name; never before a name that starts with it |
+| Plurals, hyphens, words run together | The query is split on spaces only | "files" finds "File Manager", "email" finds "E-Mail", "webbrowser" finds "Web Browser" |
+| A space after the word | Ignored | The word is whole: "file " is "File Manager", not "Filelight" |
+| Completion | Earlier queries that start with the text (KRunner's history) | The top result's own word, so Tab takes what Enter starts |
+
+Two things KRunner does that AppGrid does not: it forgives typos, and it
+finds an app by its actions ("New Private Window"). AppGrid matches what is
+typed, so that typing more always narrows.
+
+### On a fresh system
+
+A new user: no favourites, nothing started yet, the default apps set to
+Falkon, Dolphin, Konsole and KMail. The same system for both (Plasma 6.8,
+distribution packages), KRunner's app search alone, December 2026. What
+each puts first:
+
+| Typed | KRunner | AppGrid | Why AppGrid picks it |
+|---|---|---|---|
+| `file` | Filelight | Filelight | Its name starts with the word |
+| `file ` (with a space) | Filelight | Dolphin | The space ends the word: Dolphin is a "File Manager", Filelight only starts with "file" |
+| `files` | KFind | Dolphin | A "File Manager", and the default file manager |
+| `web` | Lemonade Web App | Falkon | A "Web Browser", and the default browser |
+| `browser` | Vivaldi | Falkon | The default browser |
+| `editor` | Octopi Repository Editor | Kate | Kate calls itself a "Text Editor" in several of its texts; that outweighs "Editor" in another app's name |
+| `text` | KDE Connect SMS | Kate | It calls itself a "Text Editor" |
+| `email` | Sieve Editor | KMail | The default mail client |
+| `mail` | KMail Import Wizard | KMail | The default mail client |
+| `settings` | Print Settings | System Settings | Both have the word in their name; System Settings is the KDE app |
+| `terminal` | Konsole | Konsole | Both right: the default terminal |
+| `calc` | KCalc | KCalc | Both right |
+
+### After some use
+
+Three things of the user's own decide between apps that match equally well,
+in this order:
+
+1. **Default app** - the web browser, mail client, file manager or terminal
+   set in System Settings, Default Applications.
+2. **Favourite** - starred in AppGrid.
+3. **Use** - how often and how lately the app was started.
+
+They may lift an app that describes itself with the word ("Web Browser")
+over one with the word inside its name, but never over a name that starts
+with it. KRunner uses none of them, so its results stay
+as above.
+
+The same system, for a user made up for this table: Kate and Ghostty
+starred; Neovim, Gwenview, Vivaldi and System Settings started often. The
+first two results:
+
+| Typed | AppGrid, fresh | AppGrid, after use | What changed it |
+|---|---|---|---|
+| `photo` | digiKam, showFoto | **Gwenview**, digiKam | Gwenview is started often |
+| `se` | Emoji Selector, KDevelop | **System Settings**, Emoji Selector | System Settings is started often |
+| `editor` | Kate, KWrite | Kate, **Neovim** | Kate is a favourite and stays first; Neovim is started often |
+| `web` | Falkon, Lemonade Web App | Falkon, **Vivaldi** | Vivaldi is started often; Falkon stays first as the default browser |
+| `terminal` | Konsole, Ghostty | Konsole, Ghostty | Ghostty is a favourite, but Konsole is the default terminal |
+
+A favourite or often used browser, mail client, file manager or terminal
+goes before the others that match as well once it is made the default app -
+then every link and "Open Terminal" on the desktop opens it too.
+
+### While typing
+
+The first letters, fresh system:
+
+| Typed | KRunner | AppGrid | Why AppGrid picks it |
+|---|---|---|---|
+| `te` | Marknote | Konsole | A "Terminal emulator", and the default terminal |
+| `we` | Gwenview | Falkon | A "Web Browser", and the default browser |
+| `bro` | Vivaldi | Falkon | The default browser |
+| `ed` | Octopi Repository Editor | Kate | As for `editor` |
+| `mai` | KMail Import Wizard | KMail | The default mail client |
+| `internet` | (no app; its System Settings plugin shows "Wi-Fi & Networking") | KMail | In the Internet menu, and a default app. So is Falkon; KMail's desktop file is marked as a KDE app, Falkon's is not |
+
+AppGrid puts first the apps with a word that starts with these letters,
+best the words an app uses for itself, so the right app is there before the
+word is typed out. KRunner scores how alike the letters are, typos
+included.
+
+## Prior art
+
+Little of this is new; most parts have a name in search engineering. Where
+AppGrid stands, and where it goes its own way:
+
+| AppGrid | Known as | Also in |
+|---|---|---|
+| Tiers by where the word is found; each next rule only breaks a tie | Tie-breaking (lexicographic) ranking: a cascade of criteria | Algolia's ranking; GNOME Shell (`g_desktop_app_info_search` groups apps by field and kind of match, the shell orders a group by use) |
+| Use by how often and how lately | Frecency | Firefox's address bar; KActivities itself |
+| Default app and favourite first | A static rank or prior: a weight that does not depend on the query | App stores, web search |
+| How many of an app's texts say the word | Field weighting, a coarse BM25F: several fields counted together | Lucene, Elasticsearch |
+| "files" finds "File" | Light stemming, the "S stemmer" (Harman, 1991) | Most search engines |
+| Words borrowed from apps of the same kind | Document expansion: a document gains the terms of similar ones | Research (doc2query); rare in launchers |
+| Hyphens dropped, words run together | Normalisation | Everywhere |
+| Completion from the top result | Inline autocomplete of the best match | Spotlight, Alfred, browser address bars |
+| A space ends the word | Token completion in query suggestions | Web search suggestions; rare in launchers |
+
+Where AppGrid differs on purpose:
+
+- **A lift over one tier.** Default, favourite, use or more texts may put
+  a generic-name match before a word of a name (Kate before "Menu Editor").
+  Cascades such as Algolia's keep every tier hard. Pairwise exceptions can
+  make an order contradict itself (A before B before C before A); the
+  closed boundaries keep it one order, and `compare_isStrictWeakOrdering`
+  checks it.
+- **No typo tolerance.** Most search forgives typos, KRunner included.
+  AppGrid does not, so that typing more always narrows. A common middle way
+  - one typo from five letters on, ranked last - is left for later.
+- **No learning per query.** Many launchers remember which app was picked
+  for which letters. AppGrid does not: the same letters give the same order
+  until the apps themselves or their use change. More predictable, slower to
+  adapt - an app used often but found only by a borrowed word (Haruna for
+  "video") stays below an app with the word in its name.
+- **Plurals.** The singular is the word without a final "s" ("ss" kept):
+  right for English, French or Spanish, not for German plurals ("Dateien").
 
 ## Usage option (on by default)
 
