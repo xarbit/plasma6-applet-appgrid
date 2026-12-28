@@ -69,6 +69,11 @@ inline constexpr int TierNoMatch = 6; // matches no field (the filter drops it)
 /** @p text without its hyphens: "E-Mail" is found by "email". */
 [[nodiscard]] QString withoutHyphens(const QString &text);
 
+/** True when @p word appears in @p text as a whole word: at a word boundary
+ *  and followed by no letter or digit ("file" in "File Manager", in "Find
+ *  Files/Folders" not "files"; not in "Filelight"). */
+[[nodiscard]] bool containsWholeWord(const QString &text, const QString &word);
+
 /** @p text without its spaces: "Web Browser" is found by "webbrowser". */
 [[nodiscard]] QString withoutSpaces(const QString &text);
 
@@ -87,14 +92,27 @@ struct ResultRank {
     // as TierKeyword): as good a match as the word's own app, which goes
     // first only when nothing else tells them apart.
     bool borrowed = false;
+    // How many of the app's texts say the query (evidenceBand()): what
+    // decides within a tier when nothing of the user's does, and across the
+    // name and generic-name tiers.
+    int evidence = 0;
+    // Made for the running desktop (a KDE app under Plasma).
+    bool native = false;
 };
+
+/** The band of @p fields - how many of an app's texts say the query, each
+ *  at a word's start: 0 for one or none, 1 for two or three, 2 for four or
+ *  more. */
+[[nodiscard]] int evidenceBand(int fields);
 
 /** Order two results of the same search: <0 when @p a ranks first, >0 when
  *  @p b does, 0 when they tie (the caller then orders them by name).
  *
- *  Within a tier, a starred favourite wins, then a role default (the default
- *  terminal, browser, ...), then usage, then a mime default, then the app
- *  that says the matched word of itself over one that only borrows it. Across tiers the
+ *  Within a tier, a role default (the default terminal, browser, ...) wins,
+ *  then a starred favourite, then usage, then the app more of whose texts
+ *  say the query (in bands), then a mime default, then one made for the
+ *  running desktop, then the app that says
+ *  the matched word of itself over one that only borrows it. Across tiers the
  *  better tier wins, except that between the name word-boundary and
  *  generic-name tiers the same comparison may lift a result exactly one tier
  *  — so typing "terminal" puts your favourite, else default, else most used

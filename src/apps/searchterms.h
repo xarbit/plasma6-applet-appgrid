@@ -37,6 +37,11 @@ namespace SearchTerms
  *  language: "email" finds Thunderbird, whose texts only say "mail". */
 [[nodiscard]] QStringList kindWords(const QStringList &categories);
 
+/** Whether @p categories name the running desktop (XDG_CURRENT_DESKTOP:
+ *  "KDE" under Plasma): an app made for it, the likelier answer when all
+ *  else is equal. */
+[[nodiscard]] bool isNative(const QStringList &categories);
+
 /** Whether @p category (a freedesktop Categories value) names a kind of app
  *  narrow enough to share words: TerminalEmulator, WebBrowser, TextEditor.
  *  Not a main category (System, Utility, ...), a toolkit or desktop

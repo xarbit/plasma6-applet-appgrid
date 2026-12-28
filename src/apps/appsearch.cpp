@@ -70,6 +70,7 @@ Query Query::of(const QString &text)
         query.wordsUnhyphenated.append(plain == word ? QString() : plain);
     }
     query.foldedSingular = SearchRanking::singularize(query.folded);
+    query.lastWordEnded = !query.words.isEmpty() && text.back().isSpace();
     return query;
 }
 
@@ -104,6 +105,40 @@ QString haystack(const QModelIndex &index)
     return out + QLatin1Char('\n') + named.join(QLatin1Char('\n')).toCaseFolded();
 }
 
+int evidence(const QModelIndex &index, const Query &query)
+{
+    if (query.words.isEmpty()) {
+        return 0;
+    }
+    const QList<QStringList> fields{
+        {index.data(AppModel::NameRole).toString()},
+        {index.data(AppModel::GenericNameRole).toString()},
+        // Its kinds and its menu categories are both its categories: one.
+        index.data(AppModel::KindTermsRole).toStringList() + index.data(AppModel::CategoryNamesRole).toStringList(),
+        index.data(AppModel::KeywordsRole).toStringList() + index.data(AppModel::SearchTermsRole).toStringList(),
+        {index.data(AppModel::CommentRole).toString()},
+        index.data(AppModel::RelatedTermsRole).toStringList(),
+    };
+    const auto says = [](const QString &text, const QString &word) {
+        return SearchRanking::containsAtWordBoundary(text, word)
+            || SearchRanking::containsAtWordBoundary(SearchRanking::withoutHyphens(text), SearchRanking::withoutHyphens(word));
+    };
+    int count = 0;
+    for (const QStringList &field : fields) {
+        // Every word of the query, or its singular, somewhere in this field.
+        bool all = true;
+        for (qsizetype w = 0; all && w < query.words.size(); ++w) {
+            const QString &word = query.words.at(w);
+            const QString &singular = query.wordsSingular.at(w);
+            all = std::any_of(field.cbegin(), field.cend(), [&](const QString &text) {
+                return says(text, word) || (!singular.isEmpty() && says(text, singular));
+            });
+        }
+        count += all ? 1 : 0;
+    }
+    return count;
+}
+
 int relevance(const QModelIndex &index, const Query &query)
 {
     const QString name = index.data(AppModel::NameRole).toString();
@@ -120,9 +155,9 @@ int relevance(const QModelIndex &index, const Query &query)
     const QString kinds = index.data(AppModel::KindTermsRole).toStringList().join(QLatin1Char('\n'));
     // The tier of @p q, or of its singular when that ranks better: the filter
     // accepts a plural query by its singular ("games" for "Game Center"). The
-    // singular is a guess at a category's word, so it ranks no higher than a
-    // keyword or category hit: "press" lost its last "s" and put "Presage" at
-    // the top as a name prefix.
+    // singular is a guess, so it ranks no higher than a generic name: "files"
+    // finds Dolphin's "File Manager" as what it is, but "press", its last "s"
+    // lost, does not put "Presage" at the top as a name prefix.
     // The same fields without their hyphens, for "email" against "E-Mail":
     // matched as well, the better tier counts - the fields as they are keep
     // their word boundaries ("client" in "E-Mail-Client").
@@ -188,22 +223,37 @@ int relevance(const QModelIndex &index, const Query &query)
             return tier;
         }
         const int bySingular = tierOf(singular);
-        return std::min(tier, std::max(bySingular, int(SearchRanking::TierKeyword)));
+        return std::min(tier, std::max(bySingular, int(SearchRanking::TierGeneric)));
     };
-    const int whole = rank(query.folded, query.foldedSingular);
-    if (whole != SearchRanking::TierNoMatch) {
-        return whole;
-    }
+    int tier = rank(query.folded, query.foldedSingular);
     // Several words the filter found apart ("kate editor"): every word must
     // match, so the row ranks by its weakest word.
-    if (query.words.size() < 2) {
-        return whole;
+    if (tier == SearchRanking::TierNoMatch && query.words.size() >= 2) {
+        tier = SearchRanking::TierNamePrefix;
+        for (qsizetype i = 0; i < query.words.size(); ++i) {
+            tier = std::max(tier, rank(query.words.at(i), query.wordsSingular.at(i)));
+        }
     }
-    int weakest = SearchRanking::TierNamePrefix;
-    for (qsizetype i = 0; i < query.words.size(); ++i) {
-        weakest = std::max(weakest, rank(query.words.at(i), query.wordsSingular.at(i)));
+    // A space after the last word says it is whole: "file " is the word
+    // "file", in "File Manager", not the start of "Filelight". A row without
+    // it as a whole word anywhere - as written, without hyphens, or run
+    // together - ranks mid-word: still found, last. A borrowed hit too.
+    const bool ranked = tier < SearchRanking::TierNameMidword || tier == SearchRanking::TierRelated;
+    if (query.lastWordEnded && ranked) {
+        const QString &last = query.words.constLast();
+        const QStringList forms{last, query.wordsSingular.constLast(), SearchRanking::withoutHyphens(last)};
+        QStringList texts{name, genericName, comment, kinds, plainName, plainGeneric, plainComment, joinedName, joinedGeneric, joinedKinds};
+        texts += keywords + categories + related + plainKeywords + plainCategories + plainRelated + joinedKeywords + joinedCategories;
+        const bool whole = std::any_of(texts.cbegin(), texts.cend(), [&](const QString &text) {
+            return std::any_of(forms.cbegin(), forms.cend(), [&](const QString &form) {
+                return !form.isEmpty() && SearchRanking::containsWholeWord(text, form);
+            });
+        });
+        if (!whole) {
+            tier = SearchRanking::TierNameMidword;
+        }
     }
-    return weakest;
+    return tier;
 }
 
 namespace

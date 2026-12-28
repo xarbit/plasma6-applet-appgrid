@@ -14,6 +14,8 @@
 #include <QHash>
 #include <QSet>
 
+#include <algorithm>
+
 namespace SearchTerms
 {
 namespace
@@ -95,6 +97,14 @@ QStringList kindWords(const QStringList &categories)
         }
     }
     return out;
+}
+
+bool isNative(const QStringList &categories)
+{
+    static const QStringList desktops = qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(QLatin1Char(':'), Qt::SkipEmptyParts);
+    return std::any_of(desktops.cbegin(), desktops.cend(), [&categories](const QString &desktop) {
+        return categories.contains(desktop, Qt::CaseInsensitive);
+    });
 }
 
 bool isSpecificCategory(const QString &category)

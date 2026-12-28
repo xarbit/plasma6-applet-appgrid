@@ -35,6 +35,9 @@ struct Query {
     QStringList wordsUnhyphenated;
     // The whole folded query's singular, or empty.
     QString foldedSingular;
+    // Typed on past its last word ("file "): that word is whole - a hit that
+    // is only the start of a longer word ("Filelight") ranks mid-word.
+    bool lastWordEnded = false;
 
     [[nodiscard]] static Query of(const QString &text);
     // Blank counts as empty: a lone space is no search - it switched views
@@ -52,6 +55,11 @@ struct Query {
  *  keywords, categories and comment of @p index (not the install source:
  *  "sys" matched every app by "System"). */
 [[nodiscard]] QString haystack(const QModelIndex &index);
+
+/** How many of the row's texts say every word of @p query, each at a word's
+ *  start (hyphens aside): name, generic name, kinds, keywords, description,
+ *  menu categories, borrowed words - each counted once. */
+[[nodiscard]] int evidence(const QModelIndex &index, const Query &query);
 
 /** SearchRanking::relevance() of the row @p index for @p query. The query
  *  is split and singularised once, in Query::of(), not per row. */

@@ -44,6 +44,9 @@ private Q_SLOTS:
     void aSynonymTieGoesToTheAppThatSaysIt();
     void theUsedAppWinsASynonym();
     void anOwnDescriptionWordBeatsABorrowedOne();
+    void moreTextsSayingItGoFirst();
+    void moreTextsSayingItLiftAGenericNameOverANameWord();
+    void aKeywordHitInsideAWordIsMidWord();
 
     // Direct unit tests for the pure SearchRanking helpers.
     void relevance_classifiesEachTier();
@@ -275,6 +278,59 @@ void TestSearchRanking::anOwnDescriptionWordBeatsABorrowedOne()
     QCOMPARE(nameAt(0), QStringLiteral("Zed"));
     m_filter.setSearchText(QStringLiteral("code editor"));
     QCOMPARE(nameAt(0), QStringLiteral("Zed"));
+}
+
+// "file": Dolphin says it in its generic name, keywords, description and
+// kinds; an app only in its category "File Transfer". With nothing of the
+// user's between them, Dolphin goes first - not the alphabet.
+void TestSearchRanking::moreTextsSayingItGoFirst()
+{
+    StubApp transfer{QStringLiteral("Aardvark"), {}, {}, {}, {}, QStringLiteral("aardvark.desktop"), {}, {}, {}};
+    transfer.kindTerms = {QStringLiteral("File Transfer")};
+    StubApp dolphin{QStringLiteral("Dolphin"),
+                    {},
+                    {},
+                    {},
+                    QStringLiteral("File Manager"),
+                    QStringLiteral("dolphin.desktop"),
+                    {QStringLiteral("files"), QStringLiteral("file management")},
+                    QStringLiteral("Manage your files"),
+                    {}};
+    dolphin.kindTerms = {QStringLiteral("File Manager")};
+    m_source.setApps({transfer, dolphin});
+    m_filter.setSearchText(QStringLiteral("file"));
+    QCOMPARE(nameAt(0), QStringLiteral("Dolphin"));
+    QCOMPARE(nameAt(1), QStringLiteral("Aardvark"));
+}
+
+// "editor": a tool with "Editor" in its name only, and Kate, a text editor
+// in four of its texts. Kate goes first: many texts saying it may lift a
+// generic name over a word of a name, as use may.
+void TestSearchRanking::moreTextsSayingItLiftAGenericNameOverANameWord()
+{
+    StubApp kate{QStringLiteral("Kate"),
+                 {},
+                 {},
+                 {},
+                 QStringLiteral("Text Editor"),
+                 QStringLiteral("kate.desktop"),
+                 {QStringLiteral("editor")},
+                 QStringLiteral("Advanced Text Editor"),
+                 {}};
+    kate.kindTerms = {QStringLiteral("Text Editor")};
+    m_source.setApps({{QStringLiteral("Menu Editor"), {}, {}, {}, {}, QStringLiteral("menu.desktop"), {}, {}, {}}, kate});
+    m_filter.setSearchText(QStringLiteral("editor"));
+    QCOMPARE(nameAt(0), QStringLiteral("Kate"));
+}
+
+// "code" inside "unicode" is no keyword hit: mid-word.
+void TestSearchRanking::aKeywordHitInsideAWordIsMidWord()
+{
+    using namespace SearchRanking;
+    QCOMPARE(relevance(QStringLiteral("Emoji Selector"), {}, {}, {QStringLiteral("unicode")}, {}, QStringLiteral("code")), TierNameMidword);
+    QCOMPARE(relevance(QStringLiteral("Kate"), {}, {}, {QStringLiteral("code editor")}, {}, QStringLiteral("code")), TierKeyword);
+    // Nor a borrowed one: below an own keyword, not above it.
+    QCOMPARE(relevance(QStringLiteral("Zed"), {}, {}, {}, {}, QStringLiteral("code"), {QStringLiteral("unicode")}), TierNameMidword);
 }
 
 void TestSearchRanking::theUsedAppWinsASynonym()
@@ -622,8 +678,21 @@ void TestSearchRanking::compare_rules()
     QVERIFY(cmp({TierKeyword, 10}, {TierNameWordBoundary, 0}) > 0);
     QVERIFY(cmp({TierNameWordBoundary, 10}, {TierNamePrefix, 0}) > 0);
     QVERIFY(cmp({TierNameMidword, 10}, {TierKeyword, 0}) > 0);
-    // In a tier: starred favourite, then role default, then usage, then mime default.
-    QVERIFY(cmp({TierGeneric, 0, true}, {TierGeneric, 99, false, true, true}) < 0);
+    // In a tier: role default, then starred favourite, then usage, then how
+    // much of the app says it, then mime default, then made for the desktop.
+    QVERIFY(cmp({TierGeneric, 0, false, true}, {TierGeneric, 99, true, false, true}) < 0);
+    QVERIFY(cmp({TierGeneric, 0, true}, {TierGeneric, 99, false, false, true}) < 0);
+    ResultRank strong{TierGeneric};
+    strong.evidence = 2;
+    const ResultRank defaulted{TierGeneric, 0, false, false, true};
+    ResultRank native{TierGeneric};
+    native.native = true;
+    QVERIFY2(compare(strong, defaulted) < 0, "how much says it before a mime default");
+    QVERIFY2(compare(native, ResultRank{TierGeneric}) < 0, "made for the desktop breaks a tie");
+    QVERIFY2(compare(defaulted, native) < 0, "a mime default before made for the desktop");
+    ResultRank nativeGeneric{TierGeneric};
+    nativeGeneric.native = true;
+    QVERIFY2(compare(ResultRank{TierNameWordBoundary}, nativeGeneric) < 0, "made for the desktop lifts no tier");
     QVERIFY(cmp({TierGeneric, 0, false, true}, {TierGeneric, 99, false, false, true}) < 0);
     QVERIFY(cmp({TierGeneric, 5}, {TierGeneric, 2, false, false, true}) < 0);
     QVERIFY(cmp({TierGeneric, 2, false, false, true}, {TierGeneric, 2}) < 0);
@@ -680,10 +749,12 @@ void TestSearchRanking::compare_terminalSearch_data()
                                                                      QStringLiteral("Konsole"),
                                                                      QStringLiteral("Alacritty"),
                                                                      QStringLiteral("COSMIC Terminal")};
-    // A starred terminal beats the default and the most used one.
-    QTest::newRow("starred beats default and usage") << QStringLiteral("Alacritty") << QStringLiteral("Ghostty")
-                                                     << QStringList{QStringLiteral("Alacritty"),
-                                                                    QStringLiteral("Ghostty"),
+    // The default terminal beats a starred one and the most used one: who
+    // types "terminal" means the one KDE opens; a star is no answer to the
+    // query.
+    QTest::newRow("default beats starred and usage") << QStringLiteral("Alacritty") << QStringLiteral("Ghostty")
+                                                     << QStringList{QStringLiteral("Ghostty"),
+                                                                    QStringLiteral("Alacritty"),
                                                                     QStringLiteral("Konsole"),
                                                                     QStringLiteral("COSMIC Terminal")};
     // Nothing starred: the default terminal beats the more used one.

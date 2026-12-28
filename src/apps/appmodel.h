@@ -42,6 +42,9 @@ struct AppEntry {
     /// Emulator"; SearchTerms::kindWords): what kind of app it is, found
     /// like its generic name.
     QStringList kindTerms;
+    /// Made for the running desktop: its Categories name it (KDE under
+    /// Plasma), as against another desktop's (GTK, GNOME).
+    bool native = false;
     /// Words of the apps of the same specific kind (SearchTerms::addRelated):
     /// found by, below every other match.
     QStringList relatedTerms;
@@ -94,6 +97,7 @@ public:
         SearchTermsRole = AppFields::SearchTerms,
         RelatedTermsRole = AppFields::RelatedTerms,
         KindTermsRole = AppFields::KindTerms,
+        NativeRole = AppFields::Native,
     };
 
     explicit AppModel(QObject *parent = nullptr);

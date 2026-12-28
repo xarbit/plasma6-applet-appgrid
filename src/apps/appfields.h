@@ -39,6 +39,7 @@ enum Role : int {
     SearchTerms, ///< untranslated words, found like keywords (AppEntry::searchTerms)
     RelatedTerms, ///< words of the same kind of app, found last (AppEntry::relatedTerms)
     KindTerms, ///< its kinds' words, found like its generic name (AppEntry::kindTerms)
+    Native, ///< made for the running desktop (AppEntry::native)
     NextRole,
 };
 

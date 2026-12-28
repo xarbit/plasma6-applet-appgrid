@@ -186,13 +186,58 @@ private Q_SLOTS:
         QCOMPARE(AppSearch::relevance(model.index(0, 0), AppSearch::Query::of(QStringLiteral("printer"))), SearchRanking::TierNoMatch);
     }
 
-    // Run together, a hit is no better than a keyword: "files" is no name
-    // prefix of "File Shredder".
+    // A plural is no name prefix: "files" finds "File Shredder" by its
+    // singular, ranked no better than a generic name.
     void aRunTogetherHitIsNoBetterThanAKeyword()
     {
         StubAppModel model;
         model.setApps({{QStringLiteral("File Shredder"), {}, {}, {}, {}, QStringLiteral("r"), {}, {}, {}}});
-        QCOMPARE(AppSearch::relevance(model.index(0, 0), AppSearch::Query::of(QStringLiteral("files"))), SearchRanking::TierKeyword);
+        QCOMPARE(AppSearch::relevance(model.index(0, 0), AppSearch::Query::of(QStringLiteral("files"))), SearchRanking::TierGeneric);
+    }
+
+    // A space after the last word says it is whole: "file " is "File
+    // Manager", and "Filelight", only starting with it, ranks mid-word.
+    void aSpaceAfterTheWordMeansTheWholeWord()
+    {
+        StubAppModel model;
+        model.setApps({
+            {QStringLiteral("Filelight"), {}, {}, {}, QStringLiteral("Disk Usage Statistics"), QStringLiteral("f"), {}, {}, {}},
+            {QStringLiteral("Dolphin"), {}, {}, {}, QStringLiteral("File Manager"), QStringLiteral("d"), {}, {}, {}},
+            {QStringLiteral("Kate"), {}, {}, {}, QStringLiteral("Text Editor"), QStringLiteral("k"), {}, {}, {}},
+            {QStringLiteral("KFind"), {}, {}, {}, QStringLiteral("Find Files/Folders"), QStringLiteral("kf"), {}, {}, {}},
+        });
+        const auto tier = [&](int row, const char *text) {
+            return AppSearch::relevance(model.index(row, 0), AppSearch::Query::of(QString::fromLatin1(text)));
+        };
+        QCOMPARE(tier(0, "file"), SearchRanking::TierNamePrefix);
+        QCOMPARE(tier(0, "file "), SearchRanking::TierNameMidword);
+        QCOMPARE(tier(1, "file "), SearchRanking::TierGeneric);
+        QCOMPARE(tier(2, "kate "), SearchRanking::TierNamePrefix);
+        QCOMPARE(tier(3, "files "), SearchRanking::TierGeneric);
+    }
+
+    // The whole word is found as written, without hyphens and run together,
+    // in a script without spaces too; a borrowed part of a word is no whole
+    // word either.
+    void aSpaceAfterTheWordFindsEveryFormOfIt()
+    {
+        StubAppModel model;
+        StubApp borrower{QStringLiteral("Packer"), {}, {}, {}, {}, QStringLiteral("p"), {}, {}, {}};
+        borrower.relatedTerms = {QStringLiteral("filesystem")};
+        model.setApps({
+            {QStringLiteral("Thunderbird"), {}, {}, {}, QStringLiteral("E-Mail-Programm"), QStringLiteral("t"), {}, {}, {}},
+            {QStringLiteral("Falkon"), {}, {}, {}, QStringLiteral("Web Browser"), QStringLiteral("f"), {}, {}, {}},
+            {QStringLiteral("网易云音乐"), {}, {}, {}, {}, QStringLiteral("n"), {}, {}, {}},
+            borrower,
+        });
+        const auto tier = [&](int row, const QString &text) {
+            return AppSearch::relevance(model.index(row, 0), AppSearch::Query::of(text));
+        };
+        QVERIFY(tier(0, QStringLiteral("e-mail ")) < SearchRanking::TierNameMidword);
+        QVERIFY(tier(0, QStringLiteral("mail ")) < SearchRanking::TierNameMidword);
+        QVERIFY(tier(1, QStringLiteral("webbrowser ")) < SearchRanking::TierNameMidword);
+        QCOMPARE(tier(2, QStringLiteral("音乐 ")), SearchRanking::TierNameWordBoundary);
+        QCOMPARE(tier(3, QStringLiteral("file ")), SearchRanking::TierNameMidword);
     }
 
     // A kind's word mid-word ranks mid-word, as the filter shows it.

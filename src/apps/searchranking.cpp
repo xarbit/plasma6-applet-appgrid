@@ -95,8 +95,10 @@ int relevance(const QString &name,
         return TierGeneric;
     }
 
+    // A keyword or category hit at a word's start: "file" in "file
+    // management". Inside a word ("code" in "unicode") it is mid-word, below.
     for (const auto &kw : keywords) {
-        if (kw.contains(query, Qt::CaseInsensitive)) {
+        if (containsAtWordBoundary(kw, query)) {
             return TierKeyword;
         }
     }
@@ -106,7 +108,7 @@ int relevance(const QString &name,
     // A plural ("games") is AppSearch::relevance()'s: it asks for the singular
     // too, made once per query and not here for every row.
     for (const auto &cat : categories) {
-        if (cat.contains(query, Qt::CaseInsensitive)) {
+        if (containsAtWordBoundary(cat, query)) {
             return TierKeyword;
         }
     }
@@ -128,13 +130,26 @@ int relevance(const QString &name,
     if (genericName.contains(query, Qt::CaseInsensitive) || comment.contains(query, Qt::CaseInsensitive)) {
         return TierNameMidword;
     }
+    for (const QStringList *words : {&keywords, &categories}) {
+        for (const auto &word : *words) {
+            if (word.contains(query, Qt::CaseInsensitive)) {
+                return TierNameMidword;
+            }
+        }
+    }
 
     // A word of another app of the same kind ("console" on a terminal
     // whose own .desktop file does not say it): found, after every app
     // that says it of itself.
     for (const auto &word : related) {
-        if (word.contains(query, Qt::CaseInsensitive)) {
+        if (containsAtWordBoundary(word, query)) {
             return TierRelated;
+        }
+    }
+    // A borrowed word hit inside a word is no better than an own one there.
+    for (const auto &word : related) {
+        if (word.contains(query, Qt::CaseInsensitive)) {
+            return TierNameMidword;
         }
     }
 
@@ -248,6 +263,29 @@ QString withoutHyphens(const QString &text)
     return out;
 }
 
+bool containsWholeWord(const QString &text, const QString &word)
+{
+    if (word.isEmpty()) {
+        return false;
+    }
+    // A script without spaces between words has no word ends to find: any
+    // hit is whole, as containsAtWordBoundary() counts it a word start.
+    if (unspacedScript(word.at(0)) && text.contains(word, Qt::CaseInsensitive)) {
+        return true;
+    }
+    qsizetype from = 0;
+    while ((from = text.indexOf(word, from, Qt::CaseInsensitive)) >= 0) {
+        const qsizetype end = from + word.size();
+        const bool starts = from == 0 || !text.at(from - 1).isLetterOrNumber();
+        const bool ends = end == text.size() || !text.at(end).isLetterOrNumber();
+        if (starts && ends) {
+            return true;
+        }
+        ++from;
+    }
+    return false;
+}
+
 QString withoutSpaces(const QString &text)
 {
     QString out = text;
@@ -255,20 +293,38 @@ QString withoutSpaces(const QString &text)
     return out;
 }
 
+int evidenceBand(int fields)
+{
+    constexpr int kStrong = 4;
+    constexpr int kSome = 2;
+    return fields >= kStrong ? 2 : fields >= kSome ? 1 : 0;
+}
+
 namespace
 {
-// The in-tier order: starred favourite, role default, usage, mime default.
+// The in-tier order: role default, favourite, usage, evidence, mime default.
 int compareInTier(const ResultRank &a, const ResultRank &b)
 {
-    if (a.isFavorite != b.isFavorite) {
-        return a.isFavorite ? -1 : 1;
-    }
+    // The default app for its role first: who types "file" or "web" means
+    // the file manager or the browser KDE opens - a favourite is no answer
+    // to the query, only a mark on the app.
     if (a.isPreferred != b.isPreferred) {
         return a.isPreferred ? -1 : 1;
+    }
+    if (a.isFavorite != b.isFavorite) {
+        return a.isFavorite ? -1 : 1;
     }
     if (a.usage != b.usage) {
         return a.usage > b.usage ? -1 : 1;
     }
+    // With nothing of the user's to tell them apart, how much of each app
+    // says the query: Dolphin, the file manager in four of its texts, before
+    // an app with "File Transfer" in one. In bands, so a word more or less
+    // does not decide.
+    if (a.evidence != b.evidence) {
+        return a.evidence > b.evidence ? -1 : 1;
+    }
+    // A default the user set for some file type.
     if (a.isDefault != b.isDefault) {
         return a.isDefault ? -1 : 1;
     }
@@ -281,6 +337,12 @@ int compare(const ResultRank &a, const ResultRank &b)
     if (a.relevance == b.relevance) {
         if (const int inTier = compareInTier(a, b); inTier != 0) {
             return inTier;
+        }
+        // Equal matches only, never across tiers: the app made for this
+        // desktop - "settings" under Plasma is KDE's System Settings before
+        // a GTK app's, but "music" no KDE app before one named for it.
+        if (a.native != b.native) {
+            return a.native ? -1 : 1;
         }
         // A synonym is as good a match: who uses which app decides. Only
         // where nothing does, the app that says the word of itself goes

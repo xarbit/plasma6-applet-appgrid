@@ -108,6 +108,8 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
         return app.relatedTerms;
     case KindTermsRole:
         return app.kindTerms;
+    case NativeRole:
+        return app.native;
     default:
         return {};
     }

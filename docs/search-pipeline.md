@@ -118,8 +118,11 @@ The whole haystack is `toCaseFolded()` once. The query
 (`AppSearch::Query::of`) is trimmed, case-folded and split into words; a row
 matches when **every word** appears somewhere in the haystack, as typed or as
 its singular (`SearchRanking::singularize`: "games" finds `Game`). So a
-trailing space changes nothing, and "kate editor" finds Kate by name and
-generic name together. A row that matches *anywhere* (name, generic name,
+trailing space finds the same rows, and "kate editor" finds Kate by name and
+generic name together. The space does change the ranking: it says the last
+word is whole, so a row that has it nowhere as a whole word - as written,
+without hyphens or run together - ranks mid-word ("file " puts Dolphin's
+"File Manager" before Filelight). A row that matches *anywhere* (name, generic name,
 keyword, category, comment) is in the result set even when it ends up at the
 bottom of the ranking. The install source is not searched: "System" is on
 nearly every app, so "sys" matched them all.
@@ -129,7 +132,7 @@ nearly every app, so "sys" matched them all.
 `AppRanking::rowScore` asks `AppSearch::relevance(index, query)`, which reads
 the row's text roles and hands them to the pure `SearchRanking::relevance(...)`
 (`src/apps/searchranking.cpp`). That assigns each row one tier (lower number =
-better). A row takes the better tier of the query and its singular - which gives no better than tier 3, being a guess at a category's word; when the
+better). A row takes the better tier of the query and its singular - which gives no better than tier 2, being a guess ("files" finds Dolphin's "File Manager", but "press" never a name prefix "Presage"); when the
 whole query matches no field but its words do (several words found apart), the
 row ranks by its weakest word. The tiers, in order:
 
@@ -138,8 +141,8 @@ row ranks by its weakest word. The tiers, in order:
 | 0    | name starts with query                         | **Ter**minal                    |
 | 1    | word-boundary substring in name                | VLC Media **Player** for "media" |
 | 2    | word-boundary substring in generic name (or in `Comment` if `GenericName` is empty), or in a kind word | **Terminal** Emulator; Thunderbird for "email" (`Email`) |
-| 3    | keyword or untranslated word contains query, any category's name, as the menu shows it, contains it (e.g. "Games", "Office"), a word-boundary hit in `Comment` beside a `GenericName`, a hit in the words run together, or a borrowed word | `terminal` keyword on Ghostty; Zed for "code" (`Comment=…code editor`); Ghostty for "console" (borrowed) |
-| 4    | mid-word substring in name, or any other hit in generic name, `Comment` or a kind word | ghostwri**ter**, boos**ter**; a terminal for "ulator" |
+| 3    | word-boundary hit in a keyword, an untranslated word or a category's name as the menu shows it (e.g. "Games", "Office"), in `Comment` beside a `GenericName`, in the words run together, or in a borrowed word | `terminal` keyword on Ghostty; Zed for "code" (`Comment=…code editor`); Ghostty for "console" (borrowed) |
+| 4    | any other (mid-word) hit, in any field; and a row without the last word as a whole word when a space follows it | ghostwri**ter**, boos**ter**; a terminal for "ulator" |
 | 6    | no match (filtered out)                        | —                                |
 
 Tier 5 (`TierRelated`, a borrowed word) is ranked as tier 3 with a
@@ -181,18 +184,31 @@ promotes. Every other one is closed:
 
 ### Within-tier tiebreaks
 
-`compareInTier`, top to bottom:
+Top to bottom. 1-5 are `compareInTier`, which also decides the promotion
+over a tier above; 6 and 7 only order equal matches; 8 is the caller's last
+word.
 
-1. **Favourite** — starred in AppGrid's favourites.
-2. **Role default** — the default browser, mail client, file manager or
-   terminal.
+1. **Role default** — the default browser, mail client, file manager or
+   terminal: who types "file" or "web" means the one KDE opens.
+2. **Favourite** — starred in AppGrid's favourites.
 3. **Usage** — the KActivities score, when the setting below is on; higher
    first.
-4. **Mime default** — the `mimeapps.list` default for some type.
-5. **Own word** — the app that says the matched word of itself before one
+4. **Evidence** — how many of the app's texts say the query at a word's
+   start (name, generic name, its categories, keywords, description,
+   borrowed words; each once), in bands: one, two or three, four and more.
+   With nothing of the user's to tell them apart, Dolphin (four) goes before
+   an app with "File Transfer" in its categories (one). Evidence is part of
+   the in-tier key, so it may also lift a generic-name match one tier over a
+   word of a name: Kate before "Menu Editor" for "editor".
+5. **Mime default** — the `mimeapps.list` default for some type.
+6. **Made for the desktop** — its `Categories` name the running desktop
+   (`XDG_CURRENT_DESKTOP`): System Settings before a GTK app's for
+   "settings". Only between equal matches, never to lift one over a tier:
+   "music" does not put a KDE player before an app named for it.
+7. **Own word** — the app that says the matched word of itself before one
    that only borrows it: "console" puts Konsole before Ghostty when nothing
    above tells them apart, not the alphabet.
-6. **Name** — `AppRanking::compareNames`: case-folded, runs of digits by their value ("Qt 6" before "Qt 10"), the rest by `QString::localeAwareCompare` per run.
+8. **Name** — `AppRanking::compareNames`: case-folded, runs of digits by their value ("Qt 6" before "Qt 10"), the rest by `QString::localeAwareCompare` per run.
 
 ## Usage option (on by default)
 
@@ -203,12 +219,12 @@ reads and orders them is in [usage.md](usage.md). They follow the
 favourites' activity setting: every activity's use, or the current one's.
 
 In the search sort (`AppRanking`) the score is the usage in *both* the
-promotion and the in-tier order. With the option off, no row has any usage:
-the tiebreak skips straight to the mime default.
+promotion and the in-tier order. With the option off, no row has any usage;
+the other tiebreaks apply unchanged.
 
 ```cpp
-SearchRanking::ResultRank{s.relevance, m_useFrecency ? m_frecency.value(s.sid, 0) : 0,
-                          s.isFavorite, s.isPreferred, s.isDefault};
+SearchRanking::ResultRank live = s.rank;
+live.usage = m_useFrecency ? m_frecency.value(s.sid, 0) : 0;
 ```
 
 The option affects search only. The **Most Used** grid sort always orders
@@ -243,7 +259,10 @@ nothing more than `setFrecencyScores({...})` and `setSearchUsesFrecency(true)`
 
 ## Test coverage
 
-`tests/test_search_ranking.cpp` covers every rule above:
+`tests/test_search_ranking.cpp` covers every rule above; the trailing
+space's whole word is in `tests/test_appsearch.cpp`
+(`aSpaceAfterTheWordMeansTheWholeWord`,
+`aSpaceAfterTheWordFindsEveryFormOfIt`):
 
 - Matching (`trailingSpaceKeepsTheRanking`,
   `pluralQueryRanksTheAppByItsSingular`, `pluralQueryReachesSingularCategory`,

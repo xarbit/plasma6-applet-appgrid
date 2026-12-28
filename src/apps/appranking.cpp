@@ -145,6 +145,8 @@ AppRanking::RowScore AppRanking::rowScore(const QModelIndex &sourceIndex, const 
     // in the alphabetical / most-used sort modes.
     if (!query.isEmpty()) {
         s.rank.relevance = AppSearch::relevance(sourceIndex, query);
+        s.rank.evidence = SearchRanking::evidenceBand(AppSearch::evidence(sourceIndex, query));
+        s.rank.native = sourceIndex.data(AppModel::NativeRole).toBool();
         // A synonym of its kind ranks as a keyword of its own, borrowed.
         if (s.rank.relevance == SearchRanking::TierRelated) {
             s.rank.relevance = SearchRanking::TierKeyword;

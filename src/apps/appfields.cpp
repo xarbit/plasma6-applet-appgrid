@@ -24,6 +24,7 @@ QHash<int, QByteArray> AppFields::roleNames()
         {SearchTerms, "searchTerms"},
         {RelatedTerms, "relatedTerms"},
         {KindTerms, "kindTerms"},
+        {Native, "native"},
     };
 }
 
