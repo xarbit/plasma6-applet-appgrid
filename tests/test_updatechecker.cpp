@@ -120,13 +120,17 @@ private Q_SLOTS:
         QTest::addColumn<bool>("allowed");
 
         QTest::newRow("release page") << "https://github.com/xarbit/plasma6-applet-appgrid/releases/tag/v1.9.7" << true;
+        QTest::newRow("renamed repo") << "https://github.com/xarbit/plasma-appgrid/releases/tag/v2.0.0" << true;
         QTest::newRow("site") << "https://appgrid.xarbit.dev/changelog" << true;
         QTest::newRow("HTTPS uppercase") << "HTTPS://GitHub.com/xarbit/plasma6-applet-appgrid/releases" << true;
         QTest::newRow("other host") << "https://example.com/r" << false;
         QTest::newRow("other repo") << "https://github.com/evil/plasma6-applet-appgrid/releases" << false;
         QTest::newRow("repo name prefix") << "https://github.com/xarbit/plasma6-applet-appgrid-evil/r" << false;
+        QTest::newRow("renamed repo prefix") << "https://github.com/xarbit/plasma-appgrid-evil/r" << false;
+        QTest::newRow("renamed repo elsewhere") << "https://github.com/evil/plasma-appgrid/releases" << false;
+        QTest::newRow("renamed repo up a level") << "https://github.com/xarbit/plasma-appgrid/../evil-repo" << false;
         // Dot segments a browser resolves out of the repository: the prefix
-        // held on the raw path (review 2026-12-15, D1-SO, Z1-SO).
+        // held on the raw path.
         QTest::newRow("dot segments") << "https://github.com/xarbit/plasma6-applet-appgrid/../../evil/x" << false;
         QTest::newRow("encoded dot segments") << "https://github.com/xarbit/plasma6-applet-appgrid/%2e%2e/%2E%2E/evil/x" << false;
         QTest::newRow("one level up") << "https://github.com/xarbit/plasma6-applet-appgrid/../evil-repo" << false;
@@ -422,8 +426,7 @@ private Q_SLOTS:
 
     // Turned on - every plasmashell start - with a cache from the last day:
     // no request, the next check a day after that one. Each start made a
-    // forced full request, against the "about one a day" the check promises
-    // (review 2026-12-15, D2-SO).
+    // forced full request, against the "about one a day" the check promises.
     void startingWithADaysCacheAsksNothing()
     {
         writeCacheFile(QJsonObject{

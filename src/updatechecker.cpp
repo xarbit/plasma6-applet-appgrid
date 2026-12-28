@@ -131,7 +131,7 @@ bool UpdateChecker::isAllowedReleaseUrl(const QUrl &url)
     // A dot segment - "..", or "%2e%2e", which path() decodes - is resolved
     // by the browser: the prefix below held on the raw path, and
     // ".../plasma6-applet-appgrid/../../evil/x" opened another account's
-    // page (review 2026-12-15, D1-SO). The project's pages have none.
+    // page. The project's pages have none.
     const QStringList segments = url.path().split(QLatin1Char('/'));
     if (segments.contains(QLatin1String(".")) || segments.contains(QLatin1String(".."))) {
         return false;
@@ -140,7 +140,11 @@ bool UpdateChecker::isAllowedReleaseUrl(const QUrl &url)
     if (host == QLatin1String("appgrid.xarbit.dev")) {
         return true;
     }
-    return host == QLatin1String("github.com") && url.path().startsWith(QLatin1String("/xarbit/plasma6-applet-appgrid/"));
+    // The repository is renamed to plasma-appgrid with 2.0; GitHub keeps
+    // the old name working, so both are the project's.
+    const QString path = url.path();
+    return host == QLatin1String("github.com")
+        && (path.startsWith(QLatin1String("/xarbit/plasma-appgrid/")) || path.startsWith(QLatin1String("/xarbit/plasma6-applet-appgrid/")));
 }
 
 // Semver-ish: optional v prefix, 1-4 numeric segments, optional
