@@ -115,6 +115,6 @@ and use - the last one only while KActivities records it (above).
 
 ## Reporting a bug
 
-[Open an issue](https://github.com/xarbit/plasma6-applet-appgrid/issues)
+[Open an issue](https://github.com/xarbit/plasma-appgrid/issues)
 with AppGrid's system info (Settings → About → *Copy*), what you did, what
 you expected, and the journal lines from the time it happened.

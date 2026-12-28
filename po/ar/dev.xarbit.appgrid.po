@@ -6,9 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid\n"
-"Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
-"issues\n"
-"POT-Creation-Date: 2026-12-30 23:38+0100\n"
+"Report-Msgid-Bugs-To: https://github.com/xarbit/plasma-appgrid/issues\n"
+"POT-Creation-Date: 2026-12-31 10:37+0100\n"
 "PO-Revision-Date: 2026-12-31 10:05+0300\n"
 "Last-Translator: ds1s1s1\n"
 "Language-Team: Arabic\n"
@@ -177,79 +176,79 @@ msgctxt "@info:whatsthis"
 msgid "Preview of the launcher's actions"
 msgstr "معاينة إجراءات المُشغّل"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:81
+#: package/contents/ui/config/ConfigAboutContent.qml:84
 msgctxt "@action:button"
 msgid "Website"
 msgstr "الموقع الإلكتروني"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:86
+#: package/contents/ui/config/ConfigAboutContent.qml:90
 msgctxt "@action:button"
 msgid "Report a Bug…"
 msgstr "الإبلاغ عن مشكلة…"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:95
+#: package/contents/ui/config/ConfigAboutContent.qml:99
 msgid "Show the license"
 msgstr "عرض الرخصة"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:145
+#: package/contents/ui/config/ConfigAboutContent.qml:149
 msgctxt "@title:group"
 msgid "Your System"
 msgstr "نظامك"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:156
+#: package/contents/ui/config/ConfigAboutContent.qml:160
 msgctxt "@label how the program was installed"
 msgid "Installed as"
 msgstr "طريقة التثبيت"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:161
+#: package/contents/ui/config/ConfigAboutContent.qml:165
 msgctxt "@label Wayland or X11"
 msgid "Session"
 msgstr "الجلسة"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:167
+#: package/contents/ui/config/ConfigAboutContent.qml:171
 msgctxt "@label the operating system"
 msgid "System"
 msgstr "النظام"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:171
+#: package/contents/ui/config/ConfigAboutContent.qml:175
 msgctxt "@label the monitors"
 msgid "Screens"
 msgstr "الشاشات"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:179
+#: package/contents/ui/config/ConfigAboutContent.qml:183
 msgid "Please add this to a bug report."
 msgstr "يُرجى إرفاق هذه المعلومات عند الإبلاغ عن مشكلة."
 
-#: package/contents/ui/config/ConfigAboutContent.qml:183
+#: package/contents/ui/config/ConfigAboutContent.qml:187
 msgctxt "@action:button"
 msgid "Copy"
 msgstr "نسخ"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:185
+#: package/contents/ui/config/ConfigAboutContent.qml:189
 msgid "Copy System Information"
 msgstr "نسخ معلومات النظام"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:241
+#: package/contents/ui/config/ConfigAboutContent.qml:245
 msgctxt "@action:button %1 is a person's name"
 msgid "Open %1's page"
 msgstr "فتح صفحة %1"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:252
+#: package/contents/ui/config/ConfigAboutContent.qml:256
 msgctxt "@title:group"
 msgid "Made by"
 msgstr "تطوير"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:258
+#: package/contents/ui/config/ConfigAboutContent.qml:262
 msgctxt "@info what a person did"
 msgid "Author"
 msgstr "المطور"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:262
+#: package/contents/ui/config/ConfigAboutContent.qml:266
 msgctxt "@title:group"
 msgid "Thanks to"
 msgstr "شكر وتقدير"
 
-#: package/contents/ui/config/ConfigAboutContent.qml:280
+#: package/contents/ui/config/ConfigAboutContent.qml:284
 msgid ""
 "AppGrid is an independent, unofficial project. It is not made, supported or "
 "endorsed by KDE. Names such as Plasma, KRunner, Kickoff and Discover are "
@@ -1405,7 +1404,7 @@ msgid "Applications"
 msgstr "التطبيقات"
 
 #: package/contents/ui/config/SearchPreview.qml:123
-#: package/contents/ui/views/SearchResultsList.qml:337
+#: package/contents/ui/views/SearchResultsList.qml:333
 msgctxt "@label keyboard shortcut; %1 is a digit"
 msgid "Alt+%1"
 msgstr "Alt+%1"
@@ -1439,7 +1438,7 @@ msgid "Group"
 msgstr "مجموعة"
 
 #: package/contents/ui/js/menuentries.js:79
-#: package/contents/ui/js/menuentries.js:405
+#: package/contents/ui/js/menuentries.js:407
 msgctxt "@action:inmenu"
 msgid "New Group"
 msgstr "مجموعة جديدة"
@@ -1532,90 +1531,90 @@ msgctxt "@title:menu"
 msgid "Open With"
 msgstr "فتح باستخدام"
 
-#: package/contents/ui/js/menuentries.js:227
-#: package/contents/ui/js/menuentries.js:304
+#: package/contents/ui/js/menuentries.js:229
+#: package/contents/ui/js/menuentries.js:306
 msgctxt "@action:inmenu"
 msgid "Remove from Selection"
 msgstr "إزالة من الاختيار"
 
-#: package/contents/ui/js/menuentries.js:227
+#: package/contents/ui/js/menuentries.js:229
 msgctxt "@action:inmenu"
 msgid "Add to Selection"
 msgstr "إضافة إلى الاختيار"
 
-#: package/contents/ui/js/menuentries.js:230
+#: package/contents/ui/js/menuentries.js:232
 msgctxt "@action:inmenu"
 msgid "Pin to Task Manager"
 msgstr "تثبيت في مدير المهام"
 
-#: package/contents/ui/js/menuentries.js:232
+#: package/contents/ui/js/menuentries.js:234
 msgctxt "@action:inmenu"
 msgid "Add to Desktop"
 msgstr "إضافة إلى سطح المكتب"
 
-#: package/contents/ui/js/menuentries.js:235
+#: package/contents/ui/js/menuentries.js:237
 msgctxt "@action:inmenu"
 msgid "Edit Application"
 msgstr "تحرير التطبيق"
 
-#: package/contents/ui/js/menuentries.js:237
+#: package/contents/ui/js/menuentries.js:239
 msgctxt "@action:inmenu"
 msgid "Manage in Discover…"
 msgstr "إدارة في Discover…"
 
-#: package/contents/ui/js/menuentries.js:240
+#: package/contents/ui/js/menuentries.js:242
 msgctxt "@action:inmenu"
 msgid "Properties"
 msgstr "الخصائص"
 
-#: package/contents/ui/js/menuentries.js:244
+#: package/contents/ui/js/menuentries.js:246
 msgctxt "@action:inmenu"
 msgid "Unhide Application"
 msgstr "إظهار التطبيق"
 
-#: package/contents/ui/js/menuentries.js:244
+#: package/contents/ui/js/menuentries.js:246
 msgctxt "@action:inmenu"
 msgid "Hide Application"
 msgstr "إخفاء التطبيق"
 
-#: package/contents/ui/js/menuentries.js:248
+#: package/contents/ui/js/menuentries.js:250
 msgctxt "@action:inmenu"
 msgid "Forget Application"
 msgstr "نسيان التطبيق"
 
-#: package/contents/ui/js/menuentries.js:249
+#: package/contents/ui/js/menuentries.js:251
 msgctxt "@action:inmenu"
 msgid "Forget All Applications"
 msgstr "نسيان كل التطبيقات"
 
-#: package/contents/ui/js/menuentries.js:255
-#: package/contents/ui/js/menuentries.js:414
+#: package/contents/ui/js/menuentries.js:257
+#: package/contents/ui/js/menuentries.js:416
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr "إزالة من المفضلة"
 
-#: package/contents/ui/js/menuentries.js:255
-#: package/contents/ui/js/menuentries.js:414
+#: package/contents/ui/js/menuentries.js:257
+#: package/contents/ui/js/menuentries.js:416
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr "إضافة إلى المفضلة"
 
-#: package/contents/ui/js/menuentries.js:258
+#: package/contents/ui/js/menuentries.js:260
 msgctxt "@action:inmenu"
 msgid "Remove from Group"
 msgstr "إزالة من المجموعة"
 
-#: package/contents/ui/js/menuentries.js:274
+#: package/contents/ui/js/menuentries.js:276
 msgctxt "@title:menu a section of a menu: the favourites' entries"
 msgid "Favorites"
 msgstr "المفضلة"
 
-#: package/contents/ui/js/menuentries.js:275
+#: package/contents/ui/js/menuentries.js:277
 msgctxt "@title:menu a section of a menu: the application menu's entries"
 msgid "Application Menu"
 msgstr "قائمة التطبيقات"
 
-#: package/contents/ui/js/menuentries.js:291
+#: package/contents/ui/js/menuentries.js:293
 msgctxt "@action:inmenu"
 msgid "Launch %1 application"
 msgid_plural "Launch %1 applications"
@@ -1626,7 +1625,7 @@ msgstr[3] "تشغيل %1 تطبيقات"
 msgstr[4] "تشغيل %1 تطبيقًا"
 msgstr[5] "تشغيل %1 تطبيق"
 
-#: package/contents/ui/js/menuentries.js:293
+#: package/contents/ui/js/menuentries.js:295
 msgctxt "@action:inmenu"
 msgid "Pin %1 to Task Manager"
 msgid_plural "Pin %1 to Task Manager"
@@ -1637,7 +1636,7 @@ msgstr[3] "تثبيت %1 في مدير المهام"
 msgstr[4] "تثبيت %1 في مدير المهام"
 msgstr[5] "تثبيت %1 في مدير المهام"
 
-#: package/contents/ui/js/menuentries.js:295
+#: package/contents/ui/js/menuentries.js:297
 msgctxt "@action:inmenu"
 msgid "Add %1 to Desktop"
 msgid_plural "Add %1 to Desktop"
@@ -1648,7 +1647,7 @@ msgstr[3] "إضافة %1 إلى سطح المكتب"
 msgstr[4] "إضافة %1 إلى سطح المكتب"
 msgstr[5] "إضافة %1 إلى سطح المكتب"
 
-#: package/contents/ui/js/menuentries.js:298
+#: package/contents/ui/js/menuentries.js:300
 msgctxt "@action:inmenu"
 msgid "Copy %1 path"
 msgid_plural "Copy %1 paths"
@@ -1659,7 +1658,7 @@ msgstr[3] "نسخ %1 مسارات"
 msgstr[4] "نسخ %1 مسارًا"
 msgstr[5] "نسخ %1 مسار"
 
-#: package/contents/ui/js/menuentries.js:302
+#: package/contents/ui/js/menuentries.js:304
 msgctxt "@action:inmenu"
 msgid "Hide %1 application"
 msgid_plural "Hide %1 applications"
@@ -1670,7 +1669,7 @@ msgstr[3] "إخفاء %1 تطبيقات"
 msgstr[4] "إخفاء %1 تطبيقًا"
 msgstr[5] "إخفاء %1 تطبيق"
 
-#: package/contents/ui/js/menuentries.js:313
+#: package/contents/ui/js/menuentries.js:315
 msgctxt "@action:inmenu"
 msgid "Add %1 to Favorites"
 msgid_plural "Add %1 to Favorites"
@@ -1681,7 +1680,7 @@ msgstr[3] "إضافة %1 إلى المفضلة"
 msgstr[4] "إضافة %1 إلى المفضلة"
 msgstr[5] "إضافة %1 إلى المفضلة"
 
-#: package/contents/ui/js/menuentries.js:316
+#: package/contents/ui/js/menuentries.js:318
 msgctxt "@action:inmenu"
 msgid "Remove %1 from Favorites"
 msgid_plural "Remove %1 from Favorites"
@@ -1692,43 +1691,43 @@ msgstr[3] "إزالة %1 من المفضلة"
 msgstr[4] "إزالة %1 من المفضلة"
 msgstr[5] "إزالة %1 من المفضلة"
 
-#: package/contents/ui/js/menuentries.js:326
+#: package/contents/ui/js/menuentries.js:328
 msgctxt "@action:inmenu"
 msgid "Open Group"
 msgstr "فتح المجموعة"
 
-#: package/contents/ui/js/menuentries.js:327
-#: package/contents/ui/js/menuentries.js:359
+#: package/contents/ui/js/menuentries.js:329
+#: package/contents/ui/js/menuentries.js:361
 msgctxt "@action:inmenu"
 msgid "Launch All"
 msgstr "تشغيل الكل"
 
-#: package/contents/ui/js/menuentries.js:328
+#: package/contents/ui/js/menuentries.js:330
 msgctxt "@action:inmenu"
 msgid "Rename Group…"
 msgstr "إعادة تسمية المجموعة…"
 
-#: package/contents/ui/js/menuentries.js:330
+#: package/contents/ui/js/menuentries.js:332
 msgctxt "@option:check"
 msgid "Show in all activities"
 msgstr "إظهار في جميع الأنشطة"
 
-#: package/contents/ui/js/menuentries.js:332
+#: package/contents/ui/js/menuentries.js:334
 msgctxt "@action:inmenu"
 msgid "Ungroup"
 msgstr "فك التجميع"
 
-#: package/contents/ui/js/menuentries.js:343
+#: package/contents/ui/js/menuentries.js:345
 msgctxt "@item:inmenu the top of the application menu"
 msgid "Top Level"
 msgstr "المستوى الأعلى"
 
-#: package/contents/ui/js/menuentries.js:347
+#: package/contents/ui/js/menuentries.js:349
 msgctxt "@title:menu"
 msgid "Move to"
 msgstr "نقل إلى"
 
-#: package/contents/ui/js/menuentries.js:359
+#: package/contents/ui/js/menuentries.js:361
 msgctxt "@action:inmenu"
 msgid "Launch %1 App"
 msgid_plural "Launch %1 Apps"
@@ -1739,63 +1738,63 @@ msgstr[3] "تشغيل %1 تطبيقات"
 msgstr[4] "تشغيل %1 تطبيقًا"
 msgstr[5] "تشغيل %1 تطبيق"
 
-#: package/contents/ui/js/menuentries.js:360
+#: package/contents/ui/js/menuentries.js:362
 msgctxt "@action:inmenu"
 msgid "Open Category"
 msgstr "فتح التصنيف"
 
-#: package/contents/ui/js/menuentries.js:367
+#: package/contents/ui/js/menuentries.js:369
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr "تحرير في محرر القائمة…"
 
-#: package/contents/ui/js/menuentries.js:375
+#: package/contents/ui/js/menuentries.js:377
 msgctxt "@action:inmenu"
 msgid "Edit Category…"
 msgstr "تحرير التصنيف…"
 
-#: package/contents/ui/js/menuentries.js:377
+#: package/contents/ui/js/menuentries.js:379
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Left"
 msgstr "نقل لليسار"
 
-#: package/contents/ui/js/menuentries.js:378
+#: package/contents/ui/js/menuentries.js:380
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Right"
 msgstr "نقل لليمين"
 
-#: package/contents/ui/js/menuentries.js:381
+#: package/contents/ui/js/menuentries.js:383
 msgctxt "@action:inmenu"
 msgid "Sort A–Z"
 msgstr "ترتيب أبجدي"
 
-#: package/contents/ui/js/menuentries.js:385
-#: package/contents/ui/js/menuentries.js:399
+#: package/contents/ui/js/menuentries.js:387
+#: package/contents/ui/js/menuentries.js:401
 msgctxt "@action:inmenu"
 msgid "New Category…"
 msgstr "تصنيف جديد…"
 
-#: package/contents/ui/js/menuentries.js:386
+#: package/contents/ui/js/menuentries.js:388
 msgctxt "@action:inmenu a category made inside this one"
 msgid "New Category Inside…"
 msgstr "تصنيف فرعي جديد…"
 
-#: package/contents/ui/js/menuentries.js:390
+#: package/contents/ui/js/menuentries.js:392
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
 msgstr "استعادة الافتراضي…"
 
-#: package/contents/ui/js/menuentries.js:393
+#: package/contents/ui/js/menuentries.js:395
 msgctxt "@action:inmenu"
 msgid "Delete Category…"
 msgstr "حذف التصنيف…"
 
-#: package/contents/ui/js/menuentries.js:427
+#: package/contents/ui/js/menuentries.js:429
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr "فتح محرر القائمة…"
 
-#: package/contents/ui/js/menuentries.js:432
+#: package/contents/ui/js/menuentries.js:434
 msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr "تحرير «%1» في محرر القائمة…"
@@ -1907,30 +1906,30 @@ msgstr "تصنيف جديد"
 msgid "Search results"
 msgstr "نتائج البحث"
 
-#: package/contents/ui/views/SearchResultsList.qml:353
+#: package/contents/ui/views/SearchResultsList.qml:349
 msgid "No results for \"%1\""
 msgstr "لا توجد نتائج لـ «%1»"
 
-#: package/contents/ui/views/SearchResultsList.qml:377
+#: package/contents/ui/views/SearchResultsList.qml:373
 msgctxt "@info:accessible %1 is a search result that is a hidden app"
 msgid "%1 (hidden)"
 msgstr "%1 (مخفي)"
 
-#: package/contents/ui/views/SearchResultsList.qml:380
+#: package/contents/ui/views/SearchResultsList.qml:376
 msgctxt ""
 "@info:accessible %1 is the digit of its Alt shortcut, %2 the search result"
 msgid "Alt+%1: %2"
 msgstr "Alt+%1: %2"
 
-#: package/contents/ui/views/SearchResultsList.qml:580
+#: package/contents/ui/views/SearchResultsList.qml:588
 msgid "Remove from Favorites"
 msgstr "إزالة من المفضلة"
 
-#: package/contents/ui/views/SearchResultsList.qml:581
+#: package/contents/ui/views/SearchResultsList.qml:589
 msgid "Add to Favorites"
 msgstr "إضافة إلى المفضلة"
 
-#: package/contents/ui/views/SearchResultsList.qml:602
+#: package/contents/ui/views/SearchResultsList.qml:610
 msgid "More options"
 msgstr "خيارات إضافية"
 
@@ -1959,8 +1958,8 @@ msgstr "المزيد"
 msgid "More actions"
 msgstr "إجراءات إضافية"
 
-#: package/contents/ui/widgets/AppContextMenu.qml:306
-#: package/contents/ui/widgets/AppContextMenu.qml:328
+#: package/contents/ui/widgets/AppContextMenu.qml:310
+#: package/contents/ui/widgets/AppContextMenu.qml:332
 #: package/contents/ui/widgets/FavoritesReorderArea.qml:270
 msgid "New Group"
 msgstr "مجموعة جديدة"
@@ -2260,7 +2259,7 @@ msgstr "حول"
 msgid "Other"
 msgstr "أخرى"
 
-#: src/menu/menutreemodel.cpp:1133
+#: src/menu/menutreemodel.cpp:1123
 msgid "New Category"
 msgstr "تصنيف جديد"
 

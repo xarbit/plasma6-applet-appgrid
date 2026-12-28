@@ -16,7 +16,7 @@
     "Name": "AppGrid Launcher Popup",
     "Version": "@APPGRID_VERSION_STRING@",
     "Website": "https://appgrid.xarbit.dev",
-    "BugReportUrl": "https://github.com/xarbit/plasma6-applet-appgrid/issues"
+    "BugReportUrl": "https://github.com/xarbit/plasma-appgrid/issues"
   },
   "KLocalizedString": {
     "UseTranslationDomain": "dev.xarbit.appgrid"

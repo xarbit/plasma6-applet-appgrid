@@ -16,7 +16,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 ## Reporting a vulnerability
 
 Please report it privately, not in a public issue:
-[report a vulnerability](https://github.com/xarbit/plasma6-applet-appgrid/security/advisories/new)
+[report a vulnerability](https://github.com/xarbit/plasma-appgrid/security/advisories/new)
 (the repository's **Security** tab → **Report a vulnerability**). Only the
 maintainer sees the report.
 
