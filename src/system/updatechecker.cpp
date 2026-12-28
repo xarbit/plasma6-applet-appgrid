@@ -140,7 +140,7 @@ bool UpdateChecker::isAllowedReleaseUrl(const QUrl &url)
     // A dot segment - "..", or "%2e%2e", which path() decodes - is resolved
     // by the browser: the prefix below held on the raw path, and
     // ".../plasma6-applet-appgrid/../../evil/x" opened another account's
-    // page (review 2026-12-15, D1-SO). The project's pages have none.
+    // page. The project's pages have none.
     const QStringList segments = url.path().split(QLatin1Char('/'));
     if (segments.contains(QLatin1String(".")) || segments.contains(QLatin1String(".."))) {
         return false;
@@ -149,11 +149,20 @@ bool UpdateChecker::isAllowedReleaseUrl(const QUrl &url)
     if (host == QLatin1String("appgrid.xarbit.dev")) {
         return true;
     }
-    // Its pages, not its files: a release asset under /releases/download/
-    // is a download the browser starts, not release notes to read (review
-    // 2026-12-22, Z11).
-    const QString repository = QStringLiteral("/xarbit/plasma6-applet-appgrid/");
-    return host == QLatin1String("github.com") && url.path().startsWith(repository) && !url.path().startsWith(repository + QLatin1String("releases/download/"));
+    if (host != QLatin1String("github.com")) {
+        return false;
+    }
+    // The repository is renamed to plasma-appgrid with 2.0; GitHub keeps
+    // the old name working, so both are the project's. Its pages, not its
+    // files: a release asset under /releases/download/ is a download the
+    // browser starts, not release notes to read.
+    const QString path = url.path();
+    for (const auto repository : {QLatin1StringView("/xarbit/plasma-appgrid/"), QLatin1StringView("/xarbit/plasma6-applet-appgrid/")}) {
+        if (path.startsWith(repository)) {
+            return !path.startsWith(repository + QLatin1StringView("releases/download/"));
+        }
+    }
+    return false;
 }
 
 // Semver-ish: optional v prefix, 1-4 numeric segments, optional
@@ -164,7 +173,7 @@ bool UpdateChecker::isValidVersionString(const QString &v)
         return false;
     }
     // Anchored over the whole string: a plain "$" also matches before a
-    // final newline (review 2026-12-13, D5-MI).
+    // final newline.
     static const QRegularExpression re(QRegularExpression::anchoredPattern(QStringLiteral("v?\\d+(\\.\\d+){0,3}(-[0-9A-Za-z.\\-]+)?(\\+[0-9A-Za-z.\\-]+)?")));
     return re.match(v).hasMatch();
 }
@@ -249,7 +258,7 @@ void UpdateChecker::openReleasePage()
         return;
     }
     // Through KIO like every other open: its error dialog, the activation
-    // token, the startup notification (review 2026-12-13, D11-DS).
+    // token, the startup notification.
     AppLauncher::open(url);
 }
 
@@ -432,7 +441,7 @@ bool UpdateChecker::handleReply(QNetworkReply *reply)
     // A failed check leaves the cache as it was: saving it freshened the
     // file, and the sibling de-dup in runCheck() then answered the next
     // "Check for updates" within a minute from that cache - "up to date",
-    // without asking (review 2026-12-14, D1-DS).
+    // without asking.
     if (reply->error() != QNetworkReply::NoError || status != kHttpOk) {
         qCWarning(APPGRID, "update check: %s (HTTP %d)", qPrintable(reply->errorString()), status);
         return false;

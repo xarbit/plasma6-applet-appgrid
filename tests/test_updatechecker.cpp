@@ -132,8 +132,13 @@ private Q_SLOTS:
         QTest::newRow("release asset") << "https://github.com/xarbit/plasma6-applet-appgrid/releases/download/v1.9.7/appgrid.tar.gz" << false;
         QTest::newRow("other repo") << "https://github.com/evil/plasma6-applet-appgrid/releases" << false;
         QTest::newRow("repo name prefix") << "https://github.com/xarbit/plasma6-applet-appgrid-evil/r" << false;
+        QTest::newRow("renamed repo") << "https://github.com/xarbit/plasma-appgrid/releases/tag/v2.0.0" << true;
+        QTest::newRow("renamed repo asset") << "https://github.com/xarbit/plasma-appgrid/releases/download/v2.0.0/appgrid.tar.gz" << false;
+        QTest::newRow("renamed repo prefix") << "https://github.com/xarbit/plasma-appgrid-evil/r" << false;
+        QTest::newRow("renamed repo elsewhere") << "https://github.com/evil/plasma-appgrid/releases" << false;
+        QTest::newRow("renamed repo up a level") << "https://github.com/xarbit/plasma-appgrid/../evil-repo" << false;
         // Dot segments a browser resolves out of the repository: the prefix
-        // held on the raw path (review 2026-12-15, D1-SO, Z1-SO).
+        // held on the raw path.
         QTest::newRow("dot segments") << "https://github.com/xarbit/plasma6-applet-appgrid/../../evil/x" << false;
         QTest::newRow("encoded dot segments") << "https://github.com/xarbit/plasma6-applet-appgrid/%2e%2e/%2E%2E/evil/x" << false;
         QTest::newRow("one level up") << "https://github.com/xarbit/plasma6-applet-appgrid/../evil-repo" << false;
@@ -278,7 +283,7 @@ private Q_SLOTS:
 
     // A failed check leaves the cache as it was: freshened, the next "Check
     // for updates" answered "up to date" from it within a minute, without
-    // asking (review 2026-12-14, D1-DS).
+    // asking.
     void aFailedCheckDoesNotFreshenTheCache()
     {
         writeCacheFile(QJsonObject{
@@ -300,7 +305,7 @@ private Q_SLOTS:
     // Turned on - every daemon start, every Panel widget's first open - with
     // a cache from the last day: no request, the next check a day after
     // that one. Each start made a forced full request, against the "about
-    // one a day" the check promises (review 2026-12-15, D2-SO).
+    // one a day" the check promises.
     void startingWithADaysCacheAsksNothing()
     {
         writeCacheFile(QJsonObject{
