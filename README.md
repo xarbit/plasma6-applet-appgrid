@@ -27,14 +27,14 @@
 </picture>
 </p>
 
-**Why AppGrid?** A menu shows you everything but makes you hunt; a search is fast, but only if you know the name. AppGrid is both: all your apps in one calm grid, the ones you use most within reach, and a search that finds them by name, by what they do, or by a word in their description.
+**Why AppGrid?** I started with Linux on KDE, back in the 3.x days. I've hopped between many desktops and systems since, but my heart has always been with KDE. A while ago I noticed that what I wanted most from my desktop was a different way to start my apps: a window in the middle of the screen, where my eyes already are, all my apps in a grid, and a search that knows what I want to start after just a few keys. So in March 2026 I made one for myself, simple and basic, as a small side project. I never expected anyone else to really use it. Then people did and told me what they needed, and little did I know how complex a good launcher can be. AppGrid 2.0 is what grew out of that: the idea thought through again, with what you asked for built in.
 
-**Use it your way.** In the middle of the screen, as a popup on the panel, or just a search bar until you type: pick whatever fits your flow. Swap it in for your launcher widget, and <kbd>Meta</kbd> opens it.
+**Use it your way.** In the middle of the screen, as a popup from the panel, or as a search bar that opens up when you type: pick whichever suits the way you work. Replace your launcher widget with it, and the <kbd>Meta</kbd> key opens AppGrid.
 
 <!-- The 30 s video (scripts/playground/storyboards/readme.toml), uploaded on
      GitHub: its user-attachments link goes here, alone on its line. -->
 
-**Make it yours.** Put the search bar, the category tabs and the action bar above or below the apps, in any order, or the actions right beside the search. Pick the icon size, the grid and what shows. Everything you asked for over the 1.x releases is built into 2.0, and with this much to set, the settings show you what you're changing as you change it.
+**Make it yours.** Put the search bar, the category tabs and the action bar above or below the apps, in any order, or the actions next to the search. Choose the icon size, the grid size and which rows are shown. Because there is a lot to set, the settings show a live preview of every change.
 
 <table>
 <tr>
