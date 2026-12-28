@@ -43,6 +43,7 @@ private Q_SLOTS:
     void unhideAppRemovesFromList();
     void iconChangedBumpsIconGeneration();
     void mostUsedFollowsTheScores();
+    void mostUsedWithoutUseSortsByName();
 
 private:
     // ~300 apps over a few categories, every 10th a favourite: enough rows
@@ -324,6 +325,20 @@ void TestAppFilterModel::mostUsedFollowsTheScores()
     QCOMPARE(order(), (QStringList{QStringLiteral("b"), QStringLiteral("a")}));
     m_filter.setFrecencyScores({{QStringLiteral("a"), 3}, {QStringLiteral("b"), 2}});
     QCOMPARE(order(), (QStringList{QStringLiteral("a"), QStringLiteral("b")}));
+}
+
+// A fresh system has no use yet: Most Used, the default sort, has to show
+// the apps by name, not in the order the menu lists them.
+void TestAppFilterModel::mostUsedWithoutUseSortsByName()
+{
+    m_source.setApps({
+        {QStringLiteral("Zulu"), {}, {}, {}, {}, QStringLiteral("a"), {}, {}, {}},
+        {QStringLiteral("Alpha"), {}, {}, {}, {}, QStringLiteral("z"), {}, {}, {}},
+    });
+    m_filter.setSortMode(AppFilterModel::MostUsed);
+    m_filter.setFrecencyScores({});
+    QCOMPARE(m_filter.index(0, 0).data(AppModel::StorageIdRole).toString(), QStringLiteral("z"));
+    QCOMPARE(m_filter.index(1, 0).data(AppModel::StorageIdRole).toString(), QStringLiteral("a"));
 }
 
 void TestAppFilterModel::fillManyApps()
