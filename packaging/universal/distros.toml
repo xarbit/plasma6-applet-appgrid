@@ -55,8 +55,7 @@ install  = "sudo dnf install {packages}"
 aliases  = ["debian", "kali", "ubuntu", "linuxmint", "pop"]
 display  = "Debian / Ubuntu"
 # Named after the SONAME on both (sid, Plasma 6.7: libplasma7,
-# libplasmaactivities7). Ubuntu used the Plasma major instead (25.10, now
-# end of life: libplasma6) and follows Debian since 26.04; Qt keeps the
+# libplasmaactivities7); Ubuntu follows Debian since 26.04. Qt keeps the
 # t64 suffix only on libqt6core6t64 (checked in Debian sid and Ubuntu
 # 26.04, 2026-12-17).
 packages = [

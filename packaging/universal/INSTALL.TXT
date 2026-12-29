@@ -56,7 +56,7 @@ any distro shipping that, for example:
   openSUSE Tumbleweed                                  ✓
   openSUSE Kalpa                                       ✓
   Debian / Ubuntu releases shipping Plasma 6.6.1+      ✓
-  Releases with Plasma 6.4 - 6.6.0 (e.g. Ubuntu 25.10) ✗
+  Releases with Plasma 6.4 - 6.6.0                     ✗
 
 Check yours with `plasmashell --version`. On Plasma 6.4 - 6.6.0
 install AppGrid via your distro's native

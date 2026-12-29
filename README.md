@@ -24,7 +24,7 @@ Built, signed, and published by the AppGrid maintainer. These are the channels s
 | Distro | Command |
 |---|---|
 | **Arch Linux + derivatives** (AUR) | `yay -S plasma6-applets-appgrid` |
-| **Ubuntu 25.10+** (Launchpad PPA) | `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
+| **Ubuntu 26.04+** (Launchpad PPA) | `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
 | **Fedora** (Copr) | `sudo dnf copr enable scujas/plasma-applet-appgrid && sudo dnf install plasma-applet-appgrid` |
 | **Immutable distros** (KDE Linux, Kinoite, Bazzite, Aurora, Kalpa; Plasma 6.6.1+) | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
 | **Nix / NixOS** | Flake — see [packaging/nix/README.md](packaging/nix/README.md) |
