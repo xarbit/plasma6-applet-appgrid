@@ -39,6 +39,10 @@ on:
 jobs:
   copr:
     name: COPR (${{ inputs.channel }})
+    # From 2.0 on, main publishes to the same COPR projects, and every
+    # supported Fedora has Plasma 6.8. A 1.9.x build there would sit beside
+    # 2.0. Off; remove this line to publish 1.9.x to COPR again.
+    if: false
     runs-on: ubuntu-latest
     container: fedora:latest
     steps:
@@ -148,6 +152,9 @@ jobs:
 
   aur:
     name: AUR (${{ inputs.channel }})
+    # From 2.0 on, main publishes the same AUR packages; a 1.9.x release
+    # would downgrade them. Off; remove this line to publish 1.9.x again.
+    if: false
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
