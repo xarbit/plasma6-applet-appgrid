@@ -112,7 +112,7 @@ jobs:
   launchpad:
     name: Launchpad ${{ matrix.series.codename }} (${{ inputs.channel }})
     # 2.0 requires Plasma 6.8, and no Ubuntu series ships it yet (checked
-    # 2026-12-12: 25.10 has 6.4.5, 26.04 6.6.7, 26.10 6.7.5), so every
+    # 2026-12-12: 26.04 has 6.6.7, 26.10 6.7.5), so every
     # upload - stable, rc or dev - would fail to build on Launchpad. Paused;
     # re-enable with the first series that has Plasma 6.8 (1.9.x keeps its PPA).
     if: false
@@ -121,9 +121,8 @@ jobs:
       fail-fast: false
       matrix:
         series:
-          # 24.04 LTS (noble) is omitted — it ships Plasma 5.27; AppGrid
-          # needs Plasma 6, first available on Ubuntu in 24.10.
-          - { codename: questing, ver: "25.10" }
+          # Supported series only. 24.04 LTS (noble) is omitted — it ships
+          # Plasma 5.27; AppGrid needs Plasma 6.
           - { codename: resolute, ver: "26.04" }
           - { codename: stonking, ver: "26.10" }
     steps:
