@@ -8,7 +8,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
 "POT-Creation-Date: 2026-12-28 00:13+0100\n"
-"PO-Revision-Date: 2026-12-27 23:16+0000\n"
+"PO-Revision-Date: 2026-03-14 00:00+0000\n"
 "Last-Translator: Kingproone\n"
 "Language-Team: Hungarian\n"
 "Language: hu\n"
@@ -2235,7 +2235,7 @@ msgstr "Német fordítás, tesztelés"
 #: src/standalone/credits.cpp:23
 msgctxt "@info:credit"
 msgid "Arabic translation"
-msgstr ""
+msgstr "Arab fordítás"
 
 #: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
@@ -2255,7 +2255,7 @@ msgstr "Kód"
 #: src/standalone/credits.cpp:27
 msgctxt "@info:credit"
 msgid "Hungarian translation, documentation, testing"
-msgstr ""
+msgstr "Magyar fordítás, dokumentáció, tesztelés"
 
 #: src/standalone/credits.cpp:28
 msgctxt "@info:credit"
@@ -2334,9 +2334,8 @@ msgid "Keeps the AppGrid launcher resident so it opens instantly"
 msgstr "Futva tartja az AppGrid indítót, így az azonnal megnyílik"
 
 #: dev.xarbit.appgrid.metainfo.xml:18
-#, fuzzy
 msgid "An application launcher for KDE Plasma that you arrange yourself"
-msgstr "Egy modern, középre igazított alkalmazásrácsos indító a KDE Plasmához"
+msgstr "Egy alkalmazásindító a KDE Plasmához, melyet ön rendezhet el"
 
 #: dev.xarbit.appgrid.metainfo.xml:20
 msgid ""
@@ -2344,6 +2343,10 @@ msgid ""
 "categories, in a grid, sections or groups. AppGrid opens as a centered "
 "window from a panel button, or as a popup on the panel."
 msgstr ""
+"Helyezze el alkalmazásait, ahogyan szeretné: kedvencmappákban, saját "
+"kategóriákban, rácsban, szakaszokban vagy csoportokban. Az AppGrid középre "
+"igazított ablakként nyílik meg egy panelgombról, vagy előugró ablakként a "
+"panelen."
 
 #: dev.xarbit.appgrid.metainfo.xml:25
 msgid "Features include:"
@@ -2354,20 +2357,28 @@ msgid ""
 "Edit the application menu right in the launcher: move, rename and group apps "
 "and categories"
 msgstr ""
+"Az alkalmazásmenü szerkesztése közvetlenül az indítóban: alkalmazások és "
+"kategóriák áthelyezése, nevezése és csoportosítása"
 
 #: dev.xarbit.appgrid.metainfo.xml:28
 msgid "Favorites with folders: drag apps in and out, rename, per activity"
 msgstr ""
+"Kedvencek mappákkal: alkalmazások be- és kihúzása, átnevezés, "
+"tevékenységenként külön"
 
 #: dev.xarbit.appgrid.metainfo.xml:29
 msgid "Show apps as one grid, in sections by category, or in groups"
 msgstr ""
+"Alkalmazások megjelenítése egyetlen rácsban, kategóriánkénti szakaszokban "
+"vagy csoportokban"
 
 #: dev.xarbit.appgrid.metainfo.xml:30
 msgid ""
 "Search apps, files and more with the KDE Search plugins, with completion as "
 "you type"
 msgstr ""
+"Alkalmazások, fájlok és több keresése a KDE keresőbővítményeivel, gépelés "
+"közbeni kiegészítéssel"
 
 #: dev.xarbit.appgrid.metainfo.xml:31
 msgid "Run a command in the terminal from the search (t:)"
@@ -2376,42 +2387,42 @@ msgstr "Parancs futtatása a terminálban a keresőből (t:)"
 #: dev.xarbit.appgrid.metainfo.xml:32
 msgid "Recently used, most used and newly installed apps"
 msgstr ""
+"Legutóbb használt, leggyakrabban használt és újonnan telepített alkalmazások"
 
 #: dev.xarbit.appgrid.metainfo.xml:33
-#, fuzzy
 msgid ""
 "Pin to Task Manager, add to the desktop, hide apps, select several at once"
 msgstr ""
-"Rögzítés a Feladatkezelőre, Hozzáadás az Asztalhoz, Kedvencek, Alkalmazások "
-"elrejtése"
+"Rögzítés a Feladatkezelőre, hozzáadás az asztalhoz, alkalmazások elrejtése, "
+"egyszerre több kijelölése"
 
 #: dev.xarbit.appgrid.metainfo.xml:34
 msgid ""
 "An action bar with sleep, restart, lock and your own actions, beside or "
 "above the search"
 msgstr ""
+"Egy műveletsáv alvással, újraindítással, zárolással és az ön műveleteivel, a "
+"kereső mellett vagy felett"
 
 #: dev.xarbit.appgrid.metainfo.xml:35
 msgid "Settings with a live preview: see what you're changing"
-msgstr ""
+msgstr "Beállítások élő előnézettel: látja, mit változtat"
 
 #: dev.xarbit.appgrid.metainfo.xml:52
 msgid "The launcher window"
-msgstr ""
+msgstr "Az indítóablak"
 
 #: dev.xarbit.appgrid.metainfo.xml:56
-#, fuzzy
 msgid "The launcher as a panel popup"
-msgstr "Egy teljes indítóablak vagy natív panel-előugróablak"
+msgstr "Az indító a panel előugró ablakaként"
 
 #: dev.xarbit.appgrid.metainfo.xml:60
-#, fuzzy
 msgid "Editing the application menu"
-msgstr "Az alkalmazásmenü élő szerkesztése"
+msgstr "Az alkalmazásmenü szerkesztése"
 
 #: dev.xarbit.appgrid.metainfo.xml:64
 msgid "The settings, with a live preview"
-msgstr ""
+msgstr "A beállítások élő előnézettel"
 
 #: dev.xarbit.appgrid.metainfo.xml:72
 msgid ""
@@ -2422,6 +2433,13 @@ msgid ""
 "type. The settings are redesigned with a live preview. See CHANGELOG.md for "
 "the full list of changes."
 msgstr ""
+"Az AppGrid 2.0-ban ön rendezheti el az indítót: tegye a kedvenceket "
+"mappákba, helyezze át, nevezze át és csoportosítsa az alkalmazásmenüt "
+"közvetlenül az indítóban, és jelenítse meg az alkalmazásokat egyetlen "
+"rácsban, szakaszokban vagy csoportokban. A keresés a KDE "
+"keresőbővítményeivel a fájlokra, beállításokra és többre is kiterjed, "
+"gépelés közbeni kiegészítéssel. A beállítások új kinézetet kaptak élő "
+"előnézettel. A módosítások teljes listáját lásd a CHANGELOG.md fájlban."
 
 #: dev.xarbit.appgrid.metainfo.xml:77 dev.xarbit.appgrid.metainfo.xml:82
 #: dev.xarbit.appgrid.metainfo.xml:87 dev.xarbit.appgrid.metainfo.xml:92
