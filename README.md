@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><b>Install</b></a> · <a href="https://appgrid.xarbit.dev">Website</a> · <a href="https://appgrid.xarbit.dev/docs/">Documentation</a>
+  <a href="#install"><b>Install</b></a> (Plasma 6.8+, Wayland; 1.9.x for older) · <a href="https://appgrid.xarbit.dev">Website</a> · <a href="https://appgrid.xarbit.dev/docs/">Documentation</a>
 </p>
 
 <p align="center">
@@ -27,14 +27,15 @@
 </picture>
 </p>
 
-**Why AppGrid?** I started with Linux on KDE, back in the 3.x days. I've hopped between many desktops and systems since, but my heart has always been with KDE. A while ago I noticed that what I wanted most from my desktop was a different way to start my apps. I've never been a fan of clicking my way through nested menus to find one. I wanted a window in the middle of the screen, where my eyes already are, all my apps in a grid, and a search that knows what I want to start after just a few keys. So in March 2026 I made one for myself, as a small side project: 1.0.0 was the start, simple, basic and very pragmatic. I never expected anyone else to really use it. Then people did and told me what they needed, and little did I know how complex a good launcher can be. AppGrid 2.0 is what grew out of that: the idea thought through again, with what you asked for built in.
+**Use it your way.** In the middle of the screen, as a popup from the panel, or as a search bar that opens up when you type: pick whichever suits the way you work. Replace your launcher widget with it, and the <kbd>Meta</kbd> key opens AppGrid. Plasma already comes with Kickoff, Kicker and Application Dashboard, and they are good launchers. AppGrid is one more choice next to them, for those who want to arrange their launcher themselves.
 
-**Use it your way.** In the middle of the screen, as a popup from the panel, or as a search bar that opens up when you type: pick whichever suits the way you work. Replace your launcher widget with it, and the <kbd>Meta</kbd> key opens AppGrid.
+**Why AppGrid?** I started with Linux on KDE, back in the 3.x days. I've hopped between many desktops and systems since, but my heart has always been with KDE. Back when KDE 4 started, I followed the KDE Raptor menu project closely, a new launcher planned for KDE 4: it had good ideas, and I was curious what they would come up with. Sadly it never saw the light of day. What I wanted most from my desktop was a different way to start my apps. I've never been a fan of clicking through nested menus to find one, or of crowding my favorites into a taskbar or onto the desktop. Today I realize what I wanted was something in the middle of the screen, where my eyes already are: easy to use, simple but nice to look at, with all my apps easy to access and a search that knows what I want to start after just a few keys.
 
-<!-- The 30 s video (scripts/playground/storyboards/readme.toml), uploaded on
-     GitHub: its user-attachments link goes here, alone on its line. -->
+So in March 2026 I built one for myself, as a small side project: 1.0.0 was a proof of concept, basic and pragmatic. I didn't expect anyone else to use it: it was made to solve my own problems. Then people did and told me what they needed, and I learned how complex a good launcher is.
 
-**Make it yours.** Put the search bar, the category tabs and the action bar above or below the apps, in any order, or the actions next to the search. Choose the icon size, the grid size and which rows are shown. Because there is a lot to set, the settings show a live preview of every change.
+The upcoming AppGrid 2.0 is what grew out of that: the idea thought through again, with what you asked for built in, while still keeping its identity: simple.
+
+**Make it yours.** Put the search bar, the category tabs and the action bar above or below the apps, in any order, or the actions next to the search. Choose the icon size, the grid size and which rows are shown. Every change shows in a live preview as you make it.
 
 <table>
 <tr>
@@ -76,7 +77,7 @@ Move, rename and group apps and categories.
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/clips/folders.webp">
   <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/clips/folders.webp" alt="Favorites with folders" width="100%">
 </picture><br>
-<b>Favorites with folders</b><br>
+<b>Favorites in groups</b><br>
 Drag apps in and out.
 
 </td>
@@ -134,12 +135,12 @@ Where you change the look, a preview shows it as you go.
 > [!NOTE]
 > AppGrid 2.x requires Plasma 6.8 or newer, on Wayland only. On older Plasma or on X11, use AppGrid 1.9.x.
 
-Official packages, built from this repository by its CI:
+Packages from the AppGrid project, built from this repository by its CI:
 
 | Distro | Command |
 |---|---|
 | <img src="images/badges/arch.svg" alt="Arch Linux and derivatives (AUR)"> | `yay -S plasma6-applets-appgrid` |
-| <img src="images/badges/ubuntu.svg" alt="Ubuntu (Launchpad PPA)"> | AppGrid 1.9.x for now: no Ubuntu release ships Plasma 6.8 yet, which 2.0 needs. `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
+| <img src="images/badges/ubuntu.svg" alt="Ubuntu (Launchpad PPA)"> | AppGrid 1.9.x for now. 2.0 needs Plasma 6.8, which no Ubuntu release ships yet. `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
 | <img src="images/badges/fedora.svg" alt="Fedora (Copr)"> | `sudo dnf copr enable scujas/plasma-applet-appgrid && sudo dnf install plasma-applet-appgrid` |
 | <img src="images/badges/universal.svg" alt="Immutable distros (universal package)"> <br><sub>KDE Linux, Kinoite, Bazzite, Aurora, Kalpa</sub> | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
 | <img src="images/badges/nixos.svg" alt="Nix and NixOS (flake)"> | Flake — see [packaging/nix/README.md](packaging/nix/README.md) |
@@ -156,7 +157,7 @@ Full per-distro guide with download links, checksums, and step-by-step terminal 
 <details>
 <summary><b>Community packages</b>: openSUSE, Gentoo, Fedora (Terra)</summary>
 
-Maintained by third-party contributors, **not** by the AppGrid project. They are listed here as a convenience for users of those distros; we do not build, sign, audit, or vet the packages and cannot vouch for what each maintainer ships. Please open issues against the linked overlay/package, not this repo.
+Thanks to the people who package AppGrid for these distros! Their packages are built and maintained by them, **not** by the AppGrid project, so I can't vouch for what they ship. Please report packaging problems to the linked package, not here.
 
 | Distro | Source | Maintainer |
 |---|---|---|
@@ -198,7 +199,7 @@ Full docs live on the website: **[appgrid.xarbit.dev/docs](https://appgrid.xarbi
 - **[Plasmoid variants & IDs](https://appgrid.xarbit.dev/docs/#plasmoid-variants--ids)** · **[Favorites storage](https://appgrid.xarbit.dev/docs/#favorites-storage)** · **[Universal package internals](https://appgrid.xarbit.dev/docs/#universal-package-internals)** · **[Update checker internals](https://appgrid.xarbit.dev/docs/#update-checker--technical)** · **[Versioning scheme](https://appgrid.xarbit.dev/docs/#versioning-scheme)**
 - **[State file locations](https://appgrid.xarbit.dev/docs/#state-file-locations)** · **[Running the test suite](https://appgrid.xarbit.dev/docs/#running-the-test-suite)** · **[Translations workflow](https://appgrid.xarbit.dev/docs/#translations)**
 - **[Help & troubleshooting](https://appgrid.xarbit.dev/docs/#help--troubleshooting)** — 1.7.x upgrade, distro ↔ universal switching, logs / debugging, bug-reporting
-- **[Troubleshooting in depth](docs/troubleshooting.md)** — Recently Used or Most Used standing still (KActivities), favourites not kept, the launcher not opening, more detail in the log
+- **[Troubleshooting in depth](docs/troubleshooting.md)** — Recently Used or Most Used standing still (KActivities), favorites not kept, the launcher not opening, more detail in the log
 - **[Command line and shortcuts](docs/command-line.md)** — `appgrid`, `--compact`, `--configure`, and the shortcuts for the launcher and its search bar
 
 </details>
@@ -212,7 +213,10 @@ Every contributor, whether code or a translation, is credited on the app's About
 - **Questions & ideas** — [Discussions](https://github.com/xarbit/plasma6-applet-appgrid/discussions)
 - **Bugs** — [open an issue](https://github.com/xarbit/plasma6-applet-appgrid/issues) with steps to reproduce and your Plasma version (AppGrid's settings → About → *Copy* gives your system info)
 - **Translations** — `.po` files live in [`po/`](po/); add or improve a language and open a PR
+- **Security** — please report privately, see [SECURITY.md](SECURITY.md)
 - **Code** — fork, branch, PR, as [CONTRIBUTING.md](CONTRIBUTING.md) describes. Keep changes focused; test against both AppGrid Launcher and AppGrid Launcher Popup
+
+We follow the [KDE Community Code of Conduct](https://kde.org/code-of-conduct/).
 
 ---
 
@@ -232,7 +236,7 @@ AppGrid stands on the work of the KDE community.
 
 **Built with KDE Frameworks 6 & Plasma** — KGlobalAccel, KRunner, KIO, KIconThemes, KCoreAddons, KWindowSystem, Plasma::Applet/PlasmaQuick, PlasmaActivities, LayerShellQt. Without these, none of this exists.
 
-**Inspired by launchers everywhere.** The good ideas of other desktops and systems, plus ideas of its own, made for Plasma and shaped by its community: quick to search, pleasant to look at, and yours to arrange. It also picks up where Raptor left off, the launcher Nuno Pinheiro and the KDE community designed for Plasma in 2007 and never finished, and wants to give its answer to the same old desktop question: how do you launch your apps?
+**Inspired by launchers everywhere.** The good ideas of other desktops and systems, plus ideas of its own, made for Plasma and shaped by its community: quick to search, pleasant to look at, and yours to arrange.
 
 Thanks to the Plasma team, the Frameworks maintainers, and every contributor whose work AppGrid builds on.
 
