@@ -29,11 +29,9 @@
 
 **Use it your way.** In the middle of the screen, as a popup from the panel, or as a search bar that opens up when you type: pick whichever suits the way you work. Replace your launcher widget with it, and the <kbd>Meta</kbd> key opens AppGrid. Plasma already comes with Kickoff, Kicker and Application Dashboard, and they are good launchers. AppGrid is one more choice next to them, for those who want to arrange their launcher themselves.
 
-**Why AppGrid?** I started with Linux on KDE, back in the 3.x days. I've hopped between many desktops and systems since, but my heart has always been with KDE. Back when KDE 4 started, I followed the KDE Raptor menu project closely, a new launcher planned for KDE 4: it had good ideas, and I was curious what they would come up with. Sadly it never saw the light of day. What I wanted most from my desktop was a different way to start my apps. I've never been a fan of clicking through nested menus to find one, or of crowding my favorites into a taskbar or onto the desktop. Today I realize what I wanted was something in the middle of the screen, where my eyes already are: easy to use, simple but nice to look at, with all my apps easy to access and a search that knows what I want to start after just a few keys.
+**Why AppGrid?** I started with Linux on KDE, back in the 3.x days, and my heart has stayed with it through all the desktops and systems I tried since. When KDE 4 began, I followed Raptor, a new launcher planned for it, but it never saw the light of day. I never liked clicking through nested menus or crowding my favorites into a taskbar. What I wanted was something in the middle of the screen, where my eyes already are: simple, nice to look at, and with a search that knows what I want after a few keys.
 
-So in March 2026 I built one for myself, as a small side project: 1.0.0 was a proof of concept, basic and pragmatic. I didn't expect anyone else to use it: it was made to solve my own problems. Then people did and told me what they needed, and I learned how complex a good launcher is.
-
-The upcoming AppGrid 2.0 is what grew out of that: the idea thought through again, with what you asked for built in, while still keeping its identity: simple.
+So in March 2026 I built it for myself, never expecting anyone else to use it. Then people did, told me what they needed, and I learned how complex a serious launcher can get. AppGrid 2.0 is the idea thought through again, with what you asked for built in, while keeping its identity: simple.
 
 **Make it yours.** Put the search bar, the category tabs and the action bar above or below the apps, in any order, or the actions next to the search. Choose the icon size, the grid size and which rows are shown. Every change shows in a live preview as you make it.
 
@@ -191,18 +189,7 @@ Arch users can build a proper pacman package with `makepkg -sf` and install via 
 
 Full docs live on the website: **[appgrid.xarbit.dev/docs](https://appgrid.xarbit.dev/docs/)**.
 
-<details>
-<summary>Everything in the docs</summary>
-
-- **[Build from source](https://appgrid.xarbit.dev/docs/#build-from-source)** + **[Dependencies (per distro)](https://appgrid.xarbit.dev/docs/#dependencies-per-distro)** + **[CMake build options](https://appgrid.xarbit.dev/docs/#cmake-build-options)**
-- **[Configuration reference](https://appgrid.xarbit.dev/docs/#configuration-reference)** — every setting with default + effect
-- **[Plasmoid variants & IDs](https://appgrid.xarbit.dev/docs/#plasmoid-variants--ids)** · **[Favorites storage](https://appgrid.xarbit.dev/docs/#favorites-storage)** · **[Universal package internals](https://appgrid.xarbit.dev/docs/#universal-package-internals)** · **[Update checker internals](https://appgrid.xarbit.dev/docs/#update-checker--technical)** · **[Versioning scheme](https://appgrid.xarbit.dev/docs/#versioning-scheme)**
-- **[State file locations](https://appgrid.xarbit.dev/docs/#state-file-locations)** · **[Running the test suite](https://appgrid.xarbit.dev/docs/#running-the-test-suite)** · **[Translations workflow](https://appgrid.xarbit.dev/docs/#translations)**
-- **[Help & troubleshooting](https://appgrid.xarbit.dev/docs/#help--troubleshooting)** — 1.7.x upgrade, distro ↔ universal switching, logs / debugging, bug-reporting
-- **[Troubleshooting in depth](docs/troubleshooting.md)** — Recently Used or Most Used standing still (KActivities), favorites not kept, the launcher not opening, more detail in the log
-- **[Command line and shortcuts](docs/command-line.md)** — `appgrid`, `--compact`, `--configure`, and the shortcuts for the launcher and its search bar
-
-</details>
+In this repository: [troubleshooting in depth](docs/troubleshooting.md) and [command line and shortcuts](docs/command-line.md).
 
 ---
 
@@ -218,7 +205,7 @@ Every contributor, whether code or a translation, is credited on the app's About
 
 We follow the [KDE Community Code of Conduct](https://kde.org/code-of-conduct/).
 
-**Is this AI slop?** Fair question these days. Yes, I use AI tools while building AppGrid. Without them, a project of this size and pace wouldn't be possible for a single developer - and with everything else going on in life, I probably wouldn't have started it at all. But I wouldn't call it slop. I review and decide every change, and nothing lands without passing over a hundred test suites and the same checks [CONTRIBUTING.md](CONTRIBUTING.md#ai-assisted-code) asks of any contributor. A new test has to fail without the change it covers. And AppGrid isn't just me and a tool: people report bugs, test release candidates, send code and translate it into their languages - you'll find them in the [contributors](#contributors) below and on the About page in the app. Slop doesn't come with all that, or with a maintainer who cares about the structure of the code, its quality and the process, and argues about every change that wants to come in :) Try it and judge for yourself - and if you still think it is, that's fine too.
+**Is this AI slop?** Fair question. Yes, I use AI tools: without them, a project this size wouldn't be possible for one person. But I review and decide every change, and nothing lands without passing over a hundred test suites and the checks [CONTRIBUTING.md](CONTRIBUTING.md#ai-assisted-code) asks of every contributor. And AppGrid isn't just me and a tool: people report bugs, test release candidates, send code and translate it. Try it and judge for yourself.
 
 ---
 
@@ -237,8 +224,6 @@ Thanks to everyone who helped make AppGrid, with code, translations, packaging, 
 AppGrid stands on the work of the KDE community.
 
 **Built with KDE Frameworks 6 & Plasma** — KGlobalAccel, KRunner, KIO, KIconThemes, KCoreAddons, KWindowSystem, Plasma::Applet/PlasmaQuick, PlasmaActivities, LayerShellQt. Without these, none of this exists.
-
-**Inspired by launchers everywhere.** The good ideas of other desktops and systems, plus ideas of its own, made for Plasma and shaped by its community: quick to search, pleasant to look at, and yours to arrange.
 
 Thanks to the Plasma team, the Frameworks maintainers, and every contributor whose work AppGrid builds on.
 
