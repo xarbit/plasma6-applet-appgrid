@@ -82,6 +82,7 @@ if [ "${1:-}" != --inside ]; then
     check "renamed: no openOnActiveScreen left" bash -c "! grep -q '^openOnActiveScreen=' '$out/config-after/appgridrc'"
     check "old format: the header actions kept as 1.9 wrote them" grep -qx 'headerActions=lock:bar,shutdown:menu' "$out/config-after/appgridrc"
     check "gone: no dimBackground nor searchAll" bash -c "! grep -qE '^(dimBackground|searchAll)=' '$out/config-after/appgridrc'"
+    check "a 1.9 default not written stays unwritten: 2.0's default (no Recently Used row)" bash -c "! grep -q '^showRecentApps=' '$out/config-after/appgridrc'"
     check "three launcher widgets: two panels and the desktop" test "$(grep -cx 'plugin=dev.xarbit.appgrid.launcher' "$rc")" = 3
     second=$(in_containment 6)
     check "the second panel's widget is in its panel" grep -qx "AppletOrder=$second" "$rc"

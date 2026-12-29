@@ -7,6 +7,8 @@
 # popup with a setting of its own, which the launcher's outranks. Two more
 # launcher widgets of 1.9: in a second panel, and on the desktop at a place
 # of its own (@ACTIVITY@: the session's activity, filled in at the start).
+# A setting left at 1.9's default is not in the file, as KConfig writes
+# none: showRecentApps, on in 1.9, is missing and takes 2.0's default.
 
 [ActionPlugins][0]
 RightButton;NoModifier=org.kde.contextmenu
@@ -28,7 +30,6 @@ plugin=dev.xarbit.appgrid
 gridColumns=7
 hiddenApps=org.kde.kwrite.desktop
 startWithFavorites=true
-showRecentApps=true
 icon=start-here-kde
 openOnActiveScreen=false
 headerActions=lock:bar,shutdown:menu
