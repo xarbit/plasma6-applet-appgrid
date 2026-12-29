@@ -31,7 +31,7 @@
 
 **Why AppGrid?** I started with Linux on KDE, back in the 3.x days, and my heart has stayed with it through all the desktops and systems I tried since. When KDE 4 began, I followed Raptor, a new launcher planned for it, but it never saw the light of day. I never liked clicking through nested menus or crowding my favorites into a taskbar. What I wanted was something in the middle of the screen, where my eyes already are: simple, nice to look at, and with a search that knows what I want after a few keys.
 
-So in March 2026 I built it for myself, never expecting anyone else to use it. Then people did, told me what they needed, and I learned how complex a serious launcher can get. AppGrid 2.0 is the idea thought through again, with what you asked for built in, while keeping its identity: simple.
+So in March 2026 I built it for myself, never expecting anyone else to use it. Then people did, told me what they needed, and I learned how complex a serious launcher can get. AppGrid 2.0 is the idea thought through again, with what you asked for built in, while keeping its identity: simple. It isn't just a pretty face, either. Under the hood, it is built in C++ on KDE Frameworks.
 
 **Make it yours.** Put the search bar, the category tabs and the action bar above or below the apps, in any order, or the actions next to the search. Choose the icon size, the grid size and which rows are shown. Every change shows in a live preview as you make it.
 
