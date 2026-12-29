@@ -6,6 +6,63 @@
 
 All notable changes to AppGrid are documented here.
 
+## [1.9.9] - 2026-12-29
+
+### Fixed
+
+- *(favorites)* The reorder keys act only while the grid has focus
+- *(universal)* An interrupted upgrade stays uninstallable
+- *(search)* A lone space keeps the tab's filters
+- *(search)* Ranking and name order, as on main
+- *(selection)* Shift+click with no anchor selects, never deselects
+- *(launch)* A batch that started nothing leaves the launcher open
+- *(categories)* The category follows no language; no registered one falls into Other; an AppImage path with a space
+- *(security)* No URL as a runner's icon
+- *(update)* The update cache is written again, and a failure leaves it
+- *(universal)* Our file name counts only in the home; a dry run asks nothing
+- *(search)* A Korean hit inside a word ranks as mid-word
+- *(categories)* The registered category Amusement is a game
+- *(defaults)* A terminal at a path with a space is recognised
+- *(recents)* One space no longer hides the Recently Used row
+- *(favorites)* A drag is taken back when the launcher closes mid-drag
+- *(settings)* The icon picker takes .PNG and .SVG too
+- *(settings)* The shell box shows a stored shell it does not list
+- *(selection)* Space on a highlighted recent selects it
+- *(recents)* The history keeps more than the row shows
+- *(universal)* The generic distro list names plasma-activities-stats
+- *(universal)* The MANIFEST is replaced whole
+- *(universal)* The session finds the data with XDG_DATA_HOME set elsewhere
+- *(universal)* An upgrade replaces files, never rewrites them in place
+- *(panel)* Let Plasma save the popup size, never force plasmashell's appletsrc
+- *(search)* Home and End move the cursor unless there are results to walk
+- *(updates)* The release-page allow-list refuses dot segments
+- *(search)* A word ending in "ss" is no plural
+- *(selection)* A Shift range keeps what was added without moving the anchor
+- *(updates)* About one check a day - a start with a fresh cache asks nothing
+- *(terminal)* A typed command that fails to parse or exits keeps the terminal open
+- *(search)* A type's default app is its first installed one
+- *(favourites)* A favourite stored by another name is one row
+- *(apps)* Names sort by number value, and one name keeps the menu's order
+- *(keyboard)* Backspace from the file list deletes at the search field's caret
+- *(rtl)* A folder's arrow in the file list points the right way right to left
+- *(rtl)* The search text leaves room for the clear button on its side
+- *(installer)* A symlinked ~/.local/share is the owner's layout, not a way out
+- *(installer)* A release candidate comes before its release
+- *(rtl)* No ghost completion where the search text is right-aligned
+- *(apps)* The app list sorts by the one name order, under every locale
+- *(universal)* Plasmashell restarts through its systemd unit where it is one
+- *(universal)* Debian and Ubuntu runtime package names as they are now
+- *(universal)* An upgrade cut short leaves the old install whole
+- *(search)* A .desktop file outside the applications directories is no app
+- *(selection)* A cancelled bulk launch keeps the selection
+- *(discover)* Offered only where it can open
+- *(update)* The release link may point at the renamed repository
+
+### Packaging
+
+- The Debian copyright names the CC0 files; REUSE.toml no missing dir
+
+
 ## [1.9.8] - 2026-12-13
 
 ### Fixed
