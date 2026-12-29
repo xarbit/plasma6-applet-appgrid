@@ -199,6 +199,7 @@ Full docs live on the website: **[appgrid.xarbit.dev/docs](https://appgrid.xarbi
 - **[State file locations](https://appgrid.xarbit.dev/docs/#state-file-locations)** · **[Running the test suite](https://appgrid.xarbit.dev/docs/#running-the-test-suite)** · **[Translations workflow](https://appgrid.xarbit.dev/docs/#translations)**
 - **[Help & troubleshooting](https://appgrid.xarbit.dev/docs/#help--troubleshooting)** — 1.7.x upgrade, distro ↔ universal switching, logs / debugging, bug-reporting
 - **[Troubleshooting in depth](docs/troubleshooting.md)** — Recently Used or Most Used standing still (KActivities), favourites not kept, the launcher not opening, more detail in the log
+- **[Command line and shortcuts](docs/command-line.md)** — `appgrid`, `--compact`, `--configure`, and the shortcuts for the launcher and its search bar
 
 </details>
 
