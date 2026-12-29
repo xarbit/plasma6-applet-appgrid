@@ -102,7 +102,9 @@ the view goes. `setConfig` reads the settings and hands them on.
 `AppGridPlugin` adds only what needs a live applet and corona: the
 activation inversion that suppresses the native popup for the center
 widget, the in-process Task Manager pin, the containment's screen, the
-panel button's appearance, and the one-shot migrations of old settings.
+panel button's appearance, and the one-shot migrations of old settings:
+a 1.9 widget's settings and hidden apps go to `appgridrc`, and the keys
+2.0 no longer reads leave the widgets too (`ConfigCleanup`).
 
 ## The C++ sources
 

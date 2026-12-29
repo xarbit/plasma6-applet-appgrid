@@ -102,11 +102,10 @@ QVariantMap AppGridPlugin::buttonAppearance() const
 
 void AppGridPlugin::applyWidgetSettings(const WidgetSettings &settings)
 {
-    // Both halves here, in one place (review 2026-12-14, E6-DS: the button
-    // was applied in QML, the shortcut in C++). The value is accepted already
+    // Both halves here, in one place: the button was applied in QML, the
+    // shortcut in C++. The value is accepted already
     // (WidgetSettings::fromBus); each field is written as its config entry's
-    // type - the image is a URL there (R2-DS (Z): this was guessed from the
-    // entry's type).
+    // type - the image is a URL there.
     KConfigLoader *scheme = configScheme();
     bool buttonChanged = false;
     const auto write = [scheme, &buttonChanged](const QString &key, const QVariant &next) {
@@ -263,7 +262,7 @@ void AppGridPlugin::migrateConfigToStandalone()
     {
         KConfig appgridrc(AppGridFiles::config());
         // 1.9 kept the hidden apps per widget: take in
-        // every AppGrid widget's at once (review 2026-12-14, C2-GLM).
+        // every AppGrid widget's at once.
         // Every AppGrid widget of the shell, this one too: which one's
         // settings count is AppletMigration's rule.
         QList<AppletMigration::Widget> widgets{{pluginMetaData().pluginId(), config().group(QStringLiteral("General")), true}};
@@ -282,8 +281,9 @@ void AppGridPlugin::migrateConfigToStandalone()
         }
         AppletMigration::copySettingsToStandalone(widgets, appgridrc);
     }
-    // The migration marks the widgets' 1.7 favourites done, in the shell's
-    // appletsrc (one file for every widget): saved as Plasma saves it.
+    // The migration marks the widgets' 1.7 favourites done and drops their
+    // dead keys, in the shell's appletsrc (one file for every widget): saved
+    // as Plasma saves it.
     if (config().config()->isDirty()) {
         Q_EMIT configNeedsSaving();
     }

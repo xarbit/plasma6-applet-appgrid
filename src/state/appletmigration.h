@@ -23,7 +23,9 @@ namespace AppletMigration
  *  joined after it. Flagged in @p appgridrc, so it runs once: a list the user
  *  empties later is never seeded again. Written with Notify, so a running
  *  launcher picks it up. 1.9's recents and launch counts are not taken:
- *  KActivities has those launches, and is the record now (#242).
+ *  KActivities has those launches, and is the record now (#242). The keys
+ *  2.0 no longer reads leave the widgets too (ConfigCleanup::
+ *  pruneMigratedWidget); the caller saves their appletsrc.
  *
  *  @p widgets: every AppGrid widget of the shell, by plugin id. 1.9 kept
  *  the hidden apps per widget: all of theirs are taken in. The settings are

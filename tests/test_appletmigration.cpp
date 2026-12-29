@@ -40,8 +40,8 @@ private Q_SLOTS:
     }
 
     // The daemon ran first and the user set something there: the applet's
-    // hand-over fills only what is not set (review 2026-12-13, C9-DS). A list
-    // holding a comma comes over as the same list (C10-DS).
+    // hand-over fills only what is not set. A list holding a comma comes
+    // over as the same list.
     void theDaemonsOwnSettingsStay()
     {
         QTemporaryDir dir;
@@ -59,15 +59,15 @@ private Q_SLOTS:
 
         KConfig reread(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
         QCOMPARE(reread.group(QStringLiteral("General")).readEntry("gridColumns", 0), 9);
-        // The panel button stays in the widget's config (C4-GLM).
+        // The panel button stays in the widget's config.
         QVERIFY(!reread.group(QStringLiteral("General")).hasKey("menuLabel"));
         QCOMPARE(reread.group(QStringLiteral("General")).readEntry("headerActions", QStringList()), actions);
     }
 
     // 1.9 kept the hidden apps in the applet: they go to appgridrc. The daemon
-    // may have run first and hidden an app: the 1.9 list joins it (review
-    // 2026-12-15, C1-OP, C2-SO). 1.9's recents and launch counts are not
-    // taken, nor written anywhere: KActivities has those launches (#242).
+    // may have run first and hidden an app: the 1.9 list joins it. 1.9's
+    // recents and launch counts are not taken, nor written anywhere:
+    // KActivities has those launches (#242).
     void hiddenAppsComeAlongNotTheUsage()
     {
         QTemporaryDir dir;
@@ -90,8 +90,7 @@ private Q_SLOTS:
     }
 
     // 1.9 kept the hidden apps per widget: a user of both variants keeps both
-    // widgets' (review 2026-12-14, C2-GLM). The settings are the first
-    // widget's.
+    // widgets'. The settings are the first widget's.
     void everyWidgetsHiddenAppsComeAlong()
     {
         QTemporaryDir dir;
@@ -111,6 +110,58 @@ private Q_SLOTS:
         const KConfigGroup config = appgridrc.group(QStringLiteral("General"));
         QCOMPARE(config.readEntry("hiddenApps", QStringList()), (QStringList{QStringLiteral("a.desktop"), QStringLiteral("b.desktop")}));
         QCOMPARE(config.readEntry("gridColumns", 0), 6);
+    }
+
+    // The widgets kept what 1.9 wrote, 2.0 never reads, after the
+    // migration: those keys go from every widget too. What a migration run
+    // again needs stays: the settings, the hidden apps, the panel button,
+    // the 1.7 favourites and their "ported" flag. And 1.9's own migration
+    // flags, or back on 1.9 it would reset the popup's header actions.
+    void theWidgetsDropWhatNothingReads()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig applets(dir.filePath(QStringLiteral("appletsrc")), KConfig::SimpleConfig);
+        KConfigGroup center = applets.group(QStringLiteral("Center"));
+        center.writeEntry("gridColumns", 7);
+        center.writeEntry("startWithFavorites", true);
+        center.writeEntry("hiddenApps", QStringList{QStringLiteral("h.desktop")});
+        center.writeEntry("favoriteApps", QStringList{QStringLiteral("f.desktop")});
+        center.writeEntry("favoritesPortedToKAstats", true);
+        center.writeEntry("knownApps", QStringList{QStringLiteral("k.desktop")});
+        center.writeEntry("openAnimation", 1);
+        center.writeEntry("recentApps", QStringList{QStringLiteral("r.desktop")});
+        center.writeEntry("launchCounts", QStringList{QStringLiteral("r.desktop=2")});
+        KConfigGroup panel = applets.group(QStringLiteral("Panel"));
+        panel.writeEntry("customButtonImage", QStringLiteral("kde"));
+        panel.writeEntry("useSystemCategories", true);
+        panel.writeEntry("iconMigratedFrom17", true);
+        panel.writeEntry("headerActionsMigrated", true);
+        panel.writeEntry("powerButtonOrder", QStringList{QStringLiteral("lock")});
+
+        KConfig appgridrc(dir.filePath(QStringLiteral("appgridrc")), KConfig::SimpleConfig);
+        AppletMigration::copySettingsToStandalone(
+            {{QStringLiteral("dev.xarbit.appgrid.launcher"), center, true}, {QStringLiteral("dev.xarbit.appgrid.panel"), panel, false}},
+            appgridrc);
+
+        for (const char *gone : {"knownApps", "openAnimation", "recentApps", "launchCounts"}) {
+            QVERIFY2(!center.hasKey(gone), gone);
+        }
+        QVERIFY(!panel.hasKey("useSystemCategories"));
+        QVERIFY(!panel.hasKey("powerButtonOrder"));
+        QVERIFY(panel.readEntry("iconMigratedFrom17", false));
+        QVERIFY(panel.readEntry("headerActionsMigrated", false));
+        QCOMPARE(center.readEntry("gridColumns", 0), 7);
+        QVERIFY(center.readEntry("startWithFavorites", false));
+        QCOMPARE(center.readEntry("hiddenApps", QStringList()), QStringList{QStringLiteral("h.desktop")});
+        QCOMPARE(center.readEntry("favoriteApps", QStringList()), QStringList{QStringLiteral("f.desktop")});
+        QVERIFY(center.readEntry("favoritesPortedToKAstats", false));
+        QCOMPARE(panel.readEntry("customButtonImage", QString()), QStringLiteral("kde"));
+        // And appgridrc got the settings, without the dead keys.
+        const KConfigGroup config = appgridrc.group(QStringLiteral("General"));
+        QCOMPARE(config.readEntry("gridColumns", 0), 7);
+        QCOMPARE(config.readEntry("startTab", 0), 1);
+        QVERIFY(!config.hasKey("knownApps"));
     }
 
     // 2.0's update script puts the launcher widget in place of the 1.9 one

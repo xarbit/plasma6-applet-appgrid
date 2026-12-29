@@ -18,4 +18,12 @@ namespace ConfigCleanup
  *  the applet's constructor resets panel settings (see AppGridPlugin's
  *  constructor). Idempotent; syncs only when something changed. */
 void pruneObsoleteKeys(KConfigGroup &group);
+
+/** The same tidy for a migrated 1.9 widget's [Configuration][General]
+ *  (@p widget): the keys no current code reads go, its settings, hidden
+ *  apps, panel button and 1.7 favourites stay, for a migration run again,
+ *  and 1.9's own migration flags, for a return to 1.9.
+ *  Never syncs: the group is in plasmashell's appletsrc, and the applet
+ *  saves it as Plasma does (AppGridPlugin::migrateConfigToStandalone). */
+void pruneMigratedWidget(KConfigGroup &widget);
 }

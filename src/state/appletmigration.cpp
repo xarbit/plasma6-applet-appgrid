@@ -55,8 +55,7 @@ void copySettingsToStandalone(const QList<Widget> &input, KConfig &appgridrc)
     const QString countsKey = AppGridFiles::legacyLaunchCountsKey();
 
     // The hidden apps of every widget, in their order: the first widget to
-    // migrate used to win, and the other's hidden apps came back (review
-    // 2026-12-14, C2-GLM).
+    // migrate used to win, and the other's hidden apps came back.
     const auto merged = [&widgets](const QString &key) {
         QStringList list;
         for (const KConfigGroup &widget : widgets) {
@@ -70,7 +69,7 @@ void copySettingsToStandalone(const QList<Widget> &input, KConfig &appgridrc)
     };
     // The 2.0 daemon may have run first and recorded a hide: the 1.9 list
     // joins what is there, after it. Seeded only into an empty list, the 1.9
-    // hidden apps came back (review 2026-12-15, C1-OP, C2-SO).
+    // hidden apps came back.
     const auto join = [](QStringList list, const QStringList &more) {
         for (const QString &id : more) {
             if (!list.contains(id)) {
@@ -119,7 +118,7 @@ void copySettingsToStandalone(const QList<Widget> &input, KConfig &appgridrc)
     if (!hidden.isEmpty()) {
         general.writeEntry(hiddenKey, hidden, flags);
     }
-    // The panel button stays the widget's own (review 2026-12-13, C4-GLM).
+    // The panel button stays the widget's own.
     const QStringList buttonKeys = AppGridFiles::buttonKeys();
     const auto isSetting = [&](const QString &key) {
         return key != countsKey && key != hiddenKey && key != recentKey && !buttonKeys.contains(key);
@@ -139,17 +138,22 @@ void copySettingsToStandalone(const QList<Widget> &input, KConfig &appgridrc)
             continue;
         }
         // Same schema, same keys: a setting copies over as it is - unless the
-        // daemon, run before the applet, already holds one the user set there
-        // (review 2026-12-13, C9-DS). entryMap() gives the entry's text, list
-        // escapes included; written as text it reads back as the same list
+        // daemon, run before the applet, already holds one the user set
+        // there. entryMap() gives the entry's text, list escapes included;
+        // written as text it reads back as the same list
         // (test_appletmigration).
         if (!general.hasKey(it.key())) {
             general.writeEntry(it.key(), it.value(), flags);
         }
     }
     // The keys 1.9 still had and 2.0 no longer reads came along with the
-    // rest; the launcher's own tidy ran before this, so tidy here.
+    // rest; the launcher's own tidy ran before this, so tidy here. And in
+    // the widgets, read for the last time above: they kept them too.
     ConfigCleanup::pruneObsoleteKeys(general);
+    for (const KConfigGroup &widget : widgets) {
+        KConfigGroup group(widget);
+        ConfigCleanup::pruneMigratedWidget(group);
+    }
     marker.writeEntry("fromPlasmoid", true);
     ConfigSync::now(appgridrc);
 }

@@ -4,6 +4,7 @@
 */
 
 #include "state/configcleanup.h"
+#include "common/appgridfiles.h"
 #include "state/configsync.h"
 
 #include <KConfigGroup>
@@ -12,7 +13,9 @@
 
 namespace ConfigCleanup
 {
-void pruneObsoleteKeys(KConfigGroup &group)
+namespace
+{
+const QStringList &obsoleteKeys()
 {
     static const QStringList obsolete = {
         QStringLiteral("favoritesPortedToKAstats"),
@@ -41,11 +44,28 @@ void pruneObsoleteKeys(KConfigGroup &group)
         // was not found: it covers all of them (owner, 2026-12-21).
         QStringLiteral("searchAll"),
         // 2.0 development builds' category switches, before "Show apps"
-        // (categoryView) replaced them; never in a release (review
-        // 2026-12-15, C7-OP).
+        // (categoryView) replaced them; never in a release.
         QStringLiteral("groupByCategory"),
         QStringLiteral("categoryFoldersEnabled"),
     };
+    return obsolete;
+}
+
+bool removeKeys(KConfigGroup &group, const QStringList &keys)
+{
+    bool removed = false;
+    for (const QString &key : keys) {
+        if (group.hasKey(key)) {
+            group.deleteEntry(key);
+            removed = true;
+        }
+    }
+    return removed;
+}
+}
+
+void pruneObsoleteKeys(KConfigGroup &group)
+{
     bool removed = false;
     // "Open on the screen with mouse focus" (a bool) became the screen to open
     // on (#236): true was the active screen (0, the default), false the
@@ -70,17 +90,34 @@ void pruneObsoleteKeys(KConfigGroup &group)
         group.deleteEntry(oldStartKey);
         removed = true;
     }
-    for (const QString &key : obsolete) {
-        if (group.hasKey(key)) {
-            group.deleteEntry(key);
-            removed = true;
-        }
-    }
+    removed = removeKeys(group, obsoleteKeys()) || removed;
     // No Notify needed: another process follows the settings by watching the
-    // file (SharedSettings::follow), which this sync rewrites (review
-    // 2026-12-14 second round, C2-GLM).
+    // file (SharedSettings::follow), which this sync rewrites.
     if (removed) {
         ConfigSync::now(group);
     }
+}
+
+void pruneMigratedWidget(KConfigGroup &widget)
+{
+    // The 1.7 favourites and their "ported" flag stay: a migration run again
+    // reads them, and without the flag it would bring back favourites removed
+    // since. So do 1.9's own migration flags: back on 1.9, a popup widget
+    // would run those migrations again and reset its header actions and
+    // button icon. 1.9's recents and launch counts are KActivities' record
+    // now (#242), nothing reads them in the widget.
+    static const QStringList keys = [] {
+        QStringList list = obsoleteKeys();
+        for (const QString &kept : {AppGridFiles::oldFavoritesKey(),
+                                    AppGridFiles::oldFavoritesPortedKey(),
+                                    QStringLiteral("headerActionsMigrated"),
+                                    QStringLiteral("iconMigratedFrom17"),
+                                    QStringLiteral("powerButtonsMigrated")}) {
+            list.removeAll(kept);
+        }
+        list << AppGridFiles::recentAppsKey() << AppGridFiles::legacyLaunchCountsKey();
+        return list;
+    }();
+    removeKeys(widget, keys);
 }
 }
