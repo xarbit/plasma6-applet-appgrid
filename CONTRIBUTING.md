@@ -127,6 +127,9 @@ AppGrid's texts live in one catalogue per language,
 `po/dev.xarbit.appgrid.pot`. No programming needed, and every
 contributor is credited on the app's About page.
 
+Translations go into `main` only, not into a `maintenance/<series>`
+branch: base your pull request on `main`.
+
 **Improve a language that is there**
 
 1. Open `po/<lang>/dev.xarbit.appgrid.po` in a PO editor: Lokalize
@@ -245,6 +248,10 @@ other patch:
   leave debug prints, fold in unrelated edits, or quietly tweak code
   you didn't intend to change. Easier to catch yourself than in a
   review.
+
+The same goes for translations: a machine translation is a fine start,
+but please read it through in your language before you send it, and say
+in the pull request that a tool helped.
 
 Tools are great when they help. Either way, the patch carries your
 name. As the project grows we're trying to keep the codebase coherent
