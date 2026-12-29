@@ -238,5 +238,9 @@ jobs:
           # website's stable / pre-release channel toggle keys off this flag
           # via GitHub's `prerelease` field.
           prerelease: ${{ contains(github.ref_name, '-rc') || contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') }}
+          # 1.9.x is the older series: its releases never take "Latest"
+          # from 2.0, whose release is what the website and the update
+          # check of every version point to.
+          make_latest: false
           files: |
             artifacts/*
