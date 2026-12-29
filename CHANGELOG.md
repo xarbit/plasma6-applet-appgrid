@@ -157,6 +157,15 @@ All notable changes to AppGrid are documented here.
 - *(launcher)* The daemon at login only where a Launcher widget is
 - *(launcher)* The daemon follows the Launcher widget, not only the login
 - *(settings)* The window opens larger and keeps its size
+- *(i18n)* Add Traditional Chinese translation
+- *(about)* Ekaterine Papava for the Georgian translation; the credits in their own file
+- *(playground)* Menu shots without the wallpaper
+- *(about)* Ds1s1s1 for the Arabic translation
+- *(playground)* GitHub's social preview from the shots
+- *(search)* Find apps by the words of their kind, and by English ones
+- *(search)* An app's own kind, hyphens, and typing on
+- *(search)* Words run together, and a short prefix before a word
+- *(search)* The completion offers words run together
 
 ### Fixed
 
@@ -644,6 +653,49 @@ All notable changes to AppGrid are documented here.
 - *(update)* The release link opens a page, never a download
 - *(search)* "No results" does not flash while a query is on its way
 - *(search)* The field stays put with medium icons too
+- *(grid)* The first open shows the recents row at once, no jump
+- *(settings)* No binding loops in the settings window
+- *(universal)* No shell folder in ~/.local, it hid Plasma's desktop
+- *(universal)* Plasma moves a 1.9 launcher widget for the universal package too
+- *(universal)* The installer says a 1.9 launcher widget moves at the next login
+- *(migration)* From two 1.9 widgets, the launcher's settings are taken
+- *(update)* A 1.9 launcher widget on the desktop keeps its place
+- *(migration)* The favourites of 1.7 come along to 2.0
+- *(migration)* 1.7's favourites are taken once, for good
+- *(update)* Two copies of the update script make one widget each
+- *(universal)* An upgrade from 1.8 leaves no empty widget folders
+- *(launcher)* No dialog is left open when the launcher closes
+- *(settings)* A change made in the settings counts at once
+- *(pin)* Pin to a task manager on another panel too
+- *(search)* An app result drags out to a panel or the desktop
+- *(i18n)* Restore an Earlier Menu is under General → System
+- *(i18n)* One kind of quote, dash and apostrophe in the strings
+- *(playground)* No step stops for the terminal
+- *(playground)* The launcher open in the first shot, and no KWin left behind
+- *(playground)* A second run into the same folder records again
+- *(search)* A file in a folder named applications is no app
+- *(favorites)* A document favourite keeps its question mark
+- *(menu)* A category's name is text, never markup
+- *(settings)* A hung settings window is told apart in a second
+- *(daemon)* Say when the launcher cannot be prewarmed
+- *(discover)* Offered only where it can open
+- *(search)* A hidden app's result stays readable
+- *(search)* Say when a cleared query is no longer busy
+- *(favorites)* 1.7's favourites forgotten once KActivities has them
+- *(selection)* A cancelled bulk launch keeps the selection
+- *(changelog)* The installer does run ldd, where there is no loader
+- *(rpm)* The license includes CC0 for the icons and metainfo
+- *(menu)* Reordering apps keeps a group's mix of groups and apps
+- *(qa)* No virtual KWin left when a QA run fails
+- *(playground)* A second run takes nothing of the first
+- *(qa)* The QA scripts' verdict as their exit status
+- *(dialogs)* The group's icon kind is a Plasma combo box
+- *(folders)* The swipe hint's arrow points left in a right-to-left layout
+- *(search)* What the review of the synonyms found
+- *(dialogs)* The icon kind is a Qt Quick Controls combo box again
+- *(search)* The completion follows the top result
+- *(search)* Rank by how much of an app says the word
+- *(update)* The release link may point at the renamed repository
 
 ### Performance
 
@@ -708,10 +760,27 @@ All notable changes to AppGrid are documented here.
 - Regenerate the translation template
 - *(menus)* Every menu word has its context, translations carried over
 - Translate the .desktop files and the AppStream metainfo
+- Bring every language up to the 2.0 strings
+- The catalogs on the template again; Kingproone credited for Hungarian
+
+### Metainfo
+
+- Describe AppGrid 2.0 in the software centres
+- The 2.0 screenshots
 
 ### Packaging
 
 - The Debian copyright names the CC0 metainfo; REUSE.toml no missing dir
+- Describe AppGrid 2.0 in every package
+
+### Po
+
+- Add Georgian translation (#220)
+- Drop the obsolete entries
+- Merge the catalogues with the 2.0 template
+- Update Georgian translation (#247)
+- Add Arabic translation (#248)
+- No Georgian guess for the Arabic credit
 
 ### Qml
 
