@@ -71,7 +71,7 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     // plasmashell keeping this client): checked again, so this client
     // replaces the old daemon through activation. Kept as current, the old
     // daemon caught the call itself and launched the new build outside the
-    // unit and its slice until the next login (review 2026-12-15, D1-OP).
+    // unit and its slice until the next login.
     if (m_phase == Phase::Current && installedBuildId() != m_checkedFor) {
         m_phase = Phase::Unchecked;
     }
@@ -90,9 +90,8 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
     m_phase = Phase::Probing;
     // Asked of the daemon holding the name now, by its unique name: a stale
     // one is told to quit by the same, not whoever holds the name by then -
-    // another client's replace may have started the fresh one meanwhile
-    // (review 2026-12-14 second round, D3-GLM). A reply does not say who
-    // sent it.
+    // another client's replace may have started the fresh one meanwhile.
+    // A reply does not say who sent it.
     const QString probed = daemonPresence.owner();
     StandaloneInterface daemon(probed.isEmpty() ? QString(AppGrid::Dbus::Service) : probed, AppGrid::Dbus::Path, bus);
     daemon.setTimeout(AppGrid::Dbus::CallTimeoutMs);
@@ -105,10 +104,10 @@ void StandaloneClient::trigger(const QString &dbusMethod, const QStringList &lau
         const QDBusPendingReply<QString> buildId = *finished;
         const QString installed = installedBuildId();
         // A daemon without BuildId predates it: stale. One that answers is
-        // stale when it is not the installed build - whatever this client is
-        // (QA4). Replaced once per installed build: a replacement that still
-        // differs (a broken install) is taken, not replaced on every trigger
-        // (review 2026-12-14, D1-GLM).
+        // stale when it is not the installed build - whatever this client
+        // is. Replaced once per installed build: a replacement that still
+        // differs (a broken install) is taken, not replaced on every
+        // trigger.
         const bool stale = isStale(buildId, installed);
         if (stale && m_replacedFor != installed) {
             replace(installed, probed);
@@ -142,10 +141,9 @@ BusPresence &StandaloneClient::presence()
 void StandaloneClient::call(const Request &request)
 {
     StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
-    // A refused or lost call is logged, not dropped unseen (review
-    // 2026-12-14 second round, D7-DS). The watcher deletes itself when it
-    // answers; the application owns it until then (set after construction,
-    // where the static analyzer sees it).
+    // A refused or lost call is logged, not dropped unseen. The watcher
+    // deletes itself when it answers; the application owns it until then
+    // (set after construction, where the static analyzer sees it).
     auto *answer = new QDBusPendingCallWatcher(daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs));
     answer->setParent(QCoreApplication::instance());
     const QString method = request.dbusMethod;
@@ -166,7 +164,7 @@ void StandaloneClient::start(const Request &request)
     // and this queued method drives the window.
     // A failed activation (a broken unit, a removed binary, a start past the
     // unit's timeout) was dropped: the button did nothing, nothing said why.
-    // Logged, so the journal does (review 2026-12-13, Z7-GLM).
+    // Logged, so the journal does.
     StandaloneInterface daemon(AppGrid::Dbus::Service, AppGrid::Dbus::Path, QDBusConnection::sessionBus());
     // Owned by m_context, deleted when it answers (see the probe above).
     auto *activation = new QDBusPendingCallWatcher(daemon.asyncCallWithArgumentList(request.dbusMethod, request.dbusArgs));
@@ -194,13 +192,16 @@ bool StandaloneClient::isStale(const QDBusPendingReply<QString> &buildId, const 
 void StandaloneClient::forward(const QString &dbusMethod, const QVariantList &dbusArgs)
 {
     auto bus = QDBusConnection::sessionBus();
-    const QString owner = bus.interface()->serviceOwner(AppGrid::Dbus::Service);
-    if (!owner.isEmpty() && bus.interface()->activatableServiceNames().value().contains(AppGrid::Dbus::Service)) {
+    // No session bus, no interface: no daemon to find (the call below
+    // fails, and says so).
+    QDBusConnectionInterface *busInterface = bus.interface();
+    const QString owner = busInterface ? busInterface->serviceOwner(AppGrid::Dbus::Service) : QString();
+    if (busInterface && !owner.isEmpty() && busInterface->activatableServiceNames().value().contains(AppGrid::Dbus::Service)) {
         // The daemon found stale is asked to quit by its unique name (as
         // trigger() asks it); once the name is free, the call below starts
         // the installed build through the unit - in its slice - and is
         // delivered to it. Not current, the old daemon launched the new
-        // build itself, outside the unit (review 2026-12-15, D1-OP).
+        // build itself, outside the unit.
         StandaloneInterface probed(owner, AppGrid::Dbus::Path, bus);
         probed.setTimeout(AppGrid::Dbus::CallTimeoutMs);
         const QDBusPendingReply<QString> buildId = probed.BuildId();
@@ -211,7 +212,7 @@ void StandaloneClient::forward(const QString &dbusMethod, const QVariantList &db
             QObject::connect(&released, &QDBusServiceWatcher::serviceUnregistered, &loop, &QEventLoop::quit);
             QTimer::singleShot(kReplaceTimeoutMs, &loop, &QEventLoop::quit);
             waitFor(probed.Quit());
-            if (bus.interface()->isServiceRegistered(AppGrid::Dbus::Service)) {
+            if (busInterface->isServiceRegistered(AppGrid::Dbus::Service)) {
                 loop.exec();
             }
             // One that did not let go gets the call: it hands over itself.
@@ -234,7 +235,7 @@ QString StandaloneClient::installedBuildId()
 
 void StandaloneClient::replace(const QString &installedBuild, const QString &staleOwner)
 {
-    // To the stale daemon itself, by its unique name (D3-GLM, see trigger()).
+    // To the stale daemon itself, by its unique name (see trigger()).
     StandaloneInterface(staleOwner.isEmpty() ? QString(AppGrid::Dbus::Service) : staleOwner, AppGrid::Dbus::Path, QDBusConnection::sessionBus()).Quit();
     // Requests made meanwhile join the queue; all of it goes to the new
     // daemon. The new one is checked again on the next request.
@@ -242,8 +243,7 @@ void StandaloneClient::replace(const QString &installedBuild, const QString &sta
     m_replacedFor = installedBuild;
 
     // Ours launched over the old one: the first request's launch flags start
-    // it, the rest go to it once it holds the name (they were dropped:
-    // review 2026-12-14, D4-DS = D2-GLM).
+    // it, the rest go to it once it holds the name (they were dropped).
     const auto launch = [this]() {
         m_phase = Phase::Unchecked;
         QList<Request> pending = std::exchange(m_queue, {});
@@ -276,8 +276,7 @@ void StandaloneClient::replace(const QString &installedBuild, const QString &sta
     timeout->setSingleShot(true);
     auto released = std::make_shared<QMetaObject::Connection>();
     // Whichever path comes first ends the other: deleteLater() alone left
-    // the timer running, and its launch() could follow the delivery below
-    // (review 2026-12-14, D4-DS).
+    // the timer running, and its launch() could follow the delivery below.
     const auto finish = [released, timeout]() {
         timeout->stop();
         QObject::disconnect(*released);
@@ -330,14 +329,13 @@ void StandaloneClient::prewarm()
             return;
         }
         if (call->error().type() == QDBusError::ServiceUnknown) {
-            // Said when it fails, as the other way does (review 2026-12-27,
-            // D4-DS).
+            // Said when it fails, as the other way does.
             if (!QProcess::startDetached(AppGrid::Standalone::Executable, {AppGrid::Standalone::FlagDaemon})) {
                 qCWarning(APPGRID) << "could not prewarm the launcher: cannot start" << AppGrid::Standalone::Executable;
             }
         } else {
             // A broken unit, a binary gone: the first open starts it and
-            // says why if it cannot (review 2026-12-22, D6).
+            // says why if it cannot.
             qCWarning(APPGRID) << "could not prewarm the launcher:" << call->error().message();
         }
     });

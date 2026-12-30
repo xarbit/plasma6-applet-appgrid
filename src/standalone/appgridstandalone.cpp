@@ -59,7 +59,8 @@ bool AppGridStandalone::registerService()
 void AppGridStandalone::askRunningInstanceToQuit()
 {
     auto bus = QDBusConnection::sessionBus();
-    const QString owner = bus.interface()->serviceOwner(serviceName());
+    // No session bus: no daemon to ask either.
+    const QString owner = bus.interface() ? bus.interface()->serviceOwner(serviceName()) : QString();
     if (owner.isEmpty()) {
         return;
     }
@@ -103,8 +104,8 @@ void AppGridStandalone::request(std::function<void()> emitIt)
 
 void AppGridStandalone::Show()
 {
-    // Stale, it would show the old build's window (review 2026-12-14 second
-    // round, D1-GLM). Hide needs no hand-over: hiding the old window is fine.
+    // Stale, it would show the old build's window. Hide needs no
+    // hand-over: hiding the old window is fine.
     if (handedOver(StandaloneClient::ownerLaunchArgs(QString(), {}))) {
         return;
     }

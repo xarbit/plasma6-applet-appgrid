@@ -62,10 +62,10 @@ SettingsProcess::HandOver SettingsProcess::handOver(const QString &plasmoidId)
                                                        AppGrid::SettingsDbus::Interface,
                                                        AppGrid::SettingsDbus::MethodShow);
     // Taken only once it is handed over: a try that fails leaves it to the
-    // window this process may show after all (review 2026-12-22, D3).
+    // window this process may show after all.
     show << plasmoidId << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
     // Not D-Bus's 25 s: a hung settings window kept a second launch waiting
-    // minutes, the tries below times that (review 2026-12-27, D5-DS).
+    // minutes, the tries below times that.
     const QDBusMessage reply = QDBusConnection::sessionBus().call(show, QDBus::Block, AppGrid::Dbus::CallTimeoutMs);
     if (reply.type() == QDBusMessage::ReplyMessage) {
         (void)takeActivationToken();
@@ -148,7 +148,9 @@ int SettingsProcess::run(QApplication &app, const QString &plasmoidId)
         // widget (its button, Apply) is on the bus before it ends: a call
         // there and back goes out after it.
         process.release();
-        (void)QDBusConnection::sessionBus().interface()->isServiceRegistered(AppGrid::SettingsDbus::Service);
+        if (QDBusConnectionInterface *bus = QDBusConnection::sessionBus().interface()) {
+            (void)bus->isServiceRegistered(AppGrid::SettingsDbus::Service);
+        }
         app.quit();
     });
     shown = &window;

@@ -100,7 +100,7 @@ int main(int argc, char *argv[])
                      KAboutLicense::GPL_V2,
                      QStringLiteral("© 2026 AppGrid Contributors"));
     // GPL-2.0-or-later, as every source file says: the key alone is
-    // GPL-2.0 only (review 2026-12-14 second round, D5-DS).
+    // GPL-2.0 only.
     about.setLicense(KAboutLicense::GPL_V2, KAboutLicense::OrLaterVersions);
     about.addAuthor(QStringLiteral("Jason Scurtu"));
     // Thanks To: standalone/credits.cpp.
@@ -114,8 +114,7 @@ int main(int argc, char *argv[])
     // after the app id). Set it so the page and the window get the real logo.
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral("dev.xarbit.appgrid")));
     // --help, --version and an unknown option end here, before any D-Bus
-    // traffic: "appgrid --help" toggled the launcher (review 2026-12-13,
-    // D10-DS).
+    // traffic: "appgrid --help" toggled the launcher.
     QCommandLineParser parser;
     about.setupCommandLine(&parser);
     parser.addOptions(StandaloneOptions::commandLineOptions());
@@ -138,8 +137,10 @@ int main(int argc, char *argv[])
         if (!LoginStart::wanted()) {
             return 0;
         }
+        // No session bus, no interface to ask: nothing to start through
+        // (registering below fails as well).
         QDBusConnectionInterface *bus = QDBusConnection::sessionBus().interface();
-        if (bus->activatableServiceNames().value().contains(AppGrid::Dbus::Service)) {
+        if (bus && bus->activatableServiceNames().value().contains(AppGrid::Dbus::Service)) {
             bus->startService(AppGrid::Dbus::Service);
             return 0;
         }
@@ -183,7 +184,7 @@ int main(int argc, char *argv[])
             // Take over: ask the daemon holding the name to quit - a client
             // replacing a stale one has already, a person typing
             // `appgrid --replace` has not, and it got a toggle forwarded to
-            // the old daemon after a second (review 2026-12-15, D3-OP).
+            // the old daemon after a second.
             AppGridStandalone::askRunningInstanceToQuit();
             // Wait for it to release the name (it exits in its own process),
             // then register as the new owner.
@@ -196,7 +197,7 @@ int main(int argc, char *argv[])
             if (!registered) {
                 // It did not let go: hand it what this launch was for - it
                 // forwarded Toggle whatever the flags, so --configure opened
-                // the launcher (review 2026-12-14 second round, D3-DS).
+                // the launcher.
                 forwardToRunningInstance();
                 return 0;
             }
@@ -208,12 +209,12 @@ int main(int argc, char *argv[])
     // The sanctioned exits: an upgrade's D-Bus Quit, and SIGTERM (systemd at
     // logout, the unit stopping) or SIGINT (a terminal). Lift the guard, then
     // quit through the event loop, so aboutToQuit and the destructors flush
-    // the settings and launch state a debounce still holds (review
-    // 2026-12-13, D5-GLM): a signal's default action dropped them.
+    // the settings and launch state a debounce still holds: a signal's
+    // default action dropped them.
     // A quit asked before app.exec() - in the start-up processEvents() below,
     // during a slow login - was lost: quit() does nothing while no event loop
-    // runs, and systemd waited out its stop timeout (review 2026-12-14 second
-    // round, D1-MI). It is remembered and asked again as the loop starts.
+    // runs, and systemd waited out its stop timeout. It is remembered and
+    // asked again as the loop starts.
     bool quitAsked = false;
     const auto quitCleanly = [&app, &quitGuard, &quitAsked]() {
         quitGuard.allowQuit = true;
@@ -228,7 +229,7 @@ int main(int argc, char *argv[])
     // Alpha buffer is required for the transparent overlay + blur region, set
     // before any window exists. Only here: the controller is also built inside
     // plasmashell (the panel widget), where this process-wide default would
-    // change every other widget's windows (review 2026-12-13, D3-DS).
+    // change every other widget's windows.
     QQuickWindow::setDefaultAlphaBuffer(true);
 
     AppGridController controller;
@@ -259,7 +260,7 @@ int main(int argc, char *argv[])
     // window, the panel applet's 1.9 hand-over, a hand edit) - not while a
     // change of its own is unsaved: then its change wins. Not the save
     // timer's run: a read started it too, and the next save heard in those
-    // 500 ms was skipped for good (review 2026-12-23).
+    // 500 ms was skipped for good.
     SharedSettings::follow(&config, &app, [&config]() {
         return !config.isSaveNeeded();
     });
@@ -322,7 +323,7 @@ int main(int argc, char *argv[])
     // Only now play the calls that arrived while starting: everything that
     // answers them is connected. Released before these connects, a cold-start
     // "Configure AppGrid…" (the call that activated the daemon) was emitted
-    // to no one and the settings never opened (review 2026-12-13, D1-DS).
+    // to no one and the settings never opened.
     standalone.releaseRequests();
 
     if (quitAsked) {
