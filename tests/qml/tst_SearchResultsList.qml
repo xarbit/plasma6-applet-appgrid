@@ -149,7 +149,7 @@ TestCase {
     }
 
     // A runner's category is a section title shown as written: markup in it
-    // is not read (review 2026-12-13, B4-DS).
+    // is not read.
     // A finger's tap launches the result and opens no menu: a touch point
     // has no buttons, and the right-button TapHandler took it too.
     SignalSpy { id: launchSpy; signalName: "launched" }
@@ -174,8 +174,30 @@ TestCase {
         list.destroy()
     }
 
-    // A screen reader hears one message per result, not glued fragments
-    // (review 2026-12-14, F16-DS).
+    // A finger held on a result opens its menu - the only way there with
+    // the row's buttons switched off - and the result is not launched.
+    function test_aTouchHoldOpensTheMenu() {
+        var list = make()
+        list.parent = testCase.parent
+        var r = row("Kate")
+        r.storageId = "org.kde.kate.desktop"
+        results.append(r)
+        settle(list)
+        launchSpy.target = list
+        launchSpy.clear()
+        menuSpy.target = list
+        menuSpy.clear()
+        const item = list.itemAtIndex(0)
+        const seq = touchEvent(item)
+        seq.press(0, item, 20, item.height / 2).commit()
+        tryCompare(menuSpy, "count", 1, Qt.styleHints.mousePressAndHoldInterval + 2000, "the menu")
+        seq.release(0, item, 20, item.height / 2).commit()
+        wait(50)
+        compare(launchSpy.count, 0, "not launched")
+        list.destroy()
+    }
+
+    // A screen reader hears one message per result, not glued fragments.
     function test_aResultsAccessibleNameIsOneMessage() {
         var list = make()
         var r = row("Kate")

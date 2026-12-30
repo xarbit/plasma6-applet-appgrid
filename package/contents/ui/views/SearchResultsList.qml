@@ -164,12 +164,8 @@ ListView {
     }
     function openCurrentMenu() {
         const row = currentItem
-        if (!row)
-            return
-        if (row.actsLikeApp)
-            contextMenuRequested(row.model.index, row.model.storageId || "", row.model.desktopFile || "")
-        else
-            runnerContextMenuRequested(row.model.index)
+        if (row)
+            row._openMenu()
     }
     // qmllint enable missing-property
 
@@ -430,20 +426,32 @@ ListView {
                    && listView.favoritesManager.isFavorite(favoriteId)
         }
 
+        function _openMenu() {
+            if (resultDelegate.actsLikeApp) {
+                listView.contextMenuRequested(resultDelegate.model.index,
+                                              resultDelegate.model.storageId || "",
+                                              resultDelegate.model.desktopFile || "")
+            } else {
+                listView.runnerContextMenuRequested(resultDelegate.model.index)
+            }
+        }
+
         TapHandler {
             acceptedButtons: Qt.RightButton
             // A finger has no buttons: without this a tap on a result was the
-            // menu's too (review 2026-12-14, found with the tile parity tests).
+            // menu's too (found with the tile parity tests).
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
-            onTapped: {
-                if (resultDelegate.actsLikeApp) {
-                    listView.contextMenuRequested(resultDelegate.model.index,
-                                                  resultDelegate.model.storageId || "",
-                                                  resultDelegate.model.desktopFile || "")
-                } else {
-                    listView.runnerContextMenuRequested(resultDelegate.model.index)
-                }
-            }
+            onTapped: resultDelegate._openMenu()
+        }
+        // Held - a finger's only way to the menu, with the row's buttons
+        // switched off - it opens the menu, as a long press on a tile does;
+        // the row is not launched on release then. The result it was pressed
+        // on, as a click: the runners may have refilled the row meanwhile.
+        onPressAndHold: {
+            const pressed = _pressedKey
+            _pressedKey = ""
+            if (pressed === "" || pressed === selection.keyAt(resultDelegate.model.index))
+                resultDelegate._openMenu()
         }
 
         // An app row drags its .desktop file out (text/uri-list), as a tile
@@ -600,15 +608,7 @@ ListView {
                     live: resultDelegate.inReach
                     iconName: "overflow-menu"
                     tip: i18nd("dev.xarbit.appgrid", "More options")
-                    onTriggered: {
-                        if (resultDelegate.actsLikeApp) {
-                            listView.contextMenuRequested(resultDelegate.model.index,
-                                                          resultDelegate.model.storageId || "",
-                                                          resultDelegate.model.desktopFile || "")
-                        } else {
-                            listView.runnerContextMenuRequested(resultDelegate.model.index)
-                        }
-                    }
+                    onTriggered: resultDelegate._openMenu()
                 }
             }
         }
