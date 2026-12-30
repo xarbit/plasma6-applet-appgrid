@@ -167,6 +167,18 @@ Item {
                 }
                 onFolderContextMenuRequested: folderId => root.folderContextRequested(folderId.replace(/\/$/, ""))
                 onEmptyAreaContextMenuRequested: root.emptyAreaContextRequested()
+
+                // An open group with nothing in it - or a category tab's,
+                // its own floor: shown empty on purpose, not still loading.
+                // No words: what fills it depends on whether the menu is
+                // arranged here, and the favourites' hint promises files
+                // and links a group takes none of.
+                EmptyStateMessage {
+                    objectName: "emptyGroupMessage"
+                    anchors.centerIn: parent
+                    visible: menuGrid.count === 0 && !!root.menuModel && root.menuModel.currentPath !== ""
+                    iconSource: "folder-symbolic"
+                }
             }
         }
     }
