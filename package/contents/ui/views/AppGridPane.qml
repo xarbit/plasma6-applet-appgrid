@@ -79,6 +79,7 @@ ColumnLayout {
         objectName: "drillBar"
         Layout.fillWidth: true
         model: pane.favoritesGroupedModel
+        onLevelClicked: appGrid.byPointer()
         dragSource: pane.host.dragSource
         editable: true
         visible: pane.folderOpen

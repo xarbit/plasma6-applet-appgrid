@@ -132,6 +132,7 @@ Item {
                 objectName: "drillBar"
                 Layout.fillWidth: true
                 model: root.menuModel
+                onLevelClicked: menuGrid.byPointer()
                 dragSource: root.host.dragSource
                 editable: false
                 // A drop on a crumb moves there, with the menu arranged
