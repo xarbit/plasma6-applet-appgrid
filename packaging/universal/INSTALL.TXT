@@ -285,6 +285,19 @@ file before writing anything to disk.
 Both catch a damaged download, not a replaced one: the checksums
 come from the same release page as the tarball.
 
+To tell a tarball this project built from a replaced one, check
+its build provenance, signed through Sigstore when the release was
+made. It covers the whole tarball, the installer scripts too:
+
+  gh attestation verify appgrid-universal-<version>-<arch>.tar.gz \
+      -R xarbit/plasma6-applet-appgrid
+
+It needs GitHub's own tool (gh) and a GitHub login. Without the
+login, or offline, download appgrid-<version>.sigstore.json from
+the release page and add --bundle appgrid-<version>.sigstore.json
+to the command. Either way it is as good as your trust in
+github.com, which runs the build.
+
 ----------------------------------------------------------------
  Reporting issues
 ----------------------------------------------------------------

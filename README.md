@@ -140,7 +140,7 @@ Packages from the AppGrid project, built from this repository by its CI:
 | <img src="images/badges/arch.svg" alt="Arch Linux and derivatives (AUR)"> | `yay -S plasma6-applets-appgrid` |
 | <img src="images/badges/ubuntu.svg" alt="Ubuntu (Launchpad PPA)"> | AppGrid 1.9.x for now. 2.0 needs Plasma 6.8, which no Ubuntu release ships yet. `sudo add-apt-repository ppa:xarbit/plasma-applet-appgrid && sudo apt install plasma-applet-appgrid` |
 | <img src="images/badges/fedora.svg" alt="Fedora (Copr)"> | `sudo dnf copr enable scujas/plasma-applet-appgrid && sudo dnf install plasma-applet-appgrid` |
-| <img src="images/badges/universal.svg" alt="Immutable distros (universal package)"> <br><sub>KDE Linux, Kinoite, Bazzite, Aurora, Kalpa</sub> | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT) |
+| <img src="images/badges/universal.svg" alt="Immutable distros (universal package)"> <br><sub>KDE Linux, Kinoite, Bazzite, Aurora, Kalpa</sub> | Universal `~/.local/` tarball — see [INSTALL.TXT](packaging/universal/INSTALL.TXT), which also says how to verify where it came from |
 | <img src="images/badges/nixos.svg" alt="Nix and NixOS (flake)"> | Flake — see [packaging/nix/README.md](packaging/nix/README.md) |
 
 <a href="https://repology.org/project/plasma-appgrid/versions"><img src="https://repology.org/badge/tiny-repos/plasma-appgrid.svg" alt="Packaged in this many repositories (Repology)" /></a> Packaged by distributions and the community: see [Repology](https://repology.org/project/plasma-appgrid/versions).
