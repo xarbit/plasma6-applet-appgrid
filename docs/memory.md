@@ -74,6 +74,15 @@ The star and the menu are an icon now, where the button would show it; the
 button itself is made once the pointer or the keyboard is on the row. The
 rows look the same to the pixel.
 
+The category sections make every row, so the list knows where each one
+is: their rows differ in height, and a list that makes only the rows near
+the view places the others from guesses, corrected as it scrolls (the
+recently used row jumped into view and out again). A row far from the view
+is an empty frame of its height; only the rows within a screen of the view
+hold their tiles. Measured offscreen with 341 apps in 114 rows
+(2026-12-30): 8 MB more than making only the rows on screen, where every
+row holding its tiles cost 51 MB.
+
 ## What AppGrid does
 
 - **No daemon where none is needed.** At login it starts only where Plasma's

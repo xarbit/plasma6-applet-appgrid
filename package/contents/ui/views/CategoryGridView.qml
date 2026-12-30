@@ -4,9 +4,8 @@
 
     Scrollable grid view that groups applications by category.
     Each category has a label header and rows of app icons, separated by a
-    divider. The rows come from CategoryRowsModel, so the ListView creates
-    (and reuses) only the rows on screen. Supports keyboard navigation across
-    all categories via a flat index.
+    divider. The rows come from CategoryRowsModel. Supports keyboard
+    navigation across all categories via a flat index.
 */
 
 pragma ComponentBehavior: Bound
@@ -25,7 +24,7 @@ ListView {
     id: categoryGrid
     objectName: "categoryGridView"
 
-    // A list of the categories' apps for a screen reader (Z10-DS).
+    // A list of the categories' apps for a screen reader.
     Accessible.role: Accessible.List
     Accessible.name: i18nd("dev.xarbit.appgrid", "Applications by category")
 
@@ -45,8 +44,7 @@ ListView {
     property var editing: null
     // Columns of app cells per row, as many as the cells' width fits - as
     // the flat grid's (AppGridView.adaptiveColumns): a wider popup gave
-    // wider cells, not more of them (review 2026-12-22, Z9). The cells take
-    // the view's width.
+    // wider cells, not more of them. The cells take the view's width.
     readonly property int columns: GridMetrics.columnsForWidth(width, GridMetrics.labelledCellWidth(
         cellStyle.iconSize, Kirigami.Units.gridUnit, Kirigami.Units.smallSpacing,
         cellStyle.fontScale, cellStyle.reduceGridSpacing), 3)
@@ -65,7 +63,14 @@ ListView {
     // Rows pushed on by rows made or gone (an app dragged into a new row):
     // as the grids' tiles move.
     displaced: TileMove {}
-    reuseItems: true
+    // Every row is made, so the list knows where each one is: its rows
+    // differ in height (headers, sub-headers, rows of apps), and a list
+    // that makes only the rows near the view places the others from
+    // guesses, corrected as they are made - scrolled fast with the wheel,
+    // the recently used row above them jumped into view and out again.
+    // The rows far from the view are empty frames; only those near it
+    // hold their apps (rowItem.near).
+    cacheBuffer: 1000000
     boundsBehavior: Flickable.StopAtBounds
     maximumFlickVelocity: Const.FLICK_MAX_VELOCITY
     flickDeceleration: Const.FLICK_DECELERATION
@@ -285,8 +290,7 @@ ListView {
     function _launchCurrent() {
         // Only a cursor that is shown: a category picked in the bar moves it
         // (for Down from the search field) with focus left in the field, and
-        // Enter there launched an app nothing marked (review 2026-12-13,
-        // F1-02). The All grid has no cursor until it is entered.
+        // Enter there launched an app nothing marked. The All grid has no cursor until it is entered.
         if (!activeFocus)
             return
         if (recentIndex >= 0 && recentIndex < recentCount && appsModel)
@@ -307,7 +311,7 @@ ListView {
     }
 
     // The highlighted recent's or app's context menu, as a right click opens
-    // it: the menu key (review 2026-12-15, F12-SO).
+    // it: the menu key.
     function _openCurrentMenu() {
         if (recentIndex >= 0)
             return !!headerItem && (headerItem as RecentAppsHeader).openMenuAt(recentIndex, categoryGrid.host)
@@ -386,19 +390,32 @@ ListView {
     // One row: a category header (with the divider closing the previous
     // category), a subfolder's sub-header, or up to itemsPerRow app cells.
     // Where each app was last shown (contentItem coordinates), by storage
-    // id. The cells stay and their apps change, so while an app is dragged
-    // along, a cell taking another app slides it in from there - the grids'
-    // TileMove, which moves their tiles themselves.
+    // id. While an app is dragged along, the cells near the view stay and
+    // their apps change, so a cell taking another app slides it in from
+    // there - the grids' TileMove, which moves their tiles themselves.
     property var _shownAt: ({})
+    readonly property bool _dragging: !!dragSource && dragSource.isDragInFlight
 
     delegate: Item {
         id: rowItem
 
-        // Back in the pool, to be another row: its cells' apps change
-        // without moving - no slide.
-        property bool pooled: false
-        ListView.onPooled: pooled = true
-        ListView.onReused: Qt.callLater(() => rowItem.pooled = false)
+        required property int index
+        // Within a screen of the view, once the list has placed it (a row
+        // is made at y 0, then moved): the row holds its apps.
+        readonly property bool _inRange: (index === 0 || y > 0)
+                                         && y + height > categoryGrid.contentY - categoryGrid.height
+                                         && y < categoryGrid.contentY + 2 * categoryGrid.height
+        // While an app is dragged, a row keeps its cells: the dragged one
+        // is the drag's source.
+        property bool near: false
+        on_InRangeChanged: if (_inRange || !categoryGrid._dragging) near = _inRange
+        Connections {
+            target: categoryGrid.dragSource
+            function onIsDragInFlightChanged() {
+                if (!categoryGrid._dragging)
+                    rowItem.near = rowItem._inRange
+            }
+        }
 
         required property bool isHeader
         required property bool isSubheader
@@ -410,70 +427,80 @@ ListView {
         required property int cells
 
         width: ListView.view.width
-        height: isHeader ? headerColumn.implicitHeight
-              : isSubheader ? subheader.implicitHeight
+        height: isHeader ? headerLoader.implicitHeight
+              : isSubheader ? subheaderLoader.implicitHeight
               : categoryGrid.cellHeight
 
-        Column {
-            id: headerColumn
+        // Every row is made (cacheBuffer): each makes only what its kind
+        // shows.
+        Loader {
+            id: headerLoader
             width: parent.width
-            visible: rowItem.isHeader
-
-            Item {
-                width: 1
-                height: Kirigami.Units.smallSpacing
-                visible: rowItem.section > 0
-            }
-            HorizontalDivider {
-                width: parent.width
-                visible: rowItem.section > 0
-                opacity: categoryGrid.cellStyle.showDividers ? 1 : 0
-            }
-            SectionLabel {
-                leftPadding: Kirigami.Units.largeSpacing
-                topPadding: (rowItem.section > 0 || categoryGrid.showRecents) ? Kirigami.Units.largeSpacing : 0
-                bottomPadding: Kirigami.Units.smallSpacing
-                text: categoryGrid.appsModel ? categoryGrid.appsModel.categoryName(rowItem.category) : rowItem.category
+            active: rowItem.isHeader
+            sourceComponent: Column {
+                Item {
+                    width: 1
+                    height: Kirigami.Units.smallSpacing
+                    visible: rowItem.section > 0
+                }
+                HorizontalDivider {
+                    width: parent.width
+                    visible: rowItem.section > 0
+                    opacity: categoryGrid.cellStyle.showDividers ? 1 : 0
+                }
+                SectionLabel {
+                    leftPadding: Kirigami.Units.largeSpacing
+                    topPadding: (rowItem.section > 0 || categoryGrid.showRecents) ? Kirigami.Units.largeSpacing : 0
+                    bottomPadding: Kirigami.Units.smallSpacing
+                    text: categoryGrid.appsModel ? categoryGrid.appsModel.categoryName(rowItem.category) : rowItem.category
+                }
             }
         }
 
-        // A subfolder's menu, as a folder's in the folder view: right-click,
-        // or a long press on touch.
-        MouseArea {
-            anchors.fill: subheader
-            visible: rowItem.isSubheader
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onClicked: mouse => {
-                if (mouse.button === Qt.RightButton)
-                    categoryGrid.folderContextRequested(rowItem.folder.replace(/\/$/, ""))
-            }
-            onPressAndHold: categoryGrid.folderContextRequested(rowItem.folder.replace(/\/$/, ""))
-        }
-
-        // A subfolder's name, quieter than the category's, and a line.
-        Row {
-            id: subheader
-            visible: rowItem.isSubheader
+        // A subfolder's name, quieter than the category's, and a line; its
+        // menu, as a folder's in the folder view: right-click, or a long
+        // press on touch.
+        Loader {
+            id: subheaderLoader
             width: parent.width
-            leftPadding: Kirigami.Units.largeSpacing
-            rightPadding: Kirigami.Units.largeSpacing
-            topPadding: Kirigami.Units.smallSpacing
-            bottomPadding: Kirigami.Units.smallSpacing
-            spacing: Kirigami.Units.smallSpacing
+            active: rowItem.isSubheader
+            sourceComponent: Item {
+                implicitHeight: subheader.implicitHeight
 
-            PlasmaComponents.Label {
-                id: subheaderLabel
-                // Folder names come from menu files: never markup.
-                textFormat: Text.PlainText
-                text: rowItem.title
-                font: Kirigami.Theme.smallFont
-                opacity: Const.SECONDARY_TEXT_OPACITY
-                Accessible.role: Accessible.Heading
-            }
-            HorizontalDivider {
-                anchors.verticalCenter: subheaderLabel.verticalCenter
-                width: Math.max(0, subheader.width - subheaderLabel.width - subheader.spacing - subheader.leftPadding - subheader.rightPadding)
-                opacity: categoryGrid.cellStyle.showDividers ? 1 : 0
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton)
+                            categoryGrid.folderContextRequested(rowItem.folder.replace(/\/$/, ""))
+                    }
+                    onPressAndHold: categoryGrid.folderContextRequested(rowItem.folder.replace(/\/$/, ""))
+                }
+
+                Row {
+                    id: subheader
+                    width: parent.width
+                    leftPadding: Kirigami.Units.largeSpacing
+                    rightPadding: Kirigami.Units.largeSpacing
+                    topPadding: Kirigami.Units.smallSpacing
+                    bottomPadding: Kirigami.Units.smallSpacing
+                    spacing: Kirigami.Units.smallSpacing
+
+                    PlasmaComponents.Label {
+                        id: subheaderLabel
+                        // Folder names come from menu files: never markup.
+                        textFormat: Text.PlainText
+                        text: rowItem.title
+                        font: Kirigami.Theme.smallFont
+                        opacity: Const.SECONDARY_TEXT_OPACITY
+                        Accessible.role: Accessible.Heading
+                    }
+                    HorizontalDivider {
+                        anchors.verticalCenter: subheaderLabel.verticalCenter
+                        width: Math.max(0, subheader.width - subheaderLabel.width - subheader.spacing - subheader.leftPadding - subheader.rightPadding)
+                        opacity: categoryGrid.cellStyle.showDividers ? 1 : 0
+                    }
+                }
             }
         }
 
@@ -481,7 +508,7 @@ ListView {
             visible: !rowItem.isHeader && !rowItem.isSubheader
 
             Repeater {
-                model: rowItem.isHeader || rowItem.isSubheader ? 0 : categoryGrid.itemsPerRow
+                model: rowItem.isHeader || rowItem.isSubheader || !rowItem.near ? 0 : categoryGrid.itemsPerRow
 
                 delegate: Item {
                     id: cell
@@ -514,7 +541,7 @@ ListView {
                     on_SidChanged: {
                         const was = _sid ? categoryGrid._shownAt[_sid] : undefined
                         const now = _here()
-                        if (was && !rowItem.pooled && categoryGrid.rowsModel && categoryGrid.rowsModel.dragging
+                        if (was && categoryGrid.rowsModel && categoryGrid.rowsModel.dragging
                                 && (was.x !== now.x || was.y !== now.y)) {
                             slideIn.stop()
                             slide.x = was.x - now.x
@@ -524,6 +551,8 @@ ListView {
                         _remember()
                     }
                     Component.onCompleted: _remember()
+                    // Placed by the Row after it was made.
+                    onXChanged: _remember()
                     Connections {
                         target: rowItem
                         function onYChanged() { cell._remember() }
@@ -538,7 +567,7 @@ ListView {
                     width: categoryGrid.cellWidth
                     height: categoryGrid.cellHeight
                     visible: app !== undefined
-                    // Under the keyboard cursor: drawn, and said (F28-SO).
+                    // Under the keyboard cursor: drawn, and said.
                     readonly property bool keyboardCurrent: categoryGrid.activeFocus && categoryGrid.appIndex === cell.flatIndex
 
                     GridHighlight {

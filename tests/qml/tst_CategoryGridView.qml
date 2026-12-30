@@ -5,7 +5,7 @@
     The category sections: a category picked in the bar moves its cursor (so
     Down from the search field lands on that category), but Enter launches
     only from a cursor that is shown - the grid holding focus, as in the All
-    grid (review 2026-12-13, F1-02).
+    grid.
 */
 
 import QtQuick
@@ -114,7 +114,7 @@ TestCase {
         }, 2000, "a sub-header named Arcade")
     }
 
-    // A list with a name for a screen reader (review 2026-12-13, Z10-DS).
+    // A list with a name for a screen reader.
     function test_theViewIsANamedList() {
         const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
         const v = createTemporaryObject(c, testCase, { host: host, rowsModel: rows, model: 0 })
@@ -122,8 +122,7 @@ TestCase {
         verify(v.Accessible.name.length > 0)
     }
 
-    // Review 2026-12-14 (second round), F11-GLM: Space on a highlighted
-    // recent toggles it into the selection, as in the app grid - it typed a
+    // Space on a highlighted recent toggles it into the selection, as in the app grid - it typed a
     // space into the search field.
     function test_spaceOnARecentTypesNothing() {
         const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
@@ -152,8 +151,7 @@ TestCase {
         compare(v.headerItem.anchorSid, "")
     }
 
-    // A wider view takes more columns, not wider cells, as the flat grid
-    // (review 2026-12-22, Z9).
+    // A wider view takes more columns, not wider cells, as the flat grid.
     function test_aWiderViewHasMoreColumns() {
         const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
         const v = createTemporaryObject(c, testCase, { host: styledHost, rowsModel: rows, model: 0, width: 400, height: 400 })
@@ -165,8 +163,7 @@ TestCase {
     }
 
     // The menu key and Shift+F10 open the highlighted app's context menu,
-    // as a right click does - the app grid had it, the sections not
-    // (review 2026-12-15, F12-SO).
+    // as a right click does - the app grid had it, the sections not.
     SignalSpy { id: menuSpy; target: host; signalName: "appMenuRequested" }
     function test_theMenuKeyOpensTheAppsMenu() {
         const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
@@ -186,8 +183,7 @@ TestCase {
         compare(menuSpy.signalArguments[1][4], "Games/", "under its category, as the menu names it")
     }
 
-    // Review 2026-12-14 (second round), F15-GLM: Ctrl+D toggles the
-    // highlighted app's favourite here too.
+    // Ctrl+D toggles the highlighted app's favourite here too.
     function test_ctrlDTogglesTheFavourite() {
         const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
         host.favoritesManager = favorites
@@ -198,5 +194,65 @@ TestCase {
         keyClick(Qt.Key_D, Qt.ControlModifier)
         compare(favorites.toggled, ["app1.desktop"])
         host.favoritesManager = null
+    }
+
+    // Rows of three heights, as the sections have them: headers, rows of
+    // apps, now and then a sub-header with a row of its own.
+    ListModel {
+        id: longRows
+        property int itemCount: 0
+        property bool active: false
+        property int columns: 0
+        property int revision: 0
+        property bool dragging: false
+        signal sectionsChanged()
+        function categoryAt(row) { return row >= 0 && row < count ? get(row).category : "" }
+        function rowForCategory(key) { return -1 }
+        function flatIndexOfCategory(key) { return -1 }
+        function appAt(i) { return ({ storageId: "app" + i + ".desktop", name: "App " + i, proxyIndex: i }) }
+        function folderAt(i) { return "" }
+        function rowForFlatIndex(i) { return -1 }
+        Component.onCompleted: {
+            let flat = 0
+            for (let s = 0; s < 25; ++s) {
+                append({ isHeader: true, isSubheader: false, category: "C" + s, title: "", folder: "", section: s, firstIndex: flat, cells: 0 })
+                for (let r = 0; r < 1 + (s * 7) % 4; ++r) {
+                    append({ isHeader: false, isSubheader: false, category: "C" + s, title: "", folder: "", section: s, firstIndex: flat, cells: 4 })
+                    flat += 4
+                }
+                if (s % 3 === 0) {
+                    append({ isHeader: false, isSubheader: true, category: "C" + s, title: "Sub", folder: "C" + s + "/Sub/", section: s, firstIndex: flat, cells: 0 })
+                    append({ isHeader: false, isSubheader: false, category: "C" + s, title: "", folder: "", section: s, firstIndex: flat, cells: 3 })
+                    flat += 3
+                }
+            }
+            itemCount = flat
+        }
+    }
+
+    // Scrolled fast down and back up, the rows stay where they are: the
+    // list knows every row's place instead of guessing the ones it has not
+    // made, and the recently used row above them no longer jumped into
+    // view and out again. Only the rows near the view hold their apps.
+    function test_scrolledFastTheRowsKeepTheirPlaces() {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        const v = createTemporaryObject(c, testCase, { host: styledHost, rowsModel: longRows, model: longRows, width: 400, height: 400 })
+        verify(v)
+        tryVerify(() => v.itemAtIndex(longRows.count - 1) !== null, 5000, "every row made")
+        const origin = v.originY
+        let moved = 0
+        v.originYChanged.connect(() => ++moved)
+        for (let y = 0; y < v.contentHeight - v.height; y += 230)
+            v.contentY = y
+        for (let y = v.contentY; y > v.originY; y -= 170)
+            v.contentY = y
+        compare(moved, 0, "the origin moved: rows placed from guesses")
+        compare(v.originY, origin)
+        verify(findChild(v.itemAtIndex(1), "crispIcon") !== null, "a row in view holds its apps")
+        const far = v.itemAtIndex(longRows.count - 1)
+        verify(far.y > v.contentY + 2 * v.height)
+        compare(findChild(far, "crispIcon"), null, "a row far below holds no apps")
+        v.positionViewAtEnd()
+        tryVerify(() => findChild(far, "crispIcon") !== null, 2000, "scrolled to, it holds them")
     }
 }
