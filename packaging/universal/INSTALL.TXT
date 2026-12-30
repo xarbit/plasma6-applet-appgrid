@@ -71,10 +71,11 @@ The installer will, in this order:
      versions and the old files that go) and ask to confirm. Pass
      `-y` to skip the prompt; `--dry-run` shows it without asking.
   8. Write the manifest at ~/.local/share/appgrid/MANIFEST - first,
-     so an interrupted install can still be uninstalled - and
-     remove the files of the previous install this one no longer
-     has.
-  9. Copy files/ into ~/.local/.
+     so an interrupted install can still be uninstalled.
+  9. Copy files/ into ~/.local/, then remove the files of the
+     previous install this one no longer has: an upgrade cut short
+     leaves the old install whole, or a mix of the two - never the
+     old one with files missing.
  10. Drop a small plasma-workspace env script at
      ~/.config/plasma-workspace/env/appgrid-user-local.sh
      so Qt's plugin loader finds the .so under ~/.local/ and
