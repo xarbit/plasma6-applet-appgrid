@@ -61,6 +61,11 @@ Item {
         // in Plasma; grown, that would pick the smaller one and stretch it.
         roundToIconSize: root.grow === 1.0
         source: root.source
+        // No fade from the icon before: a cell or row that shows another
+        // app (the search results reuse their rows, the sections' cells
+        // change apps as one is dragged along) shows its icon at once
+        // instead of blank for a moment - as Plasma's folder view does.
+        animated: false
         // Above the shadow, which comes a moment later (async).
         z: 1
     }
@@ -82,8 +87,7 @@ Item {
             scale: root.grow
             // Black, faint: KDE has no shadow colour role, and its own shadows
             // are black at low opacity (KCMUtils' GridDelegate, Plasma's
-            // containment handles, KNewStuff) - review 2026-12-14 second
-            // round, F29-DS, no change needed.
+            // containment handles, KNewStuff).
             opacity: 0.2
         }
     }

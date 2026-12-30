@@ -54,6 +54,14 @@ TestCase {
         compare(shadow.active, data.shadow)
     }
 
+    // Another app's icon shows at once: no fade, which left cells and rows
+    // that show another app blank for a moment.
+    function test_anotherIconShowsWithoutAFade() {
+        var icon = createTemporaryObject(iconComponent, stage, { shadowEnabled: false })
+        var crisp = findChild(icon, "crispIcon")
+        compare(crisp.animated, false)
+    }
+
     // Grown, the icon is drawn at the larger size, not scaled: a scaled icon
     // is its small texture stretched, soft on hover (#227).
     function test_growDrawsTheIconLarger() {
