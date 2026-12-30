@@ -109,6 +109,9 @@ int SettingsProcess::run(QApplication &app, const QString &plasmoidId)
         claimed = process.claim();
     }
     if (!claimed) {
+        // No window, and none that runs answered: said, not a silent end
+        // (no session bus, most likely).
+        qCWarning(APPGRID) << "the settings window could not start: its D-Bus name could not be taken";
         return 1;
     }
     // Launches that come while this one starts: the last one counts, as
