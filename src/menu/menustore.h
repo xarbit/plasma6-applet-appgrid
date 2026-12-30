@@ -84,8 +84,8 @@ public:
     bool restoreGroup(const QString &path, const QString &directoryFile, bool shared = false);
 
     /** A .directory file's text with Name= and / or Icon= set: the rest as
-     *  it was; setting the name drops every Name[xx]=. Missing keys are
-     *  added to [Desktop Entry]. */
+     *  it was; setting the name drops every Name[xx]=, the icon every
+     *  Icon[xx]=. Missing keys are added to [Desktop Entry]. */
     [[nodiscard]] static QByteArray directoryText(const QByteArray &current, const std::optional<QString> &name, const std::optional<QString> &icon);
 
     /** The menus that take no app moved or copied in: those marked

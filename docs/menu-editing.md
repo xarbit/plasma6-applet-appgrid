@@ -233,9 +233,9 @@ below, and writes the rest back as it found it - what kmenuedit wrote
   `menufile.cpp`, `menuinfo.cpp`, `treeview.cpp`; no code taken over), so
   either tool can change what the other did.
 - A rename drops the copied `Name[xx]=` translations and keeps one
-  `Name=`: a system category's file carries all of them (`Name[de]=
-  Dienstprogramme`), and a translation left in place would show instead
-  of the new name. The renamed category then has that name in every
+  `Name=`, and a new icon its `Icon[xx]=`: a system category's file
+  carries all of them (`Name[de]=Dienstprogramme`), and a translation
+  left in place would show instead of the new name. The renamed category then has that name in every
   language; restoring a state from before the rename brings the
   translations back.
 - A group's menu path (its `<Name>`s, "Games/Arcade/") changes only when
@@ -314,7 +314,7 @@ pure, the store writes):
   empty: a new one; not a menu document: refused, never written over),
   applies a change and writes it atomically (`QSaveFile`); `setGroupLook()`
   writes a group's `.directory` (the package's copied, Name= / Icon= set,
-  a rename dropping the Name[xx]=; a group without one gets a file of its
+  a rename dropping the Name[xx]=, a new icon the Icon[xx]=; a group without one gets a file of its
   own), the menu file after it, and checks first that it can. Then
   KSycoca rebuilds **off the UI thread**: a rebuild runs in the thread that
   asks for it (KSycoca is per thread in KF6), ~95 ms for 331 apps on a fast

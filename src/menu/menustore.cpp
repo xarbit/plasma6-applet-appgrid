@@ -636,16 +636,22 @@ QByteArray MenuStore::directoryText(const QByteArray &current, const std::option
         }
         lines.insert(header + 1, line);
     };
-    if (name) {
+    // A translation left in place would show instead of the new value.
+    const auto dropTranslations = [&lines](const QByteArray &key) {
+        const QByteArray localized = key + '[';
         const qsizetype header = groupLine(lines);
         for (qsizetype i = groupEnd(lines, header) - 1; i > header; --i) {
-            if (keyOf(lines.at(i)).startsWith("Name[")) {
+            if (keyOf(lines.at(i)).startsWith(localized)) {
                 lines.removeAt(i);
             }
         }
+    };
+    if (name) {
+        dropTranslations("Name");
         set("Name", oneLine(*name));
     }
     if (icon) {
+        dropTranslations("Icon");
         set("Icon", oneLine(*icon));
     }
     return lines.join('\n') + '\n';

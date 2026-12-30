@@ -181,6 +181,9 @@ private Q_SLOTS:
         // '\r' is still the header.
         QCOMPARE(MenuStore::directoryText(QByteArray(), QStringLiteral("A\\B"), std::nullopt), QByteArray("[Desktop Entry]\nName=A\\\\B\nType=Directory\n"));
         QCOMPARE(MenuStore::directoryText("[Desktop Entry]\r\nName=Old\r\n", QStringLiteral("New"), std::nullopt), QByteArray("[Desktop Entry]\r\nName=New\n"));
+        // A new icon: its translations go too (they would show instead).
+        QCOMPARE(MenuStore::directoryText("[Desktop Entry]\nIcon=old\nIcon[de]=alt\nName=N\n", std::nullopt, QStringLiteral("new")),
+                 QByteArray("[Desktop Entry]\nIcon=new\nName=N\n"));
         // Another group before or after it keeps its own Name and Icon.
         QCOMPARE(MenuStore::directoryText("[X-Other]\nName=Other\nName[de]=Andere\nIcon=o\n[Desktop Entry]\nName=Old\nName[de]=Alt\n[X-Last]\nName=Last\n",
                                           QStringLiteral("New"),
