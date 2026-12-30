@@ -5,6 +5,7 @@
 
 #include "favorites/favoritesfeature.h"
 
+#include "apps/appresolver.h"
 #include "common/appgridconstants.h"
 #include "state/launchstatestore.h"
 
@@ -36,7 +37,7 @@ FavoritesFeature::FavoritesFeature(LaunchStateStore *launchState)
     // AppGrid's own KActivities order, as every KActivities client keeps one
     // (Kickoff, Kicker: a new one may start from it): the arrangement, flat,
     // one way (#243) - after the edit, on the next pass, once for a burst;
-    // never inside the store's edit (review 2026-12-18).
+    // never inside the store's edit.
     m_orderMirror.setSingleShot(true);
     m_orderMirror.setInterval(0);
     connect(&m_orderMirror, &QTimer::timeout, this, &FavoritesFeature::mirrorOrder);
@@ -59,8 +60,8 @@ FavoritesFeature::FavoritesFeature(LaunchStateStore *launchState)
 FavoritesFeature::~FavoritesFeature()
 {
     // The members go before this object's QObject part: the KActivities
-    // model's last resets would reach a store already gone (review
-    // 2026-12-18). Cut them first.
+    // model's last resets would reach a store already gone. Cut them
+    // first.
     disconnect(&m_model, nullptr, this, nullptr);
     // An edit just made, its order not yet in KActivities: now, not lost.
     if (m_orderMirror.isActive()) {
@@ -107,10 +108,13 @@ void FavoritesFeature::addLegacyFavorites()
     }
     // Forgotten once KActivities lists them all (this runs again on each
     // change of its list): forgotten as the links went out, a link that
-    // failed was never tried again (review 2026-12-27, C1-DS). One that
-    // never comes keeps them for the next start, which tries once more.
+    // failed was never tried again. One that never comes keeps them for the
+    // next start, which tries once more. Not one that is gone - an app
+    // uninstalled since 1.7: the favourites list never shows it, so it
+    // kept them all, and every start added back the ones the user had
+    // removed since.
     if (std::all_of(keys.cbegin(), keys.cend(), [this](const FavoriteKey &key) {
-            return m_store.isFavorite(key);
+            return m_store.isFavorite(key) || !AppResolver::resolve(key.stored()).isValid();
         })) {
         m_launchState->forgetLegacyFavorites();
     }

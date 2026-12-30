@@ -212,10 +212,35 @@ private Q_SLOTS:
         controller.favoritesModel()->removeFavorite(second);
     }
 
+    // One of 1.7's favourites uninstalled since: the rest come over, and
+    // the hand-over is done - it does not wait for the one that never
+    // shows, adding back on every start the favourites removed since.
+    void from17WithAnAppGone()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig appletrc(dir.filePath(QStringLiteral("appletrc")), KConfig::SimpleConfig);
+        KConfigGroup applet = general(appletrc);
+        const QString installed = QStringLiteral("upgrade-a.desktop");
+        applet.writeEntry("favoriteApps", QStringList{installed, QStringLiteral("upgrade-gone.desktop")});
+
+        AppGridController controller;
+        AppGridConfig launcherConfig;
+        controller.setConfig(&launcherConfig);
+        AppGridFavoritesModel *favorites = controller.favoritesModel();
+        QVERIFY(favorites);
+        QTRY_VERIFY_WITH_TIMEOUT(favorites->enabled(), 10000);
+        appletHandsOver(applet);
+        QTRY_VERIFY_WITH_TIMEOUT(favorites->isFavorite(installed), 10000);
+        KConfig config(rc(), KConfig::SimpleConfig);
+        QTRY_VERIFY_WITH_TIMEOUT((config.reparseConfiguration(), !config.group(QStringLiteral("Migration")).hasKey("FavoritesOf17")), 10000);
+        favorites->removeFavorite(installed);
+    }
+
     // The hand-over lands before the favourites are made - the panel widget
     // migrates as plasmashell starts, its favourites come with the first
-    // open, KActivities long running: they come along then too (review of
-    // the change, 2026-12-23: nothing told the favourites then).
+    // open, KActivities long running: they come along then too (nothing
+    // told the favourites then).
     void from17BeforeTheFavouritesAreMade()
     {
         QTemporaryDir dir;
@@ -306,8 +331,8 @@ private Q_SLOTS:
         QVERIFY(!general(state).hasKey("recentApps"));
         QCOMPARE(state.group(QStringLiteral("NewApps")).readEntry("installedApps", QStringList()).isEmpty(), false);
         QVERIFY(!QFile::exists(configFile(QStringLiteral("appgridstaterc"))));
-        // Once the app list is in, the dates' list is [NewApps][FirstSeen]
-        // (review 2026-12-14, A3-DS). x.desktop is not installed here, so
+        // Once the app list is in, the dates' list is [NewApps][FirstSeen].
+        // x.desktop is not installed here, so
         // it drops out; the apps the baseline lacks come in as new.
         // The app list loads asynchronously, after KSycoca has built its
         // database in this throwaway home: seconds on a slow CI runner.
