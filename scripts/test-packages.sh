@@ -99,15 +99,18 @@ cp ../*.deb /out/'
 failed=()
 for target in "${targets[@]}"; do
     dir="$out/$target"
-    rm -rf "$dir" && mkdir -p "$dir"
-    echo "=== $target (log: $dir/build.log)"
+    # The target names a folder that is emptied: known ones only, and none
+    # that leaves $out.
     case "$target" in
+        */* | *..*) echo "unknown target: $target" >&2; failed+=("$target"); continue ;;
         arch)       runner=(run_arch "$dir") ;;
         fedora-*)   runner=(run_fedora "$dir" "${target#fedora-}") ;;
         debian-*)   runner=(run_debian "$dir" debian "${target#debian-}") ;;
         ubuntu-*)   runner=(run_debian "$dir" ubuntu "${target#ubuntu-}") ;;
         *) echo "unknown target: $target" >&2; failed+=("$target"); continue ;;
     esac
+    rm -rf "$dir" && mkdir -p "$dir"
+    echo "=== $target (log: $dir/build.log)"
     if "${runner[@]}" > "$dir/build.log" 2>&1; then
         echo "    ok: $(cd "$dir" && find . -name '*.rpm' -o -name '*.deb' -o -name '*.pkg.tar.zst' | sed 's|^\./||' | tr '\n' ' ')"
     else
