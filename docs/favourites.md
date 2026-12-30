@@ -73,9 +73,9 @@ same fact.
 
 ## The arrangement
 
-The interface calls a folder a **group** ("Create Group…", "Add to Group"):
-favourites can be real folders too. The code, the settings keys and the layout's tokens keep
-"folder".
+The interface calls a folder a **group** ("New Group", "Add to Favorites
+Group", "Rename Group…"): favourites can be real folders too. The code, the
+settings keys and the layout's tokens keep "folder".
 
 `FavoritesFolderLogic::Layout` is a top-level order of tokens plus the
 folder definitions:

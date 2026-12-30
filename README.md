@@ -73,7 +73,7 @@ Move, rename and group apps and categories.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/dark/clips/folders.webp">
-  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/clips/folders.webp" alt="Favorites with folders" width="100%">
+  <img src="https://raw.githubusercontent.com/xarbit/appgrid.xarbit.dev/main/src/assets/screenshots/2.0/light/clips/folders.webp" alt="Favorites in groups" width="100%">
 </picture><br>
 <b>Favorites in groups</b><br>
 Drag apps in and out.
@@ -148,7 +148,7 @@ Packages from the AppGrid project, built from this repository by its CI:
 After the first install, log out and back in (or restart plasmashell) so Plasma finds the widgets. Then right-click the panel launcher → **Show Alternatives** → **AppGrid Launcher** (or **AppGrid Launcher Popup**).
 
 > [!TIP]
-> Upgrading from 1.x keeps your favorites, folders, hidden apps and settings.
+> Upgrading from 1.x keeps your favorites, their groups, hidden apps and settings.
 
 Full per-distro guide with download links, checksums, and step-by-step terminal commands: **[appgrid.xarbit.dev/#install](https://appgrid.xarbit.dev/#install)**.
 
