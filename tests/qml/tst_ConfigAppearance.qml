@@ -169,6 +169,26 @@ TestCase {
         tryVerify(() => apps.implicitHeight === drawn(), 1000, apps.implicitHeight + " for " + drawn())
     }
 
+    // Without the category bar the picture has the favourites' switch in
+    // its search field, as the launcher; with the bar, or without
+    // favourites, not.
+    function test_theFavoritesSwitchInThePicture() {
+        configStub.showCategoryBar = false
+        configStub.enableFavorites = true
+        const page = make()
+        const icon = () => findChild(findChild(page, "launcherPreview"), "previewFavoritesSwitch")
+        tryVerify(() => icon() && icon().visible, 1000, "the switch")
+        compare(icon().source, "bookmarks-symbolic")
+        configStub.startTab = 1
+        tryCompare(icon(), "source", "applications-all-symbolic", 1000, "starting on the favourites: the way to All")
+        configStub.startTab = 0
+        configStub.showCategoryBar = true
+        tryVerify(() => !icon().visible, 1000, "with the bar, its tab")
+        configStub.showCategoryBar = false
+        configStub.enableFavorites = false
+        tryVerify(() => !icon().visible, 1000, "no favourites, no switch")
+    }
+
     // The bar has the launcher's tabs: the sections have no All (owner,
     // 2026-12-21), the small picture of them neither.
     function test_theBarHasTheLaunchersTabs() {

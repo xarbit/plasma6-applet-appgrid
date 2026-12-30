@@ -13,6 +13,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 import "../controllers"
+import "../js/constants.js" as Const
+import "../js/features.js" as FeatureRules
 import "../js/scale.js" as Scale
 
 RowLayout {
@@ -28,6 +30,14 @@ RowLayout {
     // The actions stand in it.
     property bool actionsShown: true
     property alias strip: strip
+    // Without the category bar, the favourites' switch in the field: the
+    // launcher's rule (js/features.js).
+    readonly property bool _favoritesSwitch: {
+        void revision
+        const c = configuration
+        return FeatureRules.favoritesSwitch({ favorites: c.enableFavorites, enableAllApps: c.enableAllApps, showCategoryBar: c.showCategoryBar,
+                                              sections: c.categoryView === Const.CategoryView.Titles })
+    }
 
     readonly property real _textScale: { void revision; return Scale.textScale(configuration.iconSize, configuration.independentTextSize) }
 
@@ -48,6 +58,9 @@ RowLayout {
         Layout.fillWidth: true
         textScale: searchBar._textScale
         text: placeholderRule.text
+        favoritesSwitch: searchBar._favoritesSwitch
+        // The launcher starts on the favourites (Features.startOnFavorites).
+        switchToAll: { void searchBar.revision; return searchBar.configuration.startTab === 1 }
     }
     PreviewStrip {
         id: strip

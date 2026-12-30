@@ -132,6 +132,14 @@ tiles or folded out, the order by name. A drag is a session on a copy of
 what shows (`beginDrag`, `dragTo`, then `commitDrag` or `cancelDrag`); only
 a commit reaches the store. A drag that never ends changes nothing.
 
+The tab is the category bar's. With the bar switched off, the favourites
+would be out of reach but for the start tab: the search field has a switch
+for them at its end while nothing is typed (`GridPanel.favoritesSwitch`),
+and Alt+Left/Right, Ctrl+Tab and a swipe page between them and All, where
+their tab would stand. Back on All is the bar's All: the folders' root, the
+sections' start. Where the launcher starts on the favourites, the switch is
+the way to All instead: All's icon and name.
+
 ## Files and web links
 
 A file favourite's existence and icon come from KIO, off the GUI thread

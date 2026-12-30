@@ -56,6 +56,7 @@ QtObject {
     readonly property bool allApps: FeatureRules.allApps(_state)
     readonly property bool categoriesAreTheTabs: FeatureRules.categoriesAreTheTabs(_state)
     readonly property bool categoryBar: FeatureRules.categoryBar(_state)
+    readonly property bool favoritesSwitch: FeatureRules.favoritesSwitch(_state)
     readonly property bool categoryStart: FeatureRules.categoryStart(_state)
     readonly property bool recents: FeatureRules.recents(_state)
     readonly property int sortMode: FeatureRules.sortMode(_state, !!settings && settings.sortMode || 0)

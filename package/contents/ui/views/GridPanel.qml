@@ -123,6 +123,7 @@ Item {
     // follows from them (see ViewState).
     ViewState {
         id: current
+        objectName: "viewState"
         appsModel: panel.appsModel
         isCommand: panel.isCommand
         // Only the flat grid filters on a tab: the sections scroll to it,
@@ -137,6 +138,7 @@ Item {
 
     VisibilityState {
         id: visibility
+        objectName: "visibility"
         sizeToContent: panel.sizeToContent
         hideGridWhenEmpty: panel.effectiveHideGridWhenEmpty
         showCategoryBar: features.categoryBar
@@ -753,19 +755,44 @@ Item {
     // Eat clicks so they don't pass through the panel
     MouseArea { anchors.fill: parent }
 
-    // Page the category bar by direction (-1 / +1) when it is visible —
-    // the single entry point for panel Alt+Left/Right and the grid's
-    // categoryNavRequested signal.
+    // Without the category bar, the favourites are a switch in the search
+    // field (SearchBar.favoritesSwitch) and a page beside All: the only way
+    // to them. Not while searching - the results show then.
+    readonly property bool favoritesSwitch: features.favoritesSwitch
+    readonly property bool _favoritesPaging: favoritesSwitch && !isSearching
+    // The favourites stand where their tab would: first when the launcher
+    // starts there.
+    readonly property bool _favoritesBefore: features.startOnFavorites
+
+    // Page the category bar by direction (-1 / +1) when it is visible — the
+    // single entry point for panel Alt+Left/Right and the grid's
+    // categoryNavRequested signal. Without the bar, between the favourites
+    // and All.
     function navigateCategory(direction) {
         if (visibility.catBarVisible)
             categoryBar.selectAdjacentCategory(direction)
+        else if (direction < 0 ? canPageBack : canPageForward)
+            showFavorites(!current.favorites)
+    }
+    // The favourites, or All, as the bar's tabs pick them: All at its top
+    // (the folders' root, the sections' start), the grid open in compact
+    // mode, and typing in the search field.
+    function showFavorites(active) {
+        if (active)
+            current.selectFavorites(true)
+        else
+            current.selectCategory("")
+        visibility.gridRevealed = true
+        searchBar.field.forceActiveFocus()
     }
 
     // A sideways swipe in a grid pages the tabs as Alt+Left/Right does,
     // only where there is a tab that way. Inside the grid only: the catcher
     // around it (openFolderSwipe) is for folders.
-    readonly property bool canPageBack: visibility.catBarVisible && categoryBar.previousTab !== ""
-    readonly property bool canPageForward: visibility.catBarVisible && categoryBar.nextTab !== ""
+    readonly property bool canPageBack: visibility.catBarVisible ? categoryBar.previousTab !== ""
+        : _favoritesPaging && current.favorites !== _favoritesBefore
+    readonly property bool canPageForward: visibility.catBarVisible ? categoryBar.nextTab !== ""
+        : _favoritesPaging && current.favorites === _favoritesBefore
     // The swipe of the grid shown now: favourites and the flat apps share
     // one, the category folders have their own, the sections none.
     readonly property PageSwipe shownSwipe: appGridPane.visible ? appGridPane.swipe
@@ -783,9 +810,9 @@ Item {
     Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Alt)
             categoryBar.altHeld = true
-        if (!visibility.catBarVisible || !(event.modifiers & Qt.AltModifier))
+        if (!(event.modifiers & Qt.AltModifier) || (!visibility.catBarVisible && !_favoritesPaging))
             return
-        if (categoryBar.isMnemonicKey(event.key)) {
+        if (visibility.catBarVisible && categoryBar.isMnemonicKey(event.key)) {
             if (categoryBar.selectByMnemonic(event.key))
                 event.accepted = true
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
@@ -810,7 +837,7 @@ Item {
     Shortcut {
         objectName: "nextTabShortcut"
         sequences: ["Ctrl+Tab", "Ctrl+PgDown"]
-        enabled: panel.visible && visibility.catBarVisible
+        enabled: panel.visible && (visibility.catBarVisible || panel._favoritesPaging)
         onActivated: panel.navigateCategory(1)
     }
     // Alt+Menu / Alt+Shift+F10: the current tab's menu, at the tab - the
@@ -832,7 +859,7 @@ Item {
     Shortcut {
         objectName: "previousTabShortcut"
         sequences: ["Ctrl+Shift+Tab", "Ctrl+Shift+Backtab", "Ctrl+PgUp"]
-        enabled: panel.visible && visibility.catBarVisible
+        enabled: panel.visible && (visibility.catBarVisible || panel._favoritesPaging)
         onActivated: panel.navigateCategory(-1)
     }
 
@@ -926,6 +953,10 @@ Item {
                 completion: panel.searchCompletion
                 placeholder: config.searchPlaceholder
                 commandsShown: features.searchCommands
+                favoritesSwitch: panel.favoritesSwitch
+                favoritesActive: panel.isFavoritesActive
+                switchToAll: panel._favoritesBefore
+                onFavoritesToggled: active => panel.showFavorites(active)
 
                 // Classify the new text here: panel.isCommand is a
                 // binding on the same text and may not have updated yet.

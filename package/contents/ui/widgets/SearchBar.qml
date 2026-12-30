@@ -37,6 +37,15 @@ RowLayout {
     property string placeholder: ""
     // The search commands are there: the default placeholder names t:.
     property bool commandsShown: true
+    // Without the category bar, the way to the favourites: a switch at the
+    // field's end while nothing is typed - the clear button's place then.
+    // Pressed, the favourites show; again, All. Where the launcher starts
+    // on the favourites it is the way to All instead (switchToAll): All's
+    // icon and name, pressed while All shows.
+    property bool favoritesSwitch: false
+    property bool favoritesActive: false
+    property bool switchToAll: false
+    signal favoritesToggled(bool active)
 
     SearchPlaceholder {
         id: placeholderRule
@@ -50,15 +59,14 @@ RowLayout {
     // The ghost is placed after the text's left end, for text that grows to
     // the right from there. Right-to-left text grows the other way, and a
     // mirrored layout aligns any text right, so the ghost landed on the wrong
-    // side or inside the text. Offer no completion there (review of stage 3,
-    // 2026-12-16: the mirrored layout).
+    // side or inside the text. Offer no completion there.
     readonly property bool _textGrowsRight: !RichText.isRightToLeft(textField.text)
                                             && textField.effectiveHorizontalAlignment === TextInput.AlignLeft
 
-    // Append the ghosted suffix to the field and drop the suggestion. Returns
-    // false when there's nothing to accept so Tab can fall through - or
-    // nothing shown: typed past the field's end, the ghost has no room, and
-    // what Tab would add is not seen (review 2026-12-22, F2-12).
+    // Append the ghosted suffix to the field and drop the suggestion.
+    // Returns false when there's nothing to accept so Tab can fall through
+    // - or nothing shown: typed past the field's end, the ghost has no
+    // room, and what Tab would add is not seen.
     function acceptCompletion() {
         if (completion.length === 0 || !_textGrowsRight || ghostCompletion.width <= 0)
             return false
@@ -109,11 +117,12 @@ RowLayout {
         placeholderText: placeholderRule.text
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * searchBar.fontScale
         background: Item {}
-        // Room for the clear button while it shows, so the text and the ghost
-        // completion stop before it (review 2026-12-13, F22-DS) - on the
-        // side the button is: its anchor mirrors right to left, a padding
-        // does not (review 2026-12-15, F23-SO).
-        readonly property real _clearRoom: clearButton.visible ? clearButton.width + Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing
+        // Room for the clear button while it shows, so the text and the
+        // ghost completion stop before it - on the side the button is: its
+        // anchor mirrors right to left, a padding does not.
+        readonly property real _clearRoom: clearButton.visible ? clearButton.width + Kirigami.Units.smallSpacing
+                                         : favoritesButton.visible ? favoritesButton.width + Kirigami.Units.smallSpacing
+                                         : Kirigami.Units.smallSpacing
         rightPadding: LayoutMirroring.enabled ? undefined : _clearRoom
         leftPadding: LayoutMirroring.enabled ? _clearRoom : undefined // undefined: the style's own
         color: Kirigami.Theme.textColor
@@ -160,7 +169,7 @@ RowLayout {
             // Page Up/Down, Home and End walk the results - only when there
             // are some and no modifier is held. Otherwise they are the
             // text's: Home and End move the cursor, Shift selects. Taken
-            // always, the cursor never moved (review 2026-12-15, F21-SO).
+            // always, the cursor never moved.
             const walk = searchBar.navigatesResults && event.modifiers === Qt.NoModifier
             switch (event.key) {
             case Qt.Key_PageUp:   if (walk) { searchBar.pageUp();   event.accepted = true } return
@@ -193,8 +202,8 @@ RowLayout {
                     searchBar.altNumberPressed(num)
                     event.accepted = true
                 } else if (GridNav.isLetterKey(event.key)) {
-                    // A letter key of any cased script (Z8-GLM) - by its code,
-                    // as the text can be empty with Alt held; the bar decides
+                    // A letter key of any cased script - by its code, as
+                    // the text can be empty with Alt held; the bar decides
                     // whether it is a mnemonic.
                     searchBar.altLetterPressed(event.key)
                     event.accepted = true
@@ -219,6 +228,31 @@ RowLayout {
             PlasmaComponents.ToolTip.visible: hovered
             PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
             Accessible.name: i18nd("dev.xarbit.appgrid", "Clear search")
+        }
+        PlasmaComponents.ToolButton {
+            id: favoritesButton
+            objectName: "favoritesSwitch"
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            visible: searchBar.favoritesSwitch && textField.text.length === 0
+            icon.name: searchBar.switchToAll ? "applications-all-symbolic" : "bookmarks-symbolic"
+            // As large as the search icon at the other end: a tab, not
+            // the clear button's small helper.
+            icon.width: Kirigami.Units.iconSizes.smallMedium
+            icon.height: Kirigami.Units.iconSizes.smallMedium
+            // Pressed while what it leads to shows; the panel says which.
+            checked: searchBar.switchToAll ? !searchBar.favoritesActive : searchBar.favoritesActive
+            readonly property string _label: searchBar.switchToAll ? i18nd("dev.xarbit.appgrid", "All")
+                                                                   : i18nd("dev.xarbit.appgrid", "Favorites")
+            // Typing goes on in the field.
+            focusPolicy: Qt.NoFocus
+            onClicked: searchBar.favoritesToggled(!searchBar.favoritesActive)
+            PlasmaComponents.ToolTip.text: _label
+            PlasmaComponents.ToolTip.visible: hovered
+            PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
+            Accessible.name: _label
+            Accessible.checkable: true
+            Accessible.checked: checked
         }
     }
 }

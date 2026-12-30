@@ -19,6 +19,11 @@ RowLayout {
 
     property string text: placeholderRule.text
     property real textScale: 1
+    // The favourites' switch at the field's end, as the launcher has it
+    // without the category bar (SearchBar.favoritesSwitch).
+    property bool favoritesSwitch: false
+    // Where the launcher starts on the favourites: the way to All.
+    property bool switchToAll: false
 
     // Without settings to follow (the small pictures): the short one.
     SearchPlaceholder { id: placeholderRule; commands: false }
@@ -43,5 +48,12 @@ RowLayout {
         elide: Text.ElideRight
         opacity: 0.6
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3 * preview.textScale
+    }
+    Kirigami.Icon {
+        objectName: "previewFavoritesSwitch"
+        visible: preview.favoritesSwitch
+        implicitWidth: Kirigami.Units.iconSizes.smallMedium
+        implicitHeight: implicitWidth
+        source: preview.switchToAll ? "applications-all-symbolic" : "bookmarks-symbolic"
     }
 }

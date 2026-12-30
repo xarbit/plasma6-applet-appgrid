@@ -120,4 +120,14 @@ TestCase {
         f.settings.showRecentApps = false
         verify(!f.recents)
     }
+
+    // The favourites' switch in the search field: with favourites, where
+    // no tab of the bar leads to them.
+    function test_theFavoritesSwitch() {
+        compare(FeatureRules.favoritesSwitch({ favorites: true, enableAllApps: true, showCategoryBar: false }), true)
+        compare(FeatureRules.favoritesSwitch({ favorites: true, enableAllApps: true, showCategoryBar: true }), false, "the bar's tab")
+        compare(FeatureRules.favoritesSwitch({ favorites: false, enableAllApps: true, showCategoryBar: false }), false, "no favourites")
+        compare(FeatureRules.favoritesSwitch({ favorites: true, enableAllApps: false, showCategoryBar: false }), false, "no All: the bar is forced")
+        compare(FeatureRules.favoritesSwitch({ favorites: true, enableAllApps: true, showCategoryBar: false, sections: true }), true)
+    }
 }

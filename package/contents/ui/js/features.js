@@ -32,6 +32,12 @@ function categoryBar(s) {
     return s.showCategoryBar || categoriesAreTheTabs(s)
 }
 
+// Without the bar, the favourites are a switch in the search field and a
+// page beside All: they are there, and no tab of the bar leads to them.
+function favoritesSwitch(s) {
+    return s.favorites && !categoryBar(s)
+}
+
 // A category can be the start tab: with the bar, the way back out of it,
 // or in the sections, a scroll away from every other.
 function categoryStart(s) {

@@ -1401,6 +1401,90 @@ TestCase {
         win.destroy()
     }
 
+    // Without the category bar, the favourites are a switch in the search
+    // field and a page beside All - Alt+Left/Right, Ctrl+Tab, a swipe -
+    // while nothing is typed; with the bar, its tab.
+    SignalSpy { id: shownSpy; signalName: "categoryShown" }
+    function test_theFavoritesWithoutTheBar() {
+        testCase.withFavorites = true
+        configStub.showCategoryBar = false
+        var p = make()
+        p.resetState()
+        const field = findChild(p, "searchBar")
+        const toggle = findChild(p, "favoritesSwitch")
+        verify(toggle.visible, "the way to the favourites")
+        verify(!p.isFavoritesActive)
+        verify(!toggle.checked)
+        toggle.clicked()
+        verify(p.isFavoritesActive)
+        verify(toggle.checked, "pressed while they show")
+        // Back on All as the bar's All tab: shown anew from its top.
+        shownSpy.target = findChild(p, "viewState")
+        shownSpy.clear()
+        toggle.clicked()
+        verify(!p.isFavoritesActive, "again: All")
+        compare(shownSpy.count, 1, "All shown from its top, as the bar's tab")
+        // A page after All, where their tab would be.
+        verify(p.canPageForward && !p.canPageBack)
+        p.navigateCategory(1)
+        verify(p.isFavoritesActive)
+        verify(p.canPageBack && !p.canPageForward)
+        p.navigateCategory(-1)
+        verify(!p.isFavoritesActive)
+        field.text = "kate"
+        verify(!toggle.visible, "typing: the clear button's place")
+        verify(!p.canPageForward)
+        field.text = ""
+        configStub.showCategoryBar = true
+        verify(!toggle.visible, "with the bar, its tab")
+        p.destroy()
+        testCase.withFavorites = false
+    }
+
+    // Starting on the favourites, the switch is the way to All: All's icon
+    // and name, pressed while All shows.
+    function test_theSwitchLeadsToAllFromTheFavorites() {
+        testCase.withFavorites = true
+        configStub.showCategoryBar = false
+        configStub.startTab = 1
+        var p = make()
+        p.resetState()
+        const toggle = findChild(p, "favoritesSwitch")
+        verify(toggle.visible)
+        verify(p.isFavoritesActive, "started on the favourites")
+        compare(toggle.icon.name, "applications-all-symbolic")
+        compare(toggle.Accessible.name, "All")
+        verify(!toggle.checked)
+        toggle.clicked()
+        verify(!p.isFavoritesActive)
+        verify(toggle.checked, "pressed while All shows")
+        // All after the favourites, where their tabs would stand.
+        verify(p.canPageBack && !p.canPageForward)
+        p.navigateCategory(-1)
+        verify(p.isFavoritesActive)
+        p.destroy()
+        testCase.withFavorites = false
+        configStub.startTab = 0
+    }
+
+    // In compact mode the grid is folded away until it is asked for: the
+    // switch opens it, as a tab of the bar does.
+    function test_theFavoritesSwitchOpensACompactLauncher() {
+        testCase.withFavorites = true
+        configStub.showCategoryBar = false
+        configStub.hideGridWhenEmpty = true
+        var p = make()
+        p.sizeToContent = true
+        p.resetState()
+        verify(p.compactMode)
+        const shown = findChild(p, "visibility")
+        verify(!shown.gridRevealed)
+        findChild(p, "favoritesSwitch").clicked()
+        verify(shown.gridRevealed, "the favourites in view")
+        p.destroy()
+        testCase.withFavorites = false
+    }
+
     // The panel on its Favorites tab, with the real grouped model, in a
     // window (input needs one).
     function makeFavorites() {
