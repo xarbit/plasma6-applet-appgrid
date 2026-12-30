@@ -838,15 +838,14 @@ bool MenuTreeModel::placeGroup(const QString &path, const QString &before)
     if (placed == folders) {
         return false;
     }
-    // The parent's apps after its groups, as they are: KDE's own order of
-    // the two kinds (a layout of the system's own may have mixed them).
-    QStringList order;
+    // The parent's apps where they are: a mix of groups and apps the menu
+    // keeps stays one, as a drag in the grid keeps it - groups first, then
+    // apps, lost it in every launcher.
+    QStringList folderNames;
     for (const QString &folder : std::as_const(placed)) {
-        order << folder.section(QLatin1Char('/'), -2, -2) + QLatin1Char('/');
+        folderNames << layoutName(folder);
     }
-    for (const MenuTree::AppLeaf &app : node->apps) {
-        order << app.storageId;
-    }
+    const QStringList order = layoutOrder(*node, folderNames, appIdsOf(*node));
     return applyEdit(
         [&](MenuDocument document) {
             return MenuEdits::reorder(std::move(document), parent, order);
@@ -882,6 +881,8 @@ QString MenuTreeModel::moveGroup(const QString &path, const QString &into)
     std::optional<MenuTree::Node> group = MenuTree::takeFolder(m_root, from);
     if (group) {
         group->relPath = newPath;
+        // Its place was the old parent's: in the new one it has none yet.
+        group->position = -1;
         MenuTree::addFolder(m_root, std::move(*group), target);
     }
     followFolder(from, newPath);

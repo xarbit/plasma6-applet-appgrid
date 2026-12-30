@@ -66,8 +66,8 @@ private Q_SLOTS:
     {
         QStandardPaths::setTestModeEnabled(true);
         // The system's menu files the test's own, for every test: none of
-        // the host's (/etc/xdg/menus) read, whatever runs first (review
-        // 2026-12-20, K13). Its own prefix: not the session's (plasma-).
+        // the host's (/etc/xdg/menus) read, whatever runs first. Its own
+        // prefix: not the session's (plasma-).
         QVERIFY(QDir().mkpath(m_system.path() + QStringLiteral("/config/menus")));
         qputenv("XDG_CONFIG_DIRS", (m_system.path() + QStringLiteral("/config")).toUtf8());
         qputenv("XDG_MENU_PREFIX", "appgrid-menutreeedit-");
@@ -168,8 +168,7 @@ private Q_SLOTS:
 
     // A group whose menu mixes groups and apps (kmenuedit's "Sort All by
     // Name"): reordering its apps keeps each group where it was. Written as
-    // groups first, then apps, the mix was lost in every launcher (review
-    // 2026-12-27, A2-DS).
+    // groups first, then apps, the mix was lost in every launcher.
     void reorderedAppsKeepTheGroupsMix()
     {
         MenuStore store;
@@ -195,6 +194,72 @@ private Q_SLOTS:
             }
         }
         QCOMPARE(layout, (QStringList{QStringLiteral("pac.desktop"), QStringLiteral("Arcade"), QStringLiteral("chess.desktop")}));
+    }
+
+    // The same for a group moved among its siblings (a tab moved): the apps
+    // keep their places in the mix, the groups trade theirs.
+    void aPlacedGroupKeepsTheMix()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        // Games: chess, Arcade, pac, Board - in that order.
+        RawFolder games{QStringLiteral("Games/"), QStringLiteral("Games"), QString()};
+        games.position = 0;
+        RawFolder arcade{QStringLiteral("Games/Arcade/"), QStringLiteral("Arcade"), QString()};
+        arcade.position = 1;
+        RawFolder board{QStringLiteral("Games/Board/"), QStringLiteral("Board"), QString()};
+        board.position = 3;
+        model.setTree(build({games, arcade, board},
+                            {RawApp{QStringLiteral("Games/"), AppLeaf{QStringLiteral("chess.desktop"), QStringLiteral("Chess")}},
+                             RawApp{QStringLiteral("Games/"), AppLeaf{QStringLiteral("pac.desktop"), QStringLiteral("Pac")}}}));
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QVERIFY(model.placeGroup(QStringLiteral("Games/Board/"), QStringLiteral("Games/Arcade/")));
+        const auto written = MenuDocument::parse(menuFile());
+        QVERIFY(written);
+        QStringList layout;
+        const QDomElement element = written->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Layout"));
+        for (QDomElement entry = element.firstChildElement(); !entry.isNull(); entry = entry.nextSiblingElement()) {
+            if (entry.tagName() != QLatin1String("Merge")) {
+                layout << entry.text();
+            }
+        }
+        QCOMPARE(layout, (QStringList{QStringLiteral("chess.desktop"), QStringLiteral("Board"), QStringLiteral("pac.desktop"), QStringLiteral("Arcade")}));
+    }
+
+    // A group moved in from another has no place there yet - its old one
+    // was the other's: placed then, the groups go first, then the apps,
+    // not into slots of the old parent.
+    void aGroupMovedInHasNoPlaceYet()
+    {
+        MenuStore store;
+        MenuTreeModel model;
+        RawFolder games{QStringLiteral("Games/"), QStringLiteral("Games"), QString()};
+        games.position = 0;
+        RawFolder arcade{QStringLiteral("Games/Arcade/"), QStringLiteral("Arcade"), QString()};
+        arcade.position = 1;
+        RawFolder office{QStringLiteral("Office/"), QStringLiteral("Office"), QString()};
+        office.position = 1;
+        RawFolder tools{QStringLiteral("Office/Tools/"), QStringLiteral("Tools"), QString()};
+        tools.position = 2;
+        model.setTree(build({games, arcade, office, tools},
+                            {RawApp{QStringLiteral("Games/"), AppLeaf{QStringLiteral("chess.desktop"), QStringLiteral("Chess")}},
+                             RawApp{QStringLiteral("Games/"), AppLeaf{QStringLiteral("pac.desktop"), QStringLiteral("Pac")}},
+                             RawApp{QStringLiteral("Office/Tools/"), AppLeaf{QStringLiteral("calc.desktop"), QStringLiteral("Calc")}}}));
+        model.setStore(&store);
+        model.setAllowEditing(true);
+        QCOMPARE(model.moveGroup(QStringLiteral("Office/Tools/"), QStringLiteral("Games/")), QStringLiteral("Games/Tools/"));
+        QVERIFY(model.placeGroup(QStringLiteral("Games/Tools/"), QStringLiteral("Games/Arcade/")));
+        const auto written = MenuDocument::parse(menuFile());
+        QVERIFY(written);
+        QStringList layout;
+        const QDomElement element = written->menu(QStringLiteral("Games/")).firstChildElement(QStringLiteral("Layout"));
+        for (QDomElement entry = element.firstChildElement(); !entry.isNull(); entry = entry.nextSiblingElement()) {
+            if (entry.tagName() != QLatin1String("Merge")) {
+                layout << entry.text();
+            }
+        }
+        QCOMPARE(layout, (QStringList{QStringLiteral("Tools"), QStringLiteral("Arcade"), QStringLiteral("chess.desktop"), QStringLiteral("pac.desktop")}));
     }
 
     // Where KDE puts an app new to a group, it is shown at once: by name in
@@ -393,7 +458,7 @@ private Q_SLOTS:
         model.setTree(sample());
         model.setStore(&store);
         model.setAllowEditing(true);
-        // Untouched: nothing to restore (review 2026-12-20, U4).
+        // Untouched: nothing to restore.
         QVERIFY(!model.isChangedGroup(QStringLiteral("Office/")));
         QVERIFY(model.renameGroup(QStringLiteral("Office/"), QStringLiteral("Work")));
         QVERIFY(model.isChangedGroup(QStringLiteral("Office/")));
@@ -434,7 +499,7 @@ private Q_SLOTS:
         model.commitDrag();
         QVERIFY(!model.isDragging());
         QCOMPARE(dragging.count(), 2);
-        // An order set by hand: what Sort A-Z would throw away (U3).
+        // An order set by hand: what Sort A-Z would throw away.
         QVERIFY(model.hasOwnOrder(QStringLiteral("Games/")));
         QVERIFY(!model.hasOwnOrder(QStringLiteral("Office/")));
         const auto written = MenuDocument::parse(menuFile());
@@ -530,7 +595,7 @@ private Q_SLOTS:
         QVERIFY(model.acceptsApps(QStringLiteral("Games")));
         QVERIFY(!model.moveApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
         QVERIFY(!model.copyApps({QStringLiteral("chess.desktop")}, QStringLiteral("Office")));
-        // Nor into a new group inside it (review 2026-12-21, A1).
+        // Nor into a new group inside it.
         QVERIFY(model.createGroup(QStringLiteral("Office/"), QStringLiteral("Letters"), {QStringLiteral("writer.desktop")}).isEmpty());
         // Not deleted: the apps of no category would leave every menu.
         QVERIFY(!model.canDeleteGroup(QStringLiteral("Office")));
@@ -615,7 +680,7 @@ private Q_SLOTS:
     // sibling (or last), the parent's order written as KDE's <Layout> and
     // shown at once; nothing when it is there already, or not a sibling.
     // A group moved says where from and where to: the launcher's start
-    // category follows it (K5).
+    // category follows it.
     void aMoveIsTold()
     {
         MenuStore store;
@@ -774,8 +839,7 @@ private Q_SLOTS:
     }
 
     // An app the order does not list - hidden in AppGrid, so the sections do
-    // not show it - keeps its place: it went to the end with every drag
-    // (review 2026-12-22, A2).
+    // not show it - keeps its place: it went to the end with every drag.
     void anUnlistedAppKeepsItsPlace()
     {
         MenuStore store;
@@ -794,7 +858,7 @@ private Q_SLOTS:
     // Two groups named by one file (a package's "More" in two categories):
     // editing one gives it a file of its own, the other keeps the shared
     // one; restored, its own file goes and it shows the shared one again
-    // (review 2026-12-20, K3 - every "More" was renamed).
+    // (edited in place, every "More" was renamed).
     void aSharedDirectoryFileIsNotEditedForAll()
     {
         using MenuTree::RawFolder;
@@ -823,9 +887,9 @@ private Q_SLOTS:
         QVERIFY(!QFile::exists(store.directoriesFolder() + QStringLiteral("/Games-More.directory")));
     }
 
-    // A drag let go where it began writes nothing (review 2026-12-20, K4);
-    // an app hidden in AppGrid keeps its place in the order written - for
-    // every other launcher (K7: it went first).
+    // A drag let go where it began writes nothing; an app hidden in
+    // AppGrid keeps its place in the order written - for every other
+    // launcher (it went first).
     void aDragKeepsWhatIsNotShown()
     {
         using MenuTree::RawApp;
@@ -868,7 +932,7 @@ private Q_SLOTS:
     }
 
     // An app dragged into another section: moved (or added) and put in its
-    // place in one edit (review 2026-12-20, K8).
+    // place in one edit.
     void appsArePutInOneEdit()
     {
         MenuStore store;
@@ -901,7 +965,7 @@ private Q_SLOTS:
 
     // A group without a .directory edited twice before KSycoca reads: the
     // second edit changes the file the first made, no second one left
-    // named by nothing (review 2026-12-20, K9).
+    // named by nothing.
     void aGroupWithoutAFileIsEditedTwice()
     {
         MenuStore store;
