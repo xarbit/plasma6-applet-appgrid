@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-30 12:07+0100\n"
+"POT-Creation-Date: 2026-12-30 23:38+0100\n"
 "PO-Revision-Date: 2026-03-14 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Bulgarian\n"
@@ -81,47 +81,47 @@ msgid "Update"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:48
-#: package/contents/ui/widgets/ActionStrip.qml:110
+#: package/contents/ui/widgets/ActionStrip.qml:111
 msgid "Sleep"
 msgstr "Заспиване"
 
 #: package/contents/ui/config/ActionsList.qml:49
-#: package/contents/ui/widgets/ActionStrip.qml:111
+#: package/contents/ui/widgets/ActionStrip.qml:112
 msgid "Hibernate"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:50
-#: package/contents/ui/widgets/ActionStrip.qml:112
+#: package/contents/ui/widgets/ActionStrip.qml:113
 msgid "Restart"
 msgstr "Рестартиране"
 
 #: package/contents/ui/config/ActionsList.qml:51
-#: package/contents/ui/widgets/ActionStrip.qml:113
+#: package/contents/ui/widgets/ActionStrip.qml:114
 msgid "Shut Down"
 msgstr "Изключване"
 
 #: package/contents/ui/config/ActionsList.qml:52
-#: package/contents/ui/widgets/ActionStrip.qml:114
+#: package/contents/ui/widgets/ActionStrip.qml:115
 msgid "Lock"
 msgstr "Заключване"
 
 #: package/contents/ui/config/ActionsList.qml:53
-#: package/contents/ui/widgets/ActionStrip.qml:115
+#: package/contents/ui/widgets/ActionStrip.qml:116
 msgid "Log Out"
 msgstr "Излизане"
 
 #: package/contents/ui/config/ActionsList.qml:54
-#: package/contents/ui/widgets/ActionStrip.qml:116
+#: package/contents/ui/widgets/ActionStrip.qml:117
 msgid "Switch User"
 msgstr "Превключване на потребител"
 
 #: package/contents/ui/config/ActionsList.qml:55
-#: package/contents/ui/widgets/ActionStrip.qml:117
+#: package/contents/ui/widgets/ActionStrip.qml:118
 msgid "Settings"
 msgstr ""
 
 #: package/contents/ui/config/ActionsList.qml:56
-#: package/contents/ui/widgets/ActionStrip.qml:118
+#: package/contents/ui/widgets/ActionStrip.qml:119
 msgctxt "@action:button keep the launcher open"
 msgid "Keep Open"
 msgstr ""
@@ -177,7 +177,7 @@ msgctxt "@action:button %1 is a header action's name"
 msgid "Remove %1"
 msgstr ""
 
-#: package/contents/ui/config/ActionsPreview.qml:59
+#: package/contents/ui/config/ActionsPreview.qml:61
 #, fuzzy
 msgctxt "@info:whatsthis"
 msgid "Preview of the launcher's actions"
@@ -799,6 +799,7 @@ msgstr "Всички приложения"
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:47
 #: package/contents/ui/widgets/RecentAppsHeader.qml:251
+#: package/contents/ui/widgets/SearchBar.qml:248
 #: src/search/unifiedsearchmodel.cpp:424
 msgid "Favorites"
 msgstr "Любими"
@@ -1440,7 +1441,7 @@ msgid "Group"
 msgstr ""
 
 #: package/contents/ui/js/menuentries.js:79
-#: package/contents/ui/js/menuentries.js:395
+#: package/contents/ui/js/menuentries.js:405
 msgctxt "@action:inmenu"
 msgid "New Group"
 msgstr ""
@@ -1528,182 +1529,182 @@ msgctxt "@title:menu"
 msgid "Open With"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:226
-#: package/contents/ui/js/menuentries.js:294
+#: package/contents/ui/js/menuentries.js:227
+#: package/contents/ui/js/menuentries.js:304
 msgctxt "@action:inmenu"
 msgid "Remove from Selection"
 msgstr "Премахни от селекцията"
 
-#: package/contents/ui/js/menuentries.js:226
+#: package/contents/ui/js/menuentries.js:227
 msgctxt "@action:inmenu"
 msgid "Add to Selection"
 msgstr "Добави към селекцията"
 
-#: package/contents/ui/js/menuentries.js:229
+#: package/contents/ui/js/menuentries.js:230
 msgctxt "@action:inmenu"
 msgid "Pin to Task Manager"
 msgstr "Закачане към лентата със задачи"
 
-#: package/contents/ui/js/menuentries.js:231
+#: package/contents/ui/js/menuentries.js:232
 msgctxt "@action:inmenu"
 msgid "Add to Desktop"
 msgstr "Добавяне на работния плот"
 
-#: package/contents/ui/js/menuentries.js:234
+#: package/contents/ui/js/menuentries.js:235
 msgctxt "@action:inmenu"
 msgid "Edit Application"
 msgstr "Редактиране на приложението"
 
-#: package/contents/ui/js/menuentries.js:236
+#: package/contents/ui/js/menuentries.js:237
 msgctxt "@action:inmenu"
 msgid "Manage in Discover…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:239
+#: package/contents/ui/js/menuentries.js:240
 msgctxt "@action:inmenu"
 msgid "Properties"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:240
+#: package/contents/ui/js/menuentries.js:244
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Unhide Application"
 msgstr "Скриване на приложението"
 
-#: package/contents/ui/js/menuentries.js:240
+#: package/contents/ui/js/menuentries.js:244
 msgctxt "@action:inmenu"
 msgid "Hide Application"
 msgstr "Скриване на приложението"
 
-#: package/contents/ui/js/menuentries.js:244
+#: package/contents/ui/js/menuentries.js:248
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Forget Application"
 msgstr "Редактиране на приложението"
 
-#: package/contents/ui/js/menuentries.js:245
+#: package/contents/ui/js/menuentries.js:249
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Forget All Applications"
 msgstr "Всички приложения"
 
-#: package/contents/ui/js/menuentries.js:251
-#: package/contents/ui/js/menuentries.js:404
+#: package/contents/ui/js/menuentries.js:255
+#: package/contents/ui/js/menuentries.js:414
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr "Премахване от любими"
 
-#: package/contents/ui/js/menuentries.js:251
-#: package/contents/ui/js/menuentries.js:404
+#: package/contents/ui/js/menuentries.js:255
+#: package/contents/ui/js/menuentries.js:414
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr "Добавяне в любими"
 
-#: package/contents/ui/js/menuentries.js:254
+#: package/contents/ui/js/menuentries.js:258
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Remove from Group"
 msgstr "Премахване от любими"
 
-#: package/contents/ui/js/menuentries.js:270
+#: package/contents/ui/js/menuentries.js:274
 #, fuzzy
 msgctxt "@title:menu a section of a menu: the favourites' entries"
 msgid "Favorites"
 msgstr "Любими"
 
-#: package/contents/ui/js/menuentries.js:271
+#: package/contents/ui/js/menuentries.js:275
 #, fuzzy
 msgctxt "@title:menu a section of a menu: the application menu's entries"
 msgid "Application Menu"
 msgstr "Приложение"
 
-#: package/contents/ui/js/menuentries.js:285
+#: package/contents/ui/js/menuentries.js:291
 msgctxt "@action:inmenu"
 msgid "Launch %1 application"
 msgid_plural "Launch %1 applications"
 msgstr[0] "Стартирай %1 приложение"
 msgstr[1] "Стартирай %1 приложения"
 
-#: package/contents/ui/js/menuentries.js:287
+#: package/contents/ui/js/menuentries.js:293
 msgctxt "@action:inmenu"
 msgid "Pin %1 to Task Manager"
 msgid_plural "Pin %1 to Task Manager"
 msgstr[0] "Закачи %1 към управителя на задачи"
 msgstr[1] "Закачи %1 към управителя на задачи"
 
-#: package/contents/ui/js/menuentries.js:289
+#: package/contents/ui/js/menuentries.js:295
 msgctxt "@action:inmenu"
 msgid "Add %1 to Desktop"
 msgid_plural "Add %1 to Desktop"
 msgstr[0] "Добави %1 на работния плот"
 msgstr[1] "Добави %1 на работния плот"
 
-#: package/contents/ui/js/menuentries.js:292
+#: package/contents/ui/js/menuentries.js:298
 msgctxt "@action:inmenu"
 msgid "Copy %1 path"
 msgid_plural "Copy %1 paths"
 msgstr[0] "Копиране на пътя на %1"
 msgstr[1] "Копиране на пътищата на %1"
 
-#: package/contents/ui/js/menuentries.js:293
+#: package/contents/ui/js/menuentries.js:302
 msgctxt "@action:inmenu"
 msgid "Hide %1 application"
 msgid_plural "Hide %1 applications"
 msgstr[0] "Скрий %1 приложение"
 msgstr[1] "Скрий %1 приложения"
 
-#: package/contents/ui/js/menuentries.js:303
+#: package/contents/ui/js/menuentries.js:313
 msgctxt "@action:inmenu"
 msgid "Add %1 to Favorites"
 msgid_plural "Add %1 to Favorites"
 msgstr[0] "Добави %1 към любими"
 msgstr[1] "Добави %1 към любими"
 
-#: package/contents/ui/js/menuentries.js:306
+#: package/contents/ui/js/menuentries.js:316
 msgctxt "@action:inmenu"
 msgid "Remove %1 from Favorites"
 msgid_plural "Remove %1 from Favorites"
 msgstr[0] "Премахни %1 от любими"
 msgstr[1] "Премахни %1 от любими"
 
-#: package/contents/ui/js/menuentries.js:316
+#: package/contents/ui/js/menuentries.js:326
 msgctxt "@action:inmenu"
 msgid "Open Group"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:317
-#: package/contents/ui/js/menuentries.js:349
+#: package/contents/ui/js/menuentries.js:327
+#: package/contents/ui/js/menuentries.js:359
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Launch All"
 msgstr "Стартиране на всички избрани?"
 
-#: package/contents/ui/js/menuentries.js:318
+#: package/contents/ui/js/menuentries.js:328
 msgctxt "@action:inmenu"
 msgid "Rename Group…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:320
+#: package/contents/ui/js/menuentries.js:330
 msgctxt "@option:check"
 msgid "Show in all activities"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:322
+#: package/contents/ui/js/menuentries.js:332
 msgctxt "@action:inmenu"
 msgid "Ungroup"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:333
+#: package/contents/ui/js/menuentries.js:343
 msgctxt "@item:inmenu the top of the application menu"
 msgid "Top Level"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:337
+#: package/contents/ui/js/menuentries.js:347
 msgctxt "@title:menu"
 msgid "Move to"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:349
+#: package/contents/ui/js/menuentries.js:359
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Launch %1 App"
@@ -1711,79 +1712,79 @@ msgid_plural "Launch %1 Apps"
 msgstr[0] "Стартирай %1 приложение"
 msgstr[1] "Стартирай %1 приложения"
 
-#: package/contents/ui/js/menuentries.js:350
+#: package/contents/ui/js/menuentries.js:360
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Open Category"
 msgstr "По категория"
 
-#: package/contents/ui/js/menuentries.js:357
+#: package/contents/ui/js/menuentries.js:367
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr "Редактиране на \"%1\" в редактора на менюта…"
 
-#: package/contents/ui/js/menuentries.js:365
+#: package/contents/ui/js/menuentries.js:375
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Edit Category…"
 msgstr "По категория"
 
-#: package/contents/ui/js/menuentries.js:367
+#: package/contents/ui/js/menuentries.js:377
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Left"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:368
+#: package/contents/ui/js/menuentries.js:378
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Right"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:371
+#: package/contents/ui/js/menuentries.js:381
 msgctxt "@action:inmenu"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:375
-#: package/contents/ui/js/menuentries.js:389
+#: package/contents/ui/js/menuentries.js:385
+#: package/contents/ui/js/menuentries.js:399
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "New Category…"
 msgstr "По категория"
 
-#: package/contents/ui/js/menuentries.js:376
+#: package/contents/ui/js/menuentries.js:386
 msgctxt "@action:inmenu a category made inside this one"
 msgid "New Category Inside…"
 msgstr ""
 
-#: package/contents/ui/js/menuentries.js:380
+#: package/contents/ui/js/menuentries.js:390
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
 msgstr "Нулиране по подразбиране"
 
-#: package/contents/ui/js/menuentries.js:383
+#: package/contents/ui/js/menuentries.js:393
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Delete Category…"
 msgstr "По категория"
 
-#: package/contents/ui/js/menuentries.js:417
+#: package/contents/ui/js/menuentries.js:427
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr "Отваряне на редактора на менюта…"
 
-#: package/contents/ui/js/menuentries.js:422
+#: package/contents/ui/js/menuentries.js:432
 #, fuzzy
 msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr "Редактиране на \"%1\" в редактора на менюта…"
 
-#: package/contents/ui/views/AppGridView.qml:509
+#: package/contents/ui/views/AppGridView.qml:510
 msgid "No favorites yet. Search for an app and choose “Add to Favorites”."
 msgstr ""
 
-#: package/contents/ui/views/AppGridView.qml:521
+#: package/contents/ui/views/AppGridView.qml:522
 msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 
@@ -1792,55 +1793,55 @@ msgstr ""
 msgid "Applications by category"
 msgstr "Приложение"
 
-#: package/contents/ui/views/PanelMenus.qml:169
+#: package/contents/ui/views/PanelMenus.qml:170
 msgctxt "@title:window %1 a category"
 msgid "Edit Category “%1”"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:173
+#: package/contents/ui/views/PanelMenus.qml:174
 msgid "A new name replaces the category's translated names in every language."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:182
+#: package/contents/ui/views/PanelMenus.qml:183
 msgctxt "@title:window %1 a category"
 msgid "Sort “%1” A–Z?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:183
+#: package/contents/ui/views/PanelMenus.qml:184
 msgid ""
 "The order you set by hand goes: its apps and categories are listed "
 "alphabetically, in every launcher."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:185
+#: package/contents/ui/views/PanelMenus.qml:186
 msgctxt "@action:button"
 msgid "Sort A–Z"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:191
+#: package/contents/ui/views/PanelMenus.qml:192
 #, fuzzy
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr "Нулиране по подразбиране"
 
-#: package/contents/ui/views/PanelMenus.qml:192
+#: package/contents/ui/views/PanelMenus.qml:193
 msgid ""
 "Its name, icon, apps and order become the system's again, in every launcher: "
 "apps moved in or out go back, and categories made inside it are removed."
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:194
+#: package/contents/ui/views/PanelMenus.qml:195
 #, fuzzy
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr "Нулиране по подразбиране"
 
-#: package/contents/ui/views/PanelMenus.qml:198
+#: package/contents/ui/views/PanelMenus.qml:199
 msgctxt "@title:window %1 a category"
 msgid "Delete “%1”?"
 msgstr ""
 
-#: package/contents/ui/views/PanelMenus.qml:200
+#: package/contents/ui/views/PanelMenus.qml:201
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
@@ -1852,7 +1853,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: package/contents/ui/views/PanelMenus.qml:204
+#: package/contents/ui/views/PanelMenus.qml:205
 #, fuzzy
 msgctxt "@action:button"
 msgid "Delete Category"
@@ -1905,26 +1906,26 @@ msgstr "Въведете команда за изпълнение в терми�
 msgid "Press Enter to run in terminal"
 msgstr "Натиснете Enter за изпълнение в терминал"
 
-#: package/contents/ui/widgets/ActionStrip.qml:109
+#: package/contents/ui/widgets/ActionStrip.qml:110
 msgid "Update available"
 msgstr "Налична актуализация"
 
-#: package/contents/ui/widgets/ActionStrip.qml:344
+#: package/contents/ui/widgets/ActionStrip.qml:357
 msgid "AppGrid %1 is available — click to view release notes"
 msgstr "AppGrid %1 е наличен — щракнете, за да видите бележките към изданието"
 
-#: package/contents/ui/widgets/ActionStrip.qml:398
+#: package/contents/ui/widgets/ActionStrip.qml:411
 msgid "More"
 msgstr ""
 
-#: package/contents/ui/widgets/ActionStrip.qml:403
-#: package/contents/ui/widgets/ActionStrip.qml:405
+#: package/contents/ui/widgets/ActionStrip.qml:416
+#: package/contents/ui/widgets/ActionStrip.qml:418
 msgid "More actions"
 msgstr ""
 
-#: package/contents/ui/widgets/AppContextMenu.qml:287
-#: package/contents/ui/widgets/AppContextMenu.qml:309
-#: package/contents/ui/widgets/FavoritesReorderArea.qml:218
+#: package/contents/ui/widgets/AppContextMenu.qml:306
+#: package/contents/ui/widgets/AppContextMenu.qml:328
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:270
 msgid "New Group"
 msgstr ""
 
@@ -1950,6 +1951,7 @@ msgid "Source: %1"
 msgstr ""
 
 #: package/contents/ui/widgets/CategoryBar.qml:160
+#: package/contents/ui/widgets/SearchBar.qml:247
 msgid "All"
 msgstr "Всички"
 
@@ -1966,7 +1968,7 @@ msgstr "Превъртане наляво"
 msgid "Scroll categories right"
 msgstr "Превъртане надясно"
 
-#: package/contents/ui/widgets/DrillBar.qml:58
+#: package/contents/ui/widgets/DrillBar.qml:274
 msgid "Back"
 msgstr ""
 
@@ -2135,12 +2137,8 @@ msgstr "Показване на наскоро използвани прилож
 msgid "Scroll recently used right"
 msgstr "Показване на наскоро използвани приложения"
 
-#: package/contents/ui/widgets/SearchBar.qml:205
-msgid "Search applications"
-msgstr "Търсене на приложения"
-
-#: package/contents/ui/widgets/SearchBar.qml:218
-#: package/contents/ui/widgets/SearchBar.qml:221
+#: package/contents/ui/widgets/SearchBar.qml:229
+#: package/contents/ui/widgets/SearchBar.qml:232
 msgid "Clear search"
 msgstr "Изчистване на търсенето"
 
@@ -2229,7 +2227,7 @@ msgstr ""
 msgid "Other"
 msgstr "Други"
 
-#: src/menu/menutreemodel.cpp:1102
+#: src/menu/menutreemodel.cpp:1133
 #, fuzzy
 msgid "New Category"
 msgstr "По категория"

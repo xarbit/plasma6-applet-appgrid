@@ -25,14 +25,15 @@ TestCase {
     function test_placeholder() {
         const bar = createTemporaryObject(barComponent, testCase)
         compare(bar.field.placeholderText, "Search apps, or t: to run a command", "the default")
+        compare(bar.field.Accessible.name, "Search apps, or t: to run a command", "and said so")
         bar.placeholder = "Find something"
         compare(bar.field.placeholderText, "Find something", "the user's own")
+        compare(bar.field.Accessible.name, "Find something", "a screen reader says the same")
         bar.placeholder = ""
         compare(bar.field.placeholderText, "Search apps, or t: to run a command", "cleared: the default again")
     }
 
-    // The text stops before the clear button while it shows (review
-    // 2026-12-13, F22-DS).
+    // The text stops before the clear button while it shows.
     function test_theTextLeavesRoomForTheClearButton() {
         const bar = createTemporaryObject(barComponent, testCase.parent, { width: 300, clearButtonEnabled: true })
         const empty = bar.field.rightPadding

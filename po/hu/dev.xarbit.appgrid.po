@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-30 12:07+0100\n"
+"POT-Creation-Date: 2026-12-30 23:38+0100\n"
 "PO-Revision-Date: 2026-03-14 00:00+0000\n"
 "Last-Translator: Kingproone\n"
 "Language-Team: Hungarian\n"
@@ -76,47 +76,47 @@ msgid "Update"
 msgstr "Frissítés"
 
 #: package/contents/ui/config/ActionsList.qml:48
-#: package/contents/ui/widgets/ActionStrip.qml:110
+#: package/contents/ui/widgets/ActionStrip.qml:111
 msgid "Sleep"
 msgstr "Alvás"
 
 #: package/contents/ui/config/ActionsList.qml:49
-#: package/contents/ui/widgets/ActionStrip.qml:111
+#: package/contents/ui/widgets/ActionStrip.qml:112
 msgid "Hibernate"
 msgstr "Hibernálás"
 
 #: package/contents/ui/config/ActionsList.qml:50
-#: package/contents/ui/widgets/ActionStrip.qml:112
+#: package/contents/ui/widgets/ActionStrip.qml:113
 msgid "Restart"
 msgstr "Újraindítás"
 
 #: package/contents/ui/config/ActionsList.qml:51
-#: package/contents/ui/widgets/ActionStrip.qml:113
+#: package/contents/ui/widgets/ActionStrip.qml:114
 msgid "Shut Down"
 msgstr "Leállítás"
 
 #: package/contents/ui/config/ActionsList.qml:52
-#: package/contents/ui/widgets/ActionStrip.qml:114
+#: package/contents/ui/widgets/ActionStrip.qml:115
 msgid "Lock"
 msgstr "Zárolás"
 
 #: package/contents/ui/config/ActionsList.qml:53
-#: package/contents/ui/widgets/ActionStrip.qml:115
+#: package/contents/ui/widgets/ActionStrip.qml:116
 msgid "Log Out"
 msgstr "Kijelentkezés"
 
 #: package/contents/ui/config/ActionsList.qml:54
-#: package/contents/ui/widgets/ActionStrip.qml:116
+#: package/contents/ui/widgets/ActionStrip.qml:117
 msgid "Switch User"
 msgstr "Felhasználóváltás"
 
 #: package/contents/ui/config/ActionsList.qml:55
-#: package/contents/ui/widgets/ActionStrip.qml:117
+#: package/contents/ui/widgets/ActionStrip.qml:118
 msgid "Settings"
 msgstr "Beállítások"
 
 #: package/contents/ui/config/ActionsList.qml:56
-#: package/contents/ui/widgets/ActionStrip.qml:118
+#: package/contents/ui/widgets/ActionStrip.qml:119
 msgctxt "@action:button keep the launcher open"
 msgid "Keep Open"
 msgstr "Nyitva tartás"
@@ -170,7 +170,7 @@ msgctxt "@action:button %1 is a header action's name"
 msgid "Remove %1"
 msgstr "%1 eltávolítása"
 
-#: package/contents/ui/config/ActionsPreview.qml:59
+#: package/contents/ui/config/ActionsPreview.qml:61
 msgctxt "@info:whatsthis"
 msgid "Preview of the launcher's actions"
 msgstr "Az indító műveleteinek előnézete"
@@ -789,6 +789,7 @@ msgstr "Minden alkalmazás"
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:47
 #: package/contents/ui/widgets/RecentAppsHeader.qml:251
+#: package/contents/ui/widgets/SearchBar.qml:248
 #: src/search/unifiedsearchmodel.cpp:424
 msgid "Favorites"
 msgstr "Kedvencek"
@@ -1452,7 +1453,7 @@ msgid "Group"
 msgstr "Csoport"
 
 #: package/contents/ui/js/menuentries.js:79
-#: package/contents/ui/js/menuentries.js:395
+#: package/contents/ui/js/menuentries.js:405
 msgctxt "@action:inmenu"
 msgid "New Group"
 msgstr "Új csoport"
@@ -1533,249 +1534,249 @@ msgctxt "@title:menu"
 msgid "Open With"
 msgstr "Megnyitás ezzel"
 
-#: package/contents/ui/js/menuentries.js:226
-#: package/contents/ui/js/menuentries.js:294
+#: package/contents/ui/js/menuentries.js:227
+#: package/contents/ui/js/menuentries.js:304
 msgctxt "@action:inmenu"
 msgid "Remove from Selection"
 msgstr "Eltávolítás a kijelölésből"
 
-#: package/contents/ui/js/menuentries.js:226
+#: package/contents/ui/js/menuentries.js:227
 msgctxt "@action:inmenu"
 msgid "Add to Selection"
 msgstr "Hozzáadás a kijelöléshez"
 
-#: package/contents/ui/js/menuentries.js:229
+#: package/contents/ui/js/menuentries.js:230
 msgctxt "@action:inmenu"
 msgid "Pin to Task Manager"
 msgstr "Rögzítés a Feladatkezelőre"
 
-#: package/contents/ui/js/menuentries.js:231
+#: package/contents/ui/js/menuentries.js:232
 msgctxt "@action:inmenu"
 msgid "Add to Desktop"
 msgstr "Hozzáadás az Asztalhoz"
 
-#: package/contents/ui/js/menuentries.js:234
+#: package/contents/ui/js/menuentries.js:235
 msgctxt "@action:inmenu"
 msgid "Edit Application"
 msgstr "Alkalmazás szerkesztése"
 
-#: package/contents/ui/js/menuentries.js:236
+#: package/contents/ui/js/menuentries.js:237
 msgctxt "@action:inmenu"
 msgid "Manage in Discover…"
 msgstr "Kezelés a Discoverben…"
 
-#: package/contents/ui/js/menuentries.js:239
+#: package/contents/ui/js/menuentries.js:240
 msgctxt "@action:inmenu"
 msgid "Properties"
 msgstr "Tulajdonságok"
 
-#: package/contents/ui/js/menuentries.js:240
+#: package/contents/ui/js/menuentries.js:244
 msgctxt "@action:inmenu"
 msgid "Unhide Application"
 msgstr "Alkalmazás megjelenítése"
 
-#: package/contents/ui/js/menuentries.js:240
+#: package/contents/ui/js/menuentries.js:244
 msgctxt "@action:inmenu"
 msgid "Hide Application"
 msgstr "Alkalmazás elrejtése"
 
-#: package/contents/ui/js/menuentries.js:244
+#: package/contents/ui/js/menuentries.js:248
 msgctxt "@action:inmenu"
 msgid "Forget Application"
 msgstr "Alkalmazás elfelejtése"
 
-#: package/contents/ui/js/menuentries.js:245
+#: package/contents/ui/js/menuentries.js:249
 msgctxt "@action:inmenu"
 msgid "Forget All Applications"
 msgstr "Minden alkalmazás elfelejtése"
 
-#: package/contents/ui/js/menuentries.js:251
-#: package/contents/ui/js/menuentries.js:404
+#: package/contents/ui/js/menuentries.js:255
+#: package/contents/ui/js/menuentries.js:414
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr "Eltávolítás a Kedvencekből"
 
-#: package/contents/ui/js/menuentries.js:251
-#: package/contents/ui/js/menuentries.js:404
+#: package/contents/ui/js/menuentries.js:255
+#: package/contents/ui/js/menuentries.js:414
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr "Hozzáadás a Kedvencekhez"
 
-#: package/contents/ui/js/menuentries.js:254
+#: package/contents/ui/js/menuentries.js:258
 msgctxt "@action:inmenu"
 msgid "Remove from Group"
 msgstr "Eltávolítás a csoportból"
 
-#: package/contents/ui/js/menuentries.js:270
+#: package/contents/ui/js/menuentries.js:274
 msgctxt "@title:menu a section of a menu: the favourites' entries"
 msgid "Favorites"
 msgstr "Kedvencek"
 
-#: package/contents/ui/js/menuentries.js:271
+#: package/contents/ui/js/menuentries.js:275
 msgctxt "@title:menu a section of a menu: the application menu's entries"
 msgid "Application Menu"
 msgstr "Alkalmazásmenü"
 
-#: package/contents/ui/js/menuentries.js:285
+#: package/contents/ui/js/menuentries.js:291
 msgctxt "@action:inmenu"
 msgid "Launch %1 application"
 msgid_plural "Launch %1 applications"
 msgstr[0] "%1 alkalmazás indítása"
 msgstr[1] "%1 alkalmazás indítása"
 
-#: package/contents/ui/js/menuentries.js:287
+#: package/contents/ui/js/menuentries.js:293
 msgctxt "@action:inmenu"
 msgid "Pin %1 to Task Manager"
 msgid_plural "Pin %1 to Task Manager"
 msgstr[0] "%1 rögzítése a feladatkezelőhöz"
 msgstr[1] "%1 rögzítése a feladatkezelőhöz"
 
-#: package/contents/ui/js/menuentries.js:289
+#: package/contents/ui/js/menuentries.js:295
 msgctxt "@action:inmenu"
 msgid "Add %1 to Desktop"
 msgid_plural "Add %1 to Desktop"
 msgstr[0] "%1 hozzáadása az asztalhoz"
 msgstr[1] "%1 hozzáadása az asztalhoz"
 
-#: package/contents/ui/js/menuentries.js:292
+#: package/contents/ui/js/menuentries.js:298
 msgctxt "@action:inmenu"
 msgid "Copy %1 path"
 msgid_plural "Copy %1 paths"
 msgstr[0] "%1 elérési út másolása"
 msgstr[1] "%1 elérési út másolása"
 
-#: package/contents/ui/js/menuentries.js:293
+#: package/contents/ui/js/menuentries.js:302
 msgctxt "@action:inmenu"
 msgid "Hide %1 application"
 msgid_plural "Hide %1 applications"
 msgstr[0] "%1 alkalmazás elrejtése"
 msgstr[1] "%1 alkalmazás elrejtése"
 
-#: package/contents/ui/js/menuentries.js:303
+#: package/contents/ui/js/menuentries.js:313
 msgctxt "@action:inmenu"
 msgid "Add %1 to Favorites"
 msgid_plural "Add %1 to Favorites"
 msgstr[0] "%1 hozzáadása a kedvencekhez"
 msgstr[1] "%1 hozzáadása a kedvencekhez"
 
-#: package/contents/ui/js/menuentries.js:306
+#: package/contents/ui/js/menuentries.js:316
 msgctxt "@action:inmenu"
 msgid "Remove %1 from Favorites"
 msgid_plural "Remove %1 from Favorites"
 msgstr[0] "%1 eltávolítása a kedvencek közül"
 msgstr[1] "%1 eltávolítása a kedvencek közül"
 
-#: package/contents/ui/js/menuentries.js:316
+#: package/contents/ui/js/menuentries.js:326
 msgctxt "@action:inmenu"
 msgid "Open Group"
 msgstr "Csoport megnyitása"
 
-#: package/contents/ui/js/menuentries.js:317
-#: package/contents/ui/js/menuentries.js:349
+#: package/contents/ui/js/menuentries.js:327
+#: package/contents/ui/js/menuentries.js:359
 msgctxt "@action:inmenu"
 msgid "Launch All"
 msgstr "Összes indítása"
 
-#: package/contents/ui/js/menuentries.js:318
+#: package/contents/ui/js/menuentries.js:328
 msgctxt "@action:inmenu"
 msgid "Rename Group…"
 msgstr "Csoport átnevezése…"
 
-#: package/contents/ui/js/menuentries.js:320
+#: package/contents/ui/js/menuentries.js:330
 msgctxt "@option:check"
 msgid "Show in all activities"
 msgstr "Megjelenítés minden tevékenységben"
 
-#: package/contents/ui/js/menuentries.js:322
+#: package/contents/ui/js/menuentries.js:332
 msgctxt "@action:inmenu"
 msgid "Ungroup"
 msgstr "Csoport feloldása"
 
-#: package/contents/ui/js/menuentries.js:333
+#: package/contents/ui/js/menuentries.js:343
 msgctxt "@item:inmenu the top of the application menu"
 msgid "Top Level"
 msgstr "Legfelső szint"
 
-#: package/contents/ui/js/menuentries.js:337
+#: package/contents/ui/js/menuentries.js:347
 msgctxt "@title:menu"
 msgid "Move to"
 msgstr "Áthelyezés ide"
 
-#: package/contents/ui/js/menuentries.js:349
+#: package/contents/ui/js/menuentries.js:359
 msgctxt "@action:inmenu"
 msgid "Launch %1 App"
 msgid_plural "Launch %1 Apps"
 msgstr[0] "%1 alkalmazás indítása"
 msgstr[1] "%1 alkalmazás indítása"
 
-#: package/contents/ui/js/menuentries.js:350
+#: package/contents/ui/js/menuentries.js:360
 msgctxt "@action:inmenu"
 msgid "Open Category"
 msgstr "Kategória megnyitása"
 
-#: package/contents/ui/js/menuentries.js:357
+#: package/contents/ui/js/menuentries.js:367
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr "Szerkesztés a Menüszerkesztőben…"
 
-#: package/contents/ui/js/menuentries.js:365
+#: package/contents/ui/js/menuentries.js:375
 msgctxt "@action:inmenu"
 msgid "Edit Category…"
 msgstr "Kategória szerkesztése…"
 
-#: package/contents/ui/js/menuentries.js:367
+#: package/contents/ui/js/menuentries.js:377
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Left"
 msgstr "Mozgatás balra"
 
-#: package/contents/ui/js/menuentries.js:368
+#: package/contents/ui/js/menuentries.js:378
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Right"
 msgstr "Mozgatás jobbra"
 
-#: package/contents/ui/js/menuentries.js:371
+#: package/contents/ui/js/menuentries.js:381
 msgctxt "@action:inmenu"
 msgid "Sort A–Z"
 msgstr "Rendezés A–Z"
 
-#: package/contents/ui/js/menuentries.js:375
-#: package/contents/ui/js/menuentries.js:389
+#: package/contents/ui/js/menuentries.js:385
+#: package/contents/ui/js/menuentries.js:399
 msgctxt "@action:inmenu"
 msgid "New Category…"
 msgstr "Új kategória…"
 
-#: package/contents/ui/js/menuentries.js:376
+#: package/contents/ui/js/menuentries.js:386
 msgctxt "@action:inmenu a category made inside this one"
 msgid "New Category Inside…"
 msgstr "Új kategória belül…"
 
-#: package/contents/ui/js/menuentries.js:380
+#: package/contents/ui/js/menuentries.js:390
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
 msgstr "Alapérték visszaállítása…"
 
-#: package/contents/ui/js/menuentries.js:383
+#: package/contents/ui/js/menuentries.js:393
 msgctxt "@action:inmenu"
 msgid "Delete Category…"
 msgstr "Kategória törlése…"
 
-#: package/contents/ui/js/menuentries.js:417
+#: package/contents/ui/js/menuentries.js:427
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr "Menüszerkesztő megnyitása…"
 
-#: package/contents/ui/js/menuentries.js:422
+#: package/contents/ui/js/menuentries.js:432
 msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr "„%1” szerkesztése a Menüszerkesztőben…"
 
-#: package/contents/ui/views/AppGridView.qml:509
+#: package/contents/ui/views/AppGridView.qml:510
 msgid "No favorites yet. Search for an app and choose “Add to Favorites”."
 msgstr ""
 "Még nincsenek kedvencek. Keressen egy alkalmazást, és válassza a „Hozzáadás "
 "a Kedvencekhez” lehetőséget."
 
-#: package/contents/ui/views/AppGridView.qml:521
+#: package/contents/ui/views/AppGridView.qml:522
 msgid "This group is empty. Drag apps, files or links here."
 msgstr ""
 "Ez a csoport üres. Húzzon ide alkalmazásokat, fájlokat vagy hivatkozásokat."
@@ -1784,21 +1785,21 @@ msgstr ""
 msgid "Applications by category"
 msgstr "Alkalmazások kategória szerint"
 
-#: package/contents/ui/views/PanelMenus.qml:169
+#: package/contents/ui/views/PanelMenus.qml:170
 msgctxt "@title:window %1 a category"
 msgid "Edit Category “%1”"
 msgstr "„%1” kategória szerkesztése"
 
-#: package/contents/ui/views/PanelMenus.qml:173
+#: package/contents/ui/views/PanelMenus.qml:174
 msgid "A new name replaces the category's translated names in every language."
 msgstr "Az új név minden nyelven felülírja a kategória lefordított neveit."
 
-#: package/contents/ui/views/PanelMenus.qml:182
+#: package/contents/ui/views/PanelMenus.qml:183
 msgctxt "@title:window %1 a category"
 msgid "Sort “%1” A–Z?"
 msgstr "„%1” kategória A–Z sorrendbe rendezése?"
 
-#: package/contents/ui/views/PanelMenus.qml:183
+#: package/contents/ui/views/PanelMenus.qml:184
 msgid ""
 "The order you set by hand goes: its apps and categories are listed "
 "alphabetically, in every launcher."
@@ -1806,17 +1807,17 @@ msgstr ""
 "A kézzel beállított sorrend megszűnik: az alkalmazásai és kategóriái "
 "betűrendben jelennek meg, minden indítóban."
 
-#: package/contents/ui/views/PanelMenus.qml:185
+#: package/contents/ui/views/PanelMenus.qml:186
 msgctxt "@action:button"
 msgid "Sort A–Z"
 msgstr "Rendezés A–Z"
 
-#: package/contents/ui/views/PanelMenus.qml:191
+#: package/contents/ui/views/PanelMenus.qml:192
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr "„%1” kategória visszaállítása alapértékre?"
 
-#: package/contents/ui/views/PanelMenus.qml:192
+#: package/contents/ui/views/PanelMenus.qml:193
 msgid ""
 "Its name, icon, apps and order become the system's again, in every launcher: "
 "apps moved in or out go back, and categories made inside it are removed."
@@ -1825,17 +1826,17 @@ msgstr ""
 "indítóban: a be- vagy kihelyezett alkalmazások visszakerülnek, a benne "
 "létrehozott kategóriák pedig eltávolításra kerülnek."
 
-#: package/contents/ui/views/PanelMenus.qml:194
+#: package/contents/ui/views/PanelMenus.qml:195
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr "Alapérték visszaállítása"
 
-#: package/contents/ui/views/PanelMenus.qml:198
+#: package/contents/ui/views/PanelMenus.qml:199
 msgctxt "@title:window %1 a category"
 msgid "Delete “%1”?"
 msgstr "„%1” kategória törlése?"
 
-#: package/contents/ui/views/PanelMenus.qml:200
+#: package/contents/ui/views/PanelMenus.qml:201
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
@@ -1855,7 +1856,7 @@ msgstr[1] ""
 "szerepel. Telepítve maradnak. A kategória visszahozásához használja a "
 "Korábbi menü visszaállítása lehetőséget az Általános → Rendszer alatt."
 
-#: package/contents/ui/views/PanelMenus.qml:204
+#: package/contents/ui/views/PanelMenus.qml:205
 msgctxt "@action:button"
 msgid "Delete Category"
 msgstr "Kategória törlése"
@@ -1904,27 +1905,27 @@ msgstr "Írjon be egy parancsot a terminálban való futtatáshoz"
 msgid "Press Enter to run in terminal"
 msgstr "Nyomja meg az Entert a terminálban való futtatáshoz"
 
-#: package/contents/ui/widgets/ActionStrip.qml:109
+#: package/contents/ui/widgets/ActionStrip.qml:110
 msgid "Update available"
 msgstr "Frissítés érhető el"
 
-#: package/contents/ui/widgets/ActionStrip.qml:344
+#: package/contents/ui/widgets/ActionStrip.qml:357
 msgid "AppGrid %1 is available — click to view release notes"
 msgstr ""
 "Az AppGrid %1 elérhető - kattintson a kiadási megjegyzések megtekintéséhez"
 
-#: package/contents/ui/widgets/ActionStrip.qml:398
+#: package/contents/ui/widgets/ActionStrip.qml:411
 msgid "More"
 msgstr "Több"
 
-#: package/contents/ui/widgets/ActionStrip.qml:403
-#: package/contents/ui/widgets/ActionStrip.qml:405
+#: package/contents/ui/widgets/ActionStrip.qml:416
+#: package/contents/ui/widgets/ActionStrip.qml:418
 msgid "More actions"
 msgstr "További műveletek"
 
-#: package/contents/ui/widgets/AppContextMenu.qml:287
-#: package/contents/ui/widgets/AppContextMenu.qml:309
-#: package/contents/ui/widgets/FavoritesReorderArea.qml:218
+#: package/contents/ui/widgets/AppContextMenu.qml:306
+#: package/contents/ui/widgets/AppContextMenu.qml:328
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:270
 msgid "New Group"
 msgstr "Új csoport"
 
@@ -1948,6 +1949,7 @@ msgid "Source: %1"
 msgstr "Forrás: %1"
 
 #: package/contents/ui/widgets/CategoryBar.qml:160
+#: package/contents/ui/widgets/SearchBar.qml:247
 msgid "All"
 msgstr "Összes"
 
@@ -1964,7 +1966,7 @@ msgstr "Kategóriák görgetése balra"
 msgid "Scroll categories right"
 msgstr "Kategóriák görgetése jobbra"
 
-#: package/contents/ui/widgets/DrillBar.qml:58
+#: package/contents/ui/widgets/DrillBar.qml:274
 msgid "Back"
 msgstr "Vissza"
 
@@ -2121,12 +2123,8 @@ msgstr "A legutóbb használtak görgetése balra"
 msgid "Scroll recently used right"
 msgstr "A legutóbb használtak görgetése jobbra"
 
-#: package/contents/ui/widgets/SearchBar.qml:205
-msgid "Search applications"
-msgstr "Alkalmazások keresése"
-
-#: package/contents/ui/widgets/SearchBar.qml:218
-#: package/contents/ui/widgets/SearchBar.qml:221
+#: package/contents/ui/widgets/SearchBar.qml:229
+#: package/contents/ui/widgets/SearchBar.qml:232
 msgid "Clear search"
 msgstr "Keresés törlése"
 
@@ -2210,7 +2208,7 @@ msgstr "Névjegy"
 msgid "Other"
 msgstr "Egyéb"
 
-#: src/menu/menutreemodel.cpp:1102
+#: src/menu/menutreemodel.cpp:1133
 msgid "New Category"
 msgstr "Új kategória"
 

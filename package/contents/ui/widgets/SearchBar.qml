@@ -211,7 +211,9 @@ RowLayout {
             }
         }
 
-        Accessible.name: i18nd("dev.xarbit.appgrid", "Search applications")
+        // Said as the empty field reads - the user's own words (#212) or
+        // the default: it searches more than applications.
+        Accessible.name: placeholderRule.text
         Accessible.role: Accessible.EditableText
         Accessible.searchEdit: true
 

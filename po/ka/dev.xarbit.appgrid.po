@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: dev.xarbit.appgrid\n"
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
-"POT-Creation-Date: 2026-12-30 12:07+0100\n"
+"POT-Creation-Date: 2026-12-30 23:38+0100\n"
 "PO-Revision-Date: 2026-12-30 14:04+0100\n"
 "Last-Translator: Ekaterine Papava <papava.e@gtu.ge>\n"
 "Language-Team: Georgian <(nothing)>\n"
@@ -78,47 +78,47 @@ msgid "Update"
 msgstr "განახლება"
 
 #: package/contents/ui/config/ActionsList.qml:48
-#: package/contents/ui/widgets/ActionStrip.qml:110
+#: package/contents/ui/widgets/ActionStrip.qml:111
 msgid "Sleep"
 msgstr "ძილი"
 
 #: package/contents/ui/config/ActionsList.qml:49
-#: package/contents/ui/widgets/ActionStrip.qml:111
+#: package/contents/ui/widgets/ActionStrip.qml:112
 msgid "Hibernate"
 msgstr "პროგრამული ძილი"
 
 #: package/contents/ui/config/ActionsList.qml:50
-#: package/contents/ui/widgets/ActionStrip.qml:112
+#: package/contents/ui/widgets/ActionStrip.qml:113
 msgid "Restart"
 msgstr "გადატვირთვა"
 
 #: package/contents/ui/config/ActionsList.qml:51
-#: package/contents/ui/widgets/ActionStrip.qml:113
+#: package/contents/ui/widgets/ActionStrip.qml:114
 msgid "Shut Down"
 msgstr "გამორთვა"
 
 #: package/contents/ui/config/ActionsList.qml:52
-#: package/contents/ui/widgets/ActionStrip.qml:114
+#: package/contents/ui/widgets/ActionStrip.qml:115
 msgid "Lock"
 msgstr "ჩაკეტვა"
 
 #: package/contents/ui/config/ActionsList.qml:53
-#: package/contents/ui/widgets/ActionStrip.qml:115
+#: package/contents/ui/widgets/ActionStrip.qml:116
 msgid "Log Out"
 msgstr "გასვლა"
 
 #: package/contents/ui/config/ActionsList.qml:54
-#: package/contents/ui/widgets/ActionStrip.qml:116
+#: package/contents/ui/widgets/ActionStrip.qml:117
 msgid "Switch User"
 msgstr "მომხმარებლის გადართვა"
 
 #: package/contents/ui/config/ActionsList.qml:55
-#: package/contents/ui/widgets/ActionStrip.qml:117
+#: package/contents/ui/widgets/ActionStrip.qml:118
 msgid "Settings"
 msgstr "მორგება"
 
 #: package/contents/ui/config/ActionsList.qml:56
-#: package/contents/ui/widgets/ActionStrip.qml:118
+#: package/contents/ui/widgets/ActionStrip.qml:119
 msgctxt "@action:button keep the launcher open"
 msgid "Keep Open"
 msgstr "ღიად დატოვება"
@@ -172,7 +172,7 @@ msgctxt "@action:button %1 is a header action's name"
 msgid "Remove %1"
 msgstr "%1-ის წაშლა"
 
-#: package/contents/ui/config/ActionsPreview.qml:59
+#: package/contents/ui/config/ActionsPreview.qml:61
 msgctxt "@info:whatsthis"
 msgid "Preview of the launcher's actions"
 msgstr "გამშვების ქმედებების მინიატურა"
@@ -788,6 +788,7 @@ msgstr "ყველა აპლიკაცია"
 #: package/contents/ui/widgets/CategoryBar.qml:161
 #: package/contents/ui/widgets/FavoritesTabButton.qml:47
 #: package/contents/ui/widgets/RecentAppsHeader.qml:251
+#: package/contents/ui/widgets/SearchBar.qml:248
 #: src/search/unifiedsearchmodel.cpp:424
 msgid "Favorites"
 msgstr "რჩეულები"
@@ -1451,7 +1452,7 @@ msgid "Group"
 msgstr "ჯგუფი"
 
 #: package/contents/ui/js/menuentries.js:79
-#: package/contents/ui/js/menuentries.js:395
+#: package/contents/ui/js/menuentries.js:405
 msgctxt "@action:inmenu"
 msgid "New Group"
 msgstr "ახალი ჯგუფი"
@@ -1532,247 +1533,247 @@ msgctxt "@title:menu"
 msgid "Open With"
 msgstr "გახსნა პროგრამით"
 
-#: package/contents/ui/js/menuentries.js:226
-#: package/contents/ui/js/menuentries.js:294
+#: package/contents/ui/js/menuentries.js:227
+#: package/contents/ui/js/menuentries.js:304
 msgctxt "@action:inmenu"
 msgid "Remove from Selection"
 msgstr "წაშლა მონიშნულიდან"
 
-#: package/contents/ui/js/menuentries.js:226
+#: package/contents/ui/js/menuentries.js:227
 msgctxt "@action:inmenu"
 msgid "Add to Selection"
 msgstr "მონიშნულში ჩამატება"
 
-#: package/contents/ui/js/menuentries.js:229
+#: package/contents/ui/js/menuentries.js:230
 msgctxt "@action:inmenu"
 msgid "Pin to Task Manager"
 msgstr "ამოცანების მმართველზე მიმაგრება"
 
-#: package/contents/ui/js/menuentries.js:231
+#: package/contents/ui/js/menuentries.js:232
 msgctxt "@action:inmenu"
 msgid "Add to Desktop"
 msgstr "სამუშაო მაგიდაზე დამატება"
 
-#: package/contents/ui/js/menuentries.js:234
+#: package/contents/ui/js/menuentries.js:235
 msgctxt "@action:inmenu"
 msgid "Edit Application"
 msgstr "აპლიკაციის ჩასწორება"
 
-#: package/contents/ui/js/menuentries.js:236
+#: package/contents/ui/js/menuentries.js:237
 msgctxt "@action:inmenu"
 msgid "Manage in Discover…"
 msgstr "მართვა Discover-ში…"
 
-#: package/contents/ui/js/menuentries.js:239
+#: package/contents/ui/js/menuentries.js:240
 msgctxt "@action:inmenu"
 msgid "Properties"
 msgstr "თვისებები"
 
-#: package/contents/ui/js/menuentries.js:240
+#: package/contents/ui/js/menuentries.js:244
 msgctxt "@action:inmenu"
 msgid "Unhide Application"
 msgstr "აპლიკაციის გამოჩენა"
 
-#: package/contents/ui/js/menuentries.js:240
+#: package/contents/ui/js/menuentries.js:244
 msgctxt "@action:inmenu"
 msgid "Hide Application"
 msgstr "აპლიკაციის დამალვა"
 
-#: package/contents/ui/js/menuentries.js:244
+#: package/contents/ui/js/menuentries.js:248
 msgctxt "@action:inmenu"
 msgid "Forget Application"
 msgstr "აპლიკაციის დავიწყება"
 
-#: package/contents/ui/js/menuentries.js:245
+#: package/contents/ui/js/menuentries.js:249
 msgctxt "@action:inmenu"
 msgid "Forget All Applications"
 msgstr "ყველა აპლიკაციის დავიწყება"
 
-#: package/contents/ui/js/menuentries.js:251
-#: package/contents/ui/js/menuentries.js:404
+#: package/contents/ui/js/menuentries.js:255
+#: package/contents/ui/js/menuentries.js:414
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr "რჩეულებიდან წაშლა"
 
-#: package/contents/ui/js/menuentries.js:251
-#: package/contents/ui/js/menuentries.js:404
+#: package/contents/ui/js/menuentries.js:255
+#: package/contents/ui/js/menuentries.js:414
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr "რჩეულებში ჩამატება"
 
-#: package/contents/ui/js/menuentries.js:254
+#: package/contents/ui/js/menuentries.js:258
 msgctxt "@action:inmenu"
 msgid "Remove from Group"
 msgstr "რჩეულებიდან წაშლა"
 
-#: package/contents/ui/js/menuentries.js:270
+#: package/contents/ui/js/menuentries.js:274
 msgctxt "@title:menu a section of a menu: the favourites' entries"
 msgid "Favorites"
 msgstr "რჩეულები"
 
-#: package/contents/ui/js/menuentries.js:271
+#: package/contents/ui/js/menuentries.js:275
 msgctxt "@title:menu a section of a menu: the application menu's entries"
 msgid "Application Menu"
 msgstr "აპლიკაციის მენიუ"
 
-#: package/contents/ui/js/menuentries.js:285
+#: package/contents/ui/js/menuentries.js:291
 msgctxt "@action:inmenu"
 msgid "Launch %1 application"
 msgid_plural "Launch %1 applications"
 msgstr[0] "%1 აპლიკაციის გაშვება"
 msgstr[1] "%1 აპლიკაციის გაშვება"
 
-#: package/contents/ui/js/menuentries.js:287
+#: package/contents/ui/js/menuentries.js:293
 msgctxt "@action:inmenu"
 msgid "Pin %1 to Task Manager"
 msgid_plural "Pin %1 to Task Manager"
 msgstr[0] "%1-ის ამაგრება ამოცანების მმართველში"
 msgstr[1] "%1-ის ამაგრება ამოცანების მმართველში"
 
-#: package/contents/ui/js/menuentries.js:289
+#: package/contents/ui/js/menuentries.js:295
 msgctxt "@action:inmenu"
 msgid "Add %1 to Desktop"
 msgid_plural "Add %1 to Desktop"
 msgstr[0] "%1-ის დამატება სამუშაო მაგიდაზე"
 msgstr[1] "%1-ის დამატება სამუშაო მაგიდაზე"
 
-#: package/contents/ui/js/menuentries.js:292
+#: package/contents/ui/js/menuentries.js:298
 msgctxt "@action:inmenu"
 msgid "Copy %1 path"
 msgid_plural "Copy %1 paths"
 msgstr[0] "%1 ბილიკის კოპირება"
 msgstr[1] "%1 ბილიკის კოპირება"
 
-#: package/contents/ui/js/menuentries.js:293
+#: package/contents/ui/js/menuentries.js:302
 msgctxt "@action:inmenu"
 msgid "Hide %1 application"
 msgid_plural "Hide %1 applications"
 msgstr[0] "%1 აპლიკაციის დამალვა"
 msgstr[1] "%1 აპლიკაციის დამალვა"
 
-#: package/contents/ui/js/menuentries.js:303
+#: package/contents/ui/js/menuentries.js:313
 msgctxt "@action:inmenu"
 msgid "Add %1 to Favorites"
 msgid_plural "Add %1 to Favorites"
 msgstr[0] "%1-ის ჩამატება რჩეულებში"
 msgstr[1] "%1-ის ჩამატება რჩეულებში"
 
-#: package/contents/ui/js/menuentries.js:306
+#: package/contents/ui/js/menuentries.js:316
 msgctxt "@action:inmenu"
 msgid "Remove %1 from Favorites"
 msgid_plural "Remove %1 from Favorites"
 msgstr[0] "%1-ის წაშლა რჩეულებიდან"
 msgstr[1] "%1-ის წაშლა რჩეულებიდან"
 
-#: package/contents/ui/js/menuentries.js:316
+#: package/contents/ui/js/menuentries.js:326
 msgctxt "@action:inmenu"
 msgid "Open Group"
 msgstr "ჯგუფის გახსნა"
 
-#: package/contents/ui/js/menuentries.js:317
-#: package/contents/ui/js/menuentries.js:349
+#: package/contents/ui/js/menuentries.js:327
+#: package/contents/ui/js/menuentries.js:359
 msgctxt "@action:inmenu"
 msgid "Launch All"
 msgstr "ყველას გაშვება"
 
-#: package/contents/ui/js/menuentries.js:318
+#: package/contents/ui/js/menuentries.js:328
 msgctxt "@action:inmenu"
 msgid "Rename Group…"
 msgstr "ჯგუფის სახელის გადარქმევა…"
 
-#: package/contents/ui/js/menuentries.js:320
+#: package/contents/ui/js/menuentries.js:330
 msgctxt "@option:check"
 msgid "Show in all activities"
 msgstr "ჩვენება ყველა აქტივობაში"
 
-#: package/contents/ui/js/menuentries.js:322
+#: package/contents/ui/js/menuentries.js:332
 msgctxt "@action:inmenu"
 msgid "Ungroup"
 msgstr "განჯგუფება"
 
-#: package/contents/ui/js/menuentries.js:333
+#: package/contents/ui/js/menuentries.js:343
 msgctxt "@item:inmenu the top of the application menu"
 msgid "Top Level"
 msgstr "ზედა დონე"
 
-#: package/contents/ui/js/menuentries.js:337
+#: package/contents/ui/js/menuentries.js:347
 msgctxt "@title:menu"
 msgid "Move to"
 msgstr "გადაადგილება"
 
-#: package/contents/ui/js/menuentries.js:349
+#: package/contents/ui/js/menuentries.js:359
 msgctxt "@action:inmenu"
 msgid "Launch %1 App"
 msgid_plural "Launch %1 Apps"
 msgstr[0] "%1 აპლიკაციის გაშვება"
 msgstr[1] "%1 აპლიკაციის გაშვება"
 
-#: package/contents/ui/js/menuentries.js:350
+#: package/contents/ui/js/menuentries.js:360
 msgctxt "@action:inmenu"
 msgid "Open Category"
 msgstr "კატეგორიის გახსნა"
 
-#: package/contents/ui/js/menuentries.js:357
+#: package/contents/ui/js/menuentries.js:367
 msgctxt "@action:inmenu"
 msgid "Edit in Menu Editor…"
 msgstr "ჩასწორება მენიუს რედაქტორში…"
 
-#: package/contents/ui/js/menuentries.js:365
+#: package/contents/ui/js/menuentries.js:375
 msgctxt "@action:inmenu"
 msgid "Edit Category…"
 msgstr "კატეგორიის ჩასწორება…"
 
-#: package/contents/ui/js/menuentries.js:367
+#: package/contents/ui/js/menuentries.js:377
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Left"
 msgstr "მარცხნივ გაწევა"
 
-#: package/contents/ui/js/menuentries.js:368
+#: package/contents/ui/js/menuentries.js:378
 msgctxt "@action:inmenu a tab, along the category bar"
 msgid "Move Right"
 msgstr "მარჯვნივ გაწევა"
 
-#: package/contents/ui/js/menuentries.js:371
+#: package/contents/ui/js/menuentries.js:381
 msgctxt "@action:inmenu"
 msgid "Sort A–Z"
 msgstr "დალაგება A–Z"
 
-#: package/contents/ui/js/menuentries.js:375
-#: package/contents/ui/js/menuentries.js:389
+#: package/contents/ui/js/menuentries.js:385
+#: package/contents/ui/js/menuentries.js:399
 msgctxt "@action:inmenu"
 msgid "New Category…"
 msgstr "ახალი კატეგორია…"
 
-#: package/contents/ui/js/menuentries.js:376
+#: package/contents/ui/js/menuentries.js:386
 msgctxt "@action:inmenu a category made inside this one"
 msgid "New Category Inside…"
 msgstr "ახალი კატეგორია რის შიგნით…"
 
-#: package/contents/ui/js/menuentries.js:380
+#: package/contents/ui/js/menuentries.js:390
 msgctxt "@action:inmenu"
 msgid "Restore Default…"
 msgstr "ნაგულისხმევის აღდგენა…"
 
-#: package/contents/ui/js/menuentries.js:383
+#: package/contents/ui/js/menuentries.js:393
 msgctxt "@action:inmenu"
 msgid "Delete Category…"
 msgstr "კატეგორიის წაშლა…"
 
-#: package/contents/ui/js/menuentries.js:417
+#: package/contents/ui/js/menuentries.js:427
 msgctxt "@action:inmenu"
 msgid "Open Menu Editor…"
 msgstr "მენიუს რედაქტორის გახსნა…"
 
-#: package/contents/ui/js/menuentries.js:422
+#: package/contents/ui/js/menuentries.js:432
 msgctxt "@action:inmenu"
 msgid "Edit “%1” in Menu Editor…"
 msgstr "\"%1\"-ის ჩასწორება მენიუს რედაქტორში…"
 
-#: package/contents/ui/views/AppGridView.qml:509
+#: package/contents/ui/views/AppGridView.qml:510
 msgid "No favorites yet. Search for an app and choose “Add to Favorites”."
 msgstr "ჯერ რჩეულები არ გაქვთ. მოძებნეთ აპი და აირჩიეთ \"რჩეულებში დამატება\"."
 
-#: package/contents/ui/views/AppGridView.qml:521
+#: package/contents/ui/views/AppGridView.qml:522
 msgid "This group is empty. Drag apps, files or links here."
 msgstr "ეს ჯგუფი ცარიელია. გადმოათრიეთ აქ აპები, ფაილები ან ბმულები."
 
@@ -1780,21 +1781,21 @@ msgstr "ეს ჯგუფი ცარიელია. გადმოათ�
 msgid "Applications by category"
 msgstr "აპლიკაციები კატეგორიის მიხედვით"
 
-#: package/contents/ui/views/PanelMenus.qml:169
+#: package/contents/ui/views/PanelMenus.qml:170
 msgctxt "@title:window %1 a category"
 msgid "Edit Category “%1”"
 msgstr "\"%1\" კატეგორიის ჩასწორება"
 
-#: package/contents/ui/views/PanelMenus.qml:173
+#: package/contents/ui/views/PanelMenus.qml:174
 msgid "A new name replaces the category's translated names in every language."
 msgstr "ახალი სახელი ჩაანაცვლებს კატეგორიის ნათარგმნ სახელებს ყველა ენაში."
 
-#: package/contents/ui/views/PanelMenus.qml:182
+#: package/contents/ui/views/PanelMenus.qml:183
 msgctxt "@title:window %1 a category"
 msgid "Sort “%1” A–Z?"
 msgstr "გნებავთ “%1”-ის დალაგება A–Z?"
 
-#: package/contents/ui/views/PanelMenus.qml:183
+#: package/contents/ui/views/PanelMenus.qml:184
 msgid ""
 "The order you set by hand goes: its apps and categories are listed "
 "alphabetically, in every launcher."
@@ -1802,17 +1803,17 @@ msgstr ""
 "თქვენს მიერ ხელით დაყენებული თანმიმდევრობა ასეთია: აპლიკაციები და "
 "კატეგორიები ანბანური წესით არის დალაგებული — ნებისმიერ გამშვებში."
 
-#: package/contents/ui/views/PanelMenus.qml:185
+#: package/contents/ui/views/PanelMenus.qml:186
 msgctxt "@action:button"
 msgid "Sort A–Z"
 msgstr "დალაგება A–Z"
 
-#: package/contents/ui/views/PanelMenus.qml:191
+#: package/contents/ui/views/PanelMenus.qml:192
 msgctxt "@title:window %1 a category"
 msgid "Restore “%1” to Its Default?"
 msgstr "გნებავთ \"%1\"-ის აღდგენა მის ნაგულისხმევზე?"
 
-#: package/contents/ui/views/PanelMenus.qml:192
+#: package/contents/ui/views/PanelMenus.qml:193
 msgid ""
 "Its name, icon, apps and order become the system's again, in every launcher: "
 "apps moved in or out go back, and categories made inside it are removed."
@@ -1822,17 +1823,17 @@ msgstr ""
 "დამატებული ან მისგან ამოღებული, თავდაპირველ ადგილს უბრუნდება, ხოლო მასში "
 "შექმნილი კატეგორიები წაიშლება."
 
-#: package/contents/ui/views/PanelMenus.qml:194
+#: package/contents/ui/views/PanelMenus.qml:195
 msgctxt "@action:button"
 msgid "Restore Default"
 msgstr "ნაგულისხმევის აღდგენა"
 
-#: package/contents/ui/views/PanelMenus.qml:198
+#: package/contents/ui/views/PanelMenus.qml:199
 msgctxt "@title:window %1 a category"
 msgid "Delete “%1”?"
 msgstr "გნებავთ \"%1\"-ის წაშლა?"
 
-#: package/contents/ui/views/PanelMenus.qml:200
+#: package/contents/ui/views/PanelMenus.qml:201
 msgid ""
 "Its %1 app and the categories inside it leave the application menu, unless "
 "the app is in another category too. It stays installed. To bring the "
@@ -1852,7 +1853,7 @@ msgstr[1] ""
 "კატეგორიის დასაბრუნებლად გამოიყენეთ 'ძველი მენიუს აღდგენა' მენიუში 'ზოგადი' "
 "> 'სისტემა'."
 
-#: package/contents/ui/views/PanelMenus.qml:204
+#: package/contents/ui/views/PanelMenus.qml:205
 msgctxt "@action:button"
 msgid "Delete Category"
 msgstr "კატეგორიის წაშლა"
@@ -1901,26 +1902,26 @@ msgstr "აკრიფეთ ბრძანება ტერმინალ�
 msgid "Press Enter to run in terminal"
 msgstr "ტერმინალში გასაშვებად დააჭირეთ ღილაკს Enter"
 
-#: package/contents/ui/widgets/ActionStrip.qml:109
+#: package/contents/ui/widgets/ActionStrip.qml:110
 msgid "Update available"
 msgstr "განახლება ხელმისაწვდომია"
 
-#: package/contents/ui/widgets/ActionStrip.qml:344
+#: package/contents/ui/widgets/ActionStrip.qml:357
 msgid "AppGrid %1 is available — click to view release notes"
 msgstr "ხელმისაწვდომია AppGrid %1 — დააწკაპუნეთ ცვლილებების სანახავად"
 
-#: package/contents/ui/widgets/ActionStrip.qml:398
+#: package/contents/ui/widgets/ActionStrip.qml:411
 msgid "More"
 msgstr "მეტი"
 
-#: package/contents/ui/widgets/ActionStrip.qml:403
-#: package/contents/ui/widgets/ActionStrip.qml:405
+#: package/contents/ui/widgets/ActionStrip.qml:416
+#: package/contents/ui/widgets/ActionStrip.qml:418
 msgid "More actions"
 msgstr "მეტი ქმედება"
 
-#: package/contents/ui/widgets/AppContextMenu.qml:287
-#: package/contents/ui/widgets/AppContextMenu.qml:309
-#: package/contents/ui/widgets/FavoritesReorderArea.qml:218
+#: package/contents/ui/widgets/AppContextMenu.qml:306
+#: package/contents/ui/widgets/AppContextMenu.qml:328
+#: package/contents/ui/widgets/FavoritesReorderArea.qml:270
 msgid "New Group"
 msgstr "ახალი ჯგუფი"
 
@@ -1944,6 +1945,7 @@ msgid "Source: %1"
 msgstr "წყარო: %1"
 
 #: package/contents/ui/widgets/CategoryBar.qml:160
+#: package/contents/ui/widgets/SearchBar.qml:247
 msgid "All"
 msgstr "ყველა"
 
@@ -1960,7 +1962,7 @@ msgstr "კატეგორიების გადახვევა მა�
 msgid "Scroll categories right"
 msgstr "კატეგორიების გადახვევა მარჯვნივ"
 
-#: package/contents/ui/widgets/DrillBar.qml:58
+#: package/contents/ui/widgets/DrillBar.qml:274
 msgid "Back"
 msgstr "უკან"
 
@@ -2117,12 +2119,8 @@ msgstr "ახლახან გამოყენებულების მ�
 msgid "Scroll recently used right"
 msgstr "ახლახან გამოყენებულების მარჯვნივ გადახვევა"
 
-#: package/contents/ui/widgets/SearchBar.qml:205
-msgid "Search applications"
-msgstr "აპლიკაციების ძებნა"
-
-#: package/contents/ui/widgets/SearchBar.qml:218
-#: package/contents/ui/widgets/SearchBar.qml:221
+#: package/contents/ui/widgets/SearchBar.qml:229
+#: package/contents/ui/widgets/SearchBar.qml:232
 msgid "Clear search"
 msgstr "ძებნის გასუფთავება"
 
@@ -2206,7 +2204,7 @@ msgstr "შესახებ"
 msgid "Other"
 msgstr "სხვა"
 
-#: src/menu/menutreemodel.cpp:1102
+#: src/menu/menutreemodel.cpp:1133
 msgid "New Category"
 msgstr "ახალი კატეგორია"
 
