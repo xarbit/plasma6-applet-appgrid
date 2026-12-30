@@ -52,9 +52,9 @@ DropArea {
             root.dragSource.dropWillRemove = true
             drag.accept(Qt.MoveAction)
         } else {
-            // Not a removable drag (e.g. blocked over the Favorites tab):
-            // reject so the platform shows the forbidden indicator instead
-            // of a droppable cursor.
+            // Not a removable drag (no favourite in it, or still blocked by
+            // the Favorites tab as it leaves): reject, so the platform shows
+            // the forbidden indicator instead of a droppable cursor.
             drag.accepted = false
         }
     }

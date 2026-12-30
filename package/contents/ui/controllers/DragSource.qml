@@ -54,8 +54,7 @@ Item {
     // category tab (CategoryEditing.canDrop).
     property var sourceMenuScope: undefined
     // Every app the drag carries: the multi-selection, or the one app
-    // dragged; none for a folder. The one spelling of it (review
-    // 2026-12-15, F25-SO).
+    // dragged; none for a folder. The one spelling of it.
     readonly property list<string> draggedStorageIds: sourceStorageIds.length > 0 ? sourceStorageIds
         : sourceStorageId.length > 0 ? [sourceStorageId] : []
 
@@ -66,9 +65,9 @@ Item {
 
     // True while the cursor sits over the Favorites tab with a drag of an app
     // that's already a favourite — the drop is forbidden (re-adding makes no
-    // sense). The tab-hover sets it; the #193 remove area reads it and stands
-    // down so nothing accepts → the platform shows the forbidden cursor and the
-    // drop cancels.
+    // sense). The tab-hover sets it and holds the drag with no action - the
+    // forbidden cursor, the drop cancels - and clears it as the drag leaves;
+    // the #193 remove area reads it and arms nothing meanwhile.
     property bool blockedOnFavoritesTab: false
 
     // Fold target armed while a favourite hovers the centre of another favourite

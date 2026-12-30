@@ -41,12 +41,13 @@ DropArea {
     }
 
     // Own drag of an app that's already a favourite: re-adding it is a no-op, so
-    // forbid the drop. Don't dwell-switch, reject here, and flag the shared drag
-    // source so the #193 remove area stands down too — with nothing accepting
-    // over the tab the platform shows the forbidden cursor and the drop cancels.
-    // A multi-drag is judged by all its apps, not by the cell it was grabbed
-    // from: blocked only when every one is a favourite already (review
-    // 2026-12-14, F26-GLM).
+    // forbid the drop. Don't dwell-switch, and flag the shared drag source so
+    // the #193 remove area stands down too. The drag is kept here, its action
+    // none (the forbidden cursor, the drop cancels): refused outright, the area
+    // never held it, never heard it leave, and the flag stayed - the favourite
+    // could not be dropped out to remove it any more. A multi-drag is judged
+    // by all its apps, not by the cell it was grabbed from: blocked only when
+    // every one is a favourite already.
     function _blocked(drag) {
         const source = drag.source
         if (!source || !hover.target.isFavorite)
@@ -60,7 +61,7 @@ DropArea {
             dwell.stop()
             drag.source.blockedOnFavoritesTab = true
             drag.source.dropWillRemove = false
-            drag.accepted = false
+            drag.accept(Qt.IgnoreAction)
         } else if (!dwell.running) {
             // Refresh dwell on cursor movement so a stationary hover still fires
             // even if the drag system doesn't re-emit `entered` for sub-pixel moves.
@@ -70,6 +71,11 @@ DropArea {
 
     onEntered: hover._sync(drag)
     onPositionChanged: hover._sync(drag)
+    // Refused, it is not taken.
+    onDropped: drop => {
+        if (hover._blocked(drop))
+            drop.accepted = false
+    }
     onExited: {
         dwell.stop()
         const source = drag.source as DragSource
