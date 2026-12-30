@@ -22,21 +22,24 @@
     sub-headers, rows of apps) lays out the rows above the view from
     guesses; scrolled up fast with the wheel (Kirigami.WheelHandler sets
     contentY itself), it reached its top with the first row far below the
-    header - a gap that stayed, and the rows at the top not made (QA
-    2026-12-20). At its top with the first row not right under the header,
-    or above its origin, the view lays the rows out from the first again
-    (positionViewAtBeginning). Scrolled up and come to rest inside the
-    header, it snaps to the top; down from it, it scrolls freely, and a jump
+    header - a gap that stayed, and the rows at the top not made. At its
+    top with the first row not right under the header, or above its
+    origin, the view lays the rows out from the first again
+    (positionViewAtBeginning) - once contentY has come to rest, not in
+    the middle of the wheel's animation. Scrolled up and come to rest
+    inside the header, it snaps to the top; down from it, it scrolls freely, and a jump
     to the first row (a tab, a key) stops at the header's foot, not inside
     it, and stays there.
 
     Only the header's own growth moves it: the list's origin also moves while
     a jump far down lays the rows out, before the view knows it left the top,
     and following that took a tab's jump in the category sections back to the
-    top (QA 2026-12-15).
+    top.
 */
 
 import QtQuick
+
+import org.kde.kirigami as Kirigami
 
 QtObject {
     id: root
@@ -82,13 +85,22 @@ QtObject {
             root._lastY = y
             root.atTop = y - root.view.originY < (root.header ? root.header.height : 0) + 1
             if (root.atTop)
-                Qt.callLater(root._settleFirstRow)
+                root._rest.restart()
         }
         // A flick or a drag that came to rest in the header.
         function onMovementEnded() {
             if (root.atTop)
                 Qt.callLater(root._settleFirstRow)
         }
+    }
+    // The wheel scrolls in steps Kirigami.WheelHandler animates, which set
+    // contentY frame by frame without the view moving: a snap to the top
+    // in between was undone by the next step - the view flickered at its
+    // top and laid its rows out again and again. So the first row is
+    // settled once contentY has come to rest.
+    property Timer _rest: Timer {
+        interval: Kirigami.Units.shortDuration
+        onTriggered: if (root.atTop) root._settleFirstRow()
     }
     // The header grew or shrank: once the view has laid it out (originY
     // follows), back to the top if it was there.
@@ -101,8 +113,7 @@ QtObject {
                 // The daemon's view gets its height as its window first
                 // shows, and that layout grows the row: the first frame drew
                 // the grid with the row half above it, the next moved it
-                // down (review 2026-12-22, measured: contentY -48 at an
-                // origin of -182.5). Deferred too, for a view that moves its
+                // down (contentY -48 at an origin of -182.5). Deferred too, for a view that moves its
                 // origin only after the header told its height.
                 root._toTop()
                 Qt.callLater(root._toTop)

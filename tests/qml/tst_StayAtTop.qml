@@ -68,8 +68,7 @@ TestCase {
     // The header grows in the layout that also moves the view's origin - the
     // daemon's first open, where the view gets its height - and the first
     // frame is drawn right after it: at its top by then, not one frame later
-    // (review 2026-12-22, measured: the grid was drawn with the row half
-    // above it, then moved down).
+    // (the grid was drawn with the row half above it, then moved down).
     function test_aGrowingHeaderIsAtItsTopBeforeTheNextFrame() {
         const grid = createTemporaryObject(gridComponent, stage)
         waitForRendering(grid)
@@ -85,8 +84,7 @@ TestCase {
         const grid = createTemporaryObject(gridComponent, stage, { keepTop: false })
         waitForRendering(grid)
         grid.headerHeight = 120
-        // Once the view has laid the header out, not after a fixed wait
-        // (review 2026-12-15, E6-SO).
+        // Once the view has laid the header out, not after a fixed wait.
         tryCompare(grid, "originY", -120)
         wait(0) // the correction StayAtTop defers (Qt.callLater) would have run
         verify(!headerShown(grid))
@@ -155,7 +153,7 @@ TestCase {
     // A category's tab hides the row and filters the grid; back on All the
     // row and the rows come back, in either order: the row in view. The
     // row first, the grid itself moved contentY before StayAtTop heard of
-    // it, and it took that for a scroll (QA 2026-12-20).
+    // it, and it took that for a scroll.
     function test_backOnAllTheRowIsInView_data() {
         return [{ tag: "row first", rowFirst: true }, { tag: "rows first", rowFirst: false }]
     }
@@ -222,7 +220,7 @@ TestCase {
     }
 
     // Scrolled up into the header, the view snaps to the top: no header half
-    // shown (QA 2026-12-20, "it did not snap back in at the top").
+    // shown.
     function test_upIntoTheHeaderSnapsToTheTop() {
         const list = createTemporaryObject(sectionsComponent, stage)
         waitForRendering(list)
@@ -234,9 +232,36 @@ TestCase {
         tryVerify(() => headerShown(list), 3000, "a step up into the header goes to the top")
     }
 
+    // Scrolled up fast to the top with the wheel, the view follows the
+    // wheel's animation to the end: no snap to the top while it runs,
+    // which the next animation step undid - the sections flickered at
+    // their top, and their rows were made again and again.
+    function test_aWheelScrollToTheTopRunsWithoutJumps() {
+        const list = createTemporaryObject(sectionsComponent, stage)
+        waitForRendering(list)
+        list.contentY = list.originY + list.headerItem.height + 900
+        wait(100)
+        let last = list.contentY
+        let jumps = 0
+        const watch = () => {
+            if (list.contentY > last + 0.5)
+                ++jumps
+            last = list.contentY
+        }
+        list.contentYChanged.connect(watch)
+        for (let i = 0; i < 12; ++i) {
+            mouseWheel(list, 200, 150, 0, 360)
+            wait(16)
+        }
+        tryVerify(() => headerShown(list), 3000, "at the top in the end")
+        wait(300)
+        list.contentYChanged.disconnect(watch)
+        compare(jumps, 0, "contentY went back down while scrolling up")
+        verify(headerShown(list), "still at the top")
+    }
+
     // A jump to the first row from far down (the first category's tab, a
-    // key) stops at the header's foot and stays: no snap undoes it (the
-    // 2026-12-15 regression of a tab's jump).
+    // key) stops at the header's foot and stays: no snap undoes it.
     function test_aJumpToTheFirstRowIsKept() {
         const list = createTemporaryObject(sectionsComponent, stage)
         waitForRendering(list)
