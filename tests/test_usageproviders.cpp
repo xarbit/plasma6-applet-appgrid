@@ -4,9 +4,9 @@
 
     AppUsageProvider against a real kactivitymanagerd (a private bus, a
     throwaway home: run-with-activities.sh): a launch reported the way
-    LaunchService reports it makes the app used, scored and recent (review
-    2026-12-14, B7-GLM; #242); Forget takes it out; the scores and recents
-    follow the activity setting.
+    LaunchService reports it makes the app used, scored and recent (#242);
+    Forget takes it out; the scores and recents follow the activity
+    setting.
 */
 
 #include <PlasmaActivities/Consumer>
@@ -95,7 +95,7 @@ private Q_SLOTS:
         launch(id);
         QTRY_VERIFY_WITH_TIMEOUT(used.isUsed(id), 10000);
         QTRY_VERIFY_WITH_TIMEOUT(!usage.recent().isEmpty() && usage.recent().first() == id, 10000);
-        QVERIFY(usage.isRecent(id));
+        QVERIFY(usage.recent().contains(id));
         // Not while the launcher is seen: a quick reopen watched the grid
         // reorder as kamd took the launch in (#242 hand test).
         QTest::qWait(1000);
@@ -133,11 +133,11 @@ private Q_SLOTS:
         const QString kept = uniqueId(QStringLiteral("kept"));
         launch(kept);
         launch(gone);
-        QTRY_VERIFY_WITH_TIMEOUT(usage.isRecent(gone) && usage.isRecent(kept), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(usage.recent().contains(gone) && usage.recent().contains(kept), 10000);
         usage.forget(gone);
-        QTRY_VERIFY_WITH_TIMEOUT(!usage.isRecent(gone), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(!usage.recent().contains(gone), 10000);
         QTRY_VERIFY_WITH_TIMEOUT(!scoresOnOpen(usage).contains(gone), 10000);
-        QVERIFY(usage.isRecent(kept));
+        QVERIFY(usage.recent().contains(kept));
     }
 
     // KAStats' ResultModel loads a batch (50) at a time: every used app
@@ -170,7 +170,7 @@ private Q_SLOTS:
         launch(id);
         AppUsageProvider usage;
         UsedAppsProvider used;
-        QTRY_VERIFY_WITH_TIMEOUT(usage.isRecent(id), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(usage.recent().contains(id), 10000);
 
         KActivities::Controller controller;
         const QString first = controller.currentActivity();
@@ -183,11 +183,11 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(controller.currentActivity(), other, 10000);
 
         usage.setActivityScoped(true);
-        QTRY_VERIFY_WITH_TIMEOUT(!usage.isRecent(id), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(!usage.recent().contains(id), 10000);
         QVERIFY(!usage.scores().contains(id));
         QVERIFY(used.isUsed(id));
         usage.setActivityScoped(false);
-        QTRY_VERIFY_WITH_TIMEOUT(usage.isRecent(id), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(usage.recent().contains(id), 10000);
 
         auto back = controller.setCurrentActivity(first);
         QTRY_VERIFY_WITH_TIMEOUT(back.isFinished(), 10000);

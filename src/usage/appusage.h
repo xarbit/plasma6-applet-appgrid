@@ -9,7 +9,6 @@
 
 #include <QHash>
 #include <QObject>
-#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -45,10 +44,6 @@ public:
     {
         return m_recent;
     }
-    [[nodiscard]] bool isRecent(const QString &storageId) const
-    {
-        return m_recentSet.contains(storageId);
-    }
 
     /** Read the scores again, before the launcher shows: sorted from the
      *  first frame, not while it is seen. */
@@ -71,7 +66,6 @@ Q_SIGNALS:
 private:
     QHash<QString, int> m_scores;
     QStringList m_recent;
-    QSet<QString> m_recentSet;
 };
 
 /**

@@ -51,7 +51,6 @@ void AppUsage::setRecent(QStringList next)
 {
     if (next != m_recent) {
         m_recent = std::move(next);
-        m_recentSet = QSet<QString>(m_recent.cbegin(), m_recent.cend());
         Q_EMIT recentChanged();
     }
 }

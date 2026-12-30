@@ -217,11 +217,6 @@ QString FavoritesStore::folderOf(const FavoriteKey &key) const
     return {};
 }
 
-QList<FavoriteKey> FavoritesStore::members() const
-{
-    return m_members;
-}
-
 // --- What the user does ---
 
 void FavoritesStore::add(const QList<FavoriteKey> &keys, const Placement &where)
@@ -236,7 +231,7 @@ void FavoritesStore::add(const QList<FavoriteKey> &keys, const Placement &where)
             continue;
         }
         // Each at its own place, in the order given; one that stays where
-        // it is takes none (no gap, review 2026-12-18).
+        // it is takes none (no gap).
         const Placement here{where.folderId, at};
         if (isFavorite(key)) {
             const bool nowhere = where.folderId.isEmpty() && where.at < 0;
@@ -311,7 +306,7 @@ void FavoritesStore::pinToActivities(const FavoriteKey &key, const QStringList &
     // Anything, not only a favourite here: one pinned to another activity
     // only is pinned back from here, and an app is favourited on an
     // activity in one step. No preview: whether it shows here is
-    // KActivities' to say - listed, it lands at the end (review 2026-12-18).
+    // KActivities' to say - listed, it lands at the end.
     if (!key.isEmpty()) {
         // Pinned: kept - a removal on its way is called off.
         if (m_removing.remove(key) > 0) {
@@ -450,7 +445,7 @@ FavoritesStore::Layout FavoritesStore::placed(const Layout &layout, const Favori
     }
     // insertApp() clamps: -1 would be the start, not the end. A folder that
     // is gone takes it to the end: @c at counted its members, not the top
-    // level (review 2026-12-18).
+    // level.
     const int at = where.at < 0 || !where.folderId.isEmpty() ? int(layout.tokens.size()) : where.at;
     return insertApp(layout, key.toString(), at);
 }
@@ -458,8 +453,7 @@ FavoritesStore::Layout FavoritesStore::placed(const Layout &layout, const Favori
 bool FavoritesStore::isHidden(const FavoriteKey &key) const
 {
     // An app's action is hidden with its app; a "?" is that action's mark
-    // in an app's id only, a link's query is part of the link (review
-    // 2026-12-22, E1).
+    // in an app's id only, a link's query is part of the link.
     return !m_hidden.isEmpty() && m_hidden.contains(key.isDocument() ? key.toString() : AppActionId::parse(key.toString()).storageId);
 }
 

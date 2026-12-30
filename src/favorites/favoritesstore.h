@@ -123,8 +123,6 @@ public:
     [[nodiscard]] QList<FavoriteKey> order() const;
     /** The folder @p key shows in; empty for none. */
     [[nodiscard]] QString folderOf(const FavoriteKey &key) const;
-    /** The favourites, in KActivities' order. */
-    [[nodiscard]] QList<FavoriteKey> members() const;
 
     // --- What the user does (each one step) ---
     /** Make @p keys favourites, placed at @p where. A favourite already
