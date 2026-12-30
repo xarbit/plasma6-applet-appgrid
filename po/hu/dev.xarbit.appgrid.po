@@ -119,7 +119,7 @@ msgstr "Beállítások"
 #: package/contents/ui/widgets/ActionStrip.qml:118
 msgctxt "@action:button keep the launcher open"
 msgid "Keep Open"
-msgstr ""
+msgstr "Nyitva tartás"
 
 #: package/contents/ui/config/ActionsList.qml:93
 msgctxt "@action:button the header actions' default order"
