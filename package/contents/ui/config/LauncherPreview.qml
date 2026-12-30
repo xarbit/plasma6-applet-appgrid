@@ -19,6 +19,7 @@ import org.kde.kirigami as Kirigami
 
 import "../js/categorybardisplay.js" as Display
 import "../js/constants.js" as Const
+import "../js/gridmetrics.js" as GridMetrics
 import "../controllers"
 import "../widgets"
 
@@ -326,32 +327,61 @@ Item {
                     visible: preview.look.favoritesTab && !preview.look.favoritesFirst
                 }
             }
-            // The rows the settings give, whatever fills them.
+            // The rows the settings give, the recents among them, at the
+            // launcher's height (GridMetrics.rowsChrome).
             Item {
                 objectName: "previewApps"
                 Layout.row: bars.rowOf("apps")
                 Layout.fillWidth: true
-                implicitHeight: preview._cellHeight * preview.look.rows
+                implicitHeight: preview._cellHeight * preview.look.rows + GridMetrics.rowsChrome({
+                    recents: preview.look.recentsOn,
+                    recentsOnFavorites: preview.look.recentsOnFavorites,
+                    sections: preview.look.arrangement === Const.CategoryView.Titles,
+                    titles: preview.look.titles,
+                    cellHeight: preview._cellHeight,
+                    titleHeight: previewTitleMetric.implicitHeight,
+                    dividerHeight: previewDividerMetric.implicitHeight,
+                    smallSpacing: Kirigami.Units.smallSpacing,
+                    largeSpacing: Kirigami.Units.largeSpacing
+                })
                 clip: true
+
+                SectionLabel { id: previewTitleMetric; objectName: "previewTitleMetric"; visible: false; text: "M" }
+                HorizontalDivider { id: previewDividerMetric; objectName: "previewDividerMetric"; visible: false }
 
                 Column {
                     width: parent.width
-                    SectionLabel {
-                        visible: preview.look.recents && preview.look.titles
-                        text: i18nd("dev.xarbit.appgrid", "Recently Used")
-                        Accessible.ignored: true
-                    }
-                    Cells {
+                    // The Recently Used row as RecentAppsHeader lays it out,
+                    // so the rows below end where the launcher's do.
+                    Column {
+                        objectName: "previewRecents"
+                        width: parent.width
                         visible: preview.look.recents
-                        count: preview.look.recents ? preview.look.columns : 0
-                        from: 7
-                    }
-                    SectionLabel {
-                        visible: preview.look.recents && preview.look.titles && preview.look.arrangement !== Const.CategoryView.Titles
-                        text: i18nd("dev.xarbit.appgrid", "All Apps")
-                        Accessible.ignored: true
+                        spacing: Kirigami.Units.smallSpacing
+                        SectionLabel {
+                            visible: preview.look.titles
+                            leftPadding: Kirigami.Units.largeSpacing
+                            text: i18nd("dev.xarbit.appgrid", "Recently Used")
+                            Accessible.ignored: true
+                        }
+                        Cells {
+                            count: preview.look.recents ? preview.look.columns : 0
+                            from: 7
+                        }
+                        HorizontalDivider {
+                            width: parent.width
+                            opacity: preview.look.dividers ? 1 : 0
+                        }
+                        SectionLabel {
+                            visible: preview.look.titles && preview.look.arrangement !== Const.CategoryView.Titles
+                            leftPadding: Kirigami.Units.largeSpacing
+                            text: i18nd("dev.xarbit.appgrid", "All Apps")
+                            Accessible.ignored: true
+                        }
+                        Item { width: 1; height: Kirigami.Units.smallSpacing }
                     }
                     Loader {
+                        width: parent.width
                         sourceComponent: preview.look.arrangement === Const.CategoryView.Titles ? sections
                                        : preview.look.arrangement === Const.CategoryView.Folders ? groups : flat
                     }
@@ -366,12 +396,30 @@ Item {
                     Component {
                         id: sections
                         Column {
+                            width: parent.width
                             Repeater {
                                 model: Math.min(preview.categories.length, preview.look.rows)
+                                // As CategoryGridView's headers: the divider
+                                // closing the section before, the title's gaps.
                                 delegate: Column {
                                     id: section
                                     required property int index
+                                    width: parent.width
+                                    Item {
+                                        width: 1
+                                        height: Kirigami.Units.smallSpacing
+                                        visible: section.index > 0
+                                    }
+                                    HorizontalDivider {
+                                        width: parent.width
+                                        visible: section.index > 0
+                                        opacity: preview.look.dividers ? 1 : 0
+                                    }
                                     SectionLabel {
+                                        objectName: "previewSectionTitle" + section.index
+                                        leftPadding: Kirigami.Units.largeSpacing
+                                        topPadding: (section.index > 0 || preview.look.recents) ? Kirigami.Units.largeSpacing : 0
+                                        bottomPadding: Kirigami.Units.smallSpacing
                                         text: preview.categories[section.index]?.name ?? ""
                                         Accessible.ignored: true
                                     }

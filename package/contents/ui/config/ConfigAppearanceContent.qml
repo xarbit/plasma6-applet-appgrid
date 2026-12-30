@@ -30,8 +30,7 @@ PreviewPage {
     // -- Injected context --------------------------------------------------
     property var configuration
     // Each setting's {min, max}, from the settings' definition (main.xml,
-    // through SharedSettings::ranges): not spelt again here (review
-    // 2026-12-15, F19-SO).
+    // through SharedSettings::ranges): not spelt again here.
     required property var ranges
     property int revision: 0
     // The window's columns and rows: not for a Panel widget's popup, which
@@ -45,8 +44,7 @@ PreviewPage {
     readonly property bool usageHistory: { void root.revision; return root.configuration.enableUsageHistory }
     // Without All the bar always shows where a tab filters or roots the
     // view (Features.categoryBar): no choice. The sections keep it.
-    // The launcher's rule (js/features.js), not one of its own (review
-    // 2026-12-20, R5).
+    // The launcher's rule (js/features.js), not one of its own.
     readonly property var _rule: {
         void root.revision
         return { enableAllApps: root.configuration.enableAllApps, showCategoryBar: root.configuration.showCategoryBar,
@@ -66,6 +64,10 @@ PreviewPage {
     readonly property var _look: {
         void root.revision
         const c = root.configuration
+        const recentsOn = FeatureRules.recents(Object.assign({ showRecentApps: c.showRecentApps, usageHistory: c.enableUsageHistory,
+                                                               favorites: c.enableFavorites }, root._rule))
+        const recentsOnFavorites = recentsOn && FeatureRules.recentsOnFavorites(Object.assign({ favorites: c.enableFavorites }, root._rule),
+                                                                                  c.startTab === 1)
         return {
             arrangement: c.categoryView,
             columns: root.gridSizeSettings ? c.gridColumns : Const.POPUP_COLUMNS,
@@ -76,9 +78,11 @@ PreviewPage {
             placement: c.barPlacement, actionsBeside: c.actionsBesideSearch, actions: c.showActions && !c.actionsBesideSearch,
             dividers: c.showDividers, titles: c.showSectionTitles, scrollbars: c.showScrollbars,
             shadow: c.iconShadow, highlight: c.hoverHighlight,
-            recents: FeatureRules.recents(Object.assign({ showRecentApps: c.showRecentApps, usageHistory: c.enableUsageHistory,
-                                                          favorites: c.enableFavorites }, root._rule))
-                     && !FeatureRules.recentsOnFavorites(Object.assign({ favorites: c.enableFavorites }, root._rule), c.startTab === 1),
+            // The row is on, and it is the Favorites tab's: the picture
+            // shows All, without it then, at the launcher's height.
+            recents: recentsOn && !recentsOnFavorites,
+            recentsOn: recentsOn,
+            recentsOnFavorites: recentsOnFavorites,
             hoverAnimation: c.hoverAnimation, ownSpeed: c.iconsOwnSpeed
         }
     }
@@ -133,7 +137,7 @@ PreviewPage {
         horizontalAlignment: Text.AlignHCenter
         text: i18nd("dev.xarbit.appgrid", "Above the line stands at the top, below it at the bottom.")
     }
-    // Why the switch is greyed out (review 2026-12-20, UX N1).
+    // Why the switch is greyed out.
     SettingNote {
         objectName: "categoryBarForcedNote"
         Layout.maximumWidth: -1
@@ -388,7 +392,7 @@ PreviewPage {
             id: hoverAnimation
             objectName: "hoverAnimation"
             Kirigami.FormData.label: i18nd("dev.xarbit.appgrid", "Icon hover:")
-            // By value, not by place in the list (review 2026-12-15, F19-SO).
+            // By value, not by place in the list.
             textRole: "text"
             valueRole: "value"
             model: [

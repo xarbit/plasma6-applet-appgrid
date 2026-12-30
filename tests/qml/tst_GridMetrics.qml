@@ -121,4 +121,46 @@ TestCase {
         // A genuine ~half cell of extra width must NOT round up to an extra column.
         compare(GridMetrics.columnsForWidth(5 * 126 + 60, 126, 3), 5)
     }
+
+    // The Recently Used row: title, cells, divider, the grid's title, a
+    // gap, each spaced; without the titles, only cells, divider and gap.
+    function test_recentsRowHeightSumsItsParts() {
+        const m = { cellHeight: 100, titleHeight: 20, dividerHeight: 1, spacing: 4, titles: true, gridTitle: true }
+        compare(GridMetrics.recentsRowHeight(m), 100 + 1 + 4 + 20 + 20 + 4 * 4)
+        m.gridTitle = false
+        compare(GridMetrics.recentsRowHeight(m), 100 + 1 + 4 + 20 + 4 * 3)
+        m.titles = false
+        compare(GridMetrics.recentsRowHeight(m), 100 + 1 + 4 + 4 * 2)
+    }
+
+    // The sections' first title: the title and its gap, more above it under
+    // the Recently Used row.
+    function test_firstSectionTitleHeight() {
+        const m = { titleHeight: 20, smallSpacing: 4, largeSpacing: 8, belowRecents: false }
+        compare(GridMetrics.firstSectionTitleHeight(m), 24)
+        m.belowRecents = true
+        compare(GridMetrics.firstSectionTitleHeight(m), 32)
+    }
+
+    // On top of the rows: the recents' titles, divider and gaps; in the
+    // sections their first title, under the recents with a larger gap; the
+    // recents on the Favorites tab and the sections being two tabs, the
+    // taller of the two.
+    function test_rowsChrome() {
+        const m = { recents: false, recentsOnFavorites: false, sections: false, titles: true,
+                    cellHeight: 100, titleHeight: 20, dividerHeight: 1, smallSpacing: 4, largeSpacing: 8 }
+        compare(GridMetrics.rowsChrome(m), 0, "nothing on top")
+        m.sections = true
+        compare(GridMetrics.rowsChrome(m), 24, "the first title")
+        m.recents = true
+        compare(GridMetrics.rowsChrome(m), (1 + 4 + 20 + 4 * 3) + (20 + 4 + 8), "the row's title, then the first title below it")
+        m.sections = false
+        compare(GridMetrics.rowsChrome(m), 1 + 4 + 40 + 4 * 4, "the row's title and the grid's")
+        m.titles = false
+        compare(GridMetrics.rowsChrome(m), 1 + 4 + 4 * 2, "no titles: divider and gaps")
+        m.titles = true
+        m.sections = true
+        m.recentsOnFavorites = true
+        compare(GridMetrics.rowsChrome(m), Math.max(1 + 4 + 40 + 4 * 4, 24), "Favorites with its title, or the sections")
+    }
 }

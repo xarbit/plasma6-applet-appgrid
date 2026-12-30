@@ -10,6 +10,8 @@ import QtQuick
 import QtTest
 import "config_ranges.js" as ConfigRanges
 import "../../package/contents/ui/js/constants.js" as Const
+import "../../package/contents/ui/js/gridmetrics.js" as GridMetrics
+import org.kde.kirigami as Kirigami
 import "stubs"
 
 import "../../package/contents/ui/config"
@@ -110,6 +112,61 @@ TestCase {
             configStub.categoryView = view
             verify(preview.implicitHeight > 100)
         }
+    }
+
+    // The picture is the launcher's height: the rows set, the recents among
+    // them, the titles on top (GridMetrics.rowsChrome) - also with the
+    // recents on the Favorites tab, which the picture of All does not show.
+    function test_theRecentsAreOneOfTheRows_data() {
+        return [
+            { tag: "flat", view: 0, recents: true, startTab: 0, titles: true, onFavorites: false },
+            { tag: "flat, no titles", view: 0, recents: true, startTab: 0, titles: false, onFavorites: false },
+            { tag: "sections", view: 1, recents: true, startTab: 0, titles: true, onFavorites: false },
+            { tag: "sections, no recents", view: 1, recents: false, startTab: 0, titles: true, onFavorites: false },
+            { tag: "sections, recents on Favorites", view: 1, recents: true, startTab: 1, titles: true, onFavorites: true },
+            { tag: "folders", view: 2, recents: true, startTab: 0, titles: true, onFavorites: false }
+        ]
+    }
+    function test_theRecentsAreOneOfTheRows(data) {
+        configStub.enableUsageHistory = true
+        configStub.categoryView = data.view
+        configStub.showRecentApps = data.recents
+        configStub.startTab = data.startTab
+        configStub.showSectionTitles = data.titles
+        const page = make()
+        const preview = findChild(page, "launcherPreview")
+        const apps = findChild(preview, "previewApps")
+        compare(preview.look.recentsOnFavorites, data.onFavorites)
+        compare(apps.implicitHeight, preview._cellHeight * configStub.gridRows + GridMetrics.rowsChrome({
+            recents: data.recents, recentsOnFavorites: data.onFavorites, sections: data.view === 1, titles: data.titles,
+            cellHeight: preview._cellHeight,
+            titleHeight: findChild(preview, "previewTitleMetric").implicitHeight,
+            dividerHeight: findChild(preview, "previewDividerMetric").implicitHeight,
+            smallSpacing: Kirigami.Units.smallSpacing, largeSpacing: Kirigami.Units.largeSpacing
+        }))
+    }
+
+    // The rows drawn end where the picture does, as in the launcher: the
+    // recents and their titles, then whole rows of apps; in the sections
+    // the first title as the launcher's.
+    function test_theRowsDrawnFitThePicture_data() {
+        return [{ tag: "flat", view: 0 }, { tag: "folders", view: 2 }, { tag: "sections", view: 1 }]
+    }
+    function test_theRowsDrawnFitThePicture(data) {
+        configStub.enableUsageHistory = true
+        configStub.showRecentApps = true
+        configStub.categoryView = data.view
+        const page = make()
+        const preview = findChild(page, "launcherPreview")
+        const apps = findChild(preview, "previewApps")
+        const recents = findChild(preview, "previewRecents")
+        const cell = preview._cellHeight
+        // Laid out once the columns have placed their items.
+        const drawn = () => {
+            const title = data.view === 1 ? findChild(preview, "previewSectionTitle0") : null
+            return recents.height + (title ? title.height : 0) + cell * (configStub.gridRows - 1)
+        }
+        tryVerify(() => apps.implicitHeight === drawn(), 1000, apps.implicitHeight + " for " + drawn())
     }
 
     // The bar has the launcher's tabs: the sections have no All (owner,

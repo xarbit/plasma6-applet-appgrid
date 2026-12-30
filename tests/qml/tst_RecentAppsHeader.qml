@@ -14,6 +14,7 @@ import QtTest
 
 import "../../package/contents/ui/widgets"
 import "../../package/contents/ui/controllers"
+import "../../package/contents/ui/js/gridmetrics.js" as GridMetrics
 
 TestCase {
     id: testCase
@@ -84,7 +85,7 @@ TestCase {
     }
 
     // The menu key on a highlighted recent opens its context menu, as a
-    // right click does (review 2026-12-15, F12-SO).
+    // right click does.
     SignalSpy { id: recentMenuSpy; signalName: "contextMenuRequested" }
     function test_theMenuKeysWayToARecentsMenu() {
         const header = make({ chosenCount: 4, recentApps: four })
@@ -98,8 +99,8 @@ TestCase {
         compare(recentMenuSpy.count, 1)
     }
 
-    // A recent that is the range anchor draws the ring the grid's cells draw
-    // (review 2026-12-14, F24-DS).
+    // A recent that is the range anchor draws the ring the grid's cells
+    // draw.
     function test_theAnchorRecentDrawsItsRing() {
         const header = make({ chosenCount: 4, recentApps: four, multiSelectActive: true,
                               anchorSid: "app-2.desktop" })
@@ -151,13 +152,37 @@ TestCase {
         tryCompare(header, "firstVisibleIndex", 0)
     }
 
-    // A list with a name for a screen reader, as every other list (review
-    // 2026-12-14 second round, F21-MI).
+    // A list with a name for a screen reader, as every other list.
     function test_theRowIsANamedList() {
         const header = make()
         const row = findChild(header, "recentRow")
         verify(row)
         compare(row.Accessible.role, Accessible.List)
         compare(row.Accessible.name, "Recently Used")
+    }
+
+    // The panel sizes the launcher by the row's height before it is made
+    // (GridMetrics.recentsRowHeight): the two agree, with the titles or
+    // without, with the grid's title below the row or not (the category
+    // sections).
+    function test_thePanelsHeightForTheRowIsItsOwn_data() {
+        return [
+            { tag: "titles", titled: true, gridTitle: true },
+            { tag: "no grid title", titled: true, gridTitle: false },
+            { tag: "no titles", titled: false, gridTitle: true }
+        ]
+    }
+    function test_thePanelsHeightForTheRowIsItsOwn(data) {
+        const header = make({ cellStyle: data.titled ? look : untitled, hideBottomLabel: !data.gridTitle })
+        waitForRendering(header)
+        const expected = GridMetrics.recentsRowHeight({
+            cellHeight: 100,
+            titleHeight: findChild(header, "recentsTitle").implicitHeight,
+            dividerHeight: findChild(header, "recentsDivider").implicitHeight,
+            spacing: header.spacing,
+            titles: data.titled,
+            gridTitle: data.gridTitle
+        })
+        compare(header.implicitHeight, expected)
     }
 }

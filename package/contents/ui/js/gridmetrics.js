@@ -53,3 +53,43 @@ function columnsForWidth(width, cellWidth, minColumns) {
     // fractional tolerance; gaining a real column still needs ~a full cell more.
     return Math.max(minColumns, Math.floor(width / cellWidth + 0.02))
 }
+
+// Height of the Recently Used row as RecentAppsHeader lays it out: its
+// title, the row of cells, a divider, the grid's own title below it and a
+// small gap, spaced by @p m.spacing. @p m: { cellHeight, titleHeight,
+// dividerHeight, spacing, titles (section titles shown), gridTitle (the
+// title below the row shown) }
+function recentsRowHeight(m) {
+    var titles = m.titles ? (m.gridTitle ? 2 : 1) : 0
+    var parts = 3 + titles
+    return m.cellHeight + m.dividerHeight + m.spacing + titles * m.titleHeight + m.spacing * (parts - 1)
+}
+
+// Height of the category sections' first title as CategoryGridView lays it
+// out: the title, a small gap below it, and a large one above it under the
+// Recently Used row. @p m: { titleHeight, smallSpacing, largeSpacing,
+// belowRecents }
+function firstSectionTitleHeight(m) {
+    return m.titleHeight + m.smallSpacing + (m.belowRecents ? m.largeSpacing : 0)
+}
+
+// What the launcher adds to the rows the settings set, so that no title
+// takes a row's place: the rows set are the rows shown, the Recently Used
+// row among them, and its titles, divider and gaps come on top, as does
+// the category sections' first title. With the recents on the Favorites
+// tab (and its "Favorites" title below them) the sections are another tab:
+// the taller of the two. From the settings, not from what shows, so the
+// window keeps its size from tab to tab.
+// @p m: { recents (the row is on), recentsOnFavorites, sections, titles,
+// cellHeight, titleHeight, dividerHeight, smallSpacing, largeSpacing }
+function rowsChrome(m) {
+    var recents = m.recents ? recentsRowHeight({
+        cellHeight: m.cellHeight, titleHeight: m.titleHeight, dividerHeight: m.dividerHeight,
+        spacing: m.smallSpacing, titles: m.titles, gridTitle: !m.sections || m.recentsOnFavorites
+    }) - m.cellHeight : 0
+    var title = m.sections ? firstSectionTitleHeight({
+        titleHeight: m.titleHeight, smallSpacing: m.smallSpacing, largeSpacing: m.largeSpacing,
+        belowRecents: m.recents && !m.recentsOnFavorites
+    }) : 0
+    return m.recents && m.recentsOnFavorites ? Math.max(recents, title) : recents + title
+}

@@ -11,6 +11,9 @@
 import QtQuick
 import QtTest
 import "../../package/contents/ui/controllers"
+import "../../package/contents/ui/widgets"
+import "../../package/contents/ui/js/gridmetrics.js" as GridMetrics
+import org.kde.kirigami as Kirigami
 
 TestCase {
     id: testCase
@@ -137,9 +140,8 @@ TestCase {
         host.searchField = null
     }
 
-    // The recents row is told the selection's anchor, as in the app grid:
-    // a recent that is the anchor draws its ring there too (review
-    // 2026-12-22, Z6).
+    // The recents row is told the selection's anchor, as in the app grid: a
+    // recent that is the anchor draws its ring there too.
     function test_theRecentsRowKnowsTheAnchor() {
         const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
         const v = createTemporaryObject(c, testCase, { host: host, rowsModel: rows, model: 0, width: 400, height: 400, showRecents: true })
@@ -254,5 +256,25 @@ TestCase {
         compare(findChild(far, "crispIcon"), null, "a row far below holds no apps")
         v.positionViewAtEnd()
         tryVerify(() => findChild(far, "crispIcon") !== null, 2000, "scrolled to, it holds them")
+    }
+
+    // The panel sizes the launcher by the first title's height before the
+    // sections are made (GridMetrics.firstSectionTitleHeight): the two
+    // agree, under the Recently Used row or not.
+    SectionLabel { id: titleMetric; visible: false; text: "M" }
+    function test_thePanelsHeightForTheFirstTitleIsItsOwn_data() {
+        return [{ tag: "below the recents", recents: true }, { tag: "at the top", recents: false }]
+    }
+    function test_thePanelsHeightForTheFirstTitleIsItsOwn(data) {
+        const c = Qt.createComponent("../../package/contents/ui/views/CategoryGridView.qml")
+        const v = createTemporaryObject(c, testCase, { host: styledHost, rowsModel: longRows, model: longRows,
+                                                       width: 400, height: 400, showRecents: data.recents })
+        tryVerify(() => v.itemAtIndex(0) !== null)
+        compare(v.itemAtIndex(0).height, GridMetrics.firstSectionTitleHeight({
+            titleHeight: titleMetric.implicitHeight,
+            smallSpacing: Kirigami.Units.smallSpacing,
+            largeSpacing: Kirigami.Units.largeSpacing,
+            belowRecents: data.recents
+        }))
     }
 }

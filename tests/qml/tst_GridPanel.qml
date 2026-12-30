@@ -11,10 +11,12 @@
 
 import QtQuick
 import QtTest
+import org.kde.kirigami as Kirigami
 
 import "stubs"
 import "../../package/contents/ui/controllers"
 import "../../package/contents/ui/js/constants.js" as Const
+import "../../package/contents/ui/js/gridmetrics.js" as GridMetrics
 
 TestCase {
     id: testCase
@@ -275,7 +277,7 @@ TestCase {
         const rows = []
         for (const beside of [true, false])
             // The setting's presets: small, medium, large (the pixel sizes
-            // this used were all "large": review 2026-12-22, F4).
+            // this used were all "large").
             for (const size of [0, 1, 2])
                 rows.push({ tag: (beside ? "actions beside, " : "their own bar, ") + size, beside: beside, size: size })
         return rows
@@ -500,12 +502,12 @@ TestCase {
         p.destroy()
     }
 
-    // The grid and the search list swap only once the model's filter matches
-    // the search: switching on the live field text showed the search list
-    // with the unfiltered apps for a frame, and on clearing rebuilt the grid
-    // from the stale search results before the restored filter landed.
-    // The inline completion comes from this text's filter pass, never from
-    // the rows of the last one (review 2026-12-14, B6-DS).
+    // The grid and the search list swap only once the model's filter
+    // matches the search: switching on the live field text showed the
+    // search list with the unfiltered apps for a frame, and on clearing
+    // rebuilt the grid from the stale search results before the restored
+    // filter landed. The inline completion comes from this text's filter
+    // pass, never from the rows of the last one.
     function test_theCompletionWaitsForItsPass() {
         appsModelStub.searchText = ""
         configStub.searchInlineCompletion = true
@@ -645,7 +647,7 @@ TestCase {
     }
 
     // While the menu is arranged here, empty categories show: a category
-    // just made is empty (review 2026-12-20, U6).
+    // just made is empty.
     function test_emptyCategoriesShowWhileArranged() {
         configStub.showCategoryBar = true
         configStub.hideEmptyCategories = true
@@ -661,7 +663,7 @@ TestCase {
     }
 
     // From the keyboard: Alt+Menu / Alt+Shift+F10 open the current tab's
-    // menu below the tab; All has none (review 2026-12-20, U2).
+    // menu below the tab; All has none.
     function test_aTabsMenuFromTheKeyboard() {
         configStub.showCategoryBar = true
         appsModelStub.categoryList = ["Office", "Games", "Help"]
@@ -691,8 +693,7 @@ TestCase {
     }
 
     // Without All the flat grid shows the first category, and the menu's
-    // edits there are that category's - not the whole menu's (review
-    // 2026-12-20).
+    // edits there are that category's - not the whole menu's.
     function test_withoutAllTheFlatGridsScopeIsTheFirstCategory() {
         configStub.enableAllApps = false
         appsModelStub.categoryList = ["Games", "Office"]
@@ -739,6 +740,36 @@ TestCase {
         p.destroy()
         appsModelStub.categoryList = []
         appsModelStub.menuPaths = {}
+    }
+
+    // The rows set are the rows shown, the Recently Used row among them:
+    // its titles, divider and gaps and, in the sections, their first title
+    // come on top - from the settings, as they are set.
+    function test_theRowsSetAreTheRowsShown_data() {
+        const rows = []
+        for (const view of [0, 1, 2])
+            for (const recents of [false, true])
+                for (const titles of [true, false])
+                    rows.push({ tag: ["flat", "sections", "folders"][view] + (recents ? ", recents" : "") + (titles ? "" : ", no titles"),
+                                view: view, recents: recents, titles: titles })
+        return rows
+    }
+    function test_theRowsSetAreTheRowsShown(data) {
+        configStub.categoryView = data.view
+        configStub.showRecentApps = data.recents
+        configStub.showSectionTitles = data.titles
+        var p = make()
+        const chrome = GridMetrics.rowsChrome({
+            recents: data.recents, recentsOnFavorites: false, sections: data.view === 1, titles: data.titles,
+            cellHeight: p.estCellHeight,
+            titleHeight: findChild(p, "titleMetric").implicitHeight,
+            dividerHeight: findChild(p, "dividerMetric").implicitHeight,
+            smallSpacing: Kirigami.Units.smallSpacing, largeSpacing: Kirigami.Units.largeSpacing
+        })
+        compare(p.bodyHeight, p.estCellHeight * p.sizeRows + chrome)
+        verify(chrome < p.estCellHeight, "less than a row on top: " + chrome)
+        compare(chrome > 0, data.recents || data.view === 1)
+        p.destroy()
     }
 
     // The category folders have the Recently Used row too, for All: not
@@ -793,7 +824,7 @@ TestCase {
         p.openMenuGroup("Office/")
         compare(findChild(p, "categoryBar").currentTab, "Office")
         compare(menuTreeStub.entered, [], "the category itself: its tab is enough")
-        // The root's apps: under the category they joined, else Other (K15).
+        // The root's apps: under the category they joined, else Other.
         appsModelStub.rootAppsIn = "Office"
         p.openMenuGroup("")
         compare(findChild(p, "categoryBar").currentTab, "Office")
@@ -830,8 +861,7 @@ TestCase {
 
     // A category the menu-root apps joined (its folder's caption is the
     // root's label) roots the folder view at the folder with the root apps
-    // shown too, as the other views show them under that tab (review
-    // 2026-12-15, A2-SO).
+    // shown too, as the other views show them under that tab.
     function test_aCategoryWithTheRootAppsShowsThemInItsFolder() {
         configStub.showCategoryBar = true
         configStub.categoryView = 2
@@ -855,7 +885,7 @@ TestCase {
     }
 
     // The menu-folder grid is a multi-select grid too: Escape clears its
-    // selection first, before it climbs out (review 2026-12-13, F1-07).
+    // selection first, before it climbs out.
     function test_menuFolderSelectionIsTheActiveOne() {
         configStub.showCategoryBar = true
         configStub.categoryView = 2
@@ -879,8 +909,7 @@ TestCase {
     }
 
     // With the category titles, a tab picked in the bar takes the sections
-    // to its category - from the top too, not only from below (QA
-    // 2026-12-15).
+    // to its category - from the top too, not only from below.
     function test_aTabTakesTheSectionsToItsCategory() {
         testCase.withRows = true
         configStub.categoryView = 1
@@ -1037,7 +1066,7 @@ TestCase {
             sectionDragItem.Drag.active = false
             compare(testCategoryRows.storageIdAt(0), "c0-0.desktop")
             // The menu no longer arranged here mid-drag: put back, the
-            // sections follow the source again (K11).
+            // sections follow the source again.
             tryVerify(() => Math.abs(first.mapToItem(testCase.parent, 0, 0).x - first.parent.parent.mapToItem(testCase.parent, first.parent.x, 0).x) < 0.5)
             hostDragSource.sourceItem = first
             sectionDragItem.Drag.source = hostDragSource
@@ -1149,9 +1178,9 @@ TestCase {
         flat.destroy()
     }
 
-    // QA 2026-12-14, QA6: the grid knows whether its last input was a key -
-    // the folder navigation selects a cell only then. A key says keyboard,
-    // a scroll (the touchpad's swipe back comes as one) says pointer.
+    // The grid knows whether its last input was a key - the folder
+    // navigation selects a cell only then. A key says keyboard, a scroll
+    // (the touchpad's swipe back comes as one) says pointer.
     function test_theGridTellsKeyFromPointer() {
         var win = Qt.createQmlObject("import QtQuick; Window { width: 600; height: 800; visible: true }", testCase)
         var p = make()
@@ -1171,9 +1200,9 @@ TestCase {
         win.destroy()
     }
 
-    // The launcher window sizes to the settings' columns and rows; the panel
-    // popup starts at the defaults whatever they say - it keeps the size it
-    // is dragged to (QA 2026-12-20, Kingproone).
+    // The launcher window sizes to the settings' columns and rows; the
+    // panel popup starts at the defaults whatever they say - it keeps the
+    // size it is dragged to.
     function test_thePopupStartsAtTheDefaultSize() {
         configStub.gridColumns = 8
         configStub.gridRows = 6
@@ -1355,8 +1384,8 @@ TestCase {
 
     // A sideways swipe in the grid pages the tabs, as Alt+Left/Right do:
     // across the Favorites tab too, wherever it sits (first with "Start
-    // with favorites", else last), and only where there is a tab that way
-    // (QA 2026-12-15). Touchpad swipes: sideways scrolls over the grid.
+    // with favorites", else last), and only where there is a tab that way.
+    // Touchpad swipes: sideways scrolls over the grid.
     function pageSwipe(p, step) {
         const pane = p.shownSwipe
         verify(pane, "a grid that pages")
@@ -1486,9 +1515,9 @@ TestCase {
         return found
     }
 
-    // QA 2026-12-15, QA13: the shake on open moves every icon shown, in
-    // whichever grid shows - app and folder tiles, the favourites, the
-    // category sections and their recents - from one signal (CellStyle).
+    // The shake on open moves every icon shown, in whichever grid shows -
+    // app and folder tiles, the favourites, the category sections and their
+    // recents - from one signal (CellStyle).
     function test_theShakeReachesEveryGrid_data() {
         return [
             { tag: "favourites, with a folder", favorites: true },
@@ -1569,11 +1598,11 @@ TestCase {
 
     SignalSpy { id: emptyAreaSpy; signalName: "emptyAreaContextMenuRequested" }
 
-    // QA 2026-12-14, QA10: a right click on empty space opens the folder
-    // menu - in the gap between two tiles too, which belongs to a cell's
-    // rectangle but not to its tile. On a tile, the tile's own menu.
-    // An open folder with nothing in it says how to fill it (#243); the
-    // top level's "no favorites yet" does not show there.
+    // A right click on empty space opens the folder menu - in the gap
+    // between two tiles too, which belongs to a cell's rectangle but not to
+    // its tile. On a tile, the tile's own menu. An open folder with nothing
+    // in it says how to fill it (#243); the top level's "no favorites yet"
+    // does not show there.
     function test_anEmptyFolderSaysHowToFillIt() {
         var s = makeFavorites()
         const id = testFavoritesGrouped.createEmptyFolder("Empty")
@@ -1631,8 +1660,7 @@ TestCase {
     }
 
     // A finger has no right button: a long press on empty space opens the
-    // same folder menu, a long press on a tile does not (QA 2026-12-15,
-    // QA15).
+    // same folder menu, a long press on a tile does not.
     function longPress(target, x, y) {
         const seq = touchEvent(target)
         seq.press(0, target, x, y).commit()
@@ -1665,7 +1693,7 @@ TestCase {
     }
 
     // The menu key opens the current cell's menu at that cell, not where
-    // the pointer last pressed (review 2026-12-22, F2D9).
+    // the pointer last pressed.
     function test_theMenuKeysMenuOpensAtTheCell() {
         var s = makeFavorites()
         const menus = findChild(s.panel, "panelMenus")
@@ -1681,9 +1709,9 @@ TestCase {
     }
 
     // Escape is the window's Shortcut, which takes the key before the
-    // grids' Keys handlers; consumeEscape is its one rule (review
-    // 2026-12-15, F18-SO): out of the open folder, as a key - the folder
-    // left is selected - and nothing left to leave at the top.
+    // grids' Keys handlers; consumeEscape is its one rule: out of the open
+    // folder, as a key - the folder left is selected - and nothing left to
+    // leave at the top.
     function test_escapeClimbsOutOfTheFolder() {
         var s = makeFavorites()
         testFavoritesGrouped.enterFolder("f1")
@@ -1775,9 +1803,8 @@ TestCase {
         dropFavorites(s)
     }
 
-    // QA 2026-12-14, QA8: in an open folder a sideways touchpad scroll swipes
-    // back out wherever the pointer is - here over the drill bar, outside
-    // the grid.
+    // In an open folder a sideways touchpad scroll swipes back out wherever
+    // the pointer is - here over the drill bar, outside the grid.
     function test_aSidewaysScrollOutsideTheGridSwipesOut() {
         var s = makeFavorites()
         testFavoritesGrouped.enterFolder("f1")
@@ -1793,11 +1820,11 @@ TestCase {
         dropFavorites(s)
     }
 
-    // QA 2026-12-14, QA8: a touchpad swipe in an open folder goes the whole
-    // way wherever the pointer is - at the panel's edge, near the grid's
-    // left edge (the grid used to slide out from under the pointer and the
-    // swipe stalled after its first step), in the middle, at the right.
-    // Real touchpad scrolls: pixel deltas in phases.
+    // A touchpad swipe in an open folder goes the whole way wherever the
+    // pointer is - at the panel's edge, near the grid's left edge (the grid
+    // used to slide out from under the pointer and the swipe stalled after
+    // its first step), in the middle, at the right. Real touchpad scrolls:
+    // pixel deltas in phases.
     function test_aTouchpadSwipeAnywhereInTheFolderGoesTheWholeWay() {
         var s = makeFavorites()
         var swipe = s.panel.openFolderSwipe
@@ -1810,15 +1837,15 @@ TestCase {
             waitForRendering(s.panel)
             touchpad.scroll(s.panel, x, g.y + 400, 15, 0, 4)
             compare(Math.round(swipe.offset), 60, "every step taken at x " + x)
-            // The grid follows, fading (review 2026-12-15, F15-SO).
+            // The grid follows, fading.
             verify(s.grid.opacity < 1, "the grid fades: " + s.grid.opacity)
             wait(450) // it springs back or goes back before the next
         }
         dropFavorites(s)
     }
 
-    // Review 2026-12-14 (second round), F21-DS: right to left the launcher
-    // mirrors - the grid lays out from the right.
+    // Right to left the launcher mirrors - the grid lays out from the
+    // right.
     function test_rightToLeftMirrorsTheLauncher() {
         layoutDirection.setRightToLeft(true)
         try {
@@ -1879,9 +1906,8 @@ TestCase {
     }
 
     // A bare "t:" runs nothing and leaves the launcher open; with a
-    // command, it runs and closes (review 2026-12-14, E8-GLM) - as after
-    // an app's launch, the focus held for the terminal (#237; review
-    // 2026-12-22, F11).
+    // command, it runs and closes - as after an app's launch, the focus
+    // held for the terminal (#237).
     SignalSpy { id: panelCloseSpy; signalName: "launchCloseRequested" }
     SignalSpy { id: panelPlainCloseSpy; signalName: "closeRequested" }
     function test_aBarePrefixRunsNothing() {

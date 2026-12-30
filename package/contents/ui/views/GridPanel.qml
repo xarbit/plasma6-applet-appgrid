@@ -22,15 +22,16 @@ import "../js/recentsrow.js" as RecentsRow
 import "../js/searchtext.js" as SearchText
 import "../js/constants.js" as Const
 import "../js/headeractions.js" as HeaderLogic
+import "../js/gridmetrics.js" as GridMetrics
 
 Item {
     id: panel
 
-    // Right to left the whole launcher mirrors: Qt Quick does not on its own,
-    // and Plasma opts in only at the roots it owns (an applet's popup) - the
-    // daemon's window was never mirrored (review 2026-12-14 second round,
-    // F21-DS). The grids, the recents row and Alt+arrows already follow the
-    // effective direction; the category strip keeps its own geometry.
+    // Right to left the whole launcher mirrors: Qt Quick does not on its
+    // own, and Plasma opts in only at the roots it owns (an applet's popup)
+    // - the daemon's window was never mirrored. The grids, the recents row
+    // and Alt+arrows already follow the effective direction; the category
+    // strip keeps its own geometry.
     LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
@@ -90,7 +91,7 @@ Item {
     // Which views show is VisibilityState's (`visibility`), compact mode
     // included: it hides the grid and category chrome until the user types,
     // or pops the grid open (gridRevealed) with Down or the wheel.
-    // Blank is not a search (B2-GLM): as the filter and the ranker read it.
+    // Blank is not a search: as the filter and the ranker read it.
     readonly property bool isSearching: SearchText.isSearch(searchBar.text)
     // The views switch between grid and search list on the search the model
     // has actually been filtered with, not the live field text: the filter
@@ -163,12 +164,12 @@ Item {
         if (q.length === 0)
             return ""
         // Only once the filter pass for this text has run: before it, the
-        // rows are the last text's (the pass is deferred), and the word came
-        // from them - "f" completed to the alphabetical first app, not the
-        // best match (review 2026-12-14, B6-DS). The model says so itself:
-        // the view state has the text a moment before it filters, and "sys"
-        // changed to "web" completed to nothing. The pass runs before the
-        // next frame, so nothing blank is ever drawn.
+        // rows are the last text's (the pass is deferred), and the word
+        // came from them - "f" completed to the alphabetical first app, not
+        // the best match. The model says so itself: the view state has the
+        // text a moment before it filters, and "sys" changed to "web"
+        // completed to nothing. The pass runs before the next frame, so
+        // nothing blank is ever drawn.
         if (panel.appsModel.searchText !== q)
             return ""
         const word = panel.appsModel.completionFor(q)
@@ -199,7 +200,7 @@ Item {
     // first) and also fires while the search field has focus, so the
     // shortcuts ask here. Returns true when Escape was used up.
     function consumeEscape() {
-        // In the header actions: back to the search field first (F1-03).
+        // In the header actions: back to the search field first.
         if (actionStrip && actionStrip.hasKeyFocus) {
             focusSearchField()
             return true
@@ -318,7 +319,7 @@ Item {
                 return
             panel.plasmoidBridge.systemActions.runInTerminal(terminalCommand.argument, config.terminalShell)
             // A program started: closed as after an app's launch, the focus
-            // held for its window (#237; review 2026-12-22, F11).
+            // held for its window (#237).
             panel.launchCloseRequested()
         }
         onRevealRequested: revealed => visibility.gridRevealed = revealed
@@ -353,10 +354,27 @@ Item {
     readonly property int sizeColumns: sizedBySettings ? config.gridColumns : Const.POPUP_COLUMNS
     readonly property int sizeRows: sizedBySettings ? config.gridRows : Const.POPUP_ROWS
     readonly property real panelWidth: sizes.rowWidth + panelMargin * 2
-    // Each full-height body view carries this as Layout.preferredHeight, so the
-    // panel sizes to header(natural) + rows*cell — visible-rows honoured whatever
-    // header chrome shows (#205).
-    readonly property real bodyHeight: estCellHeight * sizeRows
+    // Each full-height body view carries this as Layout.preferredHeight, so
+    // the panel sizes to header(natural) + rows*cell — visible-rows
+    // honoured whatever header chrome shows (#205); the titles around the
+    // Recently Used row and the sections' first title come on top
+    // (GridMetrics.rowsChrome).
+    readonly property real bodyHeight: estCellHeight * sizeRows + rowsChrome
+    readonly property real rowsChrome: GridMetrics.rowsChrome({
+        recents: features.recents,
+        recentsOnFavorites: features.recentsOnFavorites,
+        sections: categorySections,
+        titles: config.showSectionTitles,
+        cellHeight: estCellHeight,
+        titleHeight: titleMetric.implicitHeight,
+        dividerHeight: dividerMetric.implicitHeight,
+        smallSpacing: Kirigami.Units.smallSpacing,
+        largeSpacing: Kirigami.Units.largeSpacing
+    })
+    // A title and a divider as the grids draw them, measured for
+    // rowsChrome; never shown.
+    SectionLabel { id: titleMetric; objectName: "titleMetric"; visible: false; text: "M" }
+    HorizontalDivider { id: dividerMetric; objectName: "dividerMetric"; visible: false }
     // Where the bars stand, and which show (#221). While one that is on in
     // the settings is away (the category bar, searching), the body takes over
     // its space, so the daemon window, which follows implicitHeight, keeps
@@ -476,14 +494,14 @@ Item {
     onShownFavoritesChanged: if (!shownFavorites && current.favorites) _applyStartState()
 
     // Favourites folders (issue #18). The C++ grouped model (shared by both
-    // variants via the bridge) composes KAStats favourites with the folder layout.
-    // One model owns the favourites tab: the grouped model in both grouping
-    // states. Its groupingEnabled flag (bound below from favoriteFoldersEnabled)
-    // folds folders into tiles or expands them inline, so toggling grouping
-    // keeps a single layout and order (issue #200); sortAlphabetically sorts
-    // its rows by name. Alpha-sort fell back to the flat appsModel, which holds
-    // menu apps only: a preferred:// favourite, an action or a document
-    // vanished (review 2026-12-14, A1-GLM).
+    // variants via the bridge) composes KAStats favourites with the folder
+    // layout. One model owns the favourites tab: the grouped model in both
+    // grouping states. Its groupingEnabled flag (bound below from
+    // favoriteFoldersEnabled) folds folders into tiles or expands them
+    // inline, so toggling grouping keeps a single layout and order (issue
+    // #200); sortAlphabetically sorts its rows by name. Alpha-sort fell
+    // back to the flat appsModel, which holds menu apps only: a
+    // preferred:// favourite, an action or a document vanished.
     readonly property var favoritesGroupedModel: panel.plasmoidBridge
         ? panel.plasmoidBridge.favoritesGroupedModel : null
     readonly property bool useFavoritesGrouped: !!favoritesGroupedModel
@@ -513,9 +531,9 @@ Item {
     // A sideways touchpad scroll swipes out of an open folder wherever the
     // pointer is: over the grid its wheel handler takes it, and this one
     // everywhere else - the margins, the drill bar, the window's edges
-    // (QA 2026-12-14, QA8: near an edge the swipe did nothing).
-    // The host's window may reach past the panel (the daemon's frame
-    // padding): it feeds the same swipe there (openFolderSwipe).
+    // (near an edge the swipe did nothing). The host's window may reach
+    // past the panel (the daemon's frame padding): it feeds the same swipe
+    // there (openFolderSwipe).
     readonly property PageSwipe openFolderSwipe: favFolderOpen ? appGridPane.swipe
         : menuFolderCanGoBack ? menuFolderView.swipe : null
     SidewaysSwipeCatcher {
@@ -726,8 +744,8 @@ Item {
     }
 
     // A sideways swipe in a grid pages the tabs as Alt+Left/Right does,
-    // only where there is a tab that way (QA 2026-12-15). Inside the
-    // grid only: the catcher around it (openFolderSwipe) is for folders.
+    // only where there is a tab that way. Inside the grid only: the catcher
+    // around it (openFolderSwipe) is for folders.
     readonly property bool canPageBack: visibility.catBarVisible && categoryBar.previousTab !== ""
     readonly property bool canPageForward: visibility.catBarVisible && categoryBar.nextTab !== ""
     // The swipe of the grid shown now: favourites and the flat apps share
@@ -753,7 +771,7 @@ Item {
             if (categoryBar.selectByMnemonic(event.key))
                 event.accepted = true
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
-            // Reading order: mirrored right to left (F24-GLM).
+            // Reading order: mirrored right to left.
             const forward = (event.key === Qt.Key_Right) !== (Application.layoutDirection === Qt.RightToLeft)
             navigateCategory(forward ? 1 : -1)
             event.accepted = true
@@ -778,9 +796,8 @@ Item {
         onActivated: panel.navigateCategory(1)
     }
     // Alt+Menu / Alt+Shift+F10: the current tab's menu, at the tab - the
-    // menu key as the grid takes it, with the tabs' Alt (review
-    // 2026-12-20, U2: the tabs never take focus). Nothing on All or the
-    // favourites: they have none.
+    // menu key as the grid takes it, with the tabs' Alt (the tabs never
+    // take focus). Nothing on All or the favourites: they have none.
     Shortcut {
         objectName: "tabMenuShortcut"
         sequences: ["Alt+Menu", "Alt+Shift+F10"]
@@ -959,7 +976,7 @@ Item {
             fontScale: panel.densityScale
             displayMode: config.categoryBarDisplay
             // Shown while the menu is arranged here: a category just made
-            // is empty (review 2026-12-20, U6).
+            // is empty.
             hideEmptyCategories: config.hideEmptyCategories && !tabEditing.editable
             openOnHover: config.openCategoryOnHover
             // The bar shows the view state and asks to change it. Leaving
@@ -1049,8 +1066,8 @@ Item {
                 rowsModel: panel.plasmoidBridge ? panel.plasmoidBridge.categoryRowsModel : null
                 editing: tabEditing
                 onFolderContextRequested: path => menus.showForMenuFolder(path, false)
-                // The one tested rule, as the app grid uses it (review
-                // 2026-12-13, F16-GLM, F17-MI); the sections have no folders.
+                // The one tested rule, as the app grid uses it; the
+                // sections have no folders.
                 showRecents: RecentsRow.shown({
                     enabled: features.recents,
                     // The applied search, as the app grid has it: both hide

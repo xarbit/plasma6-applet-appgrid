@@ -68,8 +68,8 @@ Column {
     // The selected storage ids as a list (SelectionState.selectedSids).
     property var multiSelectionSids: []
     property bool multiSelectActive: false
-    // The range anchor's app (empty: none, or no selection): a recent can be
-    // it, and draws the ring the grid cells draw (review 2026-12-14, F24-DS).
+    // The range anchor's app (empty: none, or no selection): a recent can
+    // be it, and draws the ring the grid cells draw.
     property string anchorSid: ""
 
     // Parallel URL / icon lists for the current selection, used by the
@@ -130,7 +130,7 @@ Column {
         required property string desktopFile
         width: recentHeader.cellWidth
         height: recentHeader.cellHeight
-        // Under the keyboard cursor: drawn, and said (F28-SO).
+        // Under the keyboard cursor: drawn, and said.
         readonly property bool keyboardCurrent: recentHeader.currentRecentIndex === recentDelegate.index && recentHeader.gridHasFocus
 
         GridHighlight {
@@ -179,8 +179,7 @@ Column {
     ListView {
         id: recentRow
         objectName: "recentRow"
-        // A list with a name, as every other list (review 2026-12-14 second
-        // round, F21-MI).
+        // A list with a name, as every other list.
         Accessible.role: Accessible.List
         Accessible.name: i18nd("dev.xarbit.appgrid", "Recently Used")
         anchors.fill: parent
@@ -217,7 +216,7 @@ Column {
             z: 1
             onClicked: recentHeader._page(recentRow.effectiveLayoutDirection === Qt.RightToLeft ? 1 : -1)
             Accessible.name: i18nd("dev.xarbit.appgrid", "Scroll recently used left")
-            // Icon-only: the name on hover too (review 2026-12-13, F24-MI).
+            // Icon-only: the name on hover too.
             PlasmaComponents.ToolTip.text: Accessible.name
             PlasmaComponents.ToolTip.visible: hovered
             PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -231,7 +230,7 @@ Column {
             z: 1
             onClicked: recentHeader._page(recentRow.effectiveLayoutDirection === Qt.RightToLeft ? -1 : 1)
             Accessible.name: i18nd("dev.xarbit.appgrid", "Scroll recently used right")
-            // Icon-only: the name on hover too (review 2026-12-13, F24-MI).
+            // Icon-only: the name on hover too.
             PlasmaComponents.ToolTip.text: Accessible.name
             PlasmaComponents.ToolTip.visible: hovered
             PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -239,6 +238,7 @@ Column {
     }
 
     HorizontalDivider {
+        objectName: "recentsDivider"
         width: parent.width
         opacity: recentHeader.cellStyle.showDividers ? 1 : 0
     }
