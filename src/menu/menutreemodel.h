@@ -44,6 +44,10 @@ class MenuTreeModel : public AbstractGroupedModel
     Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY pathChanged)
     Q_PROPERTY(QString currentPath READ currentPath NOTIFY pathChanged)
     Q_PROPERTY(QString currentFolderName READ currentFolderName NOTIFY pathChanged)
+    // The levels between the floor and the open group, for the folder
+    // header's crumbs, each {path, name}, the highest first. The floor is
+    // Back's and the tab's own, the open group the header's name.
+    Q_PROPERTY(QVariantList trail READ trail NOTIFY pathChanged)
     // When true, folders with no app anywhere in their subtree are dropped from
     // the listing ("hide empty categories"). Live: toggling rebuilds the rows.
     Q_PROPERTY(bool hideEmpty READ hideEmpty WRITE setHideEmpty NOTIFY hideEmptyChanged)
@@ -153,8 +157,7 @@ public:
     Q_INVOKABLE bool placeApps(const QString &path, const QStringList &storageIds);
     /** @p storageIds into the group at @p to - moved from @p from, or with
      *  @p copy added - and put in the order @p order gives there: one edit
-     *  (an app dragged into another section; review 2026-12-20, K8 - it
-     *  was two). */
+     *  (an app dragged into another section), not a move and a reorder. */
     Q_INVOKABLE bool putApps(const QStringList &storageIds, const QString &from, const QString &to, const QStringList &order, bool copy);
 
     // The menu's saved states (MenuStore), for the settings' "Restore an
@@ -223,8 +226,7 @@ public:
     void setHideEmpty(bool enabled);
 
     /** The apps the user hid: no row, no preview icon, not launched with
-     *  the folder; a folder of hidden apps only is empty (QA 2026-12-14,
-     *  QA11). */
+     *  the folder; a folder of hidden apps only is empty. */
     void setHiddenApps(const QStringList &storageIds);
 
     /** Set the navigation floor and show it: the listing roots at @p relPath
@@ -234,7 +236,7 @@ public:
      *  categories (#201). Tolerates a missing trailing slash.
      *  @p withRootApps: the menu-root apps belong to this category too (they
      *  joined the folder's, MenuScanner::shareRootCategory) and show at the
-     *  floor beside its own (review 2026-12-15, A2-SO). */
+     *  floor beside its own. */
     Q_INVOKABLE void setRootPath(const QString &relPath, bool withRootApps = false);
     /** The apps at the menu's root and nothing else: the category of those
      *  apps ("Other") has no folder of its own to root at. */
@@ -250,6 +252,9 @@ public:
 
     /** Step up one level; a no-op at the root floor. */
     Q_INVOKABLE void goBack();
+    /** To the level at @p path of the trail; anything else is ignored. */
+    Q_INVOKABLE void goTo(const QString &path);
+    [[nodiscard]] QVariantList trail() const;
 
     [[nodiscard]] bool canGoBack() const
     {
@@ -314,7 +319,7 @@ private:
     }
     // Where the menu-root apps show: only in the tree (Normal), as the whole
     // view (Only: showRootApps(), the root without its folders), or at the
-    // floor beside the folder's own (Also: setRootPath(…, true), A2-SO).
+    // floor beside the folder's own (Also: setRootPath(…, true)).
     enum class RootApps {
         Normal,
         Only,

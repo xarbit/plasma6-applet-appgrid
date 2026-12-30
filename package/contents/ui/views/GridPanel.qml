@@ -1168,6 +1168,7 @@ Item {
             // -- App grid (favourites / all / category) --
             AppGridPane {
                 id: appGridPane
+                objectName: "appGridPane"
                 anchors.fill: parent
                 visible: panel.showAppGrid
                 cfg: config

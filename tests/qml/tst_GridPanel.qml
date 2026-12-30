@@ -811,6 +811,24 @@ TestCase {
         p.destroy()
     }
 
+    // Inside a menu group, as inside a favourites folder, a drag dwelling
+    // on the Back header goes up: it is given the launcher's drags.
+    function test_theBackHeaderTakesDragsInEveryFolder() {
+        configStub.categoryView = 2
+        var p = make()
+        const drags = Qt.createQmlObject("import QtQuick; QtObject {}", p)
+        const host = findChild(p, "gridHost")
+        const was = host.dragSource
+        host.dragSource = drags
+        const menuBar = findChild(findChild(p, "menuFolderView"), "drillBar")
+        verify(menuBar)
+        compare(menuBar.dragSource, drags, "the menu's groups")
+        compare(findChild(findChild(p, "appGridPane"), "drillBar").dragSource, drags, "the favourites' folders")
+        host.dragSource = was
+        p.destroy()
+        configStub.categoryView = 0
+    }
+
     // The category folders have the Recently Used row too, for All: not
     // under a category's tab. In an open folder AppGridView's rule hides
     // it; with "Start with favorites" it is the favourites' row, never in
@@ -1686,7 +1704,7 @@ TestCase {
         }
     }
 
-    // QA13: the Shuffle swaps icons in the category sections too, not only
+    // The Shuffle swaps icons in the category sections too, not only
     // in the flat grid: within the section view's shown cells.
     function test_theShuffleWorksInTheSections() {
         configStub.hoverAnimation = Const.HoverAnimation.Shuffle

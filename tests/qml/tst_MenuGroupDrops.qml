@@ -20,6 +20,9 @@
       - a file from another program: refused
       - what only the favourites do never happens: no app added, no
         session for one "from another tab"
+      - an app taken up out of its group (DrillBar) and dropped a level
+        higher: moved from its group - into a group, into a new group with
+        an app, or into the group open
 */
 
 import QtQuick
@@ -69,6 +72,7 @@ TestCase {
         function addToFolder(folderId, sid) { log.push("addToFolder " + folderId + " " + sid) }
         function createFolderFromMembers(sids, name) { log.push("create " + sids.join(",") + " " + name); return "Games/New Group/" }
         function moveFolderInto(folderId, into) { log.push("moveFolderInto " + folderId + " " + into); return true }
+        function moveApps(sids, from, to) { log.push("moveApps " + sids.join(",") + " " + from + " " + to); return true }
         function cancelDrag() { dragging = false }
         function commitDrag() { log.push("commitDrag"); dragging = false }
         // The favourites' own: never asked here.
@@ -97,6 +101,7 @@ TestCase {
         ownDrag.sourceFolderId = ""
         ownDrag.foldTargetFolderId = ""
         ownDrag.foldTargetStorageId = ""
+        ownDrag.Drag.active = false
         const c = Qt.createComponent("../../package/contents/ui/widgets/FavoritesReorderArea.qml")
         verify(c.status === Component.Ready, c.errorString())
         return createTemporaryObject(c, testCase, { grid: grid, edgeScroller: scroller })
@@ -131,9 +136,9 @@ TestCase {
         compare(menu.log, ["moveFolderInto Games/Retro/ Games/Arcade/"])
     }
 
-    // A file dragged from another program is the favourites' to take: refused
-    // here, with the favourites off as well - it threw on their null model
-    // on every move (review 2026-12-21, F2-1).
+    // A file dragged from another program is the favourites' to take:
+    // refused here, with the favourites off as well - it threw on their
+    // null model on every move.
     function test_aFileFromOutsideIsRefused() {
         const area = make()
         let accepted = false
@@ -200,8 +205,7 @@ TestCase {
         compare(ownDrag.foldTargetFolderId, "Games/Arcade/")
     }
 
-    // Inside a group that takes no app no two apps make a new one (review
-    // 2026-12-21, A1).
+    // Inside a group that takes no app no two apps make a new one.
     function test_noNewGroupWhereNoAppGoes() {
         const area = make()
         ownDrag.sourceStorageId = "chess.desktop"
@@ -210,5 +214,78 @@ TestCase {
         menu.openTakesApps = false
         area._armFold(2)
         compare(ownDrag.foldTargetStorageId, "")
+    }
+
+    // Taken up out of "Games/Retro/" (the Back header) and dropped in
+    // "Games/": moved from where it came from - the menu's own moves would
+    // look for it in the group open, and find nothing.
+    function test_anAppFromAnotherGroup_data() {
+        return [
+            { tag: "on a group", folder: "Games/Arcade/", target: "",
+              log: ["moveApps chess.desktop Games/Retro/ Games/Arcade/"] },
+            { tag: "on an app", folder: "", target: "pac.desktop",
+              log: ["create pac.desktop ", "moveApps chess.desktop Games/Retro/ Games/New Group/"] },
+            { tag: "on free space", folder: "", target: "",
+              log: ["moveApps chess.desktop Games/Retro/ Games/"] }
+        ]
+    }
+    function test_anAppFromAnotherGroup(data) {
+        const area = make()
+        ownDrag.sourceStorageId = "chess.desktop"
+        ownDrag.sourceStorageIds = ["chess.desktop"]
+        area._fromPath = "Games/Retro/"
+        ownFold(area, "chess.desktop", data.folder, data.target)
+        compare(menu.log, data.log)
+    }
+
+    // The group the drag began in is remembered as it begins - a drag of
+    // this grid's cells only, not of the recents row or another view.
+    function test_whereTheDragBeganIsRemembered() {
+        const view = Qt.createQmlObject("import QtQuick; Item { property var dragSource; property var sharedFavoritesModel: null; property var favoritesGroupedModel: null; property var groupedModel; property var model; property bool favoritesActive: false }", testCase)
+        view.dragSource = ownDrag
+        view.groupedModel = menu
+        view.model = menu
+        const cell = Qt.createQmlObject("import QtQuick; Item {}", view)
+        const elsewhere = Qt.createQmlObject("import QtQuick; Item {}", testCase)
+        const c = Qt.createComponent("../../package/contents/ui/widgets/FavoritesReorderArea.qml")
+        const area = createTemporaryObject(c, testCase, { grid: view, edgeScroller: scroller })
+        menu.currentPath = "Games/Retro/"
+        ownDrag.sourceItem = cell
+        ownDrag.Drag.active = true
+        compare(area._fromPath, "Games/Retro/")
+        ownDrag.Drag.active = false
+        compare(area._fromPath, null)
+        ownDrag.sourceItem = elsewhere
+        ownDrag.Drag.active = true
+        compare(area._fromPath, null, "not a cell of this grid")
+        ownDrag.Drag.active = false
+        ownDrag.sourceItem = null
+        menu.currentPath = "Games/"
+        view.destroy()
+        elsewhere.destroy()
+    }
+
+    // A group taken up out of "Games/Retro/" and dropped on free space in
+    // "Games/": moved into the group open, by its path; held on a group,
+    // into that one.
+    function test_aGroupFromAnotherGroup() {
+        const area = make()
+        ownDrag.sourceFolderId = "Games/Retro/Pinball/"
+        area._fromPath = "Games/Retro/"
+        ownFold(area, "", "", "")
+        compare(menu.log, ["moveFolderInto Games/Retro/Pinball/ Games/"])
+        menu.log = []
+        ownFold(area, "", "Games/Arcade/", "")
+        compare(menu.log, ["moveFolderInto Games/Retro/Pinball/ Games/Arcade/"])
+    }
+
+    // Free space in a group that takes no app: nothing moves into it.
+    function test_noAppFromAnotherGroupWhereNoneGoes() {
+        const area = make()
+        menu.openTakesApps = false
+        ownDrag.sourceStorageIds = ["chess.desktop"]
+        area._fromPath = "Games/Retro/"
+        ownFold(area, "chess.desktop", "", "")
+        compare(menu.log, [])
     }
 }

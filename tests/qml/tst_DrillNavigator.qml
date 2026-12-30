@@ -4,7 +4,7 @@
 
     DrillNavigator: where the selection lands on a level change - back on the
     folder just left, deeper on the first entry, nothing without keyboard
-    focus - and focus taken inside a folder (review 2026-12-13, E8-DS).
+    focus - and focus taken inside a folder.
 */
 
 import QtQuick
@@ -21,7 +21,7 @@ TestCase {
         property bool canGoBack: currentPath.length > 0
         property int backs: 0
         function goBack() { backs++ }
-        function indexOfFolder(path) { return path === "games" ? 3 : -1 }
+        function indexOfFolder(path) { return path === "games" ? 3 : path === "Games/Arcade/" ? 2 : -1 }
         function go(path) { currentPath = path; pathChanged() }
     }
     QtObject {
@@ -67,6 +67,17 @@ TestCase {
         compare(grid.focusTaken, 1, "the top level leaves focus alone")
     }
 
+    // Up more than a level at once (a crumb of the header): the folder on
+    // the way to the one left is selected.
+    function test_keyboardUpLevelsSelectsTheFolderOnTheWay() {
+        make()
+        grid.activeFocus = true
+        grid.keyboardDriven = true
+        model.go("Games/Arcade/Pinball/")
+        model.go("Games/")
+        compare(grid.currentIndex, 2)
+    }
+
     // Opened by mouse: nothing preselected, but the grid takes focus inside
     // the folder so Esc climbs out.
     function test_mouseSelectsNothingButFocusesInside() {
@@ -76,7 +87,7 @@ TestCase {
         compare(grid.focusTaken, 1)
     }
 
-    // QA 2026-12-14, QA6: inside a folder the grid holds focus (for Esc), so
+    // Inside a folder the grid holds focus (for Esc), so
     // focus says nothing of the input. A swipe back out, and a tap into the
     // folder again, select nothing: only a key does.
     function test_aSwipeOutAndATapInSelectNothing() {
@@ -90,7 +101,7 @@ TestCase {
         compare(grid.currentIndex, -1, "no cell selected inside")
     }
 
-    // A selection made on one level is not the next level's (F1-01).
+    // A selection made on one level is not the next level's.
     function test_aLevelChangeClearsTheSelection() {
         make()
         model.go("games")
