@@ -112,6 +112,7 @@ body:
         - AUR (plasma6-applets-appgrid)
         - AUR -git (plasma6-applets-appgrid-git)
         - AUR -rc (plasma6-applets-appgrid-rc)
+        - AUR -bin (plasma-appgrid-bin)
         - Terra
         - Fedora COPR
         - Debian / Ubuntu PPA
