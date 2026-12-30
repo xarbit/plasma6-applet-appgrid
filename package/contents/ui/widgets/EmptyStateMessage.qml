@@ -6,8 +6,8 @@
     Not PlasmaExtras.PlaceholderMessage: its heading and explanation render
     AutoText and do not let a caller change that, and "No results for ..."
     carries what the user typed - markup there (an <img> with a URL) would
-    render and fetch. This label is plain text (review 2026-12-14, F28-GLM:
-    declined). Set iconSource + text; size/position it from the caller.
+    render and fetch. This label is plain text. Set iconSource + text (or
+    no text, for the icon alone); size/position it from the caller.
 */
 
 import QtQuick
@@ -38,6 +38,7 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         // Callers pass what the user typed or a runner pasted: never markup.
         textFormat: Text.PlainText
+        visible: text.length > 0
         opacity: Const.SECONDARY_TEXT_OPACITY
     }
 }
