@@ -211,7 +211,8 @@ TestCase {
     }
 
     // On the favourites tab no favourite is hidden, alone or selected -
-    // "Remove from Favorites" is the way out; its recents row still can.
+    // "Remove from Favorites" is the way out; its recents row has the row
+    // (greyed out for a favourite: test_aFavoritesHideIsGreyedOut).
     function test_noHideOnTheFavoritesTab() {
         var menu = createTemporaryObject(fullMenuComponent, testCase)
         menu.inFavorites = true
@@ -232,25 +233,53 @@ TestCase {
         menu.close()
     }
 
-    // On the recents row a favourite is not hidden either - it would stay
-    // one nobody saw - alone or in a selection; the others are.
-    function test_theRecentsRowHidesNoFavorite() {
+    // Outside the favourites tab - the recents row, All, a category - a
+    // favourite's Hide is greyed out: hidden, it would stay a favourite
+    // nobody saw; removed from them first, it can be. In a selection the
+    // others are hidden; only favourites: greyed out too.
+    function test_aFavoritesHideIsGreyedOut() {
         var menu = createTemporaryObject(fullMenuComponent, testCase)
-        managerStub.favouriteSids = ["j"]
+        managerStub.favouriteSids = ["j", "k"]
         let hidden = null
         menu.bulkHideRequested.connect(sids => hidden = sids)
-        menu.showForApp("j", "/x/j.desktop", [], true, true)
-        verify(!menu.entries.some(r => r.id === "hide"), "a favourite")
-        menu.close()
-        tryVerify(() => !menu.reopenGuarded, 2000)
-        menu.showForApp("j", "/x/j.desktop", ["j", "k"], true, true)
-        compare(menu.entries.find(r => r.id === "hide").text, "Hide 1 application")
+        const hideRow = () => menu.entries.find(r => r.id === "hide")
+        for (const fromRecents of [true, false]) {
+            menu.showForApp("j", "/x/j.desktop", [], true, fromRecents)
+            verify(hideRow(), "there")
+            verify(!hideRow().enabled, "greyed out, recents " + fromRecents)
+            menu.close()
+            tryVerify(() => !menu.reopenGuarded, 2000)
+        }
+        menu.showForApp("j", "/x/j.desktop", ["j", "x"], true, true)
+        compare(hideRow().text, "Hide 1 application")
+        verify(hideRow().enabled)
         menu.run("hide", null)
-        compare(hidden, ["k"])
+        compare(hidden, ["x"])
         menu.close()
         tryVerify(() => !menu.reopenGuarded, 2000)
+        menu.showForApp("j", "/x/j.desktop", ["j", "k"])
+        compare(hideRow().text, "Hide 2 applications")
+        verify(!hideRow().enabled, "only favourites")
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        // Hidden before: Unhide, never greyed out.
+        menu.appsModel = ({ isHidden: sid => true })
         menu.showForApp("j", "/x/j.desktop", [])
-        verify(menu.entries.some(r => r.id === "hide"), "elsewhere a favourite app still can be")
+        compare(hideRow().text, "Unhide Application")
+        verify(hideRow().enabled, "a hidden favourite can be unhidden")
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        menu.appsModel = null
+        managerStub.favouriteSids = []
+        menu.showForApp("j", "/x/j.desktop", [])
+        verify(hideRow().enabled, "no favourite: as ever")
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        // The favourites switched off: no favourite to keep.
+        managerStub.favouriteSids = ["j"]
+        menu.favoritesManager = null
+        menu.showForApp("j", "/x/j.desktop", [])
+        verify(hideRow().enabled, "no favourites")
         menu.close()
         managerStub.favouriteSids = []
     }

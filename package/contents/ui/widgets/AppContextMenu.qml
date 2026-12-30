@@ -85,8 +85,8 @@ Item {
     property bool foldersEnabled: false
     // Opened on the favourites tab: no "Hide" for its favourites - a hidden
     // one stayed a favourite nobody saw, and "Remove from Favorites" is the
-    // way out there. The recents row on it keeps it, for an app that is no
-    // favourite (_hideable).
+    // way out there. The recents row on it keeps it, greyed out for a
+    // favourite as everywhere (_hideable).
     property bool inFavorites: false
 
     // The services the rows call:
@@ -161,7 +161,9 @@ Item {
             canAddToDesktop: launcherActions.canAddToDesktop() && !!desktopFile && !launcherActions.isOnDesktop(desktopFile),
             canDiscover: systemActions.canManageInDiscover(storageId),
             canEdit: !FavoriteId.isDocument(storageId),
-            canHide: !(inFavorites && !fromRecents) && _hideable([storageId], fromRecents).length > 0,
+            canHide: !(inFavorites && !fromRecents) && _appsOf([storageId]).length > 0,
+            // Unhide always: a favourite hidden before this rule.
+            hideEnabled: isHidden || _hideable([storageId]).length > 0,
             isHidden: isHidden,
             canAddToFolder: _canCreateFolder,
             folders: _folders(),
@@ -175,22 +177,26 @@ Item {
         }, _t), storageId)
     }
 
-    // The ones of @p sids that can be hidden: an app, not a file or a link
-    // favourite - nor, on the recents row, a favourite, which would stay
-    // one nobody saw ("Remove from Favorites" first).
-    function _hideable(sids, fromRecents) {
-        return sids.filter(sid => !FavoriteId.isDocument(sid)
-                           && !(fromRecents && !!favoritesManager && favoritesManager.isFavorite(sid)))
+    // The apps of @p sids: what Hide is for, not a file or a link favourite.
+    function _appsOf(sids) {
+        return sids.filter(sid => !FavoriteId.isDocument(sid))
+    }
+    // Those of them that can be hidden now: no favourite, which would stay
+    // one nobody saw - removed from them first, it can (greyed out until).
+    function _hideable(sids) {
+        return _appsOf(sids).filter(sid => !favoritesManager || !favoritesManager.isFavorite(sid))
     }
 
     function _showForSelection(storageId, sids, fromRecents) {
         const favoriteCount = favoritesManager ? sids.filter(sid => favoritesManager.isFavorite(sid)).length : 0
-        const hideable = inFavorites && !fromRecents ? [] : _hideable(sids, fromRecents)
+        const apps = inFavorites && !fromRecents ? [] : _appsOf(sids)
+        const hideable = _hideable(apps)
         context = _contextOf("selection", { storageId: storageId, sids: sids, hideSids: hideable, menuFrom: menuFrom })
         menu.popup(MenuEntries.selectionMenu({
             count: sids.length,
             favorites: !!favoritesManager,
             fileCount: _desktopFiles(context).length,
+            appCount: apps.length,
             hideCount: hideable.length,
             favoriteCount: favoriteCount,
             favoritesLocked: _favsLocked,

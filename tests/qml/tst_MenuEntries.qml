@@ -43,6 +43,12 @@ TestCase {
         compare(rows[0].text, "Open Ctrl+Alt+Del Now")
     }
 
+    // Hide that cannot be yet - a favourite's - is there, greyed out.
+    function test_aHideThatCannotBeIsGreyedOut() {
+        verify(MenuEntries.appMenu(app({}), t).find(r => r.id === "hide").enabled)
+        verify(!MenuEntries.appMenu(app({ hideEnabled: false }), t).find(r => r.id === "hide").enabled)
+    }
+
     // A document favourite: no app to edit ("Edit Application" handed
     // kmenuedit its path), nor to hide - only an app is hidden.
     function test_aDocumentHasNoEditOrHideEntry() {
@@ -148,9 +154,14 @@ TestCase {
         compare(shape(MenuEntries.selectionMenu(Object.assign({}, base, { fileCount: 0, canAddToFolder: false }), t)),
                 "addFavorites removeFavorites --- launch --- hide --- selection")
         // Only its apps are hidden, not its files or links: counted so, and
-        // gone with none.
-        compare(MenuEntries.selectionMenu(Object.assign({}, base, { hideCount: 2 }), t).find(r => r.id === "hide").text, "Hide 2 applications")
-        verify(!MenuEntries.selectionMenu(Object.assign({}, base, { hideCount: 0 }), t).some(r => r.id === "hide"))
+        // gone with none; those that cannot be yet (favourites) not counted,
+        // and with none of them, greyed out.
+        const hideOf = extra => MenuEntries.selectionMenu(Object.assign({}, base, extra), t).find(r => r.id === "hide")
+        compare(hideOf({ appCount: 3, hideCount: 2 }).text, "Hide 2 applications")
+        verify(hideOf({ appCount: 3, hideCount: 2 }).enabled)
+        verify(!hideOf({ appCount: 0, hideCount: 0 }), "no app")
+        compare(hideOf({ appCount: 2, hideCount: 0 }).text, "Hide 2 applications")
+        verify(!hideOf({ appCount: 2, hideCount: 0 }).enabled, "favourites only")
     }
 
     // The menu's categories (docs/menu-editing.md), apart from the
