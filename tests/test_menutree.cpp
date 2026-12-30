@@ -60,6 +60,7 @@ private Q_SLOTS:
     void model_lists_current_level();
     void model_navigates_in_and_out();
     void model_ignores_unknown_folder();
+    void model_trail_goes_to_any_level();
     void model_rootPath_floors_navigation();
     void model_enterFolder_tolerates_missing_slash();
     void model_folderAppIds_lists_direct_apps();
@@ -134,7 +135,7 @@ void TestMenuTree::previewMembers_gathers_subtree_capped()
 void TestMenuTree::model_lists_current_level()
 {
     MenuTreeModel model;
-    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    // The model contract, checked on every change.
     QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
 
@@ -154,7 +155,7 @@ void TestMenuTree::model_lists_current_level()
 void TestMenuTree::model_navigates_in_and_out()
 {
     MenuTreeModel model;
-    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    // The model contract, checked on every change.
     QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
     QSignalSpy pathSpy(&model, &MenuTreeModel::pathChanged);
@@ -185,10 +186,74 @@ void TestMenuTree::model_navigates_in_and_out()
     QCOMPARE(pathSpy.count(), before);
 }
 
+// The folder header's crumbs: the levels between the floor and the open
+// group, highest first, and a jump to any of them - up the trail only.
+void TestMenuTree::model_trail_goes_to_any_level()
+{
+    const QList<RawFolder> folders = {
+        folder(QStringLiteral("Games/"), QStringLiteral("Games")),
+        folder(QStringLiteral("Games/Arcade/"), QStringLiteral("Arcade")),
+        folder(QStringLiteral("Games/Arcade/Pinball/"), QStringLiteral("Pinball")),
+        folder(QStringLiteral("Games/Arcade/Pinball/Tables/"), QStringLiteral("Tables")),
+        folder(QStringLiteral("Games/Board/"), QStringLiteral("Board")),
+    };
+    const QList<RawApp> apps = {
+        app(QStringLiteral("Games/Arcade/Pinball/Tables/"), QStringLiteral("table.desktop")),
+        app(QStringLiteral("Games/Board/"), QStringLiteral("chess.desktop")),
+    };
+    MenuTreeModel model;
+    QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
+    model.setTree(build(folders, apps));
+    const auto paths = [&model] {
+        QStringList out;
+        for (const QVariant &level : model.trail()) {
+            out << level.toMap().value(QStringLiteral("path")).toString() + QLatin1Char('=') + level.toMap().value(QStringLiteral("name")).toString();
+        }
+        return out;
+    };
+    const auto open = [&model](const QString &path) {
+        while (model.canGoBack()) {
+            model.goBack();
+        }
+        for (const QString &level : {QStringLiteral("Games/"), QStringLiteral("Games/Arcade/"), QStringLiteral("Games/Arcade/Pinball/"), path}) {
+            if (path.startsWith(level) && level.size() > model.currentPath().size()) {
+                model.enterFolder(level);
+            }
+        }
+    };
+    QVERIFY(model.trail().isEmpty());
+    model.enterFolder(QStringLiteral("Games/"));
+    QVERIFY2(model.trail().isEmpty(), "right under the floor: Back's level only");
+    open(QStringLiteral("Games/Arcade/Pinball/Tables/"));
+    QCOMPARE(paths(), (QStringList{QStringLiteral("Games/=Games"), QStringLiteral("Games/Arcade/=Arcade"), QStringLiteral("Games/Arcade/Pinball/=Pinball")}));
+
+    QSignalSpy pathSpy(&model, &MenuTreeModel::pathChanged);
+    // Not on the trail: the floor, the open group, a sibling, one below.
+    model.goTo(QString());
+    model.goTo(QStringLiteral("Games/Arcade/Pinball/Tables/"));
+    model.goTo(QStringLiteral("Games/Board/"));
+    model.goTo(QStringLiteral("Games/Arcade/Pinball/Tables/Nothing/"));
+    QCOMPARE(pathSpy.count(), 0);
+    // Two levels up at once, a missing trailing slash tolerated.
+    model.goTo(QStringLiteral("Games/Arcade"));
+    QCOMPARE(model.currentPath(), QStringLiteral("Games/Arcade/"));
+    QCOMPARE(paths(), (QStringList{QStringLiteral("Games/=Games")}));
+    QCOMPARE(pathSpy.count(), 1);
+
+    // With a floor, the trail starts below it, and goes no higher.
+    model.setRootPath(QStringLiteral("Games"));
+    open(QStringLiteral("Games/Arcade/Pinball/Tables/"));
+    QCOMPARE(paths(), (QStringList{QStringLiteral("Games/Arcade/=Arcade"), QStringLiteral("Games/Arcade/Pinball/=Pinball")}));
+    model.goTo(QStringLiteral("Games/"));
+    QCOMPARE(model.currentPath(), QStringLiteral("Games/Arcade/Pinball/Tables/"));
+    model.goTo(QStringLiteral("Games/Arcade/"));
+    QCOMPARE(model.currentPath(), QStringLiteral("Games/Arcade/"));
+}
+
 void TestMenuTree::model_ignores_unknown_folder()
 {
     MenuTreeModel model;
-    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    // The model contract, checked on every change.
     QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
     QSignalSpy pathSpy(&model, &MenuTreeModel::pathChanged);
@@ -202,7 +267,7 @@ void TestMenuTree::model_ignores_unknown_folder()
 void TestMenuTree::model_rootPath_floors_navigation()
 {
     MenuTreeModel model;
-    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    // The model contract, checked on every change.
     QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
 
@@ -237,7 +302,7 @@ void TestMenuTree::model_rootPath_floors_navigation()
 void TestMenuTree::model_enterFolder_tolerates_missing_slash()
 {
     MenuTreeModel model;
-    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    // The model contract, checked on every change.
     QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
     // The category bar hands a menu path without the trailing slash KServiceGroup
@@ -249,7 +314,7 @@ void TestMenuTree::model_enterFolder_tolerates_missing_slash()
 void TestMenuTree::model_folderAppIds_lists_direct_apps()
 {
     MenuTreeModel model;
-    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    // The model contract, checked on every change.
     QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
     // Direct apps only: Education's subfolder apps are not part of it.
@@ -270,7 +335,7 @@ void TestMenuTree::model_hideEmpty_drops_empty_folders()
     const QList<RawApp> apps = {app(QStringLiteral("Full/"), QStringLiteral("a.desktop"))};
 
     MenuTreeModel model;
-    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    // The model contract, checked on every change.
     QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(build(folders, apps));
     QCOMPARE(model.rowCount(), 2); // both folders shown by default
@@ -284,9 +349,9 @@ void TestMenuTree::model_hideEmpty_drops_empty_folders()
     QCOMPARE(model.rowCount(), 2);
 }
 
-// QA 2026-12-14, QA11: an app the user hid is not in the menu folders - no
-// row, no preview icon, not launched with its folder - and a folder of
-// hidden apps only is empty. Unhidden, all of it is back.
+// An app the user hid is not in the menu folders - no row, no preview icon,
+// not launched with its folder - and a folder of hidden apps only is empty.
+// Unhidden, all of it is back.
 void TestMenuTree::model_hidden_apps_leave_rows_previews_and_launches()
 {
     MenuTreeModel model;
@@ -317,7 +382,7 @@ void TestMenuTree::model_hidden_apps_leave_rows_previews_and_launches()
 void TestMenuTree::model_is_not_editable()
 {
     MenuTreeModel model;
-    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    // The model contract, checked on every change.
     QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     QVERIFY(!model.isEditable());
 }
@@ -327,7 +392,7 @@ void TestMenuTree::model_is_not_editable()
 void TestMenuTree::model_rebuild_keeps_the_open_folder()
 {
     MenuTreeModel model;
-    // The model contract, checked on every change (review 2026-12-13, A9-DS).
+    // The model contract, checked on every change.
     QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
     model.setTree(sampleTree());
     model.setRootPath(QStringLiteral("Education/"));
@@ -345,7 +410,7 @@ void TestMenuTree::model_rebuild_keeps_the_open_folder()
 }
 
 // A category tab with no folder of its own (the menu-root apps' "Other")
-// shows those apps, not the whole menu (review 2026-12-14, A1-DS).
+// shows those apps, not the whole menu.
 void TestMenuTree::model_showRootApps_lists_only_the_root_apps()
 {
     MenuTreeModel model;
@@ -358,10 +423,10 @@ void TestMenuTree::model_showRootApps_lists_only_the_root_apps()
     QCOMPARE(model.rowCount(), 2);
 }
 
-// The menu-root apps joined to a top-level folder's category (its caption is
-// the root's label, MenuScanner::shareRootCategory): rooted at that folder,
-// the tab shows them too, as the other two views do under the same tab
-// (review 2026-12-15, A2-SO). Not one level down.
+// The menu-root apps joined to a top-level folder's category (its caption
+// is the root's label, MenuScanner::shareRootCategory): rooted at that
+// folder, the tab shows them too, as the other two views do under the same
+// tab. Not one level down.
 void TestMenuTree::model_aFolderTheRootAppsJoinShowsThem()
 {
     MenuTreeModel model;

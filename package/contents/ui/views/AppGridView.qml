@@ -24,8 +24,8 @@ import "../js/constants.js" as Const
 GridView {
     id: gridView
 
-    // The grid as a list a screen reader can name and count (review
-    // 2026-12-13, Z10-DS, Z6-MI); each tile names itself.
+    // The grid as a list a screen reader can name and count; each tile
+    // names itself.
     Accessible.role: Accessible.List
     Accessible.name: favoritesActive ? i18nd("dev.xarbit.appgrid", "Favorites")
                                      : i18nd("dev.xarbit.appgrid", "Applications")
@@ -60,8 +60,7 @@ GridView {
     // (#18). A cell's pointer area takes the clicks on its tile (and raises
     // its own menu), so what reaches this is empty space: past the last
     // cell, and the gaps between tiles. Those gaps belong to the cells'
-    // rectangles, and "no cell here" sent nothing there - neither menu
-    // (QA 2026-12-14, QA10).
+    // rectangles, and "no cell here" sent nothing there - neither menu.
     TapHandler {
         acceptedButtons: Qt.RightButton
         // A finger has no buttons: without this a tap on the empty area was
@@ -69,8 +68,7 @@ GridView {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
         onTapped: eventPoint => gridView._emptyAreaMenuAt(eventPoint.scenePosition)
     }
-    // The same menu on a touchscreen: a long press, as a tile's own menu
-    // (QA 2026-12-15, QA15).
+    // The same menu on a touchscreen: a long press, as a tile's own menu.
     TapHandler {
         id: emptyAreaLongPress
         acceptedDevices: PointerDevice.TouchScreen
@@ -248,6 +246,9 @@ GridView {
 
     // The grid is bound to a grouped model (favourites folders or the menu tree).
     readonly property bool groupedGrid: !!groupedModel && model === groupedModel
+    // The menu's group a drag of this grid's cells began in (null: none),
+    // for a drop on the folder header's crumbs (FavoritesReorderArea).
+    readonly property var dragFromPath: reorderArea._fromPath
     // The favourites grid: the grouped favourites, keyed by storageId.
     readonly property bool _favoritesSelect: favoritesActive && groupedGrid
     readonly property bool _otherSelect: !favoritesActive
@@ -319,9 +320,9 @@ GridView {
         selection.activate(sids => host.bulkLaunchRequested(sids), _launchCurrent)
     }
     // Whether the last input here was a key, not a pointer: a level change
-    // (DrillNavigator) selects a cell only for the keyboard. Focus alone said
-    // nothing - a folder takes it for Esc - and a swipe back, then a tap
-    // into the folder again, left a cell selected (QA 2026-12-14, QA6).
+    // (DrillNavigator) selects a cell only for the keyboard. Focus alone
+    // said nothing - a folder takes it for Esc - and a swipe back, then a
+    // tap into the folder again, left a cell selected.
     property bool keyboardDriven: false
     function byKey() { keyboardDriven = true }
     function byPointer() { keyboardDriven = false }
@@ -388,8 +389,8 @@ GridView {
     Keys.onRightPressed: event => { byKey(); keyNav.handleArrow(event) }
 
     // No Escape here: the window's Escape Shortcut takes the key before any
-    // Keys handler, and GridPanel.consumeEscape() is its one rule (review
-    // 2026-12-15, F18-SO).
+    // Keys handler, and GridPanel.consumeEscape() is its one rule.
+
     // Consume Tab to prevent it from reaching the focus chain or search bar
     Keys.onTabPressed: function(event) { event.accepted = true }
     Keys.onBacktabPressed: function(event) { event.accepted = true }
@@ -413,7 +414,7 @@ GridView {
     }
 
     // The highlighted recent's or cell's context menu, as a right click opens
-    // it: the menu key (review 2026-12-13, F26-DS; 2026-12-15, F12-SO).
+    // it: the menu key.
     function _openCurrentMenu() {
         if (recentIndex >= 0)
             return !!headerItem && (headerItem as RecentAppsHeader).openMenuAt(recentIndex, host)
@@ -480,8 +481,8 @@ GridView {
 
     // A folder row builds a folder cell, every other row an app cell; a
     // grouped model changes a row's kind only by a reset or a move, which
-    // re-chooses (review 2026-12-14, F29-GLM). The app model has no
-    // entryType: its rows take the default, the app cell.
+    // re-chooses. The app model has no entryType: its rows take the
+    // default, the app cell.
     delegate: DelegateChooser {
         role: "entryType"
         DelegateChoice {

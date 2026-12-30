@@ -78,6 +78,11 @@ shows the thing they change. The category bar is the same in all three.
   *Add to Category ▸* is off where it is already.
 - Deleting the category whose tab is selected selects the first tab, as
   when a category disappears today.
+- Inside a group, the header shows every level between the top one and
+  it as a crumb, to go to with a click; the top level - the whole menu,
+  or the category tab's group - is Back's and the tab's own. A drag held
+  on a crumb goes to that level; dropped on one, with editing on, the app
+  or group is moved there from where it came from.
 - Inside a group, a drag held on the Back header goes up a level, a
   level a dwell, as a favourites folder's does (`DrillBar`) - with
   editing off too, as that edits nothing: up there the app goes to a

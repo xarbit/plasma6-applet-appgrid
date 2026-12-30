@@ -141,8 +141,7 @@ void TestFavoritesGroupedModel::unknownFavouritesShowEverything()
 void TestFavoritesGroupedModel::noFavouritesLeftShowsNone()
 {
     // Known and empty is not unknown: with every favourite removed, neither
-    // the apps nor a folder's members still show (review 2026-12-13,
-    // C2-GLM).
+    // the apps nor a folder's members still show.
     Grouped g;
     FavoritesGroupedModel &m = g.model;
     g.store.setStoredArrangement({{folder("f1", {sid("c")})}, {app("a"), fold("f1")}});
@@ -363,9 +362,9 @@ void TestFavoritesGroupedModel::addToFolderShowsANonFavouriteAtOnce()
     QCOMPARE(m.folderMembers(sid("f1")), (QStringList{sid("a"), sid("n")}));
 }
 
-// The add to KActivities failed (kactivitymanagerd could not write, QA7):
+// The add to KActivities failed (kactivitymanagerd could not write):
 // the app never becomes a favourite. Shown while it is on its way, it does
-// not stay in the folder for good (review 2026-12-14 second round, C8-GLM).
+// not stay in the folder for good.
 void TestFavoritesGroupedModel::aFavouriteThatNeverArrivesLeavesTheFolder()
 {
     Grouped g;
@@ -410,8 +409,7 @@ void TestFavoritesGroupedModel::groupingOffFoldsOutAndMembersDoNotMove()
 }
 
 // Groups off: none is made, from apps held on each other or empty - made,
-// it went into the layout unseen and came up when groups were turned on
-// (QA 2026-12-20, Kingproone).
+// it went into the layout unseen and came up when groups were turned on.
 void TestFavoritesGroupedModel::groupingOffMakesNoGroup()
 {
     Grouped g;
@@ -483,7 +481,7 @@ void TestFavoritesGroupedModel::folderOfMemberReadsTheLayout()
 
 void TestFavoritesGroupedModel::aMemberThatIsNoFavouriteIsInNoFolder()
 {
-    // QA 2026-12-14, QA1: "b" sits in f1, but its favourite link is gone
+    // "b" sits in f1, but its favourite link is gone
     // (unlinked in Kickoff, or the app was away during an update). It does
     // not show, so it is in no folder: "Add to Folder" offers f1 again.
     Grouped g;
@@ -508,10 +506,10 @@ void TestFavoritesGroupedModel::aMemberThatIsNoFavouriteIsInNoFolder()
 
 void TestFavoritesGroupedModel::aNewFolderFromInsideAFolderShowsAtTheTop()
 {
-    // QA 2026-12-14, QA3: folders do not nest. "New Folder" on a member of
-    // the open folder makes a top-level folder of it - and the grid goes to
-    // the top level to show it, instead of staying in the folder the member
-    // silently left.
+    // Folders do not nest. "New Folder" on a member of the open folder
+    // makes a top-level folder of it - and the grid goes to the top level
+    // to show it, instead of staying in the folder the member silently
+    // left.
     Grouped g;
     FavoritesGroupedModel &m = g.model;
     g.store.setStoredArrangement({{folder("f1", {sid("a"), sid("b")})}, {fold("f1")}});
@@ -535,7 +533,7 @@ void TestFavoritesGroupedModel::aNewFolderFromInsideAFolderShowsAtTheTop()
 
 void TestFavoritesGroupedModel::aHiddenFavouriteDoesNotShowButKeepsItsPlace()
 {
-    // QA 2026-12-14, QA11: "Hide Application" on a favourite left it in the
+    // "Hide Application" on a favourite left it in the
     // favourites. Hidden, it does not show - in a folder or at the top, nor
     // a jump action of it - and is in no folder; the layout is not touched,
     // so unhidden it is back in its place.
@@ -600,8 +598,8 @@ void TestFavoritesGroupedModel::modelContractHolds()
 }
 
 // "Sort favourites alphabetically" sorts this model's rows (by name; an id
-// that resolves to no app by the id itself), keeping every kind of favourite,
-// and nothing moves while sorted (review 2026-12-14, A1-GLM).
+// that resolves to no app by the id itself), keeping every kind of
+// favourite, and nothing moves while sorted.
 void TestFavoritesGroupedModel::sortedAlphabeticallyKeepsEveryFavourite()
 {
     Grouped g;
@@ -620,8 +618,7 @@ void TestFavoritesGroupedModel::sortedAlphabeticallyKeepsEveryFavourite()
 }
 
 // The favourites sorted by name follow the app grid's name order - numbers
-// by their value, case never first - not a second, plainer one (review
-// 2026-12-14 second round, C3-DS).
+// by their value, case never first - not a second, plainer one.
 void TestFavoritesGroupedModel::sortedAlphabeticallyAsTheAppGridSorts()
 {
     Grouped g;

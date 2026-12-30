@@ -1704,7 +1704,7 @@ TestCase {
         }
     }
 
-    // QA13: the Shuffle swaps icons in the category sections too, not only
+    // The Shuffle swaps icons in the category sections too, not only
     // in the flat grid: within the section view's shown cells.
     function test_theShuffleWorksInTheSections() {
         configStub.hoverAnimation = Const.HoverAnimation.Shuffle

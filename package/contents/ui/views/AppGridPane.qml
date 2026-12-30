@@ -73,8 +73,8 @@ ColumnLayout {
         active: pane.favoritesActive
     }
 
-    // Back + breadcrumb while inside a favourites folder; drag a member onto it
-    // to remove it from the folder.
+    // Back and the folder's name while inside a favourites folder; drag a
+    // member onto it to remove it from the folder.
     DrillBar {
         objectName: "drillBar"
         Layout.fillWidth: true

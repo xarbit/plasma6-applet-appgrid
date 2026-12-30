@@ -134,6 +134,10 @@ Item {
                 model: root.menuModel
                 dragSource: root.host.dragSource
                 editable: false
+                // A drop on a crumb moves there, with the menu arranged
+                // here.
+                menuEditable: !!root.menuModel && root.menuModel.editable
+                fromPath: menuGrid.dragFromPath
             }
 
             AppGridView {
