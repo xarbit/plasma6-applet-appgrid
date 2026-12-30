@@ -21,12 +21,17 @@ TestCase {
     when: windowShown
 
     Window {
+        id: win
         width: 400
         height: 100
         visible: true
         Item {
             id: stage
             anchors.fill: parent
+        }
+        // The search field, which normally holds the focus.
+        TextInput {
+            id: field
         }
     }
 
@@ -39,6 +44,14 @@ TestCase {
         function goBack() { backs++ }
     }
 
+    // The search field holds the focus, in an active window.
+    function focusField() {
+        win.requestActivate()
+        tryVerify(() => win.active)
+        field.forceActiveFocus()
+        tryVerify(() => field.activeFocus)
+    }
+
     function test_insideAFolderItNamesItAndGoesBack() {
         const c = Qt.createComponent("../../package/contents/ui/widgets/DrillBar.qml")
         verify(c.status === Component.Ready, c.errorString())
@@ -47,8 +60,13 @@ TestCase {
         folders.backs = 0
         const button = findChild(bar, "drillBack")
         verify(button)
+        focusField()
+        let backsAtClick = -1
+        bar.levelClicked.connect(() => backsAtClick = folders.backs)
         mouseClick(button)
         compare(folders.backs, 1)
+        compare(backsAtClick, 0, "a pointer's level change, told before it goes")
+        verify(field.activeFocus, "a click on Back leaves the search field its focus")
         compare(findChild(bar, "drillName").text, "Office & Co")
         folders.canGoBack = false
         verify(!bar.visible, "at the top level it hides")
@@ -194,7 +212,12 @@ TestCase {
         compare(findChild(bar, "crumb1").text, "Arcade")
         compare(findChild(bar, "crumb2"), null, "the open group is the name, not a crumb")
         compare(findChild(bar, "drillName").text, "Pinball")
+        focusField()
+        let logAtClick = null
+        bar.levelClicked.connect(() => logAtClick = deep.log.slice())
         mouseClick(findChild(bar, "crumb0"))
+        compare(logAtClick, [], "told before it goes")
+        verify(field.activeFocus, "nor does a click on a crumb take it")
         compare(deep.log, ["goTo Games/"])
     }
 

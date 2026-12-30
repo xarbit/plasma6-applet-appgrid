@@ -826,6 +826,13 @@ TestCase {
         verify(menuBar)
         compare(menuBar.dragSource, drags, "the menu's groups")
         compare(findChild(findChild(p, "appGridPane"), "drillBar").dragSource, drags, "the favourites' folders")
+        // A click on it is the pointer's: the grid selects nothing for it.
+        for (const view of ["menuFolderView", "appGridPane"]) {
+            const grid = findChild(p, view).grid
+            grid.byKey()
+            findChild(findChild(p, view), "drillBar").levelClicked()
+            verify(!grid.keyboardDriven, view)
+        }
         host.dragSource = was
         p.destroy()
         configStub.categoryView = 0
