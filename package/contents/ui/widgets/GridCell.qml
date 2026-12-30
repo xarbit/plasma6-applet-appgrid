@@ -11,9 +11,8 @@
     picture in the slot (its children) and answers activated() and
     menuRequested().
 
-    One shell, so the two tiles cannot drift apart again (review 2026-12-14,
-    R1-DS (F2)): they had - the accessible name on a child, a tap on a folder
-    taken as a right click.
+    One shell, so the two tiles cannot drift apart again: they had - the
+    accessible name on a child, a tap on a folder taken as a right click.
 */
 
 pragma ComponentBehavior: Bound
@@ -42,7 +41,7 @@ Item {
     property bool selected: false
     // The keyboard cursor is on it (the view draws the cursor): it says it
     // has the focus, so a screen reader follows the cursor through the grid
-    // - the grid had the focus, never a cell (review 2026-12-15, F28-SO).
+    // - the grid had the focus, never a cell.
     property bool keyboardCurrent: false
     property bool selectionAnchor: false
     // Another favourite rests over this cell to fold into it (#18, #200).
@@ -52,6 +51,16 @@ Item {
     // has escaped: the attached tooltip is AutoText).
     property bool toolTipShown: false
     property string toolTipText: ""
+    // What the tooltip says, kept after the pointer leaves: all cells share
+    // one tooltip, which fades out. Its text cleared then, it showed an
+    // empty box - fading out, or coming back on the next cell.
+    property string _toolTipKept: ""
+    onToolTipShownChanged: _keepToolTip()
+    onToolTipTextChanged: _keepToolTip()
+    function _keepToolTip() {
+        if (toolTipShown && toolTipText.length > 0)
+            _toolTipKept = toolTipText
+    }
 
     property string accessibleName: label
     property string accessibleDescription: ""
@@ -108,10 +117,10 @@ Item {
     Accessible.description: cell.accessibleDescription
     Accessible.focusable: true
     Accessible.focused: cell.keyboardCurrent
-    // A press from an assistive tool opens it like a click (F21-DS).
+    // A press from an assistive tool opens it like a click.
     Accessible.onPressAction: cell.activated({ button: Qt.LeftButton, modifiers: Qt.NoModifier, x: 0, y: 0 })
 
-    PlasmaComponents.ToolTip.text: cell.toolTipShown ? cell.toolTipText : ""
+    PlasmaComponents.ToolTip.text: cell._toolTipKept
     PlasmaComponents.ToolTip.visible: cell.toolTipShown && cell.toolTipText.length > 0
     PlasmaComponents.ToolTip.delay: Kirigami.Units.toolTipDelay
 
