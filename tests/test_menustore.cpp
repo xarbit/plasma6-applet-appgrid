@@ -126,14 +126,14 @@ private Q_SLOTS:
             return std::optional<MenuDocument>();
         }));
         QCOMPARE(readFile(store.menuFile()), QByteArray("<Menu/>"));
-        // Nor a state used up for it (review 2026-12-20, K10).
+        // Nor a state used up for it.
         QVERIFY(store.savedStates().isEmpty());
     }
 
     // The menu file cannot be written (its folder read-only): a name or an
     // icon written to the .directory before it is taken back, and a
     // restore puts back the copy it removed - no half an edit on disk that
-    // KSycoca is never told of (review 2026-12-20, K10).
+    // KSycoca is never told of.
     void aFailedMenuWriteTakesTheDirectoryBack()
     {
         MenuStore store;
@@ -181,6 +181,11 @@ private Q_SLOTS:
         // '\r' is still the header.
         QCOMPARE(MenuStore::directoryText(QByteArray(), QStringLiteral("A\\B"), std::nullopt), QByteArray("[Desktop Entry]\nName=A\\\\B\nType=Directory\n"));
         QCOMPARE(MenuStore::directoryText("[Desktop Entry]\r\nName=Old\r\n", QStringLiteral("New"), std::nullopt), QByteArray("[Desktop Entry]\r\nName=New\n"));
+        // Another group before or after it keeps its own Name and Icon.
+        QCOMPARE(MenuStore::directoryText("[X-Other]\nName=Other\nName[de]=Andere\nIcon=o\n[Desktop Entry]\nName=Old\nName[de]=Alt\n[X-Last]\nName=Last\n",
+                                          QStringLiteral("New"),
+                                          QStringLiteral("n")),
+                 QByteArray("[X-Other]\nName=Other\nName[de]=Andere\nIcon=o\n[Desktop Entry]\nIcon=n\nName=New\n[X-Last]\nName=Last\n"));
     }
 
     // The package's file copied to the user's folder, renamed there; the
@@ -320,7 +325,7 @@ private Q_SLOTS:
         }
         QVERIFY(!QDir(store.statesFolder()).entryList({QStringLiteral("*.part")}, QDir::Dirs).size());
         // One left half written by an AppGrid that ended mid-save: gone
-        // with the next state (review 2026-12-20, K15).
+        // with the next state.
         QVERIFY(QDir().mkpath(store.statesFolder() + QStringLiteral("/20261220-010101-001.part/desktop-directories")));
         writeFile(store.menuFile(), "<Menu><!-- last --></Menu>");
         QVERIFY(store.saveState());
@@ -358,8 +363,8 @@ private Q_SLOTS:
     }
 
     // The oldest of the kept states restored: the state saved before the
-    // restore prunes it - after it is read (review 2026-12-20, K1: it was
-    // read after, and the menu file was written empty).
+    // restore prunes it - after it is read. Pruned first, it was gone when
+    // it was read, and the menu file was written empty.
     void theOldestKeptStateIsRestoredWhole()
     {
         MenuStore store;

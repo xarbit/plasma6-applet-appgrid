@@ -166,7 +166,7 @@ QStringList directoryFiles(const QString &folder)
     return QDir(folder).entryList({QStringLiteral("*.directory")}, QDir::Files, QDir::Name);
 }
 
-// @p path removed - or, when that fails, said in the log (K10).
+// @p path removed - or, when that fails, said in the log.
 void removeOrSay(const QString &path)
 {
     if (!QFile::remove(path) && QFileInfo::exists(path)) {
@@ -261,6 +261,18 @@ qsizetype groupLine(const QList<QByteArray> &lines)
         }
     }
     return -1;
+}
+
+// The line after the [Desktop Entry] group at @p header: the next group's
+// header, or the end.
+qsizetype groupEnd(const QList<QByteArray> &lines, qsizetype header)
+{
+    for (qsizetype i = header + 1; i < lines.size(); ++i) {
+        if (lines.at(i).trimmed().startsWith('[')) {
+            return i;
+        }
+    }
+    return lines.size();
 }
 
 // "Name=…", "Name[de]=…", "Name = …": the key before '=' (and its locale).
@@ -470,7 +482,7 @@ bool MenuStore::saveState()
         seen.insert(print);
     }
     // A state half written when AppGrid ended mid-save: never finished
-    // under its unique name, so never named again - gone (K15).
+    // under its unique name, so never named again - gone.
     for (const QString &part : QDir(m_states).entryList({QStringLiteral("*") + kPart}, QDir::Dirs | QDir::NoDotAndDotDot)) {
         QDir(m_states + QLatin1Char('/') + part).removeRecursively();
     }
@@ -506,9 +518,8 @@ bool MenuStore::restoreState(const QString &id)
         return false;
     }
     // Read whole before the menu as it is now is saved: that save prunes the
-    // oldest kept state, which may be this one (review 2026-12-20, K1).
-    // Neither the menu file's copy nor the mark that there was none: no
-    // state, nothing restored.
+    // oldest kept state, which may be this one. Neither the menu file's
+    // copy nor the mark that there was none: no state, nothing restored.
     const bool hadNoMenu = QFileInfo::exists(source + QLatin1Char('/') + kNoMenu);
     if (!hadNoMenu && !QFileInfo::exists(source + QLatin1Char('/') + kMenuCopy)) {
         return false;
@@ -592,8 +603,8 @@ bool MenuStore::edit(const Change &change)
     if (!current) {
         return false;
     }
-    // The change first: one that gives nothing uses no saved state up
-    // (review 2026-12-20, K10). The state is the file as it is on disk.
+    // The change first: one that gives nothing uses no saved state up.
+    // The state is the file as it is on disk.
     const auto edited = change(std::move(*current));
     if (!edited || !saveStateBeforeEdit() || !writeAtomically(m_menuFile, edited->serialize())) {
         return false;
@@ -612,20 +623,26 @@ QByteArray MenuStore::directoryText(const QByteArray &current, const std::option
         lines.prepend("Type=Directory");
         lines.prepend(kGroup);
     }
+    // Only the [Desktop Entry] group's keys: another group (a desktop
+    // action's, an extension's) may have a Name or an Icon of its own.
     const auto set = [&lines](const QByteArray &key, const QByteArray &value) {
         const QByteArray line = key + '=' + value;
-        for (QByteArray &each : lines) {
-            if (keyOf(each) == key) {
-                each = line;
+        const qsizetype header = groupLine(lines);
+        for (qsizetype i = header + 1, end = groupEnd(lines, header); i < end; ++i) {
+            if (keyOf(lines.at(i)) == key) {
+                lines[i] = line;
                 return;
             }
         }
-        lines.insert(groupLine(lines) + 1, line);
+        lines.insert(header + 1, line);
     };
     if (name) {
-        lines.removeIf([](const QByteArray &line) {
-            return keyOf(line).startsWith("Name[");
-        });
+        const qsizetype header = groupLine(lines);
+        for (qsizetype i = groupEnd(lines, header) - 1; i > header; --i) {
+            if (keyOf(lines.at(i)).startsWith("Name[")) {
+                lines.removeAt(i);
+            }
+        }
         set("Name", oneLine(*name));
     }
     if (icon) {
@@ -674,7 +691,7 @@ MenuStore::setGroupLook(const QString &path, const QString &directoryFile, const
         return std::optional(std::move(document));
     });
     // Not written: the .directory back as it was - no change on disk that
-    // KSycoca is never told of (K10).
+    // KSycoca is never told of.
     if (!seen) {
         if (hadCopy) {
             writeAtomically(local, current);
@@ -694,10 +711,10 @@ bool MenuStore::restoreGroup(const QString &path, const QString &directoryFile, 
     const bool packaged =
         fileOfItsOwn && QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("desktop-directories/") + directoryFile).size() > 1;
     // The user's copy of a package's file goes - unless other groups name
-    // it too: theirs stays (review 2026-12-20, K3). One of a group made in
-    // AppGrid or the Menu Editor stays (it has no package's to fall back to).
-    // Removed before the menu file is written (KSycoca sees the change by
-    // that alone), and put back when it is not (K10).
+    // it too: theirs stays. One of a group made in AppGrid or the Menu
+    // Editor stays (it has no package's to fall back to). Removed before
+    // the menu file is written (KSycoca sees the change by that alone),
+    // and put back when it is not.
     const QString userCopy = m_directories + QLatin1Char('/') + directoryFile;
     const QByteArray removed = packaged && !shared ? contentOf(userCopy) : QByteArray();
     const bool removing = packaged && !shared && QFileInfo::exists(userCopy);
