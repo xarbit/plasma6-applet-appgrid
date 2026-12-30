@@ -146,6 +146,8 @@ TestCase {
     // next, also when it fails half way.
     function cleanup() {
         testCase.withFavorites = false
+        menuTreeStub.currentPath = ""
+        menuTreeStub.canGoBack = false
         configStub.restore()
     }
     // The real category rows (main.cpp): twelve categories C0..C11.
@@ -860,6 +862,29 @@ TestCase {
         appsModelStub.menuPaths = {}
         configStub.categoryView = 0
         configStub.showCategoryBar = false
+    }
+
+    // An open group of the menu with nothing in it - a category tab's own
+    // too - shows the empty folder's icon, without words, in the middle of
+    // the grid; not at the whole menu's top level.
+    function test_anEmptyMenuGroupShowsItsIcon() {
+        configStub.categoryView = 2
+        var p = make()
+        const view = findChild(p, "menuFolderView")
+        const hint = findChild(view, "emptyGroupMessage")
+        verify(hint, "the hint exists")
+        verify(!hint.visible, "not at the top level")
+        menuTreeStub.currentPath = "Games/"
+        tryVerify(() => hint.visible, 2000, "shown in the empty group")
+        compare(hint.text, "")
+        const grid = view.grid
+        const at = hint.mapToItem(grid, 0, 0)
+        verify(grid.height > hint.height)
+        fuzzyCompare(at.y, (grid.height - hint.height) / 2, 1, "in the middle of the grid")
+        menuTreeStub.currentPath = ""
+        verify(!hint.visible, "back at the top level")
+        p.destroy()
+        configStub.categoryView = 0
     }
 
     // "Also In" opens a group of the menu: its category's tab - the root's
