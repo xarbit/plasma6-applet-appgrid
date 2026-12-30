@@ -205,7 +205,7 @@ Every contributor, whether code or a translation, is credited on the app's About
 
 We follow the [KDE Community Code of Conduct](https://kde.org/code-of-conduct/).
 
-**Is this AI slop?** Fair question. Yes, I use AI tools: without them, a project this size wouldn't be possible for one person. But I review and decide every change, and nothing lands without passing over a hundred test suites and the checks [CONTRIBUTING.md](CONTRIBUTING.md#ai-assisted-code) asks of every contributor. And AppGrid isn't just me and a tool: people report bugs, test release candidates, send code and translate it. Try it and judge for yourself.
+**Is this AI slop?** That depends on your definition, I guess; by mine, it isn't. We use AI tools, but good software practice still applies: a person reviews and decides every change, and nothing lands without passing over a hundred test suites and the checks every contributor goes through (see [CONTRIBUTING.md](CONTRIBUTING.md#ai-assisted-code)). And AppGrid isn't just me and a tool: people report bugs, test release candidates, send code and translate it. Try it and judge for yourself.
 
 ---
 
