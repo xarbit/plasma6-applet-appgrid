@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
 "POT-Creation-Date: 2026-12-30 12:07+0100\n"
-"PO-Revision-Date: 2026-12-25 18:18+0100\n"
+"PO-Revision-Date: 2026-12-30 14:04+0100\n"
 "Last-Translator: Ekaterine Papava <papava.e@gtu.ge>\n"
 "Language-Team: Georgian <(nothing)>\n"
 "Language: ka\n"
@@ -121,7 +121,7 @@ msgstr "მორგება"
 #: package/contents/ui/widgets/ActionStrip.qml:118
 msgctxt "@action:button keep the launcher open"
 msgid "Keep Open"
-msgstr ""
+msgstr "ღიად დატოვება"
 
 #: package/contents/ui/config/ActionsList.qml:93
 msgctxt "@action:button the header actions' default order"
@@ -2241,7 +2241,7 @@ msgstr "გერმანული თარგმანი, ტესტირ
 #: src/standalone/credits.cpp:23
 msgctxt "@info:credit"
 msgid "Arabic translation"
-msgstr ""
+msgstr "არაბული თარგმანი"
 
 #: src/standalone/credits.cpp:24
 msgctxt "@info:credit"
@@ -2261,7 +2261,7 @@ msgstr "კოდი"
 #: src/standalone/credits.cpp:27
 msgctxt "@info:credit"
 msgid "Hungarian translation, documentation, testing"
-msgstr ""
+msgstr "უნგრული თარგმანი, დოკუმენტაცია, ტესტირება"
 
 #: src/standalone/credits.cpp:28
 msgctxt "@info:credit"
@@ -2340,9 +2340,8 @@ msgid "Keeps the AppGrid launcher resident so it opens instantly"
 msgstr "ინარჩუნებს AppGrid-ის გამშვებს მეხსიერებაში, რომ ის მყისიერად გაიხსნას"
 
 #: dev.xarbit.appgrid.metainfo.xml:18
-#, fuzzy
 msgid "An application launcher for KDE Plasma that you arrange yourself"
-msgstr "თანამედროვე, დაცენტრებული აპლიკაციების ბადის გამშვები KDE Plasma-სთვის"
+msgstr "აპლიკაციის გამშვები KDE Plasma-სთვის, რომელსაც თვითონ აწყობთ"
 
 #: dev.xarbit.appgrid.metainfo.xml:20
 msgid ""
@@ -2350,6 +2349,9 @@ msgid ""
 "categories, in a grid, sections or groups. AppGrid opens as a centered "
 "window from a panel button, or as a popup on the panel."
 msgstr ""
+"დაალაგეთ თქვენი აპები იქ, სადაც გნებავთ: რჩეულების საქაღალდეში, თქვენს "
+"საკუთარ კატეგორიებში, ბადეში, სექციებში ან ჯგუფებში. AppGrid იხსნება, როგორც "
+"დაცენტრებული ფანჯარა პანელის ღილაკიდან ან როგორც მხტუნარა პანელზე."
 
 #: dev.xarbit.appgrid.metainfo.xml:25
 msgid "Features include:"
@@ -2360,20 +2362,27 @@ msgid ""
 "Edit the application menu right in the launcher: move, rename and group apps "
 "and categories"
 msgstr ""
+"ჩაასწორეთ აპლიკაციის მენიუ პირდაპირ გამშვებიდან: გადაიტანეთ, გადაარქვით "
+"სახელი და დააჯგუფეთ აპები და კატეგორიები"
 
 #: dev.xarbit.appgrid.metainfo.xml:28
 msgid "Favorites with folders: drag apps in and out, rename, per activity"
 msgstr ""
+"რჩეულები საქაღალდეებით: გადაათრიეთ აპები შიგნით ან გარეთ, გადაარქვით სახელი "
+"თითოეული აქტივობისთვის"
 
 #: dev.xarbit.appgrid.metainfo.xml:29
 msgid "Show apps as one grid, in sections by category, or in groups"
 msgstr ""
+"აპების ჩვენება ერთი ბადის სახით, სექციებში კატეგორიის მიხედვით ან ჯგუფებში"
 
 #: dev.xarbit.appgrid.metainfo.xml:30
 msgid ""
 "Search apps, files and more with the KDE Search plugins, with completion as "
 "you type"
 msgstr ""
+"მოძებნეთ აპები, ფაილები და ა.შ. KDE-ის ძებნის დამატებებით. ხელმისაწვდომია "
+"დასრულება კრეფის პროცესში"
 
 #: dev.xarbit.appgrid.metainfo.xml:31
 msgid "Run a command in the terminal from the search (t:)"
@@ -2382,42 +2391,42 @@ msgstr "გაუშვით ბრძანება ტერმინალ�
 #: dev.xarbit.appgrid.metainfo.xml:32
 msgid "Recently used, most used and newly installed apps"
 msgstr ""
+"ახლახან გამოყენებული, ყველაზე ხშირად გამოყენებული და ბოლოს დაყენებული აპები"
 
 #: dev.xarbit.appgrid.metainfo.xml:33
-#, fuzzy
 msgid ""
 "Pin to Task Manager, add to the desktop, hide apps, select several at once"
 msgstr ""
 "მიამაგრეთ ამოცანების მმართველს, დაამატეთ სამუშაო მაგიდაზე, რჩეულებში, "
-"დამალეთ აპები"
+"დამალეთ აპები, მონიშნეთ რამდენიმე ერთდროულად"
 
 #: dev.xarbit.appgrid.metainfo.xml:34
 msgid ""
 "An action bar with sleep, restart, lock and your own actions, beside or "
 "above the search"
 msgstr ""
+"ქმედებების პანელი ძილის, გადატვირთვის, დაბლოკვის და თქვენი საკუთარი "
+"ქმედებებით. ძებნის გვერდით ან ზემოდან"
 
 #: dev.xarbit.appgrid.metainfo.xml:35
 msgid "Settings with a live preview: see what you're changing"
-msgstr ""
+msgstr "მორგება ცოცხალი მინიატურით: ნახეთ, რას ცვლით"
 
 #: dev.xarbit.appgrid.metainfo.xml:52
 msgid "The launcher window"
-msgstr ""
+msgstr "გამშვების ფანჯარა"
 
 #: dev.xarbit.appgrid.metainfo.xml:56
-#, fuzzy
 msgid "The launcher as a panel popup"
-msgstr "გამშვების სრული ფანჯარა ან საკუთარი პანელის მხტუნარა"
+msgstr "გამშვები პანელის მხტუნარის სახით"
 
 #: dev.xarbit.appgrid.metainfo.xml:60
-#, fuzzy
 msgid "Editing the application menu"
-msgstr "აპლიკაციის მენიუს ცოცხალი ჩასწორება"
+msgstr "აპლიკაციის მენიუს ჩასწორება"
 
 #: dev.xarbit.appgrid.metainfo.xml:64
 msgid "The settings, with a live preview"
-msgstr ""
+msgstr "მორგება ცოცხალი მინიატურით"
 
 #: dev.xarbit.appgrid.metainfo.xml:72
 msgid ""
@@ -2428,6 +2437,13 @@ msgid ""
 "type. The settings are redesigned with a live preview. See CHANGELOG.md for "
 "the full list of changes."
 msgstr ""
+"AppGrid 2.0 საშუალებას გაძლევთ, გამშვები თქვენი სურვილისამებრ მოირგოთ: "
+"დაალაგეთ რჩეულები საქაღალდეებში, გადაიტანეთ, გადაარქვით სახელი და დააჯგუფეთ "
+"აპლიკაციის მენიუ პირდაპირ გამშვებში და აჩვენეთ აპები ერთი ბადის სახით, "
+"სექციებში ან ჯგუფებში. ძებნა მოიცავს ფაილებს, პარამეტრებს და ა.შ. KDE-ის "
+"ძებნის დამატებების საშუალებით, კრეფისას ავტოდასრულების მხარდაწერით. მორგება "
+"გადაკეთებულია და ახლა ცოცხალი მინიატურის მხარდაჭერა აქვს. ცვლილებების სრული "
+"სიისთვის იხილეთ ფაილი CHANGELOG.md."
 
 #: dev.xarbit.appgrid.metainfo.xml:77 dev.xarbit.appgrid.metainfo.xml:82
 #: dev.xarbit.appgrid.metainfo.xml:87 dev.xarbit.appgrid.metainfo.xml:92
