@@ -80,6 +80,58 @@ DropArea {
                                      && (_folderSource ? _nested : _sourceId.length > 0)
                                      && (_nested || !grid.groupedModel.canGoBack)
 
+    // Where the dragged apps came from, in the menu's groups: the group
+    // open as the drag began ("" the top level; null: no drag of this
+    // grid's). Taken up a level on the way (DrillBar), they are dropped
+    // where they are not - the menu moves them from there.
+    property var _fromPath: null
+    property Connections _dragStart: Connections {
+        target: reorderArea._source
+        function onIsDragInFlightChanged() {
+            reorderArea._fromPath = reorderArea._source.isDragInFlight && reorderArea._nested && reorderArea._fromThisGrid()
+                ? reorderArea.grid.groupedModel.currentPath : null
+        }
+    }
+    // The drag began on a cell of this grid (not the recents row, nor
+    // another view).
+    function _fromThisGrid() {
+        for (let item = _source.sourceItem; item; item = item.parent) {
+            if (item === grid)
+                return true
+        }
+        return false
+    }
+    // An own drag of apps or a group from another group of the menu than
+    // the one open.
+    function _fromElsewhere(drag) {
+        return _nested && !!_source && _source.isOwnDrag(drag)
+            && _fromPath !== null && _fromPath !== grid.groupedModel.currentPath
+    }
+    // Their drop: into the group held on, into a new group with the app
+    // held on, else into the group open - moved from where they came from.
+    // A group goes by its path: into the group held on, else the one open.
+    function _dropFromElsewhere() {
+        const gm = grid.groupedModel
+        if (_folderSource) {
+            const into = _source.foldTargetFolderId.length > 0 ? _source.foldTargetFolderId : gm.currentPath
+            if (into !== _source.sourceFolderId)
+                gm.moveFolderInto(_source.sourceFolderId, into)
+            return
+        }
+        const sids = Array.from(_source.draggedStorageIds).filter(sid => !!sid)
+        const target = _source.foldTargetStorageId
+        if (_source.foldTargetFolderId.length > 0) {
+            gm.moveApps(sids, _fromPath, _source.foldTargetFolderId)
+        } else if (target.length > 0) {
+            const others = sids.filter(sid => sid !== target)
+            const made = others.length > 0 ? gm.createFolderFromMembers([target], "") : ""
+            if (made)
+                gm.moveApps(others, _fromPath, made)
+        } else if (gm.acceptsApps(gm.currentPath)) {
+            gm.moveApps(sids, _fromPath, gm.currentPath)
+        }
+    }
+
     // Classify the cursor @p pos (contentItem coords) over target cell @p targetIdx,
     // given the dragged source cell @p sourceIdx (#200):
     //   0 none   — approaching the target's icon, do nothing (keeps the icon
@@ -109,14 +161,14 @@ DropArea {
         // 1 === AbstractGroupedModel.Folder
         const intoFolder = gm.entryTypeAt(index) === AbstractGroupedModel.Folder
         // The favourites' groups off: an app held on another reorders, it
-        // makes no group nobody would see (QA 2026-12-20, Kingproone).
+        // makes no group nobody would see.
         if (!intoFolder && gm.groupingEnabled === false) {
             _source.foldTargetStorageId = ""
             _source.foldTargetFolderId = ""
             return
         }
         // No new group where no app goes (the menu's "Lost & Found" open):
-        // it would be refused (review 2026-12-21, A1).
+        // it would be refused.
         if (!intoFolder && _nested && !gm.acceptsApps(gm.currentPath)) {
             _source.foldTargetStorageId = ""
             _source.foldTargetFolderId = ""
@@ -170,7 +222,7 @@ DropArea {
         if (!grid.favoritesActive || !_source || !_source.isOwnDrag(drag) || !_sourceId)
             return false
         // In any spelling, or in a folder the grid is not showing: still a
-        // favourite (QA 2026-12-14, QA1).
+        // favourite.
         const gm = grid.favoritesGroupedModel
         return !(gm && gm.isFavorite(FavoriteId.toPrefixed(_sourceId)))
     }
@@ -246,8 +298,7 @@ DropArea {
             grid.groupedModel.cancelDrag()
         _clearFold()
     }
-    // The grid goes mid-drag (the launcher closes): the rows go back too
-    // (review 2026-12-14 second round, F23-GLM).
+    // The grid goes mid-drag (the launcher closes): the rows go back too.
     Component.onDestruction: {
         if (grid.groupedModel)
             grid.groupedModel.cancelDrag()
@@ -273,8 +324,8 @@ DropArea {
     // into it (#243). False when the drag is not one to take.
     function _externalHover(drag) {
         const gm = grid.favoritesGroupedModel
-        // No favourites (General - Features): the menu's grid is grouped too
-        // (review 2026-12-21, F2-1).
+        // No favourites (General - Features): the menu's grid is grouped
+        // too.
         if (!_source || !_grouped || !grid.favoritesActive || !gm || gm.canGoBack
                 || !drag.hasUrls || _externalIds(drag).length === 0) {
             _clearFold()
@@ -355,6 +406,14 @@ DropArea {
         // Read now: the fold is cleared below.
         const externalFolder = gm.canGoBack ? gm.currentPath : (_source ? _source.foldTargetFolderId : "")
         const externalTarget = !gm.canGoBack && _source ? _source.foldTargetStorageId : ""
+        // Taken up out of another group: moved from there.
+        if (_fromElsewhere(drag)) {
+            gm.cancelDrag()
+            _dropFromElsewhere()
+            _clearFold()
+            drag.accept(Qt.MoveAction)
+            return
+        }
         // Armed fold -> add the dragged favourite(s) to the target folder, or make
         // a new folder from the target app + the dragged one(s). Single or multi.
         if (_canFold && (_source.foldTargetFolderId.length > 0 || _source.foldTargetStorageId.length > 0)) {

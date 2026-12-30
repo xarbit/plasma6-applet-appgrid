@@ -34,6 +34,9 @@ Item {
     // navigates up, so a quick pass-through doesn't.
     readonly property int springDwellMs: Const.DRAG_DWELL_MS
     property bool _springArmed: false
+    // An own drag is over the header: held on, it keeps going up, a level a
+    // dwell, as far as there is to go.
+    property bool _dragInside: false
 
     visible: !!model && model.canGoBack
     implicitHeight: visible ? row.implicitHeight : 0
@@ -89,6 +92,10 @@ Item {
                     bar.removeMemberRequested(sid)
             }
             bar.model.goBack()
+            if (bar._dragInside && bar.model.canGoBack) {
+                bar._springArmed = true
+                dwellTimer.restart()
+            }
         }
     }
 
@@ -98,19 +105,26 @@ Item {
         anchors.fill: parent
         enabled: bar.dragSource !== null
         onEntered: drag => {
-            // Only our own drags spring out of the folder; a file dragged in
-            // from another program would otherwise leave the folder too.
-            if (!bar.dragSource.isOwnDrag(drag))
+            // Only our own drags spring out of the folder; a file dragged
+            // in from another program would otherwise leave the folder too
+            // - and is not taken here, so the drop does not vanish on the
+            // header.
+            if (!bar.dragSource.isOwnDrag(drag)) {
+                drag.accepted = false
                 return
+            }
+            bar._dragInside = true
             bar._springArmed = true
             dwellTimer.restart()
         }
         onExited: {
+            bar._dragInside = false
             bar._springArmed = false
             dwellTimer.stop()
         }
         onDropped: drag => {
             dwellTimer.stop()
+            bar._dragInside = false
             bar._springArmed = false
             // A direct drop (no dwell) takes the member out of the folder.
             if (!bar.editable || !bar.dragSource || !bar.dragSource.isOwnDrag(drag))

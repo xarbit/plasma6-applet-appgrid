@@ -33,7 +33,7 @@ ColumnLayout {
     property bool recentsOnFavorites: false
 
     readonly property alias grid: appGrid
-    // The swipe out of the open folder, for the panel's edges (QA8).
+    // The swipe out of the open folder, for the panel's edges.
     readonly property alias swipe: drillHost.swipe
     // Inside a favourites folder: Esc climbs out rather than closing.
     readonly property bool folderOpen: favoritesActive && nav.canGoBack
@@ -76,6 +76,7 @@ ColumnLayout {
     // Back + breadcrumb while inside a favourites folder; drag a member onto it
     // to remove it from the folder.
     DrillBar {
+        objectName: "drillBar"
         Layout.fillWidth: true
         model: pane.favoritesGroupedModel
         dragSource: pane.host.dragSource
