@@ -24,7 +24,8 @@ namespace
 {
 // The translucent overlay and the theme background need an alpha channel.
 constexpr int kAlphaBufferBits = 8;
-// verticalOffsetPercent is a 0..100 percentage of the centering slack.
+// verticalOffsetPercent is a -100..100 share of the centering slack,
+// negative towards the top.
 constexpr double kPercentScale = 100.0;
 
 void enableAlphaChannel(QWindow *window)
