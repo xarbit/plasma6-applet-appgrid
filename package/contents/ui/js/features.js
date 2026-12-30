@@ -38,10 +38,16 @@ function categoryStart(s) {
     return categoryBar(s) || s.sections
 }
 
-// The Recently Used row: from the usage history, on All or on the
-// favourites.
+// Every app in one view: All, or the category sections. The recents
+// show above it, as they do above All.
+function everyApp(s) {
+    return allApps(s) || !!s.sections
+}
+
+// The Recently Used row: from the usage history, above every app or on
+// the favourites.
 function recents(s) {
-    return s.showRecentApps && s.usageHistory && (allApps(s) || s.favorites)
+    return s.showRecentApps && s.usageHistory && (everyApp(s) || s.favorites)
 }
 
 // The Most Used sort, from the usage history; without it, alphabetical.
@@ -54,9 +60,10 @@ function startOnFavorites(s, startWithFavorites) {
     return s.favorites && startWithFavorites
 }
 
-// It is the Favorites tab's when the launcher starts there or has no All.
+// It is the Favorites tab's when the launcher starts there, or has
+// neither All nor the sections.
 function recentsOnFavorites(s, startWithFavorites) {
-    return s.favorites && (startOnFavorites(s, startWithFavorites) || !allApps(s))
+    return s.favorites && (startOnFavorites(s, startWithFavorites) || !everyApp(s))
 }
 
 // The Favorites & Recent settings page has something to show: the

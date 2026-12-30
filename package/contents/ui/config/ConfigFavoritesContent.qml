@@ -33,9 +33,9 @@ PreviewPage {
     // Features); the recents below stay.
     readonly property bool favoritesOn: { void root.revision; return root.configuration.enableFavorites }
     readonly property bool historyOn: { void root.revision; return root.configuration.enableUsageHistory }
-    // The recents live on All or on the favourites (Features.recents):
-    // with neither, no row and no settings for it. The category sections
-    // have no All.
+    // The recents live above every app (All or the category sections) or
+    // on the favourites (Features.recents): with neither, no row and no
+    // settings for it.
     readonly property bool recentsOn: {
         void root.revision
         // The row's own switch aside: whether it has a place (js/features.js).
@@ -133,8 +133,7 @@ PreviewPage {
                 checked: { void root.revision; return root.configuration.showRecentApps }
                 onToggled: root.configuration.showRecentApps = checked
             }
-            // Where the row goes (js/features.js recentsOnFavorites; review
-            // 2026-12-20, UX N7).
+            // Where the row goes (js/features.js recentsOnFavorites).
             SettingNote {
                 objectName: "recentsPlaceNote"
                 Layout.leftMargin: showRecentApps.indicator.width + showRecentApps.spacing
@@ -194,8 +193,7 @@ PreviewPage {
 
     // -- Activities --
 
-    // The recents are scoped too: there while either is (review 2026-12-20,
-    // S3).
+    // The recents are scoped too: there while either is.
     SectionTitle {
         visible: root.favoritesOn || root.historyOn
         text: i18ndc("dev.xarbit.appgrid", "@title:group", "Activities")

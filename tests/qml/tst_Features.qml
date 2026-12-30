@@ -50,21 +50,25 @@ TestCase {
     }
 
     // The sections have no All (owner, 2026-12-20), whatever the switch;
-    // they keep the bar optional - everything is a scroll away.
+    // they keep the bar optional - everything is a scroll away - and the
+    // recents above them, as All has them.
     function test_theSectionsHaveNoAll() {
         const f = build({}, { categorySections: true, favoritesModel: ({}) })
         verify(!f.allApps)
         verify(!f.categoriesAreTheTabs, "none picked is their top")
         verify(!f.categoryBar)
-        verify(f.recentsOnFavorites, "the recents are the favourites'")
-        f.categorySections = false
-        verify(f.allApps)
-        verify(!f.recentsOnFavorites, "on All again")
+        verify(!f.recentsOnFavorites, "the recents stay above the sections")
+        f.settings.startWithFavorites = true
+        verify(f.recentsOnFavorites, "the launcher starts on the favourites")
+        f.settings.startWithFavorites = false
+        f.favoritesModel = null
+        f.appUsage = ({})
+        verify(f.recents, "the sections are a place for them without favourites")
     }
 
     // A start category: with the bar, or in the sections - a scroll away -
-    // even without it (review 2026-12-20: the settings offered one the
-    // launcher then dropped).
+    // even without it: the settings must not offer one the launcher then
+    // drops.
     function test_aStartCategory() {
         const f = build({}, { categorySections: true })
         verify(!f.categoryBar)
@@ -90,7 +94,7 @@ TestCase {
 
     // The launcher starts on the favourites only while they are there;
     // the Favorites & Recent page shows while it has the favourites or a
-    // place for the recents (review 2026-12-20).
+    // place for the recents.
     function test_startAndThePage() {
         const f = build({ startWithFavorites: true }, { appUsage: ({}) })
         verify(!f.startOnFavorites, "chosen, but no favourites")
@@ -100,7 +104,7 @@ TestCase {
         compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: true, usageHistory: true }), true)
         compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: true, usageHistory: false }), false)
         compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: false, usageHistory: true }), false)
-        compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: true, sections: true, usageHistory: true }), false)
+        compare(FeatureRules.favoritesPage({ favorites: false, enableAllApps: false, sections: true, usageHistory: true }), true)
     }
 
     // With All: the bar as set, the recents on All unless the launcher
