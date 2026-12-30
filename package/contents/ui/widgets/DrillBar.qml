@@ -43,6 +43,9 @@ Item {
     property var fromPath: null
 
     signal removeMemberRequested(string sid)
+    // Back or a level clicked, before it goes there: no key's level
+    // change - as for a swipe back, the grid selects nothing for it.
+    signal levelClicked()
 
     // Spring-loaded back: a drag must dwell over the header before it
     // navigates up, so a quick pass-through doesn't.
@@ -213,6 +216,9 @@ Item {
 
         PlasmaComponents.ToolButton {
             id: crumbButton
+            // A click leaves the focus where it was, so typing still
+            // searches.
+            focusPolicy: Qt.TabFocus
             objectName: "crumb" + crumb.index
             readonly property string name: crumb.modelData.name
             Layout.maximumWidth: Kirigami.Units.gridUnit * 8
@@ -220,7 +226,10 @@ Item {
             // markup, nor a mnemonic - an "&" is a character.
             text: name.replace(/&/g, "&&")
             Kirigami.MnemonicData.enabled: false
-            onClicked: crumb.header.model.goTo(crumb.path)
+            onClicked: {
+                crumb.header.levelClicked()
+                crumb.header.model.goTo(crumb.path)
+            }
             contentItem: PlasmaComponents.Label {
                 text: crumbButton.name
                 textFormat: Text.PlainText
@@ -254,9 +263,16 @@ Item {
 
         PlasmaComponents.ToolButton {
             objectName: "drillBack"
+            // A click leaves the focus where it was, so typing still
+            // searches.
+            focusPolicy: Qt.TabFocus
             icon.name: "go-previous-symbolic"
             text: i18nd("dev.xarbit.appgrid", "Back")
-            onClicked: if (bar.model) bar.model.goBack()
+            onClicked: {
+                bar.levelClicked()
+                if (bar.model)
+                    bar.model.goBack()
+            }
         }
 
         // The levels between the top one (Back, and the tab's own) and the
