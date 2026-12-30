@@ -1330,6 +1330,20 @@ TestCase {
         configStub.enableFavorites = true
     }
 
+    // The menus know the favourites tab is shown - no "Hide" there - but
+    // not while a search shows its results over it.
+    function test_theMenusKnowTheFavoritesTab() {
+        const s = makeFavorites()
+        const menus = findChild(s.panel, "panelMenus")
+        verify(s.panel.isFavoritesActive)
+        verify(menus.inFavorites)
+        findChild(s.panel, "searchBar").text = "kate"
+        tryVerify(() => !menus.inFavorites, 2000, "a search")
+        findChild(s.panel, "searchBar").text = ""
+        tryVerify(() => menus.inFavorites, 2000)
+        dropFavorites(s)
+    }
+
     // Switched off while the Favorites tab is open: the controller's
     // models go (its favoritesChanged), the panel lets go of them and falls
     // back to the start tab; on again, they are back.

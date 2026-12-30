@@ -32,7 +32,7 @@ TestCase {
         return Object.assign({
             jumpActions: [], isFavorite: false, favoritesLocked: false, inFolder: false,
             canSelect: false, isSelected: false, canPin: false, canAddToDesktop: false, canEdit: true,
-            canDiscover: false, isHidden: false, canAddToFolder: false, folders: [],
+            canDiscover: false, canHide: true, isHidden: false, canAddToFolder: false, folders: [],
             currentFolderId: "", activities: [], linkedActivities: []
         }, extra || {})
     }
@@ -43,10 +43,10 @@ TestCase {
         compare(rows[0].text, "Open Ctrl+Alt+Del Now")
     }
 
-    // A document favourite has no menu entry to edit (review 2026-12-14
-    // second round, F26-GLM: "Edit Application" handed kmenuedit a path).
-    function test_aDocumentHasNoEditEntry() {
-        compare(shape(MenuEntries.appMenu(app({ canEdit: false }), t)), "favorite --- hide")
+    // A document favourite: no app to edit ("Edit Application" handed
+    // kmenuedit its path), nor to hide - only an app is hidden.
+    function test_aDocumentHasNoEditOrHideEntry() {
+        compare(shape(MenuEntries.appMenu(app({ canEdit: false, canHide: false, isFile: true }), t)), "favorite --- properties")
     }
 
     // In blocks: what the app is in (favourites), what it does, and
@@ -140,13 +140,17 @@ TestCase {
         compare(shape(MenuEntries.selectionMenu(Object.assign({}, base, { favoriteCount: 3, canPin: false, canAddToFolder: false }), t)),
                 "removeFavorites --- launch --- copyPaths hide --- selection")
         // The file rows count the apps with a .desktop file, and leave when
-        // there is none (review 2026-12-14, F23-DS).
+        // there is none.
         const files = MenuEntries.selectionMenu(Object.assign({}, base, { fileCount: 2, canAddToDesktop: true }), t)
         compare(files.find(r => r.id === "pin").text, "Pin 2 to Task Manager")
         compare(files.find(r => r.id === "addToDesktop").text, "Add 2 to Desktop")
         compare(files.find(r => r.id === "copyPaths").text, "Copy 2 paths")
         compare(shape(MenuEntries.selectionMenu(Object.assign({}, base, { fileCount: 0, canAddToFolder: false }), t)),
                 "addFavorites removeFavorites --- launch --- hide --- selection")
+        // Only its apps are hidden, not its files or links: counted so, and
+        // gone with none.
+        compare(MenuEntries.selectionMenu(Object.assign({}, base, { hideCount: 2 }), t).find(r => r.id === "hide").text, "Hide 2 applications")
+        verify(!MenuEntries.selectionMenu(Object.assign({}, base, { hideCount: 0 }), t).some(r => r.id === "hide"))
     }
 
     // The menu's categories (docs/menu-editing.md), apart from the
@@ -215,8 +219,7 @@ TestCase {
         compare(known.find(r => r.text === "Add to Category").subActions[0].subActions[0].enabled, false)
     }
     // A category inside another reads as the language says it - a
-    // right-to-left one turns it round (review 2026-12-20, K15: " › " was
-    // fixed in code).
+    // right-to-left one turns it round (" › " was hard-coded).
     function test_aNestedCategorysNameIsTranslated() {
         const rtl = ({ i18ndcp: t.i18ndcp,
                        i18ndc: (domain, context, text, ...args) => text === "%1 › %2" ? args[1] + " ‹ " + args[0] : t.i18ndc(domain, context, text, ...args) })
@@ -246,7 +249,7 @@ TestCase {
         const move = rows.find(r => r.text === "Move to").subActions
         compare(move.map(r => r.arg), ["", undefined, "Games/", "Office/", "Lost/"], "itself and those inside it not offered")
         compare(move.map(r => r.enabled), [true, undefined, false, true, true], "where it is now: off")
-        // Unchanged: nothing to restore, so off (U4).
+        // Unchanged: nothing to restore, so off.
         const unchanged = MenuEntries.menuFolderMenu({ appCount: 1, edit: Object.assign({}, edit, { changed: false }) }, t)
         verify(!unchanged.find(r => r.id === "restoreGroup").enabled)
         verify(rows.find(r => r.id === "restoreGroup").enabled !== false)
@@ -271,7 +274,7 @@ TestCase {
         compare(shape(MenuEntries.menuFolderMenu({ appCount: 1 }, t)), "openFolder launchAll editMenu")
         verify(!MenuEntries.menuFolderMenu({ appCount: 0 }, t)[1].enabled)
         // It says how many it launches: the folder's own apps, not the
-        // subtree its tile counts (A7-DS).
+        // subtree its tile counts.
         compare(MenuEntries.menuFolderMenu({ appCount: 3 }, t)[1].text, "Launch 3 Apps")
         // A sub-header of the sections: nothing to open into.
         compare(shape(MenuEntries.menuFolderMenu({ appCount: 1, canOpen: false }, t)), "launchAll editMenu")
@@ -291,8 +294,7 @@ TestCase {
         compare(MenuEntries.runnerMenu({ canFavorite: false, isFavorite: false, actions: [] }, t).length, 0)
     }
 
-    // The unnamed folder's and activity's fallback words carry a context
-    // (review 2026-12-14, F17-GLM).
+    // The unnamed folder's and activity's fallback words carry a context.
     function test_fallbackNamesHaveAContext() {
         const tc = ({ i18ndcp: t.i18ndcp,
                       i18ndc: (domain, context, text) => context.length > 0 ? "[" + text + "]" : text })
@@ -310,7 +312,7 @@ TestCase {
         const tab = MenuEntries.categoryMenu({ categoryName: "Games", edit: { path: "Games/", groups: menuGroups, own: true,
                                                                               left: false, right: true } }, t)
         compare(shape(tab).replace(/\[Move to: [^\]]*\]/, "[Move to]"),
-                "editGroup moveLeft moveRight [Move to] sortGroup newGroup --- deleteGroup --- editMenu", "arranged: Edit Category, not the Menu Editor's row too (U9)")
+                "editGroup moveLeft moveRight [Move to] sortGroup newGroup --- deleteGroup --- editMenu", "arranged: Edit Category, not the Menu Editor's row too")
         verify(!tab[1].enabled, "the first tab: not left")
         verify(tab[2].enabled)
         // A tile has no Left / Right.
@@ -325,8 +327,8 @@ TestCase {
 
     // Every word of every menu is translated with a context - KDE's
     // "@action:inmenu" for an entry, "@title:menu" for a submenu, the
-    // translator's one hint which kind of text it is (review 2026-12-15,
-    // E8-SO). Without one it reads "NO CONTEXT".
+    // translator's one hint which kind of text it is. Without one it reads
+    // "NO CONTEXT".
     function test_everyMenuWordHasAContext() {
         const marked = (context, text) => (context && context.length > 0 ? "" : "NO CONTEXT ") + text
         const tc = ({

@@ -206,7 +206,7 @@ function openWithTarget(s, t) {
 // One app - or a file favourite (isFile: "Open With" and "Properties").
 // @p s: { jumpActions: [{ name, text, icon }], isFavorite, favoritesLocked,
 //         inFolder, canSelect, isSelected, canPin, canAddToDesktop, canEdit,
-//         canDiscover, isHidden, canAddToFolder, folders, currentFolderId,
+//         canDiscover, canHide, isHidden, canAddToFolder, folders, currentFolderId,
 //         activities (shown when more than one), linkedActivities,
 //         isFile, openWith: [{ name, icon, entryPath }],
 //         canForget (opened on the recents row),
@@ -237,8 +237,10 @@ function appMenu(s, t) {
     const end = []
     if (s.isFile)
         end.push(action("properties", t.i18ndc(domain, "@action:inmenu", "Properties"), "document-properties"))
-    end.push(action("hide", s.isHidden ? t.i18ndc(domain, "@action:inmenu", "Unhide Application") : t.i18ndc(domain, "@action:inmenu", "Hide Application"),
-                    s.isHidden ? "view-visible" : "view-hidden"))
+    // Only an app is hidden, not a file or a link favourite.
+    if (s.canHide)
+        end.push(action("hide", s.isHidden ? t.i18ndc(domain, "@action:inmenu", "Unhide Application") : t.i18ndc(domain, "@action:inmenu", "Hide Application"),
+                        s.isHidden ? "view-visible" : "view-hidden"))
     // On the recents row: its use forgotten in KActivities, as in Kickoff
     // (#242).
     const forget = !s.canForget ? [] : [action("forget", t.i18ndc(domain, "@action:inmenu", "Forget Application"), "edit-clear-history"),
@@ -274,7 +276,8 @@ function headedBlocks(favorites, menu, t) {
 // A multi-selection of @p s.count apps, @p s.favoriteCount of them favourites.
 // @p s: { count, favoriteCount, favoritesLocked, canPin, canAddToDesktop,
 //         canAddToFolder, folders, menu (as appMenu's), favorites (as
-//         appMenu's) }
+//         appMenu's), hideCount (how many of it to hide: its apps - files
+//         and links are not hidden - and none of the favourites tab's) }
 function selectionMenu(s, t) {
     const favorites = s.favorites === false ? [] : selectionFavoriteRows(s, t)
     const menu = s.menu ? menuAppRows(Object.assign({ count: s.count }, s.menu), t) : []
@@ -290,7 +293,9 @@ function selectionMenu(s, t) {
     const end = []
     if (files > 0)
         end.push(action("copyPaths", t.i18ndcp(domain, "@action:inmenu", "Copy %1 path", "Copy %1 paths", files), "edit-copy"))
-    end.push(action("hide", t.i18ndcp(domain, "@action:inmenu", "Hide %1 application", "Hide %1 applications", s.count), "view-hidden"))
+    const hides = s.hideCount === undefined ? s.count : s.hideCount
+    if (hides > 0)
+        end.push(action("hide", t.i18ndcp(domain, "@action:inmenu", "Hide %1 application", "Hide %1 applications", hides), "view-hidden"))
     const selection = [action("selection", t.i18ndc(domain, "@action:inmenu", "Remove from Selection"), "edit-select-none")]
     return joined(headedBlocks(favorites, menu, t).concat([apps, end, selection]))
 }

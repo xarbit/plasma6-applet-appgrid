@@ -1209,6 +1209,7 @@ Item {
         searchModel: panel.searchModel
         favoritesManager: panel.shownFavorites
         appletInterface: panel.appletInterface
+        inFavorites: panel.isFavoritesActive && !panel.isSearching
         selectionView: panel.activeMultiSelectView
         launcherDialogs: dialogs
         categoryEditing: tabEditing

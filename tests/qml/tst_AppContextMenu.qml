@@ -93,8 +93,7 @@ TestCase {
     }
 
     // An activity row toggles against the links as they are when it is
-    // picked: pinned to act2 since the menu opened, picking act1 keeps act2
-    // (review 2026-12-14, F22-DS).
+    // picked: pinned to act2 since the menu opened, picking act1 keeps act2.
     function test_anActivityRowTogglesTheLiveLinks() {
         managerStub.sharedFavoritesModel = activitiesStub
         managerStub.favouriteSids = ["a"]
@@ -120,7 +119,7 @@ TestCase {
         menu.showForApp("a", "", ["a", "b", "c"])
         compare(menu.context.kind, "selection")
         // One shape for every kind: what a selection does not use is empty,
-        // not undefined (review 2026-12-14, R2-DS (F2)).
+        // not undefined.
         compare(menu.context.folderId, "")
         compare(menu.context.sourceIndex, -1)
         // The stub's apps have no .desktop file: nothing to copy a path of.
@@ -186,7 +185,8 @@ TestCase {
     }
 
     // A file favourite (#243): "Open With" its applications and
-    // "Properties", as Kickoff's file menu; an app has neither.
+    // "Properties", as Kickoff's file menu, and no "Hide Application"; an
+    // app has no Open With or Properties, but can be hidden.
     function test_aFileHasOpenWithAndProperties() {
         var menu = createTemporaryObject(fullMenuComponent, testCase)
         calls = []
@@ -195,6 +195,7 @@ TestCase {
         verify(openWith, "an Open With submenu")
         compare(openWith.subActions.map(r => r.text).join(","), "Kate")
         verify(menu.entries.some(r => r.id === "properties"))
+        verify(!menu.entries.some(r => r.id === "hide"), "only an app is hidden")
         let closed = 0
         menu.closeRequested.connect(() => ++closed)
         menu.run("openWith", "/usr/share/applications/org.kde.kate.desktop")
@@ -205,6 +206,41 @@ TestCase {
         tryVerify(() => !menu.reopenGuarded, 2000)
         menu.showForApp("j", "/x/j.desktop", [])
         verify(!menu.entries.some(r => r.id === "properties" || (r.subActions && r.text === "Open With")))
+        verify(menu.entries.some(r => r.id === "hide"), "an app is")
+        menu.close()
+    }
+
+    // On the favourites tab no favourite is hidden, alone or selected -
+    // "Remove from Favorites" is the way out; its recents row still can.
+    function test_noHideOnTheFavoritesTab() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        menu.inFavorites = true
+        menu.showForApp("j", "/x/j.desktop", [])
+        verify(!menu.entries.some(r => r.id === "hide"), "a favourite")
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        menu.showForApp("j", "/x/j.desktop", ["j", "k"])
+        verify(!menu.entries.some(r => r.id === "hide"), "a selection")
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        menu.showForApp("j", "/x/j.desktop", [], true, true)
+        verify(menu.entries.some(r => r.id === "hide"), "the recents row")
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        menu.showForApp("j", "/x/j.desktop", ["j", "k"], true, true)
+        verify(menu.entries.some(r => r.id === "hide"), "a selection on the recents row")
+        menu.close()
+    }
+
+    // A selection with a file in it hides its apps only, and says so.
+    function test_aSelectionHidesItsAppsOnly() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        let hidden = null
+        menu.bulkHideRequested.connect(sids => hidden = sids)
+        menu.showForApp("j", "/x/j.desktop", ["j", "/home/u/notes.txt"])
+        compare(menu.entries.find(r => r.id === "hide").text, "Hide 1 application")
+        menu.run("hide", null)
+        compare(hidden, ["j"])
         menu.close()
     }
 
@@ -222,7 +258,7 @@ TestCase {
     }
 
     // A favourite with no .desktop file (a System Settings module): no
-    // pin or desktop row that would do nothing (review 2026-12-13, F25-GLM).
+    // pin or desktop row that would do nothing.
     function test_noFileNoPinOrDesktop() {
         var menu = createTemporaryObject(fullMenuComponent, testCase)
         menu.showForApp("kcm_mouse", "", [])
@@ -231,8 +267,7 @@ TestCase {
         menu.close()
     }
 
-    // An app already on the desktop is not offered again (review 2026-12-13,
-    // D13-DS).
+    // An app already on the desktop is not offered again.
     function test_anAppOnTheDesktopIsNotOfferedAgain() {
         var menu = createTemporaryObject(fullMenuComponent, testCase)
         menu.showForApp("t", "/x/there.desktop", [])
@@ -241,8 +276,7 @@ TestCase {
     }
 
     // The row does what it said when shown: "Add" adds even if the app was
-    // favourited meanwhile elsewhere, never removes (review 2026-12-13,
-    // F28-DS).
+    // favourited meanwhile elsewhere, never removes.
     function test_theFavoriteRowDoesWhatItSaid() {
         var menu = createTemporaryObject(menuComponent, testCase)
         managerStub.favouriteSids = []
@@ -258,8 +292,8 @@ TestCase {
     }
 
     // A right-click on the empty area right as its menu closed does not
-    // open it again, as for an app (review 2026-12-14 second round,
-    // F22-GLM: its key was "", which the guard skips).
+    // open it again, as for an app (its key was "", which the guard
+    // skips).
     function test_theEmptyAreaMenuHasTheReopenGuard() {
         var menu = createTemporaryObject(menuComponent, testCase)
         menu.showForEmptyArea()
@@ -275,7 +309,7 @@ TestCase {
     }
 
     // "Copy path" goes to the clipboard through SystemActions, not a hidden
-    // text field (review 2026-12-14 second round, Z4-GLM).
+    // text field.
     function test_copyPathsUsesTheClipboard() {
         var menu = createTemporaryObject(fullMenuComponent, testCase)
         calls = []

@@ -31,6 +31,8 @@ Item {
     property var favoritesManager: null
     readonly property var _favoritesGroupedModel: favoritesManager ? favoritesManager.favoritesGroupedModel : null
     property var appletInterface: null
+    // The favourites tab is shown (not a search): no "Hide" there.
+    property bool inFavorites: false
     // The grid whose multi-selection the app menu's selection items change,
     // or null where there is none (search results, recents).
     property var selectionView: null
@@ -91,7 +93,7 @@ Item {
 
     function showForFolder(folderId) { appMenu.showForFolder(folderId) }
     // No favourites' group to make there: a category, arranged in AppGrid,
-    // on the top level - the flat grid's (review 2026-12-20, U1).
+    // on the top level - the flat grid's.
     function showForEmptyArea() {
         if (!appMenu.showForEmptyArea())
             showForMenuEmptyArea("")
@@ -132,7 +134,7 @@ Item {
         const path = editing ? editing.groupOf(key) : ""
         const near = editing ? editing.neighbours(key, tabs) : { left: "", right: "" }
         // Left / right as the bar shows them: a mirrored one has the
-        // earlier tab on the right (review 2026-12-20, U8).
+        // earlier tab on the right.
         const around = mirrored ? { left: near.right, right: near.left } : near
         _menuContext = { kind: "category", key: key, path: path, tabs: tabs || [] }
         const edit = path !== "" && editing.editable && launcherDialogs
@@ -147,8 +149,7 @@ Item {
         menuMenu.close()
     }
 
-    // i18ndc too: a word alone in a menu needs its context (review
-    // 2026-12-14, F17-GLM).
+    // i18ndc too: a word alone in a menu needs its context.
     readonly property var _t: ({ i18ndc: i18ndc, i18ndcp: i18ndcp })
     property var _menuContext: ({})
     // A right-to-left bar: its tabs run the other way.
@@ -165,7 +166,7 @@ Item {
         case "editGroup": {
             const group = _group(c.path)
             // Named in the title; a system one's translations go with a
-            // new name, which it says (review 2026-12-20, U11).
+            // new name, which it says.
             launcherDialogs.editGroup(i18ndc("dev.xarbit.appgrid", "@title:window %1 a category", "Edit Category “%1”", _groupName(c.path)),
                                       group ? group.name : c.path,
                                       group ? group.icon : "", _themeIcons,
@@ -174,7 +175,7 @@ Item {
             break
         }
         case "sortGroup":
-            // Asks only when an order set by hand would go (U3).
+            // Asks only when an order set by hand would go.
             if (!_menuModel.hasOwnOrder(c.path)) {
                 _menuModel.sortGroup(c.path)
                 break
@@ -220,8 +221,7 @@ Item {
         return _menuModel ? _menuModel.groups().find(g => g.path === at) || null : null
     }
     // For a dialog's heading, which reads markup (AutoText): a name from a
-    // .directory file shows as typed, never as a tag (review 2026-12-27,
-    // F21-DS).
+    // .directory file shows as typed, never as a tag.
     function _groupName(path) {
         const group = _group(path)
         return RichText.neutralize(group ? group.name : path)
@@ -262,6 +262,7 @@ Item {
         favoritesManager: menus.favoritesManager
         foldersEnabled: menus.cfg.favoriteFoldersEnabled
         enableActivities: menus.cfg.enableActivities
+        inFavorites: menus.inFavorites
         appletInterface: menus.appletInterface
         onOpenFolderRequested: folderId => { if (menus._favoritesGroupedModel) menus._favoritesGroupedModel.enterFolder(folderId) }
         onRenameFolderRequested: folderId => menus.renameFolderRequested(folderId)

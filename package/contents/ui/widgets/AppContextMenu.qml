@@ -43,8 +43,8 @@ Item {
 
     // What the menu was opened for, in one shape for every kind - an app, a
     // selection, a runner result, a folder, the empty area: a field a kind
-    // does not set holds its empty value, never undefined (review
-    // 2026-12-14, R2-DS (F2): five writers built five shapes).
+    // does not set holds its empty value, never undefined (five writers
+    // built five shapes).
     function _contextOf(kind, fields) {
         return Object.assign({
             kind: kind,
@@ -82,6 +82,10 @@ Item {
     property bool enableActivities: false
     // "Group favorites into folders"; off hides every folder row.
     property bool foldersEnabled: false
+    // Opened on the favourites tab: no "Hide" for its favourites - a hidden
+    // one stayed a favourite nobody saw, and "Remove from Favorites" is the
+    // way out there. The recents row on it keeps it.
+    property bool inFavorites: false
 
     // The services the rows call:
     //   launcherActions  pin to the task manager, add to the desktop, edit
@@ -106,8 +110,7 @@ Item {
     // don't clobber the KActivities state mid-move.
     readonly property bool _favsLocked: !!appletInterface && appletInterface.isDragInFlight
 
-    // i18ndc too: a word alone in a menu needs its context (review
-    // 2026-12-14, F17-GLM).
+    // i18ndc too: a word alone in a menu needs its context.
     readonly property var _t: ({ i18ndc: i18ndc, i18ndcp: i18ndcp })
 
     // The menu rows' state (MenuEntries.menuAppRows) for the apps @p sids,
@@ -130,7 +133,7 @@ Item {
         const sids = selectedSids || []
         const isSelected = sids.indexOf(storageId) >= 0
         if (isSelected && sids.length >= 2) {
-            _showForSelection(storageId, sids)
+            _showForSelection(storageId, sids, fromRecents)
             return
         }
         const isFavorite = !!favoritesManager && favoritesManager.isFavorite(storageId)
@@ -151,12 +154,12 @@ Item {
             canSelect: canSelect,
             isSelected: isSelected,
             // Both need the app's .desktop file: a favourite with none (a
-            // System Settings module) would do nothing (review 2026-12-13,
-            // F25-GLM).
+            // System Settings module) would do nothing.
             canPin: launcherActions.canPinToTaskManager() && !!desktopFile,
             canAddToDesktop: launcherActions.canAddToDesktop() && !!desktopFile && !launcherActions.isOnDesktop(desktopFile),
             canDiscover: systemActions.canManageInDiscover(storageId),
             canEdit: !FavoriteId.isDocument(storageId),
+            canHide: !(inFavorites && !fromRecents) && !FavoriteId.isDocument(storageId),
             isHidden: isHidden,
             canAddToFolder: _canCreateFolder,
             folders: _folders(),
@@ -170,13 +173,20 @@ Item {
         }, _t), storageId)
     }
 
-    function _showForSelection(storageId, sids) {
+    // The apps of @p sids: the ones that can be hidden, not a file or a
+    // link favourite.
+    function _appsOf(sids) {
+        return sids.filter(sid => !FavoriteId.isDocument(sid))
+    }
+
+    function _showForSelection(storageId, sids, fromRecents) {
         const favoriteCount = favoritesManager ? sids.filter(sid => favoritesManager.isFavorite(sid)).length : 0
         context = _contextOf("selection", { storageId: storageId, sids: sids, menuFrom: menuFrom })
         menu.popup(MenuEntries.selectionMenu({
             count: sids.length,
             favorites: !!favoritesManager,
             fileCount: _desktopFiles(context).length,
+            hideCount: inFavorites && !fromRecents ? 0 : _appsOf(sids).length,
             favoriteCount: favoriteCount,
             favoritesLocked: _favsLocked,
             canPin: launcherActions.canPinToTaskManager(),
@@ -216,8 +226,7 @@ Item {
         if (!_canCreateFolder)
             return false
         context = _contextOf("emptyArea", {})
-        // A key, so the reopen guard covers it (review 2026-12-14 second
-        // round, F22-GLM).
+        // A key, so the reopen guard covers it.
         menu.popup(MenuEntries.emptyAreaMenu(_t), "emptyArea")
         return true
     }
@@ -256,7 +265,7 @@ Item {
         case "discover": systemActions.openInDiscover(sid); break
         case "hide":
             if (c.kind === "selection")
-                bulkHideRequested(c.sids)
+                bulkHideRequested(_appsOf(c.sids))
             else if (appsModel && c.isHidden)
                 appsModel.unhideApp(sid)
             else if (appsModel)
@@ -266,8 +275,7 @@ Item {
         case "activity": {
             // Toggle against the links as they are now, not as they were when
             // the menu opened: another launcher (or an earlier pick) may have
-            // changed them, and the whole set is written back (review
-            // 2026-12-14, F22-DS).
+            // changed them, and the whole set is written back.
             const prefixed = FavoriteId.toPrefixed(c.storageId)
             const live = sharedFavoritesModel
             const linked = live ? live.linkedActivitiesFor(prefixed) : c.linkedActivities
@@ -283,7 +291,7 @@ Item {
                 members.forEach(member => folders.addToFolder(arg, member))
             else
                 // Named like every new folder: a cancelled rename left a
-                // folder with no name (review 2026-12-13, F23-GLM).
+                // folder with no name.
                 folders.createFolderFromMembers(members, i18nd("dev.xarbit.appgrid", "New Group"))
             if (c.kind === "selection")
                 clearSelectionRequested()
