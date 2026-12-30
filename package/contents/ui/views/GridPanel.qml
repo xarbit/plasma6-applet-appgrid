@@ -826,6 +826,10 @@ Item {
         if (event.key === Qt.Key_Alt)
             categoryBar.altHeld = false
     }
+    // Left while Alt is held - Alt+Tab, the launcher pinned open: its
+    // release goes to another window, and the letters stayed underlined.
+    // Back again, no Alt is held from before either.
+    Window.onActiveChanged: categoryBar.altHeld = false
 
     // Ctrl+Tab / Ctrl+PgDown and back: the next and previous tab, as Dolphin,
     // Kate and Konsole take them - a second way beside Alt+Left/Right.

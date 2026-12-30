@@ -1629,6 +1629,30 @@ TestCase {
         configStub.showCategoryBar = false
     }
 
+    // Alt held, the window left (Alt+Tab, the launcher pinned open): the
+    // release goes elsewhere, and the underlines go with the window.
+    function test_theUnderlinesGoWithTheWindow() {
+        configStub.showCategoryBar = true
+        const win = Qt.createQmlObject("import QtQuick; Window { width: 600; height: 800; visible: true }", testCase)
+        const p = make()
+        p.parent = win.contentItem
+        p.resetState()
+        waitForRendering(p)
+        win.requestActivate()
+        tryVerify(() => win.active, 5000, "the launcher active")
+        const bar = findChild(p, "categoryBar")
+        keyPress(Qt.Key_Alt)
+        verify(bar.altHeld)
+        // The window left: the offscreen platform moves no window's focus,
+        // so its word that it changed is given here.
+        win.activeChanged()
+        verify(!bar.altHeld)
+        keyRelease(Qt.Key_Alt)
+        p.destroy()
+        win.destroy()
+        configStub.showCategoryBar = false
+    }
+
     // Ctrl+Tab / Ctrl+PgDown and back page the tabs, as in Dolphin, Kate and
     // Konsole - also with the search field focused, which takes Tab itself.
     function test_ctrlTabPagesTheTabs() {
