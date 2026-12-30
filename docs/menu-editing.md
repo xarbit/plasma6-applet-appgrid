@@ -78,6 +78,20 @@ shows the thing they change. The category bar is the same in all three.
   *Add to Category ▸* is off where it is already.
 - Deleting the category whose tab is selected selects the first tab, as
   when a category disappears today.
+- Inside a group, the header shows every level between the top one and
+  it as a crumb, to go to with a click; the top level - the whole menu,
+  or the category tab's group - is Back's and the tab's own. A drag held
+  on a crumb goes to that level; dropped on one, with editing on, the app
+  or group is moved there from where it came from.
+- Inside a group, a drag held on the Back header goes up a level, a
+  level a dwell, as a favourites folder's does (`DrillBar`) - with
+  editing off too, as that edits nothing: up there the app goes to a
+  tab, the desktop or a panel. With editing on it is moved from the group
+  it came from, which the grid keeps from the drag's start
+  (`FavoritesReorderArea._fromPath`): into a group held on, into a new
+  group with an app held on, else into the group open (`moveApps`). A
+  drop on the header itself takes nothing out of the group, and a file
+  from another program is not taken there.
 - In the sections an app is dragged along, live: the others make room
   where it would go, across rows and sections (`CategoryRowsModel`'s drag
   session; the rows change in place, never reset, so the list keeps its
@@ -107,7 +121,7 @@ shows the thing they change. The category bar is the same in all three.
   category tile, while the grid shows the menu's groups. It does not open on hover meanwhile
   (open-on-hover, `CategoryHoverSelect`, #176): the tab is outlined as
   a target instead - not drawn selected - with a "+" where the app is
-  added, and only where the drop would be taken (review 2026-12-20, U5).
+  added, and only where the drop would be taken.
   Why one is refused is not said: a tooltip under a drag is not shown
   reliably under Wayland.
 - A tab is dragged along the bar: the mouse at once, a finger after a
@@ -119,13 +133,12 @@ shows the thing they change. The category bar is the same in all three.
   at the hold: open, Plasma's menu (a window of its own) would take the
   touch and the drag with it. *Move Left* / *Move Right* in its menu do
   the same by the keyboard: Alt+Menu or Alt+Shift+F10 opens the current
-  tab's menu below it - the tabs take no focus, Alt is their key (review
-  2026-12-20, U2). (`CategoryTabMover`, `CategoryEditing`.)
+  tab's menu below it - the tabs take no focus, Alt is their key. (`CategoryTabMover`, `CategoryEditing`.)
 - A category no app is in yet - one just made - has its tab too: the
   tabs came from the apps' categories alone, so it had none, whatever
   *Hide empty categories* said. That setting hides it as before, except
-  while the menu is arranged here (review 2026-12-20, U6;
-  `AppModel::withEmptyCategories`). The sections show no empty one.
+  while the menu is arranged here
+  (`AppModel::withEmptyCategories`). The sections show no empty one.
 - The tabs follow an edit at once - order, name, icon, a deleted one
   gone - from the menu tree (`MenuTreeModel.categories`); the apps' model
   follows when KSycoca has read it (its own check, ~1.5 s, cannot be
@@ -514,8 +527,8 @@ At the end of the General page, with the setting on or off.
   a write and the rebuild's end (a launch looking an app up, say) and its
   own check finds the files newer than the database - KDE's own behaviour
   for any change on disk, at most once per its interval. Two rebuilds in
-  one process are then serialized by KService itself (review 2026-12-20,
-  K6, read in KService 6's `kbuildsycoca.cpp`): `KBuildSycoca::recreate()`
+  one process are then serialized by KService itself (read in KService
+  6's `kbuildsycoca.cpp`): `KBuildSycoca::recreate()`
   takes a `QLockFile` on the database's `.lock` - created exclusively, so
   a second thread waits as a second process would - before it touches its
   file-static state, and the database is written whole (`QSaveFile`). Not
@@ -775,4 +788,4 @@ directory), never the owner's menu:
   on the bar), an empty spot of the grid (where the grid stands; the
   flat grid's: on the top level), *New Category Inside…* on a section
   header or a category tile - besides dropping an app on an app as in
-  the favourites (review 2026-12-20, U1).
+  the favourites.

@@ -26,8 +26,8 @@
  *    never ends changes nothing.
  *
  * It reads and changes the store it is given, and nothing else: what
- * there is comes in through the store, never through a view (review
- * 2026-12-18 - one view could rewrite the process's favourites).
+ * there is comes in through the store, never through a view (one view
+ * could rewrite the process's favourites).
  */
 class FavoritesGroupedModel : public AbstractGroupedModel
 {
@@ -77,7 +77,7 @@ public:
     // grouping off, the rows are the members themselves. Only a member that
     // shows: one that is no favourite (unlinked in Kickoff) keeps its place
     // for when it comes back, but is in no folder until then - else "Add to
-    // Folder" was greyed out for an app the user could not see there (QA1).
+    // Folder" was greyed out for an app the user could not see there.
     [[nodiscard]] QString folderOfMember(const QString &sid) const override;
     /** The row of @p favoriteId in any spelling (canonicalId). */
     [[nodiscard]] int indexOfApp(const QString &favoriteId) const override;
@@ -196,8 +196,8 @@ private:
     void storeChanged();
     // Build the rows (and each row's source) for @p layout.
     [[nodiscard]] QList<Row> buildRows(const Layout &arrangement, QList<RowSource> &sources) const;
-    // The rows of what is shown - the one path every change takes (review
-    // 2026-12-14, C5-DS = R1-GLM: a reorder and a drag step had copies).
+    // The rows of what is shown - the one path every change takes (a
+    // reorder and a drag step had copies).
     // @p movedFrom / @p movedTo: the row that moved, to animate it when
     // nothing else changed.
     void rebuildRows(int movedFrom = -1, int movedTo = -1);

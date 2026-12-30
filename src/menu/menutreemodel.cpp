@@ -61,9 +61,8 @@ void MenuTreeModel::setRootPath(const QString &relPath, bool withRootApps)
 
 void MenuTreeModel::showRootApps()
 {
-    // A category tab with no menu folder of its own - the root apps' "Other" -
-    // rooted the view at "" and showed the whole menu (review 2026-12-14,
-    // A1-DS).
+    // A category tab with no menu folder of its own - the root apps'
+    // "Other" - rooted the view at "" and showed the whole menu.
     m_rootApps = RootApps::Only;
     m_rootPath.clear();
     m_path.clear();
@@ -145,6 +144,37 @@ void MenuTreeModel::goBack()
     Q_EMIT pathChanged();
 }
 
+void MenuTreeModel::goTo(const QString &path)
+{
+    QString target = path;
+    if (!target.isEmpty() && !target.endsWith(QLatin1Char('/'))) {
+        target += QLatin1Char('/');
+    }
+    // Only up the trail: a group below the floor the open one lies in.
+    if (target == m_path || target == m_rootPath || !target.startsWith(m_rootPath) || !m_path.startsWith(target) || !MenuTree::findNode(m_root, target)) {
+        return;
+    }
+    m_path = std::move(target);
+    rebuildRows();
+    Q_EMIT pathChanged();
+}
+
+QVariantList MenuTreeModel::trail() const
+{
+    QVariantList levels;
+    if (m_path == m_rootPath) {
+        return levels;
+    }
+    for (QString path = MenuTree::parentPath(m_path); path.startsWith(m_rootPath) && path != m_rootPath; path = MenuTree::parentPath(path)) {
+        // A group whose parent is missing hangs off the menu itself: no
+        // level of its own between the two, so no crumb for it.
+        if (const MenuTree::Node *node = MenuTree::findNode(m_root, path)) {
+            levels.prepend(QVariantMap{{QStringLiteral("path"), path}, {QStringLiteral("name"), node->name}});
+        }
+    }
+    return levels;
+}
+
 QString MenuTreeModel::currentFolderName() const
 {
     const MenuTree::Node *node = MenuTree::findNode(m_root, m_path);
@@ -210,7 +240,7 @@ void MenuTreeModel::rebuildRows()
         }
     };
     appendApps(node->apps);
-    // The menu-root apps joined to this category, at its floor (A2-SO).
+    // The menu-root apps joined to this category, at its floor.
     if (m_rootApps == RootApps::Also && m_path == m_rootPath) {
         appendApps(m_root.apps);
     }
@@ -495,8 +525,8 @@ QString MenuTreeModel::createGroup(const QString &parent, const QString &name, c
 {
     const QString at = MenuDocument::normalizedPath(parent);
     // Not with apps where none goes, as every other way in: a new group
-    // inside the menu's "Lost & Found" takes them out of it (review
-    // 2026-12-21, A1). An empty one is only a group.
+    // inside the menu's "Lost & Found" takes them out of it. An empty one
+    // is only a group.
     if (!isEditable() || name.trimmed().isEmpty() || !MenuTree::findNode(m_root, at) || (!storageIds.isEmpty() && !acceptsApps(at))) {
         return {};
     }
@@ -552,7 +582,7 @@ bool MenuTreeModel::editGroup(const QString &path, const QString &name, const QS
         return false;
     }
     // Its file names other groups too (a package's "More" in several
-    // categories): one of its own, the others keep theirs (K3).
+    // categories): one of its own, the others keep theirs.
     if (sharesDirectoryFile(*node)) {
         const QString own = m_store->setGroupLookApart(node->relPath, node->directoryFile, renamed, iconed);
         if (own.isEmpty()) {
@@ -560,7 +590,7 @@ bool MenuTreeModel::editGroup(const QString &path, const QString &name, const QS
         }
         node->directoryFile = own;
     } else if (const auto named = m_store->setGroupLook(node->relPath, node->directoryFile, renamed, iconed)) {
-        // A group without a file has one now: the next edit changes it (K9).
+        // A group without a file has one now: the next edit changes it.
         node->directoryFile = *named;
     } else {
         return false;
@@ -621,7 +651,7 @@ namespace
 // A group's apps @p current with the ones @p wanted lists in its order, on
 // the places they had: one it does not list - an app hidden in AppGrid,
 // which the sections do not show - stays where it was. Put at the end, it
-// moved there with every drag (review 2026-12-22, A2).
+// moved there with every drag.
 QStringList orderedApps(const QStringList &current, const QStringList &wanted)
 {
     QStringList listed;
@@ -650,8 +680,8 @@ QString layoutName(const QString &relPath)
 // layoutName()s) and its apps in @p apps': the mix the menu has kept - each
 // group's place a group's, the rest the apps', in turn - and what is new at
 // the end. Groups first, then apps, lost a mix (kmenuedit's "Sort All by
-// Name") in every launcher (review 2026-12-27, A2-DS); so where a place is
-// not known (a group made since the menu was read).
+// Name") in every launcher; so where a place is not known (a group made
+// since the menu was read).
 QStringList layoutOrder(const MenuTree::Node &node, const QStringList &folders, const QStringList &apps)
 {
     QList<int> groupPlaces;
@@ -1021,8 +1051,8 @@ void MenuTreeModel::commitDrag()
         }
     }
     // The whole group's order, not the shown one's alone: what AppGrid does
-    // not show keeps its place in every other launcher (review 2026-12-20,
-    // K7 - it went first there).
+    // not show keeps its place in every other launcher (it went first
+    // there).
     QStringList allFolders;
     for (const MenuTree::Node &folder : node->folders) {
         allFolders << folder.relPath;
@@ -1033,8 +1063,8 @@ void MenuTreeModel::commitDrag()
     }
     const QStringList folders = reorderedShown(allFolders, shownFolders);
     const QStringList apps = reorderedShown(allApps, shownApps);
-    // Let go where it began: nothing to write (K4 - a fixed <Layout> put
-    // the apps installed later first).
+    // Let go where it began: nothing to write (a fixed <Layout> put the
+    // apps installed later first).
     if (folders == allFolders && apps == allApps) {
         rebuildRows();
         return;

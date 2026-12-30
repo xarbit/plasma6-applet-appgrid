@@ -128,7 +128,7 @@ QString FavoritesGroupedModel::createFolderFromMembers(const QStringList &sids, 
 {
     // Groups off: no group is shown, so none is made - made, it went into
     // the layout unseen, its apps with it, and came up when the setting was
-    // turned on (QA 2026-12-20, Kingproone).
+    // turned on.
     if (!m_groupingEnabled) {
         return {};
     }
@@ -138,8 +138,8 @@ QString FavoritesGroupedModel::createFolderFromMembers(const QStringList &sids, 
     }
     // Folders do not nest: a new folder is a top-level one, even made from
     // inside a folder ("Add to Folder > New Folder" on a member). Show the
-    // level it is on, or it was made out of sight - the member just left the
-    // open folder (QA 2026-12-14, QA3).
+    // level it is on, or it was made out of sight - the member just left
+    // the open folder.
     const bool leaveFolder = !m_openFolder.isEmpty();
     if (leaveFolder) {
         m_openFolder.clear();
@@ -466,14 +466,14 @@ void FavoritesGroupedModel::rebuildRows(int movedFrom, int movedTo)
     QList<RowSource> sources;
     QList<Row> rows = buildRows(shown(), sources);
     if (m_sortAlphabetically) {
-        // By name, folders and apps alike, sources kept beside their rows. The
-        // alphabetical favourites were the app model's rows, which hold only
-        // menu apps: a preferred:// favourite, an action or a document vanished
-        // there (review 2026-12-14, A1-GLM).
+        // By name, folders and apps alike, sources kept beside their rows.
+        // The alphabetical favourites were the app model's rows, which hold
+        // only menu apps: a preferred:// favourite, an action or a document
+        // vanished there.
         QList<int> order(rows.size());
         std::iota(order.begin(), order.end(), 0);
         // Each name resolved once, not per compare; ordered as the app grid
-        // orders names (review 2026-12-14 second round, C3-DS).
+        // orders names.
         QStringList names;
         names.reserve(rows.size());
         for (const Row &row : std::as_const(rows)) {
@@ -533,7 +533,7 @@ void FavoritesGroupedModel::setSortAlphabetically(bool enabled)
 FavoritesGroupedModel::Layout FavoritesGroupedModel::moved(const Layout &arrangement, int from, int to) const
 {
     // @p arrangement is the one shown: its rows' sources are the shown
-    // rows', no second build (review 2026-12-14 second round, C6-DS).
+    // rows', no second build.
     const QList<RowSource> &sources = m_rowSources;
     if (from < 0 || to < 0 || from >= sources.size() || to >= sources.size() || from == to) {
         return arrangement;

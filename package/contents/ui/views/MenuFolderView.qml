@@ -58,7 +58,7 @@ Item {
     readonly property alias canGoBack: nav.canGoBack
     // The grid, for the panel's selection handling (Escape, the bulk dialogs).
     readonly property alias grid: menuGrid
-    // The swipe up a folder level, for the panel's edges (QA8).
+    // The swipe up a folder level, for the panel's edges.
     readonly property alias swipe: drillHost.swipe
     // The category bar picked @p key: root the tree at its menu folder, at
     // all categories for All (""), or - a category with no folder of its own,
@@ -122,13 +122,22 @@ Item {
             anchors.fill: parent
             spacing: Kirigami.Units.smallSpacing
 
-            // Back + breadcrumb. Not "editable": a drop on it does not take an
-            // app out of the group, as it takes a favourite out of its folder -
-            // moving between groups is the menu's own (groupEditable, below).
+            // Back + breadcrumb. A drag dwelling on it goes up a level, so
+            // an app can be taken anywhere from inside a group - another
+            // group, a tab, the desktop. Not "editable": a drop on it does
+            // not take an app out of the group, as it takes a favourite out
+            // of its folder - moving between groups is the menu's own
+            // (groupEditable, below).
             DrillBar {
+                objectName: "drillBar"
                 Layout.fillWidth: true
                 model: root.menuModel
+                dragSource: root.host.dragSource
                 editable: false
+                // A drop on a crumb moves there, with the menu arranged
+                // here.
+                menuEditable: !!root.menuModel && root.menuModel.editable
+                fromPath: menuGrid.dragFromPath
             }
 
             AppGridView {

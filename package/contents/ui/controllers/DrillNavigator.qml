@@ -7,8 +7,9 @@
     AppGridView. One place so both views behave identically:
 
     - On a level change, only manage selection while the grid holds keyboard
-      focus (the user is navigating): going back lands on the folder just left,
-      going deeper on the first entry. A mouse / category-bar switch leaves focus
+      focus (the user is navigating): going back lands on the folder just left
+      (up several levels at once, on the one on the way to it), going deeper
+      on the first entry. A mouse / category-bar switch leaves focus
       on the search field with nothing preselected, like the flat views.
     - Keeps an explicit `canGoBack` mirror; a chained `model.canGoBack` binding
       isn't reliably reactive, and the variants' Escape Shortcut depends on it.
@@ -56,21 +57,27 @@ QtObject {
             const canGoBack = !!m && m.canGoBack
             if (nav.active && nav.grid) {
                 // A selection is of the level it was made on: kept, Enter in
-                // the folder launched apps of the level left (review
-                // 2026-12-13, F1-01).
+                // the folder launched apps of the level left.
                 if (nav.grid.selection)
                     nav.grid.selection.clear()
                 // Keyboard: the grid has focus and the last input was a key.
                 // Inside a folder the grid always has focus (below), so focus
-                // alone took a swipe back for the keyboard (QA6).
+                // alone took a swipe back for the keyboard.
                 if (nav.grid.activeFocus && nav.grid.keyboardDriven) {
                     // Keyboard nav: going back (shorter prefix path) re-selects the
-                    // folder just left; going deeper selects the first entry. Snap
-                    // the highlight so it lands on the cell instead of sliding.
+                    // folder just left - or, up more than a level at once (a
+                    // crumb), the one on the way to it; going deeper selects the
+                    // first entry. Snap the highlight so it lands on the cell
+                    // instead of sliding.
                     let idx = 0
-                    if (nav.grid.count > 0 && nav._prevPath.length > newPath.length
-                            && nav._prevPath.indexOf(newPath) === 0)
-                        idx = Math.max(0, m.indexOfFolder(nav._prevPath))
+                    const prev = nav._prevPath
+                    if (nav.grid.count > 0 && prev.length > newPath.length && prev.indexOf(newPath) === 0) {
+                        idx = m.indexOfFolder(prev)
+                        const cut = prev.indexOf("/", newPath.length)
+                        if (idx < 0 && cut >= 0)
+                            idx = m.indexOfFolder(prev.slice(0, cut + 1))
+                        idx = Math.max(0, idx)
+                    }
                     nav.grid.selectSnapped(nav.grid.count > 0 ? idx : -1)
                 } else {
                     nav.grid.currentIndex = -1
