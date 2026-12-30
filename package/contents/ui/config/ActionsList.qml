@@ -29,7 +29,19 @@ ListFrame {
     property var availability: ({})
     // The last action with a button; "" when all have one, or none does.
     property string lastWithButton: ""
+    // The actions stand in a bar of their own: each can stand apart from
+    // the others (headeractions.js byPosition).
+    property bool positions: false
     signal edited(var rows)
+    // Where one stands: with the others ("—", where the bar's alignment
+    // puts them), or apart at the left edge, in the middle, at the right
+    // edge - the bar's own alignment words.
+    readonly property var _places: [
+        { value: "", text: "—" },
+        { value: HeaderActions.POSITION_LEFT, text: i18ndc("dev.xarbit.appgrid", "@option:radio where the buttons stand", "Left") },
+        { value: HeaderActions.POSITION_CENTER, text: i18ndc("dev.xarbit.appgrid", "@option:radio where the buttons stand", "Center") },
+        { value: HeaderActions.POSITION_RIGHT, text: i18ndc("dev.xarbit.appgrid", "@option:radio where the buttons stand", "Right") }
+    ]
 
     readonly property var labels: ({
         "updateCheck": i18nd("dev.xarbit.appgrid", "Update"),
@@ -40,7 +52,8 @@ ListFrame {
         "lock": i18nd("dev.xarbit.appgrid", "Lock"),
         "logout": i18nd("dev.xarbit.appgrid", "Log Out"),
         "switchuser": i18nd("dev.xarbit.appgrid", "Switch User"),
-        "settings": i18nd("dev.xarbit.appgrid", "Settings")
+        "settings": i18nd("dev.xarbit.appgrid", "Settings"),
+        "pin": i18ndc("dev.xarbit.appgrid", "@action:button keep the launcher open", "Keep Open")
     })
 
     // The rows by id; the order shown is the list's.
@@ -167,6 +180,18 @@ ListFrame {
                                     ? i18nd("dev.xarbit.appgrid", "Shows when there is an update, beside the other buttons.")
                                     : slot.available ? "" : i18nd("dev.xarbit.appgrid", "Not available on this system")
                         }
+                    }
+                    QQC2.ComboBox {
+                        objectName: "position_" + slot.actionId
+                        visible: root.positions
+                        enabled: slot.row.on && slot.available
+                        model: root._places
+                        textRole: "text"
+                        valueRole: "value"
+                        currentIndex: Math.max(0, root._places.findIndex(place => place.value === (slot.row.position ?? "")))
+                        Accessible.name: i18nd("dev.xarbit.appgrid", "Alignment")
+                        Accessible.description: slot.label
+                        onActivated: root._change(slot.actionId, { position: currentValue })
                     }
                     QQC2.ToolButton {
                         objectName: "edit_" + slot.actionId

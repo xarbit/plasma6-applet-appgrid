@@ -40,10 +40,11 @@ PlasmoidItem {
             visible: Plasmoid.immutability !== PlasmaCore.Types.SystemImmutable
         }
     ]
-    // Keep the popup open while a drag-out is in flight so the source surface
-    // doesn't disappear mid-drag (which would cancel the platform DnD before
-    // the drop target accepts it).
-    hideOnWindowDeactivate: !isDragInFlight
+    // Keep the popup open while a drag-out is in flight so the source
+    // surface doesn't disappear mid-drag (which would cancel the platform
+    // DnD before the drop target accepts it), and while it is kept open
+    // (pinned).
+    hideOnWindowDeactivate: !isDragInFlight && !(fullRepresentationItem as Views.GridPanel)?.pinned
 
     // Shared drag source for all app drags — see DragSource.qml.
     readonly property alias dragSource: dragSourceImpl
@@ -114,8 +115,8 @@ PlasmoidItem {
             opacity: 1.0
             onCloseRequested: appgrid.expanded = false
             onLaunchCloseRequested: appgrid.expanded = false
-            // The "settings" header action opens the launcher's settings - the
-            // daemon's window, shared with the center variant (Z2).
+            // The "settings" header action opens the launcher's settings -
+            // the daemon's window, shared with the center variant.
             onConfigureRequested: {
                 appgrid.expanded = false
                 Plasmoid.configureStandaloneWindow()

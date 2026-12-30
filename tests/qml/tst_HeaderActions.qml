@@ -33,16 +33,16 @@ TestCase {
 
     function test_nothingStoredIsTheDefaults() {
         const s = read([])
-        compare(names(s.rows), "updateCheck sleep restart shutdown lock logout switchuser hibernate settings")
+        compare(names(s.rows), "updateCheck sleep restart shutdown lock logout switchuser hibernate settings pin")
         verify(s.auto)
         compare(s.max, 4)
     }
 
     function test_theOrderAndWhatIsOff() {
         compare(names(read(["lock", "sleep:off", "restart"]).rows),
-                "lock -sleep restart updateCheck shutdown logout switchuser hibernate settings")
+                "lock -sleep restart updateCheck shutdown logout switchuser hibernate settings pin")
         // An unknown id is dropped, one twice counts once, a word nobody
-        // knows is off (review 2026-12-14, F15-GLM).
+        // knows is off.
         compare(names(read(["bogus", "lock", "lock:off", "sleep:xyz"]).rows).split(" ").slice(0, 2).join(" "), "lock -sleep")
     }
 
@@ -50,7 +50,7 @@ TestCase {
     // yet comes last.
     function test_theUsersOwnAmongThem() {
         const rows = read(["sleep", "custom-2", "restart", "custom-9"], [record("custom-1"), record("custom-2")]).rows
-        compare(names(rows), "sleep custom-2 restart updateCheck shutdown lock logout switchuser hibernate settings custom-1")
+        compare(names(rows), "sleep custom-2 restart updateCheck shutdown lock logout switchuser hibernate settings pin custom-1")
         compare(rows[1].custom.id, "custom-2")
         compare(rows[0].custom, null)
         // A record that calls itself like a built-in one takes nothing from it.
@@ -63,13 +63,13 @@ TestCase {
     }
 
     // A distribution's build has no update button; saving there keeps its
-    // place and whether it was on (review 2026-12-21).
+    // place and whether it was on.
     function test_whatThisBuildHasNotIsKept() {
         const saved = (list, change) => {
             const s = read(list, [], { universalBuild: false })
             return HeaderActions.serialize(change ? change(s.rows) : s.rows, s.absent).headerActions.join(" ")
         }
-        const rest = " restart shutdown logout switchuser hibernate settings"
+        const rest = " restart shutdown logout switchuser hibernate settings pin"
         compare(saved(["sleep", "updateCheck:off", "lock"]), "sleep updateCheck:off lock" + rest)
         compare(saved(["updateCheck", "sleep", "lock"]), "updateCheck sleep lock" + rest)
         // It goes with the one it followed.
@@ -166,11 +166,40 @@ TestCase {
     function test_theDefaultOrder() {
         const rows = read(["custom-1", "settings", "sleep:off", "updateCheck"], [record("custom-1")]).rows
         compare(names(HeaderActions.defaultOrder(rows)),
-                "updateCheck -sleep restart shutdown lock logout switchuser hibernate settings custom-1")
+                "updateCheck -sleep restart shutdown lock logout switchuser hibernate settings pin custom-1")
     }
 
     function test_iconForKnownAndUnknown() {
         compare(HeaderActions.iconFor("sleep"), "system-suspend")
         compare(HeaderActions.iconFor("bogus"), "")
+    }
+
+    // One can stand apart from the others in a bar of their own, at the
+    // left edge, in the middle or at the right edge; a word nobody knows is
+    // none. Saved and read again, also for what this build has not.
+    function test_thePositions() {
+        const s = read(["lock", "pin", "sleep", "restart"], [], { positions: ["pin:right", "lock:left", "restart:center", "sleep:up", "bogus"] })
+        compare(s.rows.filter(r => r.position).map(r => r.id + ":" + r.position), ["lock:left", "pin:right", "restart:center"])
+        const out = HeaderActions.serialize(s.rows, s.absent)
+        compare(out.headerActionPositions, ["lock:left", "pin:right", "restart:center"])
+        const kept = read(["updateCheck", "lock"], [], { universalBuild: false, positions: ["updateCheck:left"] })
+        compare(HeaderActions.serialize(kept.rows, kept.absent).headerActionPositions, ["updateCheck:left"])
+    }
+
+    // In a bar of their own: those together, and those apart at each
+    // position; beside the search field all of them together.
+    function test_byPosition() {
+        const rows = [{ id: "a", position: "right" }, { id: "b", position: "" }, { id: "c", position: "left" },
+                      { id: "d", position: "" }, { id: "e", position: "center" }]
+        const p = HeaderActions.byPosition(rows, true)
+        compare([p.group, p.left, p.center, p.right].map(names), ["b d", "c", "e", "a"])
+        const beside = HeaderActions.byPosition(rows, false)
+        compare([beside.group, beside.left, beside.center, beside.right].map(names), ["a b c d e", "", "", ""])
+    }
+
+    // The pin is a built-in one, on in a list that does not name it.
+    function test_thePinIsThere() {
+        compare(HeaderActions.iconFor("pin"), "window-pin")
+        verify(read(["lock"]).rows.some(r => r.id === "pin" && r.on))
     }
 }

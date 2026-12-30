@@ -74,7 +74,7 @@ TestCase {
         const page = make()
         mouseClick(findChild(page, "on_settings"))
         verify(configStub.headerActions.every(t => !/:(bar|menu)$/.test(t)))
-        compare(configStub.headerActions.length, 10)
+        compare(configStub.headerActions.length, 11)
         verify(configStub.headerActions.indexOf("settings") >= 0)
         verify(configStub.headerActions.indexOf("custom-1") < configStub.headerActions.indexOf("lock"), "the bar's before the menu's")
         compare(configStub.customHeaderActions.length, 1)
@@ -211,7 +211,7 @@ TestCase {
         const box = findChild(page, "actionsAlignment")
         verify(!box.visible, "beside the search field there is none")
         configStub.actionsBesideSearch = false
-        configStub.headerActions = ["settings", "sleep:off", "restart:off", "shutdown:off", "lock:off", "logout:off", "switchuser:off", "hibernate:off"]
+        configStub.headerActions = ["settings", "sleep:off", "restart:off", "shutdown:off", "lock:off", "logout:off", "switchuser:off", "hibernate:off", "pin:off"]
         tryVerify(() => box.visible)
         const strip = findChild(page, "previewOwnStrip")
         const button = () => strip._keyButtons()[0]
@@ -273,7 +273,7 @@ TestCase {
         compare(button.focusPolicy, Qt.NoFocus)
     }
 
-    // The user's own words in a tooltip are no markup (review 2026-12-21).
+    // The user's own words in a tooltip are no markup.
     function test_aNameIsNoMarkup() {
         configStub.customHeaderActions = [Object.assign(record("custom-1"), { label: "<b>Q&A</b>" })]
         const page = make()
@@ -299,8 +299,16 @@ TestCase {
         compare(configStub.actionsAlignment, 0, "none before the first")
     }
 
-    // The bar's room is kept however the buttons stand in it.
-    function test_theOwnBarKeepsToItsRoom() {
+    // The bar's room is kept however the buttons stand in it, with one
+    // apart in the middle too.
+    function test_theOwnBarKeepsToItsRoom_data() {
+        return [{ tag: "the pin at the right", positions: ["pin:right"], order: [] },
+                { tag: "one in the middle", positions: ["pin:right", "custom-1:center"], order: ["custom-1", "pin"] }]
+    }
+    function test_theOwnBarKeepsToItsRoom(data) {
+        configStub.headerActionPositions = data.positions
+        // The one in the middle first, so it has a button.
+        configStub.headerActions = data.order
         configStub.actionsBesideSearch = false
         configStub.showActionLabels = true
         configStub.customHeaderActions = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => record("custom-" + n))
@@ -313,5 +321,41 @@ TestCase {
                 tryVerify(() => strip.implicitWidth <= strip.room + 0.5, 1000, alignment + ", " + columns + ": " + strip.implicitWidth + " of " + strip.room)
             }
         }
+    }
+
+    // In a bar of their own each action has its place: with the others
+    // ("—"), or apart at the left, in the middle, at the right - the pin at
+    // the right to start with. Beside the search field they stand together,
+    // and there is none.
+    function test_eachActionsPlace() {
+        configStub.actionsBesideSearch = false
+        const page = make()
+        const box = findChild(page, "position_pin")
+        verify(box.visible)
+        compare(box.currentValue, "right")
+        compare(findChild(page, "position_lock").currentValue, "")
+        compare(findChild(page, "position_lock").currentText, "—")
+        const lock = findChild(page, "position_lock")
+        lock.currentIndex = 1
+        lock.activated(1)
+        tryVerify(() => configStub.headerActionPositions.indexOf("lock:left") >= 0)
+        verify(configStub.headerActionPositions.indexOf("pin:right") >= 0, "the pin's kept")
+        configStub.actionsBesideSearch = true
+        tryVerify(() => !findChild(page, "position_pin").visible)
+    }
+
+    // The pin apart at the right always has its button: the number of
+    // buttons and the line where the menu starts are the others'.
+    function test_oneApartIsNotCounted() {
+        configStub.actionsBesideSearch = false
+        configStub.showActionLabels = true
+        configStub.customHeaderActions = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => record("custom-" + n))
+        const page = make()
+        const strip = findChild(page, "previewOwnStrip")
+        tryVerify(() => strip.menuItems.length > 0, 1000, "some go into the menu")
+        verify(strip.barItems.some(r => r.id === "pin"))
+        const preview = findChild(page, "actionsPreview") ?? page.preview
+        compare(preview.count, strip.barItems.filter(r => r.id !== "pin").length)
+        verify(preview.lastWithButton !== "pin", "the line under the last counted one: " + preview.lastWithButton)
     }
 }

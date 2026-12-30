@@ -23,8 +23,7 @@
     .pragma library has no i18n of its own - and are called by those names,
     so scripts/Messages.sh extracts the strings from here. Every word has
     its context, as KDE asks: "@action:inmenu" for an entry, "@title:menu"
-    for a submenu, "@option:check" for a checkable one (review 2026-12-15,
-    E8-SO).
+    for a submenu, "@option:check" for a checkable one.
 */
 
 .pragma library
@@ -33,7 +32,7 @@ const domain = "dev.xarbit.appgrid"
 
 // Text shown as it is: "&" is a QMenu shortcut marker otherwise, and a tab
 // starts its shortcut column - a .desktop action's name could show a
-// shortcut no key performs (review 2026-12-13, E11-DS).
+// shortcut no key performs.
 function plain(text) {
     return String(text === undefined || text === null ? "" : text).replace(/&/g, "&&").replace(/[\t\n\r]/g, " ")
 }
@@ -94,7 +93,7 @@ function menuGroupLabel(groups, path, rootName, t) {
         const group = groups.find(g => g.path === at)
         names.push(group && group.name ? group.name : part)
     }
-    // A category inside another, as the language reads it (K15).
+    // A category inside another, as the language reads it.
     return plain(names.reduce((outer, inner) => t.i18ndc(domain, "@item %1 a category, %2 one inside it", "%1 › %2", outer, inner)))
 }
 
@@ -220,7 +219,7 @@ function appMenu(s, t) {
     for (const a of s.jumpActions)
         top.push(action("jumpAction", plain(a.text), a.icon, { arg: a.name }))
     // arg: what the row said when shown - not a toggle of whatever is true
-    // when it is chosen (review 2026-12-13, F28-DS).
+    // when it is chosen.
     const favorites = s.favorites === false ? [] : favoriteRows(s, t)
     const menu = s.menu ? menuAppRows(Object.assign({ count: 1 }, s.menu), t) : []
     // What it does: selected with others, pinned, edited.
@@ -230,8 +229,7 @@ function appMenu(s, t) {
         app.push(action("pin", t.i18ndc(domain, "@action:inmenu", "Pin to Task Manager"), "pin"))
     if (s.canAddToDesktop)
         app.push(action("addToDesktop", t.i18ndc(domain, "@action:inmenu", "Add to Desktop"), "desktop"))
-    // Not for a document favourite: kmenuedit got its path (review 2026-12-14
-    // second round, F26-GLM).
+    // Not for a document favourite: kmenuedit got its path.
     if (s.canEdit)
         app.push(action("edit", t.i18ndc(domain, "@action:inmenu", "Edit Application"), "document-edit"))
     if (s.canDiscover)
@@ -280,9 +278,9 @@ function headedBlocks(favorites, menu, t) {
 function selectionMenu(s, t) {
     const favorites = s.favorites === false ? [] : selectionFavoriteRows(s, t)
     const menu = s.menu ? menuAppRows(Object.assign({ count: s.count }, s.menu), t) : []
-    // Pin, Add to Desktop and Copy Paths act on the selected apps that have a
-    // .desktop file, so they count those - "Pin 3" pinned 2 when a selected
-    // favourite had none (review 2026-12-14, F23-DS).
+    // Pin, Add to Desktop and Copy Paths act on the selected apps that have
+    // a .desktop file, so they count those - "Pin 3" pinned 2 when a
+    // selected favourite had none.
     const files = s.fileCount === undefined ? s.count : s.fileCount
     const apps = [action("launch", t.i18ndcp(domain, "@action:inmenu", "Launch %1 application", "Launch %1 applications", s.count), "system-run")]
     if (s.canPin && files > 0)
@@ -342,7 +340,7 @@ function menuGroupMoveTarget(e, t) {
 // A group of the system menu (#201; "folder" in the code).
 // @p s: { appCount, canOpen, edit } - the apps directly in it, which
 // "Launch" starts; its tile counts its subfolders' too, so the row says how
-// many it launches (review 2026-12-13, A7-DS). canOpen false (a sub-header
+// many it launches. canOpen false (a sub-header
 // of the category sections, which have no folder to open into) leaves
 // "Open" out. edit, while the menu is arranged in AppGrid
 // (docs/menu-editing.md): { path, groups, own } - a group of one's own has
@@ -371,13 +369,13 @@ function categoryEditRows(e, t) {
     }
     rows.push(menuGroupMoveTarget(e, t))
     rows.push(action("sortGroup", t.i18ndc(domain, "@action:inmenu", "Sort A–Z"), "view-sort-ascending"))
-    // A tab's: one more on the bar; a section's or tile's: one inside it
-    // (review 2026-12-20, U1). The arg: where it is made.
+    // A tab's: one more on the bar; a section's or tile's: one inside it.
+    // The arg: where it is made.
     rows.push(e.left !== undefined
               ? action("newGroup", t.i18ndc(domain, "@action:inmenu", "New Category…"), "folder-new", { arg: "" })
               : action("newGroup", t.i18ndc(domain, "@action:inmenu a category made inside this one", "New Category Inside…"), "folder-new", { arg: e.path }))
     rows.push(separator())
-    // Off where nothing was changed: nothing to restore (U4).
+    // Off where nothing was changed: nothing to restore.
     if (!e.own)
         rows.push(action("restoreGroup", t.i18ndc(domain, "@action:inmenu", "Restore Default…"), "edit-undo", { enabled: e.changed !== false }))
     // Not Lost & Found: the apps of no category would leave the menu.
@@ -418,16 +416,16 @@ function runnerMenu(s, t) {
 function categoryMenu(s, t) {
     const editMenu = action("editMenu", t.i18ndc(domain, "@action:inmenu", "Open Menu Editor…"), "kmenuedit")
     // Arranged here, Edit Category... does what the Menu Editor's row did:
-    // one Edit fewer (review 2026-12-20, U9).
+    // one Edit fewer.
     if (s.edit)
         return joined([categoryEditRows(s.edit, t), [editMenu]])
     return [action("editCategory", t.i18ndc(domain, "@action:inmenu", "Edit “%1” in Menu Editor…", plain(s.categoryName)), "kmenuedit"), editMenu]
 }
 
 // The header's overflow menu: what does not stand in the header, in order.
-// @p entries: [{ id, text, icon }]; an entry's arg is its id.
+// @p entries: [{ id, text, icon, checkable, checked }]; an entry's arg is
+// its id.
 function headerMenu(entries) {
-    // Built-in texts are translations: a "&" in one is text too (review
-    // 2026-12-14, F24-MI).
-    return entries.map(a => action("header", plain(a.text), a.icon, { arg: a.id }))
+    // Built-in texts are translations: a "&" in one is text too.
+    return entries.map(a => action("header", plain(a.text), a.icon, { arg: a.id, checkable: !!a.checkable, checked: !!a.checked }))
 }

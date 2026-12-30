@@ -31,8 +31,10 @@ Item {
     readonly property PreviewStrip _strip: beside ? searchBar.strip : ownStrip
 
     // How many buttons there are, and which: the list's line.
-    readonly property int count: _strip.barItems.length
-    readonly property string lastWithButton: shown && _strip.menuItems.length > 0 ? _strip.barItems[_strip.barItems.length - 1]?.id ?? "" : ""
+    // Those apart always have theirs: not in the number, nor where the line
+    // goes.
+    readonly property int count: _strip.countedItems.length
+    readonly property string lastWithButton: shown && _strip.menuItems.length > 0 ? _strip.countedItems[_strip.countedItems.length - 1]?.id ?? "" : ""
 
     GridSizes {
         id: sizes

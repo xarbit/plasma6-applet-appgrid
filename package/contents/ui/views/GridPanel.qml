@@ -39,6 +39,24 @@ Item {
     // Close after launching an app. Separate from closeRequested() so the
     // standalone window can keep focus until the launched app takes it over.
     signal launchCloseRequested()
+    // Kept open (the "pin" header action): nothing that ran closes it - an
+    // app, a command, a search result, a file opened (afterRun) - and the
+    // host leaves it up when it loses the focus. Escape, the launcher's
+    // shortcut and the session actions still close it. Gone with the pin's
+    // button: switched off in the settings, nothing could let it go.
+    property bool pinned: false
+    readonly property bool _pinShown: !!actionStrip && actionStrip.pinShown
+    on_PinShownChanged: if (!_pinShown) pinned = false
+    // Something ran: the launcher closes, unless it is kept open. @p launched
+    // a program, whose window gets the focus (launchCloseRequested, #237).
+    function afterRun(launched) {
+        if (pinned)
+            return
+        if (launched)
+            launchCloseRequested()
+        else
+            closeRequested()
+    }
     // Plasmoid root. Deliberately `var`, not typed as PlasmoidItem,
     // for two reasons: typing it would force every consumer to import
     // `org.kde.plasma.plasmoid`, and keeping the contract structural lets
@@ -320,7 +338,7 @@ Item {
             panel.plasmoidBridge.systemActions.runInTerminal(terminalCommand.argument, config.terminalShell)
             // A program started: closed as after an app's launch, the focus
             // held for its window (#237).
-            panel.launchCloseRequested()
+            panel.afterRun(true)
         }
         onRevealRequested: revealed => visibility.gridRevealed = revealed
     }
@@ -719,8 +737,8 @@ Item {
         appsModel: panel.appsModel
         searchModel: panel.searchModel
         plasmoidBridge: panel.plasmoidBridge
-        onLaunchCloseRequested: panel.launchCloseRequested()
-        onCloseRequested: panel.closeRequested()
+        onLaunchCloseRequested: panel.afterRun(true)
+        onCloseRequested: panel.afterRun(false)
         onSubstitutionRequested: function(text, cursorPosition) {
             searchBar.field.text = text
             searchBar.field.cursorPosition = cursorPosition
@@ -846,6 +864,9 @@ Item {
             showActionLabels: config.showActionLabels
             hideMenuButtonLabel: config.hideMenuButtonLabel
             headerActions: config.headerActions
+            headerActionPositions: config.headerActionPositions
+            pinned: panel.pinned
+            onPinToggled: panel.pinned = !panel.pinned
             buttonsAuto: config.headerButtonsAuto
             buttonsMax: config.headerButtonsMax
             customHeaderActions: config.customHeaderActions
@@ -855,7 +876,7 @@ Item {
             updateChecker: panel.updateChecker
             sessionActions: session
             onActionTriggered: panel.closeRequested()
-            onLaunchTriggered: panel.launchCloseRequested()
+            onLaunchTriggered: panel.afterRun(true)
             onConfigureRequested: panel.configureRequested()
             onLeaveRequested: panel.focusSearchField()
         }
@@ -1163,7 +1184,8 @@ Item {
         onBulkLaunchRequested: (sids, fromFolder) => launcher.requestBulkLaunch(sids, fromFolder)
         onBulkHideRequested: sids => dialogs.confirmBulkHide(sids)
         onRenameFolderRequested: folderId => dialogs.renameFolder(folderId)
-        onCloseRequested: panel.closeRequested()
+        // A file opened, a search result's action run.
+        onCloseRequested: panel.afterRun(false)
     }
 
     // Confirmations and the folder rename.

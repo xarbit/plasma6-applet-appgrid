@@ -33,6 +33,7 @@ ActionStrip {
     showActionLabels: { void revision; return configuration.showActionLabels }
     hideMenuButtonLabel: { void revision; return configuration.hideMenuButtonLabel }
     headerActions: { void revision; return configuration.headerActions }
+    headerActionPositions: { void revision; return configuration.headerActionPositions }
     customHeaderActions: { void revision; return configuration.customHeaderActions }
     buttonsAuto: { void revision; return configuration.headerButtonsAuto }
     buttonsMax: { void revision; return configuration.headerButtonsMax }

@@ -40,9 +40,9 @@ PreviewPage {
     readonly property var stored: {
         void root.revision
         const c = root.configuration
-        return HeaderActions.state({ headerActions: c.headerActions, customs: CustomHeaderActions.parse(c.customHeaderActions),
+        return HeaderActions.state({ headerActions: c.headerActions, positions: c.headerActionPositions, customs: CustomHeaderActions.parse(c.customHeaderActions),
                                      auto: c.headerButtonsAuto, max: c.headerButtonsMax, universalBuild: root.isUniversalBuild,
-                                     available: Object.assign({ settings: true }, session.availability) })
+                                     available: Object.assign({ settings: true, pin: true }, session.availability) })
     }
     // All of it at once, whatever changed: a 1.9 list says places, not a
     // number, until it is saved anew.
@@ -51,6 +51,7 @@ PreviewPage {
         root.configuration.headerButtonsAuto = auto
         root.configuration.headerButtonsMax = max
         root.configuration.customHeaderActions = out.customHeaderActions
+        root.configuration.headerActionPositions = out.headerActionPositions
         root.configuration.headerActions = out.headerActions
     }
 
@@ -173,6 +174,9 @@ PreviewPage {
         Layout.fillWidth: true
         Layout.topMargin: Kirigami.Units.largeSpacing
         rows: root.stored.rows
+        // Each its own place in a bar of their own; beside the search field
+        // they stand together.
+        positions: !root.beside
         availability: session.availability
         lastWithButton: actionsPreview.lastWithButton
         onEdited: rows => root._save(rows, root.stored.auto, root.stored.max)

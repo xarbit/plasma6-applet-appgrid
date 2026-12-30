@@ -75,7 +75,7 @@ PlasmaCore.Window {
     }
 
     // A sideways touchpad scroll over the frame's padding, past the panel's
-    // edge, swipes out of an open folder as it does over the panel (QA8).
+    // edge, swipes out of an open folder as it does over the panel.
     Widgets.SidewaysSwipeCatcher {
         parent: win.contentItem
         anchors.fill: parent
@@ -213,8 +213,9 @@ PlasmaCore.Window {
         win.appGridWindow.positionPanelWindow(win, fullHeight, cfg.verticalOffset, cfg.openOnScreen)
     }
 
-    // Close on focus loss (debounced; ignores transient drops e.g. a virtual-
-    // desktop switch), skipped briefly after open and during a drag-out.
+    // Close on focus loss (debounced; ignores transient drops e.g. a
+    // virtual-desktop switch), skipped briefly after open, during a
+    // drag-out and while the launcher is kept open (pinned).
     property bool closeOnDeactivate: false
     readonly property bool _dragInFlight: appletInterface.isDragInFlight
     Timer {
@@ -225,7 +226,7 @@ PlasmaCore.Window {
     Timer {
         id: closeDelay
         interval: 150
-        onTriggered: if (win.visible && win.closeOnDeactivate && !win._dragInFlight && !win.active) win.closeWindow()
+        onTriggered: if (win.visible && win.closeOnDeactivate && !win._dragInFlight && !panel.pinned && !win.active) win.closeWindow()
     }
     onActiveChanged: {
         if (win.active)

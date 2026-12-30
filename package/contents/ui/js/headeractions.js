@@ -9,7 +9,11 @@
 
     On disk (headerActions) the list is "id", or "id:off" for one switched
     off; a user's own action is in it by its id (custom-1), its record in
-    customHeaderActions. How many: headerButtonsAuto, or headerButtonsMax.
+    customHeaderActions. One that stands apart from the others in a bar of
+    their own is in headerActionPositions as "id:left", "id:center" or
+    "id:right" (left and right as on the screen); the rest stand together,
+    where the bar's alignment puts them.
+    How many: headerButtonsAuto, or headerButtonsMax.
     1.9 wrote a place for each ("id:bar", "id:menu") instead: read in the
     order it showed - the bar's first, then the menu's - until the page saves
     it anew. As many as fit there too, the default for all (owner,
@@ -47,7 +51,19 @@ var CATALOGUE = [
     // Opens the launcher's settings (the daemon's window, or the applet config
     // for the panel variant) — KRunner-style in-launcher access (#191).
     { id: "settings", place: "menu", icon: "configure" },
+    // Keeps the launcher open, as KRunner's and Kickoff's pin: an app
+    // dragged to or from another window, or one launched, leaves it up
+    // (#11).
+    { id: "pin", place: "bar", icon: "window-pin" },
 ];
+
+// Where a row stands apart from the others in a bar of their own: at the
+// screen's left edge, in the middle of the bar, at its right edge. "" is
+// with the others.
+var POSITION_LEFT = "left";
+var POSITION_CENTER = "center";
+var POSITION_RIGHT = "right";
+var POSITIONS = [POSITION_LEFT, POSITION_CENTER, POSITION_RIGHT];
 
 function _known(id) {
     for (var i = 0; i < CATALOGUE.length; ++i) {
@@ -68,15 +84,23 @@ function iconFor(id) {
 // order, custom the user's record or null; auto and max say how many stand
 // in the header. An unknown id is dropped; what the list does not name - an
 // action of a later release, one just added - follows at the end, on.
-// @p s: { headerActions, customs (customheaderactions.js parse()), auto, max,
-// universalBuild, available }; updateCheck is there in universal builds only.
+// @p s: { headerActions, positions (headerActionPositions), customs
+// (customheaderactions.js parse()), auto, max, universalBuild, available };
+// updateCheck is there in universal builds only. Each row has its position
+// ("" with the others, or one of POSITIONS).
 // What the list names and this build does not have is kept apart, as `absent`
 // ([{ token, after }], after the row it follows): saved, it is still there for
-// the build that has it (review 2026-12-21).
+// the build that has it.
 // 1.9's bar counts what of it can run (@p available, as for shown()): one
 // that cannot left no gap for the menu's first to fill.
 function state(s) {
     var customs = s.customs || [];
+    var positions = {};
+    (s.positions || []).forEach(function (t) {
+        var parts = String(t).split(":");
+        if (parts.length === 2 && POSITIONS.indexOf(parts[1]) >= 0)
+            positions[parts[0]] = parts[1];
+    });
     var records = {};
     for (var i = 0; i < customs.length; ++i)
         records[customs[i].id] = customs[i];
@@ -104,24 +128,26 @@ function state(s) {
         found = inBar.concat(found.filter(function (f) { return f.place === "menu"; }),
                              found.filter(function (f) { return f.place !== "bar" && f.place !== "menu"; }));
     }
-    function row(f) { return { id: f.id, on: f.place === "bar" || f.place === "menu", custom: f.custom }; }
+    function row(f) { return { id: f.id, on: f.place === "bar" || f.place === "menu", custom: f.custom, position: positions[f.id] || "" }; }
     var absent = [];
     found.forEach(function (f, i) {
         if (f.absent)
-            absent.push({ token: _token(row(f)), after: i > 0 ? found[i - 1].id : "" });
+            absent.push({ token: _token(row(f)), after: i > 0 ? found[i - 1].id : "", position: row(f).position ? f.id + ":" + row(f).position : "" });
     });
     found = found.filter(function (f) { return !f.absent; });
     return {
         rows: found.map(row),
         absent: absent,
         auto: s.auto !== false,
-        max: legacy ? shown(inBar.map(row), s.available).filter(_counts).length : (s.max === undefined ? 4 : s.max)
+        max: legacy ? shown(inBar.map(row), s.available).filter(counts).length : (s.max === undefined ? 4 : s.max)
     };
 }
 
-// The update button is there only while there is an update: it stands in the
-// header beside the others, not in place of one.
-function _counts(row) { return row.id !== "updateCheck"; }
+// One apart from the others in a bar of their own (apart, ActionStrip)
+// stands where it was put, never in the menu: the room it takes is the
+// bar's. The update button is there only while there is an update: it
+// stands in the header beside the others, not in place of one.
+function counts(row) { return row.id !== "updateCheck" && !row.apart; }
 
 // The rows that show: on, and possible now - a built-in one by @p available
 // ({ id: bool }, one missing is not), the user's own when it has a command.
@@ -137,7 +163,7 @@ function split(shownRows, count) {
     var menu = [];
     var used = 0;
     shownRows.forEach(function (r) {
-        if (!_counts(r))
+        if (!counts(r))
             bar.push(r);
         else if (used < count) {
             ++used;
@@ -159,7 +185,7 @@ function room(rowWidth, spacing, gridUnit) {
 function fitting(shownRows, widths, spacing, menuWidth, available) {
     var counted = [];
     shownRows.forEach(function (r, i) {
-        if (_counts(r))
+        if (counts(r))
             counted.push(widths[i]);
         else
             available -= widths[i] + spacing;
@@ -187,7 +213,23 @@ function serialize(rows, absent) {
     });
     return {
         headerActions: tokens,
+        headerActionPositions: rows.filter(function (r) { return !!r.position; }).map(function (r) { return r.id + ":" + r.position; })
+            .concat((absent || []).filter(function (a) { return !!a.position; }).map(function (a) { return a.position; })),
         customHeaderActions: rows.filter(function (r) { return !!r.custom; }).map(function (r) { return r.custom; })
+    };
+}
+
+// @p rows by where they stand in a bar of their own: { group, left,
+// center, right } - those together (where the bar's alignment puts them),
+// and those apart at each position. Beside the search field all of them
+// are together.
+function byPosition(rows, ownBar) {
+    function at(position) { return rows.filter(function (r) { return ownBar && r.position === position; }); }
+    return {
+        group: rows.filter(function (r) { return !ownBar || POSITIONS.indexOf(r.position) < 0; }),
+        left: at(POSITION_LEFT),
+        center: at(POSITION_CENTER),
+        right: at(POSITION_RIGHT)
     };
 }
 

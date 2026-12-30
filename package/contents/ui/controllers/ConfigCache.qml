@@ -103,6 +103,7 @@ QtObject {
     // --- Power / session ---
 
     readonly property list<string> headerActions: source.headerActions
+    readonly property list<string> headerActionPositions: source.headerActionPositions
     readonly property list<string> barPlacement: source.barPlacement
     readonly property bool actionsBesideSearch: source.actionsBesideSearch
     readonly property bool actionsBeforeSearch: source.actionsBeforeSearch

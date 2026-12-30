@@ -395,7 +395,7 @@ TestCase {
         const page = make()
         const bar = findChild(findChild(page, "launcherPreview"), "previewActionBar")
         tryVerify(() => bar.visible)
-        configStub.headerActions = ["updateCheck", "sleep", "restart", "shutdown", "lock", "logout", "switchuser", "hibernate", "settings"].map(id => id + ":off")
+        configStub.headerActions = ["updateCheck", "sleep", "restart", "shutdown", "lock", "logout", "switchuser", "hibernate", "settings", "pin"].map(id => id + ":off")
         tryVerify(() => !bar.visible)
     }
 

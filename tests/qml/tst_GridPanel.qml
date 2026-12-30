@@ -772,6 +772,45 @@ TestCase {
         p.destroy()
     }
 
+    // The pin in the header keeps the launcher open: pressed, the panel is
+    // pinned, and its host leaves it up; pressed again, not.
+    function test_thePinPinsThePanel() {
+        configStub.headerActions = ["pin", "lock"]
+        var p = make()
+        const strip = findChild(p, "actionStrip")
+        verify(strip)
+        verify(!p.pinned)
+        strip._run("pin")
+        verify(p.pinned)
+        verify(strip.pinned)
+        strip._run("pin")
+        verify(!p.pinned)
+        p.destroy()
+    }
+
+    // Kept open, nothing that ran closes the launcher - an app, a command,
+    // a search result, a file opened - and the pin switched off lets it go.
+    SignalSpy { id: closeSpy; signalName: "closeRequested" }
+    SignalSpy { id: launchCloseSpy; signalName: "launchCloseRequested" }
+    function test_keptOpenNothingThatRanClosesIt() {
+        configStub.headerActions = ["pin", "lock"]
+        var p = make()
+        closeSpy.target = p
+        launchCloseSpy.target = p
+        closeSpy.clear()
+        launchCloseSpy.clear()
+        p.afterRun(true)
+        p.afterRun(false)
+        compare([launchCloseSpy.count, closeSpy.count], [1, 1], "not kept open: it closes")
+        p.pinned = true
+        p.afterRun(true)
+        p.afterRun(false)
+        compare([launchCloseSpy.count, closeSpy.count], [1, 1], "kept open")
+        configStub.headerActions = ["pin:off", "lock"]
+        tryVerify(() => !p.pinned, 1000, "the pin gone, it lets go")
+        p.destroy()
+    }
+
     // The category folders have the Recently Used row too, for All: not
     // under a category's tab. In an open folder AppGridView's rule hides
     // it; with "Start with favorites" it is the favourites' row, never in

@@ -46,7 +46,11 @@
     </entry>
     <entry name="headerActions" type="StringList">
       <label>The header's actions in order, the user's own (customHeaderActions) by their id among the built-in ones; "id:off" for one switched off. One not named follows at the end. 1.9's "id:bar" and "id:menu" are read in the order they showed (headeractions.js).</label>
-      <default>updateCheck,sleep,restart,shutdown,lock,logout,switchuser,hibernate,settings</default>
+      <default>updateCheck,sleep,restart,shutdown,lock,logout,switchuser,hibernate,settings,pin</default>
+    </entry>
+    <entry name="headerActionPositions" type="StringList">
+      <label>The header's actions that stand apart from the others in a bar of their own: "id:left", "id:center" or "id:right" - the left edge, the middle, the right edge, left and right as on the screen. The others stand together, where actionsAlignment puts them; beside the search field all do.</label>
+      <default>pin:right</default>
     </entry>
     <entry name="headerButtonsAuto" type="Bool">
       <label>Whether as many of the header's actions stand beside the search field as fit; the rest go into the menu. Off, at most headerButtonsMax.</label>

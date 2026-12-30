@@ -5,8 +5,7 @@
     The launcher's settings as the QML reads them (the ConfigCache `source`
     surface, AppGridConfig in the launcher): one stub for the tests that
     build the panel or the daemon window, so a key added to or removed from
-    main.xml changes one place (review 2026-12-14 second round, E9-DS,
-    D4-GLM).
+    main.xml changes one place.
 */
 
 import QtQuick
@@ -75,6 +74,7 @@ QtObject {
     property bool hideMenuButtonLabel: false
     property string terminalShell: ""
     property var headerActions: []
+    property var headerActionPositions: ["pin:right"]
     property var barPlacement: ["search", "categories", "apps", "actions"]
     property bool actionsBesideSearch: true
     property bool actionsBeforeSearch: false
@@ -87,7 +87,7 @@ QtObject {
 
     // What each key held when made - its default, or what the test case set
     // on it: restore() puts it back, so a test failing half way leaves the
-    // next nothing of its own (review 2026-12-20, R8).
+    // next nothing of its own.
     property var _initial: ({})
     Component.onCompleted: _initial = _values()
     function _values() {
