@@ -251,7 +251,10 @@ Item {
         Kirigami.Icon {
             implicitWidth: Kirigami.Units.iconSizes.small
             implicitHeight: implicitWidth
-            source: "go-next-symbolic"
+            objectName: "crumbArrow"
+            // On to the deeper level, which way the row runs: right to left
+            // in a right-to-left layout (as Kirigami's breadcrumbs).
+            source: LayoutMirroring.enabled ? "go-next-symbolic-rtl" : "go-next-symbolic"
             opacity: Const.SECONDARY_TEXT_OPACITY
         }
     }
@@ -266,7 +269,8 @@ Item {
             // A click leaves the focus where it was, so typing still
             // searches.
             focusPolicy: Qt.TabFocus
-            icon.name: "go-previous-symbolic"
+            // Back the way the row came, as Kirigami's own Back.
+            icon.name: LayoutMirroring.enabled ? "go-previous-symbolic-rtl" : "go-previous-symbolic"
             text: i18nd("dev.xarbit.appgrid", "Back")
             onClicked: {
                 bar.levelClicked()

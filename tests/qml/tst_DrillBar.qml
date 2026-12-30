@@ -221,6 +221,18 @@ TestCase {
         compare(deep.log, ["goTo Games/"])
     }
 
+    // Right to left, the row runs the other way, and Back and the arrows
+    // between the levels point it, as Kirigami's own.
+    function test_rightToLeftTheArrowsTurn() {
+        const bar = makeDeep()
+        compare(findChild(bar, "drillBack").icon.name, "go-previous-symbolic")
+        compare(findChild(bar, "crumbArrow").source, "go-next-symbolic")
+        bar.LayoutMirroring.enabled = true
+        bar.LayoutMirroring.childrenInherit = true
+        compare(findChild(bar, "drillBack").icon.name, "go-previous-symbolic-rtl")
+        compare(findChild(bar, "crumbArrow").source, "go-next-symbolic-rtl")
+    }
+
     // A drag held on a crumb goes to that level.
     function test_heldOnACrumbItGoesThere() {
         const bar = makeDeep()
