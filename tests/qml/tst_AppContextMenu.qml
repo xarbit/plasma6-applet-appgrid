@@ -232,6 +232,29 @@ TestCase {
         menu.close()
     }
 
+    // On the recents row a favourite is not hidden either - it would stay
+    // one nobody saw - alone or in a selection; the others are.
+    function test_theRecentsRowHidesNoFavorite() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        managerStub.favouriteSids = ["j"]
+        let hidden = null
+        menu.bulkHideRequested.connect(sids => hidden = sids)
+        menu.showForApp("j", "/x/j.desktop", [], true, true)
+        verify(!menu.entries.some(r => r.id === "hide"), "a favourite")
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        menu.showForApp("j", "/x/j.desktop", ["j", "k"], true, true)
+        compare(menu.entries.find(r => r.id === "hide").text, "Hide 1 application")
+        menu.run("hide", null)
+        compare(hidden, ["k"])
+        menu.close()
+        tryVerify(() => !menu.reopenGuarded, 2000)
+        menu.showForApp("j", "/x/j.desktop", [])
+        verify(menu.entries.some(r => r.id === "hide"), "elsewhere a favourite app still can be")
+        menu.close()
+        managerStub.favouriteSids = []
+    }
+
     // A selection with a file in it hides its apps only, and says so.
     function test_aSelectionHidesItsAppsOnly() {
         var menu = createTemporaryObject(fullMenuComponent, testCase)

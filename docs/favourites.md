@@ -127,8 +127,8 @@ The owner's decisions of 2026-12-18, each in one place (`FavoritesStore`):
 - **A hidden app** keeps its place and its link, and does not show.
   The favourites tab offers no *Hide Application* - a hidden favourite
   stayed one nobody saw; *Remove from Favorites* is the way out there -
-  except on its recents row. Elsewhere only an app is hidden, never a
-  file or a link.
+  except on its recents row, and there not for a favourite either.
+  Elsewhere only an app is hidden, never a file or a link.
 - **A folder** stays until the user dissolves it.
 
 `FavoritesGroupedModel` is the favourites tab: the open folder, folders as
