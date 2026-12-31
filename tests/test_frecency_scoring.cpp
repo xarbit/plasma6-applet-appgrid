@@ -104,6 +104,20 @@ private Q_SLOTS:
         QCOMPARE(recent, (QStringList{QStringLiteral("foo.desktop"), QStringLiteral("kate.desktop"), QStringLiteral("bar.desktop")}));
         QVERIFY(FrecencyScoring::recentFromResources({}).isEmpty());
     }
+
+    // An app run by the path of its .desktop file - outside the menu - is
+    // spelt as the favourites spell it, the scheme kept: bare, the path is
+    // the document there, and the recents took a favourite for another
+    // app (#243). A menu app's id and an action's app as ever.
+    void anAppByPathKeepsItsScheme()
+    {
+        QCOMPARE(FrecencyScoring::appIdOf(QStringLiteral("applications:/opt/tool/tool.desktop")), QStringLiteral("applications:/opt/tool/tool.desktop"));
+        QCOMPARE(FrecencyScoring::appIdOf(QStringLiteral("applications:org.kde.kate.desktop")), QStringLiteral("org.kde.kate.desktop"));
+        QCOMPARE(FrecencyScoring::appIdOf(QStringLiteral("applications:foo.desktop?action=new")), QStringLiteral("foo.desktop"));
+        QVERIFY(FrecencyScoring::appIdOf(QStringLiteral("file:///home/u/notes.txt")).isEmpty());
+        QCOMPARE(FrecencyScoring::recentFromResources({QStringLiteral("applications:/opt/tool/tool.desktop")}),
+                 QStringList{QStringLiteral("applications:/opt/tool/tool.desktop")});
+    }
 };
 
 void TestFrecencyScoring::rankScoreTopRowHighest()

@@ -11,16 +11,16 @@
 #include <algorithm>
 #include <cmath>
 
-namespace
+QString FrecencyScoring::appIdOf(const QString &resource)
 {
-// Only app resources score (a file/document favourite has no storage id here);
-// non-app resources return empty and are skipped by the caller. A jump-list
-// action ("applications:<id>?action=<name>") counts for its app: the rows it
-// ranks are apps, never actions.
-QString storageIdFromResource(const QString &resource)
-{
-    return resource.startsWith(AppUrl::Scheme) ? AppActionId::parse(resource).storageId : QString();
-}
+    if (!resource.startsWith(AppUrl::Scheme)) {
+        return {};
+    }
+    // The app, without its jump-list action, spelt as the favourites spell
+    // it (AppUrl::stripScheme): an app by the path of its .desktop file keeps
+    // the scheme - bare, the path is the document there.
+    const QString app = AppActionId::parse(resource).storageId;
+    return AppUrl::stripScheme(AppUrl::Scheme + app);
 }
 
 QStringList FrecencyScoring::byScoreNow(QList<Use> uses)
@@ -68,7 +68,7 @@ QHash<QString, int> FrecencyScoring::scoresFromResources(const QStringList &orde
         }
     };
     for (int r = 0; r < rows; ++r) {
-        const QString sid = storageIdFromResource(orderedResources.at(r));
+        const QString sid = FrecencyScoring::appIdOf(orderedResources.at(r));
         if (sid.isEmpty()) {
             continue;
         }
@@ -86,7 +86,7 @@ QStringList FrecencyScoring::recentFromResources(const QStringList &orderedResou
     QStringList recent;
     QSet<QString> seen;
     for (const QString &resource : orderedResources) {
-        const QString sid = storageIdFromResource(resource);
+        const QString sid = FrecencyScoring::appIdOf(resource);
         if (sid.isEmpty() || seen.contains(sid) || seen.contains(otherKdeSpelling(sid))) {
             continue;
         }

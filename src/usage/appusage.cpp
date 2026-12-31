@@ -5,7 +5,6 @@
 
 #include "usage/appusage.h"
 
-#include "apps/appactionid.h"
 #include "usage/appsquery.h"
 #include "usage/frecencyscoring.h"
 
@@ -107,7 +106,7 @@ void AppUsageProvider::forget(const QString &storageId)
     const QString other = FrecencyScoring::otherKdeSpelling(storageId);
     QStringList resources;
     for (const QString &resource : m_scoredResources + m_recentQuery.resources()) {
-        const QString sid = AppActionId::parse(resource).storageId;
+        const QString sid = FrecencyScoring::appIdOf(resource);
         if ((sid == storageId || sid == other) && !resources.contains(resource)) {
             resources.append(resource);
         }

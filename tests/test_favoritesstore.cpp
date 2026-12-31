@@ -306,6 +306,19 @@ private Q_SLOTS:
         QVERIFY(store.isShown(store.keyOf(s("b"))));
     }
 
+    // An app by the path of its .desktop file, hidden as the recents and the
+    // menus spell it, with the scheme: hidden here too.
+    void aHiddenAppByPathIsHidden()
+    {
+        FavoritesStore store(&backend);
+        const QString app = s("applications:/opt/tool/tool.desktop");
+        store.setMembers({app, s("b")});
+        QVERIFY(store.isShown(store.keyOf(app)));
+        store.setHidden({QStringLiteral("applications:/opt/tool/tool.desktop")});
+        QVERIFY(!store.isShown(store.keyOf(app)));
+        QVERIFY(store.isShown(store.keyOf(s("b"))));
+    }
+
     // Any spelling in, one key: a document KActivities lists as its path, a
     // folder stored by its URL, an app with the scheme.
     void anySpellingIsOneFavourite()

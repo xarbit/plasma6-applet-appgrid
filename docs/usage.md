@@ -57,7 +57,13 @@ AppGrid reports each launch the way Kickoff does
 (`LaunchService` → `KActivities::ResourceInstance::notifyAccessed`):
 the resource `applications:<storage-id>` (`…?action=<name>` for a jump-list
 action) under the agent `dev.xarbit.appgrid`. kamd keeps one row per
-activity, agent and resource, with a score that decays with time.
+activity, agent and resource, with a score that decays with time. A
+`.desktop` file the menu does not list, run as an application, is recorded
+by KService's storage id of it, its path (`applications:/…/x.desktop`), as
+Kicker and Kickoff record it; read back, it keeps the scheme
+(`FrecencyScoring::appIdOf`, the favourites' `AppUrl::stripScheme`), so the
+recents and the favourites know it as one app, not as the document at that
+path. Documents and links are not recorded.
 
 So a launch from KRunner, Kickoff or the task manager counts in AppGrid
 too, and an app AppGrid starts counts in theirs. Without kamd the usage is

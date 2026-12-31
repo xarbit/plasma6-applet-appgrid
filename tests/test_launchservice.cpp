@@ -193,6 +193,28 @@ private Q_SLOTS:
         service.setReportsUse(true);
     }
 
+    // A .desktop file the menu does not list, run as an application, counts
+    // - as Kicker and Kickoff count it: by KService's storage id of it, its
+    // path. It was counted nowhere, never in the recents.
+    void aDesktopFileOutsideTheMenuCounts()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("tool.desktop"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("[Desktop Entry]\nType=Application\nName=Tool\nExec=true\n");
+        file.close();
+        AppResolver::Target app;
+        app.documentUrl = QUrl::fromLocalFile(path);
+        app.desktopApplication = true;
+        QCOMPARE(LaunchService::launchKey(app), KService(path).storageId());
+        QCOMPARE(LaunchService::launchKey(app), path);
+        // Not run - opened as text, as an untrusted link is: not counted.
+        app.desktopApplication = false;
+        QVERIFY(LaunchService::launchKey(app).isEmpty());
+    }
+
     // A document is no app: nothing is counted.
     void aDocumentCountsNothing()
     {

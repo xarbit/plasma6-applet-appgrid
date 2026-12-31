@@ -50,10 +50,16 @@ struct Use {
  */
 [[nodiscard]] QHash<QString, int> scoresFromResources(const QStringList &orderedResources);
 
+/** The app a KActivities resource records: "applications:<id>" as <id>, a
+ *  jump-list action as its app; an app by the path of its .desktop file as
+ *  the favourites spell it, "applications:/…/x.desktop" (AppUrl::stripScheme).
+ *  Empty for what is no app. */
+[[nodiscard]] QString appIdOf(const QString &resource);
+
 /** The other common spelling of a KDE app's .desktop id: "org.kde.kate.desktop"
  *  for "kate.desktop" and the reverse. Usage is indexed under both, so a lookup
  *  hits whichever AppModel reports. One rule for the frecency scores and the
- *  used-apps set (review 2026-12-13, B11-DS). */
+ *  used-apps set. */
 [[nodiscard]] QString otherKdeSpelling(const QString &storageId);
 
 /** The apps of @p resources, in their order (most recent first), each once:

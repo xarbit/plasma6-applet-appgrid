@@ -81,8 +81,10 @@ public:
     /** The key a launch of @p target is recorded under: the storage id of
      *  the app that started, with "?action=<name>" for a jump-list action.
      *  Not the id it was asked for: "preferred://browser" counts as the
-     *  browser it started (review 2026-12-15, C1-SO), and an action that is
-     *  gone left the app to start. Empty for a document. */
+     *  browser it started, and an action that is gone left the app to
+     *  start. A .desktop file the menu does not list, run as an
+     *  application, by KService's storage id of it (its path), as Kicker
+     *  and Kickoff record it. Empty for a document. */
     [[nodiscard]] static QString launchKey(const AppResolver::Target &target);
 
     /** Tell KActivities of each launch (on by default), as Kicker and

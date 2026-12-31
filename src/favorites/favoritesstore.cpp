@@ -6,6 +6,7 @@
 #include "favorites/favoritesstore.h"
 
 #include "apps/appactionid.h"
+#include "apps/appurl.h"
 
 #include <algorithm>
 #include <utility>
@@ -453,8 +454,16 @@ FavoritesStore::Layout FavoritesStore::placed(const Layout &layout, const Favori
 bool FavoritesStore::isHidden(const FavoriteKey &key) const
 {
     // An app's action is hidden with its app; a "?" is that action's mark
-    // in an app's id only, a link's query is part of the link.
-    return !m_hidden.isEmpty() && m_hidden.contains(key.isDocument() ? key.toString() : AppActionId::parse(key.toString()).storageId);
+    // in an app's id only, a link's query is part of the link. An app by
+    // the path of its .desktop file is hidden as it is spelt everywhere,
+    // with the scheme (AppUrl::stripScheme): bare, it never matched.
+    if (m_hidden.isEmpty()) {
+        return false;
+    }
+    if (key.isDocument()) {
+        return m_hidden.contains(key.toString());
+    }
+    return m_hidden.contains(AppUrl::stripScheme(AppUrl::Scheme + AppActionId::parse(key.toString()).storageId));
 }
 
 bool FavoritesStore::isPending(const FavoriteKey &key) const

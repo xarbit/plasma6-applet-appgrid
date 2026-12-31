@@ -16,6 +16,7 @@
 #include <KApplicationTrader>
 #include <KIO/ApplicationLauncherJob>
 #include <KPropertiesDialog>
+#include <KService>
 #include <PlasmaActivities/ResourceInstance>
 
 #include <QMimeDatabase>
@@ -31,7 +32,7 @@ void startAndReport(const AppResolver::Target &target, const QString &key)
     switch (LaunchService::howToStart(target)) {
     case LaunchService::How::RunDesktopFile:
         AppLauncher::runDesktopFile(target.documentUrl.toLocalFile());
-        return;
+        break;
     case LaunchService::How::OpenLink:
         AppLauncher::open(target.desktopLink);
         return;
@@ -90,6 +91,12 @@ LaunchService::LaunchService(Starter starter, QObject *parent)
 QString LaunchService::launchKey(const AppResolver::Target &target)
 {
     if (!target.service) {
+        // A .desktop file the menu does not list, run as an application:
+        // the storage id KService gives it - its path - as every launcher
+        // records it.
+        if (howToStart(target) == How::RunDesktopFile) {
+            return KService(target.documentUrl.toLocalFile()).storageId();
+        }
         return {};
     }
     return AppActionId::compose(target.service->storageId(), target.action ? target.action->name() : QString());
