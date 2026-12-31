@@ -49,7 +49,7 @@ TestCase {
             })
             plasmoidBridge: ({
                 menuTreeModel: null,
-                launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] }),
+                launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, isAppFile: sid => false, openWithFor: sid => [] }),
                 systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} }),
                 runner: ({
                     favoriteId: function(row) { testCase.favoriteIdRows.push(row); return "" },
@@ -160,7 +160,7 @@ TestCase {
     }
     function bridgeWith(tree) {
         return { menuTreeModel: tree,
-                 launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] }),
+                 launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, isAppFile: sid => false, openWithFor: sid => [] }),
                  systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} }),
                  runner: ({ favoriteId: row => "", runAction: (row, action) => false }),
                  themeIconNames: context => ["kind" + context] }
@@ -338,7 +338,7 @@ TestCase {
         const tree = treeStub
         tree.editable = true
         const bridge = { menuTreeModel: tree,
-                         launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] }),
+                         launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, isAppFile: sid => false, openWithFor: sid => [] }),
                          systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} }),
                          runner: ({ favoriteId: row => "", runAction: (row, action) => false }) }
         const editing = createTemporaryObject(editingComponent, testCase, { menuTree: tree, menuGroupsShown: true })

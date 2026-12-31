@@ -72,6 +72,10 @@ public:
      *  folder too, which Kickoff's menu leaves out: opened with a file
      *  manager, a terminal or an editor.) */
     [[nodiscard]] Q_INVOKABLE bool isFile(const QString &id) const;
+    /** Whether @p id is a .desktop file outside the menu, on this machine -
+     *  an app by its path, or a link: no menu entry to edit, its file's
+     *  properties instead. */
+    [[nodiscard]] Q_INVOKABLE bool isAppFile(const QString &id) const;
     /** Open the file favourite @p id with the application @p entryPath
      *  (one openWithFor() listed), through KIO. */
     Q_INVOKABLE void openWith(const QString &entryPath, const QString &id);

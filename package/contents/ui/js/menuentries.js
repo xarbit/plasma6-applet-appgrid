@@ -203,7 +203,9 @@ function openWithTarget(s, t) {
     return { text: t.i18ndc(domain, "@title:menu", "Open With"), icon: "document-open", subActions: rows }
 }
 
-// One app - or a file favourite (isFile: "Open With" and "Properties").
+// One app - or a file favourite (isFile: "Open With" and "Properties"), or
+// an app by its .desktop file outside the menu (appFile: "Properties", not
+// "Edit Application": no menu entry to edit).
 // @p s: { jumpActions: [{ name, text, icon }], isFavorite, favoritesLocked,
 //         inFolder, canSelect, isSelected, canPin, canAddToDesktop, canEdit,
 //         canDiscover, canHide, hideEnabled, isHidden, canAddToFolder,
@@ -236,7 +238,7 @@ function appMenu(s, t) {
     if (s.canDiscover)
         app.push(action("discover", t.i18ndc(domain, "@action:inmenu", "Manage in Discover…"), "plasmadiscover"))
     const end = []
-    if (s.isFile)
+    if (s.isFile || s.appFile)
         end.push(action("properties", t.i18ndc(domain, "@action:inmenu", "Properties"), "document-properties"))
     // Only an app is hidden, not a file or a link favourite; greyed out
     // while it cannot be yet (a favourite: removed from them first).

@@ -55,6 +55,12 @@ TestCase {
         compare(shape(MenuEntries.appMenu(app({ canEdit: false, canHide: false, isFile: true }), t)), "favorite --- properties")
     }
 
+    // An app by its .desktop file outside the menu: its properties, and
+    // it is hidden as an app.
+    function test_anAppFileHasProperties() {
+        compare(shape(MenuEntries.appMenu(app({ canEdit: false, appFile: true }), t)), "favorite --- properties hide")
+    }
+
     // In blocks: what the app is in (favourites), what it does, and
     // hiding it last.
     function test_appMenuShortest() {

@@ -58,7 +58,7 @@ TestCase {
                 pinToTaskManager: df => {}, addToDesktop: df => {}, editMenuItem: sid => {},
                 canPinToTaskManager: () => false, canAddToDesktop: () => false, isOnDesktop: df => false
             })
-            launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, openWithFor: sid => [] })
+            launchService: ({ appActions: sid => [], launchAction: (sid, name) => {}, isFile: sid => false, isAppFile: sid => false, openWithFor: sid => [] })
             systemActions: ({ canManageInDiscover: sid => false, openInDiscover: sid => {} })
             runner: ({ runAction: (row, action) => { testCase.calls.push("runAction " + row + " " + action); return false } })
         }
@@ -174,6 +174,8 @@ TestCase {
                 launchAction: (sid, name) => testCase.calls.push("jump " + sid + " " + name),
                 // A file favourite: "/home/u/notes.txt".
                 isFile: sid => sid === "/home/u/notes.txt",
+                // An app by its .desktop file outside the menu.
+                isAppFile: sid => sid === "applications:/opt/tool/tool.desktop",
                 openWithFor: sid => sid === "/home/u/notes.txt" ? [{ name: "Kate", icon: "kate", entryPath: "/usr/share/applications/org.kde.kate.desktop" }] : [],
                 openWith: (entryPath, sid) => testCase.calls.push("openWith " + entryPath + " " + sid),
                 showProperties: sid => testCase.calls.push("properties " + sid)
@@ -282,6 +284,21 @@ TestCase {
         verify(hideRow().enabled, "no favourites")
         menu.close()
         managerStub.favouriteSids = []
+    }
+
+    // An app by its .desktop file outside the menu: no menu entry for the
+    // menu editor - the file's properties instead, where its name, icon
+    // and command are edited.
+    function test_anAppFileHasPropertiesNotEdit() {
+        var menu = createTemporaryObject(fullMenuComponent, testCase)
+        calls = []
+        menu.showForApp("applications:/opt/tool/tool.desktop", "/opt/tool/tool.desktop", [])
+        verify(menu.entries.some(r => r.id === "properties"), "properties")
+        verify(!menu.entries.some(r => r.id === "edit"), "no Edit Application")
+        verify(!menu.entries.some(r => r.subActions && r.text === "Open With"), "no Open With: an app")
+        menu.run("properties", null)
+        compare(calls, ["properties applications:/opt/tool/tool.desktop"])
+        menu.close()
     }
 
     // A selection with a file in it hides its apps only, and says so.

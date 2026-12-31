@@ -162,6 +162,7 @@ TestCase {
                 launchAction: function(sid, actionName) { return false },
                 appActions: function(sid) { return [] },
                 isFile: function(sid) { return false },
+                isAppFile: function(sid) { return false },
                 openWithFor: function(sid) { return [] }
             }),
             runner: ({

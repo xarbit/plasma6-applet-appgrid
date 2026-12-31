@@ -143,6 +143,9 @@ Item {
         const activities = enableActivities && favorites ? favorites.activities() : []
         const linked = isFavorite && activities.length > 1 ? favorites.linkedActivitiesFor(FavoriteId.toPrefixed(storageId)) : []
         const isHidden = appsModel ? appsModel.isHidden(storageId) : false
+        // An app by its .desktop file outside the menu: its file's
+        // properties, no menu entry to edit.
+        const appFile = launchService.isAppFile(storageId)
         context = _contextOf("app", { storageId: storageId, desktopFile: desktopFile,
                                       isFavorite: isFavorite, isHidden: isHidden, linkedActivities: linked,
                                       menuFrom: menuFrom, menuScope: menuScope })
@@ -160,7 +163,7 @@ Item {
             canPin: launcherActions.canPinToTaskManager() && !!desktopFile,
             canAddToDesktop: launcherActions.canAddToDesktop() && !!desktopFile && !launcherActions.isOnDesktop(desktopFile),
             canDiscover: systemActions.canManageInDiscover(storageId),
-            canEdit: !FavoriteId.isDocument(storageId),
+            canEdit: !FavoriteId.isDocument(storageId) && !appFile,
             canHide: !(inFavorites && !fromRecents) && _appsOf([storageId]).length > 0,
             // Unhide always: a favourite hidden before this rule.
             hideEnabled: isHidden || _hideable([storageId]).length > 0,
@@ -171,6 +174,7 @@ Item {
             activities: activities,
             linkedActivities: linked,
             isFile: launchService.isFile(storageId),
+            appFile: appFile,
             openWith: launchService.openWithFor(storageId) || [],
             canForget: fromRecents && !!appUsage,
             menu: fromRecents ? null : _menuState([storageId])

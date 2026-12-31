@@ -156,11 +156,27 @@ QUrl fileOf(const QString &id)
     }
     return target.documentUrl;
 }
+
+// A .desktop file the menu does not list - an app, or a link KIO follows -
+// on this machine: the file, whose properties are what there is to edit.
+QUrl appFileOf(const QString &id)
+{
+    const AppResolver::Target target = AppResolver::resolve(id);
+    if (target.service || !target.documentUrl.isLocalFile() || !target.documentUrl.path().endsWith(QLatin1String(".desktop"))) {
+        return {};
+    }
+    return target.documentUrl;
+}
 }
 
 bool LaunchService::isFile(const QString &id) const
 {
     return !fileOf(id).isEmpty();
+}
+
+bool LaunchService::isAppFile(const QString &id) const
+{
+    return !appFileOf(id).isEmpty();
 }
 
 QVariantList LaunchService::openWithFor(const QString &id) const
@@ -200,7 +216,9 @@ void LaunchService::openWith(const QString &entryPath, const QString &id)
 
 void LaunchService::showProperties(const QString &id)
 {
-    const QUrl url = fileOf(id);
+    // A file's, or the .desktop file of an app outside the menu - where its
+    // name, icon and command are edited, as Dolphin does.
+    const QUrl url = isFile(id) ? fileOf(id) : appFileOf(id);
     // Not modal: a modal one runs its own event loop - in plasmashell, for
     // the Panel widget, the whole shell would wait on it.
     if (!url.isEmpty()) {

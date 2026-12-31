@@ -215,6 +215,37 @@ private Q_SLOTS:
         QVERIFY(LaunchService::launchKey(app).isEmpty());
     }
 
+    // A .desktop file outside the menu - an app by its path, or a link - has
+    // its file's properties, not a menu entry; a document is a file, not one
+    // of these.
+    void anAppFileIsNoFileButHasProperties()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("tool.desktop"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("[Desktop Entry]\nType=Application\nName=Tool\nExec=true\n");
+        file.close();
+        LaunchService service;
+        const QString id = QStringLiteral("applications:") + path;
+        QVERIFY(service.isAppFile(id));
+        QVERIFY(!service.isFile(id));
+        const QString notes = dir.filePath(QStringLiteral("notes.txt"));
+        QFile text(notes);
+        QVERIFY(text.open(QIODevice::WriteOnly));
+        text.close();
+        QVERIFY(!service.isAppFile(notes));
+        QVERIFY(!service.isAppFile(QStringLiteral("org.kde.nonexistent.desktop")));
+        // A link by its .desktop file too: no menu entry, its properties.
+        const QString link = dir.filePath(QStringLiteral("site.desktop"));
+        QFile linkFile(link);
+        QVERIFY(linkFile.open(QIODevice::WriteOnly));
+        linkFile.write("[Desktop Entry]\nType=Link\nName=Site\nURL=https://kde.org/\n");
+        linkFile.close();
+        QVERIFY(service.isAppFile(QStringLiteral("applications:") + link));
+    }
+
     // A document is no app: nothing is counted.
     void aDocumentCountsNothing()
     {
