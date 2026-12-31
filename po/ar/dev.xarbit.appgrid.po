@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/xarbit/plasma6-applet-appgrid/"
 "issues\n"
 "POT-Creation-Date: 2026-12-30 23:38+0100\n"
-"PO-Revision-Date: 2026-12-27 17:00+0300\n"
+"PO-Revision-Date: 2026-12-31 10:05+0300\n"
 "Last-Translator: ds1s1s1\n"
 "Language-Team: Arabic\n"
 "Language: ar\n"
@@ -121,7 +121,7 @@ msgstr "الإعدادات"
 #: package/contents/ui/widgets/ActionStrip.qml:119
 msgctxt "@action:button keep the launcher open"
 msgid "Keep Open"
-msgstr ""
+msgstr "إبقاء مفتوحًا"
 
 #: package/contents/ui/config/ActionsList.qml:93
 msgctxt "@action:button the header actions' default order"
