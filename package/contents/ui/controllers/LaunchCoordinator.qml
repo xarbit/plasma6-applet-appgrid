@@ -63,7 +63,10 @@ QtObject {
 
     function launchSearchResult(index) {
         var item = searchModel.get(index)
-        if (!item)
+        // A row gone by the time it is chosen launches nothing: the model
+        // gives no row an empty map ({}), not null - its fields undefined,
+        // it ran the runners' first row.
+        if (!item || item.resultType === undefined)
             return
         if (item.resultType === "app") {
             launchApp(item.sourceIndex)
@@ -71,8 +74,8 @@ QtObject {
         }
         // A runner row that is an installed app (KRunner's services runner):
         // launched as the app, so KActivities counts it (the recents, Most
-        // Used) like any other launch (review 2026-12-13, B2-DS). A jump-list
-        // action row stays the runner's.
+        // Used) like any other launch. A jump-list action row stays the
+        // runner's.
         if (item.storageId && item.isRunnerAction !== true) {
             if (_launchOneBySid(item.storageId))
                 launchCloseRequested()

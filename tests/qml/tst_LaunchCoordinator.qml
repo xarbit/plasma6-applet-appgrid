@@ -49,7 +49,9 @@ TestCase {
         // and returns false.
         readonly property QtObject runner: QtObject {
             signal queryStringChangeRequested(string text, int cursorPosition)
+            property var ran: []
             function run(i) {
+                ran.push(i)
                 if (testCase.nextSubst.length > 0) {
                     queryStringChangeRequested(testCase.nextSubst, testCase.nextSubst.length)
                     return false
@@ -131,11 +133,15 @@ TestCase {
         compare(closeSpy.count, 1, "the runner ran it")
     }
 
-    // A row gone by the time it is chosen launches nothing.
+    // A row gone by the time it is chosen launches nothing: the real
+    // model hands no row an empty map, as here - not null.
     function test_aGoneRowDoesNothing() {
         _reset()
+        bridgeStub.runner.ran = []
+        testCase.nextItem = ({})
         coord.launchSearchResult(7)
         compare(launchedSids.length, 0)
+        compare(bridgeStub.runner.ran.length, 0, "no runner row run")
         compare(closeSpy.count, 0)
         compare(launchCloseSpy.count, 0)
     }
