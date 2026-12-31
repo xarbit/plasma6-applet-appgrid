@@ -51,6 +51,29 @@ private Q_SLOTS:
         QCOMPARE(RunnerService::favoriteIdFor(data, urls), expected);
     }
 
+    // The result models find KRunner's roles by name, and their tests build
+    // sources with the names assumed: the real model has to use them.
+    void krunnersRoleNamesAreTheOnesLookedUp()
+    {
+        if (!qEnvironmentVariableIsSet("APPGRID_TEST_PRIVATE_BUS")) {
+            QSKIP("makes KRunner's model: run through run-with-activities.sh");
+        }
+        using KRunner::ResultsModel;
+        RunnerService service;
+        service.setAllowedRunners({QStringLiteral("appgrid-test-no-runner")});
+        service.setEnabled(true);
+        service.setQuery(QStringLiteral("fire"), false); // the model is made on demand
+        KRunner::ResultsModel *results = service.resultsModel();
+        QVERIFY(results);
+
+        const QHash<int, QByteArray> names = results->roleNames();
+        QCOMPARE(names.value(ResultsModel::CategoryRole), QByteArray("category"));
+        QCOMPARE(names.value(ResultsModel::SubtextRole), QByteArray("subtext"));
+        QCOMPARE(names.value(ResultsModel::ActionsRole), QByteArray("actions"));
+        QCOMPARE(names.value(ResultsModel::MultiLineRole), QByteArray("multiLine"));
+        QCOMPARE(names.value(ResultsModel::UrlsRole), QByteArray("urls"));
+    }
+
     // What the runners are asked, and when (review 2026-12-14, R1-DS (B):
     // the QML pipeline's until then).
     void theQueryHasALeadingEdgeAndADebounce()

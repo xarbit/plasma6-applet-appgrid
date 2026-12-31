@@ -11,6 +11,7 @@
 import QtQuick
 import QtQuick.Window
 import QtTest
+import org.kde.kirigami as Kirigami
 
 import "../../package/contents/ui/widgets"
 import "../../package/contents/ui/controllers"
@@ -150,6 +151,31 @@ TestCase {
         tryVerify(() => !right.visible)
         header.currentRecentIndex = 0
         tryCompare(header, "firstVisibleIndex", 0)
+    }
+
+    // A sideways wheel (Shift with a wheel arrives as one) scrolls the row, by
+    // half its angle in pixels, and stops at the ends; a vertical wheel is the
+    // grid's.
+    function test_aSidewaysWheelScrollsTheRow() {
+        const header = make({ chosenCount: 12 })
+        const row = findChild(header, "recentRow")
+        waitForRendering(header)
+        const wheel = (x, y) => mouseWheel(row, 250, 50, x, y)
+        const start = row.originX
+
+        wheel(0, -120)
+        wait(Kirigami.Units.longDuration * 2)
+        compare(row.contentX, start, "a vertical wheel")
+
+        wheel(-120, 0)
+        tryCompare(row, "contentX", start + 60)
+        wheel(120, 0)
+        tryCompare(row, "contentX", start)
+        wheel(120, 0)
+        wait(Kirigami.Units.longDuration * 2)
+        compare(row.contentX, start, "not before the first")
+        wheel(-12000, 0)
+        tryCompare(row, "contentX", start + row.contentWidth - row.width)
     }
 
     // A list with a name for a screen reader, as every other list.

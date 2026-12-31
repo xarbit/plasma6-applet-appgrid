@@ -494,4 +494,62 @@ TestCase {
         compare(list.currentIndex, 0)
         list.destroy()
     }
+
+    // Twenty results in a list @p rows rows high.
+    function paged(rows) {
+        const list = make()
+        field.text = "a"
+        for (let i = 0; i < 20; ++i)
+            results.append(row("App " + i))
+        settle(list)
+        const h = list.itemAtIndex(0).height
+        list.height = h * rows
+        settle(list)
+        return { list: list, h: h }
+    }
+
+    // PgDn lands on the clipped bottom row, so no result is passed over;
+    // PgUp goes as far back.
+    function test_pagingOntoTheClippedRow() {
+        const { list, h } = paged(4.5)
+        list.pageDown()
+        compare(list.currentIndex, 4)
+        compare(list.contentY, list.originY + 4 * h, "it is the top row now")
+        list.pageDown()
+        compare(list.currentIndex, 8)
+        list.pageUp()
+        compare(list.currentIndex, 4, "back to the previous page")
+        compare(list.contentY, list.originY + 4 * h)
+        // A clipped top row is the one to land on.
+        list.choose(6)
+        list.contentY = list.originY + 4 * h + h / 2
+        list.pageUp()
+        compare(list.currentIndex, 4)
+        compare(list.contentY, list.originY + 4 * h)
+        list.destroy()
+    }
+
+    // A bottom row that fits whole is stepped past.
+    function test_pageDownStepsPastAWholeRow() {
+        const { list, h } = paged(4)
+        list.pageDown()
+        compare(list.currentIndex, 4)
+        compare(list.contentY, list.originY + 4 * h)
+        list.destroy()
+    }
+
+    function test_homeAndEnd() {
+        const { list, h } = paged(4.5)
+        list.goEnd()
+        compare(list.currentIndex, 19)
+        tryCompare(list, "atYEnd", true)
+        list.pageDown()
+        compare(list.currentIndex, 19, "no further than the last")
+        list.goHome()
+        compare(list.currentIndex, 0)
+        compare(list.contentY, list.originY)
+        list.pageUp()
+        compare(list.currentIndex, 0, "no further than the first")
+        list.destroy()
+    }
 }
