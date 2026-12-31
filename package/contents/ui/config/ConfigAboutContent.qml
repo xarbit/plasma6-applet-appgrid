@@ -26,6 +26,9 @@ PageColumn {
     required property var systemInfo
     // Copy the system information, as a bug report takes it.
     signal copyRequested()
+    // Open a web page: the host's, through KIO as every other open - its
+    // error dialog, the activation token that raises the browser.
+    signal openRequested(url url)
 
     // -- AppGrid --
 
@@ -80,12 +83,13 @@ PageColumn {
             objectName: "aboutWebsite"
             text: i18ndc("dev.xarbit.appgrid", "@action:button", "Website")
             icon.name: "globe"
-            onClicked: Qt.openUrlExternally(root.aboutData.homepage)
+            onClicked: root.openRequested(root.aboutData.homepage)
         }
         QQC2.Button {
+            objectName: "aboutReportBug"
             text: i18ndc("dev.xarbit.appgrid", "@action:button", "Report a Bug…")
             icon.name: "tools-report-bug"
-            onClicked: Qt.openUrlExternally(root.aboutData.bugAddress)
+            onClicked: root.openRequested(root.aboutData.bugAddress)
         }
         QQC2.Button {
             objectName: "aboutLicense"
@@ -242,7 +246,7 @@ PageColumn {
                     QQC2.ToolTip.text: text
                     QQC2.ToolTip.visible: hovered
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    onClicked: Qt.openUrlExternally(person.modelData.webAddress)
+                    onClicked: root.openRequested(person.modelData.webAddress)
                 }
             }
         }

@@ -634,6 +634,7 @@ Kirigami.ApplicationWindow {
                                         // The text a bug report wants (QA
                                         // 2026-12-20, Kingproone).
                                         onCopyRequested: win.appGridController.systemActions.copyText(SysInfoFormat.clipboardText(info))
+                                        onOpenRequested: url => win.appGridController.systemActions.openWebPage(url)
                                     }
                                 }
                             }

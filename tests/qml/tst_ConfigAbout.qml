@@ -35,6 +35,20 @@ TestCase {
         }
     }
     SignalSpy { id: copied; signalName: "copyRequested" }
+    SignalSpy { id: opened; signalName: "openRequested" }
+
+    // Its pages open through the host (KIO, as every other open), not
+    // past it with plain Qt.
+    function test_thePagesOpenThroughTheHost() {
+        const page = createTemporaryObject(pageComponent, testCase.parent)
+        opened.target = page
+        opened.clear()
+        findChild(page, "aboutWebsite").clicked()
+        findChild(page, "aboutReportBug").clicked()
+        compare(opened.count, 2)
+        compare(opened.signalArguments[0][0].toString(), "https://example.org")
+        compare(opened.signalArguments[1][0].toString(), "https://example.org/bugs")
+    }
 
     function test_thePage() {
         const page = createTemporaryObject(pageComponent, testCase.parent)
