@@ -606,16 +606,6 @@ bool MenuTreeModel::editGroup(const QString &path, const QString &name, const QS
     return true;
 }
 
-bool MenuTreeModel::renameGroup(const QString &path, const QString &name)
-{
-    return editGroup(path, name, QString());
-}
-
-bool MenuTreeModel::setGroupIcon(const QString &path, const QString &icon)
-{
-    return editGroup(path, QString(), icon);
-}
-
 QVariantList MenuTreeModel::savedStates() const
 {
     QVariantList out;

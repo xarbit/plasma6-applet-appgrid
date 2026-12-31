@@ -611,7 +611,7 @@ private Q_SLOTS:
 
         QTest::qWait(s_checkInterval);
         changed.clear();
-        QVERIFY(model.renameGroup(path, QStringLiteral("Bank")));
+        QVERIFY(model.editGroup(path, QStringLiteral("Bank"), QString()));
         QTRY_VERIFY_WITH_TIMEOUT(!changed.isEmpty(), 8000);
         QCOMPARE(captionOf(path), QStringLiteral("Bank"));
         QDir(store.statesFolder()).removeRecursively();

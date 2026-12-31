@@ -112,8 +112,6 @@ public:
     void addToFolder(const QString &folderId, const QString &sid) override;
     /** Take @p sid out of @p folderId, back to the top level after the folder. */
     Q_INVOKABLE void removeFromFolder(const QString &folderId, const QString &sid);
-    /** Forget @p sid's place: the user unfavourited it here. */
-    Q_INVOKABLE void forgetApp(const QString &sid);
 
     // --- Favourites, for QML: the one way to change them (#243) ---
     /** Whether @p id is a favourite (FavoritesStore::isFavorite). */

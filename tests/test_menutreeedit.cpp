@@ -401,16 +401,16 @@ private Q_SLOTS:
         model.setAllowEditing(true);
         model.enterFolder(QStringLiteral("Office/"));
         QSignalSpy path(&model, &MenuTreeModel::pathChanged);
-        QVERIFY(model.renameGroup(QStringLiteral("Office/"), QStringLiteral("Work")));
+        QVERIFY(model.editGroup(QStringLiteral("Office/"), QStringLiteral("Work"), QString()));
         QCOMPARE(model.currentFolderName(), QStringLiteral("Work"));
         QVERIFY(!path.isEmpty());
-        QVERIFY(model.setGroupIcon(QStringLiteral("Office/"), QStringLiteral("briefcase")));
+        QVERIFY(model.editGroup(QStringLiteral("Office/"), QString(), QStringLiteral("briefcase")));
         QFile copy(store.directoriesFolder() + QStringLiteral("/pkg-office.directory"));
         QVERIFY(copy.open(QIODevice::ReadOnly));
         const QByteArray text = copy.readAll();
         QVERIFY2(text.contains("Name=Work") && !text.contains("Name[de]") && text.contains("Icon=briefcase"), text.constData());
-        QVERIFY(!model.renameGroup(QString(), QStringLiteral("Root")));
-        QVERIFY(!model.renameGroup(QStringLiteral("Nowhere/"), QStringLiteral("X")));
+        QVERIFY(!model.editGroup(QString(), QStringLiteral("Root"), QString()));
+        QVERIFY(!model.editGroup(QStringLiteral("Nowhere/"), QStringLiteral("X"), QString()));
     }
 
     // Moved into another group: its new path, its sub-groups along, the
@@ -460,7 +460,7 @@ private Q_SLOTS:
         model.setAllowEditing(true);
         // Untouched: nothing to restore.
         QVERIFY(!model.isChangedGroup(QStringLiteral("Office/")));
-        QVERIFY(model.renameGroup(QStringLiteral("Office/"), QStringLiteral("Work")));
+        QVERIFY(model.editGroup(QStringLiteral("Office/"), QStringLiteral("Work"), QString()));
         QVERIFY(model.isChangedGroup(QStringLiteral("Office/")));
         QVERIFY(!model.isChangedGroup(QStringLiteral("Games/")));
         QVERIFY(model.moveApps({QStringLiteral("chess.desktop")}, QStringLiteral("Games/"), QStringLiteral("Office/")));
@@ -648,7 +648,7 @@ private Q_SLOTS:
         QVERIFY(!model.isOwnGroup(QStringLiteral("Office/")));
         QVERIFY(!model.isOwnGroup(QStringLiteral("Games/")));
         // A package's file copied for a rename is still no group of one's own.
-        QVERIFY(model.renameGroup(QStringLiteral("Office/"), QStringLiteral("Work")));
+        QVERIFY(model.editGroup(QStringLiteral("Office/"), QStringLiteral("Work"), QString()));
         QVERIFY(!model.isOwnGroup(QStringLiteral("Office/")));
     }
 

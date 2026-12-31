@@ -171,11 +171,6 @@ void FavoritesGroupedModel::removeFromFolder(const QString &folderId, const QStr
     m_store->removeFromFolder(folderId, keyOf(sid));
 }
 
-void FavoritesGroupedModel::forgetApp(const QString &sid)
-{
-    m_store->forget(keyOf(sid));
-}
-
 bool FavoritesGroupedModel::isFavorite(const QString &id) const
 {
     return m_store->isFavorite(keyOf(id));

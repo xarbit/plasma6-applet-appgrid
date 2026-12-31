@@ -117,14 +117,11 @@ public:
      *  @p icon (none: empty), with @p storageIds moved into it from
      *  @p parent (those that are there). Its menu path, or empty. */
     Q_INVOKABLE QString createGroup(const QString &parent, const QString &name, const QStringList &storageIds = {}, const QString &icon = {});
-    /** The group at @p path named @p name: its .directory's copy, in every
-     *  language (the translations go, docs/menu-editing.md). */
-    Q_INVOKABLE bool renameGroup(const QString &path, const QString &name);
     /** The group at @p path named @p name and shown by @p icon, one edit
-     *  ("Edit…"); either left as it is when unchanged or empty. */
+     *  ("Edit…"); either left as it is when unchanged or empty. A new name
+     *  is its .directory's copy, in every language (the translations go,
+     *  docs/menu-editing.md). */
     Q_INVOKABLE bool editGroup(const QString &path, const QString &name, const QString &icon);
-    /** The group at @p path shown by @p icon. */
-    Q_INVOKABLE bool setGroupIcon(const QString &path, const QString &icon);
     /** The group at @p path into the one at @p into (a tab becomes a
      *  sub-group), its name made free there. Its new path, or empty - not
      *  into itself or below it, not where it is. The open folder follows it. */

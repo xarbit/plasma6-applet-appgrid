@@ -388,7 +388,7 @@ void TestFavoritesGroupedModel::folderEditsKeepTheirPlaces()
     QCOMPARE(rows(m), (QStringList{sid("x"), sid("[f1]"), sid("a"), sid("y")}));
     m.ungroupFolder(sid("f1"));
     QCOMPARE(rows(m), (QStringList{sid("x"), sid("b"), sid("a"), sid("y")}));
-    m.forgetApp(sid("x"));
+    g.store.forget(g.store.keyOf(sid("x")));
     QVERIFY(!m.layout().tokens.contains(app("x")));
 }
 
@@ -687,7 +687,7 @@ void TestFavoritesGroupedModel::everyEditTakesEitherSpelling()
     m.removeFromFolder(id, sid("file:///home/u/a.txt"));
     QCOMPARE(m.folderMembers(id), (QStringList{sid("b")}));
     m.addToFolder(id, sid("file:///home/u/a.txt"));
-    m.forgetApp(sid("file:///home/u/a.txt"));
+    g.store.forget(g.store.keyOf(sid("file:///home/u/a.txt")));
     QCOMPARE(m.folderMembers(id), (QStringList{sid("b")}));
 }
 
@@ -730,7 +730,7 @@ void TestFavoritesGroupedModel::aFolderStaysUntilTheUserDissolvesIt()
     g.store.setStoredArrangement({{folder("f1", {sid("a")}), folder("f2", {sid("b")}), folder("f3", {sid("c")})}, {fold("f1"), fold("f2"), fold("f3")}});
     g.store.setMembers({sid("a"), sid("b"), sid("c")});
     m.removeFromFolder(sid("f1"), sid("a"));
-    m.forgetApp(sid("b"));
+    g.store.forget(g.store.keyOf(sid("b")));
     g.store.setMembers({sid("a")}); // c unfavourited elsewhere
     QCOMPARE(rows(m), (QStringList{sid("[f1]"), sid("a"), sid("[f2]"), sid("[f3]")}));
     QCOMPARE(m.folderMembers(sid("f1")), QStringList());

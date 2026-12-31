@@ -1967,7 +1967,7 @@ TestCase {
         t.area._handleGroupedDrop(t.drag)
         compare(testFavoritesGrouped.folderOfMember("x.desktop"), "f1")
         compare(s.grid.dragSource.foldTargetFolderId, "", "the highlight goes")
-        testFavoritesGrouped.forgetApp("x.desktop")
+        testFavoritesGrouped.removeFavorite("x.desktop")
         dropFavorites(s)
     }
     function test_aFileDroppedBeforeTheDwellStaysOut() {
@@ -1975,7 +1975,7 @@ TestCase {
         const t = externalDragOver(s, 0, "file:///usr/share/applications/x.desktop")
         t.area._handleGroupedDrop(t.drag)
         compare(testFavoritesGrouped.folderOfMember("x.desktop"), "", "at the top level")
-        testFavoritesGrouped.forgetApp("x.desktop")
+        testFavoritesGrouped.removeFavorite("x.desktop")
         dropFavorites(s)
     }
     // Held on an app's icon, as a favourite of the grid does: a new folder
@@ -1991,7 +1991,7 @@ TestCase {
         verify(folderId !== "" && folderId !== "f1", "in a new folder")
         compare(testFavoritesGrouped.folderOfMember("c.desktop"), folderId, "with the app")
         testFavoritesGrouped.ungroupFolder(folderId)
-        testFavoritesGrouped.forgetApp("x.desktop")
+        testFavoritesGrouped.removeFavorite("x.desktop")
         dropFavorites(s)
     }
     function test_aDragWithoutFilesIsNoTarget() {
