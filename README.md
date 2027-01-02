@@ -9,11 +9,11 @@
 <p align="center">
   <img src="images/badges/plasma.svg" alt="KDE Plasma 6.8+" />
   <img src="images/badges/license.svg" alt="License: GPL-2.0-or-later" />
-  <img src="https://badgen.net/github/release/xarbit/plasma6-applet-appgrid" alt="Latest release" />
-  <a href="https://github.com/xarbit/plasma6-applet-appgrid/actions/workflows/build.yml"><img src="https://github.com/xarbit/plasma6-applet-appgrid/actions/workflows/build.yml/badge.svg?branch=main" alt="Build" /></a>
-  <img src="https://raw.githubusercontent.com/xarbit/plasma6-applet-appgrid/badges/downloads.svg" alt="GitHub downloads" />
+  <img src="https://badgen.net/github/release/xarbit/plasma-appgrid" alt="Latest release" />
+  <a href="https://github.com/xarbit/plasma-appgrid/actions/workflows/build.yml"><img src="https://github.com/xarbit/plasma-appgrid/actions/workflows/build.yml/badge.svg?branch=main" alt="Build" /></a>
+  <img src="https://raw.githubusercontent.com/xarbit/plasma-appgrid/badges/downloads.svg" alt="GitHub downloads" />
   <a href="https://www.bestpractices.dev/projects/18884"><img src="https://www.bestpractices.dev/projects/18884/badge" alt="OpenSSF Best Practices" /></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/xarbit/plasma6-applet-appgrid"><img src="https://raw.githubusercontent.com/xarbit/plasma6-applet-appgrid/badges/scorecard.svg" alt="OpenSSF Scorecard" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/xarbit/plasma-appgrid"><img src="https://raw.githubusercontent.com/xarbit/plasma-appgrid/badges/scorecard.svg" alt="OpenSSF Scorecard" /></a>
 </p>
 
 <p align="center">
@@ -197,8 +197,8 @@ In this repository: [troubleshooting in depth](docs/troubleshooting.md) and [com
 
 Every contributor, whether code or a translation, is credited on the app's About page.
 
-- **Questions & ideas** — [Discussions](https://github.com/xarbit/plasma6-applet-appgrid/discussions)
-- **Bugs** — [open an issue](https://github.com/xarbit/plasma6-applet-appgrid/issues) with steps to reproduce and your Plasma version (AppGrid's settings → About → *Copy* gives your system info)
+- **Questions & ideas** — [Discussions](https://github.com/xarbit/plasma-appgrid/discussions)
+- **Bugs** — [open an issue](https://github.com/xarbit/plasma-appgrid/issues) with steps to reproduce and your Plasma version (AppGrid's settings → About → *Copy* gives your system info)
 - **Translations** — `.po` files live in [`po/`](po/); add or improve a language and open a PR
 - **Security** — please report privately, see [SECURITY.md](SECURITY.md)
 - **Code** — fork, branch, PR, as [CONTRIBUTING.md](CONTRIBUTING.md) describes. Keep changes focused; test against both AppGrid Launcher and AppGrid Launcher Popup
@@ -213,8 +213,8 @@ We follow the [KDE Community Code of Conduct](https://kde.org/code-of-conduct/).
 
 Thanks to everyone who helped make AppGrid, with code, translations, packaging, testing and ideas.
 
-<a href="https://github.com/xarbit/plasma6-applet-appgrid/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=xarbit/plasma6-applet-appgrid" alt="AppGrid's contributors" />
+<a href="https://github.com/xarbit/plasma-appgrid/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=xarbit/plasma-appgrid" alt="AppGrid's contributors" />
 </a>
 
 ---
@@ -233,10 +233,10 @@ Thanks to the Plasma team, the Frameworks maintainers, and every contributor who
 
 If AppGrid makes your day a little easier, a star helps others find it.
 
-<a href="https://star-history.com/#xarbit/plasma6-applet-appgrid&Date">
+<a href="https://star-history.com/#xarbit/plasma-appgrid&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xarbit/plasma6-applet-appgrid&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=xarbit/plasma6-applet-appgrid&type=Date" alt="AppGrid's GitHub stars over time" width="600">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xarbit/plasma-appgrid&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=xarbit/plasma-appgrid&type=Date" alt="AppGrid's GitHub stars over time" width="600">
   </picture>
 </a>
 

@@ -37,7 +37,7 @@
     </description>
 
     <url type="homepage">https://appgrid.xarbit.dev</url>
-    <url type="bugtracker">https://github.com/xarbit/plasma6-applet-appgrid/issues</url>
+    <url type="bugtracker">https://github.com/xarbit/plasma-appgrid/issues</url>
 
     <developer id="dev.xarbit">
         <name translate="no">Jason Scurtu</name>

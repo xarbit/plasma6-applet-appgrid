@@ -44,11 +44,11 @@ makedepends=(
     'gettext'
 )
 _tag=${TAG}
-source=("${pkgname}-${pkgver}.tar.gz::https://github.com/xarbit/plasma6-applet-appgrid/archive/refs/tags/${_tag}.tar.gz")
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/xarbit/plasma-appgrid/archive/refs/tags/${_tag}.tar.gz")
 sha256sums=('${SHA256}')
 
 build() {
-    cmake -B build -S "plasma6-applet-appgrid-${_tag#v}" \
+    cmake -B build -S "plasma-appgrid-${_tag#v}" \
         -DCMAKE_BUILD_TYPE=None \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DAPPGRID_VERSION_OVERRIDE="${_tag#v}"

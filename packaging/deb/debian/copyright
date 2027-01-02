@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: plasma-appgrid
 Upstream-Contact: Jason Scurtu <code@xarbit.dev>
-Source: https://github.com/xarbit/plasma6-applet-appgrid
+Source: https://github.com/xarbit/plasma-appgrid
 
 Files: *
 Copyright: 2026 AppGrid Contributors

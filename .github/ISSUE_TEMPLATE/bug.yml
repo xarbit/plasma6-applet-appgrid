@@ -15,7 +15,7 @@ body:
       label: Before you submit
       description: Quick checks that cut duplicates and stale reports.
       options:
-        - label: I searched [open and closed issues](https://github.com/xarbit/plasma6-applet-appgrid/issues?q=is%3Aissue) for this problem.
+        - label: I searched [open and closed issues](https://github.com/xarbit/plasma-appgrid/issues?q=is%3Aissue) for this problem.
           required: true
         - label: I'm on the latest stable AppGrid release (or current `main`).
           required: true

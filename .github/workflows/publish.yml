@@ -196,7 +196,7 @@ jobs:
           APP_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          REPO="https://github.com/xarbit/plasma6-applet-appgrid"
+          REPO="https://github.com/xarbit/plasma-appgrid"
           # The release tarball's SHA-256, from a file, never from a failed
           # download: piped, a curl error left sha256sum the empty input and
           # the empty string's hash went to the AUR. The tag was pushed

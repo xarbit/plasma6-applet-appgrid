@@ -776,7 +776,7 @@ def main() -> int:
         info(f"error: this is Plasma {'.'.join(str(part) for part in found)}; "
              f"AppGrid {package_version()} needs Plasma {need} or newer.")
         info("On an older Plasma, use the AppGrid 1.9.x universal package:")
-        info("  https://github.com/xarbit/plasma6-applet-appgrid/releases")
+        info("  https://github.com/xarbit/plasma-appgrid/releases")
         info()
         return 1
 

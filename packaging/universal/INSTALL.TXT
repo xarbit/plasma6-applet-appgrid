@@ -291,7 +291,10 @@ its build provenance, signed through Sigstore when the release was
 made. It covers the whole tarball, the installer scripts too:
 
   gh attestation verify appgrid-universal-<version>-<arch>.tar.gz \
-      -R xarbit/plasma6-applet-appgrid
+      -R xarbit/plasma-appgrid
+
+A release made before the repository was renamed carries its old
+name, where it was signed at all: -R xarbit/plasma6-applet-appgrid.
 
 It needs GitHub's own tool (gh) and a GitHub login. Without the
 login, or offline, download appgrid-<version>.sigstore.json from
@@ -303,7 +306,7 @@ github.com, which runs the build.
  Reporting issues
 ----------------------------------------------------------------
 
-  https://github.com/xarbit/plasma6-applet-appgrid/issues
+  https://github.com/xarbit/plasma-appgrid/issues
 
 Include: distro + version, output of `./install.sh` (or
 `./install.sh --dry-run`), the version stamped in

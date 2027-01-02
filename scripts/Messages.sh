@@ -51,7 +51,7 @@ set -eu
 PODIR="${podir:-po}"
 
 # Bug report URL included in the .pot header
-BUGADDR="https://github.com/xarbit/plasma6-applet-appgrid/issues"
+BUGADDR="https://github.com/xarbit/plasma-appgrid/issues"
 
 # Collect all translatable source files (QML + C++) into a temp list
 # All QML (and the JS libraries that translate, js/menuentries.js) under

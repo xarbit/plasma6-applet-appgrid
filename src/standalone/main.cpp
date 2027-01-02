@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
     // Thanks To: standalone/credits.cpp.
     Credits::addTo(about);
     about.setHomepage(QStringLiteral("https://appgrid.xarbit.dev"));
-    about.setBugAddress(QByteArrayLiteral("https://github.com/xarbit/plasma6-applet-appgrid/issues"));
+    about.setBugAddress(QByteArrayLiteral("https://github.com/xarbit/plasma-appgrid/issues"));
     about.setDesktopFileName(QStringLiteral("dev.xarbit.appgrid"));
     KAboutData::setApplicationData(about);
     // The About page sources its icon from the window icon (the KAboutData

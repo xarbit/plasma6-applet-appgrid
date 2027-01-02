@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Standalone Nix flake. Lives at the repo root so it resolves as
-# `github:xarbit/plasma6-applet-appgrid` without `?dir=`; the derivation
+# `github:xarbit/plasma-appgrid` without `?dir=`; the derivation
 # sits at `packaging/nix/package.nix`. Install/usage: packaging/nix/README.md.
 
 {

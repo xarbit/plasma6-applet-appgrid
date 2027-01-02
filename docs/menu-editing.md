@@ -18,13 +18,13 @@ and reordered. The edits go into the KDE
 application menu itself - the file the Menu Editor (kmenuedit) writes - so
 Kickoff, Kicker, the Menu Editor and every AppGrid show the same menu.
 
-It answers the rest of [#18](https://github.com/xarbit/plasma6-applet-appgrid/issues/18):
+It answers the rest of [#18](https://github.com/xarbit/plasma-appgrid/issues/18):
 folders made by drag and drop, as GNOME's app grid has, went into the
 favourites; the categories' own groups, nested as the Menu Editor nests
 them, were left to kmenuedit until now.
 
-And it answers [#241](https://github.com/xarbit/plasma6-applet-appgrid/issues/241),
-split from [#223](https://github.com/xarbit/plasma6-applet-appgrid/issues/223):
+And it answers [#241](https://github.com/xarbit/plasma-appgrid/issues/241),
+split from [#223](https://github.com/xarbit/plasma-appgrid/issues/223):
 reordering the icons by drag in the category views. #241 asked first
 where a moved icon is stored and what a menu change does to it: in the
 KDE menu itself, as the folder's `<Layout>` (the schema below), so the

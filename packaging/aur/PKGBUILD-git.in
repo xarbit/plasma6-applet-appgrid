@@ -45,18 +45,18 @@ makedepends=(
     'git'
     'gettext'
 )
-source=("plasma6-applet-appgrid::git+https://github.com/xarbit/plasma6-applet-appgrid.git#branch=main")
+source=("plasma-appgrid::git+https://github.com/xarbit/plasma-appgrid.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {
-    cd "plasma6-applet-appgrid"
+    cd "plasma-appgrid"
     local base
     base=$(sh scripts/version.sh .)
     printf '%s.r%s.g%s' "$base" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
 }
 
 build() {
-    cmake -B build -S "plasma6-applet-appgrid" \
+    cmake -B build -S "plasma-appgrid" \
         -DCMAKE_BUILD_TYPE=None \
         -DCMAKE_INSTALL_PREFIX=/usr
     cmake --build build
